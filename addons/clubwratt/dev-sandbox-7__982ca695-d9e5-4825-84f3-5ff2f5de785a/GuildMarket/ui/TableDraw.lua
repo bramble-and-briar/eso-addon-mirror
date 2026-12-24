@@ -320,6 +320,9 @@ local function DrawCursor(self)
 end
 
 local function DrawEmpty(self)
+  if self.count == 0 and self.final and not self.ended then
+    return                      -- (asked again over a list with no row: its words stand until the new reading ends, or outlasts the wait)
+  end
   local text = nil
   if self.count == 0 then
     text = self.final and self.texts.empty or self.texts.reading

@@ -1,0 +1,28 @@
+## Title: Antiquity Curator
+## Author: mawneer
+## Version: 1.0.0
+## AddOnVersion: 010000
+## APIVersion: 101051
+## Description: Every antiquity lead you hold in one sortable list: where to scry it, when it expires, what it rewards and how many times you have dug it up.
+## SavedVariables: AntiquityCurator_Data
+## OptionalDependsOn: LibAddonMenu-2.0>=43 LibDebugLogger
+## IsLibrary: false
+
+# English first so it stays the fallback for any string a translation misses.
+Localization/en.lua
+Localization/$(language).lua
+
+Constants.lua
+Classify.lua
+Model.lua
+UI.xml
+UI.lua
+Journal.lua
+Reminders.lua
+Settings.lua
+AntiquityCurator.lua
+Bindings.xml
+
+# This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+# The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+# in the United States and/or other countries. All rights reserved.

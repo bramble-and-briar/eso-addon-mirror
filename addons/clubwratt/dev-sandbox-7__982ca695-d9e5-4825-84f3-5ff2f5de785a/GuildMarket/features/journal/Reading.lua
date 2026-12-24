@@ -15,8 +15,12 @@
 --
 --   TradesReading.Start(ask, rows) -> cancel      the view's read (ui/Views.lua): ask.sort, ask.order,
 --                                   ask.filters (show: a SHOWS id; when: a SPANS id), ask.words
+--   TradesReading.Left()            the page was left. The match kept is let go off the page as the journal or his lists change,
+--                                   since no reading could take it up again, and KEPT_MS after he left: five thousand
+--                                   records are over four megabytes of the console's
 --   TradesReading.Current() -> M    the holder of the reading on show (Matching's arrays, M.show the view, M.done
---                                   true once matched), nil with none
+--                                   true once matched), nil with none. The page asked again, its rows stand on the holder
+--                                   before until the new ones land (where the room is open for the two)
 --   TradesReading.SHOWS             the views by id: all (each lot he traded), purchases, sales, listings (on
 --                                   the market now), cancelled
 --   TradesReading.Lot(M, row)       what the row is: in All Trades its lot (Matching.LOT: a purchase's held units,
@@ -44,13 +48,16 @@
 --                                   their cost: on the market at their listings' price, with him at the Fair Price;
 --                                   nil where some are with him and the item has no Fair Price
 --   TradesReading.FairNow(M, slot) -> gold        the item's Fair Price for one now (Figures.Of, the kind's
---                                   level), asked once an item and kind a reading; 0 none
+--                                   level), asked once an item and kind a reading; 0 none. An item too heavy to make in
+--                                   one frame (Readings.Long) reads 0 until it is made (engine/Later), and its rows are
+--                                   drawn again then; an order by profit or return waits for it, a share of each frame
 --   TradesReading.GuildName(M, guildId) -> text   the guild's name: the trader's as the facts keep it, else
 --                                   the game's for one of his guilds; "" none. Once a guild a reading
 --   TradesReading.SPANS            seconds of each When option by its id ("any": nil)
 --   TradesReading.ROOM_MB          the room asked of Room before a reading begins; refused, none begins
 local GM = GuildMarket
 local Clock = GM.Clock
+local Events = GM.Events
 local Text = GM.Text
 local Log = GM.Log
 local Work = GM.Work
@@ -66,6 +73,9 @@ local Trades = GM.Trades
 local Listed = GM.Listed
 local GuildHistory = GM.GuildHistory
 local Figures = GM.Figures
+local Readings = GM.Readings
+local Rows = GM.Rows
+local Later = GM.Later
 local Deal = GM.Deal
 local Colours = GM.Colours
 local Matching = GM.Matching
@@ -91,6 +101,10 @@ local current = nil
 -- The last holder matched whole, with what it was matched from: Journal.Changes, Own.Changes, the Keep setting, the
 -- earliest end after its clock of a listing it holds (math.huge none), and the reading's counts for its line.
 local kept = nil
+local KEPT_MS = 900000           -- as long as a guild's Sales keeps its rows for his way back (features/scans/GuildSold)
+local old, oldOff = Events.Timer("trades: the match kept is old", function()
+  kept = nil
+end)
 local scratch = {}               -- Names.Match's answer, the guilds of Own, the names sorted for a rank
 local names = {}
 local sortKey, sortDown, sortTime, sortFamily = nil, true, nil, nil
@@ -247,16 +261,43 @@ local function ReturnKey(M, row)
   return cost > 0 and profit and Deal.Return(profit, cost) or nil
 end
 
-function TradesReading.FairNow(M, slot)
+-- A slot's Fair Price of the item just made (its record F), kept for the reading.
+local function Take(M, slot, F)
   local item, kind = M.item[slot], M.kind[slot]
-  local key = item * KINDS + kind
-  local fair = M.fairNow[key]
-  if fair == nil then
-    local F = Figures.Of(item, M.now)
-    fair = kind > 0 and Figures.Level(Figures.Kind(kind)) or F.price
-    M.fairNow[key] = fair
-  end
+  local fair = kind > 0 and Figures.Level(Figures.Kind(kind)) or F.price
+  M.fairNow[item * KINDS + kind] = fair
   return fair
+end
+
+-- The heavy items the rows drawn ask for: by item, the slots that wait for it.
+local wanted = {}
+local heavy = Later.New("a Fair Price on Trades", function(item, F)
+  local M, slots = current, wanted[item]
+  wanted[item] = nil
+  for slot in pairs(slots and M and slots or {}) do
+    Take(M, slot, F)
+    M.rows:Changed(slot)
+  end
+end)
+-- While a reading puts its rows in order: the slot whose heavy item a figure just asked for lacked, else nil (`ordering`).
+local ordering, lacked = false, nil
+
+function TradesReading.FairNow(M, slot)
+  local item = M.item[slot]
+  local fair = M.fairNow[item * KINDS + M.kind[slot]]
+  if fair then
+    return fair
+  elseif not Readings.Long(item) then
+    return Take(M, slot, Figures.Of(item, M.now))
+  elseif ordering then
+    lacked = slot
+    return 0
+  end
+  local slots = wanted[item] or {}
+  wanted[item] = slots
+  slots[slot] = true
+  Later.Ask(heavy, item)
+  return 0
 end
 
 function TradesReading.GuildName(M, guildId)
@@ -334,6 +375,7 @@ end
 local function Kept(job)
   local M = job.M
   local ends = math.huge
+  Matching.Slim(M)
   for slot = 1, M.n do
     local e = M.sort[slot] == LISTED and M.ends[slot] or nil
     if e and e > M.now and e < ends then
@@ -391,17 +433,46 @@ local KEYS = {
   percent = ReturnKey,
 }
 
-local function Filter(job, deadline)
+-- The orders a Fair Price has a part in.
+local FAIR = { profit = true, percent = true }
+
+-- The figure a slot is ordered by; nothing where a heavy item it rests on was not made by the deadline.
+local function KeyOf(job, slot, deadline)
   local M = job.M
   local key = KEYS[job.sort] or KEYS.when
+  job.midway = false
+  while true do
+    ordering, lacked = true, nil
+    local value = key(M, slot, job)
+    ordering = false
+    if not lacked or not FAIR[job.sort] then
+      return value or NONE
+    end
+    local F = Figures.Of(M.item[lacked], M.now, deadline)
+    if not F then
+      job.midway = true
+      return nil
+    end
+    Take(M, lacked, F)
+  end
+end
+
+local function Filter(job, deadline)
+  local M = job.M
   local slot = job.at
   while slot <= M.n do
     if Shown(M, slot) and (not job.words or job.words[M.item[slot]]) then
+      local within = not job.since or TradesReading.When(M, slot) >= job.since
+      local value = within and KeyOf(job, slot, deadline)
+      if value == nil then
+        job.at = slot
+        return false
+      end
       job.all = job.all + 1
-      if not job.since or TradesReading.When(M, slot) >= job.since then
+      if within then
         job.m = job.m + 1
         job.order[job.m] = slot
-        job.key[slot] = key(M, slot, job) or NONE
+        job.key[slot] = value
         job.when[slot] = TradesReading.When(M, slot)
         job.family[slot] = TradesReading.Lot(M, slot) and M.head[slot] or slot
       end
@@ -469,6 +540,24 @@ local function SortStep(job, deadline)
   return true
 end
 
+-- No row waits for a heavy item any more: another reading begins, or the page goes. (A figure that threw left `ordering` on.)
+local function Forget()
+  ordering = false
+  Later.Clear(heavy)
+  for item in pairs(wanted) do
+    wanted[item] = nil
+  end
+end
+
+-- What a row on show is numbered in the holder just matched: the record of its very terms (Rows.Like).
+local TERMS = { "sort", "guild", "item", "units", "price", "time" }
+
+local function Same(from, into)
+  return function(row)
+    return Rows.Like(from, row, into, into.n, TERMS)
+  end
+end
+
 local function Hand(job, deadline)
   local rows, at = job.rows, job.at
   while at <= job.m do
@@ -479,9 +568,17 @@ local function Hand(job, deadline)
       return false
     end
   end
+  if current ~= job.M then                -- (the page asked again: its rows stood on the holder before until now)
+    rows:Same(Same(current, job.M))
+    Forget()                              -- (the rows that waited for a heavy item are that holder's)
+    current = job.M
+  end
   rows:Counted("when", Text.Count(job.m) .. " of " .. Text.Count(job.all))
   rows:Final()
   job.progress = 1
+  -- (the rows are the table's now; what put them in order goes with them)
+  job.order, job.spare, job.key, job.when, job.family = nil, nil, nil, nil, nil
+  sortKey, sortTime, sortFamily = nil, nil, nil
   local split, lots, summed, purchases = Matching.Lots(job.M)
   Log.Add("reading R01", "trades: %s: read %s purchase(s), %s sale(s), %s listing(s) (%s on his lists now); %s row(s) in "
     .. "%s ms, %s; %s purchase(s) split into %s lot(s); lots' units sum to their purchase's in %s of %s", job.M.show,
@@ -540,7 +637,29 @@ Signal.On("room changed", function(room)
   end
 end)
 
+-- The journal or his lists changed off the page: the match kept is of before.
+local function Changed()
+  if kept and not current and (kept.journal ~= Journal.Changes() or kept.own ~= Own.Changes()) then
+    kept = nil
+  end
+end
+for _, signal in ipairs({ Trades.KEPT, "own listings read", "own listing posted", "own listing cancelled", "own listing sold",
+  "item folded" }) do
+  Signal.On(signal, Changed)
+end
+
+function TradesReading.Left()
+  Changed()
+  if Room.Look() ~= Room.OPEN then
+    kept = nil
+  end
+  if kept then
+    old(KEPT_MS)
+  end
+end
+
 function TradesReading.Start(ask, rows)
+  oldOff()
   local newest = Journal.Newest()
   local now, keep = Clock.Seconds(), Settings.Get("keep")
   local reuse = newest and Reusable(now, keep)
@@ -548,14 +667,19 @@ function TradesReading.Start(ask, rows)
     kept = nil                          -- (let go before the room is asked for a new one)
   end
   if not newest or not Room.For(TradesReading.ROOM_MB) then
+    current = nil
     rows:Final()
     return nil
   end
   local filters = ask.filters or {}
   local M = reuse and reuse.M or Matching.New(now, Listed.RUN_S, Trades.LIST_MATCH_S)
   M.now, M.fairNow, M.guildName, M.keep = now, {}, {}, keep
+  M.rows = rows
+  Forget()
   M.show = TradesReading.SHOWS[filters.show] and filters.show or "all"
-  current = M
+  if not (ask.kept and current and current.done and Room.Look() == Room.OPEN) then
+    current = M
+  end
   local span = TradesReading.SPANS[filters.when]
   local job = { name = "trades reading", label = "Trades", rank = Work.SCREEN, step = Step, progress = 0,
     M = M, rows = rows, keep = M.keep, sort = ask.sort or "when", down = ask.order ~= "up",
@@ -564,9 +688,10 @@ function TradesReading.Start(ask, rows)
     standing = reuse and reuse.standing or 0, reused = reuse ~= nil, journal = Journal.Changes(), own = Own.Changes(),
     m = 0, all = 0, order = {}, spare = {}, key = {}, when = {}, family = {}, width = 1, lo = 1, mi = 0, mj = 0, mk = 0 }
   Work.Add(job)
-  return function()
+  return function(again)
     Work.Cancel(job)
-    if current == M then
+    Forget()
+    if not again then
       current = nil
     end
   end

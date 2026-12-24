@@ -9,7 +9,7 @@
     本模块只做一件事：记录古物挖掘点位，并在罗盘与 3D 世界中标记。
 
     它对外提供两样东西：
-      · M.settings    本模块的设置表（挂在 Addon.SavedVars.settings 下）
+      · M.settings    本模块的设置表（挂在当前账号/服务器的 settings 下）
       · M.RegisterModule(name, tbl)  内部组件注册
 
     ══════════════════════════════════════════════════════════════
@@ -19,7 +19,7 @@
         storage       存档读写、去重合并
         index         空间索引（100m 网格）
         layout        pin 外观（图标/颜色/大小）
-        digDetection  挖掘检测 + 坐标抓取
+        excavationDetection  挖掘检测 + 坐标抓取
         compassPins   罗盘标记
         worldPins     3D 光柱
         pinsDriver    统一渲染驱动
@@ -171,8 +171,8 @@ end
 
 --- 手动记录当前位置
 function M.RecordCurrentPosition()
-    if M.digDetection and M.digDetection.Record then
-        return M.digDetection.Record()
+    if M.excavationDetection and M.excavationDetection.Record then
+        return M.excavationDetection.Record()
     end
     return false
 end

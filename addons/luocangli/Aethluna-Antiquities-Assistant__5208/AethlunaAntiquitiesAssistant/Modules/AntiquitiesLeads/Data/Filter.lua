@@ -135,6 +135,14 @@ function Filter.ToggleCurrentZone(filters, on)
     if on then
         filters.zoneAll = false
         filters.zones   = {}
+    elseif type(filters.zones) == "table" and next(filters.zones) ~= nil then
+        -- 保留了具体区域选择时，当前区域只是取消，不切换到全部。
+        filters.zoneAll = false
+    else
+        -- 取消当前区域且没有具体区域时，回退到全部区域，
+        -- 否则界面会显示「全部区域」但列表为空。
+        filters.zones = {}
+        filters.zoneAll = true
     end
 end
 
@@ -357,7 +365,7 @@ Filter.SORT_KEYS = { "state", "name", "zone", "quality", "type" }
 
 --- 按状态排序（默认）。
 ---
---- 优先级：待挖 → 待占 → 基础古物 → 已挖过 → 未挖过
+--- 优先级：待挖 → 待占 → 基础古物 → 已挖·套装未齐 → 已挖过 → 未挖过
 --- 同状态内：有到期时间的按剩余时间升序，否则按品质降序。
 local function SortByState(a, b)
     local pa = M.state.PRIORITY[a.state] or 99

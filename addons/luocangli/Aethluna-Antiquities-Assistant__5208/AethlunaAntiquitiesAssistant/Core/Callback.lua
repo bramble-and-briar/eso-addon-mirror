@@ -40,8 +40,8 @@ AddEvent("MAP_MODE_CHANGED")
 AddEvent("PIN_FILTER_CHANGED")
 
 -- 检测
-AddEvent("DIG_STARTED")
-AddEvent("DIG_ENDED")
+AddEvent("EXCAVATION_STARTED")
+AddEvent("EXCAVATION_ENDED")
 
 -- 古物线索
 --

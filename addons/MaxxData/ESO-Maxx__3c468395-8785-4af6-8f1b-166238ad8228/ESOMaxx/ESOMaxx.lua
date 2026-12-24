@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "0.21.7-poc"
+local VERSION = "0.24.0-poc"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
@@ -24,6 +24,7 @@ local cycleStart
 local settings
 local updateWaypoint
 local updateLoreReader
+local updateLighting
 local waypointAttempted = false
 
 local function EffectEnabled()
@@ -426,7 +427,7 @@ local function RefreshPin(pin)
 end
 
 local function SyncWaypoint()
-	if settings.enabled and (settings.debuggingEnabled or settings.waypointEnabled or settings.waypointDistanceEnabled or settings.questDistanceEnabled or settings.questCompassEnabled) and not waypointAttempted and not updateWaypoint then
+	if settings.enabled and (settings.mapDiagnosticsEnabled or settings.waypointEnabled or settings.waypointDistanceEnabled or settings.questDistanceEnabled or settings.questCompassEnabled) and not waypointAttempted and not updateWaypoint then
 		waypointAttempted = true
 		local waypointError
 		updateWaypoint, waypointError = ESOMaxxInitializeWaypoint(settings)
@@ -630,6 +631,7 @@ local function SettingsChanged(newSettings)
 	SyncMagnifier(false)
 	SyncZoomReadout()
 	if updateLoreReader then updateLoreReader(settings) end
+	if updateLighting then updateLighting(settings) end
 end
 
 local function Initialize()
@@ -659,8 +661,11 @@ local function Initialize()
 	RequireFunction(_G, "ESOMaxxInitializeSettings", "global")
 	RequireFunction(_G, "ESOMaxxInitializeWaypoint", "global")
 	RequireFunction(_G, "ESOMaxxInitializeLoreReader", "global")
-	settings = ESOMaxxInitializeSettings(SettingsChanged, VERSION)
+	RequireFunction(ESOMaxxLighting, "Initialize", "ESOMaxxLighting")
+	local refreshLightingTime
+	settings, refreshLightingTime = ESOMaxxInitializeSettings(SettingsChanged, VERSION)
 	updateLoreReader = ESOMaxxInitializeLoreReader()
+	updateLighting = ESOMaxxLighting.Initialize(settings, refreshLightingTime)
 
 	-- Hooks stay inert until all registrations succeed; no method-replacement fallback.
 	SecurePostHook(ZO_MapPin, "SetLocation", function(pin)
@@ -693,6 +698,7 @@ local function Initialize()
 	SyncMagnifier(false)
 	SyncZoomReadout()
 	updateLoreReader(settings)
+	updateLighting(settings)
 	d("ESO Maxx " .. VERSION .. ": initialized on API " .. tostring(GetAPIVersion()))
 end
 

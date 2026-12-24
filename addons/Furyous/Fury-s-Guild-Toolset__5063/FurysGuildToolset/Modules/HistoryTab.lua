@@ -418,7 +418,7 @@ function HT:TimeRange()
     if f.when == "all" then return self:KeptSince(), now + 1, GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_KEPT_2) end
     if f.when == "custom" then
         local from, to = f.from or (now - 7 * 86400), f.to or now
-        return from, to, string.format(GetString(SI_FURYSGUILDTOOLSET_TO_3), U.FormatDate(from), U.FormatDate(to))
+        return from, to, string.format(GetString(SI_FURYSGUILDTOOLSET_TO_3), U.ShownDate(from), U.ShownDate(to))
     end
     local choice = FindChoice(WHEN, f.when)
     return now - choice.days * 86400, now + 1, zo_strlower(choice.label)
@@ -764,15 +764,15 @@ function HT:Notes(e, returns)
 end
 
 function HT:Tooltip(e, returns)
-    local lines = { Sentence(e), U.GuildName(e.g), U.FormatDate(e.ts) }
+    local lines = { Sentence(e), U.GuildName(e.g), U.ShownDate(e.ts) }
     local r = returns.byEntry[e]
     if e.t == "item_out" then
         local state = EventLog.ReturnState(r)
         if state == "whole" then
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY), COLOR_IN, r.returned, U.FormatDate(r.lastTs))
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY), COLOR_IN, r.returned, U.ShownDate(r.lastTs))
         elseif state == "partial" then
             lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR), COLOR_OUT, r.returned, r.taken,
-                U.FormatDate(r.lastTs), r.taken - r.returned)
+                U.ShownDate(r.lastTs), r.taken - r.returned)
         else
             lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_NOT_PUT_BACK_WITHIN_H), GT:GuildSettings(self.log, e.g).returnHours)
         end
@@ -908,8 +908,12 @@ function HT:SortList(list, values)
     local key = f.sortKey or DEFAULT_SORT[self:View()]
     local desc = f.sortDesc ~= false
     local get = values[key] or values[DEFAULT_SORT[self:View()]]
+    -- 2026.12.23.05 (full review D2: the sort text was worked out again for every comparison,
+    -- about 700,000 times for 20,000 events). Once per entry now; the list is dropped after.
+    local keyOf = {}
+    for _, entry in ipairs(list) do keyOf[entry] = get(entry) end
     table.sort(list, function(a, b)
-        local va, vb = get(a), get(b)
+        local va, vb = keyOf[a], keyOf[b]
         if va ~= vb then return Compare(va, vb, desc) end
         return (a.ts or a.last or a.day or 0) > (b.ts or b.last or b.day or 0)
     end)
@@ -1116,7 +1120,7 @@ function HT:Rows()
                     Number(m.gave), COLOR_SUB .. ShortDate(m.last) .. "|r" },
                 tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_IN_STACKS_PUT_BACK_KEPT),
                     m.who, U.GuildName(m.g), ItemName(m.link), Number(m.taken), string.format(GetString(m.stacks == 1 and SI_FURYSGUILDTOOLSET_N_STACK_ONE or SI_FURYSGUILDTOOLSET_N_STACKS_MANY), m.stacks),
-                    Number(m.back), Number(m.kept), Number(m.gave), U.FormatDate(m.last), GT:GuildSettings(self.log, m.g).returnHours),
+                    Number(m.back), Number(m.kept), Number(m.gave), U.ShownDate(m.last), GT:GuildSettings(self.log, m.g).returnHours),
             }, function() return self:MenuItems({ who = m.who, g = m.g, t = "item_out" }) end, HasMenu({ who = m.who, t = "item_out" }))
         end
     elseif view == "members" then
@@ -1128,7 +1132,7 @@ function HT:Rows()
                     string.format("%s / %s", Number(m.itemsOut), Number(m.itemsIn)),
                     U.FormatGold(m.goldOut), U.FormatGold(m.goldIn), Number(m.count) },
                 tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT),
-                    m.who, U.GuildName(m.g), m.whole, m.part, U.FormatDate(m.last)),
+                    m.who, U.GuildName(m.g), m.whole, m.part, U.ShownDate(m.last)),
             }, function() return self:MenuItems({ who = m.who, g = m.g, t = "member" }) end, HasMenu({ who = m.who, t = "member" }))
         end
     elseif view == "days" then
@@ -1149,7 +1153,7 @@ function HT:Rows()
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", Number(m.count), Number(m.items),
                     U.FormatGold(m.gold), U.FormatGold(m.tax), COLOR_SUB .. ShortDate(m.last) .. "|r" },
                 tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE), m.who, U.GuildName(m.g),
-                    m.count, Number(m.items), U.FormatGold(m.gold), U.FormatGold(m.tax), U.FormatDate(m.last)),
+                    m.count, Number(m.items), U.FormatGold(m.gold), U.FormatGold(m.tax), U.ShownDate(m.last)),
             }, function() return self:MenuItems({ who = m.who, g = m.g, t = "sale" }) end, HasMenu({ who = m.who, t = "sale" }))
         end
     else

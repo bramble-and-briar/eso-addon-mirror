@@ -175,7 +175,7 @@ function KOTK.UpdateHudDisplay(s)
   if KOTKMainWindowTitle then KOTKMainWindowTitle:SetText(isFr and "KING OF THE KILL — CENTRE DE COMMANDEMENT PVP" or "KING OF THE KILL — PVP COMMAND CENTER") end
   if KOTKMainWindowResetBtn then KOTKMainWindowResetBtn:SetText(isFr and "Réinitialiser" or "Reset") end
   if KOTKMainWindowShareBtn then local hideSh = (currentTab ~= 2) or (statsSubTab == 3) or (KOTK.SharedView ~= nil) or (KOTK.SharedDaily ~= nil); KOTKMainWindowShareBtn:SetHidden(hideSh); KOTKMainWindowShareBtn:SetText((statsSubTab == 2) and (isFr and "Partager stats du jour" or "Share Daily Stats") or (isFr and "Partager mes exploits" or "Share Stats")) end
-  if KOTKMainWindowTabMmr then KOTKMainWindowTabMmr:SetText(isFr and "INFO MMR & RÔLES" or "MMR & ROLES") end; if KOTKMainWindowTabDaily then KOTKMainWindowTabDaily:SetText(isFr and "STATS DU JOUR" or "DAILY STATS") end; 
+  if KOTKMainWindowTabMmr then KOTKMainWindowTabMmr:SetText(isFr and "INFO MMR & RÔLES" or "MMR & ROLES") end; 
   if KOTKMainWindowMvpBtn then KOTKMainWindowMvpBtn:SetText(isFr and "Valider MVP" or "Submit MVP") end
   if not KOTKLiveHud then return end
   if sv and sv.hudEnabled == false then KOTKLiveHud:SetHidden(true) return end
@@ -491,7 +491,7 @@ local function GetDailyCharData()
   if not sv then return { kills=0, deaths=0, assists=0, done=0, heal=0, taken=0, apGained=0, telvarGained=0, bestStreak=0, impactPts=0 } end
   sv.dailyByChar = sv.dailyByChar or {}
   local cid = GetCurrentCharacterId()
-  local rem = GetTimeUntilNextDailyLoginRewardClaimS() or 0
+  local rem = GetTimeUntilNextDailyLoginRewardClaimS()
   local resetEpoch = (rem > 0) and (now + rem) or (math.floor(now / 86400) * 86400 + 86400)
   local d = sv.dailyByChar[cid]
   if not d or (d.nextReset and now >= d.nextReset) then
@@ -591,7 +591,7 @@ local function HideAllElements()
   for _, r in ipairs(rowPool) do r:SetHidden(true); r.col2:SetText(""); r.col1.cpText = nil; if r.cols then for k=1,6 do r.cols[k]:SetText("") end end end
   for _, c in ipairs(cardPool) do c:SetHidden(true) end
   if detailPanel then detailPanel:SetHidden(true) end; if KOTKSharedHeaderLbl then KOTKSharedHeaderLbl:SetHidden(true) end; if KOTKSharedBackBtn then KOTKSharedBackBtn:SetHidden(true) end
-  if KOTKMainWindowTabGroup then KOTKMainWindowTabGroup:SetHidden(false) end; if KOTKMainWindowTabStats then KOTKMainWindowTabStats:SetHidden(false) end; if KOTKMainWindowTabMmr then KOTKMainWindowTabMmr:SetHidden(false) end; if KOTKMainWindowTabDaily then KOTKMainWindowTabDaily:SetHidden(false) end; if dailyPanel then dailyPanel:SetHidden(true) end; if subTabBackBtn then subTabBackBtn:SetHidden(true) end; if subTabMedalsBtn then subTabMedalsBtn:SetHidden(true) end; if subTabDailyBtn then subTabDailyBtn:SetHidden(true) end; if subTabDuelsBtn then subTabDuelsBtn:SetHidden(true) end; if duelsPanel then duelsPanel:SetHidden(true) end; if KOTKMainWindowTabStats then KOTKMainWindowTabStats:SetText("STATS") end
+  if KOTKMainWindowTabGroup then KOTKMainWindowTabGroup:SetHidden(false) end; if KOTKMainWindowTabStats then KOTKMainWindowTabStats:SetHidden(false) end; if KOTKMainWindowTabMmr then KOTKMainWindowTabMmr:SetHidden(false) end; if dailyPanel then dailyPanel:SetHidden(true) end; if subTabBackBtn then subTabBackBtn:SetHidden(true) end; if subTabMedalsBtn then subTabMedalsBtn:SetHidden(true) end; if subTabDailyBtn then subTabDailyBtn:SetHidden(true) end; if subTabDuelsBtn then subTabDuelsBtn:SetHidden(true) end; if duelsPanel then duelsPanel:SetHidden(true) end; if KOTKMainWindowTabStats then KOTKMainWindowTabStats:SetText("STATS") end
   if KOTKMainWindowTabStats then KOTKMainWindowTabStats:ClearAnchors(); KOTKMainWindowTabStats:SetAnchor(LEFT, KOTKMainWindowTabGroup, RIGHT, 10, 0); KOTKMainWindowTabStats:SetHidden(false) end
   if KOTKMainWindowTitle then KOTKMainWindowTitle:SetText(fr and "KING OF THE KILL — CENTRE DE COMMANDEMENT PVP" or "KING OF THE KILL — PVP COMMAND CENTER") end
   if mmrGuidePanel then mmrGuidePanel:SetHidden(true) end; if KOTKLegendLabel then KOTKLegendLabel:SetHidden(true) end
@@ -834,7 +834,7 @@ if not KOTKLegendLabel then local leg = WINDOW_MANAGER:CreateControl("KOTKLegend
       local mData = { k=k, d=dth, a=ds.assists or 0, dn=ds.done or 0, hl=ds.heal or 0, tk=ds.taken or 0, imp=ds.impactPts or 0 }
       local mmrDay = ComputeSmartMMR(mData)
       local roleTxt = GetMvpArchetypeTitle and GetMvpArchetypeTitle(mData, isFr) or (isFr and "Combattant PvP" or "PvP Fighter")
-      local remS = GetTimeUntilNextDailyLoginRewardClaimS() or 0
+      local remS = GetTimeUntilNextDailyLoginRewardClaimS()
       local hRem, mRem = math.floor(remS / 3600), math.floor((remS % 3600) / 60)
 
       dp.title:SetText(isFr and ("TABLEAU DE CHASSE DU JOUR — " .. charName) or ("DAILY WAR REPORT — " .. charName))
@@ -882,7 +882,7 @@ if not KOTKLegendLabel then local leg = WINDOW_MANAGER:CreateControl("KOTKLegend
     if isSh then
       if KOTKMainWindowTitle then KOTKMainWindowTitle:SetText("KING OF THE KILL") end; if subTabBackBtn then subTabBackBtn:SetHidden(true) end; if subTabMedalsBtn then subTabMedalsBtn:SetHidden(true) end; if subTabDailyBtn then subTabDailyBtn:SetHidden(true) end
       if KOTKMainWindowShareBtn then KOTKMainWindowShareBtn:SetHidden(true) end; if KOTKMainWindowResetBtn then KOTKMainWindowResetBtn:SetHidden(true) end;
-      if KOTKMainWindowTabGroup then KOTKMainWindowTabGroup:SetHidden(true) end; if KOTKMainWindowTabMmr then KOTKMainWindowTabMmr:SetHidden(true) end; if KOTKMainWindowTabDaily then KOTKMainWindowTabDaily:SetHidden(true) end; if KOTKMainWindowTabStats then KOTKMainWindowTabStats:SetHidden(true) end; if KOTKMainWindowMvpBtn then KOTKMainWindowMvpBtn:SetHidden(true) end
+      if KOTKMainWindowTabGroup then KOTKMainWindowTabGroup:SetHidden(true) end; if KOTKMainWindowTabMmr then KOTKMainWindowTabMmr:SetHidden(true) end; if KOTKMainWindowTabStats then KOTKMainWindowTabStats:SetHidden(true) end; if KOTKMainWindowMvpBtn then KOTKMainWindowMvpBtn:SetHidden(true) end
       local sb = EnsureSharedBackBtn(); if sb then sb:SetText(isFr and "< Mon Profil" or "< My Profile"); sb:SetHidden(false) end
       if shLbl then shLbl:SetText((hasUlt and "|cFF4444[HÉRAUT] |r" or "") .. "|cFFAA00HALL OF FAME :|r |cFFFFFF" .. KOTK.SharedView.owner .. "|r"); shLbl:SetHidden(false) end
     else if shLbl then shLbl:SetHidden(true) end end
@@ -902,11 +902,11 @@ if not KOTKLegendLabel then local leg = WINDOW_MANAGER:CreateControl("KOTKLegend
           cd.tex:SetTexture("EsoUI/Art/Icons/icon_missing.dds"); cd.tex:SetColor(0.75, 0.75, 0.85, 1); cd.tex:SetAlpha(0.85); cd.lockTex:SetHidden(false)
           cd.bg:SetEdgeColor(0.65, 0.52, 0.2, 0.75); cd.bg:SetCenterColor(0.08, 0.09, 0.13, 0.92)
           cd.nameLbl:SetText("|cCCA43B" .. ((med.key == "S_30") and (isFr and "SECRÈTE (1/2)" or "SECRET (1/2)") or ((med.key == "S_50") and (isFr and "SECRÈTE (2/2)" or "SECRET (2/2)") or (isFr and "ULTIME" or "ULTIMATE"))) .. "|r")
-          if cd.descLbl then cd.descLbl:SetText(type(isFr and "Verrouillé" or "Locked") == "function" and (isFr and "Verrouillé" or "Locked")(isFr) or isFr and "Verrouillé" or "Locked") end; cd.cntLbl:SetText("|c666666x0|r")
+          if cd.descLbl then cd.descLbl:SetText(isFr and "Verrouillé" or "Locked") end; cd.cntLbl:SetText("|c666666x0|r")
         else
           cd.tex:SetColor(1, 1, 1, 1); cd.tex:SetTexture(INTERNAL.GetTierIcon and INTERNAL.GetTierIcon(med.svKey) or "EsoUI/Art/AvA/AvA_rankIcon_50.dds"); cd.tex:SetAlpha(cnt>0 and 1 or 0.45); cd.lockTex:SetHidden(true)
           if med.key == "S_70" then cd.bg:SetEdgeColor(1, 0.75, 0.1, 1); cd.bg:SetCenterColor(0.18, 0.08, 0.08, 0.95) else cd.bg:SetEdgeColor(0.35, 0.35, 0.4, 0.6); cd.bg:SetCenterColor(0.09, 0.11, 0.15, 0.88) end
-          cd.nameLbl:SetText(INTERNAL.GetTierTitle and INTERNAL.GetTierTitle(med.tKey or med.key) or ""); if cd.descLbl then cd.descLbl:SetText(type(isFr and med.descFr or med.descEn) == "function" and (isFr and med.descFr or med.descEn)(isFr) or isFr and med.descFr or med.descEn) end
+          cd.nameLbl:SetText(INTERNAL.GetTierTitle and INTERNAL.GetTierTitle(med.tKey or med.key) or ""); if cd.descLbl then cd.descLbl:SetText(isFr and med.descFr or med.descEn) end
           local dispCnt = (isSecretPiece and not isSecretLocked) and math.max(1, cnt) or cnt; cd.cntLbl:SetText(dispCnt>0 and ("|c00FF88x"..dispCnt.."|r") or "|c777777x0|r")
         end
       end
@@ -933,8 +933,8 @@ local CLASS_SHORT = { [1]="DK", [2]="SORC", [3]="NB", [4]="WARDEN", [5]="NECRO",
 
 function KOTK.ShareDailyStatsToChat()
   local ds = GetDailyCharData()
-  local charN = zo_strformat(SI_UNIT_NAME, GetUnitName("player")):gsub("[:%-_|]", " ")
-  local accN = (GetDisplayName()):gsub("[:%-_|]", "")
+  local charN = zo_strformat(SI_UNIT_NAME, GetUnitName("player")):gsub("[|:_%-]", " ")
+  local accN = (GetDisplayName()):gsub("[|:_%-]", "")
   local clsShort = CLASS_SHORT[GetUnitClassId("player")] or "PVP"
   local cleanOwner = (accN ~= "") and (charN .. " (" .. accN .. ") / " .. clsShort) or (charN .. " / " .. clsShort)
   local payload = table.concat({
@@ -959,7 +959,7 @@ end
 
 function KOTK.ShareStatsToChat()
   local sv = GetSV(); local st = (sv and sv.allTimeStats) or {totalKills=0,bestStreak=0,mvpCount=0,medals={}}; local m = st.medals or {}
-  local charN = zo_strformat(SI_UNIT_NAME, GetUnitName("player")):gsub("[:%-_|]", " "); local accN = (GetDisplayName()):gsub("[:%-_|]", ""); local clsShort = CLASS_SHORT[GetUnitClassId("player")] or "PVP"
+  local charN = zo_strformat(SI_UNIT_NAME, GetUnitName("player")):gsub("[|:_%-]", " "); local accN = (GetDisplayName()):gsub("[|:_%-]", ""); local clsShort = CLASS_SHORT[GetUnitClassId("player")] or "PVP"
   local cleanOwner = (accN ~= "") and (charN .. " (" .. accN .. ") / " .. clsShort) or (charN .. " / " .. clsShort)
   local packed = {}; for i, med in ipairs(MEDAL_CATALOG) do local v = m[med.key] or 0; if v <= 0 and sv and sv["unlocked_"..med.key] then v = 1 end; packed[i] = ToB36Pair(v) end
   local payload = cleanOwner .. "-" .. tostring(st.totalKills or 0) .. "-" .. tostring(st.bestStreak or 0) .. "-" .. table.concat(packed) .. "-" .. tostring(st.mvpCount or 0)
@@ -1069,13 +1069,11 @@ function KOTK.SendMvpVoteResponse(accepted)
   if not IsUnitGrouped("player") or GetGroupSize() <= 1 then if accepted then RevealMvpForEveryone() end return end
   if accepted then
     voteState.yesVoters[me] = true
-    KOTK.LastPriorityPingMs = GetGameTimeMilliseconds()
     if KOTK.SendGroupPacket then KOTK.SendGroupPacket(300000002) end
     CheckVoteCompletion(me)
   else
     voteState.active = false
     EVENT_MANAGER:UnregisterForUpdate("KOTKMvpVoteTimeout")
-    KOTK.LastPriorityPingMs = GetGameTimeMilliseconds()
     if KOTK.SendGroupPacket then KOTK.SendGroupPacket(300000003) end
     local sv = GetSV()
     d((sv and sv.language == "fr") and "|cFF5555[K-O-K] Vote MVP refusé.|r" or "|cFF5555[K-O-K] MVP vote declined.|r")
@@ -1087,7 +1085,6 @@ function KOTK.StartMvpVote()
   if not IsUnitGrouped("player") or GetGroupSize() <= 1 then RevealMvpForEveryone() return end
   local expected, count = GetAddonSquadList(); if count <= 1 then RevealMvpForEveryone() return end
   voteState = { active = true, initiator = me, yesVoters = { [me] = true }, expectedVoters = expected, totalExpected = count }
-  KOTK.LastPriorityPingMs = GetGameTimeMilliseconds()
   if KOTK.SendGroupPacket then KOTK.SendGroupPacket(300000001) end
   d(isFr and string.format("|cFFD700[K-O-K]|r Vote MVP lancé (1/%d validé — en attente des %d équipiers équipés de l'addon)...", count, count - 1) or string.format("|cFFD700[K-O-K]|r MVP vote started (1/%d confirmed — waiting for %d add-on squad members)...", count, count - 1))
   EVENT_MANAGER:UnregisterForUpdate("KOTKMvpVoteTimeout")
@@ -1143,7 +1140,6 @@ function KOTK.BroadcastSquadMilestone(mk, cs)
   PrintSquadMilestone(GetDisplayName(), code, true)
   if IsUnitGrouped("player") and GetGroupSize() > 1 and IsPlayerInAvAWorld() then
     
-    KOTK.LastPriorityPingMs = GetGameTimeMilliseconds()
     if KOTK.SendGroupPacket then KOTK.SendGroupPacket(300000010 + idx) end
   end
 end
@@ -1155,7 +1151,7 @@ end
 
 function KOTK.InitDashboard()
   if LibChatMessage then LibChatMessage:RegisterCustomChatLink(KOTK_LINK_TYPE, function(_, _, data, displayText) return "|cFFD700" .. ZO_LinkHandler_CreateLinkWithoutBrackets(displayText, nil, KOTK_LINK_TYPE, data) .. "|r" end) end
-  ZO_PreHook("ZO_AlertEvent", function(eventId) if eventId == EVENT_LINK_HANDLER_UNSUPPORTED_LINK_TYPE then return true end end)
+  
   LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_CLICKED_EVENT, OnKOTKLinkEvent)
   LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, OnKOTKLinkEvent)
   local reticleThrottle = {}
@@ -1193,7 +1189,7 @@ function KOTK.InitDashboard()
             local expected, count = GetAddonSquadList(); expected[sender] = true; count = 0; for _ in pairs(expected) do count = count + 1 end
             voteState = { active = true, initiator = sender, yesVoters = { [sender] = true }, expectedVoters = expected, totalExpected = count }
             local prompt = isFr and string.format("%s demande la validation du MVP de la session.\n\nAcceptez-vous de révéler le MVP du groupe ?", sender) or string.format("%s requested a Session MVP Ready Check.\n\nConfirm to reveal the group MVP?", sender)
-            if KOTKMainWindow and not KOTKMainWindow:IsHidden() then KOTKMainWindow:SetHidden(true) end; ZO_Dialogs_ShowDialog("KOTK_MVP_READY_CHECK", nil, { mainTextParams = { prompt } })
+            if not KOTKMainWindow:IsHidden() then KOTKMainWindow:SetHidden(true) end; ZO_Dialogs_ShowDialog("KOTK_MVP_READY_CHECK", nil, { mainTextParams = { prompt } })
         elseif code == 2 and voteState.active then voteState.expectedVoters[sender] = true; voteState.yesVoters[sender] = true; CheckVoteCompletion(sender)
         elseif code == 3 and voteState.active then voteState.active = false; EVENT_MANAGER:UnregisterForUpdate("KOTKMvpVoteTimeout"); ZO_Dialogs_ReleaseDialog("KOTK_MVP_READY_CHECK"); d(isFr and string.format("|cFF5555[K-O-K] %s a refusé le vote MVP.|r", sender) or string.format("|cFF5555[K-O-K] %s declined the MVP vote.|r", sender))
         elseif code >= 11 and code <= 21 then
@@ -1206,7 +1202,7 @@ function KOTK.InitDashboard()
       KOTKLiveHud._trophyBtnBound = true
       local btn = WINDOW_MANAGER:CreateControl("KOTKLiveHudTrophyBtn", KOTKLiveHud, CT_BUTTON)
       btn:SetDimensions(48, 48); btn:SetAnchor(LEFT, KOTKLiveHud, LEFT, 4, 0); btn:SetMouseEnabled(true); btn:SetDrawLayer(DL_OVERLAY); btn:SetDrawLevel(50)
-      btn:SetHandler("OnClicked", function() if SLASH_COMMANDS["/kotk"] then SLASH_COMMANDS["/kotk"]() elseif KOTKMainWindow then KOTKMainWindow:SetHidden(not KOTKMainWindow:IsHidden()) end end)
+      btn:SetHandler("OnClicked", function() OpenKotkCommand() end)
       btn:SetHandler("OnMouseEnter", function(self) local sv = GetSV(); local isFr = (sv and sv.language == "fr"); ClearTooltip(InformationTooltip); InitializeTooltip(InformationTooltip, self, BOTTOM, 0, -4); SetTooltipText(InformationTooltip, isFr and "|cFFD700King of the Kill|r\nCliquer pour ouvrir (/kotk)" or "|cFFD700King of the Kill|r\nClick to open (/kotk)") end)
       btn:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
     end

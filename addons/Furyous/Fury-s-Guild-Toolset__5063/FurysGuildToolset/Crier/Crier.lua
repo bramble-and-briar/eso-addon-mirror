@@ -32,7 +32,7 @@ local GUILD_CHANNELS = {
 
 local defaults = {
     guild = 1,
-    round = nil,           -- message text -> times posted this round of the rotation (kept between sessions)
+    round = nil,           -- your place in the rotation (State, kept between sessions)
     winX = nil,
     winY = nil,
     messages = nil,        -- your editable message list (seeded from Messages.lua)
@@ -130,78 +130,51 @@ local function SendToChat(m)
     return text
 end
 
--- ---------- rotation (rounds, in list order) ----------
--- The rotation works in rounds (1.32.1). In a round every message is posted as often as its
--- weight says (weight 3 = three times a round), in the order of your list, with the turns of a
--- heavier message spread evenly through the round (Sequence, 1.32.2). sv.round keeps, by message
--- text, how often each message was posted this round, so the place carries over between
--- reloads, logins and characters. A new message has not had a turn yet, so it comes up soon.
+-- ---------- rotation (by formula, 2026.12.23.08, Albert) ----------
+-- Every message has a gap: all weights added up / its own weight. It is due again that many posts
+-- after its last one, and the message that is due first is the next one. With weights adding up
+-- to 47, weight 1 comes up every 47 posts and weight 2 about every 23.5.
+--
+-- Before, the rotation worked in rounds and counted turns. A message added late in a round had
+-- missed its turns, and got them all close together. Now there is nothing to catch up on: a new
+-- message comes up once soon, then waits its gap like the others.
+--
+-- sv.round keeps { posts = posts so far, last = { message text -> post number of its last one } },
+-- so the place carries over between reloads, logins and characters. The name is from the rounds:
+-- Account Sync leaves that key alone, because every account has its own place.
 --
 -- A message only counts as posted when it shows up in chat under your name (OnChatMessage).
 -- One that a reminder loaded and you did not send stays next, so it comes back at the next
 -- reminder instead of being skipped. The rotation key and /crier next move on from it.
-local function Round()
-    local sv = GC.sv
-    if not sv.round then
-        sv.round = {}
-        -- Older versions kept a weighted place per message, which cannot be turned into a
-        -- round: start a fresh round from the top of the list.
-        sv.rotation, sv.current, sv.signature = nil, nil, nil
-    end
-    return sv.round
-end
-
-function GC.SyncState()
-    local round = Round()
-    -- Forget messages that are gone or no longer in the rotation.
-    local live = {}
-    for _, m in ipairs(Messages()) do
-        if Weight(m) > 0 and m.text then live[m.text] = true end
-    end
-    for text in pairs(round) do
-        if not live[text] then round[text] = nil end
-    end
-    if GC.offered and not live[GC.offered.text] then GC.offered = nil end
-end
-
-function GC.ResetRotation()
-    GC.sv.round = {}
-    GC.sv.lastPosted = nil
-    GC.offered = nil
-end
-
--- A message's text changed (edited, or a prefix was added): it keeps its place in the round.
-function GC.TextChanged(oldText, newText)
-    local round = Round()
-    if oldText and newText and oldText ~= newText and round[oldText] ~= nil then
-        round[newText] = round[oldText]
-        round[oldText] = nil
-    end
-    if GC.offered and GC.offered.text == oldText then GC.offered.text = newText end
-    if GC.sv.lastPosted == oldText then GC.sv.lastPosted = newText end
-end
-
--- One round, as a list of messages: a message with weight w is in it w times, spread evenly
--- (1.32.2), so its turns are never bunched up. The k-th turn of a message sits at
--- (k + phase) / w of the way through the round. 2026.12.13.23: the phase is the message's
--- place among the messages with the SAME weight, spread over the whole round. Before, it was
--- the place in the full list, so every heavier message had its first turn at the very start
--- of the round and they all came up back to back. Messages with the same weight still follow
--- the order of the list, and weight 1 messages are posted in list order as before.
-local function Sequence()
-    local rotating, count = {}, {}
+local function Rotating()
+    local list, total = {}, 0
     for _, m in ipairs(Messages()) do
         local w = Weight(m)
         if w > 0 and m.text and m.text ~= "" then
-            count[w] = (count[w] or 0) + 1
-            rotating[#rotating + 1] = { m = m, w = w, rank = count[w] }
+            list[#list + 1] = m
+            total = total + w
         end
     end
+    return list, total
+end
+
+-- The starting order: the turns of one trip through the list, spread evenly. The k-th turn of a
+-- message with weight w sits at (k + phase) / w of the way. The phase is the message's place among
+-- the messages with the SAME weight (2026.12.13.23), so heavier messages don't all start at once
+-- and weight 1 messages follow the order of your list.
+local function Sequence(list)
+    local count, rank = {}, {}
+    for i, m in ipairs(list) do
+        local w = Weight(m)
+        count[w] = (count[w] or 0) + 1
+        rank[i] = count[w]
+    end
     local slots = {}
-    for _, r in ipairs(rotating) do
-        local phase = (r.rank - 0.5) / count[r.w]
-        for k = 0, r.w - 1 do
-            slots[#slots + 1] = { m = r.m, at = (k + phase) / r.w, order = #slots }
+    for i, m in ipairs(list) do
+        local w = Weight(m)
+        local phase = (rank[i] - 0.5) / count[w]
+        for k = 0, w - 1 do
+            slots[#slots + 1] = { text = m.text, at = (k + phase) / w, order = #slots }
         end
     end
     table.sort(slots, function(x, y)
@@ -211,33 +184,93 @@ local function Sequence()
     return slots
 end
 
--- The message whose turn it is: the first turn in the round that has not been posted yet.
--- The message posted last is passed over while another one still has a turn left, so nothing
--- is posted twice in a row. Nil when the list has no weighted message.
-local function PickNext()
-    local round = Round()
-    local slots = Sequence()
-    for _ = 1, 2 do
-        local seen, fallback = {}, nil
-        for _, slot in ipairs(slots) do
-            local text = slot.m.text
-            seen[text] = (seen[text] or 0) + 1
-            if seen[text] > (round[text] or 0) then
-                if text ~= GC.sv.lastPosted then return slot.m end
-                fallback = fallback or slot.m
-            end
-        end
-        if fallback then return fallback end
-        -- Everything has had all its turns: the next round starts.
-        for text in pairs(round) do round[text] = nil end
+-- Sets the places from the starting order. done: message text -> turns already posted (the old
+-- rounds, so nobody's rotation starts over with this version); empty for a fresh start.
+local function StartState(done)
+    local list, total = Rotating()
+    local posts = 0
+    for _, m in ipairs(list) do posts = posts + zo_min(done[m.text] or 0, Weight(m)) end
+    local state = { posts = posts, last = {} }
+    local slots, seen, due = Sequence(list), {}, {}
+    for i, slot in ipairs(slots) do
+        local text = slot.text
+        seen[text] = (seen[text] or 0) + 1
+        if not due[text] and seen[text] > (done[text] or 0) then due[text] = i end
     end
-    return nil
+    for i, slot in ipairs(slots) do   -- all turns posted: its first turn of the next trip
+        if not due[slot.text] then due[slot.text] = #slots + i end
+    end
+    for _, m in ipairs(list) do state.last[m.text] = due[m.text] - total / Weight(m) end
+    return state
 end
 
--- Counts a message as posted this round.
+local function State()
+    local sv = GC.sv
+    if not sv.round or type(sv.round.last) ~= "table" then
+        sv.round = StartState(sv.round or {})
+        -- Left over from before the rounds (1.32.1).
+        sv.rotation, sv.current, sv.signature = nil, nil, nil
+    end
+    return sv.round
+end
+
+function GC.SyncState()
+    local state = State()
+    local list, total = Rotating()
+    local live = {}
+    for _, m in ipairs(list) do
+        live[m.text] = true
+        -- New in the rotation: due now, once.
+        if not state.last[m.text] then state.last[m.text] = state.posts - total / Weight(m) end
+    end
+    -- Forget messages that are gone or no longer in the rotation.
+    for text in pairs(state.last) do
+        if not live[text] then state.last[text] = nil end
+    end
+    if GC.offered and not live[GC.offered.text] then GC.offered = nil end
+end
+
+function GC.ResetRotation()
+    GC.sv.round = nil
+    GC.sv.lastPosted = nil
+    GC.offered = nil
+    State()
+end
+
+-- A message's text changed (edited, or a prefix was added): it keeps its place.
+function GC.TextChanged(oldText, newText)
+    local last = State().last
+    if oldText and newText and oldText ~= newText and last[oldText] then
+        last[newText] = last[oldText]
+        last[oldText] = nil
+    end
+    if GC.offered and GC.offered.text == oldText then GC.offered.text = newText end
+    if GC.sv.lastPosted == oldText then GC.sv.lastPosted = newText end
+end
+
+-- The message that is due first (your list's order when two are due together). The message posted
+-- last is passed over while there is another one. Nil when the list has no weighted message.
+-- Call GC.SyncState first: it gives new messages their place.
+local function PickNext()
+    local last = State().last
+    local list, total = Rotating()
+    local best, bestDue, fallback
+    for _, m in ipairs(list) do
+        if m.text == GC.sv.lastPosted then
+            fallback = m
+        else
+            local due = last[m.text] + total / Weight(m)
+            if not best or due < bestDue then best, bestDue = m, due end
+        end
+    end
+    return best or fallback
+end
+
+-- Counts a message as posted.
 local function Commit(text)
-    local round = Round()
-    round[text] = (round[text] or 0) + 1
+    local state = State()
+    state.posts = state.posts + 1
+    state.last[text] = state.posts
     GC.sv.lastPosted = text
     -- Ask the game to write the saved variables soon, so a crash doesn't lose the place.
     GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
@@ -266,7 +299,7 @@ local function OnChatMessage(_, _, _, text, _, fromDisplayName)
             local brace = string.find(head, "{", 1, true)
             if brace then head = string.sub(head, 1, brace - 1) end
             if #head >= MATCH_MIN and StartsWith(text, head) then
-                if (Round()[m.text] or 0) < Weight(m) then Commit(m.text) end
+                Commit(m.text)
                 return
             end
         end

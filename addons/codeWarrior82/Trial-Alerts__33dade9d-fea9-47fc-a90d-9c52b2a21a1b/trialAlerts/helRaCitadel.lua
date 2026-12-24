@@ -148,7 +148,7 @@ end
 --start tracking when entering the zone
 function helRaCitadel.startTracking()
     registerAlerts()
-    trialAlerts.printMessage("Started tracking: Hell ra Citadel, " .. tostring(trialAlerts.zoneDifficulty or "Unknown") .. " difficulty detected")
+    trialAlerts.printMessage("Started tracking: Hell Ra Citadel, " .. tostring(trialAlerts.zoneDifficulty or "Unknown") .. " difficulty detected")
 end
 
 --stop tracking and resets state when leaving the zone
@@ -157,5 +157,5 @@ function helRaCitadel.stopTracking()
     helRaCitadel.resetLocal()
     trialAlerts.resetToken = nil
     trialAlerts.clearAllBox()
-    trialAlerts.printMessage("Stopped tracking: Hell ra Citadel")
+    trialAlerts.printMessage("Stopped tracking: Hell Ra Citadel")
 end

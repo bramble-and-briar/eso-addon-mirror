@@ -1753,6 +1753,9 @@ end
 
 function Session.OpenStatsPanel()
     if not Session.CanViewStats() then return end
+    if not S.statsScene then
+        CreateStatsPanel()
+    end
     if not S.statsScene then return end
     S.scrollOffset = 1
     SCENE_MANAGER:Push(STATS_SCENE_NAME)
@@ -1976,7 +1979,7 @@ function Session.Init()
     RegisterResetDialog()
     CheckTimeoutAndOfflineLimits()
     CreateSessionHUD()
-    CreateStatsPanel()
+    --CreateStatsPanel()                    -- Désactivé pour le moment, on le créer au démarrage
     Session.ApplyHUDVisuals()
     SetupSessionProtocol()
     ScanBackpackTrackedItems()

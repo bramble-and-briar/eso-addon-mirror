@@ -200,7 +200,7 @@ end
 -- is numbered, because you do it in that order; the others are A to Z. A box no group names
 -- (a new module) lands in "More", so nothing can go missing.
 local MAIN_GROUPS = {
-    { name = GetString(SI_FURYSGUILDTOOLSET_SET_UP_FIRST), numbered = true, boxes = { GetString(SI_FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), GetString(SI_FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), GetString(SI_LIBFURY_CHAT_MESSAGES) } },
+    { name = GetString(SI_FURYSGUILDTOOLSET_SET_UP_FIRST), numbered = true, boxes = { GetString(SI_FURYSGUILDTOOLSET_GUILDS_TO_GET_ALERTS_FROM), GetString(SI_FURYSGUILDTOOLSET_FIRST_SCAN_AND_RESCAN), GetString(SI_LIBFURY_CHAT_MESSAGES), GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_BOX) } },
     { name = GetString(SI_LIBFURY_W_BANK), boxes = { GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS), GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS), GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE), GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK), GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_RESTACK), GetString(SI_FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT) } },
     { name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_AND_TRADER), boxes = { GetString(SI_FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), GetString(SI_FURYSGUILDTOOLSET_MEMBERS_AND_INACTIVITY), GetString(SI_FURYSGUILDTOOLSET_TRADER_AND_SALES) } },
     { name = GetString(SI_FURYSGUILDTOOLSET_PAGES_OF_THEIR_OWN), boxes = { GetString(SI_FURYSGUILDTOOLSET_EVENTS_2), "Guild Crier", GetString(SI_FURYSGUILDTOOLSET_GUILD_RULES), GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2), GetString(SI_FURYSGUILDTOOLSET_RECRUITING) } },
@@ -234,6 +234,43 @@ function Settings:Group(top, boxed)
         end
     end
     return out
+end
+
+-- 2026.12.23.03 (Albert): one switch for every notice that can pop up on screen by itself
+-- (LibFury's alert stack). Unticked = that notice only goes to chat. Saved as GT.sv.notesOff[kind];
+-- the kinds are the ones U.Alert and U.OnScreen get. A to Z.
+function Settings:AppendNotes(options)
+    local kinds = {
+        { "auto", GetString(SI_FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS) },
+        { "bank", GetString(SI_FURYSGUILDTOOLSET_BANK_ALERTS) },
+        { "watch", GetString(SI_FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST) },
+        { "space", GetString(SI_FURYSGUILDTOOLSET_BANK_SPACE) },
+        { "crier", GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_CRIER) },
+        { "inactive", GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_INACTIVE) },
+        { "raffle", GetString(SI_FURYSGUILDTOOLSET_RAFFLE_2) },
+        { "returned", GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_RETURNED) },
+        { "bids", GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_BIDS) },
+    }
+    table.sort(kinds, function(a, b) return a[2] < b[2] end)
+    options[#options + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_BOX), tip = GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_DESC) }
+    options[#options + 1] = { type = "description", text = GetString(SI_FURYSGUILDTOOLSET_ONSCREEN_DESC) }
+    for _, entry in ipairs(kinds) do
+        local kind = entry[1]
+        local get, set
+        if kind == "inactive" then
+            -- the same switch as Members and inactivity > On screen
+            local members = GT.modules.members
+            get = function() return members.sv.alertOnScreen ~= false end
+            set = function(value) members.sv.alertOnScreen = value end
+        else
+            get = function() return U.OnScreen(kind) end
+            set = function(value)
+                if GT.sv.notesOff == nil then GT.sv.notesOff = {} end
+                GT.sv.notesOff[kind] = (not value) or nil
+            end
+        end
+        options[#options + 1] = { type = "checkbox", name = entry[2], getFunc = get, setFunc = set, default = true }
+    end
 end
 
 function Settings:Build()
@@ -274,6 +311,7 @@ function Settings:Build()
         func = function() GT:Rescan() end }
     GT:ForEachModule("BuildSettings", options)
     for _, option in ipairs(GT.Theme.ChatOptions()) do options[#options + 1] = option end   -- 2026.12.11: Chat messages box
+    self:AppendNotes(options)   -- 2026.12.23.03: On-screen notes
     for _, option in ipairs(GT.Theme.ThemeOptions()) do options[#options + 1] = option end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
     -- 1.10.0: each guild's rules (limits, mails, auto-demote, inactivity, hoppers, bank space)
     -- moved to their own page.

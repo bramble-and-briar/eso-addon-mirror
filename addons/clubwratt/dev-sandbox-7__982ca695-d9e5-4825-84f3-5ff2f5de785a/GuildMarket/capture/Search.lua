@@ -32,7 +32,8 @@
 --                              where it was a search of one; search: the search's identity (TradingHouse.Search)
 --   "search not read" (search, why)   a page of that search that came was not read, and why: "the page before it
 --                              was still being taken", "another read was being written", "a scan began", "the trader
---                              scans were being forgotten" (facts/Forget: no read opens while it runs). Every page
+--                              scans were being forgotten" (facts/Forget: no read opens while it runs), "its taking
+--                              failed". Every page
 --                              Search takes up ends in one of the two
 --
 -- The step "search: keep the Browse filters": listed before a flow's own search of an item, it keeps the Browse
@@ -74,11 +75,21 @@ local seen = {}
 -- The page being read: one table used again by each.
 local s = {}
 
-local function Done()
+local function Done(_, reason)
   job = nil
+  if reason == "failed" then
+    -- (its work threw: the read it opened is ended, proving nothing, or no other read would open again)
+    if s.phase == "take" and s.beside then
+      Reads.Aside()
+    elseif s.phase == "take" and Reads.Open() == s.guildId and not Flow.Running(Scan.FLOW) then
+      Reads.End(Clock.Seconds(), nil)
+    end
+    Signal.Emit("search not read", s.search, "its taking failed")
+  end
 end
 
 local function Begin()
+  s.phase = "take"
   s.beside = TakeUp.Beside(s.guildId)
   if s.beside then
     s.scope = nil
@@ -88,14 +99,12 @@ local function Begin()
     end
     Reads.Begin(s.guildId, s.guildName, Clock.Seconds(), TraderPage.Me(), s.scope)
   end
-  s.phase = "take"
 end
 
 -- The page's listings taken and the page closed; then the read ended, with the proof where it may prove. A page
 -- read beside a stopped scan's read is taken into it and closed, and the read kept as it was (TakeUp.Take).
 local function Take(deadlineMs)
   local trader = Traders.Number(s.guildId)
-  local _, _, before = Traders.Info(trader)
   if s.beside then
     if not TakeUp.Take(deadlineMs) then
       return false
@@ -105,8 +114,7 @@ local function Take(deadlineMs)
   else
     Reads.Page(s.more)
   end
-  local _, _, after = Traders.Info(trader)
-  s.new = after - before
+  s.new = TraderPage.New()
   local now = Clock.Seconds()
   local same = (TradingHouse.Search()) == s.search and TradingHouse.Open() == s.guildId
   local proof = (s.scope or s.store) and Saved.Whole(not s.more, s.page == 0, s.plain, same) or nil
@@ -117,7 +125,8 @@ local function Take(deadlineMs)
     end
     return false
   end
-  local lowest = s.item and TraderPage.Lowest(s.link)
+  -- (a later page holds the dearer ones: the lowest of it is not the item's here)
+  local lowest = s.item and s.page == 0 and TraderPage.Lowest(s.link)
   if lowest then
     Traders.Sighted(trader, s.item, now, lowest)
     Saved.Flush()
@@ -183,6 +192,13 @@ Signal.On("page came", function(search, page, slots, more)
   end
   TraderPage.Copy()
   job = Work.Add({ name = "search: a page", rank = Work.FRESH, step = Step, done = Done })
+end)
+
+-- He bought a listing of the page while its copy waited to be taken: it is not taken in as standing.
+Signal.On("purchase answered", function(bought, guildId, _, _, _, _, _, id)
+  if bought and job and guildId == s.guildId and id ~= nil then
+    TraderPage.Bought(id)
+  end
 end)
 
 function Search.Item(link)

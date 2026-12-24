@@ -1,0 +1,208 @@
+-- Where the guild traders stand, read from the game's own maps, and which guild holds one: noted when the player
+-- opens it, and when the player only looks at it, from the line the game writes under its name.
+-- Places are parts of 10,000 of the map they are on, so they line up with the map the player knows.
+TradeScout = TradeScout or {}
+local TS = TradeScout
+local Spots = {}
+TS.Spots = Spots
+
+local WALK = "TradeScoutMaps"
+local LAST_MAP, A_TICK, SETTLE = 4000, 4, 1500
+local LOOK, LOOK_TICK, LOOK_FOR = "TradeScoutLook", 200, 6000
+local walk = nil
+local look = nil
+Spots.noted, Spots.blank = 0, 0
+
+local function Name(s) return (string.gsub(TS.Clean(zo_strformat("<<1>>", s)), ":", " ")) end
+local function Part(v) return math.floor(v * 10000 + 0.5) end
+local function Inside(x, y) return x and y and x > 0 and x <= 1 and y > 0 and y <= 1 end
+local function MapOpen() return ZO_WorldMap_IsWorldMapShowing and ZO_WorldMap_IsWorldMapShowing() end
+local function Has(icon, word) return string.find(string.lower(icon or ""), word, 1, true) ~= nil end
+
+---Queue every trader on the map now set. Returns how many it holds.
+function Spots.ReadMap()
+    local kiosks, marks = {}, {}
+    for i = 1, GetNumMapLocations() do
+        local icon, x, y = GetMapLocationIcon(i)
+        if Inside(x, y) and IsMapLocationVisible(i) then
+            for line = 1, GetNumMapLocationTooltipLines(i) do
+                local lineIcon, who = GetMapLocationTooltipLineInfo(i, line)
+                if Has(lineIcon, "guildkiosk") and IsMapLocationTooltipLineVisible(i, line) then
+                    kiosks[#kiosks + 1] = string.format("%s:%d:%d", Name(who), Part(x), Part(y))
+                end
+            end
+            if Has(icon, "_bank") then marks[#marks + 1] = string.format("bank:%s:%d:%d", Name(GetMapLocationTooltipHeader(i)), Part(x), Part(y)) end
+        end
+    end
+    if #kiosks == 0 then return 0 end
+    for i = 1, GetNumFastTravelNodes() do
+        local _, name, x, y, _, _, kind, shown = GetFastTravelNodeInfo(i)
+        if shown and kind == POI_TYPE_WAYSHRINE and Inside(x, y) then marks[#marks + 1] = string.format("way:%s:%d:%d", Name(name), Part(x), Part(y)) end
+    end
+    local id = GetCurrentMapId()
+    local name, kind, content, zoneIndex = GetMapInfoById(id)
+    local zone = zoneIndex and GetZoneNameById(GetZoneId(zoneIndex)) or ""
+    local ox, oy, w, h = GetUniversallyNormalizedMapInfo(id)
+    local function Far(v) return math.floor((v or 0) * 10000000 + 0.5) end
+    local letter = content == MAP_CONTENT_DUNGEON and "D" or kind == MAPTYPE_ZONE and "Z" or "S"
+    local line = table.concat({ "K", GetTimeStamp(), Name(zone), id, Name(name), letter,
+        string.format("%d:%d:%d:%d", Far(ox), Far(oy), Far(w), Far(h)), table.concat(kiosks, ";") }, "|") .. "|"
+    -- landmarks only help to find the way, so they give way when the line is full
+    local room = TS.MAX_LINE - #line
+    for i = 1, #marks do
+        if room < #marks[i] + 1 then break end
+        room = room - #marks[i] - 1
+        line = line .. (i > 1 and ";" or "") .. marks[i]
+    end
+    TS.Queue(line)
+    TS.sv.maps[tostring(id)] = true
+    return #kiosks
+end
+
+local function ToPlayer()
+    if MapOpen() then return DoesCurrentMapMatchMapForPlayerLocation() end
+    return DoesCurrentMapMatchMapForPlayerLocation() or SetMapToPlayerLocation() ~= SET_MAP_RESULT_FAILED
+end
+
+---The end of the week's hire, or 0 when the game does not say.
+function Spots.HireEnds(now)
+    local ends = 0
+    for _, t in ipairs({ GetGuildKioskCycleTimes() }) do
+        if t > now and (ends == 0 or t < ends) then ends = t end
+    end
+    return ends
+end
+
+---Note who holds a trader: once a day for each trader and guild. Returns true when it was new.
+---afar: only looked at, so the player's own place says nothing about the trader's. Opening it later that day still adds the place.
+local function Note(npc, guild, afar)
+    if npc == "" or guild == "" then return end
+    local now = GetTimeStamp()
+    local today, key = math.floor(now / 86400), npc .. "/" .. guild
+    if TS.sv.spots[key] == today then return end
+    if afar then
+        key = "~" .. key
+        if TS.sv.spots[key] == today then return end
+    end
+    local id, map, x, y = 0, "", 0, 0
+    if ToPlayer() then
+        id, map = GetCurrentMapId(), Name(GetMapName())
+        local px, py, _, _, symbolic = GetMapPlayerPosition("player")
+        if not afar and Inside(px, py) and not symbolic then x, y = Part(px), Part(py) end
+        if not TS.sv.maps[tostring(id)] then Spots.ReadMap() end
+    end
+    TS.Queue(table.concat({ "P", now, guild, Name(GetUnitZone("player")), npc, id, map, x, y, Spots.HireEnds(now) }, "|"))
+    for old, day in pairs(TS.sv.spots) do
+        if day ~= today then TS.sv.spots[old] = nil end
+    end
+    TS.sv.spots[key] = today
+    Spots.noted = Spots.noted + 1
+    return true
+end
+
+---The guild in the line under a trader's name, "Guild Trader (Name)", or nil while the game has not filled it in.
+function Spots.Holder(caption)
+    local guild = string.match(caption or "", "%((.+)%)%s*$")
+    guild = guild and TS.Clean(guild) or ""
+    if string.find(guild, "%S") then return guild end
+end
+
+local function EndLook()
+    EVENT_MANAGER:UnregisterForUpdate(LOOK)
+    look = nil
+end
+
+---The game asks its server for the name the first time a trader is looked at, so it can come a moment late.
+local function LookOn()
+    if not IsUnitGuildKiosk("reticleover") or Name(GetUnitName("reticleover")) ~= look.npc then return EndLook() end
+    local caption = GetUnitCaption("reticleover")
+    local guild = Spots.Holder(caption)
+    if guild then
+        local npc = look.npc
+        EndLook()
+        Spots.blank = 0
+        if Note(npc, guild, true) and not walk and not TS.Scan.Running() then TS.Show("Noted: " .. npc .. " is held by " .. guild, 4) end
+    elseif GetGameTimeMilliseconds() - look.at >= LOOK_FOR then
+        local npc = look.npc
+        EndLook()
+        -- a trader nobody hired has no name either, so one blank says nothing; several in a row with none read may be a fault
+        Spots.blank = Spots.blank + 1
+        if Spots.blank == 4 and Spots.noted == 0 then
+            TS.Show("Trade Scout can't read the guild by looking. A photo of this helps: " .. npc .. " / " .. tostring(caption) .. " / " .. tostring(GetUnitGuildKioskOwner("reticleover")), 20)
+        end
+    end
+end
+
+local function LookAt()
+    if look then EndLook() end
+    if walk or not IsUnitGuildKiosk("reticleover") then return end
+    look = { npc = Name(GetUnitName("reticleover")), at = GetGameTimeMilliseconds() }
+    EVENT_MANAGER:RegisterForUpdate(LOOK, LOOK_TICK, TS.Guard(function()
+        local ok, err = pcall(LookOn)
+        if not ok then
+            EndLook()
+            error(err, 0)
+        end
+    end))
+end
+
+local function EndWalk(text)
+    EVENT_MANAGER:UnregisterForUpdate(WALK)
+    walk = nil
+    if not MapOpen() then SetMapToPlayerLocation() end
+    TS.Show(text, 12)
+    TS.Say(text)
+end
+
+local function Step()
+    if MapOpen() or GetInteractionType() ~= INTERACTION_NONE then
+        return EndWalk("Stopped reading maps. Type /scout maps again when you are standing still.")
+    end
+    local done = 0
+    while done < A_TICK do
+        walk.at = walk.at + 1
+        if walk.at > LAST_MAP then
+            return EndWalk(string.format("Found %d traders on %d maps. They go to the app with the next send, or now with /scout send.", walk.traders, walk.maps))
+        end
+        local name, kind = GetMapInfoById(walk.at)
+        if name and name ~= "" and (kind == MAPTYPE_SUBZONE or kind == MAPTYPE_ZONE) then
+            done = done + 1
+            if SetMapToMapId(walk.at) ~= SET_MAP_RESULT_FAILED then
+                local n = Spots.ReadMap()
+                if n > 0 then walk.maps, walk.traders = walk.maps + 1, walk.traders + n end
+            end
+        end
+    end
+    if walk.at - walk.told >= 200 then
+        walk.told = walk.at
+        TS.Show(string.format("Reading the game's maps, %d%%. Stand still for a moment.", math.floor(walk.at / LAST_MAP * 100)))
+    end
+end
+
+---Go through every city and zone map once, a few at a time.
+function Spots.All()
+    if walk then return end
+    if MapOpen() or GetInteractionType() ~= INTERACTION_NONE then return TS.Say("Close the map and leave the trader first.") end
+    walk = { at = 0, told = 0, maps = 0, traders = 0 }
+    TS.Show("Reading the game's maps. Stand still for a moment.")
+    EVENT_MANAGER:RegisterForUpdate(WALK, 50, TS.Guard(function()
+        local ok, err = pcall(Step)
+        if not ok then
+            EVENT_MANAGER:UnregisterForUpdate(WALK)
+            walk = nil
+            error(err, 0)
+        end
+    end))
+end
+
+function Spots.Register()
+    EVENT_MANAGER:RegisterForEvent(TS.name .. "Spot", EVENT_OPEN_TRADING_HOUSE, TS.Guard(function()
+        -- a guild's own store at a bank is no trader
+        if not IsUnitGuildKiosk("interact") then return end
+        local npc = Name(GetUnitName("interact"))
+        zo_callLater(TS.Guard(function()
+            if GetInteractionType() == INTERACTION_TRADINGHOUSE then Note(npc, TS.Scan.Trader()) end
+        end), SETTLE)
+    end))
+    EVENT_MANAGER:RegisterForEvent(TS.name .. "Look", EVENT_RETICLE_TARGET_CHANGED, TS.Guard(LookAt))
+end

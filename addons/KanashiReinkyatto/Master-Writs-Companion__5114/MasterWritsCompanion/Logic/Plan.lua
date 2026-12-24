@@ -420,16 +420,7 @@ local function FillGear(group, gearIndex)
   group.ready = math.min(group.selectedCount, group.have)
   group.crafts = 0
   group.produce, group.slots = remaining, remaining
-  if MasterWritsCompanion.Gear.IsStyleKnown(writ.fields[6], writ.fields[1]) == false then
-    group.problem = L.PROBLEM_STYLE_UNKNOWN
-  end
-  local traitKnown, traitCount = MasterWritsCompanion.Gear.TraitResearch(writ.fields)
-  local setNeeds = MasterWritsCompanion.Gear.SetTraitsRequired(writ.fields[4])
-  if traitKnown == false then
-    group.problem = group.problem or L.PROBLEM_TRAIT_UNKNOWN
-  elseif traitCount and setNeeds and traitCount < setNeeds then
-    group.problem = group.problem or string.format(L.PROBLEM_SET_TRAITS, setNeeds, traitCount)
-  end
+  group.problem = MasterWritsCompanion.Plan.WritProblem(writ)
   group.improvementNotMaxed = group.quality == 5 and not MasterWritsCompanion.Gear.IsImprovementMaxed(group.type) or nil
 end
 
@@ -509,6 +500,30 @@ local function RecipeView(perCraft, perWrit, yield, byPrice)
   return view
 end
 
+-- Why this character can't craft a writ (shown in the list and in the writ's tooltip), or nil. Food: see Recipes.Of.
+function MasterWritsCompanion.Plan.WritProblem(writ)
+  local fields = writ.fields
+  if writ.foodItemId then return nil end
+  if writ.type == "alchemy" then
+    local key = MasterWritsCompanion.Alchemy.EffectKeyOf(writ)
+    if #MasterWritsCompanion.Alchemy.UsableCombos(key) > 0 then return nil end
+    return #MasterWritsCompanion.Alchemy.Combos(key) > 0 and L.PROBLEM_THREE_REAGENTS or L.PROBLEM_NO_COMBINATION
+  elseif writ.type == "enchanting" then
+    local spec, problem = MasterWritsCompanion.Enchanting.Recipe(writ)
+    if not spec then return problem end
+    if MasterWritsCompanion.Enchanting.NeedsGoldAspect(spec.quality) and not MasterWritsCompanion.Enchanting.CanUseGoldAspect() then
+      return L.PROBLEM_GOLD_GLYPH
+    end
+    return nil
+  end
+  if MasterWritsCompanion.Gear.IsStyleKnown(fields[6], fields[1]) == false then return L.PROBLEM_STYLE_UNKNOWN end
+  local traitKnown, traitCount = MasterWritsCompanion.Gear.TraitResearch(fields)
+  local setNeeds = MasterWritsCompanion.Gear.SetTraitsRequired(fields[4])
+  if traitKnown == false then return L.PROBLEM_TRAIT_UNKNOWN end
+  if traitCount and setNeeds and traitCount < setNeeds then return string.format(L.PROBLEM_SET_TRAITS, setNeeds, traitCount) end
+  return nil
+end
+
 -- What a writ takes (RecipeView), nil when unknown. For alchemy the cheapest reagents, and a second recipe when
 -- those are missing or kept: the cheapest the player can make now.
 function MasterWritsCompanion.Plan.WritRecipe(writ)
@@ -545,6 +560,15 @@ function MasterWritsCompanion.Plan.WritRecipe(writ)
     table.insert(perItem, { link = Link(material.itemId), quantity = material.quantity })
   end
   return #perItem > 0 and RecipeView(perItem, 1, 1) or nil
+end
+
+-- The same, food included: its recipe not learned.
+function MasterWritsCompanion.Plan.CraftProblem(writ)
+  if writ.foodItemId then
+    local recipe = MasterWritsCompanion.Recipes.Of(writ.foodItemId)
+    return not (recipe and recipe.known) and L.PROBLEM_RECIPE_UNKNOWN or nil
+  end
+  return MasterWritsCompanion.Plan.WritProblem(writ)
 end
 
 -- A group with nothing left to do (history only): row display and item key only, nothing computed.
@@ -954,16 +978,19 @@ local function BuildPart(craftWrits)
     -- Stats: market value of everything the queued writs take, and of the part already in finished items.
     -- And one writ's materials, for gold per voucher (nil without prices or materials).
     group.materialCost, group.readyMaterialCost = 0, 0
-    local perWrit, priced = 0, false
+    local perWrit, priced, unpriced = 0, false, false
     for _, ingredient in ipairs(group.ingredients) do
       local price = PriceOf(ingredient.link)
       priced = priced or price ~= nil
+      unpriced = unpriced or price == nil
       price = price or 0
       group.materialCost = group.materialCost + (ingredient.total or 0) * price
       group.readyMaterialCost = group.readyMaterialCost + (ingredient.used or 0) * price
       perWrit = perWrit + (ingredient.perWrit or 0) * price
     end
     group.costPerWrit = priced and perWrit or nil
+    -- Only "at least": some material has no price.
+    group.costPartial = priced and unpriced
   end
   MarkShort(groups)
   return groups

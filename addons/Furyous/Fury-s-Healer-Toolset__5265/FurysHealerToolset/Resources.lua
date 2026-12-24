@@ -48,6 +48,11 @@ local function OthersForce()
 end
 
 local function Update()
+    -- 2026.12.23.02 (full review C2): a box that cannot show does no reading and no drawing.
+    if not HT.SV().moving and not HT.WhenOk("res") then
+        b.Show(false)
+        return
+    end
     local T = HT.Theme
     local now = GetFrameTimeMilliseconds()
     local ult = GetUnitPower("player", POWERTYPE_ULTIMATE)

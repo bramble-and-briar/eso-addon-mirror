@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.21.12"
+CC.version = "2026.12.23.03"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -498,9 +498,17 @@ local function Slash(text)
         CC.Demo()
     elseif word == "help" then
         Chat(HELP)
+        Chat(GetString(SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD))
         CC.Theme.SlashHelp("/fury", "move", "help")
     elseif CC.Theme.SlashWord(word) then
         -- 2026.12.21.06 (one-product review, B2): the same words after every Fury command (LibFury): move, config
+    elseif word ~= "" then
+        -- 2026.12.23.02: part of an addon's name opens that addon, as /fury does without the
+        -- Command Center (LibFury). An unknown word says so; it used to open or close this window.
+        for _, entry in ipairs(LibFury:Installed()) do
+            if zo_plainstrfind(zo_strlower(entry.chat), word) then entry.open() return end
+        end
+        Chat(string.format(GetString(SI_LIBFURY_FURY_NO_MATCH), word))
     else
         CC.ToggleView()
     end

@@ -38,7 +38,7 @@ local STR = {
 
 local AeternalGroupTools = {
     name = ADDON_NAME,
-    version = "2.0.6",
+    version = "2.1.2",
     mainInterval = 250,         -- Suivi rez / mort / zone : 4 Hz (zone vérifiée à 0.5 Hz)
     pulseInterval = 50,         -- Pulsation fluide des alertes critiques : 20 Hz (uniquement si active)
     loop3DInterval = 16,        -- Mise à jour fluide des éléments 3D (~60 Hz)
@@ -3080,6 +3080,9 @@ RefreshGroupRoster = function()
         if AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupRosterUpdated then
             AeternalGroupTools.Session.OnGroupRosterUpdated()
         end
+        if AeternalGroupTools.Inspect and AeternalGroupTools.Inspect.OnGroupRosterUpdated then
+            AeternalGroupTools.Inspect.OnGroupRosterUpdated()
+        end
         return
     end
 
@@ -3184,6 +3187,9 @@ RefreshGroupRoster = function()
     if AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupRosterUpdated then
         AeternalGroupTools.Session.OnGroupRosterUpdated()
     end
+    if AeternalGroupTools.Inspect and AeternalGroupTools.Inspect.OnGroupRosterUpdated then
+        AeternalGroupTools.Inspect.OnGroupRosterUpdated()
+    end
 end
 
 -- ============================================================================
@@ -3250,8 +3256,8 @@ function Events.SetupActiveBarProtocol()
 
     handler:SetDisplayName("Aeternal Group Tools")
     handler:SetDescription(T(
-        "Shares active weapon bar state and outing stats (kills, soul gems, ballistas).",
-        "Partage la barre d'arme active et les stats de sortie (kills, pierres d'âme, balistes)."
+        "Shares active weapon bar, outing stats, and build inspection for Aeternal Leads.",
+        "Partage la barre active, les stats de sortie et l'inspection de build pour les Leads Æternal."
     ))
 
     local okProto, proto = pcall(function()
@@ -3938,6 +3944,9 @@ end
 function Events.OnCombatStateChanged(_, inCombat)
     AeternalGroupTools.inCombat = (inCombat == true)
     RefreshCombatIndicator()
+    if AeternalGroupTools.Inspect and AeternalGroupTools.Inspect.OnCombatStateChanged then
+        AeternalGroupTools.Inspect.OnCombatStateChanged(AeternalGroupTools.inCombat)
+    end
 end
 
 function Events.OnUnitDeathStateChanged(_, unitTag, isDead)
@@ -5198,6 +5207,14 @@ function UI.BuildSettingsMenu()
         },
     }
 
+    -- Submenu Inspecteur de build (uniquement pour les Lead / CoLead d'Æternal, juste au-dessus du suivi de sortie)
+    if AeternalGroupTools.Inspect and AeternalGroupTools.Inspect.BuildLAMSubmenu then
+        local inspectSub = AeternalGroupTools.Inspect.BuildLAMSubmenu()
+        if inspectSub then
+            options[#options + 1] = inspectSub
+        end
+    end
+
     -- Submenu du suivi de sortie placé tout en bas du menu LAM2
     if AeternalGroupTools.Session and AeternalGroupTools.Session.BuildLAMSubmenu then
         options[#options + 1] = AeternalGroupTools.Session.BuildLAMSubmenu()
@@ -5271,7 +5288,7 @@ function Events.OnAddOnLoaded(_, addonName)
         end
     end
 
-    -- Partage des utilitaires communs avec le module Session
+    -- Partage des utilitaires communs avec les modules Session & Inspect
     AeternalGroupTools.Shared = {
         T = T,
         CFG = CFG,
@@ -5286,6 +5303,9 @@ function Events.OnAddOnLoaded(_, addonName)
     Events.SetupActiveBarProtocol()
     if AeternalGroupTools.Session and AeternalGroupTools.Session.Init then
         AeternalGroupTools.Session.Init()
+    end
+    if AeternalGroupTools.Inspect and AeternalGroupTools.Inspect.Init then
+        AeternalGroupTools.Inspect.Init()
     end
 
     Camp.Setup()

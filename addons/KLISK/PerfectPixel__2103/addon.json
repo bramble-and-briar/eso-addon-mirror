@@ -78,7 +78,7 @@
     "PerfectPixel"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2103/",
-  "fingerprint": "b852a492f3cf754be1bc0a1728079bec1520cfc3364a9f7cf9c35670b7ff694f",
+  "fingerprint": "9364c2ea8205626f803d20022443bfdf0db57cb410fc716cbd2ccd1948d96924",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw8425.png",
     "https://cdn-eso.mmoui.com/preview/pvw8427.png",
@@ -95,11 +95,11 @@
   "source_id": "2103",
   "source_url": "https://www.esoui.com/downloads/info2103-PerfectPixel.html",
   "stats": {
-    "downloads": 1498523,
+    "downloads": 1501093,
     "favorites": 470,
-    "monthly_downloads": 13528
+    "monthly_downloads": 15928
   },
   "title": "PerfectPixel",
-  "updated_at": 1797980349000,
-  "version": "0.13.46"
+  "updated_at": 1798065131000,
+  "version": "0.13.47"
 }

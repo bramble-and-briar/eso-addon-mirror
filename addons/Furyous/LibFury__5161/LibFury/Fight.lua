@@ -1,41 +1,7 @@
--- LibFury - shared fight reader (2026.12.21.01; more feeds 2026.12.21.06)
--- Fury's toolsets ask the game for the same fight facts. This reader asks once and hands the
--- answer to every addon that wants it, so two toolsets turned on cost about the same as one.
--- It only listens while some addon is subscribed to a feed: when every feature that needs a feed
--- is off, the game event is unregistered and nothing runs.
---
---   LibFury.Fight.On(owner, feed, fn)    subscribe; fn gets the game event's own arguments
---   LibFury.Fight.Off(owner, feed)       unsubscribe (the last one out unregisters the event)
---   LibFury.Fight.Buffs(tag)             the unit's buffs and debuffs, read at most once per
---                                        100 ms for all addons together (see READ_MS)
---   LibFury.Fight.InFight()              true from your first combat until 3 s out of combat
---
--- Feeds (a feed's arguments are the game event's, after the event code):
---   combat        EVENT_PLAYER_COMBAT_STATE (inCombat)
---   fight         Fury's fight bounds: fn("start", startMs) and fn("end", startMs, endMs); the end
---                 comes 3 s after you leave combat (endMs is when you left). A reader that subscribes
---                 while a fight is running gets its "start" right away (2026.12.21.07)
---   slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot)
---   death         EVENT_UNIT_DEATH_STATE_CHANGED (unitTag, isDead)
---   bars          EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED
---   worn          EVENT_INVENTORY_SINGLE_SLOT_UPDATE, worn gear only
---   playerHeal    EVENT_COMBAT_EVENT: your heals (heal, critical heal, heal over time ticks)
---   playerHit     EVENT_COMBAT_EVENT: every result you are the source of
---   castBegin     EVENT_COMBAT_EVENT: ACTION_RESULT_BEGIN (anyone starting a cast)
---   playerEffect  EVENT_EFFECT_CHANGED on you
---   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
---   ultimate      EVENT_POWER_UPDATE: your ultimate
---   stamina       EVENT_POWER_UPDATE: your stamina          (2026.12.21.06, with all below)
---   magicka       EVENT_POWER_UPDATE: your magicka
---   stunned       EVENT_PLAYER_STUNNED_STATE_CHANGED (stunned)
---   reticle       EVENT_RETICLE_TARGET_CHANGED
---   hitOnPlayer   EVENT_COMBAT_EVENT: what lands on you: damage (normal, critical, blocked, over
---                 time, shielded) and heals (normal, critical, over time)
---   playerDamage  EVENT_COMBAT_EVENT: the damage you deal (normal, critical, blocked, over time,
---                 shielded)
---   petDamage     EVENT_COMBAT_EVENT: the same, dealt by your pets
---
--- Rule for this file: only add. Feeds and fields that an addon uses are never changed or removed.
+-- LibFury - shared fight reader (more feeds). Fury's toolsets ask the game for the same fight facts.
+-- This reader asks once and hands the answer to every addon that wants it, so two toolsets turned on
+-- cost about the same as one. It only listens while some addon is subscribed to a feed: when every
+-- feature that needs a feed is off, the game event is unregistered and nothing runs.
 
 local LF = LibFury
 local FR = {}
@@ -67,8 +33,10 @@ local function PerResult(unitFilter, unitType, ...)
 end
 
 local FEEDS = {
-    stamina = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_STAMINA } } },
-    magicka = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_MAGICKA } } },
+    stamina = { event = EVENT_POWER_UPDATE,
+        filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_STAMINA } } },
+    magicka = { event = EVENT_POWER_UPDATE,
+        filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_MAGICKA } } },
     stunned = { event = EVENT_PLAYER_STUNNED_STATE_CHANGED },
     reticle = { event = EVENT_RETICLE_TARGET_CHANGED },
     hitOnPlayer = { event = EVENT_COMBAT_EVENT,
@@ -92,7 +60,8 @@ local FEEDS = {
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
     playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
     groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
-    ultimate = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE } } },
+    ultimate = { event = EVENT_POWER_UPDATE,
+        filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE } } },
 }
 
 local subs = {}       -- feed -> { owner -> fn }
@@ -102,18 +71,11 @@ local live = {}       -- feed -> true while its game event is registered
 local function Dispatch(feed, ...)
     local list = order[feed]
     local fns = subs[feed]
-    local n = #list
-    if n == 1 then
-        local fn = fns[list[1]]
-        if fn then fn(...) end
-        return
-    end
-    -- Walk a copy: a reader may unsubscribe inside its own callback, which shifts the live list
-    -- and would make the next reader miss this event.
-    local snap = {}
-    for i = 1, n do snap[i] = list[i] end
-    for i = 1, n do
-        local fn = fns[snap[i]]
+    -- A reader may unsubscribe (or subscribe) inside its own callback. FR.On and FR.Off now put a NEW
+    -- list in order[feed] instead of changing this one, so the list fetched above never shifts under
+    -- the loop and no copy is needed per event.
+    for i = 1, #list do
+        local fn = fns[list[i]]
         if fn then fn(...) end
     end
 end
@@ -136,9 +98,7 @@ local function Unregister(feed)
     live[feed] = nil
 end
 
-------------------------------------------------------------------------------
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat.
-------------------------------------------------------------------------------
 local fightStart, outToken = nil, 0
 
 function FR.InFight() return fightStart ~= nil end
@@ -162,16 +122,20 @@ local function OnCombat(inCombat)
     end, OUT_GRACE)
 end
 
-------------------------------------------------------------------------------
 -- Subscribe and unsubscribe
-------------------------------------------------------------------------------
 function FR.On(owner, feed, fn)
     if feed ~= "fight" and not FEEDS[feed] then return false end
     if type(fn) ~= "function" then return false end
     subs[feed] = subs[feed] or {}
     order[feed] = order[feed] or {}
     local new = not subs[feed][owner]
-    if new then table.insert(order[feed], owner) end
+    if new then
+        -- a new list, never a change to the one a running Dispatch walks (see Dispatch)
+        local old, list = order[feed], {}
+        for i = 1, #old do list[i] = old[i] end
+        list[#list + 1] = owner
+        order[feed] = list
+    end
     subs[feed][owner] = fn
     if feed == "fight" then
         FR.On(NAME, "combat", OnCombat)
@@ -179,8 +143,8 @@ function FR.On(owner, feed, fn)
         if not fightStart and IsUnitInCombat("player") then
             OnCombat(true)
         elseif new and fightStart then
-            -- 2026.12.21.07: a fight another reader already started: this reader gets its "start"
-            -- now, with the fight's own start time (it missed the first one)
+            -- A fight another reader already started: this reader gets its "start" now, with the
+            -- fight's own start time (it missed the first one)
             fn("start", fightStart)
         end
     elseif not live[feed] then
@@ -193,10 +157,11 @@ function FR.Off(owner, feed)
     local fns = subs[feed]
     if not fns or not fns[owner] then return end
     fns[owner] = nil
-    local list = order[feed]
-    for i = #list, 1, -1 do
-        if list[i] == owner then table.remove(list, i) end
+    local old, list = order[feed], {}
+    for i = 1, #old do
+        if old[i] ~= owner then list[#list + 1] = old[i] end
     end
+    order[feed] = list
     if #list > 0 then return end
     if feed == "fight" then
         FR.Off(NAME, "combat")
@@ -207,13 +172,7 @@ function FR.Off(owner, feed)
     end
 end
 
-------------------------------------------------------------------------------
 -- Buffs(tag): one read of a unit's effects shared by every addon in the same 100 ms.
--- Each entry: name (as the game shows it), raw (the game's own string), started, ending (seconds,
--- GetGameTimeSeconds clock), slot, stacks, icon, buffType, effectType, abilityType, statusType,
--- id (ability id), canClickOff, byMe (you cast it). The tables are reused on the next read:
--- read what you need now, don't keep them.
-------------------------------------------------------------------------------
 local cache = {}      -- tag -> { at = ms, list = {...} }
 local names = {}      -- raw name -> formatted name
 

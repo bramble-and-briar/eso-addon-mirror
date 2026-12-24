@@ -4,8 +4,8 @@
 ## Title: Add-on, Add-off
 ## Author: -Chin
 ## Description: Switches add-ons for World, PvE and PvP.
-## Version: 0.1.37
-## AddOnVersion: 37
+## Version: 0.1.38
+## AddOnVersion: 38
 ## APIVersion: 101050
 ## DependsOn: LibHarvensAddonSettings
 ## OptionalDependsOn: LibNotification

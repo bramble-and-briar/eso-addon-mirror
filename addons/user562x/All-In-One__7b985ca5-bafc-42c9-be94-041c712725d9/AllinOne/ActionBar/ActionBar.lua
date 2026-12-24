@@ -75,7 +75,8 @@ local SLOT_EVENTS = {
     EVENT_COLLECTIBLE_UPDATED,
 }
 
-local function OnEffect(_, changeType, _, _, _, started, ending, _, icon, _, effectType, _, _, _, _, abilityId)
+local function OnEffect(_, changeType, _, _, _, started, ending, stackCount, icon, _, effectType, _, _, _, _, abilityId)
+    AB:OnStacksChanged(changeType, stackCount, abilityId)
     AB:OnEffectChanged(changeType, started, ending, icon, effectType, abilityId)
 end
 

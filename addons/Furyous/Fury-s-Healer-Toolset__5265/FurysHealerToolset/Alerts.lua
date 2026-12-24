@@ -173,7 +173,7 @@ local function Collect(now, inCombat)
             end
         end
     end
-    if sv.alertDry and inCombat then
+    if sv.alertDry and inCombat and not IsUnitDead("player") then   -- 2026.12.23.04: dead is not dry
         for _, p in ipairs({ { POWERTYPE_MAGICKA, SI_FURYSHEALERTOOLSET_MAGICKA_AT }, { POWERTYPE_STAMINA, SI_FURYSHEALERTOOLSET_STAMINA_AT } }) do
             local cur, max = GetUnitPower("player", p[1])
             if max > 0 and cur * 100 / max < sv.dryPct then

@@ -1,0 +1,14 @@
+## Title: Heartbeat Compass
+## Author: HeartbeatCompass
+## Version: 0.2.0
+## AddOnVersion: 200
+## APIVersion: 101051 101052
+## Description: The compass beats like a heart, faster and faster, as you get closer to a member of your group.
+## SavedVariables: HeartbeatCompassSavedVars
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Beat.lua
+Sense.lua
+Draw.lua
+Main.lua

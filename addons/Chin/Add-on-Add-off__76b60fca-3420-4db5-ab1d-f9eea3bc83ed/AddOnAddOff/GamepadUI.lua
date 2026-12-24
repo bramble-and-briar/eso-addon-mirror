@@ -482,8 +482,8 @@ function U.Init()
         U.panel = lib:AddAddon("Add-on, Add-off", { allowDefaults = false })
         U.panel:AddSetting({ type = lib.ST_BUTTON, label = "Profiles", buttonText = "Open", clickHandler = U.Open,
             tooltip = "Choose the add-ons for each activity." })
-        U.panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Automatic", default = true,
-            tooltip = "Switches add-ons on arrival. Loading takes longer: it reloads the UI.",
+        U.panel:AddSetting({ type = lib.ST_CHECKBOX, label = "Automatic", default = false,
+            tooltip = "Makes loading screens longer. Switches add-ons when you arrive.",
             getFunction = function() return A.store:Config().automatic end,
             setFunction = function(value)
                 A.store:Config().automatic = value

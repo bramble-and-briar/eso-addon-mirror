@@ -40,17 +40,17 @@ local function notifyExecute()
     trialAlerts.notify("Knockdown soon, Execute Boss", nil)
 end
 
---threshold notifications for each boss and difficulty, local because of running once at runtime TODO
+--threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
     ["The Mage"] = {
         normal = {
-            [19] = notifyExecute,
+            [17] = notifyExecute,
         },
         veteran = {
-            [19] = notifyExecute,
+            [17] = notifyExecute,
         },
         hardMode = {
-            [19] = notifyExecute,
+            [17] = notifyExecute,
         },
     },
 }

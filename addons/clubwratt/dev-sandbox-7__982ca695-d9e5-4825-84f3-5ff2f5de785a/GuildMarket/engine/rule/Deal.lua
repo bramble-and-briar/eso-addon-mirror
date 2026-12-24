@@ -193,7 +193,8 @@ local function Judged(In, Out)
   Out.frame = framed and 1 or 0
   Out.scalp = Scalp(In, Out)
   local put = In.listingEnds[rep] - Evidence.LISTING_S
-  Out.age, Out.seenAt = In.now - put, put + In.listingAge[rep]
+  local age = In.listingAge[rep]
+  Out.age, Out.seenAt = In.now - put, put + (age > 0 and age or 0)
   Out.sortSales = Deal.Rank(Out.tier, deal == 1 and percent or 0)
 end
 

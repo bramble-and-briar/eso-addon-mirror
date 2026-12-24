@@ -1,0 +1,163 @@
+<GuiXml>
+    <Controls>
+        <Label name="AntiquityCuratorRowLabel" font="ZoFontGame" verticalAlignment="CENTER" wrapMode="ELLIPSIS" virtual="true" />
+
+        <!-- One lead. Column widths must match the headers below. -->
+        <Control name="AntiquityCuratorRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="34" />
+            <OnMouseEnter>AntiquityCurator.UI.Row_OnMouseEnter(self)</OnMouseEnter>
+            <OnMouseExit>AntiquityCurator.UI.Row_OnMouseExit(self)</OnMouseExit>
+            <OnMouseUp>AntiquityCurator.UI.Row_OnMouseUp(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)BG" inherits="ZO_ThinListBgStrip" />
+
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="28" y="28" />
+                    <Anchor point="LEFT" offsetX="6" />
+                </Texture>
+                <Label name="$(parent)Name" inherits="AntiquityCuratorRowLabel">
+                    <Dimensions x="262" y="34" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Zone" inherits="AntiquityCuratorRowLabel">
+                    <Dimensions x="150" y="34" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Expires" inherits="AntiquityCuratorRowLabel">
+                    <Dimensions x="90" y="34" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Zone" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Reward" inherits="AntiquityCuratorRowLabel">
+                    <Dimensions x="236" y="34" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Expires" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Done" inherits="AntiquityCuratorRowLabel" horizontalAlignment="RIGHT">
+                    <Dimensions x="56" y="34" />
+                    <Anchor point="LEFT" relativeTo="$(parent)Reward" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!--
+            The list and everything around it: filter, search, sortable headers,
+            rows, summary. Used twice, by the floating window and by the Journal
+            tab, each with its own copy. About 900 wide; the columns need 868,
+            which leaves room for the scroll bar and a margin on the right.
+        -->
+        <Control name="AntiquityCuratorContents" virtual="true">
+            <Controls>
+                <Control name="$(parent)Filter" inherits="ZO_ComboBox">
+                    <Dimensions x="220" />
+                    <Anchor point="TOPLEFT" />
+                </Control>
+
+                <!-- Hidden without LibAddonMenu, which draws the settings panel. -->
+                <Button name="$(parent)Settings" mouseOverBlendMode="ADD" inherits="ZO_ButtonBehaviorClickSound">
+                    <Dimensions x="32" y="32" />
+                    <Anchor point="TOPRIGHT" offsetY="-2" />
+                    <Textures normal="EsoUI/Art/ChatWindow/chat_options_up.dds" pressed="EsoUI/Art/ChatWindow/chat_options_down.dds" mouseOver="EsoUI/Art/ChatWindow/chat_options_over.dds" />
+                    <OnInitialized>self:SetHidden(LibAddonMenu2 == nil)</OnInitialized>
+                    <OnClicked>AntiquityCurator.UI.OpenSettings()</OnClicked>
+                    <OnMouseEnter>AntiquityCurator.UI.SettingsButton_OnMouseEnter(self)</OnMouseEnter>
+                    <OnMouseExit>ClearTooltip(InformationTooltip)</OnMouseExit>
+                </Button>
+
+                <Backdrop name="$(parent)Search" tier="HIGH" inherits="ZO_SingleLineEditBackdrop_Keyboard">
+                    <Dimensions x="260" />
+                    <Anchor point="TOPRIGHT" offsetX="-40" />
+                    <Controls>
+                        <EditBox name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="SI_ACUR_SEARCH_DEFAULT">
+                            <OnTextChanged>AntiquityCurator.UI.OnSearchChanged(self)</OnTextChanged>
+                        </EditBox>
+                    </Controls>
+                </Backdrop>
+
+                <!-- ZO_SortFilterList looks these two children up by name. -->
+                <Control name="$(parent)Headers">
+                    <Anchor point="TOPLEFT" offsetY="44" />
+                    <Anchor point="TOPRIGHT" offsetY="44" />
+                    <Dimensions y="32" />
+                    <Controls>
+                        <Control name="$(parent)Name" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_NAME), "name", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="TOPLEFT" offsetX="42" />
+                            <Dimensions x="262" y="32" />
+                        </Control>
+                        <Control name="$(parent)Zone" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_ZONE), "zoneName", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" offsetX="8" />
+                            <Dimensions x="150" y="32" />
+                        </Control>
+                        <Control name="$(parent)Expires" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_EXPIRES), "expiresAt", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Zone" relativePoint="RIGHT" offsetX="8" />
+                            <Dimensions x="90" y="32" />
+                        </Control>
+                        <Control name="$(parent)Reward" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_REWARD), "rewardOrder", ZO_SORT_ORDER_UP, TEXT_ALIGN_LEFT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Expires" relativePoint="RIGHT" offsetX="8" />
+                            <Dimensions x="236" y="32" />
+                        </Control>
+                        <Control name="$(parent)Done" inherits="ZO_SortHeader">
+                            <OnInitialized>ZO_SortHeader_Initialize(self, GetString(SI_ACUR_COL_DONE), "numRecovered", ZO_SORT_ORDER_UP, TEXT_ALIGN_RIGHT, "ZoFontGameLargeBold")</OnInitialized>
+                            <Anchor point="LEFT" relativeTo="$(parent)Reward" relativePoint="RIGHT" offsetX="8" />
+                            <Dimensions x="56" y="32" />
+                        </Control>
+                    </Controls>
+                </Control>
+
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Headers" relativePoint="BOTTOMLEFT" offsetY="4" />
+                    <Anchor point="BOTTOMRIGHT" offsetY="-30" />
+                </Control>
+
+                <Label name="$(parent)Summary" font="ZoFontGame" color="9A9A9A">
+                    <Anchor point="BOTTOMLEFT" offsetX="2" />
+                </Label>
+                <Label name="$(parent)Hint" font="ZoFontGameSmall" color="9A9A9A" text="SI_ACUR_HINT">
+                    <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-2" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- Floating window: gamepad mode, or when the Journal tab is off or unavailable. -->
+        <TopLevelControl name="AntiquityCuratorWindow" hidden="true" movable="true" mouseEnabled="true" clampedToScreen="true">
+            <Dimensions x="940" y="600" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <OnMoveStop>AntiquityCurator.UI.OnMoveStop()</OnMoveStop>
+
+            <Controls>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" excludeFromResizeToFitExtents="true">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="ZoFontWinH2" color="C5C29E" modifyTextType="UPPERCASE" text="SI_ACUR_TITLE">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-10" offsetY="10" />
+                    <OnClicked>AntiquityCurator.UI.HideWindow()</OnClicked>
+                </Button>
+
+                <Control name="$(parent)Contents" inherits="AntiquityCuratorContents">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="56" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-14" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+        <!--
+            The Journal tab's panel. ZO_RightPanelFootPrint is the 930x690 area
+            the game's own Journal screens (Antiquities, Achievements) fill.
+        -->
+        <TopLevelControl name="AntiquityCuratorJournal" inherits="ZO_RightPanelFootPrint" mouseEnabled="true" hidden="true">
+            <Controls>
+                <Control name="$(parent)Contents" inherits="AntiquityCuratorContents">
+                    <Anchor point="TOPLEFT" offsetX="10" offsetY="10" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-10" offsetY="-6" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

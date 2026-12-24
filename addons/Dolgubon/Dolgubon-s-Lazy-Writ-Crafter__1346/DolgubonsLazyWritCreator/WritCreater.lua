@@ -38,16 +38,16 @@ local function GetAddOnVersion( name )
 	return nil
 end
 -- Make sure Minion didn't mess up the manifest - thanks Code!
-local loadedVersion, expectedVersion = GetAddOnVersion(WritCreater.name)
-WritCreater.expectedVersion = expectedVersion
-if expectedVersion and loadedVersion < expectedVersion and not ZO_IsConsoleOrGameCoreUI() then
-	EVENT_MANAGER:RegisterForEvent(WritCreater.name.."IntegrityCheck", EVENT_PLAYER_ACTIVATED, function()
-		EVENT_MANAGER:UnregisterForEvent(WritCreater.name.."IntegrityCheck", EVENT_PLAYER_ACTIVATED)
-		-- Fallback message if the localization file is unavailable
-		-- zo_callLater(function() CHAT_ROUTER:AddSystemMessage("ERROR: Potentially corrupted installation of Dolgubon's Lazy Writ Crafter detected; please uninstall and reinstall.") end , 1000)
-	end)
-	-- return
-end
+-- local loadedVersion, expectedVersion = GetAddOnVersion(WritCreater.name)
+-- WritCreater.expectedVersion = expectedVersion
+-- if expectedVersion and loadedVersion < expectedVersion and not ZO_IsConsoleOrGameCoreUI() then
+-- 	EVENT_MANAGER:RegisterForEvent(WritCreater.name.."IntegrityCheck", EVENT_PLAYER_ACTIVATED, function()
+-- 		EVENT_MANAGER:UnregisterForEvent(WritCreater.name.."IntegrityCheck", EVENT_PLAYER_ACTIVATED)
+-- 		-- Fallback message if the localization file is unavailable
+-- 		-- zo_callLater(function() CHAT_ROUTER:AddSystemMessage("ERROR: Potentially corrupted installation of Dolgubon's Lazy Writ Crafter detected; please uninstall and reinstall.") end , 1000)
+-- 	end)
+-- 	-- return
+-- end
 
 -- the GetAddOnVersion function looked like this:
 

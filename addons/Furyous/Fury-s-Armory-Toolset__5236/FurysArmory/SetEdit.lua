@@ -164,7 +164,7 @@ local function Pick(e, it)
     if info.mythic then
         for slot, pick in pairs(st.pick) do
             if slot ~= e and A.PieceInfo(pick.link).mythic then
-                ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(SI_FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS), tostring(A.PieceInfo(pick.link).name), tostring(A.SlotName(slot))))
+                PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(zo_strformat(GetString(SI_FURYSARMORY_ONLY_ONE_MYTHIC_IN_A_SET_IS), tostring(A.PieceInfo(pick.link).name), tostring(A.SlotName(slot))), "bad")
                 return
             end
         end
@@ -470,6 +470,8 @@ end
 -- with. onSaved(id) (optional): runs after a save, for the set list that opened the editor.
 -- taken (optional): { [slot] = "Set 1: name" }, slots that list already uses (greyed out).
 function A.ShowSetEdit(id, ticks, onSaved, taken)
+    -- 2026.12.22.03: a carry kit (any pieces, any slots) has LibFury's simple editor
+    if id and A.Sets()[id] and A.Sets()[id].kit then LibFury.Gear.Edit("sets", id) return end
     Build()
     if not onSaved then A.HideGroupEdit() end
     local set = id and A.Sets()[id]

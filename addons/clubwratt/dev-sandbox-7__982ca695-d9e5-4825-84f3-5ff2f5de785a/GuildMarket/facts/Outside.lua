@@ -6,7 +6,8 @@
 --                        the outside price for one of the item at that quality (0 where the table has none), and
 --                        1 where that figure is of this item at this quality, 0 where it is of another quality
 --                        or of a mixed population: a figure that does not fit prices nothing and is shown as a
---                        mismatch. No garbage
+--                        mismatch. No garbage. `quality` nil (an item never seen): it fits only where the table keeps
+--                        none of a quality above the lowest
 --   Outside.Version()    a number that rises when the table changes
 --   Outside.Pick(exact, whole, byQuality, own) -> each, fits
 --                        the one rule every figure goes by: the quality's own figure (`exact`) fits; the item's
@@ -216,7 +217,7 @@ local function FromCopy(itemId, index)
           end
         end
       end
-      return exact, whole, mask % 32 > 0
+      return exact, whole, mask % 32 > 0, mask % 32 > 1
     elseif id > itemId then
       return false, false, false
     end
@@ -234,16 +235,19 @@ local function FromLive(itemId, index)
   end
   local exact = (index == 1 and q1) or (index == 2 and q2) or (index == 3 and q3) or (index == 4 and q4)
     or (index == 5 and q5) or false
-  return exact, whole or false, (q1 or q2 or q3 or q4 or q5) and true or false
+  return exact, whole or false, (q1 or q2 or q3 or q4 or q5) and true or false, (q2 or q3 or q4 or q5) and true or false
 end
 
 function Outside.Figure(itemId, quality)
   local index = Index(quality)
-  local exact, whole, byQuality
+  local exact, whole, byQuality, several
   if live then
-    exact, whole, byQuality = FromLive(itemId, index)
+    exact, whole, byQuality, several = FromLive(itemId, index)
   else
-    exact, whole, byQuality = FromCopy(itemId, index)
+    exact, whole, byQuality, several = FromCopy(itemId, index)
+  end
+  if quality == nil and several then
+    return whole or exact or 0, 0         -- (which of its qualities is not said: none of them is known to be this one's)
   end
   if exact or not whole or byQuality then
     return Outside.Pick(exact, whole, byQuality, false)

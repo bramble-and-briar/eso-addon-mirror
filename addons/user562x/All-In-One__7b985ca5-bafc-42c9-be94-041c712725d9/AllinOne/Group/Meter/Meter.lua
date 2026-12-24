@@ -64,6 +64,7 @@ Shared.SECTION_COLORS = { dps = "meterDpsColor", hps = "meterHpsColor" }
 
 Shared.SCOPED = {
     meterShow              = false,
+    meterWhere             = "meter",
     meterSolo              = "auto",
     meterTimer             = true,
     meterHideAfter         = 10,
@@ -95,6 +96,11 @@ Shared.DEFAULTS = MT.defaults
 Shared.scope = ME:NewScope("meterCharSettings")
 Shared.scope:AddDefaults(Shared.SCOPED, "meter")
 
+MT.whereChoices = {
+    { name = "Meter",        value = "meter"  },
+    { name = "Group Frames", value = "frames" },
+}
+
 MT.soloChoices = {
     { name = "Auto", value = "auto" },
     { name = "DPS",  value = "dps"  },
@@ -114,6 +120,7 @@ MT.moving  = false
 Shared.ticking    = false
 Shared.listening  = false
 Shared.lingering  = false
+Shared.numbersOn  = false
 
 Shared.fight = { active = false, hit = false, start = nil, last = nil, damage = 0, healing = 0, raw = 0, group = 0, enemies = {}, pending = {} }
 Shared.snapshot = nil
@@ -216,7 +223,7 @@ local function FightSeconds()
 end
 
 local live = {}
-local EMPTY_INFO = { seconds = 0, dps = 0, hps = 0, raw = 0, damage = 0, healing = 0 }
+local EMPTY_INFO = { seconds = 0, length = 0, dps = 0, hps = 0, raw = 0, damage = 0, healing = 0 }
 
 function Shared.LiveInfo(final)
     local seconds = FightSeconds()
@@ -224,6 +231,7 @@ function Shared.LiveInfo(final)
     if not final then clock = (Shared.Now() - Shared.fight.start) / 1000 end
     local info = final and {} or live
     info.seconds = clock
+    info.length  = seconds
     info.dps     = Shared.fight.damage / seconds
     info.hps     = Shared.fight.healing / seconds
     info.raw     = Shared.fight.raw / seconds

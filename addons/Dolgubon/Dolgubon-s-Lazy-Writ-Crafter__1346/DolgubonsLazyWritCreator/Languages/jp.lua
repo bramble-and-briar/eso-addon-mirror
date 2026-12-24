@@ -9,7 +9,7 @@
 -- Load Order Requirements: None
 -- 
 -----------------------------------------------------------------------------------
-
+local USE_LOWERCASE_NUMBER_SUFFIXES = false
 function WritCreater.langParser(str)
 	local seperater  = ":"
 	str = string.gsub(str,"の",":")

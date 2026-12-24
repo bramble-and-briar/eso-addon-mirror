@@ -47,6 +47,12 @@ local notifiedZones = {}
 --- 延迟句柄，避免连续切图时堆积
 local pendingHandle = nil
 
+--- 事件是否已经注册，避免重复注册
+local eventsRegistered = false
+
+local EVENT_NAME_ZONE   = Addon.name .. "_LeadsZoneChanged"
+local EVENT_NAME_PLAYER = Addon.name .. "_LeadsPlayerActivated"
+
 ------------------------------------------------------------
 -- 收集即将过期的线索
 ------------------------------------------------------------
@@ -167,6 +173,32 @@ local function ScheduleCheck()
     end, 1000)
 end
 
+local function RegisterEvents()
+    if eventsRegistered then return end
+
+    eventsRegistered = true
+    EVENT_MANAGER:RegisterForEvent(
+        EVENT_NAME_ZONE,
+        EVENT_ZONE_CHANGED,
+        function()
+            ScheduleCheck()
+        end)
+    EVENT_MANAGER:RegisterForEvent(
+        EVENT_NAME_PLAYER,
+        EVENT_PLAYER_ACTIVATED,
+        function()
+            notifiedZones = {}
+        end)
+end
+
+local function UnregisterEvents()
+    if not eventsRegistered then return end
+
+    eventsRegistered = false
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME_ZONE, EVENT_ZONE_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME_PLAYER, EVENT_PLAYER_ACTIVATED)
+end
+
 ------------------------------------------------------------
 -- 初始化
 ------------------------------------------------------------
@@ -175,30 +207,18 @@ function Notifier.Initialize()
     notifiedZones = {}
 
     if not M.settings then return end
-    if M.settings.leadsExpiryEnabled == false then return end
+    if M.settings.leadsExpiryEnabled == false then
+        UnregisterEvents()
+        return
+    end
 
-    -- 换地图时检查
-    --
-    -- 用 EVENT_ZONE_CHANGED 而不是插件转发的 Callback 事件：
-    -- 后者需要额外维护转发逻辑，而这里直接监听游戏事件更直接。
-    EVENT_MANAGER:RegisterForEvent(
-        Addon.name .. "_LeadsZoneChanged",
-        EVENT_ZONE_CHANGED,
-        function()
-            ScheduleCheck()
-        end)
-
-    -- 换角色时清空"已提示过"记录
-    EVENT_MANAGER:RegisterForEvent(
-        Addon.name .. "_LeadsPlayerActivated",
-        EVENT_PLAYER_ACTIVATED,
-        function()
-            notifiedZones = {}
-        end)
+    -- 换地图时检查；用 EVENT_ZONE_CHANGED 而不是插件转发的 Callback 事件。
+    -- RegisterEvents 内部保证只注册一次。
+    RegisterEvents()
 end
 
 --- 设置变更后调用：开关打开时补注册，关闭时清空状态。
-function Notifier.OnSettingChanged(setting, value)
+function Notifier.OnSettingChanged(self, setting, value)
     if setting == "leadsExpiryEnabled" then
         if value then
             Notifier.Initialize()
@@ -208,6 +228,7 @@ function Notifier.OnSettingChanged(setting, value)
                 pendingHandle = nil
             end
             notifiedZones = {}
+            UnregisterEvents()
         end
     elseif setting == "leadsExpiryScope" or setting == "leadsExpiryTier" then
         -- 条件变了，允许重新提示
@@ -215,7 +236,7 @@ function Notifier.OnSettingChanged(setting, value)
     end
 end
 
---- 重置"已提示"状态（测试或手动刷新用）。
+--- 重置"已提示"状态（手动刷新用）。
 function Notifier.ResetNotified()
     notifiedZones = {}
 end

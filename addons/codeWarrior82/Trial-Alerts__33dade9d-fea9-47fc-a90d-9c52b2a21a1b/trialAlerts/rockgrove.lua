@@ -70,21 +70,21 @@ end
 local function notifyBehemoth()
     local role = trialAlerts.savedVariables.roleType
     if role == "tank" then
-        trialAlerts.notify("Off Tank takes Bohemoth", "Bohemoth Spawning")
+        trialAlerts.notify("Off Tank takes Behemoth", "Behemoth Spawning")
     elseif role == "dd" then
-        trialAlerts.notify("Focus damage on the Bohemoth", "Bohemoth Spawning")
+        trialAlerts.notify("Focus damage on the Behemoth", "Behemoth Spawning")
     else
-        trialAlerts.notify(nil, "Bohemoth Spawning")
+        trialAlerts.notify(nil, "Behemoth Spawning")
     end
 end
 local function notifyBehemothExecute()
     local role = trialAlerts.savedVariables.roleType
     if role == "tank" then
-        trialAlerts.notify("Off Tank takes Bohemoth", "Bohemoth Spawning")
+        trialAlerts.notify("Off Tank takes Behemoth", "Behemoth Spawning")
     elseif role == "dd" then
-        trialAlerts.notify("Focus damage on the Main Boss", "Bohemoth Spawning")
+        trialAlerts.notify("Focus damage on the Main Boss", "Behemoth Spawning")
     else
-        trialAlerts.notify(nil, "Bohemoth Spawning")
+        trialAlerts.notify(nil, "Behemoth Spawning")
     end
 end
 local function notifyXalvakkaRun()

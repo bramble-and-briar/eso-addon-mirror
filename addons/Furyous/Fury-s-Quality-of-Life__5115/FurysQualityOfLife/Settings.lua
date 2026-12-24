@@ -14,11 +14,11 @@ QOL.walkSwitches = {}
 -- question or a line of the game's; Loot history and Sneak auto loot are with Gear and bags.
 QOL.GROUPS = {
     { name = GetString(SI_FURYSQUALITYOFLIFE_COMBAT), GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG), GetString(SI_FURYSQUALITYOFLIFE_QUICKSLOT_PICKER), GetString(SI_FURYSQUALITYOFLIFE_RESOURCE_BARS), GetString(SI_FURYSQUALITYOFLIFE_RUN_SUMMARY), GetString(SI_FURYSQUALITYOFLIFE_SKILL_BARS), GetString(SI_FURYSQUALITYOFLIFE_STACK_TRACKER), GetString(SI_FURYSQUALITYOFLIFE_WHO_PULLED) },
-    { name = GetString(SI_FURYSQUALITYOFLIFE_GEAR_AND_BAGS), GetString(SI_FURYSQUALITYOFLIFE_ARMOR_LOCK), GetString(SI_LIBFURY_W_ARMORY_STYLE), GetString(SI_FURYSQUALITYOFLIFE_CONTAINERS_2), GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER), GetString(SI_LIBFURY_W_DECONSTRUCT), GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2), GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK), GetString(SI_FURYSQUALITYOFLIFE_LOOT_HISTORY), GetString(SI_FURYSQUALITYOFLIFE_REFINE_ALL), GetString(SI_FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT), GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_BIND) },
+    { name = GetString(SI_FURYSQUALITYOFLIFE_GEAR_AND_BAGS), GetString(SI_FURYSQUALITYOFLIFE_ARMOR_LOCK), GetString(SI_LIBFURY_W_ARMORY_STYLE), GetString(SI_FURYSQUALITYOFLIFE_CONTAINERS_2), GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER), GetString(SI_LIBFURY_W_DECONSTRUCT), GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2), GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK), GetString(SI_LIBFURY_GEAR_BOX), GetString(SI_FURYSQUALITYOFLIFE_LOOT_HISTORY), GetString(SI_FURYSQUALITYOFLIFE_REFINE_ALL), GetString(SI_FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT), GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_BIND) },
     { name = GetString(SI_FURYSQUALITYOFLIFE_GROUPS_AND_DUNGEONS), GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE), GetString(SI_FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK), GetString(SI_FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP), GetString(SI_FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS), GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z), GetString(SI_FURYSQUALITYOFLIFE_GF_BOX), GetString(SI_FURYSQUALITYOFLIFE_GROUP_NAMES), GetString(SI_FURYSQUALITYOFLIFE_GROUP_FRAMES), GetString(SI_FURYSQUALITYOFLIFE_QUEUE_ALERT), GetString(SI_FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS), GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE) },
     { name = GetString(SI_FURYSQUALITYOFLIFE_POPUPS_AND_PROMPTS), GetString(SI_FURYSQUALITYOFLIFE_AUTO_CONFIRM), GetString(SI_FURYSQUALITYOFLIFE_CLOSE_BOOKS), GetString(SI_FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION), GetString(SI_FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS), GetString(SI_FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS), GetString(SI_FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG), GetString(SI_FURYSQUALITYOFLIFE_TOME_CHALLENGES), GetString(SI_FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER), GetString(SI_FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION) },
     { name = GetString(SI_FURYSQUALITYOFLIFE_UPKEEP), GetString(SI_FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS), GetString(SI_FURYSQUALITYOFLIFE_AUTO_REPAIR), GetString(SI_FURYSQUALITYOFLIFE_FOOD), GetString(SI_FURYSQUALITYOFLIFE_REMINDERS) },
-    { name = GetString(SI_FURYSQUALITYOFLIFE_WORLD_AND_GAME), GetString(SI_FURYSQUALITYOFLIFE_CHAT_WINDOWS), GetString(SI_FURYSQUALITYOFLIFE_COMPANION_RAPPORT), GetString(SI_FURYSQUALITYOFLIFE_FISHING), GetString(SI_FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS), GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS), GetString(SI_FURYSQUALITYOFLIFE_LEADS), GetString(SI_FURYSQUALITYOFLIFE_SIDE_PANEL), GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS) },
+    { name = GetString(SI_FURYSQUALITYOFLIFE_WORLD_AND_GAME), GetString(SI_FURYSQUALITYOFLIFE_CHAT_WINDOWS), GetString(SI_FURYSQUALITYOFLIFE_COMPANION_RAPPORT), GetString(SI_FURYSQUALITYOFLIFE_FISHING), GetString(SI_FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS), GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE), GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS), GetString(SI_FURYSQUALITYOFLIFE_LEADS), GetString(SI_FURYSQUALITYOFLIFE_SIDE_PANEL), GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS) },
 }
 
 -- Puts the features under their group headings. What comes before the first feature stays on top;
@@ -148,6 +148,14 @@ local function Switch(field, name, tooltip, refresh)
     local option = { type = "checkbox", name = name, tooltip = tooltip, getFunc = Get, setFunc = Set, default = false }
     QOL.walkSwitches[field] = option   -- 1.0.49: the Start here guide shows some of these by field
     return option
+end
+
+-- 2026.12.22.07 (Albert): each feature with a command shows it in its box, so players see it while
+-- they set it up. The lines are the same ones /fqol help prints.
+local function Cmd(...)
+    local lines = {}
+    for _, id in ipairs({ ... }) do lines[#lines + 1] = GetString(id) end
+    return { type = "description", title = GetString(SI_FURYSQUALITYOFLIFE_CMD_TITLE), text = table.concat(lines, "\n") }
 end
 
 -- 2026.12.12.01: the side panel's "which banker" (and so on) lists.
@@ -380,6 +388,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_LIBFURY_W_DECONSTRUCT), state = On("selectAll", "autoDecon") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT_TO) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE),   -- 2026.12.22.07: the command, seen while setting up
         Switch("selectAll", GetString(SI_FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS),
             GetString(SI_FURYSQUALITYOFLIFE_SHOWS_THE_SELECT_ALL_BUTTON_AND), QOL.RefreshSelectAll),
         Switch("keepFilled", GetString(SI_FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED),
@@ -506,6 +515,7 @@ function QOL.InitSettings()
         QOL.Theme.ChatLines("refine", GetString(SI_FURYSQUALITYOFLIFE_AUTO_REFINE_S_LINES_ONE_PER)),
 
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_FISHING), state = On("fishAlert", "fishBait", "fishBagWarn", "fishRare", "filletButton", "autoFillet") },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN),   -- 2026.12.22.07: the command, seen while setting up
         Switch("fishAlert", GetString(SI_FURYSQUALITYOFLIFE_BITE_ALERT),
             GetString(SI_FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH_2), QOL.RefreshFishing),
         { type = "dropdown", name = GetString(SI_FURYSQUALITYOFLIFE_BITE_ALERT_SOUND),
@@ -556,6 +566,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_ARMOR_LOCK), state = On("lockButtons") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_PUTS_THE_GAMES_OWN_LOCK_ON_EVERY) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE, SI_FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE),   -- 2026.12.22.07: the command, seen while setting up
         Switch("lockButtons", GetString(SI_FURYSQUALITYOFLIFE_BUTTONS_ON_THE_INVENTORY_SCREEN),
             GetString(SI_FURYSQUALITYOFLIFE_SHOWS_LOCK_WORN_GEAR_AND_UNLOCK), QOL.RefreshLockButtons),
         { type = "button", name = GetString(SI_FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING), width = "half",
@@ -566,6 +577,7 @@ function QOL.InitSettings()
           func = QOL.UnlockWorn },
 
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z), state = On("dungeonSort", "dungeonDlcGold", "dungeonDaily") },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW),   -- 2026.12.22.07: the command, seen while setting up
         Switch("dungeonSort", GetString(SI_FURYSQUALITYOFLIFE_DUNGEONS_IN_A_TO_Z_ORDER),
             GetString(SI_FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON_2), QOL.RefreshDungeons),
         Switch("dungeonDlcGold", GetString(SI_FURYSQUALITYOFLIFE_DLC_DUNGEONS_IN_GOLD),
@@ -592,6 +604,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG), state = On("logDungeons", "logTrials", "logArenas", "logEndless", "logHouses", "logBGs", "logCyrodiil", "logIC", "logMarker") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_THE_GAMES_OWN_COMBAT_LOG_ENCOUNTERLOG_WRITES) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG),   -- 2026.12.22.07: the command, seen while setting up
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_WHEN_IT_LOGS), sub = true },
         Switch("logDungeons", GetString(SI_FURYSQUALITYOFLIFE_LOG_IN_GROUP_DUNGEONS), GetString(SI_FURYSQUALITYOFLIFE_TURNS_THE_COMBAT_LOG_ON_IN), QOL.RefreshCombatLog),
         { type = "dropdown", name = GetString(SI_FURYSQUALITYOFLIFE_DUNGEONS_NORMAL_OR_VETERAN),
@@ -682,6 +695,7 @@ function QOL.InitSettings()
         -- 2026.12.19.11: Run summary (RunSummary.lua), Albert's ask 2026-12-20
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_RUN_SUMMARY), state = On("runSummary") },
         { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_RUN_DESC) },
+        Cmd(SI_FURYSQUALITYOFLIFE_RUN_HELP),   -- 2026.12.22.07: the command, seen while setting up
         Switch("runSummary", GetString(SI_FURYSQUALITYOFLIFE_RUN_SWITCH), GetString(SI_FURYSQUALITYOFLIFE_RUN_SWITCH_TIP), QOL.RefreshRunSummary),
         { type = "dropdown", name = GetString(SI_FURYSQUALITYOFLIFE_RUN_SHOW), tooltip = GetString(SI_FURYSQUALITYOFLIFE_RUN_SHOW_TIP),
           choices = { GetString(SI_FURYSQUALITYOFLIFE_RUN_SHOW_END), GetString(SI_FURYSQUALITYOFLIFE_RUN_SHOW_OPEN) },
@@ -757,6 +771,7 @@ function QOL.InitSettings()
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_SIX_BUTTONS_ON_THE_GAME_SCREEN) },
         { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE) },   -- 2026.12.19.10
+        { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_PANEL_FEATURES_GUIDE) },   -- 2026.12.22.08
         Switch("panelOn", GetString(SI_FURYSQUALITYOFLIFE_SIDE_PANEL), GetString(SI_FURYSQUALITYOFLIFE_SHOWS_THE_SIDE_PANEL_ON_THE), QOL.RefreshSidePanel),
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_WHICH_ASSISTANT), sub = true },
         QOL.AssistantSetting("armorer", GetString(SI_FURYSQUALITYOFLIFE_ARMORER)),
@@ -819,6 +834,7 @@ function QOL.InitSettings()
           end },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_THE_GAMES_ARMORY_SAVES_YOUR_GEAR_SKILLS) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH),   -- 2026.12.22.07: the command, seen while setting up
         LookRests(Switch("armoryStyle", GetString(SI_FURYSQUALITYOFLIFE_SAVE_MY_LOOK_WITH_ARMORY_BUILDS),
             GetString(SI_FURYSQUALITYOFLIFE_SAVING_AN_ARMORY_BUILD_ALSO_SAVES), QOL.RefreshArmory)),
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_WHAT_IT_SAVES), sub = true },
@@ -847,6 +863,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_BIND), state = On("bindOnLoot", "bindAtVendor") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY_GOES) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET),   -- 2026.12.22.07: the command, seen while setting up
         { type = "button", name = GetString(SI_FURYSQUALITYOFLIFE_BIND_SET_PIECES),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_FINDS_THE_UNCOLLECTED_SET_PIECES_IN),
           func = function() QOL.BindForCollection() end },
@@ -1096,6 +1113,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE), state = On("autoInvite") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES_YOUR) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO),   -- 2026.12.22.07: the command, seen while setting up
         { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_LETS_THE_WINDOW_FAUTOINVITE_AND_THE),
           getFunc = function() return QOL.SV().autoInvite end,
@@ -1115,6 +1133,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_LEADS), state = On("leads") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_ZONE) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE),   -- 2026.12.22.07: the command, seen while setting up
         { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_LEADS_WINDOW),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_LETS_FQOL_LEADS_THE_KEY_AND),
           getFunc = function() return QOL.SV().leads end,
@@ -1133,6 +1152,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS), state = On("surveys") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF_EVERY) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE),   -- 2026.12.22.07: the command, seen while setting up
         { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_SHOW_THE_SURVEY_MAPS_LIST),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_TURNS_THE_LIST_ON_BAG_ONLY),
           getFunc = function() return QOL.SV().surveys end,
@@ -1345,6 +1365,7 @@ function QOL.InitSettings()
         -- 2026.12.20.01: Group finder window (GroupFinder.lua)
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_GF_BOX), state = On("gf") },
         { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_GF_DESC) },
+        Cmd(SI_FURYSQUALITYOFLIFE_GF_SLASH),   -- 2026.12.22.07: the command, seen while setting up
         Switch("gf", GetString(SI_FURYSQUALITYOFLIFE_GF_SWITCH), GetString(SI_FURYSQUALITYOFLIFE_GF_SWITCH_TIP), function()
             QOL.SV().gfShown = true
             QOL.RefreshGroupFinder()
@@ -1417,6 +1438,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_CONTAINERS_2), state = On("openAll", "bonusOpen") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_UNDER) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN),   -- 2026.12.22.07: the command, seen while setting up
         Switch("openAll", GetString(SI_FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON),
             GetString(SI_FURYSQUALITYOFLIFE_SHOWS_OPEN_ALL_UNDER_YOUR_WEAPONS), QOL.RefreshOpenAllButtons),
         { type = "slider", name = GetString(SI_FURYSQUALITYOFLIFE_STOP_WHEN_FREE_BAG_SLOTS_DROP),
@@ -1475,23 +1497,62 @@ function QOL.InitSettings()
         -- 2026.12.22.04: Albert's ask (CraftOrder.lua); a button only, nothing runs until pressed
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER) },
         { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_CRAFT_DESC) },
+        Cmd(SI_FURYSQUALITYOFLIFE_CRAFT_SLASH),   -- 2026.12.22.07: the command, seen while setting up
         { type = "button", name = GetString(SI_FURYSQUALITYOFLIFE_CRAFT_OPEN),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_CRAFT_OPEN_TIP),
           func = function() QOL.ToggleCraftOrder() end },
+
+        -- 2026.12.22.09 (Albert: "I would like this in QoL"): LibFury's gear sets, carry kits and groups,
+        -- the same list as Fury's Armory Toolset. The three switches under it are shared with it.
+        { type = "header", name = GetString(SI_LIBFURY_GEAR_BOX), state = On("gearSets") },
+        { type = "description", text = GetString(SI_LIBFURY_GEAR_BOX_TIP) },
+        Switch("gearSets", GetString(SI_LIBFURY_GEAR_BOX), GetString(SI_LIBFURY_GEAR_BOX_TIP), QOL.RefreshGearSets),
+        { type = "checkbox", name = GetString(SI_LIBFURY_GEAR_OPT_SIDE), tooltip = GetString(SI_LIBFURY_GEAR_OPT_SIDE_TIP), default = false,
+          disabled = function() return not QOL.GearSetsOn() end,
+          getFunc = function() return LibFury.Gear.Opts().side == true end,
+          setFunc = function(value) LibFury.Gear.SetOpt("side", value) end },
+        { type = "checkbox", name = GetString(SI_LIBFURY_GEAR_OPT_BAG), tooltip = GetString(SI_LIBFURY_GEAR_OPT_BAG_TIP), default = false,
+          disabled = function() return not QOL.GearSetsOn() end,
+          getFunc = function() return LibFury.Gear.Opts().bagSide == true end,
+          setFunc = function(value) LibFury.Gear.SetOpt("bagSide", value) end },
+        { type = "checkbox", name = GetString(SI_LIBFURY_GEAR_OPT_MENU), default = false,
+          tooltip = LibFury.Gear.MenuReady() and GetString(SI_LIBFURY_GEAR_OPT_MENU_TIP)
+              or GetString(SI_LIBFURY_GEAR_OPT_MENU_TIP) .. "\n\n" .. GetString(SI_LIBFURY_GEAR_OPT_MENU_NEEDS),
+          disabled = function() return not QOL.GearSetsOn() or not LibFury.Gear.MenuReady() end,
+          getFunc = function() return LibFury.Gear.Opts().menu == true end,
+          setFunc = function(value) LibFury.Gear.SetOpt("menu", value) end },
+        { type = "description", text = GetString(SI_LIBFURY_GEAR_OPT_KEYS) },
 
         -- 2026.12.18.08: Albert's ask; writ ids as WritWorthy lists them (credited on the ESOUI page only)
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2), state = On("destroyWrits") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_4) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT),   -- 2026.12.22.07: the command, seen while setting up
         Switch("destroyWrits", GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON),
             GetString(SI_FURYSQUALITYOFLIFE_SHOWS_DESTROY_EVENT_WRITS_UNDER_YOUR), QOL.RefreshOpenAllButtons),
         { type = "button", name = GetString(SI_FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_NOW),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_DESTROYS_EVERY_EVENT_WRIT_IN_YOUR),
           func = function() QOL.DestroyEventWrits() end },
 
+        -- 2026.12.22.11: Albert's ask (HouseEditor.lua, HouseEditorWindow.lua)
+        { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE), state = On("houseEditor") },
+        { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_HE_DESC) },
+        Cmd(SI_FURYSQUALITYOFLIFE_HE_SLASH),
+        Switch("houseEditor", GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE), GetString(SI_FURYSQUALITYOFLIFE_HE_SWITCH_TIP),
+            function() QOL.RefreshHouseEditor(); QOL.RefreshSidePanel() end),
+        { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_HE_WITH_EDITOR), default = true,
+          tooltip = GetString(SI_FURYSQUALITYOFLIFE_HE_WITH_EDITOR_TIP),
+          disabled = function() return not QOL.SV().houseEditor end,
+          getFunc = function() return QOL.SV().heWithEditor ~= false end,
+          setFunc = function(value) QOL.SV().heWithEditor = value end },
+        { type = "button", name = GetString(SI_FURYSQUALITYOFLIFE_HE_OPEN),
+          tooltip = GetString(SI_FURYSQUALITYOFLIFE_HE_OPEN_TIP),
+          func = function() QOL.ToggleHouseEditor() end },
+
         -- 2026.12.19.08: Albert's ask (HouseLights.lua); buttons only, nothing runs until pressed
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS) },
         { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT),   -- 2026.12.22.07: the command, seen while setting up
         { type = "description", text = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE) },   -- 2026.12.19.13
         { type = "button", name = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_NOW),
           tooltip = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON_TIP),
@@ -1530,6 +1591,7 @@ function QOL.InitSettings()
         { type = "header", name = GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK), state = On("gearCheck") },
         { type = "description",
           text = GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP_3) },
+        Cmd(SI_FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW),   -- 2026.12.22.07: the command, seen while setting up
         Switch("gearCheck", GetString(SI_FURYSQUALITYOFLIFE_CHECK_MY_GEAR_WHEN_I_ARRIVE),
             GetString(SI_FURYSQUALITYOFLIFE_CHECKS_WHAT_IS_TICKED_BELOW_A), QOL.RefreshGearCheck),
         { type = "checkbox", name = GetString(SI_FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS), default = true,

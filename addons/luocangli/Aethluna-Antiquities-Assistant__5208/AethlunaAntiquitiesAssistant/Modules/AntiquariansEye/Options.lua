@@ -310,7 +310,7 @@ LAM:RefreshPanel(coreOptions.PANEL_ID)
 
                 -- 两种状态共用同一句式："使用鉴宝者之眼：<按键>"
                 -- 未绑定时把"<按键>"换成灰色"未绑定"。
-                if ok and key then
+                if key then
                     return Utils.GetString("EYE_KEYBIND_CURRENT", key)
                 end
 

@@ -194,6 +194,8 @@ local function GapPass()
     -- The last pass is still going. (gap.busy still set here means a step stopped on an error,
     -- which LibAsync has shown: that pass is dropped and a new one starts.)
     if gap.jobs and not gap.busy then return end
+    -- 2026.12.23.05 (full review C8): not in a fight; the next check (10 minutes) looks again.
+    if IsUnitInCombat("player") then return end
     gap.busy = false
     local jobs = GapQueue()
     if #jobs == 0 then gap.jobs = nil return end

@@ -1,5 +1,77 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.23.11
+- House editor, Item tab: the "No item picked" sentence was written in the title font, ran to a second line and sat on the X / Y / Z row. It is one line in the small text font now, and a long item name ends in "..." instead of wrapping.
+
+## 2026.12.23.10
+- Crafting order: a long order scrolls now. Its pieces ran over the Add and Clear buttons and out of the window, and the piece list under Accepted orders could do the same.
+- Crafting order: the missing pieces pop-up names up to 20 pieces and counts the rest, and a mail list written with nothing to attach stays within the length the game takes.
+
+## 2026.12.23.09
+- Crafting order: a second tab, Accepted orders. Add keeps every order you take, so you can fill several at once. Each shows how many of its pieces are done (in your backpack or already mailed), and a click lists them.
+- Crafting order: right-click an accepted order to mail it. The name, a list of the pieces and the finished pieces themselves (6 a mail, as many as the game takes) are filled in for you; you press Send, and the next mail fills in after it. The tip can go on the first mail as COD. The menu also marks an order done, puts it in Lazy Set Crafter's queue again or removes it.
+- Crafting order: marking an order done names the pieces that were not mailed and are not in your backpack, and says which of them are in your bank. You can still mark it done.
+
+## 2026.12.23.08
+- Run scorecard: "Open this fight's report" is a button now, so you can see at once that it can be clicked.
+
+## 2026.12.23.07
+- Survey maps: the backpack is only read again when a slot with a survey report or treasure map changes, not for every looted, crafted, sold or mailed item. Its crosshair check no longer makes a new table every frame.
+
+## 2026.12.23.06
+- Open all and the bonus-container opener never take stolen items for you, and Auto fillet no longer empties a loot window you open while it runs.
+- Bind when looted leaves pieces alone that you take from a mail or a trade. Bound, they could never be sold or handed on.
+- Auto deconstruct and auto refine: a batch the game refuses no longer hangs the run, and the closing line no longer counts items that were not deconstructed or refined.
+- House editor: a backup is saved in short pieces. The game cuts a long saved text, so after a reload a backup of a big house held only its first 25 or so items. Backups saved before this build may be cut; save a new one.
+- House editor: going straight from one house to another starts clean (group, undo history and marks no longer carry over).
+- Stack tracker: a class row is made the first time it has something to show, not all six at login.
+- The settings window is made ahead of time after login only when this character opened it in the last 7 days (needs LibFury 2026.12.23.03).
+
+## 2026.12.23.05
+- Run scorecard: in a boss fight each player's number is now marked DPS, and the percent after it is gone. Each player's DPS counts only the time they were hitting the boss, so that percent was no share of the damage. "Your share of its health" stays.
+
+## 2026.12.23.04
+- Group Finder board: the game's corner line "This is an unusually long search." no longer shows for the board's own background searches. It still shows when the game's Group Finder is open.
+
+## 2026.12.23.03
+- Run scorecard: a boss fight says "wipe" only when everyone in the group was dead at once. A boss that got to 0% with no wipe now shows as a kill, also in runs you already have.
+- Run scorecard: the "Open this fight's report" line showed color codes as letters and ran into the next line.
+
+## 2026.12.23.02
+- House editor: the window is wider, so the version in the title bar and the Layout tab's boxes no longer run into each other. The chosen shape is named next to More shapes instead of greying its button.
+
+## 2026.12.23.01
+- House editor, round 2. Easier to use, and it does more of the work.
+- New first tab, How do I: the six common jobs, each with the few steps it takes and a button that goes there. Every tab says in one sentence what it is for.
+- Keys that work inside the game's housing editor (Controls > Keybindings > Housing Editor > Fury's Quality of Life): Pick what I look at, Snap, Undo, open/close the window, and eight nudge keys. Pick adds the item you look at to the group, or takes it out.
+- Picked items are marked in the house: a ring on the floor and a number in the order picked (numbers up to 64). The item on the Item tab gets a gold ring.
+- Layout: Preview shows a dashed ring for every spot before anything moves. Use "Items from my bags" to place furnishings straight from your bags, bank, storage chests or Furniture Vault into the pattern; they become the group.
+- Group: Line up, Space evenly, Flip, Bring to me and Center on what I look at. The group list can be clicked (click: Item tab, right click: out of the group). Turning a group now also turns tilted items correctly.
+- Item: Snap slides the item until it touches the nearest item next to it.
+- Small window: only the nudges, Snap and Undo, so you can see the house. Full window brings the big one back.
+- Backups: a restore now knows an item that was picked up and placed again, and can take picked-up items out of your bags and place them again. You see what will happen first; items it cannot find are skipped and listed. A switch skips the picked-up ones too.
+- Undo also takes back items you moved by hand in the housing editor.
+- Fixed: a 1 cm nudge did nothing. Moves now wait for the game to finish each one instead of a fixed timer, and a refused move is tried again.
+
+## 2026.12.22.11
+- New: House editor (World and game). A window for moving placed furniture exactly, in five tabs. Item: type where an item stands and how it is turned, or nudge and turn it in steps relative to your view; copy and paste a spot. Group: pick many items (what you look at, all of one kind or category, all near you, or by name) and move, turn, level or face them together. Layout: lay the group out as a floor, wall, room (square, rectangle, round or octagon, with a doorway), row, stairs, circle, spiral, stack, scatter or arc, or as a bridge, cube, pyramid, cone, dome or sphere, in picked, A to Z or random order. Helpers: one press sets up your assistants, storage chests and coffers and the Furniture Vault in a horseshoe around you, and they stay. Backups: saved before each change (the last 3) plus your own named ones, and Restore. Undo and Redo on every tab. Opens beside the game's housing editor, from /fhouseeditor, a key, and a side panel button in houses you own. Starts turned off.
+
+## 2026.12.22.10
+- The short notes that showed in the game's corner alerts now show in the shared Fury alert stack, with the addon's icon and name.
+
+## 2026.12.22.09
+- New: Gear sets at the bank (Gear and bags). Gear sets, carry kits and groups with a small window next to your bank or a storage chest: Wear, Take out into your bag, Store back. A carry kit holds any pieces in any slots, for a training kit you swap in on the fly. Right-click a piece to add it to a set (needs LibCustomMenu), and Gear keys 1 to 5 in Controls. Fury's Armory Toolset is not needed; with it, both show the same list. Starts turned off.
+
+## 2026.12.22.08
+- New side panel button: QoL Features. Click it for a menu of this addon's windows, A to Z: Auto invite, Crafting order, Group finder, Leads, Run scorecard and Survey maps (each while its feature is on), Move my windows and the main window. It also turns the combat log on or off and says which it is now. Hover over it for today's and tomorrow's pledges.
+
+## 2026.12.22.07
+- Every feature that has a slash command shows it in its own settings box (and in the main window), so you can see it while you set the feature up. Crafting order, Group finder, Leads, Run scorecard and the rest.
+- `/fqol help` lists `/fgroupfinder` too.
+
+## 2026.12.22.06
+- Crafting order: an order with a level no gear is made at (CP155, level 3) now shows "Can't read this piece" instead of a Lua error.
+
 ## 2026.12.22.05
 - Crafting order: an order whose @name has a space in it is read whole (the tip and the pieces were lost).
 

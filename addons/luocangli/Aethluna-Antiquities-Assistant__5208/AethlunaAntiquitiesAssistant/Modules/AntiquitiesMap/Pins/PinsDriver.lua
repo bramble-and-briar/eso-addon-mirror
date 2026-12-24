@@ -110,7 +110,7 @@ end
 --- 判断三个条件是否全部满足。
 --- @return boolean ok, string reason  不满足时给出原因（便于调试）
 function PinsDriver.CheckConditions()
-    local det = M.digDetection
+    local det = M.excavationDetection
 
     if not det then
         return false, U.GetString("MAP_WHY_NO_MODULE")

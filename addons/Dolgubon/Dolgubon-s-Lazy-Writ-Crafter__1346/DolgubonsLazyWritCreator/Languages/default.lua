@@ -10,6 +10,7 @@
 -- 
 -----------------------------------------------------------------------------------
 WritCreater = WritCreater or {}
+local USE_LOWERCASE_NUMBER_SUFFIXES = false
 function WritCreater.language()
 	return false
 end

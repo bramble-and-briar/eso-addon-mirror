@@ -297,5 +297,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "Un nouveau thème s'affiche après que
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "Messages du chat de tous les addons de Fury",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "Barre : %s. Tuiles activées : %d. Boîte de réception : %s. Mode furtif : %s.",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "Touches pour la fenêtre, la barre et le Mode furtif : appuyez sur Échap, cliquez sur Commandes, puis sur Fury's Addons.",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury suivi d'une partie du nom d'une extension Fury ouvre cette extension, par exemple /fury armory.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

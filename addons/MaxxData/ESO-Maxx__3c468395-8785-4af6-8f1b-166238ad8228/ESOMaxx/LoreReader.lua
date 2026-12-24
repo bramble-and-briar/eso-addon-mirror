@@ -1,6 +1,5 @@
 local NAME = "ESOMaxxLoreReader"
 local AUTO_READ_NAME = NAME .. "AutoRead"
-local AUTO_READ_DELAY_MS = 1000
 local fonts = {
 	Sans = "EsoUI/Common/Fonts/Univers67.slug",
 	Serif = "EsoUI/Common/Fonts/ProseAntiquePSMT.slug",
@@ -10,7 +9,6 @@ function ESOMaxxInitializeLoreReader()
 	local settings, title, body, scene, overlay, background, heading, scroll, scrollChild, textLabel, layoutLabel
 	local pages, pageIndex = {}, 1
 	local attached, viewing, warned, sceneShown, bookReceived = false, false, false, false, false
-	local shortcutPending, resumeView = false, false
 	local autoReadPending, autoReadGeneration = false, 0
 	local nativeGroup, openGroup, readerGroup, nativeBook, nativeImage, bookWasHidden, imageWasHidden
 	local ReadVisible
@@ -20,7 +18,7 @@ function ESOMaxxInitializeLoreReader()
 	end
 
 	local function Active()
-		return settings and settings.enabled and settings.experimentalEnabled and settings.loreReaderEnabled
+		return settings and settings.enabled and settings.loreReaderEnabled
 	end
 
 	local function Font(size)
@@ -35,18 +33,70 @@ function ESOMaxxInitializeLoreReader()
 		end
 	end
 
+	local function NarrationEnabled()
+		return type(GetSetting_Bool) == "function" and SETTING_TYPE_ACCESSIBILITY ~= nil
+			and ACCESSIBILITY_SETTING_ACCESSIBILITY_MODE ~= nil and ACCESSIBILITY_SETTING_SCREEN_NARRATION ~= nil
+			and GetSetting_Bool(SETTING_TYPE_ACCESSIBILITY, ACCESSIBILITY_SETTING_ACCESSIBILITY_MODE)
+			and GetSetting_Bool(SETTING_TYPE_ACCESSIBILITY, ACCESSIBILITY_SETTING_SCREEN_NARRATION)
+	end
+
+	local function StopAvailable()
+		return type(ClearNarrationQueue) == "function" and type(ClearActiveNarration) == "function" and NARRATION_TYPE_UI_SCREEN ~= nil
+	end
+
+	local function CanStop()
+		return viewing and NarrationEnabled() and StopAvailable()
+	end
+
+	local function CanRead()
+		return CanStop() and type(AddPendingNarrationText) == "function" and type(RequestReadPendingNarrationTextToClient) == "function"
+			and type(body) == "string" and body ~= "" and type(pages[pageIndex]) == "string" and pages[pageIndex] ~= ""
+	end
+
+	local function NarrationGuidance()
+		if settings.loreReaderTutorial and not NarrationEnabled() then
+			d("ESO Maxx tutorial: Enable Accessibility Mode and Screen Narration through ESO's normal Options > Accessibility menu before reading aloud. Tutorial messages use system chat; enable ESO Narrate Chat to hear them.")
+		end
+	end
+
+	local function StopNarration()
+		if not StopAvailable() then
+			d("ESO Maxx: Stop narration APIs are unavailable.") return false
+		end
+		local manager = SCREEN_NARRATION_MANAGER
+		if manager and type(manager.GetQueuedNarration) == "function" and type(manager.ClearQueuedNarration) == "function" then
+			local queued = manager:GetQueuedNarration(NARRATION_TYPE_UI_SCREEN)
+			if queued and type(queued.GetCustomObjectName) == "function" and queued:GetCustomObjectName() == "loreReader" then
+				manager:ClearQueuedNarration(NARRATION_TYPE_UI_SCREEN)
+			end
+		end
+		ClearNarrationQueue(NARRATION_TYPE_UI_SCREEN)
+		ClearActiveNarration()
+		return true
+	end
+
+	local function RunAutomaticNarration()
+		if not (Active() and viewing and sceneShown) then return end
+		if settings.loreReaderInterrupt and not StopNarration() then return end
+		if settings.loreReaderAutoRead then ReadVisible(true) end
+	end
+
 	local function ScheduleAutoRead()
 		CancelAutoRead()
-		if not settings.loreReaderAutoRead then return end
+		if not settings.loreReaderAutoRead and not settings.loreReaderInterrupt then return end
+		if not settings.loreReaderInterrupt or settings.loreReaderInterruptDelay == 0 then
+			RunAutomaticNarration()
+			return
+		end
 		if type(EVENT_MANAGER.RegisterForUpdate) ~= "function" or type(EVENT_MANAGER.UnregisterForUpdate) ~= "function" then
 			d("ESO Maxx: Automatic lore narration timer is unavailable.") return
 		end
 		local generation = autoReadGeneration
 		autoReadPending = true
-		EVENT_MANAGER:RegisterForUpdate(AUTO_READ_NAME, AUTO_READ_DELAY_MS, function()
+		EVENT_MANAGER:RegisterForUpdate(AUTO_READ_NAME, settings.loreReaderInterruptDelay * 1000, function()
 			if generation ~= autoReadGeneration then return end
 			CancelAutoRead()
-			if Active() and settings.loreReaderAutoRead and viewing and sceneShown then ReadVisible() end
+			RunAutomaticNarration()
 		end)
 	end
 
@@ -154,6 +204,7 @@ function ESOMaxxInitializeLoreReader()
 		viewing = true
 		overlay:SetHidden(false)
 		KEYBIND_STRIP:AddKeybindButtonGroup(readerGroup)
+		if not settings.loreReaderAutoRead then NarrationGuidance() end
 		ScheduleAutoRead()
 	end
 
@@ -167,7 +218,7 @@ function ESOMaxxInitializeLoreReader()
 		KEYBIND_STRIP:UpdateKeybindButtonGroup(readerGroup)
 	end
 
-	ReadVisible = function()
+	ReadVisible = function(automatic)
 		CancelAutoRead()
 		if not viewing then return end
 		if type(AddPendingNarrationText) ~= "function" or type(RequestReadPendingNarrationTextToClient) ~= "function" or not NARRATION_TYPE_UI_SCREEN then
@@ -179,56 +230,31 @@ function ESOMaxxInitializeLoreReader()
 		if type(GetSetting_Bool) ~= "function" or not SETTING_TYPE_ACCESSIBILITY or not ACCESSIBILITY_SETTING_ACCESSIBILITY_MODE or not ACCESSIBILITY_SETTING_SCREEN_NARRATION then
 			d("ESO Maxx: Screen Narration setting APIs are unavailable.") return
 		end
-		if not GetSetting_Bool(SETTING_TYPE_ACCESSIBILITY, ACCESSIBILITY_SETTING_ACCESSIBILITY_MODE) then
-			d("ESO Maxx: Enable ESO Accessibility Mode to use lore narration.") return
-		end
-		if not GetSetting_Bool(SETTING_TYPE_ACCESSIBILITY, ACCESSIBILITY_SETTING_SCREEN_NARRATION) then
-			d("ESO Maxx: Enable ESO Screen Narration to read aloud. Use Accessibility Settings to open the menu.") return
-		end
-		if type(ClearNarrationQueue) ~= "function" or type(ClearActiveNarration) ~= "function" then
-			d("ESO Maxx: Stop narration APIs are unavailable.") return
-		end
-		local manager = SCREEN_NARRATION_MANAGER
-		if manager and type(manager.GetQueuedNarration) == "function" and type(manager.ClearQueuedNarration) == "function" then
-			local queued = manager:GetQueuedNarration(NARRATION_TYPE_UI_SCREEN)
-			if queued and type(queued.GetCustomObjectName) == "function" and queued:GetCustomObjectName() == "loreReader" then
-				manager:ClearQueuedNarration(NARRATION_TYPE_UI_SCREEN)
-			end
-		end
-		ClearNarrationQueue(NARRATION_TYPE_UI_SCREEN)
-		ClearActiveNarration()
-		AddPendingNarrationText(visibleText)
+		if not NarrationEnabled() then NarrationGuidance() return end
+		if not automatic and not StopNarration() then return end
+		local ending = settings.loreReaderPageEnding
+		if pageIndex == #pages then ending = settings.loreReaderLoreEnding end
+		local narrationText = visibleText
+		if pageIndex == 1 and type(title) == "string" and title ~= "" then narrationText = title .. "\n\n" .. narrationText end
+		if ending ~= "None" then narrationText = narrationText .. "\n\n" .. ending .. "." end
+		AddPendingNarrationText(narrationText)
 		RequestReadPendingNarrationTextToClient(NARRATION_TYPE_UI_SCREEN)
 	end
 
 	local function AttemptStop()
 		CancelAutoRead()
-		if type(ClearNarrationQueue) ~= "function" or type(ClearActiveNarration) ~= "function" or not NARRATION_TYPE_UI_SCREEN then
-			d("ESO Maxx: Stop narration APIs are unavailable.") return
-		end
-		ClearNarrationQueue(NARRATION_TYPE_UI_SCREEN)
-		ClearActiveNarration()
-	end
-
-	local function OpenAccessibilitySettings()
-		if not GAMEPAD_OPTIONS or type(GAMEPAD_OPTIONS.SetCategory) ~= "function" or not SETTING_PANEL_ACCESSIBILITY or not GAMEPAD_OPTIONS_PANEL_SCENE or type(GAMEPAD_OPTIONS_PANEL_SCENE.GetName) ~= "function" or not SCENE_MANAGER or type(SCENE_MANAGER.Push) ~= "function" then
-			d("ESO Maxx: Accessibility Settings shortcut is unavailable.") return
-		end
-		GAMEPAD_OPTIONS:SetCategory(SETTING_PANEL_ACCESSIBILITY)
-		shortcutPending, resumeView = true, viewing
-		CancelAutoRead()
-		SCENE_MANAGER:Push(GAMEPAD_OPTIONS_PANEL_SCENE:GetName())
+		if not NarrationEnabled() then return end
+		StopNarration()
 	end
 
 	openGroup = { { name = "Accessible View", keybind = "UI_SHORTCUT_TERTIARY", callback = OpenView } }
 	readerGroup = {
-		{ name = "Read / Replay", order = 7, gamepadOrder = 7, keybind = "UI_SHORTCUT_PRIMARY", callback = ReadVisible },
-		{ name = "Stop", order = 6, gamepadOrder = 6, keybind = "UI_SHORTCUT_SECONDARY", callback = AttemptStop },
+		{ name = "Re/Read", order = 7, gamepadOrder = 7, keybind = "UI_SHORTCUT_PRIMARY", callback = function() ReadVisible(false) end, enabled = CanRead },
+		{ name = "Stop", order = 6, gamepadOrder = 6, keybind = "UI_SHORTCUT_SECONDARY", callback = AttemptStop, enabled = CanStop },
 		{ name = "Prev", order = 5, gamepadOrder = 5, keybind = "UI_SHORTCUT_LEFT_TRIGGER", callback = function() ScrollBy(-1) end, enabled = function() return pageIndex > 1 end },
 		{ name = "Next", order = 4, gamepadOrder = 4, keybind = "UI_SHORTCUT_RIGHT_TRIGGER", callback = function() ScrollBy(1) end, enabled = function() return pageIndex < #pages end },
 		{ name = "Hide", order = 3, gamepadOrder = 3, keybind = "UI_SHORTCUT_TERTIARY", callback = function() CloseView(true) end },
 		{ name = "Back", order = 2, gamepadOrder = 2, keybind = "UI_SHORTCUT_NEGATIVE", callback = function() SCENE_MANAGER:HideCurrentScene() end },
-		{ name = "Accessibility Settings", order = 1, gamepadOrder = 1, keybind = "UI_SHORTCUT_QUATERNARY", callback = OpenAccessibilitySettings },
 	}
 
 	local function Detach(restoreNative)
@@ -242,28 +268,26 @@ function ESOMaxxInitializeLoreReader()
 	local function ClearBook()
 		bookReceived, title, body = false, nil, nil
 		pages, pageIndex = {}, 1
-		shortcutPending, resumeView = false, false
 	end
 
-	local function Attach(reopen)
+	local function Attach()
 		if not Active() or attached or not scene or not sceneShown or not bookReceived then return end
 		local reader = LORE_READER
 		if not reader or not reader.gamepadKeybindStripDescriptor then Warn("native reader controls are missing.") return end
 		nativeGroup = reader.gamepadKeybindStripDescriptor
 		attached = true
 		KEYBIND_STRIP:AddKeybindButtonGroup(openGroup)
-		if reopen or settings.loreReaderAutomatic then OpenView() end
+		if settings.loreReaderAutomatic then OpenView() end
 	end
 
 	local function OnSceneState(_, newState)
 		if newState == SCENE_SHOWN then
-			local reopen = shortcutPending and resumeView
-			shortcutPending, resumeView, sceneShown = false, false, true
-			Attach(reopen)
+			sceneShown = true
+			Attach()
 		elseif newState == SCENE_HIDING or newState == SCENE_HIDDEN then
 			Detach()
 			sceneShown = false
-			if not shortcutPending then ClearBook() end
+			ClearBook()
 		end
 	end
 
@@ -284,9 +308,16 @@ function ESOMaxxInitializeLoreReader()
 		EVENT_MANAGER:RegisterForEvent(NAME, EVENT_HIDE_BOOK, function()
 			Detach()
 			sceneShown = false
-			-- ESO can end book interaction while the settings shortcut hides its scene.
-			if not shortcutPending then ClearBook() end
+			ClearBook()
 		end)
+		if EVENT_INTERFACE_SETTING_CHANGED then
+			EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INTERFACE_SETTING_CHANGED, function(_, settingType, settingId)
+				if viewing and settingType == SETTING_TYPE_ACCESSIBILITY
+					and (settingId == ACCESSIBILITY_SETTING_ACCESSIBILITY_MODE or settingId == ACCESSIBILITY_SETTING_SCREEN_NARRATION) then
+					KEYBIND_STRIP:UpdateKeybindButtonGroup(readerGroup)
+				end
+			end)
+		end
 		return true
 	end
 
@@ -295,7 +326,6 @@ function ESOMaxxInitializeLoreReader()
 		CancelAutoRead()
 		if not Active() then
 			Detach(true)
-			if shortcutPending then ClearBook() end
 			return
 		end
 		if Initialize() then

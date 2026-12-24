@@ -20,7 +20,7 @@ local tostring,math,d=tostring,math,d
 local ipairs,pairs,type,tonumber=ipairs,pairs,type,tonumber
 local W={effects={
   {key='bloodHunger',name=M.Locale.pick('Кровавый голод','Blood Hunger'),ids={267744},stacks=true},
-  {key='feedingFrenzy',name=M.Locale.pick('Безумный пир','Feeding Frenzy'),ids={131353},external=true},
+  {key='feedingFrenzy',name=M.Locale.pick('Безумный пир','Feeding Frenzy'),ids={131353}},
   {key='hircinesRage',name=M.Locale.pick('Ярость Хирсина','Hircine\'s Rage'),ids={137206}},
   {key='rampage',name=M.Locale.pick('Вспышка ярости','Rampage'),ids={267416,267425}},
 }}
@@ -33,7 +33,7 @@ local transformed,started,dirty=false,false,true
 local syncEvents=M.NewEventSet()
 local function Observe(id,finish,stacks)
   local meta=byId[id]
-  if not meta or (not transformed and not meta.external) then return end
+  if not meta or not transformed then return end
   if type(finish)~='number' or finish<=GetFrameTimeSeconds() then return end
   local count=meta.stacks and (tonumber(stacks) or 0) or 0
   local old=records[id]
@@ -42,6 +42,7 @@ local function Observe(id,finish,stacks)
   dirty=true
 end
 local function OnEffect(_,change,_,_,_,_,finish,stacks,_,_,_,_,_,_,_,id)
+  if id==131353 and M.GroupFrenzy then M.GroupFrenzy.PlayerEffect(change,finish) end
   -- ID and target are selected by the engine; fade is a state transition.
   if change==EFFECT_RESULT_FADED then
     if records[id] then records[id]=nil;dirty=true end
@@ -53,13 +54,13 @@ local function SyncForm(isWerewolf)
     transformed=nextForm;dirty=true
     if not transformed then
       for id in pairs(records) do
-        if not byId[id].external then records[id]=nil end
+        records[id]=nil
       end
     end
   end
   syncEvents(function(Add)
     for id,meta in pairs(byId) do
-      if transformed or meta.external then
+      if transformed then
         Add('RamaladniWW_Effect_'..id,EVENT_EFFECT_CHANGED,OnEffect,
           REGISTER_FILTER_ABILITY_ID,id,REGISTER_FILTER_UNIT_TAG,'player')
       end

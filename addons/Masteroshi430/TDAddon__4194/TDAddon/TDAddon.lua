@@ -3,7 +3,7 @@ TDAddon.name = "TDAddon"
 -- Reused color constants (avoid allocating a new ZO_ColorDef per group member on every UI refresh)
 TDAddon.GreenColor = ZO_ColorDef:New("2FC821")
 TDAddon.RedColor = ZO_ColorDef:New("FF0000")
-TDAddon.version = "2026.12.22"
+TDAddon.version = "2026.12.23"
 TDAddon.defaults = {
   UltiWindowSelfPoint = CENTER, 
   UltiWindowAnchPoint = CENTER,
@@ -294,6 +294,25 @@ function TDAddon.CreateConfiguration()
 
 end
 
+-- GetSelectionCampaignQueueWaitTime expects the campaign browser index, not the queue entry index
+function TDAddon.GetCampaignSelectionIndex(campaignId)
+    for selectionIndex = 1, GetNumSelectionCampaigns() do
+        if GetSelectionCampaignId(selectionIndex) == campaignId then
+            return selectionIndex
+        end
+    end
+end
+
+-- keeps at most one pending refresh, however many times it is requested
+function TDAddon.ScheduleForwardCamploop(delayMs)
+    if TDAddon.fwcScheduled then return end
+    TDAddon.fwcScheduled = true
+    zo_callLater(function()
+        TDAddon.fwcScheduled = false
+        TDAddon.ForwardCamploop()
+    end, delayMs)
+end
+
 function TDAddon.ForwardCamploop()
         if not TDAddon.isInGuild then
 		   return
@@ -301,15 +320,15 @@ function TDAddon.ForwardCamploop()
 		
     local timeToForwardCampRespawn = GetNextForwardCampRespawnTime() - GetFrameTimeMilliseconds()
 		local campaignQueueEntries = GetNumCampaignQueueEntries()
+		TDAddon.CampaignQueuelooping = false
 		local sendDataWhileInvisible = LibGroupBroadcast_Data and LibGroupBroadcast_Data[GetDisplayName()] and LibGroupBroadcast_Data[GetDisplayName()]["sendDataWhileInvisible"]
 		local notSendingUltimates = GetPlayerStatus() == PLAYER_STATUS_OFFLINE and not sendDataWhileInvisible
 		
 		-- player is offline
 		if TDAddon.ultiUi and notSendingUltimates and IsUnitGrouped("player") and IsPlayerInAvAWorld() then
-		     TDAddon.OfflineStatuslooping = true
 			 local fwcTextControl = TDAddon.fwcTextControl
 			 if not fwcTextControl then
-				fwcTextControl = WINDOW_MANAGER:CreateControl("forwardCampText", TDAddon.fwcUi, CT_LABEL)
+				fwcTextControl = WINDOW_MANAGER:CreateControl("TDAddon_forwardCampText", TDAddon.fwcUi, CT_LABEL)
 				TDAddon.fwcTextControl = fwcTextControl
 				fwcTextControl:SetFont('$(MEDIUM_FONT)|$(KB_18)|thick-outline')
 				fwcTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -322,7 +341,7 @@ function TDAddon.ForwardCamploop()
 			 local displayText = "|cFF0000You are not set to online, your ultimate data won't be shared!|r"
 			 fwcTextControl:SetText(displayText)
 			 fwcTextControl:SetHidden(false)
-			 zo_callLater(function() TDAddon.ForwardCamploop() end, 3000)
+			 TDAddon.ScheduleForwardCamploop(3000)
 		-- we have a campaign queue
 		elseif TDAddon.ultiUi and campaignQueueEntries > 0 and (not TDAddon.vars.HideCampaignQueue) then
 		    TDAddon.CampaignQueuelooping = true
@@ -330,7 +349,9 @@ function TDAddon.ForwardCamploop()
 		    for index = 1, campaignQueueEntries do
 		        local campaignId, groupedQueue = GetCampaignQueueEntry(index)
 				local queuePosition = GetCampaignQueuePosition(campaignId, groupedQueue)
-				local secondsToCampaign = (GetSelectionCampaignQueueWaitTime(index)*3) + (queuePosition * 60) or -1
+				local selectionIndex = TDAddon.GetCampaignSelectionIndex(campaignId)
+				local waitTime = selectionIndex and GetSelectionCampaignQueueWaitTime(selectionIndex) or 0
+				local secondsToCampaign = (waitTime * 3) + (queuePosition * 60)
 				local timeToCampaign = ZO_GetSimplifiedTimeEstimateText((secondsToCampaign*1000), TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT, nil, ZO_TIME_ESTIMATE_STYLE.ARITHMETIC) or ""
 				local campaignName = GetCampaignName(campaignId) or ""
         
@@ -348,7 +369,7 @@ function TDAddon.ForwardCamploop()
 
 			 local fwcTextControl = TDAddon.fwcTextControl
 			 if not fwcTextControl then
-				fwcTextControl = WINDOW_MANAGER:CreateControl("forwardCampText", TDAddon.fwcUi, CT_LABEL)
+				fwcTextControl = WINDOW_MANAGER:CreateControl("TDAddon_forwardCampText", TDAddon.fwcUi, CT_LABEL)
 				TDAddon.fwcTextControl = fwcTextControl
 				fwcTextControl:SetFont('$(MEDIUM_FONT)|$(KB_18)|thick-outline')
 				fwcTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -361,16 +382,15 @@ function TDAddon.ForwardCamploop()
 			 fwcTextControl:SetText(displayText)
 			 fwcTextControl:SetHidden(false)
 			
-			zo_callLater(function() TDAddon.ForwardCamploop() end, 10000)
+			TDAddon.ScheduleForwardCamploop(10000)
 		-- we have a forward camp timer
 		elseif TDAddon.ultiUi and timeToForwardCampRespawn > 0 and (not TDAddon.vars.HideForwardCampTimer)then
-		     TDAddon.ForwardCamplooping = true
 			local textStartTime = ZO_FormatTimeMilliseconds(timeToForwardCampRespawn, TIME_FORMAT_STYLE_COLONS, TIME_FORMAT_PRECISION_TWELVE_HOUR)
 			local forwardCampText = "|c5282BD"..zo_iconFormatInheritColor("esoui/art/icons/mapkey/mapkey_forwardcamp.dds",24,24).."|r  |cFFFFFF"..textStartTime.."|r"
 			
 			 local fwcTextControl = TDAddon.fwcTextControl
 			 if not fwcTextControl then
-				fwcTextControl = WINDOW_MANAGER:CreateControl("forwardCampText", TDAddon.fwcUi, CT_LABEL)
+				fwcTextControl = WINDOW_MANAGER:CreateControl("TDAddon_forwardCampText", TDAddon.fwcUi, CT_LABEL)
 				TDAddon.fwcTextControl = fwcTextControl
 				fwcTextControl:SetFont('$(MEDIUM_FONT)|$(KB_18)|thick-outline')
 				fwcTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -382,15 +402,12 @@ function TDAddon.ForwardCamploop()
 			 end
 			 fwcTextControl:SetText(forwardCampText)
 			 fwcTextControl:SetHidden(false)
-			 zo_callLater(function() TDAddon.ForwardCamploop() end, 1000)
+			 TDAddon.ScheduleForwardCamploop(1000)
 		else
 		    local fwcTextControl = TDAddon.fwcTextControl 
 			if fwcTextControl then
 		        fwcTextControl:SetHidden(true)
 			end
-			TDAddon.ForwardCamplooping = false
-			TDAddon.CampaignQueuelooping = false
-			TDAddon.OfflineStatuslooping = false
 		end
 end
 
@@ -548,13 +565,13 @@ function TDAddon.GroupUltimateStateLoop()
            
            
            -- ultimate one
-           local ultOneIconControl = GetControl("ultOneIcon"..index)
+           local ultOneIconControl = GetControl("TDAddon_ultOneIcon"..index)
            if not ultOneIconControl then
               -- draw layer/level and dimensions never change after creation, so set
               -- them once here instead of every time this loop runs (this function
               -- fires on every group ultimate update, which can be very frequent
               -- in large fights).
-              ultOneIconControl = WINDOW_MANAGER:CreateControl("ultOneIcon"..index, TDAddon.ultiUi, CT_TEXTURE)
+              ultOneIconControl = WINDOW_MANAGER:CreateControl("TDAddon_ultOneIcon"..index, TDAddon.ultiUi, CT_TEXTURE)
               ultOneIconControl:SetDrawLayer(0)
               ultOneIconControl:SetDrawLevel(1)
               ultOneIconControl:SetDimensions(40, 40)
@@ -566,17 +583,17 @@ function TDAddon.GroupUltimateStateLoop()
            if prevIndex == "" then
               ultOneIconControl:SetAnchor(TOPLEFT, TDAddon.ultiUi, TOPLEFT, 0, 0)
            else
-               local prevControl = GetControl("ultOneIcon"..prevIndex)
+               local prevControl = GetControl("TDAddon_ultOneIcon"..prevIndex)
                ultOneIconControl:SetAnchor(TOP, prevControl, BOTTOM, 0, 20) 
            end
    
            
            -- draw display name only if we have the info
            if displayName ~= "" then
-             local dnTextControl = GetControl("displayNameText"..index)
+             local dnTextControl = GetControl("TDAddon_displayNameText"..index)
              if not dnTextControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              dnTextControl = WINDOW_MANAGER:CreateControl("displayNameText"..index, TDAddon.ultiUi, CT_LABEL)
+              dnTextControl = WINDOW_MANAGER:CreateControl("TDAddon_displayNameText"..index, TDAddon.ultiUi, CT_LABEL)
               dnTextControl:SetFont('$(MEDIUM_FONT)|$(KB_14)|thick-outline')
               dnTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
               dnTextControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -621,10 +638,10 @@ function TDAddon.GroupUltimateStateLoop()
            
            
            if inCombat or dead or beingResurrected or isMounted or isStealthed or isSwimming or isOffline or isInRemoteRegion or isInLoadingScreen or reincarnating or isPlagued then
-             local inCombatControl = GetControl("inCombatControl"..index)
+             local inCombatControl = GetControl("TDAddon_inCombatControl"..index)
              if not inCombatControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              inCombatControl = WINDOW_MANAGER:CreateControl("inCombatControl"..index, TDAddon.ultiUi, CT_TEXTURE)
+              inCombatControl = WINDOW_MANAGER:CreateControl("TDAddon_inCombatControl"..index, TDAddon.ultiUi, CT_TEXTURE)
               inCombatControl:SetDrawLayer(0)
               inCombatControl:SetDrawLevel(0)
               inCombatControl:SetDimensions(40, 40)
@@ -635,7 +652,7 @@ function TDAddon.GroupUltimateStateLoop()
              elseif isInLoadingScreen then
                  inCombatControl:SetTexture("esoui/art/treeicons/gamepad/gp_ouroboros_indexicon.dds")
              elseif isInRemoteRegion then
-                 local dnTextControl = GetControl("displayNameText"..index)
+                 local dnTextControl = GetControl("TDAddon_displayNameText"..index)
                  local zone = GetUnitZone(unitTag) 
                            if dnTextControl then
                               dnTextControl:SetText(displayName.." ("..zone..")")
@@ -676,7 +693,7 @@ function TDAddon.GroupUltimateStateLoop()
               inCombatControl:ClearAnchors()
               inCombatControl:SetAnchor(CENTER, ultOneIconControl, LEFT, 0, 0)
            else -- nothing to display
-                local inCombatControl = GetControl("inCombatControl"..index)
+                local inCombatControl = GetControl("TDAddon_inCombatControl"..index)
               if inCombatControl then
                    inCombatControl:SetHidden(true)
               end
@@ -684,10 +701,10 @@ function TDAddon.GroupUltimateStateLoop()
            
            -- ultimate is ready
            if ultOnePercentage == "R" then
-             local readyBurstControl = GetControl("readyBurst"..index)
+             local readyBurstControl = GetControl("TDAddon_readyBurst"..index)
              if not readyBurstControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              readyBurstControl = WINDOW_MANAGER:CreateControl("readyBurst"..index, TDAddon.ultiUi, CT_TEXTURE)
+              readyBurstControl = WINDOW_MANAGER:CreateControl("TDAddon_readyBurst"..index, TDAddon.ultiUi, CT_TEXTURE)
               readyBurstControl:SetTexture("EsoUI/Art/ActionBar/coolDown_completeEFX.dds")
               readyBurstControl:SetBlendMode(TEX_BLEND_MODE_ADD)
               readyBurstControl:SetDrawLayer(1)
@@ -705,10 +722,10 @@ function TDAddon.GroupUltimateStateLoop()
              readyBurstControl:SetHidden(false)
              readyBurstControl:SetAlpha(globalAlpha)
              
-             local readyLoopControl = GetControl("readyLoop"..index)
+             local readyLoopControl = GetControl("TDAddon_readyLoop"..index)
              if not readyLoopControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              readyLoopControl = WINDOW_MANAGER:CreateControl("readyLoop"..index, TDAddon.ultiUi, CT_TEXTURE)
+              readyLoopControl = WINDOW_MANAGER:CreateControl("TDAddon_readyLoop"..index, TDAddon.ultiUi, CT_TEXTURE)
               readyLoopControl:SetTexture("EsoUI/Art/ActionBar/abilityHighlight_mage_med.dds")
               readyLoopControl:SetBlendMode(TEX_BLEND_MODE_ADD)
               readyLoopControl:SetDrawLayer(1)
@@ -727,14 +744,14 @@ function TDAddon.GroupUltimateStateLoop()
              readyLoopControl:SetAlpha(globalAlpha)
         
            else -- ultimate is not ready
-             local readyBurstControl = GetControl("readyBurst"..index)
+             local readyBurstControl = GetControl("TDAddon_readyBurst"..index)
              if readyBurstControl then
                  if readyBurstControl.ultimateReadyBurstTimeline then
                     readyBurstControl.ultimateReadyBurstTimeline:Stop()
                end
                 readyBurstControl:SetHidden(true)
              end
-             local readyLoopControl = GetControl("readyLoop"..index)
+             local readyLoopControl = GetControl("TDAddon_readyLoop"..index)
              if readyLoopControl then
                 if readyLoopControl.ultimateReadyLoopTimeline then
                    readyLoopControl.ultimateReadyLoopTimeline:Stop() 
@@ -744,10 +761,10 @@ function TDAddon.GroupUltimateStateLoop()
            end
           
            -- draw ultimate one percentage
-           local ultOneTextControl = GetControl("ultOneText"..index)
+           local ultOneTextControl = GetControl("TDAddon_ultOneText"..index)
            if not ultOneTextControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              ultOneTextControl = WINDOW_MANAGER:CreateControl("ultOneText"..index, TDAddon.ultiUi, CT_LABEL)
+              ultOneTextControl = WINDOW_MANAGER:CreateControl("TDAddon_ultOneText"..index, TDAddon.ultiUi, CT_LABEL)
               ultOneTextControl:SetFont('$(MEDIUM_FONT)|$(KB_22)|thick-outline')
               ultOneTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
               ultOneTextControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -779,10 +796,10 @@ function TDAddon.GroupUltimateStateLoop()
            -- we draw ultimate two icon only if it is different from ultimate one
            if ultTwoIcon and ultTwoIcon ~= "" and ultOneIcon ~= ultTwoIcon and ultTwoPercentage ~= "" then
              -- ultimate two
-             local ultTwoIconControl = GetControl("ultTwoIcon"..index)
+             local ultTwoIconControl = GetControl("TDAddon_ultTwoIcon"..index)
              if not ultTwoIconControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              ultTwoIconControl = WINDOW_MANAGER:CreateControl("ultTwoIcon"..index, TDAddon.ultiUi, CT_TEXTURE)
+              ultTwoIconControl = WINDOW_MANAGER:CreateControl("TDAddon_ultTwoIcon"..index, TDAddon.ultiUi, CT_TEXTURE)
               ultTwoIconControl:SetDimensions(40, 40)
              end
              ultTwoIconControl:SetTexture(ultTwoIcon)
@@ -793,10 +810,10 @@ function TDAddon.GroupUltimateStateLoop()
              
              -- ultimate two is ready
              if ultTwoPercentage == "R" then
-               local readyBurstTwoControl = GetControl("readyBurstTwo"..index)
+               local readyBurstTwoControl = GetControl("TDAddon_readyBurstTwo"..index)
                if not readyBurstTwoControl then
                 -- one-time setup (see ultOneIconControl above for rationale)
-                readyBurstTwoControl = WINDOW_MANAGER:CreateControl("readyBurstTwo"..index, TDAddon.ultiUi, CT_TEXTURE)
+                readyBurstTwoControl = WINDOW_MANAGER:CreateControl("TDAddon_readyBurstTwo"..index, TDAddon.ultiUi, CT_TEXTURE)
                 readyBurstTwoControl:SetTexture("EsoUI/Art/ActionBar/coolDown_completeEFX.dds")
                 readyBurstTwoControl:SetBlendMode(TEX_BLEND_MODE_ADD)
                 readyBurstTwoControl:SetDrawLayer(1)
@@ -814,10 +831,10 @@ function TDAddon.GroupUltimateStateLoop()
                readyBurstTwoControl:SetHidden(false)
                readyBurstTwoControl:SetAlpha(globalAlpha)
                
-               local readyLoopTwoControl = GetControl("readyLoopTwo"..index)
+               local readyLoopTwoControl = GetControl("TDAddon_readyLoopTwo"..index)
                if not readyLoopTwoControl then
                 -- one-time setup (see ultOneIconControl above for rationale)
-                readyLoopTwoControl = WINDOW_MANAGER:CreateControl("readyLoopTwo"..index, TDAddon.ultiUi, CT_TEXTURE)
+                readyLoopTwoControl = WINDOW_MANAGER:CreateControl("TDAddon_readyLoopTwo"..index, TDAddon.ultiUi, CT_TEXTURE)
                 readyLoopTwoControl:SetTexture("EsoUI/Art/ActionBar/abilityHighlight_mage_med.dds")
                 readyLoopTwoControl:SetBlendMode(TEX_BLEND_MODE_ADD)
                 readyLoopTwoControl:SetDrawLayer(1)
@@ -836,14 +853,14 @@ function TDAddon.GroupUltimateStateLoop()
                readyLoopTwoControl:SetAlpha(globalAlpha)
         
              else -- ultimate two is not ready
-               local readyBurstTwoControl = GetControl("readyBurstTwo"..index)
+               local readyBurstTwoControl = GetControl("TDAddon_readyBurstTwo"..index)
                if readyBurstTwoControl then
                   if readyBurstTwoControl.ultimateReadyBurstTimeline then
                      readyBurstTwoControl.ultimateReadyBurstTimeline:Stop()
                 end
                 readyBurstTwoControl:SetHidden(true)
                end
-               local readyLoopTwoControl = GetControl("readyLoopTwo"..index)
+               local readyLoopTwoControl = GetControl("TDAddon_readyLoopTwo"..index)
                if readyLoopTwoControl then
                   if readyLoopTwoControl.ultimateReadyLoopTimeline then
                      readyLoopTwoControl.ultimateReadyLoopTimeline:Stop() 
@@ -854,10 +871,10 @@ function TDAddon.GroupUltimateStateLoop()
              end 
              
              -- draw ultimate two percentage
-             local ultTwoTextControl = GetControl("ultTwoText"..index)
+             local ultTwoTextControl = GetControl("TDAddon_ultTwoText"..index)
              if not ultTwoTextControl then
               -- one-time setup (see ultOneIconControl above for rationale)
-              ultTwoTextControl = WINDOW_MANAGER:CreateControl("ultTwoText"..index, TDAddon.ultiUi, CT_LABEL)
+              ultTwoTextControl = WINDOW_MANAGER:CreateControl("TDAddon_ultTwoText"..index, TDAddon.ultiUi, CT_LABEL)
               ultTwoTextControl:SetFont('$(MEDIUM_FONT)|$(KB_22)|thick-outline')
               ultTwoTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
               ultTwoTextControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -886,10 +903,10 @@ function TDAddon.GroupUltimateStateLoop()
             
                       -- holding object
             if carriableObjectIcon then
-                local carriableObjectControl = GetControl("carriableObjectControl"..index)
+                local carriableObjectControl = GetControl("TDAddon_carriableObjectControl"..index)
               if not carriableObjectControl then
                 -- one-time setup (see ultOneIconControl above for rationale)
-                carriableObjectControl = WINDOW_MANAGER:CreateControl("carriableObjectControl"..index, TDAddon.ultiUi, CT_TEXTURE)
+                carriableObjectControl = WINDOW_MANAGER:CreateControl("TDAddon_carriableObjectControl"..index, TDAddon.ultiUi, CT_TEXTURE)
                 carriableObjectControl:SetDrawLayer(0)
                 carriableObjectControl:SetDrawLevel(0)
                 carriableObjectControl:SetDimensions(40, 40)
@@ -900,7 +917,7 @@ function TDAddon.GroupUltimateStateLoop()
                         carriableObjectControl:ClearAnchors()
               carriableObjectControl:SetAnchor(CENTER, ultTwoIconControl, RIGHT, 0, 0)
             else
-                local carriableObjectControl = GetControl("carriableObjectControl"..index)
+                local carriableObjectControl = GetControl("TDAddon_carriableObjectControl"..index)
               if carriableObjectControl then
                    carriableObjectControl:SetHidden(true)
               end
@@ -908,22 +925,22 @@ function TDAddon.GroupUltimateStateLoop()
              
 
            else -- same ultimate slotted on both bars so we don't display it twice
-               local ultTwoIconControl = GetControl("ultTwoIcon"..index)
+               local ultTwoIconControl = GetControl("TDAddon_ultTwoIcon"..index)
              if ultTwoIconControl then
                 ultTwoIconControl:SetHidden(true) 
              end
-             local ultTwoTextControl = GetControl("ultTwoText"..index)
+             local ultTwoTextControl = GetControl("TDAddon_ultTwoText"..index)
              if ultTwoTextControl then
                 ultTwoTextControl:SetHidden(true) 
              end
-             local readyBurstTwoControl = GetControl("readyBurstTwo"..index)
+             local readyBurstTwoControl = GetControl("TDAddon_readyBurstTwo"..index)
              if readyBurstTwoControl then
               if readyBurstTwoControl.ultimateReadyBurstTimeline then
                  readyBurstTwoControl.ultimateReadyBurstTimeline:Stop()
               end
               readyBurstTwoControl:SetHidden(true)
              end
-             local readyLoopTwoControl = GetControl("readyLoopTwo"..index)
+             local readyLoopTwoControl = GetControl("TDAddon_readyLoopTwo"..index)
              if readyLoopTwoControl then
               if readyLoopTwoControl.ultimateReadyLoopTimeline then
                  readyLoopTwoControl.ultimateReadyLoopTimeline:Stop() 
@@ -934,10 +951,10 @@ function TDAddon.GroupUltimateStateLoop()
              
               -- holding object
               if carriableObjectIcon then
-                local carriableObjectControl = GetControl("carriableObjectControl"..index)
+                local carriableObjectControl = GetControl("TDAddon_carriableObjectControl"..index)
                 if not carriableObjectControl then
                   -- one-time setup (see ultOneIconControl above for rationale)
-                  carriableObjectControl = WINDOW_MANAGER:CreateControl("carriableObjectControl"..index, TDAddon.ultiUi, CT_TEXTURE)
+                  carriableObjectControl = WINDOW_MANAGER:CreateControl("TDAddon_carriableObjectControl"..index, TDAddon.ultiUi, CT_TEXTURE)
                   carriableObjectControl:SetDrawLayer(0)
                   carriableObjectControl:SetDrawLevel(0)
                   carriableObjectControl:SetDimensions(40, 40)
@@ -948,7 +965,7 @@ function TDAddon.GroupUltimateStateLoop()
                 carriableObjectControl:ClearAnchors()
                 carriableObjectControl:SetAnchor(CENTER, ultOneIconControl, RIGHT, 0, 0)
               else
-                local carriableObjectControl = GetControl("carriableObjectControl"..index)
+                local carriableObjectControl = GetControl("TDAddon_carriableObjectControl"..index)
                 if carriableObjectControl then
                  carriableObjectControl:SetHidden(true)
                 end
@@ -957,37 +974,37 @@ function TDAddon.GroupUltimateStateLoop()
            end
            
 			 else -- no data, we hide that control
-			     local ultOneIconControl = GetControl("ultOneIcon"..index)
+			     local ultOneIconControl = GetControl("TDAddon_ultOneIcon"..index)
 				 if ultOneIconControl then
 					ultOneIconControl:SetHidden(true)
                     ultOneIconControl = nil
 				 end
-				 local ultOneTextControl = GetControl("ultOneText"..index)
+				 local ultOneTextControl = GetControl("TDAddon_ultOneText"..index)
 				 if ultOneTextControl then
 					ultOneTextControl:SetHidden(true) 
 					ultOneTextControl = nil
 				 end
-				 local dnTextControl = GetControl("displayNameText"..index)
+				 local dnTextControl = GetControl("TDAddon_displayNameText"..index)
 				 if dnTextControl then
 					dnTextControl:SetHidden(true)
                     dnTextControl = nil
 				 end
-				 local inCombatControl = GetControl("inCombatControl"..index)
+				 local inCombatControl = GetControl("TDAddon_inCombatControl"..index)
 				 if inCombatControl then
 					inCombatControl:SetHidden(true)
 					inCombatControl = nil
 				 end
-				 local ultTwoIconControl = GetControl("ultTwoIcon"..index)
+				 local ultTwoIconControl = GetControl("TDAddon_ultTwoIcon"..index)
 				 if ultTwoIconControl then
 					ultTwoIconControl:SetHidden(true) 
 					ultTwoIconControl = nil
 				 end
-				 local ultTwoTextControl = GetControl("ultTwoText"..index)
+				 local ultTwoTextControl = GetControl("TDAddon_ultTwoText"..index)
 				 if ultTwoTextControl then
 					ultTwoTextControl:SetHidden(true) 
 					ultTwoTextControl = nil
 				 end
-				 local readyBurstControl = GetControl("readyBurst"..index)
+				 local readyBurstControl = GetControl("TDAddon_readyBurst"..index)
 				 if readyBurstControl then
 					 if readyBurstControl.ultimateReadyBurstTimeline then
 						readyBurstControl.ultimateReadyBurstTimeline:Stop()
@@ -995,7 +1012,7 @@ function TDAddon.GroupUltimateStateLoop()
 					readyBurstControl:SetHidden(true)
 					readyBurstControl = nil
 				 end
-				 local readyLoopControl = GetControl("readyLoop"..index)
+				 local readyLoopControl = GetControl("TDAddon_readyLoop"..index)
 				 if readyLoopControl then
 					if readyLoopControl.ultimateReadyLoopTimeline then
 					   readyLoopControl.ultimateReadyLoopTimeline:Stop() 
@@ -1003,7 +1020,7 @@ function TDAddon.GroupUltimateStateLoop()
 					readyLoopControl:SetHidden(true)
 					readyLoopControl = nil
 				 end
-				 local readyBurstTwoControl = GetControl("readyBurstTwo"..index)
+				 local readyBurstTwoControl = GetControl("TDAddon_readyBurstTwo"..index)
 				 if readyBurstTwoControl then
 					if readyBurstTwoControl.ultimateReadyBurstTimeline then
 					   readyBurstTwoControl.ultimateReadyBurstTimeline:Stop()
@@ -1011,7 +1028,7 @@ function TDAddon.GroupUltimateStateLoop()
 					readyBurstTwoControl:SetHidden(true)
 					readyBurstTwoControl = nil
 				 end
-				 local readyLoopTwoControl = GetControl("readyLoopTwo"..index)
+				 local readyLoopTwoControl = GetControl("TDAddon_readyLoopTwo"..index)
 				 if readyLoopTwoControl then
 					if readyLoopTwoControl.ultimateReadyLoopTimeline then
 					   readyLoopTwoControl.ultimateReadyLoopTimeline:Stop() 
@@ -1019,7 +1036,7 @@ function TDAddon.GroupUltimateStateLoop()
 					readyLoopTwoControl:SetHidden(true)
 					readyLoopTwoControl = nil
 				 end 
-			     local carriableObjectControl = GetControl("carriableObjectControl"..index)
+			     local carriableObjectControl = GetControl("TDAddon_carriableObjectControl"..index)
 			     if carriableObjectControl then
 				    carriableObjectControl:SetHidden(true)
 			     end
@@ -1028,7 +1045,7 @@ function TDAddon.GroupUltimateStateLoop()
 	
     -- groupskills display 
 	  local timeStamp = GetTimeStamp()
-    if TDAddon.rapidsEndTime > timeStamp or TDAddon.barrierEndTime > timeStamp and not doNotDisplay then 
+    if (TDAddon.rapidsEndTime > timeStamp or TDAddon.barrierEndTime > timeStamp) and not doNotDisplay then 
        local message = ""	
          
        if TDAddon.rapidsEndTime > timeStamp then
@@ -1042,10 +1059,10 @@ function TDAddon.GroupUltimateStateLoop()
        end
        
          
-       local groupSkillsTextControl = GetControl("groupSkillsTextControl")
+       local groupSkillsTextControl = GetControl("TDAddon_groupSkillsTextControl")
        if not groupSkillsTextControl then
           -- one-time setup (see ultOneIconControl above for rationale)
-          groupSkillsTextControl = WINDOW_MANAGER:CreateControl("groupSkillsTextControl", TDAddon.ultiUi, CT_LABEL)
+          groupSkillsTextControl = WINDOW_MANAGER:CreateControl("TDAddon_groupSkillsTextControl", TDAddon.ultiUi, CT_LABEL)
           groupSkillsTextControl:SetFont('$(MEDIUM_FONT)|$(KB_20)|thick-outline')
           groupSkillsTextControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
           groupSkillsTextControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -1056,13 +1073,13 @@ function TDAddon.GroupUltimateStateLoop()
        if prevIndex == "" then
             groupSkillsTextControl:SetAnchor(TOPLEFT, TDAddon.ultiUi, TOPLEFT, 0, 0)
        else
-            local prevControl = GetControl("ultOneIcon"..prevIndex)
+            local prevControl = GetControl("TDAddon_ultOneIcon"..prevIndex)
             groupSkillsTextControl:SetAnchor(TOP, prevControl, BOTTOM, 20, 5) -- 20
        end
        groupSkillsTextControl:SetText(message)
        groupSkillsTextControl:SetHidden(false)
 	else
-	     local groupSkillsTextControl = GetControl("groupSkillsTextControl")
+	     local groupSkillsTextControl = GetControl("TDAddon_groupSkillsTextControl")
        if groupSkillsTextControl then
          groupSkillsTextControl:SetHidden(true)
          groupSkillsTextControl = nil
@@ -1135,12 +1152,12 @@ function TDAddon.Resurrect()
 		   local unitTag = GetGroupUnitTagByIndex(index)
        if (not doNotDisplay) and IsUnitDead(unitTag) and (not IsUnitBeingResurrected(unitTag)) and (not DoesUnitHaveResurrectPending(unitTag)) and (not AreUnitsEqual(unitTag, "player")) then 
         
-         local resurrectControl = GetControl("resurrectControl"..index)
+         local resurrectControl = GetControl("TDAddon_resurrectControl"..index)
             if not resurrectControl then
                -- One-time setup: texture/dimensions/clamp never change frame-to-frame,
                -- so they're set once here instead of on every 20ms tick, for every dead
                -- group member (this loop runs at ~50Hz while anyone is dead).
-               resurrectControl = WINDOW_MANAGER:CreateControl("resurrectControl"..index, TDAddon.resurrectWindow, CT_TEXTURE)
+               resurrectControl = WINDOW_MANAGER:CreateControl("TDAddon_resurrectControl"..index, TDAddon.resurrectWindow, CT_TEXTURE)
                resurrectControl:SetTexture("/esoui/art/icons/soulgem_006_filled.dds")
                resurrectControl:SetClampedToScreen(true)
                resurrectControl:SetDimensions(50, 50)
@@ -1181,7 +1198,7 @@ function TDAddon.Resurrect()
          end
  
        else
-            local resurrectControl = GetControl("resurrectControl"..index)
+            local resurrectControl = GetControl("TDAddon_resurrectControl"..index)
             if resurrectControl then
               resurrectControl:SetHidden(true)
               resurrectControl = nil
@@ -1269,7 +1286,7 @@ function TDAddon.SigilCircle()
 				-- so they are set once here instead of on every 20ms tick (this loop runs at
 				-- ~50Hz during Cyrodiil fights, so avoiding redundant SetTexture/SetColor/
 				-- SetDimensions calls on every tick meaningfully cuts UI-toolkit overhead).
-				sigilCircleControl = WINDOW_MANAGER:CreateControl("sigilCircleControl", TDAddon.sigilCircle, CT_TEXTURE)
+				sigilCircleControl = WINDOW_MANAGER:CreateControl("TDAddon_sigilCircleControl", TDAddon.sigilCircle, CT_TEXTURE)
 				TDAddon.sigilCircleControl = sigilCircleControl
 				sigilCircleControl:SetTexture("TDAddon/Textures/circle.dds")
 				sigilCircleControl:SetClampedToScreen(true)
@@ -1288,7 +1305,7 @@ function TDAddon.SigilCircle()
 			   local sigilCircleTwoControl = TDAddon.sigilCircleTwoControl
 			   if not sigilCircleTwoControl then
 					-- One-time setup (see sigilCircleControl above for rationale).
-					sigilCircleTwoControl = WINDOW_MANAGER:CreateControl("sigilCircleTwoControl", TDAddon.sigilCircle, CT_TEXTURE)
+					sigilCircleTwoControl = WINDOW_MANAGER:CreateControl("TDAddon_sigilCircleTwoControl", TDAddon.sigilCircle, CT_TEXTURE)
 					TDAddon.sigilCircleTwoControl = sigilCircleTwoControl
 					sigilCircleTwoControl:SetTexture("TDAddon/Textures/circle.dds")
 					sigilCircleTwoControl:SetClampedToScreen(true)
@@ -1313,7 +1330,7 @@ function TDAddon.SigilCircle()
 			   local rangeSigilCircleControl = TDAddon.rangeSigilCircleControl
 			   if not rangeSigilCircleControl then
 					-- One-time setup (see sigilCircleControl above for rationale).
-					rangeSigilCircleControl = WINDOW_MANAGER:CreateControl("rangeSigilCircleControl", TDAddon.sigilCircle, CT_TEXTURE)
+					rangeSigilCircleControl = WINDOW_MANAGER:CreateControl("TDAddon_rangeSigilCircleControl", TDAddon.sigilCircle, CT_TEXTURE)
 					TDAddon.rangeSigilCircleControl = rangeSigilCircleControl
 					rangeSigilCircleControl:SetTexture("TDAddon/Textures/sigil_runecircle_01.dds")
 					rangeSigilCircleControl:SetClampedToScreen(true)
@@ -1356,7 +1373,7 @@ function TDAddon.SigilCircle()
 			   if not turnBackControl then
 					-- One-time setup (see sigilCircleControl above for rationale). This
 					-- control's anchor is also fixed at (0,0), so it never needs re-anchoring.
-					turnBackControl = WINDOW_MANAGER:CreateControl("turnBackControl", TDAddon.sigilCircle, CT_TEXTURE)
+					turnBackControl = WINDOW_MANAGER:CreateControl("TDAddon_turnBackControl", TDAddon.sigilCircle, CT_TEXTURE)
 					TDAddon.turnBackControl = turnBackControl
 					turnBackControl:SetTexture("TDAddon/Textures/turnback.dds")
 					turnBackControl:SetClampedToScreen(true)
@@ -1455,8 +1472,8 @@ end
 function TDAddon.UpdateAlerts()
     if not TDAddon.alertsControl then return end
     local lines = {}
-    if TDAddon.OnNegate then lines[#lines + 1] = "|t48:48:esoui/art/icons/ability_debuff_silence.dds|t |cFF0000NEGATED!|r" end
-    if TDAddon.OnFlamingOil then lines[#lines + 1] = "|t48:48:esoui/art/icons/ava_siege_weapon_002.dds|t |cFFED29OILED!|r" end
+    if TDAddon.OnNegate then lines[#lines + 1] = "|t48:48:TDAddon/Textures/silence.dds|t |cFF0000NEGATED!|r" end -- esoui/art/icons/ability_debuff_silence.dds
+    if TDAddon.OnFlamingOil then lines[#lines + 1] = "|t48:48:TDAddon/Textures/oil.dds|t |cFFED29OILED!|r" end -- esoui/art/icons/ava_siege_weapon_002.dds
     if TDAddon.plaguedMessage and TDAddon.plaguedMessage ~= "" then lines[#lines + 1] = TDAddon.plaguedMessage end
     if #lines == 0 then
         TDAddon.alertsControl:SetHidden(true)
@@ -1513,7 +1530,7 @@ function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, 
     -- Got rapids?
     if abilityId == 61736 then
         oneTriggered = true
-        if changeType == EFFECT_RESULT_GAINED then
+        if changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED then
             -- You have rapids
             local duration = endTime - beginTime
             TDAddon.rapidsEndTime = GetTimeStamp() + duration
@@ -1526,7 +1543,7 @@ function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, 
     -- Got barrier? 
     if TDAddon.IsBarrier(abilityId) then
         oneTriggered = true
-        if changeType == EFFECT_RESULT_GAINED then
+        if changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED then
             -- You have barrier
             local duration = endTime - beginTime
             TDAddon.barrierEndTime = GetTimeStamp() + duration
@@ -1738,6 +1755,8 @@ end
 
 
 function TDAddon.GoToBase()
+     if IsActiveWorldBattleground() then return end
+
      local itemId = 0
      local bag = BAG_BACKPACK
      
@@ -1798,7 +1817,7 @@ function TDAddon.GetClosestKeep()
   local playerX, playerY = GetMapPlayerPosition("player")
   local id
   local radius = 0.06500000134 -- 2.5 times the forward camp radius for the keep to be interesting to res in
-  for i = 1, GetNumKeeps() do 
+  for i = 1, GetNumKeepTravelNetworkNodes(bgContext) do 
       local keepId, accessible, normalizedX, normalizedY = GetKeepTravelNetworkNodeInfo(i, bgContext)
       
       if CanRespawnAtKeep(keepId) then
@@ -1817,7 +1836,13 @@ function TDAddon.GetClosestKeep()
   end
 end
 
+-- closest camp / keep respawn is for campaigns only, never battlegrounds
+function TDAddon.CanUseAvARespawn()
+    return IsInCampaign() and not IsActiveWorldBattleground()
+end
+
 function TDAddon.RespawnToClosestCamp()
+      if not TDAddon.CanUseAvARespawn() then return end
       if TDAddon.closestForwardCampIndex then
           RespawnAtForwardCamp(TDAddon.closestForwardCampIndex)
       else
@@ -1827,6 +1852,7 @@ function TDAddon.RespawnToClosestCamp()
 end
 
 function TDAddon.RespawnToClosestKeep()
+      if not TDAddon.CanUseAvARespawn() then return end
       if TDAddon.closestKeepId then
            RespawnAtKeep(TDAddon.closestKeepId)
       else
@@ -1837,6 +1863,7 @@ end
 
 function TDAddon.AllInOne()
     if IsUnitDead("player") then
+        if not TDAddon.CanUseAvARespawn() then return end
         if TDAddon.closestForwardCampIndex then
              RespawnAtForwardCamp(TDAddon.closestForwardCampIndex)
         elseif TDAddon.closestKeepId then
@@ -1861,14 +1888,15 @@ function TDAddon.CheckEverySecond()
   TDAddon.lastUltimateLoop = TDAddon.lastUltimateLoop or FrameTimeMilliseconds
 	
   local isInCampaign = IsInCampaign()
+	local canUseAvARespawn = TDAddon.CanUseAvARespawn()
 	local grouped = IsUnitGrouped("player")
   local isDead = IsUnitDead("player")
 	local sendDataWhileInvisible = LibGroupBroadcast_Data and LibGroupBroadcast_Data[GetDisplayName()] and LibGroupBroadcast_Data[GetDisplayName()]["sendDataWhileInvisible"]
 	local notSendingUltimates = GetPlayerStatus() == PLAYER_STATUS_OFFLINE and not sendDataWhileInvisible
 	
 	-- forward camp respawn timer & campaign queue check
-	if (GetNextForwardCampRespawnTime() > FrameTimeMilliseconds and (not TDAddon.ForwardCamplooping)) or (GetNumCampaignQueueEntries() > 0 and (not TDAddon.CampaignQueuelooping))
-	or ((not TDAddon.OfflineStatuslooping) and grouped and IsPlayerInAvAWorld() and notSendingUltimates) then 
+	if (not TDAddon.fwcScheduled) and (GetNextForwardCampRespawnTime() > FrameTimeMilliseconds or GetNumCampaignQueueEntries() > 0
+	or (grouped and IsPlayerInAvAWorld() and notSendingUltimates)) then 
 		TDAddon.ForwardCamploop()
 	end	
 	
@@ -1895,7 +1923,14 @@ function TDAddon.CheckEverySecond()
   end
   
   -- respawn
-  if isInCampaign and isDead then
+  -- the buttons are children of ZO_Death, which battlegrounds also use: hide them and
+  -- forget the last targets once we are no longer in a campaign
+  if not canUseAvARespawn then
+     TDAddon.closestForwardCampIndex = nil
+     TDAddon.closestKeepId = nil
+     if TDAddon.keepButton then TDAddon.keepButton:SetHidden(true) end
+     if TDAddon.campButton then TDAddon.campButton:SetHidden(true) end
+  elseif isDead then
      TDAddon.GetClosestForwardCamp()
      TDAddon.GetClosestKeep()
      
@@ -1908,7 +1943,7 @@ function TDAddon.CheckEverySecond()
              TDAddon.keepButton:ClearAnchors()
              TDAddon.keepButton:SetAnchor(BOTTOM, GetControl("ZO_DeathTwoButton"), TOP, 0, 0)
          else
-             TDAddon.keepButton = CreateControlFromVirtual("keepButton", GetControl("ZO_Death"), "ZO_KeybindStripButtonTemplate")
+             TDAddon.keepButton = CreateControlFromVirtual("TDAddon_keepButton", GetControl("ZO_Death"), "ZO_KeybindStripButtonTemplate")
              TDAddon.keepButton:ClearAnchors()
              TDAddon.keepButton:SetAnchor(BOTTOM, GetControl("ZO_DeathTwoButton"), TOP, 0, 0)
              TDAddon.keepButton:SetKeybind("TDADDON_RESPAWN_KEEP")
@@ -1926,7 +1961,7 @@ function TDAddon.CheckEverySecond()
          local clampTo = GetControl("ZO_DeathTwoButton")
          local bottom = BOTTOM
          local top = TOP
-         if TDAddon.keepButton then
+         if TDAddon.keepButton and not TDAddon.keepButton:IsHidden() then
              clampTo = TDAddon.keepButton
              bottom = BOTTOMLEFT
              top = TOPLEFT
@@ -1937,7 +1972,7 @@ function TDAddon.CheckEverySecond()
               TDAddon.campButton:ClearAnchors()
               TDAddon.campButton:SetAnchor(bottom, clampTo, top, 0, 0)
          else
-              TDAddon.campButton = CreateControlFromVirtual("campButton", GetControl("ZO_Death"), "ZO_KeybindStripButtonTemplate")
+              TDAddon.campButton = CreateControlFromVirtual("TDAddon_campButton", GetControl("ZO_Death"), "ZO_KeybindStripButtonTemplate")
               TDAddon.campButton:ClearAnchors()
               TDAddon.campButton:SetAnchor(bottom, clampTo, top, 0, 0)
               TDAddon.campButton:SetKeybind("TDADDON_RESPAWN_CAMP")
@@ -2015,7 +2050,7 @@ local function OnAddonLoaded(event, addonName)
     TDAddon.alertsUi:SetDimensions(300, 60)
     TDAddon.alertsUi:ClearAnchors()
     TDAddon.alertsUi:SetHidden(false)
-    TDAddon.alertsControl = WINDOW_MANAGER:CreateControl("alerts", TDAddon.alertsUi, CT_LABEL)
+    TDAddon.alertsControl = WINDOW_MANAGER:CreateControl("TDAddon_alerts", TDAddon.alertsUi, CT_LABEL)
     TDAddon.alertsControl:SetFont('$(MEDIUM_FONT)|$(KB_36)|thick-outline')
     TDAddon.alertsControl:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     TDAddon.alertsControl:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -2082,9 +2117,9 @@ local function OnAddonLoaded(event, addonName)
 		   elseif IsPlayerInAvAWorld() and IsUnitGrouped("player") then
 				 if (not TDAddon.vars.HideUltiWindow) then
 					 TDAddon.ultiUi:SetHidden(false)
-					 TDAddon.fwcUi:SetHidden(false)
 					 TDAddon.canDisplayUltimateUi = true
 				 end	 
+				 TDAddon.fwcUi:SetHidden(false)
 				 TDAddon.canDisplayResurrect = true
 				 if (not TDAddon.vars.HideSigilCircle) then
 				    TDAddon.canDisplaySigilCircle = true

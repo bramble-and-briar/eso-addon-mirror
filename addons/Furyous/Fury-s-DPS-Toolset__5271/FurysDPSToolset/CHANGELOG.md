@@ -1,5 +1,21 @@
 # Fury's DPS Toolset changelog
 
+## 2026.12.23.04
+- The qualification test's verify-code maths, card trimming and clock text now come from LibFury, shared with the other role toolsets. Codes of old cards read as before (checked on 20,000 made-up cards). Needs LibFury 2026.12.23.07.
+
+## 2026.12.23.03
+- A death during a fight no longer reads as running dry: the lowest resource value is not taken while you are dead and the running dry alert stays away.
+
+## 2026.12.23.02
+- The pull: your bars and enchants are no longer read again in the frame combat starts; the kept copy is used until bars or gear change.
+- Setup check and saved fights: an experience scroll or drink no longer shows as your food (needs LibFury 2026.12.23.04).
+
+## 2026.12.23.01
+- Faster first minute after a login or /reloadui: the window and the report sheets are made ahead of time only when this character opened them in the last 7 days (needs LibFury 2026.12.23.03).
+
+## 2026.12.22.02
+- Shorter freeze when the world shows after a login: the boxes you have turned on are made one at a time right after the load instead of during it.
+
 ## 2026.12.22.01
 - The DPS Toolset window can be made taller: drag its top or bottom edge, like the Tank Toolset window. It remembers the height.
 

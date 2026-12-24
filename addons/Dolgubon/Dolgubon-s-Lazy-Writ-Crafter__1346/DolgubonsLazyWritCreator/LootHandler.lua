@@ -285,7 +285,6 @@ local function OnLootUpdated(event)
 
 	local lootInfo = {GetLootTargetInfo()}
 	local writRewardNames = WritCreater.boxNames
-	local writRewardIds = WritCreater.rewardBoxes
 	if lootInfo[1] == "" and ((GetGameTimeMilliseconds() - cooldown) < 1000 )then
 		-- zo_callLater(EndLooting, 100)
 		return true
@@ -323,7 +322,6 @@ local function OnLootUpdated(event)
 		fatiguedLoot[boxCraft] = true
 		EVENT_MANAGER:RegisterForEvent(WritCreater.name.."LootListener", EVENT_INVENTORY_SINGLE_SLOT_UPDATE , function(...)lootListener(boxCraft, lastLootedBoxSlot,lookForLoot, ...) end)
 		EVENT_MANAGER:RegisterForEvent(WritCreater.name.."LootListener", EVENT_LOOT_CLOSED , function() zo_callLater(function() EVENT_MANAGER:UnregisterForEvent(WritCreater.name.."LootListener",EVENT_INVENTORY_SINGLE_SLOT_UPDATE) lookForLoot = {} end , GetLatency()+100) end)
-		
 		if autoLoot then
 			if numLootTransmute==0 or numTransmute + numLootTransmute <=GetMaxPossibleCurrency( 5 , CURRENCY_LOCATION_ACCOUNT) then
 				if numLootTransmute > 0 then
@@ -430,6 +428,9 @@ local function shouldOpenContainer(bag, slot)
 
 	if FindFirstEmptySlotInBag(BAG_BACKPACK) == nil then return false end
 
+	local itemName = GetItemName(bag, slot)
+	if WritCreater.boxNames[itemName] and WritCreater.boxNames[itemName][1] == 0 and not WritCreater:GetSettings().lootJubileeBoxes then return false end
+
 	if containerHasTransmute[slot] then return false end
 
 	local uniqueId = Id64ToString(GetItemUniqueId(bag, slot))
@@ -453,7 +454,9 @@ function WritCreater.countContainers()
 	local count = 0
 	for i = 1, GetBagSize(BAG_BACKPACK) do
 		if isContainerOpenable(BAG_BACKPACK, i) then
-			if WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)][2]>0 or WritCreater:GetSettings().lootJubileeBoxes then
+			if not WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)] then
+				d(GetItemName(BAG_BACKPACK, i))
+			elseif WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)][2]>0 or WritCreater:GetSettings().lootJubileeBoxes then
 				count = count + 1
 			end
 		end
@@ -1132,8 +1135,12 @@ end
 
 local zenitharBox = GetItemLinkName("|H1:item:187701:5:1:0:0:0:2025:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h")
 local gloriousZenitharBox = GetItemLinkName("|H1:item:187746:6:1:0:0:0:2025:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h")
+local plunderSkull = GetItemLinkName("|H1:item:190037:123:1:0:0:0:2026:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h")
 WritCreater.boxNames[zenitharBox] = {0, 0}
 WritCreater.boxNames[gloriousZenitharBox] = {0, 0}
+if GetDisplayName() == "@Dolgubon" then
+	WritCreater.boxNames[plunderSkull] = {0, 0}
+end
 -- |H1:item:204459:124:1:0:0:0:2025:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h - Glorious Anniversary Jubilee Gift Box
 -- |H1:item:194428:123:1:0:0:0:2025:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h - Anniversary Jubilee Gift Box
 
@@ -1187,10 +1194,11 @@ WritCreater.boxNames[gloriousZenitharBox] = {0, 0}
 		-- ZO_InventorySlot_OnMouseExit(inventorySlot) -> invalidate your cache
 	end
 
-	local function delayHooks() 
+	local function delayHooks()
+		EVENT_MANAGER:UnregisterForEvent("WritCreaterLootUpdated",EVENT_PLAYER_ACTIVATED)
 		-- If we do a SecurePostHook, and then another addon does a ZO_PreHook, then it will cause insecure errors.
 		-- But if we register secure hooks after, it's ok. So, delay registering for a bit
 		zo_callLater(registerHooks, 500)
 	end
-	EVENT_MANAGER:RegisterForEvent("WritCreaterLootUpdated",EVENT_PLAYER_ACTIVATED, delayHooks) -- 
+	EVENT_MANAGER:RegisterForEvent("WritCreaterLootUpdated",EVENT_PLAYER_ACTIVATED, delayHooks)
 -- end

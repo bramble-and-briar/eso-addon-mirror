@@ -214,7 +214,7 @@ function Members:TellReturning(guildId, names)
         local mine = U.GetMemberRank(guildId, GetDisplayName())
         local canRestore = old and now and mine and old < now and old > mine and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
         U.Alert(string.format(GetString(canRestore and SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
-            name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" })
+            name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" }, "returned")
     end
 end
 

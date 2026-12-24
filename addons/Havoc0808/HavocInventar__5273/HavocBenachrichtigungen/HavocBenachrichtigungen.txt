@@ -1,0 +1,9 @@
+## SavedVariables: HavocBenachrichtigungenSavedVars
+## Title: |cEFD08AHavoc Benachrichtigungen|r
+## Description: Verschiebbare native Benachrichtigungsliste im Havoc-Design.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocBenachrichtigungen.lua

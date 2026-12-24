@@ -111,8 +111,9 @@ end
 -- traders it went from and those that list it now, and the sales seen in the days counted.
 local rate3, sold3, rate28, sold28, own, went, carry = {}, {}, {}, {}, {}, {}, {}
 local seen, seenUnits, seenGold = {}, {}, {}
--- A trader is counted once a group: `mark[trader x SPAN + group]` holds the run that counted it.
-local wentMark, carryMark, run = {}, {}, 0
+-- A trader is counted once a group: `mark[trader x SPAN + group]` holds the run that counted it among those it went from,
+-- and one more than the run once it is counted among those that list it (which are walked after): runs go up by two.
+local mark, run = {}, 0
 local SPAN = 4096
 
 local function Clear(groups)
@@ -120,7 +121,7 @@ local function Clear(groups)
     rate3[g], sold3[g], rate28[g], sold28[g], own[g], went[g], carry[g] = 0, 0, 0, 0, 0, 0, 0
     seen[g], seenUnits[g], seenGold[g] = 0, 0, 0
   end
-  run = run + 1
+  run = run + 2
 end
 
 local function AddSales(In, Out, from, to)
@@ -159,13 +160,13 @@ local function AddGoings(In, Out, from, to)
       watched = watched > LEAST_H * weight and watched or LEAST_H * weight
       rate3[g], sold3[g] = rate3[g] + chance * 24 * weight / watched, sold3[g] + chance
     end
-    if age <= FLAT_H and In.goingOwn[i] ~= 1 then
+    if age <= FLAT_H and In.goingHow[i] < Evidence.OWN then
       local watched = In.traderWatch28[trader] or 0
       watched = watched > window and watched or window
       watched = watched > LEAST_H and watched or LEAST_H
       rate28[g], sold28[g] = rate28[g] + chance * 24 / watched, sold28[g] + chance
-      if wentMark[trader * SPAN + g] ~= run then
-        wentMark[trader * SPAN + g], went[g] = run, went[g] + 1
+      if (mark[trader * SPAN + g] or 0) < run then
+        mark[trader * SPAN + g], went[g] = run, went[g] + 1
       end
     end
   end
@@ -175,8 +176,8 @@ end
 local function AddListings(In, Out, from, to)
   for i = from, to do
     local g, trader = Out.listingGroup[i], In.listingTrader[i]
-    if In.traderOwn[trader] ~= 1 and (In.traderWatch28[trader] or 0) > 0 and carryMark[trader * SPAN + g] ~= run then
-      carryMark[trader * SPAN + g], carry[g] = run, carry[g] + 1
+    if In.traderOwn[trader] ~= 1 and (In.traderWatch28[trader] or 0) > 0 and (mark[trader * SPAN + g] or 0) <= run then
+      mark[trader * SPAN + g], carry[g] = run + 1, carry[g] + 1
     end
   end
 end

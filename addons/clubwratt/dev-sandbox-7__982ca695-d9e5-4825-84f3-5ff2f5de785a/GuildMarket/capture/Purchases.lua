@@ -55,6 +55,8 @@ local BUSY_MS = 250
 Signal.Declare("purchase booked")
 Signal.Declare("purchase refused")
 
+local sentFor = { id = nil, key = nil }      -- the listing sent last for an entry of the Buy List in hand, and that entry
+
 Signal.On("purchase answered", function(bought, guildId, link, stack, price, ends, seller, id, quality, name, guildName, why)
   if not bought then
     Log.Add("buy B01", "the game refused a purchase at guild %s (%s): nothing is booked", guildId, why)
@@ -63,11 +65,19 @@ Signal.On("purchase answered", function(bought, guildId, link, stack, price, end
   end
   local now = Clock.Seconds()
   local item, kind = Items.Find(link)
-  if not item and name then
+  if name and (not item or Items.Sort(item) == Items.FOLDED) then      -- (folding: its Buy List entry is of the item of its name)
     item, kind = Items.Resolve(link, quality, name)
   end
-  local held = Reads.Bought(Saved.Purchase(true), guildId, link, stack, price, ends, seller, now, TraderTable.Rank, TraderTable.Near)
+  local held = Reads.Bought(Saved.Purchase(true), guildId, link, stack, price, ends, seller, now, TraderTable.Rank, TraderTable.Near,
+    GM.Scan.PlaceOf(id))          -- (capture/Scan loads after this file)
+  -- (the entry it was sent for is the one in hand still, though the round that sent it ended before its answer)
+  local inHand = BuyList.InHand()
+  if sentFor.id ~= nil and sentFor.id == id then
+    BuyList.Hand(sentFor.key)
+    sentFor.id, sentFor.key = nil, nil
+  end
   local listed = item and BuyList.Bought(item, kind, guildId, stack, price, ends, seller)
+  BuyList.Hand(inHand)
   if listed then
     BuyList.Remove(listed)
   end
@@ -89,6 +99,7 @@ Flow.Step("purchase: send", function(flow, context)
   local sent, why = Dealings.Buy(listing.id, listing.price, listing.link, listing.stack, listing.secondsLeft, listing.seller,
     listing.quality, listing.name)
   if sent then
+    sentFor.id, sentFor.key = listing.id, BuyList.InHand()
     return Flow.NEXT
   end
   context.sendWaited = (context.sendWaited or 0) + BUSY_MS

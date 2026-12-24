@@ -1,0 +1,9 @@
+## SavedVariables: HavocFreundeSavedVars
+## Title: |cEFD08AHavoc Freunde|r
+## Description: Verschiebbare Freunde und Ignorierliste im Havoc-Design.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocFreunde.lua

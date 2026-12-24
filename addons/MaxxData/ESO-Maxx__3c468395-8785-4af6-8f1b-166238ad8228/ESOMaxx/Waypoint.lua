@@ -137,7 +137,7 @@ function ESOMaxxInitializeWaypoint(settings)
 	end
 
 	local function UpdateDiagnostic()
-		if not diagnostic or not settings.debuggingEnabled then return end
+		if not diagnostic or not settings.mapDiagnosticsEnabled then return end
 		local now = GetFrameTimeMilliseconds()
 		if now < nextDiagnostic then return end
 		nextDiagnostic = now + 1000
@@ -328,9 +328,9 @@ function ESOMaxxInitializeWaypoint(settings)
 	return function(newSettings)
 		settings = newSettings
 		local enabled = settings.enabled
-		if settings.enabled and settings.debuggingEnabled then
+		if settings.enabled and settings.mapDiagnosticsEnabled then
 			if not CT_LABEL or not TEXT_ALIGN_CENTER or not TEXT_WRAP_MODE_ELLIPSIS or type(GetFrameTimeMilliseconds) ~= "function" then
-				if not debugReported then d("ESO Maxx debugging unavailable: required label constants or frame clock missing.") debugReported = true end
+				if not debugReported then d("ESO Maxx map diagnostics unavailable: required label constants or frame clock missing.") debugReported = true end
 			elseif not diagnostic then
 				diagnostic = WINDOW_MANAGER:CreateControl(nil, container, CT_LABEL)
 				diagnostic:SetMouseEnabled(false)
@@ -345,7 +345,7 @@ function ESOMaxxInitializeWaypoint(settings)
 				diagnostic:SetAnchor(TOP, compass, BOTTOM, 0, 100)
 			end
 		end
-		if diagnostic and not settings.debuggingEnabled then diagnostic:SetHidden(true) nextDiagnostic = 0 end
+		if diagnostic and not settings.mapDiagnosticsEnabled then diagnostic:SetHidden(true) nextDiagnostic = 0 end
 		if enabled and settings.waypointEnabled and pointerError and not pointerReported then
 			d("ESO Maxx waypoint pointer unavailable: " .. pointerError)
 			pointerReported = true
@@ -387,7 +387,7 @@ function ESOMaxxInitializeWaypoint(settings)
 		local questDistanceAvailable = ZO_MapPin and type(ZO_MapPin.ASSISTED_PIN_TYPES) == "table"
 		local effectsAvailable = enabled and ((settings.waypointEnabled and not pointerError) or (settings.questCompassEnabled and not questError)
 			or (not distanceError and ((settings.waypointDistanceEnabled and not waypointDistanceError) or (settings.questDistanceEnabled and questDistanceAvailable))))
-		container:SetHidden(not (effectsAvailable or (settings.enabled and settings.debuggingEnabled and diagnostic)))
+		container:SetHidden(not (effectsAvailable or (settings.enabled and settings.mapDiagnosticsEnabled and diagnostic)))
 		Sync()
 		if running then Update() end
 	end

@@ -371,13 +371,16 @@ local function Step()
     -- waiting for the item we used
     if run.slot then
         local waited = GetGameTimeMilliseconds() - run.startedAt
-        if IsLooting() then
+        -- 2026.12.23.06 (full review A6): filleting a fish opens no loot window, so a loot window
+        -- that is open during a fillet run is one you opened yourself and is left alone. In the
+        -- other runs stolen items are never taken for you (LootAll(true) leaves them).
+        if run.kind ~= "fillet" and IsLooting() then
             if waited > GIVE_UP_MS then
                 EndLooting()
                 Stop(GetString(SI_FURYSQUALITYOFLIFE_COULDN_T_TAKE_EVERYTHING_FROM_THE))
                 return
             end
-            LootAll()
+            LootAll(true)
             return
         end
         local left = 0   -- 2026.12.17.07: plain if (checker)

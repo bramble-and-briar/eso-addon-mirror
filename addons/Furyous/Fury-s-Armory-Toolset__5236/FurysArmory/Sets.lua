@@ -25,6 +25,7 @@ A.SET_KINDS = {
 }
 local KIND_NAME = {}
 for _, k in ipairs(A.SET_KINDS) do KIND_NAME[k.id] = k.label end
+KIND_NAME.kit = GetString(SI_LIBFURY_GEAR_CARRY_KIT)   -- 2026.12.22.03: made in LibFury's editor
 function A.KindName(kind) return KIND_NAME[kind] or GetString(SI_FURYSARMORY_CUSTOM) end
 A.LocName = A.KindName   -- older callers
 
@@ -87,14 +88,10 @@ end
 ------------------------------------------------------------------------------
 local OLD_ORDER = { "body", "jewelry", "monster", "back", "oneoff", "mythic" }
 
+-- 2026.12.22.03: the list lives in LibFury now (LibFury.Gear), shared with Fury's Quality of Life.
+-- sv.gearSets is copied there once and stays here, untouched, as a backup.
 local function Store()
-    local sv = A.SV()
-    local g = sv.gearSets
-    if not g then
-        g = { sets = {}, nextSet = 1, groups = {}, nextGroup = 1 }
-        sv.gearSets = g
-    end
-    return g
+    return LibFury.Gear.Store(A.SV())
 end
 
 -- A name not taken yet: the character's name is added when it is.
@@ -214,6 +211,7 @@ function A.StackProblem(list, id)
     local all = A.Sets()
     local set = all[id]
     if not set then return GetString(SI_FURYSARMORY_THAT_SET_WAS_DELETED) end
+    if set.kit then return zo_strformat(GetString(SI_LIBFURY_GEAR_CARRIED_NOT_WORN), set.name) end
     local mine = {}
     for _, e in ipairs(A.SetSlots(set)) do mine[e] = true end
     local mythic = A.SetHasMythic(set)
@@ -254,7 +252,10 @@ function A.StackPieces(list)
     local all, bySlot = A.Sets(), {}
     for _, id in ipairs(list or {}) do
         local set = all[id]
-        for _, g in ipairs(set and set.gear or {}) do bySlot[g.e] = { e = g.e, u = g.u, link = g.link, set = set } end
+        -- 2026.12.22.03: a carry kit is never worn, so it never stacks
+        if set and not set.kit then
+            for _, g in ipairs(set.gear or {}) do bySlot[g.e] = { e = g.e, u = g.u, link = g.link, set = set } end
+        end
     end
     local out = {}
     for _, e in ipairs(A.SET_SLOTS) do
@@ -316,7 +317,7 @@ local infos = {}
 function A.PieceInfo(link)
     local info = infos[link]
     if info then return info end
-    local hasSet, setName, _, _, maxEquipped = GetItemLinkSetInfo(link, false)
+    local hasSet, setName, _, _, maxEquipped, setId = GetItemLinkSetInfo(link, false)
     local trait = GetItemLinkTraitInfo(link)
     info = { name = Clean(GetItemLinkName(link)), et = GetItemLinkEquipType(link),
              quality = GetItemLinkFunctionalQuality(link), trait = "",
@@ -326,6 +327,10 @@ function A.PieceInfo(link)
     local kind = A.EnchantKind(GetItemLinkFinalEnchantId(link))
     info.enchant = kind and Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", kind)) or ""
     if hasSet then
+        -- 2026.12.23.02: the plain set's own name by set id, so both kinds are one set in every
+        -- game language (taking the English word "Perfected" off only worked on an English client)
+        local plain = GetItemSetUnperfectedSetId(setId)
+        if plain ~= 0 then setName = GetItemSetName(plain) end
         info.set = (Clean(setName):gsub("^Perfected ", ""))
         info.max = maxEquipped
         if maxEquipped == 1 then info.mythic = true end
@@ -613,6 +618,7 @@ end
 function A.WearSet(id)
     local set = A.Sets()[id]
     if not set then return end
+    if set.kit then A.Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_CARRIED_NOT_WORN), set.name)) return end
     if #(set.gear or {}) == 0 then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND), tostring(set.name))) return end
     Wear(set.name, set.gear, function() A.Char().wornSets[set.kind] = id end)
 end
@@ -775,6 +781,7 @@ end
 function A.WearGroup(id)
     local group = A.Groups()[id]
     if not group then return end
+    if group.carry then A.Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_CARRIED_NOT_WORN), group.name)) return end
     local pieces, gone = A.GroupPieces(group)
     if #pieces == 0 then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT), tostring(group.name))) return end
     if gone > 0 then

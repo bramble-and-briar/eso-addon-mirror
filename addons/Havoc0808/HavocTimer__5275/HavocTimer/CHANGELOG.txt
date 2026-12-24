@@ -1,0 +1,7 @@
+HavocTimer 1.0.3 - 23.12.2026
+DE: Drei Crux-Symbole mit echtem 0-3-Stapelstand fuer Arkanisten. Separat verschiebbar und skalierbar, Position gespeichert, per /havoctimer crux abschaltbar.
+EN: Three Crux icons display the actual 0-3 stack count for Arcanists. Independently movable and scalable, with saved position and /havoctimer crux toggle.
+
+HavocTimer 1.0.2 - 23.12.2026
+DE: Fähigkeitsdauerabfragen auf dokumentierte API-Aufrufe umgestellt; redundante Ereignisprüfungen entfernt; API-Version 101051.
+EN: Used documented ability-duration API calls; removed redundant event-existence checks; API version 101051.

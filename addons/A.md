@@ -136,7 +136,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Aetherius Badge Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Aetherius-Badge-Filter__1354) | sirinsidiator | PC / Mac | 1.11.0 |
 | [Aetherius GuildHalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MecHaN1ck/Aetherius-GuildHalls__2813) | MecHaN1ck | PC / Mac | V0.0.6 |
 | [Aethluna Antiquarian's Eye Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquarian-s-Eye-Helper__4646) | luocangli | PC / Mac | 1.1.1 |
-| [Aethluna Antiquities Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquities-Assistant__5208) | luocangli | PC / Mac | 1.1.2 |
+| [Aethluna Antiquities Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquities-Assistant__5208) | luocangli | PC / Mac | 1.2.0 |
 | [AffectionMaxxing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGodDrums/AffectionMaxxing__4834) | TheGodDrums | PC / Mac | 1.0.4 |
 | [AgonyWarning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Citats/AgonyWarning__4028) | Citats | PC / Mac | 1.0 |
 | [Ags Invididual Item Price Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/be.ste/Ags-Invididual-Item-Price-Filter__2928) | be.ste | PC / Mac | 1.0.1 |
@@ -242,6 +242,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AntiquitiesTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aronsini/AntiquitiesTracker__4172) | aronsini | PC / Mac | 1.0 |
 | [Antiquity Atlas](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TjeEmpejoj/Antiquity-Atlas__5066) | TjeEmpejoj | PC / Mac | 0.15.1 |
 | [Antiquity Compare Keybind](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mandemikc/Antiquity-Compare-Keybind__4667) | Mandemikc | PC / Mac | 1.2.2 |
+| [Antiquity Curator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Antiquity-Curator__5286) | mawneer | PC / Mac | 1.0.0 |
 | [Antiquity Deal Intel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thevoidcousine/Antiquity-Deal-Intel__4401) | thevoidcousine | PC / Mac | 2.0.0 |
 | [Antiquity Digging Turn Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Antiquity-Digging-Turn-Counter__3006) | kawamonkey | PC / Mac | 1.0 |
 | [Antiquity Lead Expiry Warnings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mccalli/Antiquity-Lead-Expiry-Warnings__3813) | mccalli | PC / Mac | 1.0.8 |

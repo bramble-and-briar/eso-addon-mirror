@@ -359,6 +359,7 @@ SLASH_COMMANDS['/rerunmasterwrits'] = WritCreater.scanAllQuests
 -- GENERAL COMMANDS
 	-- Resets character specific settings settings
 SLASH_COMMANDS['/resetwritcraftersettings'] = WritCreater.resetSettings
+SLASH_COMMANDS['/portcrafthouse'] = WritCreater.portToCraftingHouse
 	-- Activates debug mode. Debug mode is not comprehensive.
 
 

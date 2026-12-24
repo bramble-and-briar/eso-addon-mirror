@@ -46,7 +46,55 @@ function Shared.CreateFrame(index, parent)
     return f
 end
 
-function Shared.LayoutFrame(f, size, magStam)
+local function LabelWidth(label, text)
+    return zo_ceil(label:GetStringWidth(text) / GetUIGlobalScale())
+end
+
+local function SetExtra(f, extra)
+    if f.extra == extra then return end
+    f.extra = extra
+    f.box.control:ClearAnchors()
+    f.box.control:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.left and -extra or 0, 0)
+    f.box.control:SetAnchor(BOTTOMRIGHT, f.control, BOTTOMRIGHT, f.left and 0 or extra, 0)
+end
+
+local function PlaceRate(f, alone)
+    if f.rateAlone == alone then return end
+    f.rateAlone = alone
+    f.rate:ClearAnchors()
+    f.rate:SetAnchor(CENTER, f.control, LEFT, alone and f.rateAloneX or f.rateX, f.textDrop)
+end
+
+local function LayoutNumbers(f, size, width, pad)
+    local k = size / Shared.BASE_SIZE
+    if not f.rate then
+        local name = "AllinOne_GroupFrame" .. f.index
+        f.rate = Shared.Label(name .. "Rate", f.control, TEXT_ALIGN_CENTER)
+        f.amount = Shared.Label(name .. "Amount", f.control, TEXT_ALIGN_CENTER)
+        f.divider = Shared.Solid(name .. "Divider", f.control, 6, Shared.DIVIDER_COLOR)
+    end
+    local font = Shared.Font(zo_max(10, zo_floor(Shared.NUMBER_SIZE * k + 0.5)))
+    local gap = zo_max(4, zo_floor(Shared.NUMBER_GAP * k + 0.5))
+    f.rate:SetFont(font)
+    f.amount:SetFont(font)
+    local rateW = LabelWidth(f.rate, "888.8K")
+    local amountW = LabelWidth(f.amount, "88.88M")
+    f.rateExtra = gap * 2 + rateW - pad
+    f.fullExtra = gap * 4 + rateW + Shared.DIVIDER_W + amountW - pad
+    local rateX = (f.left and -f.fullExtra or width - pad) + gap
+    local dividerX = rateX + rateW + gap
+    local amountX = dividerX + Shared.DIVIDER_W + gap
+    f.rateX = rateX + zo_floor(rateW / 2)
+    f.rateAloneX = f.left and (pad - gap - rateW + zo_floor(rateW / 2)) or f.rateX
+    f.rateAlone = nil
+    f.divider:ClearAnchors()
+    f.divider:SetAnchor(LEFT, f.control, LEFT, dividerX, 0)
+    f.divider:SetDimensions(Shared.DIVIDER_W, zo_floor(Shared.DIVIDER_H * k + 0.5))
+    f.amount:ClearAnchors()
+    f.amount:SetAnchor(CENTER, f.control, LEFT, amountX + zo_floor(amountW / 2), f.textDrop)
+end
+
+function Shared.LayoutFrame(f, size, magStam, numbers, left)
     local k = size / Shared.BASE_SIZE
     local pad = zo_max(2, zo_floor(Shared.SIDE_PAD * k + 0.5))
     local barW = zo_floor(Shared.BAR_W * k + 0.5)
@@ -83,6 +131,7 @@ function Shared.LayoutFrame(f, size, magStam)
 
     f.text:SetFont(Shared.Font(zo_max(10, zo_floor(Shared.TEXT_SIZE * k + 0.5))))
     f.textInset = inset
+    f.textDrop = zo_floor(Shared.TEXT_DROP * k + 0.5)
     f.text:SetHeight(barH)
 
     f.name:SetFont(Shared.Font(size))
@@ -112,6 +161,13 @@ function Shared.LayoutFrame(f, size, magStam)
         bg:SetHidden(not magStam)
     end
     f.magStam = magStam
+    f.numbers = numbers
+    f.left = left
+    if f.extra then
+        f.extra = nil
+        SetExtra(f, 0)
+    end
+    if numbers then LayoutNumbers(f, size, width, pad) end
     return width, height
 end
 
@@ -144,6 +200,38 @@ end
 local function SetSmall(fill, width, pct, visible)
     fill:SetHidden(not visible or pct <= 0)
     fill:SetWidth(zo_max(1, zo_floor(width * zo_clamp(pct, 0, 1))))
+end
+
+local function FillNumbers(f, d)
+    if not f.rate then return end
+    local share = d.share
+    local rate, amount
+    if f.numbers and share and not d.offline and GF:NumbersShowing() then
+        local healer = d.role == LFG_ROLE_HEAL
+        if not d.role or d.role == LFG_ROLE_INVALID then healer = (share.raw or 0) > (share.dps or 0) end
+        if (share.dps or 0) > 0 or (share.hps or 0) > 0 or (share.raw or 0) > 0 then
+            local rateColor = healer and Shared.HPS_COLOR or Shared.DPS_COLOR
+            local amountColor = healer and Shared.HEALING_COLOR or Shared.DAMAGE_COLOR
+            rate = healer and share.hps or share.dps
+            amount = healer and share.healing or share.damage
+            f.rate:SetText(Shared.Short(rate or 0))
+            f.rate:SetColor(rateColor[1], rateColor[2], rateColor[3], 1)
+            if amount then
+                f.amount:SetText(Shared.TotalText(amount))
+                f.amount:SetColor(amountColor[1], amountColor[2], amountColor[3], 1)
+            end
+            f.rate:SetHidden(false)
+            f.amount:SetHidden(amount == nil)
+            f.divider:SetHidden(amount == nil)
+            PlaceRate(f, amount == nil)
+            SetExtra(f, amount and f.fullExtra or f.rateExtra)
+            return
+        end
+    end
+    f.rate:SetHidden(true)
+    f.amount:SetHidden(true)
+    f.divider:SetHidden(true)
+    SetExtra(f, 0)
 end
 
 function GF:FillFrame(f, d)
@@ -211,7 +299,7 @@ function GF:FillFrame(f, d)
     f.magBg:SetHidden(not showSmall)
     f.stamBg:SetHidden(not showSmall)
     local barH = showSmall and (f.barH - f.smallTotal) or f.barH
-    local middle = f.barY + zo_floor(barH / 2) + (showSmall and 2 or 0)
+    local middle = f.barY + zo_floor(barH / 2) + f.textDrop
     f.text:ClearAnchors()
     f.text:SetAnchor(RIGHT, f.control, TOPLEFT, f.barX + f.barW - f.textInset, middle)
     f.name:ClearAnchors()
@@ -283,6 +371,8 @@ function GF:FillFrame(f, d)
 
     SetSmall(f.mag, f.smallW, share and (share.mag or 0) / 100 or 0, showSmall)
     SetSmall(f.stam, f.smallW, share and (share.stam or 0) / 100 or 0, showSmall)
+
+    FillNumbers(f, d)
 
     local text = ""
     local mode = sv.gfText
@@ -373,6 +463,7 @@ function Shared.PreviewData(p)
         share = {
             ult = p.ult, ult1 = OwnUlt(HOTBAR_CATEGORY_PRIMARY), ult2 = OwnUlt(HOTBAR_CATEGORY_BACKUP),
             cost1 = p.cost1, cost2 = p.cost2, mag = p.mag, stam = p.stam, camp = p.camp,
+            dps = p.dps, hps = p.hps, damage = p.damage, healing = p.healing,
         }
         if share.ult1 == 0 and share.ult2 == 0 then share.ult1 = -1 end
     end

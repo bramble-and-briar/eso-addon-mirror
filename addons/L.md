@@ -13,6 +13,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LarvalTear - Change Skill lines, Skills, Attributes, and more](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thory/LarvalTear---Change-Skill-lines-Skills-Attributes-and-more__4485) | Thory | PC / Mac | 1.5.0.3 |
 | [Last Rites](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Last-Rites__e5420ffd-20f0-4b92-b30a-d74e81cd5e28) | SugaComa | Console | — |
 | [Latency Statistics](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tactitocalon/Latency-Statistics__1869) | Tactitocalon | PC / Mac | 1.0 |
+| [Laundro-Mats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Traveler-Knight/Laundro-Mats__5287) | Traveler Knight | PC / Mac | 0.1.2 |
 | [Lawful Lycanthropy Reborn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/O-Range/Lawful-Lycanthropy-Reborn__5077) | O-Range | PC / Mac | 1.0 |
 | [Lawful Necromancy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/muh/Lawful-Necromancy__2388) | muh | PC / Mac | 1.1 |
 | [Lawful Necromancy Reborn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/O-Range/Lawful-Necromancy-Reborn__5064) | O-Range | PC / Mac | 1.1.2 |
@@ -57,7 +58,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Leo's Dolmen Runner - REDUX (with inviter)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kiasmalyn/Leo-s-Dolmen-Runner---REDUX-with-inviter__3629) | Kiasmalyn | PC / Mac | 2.1.5 |
 | [Leo's Guild Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeandroSilva/Leo-s-Guild-Manager__2151) | LeandroSilva | PC / Mac | 1.3.0 |
 | [Leo's Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeandroSilva/Leo-s-Trainer__2162) | LeandroSilva | PC / Mac | 2.2.3 |
-| [Leo's Trainer (Refreshed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Navarill/Leo-s-Trainer-Refreshed__5227) | Navarill | PC / Mac | 2.3.5 |
+| [Leo's Trainer (Refreshed)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Navarill/Leo-s-Trainer-Refreshed__5227) | Navarill | PC / Mac | 2.3.6 |
 | [Leo_abilityInspector_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_abilityInspector_beta__c0145498-9c60-472f-9776-bed94e9fba11) | LeonShu | Console | — |
 | [Leo_stat_panel_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_stat_panel_beta__66108dc4-7941-473d-8b4a-f129da12e33c) | LeonShu | Console | — |
 | [Leo_status_panel_beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/LeonShu/Leo_status_panel_beta__cbe4d714-54cb-4495-a852-fdbd74443b5a) | LeonShu | Console | — |
@@ -181,7 +182,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.5.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.22.02 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.24.03 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -423,7 +424,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Lucent Citadel DDSpejl](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/godic/Lucent-Citadel-DDSpejl__5223) | godic | PC / Mac | 1.2 |
 | [Lucent Citadel Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wondernuts/Lucent-Citadel-Helper__3897) | Wondernuts | PC / Mac | 0.7.0 |
 | [Luck Meter: Critical Strikes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Psiioniic/Luck-Meter-Critical-Strikes__3222) | Psiioniic | PC / Mac | 0.3.1 |
-| [Lui Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Lui-Extended__818) | DakJaniels | PC / Mac | 7.2.8.6 |
+| [Lui Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/Lui-Extended__818) | DakJaniels | PC / Mac | 7.2.8.7 |
 | [LuiData](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/LuiData__9bb39b20-896b-4b23-a901-0c9d110edac7) | Dack.Janiels | Console | — |
 | [LuiData](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/LuiData__4373) | DakJaniels | PC / Mac | 7.2.3.3 |
 | [LuiExecuteIcon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/LuiExecuteIcon__7121f08a-1fe7-4a77-b582-ad1815dcb6e6) | Dack.Janiels | Console | — |

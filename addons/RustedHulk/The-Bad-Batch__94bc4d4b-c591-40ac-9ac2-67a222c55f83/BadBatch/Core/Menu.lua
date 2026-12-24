@@ -65,7 +65,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "1.6.4"
+BB.version     = "1.7.2"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 
@@ -771,8 +771,72 @@ end
 function BB:MemoryText()
     local mb = self:ReadMemory()
     if not mb then return "not available" end
-    return string.format("%.1f MB now, %.1f MB highest, %d min since load", mb, self.memoryPeak or mb,
+    return string.format("%.1f MB, high %.1f, start %.1f, %d min", mb, self.memoryPeak or mb, self.memoryStart or mb,
         zo_floor((GetFrameTimeMilliseconds() - (self.loadedAt or 0)) / 60000))
+end
+
+-- 1.6.5 Background cleanup (RustedHulk's PS5: 10.7 MB after a reload, 73.1 MB
+-- after 47 minutes). The game clears throwaway data too slowly for the add-on
+-- limit. Once memory passes CLEAN_FROM we clear it ourselves, a small piece
+-- each frame, so there is no hitch and it also works in nonstop combat. Never
+-- a full collect in one go: that would freeze the game for a moment.
+-- One cleanup = two full passes, because the first may start half-way.
+local CLEAN_FROM   = 30   -- MB
+local CLEAN_AGAIN  = 10   -- MB above where the last cleanup ended
+local CLEAN_MAX_MS = 15 * 60000
+
+-- Piece size per frame (about KB): bigger only when memory is getting high.
+local function CleanStep(mb)
+    if mb >= 75 then return 200 elseif mb >= 55 then return 100 end
+    return 40
+end
+
+function BB:StopCleanup(finished)
+    EVENT_MANAGER:UnregisterForUpdate("BadBatch_Cleanup")
+    self.cleaning = false
+    local mb = self:ReadMemory() or 0
+    self.cleanups = (self.cleanups or 0) + 1
+    self.cleanFrom, self.cleanTo, self.cleanUnfinished = self.cleanStartMb, mb, not finished
+    self.cleanNext = math.max(CLEAN_FROM, mb + CLEAN_AGAIN)
+end
+
+function BB:CleanupFrame()
+    local now = GetFrameTimeMilliseconds()
+    if now >= self.cleanReadAt then
+        self.cleanReadAt = now + 1000
+        self.cleanSize = CleanStep(self:ReadMemory() or 0)
+    end
+    local ok, passDone = pcall(collectgarbage, "step", self.cleanSize)
+    if not ok then
+        self.cleanError = tostring(passDone)
+        self:StopCleanup(false)
+        return
+    end
+    if passDone then
+        self.cleanPasses = self.cleanPasses + 1
+        if self.cleanPasses >= 2 then self:StopCleanup(true) return end
+    end
+    if now - self.cleanStartedAt > CLEAN_MAX_MS then self:StopCleanup(false) end
+end
+
+-- Every 10 seconds: note the memory and start a cleanup if it's time.
+function BB:MemoryTick()
+    local mb = self:ReadMemory()
+    if not mb then return end
+    self.memoryStart = self.memoryStart or mb
+    if self.cleaning or self.cleanError or type(collectgarbage) ~= "function" then return end
+    if mb < (self.cleanNext or CLEAN_FROM) then return end
+    self.cleaning = true
+    self.cleanPasses, self.cleanStartMb = 0, mb
+    self.cleanStartedAt, self.cleanReadAt = GetFrameTimeMilliseconds(), 0
+    EVENT_MANAGER:RegisterForUpdate("BadBatch_Cleanup", 0, function() self:CleanupFrame() end)
+end
+
+function BB:CleanupText()
+    if self.cleanError then return "error: " .. self.cleanError end
+    if not self.cleanups then return self.cleaning and "first one running" or "none yet" end
+    return string.format("%d, last %.1f to %.1f MB%s%s", self.cleanups, self.cleanFrom or 0, self.cleanTo or 0,
+        self.cleanUnfinished and " (unfinished)" or "", self.cleaning and ", running" or "")
 end
 
 -- The store picture for a tool, or nil if it has none or its file did not load.
@@ -1517,8 +1581,9 @@ function BB:RegisterMasterSwitch()
                       set = function(value) self:SetEnabled(value) end },
                     -- Info footer (grey text under the rows, not settings)
                     { type = "info", label = "Version", diag = true, value = function() return self.version end },
+                    { type = "info", label = "Memory", diag = true, value = function() return self:MemoryText() end },
+                    { type = "info", label = "Cleanups", diag = true, value = function() return self:CleanupText() end },
                     { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 8" end },
-                    { type = "info", label = "Add-on memory", diag = true, value = function() return self:MemoryText() end },
                     { type = "info", label = "Menu pictures", diag = true, value = function() return self:TextureStatus() end },
                 },
             },
@@ -1532,7 +1597,7 @@ function BB:Initialize()
     self:CreateScene()
     self:AddMainMenuEntry()
     self.loadedAt = GetFrameTimeMilliseconds()
-    EVENT_MANAGER:RegisterForUpdate("BadBatch_Memory", 10000, function() self:ReadMemory() end)
+    EVENT_MANAGER:RegisterForUpdate("BadBatch_Memory", 10000, function() self:MemoryTick() end)
     SLASH_COMMANDS["/badbatch"] = function() self:Open() end
 end
 

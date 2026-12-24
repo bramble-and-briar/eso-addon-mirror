@@ -1,4 +1,4 @@
-2026.12.22b
-- Adjusted last reset function to be local which it originally was but in testing I forgot to change it back.
+2026.12.23
+- FIX for teleport to house error if house doesn't exist. Minor oversight in the re-write and slipped my mind to handle a house not existing, theres like so many!
 ** POSSIBLE FUTURE OPTIONS **
 - none

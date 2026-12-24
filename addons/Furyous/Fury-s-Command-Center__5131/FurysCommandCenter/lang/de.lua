@@ -297,5 +297,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "Ein neues Design zeigt sich, nachdem d
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "Chatnachrichten aller Fury-Addons",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "Die Leiste ist %s. Eingeschaltete Kacheln: %d. Der Posteingang ist %s. Der Tarnmodus ist %s.",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "Tasten für das Fenster, die Leiste und den Tarnmodus: Drück Esc, klick auf Steuerung, dann auf Fury's Addons.",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury und ein Teil des Namens einer Fury-Erweiterung öffnet diese Erweiterung, zum Beispiel /fury armory.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

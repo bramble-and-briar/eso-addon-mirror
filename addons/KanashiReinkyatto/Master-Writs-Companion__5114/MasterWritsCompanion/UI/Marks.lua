@@ -7,6 +7,9 @@ local READY_MARK = "MasterWritsCompanion_ReadyMark"
 local SKIP_TEXTURE = "EsoUI/Art/Buttons/decline_up.dds"
 local READY_TEXTURE = "EsoUI/Art/Buttons/accept_up.dds"
 local MARK_SIZE = 36
+-- A writ this character can't craft: a small red mark in the icon's top right corner, as on the addon's own rows.
+local PROBLEM_MARK = "MasterWritsCompanion_ProblemMark"
+local PROBLEM_TEXTURE, PROBLEM_SIZE = "EsoUI/Art/Inventory/newItem_icon.dds", 18
 local ALL_BAGS = { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }
 -- Inventory events come in bursts; recompute readiness once after they calm down.
 -- Item lists that use the standard inventory slot row (/esoui/ingame/inventory/inventoryslot.xml).
@@ -22,6 +25,7 @@ local HOOKED_LISTS = {
 
 local hookedLists = {}
 local readyUids = {}
+local problemUids = {}
 
 local function WritUid(bag, slot)
   if not bag or not slot then return nil end
@@ -37,6 +41,18 @@ function MasterWritsCompanion.Marks.IsExcludedSlot(bag, slot)
   return uid ~= nil and MasterWritsCompanion.Session.IsExcluded(uid)
 end
 
+-- Why this character can't craft the writ in this slot, or nil (see Plan.CraftProblem).
+-- A writ that came since the last recompute (bought, looted) is looked at the first time it is shown.
+function MasterWritsCompanion.Marks.SlotProblem(bag, slot)
+  local uid = WritUid(bag, slot)
+  if not uid then return nil end
+  if problemUids[uid] == nil then
+    local writ = MasterWritsCompanion.Writs.Describe(GetItemLink(bag, slot, LINK_STYLE_DEFAULT))
+    problemUids[uid] = writ and MasterWritsCompanion.Plan.CraftProblem(writ) or false
+  end
+  return problemUids[uid] or nil
+end
+
 local function IsReadySlot(bag, slot)
   local uid = WritUid(bag, slot)
   return uid ~= nil and readyUids[uid] == true
@@ -48,9 +64,12 @@ local function ComputeReady()
   local buckets = {}
   local potionIndex, glyphIndex, gearIndex
   local scanned, inBags, writs = MasterWritsCompanion.Writs.Scan(ALL_BAGS), {}, {}
+  local problems = {}
   for _, writ in ipairs(scanned) do
     inBags[writ.uid] = true
+    problems[writ.uid] = MasterWritsCompanion.Plan.CraftProblem(writ) or false
   end
+  problemUids = problems
   for _, writ in ipairs(MasterWritsCompanion.Journal.Writs()) do
     if writ.state == "active" and not inBags[writ.uid] then
       table.insert(writs, writ)
@@ -143,6 +162,11 @@ local function SetMark(button, name, visible, texture, size, point, r, g, b)
   end
 end
 
+-- The mark of a writ this character can't craft, on an item row's icon.
+function MasterWritsCompanion.Marks.SetProblem(button, visible)
+  SetMark(button, PROBLEM_MARK, visible, PROBLEM_TEXTURE, PROBLEM_SIZE, TOPRIGHT, 1, 0.1, 0.1)
+end
+
 local function UpdateRowMarks(control, data)
   local button = control:GetNamedChild("Button")
   if not button then return end
@@ -151,6 +175,7 @@ local function UpdateRowMarks(control, data)
   local ready = not skip and IsReadySlot(bag, slot)
   SetMark(button, SKIP_MARK, skip, SKIP_TEXTURE, MARK_SIZE, CENTER, 1, 0.15, 0.15)
   SetMark(button, READY_MARK, ready, READY_TEXTURE, MARK_SIZE, CENTER, 0.3, 1, 0.3)
+  MasterWritsCompanion.Marks.SetProblem(button, MasterWritsCompanion.Marks.SlotProblem(bag, slot) ~= nil)
 end
 
 function MasterWritsCompanion.Marks.Refresh()
@@ -178,6 +203,15 @@ function MasterWritsCompanion.Marks.Init()
       tooltip:AddLine(L.TOOLTIP_PREFIX .. L.MARK_READY, "ZoFontGameBold", 0.3, 1, 0.3)
     end
   end)
+
+  -- A style, trait, recipe or skill learned: what the character can't craft is looked at again as rows are shown.
+  for _, event in ipairs({ EVENT_STYLE_LEARNED, EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED, EVENT_RECIPE_LEARNED,
+      EVENT_MULTIPLE_RECIPES_LEARNED, EVENT_SKILL_RANK_UPDATE, EVENT_SKILL_POINTS_CHANGED }) do
+    EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "MarksLearned" .. event, event, function()
+      problemUids = {}
+      for _, list in ipairs(hookedLists) do ZO_ScrollList_RefreshVisible(list) end
+    end)
+  end
 
   -- Recomputed only at load, when the window opens, and after the addon changed something (not on every bag
   -- change). Marks follow the writ, not the slot.

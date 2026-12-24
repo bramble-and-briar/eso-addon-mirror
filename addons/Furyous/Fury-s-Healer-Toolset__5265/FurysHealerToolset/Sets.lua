@@ -16,5 +16,7 @@ HT.OnRefresh(LibFury.RoleBox.Sets({
     moving = function() return HT.SV().moving == true end,
     makeBox = function(name) return HT.MakeBox(name, "setsX", "setsY", "setsScale") end,
     label = HT.Label,
-    sets = function() return HT.Skills.Scan().timedSets end,
+    -- 2026.12.23.02 (full review C1): the shared copy, read again only when bars or gear changed.
+    -- The full scan (7 ms) ran each time LibFury's box asked.
+    sets = function() return HT.Skills.Cached().timedSets end,
 }))

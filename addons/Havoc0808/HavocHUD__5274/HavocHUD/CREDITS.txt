@@ -1,0 +1,9 @@
+Dieses Add-on wurde von Havoc mit KI-Unterstützung entwickelt (einschließlich Codegenerierung) und lokal im Spiel getestet. / This addon was developed by Havoc with AI assistance (including generated code) and tested locally in the game.
+
+DE: Originale ESO-Skill-Symbole und Attributdaten; LibAddonMenu-2.0 von Seerah, sirinsidiator und Mitwirkenden (optional).
+Danke an Baertram für die konkreten Prüfberichte und technischen Hinweise. ESO-API und Original-UI-Quellcode (ZeniMax Online Studios, öffentlich über https://github.com/esoui/esoui, Live API 101051) als technische Referenz.
+
+EN: Native ESO skill icons and attribute data; LibAddonMenu-2.0 by Seerah, sirinsidiator and contributors (optional).
+Thanks to Baertram for the concrete review reports and technical feedback. ESO API and original UI source (ZeniMax Online Studios, publicly accessible at https://github.com/esoui/esoui, live API 101051) used as technical references.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.

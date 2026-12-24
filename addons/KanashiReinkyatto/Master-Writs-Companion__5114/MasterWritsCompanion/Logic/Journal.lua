@@ -256,7 +256,8 @@ end
 
 -- Every writ handed in counts in the session, whoever started or handed it in: a holiday writ (with what this
 -- addon knows of it when it started the quest), or a master writ quest the journal doesn't follow (no materials
--- known; one it follows is marked when its quest leaves the journal).
+-- known; one it follows is marked when its quest leaves the journal). Returns a holiday writ's kind when the addon
+-- started its quest: the quest's name can't tell it (the charity quests share one).
 function MasterWritsCompanion.Journal.RecordHandIn(questName, vouchers, isEvent)
   if isEvent then
     local session = MasterWritsCompanion.sv.session
@@ -264,7 +265,7 @@ function MasterWritsCompanion.Journal.RecordHandIn(questName, vouchers, isEvent)
     session.eventStarted = nil
     if started and started.character ~= CharacterId() then started = nil end
     HandInEntry(started and started.craft, vouchers, started and started.materials)
-    return
+    return started and started.kind
   end
   -- One the journal follows: still active, or just marked completed (the game takes the quest out of the journal
   -- before it says it is complete, seen in game). Each such entry answers for one hand-in.

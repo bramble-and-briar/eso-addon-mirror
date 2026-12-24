@@ -1,0 +1,9 @@
+## Title: |cEFD08AHavoc Gefaehrten|r
+## Description: Verschiebbare Gefaehrtenausruestung, Charakter, Fertigkeiten und Sammlungen.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: HavocGefaehrtenSavedVars
+
+HavocGefaehrten.lua

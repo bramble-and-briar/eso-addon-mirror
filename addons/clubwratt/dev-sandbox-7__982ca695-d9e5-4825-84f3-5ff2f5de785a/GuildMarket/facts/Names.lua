@@ -35,6 +35,12 @@ local function Pattern(word)
   return table.concat(parts)
 end
 
+-- Where the name he reads ends: before the marks of grammar the game keeps after it ("iron ore^m").
+local function Read(text, from, to)
+  local mark = find(text, "^", from, true)
+  return mark and mark <= to and mark - 1 or to
+end
+
 function Names.Match(words, out)
   local n = 0
   for word in string.gmatch(words, "%S+") do
@@ -52,6 +58,7 @@ function Names.Match(words, out)
       break
     end
     local all = true
+    to = Read(text, nameFrom, to)
     for w = 1, n do
       local _, z = find(text, patterns[w], nameFrom)
       if not z or z > to then
@@ -87,6 +94,7 @@ function Names.Holds(patterns, n, item)
   if not text or to < from then
     return false
   end
+  to = Read(text, from, to)
   for w = 1, n do
     local _, z = find(text, patterns[w], from)
     if not z or z > to then

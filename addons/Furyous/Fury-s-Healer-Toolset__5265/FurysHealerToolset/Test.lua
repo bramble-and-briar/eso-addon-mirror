@@ -33,19 +33,9 @@ local KEEP_CARDS = 10
 
 -- Which cards stay: the 10 newest, plus up to 5 you marked with Keep.
 local KEEP_MARKED = 5
-local function TrimCards(cards)
-    local plain = 0
-    for index = 1, #cards do
-        if not cards[index].kept then plain = plain + 1 end
-    end
-    for index = #cards, 1, -1 do
-        if plain <= KEEP_CARDS then break end
-        if not cards[index].kept then
-            table.remove(cards, index)
-            plain = plain - 1
-        end
-    end
-end
+-- 2026.12.23.05: trimming, clock text and verify-code maths come from LibFury (LibFury.Roles).
+local function TrimCards(cards) LibFury.Roles.TrimCards(cards, "kept", KEEP_CARDS) end
+
 local YES = "|t18:18:/esoui/art/cadwell/check.dds|t"
 local NO = "|t18:18:/esoui/art/buttons/decline_up.dds|t"
 
@@ -58,10 +48,7 @@ local lastResult
 local function SV() return HT.SV() end
 local function Say(text) HT.Msg(text) end
 
-local function Clock(ms)
-    local s = math.floor(math.max(ms, 0) / 1000)
-    return string.format("%d:%02d", math.floor(s / 60), s % 60)
-end
+local Clock = LibFury.Clock
 
 local function Pct(share) return zo_round((share or 0) * 100) .. "%" end
 
@@ -82,65 +69,25 @@ local function AllPass(c) return c.house and c.solo and c.log end
 ------------------------------------------------------------------------------
 -- The verify code (the same packing as Tank Toolset's, with its own key)
 ------------------------------------------------------------------------------
-local ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-local KEY = "FurysHealerToolset-Qualify-1"
-local BASE_TIME = 1767225600
-
-local function Hash(text, mod)
-    local h = 7
-    for i = 1, #text do h = (h * 131 + string.byte(text, i)) % mod end
-    return h
-end
-
-local function Encode(n, chars)
-    local out = {}
-    for i = chars, 1, -1 do
-        local d = n % 32
-        out[i] = string.sub(ALPHABET, d + 1, d + 1)
-        n = (n - d) / 32
-    end
-    return table.concat(out)
-end
-
-local function Decode(text)
-    local n = 0
-    for i = 1, #text do
-        local at = string.find(ALPHABET, string.sub(text, i, i), 1, true)
-        if not at then return nil end
-        n = n * 32 + at - 1
-    end
-    return n
-end
-
-local function Check(a, b0, account)
-    return Hash(KEY .. ":" .. a .. ":" .. b0 .. ":" .. zo_strlower(account), 1048573)
-end
+local Code = LibFury.Roles.Code("FurysHealerToolset-Qualify-1")
 
 local function MakeCode(card)
-    local minutes = math.max(math.floor((card.time - BASE_TIME) / 60), 0) % 4194304
-    local a = ((minutes * 128 + math.min(zo_round(card.cpm), 127)) * 4 + card.tier) * 16 + math.min(card.count, 15)
-    local b0 = (card.number % 4096) * 65536 + Hash(zo_strlower(card.account), 65521)
-    local b = b0 * 1048576 + Check(a, b0, card.account)
-    local text = Encode(a, 8) .. Encode(b, 10)
-    return string.sub(text, 1, 6) .. "-" .. string.sub(text, 7, 12) .. "-" .. string.sub(text, 13, 18)
+    local a = ((Code.Minutes(card.time) * 128 + math.min(zo_round(card.cpm), 127)) * 4 + card.tier) * 16 + math.min(card.count, 15)
+    return Code.Make(a, card.number, card.account)
 end
 
 local function ReadCode(code, account)
-    code = zo_strupper(code or "")
-    code = string.gsub(code, "[%s%-]", "")
-    code = string.gsub(code, "O", "0")
-    code = string.gsub(code, "[IL]", "1")
-    if #code ~= 18 then return nil, GetString(SI_FURYSHEALERTOOLSET_CODE_LENGTH) end
-    local a, b = Decode(string.sub(code, 1, 8)), Decode(string.sub(code, 9, 18))
-    if not a or not b then return nil, GetString(SI_FURYSHEALERTOOLSET_CODE_LETTER) end
-    local check = b % 1048576
-    local b0 = (b - check) / 1048576
-    if Check(a, b0, account) ~= check then return nil, "mismatch" end
+    local a, number = Code.Read(code, account)
+    if not a then
+        if number == "length" then return nil, GetString(SI_FURYSHEALERTOOLSET_CODE_LENGTH) end
+        if number == "letter" then return nil, GetString(SI_FURYSHEALERTOOLSET_CODE_LETTER) end
+        return nil, "mismatch"
+    end
     local count = a % 16; a = (a - count) / 16
     local tier = a % 4; a = (a - tier) / 4
     local cpm = a % 128; a = (a - cpm) / 128
     if tier < 1 or tier > 3 then return nil, "mismatch" end
-    return { time = BASE_TIME + a * 60, cpm = cpm, tier = tier, count = count, number = math.floor(b0 / 65536) }
+    return { time = Code.Time(a), cpm = cpm, tier = tier, count = count, number = number }
 end
 
 ------------------------------------------------------------------------------

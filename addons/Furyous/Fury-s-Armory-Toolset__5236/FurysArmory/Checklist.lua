@@ -70,13 +70,13 @@ function A.CallAssistant(id, quiet)
         if quiet then
             zo_callLater(function() A.RefreshChecklist(true) end, remaining + 250)
         else
-            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(SI_FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET), zo_ceil(remaining / 1000)))
+            PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(zo_strformat(GetString(SI_FURYSARMORY_YOUR_ASSISTANT_ISN_T_READY_YET), zo_ceil(remaining / 1000)), "bad")
         end
         return false
     end
     local why = A.AssistantBlocked(id)
     if why then
-        if not quiet then ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(SI_FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE), tostring(why))) end
+        if not quiet then PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(zo_strformat(GetString(SI_FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE), tostring(why)), "bad") end
         return false
     end
     UseCollectible(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
@@ -477,12 +477,15 @@ local function Build()
     T().Window(win)
     -- 2026.12.15.39 (Albert: "make the armory checklist always on top"): the checklist leaves the
     -- order the Fury windows keep among themselves (the one clicked last in front) and sits above
-    -- all of them. 120 is still under the game's tooltips and menus (140 and up), and hover tips
-    -- and confirm pop-ups draw on a higher layer.
+    -- all of them.
+    -- 2026.12.23.01 (full review A10): it sat on the top layer, so Fury's own pop-ups and the
+    -- game's pop-ups (one layer lower since LibFury 2026.12.16.01) opened underneath it and
+    -- their buttons were covered. It now stays on the layer of the Fury windows, in front of
+    -- all of them, and every pop-up draws over it.
     win:SetHandler("OnEffectivelyShown", nil, "FuryOnTop")
     win:SetHandler("OnMouseDown", nil, "FuryOnTop")
-    win:SetDrawTier(DT_HIGH)
-    win:SetDrawLevel(120)
+    win:SetDrawTier(T().WINDOW_TIER)
+    win:SetDrawLevel(1000)
     T().CloseTip(win:GetNamedChild("Close"))
     for i, step in ipairs(STEPS) do MakeRow(i, step) end
     -- 2026.12.17.18: back on screen when the Crown Store closes, if the load is still open

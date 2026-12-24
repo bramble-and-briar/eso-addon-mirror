@@ -1,128 +1,185 @@
-### Performance Modes
-
-RAPO now supports two performance modes:
-
-- **45fps mode**  
-  This is the default mode and the recommended option for the ROG Ally / Ryzen Z1 Extreme. It is tuned to provide a more stable experience and better overall balance between smoothness and image quality.
-
-- **60fps mode**  
-  This mode is available for users who want a higher target frame rate, but it should be used with caution on the Ryzen Z1 Extreme. In many scenes, Z1 Extreme handhelds may not have enough performance headroom to sustain this mode reliably.  
-  At the moment, this mode is mainly intended for newer Intel PTL handhelds or other devices with stronger real-world performance in ESO.
-
-If you are using a Z1 Extreme device, **45fps mode is still the recommended baseline**.
-
-### Commands
-
-RAPO currently supports the following commands:
-
-- **/rapo stats**  
-  Shows current session statistics and lifetime statistics for the active performance mode.
-
-- **/rapo debug**  
-  Toggles debug logging on or off.
-
-- **/rapo mode**  
-  Shows the current active performance mode and any pending mode change.
-
-- **/rapo mode 45fps**  
-  Queues a switch to 45fps mode. The change is not applied immediately.
-
-- **/rapo mode 60fps**  
-  Queues a switch to 60fps mode. The change is not applied immediately.
-
-- **/rapo confirm**  
-  Confirms the pending performance mode change and reloads the UI after a short delay.
-
-- **/rapo cancel**  
-  Cancels the pending performance mode change.
+ROG Ally Performance Optimization (RAPO)
 
 
-ROG Ally Performance Optimization
+01  WHAT IT DOES
 
-### What It Does
+RAPO automatically balances image quality and performance in ESO on
+handhelds like the ROG Ally and Ally X. You can see farther while
+exploring, and when a fight gets busy, RAPO adjusts your graphics to
+keep gameplay smooth.
 
-This addon is designed to provide a smoother gaming experience on the ROG Ally by balancing performance and graphics quality. It dynamically adjusts in-game graphics settings based on real-time FPS, aiming to keep your game running at a stable 45 FPS. When FPS drops, it lowers the graphics settings to maintain smooth gameplay, and when FPS stabilizes, it gradually improves the visual quality for the best possible balance.
 
-### What It Changes
+02  PERFORMANCE MODES
 
-The addon makes two types of adjustments:
+45fps mode (default)
+  I recommend this mode for the ROG Ally and Ally X with the
+  Ryzen Z1 Extreme. It offers a good balance between smooth gameplay
+  and image quality, especially in crowded towns and large group fights.
 
-- **Static Settings**: Right after the game launches, the addon applies a set of static optimizations to ensure a performance-first approach. This includes changes to general graphics, shadows, anti-aliasing, FSR, and more, reducing resource usage.
-- **Dynamic Adjustments**: During gameplay, the addon dynamically tweaks 5 key settings based on the current FPS to balance graphics quality and performance:
-  - **View Distance**
-  - **Sunlight Rays**
-  - **Distortion**
-  - **Show Additional Ally Effects**
-  - **FSR Mode Switching**
+60fps mode
+  This mode is mainly for handhelds with Intel Panther Lake (PTL)
+  processors and other devices with more performance to spare in ESO.
+  You can try it on the Z1 Extreme, but you may see frequent frame rate
+  drops in busy areas. If that happens, I recommend switching back
+  to 45fps mode.
 
-### How It Works
+To try 60 FPS with a gamepad, open Options > RAPO Settings. Move left
+or right on Performance Mode, then press Apply to reload the UI.
+Press Back instead if you'd like to keep your current mode.
 
-1. **Static Settings Initialization**: When the addon loads, it immediately applies static optimizations and locks the four key settings to their lowest values to prioritize performance. For the first 60 seconds after launching the game, the graphics will stay at their lowest to prevent excessive resource usage.
+You can also type /rapo mode 60fps in chat, then /rapo confirm.
 
-2. **Real-Time FPS Monitoring**: The addon checks the current FPS every 300 milliseconds and makes adjustments accordingly:
-   - **Low FPS**: If FPS stays below 44 for about 5.7 seconds, the addon locks the settings to the lowest to ensure smooth performance.
-   - **High FPS**: If FPS remains above 44 for 60 seconds, the addon unlocks and starts to gradually increase the quality of the settings.
 
-3. **Dynamic Adjustment Logic**: When the FPS is low and not locked, the addon lowers settings one by one, starting with **View Distance**, followed by **Sunlight Rays**, **Distortion**, and **Show Additional Ally Effects**. If the FPS is high and stable, it gradually restores these settings. There's a cooldown period between adjustments to keep the experience smooth and prevent frequent changes.
+03  HOW IT WORKS
 
-4. **Combat Mode Settings**: During combat, **View Distance** is fixed to a level of 10, while **Sunlight Rays**, **Distortion**, and **Show Additional Ally Effects** continue to adjust dynamically based on FPS.
+When enabled, RAPO applies your selected mode's graphics settings on
+startup. Outside Cyrodiil, it starts with FSR set to Quality. RAPO then
+adjusts a few settings as you play.
 
-5.**Gradual View Distance Restoration**: After combat ends or low-FPS lock is released, the plugin restores view distance incrementally. Every 300 milliseconds, it checks the FPS. If the FPS is stable (above 44 FPS), it restores the next level of view distance. If FPS drops below the target, the process pauses or reverts to ensure smooth gameplay. Restoration happens gradually to maintain a balance between visual quality and performance.
+While exploring
+  When FPS drops, RAPO usually shortens View Distance first. It can then
+  turn off Sunlight Rays, Distortion and Show Additional Ally Effects,
+  in that order. As performance improves, RAPO gives priority to bringing
+  back your allies' effects.
 
-6.**FSR Auto Adjustment**:
+During and after combat
+  RAPO keeps View Distance short during combat while it continues to
+  adjust visual effects. After the fight, it gradually extends your view
+  again. If FPS drops, RAPO may stop at a shorter distance.
 
-RAPO treats FSR (FidelityFX Super Resolution) as a last-resort tool. It only starts touching FSR after cheaper options like view distance, sunlight rays, distortion, and additional ally effects have already been reduced and FPS is still not stable enough.
+When FPS stays low
+  RAPO can temporarily keep View Distance at its minimum and all three
+  effects off. As your frame rate recovers, RAPO tries increasing
+  View Distance one step at a time.
 
-FSR changes are based on FPS behavior over a longer time window, not on a single spike or dip. When FPS stays below the target for a while and the usual graphics tweaks are no longer effective, RAPO will request a one-step FSR downgrade (for example, from Quality → Balanced, or Balanced → Performance). Each change is followed by a cooldown period, so the addon will not rapidly switch FSR modes just because FPS is hovering around the threshold.
 
-If your FPS later stays comfortably above the target for an extended period and the game is not in combat or in a low-FPS lock, RAPO may cautiously upgrade FSR by one step again. This upgrade uses the same long-term window and cooldown logic and is deliberately conservative to avoid flickering or constant mode flipping.
+04  WHEN DOES FSR CHANGE?
 
-To keep combat readable and predictable, FSR mode is never changed during combat. Any pending FSR adjustment is delayed until combat has ended and the situation has stabilized. Overall, the goal is to let FSR auto-adjust slowly and safely in the background, while the more visible graphics options handle most of the fast reactions to FPS changes.
+RAPO adjusts View Distance and effects first to preserve image clarity.
+If FPS stays low even at those minimum settings, RAPO may lower FSR
+by one step, for example from Quality to Balanced.
 
-### Why This Approach?
+When FPS stays high with View Distance fully restored, RAPO may raise
+FSR again. A brief dip or spike alone won't trigger a change. ESO can
+pause briefly when FSR changes, so RAPO spaces out these adjustments.
 
-- **View Distance**: Has the most significant impact on performance and affects visual quality in certain scenes, so it's prioritized for adjustment.
-- **Sunlight Rays** and **Distortion**: Both have a moderate impact on performance, but **Distortion** is more commonly seen in-game, so **Sunlight Rays** gets adjusted first.
-- **Show Additional Ally Effects**: While it impacts performance, seeing your allies' skill effects is a great visual part of the game, so it's adjusted last to preserve this experience.
+Outside Cyrodiil, if you turn FSR off and leave it off, RAPO will try
+once to restore Quality.
 
-### Important Notes
+In Cyrodiil
+  RAPO pauses automatic FSR changes. If you stay for a while, RAPO
+  sets FSR to Balanced once, unless you choose a setting yourself.
+  View Distance and effects still adapt during battles. When you leave,
+  RAPO resumes adjustments from your current FSR setting.
 
-- **Restart Game Required**: After enabling the addon first time, restart your game to ensure all settings are applied correctly.
-- **Gradual Restoration**: If you notice the graphics locked at the lowest settings, give it some time. The addon will gradually restore quality as the FPS allows.
-- **Addon Compatibility**: This addon minimizes conflicts with other addons, but using multiple performance-related addons may impact its effectiveness. It's best to use only one graphics optimization addon at a time.
-- **ROG Ally Settings**: For best results, set the power to 25–30 watts. This addon is also compatible with the ROG Ally X.
 
-### Code references
+05  INSTALLATION AND IMPORTANT NOTES
+
+Back up your existing addon folder, SavedVariables and UserSettings.txt.
+Place the RogAllyPerformanceOptimization folder in ESO's AddOns folder.
+
+RAPO may lower your fullscreen resolution. Some graphics changes may
+take effect only after you restart ESO.
+
+To use your own graphics settings, turn off Enable RAPO in the gamepad
+menu. Adjustments stop right away and your current settings stay in
+place. RAPO still counts your total playtime. Turn Enable RAPO back on
+and choose a mode before pressing Apply. ESO will reload the UI once.
+
+You can also check RAPO's status and your play statistics, turn the
+15-minute chat summary on or off, and enable or clear the debug log.
+Debug logging turns off when you reload the UI. When you update RAPO,
+only the most recent 10,000 log entries are kept.
+
+Automatic adjustments pause during loading screens, in menus, when ESO
+loses focus or when RAPO detects ESO's energy saving mode.
+
+Chat messages and command replies follow your game language.
+After an update, check your gamepad notifications to see what's new.
+
+To avoid conflicts, check that other addons aren't changing the same
+graphics settings as RAPO.
+
+
+06  COMMANDS
+
+/rapo or /rapo stats
+  Show session and lifetime statistics for the active mode.
+
+/rapo mode
+  Show your active mode and any pending change.
+
+/rapo mode 45fps or /rapo mode 60fps
+  Select a new mode.
+
+/rapo confirm
+  Apply the selected mode and reload the UI.
+
+/rapo cancel
+  Cancel the pending change.
+
+/rapo sync
+  Check your current graphics settings in one short message.
+
+/rapo sync detail
+  Show each setting and any differences from your startup profile.
+
+/rapo debug
+  Toggle debug logging for this session. Chat shows key events.
+  The saved log includes further details in English.
+
+
+07  CODE REFERENCES
 
 Votan's Advanced Settings
-
 Votan's Adaptive (Video-)Settings
 
-Thanks Votan.
-
-------------------------------------------
-
-### Why Lock to 45 FPS?
-
-You might be wondering, why lock the frame rate at 45 FPS instead of 60 FPS? Let me break it down in simple terms.
-
-First, let's talk about why games tend to stutter or feel laggy when under heavy load. This usually happens because the hardware struggles to keep the frame times stable. For instance, at a 60 FPS limit, the frame time is 1/60 = 0.01667 seconds. If your hardware can consistently render and output each frame at this rate, the game will be smooth and stable, providing a great experience. However, if the hardware is pushed to its limits, the frame time can fluctuate—for example, one frame takes 0.01667 seconds, but the next might take 0.22 seconds, causing noticeable stuttering. Also, because your in-game actions rely on how quickly frames are rendered and shown on the screen, this instability in frame time makes the controls feel sluggish or unresponsive.
-
-Given the hardware limitations of the ROG Ally, after plenty of testing and tweaking, I found that capping the frame rate at 45 FPS strikes the best balance between smooth gameplay and good visuals.
+Thanks, Votan!
 
 
-### What Are the Performance Bottlenecks of ROG Ally?
+08  WHY 45 FPS?
 
-While the ROG Ally is the most powerful x86 gaming handheld currently available, it still can't match the performance of desktops or laptops with dedicated graphics cards. The main bottlenecks come from its screen and the SoC—specifically, the Ryzen Z1 Extreme.
+You might be wondering why I recommend 45 FPS when the ROG Ally can
+run ESO at 60 FPS.
 
-1. Screen Bottleneck:
-The ROG Ally’s 1080p screen is demanding for the Ryzen Z1 Extreme. Rendering games at this resolution and maintaining 60 FPS is tough for the chip without some help from technologies like FSR (FidelityFX Super Resolution).
+Try riding through a crowded town and turning the camera. Even if your
+average FPS looks good, you may notice the scenery moving in little
+jumps. How long it takes to draw each frame makes a difference here.
 
-2. Power Consumption Bottleneck:
-Games need both the CPU and GPU to work together, and they share a limited power budget. If the GPU has to do too much rendering, it consumes more power, leaving less for the CPU. This can lead to performance drops in some scenarios when the CPU can’t keep up, causing stutters.
+At 60 FPS, the game has about 16.7 milliseconds to draw each frame.
+At 45 FPS, it has about 22.2 milliseconds. A frame that takes 20 ms
+is a little late at 60 FPS, but still on time at 45 FPS.
 
-3. Bandwidth Bottleneck:
-The Ryzen Z1 Extreme is an APU, meaning the CPU and GPU share the system memory, which is LPDDR5x. Unlike GDDR6 found on dedicated GPUs, the memory bandwidth here is much lower, creating a bottleneck. Additionally, the ROG Ally has only 16GB of RAM, with 4GB allocated to the GPU, leaving only 12GB for the system, which could lead to constant swapping to page files and make the bottleneck even worse.
+After trying different settings on my ROG Ally, I found that 45 FPS
+gave me the best balance between smooth camera movement, responsive
+controls and image quality.
 
-4. Thermal Bottleneck:
-As a handheld device, finding the right balance between SoC power, temperature, and fan noise is crucial. After experimenting with different strategies, setting the SoC power to 30 watts seemed to provide the best balance. However, even at 30W, maintaining a stable 60 FPS is difficult, which is why capping it at 45 FPS is a better choice for smoother gameplay.
+
+09  WHAT LIMITS PERFORMANCE ON THE ROG ALLY?
+
+Screen resolution
+  The ROG Ally and Ally X both have a 1080p screen. Drawing over two
+  million pixels per frame can be quite demanding for the
+  Ryzen Z1 Extreme. FSR (FidelityFX Super Resolution) helps by drawing
+  the scene at a lower resolution and scaling it up to fit your screen.
+  You may lose some detail, which is why RAPO adjusts FSR last.
+
+Power
+  The CPU and GPU share the same power budget. In a large group fight,
+  the CPU has to keep track of more players while the GPU draws all
+  those skill effects. Both need more power at the same time.
+
+Memory
+  The original ROG Ally has 16 GB of RAM and the Ally X has 24 GB.
+  On both devices, the CPU and GPU share the same memory. When they
+  both need to move a lot of data, memory bandwidth can become a
+  bottleneck.
+
+Heat and fan noise
+  For the ROG Ally, I recommend trying Turbo mode at 25 W on battery
+  or 30 W when plugged in. The extra power helps, but it can also mean
+  more heat and fan noise. Even at 30 W, it can be difficult to keep
+  ESO running at a steady 60 FPS in busy areas.
+
+That's why I prefer 45fps mode on the Z1 Extreme. If you're happy with
+how 60fps mode runs in the places you play most, feel free to use it!

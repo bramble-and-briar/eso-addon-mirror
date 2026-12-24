@@ -35,9 +35,19 @@ local ALERT_FEATURE = { bank = "bank", auto = "auto", raffle = "raffle", watchli
 -- inbox (1.34.37, optional): { tab =, level = } also leaves the line in Fury's Command Center's
 -- inbox, when that is installed and its inbox is on (see U.Inbox).
 -- 2026.12.11: an important line for the Chat messages levels ("alert": it is on screen already).
-function U.Alert(text, inbox)
+-- 2026.12.23.03 (Albert: a switch for everything that can pop up on screen): `kind` names the
+-- notice in Guild Toolset settings > On-screen notes ("bank", "space", "auto", "watch", "raffle",
+-- "bids", "returned", "crier"); left out, it is the inbox tab's feature. A notice with no kind
+-- answers something you just did and always shows. Unticked = chat only.
+function U.OnScreen(kind)
+    local off = GT.sv and GT.sv.notesOff
+    return not (kind and off and off[kind])
+end
+
+function U.Alert(text, inbox, kind)
+    kind = kind or (inbox and ALERT_FEATURE[inbox.tab])
     GT.Theme.Chat(text, inbox and ALERT_FEATURE[inbox.tab], "alert")
-    ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, text)
+    if U.OnScreen(kind) then PlaySound(SOUNDS.GENERAL_ALERT_ERROR); GT.Theme.Note(text, "warn") end
     if inbox then U.Inbox(text, inbox.level, inbox.tab) end
 end
 
@@ -92,8 +102,16 @@ function U.FormatAgo(timestamp)
     return string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_AGO), U.FormatDuration(GetTimeStamp() - (timestamp or 0)))
 end
 
+-- The fixed form (2026-12-23 20:05): for list columns (they sort by this text), exports, guild
+-- notes and saved lines.
 function U.FormatDate(timestamp)
     return os.date("%Y-%m-%d %H:%M", timestamp)
+end
+
+-- 2026.12.23.09: a date and time inside a sentence or hover text is written in the same fixed
+-- form as the lists (2026-12-23 20:05). Albert, Q284: that is the form he uses.
+function U.ShownDate(timestamp)
+    return U.FormatDate(timestamp)
 end
 
 function U.FormatGold(amount)

@@ -428,7 +428,8 @@ local function TextWidth(font, text)
     text = tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     local icons = 0
     text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
-    return measure:GetStringWidth(text) + icons
+    -- 2026.12.23.01 (full review E7): GetStringWidth is in pixels, columns are in UI units
+    return measure:GetStringWidth(text) / GetUIGlobalScale() + icons
 end
 
 local function LooksNumeric(text)

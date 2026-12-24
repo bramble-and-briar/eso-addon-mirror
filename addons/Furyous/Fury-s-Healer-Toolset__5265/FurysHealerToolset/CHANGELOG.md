@@ -1,5 +1,25 @@
 # Fury's Healer Toolset changelog
 
+## 2026.12.23.05
+- The qualification test's verify-code maths, card trimming and clock text now come from LibFury, shared with the other role toolsets. Codes of old cards read as before (checked on 20,000 made-up cards). Needs LibFury 2026.12.23.07.
+
+## 2026.12.23.04
+- A death during a fight no longer reads as running dry: lowest magicka and stamina, time dry and the "Magicka at 0%" alert leave out the time you were dead.
+
+## 2026.12.23.03
+- Setup check, mundus line: the Divines bonus is read right on German, French, Spanish and Russian clients (a "9,1 %" was read as 91).
+
+## 2026.12.23.02
+- Set timers: your gear and skills are no longer read in full (about 7 ms) each time the box asks; the kept copy is used until bars or gear change.
+- Group buffs, What to keep up, Trackers and Resources do no reading or drawing while they cannot show (Only in combat, other role, not grouped).
+- The fight report no longer opens by itself while you are in the next fight or dead. It is saved as before.
+
+## 2026.12.23.01
+- Faster first minute after a login or /reloadui: the window is made ahead of time only when this character opened it in the last 7 days (needs LibFury 2026.12.23.03).
+
+## 2026.12.22.04
+- Shorter freeze when the world shows after a login: the boxes you have turned on are made one at a time right after the load instead of during it.
+
 ## 2026.12.22.03
 - **Your trackers**: a new Trackers tab lists the effects the game showed in your last fight, on you, on the group or on the enemy. Tick one to track it (up to 12). Each tracker can show only when missing, count only yours, play a sound when it drops, or show only in combat. A new **Your trackers** box shows them in the fight (seconds left, a red x when missing, how many group members have a group effect), and the Fights tab lists each one's time up. `/fheal trackers` opens the tab.
 - **Healing graph** at the top of the Fights tab: one bar per 5 seconds of raw healing, dips in gold, deaths as red lines. Point at a bar for its time and the skill that healed most. Fights saved before this build have no graph.

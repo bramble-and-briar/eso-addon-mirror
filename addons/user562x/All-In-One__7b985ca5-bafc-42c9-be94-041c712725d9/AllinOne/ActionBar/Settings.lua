@@ -112,12 +112,28 @@ function AB:GetOptions()
                             name     = "Show Buttons",
                             preset   = "YES_NO",
                             default  = defaults.actionBarButtons,
-                            tooltip  = "Shows the controller button to press under:\n" .. ME:Bullets({ "Each skill", "Your potion", "Your ultimate" })
+                            tooltip  = "Shows the controller button to press for:\n" .. ME:Bullets({ "Each skill", "Your potion", "Your ultimate" })
                                 .. "\n\n" .. ME:DefaultTip("Yes"),
                             disabled = IsOff,
                             getFunc  = function() return Shared.SV().actionBarButtons end,
                             setFunc  = function(val)
                                 Shared.SV().actionBarButtons = val
+                                AB:Layout()
+                            end,
+                        },
+                        {
+                            type     = "dropdown",
+                            name     = "Button Location",
+                            choices  = AB.buttonChoices,
+                            default  = defaults.actionBarButtonsAt,
+                            tooltip  = "Where your skill buttons show:\n" .. ME:Bullets({
+                                "Bottom: under both of your bars",
+                                "Middle: between your front bar and back bar",
+                            }) .. "\n\nYour potion and ultimate buttons always stay under their rings.\n\n" .. ME:DefaultTip("Bottom"),
+                            disabled = function() return IsOff() or not Shared.SV().actionBarButtons end,
+                            getFunc  = function() return Shared.SV().actionBarButtonsAt end,
+                            setFunc  = function(val)
+                                Shared.SV().actionBarButtonsAt = val
                                 AB:Layout()
                             end,
                         },
@@ -421,19 +437,20 @@ function AB:GetOptions()
                         {
                             type         = "stylecolor",
                             name         = ME.RainbowText("Skill Number Color"),
-                            choices      = { "Alliance", "Custom" },
+                            choices      = { "White", "Alliance", "Custom" },
                             customValue  = "Custom",
-                            default      = defaults.actionBarNumStyle,
+                            default      = defaults.actionBarNumberStyle,
                             colorDefault = { r = 1, g = 1, b = 1 },
                             disabled     = IsOff,
                             sample       = function() return "18", Shared.Font(40), Shared.numR, Shared.numG, Shared.numB end,
                             tooltip      = "The color of the timers on your skills. They turn orange, then red, as they run out.\n" .. ME:Bullets({
+                                "White",
                                 "Alliance: your alliance color",
                                 "Custom: any color you pick",
-                            }) .. "\n\n" .. ME:DefaultTip("Alliance"),
-                            getFunc  = function() return Shared.SV().actionBarNumStyle end,
+                            }) .. "\n\n" .. ME:TipGood("Stacks are always green, so you can tell them apart from your timers.") .. "\n\n" .. ME:DefaultTip("White"),
+                            getFunc  = function() return Shared.SV().actionBarNumberStyle end,
                             setFunc  = function(val)
-                                Shared.SV().actionBarNumStyle = val
+                                Shared.SV().actionBarNumberStyle = val
                                 AB:ApplyColors()
                             end,
                             getColor = function()

@@ -61,6 +61,8 @@
 --   Matching.ListRead(M, guildId, at)  when the guild's list was last read whole (facts/Own's Own.At; 0 never)
 --   Matching.Step(M, keep, deadlineMs) -> finished    matches items until Clock.Ms() reaches the deadline (one
 --                                   item at least); keep is the share a sale leaves after fees (Deal.Net's)
+--   Matching.Slim(M)                a holder matched whole, to be kept: what the matching alone read of it goes, a quarter of
+--                                   it; no record is added or matched in it any more
 --   Matching.STATE                  BOUGHT 1, RELISTED 2, FLIPPED 3, LISTED 4, SOLD 5, CANCELLED 6, EXPIRED 7:
 --                                   also the State column's order
 --   Matching.LOT                    HELD 1 (a purchase's units listed nowhere, not sold), DRAWN 2 (a sale or a
@@ -69,7 +71,6 @@
 --   Matching.Draws(M, slot, i) -> purchase, units   the lot's i-th draw on a purchase (nil past the last): a held
 --                                   lot its own purchase and units held; a drawn lot each purchase it drew on
 --   Matching.Held(M, purchase) -> units   its units listed nowhere and not sold
---   M.again[slot]                   a listing's units put up again by later listings no purchase covers
 --   Matching.Stepped(M, slot) -> seconds  when the record's latest step was, once matched: a listing seen taken
 --                                   down, that minute; one run out, its end; any other record its own time (a
 --                                   listing gone from his list unseen has no time of its going: when it went up)
@@ -111,6 +112,8 @@ Matching.LOT = { HELD = LOT_HELD, DRAWN = LOT_DRAWN, THING = LOT_THING }
 local FIELDS = { "sort", "guild", "item", "kind", "units", "price", "time", "fair", "slack", "taken", "after", "standing",
   "head", "state", "listing", "sold", "up", "paid", "covered", "cost", "profit", "net", "last", "lastGuild", "shown",
   "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn", "again", "mailed" }
+-- Of them, those the matching alone reads (Matching.Slim).
+local SCRATCH = { "slack", "after", "standing", "linkLast", "spent", "made", "recLast", "again" }
 
 local min, sort = math.min, table.sort
 local Round = Text.Round
@@ -676,6 +679,13 @@ function Matching.Step(M, keep, deadlineMs)
     return true
   end
   return false
+end
+
+function Matching.Slim(M)
+  M.first, M.items = nil, nil
+  for i = 1, #SCRATCH do
+    M[SCRATCH[i]] = nil
+  end
 end
 
 GM.Matching = Matching

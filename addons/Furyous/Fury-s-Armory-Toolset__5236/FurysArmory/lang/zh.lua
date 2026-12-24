@@ -1272,5 +1272,7 @@ SI_FURYSARMORY_ALSO_ON = "拥有此配装职业技能线的其他角色：<<1>>"
 SI_FURYSARMORY_READY_ROLE = "配装 <<1>> 保存的职责是 <<2>>，你的队伍职责是 <<3>>",
 SI_FURYSARMORY_STYLE_IN_QOL = "军械库外观在 Fury's Quality of Life 中：输入 /fqol <<1>>。",
 SI_FURYSARMORY_STYLE_GONE = "军械库外观（游戏军械库界面上的当前方案、锁定、排序和名称建议）已回到它最初所在的 Fury's Quality of Life。Fury's Armory Toolset 不再包含它。\n\n要继续使用，请安装 Fury's Quality of Life：在 Minion 中搜索 Fury's Quality of Life。两个插件第一次同时开启时，你的设置会自动转过去。",
+SI_FURYSARMORY_TM_LOCKED_NOT_PICKED = "已锁定，因此不会预选更改特性",
+SI_FURYSARMORY_TM_USED_NOT_PICKED = "另一个配装按原样使用这件装备，因此不会预选更改特性",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

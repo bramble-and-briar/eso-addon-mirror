@@ -30,7 +30,7 @@
     "TTCLootAlert"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4369/",
-  "fingerprint": "b9e8debd543548694922001dba8096b3886ce984ed02186aac59284f2a89f7fd",
+  "fingerprint": "161f112ad39a441bb33c1336a6f728a20fb97a70b6bfc24ac75f67fc63a936b0",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -38,11 +38,11 @@
   "source_id": "4369",
   "source_url": "https://www.esoui.com/downloads/info4369-TTCLootAlert.html",
   "stats": {
-    "downloads": 707,
+    "downloads": 974,
     "favorites": 0,
-    "monthly_downloads": 67
+    "monthly_downloads": 45
   },
   "title": "TTC Loot Alert",
-  "updated_at": 1789888040000,
-  "version": "1.0.14"
+  "updated_at": 1798093247000,
+  "version": "1.0.15"
 }

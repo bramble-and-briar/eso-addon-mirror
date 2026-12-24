@@ -7,8 +7,7 @@
             在 Lua 里 ZO_CreateStringId("SI_BINDING_CATEGORY_AAA", ...) 定义，
             游戏会按当前客户端语言显示对应文本。
 
-            绑定表达式通过 AethlunaAA 这个唯一全局表访问函数
-            （displayleads / HarvestMap 同样是在 <Down>/<Up> 里写字段访问）。
+            绑定表达式通过 AethlunaAA 这个唯一全局表访问函数。
         -->
         <Category name="SI_BINDING_CATEGORY_AAA">
 

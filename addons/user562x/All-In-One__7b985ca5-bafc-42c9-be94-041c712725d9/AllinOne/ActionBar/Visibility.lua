@@ -337,6 +337,7 @@ function AB:Refresh()
     self:ApplyStack()
     self:RefreshIcons()
     self:ScanFood()
+    self:ScanStacks()
     self:UpdateVisibility()
     if Shared.ticking then self:Update() end
 end

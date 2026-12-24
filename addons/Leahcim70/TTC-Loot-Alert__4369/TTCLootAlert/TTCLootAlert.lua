@@ -1,34 +1,49 @@
-local TTCLootAlert = TTCLootAlert or {}
+local TTCLootAlert = {}
 TTCLootAlert.name = "TTCLootAlert"
 TTCLootAlert.author = "@Leahcim70"
+TTCLootAlert.version = "1.0.15" -- keep in sync with TTCLootAlert.txt
 
 local DEFAULT_THRESHOLD_GOLD = 1000
 local DEFAULT_DEBUG_ENABLED = false
+local MAX_THRESHOLD_GOLD = 999999999
 local THRESHOLD_GOLD = DEFAULT_THRESHOLD_GOLD
 local DEBUG_ENABLED = DEFAULT_DEBUG_ENABLED
 local INVENTORY_VALUE_ICON_TEXTURE = "EsoUI/Art/Currency/currency_gold.dds"
 local INVENTORY_VALUE_ICON_SIZE = 18
+local GAMEPAD_VALUE_ICON_SIZE = 28
+local DEBUG_PREFIX = "|cFFD700[LootAlert-DBG]|r "
+
+-- Keyboard inventory lists that show the value icon (refreshed when the threshold changes).
+local KEYBOARD_INVENTORY_LIST_NAMES = {
+    "ZO_PlayerInventoryList",
+    "ZO_PlayerBankBackpack",
+    "ZO_HouseBankBackpack",
+    "ZO_GuildBankBackpack",
+    "ZO_CraftBagList",
+}
+
 local inventoryValueIconHooksRegistered = false
 local inventoryDebugSeen = {}
 local settingsPanelRegistered = false
+local missingLibPriceWarned = false
+
+local function Trim(text)
+    return (tostring(text or ""):match("^%s*(.-)%s*$"))
+end
 
 local function FormatGold(n)
-    n = tonumber(n) or 0
-    return zo_strformat("<<1>>", ZO_CommaDelimitNumber(n))
+    return ZO_CommaDelimitNumber(zo_floor(tonumber(n) or 0))
 end
 
 local function Chat(msg)
-    -- "Vanilla"-Systemmessage (sauberer als d())
     if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
         CHAT_ROUTER:AddSystemMessage(msg)
-    else
-        CHAT_SYSTEM:AddMessage(msg)
     end
 end
 
 local function Debug(msg)
     if not DEBUG_ENABLED then return end
-    Chat("|cFFD700[LootAlert-DBG]|r " .. tostring(msg))
+    Chat(DEBUG_PREFIX .. tostring(msg))
 end
 
 local function DebugOnce(key, msg)
@@ -38,78 +53,86 @@ local function DebugOnce(key, msg)
     Debug(msg)
 end
 
-local function ResetInventoryDebugSeen(reason)
-    inventoryDebugSeen = {}
-    if reason then
-        Debug("Debug cache reset: " .. tostring(reason))
-    end
-end
-
-local function ColorizeDebugText(text, isHighlighted)
-    if isHighlighted then
-        return "|c00FF88" .. tostring(text) .. "|r"
-    end
-    return "|cB0B0B0" .. tostring(text) .. "|r"
-end
-
-local function GetDebugItemName(bagId, slotIndex)
-    if bagId == nil or slotIndex == nil then
-        return "?"
-    end
-    if type(GetItemName) ~= "function" then
-        return "?"
-    end
-    local name = GetItemName(bagId, slotIndex)
-    if not name or name == "" then
-        return "?"
-    end
-    return zo_strformat("<<1>>", name)
-end
-
-local missingLibPriceWarned = false
 local function GetLibPriceGold(itemLink)
     if not itemLink or itemLink == "" then return nil end
-    if not LibPrice or not LibPrice.ItemLinkToPriceGold then return nil end
+    if not LibPrice or not LibPrice.ItemLinkToPriceGold then
+        if not missingLibPriceWarned then
+            missingLibPriceWarned = true
+            Debug("LibPrice missing or ItemLinkToPriceGold not available.")
+        end
+        return nil
+    end
 
-    local gold = LibPrice.ItemLinkToPriceGold(itemLink)
+    -- LibPrice asks third-party price addons; never let their errors break loot or inventory.
+    local ok, gold = pcall(LibPrice.ItemLinkToPriceGold, itemLink)
+    if not ok then
+        Debug("LibPrice error: " .. tostring(gold))
+        return nil
+    end
     return tonumber(gold)
+end
+
+local function IsItemLinkBoundOrBindOnPickup(itemLink)
+    if IsItemLinkBound(itemLink) then
+        return true
+    end
+    local bindType = GetItemLinkBindType(itemLink)
+    return bindType == BIND_TYPE_ON_PICKUP or bindType == BIND_TYPE_ON_PICKUP_BACKPACK
+end
+
+local function RefreshInventoryValueIcons()
+    for _, listName in ipairs(KEYBOARD_INVENTORY_LIST_NAMES) do
+        local list = _G[listName]
+        if list and not list:IsHidden() then
+            ZO_ScrollList_RefreshVisible(list)
+        end
+    end
 end
 
 local function SetThresholdGold(value)
     local threshold = tonumber(value)
-    if not threshold then
+    -- reject non-numbers and NaN
+    if not threshold or threshold ~= threshold then
         return false
     end
 
-    if threshold < 0 then
-        threshold = 0
-    end
+    threshold = zo_clamp(zo_floor(threshold), 0, MAX_THRESHOLD_GOLD)
 
     THRESHOLD_GOLD = threshold
     if TTCLootAlert.savedVars then
         TTCLootAlert.savedVars.threshold = threshold
     end
+    RefreshInventoryValueIcons()
     return true
 end
 
-local function OnLootReceived(eventCode, lootedBy, itemLink, quantity, itemSound, lootType, lootedBySelf, isStolen)
-    Debug(string.format("EVENT_LOOT_RECEIVED: self=%s item=%s qty=%s stolen=%s", tostring(lootedBySelf), tostring(itemLink), tostring(quantity), tostring(isStolen)))
+local function SetDebugEnabled(enabled)
+    DEBUG_ENABLED = enabled
+    if TTCLootAlert.savedVars then
+        TTCLootAlert.savedVars.debug = enabled
+    end
+    inventoryDebugSeen = {}
+end
+
+-- EVENT_LOOT_RECEIVED (eventCode, receivedBy, itemName, quantity, soundCategory, lootType, self,
+--                      isPickpocketLoot, questItemIcon, itemId, isStolen)
+local function OnLootReceived(eventCode, receivedBy, itemLink, quantity, soundCategory, lootType, lootedBySelf, isPickpocketLoot, questItemIcon, itemId, isStolen)
     if not lootedBySelf then return end
+    if lootType ~= LOOT_TYPE_ITEM then return end
     if not itemLink or itemLink == "" then return end
+    Debug(string.format("EVENT_LOOT_RECEIVED: item=%s qty=%s stolen=%s", tostring(itemLink), tostring(quantity), tostring(isStolen)))
+
+    if IsItemLinkBoundOrBindOnPickup(itemLink) then
+        Debug("Skipped: item is bound / binds on pickup.")
+        return
+    end
 
     local suggested = GetLibPriceGold(itemLink)
     if not suggested then
-        if not LibPrice or not LibPrice.ItemLinkToPriceGold then
-            if not missingLibPriceWarned then
-                Debug("LibPrice missing or ItemLinkToPriceGold not available.")
-                missingLibPriceWarned = true
-            end
-        else
-            Debug("LibPrice returned nil for item.")
-        end
+        Debug("No LibPrice value for item.")
         return
     end
-    if suggested < THRESHOLD_GOLD then
+    if suggested <= 0 or suggested < THRESHOLD_GOLD then
         Debug(string.format("Below threshold: %s < %s", tostring(suggested), tostring(THRESHOLD_GOLD)))
         return
     end
@@ -120,20 +143,53 @@ local function OnLootReceived(eventCode, lootedBy, itemLink, quantity, itemSound
     Chat(string.format(GetString(TTCLootAlert_LOOT_MESSAGE), itemLink, FormatGold(suggested), quantity, FormatGold(total)))
 end
 
-local function GetInventoryRowControl(slotControl)
-    if not slotControl then return nil end
-    local parent = slotControl.GetParent and slotControl:GetParent() or nil
-    if parent and parent:GetNamedChild("Name") then
-        return parent
+local function ShouldShowInventoryValueIcon(bagId, slotIndex)
+    if type(bagId) ~= "number" or type(slotIndex) ~= "number" then
+        return false, "missing_bag_or_slot", 0
     end
-    if slotControl:GetNamedChild("Name") then
-        return slotControl
+    if slotIndex < 0 then
+        return false, "invalid_slot_index", 0
     end
-    return parent or slotControl
+    if IsItemBound(bagId, slotIndex) then
+        return false, "bound_item", 0
+    end
+
+    local itemLink = GetItemLink(bagId, slotIndex)
+    local price = GetLibPriceGold(itemLink) or 0
+    if price <= 0 then
+        return false, "libprice_missing_or_zero", price
+    end
+    if price < THRESHOLD_GOLD then
+        return false, "below_alert_threshold", price
+    end
+
+    return true, "show", price
 end
 
+local function DebugDecision(source, bagId, slotIndex, shouldShow, reason, price)
+    if not DEBUG_ENABLED then return end
+    local itemLink = type(bagId) == "number" and type(slotIndex) == "number" and GetItemLink(bagId, slotIndex) or "?"
+    DebugOnce(
+        string.format("%s|%s|%s|%s", source, tostring(bagId), tostring(slotIndex), tostring(reason)),
+        string.format(
+            "%s: item=%s bag=%s slot=%s libPrice=%s threshold=%s -> %s (%s)",
+            source,
+            tostring(itemLink),
+            tostring(bagId),
+            tostring(slotIndex),
+            tostring(price),
+            tostring(THRESHOLD_GOLD),
+            tostring(shouldShow),
+            tostring(reason)
+        )
+    )
+end
+
+----------------------------------------------------------------------------------------------------
+-- Keyboard / mouse inventory
+----------------------------------------------------------------------------------------------------
+
 local function EnsureInventoryValueIcon(rowControl)
-    if not rowControl then return nil end
     if rowControl.ttcLootAlertValueIcon then return rowControl.ttcLootAlertValueIcon end
 
     local valueIcon = WINDOW_MANAGER:CreateControl(nil, rowControl, CT_TEXTURE)
@@ -141,216 +197,123 @@ local function EnsureInventoryValueIcon(rowControl)
     valueIcon:SetDimensions(INVENTORY_VALUE_ICON_SIZE, INVENTORY_VALUE_ICON_SIZE)
     valueIcon:SetDrawLayer(DL_CONTROLS)
     valueIcon:SetDrawTier(DT_HIGH)
+    valueIcon:SetMouseEnabled(false)
     valueIcon:SetHidden(true)
 
     rowControl.ttcLootAlertValueIcon = valueIcon
     return valueIcon
 end
 
-local function ExtractBagAndSlotIndex(slotControl, slot)
-    local slotDataArg = type(slot) == "table" and slot or nil
-    local bagId = slotDataArg and slotDataArg.bagId
-    local slotIndex = slotDataArg and slotDataArg.slotIndex
-
-    if bagId ~= nil and slotIndex ~= nil then
-        return bagId, slotIndex
-    end
-
-    local dataEntry = slotControl and slotControl.dataEntry
-    local slotData = dataEntry and dataEntry.data
-    if slotData then
-        bagId = slotData.bagId
-        slotIndex = slotData.slotIndex
-    end
-
-    if bagId ~= nil and slotIndex ~= nil then
-        return bagId, slotIndex
-    end
-
-    local parent = slotControl and slotControl.GetParent and slotControl:GetParent()
-    local parentDataEntry = parent and parent.dataEntry
-    local parentSlotData = parentDataEntry and parentDataEntry.data
-    if parentSlotData then
-        bagId = parentSlotData.bagId
-        slotIndex = parentSlotData.slotIndex
-    end
-
-    return bagId, slotIndex
-end
-
-local function GetItemLinkForInventorySlot(bagId, slotIndex, slotData)
-    if type(slotData) == "table" and slotData.itemLink and slotData.itemLink ~= "" then
-        return slotData.itemLink
-    end
-    if type(GetItemLink) == "function" and bagId ~= nil and slotIndex ~= nil and slotIndex >= 0 then
-        if LINK_STYLE_DEFAULT ~= nil then
-            return GetItemLink(bagId, slotIndex, LINK_STYLE_DEFAULT)
+-- ZO_PlayerInventorySlot_SetupSlot(slotControl, stackCount, iconFile, meetsUsageRequirement, locked)
+-- slotControl is normally the inventory row itself (it carries dataEntry.data with bagId/slotIndex
+-- and has a "Name" label); fall back to its parent in case a caller passes the row's button.
+local function GetInventoryRow(slotControl)
+    local candidate = slotControl
+    for _ = 1, 2 do
+        if not candidate then return nil end
+        local slotData = candidate.dataEntry and candidate.dataEntry.data
+        local nameControl = candidate:GetNamedChild("Name")
+        if slotData and nameControl then
+            return candidate, slotData, nameControl
         end
-        return GetItemLink(bagId, slotIndex)
+        candidate = candidate:GetParent()
     end
     return nil
 end
 
-local function GetInventoryLibPriceGold(bagId, slotIndex, slotData)
-    local itemLink = GetItemLinkForInventorySlot(bagId, slotIndex, slotData)
-    if not itemLink or itemLink == "" then
-        return 0
-    end
-    local price = GetLibPriceGold(itemLink)
-    if not price then
-        return 0
-    end
-    if price < 0 then
-        return 0
-    end
-    return price
-end
-
-local function IsInventoryItemBound(bagId, slotIndex)
-    if bagId == nil or slotIndex == nil or slotIndex < 0 then
-        return false
+local function UpdateKeyboardInventoryValueIcon(slotControl)
+    if not slotControl then return end
+    local rowControl, slotData, nameControl = GetInventoryRow(slotControl)
+    if not rowControl then
+        -- not an inventory list row (e.g. trade or mail attachment slot)
+        if slotControl.ttcLootAlertValueIcon then
+            slotControl.ttcLootAlertValueIcon:SetHidden(true)
+        end
+        DebugOnce("norow|" .. tostring(slotControl:GetName()), "Keyboard: no inventory row for " .. tostring(slotControl:GetName()))
+        return
     end
 
-    if type(IsItemBound) == "function" and IsItemBound(bagId, slotIndex) then
-        return true
-    end
-    if type(IsItemBoundToAccount) == "function" and IsItemBoundToAccount(bagId, slotIndex) then
-        return true
-    end
+    local bagId, slotIndex = slotData.bagId, slotData.slotIndex
+    local shouldShow, reason, price = ShouldShowInventoryValueIcon(bagId, slotIndex)
+    DebugDecision("Keyboard", bagId, slotIndex, shouldShow, reason, price)
 
-    return false
-end
-
-local function ShouldShowInventoryValueIcon(bagId, slotIndex, slotData)
-    if bagId == nil or slotIndex == nil then
-        return false, "missing_bag_or_slot", 0
-    end
-    if slotIndex < 0 then
-        return false, "invalid_slot_index", 0
-    end
-    if IsInventoryItemBound(bagId, slotIndex) then
-        return false, "bound_item", 0
-    end
-
-    local libPriceValue = GetInventoryLibPriceGold(bagId, slotIndex, slotData)
-    if libPriceValue <= 0 then
-        return false, "libprice_missing_or_zero", libPriceValue
-    end
-    if libPriceValue < THRESHOLD_GOLD then
-        return false, "below_alert_threshold", libPriceValue
-    end
-
-    return true, "show", libPriceValue
-end
-
-local function UpdateInventoryValueIcon(slotControl, slot)
-    local bagId, slotIndex = ExtractBagAndSlotIndex(slotControl, slot)
-    local rowControl = GetInventoryRowControl(slotControl)
-    local targetControl = rowControl or slotControl
-
-    local controlName = targetControl and targetControl.GetName and targetControl:GetName() or "nil"
-    local slotArgType = type(slot)
-    local slotArgBag = slotArgType == "table" and tostring(slot.bagId) or "-"
-    local slotArgSlot = slotArgType == "table" and tostring(slot.slotIndex) or "-"
-    local debugSlotKey = string.format("%s|bag=%s|slot=%s", tostring(controlName), tostring(bagId), tostring(slotIndex))
-
-    DebugOnce(
-        "resolve|" .. debugSlotKey,
-        string.format(
-            "Resolve: ctrl=%s slotArgType=%s slotArgBag=%s slotArgSlot=%s resolvedBag=%s resolvedSlot=%s",
-            tostring(controlName),
-            slotArgType,
-            slotArgBag,
-            slotArgSlot,
-            tostring(bagId),
-            tostring(slotIndex)
-        )
-    )
-
-    local slotData = type(slot) == "table" and slot or nil
-    if not slotData then
-        local dataEntry = slotControl and slotControl.dataEntry
-        slotData = dataEntry and dataEntry.data
-    end
-    if not slotData and targetControl then
-        local targetDataEntry = targetControl.dataEntry
-        slotData = targetDataEntry and targetDataEntry.data
-    end
-
-    local shouldShow, reason, priceValue = ShouldShowInventoryValueIcon(bagId, slotIndex, slotData)
-    local debugItemName = GetDebugItemName(bagId, slotIndex)
-    local coloredItemName = ColorizeDebugText(debugItemName, shouldShow)
-    local coloredPriceValue = ColorizeDebugText(tostring(priceValue), shouldShow)
-    DebugOnce(
-        "decision|" .. debugSlotKey .. "|reason=" .. tostring(reason),
-        string.format(
-            "Decision: item=%s ctrl=%s bag=%s slot=%s libPrice=%s threshold=%s -> %s (%s)",
-            tostring(coloredItemName),
-            tostring(controlName),
-            tostring(bagId),
-            tostring(slotIndex),
-            tostring(coloredPriceValue),
-            tostring(THRESHOLD_GOLD),
-            tostring(shouldShow),
-            tostring(reason)
-        )
-    )
-
-    local valueIcon = targetControl and targetControl.ttcLootAlertValueIcon
     if not shouldShow then
-        if valueIcon then
-            valueIcon:SetHidden(true)
+        if rowControl.ttcLootAlertValueIcon then
+            rowControl.ttcLootAlertValueIcon:SetHidden(true)
         end
         return
     end
 
-    valueIcon = EnsureInventoryValueIcon(targetControl)
-    if not valueIcon then return end
-
-    local nameControl = targetControl:GetNamedChild("Name")
-    local anchorControl = nameControl or targetControl:GetNamedChild("Icon") or targetControl
-
+    local valueIcon = EnsureInventoryValueIcon(rowControl)
     valueIcon:ClearAnchors()
-    valueIcon:SetAnchor(LEFT, anchorControl, RIGHT, 6, 0)
+    valueIcon:SetAnchor(LEFT, nameControl, RIGHT, 6, 0)
     valueIcon:SetHidden(false)
-
-    local anchorName = anchorControl and anchorControl.GetName and anchorControl:GetName() or "nil"
-    DebugOnce(
-        "shown|" .. debugSlotKey,
-        string.format("Shown: ctrl=%s anchor=%s", tostring(controlName), tostring(anchorName))
-    )
 end
 
-local function RegisterInventoryValueIconHook()
-    if inventoryValueIconHooksRegistered then
-        Debug("RegisterInventoryValueIconHook skipped: already registered")
-        return
+----------------------------------------------------------------------------------------------------
+-- Gamepad / controller inventory
+----------------------------------------------------------------------------------------------------
+
+-- ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
+-- Entry controls are pooled and shared with non-item lists, so the coin (an own texture pinned to the
+-- top-left corner of the item icon) is hidden first and only shown for valuable inventory items.
+local function UpdateGamepadInventoryValueIcon(control, data)
+    if not control then return end
+    DebugOnce("gamepad_hook", "Gamepad: entry setup hook is running.")
+
+    local valueIcon = control.ttcLootAlertValueIcon
+    if valueIcon then
+        valueIcon:SetHidden(true)
     end
-    if type(SecurePostHook) ~= "function" then
-        Debug("SecurePostHook unavailable; inventory value icon disabled.")
+    if type(data) ~= "table" then return end
+
+    local bagId, slotIndex = data.bagId, data.slotIndex
+    if type(bagId) ~= "number" or type(slotIndex) ~= "number" then return end
+
+    local shouldShow, reason, price = ShouldShowInventoryValueIcon(bagId, slotIndex)
+    DebugDecision("Gamepad", bagId, slotIndex, shouldShow, reason, price)
+    if not shouldShow then return end
+
+    local anchorControl = control.icon or control.label
+    if not anchorControl then
+        DebugOnce("gamepad_noanchor", "Gamepad: entry has no icon/label to anchor to: " .. tostring(control:GetName()))
         return
     end
 
-    if type(_G["ZO_PlayerInventorySlot_SetupSlot"]) == "function" then
-        SecurePostHook("ZO_PlayerInventorySlot_SetupSlot", function(slotControl, slot)
-            DebugOnce("hook_call|ZO_PlayerInventorySlot_SetupSlot", "Hook call observed: ZO_PlayerInventorySlot_SetupSlot")
-            UpdateInventoryValueIcon(slotControl, slot)
-        end)
-        inventoryValueIconHooksRegistered = true
-        Debug("Registered inventory value icon hook: ZO_PlayerInventorySlot_SetupSlot")
-        return
+    if not valueIcon then
+        valueIcon = WINDOW_MANAGER:CreateControl(nil, control, CT_TEXTURE)
+        valueIcon:SetTexture(INVENTORY_VALUE_ICON_TEXTURE)
+        valueIcon:SetDimensions(GAMEPAD_VALUE_ICON_SIZE, GAMEPAD_VALUE_ICON_SIZE)
+        valueIcon:SetDrawLayer(DL_OVERLAY)
+        valueIcon:SetDrawTier(DT_HIGH)
+        valueIcon:SetMouseEnabled(false)
+        control.ttcLootAlertValueIcon = valueIcon
     end
 
-    Debug("Hook not found: ZO_PlayerInventorySlot_SetupSlot. Retrying in 1s.")
-    EVENT_MANAGER:RegisterForUpdate(TTCLootAlert.name .. "_ValueIconHookRetry", 1000, function()
-        EVENT_MANAGER:UnregisterForUpdate(TTCLootAlert.name .. "_ValueIconHookRetry")
-        RegisterInventoryValueIconHook()
+    valueIcon:ClearAnchors()
+    valueIcon:SetAnchor(CENTER, anchorControl, TOPLEFT, 2, 2)
+    valueIcon:SetHidden(false)
+end
+
+local function RegisterInventoryValueIconHooks()
+    if inventoryValueIconHooksRegistered then return end
+    inventoryValueIconHooksRegistered = true
+
+    SecurePostHook("ZO_PlayerInventorySlot_SetupSlot", function(slotControl)
+        UpdateKeyboardInventoryValueIcon(slotControl)
+    end)
+    SecurePostHook("ZO_SharedGamepadEntry_OnSetup", function(control, data)
+        UpdateGamepadInventoryValueIcon(control, data)
     end)
 end
 
-local function RegisterSlashCommand()
-    local function HandleSlashCommand(text)
-        local trimmed = (text or ""):match("^%s*(.-)%s*$")
+----------------------------------------------------------------------------------------------------
+-- Slash commands
+----------------------------------------------------------------------------------------------------
+
+local function RegisterSlashCommands()
+    SLASH_COMMANDS["/ttcalert"] = function(text)
+        local trimmed = Trim(text)
         if trimmed == "" then
             Chat(string.format(GetString(TTCLootAlert_THRESHOLD_CURRENT), FormatGold(THRESHOLD_GOLD)))
             return
@@ -363,57 +326,52 @@ local function RegisterSlashCommand()
         Chat(string.format(GetString(TTCLootAlert_THRESHOLD_SET), FormatGold(THRESHOLD_GOLD)))
     end
 
-    SLASH_COMMANDS["/ttcalert"] = HandleSlashCommand
-
-    local function HandleDebugCommand(text)
-        local trimmed = (text or ""):match("^%s*(.-)%s*$"):lower()
+    SLASH_COMMANDS["/ttcalertdebug"] = function(text)
+        local trimmed = Trim(text):lower()
         if trimmed == "" then
-            Chat(string.format("|cFFD700[LootAlert-DBG]|r Debug %s.", DEBUG_ENABLED and "enabled" or "disabled"))
-            return
+            Chat(DEBUG_PREFIX .. "Debug " .. (DEBUG_ENABLED and "enabled." or "disabled."))
+        elseif trimmed == "on" or trimmed == "1" or trimmed == "true" then
+            SetDebugEnabled(true)
+            Chat(DEBUG_PREFIX .. "Debug enabled.")
+        elseif trimmed == "off" or trimmed == "0" or trimmed == "false" then
+            SetDebugEnabled(false)
+            Chat(DEBUG_PREFIX .. "Debug disabled.")
+        else
+            Chat(DEBUG_PREFIX .. "Usage: /ttcalertdebug [on|off]")
         end
-
-        if trimmed == "on" or trimmed == "1" or trimmed == "true" then
-            DEBUG_ENABLED = true
-            TTCLootAlert.savedVars.debug = true
-            ResetInventoryDebugSeen("debug_on")
-            Chat("|cFFD700[LootAlert-DBG]|r Debug enabled.")
-            RegisterInventoryValueIconHook()
-            return
-        end
-
-        if trimmed == "off" or trimmed == "0" or trimmed == "false" then
-            DEBUG_ENABLED = false
-            TTCLootAlert.savedVars.debug = false
-            Chat("|cFFD700[LootAlert-DBG]|r Debug disabled.")
-            return
-        end
-
-        Chat("|cFFD700[LootAlert-DBG]|r Usage: /ttcalertdebug [on|off]")
     end
-
-    SLASH_COMMANDS["/ttcalertdebug"] = HandleDebugCommand
 end
 
-local function RegisterSettingsPanel()
-    if settingsPanelRegistered then return end
-    if not LibAddonMenu2 then
-        Debug("LibAddonMenu-2.0 missing; settings panel not registered.")
-        return
+----------------------------------------------------------------------------------------------------
+-- Settings (LibAddonMenu-2.0 for keyboard, LibHarvensAddonSettings for gamepad; both optional)
+----------------------------------------------------------------------------------------------------
+
+local function GetThresholdText()
+    return tostring(THRESHOLD_GOLD)
+end
+
+local function SetThresholdFromSettings(value)
+    if not SetThresholdGold(Trim(value)) then
+        Chat(GetString(TTCLootAlert_INVALID_VALUE))
     end
+end
+
+local function RegisterLibAddonMenuPanel()
+    local LAM = LibAddonMenu2
+    if not LAM then return false end
 
     local panelName = TTCLootAlert.name .. "_SettingsPanel"
-    local panelData = {
+    LAM:RegisterAddonPanel(panelName, {
         type = "panel",
         name = GetString(TTCLootAlert_SETTINGS_PANEL_NAME),
         displayName = GetString(TTCLootAlert_SETTINGS_PANEL_NAME),
         author = TTCLootAlert.author,
-        version = "1.0.7",
+        version = TTCLootAlert.version,
+        slashCommand = "/ttcalertsettings",
         registerForRefresh = true,
         registerForDefaults = true,
-    }
-
-    LibAddonMenu2:RegisterAddonPanel(panelName, panelData)
-    LibAddonMenu2:RegisterOptionControls(panelName, {
+    })
+    LAM:RegisterOptionControls(panelName, {
         {
             type = "description",
             text = GetString(TTCLootAlert_SETTINGS_PANEL_DESC),
@@ -424,25 +382,56 @@ local function RegisterSettingsPanel()
             name = GetString(TTCLootAlert_SETTINGS_THRESHOLD_NAME),
             tooltip = GetString(TTCLootAlert_SETTINGS_THRESHOLD_TOOLTIP),
             isMultiline = false,
+            textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT,
+            maxChars = 9,
             width = "half",
             default = tostring(DEFAULT_THRESHOLD_GOLD),
-            getFunc = function()
-                return tostring(THRESHOLD_GOLD)
-            end,
-            setFunc = function(value)
-                local trimmed = (value or ""):match("^%s*(.-)%s*$")
-                if not SetThresholdGold(trimmed) then
-                    Chat(GetString(TTCLootAlert_INVALID_VALUE))
-                    return
-                end
-                Debug("Threshold set via settings: " .. tostring(THRESHOLD_GOLD))
-            end,
+            getFunc = GetThresholdText,
+            setFunc = SetThresholdFromSettings,
         },
     })
-
-    settingsPanelRegistered = true
-    Debug("LibAddonMenu settings panel registered.")
+    return true
 end
+
+local function RegisterLibHarvensAddonSettingsPanel()
+    local LHAS = LibHarvensAddonSettings
+    if not LHAS then return false end
+
+    local panel = LHAS:AddAddon(GetString(TTCLootAlert_SETTINGS_PANEL_NAME), {
+        allowDefaults = true,
+        allowRefresh = true,
+    })
+    if not panel then return false end
+
+    panel:AddSetting({
+        type = LHAS.ST_LABEL,
+        label = GetString(TTCLootAlert_SETTINGS_PANEL_DESC),
+    })
+    panel:AddSetting({
+        type = LHAS.ST_EDIT,
+        label = GetString(TTCLootAlert_SETTINGS_THRESHOLD_NAME),
+        tooltip = GetString(TTCLootAlert_SETTINGS_THRESHOLD_TOOLTIP),
+        textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT,
+        maxChars = 9,
+        default = tostring(DEFAULT_THRESHOLD_GOLD),
+        getFunction = GetThresholdText,
+        setFunction = SetThresholdFromSettings,
+    })
+    return true
+end
+
+local function RegisterSettingsPanels()
+    if settingsPanelRegistered then return end
+    settingsPanelRegistered = true
+
+    local hasKeyboardPanel = RegisterLibAddonMenuPanel()
+    local hasGamepadPanel = RegisterLibHarvensAddonSettingsPanel()
+    Debug(string.format("Settings panels: LibAddonMenu=%s LibHarvensAddonSettings=%s", tostring(hasKeyboardPanel), tostring(hasGamepadPanel)))
+end
+
+----------------------------------------------------------------------------------------------------
+-- Init
+----------------------------------------------------------------------------------------------------
 
 local function OnAddOnLoaded(event, addonName)
     if addonName ~= TTCLootAlert.name then return end
@@ -452,22 +441,15 @@ local function OnAddOnLoaded(event, addonName)
         threshold = DEFAULT_THRESHOLD_GOLD,
         debug = DEFAULT_DEBUG_ENABLED,
     })
-    THRESHOLD_GOLD = TTCLootAlert.savedVars.threshold or DEFAULT_THRESHOLD_GOLD
-    DEBUG_ENABLED = TTCLootAlert.savedVars.debug ~= false
+    THRESHOLD_GOLD = tonumber(TTCLootAlert.savedVars.threshold) or DEFAULT_THRESHOLD_GOLD
+    DEBUG_ENABLED = TTCLootAlert.savedVars.debug == true
 
-    RegisterSlashCommand()
-    RegisterSettingsPanel()
-    RegisterInventoryValueIconHook()
+    RegisterSlashCommands()
+    RegisterSettingsPanels()
+    RegisterInventoryValueIconHooks()
     EVENT_MANAGER:RegisterForEvent(TTCLootAlert.name, EVENT_LOOT_RECEIVED, OnLootReceived)
-    Debug(string.format("Addon loaded, events registered. LibPrice=%s", tostring(LibPrice ~= nil)))
 
-    local function OnPlayerActivated()
-        EVENT_MANAGER:UnregisterForEvent(TTCLootAlert.name, EVENT_PLAYER_ACTIVATED)
-        Chat(string.format(GetString(TTCLootAlert_ADDON_LOADED), TTCLootAlert.name, FormatGold(THRESHOLD_GOLD)))
-        Debug(string.format("Player activated. Threshold=%s Debug=%s", tostring(THRESHOLD_GOLD), tostring(DEBUG_ENABLED)))
-    end
-
-    EVENT_MANAGER:RegisterForEvent(TTCLootAlert.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+    Debug(string.format("Loaded %s. Threshold=%s LibPrice=%s", TTCLootAlert.version, tostring(THRESHOLD_GOLD), tostring(LibPrice ~= nil)))
 end
 
 EVENT_MANAGER:RegisterForEvent(TTCLootAlert.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

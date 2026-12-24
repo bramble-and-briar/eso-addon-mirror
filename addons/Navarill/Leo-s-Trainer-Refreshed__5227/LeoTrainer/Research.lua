@@ -12,6 +12,9 @@ local Research = {
     }
 }
 
+local lineList
+local addedLines = {}
+
 local function resolveTraitIndex(craftSkill, line, itemTraitType)
     if not craftSkill or not line or not itemTraitType then return nil end
     local _, _, numTraits = GetSmithingResearchLineInfo(craftSkill, line)
@@ -204,7 +207,7 @@ function Research.ScanBagsUnfiltered()
     return list
 end
 
-function Research.HandleItem(bagId, slotIndex, itemLink, craftSkill)
+function Research.HandleItem(bagId, slotIndex, itemLink, craftSkill, suppressLog)
     local itemCraftSkill, line, trait = Research.GetResearchData(itemLink)
 
     if itemCraftSkill ~= craftSkill then return false end
@@ -213,7 +216,7 @@ function Research.HandleItem(bagId, slotIndex, itemLink, craftSkill)
 
     if not canIResearchItem(itemLink) then return false end
 
-    if LeoTrainer.settings.research.listInChat then
+    if LeoTrainer.settings.research.listInChat and not suppressLog then
         LeoTrainer.log("Can be researched: " .. itemLink)
     end
 
@@ -232,16 +235,45 @@ function Research.HandleItem(bagId, slotIndex, itemLink, craftSkill)
     return true
 end
 
+local function isLineBlocked(craftSkill, charLines, line)
+    if addedLines[line] then return true end
+    if charLines then
+        for _, lineData in ipairs(charLines) do
+            if lineData.line == line and (lineData.added or lineData.isResearching) then
+                return true
+            end
+        end
+    end
+    local _, _, numTraits = GetSmithingResearchLineInfo(craftSkill, line)
+    for traitIndex = 1, (numTraits or 0) do
+        if GetSmithingResearchLineTraitTimes(craftSkill, line, traitIndex) ~= nil then
+            return true
+        end
+    end
+    return false
+end
+
+local function isQueuedItemStillValid(data)
+    if not data or GetItemId(data.bagId, data.slotIndex) == 0 or IsItemPlayerLocked(data.bagId, data.slotIndex) then
+        return false
+    end
+    if data.uid and LeoTrainer.GetItemUniqueIdString then
+        return LeoTrainer.GetItemUniqueIdString(data.bagId, data.slotIndex) == data.uid
+    end
+    return true
+end
+
 function Research.OnResearchComplete(_, craftSkill)
     EVENT_MANAGER:UnregisterForUpdate(LeoTrainer.name .. ".ResearchTimeout")
     EVENT_MANAGER:UnregisterForEvent(LeoTrainer.name, EVENT_CRAFT_COMPLETED)
 
     if not Research.isResearching then
-        LeoTrainer.nextStage(true)
+        if GetCraftingInteractionType() == craftSkill then
+            LeoTrainer.nextStage(true)
+        end
         return
     end
 
-    local researching, total = LeoAltholic.GetResearchCounters(craftSkill)
     for j, data in pairs(Research.queue) do
         if data.isResearching == true then
             if data.uid and LeoTrainer.data and LeoTrainer.data.reservations then
@@ -253,17 +285,27 @@ function Research.OnResearchComplete(_, craftSkill)
     end
     Research.isResearching = false
 
+    if GetCraftingInteractionType() ~= craftSkill then
+        return
+    end
+
+    local researching, total = LeoAltholic.GetResearchCounters(craftSkill)
     if researching >= total then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)
         LeoTrainer.debug("No empty research slots.")
         LeoTrainer.nextStage(true)
         return
     end
 
     if #Research.queue > 0 then
-        zo_callLater(function() Research.ResearchNext(craftSkill) end, 200)
+        zo_callLater(function()
+            if GetCraftingInteractionType() ~= craftSkill then return end
+            Research.ResearchNext(craftSkill)
+        end, 200)
         return
     end
 
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)
     LeoTrainer.nextStage(true)
 end
 
@@ -272,15 +314,22 @@ local function OnResearchTimeout(craftSkill)
         EVENT_MANAGER:UnregisterForUpdate(LeoTrainer.name .. ".ResearchTimeout")
         EVENT_MANAGER:UnregisterForEvent(LeoTrainer.name, EVENT_CRAFT_COMPLETED)
         Research.isResearching = false
+        for _, data in pairs(Research.queue) do
+            data.isResearching = false
+        end
+        if GetCraftingInteractionType() ~= craftSkill then
+            return
+        end
         ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, "Timeout during research")
         LeoTrainer.nextStage()
     end
 end
 
-local lineList
-
 local function startResearchItem(craftSkill, charLines, lineIdx, queueIdx, data)
-    charLines[lineIdx].added = true
+    addedLines[data.line] = true
+    if charLines and lineIdx and charLines[lineIdx] then
+        charLines[lineIdx].added = true
+    end
     local itemLink = GetItemLink(data.bagId, data.slotIndex, LINK_STYLE_BRACKETS)
     local traitType = GetItemLinkTraitInfo(itemLink)
     local traitName = GetString("SI_ITEMTRAITTYPE", traitType)
@@ -299,17 +348,24 @@ local function startResearchItem(craftSkill, charLines, lineIdx, queueIdx, data)
 end
 
 function Research.ResearchNext(craftSkill)
-    Research.isResearching = false
+    if Research.isResearching then return end
 
     if craftSkill == nil then craftSkill = GetCraftingInteractionType() end
 
+    if craftSkill <= 0 or GetCraftingInteractionType() ~= craftSkill or not LeoTrainer.IsInUsableStation() then
+        LeoTrainer.debug("Nothing to research here.")
+        return
+    end
+
     if #Research.queue == 0 then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)
         LeoTrainer.debug("Nothing on research queue")
         LeoTrainer.nextStage()
         return
     end
 
-    if not LeoTrainer.IsInUsableStation() or not LeoAltholic.HasStillResearchFor(craftSkill) then
+    if not LeoAltholic.HasStillResearchFor(craftSkill) then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)
         LeoTrainer.debug("Nothing to research here.")
         LeoTrainer.nextStage()
         return
@@ -318,14 +374,19 @@ function Research.ResearchNext(craftSkill)
     local myId = LeoTrainer.GetCurrentCharacterKey()
     local researching, total = LeoAltholic.GetResearchCounters(craftSkill)
     if researching >= total then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)
         LeoTrainer.debug("No empty research slots.")
         LeoTrainer.nextStage()
         return
     end
-    if IsPerformingCraftProcess() == true then
+
+    if IsPerformingCraftProcess() == true
+        or (ZO_CraftingUtils_IsPerformingCraftProcess and ZO_CraftingUtils_IsPerformingCraftProcess()) then
         LeoTrainer.debug("Still crafting")
-        Research.isResearching = true
-        zo_callLater(function() Research.ResearchNext(craftSkill) end, 500)
+        zo_callLater(function()
+            if GetCraftingInteractionType() ~= craftSkill then return end
+            Research.ResearchNext(craftSkill)
+        end, 500)
         return
     end
 
@@ -336,10 +397,11 @@ function Research.ResearchNext(craftSkill)
     if charLines and #charLines > 0 then
         -- Pass 1: Items explicitly reserved for this character
         for i, lineData in ipairs(charLines) do
-            if not lineData.added and not lineData.isResearching then
+            if not isLineBlocked(craftSkill, charLines, lineData.line) then
                 for j, data in pairs(Research.queue) do
                     local res = data.uid and reservations[data.uid]
-                    if lineData.line == data.line and res and LeoTrainer.IsSameCharacter(res.trainee, myId) then
+                    if lineData.line == data.line and isQueuedItemStillValid(data)
+                        and res and LeoTrainer.IsSameCharacter(res.trainee, myId) then
                         startResearchItem(craftSkill, charLines, i, j, data)
                         return
                     end
@@ -349,11 +411,11 @@ function Research.ResearchNext(craftSkill)
 
         -- Pass 2: Unreserved items (or items reserved for "Anyone"), never poaching another alt's reservation
         for i, lineData in ipairs(charLines) do
-            if not lineData.added and not lineData.isResearching then
+            if not isLineBlocked(craftSkill, charLines, lineData.line) then
                 for j, data in pairs(Research.queue) do
                     local res = data.uid and reservations[data.uid]
                     local reservedForOther = res and res.trainee and res.trainee ~= "Anyone" and not LeoTrainer.IsSameCharacter(res.trainee, myId)
-                    if lineData.line == data.line and not reservedForOther then
+                    if lineData.line == data.line and isQueuedItemStillValid(data) and not reservedForOther then
                         startResearchItem(craftSkill, charLines, i, j, data)
                         return
                     end
@@ -364,15 +426,24 @@ function Research.ResearchNext(craftSkill)
 
     -- Fallback: If charLines was empty or had no matching line, check queued items for this craftSkill
     for j, data in pairs(Research.queue) do
-        if data.craftSkill == craftSkill and not data.isResearching and CanItemLinkBeTraitResearched(data.itemLink) then
+        if data.craftSkill == craftSkill
+            and not data.isResearching
+            and not isLineBlocked(craftSkill, charLines, data.line)
+            and isQueuedItemStillValid(data)
+            and CanItemLinkBeTraitResearched(data.itemLink) then
             local res = data.uid and reservations[data.uid]
             local reservedForOther = res and res.trainee and res.trainee ~= "Anyone" and not LeoTrainer.IsSameCharacter(res.trainee, myId)
             if not reservedForOther then
-                local fallbackLines = charLines or {}
-                if not fallbackLines[1] then
-                    fallbackLines[1] = { line = data.line, added = false, isResearching = false }
+                local matchedIdx = nil
+                if charLines then
+                    for i, lineData in ipairs(charLines) do
+                        if lineData.line == data.line then
+                            matchedIdx = i
+                            break
+                        end
+                    end
                 end
-                startResearchItem(craftSkill, fallbackLines, 1, j, data)
+                startResearchItem(craftSkill, charLines, matchedIdx, j, data)
                 return
             end
         end
@@ -398,13 +469,15 @@ function Research.UpdateKeybind(craftSkill)
     if craftSkill == CRAFTING_TYPE_ENCHANTING or not LeoAltholic.HasStillResearchFor(craftSkill) then
         return
     end
-    if #Research.queue > 0 then
+    local researching, total = LeoAltholic.GetResearchCounters(craftSkill)
+    if #Research.queue > 0 and researching < total then
         KEYBIND_STRIP:AddKeybindButtonGroup(Research.keybindStripDescriptor)
     end
 end
 
 function Research.OnStationEnter(craftSkill)
     lineList = nil
+    addedLines = {}
     if craftSkill == CRAFTING_TYPE_ENCHANTING or not LeoAltholic.HasStillResearchFor(craftSkill) then
         LeoTrainer.nextStage()
         return
@@ -427,6 +500,7 @@ function Research.OnStationExit(craftSkill)
     KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)
     Research.isResearching = false
     lineList = nil
+    addedLines = {}
     Research.queue = {}
 end
 

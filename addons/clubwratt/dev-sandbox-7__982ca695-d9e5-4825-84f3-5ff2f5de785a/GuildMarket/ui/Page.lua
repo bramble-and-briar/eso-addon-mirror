@@ -80,6 +80,7 @@ local Input = GM.Input
 local Tooltips = GM.Tooltips
 local Choices = GM.Choices
 local Views = GM.Views
+local Left = GM.Left
 local Actions = GM.Actions
 local Nav = GM.Nav
 local Table = GM.Table
@@ -158,7 +159,7 @@ local Landed, Near
 local function Ask(cursor)
   now.again = false             -- (this ask reads what an ask held back would have)
   if now.cancel then
-    Guard.Call("a reading's cancel", now.cancel)
+    Guard.Call("a reading's cancel", now.cancel, cursor == "kept")
     now.cancel = nil
   end
   local view, entry = now.view, now.entry
@@ -422,21 +423,22 @@ local function Said(how)
   Log.Add("ui U15", "the filters at %s %s: %s", now.place.name, how, filters:Said())
 end
 
--- A filter's value kept as his choice at the place on show: the words for the session, any other in Choices.
-local function KeepOne(id, value)
+-- A filter's value kept as his choice at the place on show: the words for the session, any other in Choices; and `off`, a tick
+-- alone this one turned off (Filters: alone).
+local function KeepOne(id, value, off)
   if id == now.words then
     typed[now.place.name] = value
   else
     Choices.Set(now.place.name, "filter " .. id, value)
   end
+  if off then
+    Choices.Set(now.place.name, "filter " .. off, false)
+  end
 end
 
 local function OnFilter(id, value, off)
   Said("changed (" .. id .. ")")
-  KeepOne(id, value)
-  if off then
-    Choices.Set(now.place.name, "filter " .. off, false)   -- a tick alone this one turned off (Filters: alone)
-  end
+  KeepOne(id, value, off)
   Ask("top")
 end
 
@@ -588,16 +590,14 @@ local function Leave()
   if now and now.cancel then
     Guard.Call("a reading's cancel", now.cancel)
   end
-  besideRow, besideLink = nil, nil
-  laid, laidRow, laidHeader = false, nil, nil
+  besideRow, besideLink, laid, laidRow, laidHeader = nil, nil, false, nil, nil
   Kept(passing)
+  if now then Left.Gone(now.view) end
   now, refresh, unsure = nil, nil, false
   tbl:Stop()
   unfollow()
   StopRest()
-  if not passing then
-    Tooltips.Clear()
-  end
+  if not passing then Tooltips.Clear() end
   passing = false
 end
 
@@ -660,6 +660,7 @@ function Page.Enter(place, entry, take, pressed)
   if not view then
     error("the place \"" .. tostring(place.name) .. "\" shows a view nobody declared", 2)
   end
+  Left.Back(view)
   now = { place = place, entry = entry, view = view, cancel = nil, words = nil, first = true, pressed = pressed }
   local sort = Choices.Get(place.name, "sort", view.sort and view.sort.column)
   local column = sort and Column(view, sort)
@@ -749,8 +750,7 @@ end
 function Page.Set(values, box)
   if not now then return end
   for id, value in pairs(values) do
-    filters:Set(id, value)
-    KeepOne(id, value)
+    KeepOne(id, value, filters:Set(id, value))
   end
   local boxed = box and filters:Search(false)
   if boxed then SetBand("filters") end

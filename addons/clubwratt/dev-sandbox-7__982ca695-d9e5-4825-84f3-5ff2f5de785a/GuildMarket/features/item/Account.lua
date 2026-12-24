@@ -3,8 +3,8 @@
 -- The log's buffer is shared by every add-on, so an account is at most forty-two lines and an item's is written once
 -- a UI load.
 --
---   ItemAccount.Open(item)   asks for the item's account. Written as a job of the queue (rank BACKGROUND), a few
---                            lines a step, never on a tooltip and never per frame. Asked again for an item whose
+--   ItemAccount.Open(item)   asks for the item's account. Written as a job of the queue (rank BACKGROUND), a line a
+--                            piece while the frame's share lasts, the item's making its first pieces, never on a tooltip. Asked again for an item whose
 --                            account was begun since the UI loaded, nothing. Asked for another item, the account
 --                            under way stops. Asked where the support log is off (base/Log.On: LibConsoleLogger
 --                            absent or switched off as the add-on loaded), nothing: no job, no figure worked out
@@ -24,7 +24,8 @@
 --   the pace: tier and wait, the rate and what proves it; the deal: margin, percent, floor, verdict, frame
 --   the lot of the listing that stands for it (its stack K): the Fair Price were every record weighed by its units
 --     (Price.ByUnits), beside today's and the outside figure; the units standing under each (Depth.Units), and the
---     lot's margin at each (written where a listing stands for it and it has a price)
+--     lot's margin at each (written where a listing stands for it and it has a price; of an item of more than LOT_MOST
+--     facts the price by units is left out: working it out is one uncut piece, 44 ms on the console of his heaviest)
 --   Sells against its goings: the wait beside how long the goings it counts as sold (chance above 0, of the level
 --     shown) stood, as the Sales page's Duration column has them (from the hours each had left as found gone and
 --     its window): how many, their chance, the median and the range, and the mean weighed by chance of the
@@ -60,6 +61,7 @@ local Evidence = GM.Evidence
 local Figures = GM.Figures
 local Own = GM.Own
 local Listings = GM.Listings
+local Runs = GM.Runs
 local Sales = GM.Sales
 local Goings = GM.Goings
 local Stands = GM.Stands
@@ -69,8 +71,9 @@ local Deal = GM.Deal
 
 local ItemAccount = {}
 
-local LINES_A_STEP = 12
 local TOP = 11                  -- of each kind: with the head's eight lines and the end's one, forty-two lines
+local WALK = 256                -- the stored records a piece walks: about a millisecond of the console's
+local LOT_MOST = 1000            -- some 11 ms of the console's, a frame's share
 local HOW = { [0] = "nothing", "the listings standing", "the sales his guilds saw", "listings that went",
   "the outside figure" }
 local WENT = { "he bought it", "gone, nothing cheaper left at its trader", "gone while a cheaper one stayed",
@@ -89,8 +92,7 @@ local left = {}                 -- by going's place: the hours it had left as fo
 local middles = {}              -- the middles of the counted goings' stands, the job's scratch
 local placeRun, placeWeek, placeOf, placeNamed = {}, {}, {}, {}   -- by trader: its guild's place in a week, and
                                                                    -- whether it names a district, kept for one account
-local seenRun, seenAt = {}, {}  -- by listing's place: Figures.Seen's answer, kept for one step
-local run, step = 0, 0
+local run = 0
 local job = nil
 
 local function Share(n)
@@ -135,14 +137,16 @@ local function His(item)
 end
 
 -- How many of In's sales are single sales: Figures puts them first, those of no quantity left out, then the days'
--- sums.
-local function Singles(item)
-  local n = 0
-  for i = 1, Sales.Open(item) do
+-- sums. The sales after J.sold, WALK at the most; true once all are walked.
+local function Singles(J)
+  local n = Sales.Open(J.item)
+  local last = J.sold + WALK < n and J.sold + WALK or n
+  for i = J.sold + 1, last do
     local _, _, quantity = Sales.Read(i)
-    n = n + (quantity > 0 and 1 or 0)
+    J.singles = J.singles + (quantity > 0 and 1 or 0)
   end
-  return n
+  J.sold = last
+  return last == n
 end
 
 local function TraderName(trader)
@@ -154,18 +158,20 @@ local function GuildName(guildId)
   return trader and select(2, Traders.Guild(trader)) or "guild " .. Whole(guildId)
 end
 
--- Each going's hours left, beside Figures' goings: Goings' of the item less any of stack 0.
-local function Lefts(item)
-  local n, at = Goings.Open(item), 0
-  for i = 1, In.goings do
-    local stack, hours = 0, RUN_H + 1
-    repeat
-      at = at + 1
-      local _, _, s, _, _, _, l = Goings.Read(at)
-      stack, hours = s, l
-    until stack > 0 or at >= n
-    left[i] = hours
+-- Each going's hours left, beside Figures' goings: Goings' of the item less any of stack 0. Those stored after J.gone,
+-- WALK at the most; true once all are walked.
+local function Lefts(J)
+  local n = Goings.Open(J.item)
+  local last = J.gone + WALK < n and J.gone + WALK or n
+  for i = J.gone + 1, last do
+    local _, _, stack, _, _, _, hours = Goings.Read(i)
+    if stack > 0 then
+      J.lefts = J.lefts + 1
+      left[J.lefts] = hours
+    end
   end
+  J.gone = last
+  return last == n
 end
 
 -- The week `time` falls in, as weeks before the newest kept (0: that week); nothing where no week was noted.
@@ -259,10 +265,7 @@ local function ReachWords(t1, t2, paid, units, g, home, guildId, self)
   end
   for j = 1, In.listings do
     if In.listingEach[j] < paid and Out.listingGroup[j] == g and In.listingEnds[j] - LISTING_S <= t1 then
-      if seenRun[j] ~= step then
-        seenRun[j], seenAt[j] = step, Figures.Seen(j)
-      end
-      Copy(R, In.listingTrader[j], In.listingEnds[j] - LISTING_S, seenAt[j], 0, In.listingEach[j], In.listingStack[j])
+      Copy(R, In.listingTrader[j], In.listingEnds[j] - LISTING_S, Figures.Seen(j), 0, In.listingEach[j], In.listingStack[j])
     end
   end
   for j = 1, In.goings do
@@ -359,7 +362,11 @@ local function LotLine(J, F)
   if F.rep == 0 or F.price <= 0 then
     return
   end
-  local byUnits, bound = Price.ByUnits(In, Out)
+  local byUnits, bound = 0, 0
+  local isLeftOut = In.listings + In.sales + In.goings > LOT_MOST
+  if not isLeftOut then
+    byUnits, bound = Price.ByUnits(In, Out)
+  end
   local stack, outside = F.repStack, F.outside
   local function Under(each)
     return each > 0 and Whole(Depth.Units(In, Out, each)) or "-"
@@ -369,7 +376,7 @@ local function LotLine(J, F)
   end
   Log.Add("item I01", "%s: a lot of %s: by units the Fair Price would be %s (held down by its sales: %s), today %s, the "
     .. "outside figure %s (its units not kept: left out of the price by units); units standing under each %s, %s, %s; "
-    .. "this lot's margin at each %s, %s, %s", J.called, Whole(stack), Whole(byUnits), bound == 1 and "yes" or "no",
+    .. "this lot's margin at each %s, %s, %s", J.called, Whole(stack), isLeftOut and "not worked out" or Whole(byUnits), bound == 1 and "yes" or "no",
     Whole(F.price), Whole(outside), Under(byUnits), Under(F.price), Under(outside), Margin(byUnits), Margin(F.price),
     Margin(outside))
 end
@@ -410,29 +417,35 @@ local function SellsLine(J, F)
     unknown > 0 and Text.Format("; %s more whose hours left are not known", Whole(unknown)) or "")
 end
 
-local function Head(J, F)
-  local name = J.called
-  local his, at = His(J.item)
-  Log.Add("item I01", "%s (item %s, %s kind(s)), shown at level %s quality %s", name, Whole(J.item), Whole(Items.Kinds(J.item)),
-    Whole(F.level), Whole(F.quality))
-  Log.Add("item I01", "%s: rows: %s listing(s), %s unit(s), at %s trader(s); cheapest %s for one (stack %s, trader %s); "
-    .. "standing for it %s for one (stack %s, trader %s); on its Listings %s from scans, %s his own%s", name, Whole(F.count),
-    Whole(F.units), Whole(F.traders), Whole(F.lowEach), Whole(F.lowStack), Whole(F.lowTrader), Whole(F.repEach),
-    Whole(F.repStack), Whole(F.repTrader), Whole(F.listings), Whole(his), his == 0 and ""
-    or at <= 0 and ", one of his lists not read yet" or ", his list read " .. Span(J.now - at) .. " ago at the oldest")
-  Log.Add("item I01", "%s: Fair Price %s, confidence %s, standing on %s; %s voice(s), spread %s, marks %s to %s; held down "
-    .. "by its sales: %s%s", name, Whole(F.price), Whole(F.conf), HOW[F.how] or Whole(F.how), Share(F.voices),
-    Share(F.spread), Whole(F.markLow), Whole(F.markHigh), F.bound == 1 and "yes" or "no", OnWords(J) .. AgesWords())
-  Log.Add("item I01", "%s: outside figure %s, %s", name, Whole(F.outside), F.outside <= 0 and "none"
-    or F.outsideFits == 1 and "of this item and quality: one voice" or "of another quality or a mixed lot: shown, prices nothing")
-  Log.Add("item I01", "%s: sells: tier %s, wait %sh; rate %s a day over %s day(s) of %s sale(s), proven %s; known in 28 "
-    .. "days %s, seen in the days counted %s at %s for one, fast %s", name, Whole(F.tier), Share(F.wait), Share(F.rate),
-    Whole(F.days), Share(F.sold), Share(F.proven), Share(F.known), Whole(F.seen), Whole(F.seenEach), Whole(F.fast))
-  Log.Add("item I01", "%s: deal: margin %s, %s percent, floor %s, deal %s (why %s), frame %s, scalp %s", name,
-    Whole(F.margin), Whole(F.percent), Whole(F.floor), Whole(F.deal), Whole(F.why), Whole(F.frame), Whole(F.scalp))
-  LotLine(J, F)
-  SellsLine(J, F)
-end
+-- The head's lines, a piece each (the price's and the last two walk every fact of the item).
+local HEAD = {
+  function(J, F)
+    Log.Add("item I01", "%s (item %s, %s kind(s)), shown at level %s quality %s", J.called, Whole(J.item),
+      Whole(Items.Kinds(J.item)), Whole(F.level), Whole(F.quality))
+    local his, at = His(J.item)
+    Log.Add("item I01", "%s: rows: %s listing(s), %s unit(s), at %s trader(s); cheapest %s for one (stack %s, trader %s); "
+      .. "standing for it %s for one (stack %s, trader %s); on its Listings %s from scans, %s his own%s", J.called, Whole(F.count),
+      Whole(F.units), Whole(F.traders), Whole(F.lowEach), Whole(F.lowStack), Whole(F.lowTrader), Whole(F.repEach),
+      Whole(F.repStack), Whole(F.repTrader), Whole(F.listings), Whole(his), his == 0 and ""
+      or at <= 0 and ", one of his lists not read yet" or ", his list read " .. Span(J.now - at) .. " ago at the oldest")
+  end,
+  function(J, F)
+    Log.Add("item I01", "%s: Fair Price %s, confidence %s, standing on %s; %s voice(s), spread %s, marks %s to %s; held down "
+      .. "by its sales: %s%s", J.called, Whole(F.price), Whole(F.conf), HOW[F.how] or Whole(F.how), Share(F.voices),
+      Share(F.spread), Whole(F.markLow), Whole(F.markHigh), F.bound == 1 and "yes" or "no", OnWords(J) .. AgesWords())
+  end,
+  function(J, F)
+    local name = J.called
+    Log.Add("item I01", "%s: outside figure %s, %s", name, Whole(F.outside), F.outside <= 0 and "none"
+      or F.outsideFits == 1 and "of this item and quality: one voice" or "of another quality or a mixed lot: shown, prices nothing")
+    Log.Add("item I01", "%s: sells: tier %s, wait %sh; rate %s a day over %s day(s) of %s sale(s), proven %s; known in 28 "
+      .. "days %s, seen in the days counted %s at %s for one, fast %s", name, Whole(F.tier), Share(F.wait), Share(F.rate),
+      Whole(F.days), Share(F.sold), Share(F.proven), Share(F.known), Whole(F.seen), Whole(F.seenEach), Whole(F.fast))
+    Log.Add("item I01", "%s: deal: margin %s, %s percent, floor %s, deal %s (why %s), frame %s, scalp %s", name,
+      Whole(F.margin), Whole(F.percent), Whole(F.floor), Whole(F.deal), Whole(F.why), Whole(F.frame), Whole(F.scalp))
+  end,
+  LotLine, SellsLine,
+}
 
 local function ListingLine(J, i)
   local _, trader, stack, total, each, ends, _, margin, percent, deal, _, weight, level = Figures.Listing(i)
@@ -445,7 +458,7 @@ end
 local function SaleLine(J, i)
   Log.Add("item I01", "%s: sale %s: %s for one, %s unit(s), %s sale(s), %s ago, guild %s, level %s; cheaper within reach: %s",
     J.called, Whole(i), Whole(In.saleEach[i]), Whole(In.saleUnits[i]), Whole(In.saleCount[i]),
-    Span(J.now - In.saleTime[i]), Whole(In.saleGuild[i]), Whole(In.saleLevel[i]), SaleReach(J, i))
+    Span(J.now - In.saleTime[i]), Whole(In.saleGuild[i]), Whole(Out.by.level[Out.saleGroup[i]]), SaleReach(J, i))
 end
 
 local function GoingLine(J, i)
@@ -456,37 +469,52 @@ local function GoingLine(J, i)
     WENT[how > 5 and how - 4 or how] or Whole(how), Whole(clear), Share(chance), GoingReach(i))
 end
 
--- One step: the record made again (an answer kept where nothing changed), then lines from where the last step
--- stopped. Stages: 0 the head, 1 the listings, 2 the sales, 3 the goings, 4 the end; each of 1 to 3 picks its
--- heaviest as it begins (J.at 0).
-local function Step(J, deadline)
-  local F = Figures.Of(J.item, J.now)
-  step = step + 1
-  J.singles = Singles(J.item)
-  Lefts(J.item)
-  local written = 0
-  while written < LINES_A_STEP do
-    local n = J.stage == 1 and F.listings or J.stage == 2 and In.sales or F.goings
-    if J.stage == 0 then
-      Head(J, F)
-      J.stage, J.at, written = 1, 0, written + 8
-    elseif J.stage == 4 then
-      Log.Add("item I01", "%s: the account ends: %s listing(s), %s sale(s), %s going(s); the %s weightiest of each written",
-        J.called, Whole(F.listings), Whole(In.sales), Whole(F.goings), Whole(TOP))
-      return true
-    elseif J.at == 0 then
-      J.count = Pick(J.stage == 1 and Out.listingWeight or J.stage == 2 and Out.saleWeight or Out.goingWeight, n)
-      J.at = 1
-    elseif J.at <= J.count and picked[J.at] <= n then
-      local line = J.stage == 1 and ListingLine or J.stage == 2 and SaleLine or GoingLine
-      line(J, picked[J.at])
-      J.at, written = J.at + 1, written + 1
-    else
-      J.stage, J.at = J.stage + 1, 0
+-- What the lines read beside Figures' arrays, walked by pieces, and again only where the item's stores moved. True once
+-- it stands.
+local function Beside(J)
+  local version = Goings.Version(J.item) + Runs.Version(Sales.Store(), J.item)
+  if J.version ~= version then
+    J.version, J.isWalked, J.isCounted, J.sold, J.singles, J.gone, J.lefts = version, false, false, 0, 0, 0, 0
+  end
+  if J.isWalked then
+    return true
+  elseif not J.isCounted then
+    J.isCounted = Singles(J)
+  else
+    J.isWalked = Lefts(J)
+  end
+  return false
+end
+
+-- One piece: the record made on until the deadline (an answer kept where nothing changed), then a walk of what stands
+-- beside it, or a line. Stages: 0 the head, 1 the listings, 2 the sales, 3 the goings, 4 the end; each of 1 to 3 picks
+-- its heaviest as it begins (J.at 0).
+local function Piece(J, deadline)
+  local F = Figures.Of(J.item, J.now, deadline)
+  J.midway = F == nil
+  if J.midway or not Beside(J) then
+    return false
+  end
+  local n = J.stage == 1 and F.listings or J.stage == 2 and In.sales or F.goings
+  if J.stage == 0 then
+    J.at = J.at + 1
+    HEAD[J.at](J, F)
+    if J.at == #HEAD then
+      J.stage, J.at = 1, 0
     end
-    if Clock.Ms() >= deadline then
-      return false
-    end
+  elseif J.stage == 4 then
+    Log.Add("item I01", "%s: the account ends: %s listing(s), %s sale(s), %s going(s); the %s weightiest of each written",
+      J.called, Whole(F.listings), Whole(In.sales), Whole(F.goings), Whole(TOP))
+    return true
+  elseif J.at == 0 then
+    J.count = Pick(J.stage == 1 and Out.listingWeight or J.stage == 2 and Out.saleWeight or Out.goingWeight, n)
+    J.at = 1
+  elseif J.at <= J.count and picked[J.at] <= n then
+    local line = J.stage == 1 and ListingLine or J.stage == 2 and SaleLine or GoingLine
+    line(J, picked[J.at])
+    J.at = J.at + 1
+  else
+    J.stage, J.at = J.stage + 1, 0
   end
   return false
 end
@@ -504,7 +532,7 @@ function ItemAccount.Open(item)
   end
   begun[item] = true
   run = run + 1
-  job = Work.Add({ name = "item: account", rank = Work.BACKGROUND, step = Step, done = Done,
+  job = Work.Add({ name = "item: account", rank = Work.BACKGROUND, each = Piece, done = Done,
     item = item, now = Clock.Seconds(), called = Items.Name(item) or "", stage = 0, at = 0, count = 0 })
 end
 

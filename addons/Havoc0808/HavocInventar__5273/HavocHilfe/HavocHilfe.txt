@@ -1,0 +1,9 @@
+## SavedVariables: HavocHilfeSavedVars
+## Title: |cEFD08AHavoc Hilfe|r
+## Description: Verschiebbare Tutorial-, Kundendienst- und Emote-Ansicht.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocHilfe.lua

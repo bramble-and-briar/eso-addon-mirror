@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Toolset"
-FIL.version = "2026.12.22.02"
+FIL.version = "2026.12.23.02"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -2064,8 +2064,13 @@ local function OnLoaded(_, addonName)
     -- Daily totals, and the saved Excel list when it is wanted, but only if something changed.
     EVENT_MANAGER:RegisterForEvent(FIL.name, EVENT_PLAYER_DEACTIVATED, OnDeactivated)
     -- 1.7.5: the game writes saved data only when you leave it, so that is when the list is built.
-    ZO_PreHook("Logout", function() SaveBeforeExit() end)
-    ZO_PreHook("Quit", function() SaveBeforeExit() end)
+    -- 2026.12.23.02: Logout and Quit run the save AFTER the game's own function was called
+    -- (SecurePostHook). As pre-hooks, an error in the save would have kept the game's function
+    -- from running at all, so you could not have logged out. The game writes saved data when the
+    -- UI is taken down, which is after this. ReloadUI stays a pre-hook: whether addon code still
+    -- runs after that call is not known.
+    SecurePostHook("Logout", function() SaveBeforeExit() end)
+    SecurePostHook("Quit", function() SaveBeforeExit() end)
     ZO_PreHook("ReloadUI", function() SaveBeforeExit() end)
 
     FIL.CreateScene(FIL.COPY_SCENE, FurysInventoryLedgerWindow)

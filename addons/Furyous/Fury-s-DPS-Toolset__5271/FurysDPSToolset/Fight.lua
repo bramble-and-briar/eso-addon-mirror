@@ -72,7 +72,14 @@ end
 -- A new fight
 ------------------------------------------------------------------------------
 local function NewFight(startMs)
-    local sk = DT.Skills.Scan()
+    -- 2026.12.23.02 (full review C6: both bars and the enchants were read again in the frame of
+    -- every pull). The kept copy is read again only when bars or gear changed. A fight adds to
+    -- byAbility (a morph that swaps while it runs), so it gets its own copy of that list.
+    local base = DT.Skills.Cached()
+    local sk = {}
+    for key, value in pairs(base) do sk[key] = value end
+    sk.byAbility = {}
+    for id, info in pairs(base.byAbility) do sk.byAbility[id] = info end
     local _, magMax = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
     local _, stamMax = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_STAMINA)
     F = {
@@ -362,9 +369,15 @@ local function Tick()
             F.readySince = nil
         end
     end
-    local low = Share("player", F.main)
-    F.mainShare = low
-    if low < F.low then F.low = low end
+    -- 2026.12.23.03: while you are dead the game reports an empty pool. That is not running dry:
+    -- the lowest value is not taken and the "running dry" alert stays away (mainShare = nil).
+    if IsUnitDead("player") then
+        F.mainShare = nil
+    else
+        local low = Share("player", F.main)
+        F.mainShare = low
+        if low < F.low then F.low = low end
+    end
     if F.ticks % SLOW_EVERY == 0 then Slow(target) end
 end
 

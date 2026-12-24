@@ -9,21 +9,21 @@
 -- flow undo: Flow's Finish runs it once for his Stop and Back, the trader closing under it or a loading screen, his
 -- own search, no answer, no room, a throw); let go as a scan of that trader begins anew or its whole end begins,
 -- and at a UI load once past TAKE_UP_MS. Its form, Digits:
---   flags 1 (UNBROKEN: read from the first page, in order, unfiltered, of its own search; OVER: more listings
---   missed than MISSED_MOST; DISORDERED: taken up by its record, a page came out of the order asked), began 4 (minutes since 2026: the first go of the series), at 5 (seconds since 2026:
+--   flags 1 (UNBROKEN: pages of it are proven read in order, facts/Reads' one value; OVER: more listings
+--   missed than MISSED_MOST; DISORDERED: taken up by its record, pages came out of the order asked), began 4 (minutes since 2026: the first go of the series), at 5 (seconds since 2026:
 --   its last page), next 2 (the page it stopped before, the game's count, first 0), oldest 3 (Saved.Hours: the end of the
---   oldest listing its own pages showed), pages 2, listings 3, new 3, bought 2, again 2; then for each listing it
+--   last listing on its proven pages), pages 2, listings 3, new 3, bought 2, again 2; then for each listing it
 --   missed 17: item 3, kind 2, stack 2, price 5, end hour 3, seller's place 2 (the listings store's own widths).
 --   Missed: a listing known as its read began that ends more than SLACK_H after `oldest` and that the read did not
---   show. The store lists newest first, by end, so every other listing known that ends there was shown.
+--   show. The store lists newest first, by end, so every other listing known that ends there was shown. Once a stopped
+--   read's end is written it names none: that end took out all that ends there.
 --
 -- The rule at his return (TakeUp.Of): a scan of the trader begins anew where no record is, where it stopped before
--- its second page (a page costs the same), and, saying why, where it had not read from the first page in order,
--- unfiltered; where its last page is more than TAKE_UP_MS ago (James, 21:58: "I would rather be able to resume
+-- its second page (a page costs the same), and, saying why, where no page of it was proven read in order; where its last page is more than TAKE_UP_MS ago (James, 21:58: "I would rather be able to resume
 -- within 15 minutes or so"); where a new trader week has begun since its first go; where, its own read let go, more
 -- than MISSED_MOST listings it passed had gone (an earlier stop may only save pages, never cost the proof: James,
--- 21:31; the same read holds what it missed itself); where a take-up of it by its record found a page out of the
--- order asked (TakeUp.Turn). Else it
+-- 21:31; the same read holds what it missed itself); where a take-up of it by its record found the pages out of the
+-- order asked (DISORDERED). Else it
 -- is taken up, one of two ways, by what memory still holds:
 --   the same read   the read Reads keeps is the stopped scan's own (nothing read elsewhere since): Reads.Again,
 --                   its listings taken by the game's id (`seen`); a page read at that trader meanwhile (his
@@ -32,13 +32,14 @@
 --   by its record  anything else let that read go (another trader's read, a fold, a forget, a UI load): a new
 --                   read, in which every listing known that ends after the record's oldest + SLACK_H is taken as
 --                   shown by the first go, save the missed (Reads.ShownAbove). The page it turns to must begin
---                   ANCHOR_H after that (TakeUp.Turn), so every listing ending before it stands there or later
+--                   ANCHOR_H after that (TakeUp.Joins), so every listing ending before it stands there or later
 -- Either way its end may be whole by the four proofs of its own pages; a listing the first go showed that went
 -- since stays held until the next whole read.
 --
---   TakeUp.Note(c, seen)       Scan, after each page it takes in and as it ends: its context (c) and its table of
---                              the listings its read took (TraderPage). Keeps the record where its last page said
---                              more follow; else lets it go. As it ends, where the read is kept, the same read too
+--   TakeUp.Note(c, seen)       Scan, after each page it takes in, before its read is ended short and as it ends: its
+--                              context (c) and its table of the listings its read took (TraderPage). Keeps the record
+--                              while the last page proven says more follow; else lets it go. As it ends, where the read
+--                              is kept, the same read too
 --   TakeUp.Begun(guildId)      Scan, as its read opens: while it runs, that trader's record is no take-up
 --   TakeUp.Clear(guildId)      Scan, as a scan of that trader begins anew or its whole end begins; Search, as its
 --                              one page of the whole store ends whole
@@ -55,10 +56,15 @@
 --                              search and read, the page it goes on from is asked; else nothing is asked
 --   TakeUp.Sent(c, guildId, note, from)   the store's search sent anew: the take-up goes on its own read where
 --                              that read is kept, else by its record; either way it turns to `from` past the newest
---   TakeUp.Turn(c)             Scan, as a page is taken in: by record, first, whether the page stands in the order
---                              asked (else c.why = TakeUp.DISORDERED); the page it goes on from turned to, and whether it holds
---                              (by record: it begins ANCHOR_H above the record's oldest; the same read: it shows a
---                              listing that read took); where not, the pages it passed are read after all
+--   TakeUp.Joins(c, seen) -> true or false   Scan, as a page has come and before any of it is taken: whether it joins
+--                              the pages proven (facts/Reads' one value). Its number follows them, or it is the page the
+--                              take-up turned to and overlaps what was shown: on the same read it shows a listing off
+--                              a proven page (TraderPage.Overlaps); by record it begins ANCHOR_H above the record's
+--                              oldest. Every listing above it was shown then, to one go or the other
+--   TakeUp.Turn(c)             Scan, as a page is taken in (c.joined: whether it joined): the page it goes on from turned
+--                              to, once the newest are read (pages that joined, down to one with an older listing). Where that page joined nothing the scan reads on from the
+--                              last page proven: the pages it passed, in order
+--   TakeUp.Next(c) -> page     the page to ask for: the one a take-up turns to, else the one after those proven
 --   TakeUp.Beside(guildId) -> true or false   opens the stopped scan's own read for the page in hand (Search)
 --   TakeUp.Take(deadlineMs) -> finished   takes that page into it beside its own pages, and keeps the read again
 local GM = GuildMarket
@@ -66,7 +72,9 @@ local Clock = GM.Clock
 local Events = GM.Events
 local Digits = GM.Digits
 local Saved = GM.Saved
+local Signal = GM.Signal
 local Reads = GM.Reads
+local Items = GM.Items
 local Stands = GM.Stands
 local Traders = GM.Traders
 local TraderPage = GM.TraderPage
@@ -131,19 +139,16 @@ local function Count(value, width)
   return value < 0 and 0 or value > most and most or math.floor(value)
 end
 
--- The record of the scan as it stands (c: Scan's context), or nothing where it reached the store's end.
+-- The record of the scan as it stands (c: Scan's context). Until the page it turns to has come, a take-up stopped
+-- goes on from where the go before it stopped.
 local function Write(trader, c)
-  local next = c.wentBack and c.next or math.max(c.next, c.upTo or 0)
-  local oldest = Reads.Oldest()
-  if c.upOldest and not c.wentBack then
-    oldest = math.min(oldest or c.upOldest, c.upOldest)
-  end
-  local unbroken = c.first == 0 and not c.skipped and c.plain and oldest ~= nil
+  local pages, oldest = Reads.Proven()
+  local next = (c.turn or c.jump) and math.max(pages, c.upTo) or pages
   missed = 0
-  if unbroken then
+  if oldest then
     Reads.Missed(oldest + SLACK_H, AddMissed)
   end
-  local flags = (unbroken and UNBROKEN or 0) + (missed > MISSED_MOST and OVER or 0) + (c.disordered and DISORDERED or 0)
+  local flags = (oldest and UNBROKEN or 0) + (missed > MISSED_MOST and OVER or 0) + (c.unordered and c.byRecord and DISORDERED or 0)
   local n = Put(buf, 0, flags, 1)
   n = Put(buf, n, Saved.Minutes(c.firstBegan or c.beganS), 4)
   n = Put(buf, n, Count(Clock.Seconds() - Saved.EPOCH, 5), 5)
@@ -169,12 +174,11 @@ function TakeUp.Note(c, seen)
   end
   if not trader then
     return
-  end
-  if not (c.search and c.lastMore == true and not c.empty) then
+  elseif c.taken > 0 and (not c.search or select(3, Reads.Proven())) or c.empty then
     Traders.SetScan(trader, nil)
     return
   end
-  if c.taken > 0 then
+  if c.taken > 0 and c.readOpen then
     Write(trader, c)            -- (a go that took no page of its own leaves the record as it was)
   end
   if c.readOpen == false and c.read and Reads.Number() == c.read and select(2, Reads.Kept()) == c.read then
@@ -211,6 +215,24 @@ local function Read(text)
   return Get1(text, 1)
 end
 
+local function MissedAt(text, m)
+  local at = HEAD + (m - 1) * MISS + 1
+  return Get3(text, at), Get2(text, at + 3), Get2(text, at + 5), Get5(text, at + 7), Get3(text, at + 12),
+    Get2(text, at + 15)
+end
+
+-- Whether an item of a listing the record names was joined with another since: under its new item its kind has another
+-- number, so the listing cannot be told among the others (Items.Fold).
+local function Joined(n)
+  for m = 1, n.missed do
+    local item = MissedAt(n.text, m)
+    if Items.Into(item) ~= item then
+      return true
+    end
+  end
+  return false
+end
+
 function TakeUp.Of(guildId)
   local trader = guildId and running ~= guildId and Traders.Number(guildId)
   local text = trader and Traders.Scan(trader)
@@ -219,10 +241,10 @@ function TakeUp.Of(guildId)
   end
   local flags = Read(text)
   local now = Clock.Seconds()
-  if note.next <= 1 then
-    return nil
-  elseif flags >= DISORDERED then
+  if flags >= DISORDERED then
     return nil, "its listings came out of the order asked"
+  elseif note.next <= 1 then
+    return nil
   elseif flags % 2 ~= UNBROKEN then
     return nil, "it had not read from the first page in order, unfiltered"
   elseif Past(now, note.at) then
@@ -234,6 +256,8 @@ function TakeUp.Of(guildId)
   note.same = kept.guildId == guildId and keptGuild == guildId and keptRead == kept.read
   if flags % 4 >= OVER and not note.same then    -- (its own read holds what it missed: only the record needs the list)
     return nil, "more than " .. MISSED_MOST .. " of the listings it had passed were gone"
+  elseif not note.same and Joined(note) then
+    return nil, "an item it had passed was joined with another since"
   end
   note.read, note.search, note.seen = kept.read, kept.search, kept.seen
   return note
@@ -246,12 +270,6 @@ end
 function TakeUp.Page(guildId)
   local n = guildId and TakeUp.Of(guildId)
   return n and TakeUp.From(n) + 1 or nil
-end
-
-local function MissedAt(text, m)
-  local at = HEAD + (m - 1) * MISS + 1
-  return Get3(text, at), Get2(text, at + 3), Get2(text, at + 5), Get5(text, at + 7), Get3(text, at + 12),
-    Get2(text, at + 15)
 end
 
 function TakeUp.ShownAbove(oldest, text, n)
@@ -269,7 +287,7 @@ local function Resumed(c, n)
   c.resumed, c.firstBegan, c.upFrom = true, n.began, TakeUp.From(n)
   c.upMin = math.floor((Clock.Seconds() - n.at) / 60)
   c.pages, c.listings, c.newAll, c.bought, c.again = n.pages, n.listings, n.newAll, n.bought, n.again
-  c.upTo, c.lastMore = n.next, true      -- (where its first go stopped, the last page then saying more follow)
+  c.upTo = n.next               -- (where its first go stopped)
 end
 
 local function GoesOn(c, guildId, n)
@@ -285,8 +303,7 @@ function TakeUp.Ask(c, guildId, n, from)
   if not (n.search == (TradingHouse.Search()) and GoesOn(c, guildId, n)) then
     return false
   end
-  -- (the pages from the first are its first go's; the page asked for is the overlap)
-  c.next, c.search, c.takenUp, c.overlap = from, n.search, true, true
+  c.turn, c.search, c.takenUp = from, n.search, true
   TradingHouse.AskPage(from)
   return true
 end
@@ -300,73 +317,27 @@ function TakeUp.Sent(c, guildId, n, from)
   c.jump, c.takenUp = from, true
 end
 
--- The end (Saved.Hours) of the newest listing of the page in hand.
-local function NewestHour()
-  local now, newest = Clock.Seconds(), 0
-  for slot = 1, TradingHouse.Slots() do
-    local link, _, _, _, _, _, left = TradingHouse.Listing(slot)
-    if link and now + left > newest then
-      newest = now + left
-    end
+function TakeUp.Joins(c, seen)
+  if Reads.Joins(c.page) or c.page ~= c.turn or c.unordered then
+    return Reads.Joins(c.page)
+  elseif c.byRecord then
+    local newest, _, oldest = TraderPage.Newest(), Reads.Proven()
+    return newest ~= nil and oldest ~= nil and Anchored(oldest, Saved.Hours(newest))
   end
-  return Saved.Hours(newest)
-end
-
--- Whether the page in hand, turned to by a take-up, holds: by record, it begins ANCHOR_H above the oldest the first
--- go showed; on the same read, it shows a listing that read took (TraderPage.Older).
-local function Holds(c)
-  if c.byRecord then
-    return Anchored(c.upOldest, NewestHour())
-  end
-  return TraderPage.Older() > 0
-end
-
--- A take-up by its record holds only where the store lists by end, latest first, as the add-on asks it to
--- (TradingHouse.SearchStore; James: "We want to keep all the data but not use it in the places where we don't know
--- if it applies"). A page of it where a listing ends after the one before it: the scan ends there not whole (c.why),
--- its read covers nothing (c.disordered), and its record says so.
-local function Disordered(c)
-  local before = nil
-  for slot = 1, TradingHouse.Slots() do
-    local link, _, _, _, _, _, left = TradingHouse.Listing(slot)
-    if link then
-      if before and left > before then
-        c.why, c.disordered = TakeUp.DISORDERED, true
-        return true
-      end
-      before = left
-    end
-  end
-  return false
+  return TraderPage.Overlaps(seen)
 end
 
 function TakeUp.Turn(c)
-  if c.byRecord and (c.disordered or Disordered(c)) then
-    return
+  if c.turn == c.page then
+    c.turn, c.wentBack = nil, not c.joined
+  elseif c.jump and not c.fresh and c.more then
+    -- (taken up: the newest listings read, on from the page the last scan stopped before, unless it has read that far)
+    c.turn, c.jump = c.jump > (Reads.Proven()) and c.jump or nil, nil
   end
-  if c.anchorAt == c.page then
-    -- (the page it turned to must hold: then every listing above it was shown, to one go or the other; where it
-    -- does not, the pages it passed are read after all, in order)
-    c.anchorAt = nil
-    if not Holds(c) then
-      c.next, c.wentBack = c.backTo, true
-    end
-  end
-  if c.jump and not c.fresh and c.more then
-    -- (taken up: the newest listings read, on from the page the last scan stopped before)
-    if c.jump > c.next then
-      c.backTo, c.next, c.anchorAt = c.next, c.jump, c.jump
-    end
-    c.jump = nil
-  end
-  if c.overlap then
-    -- (the first page of a go that goes on its first go's read: it must still show a listing that go took; where it
-    -- shows none, the pages before it are read after all, from the first, in order)
-    c.overlap = nil
-    if TraderPage.Older() == 0 then
-      c.next, c.wentBack = 0, true
-    end
-  end
+end
+
+function TakeUp.Next(c)
+  return c.turn or (Reads.Proven())
 end
 
 function TakeUp.Beside(guildId)
@@ -385,6 +356,19 @@ function TakeUp.Take(deadlineMs)
   end
   return true
 end
+
+-- A stopped read's end is written: it took out all that its record says was missed (it reaches as deep as the record's
+-- oldest), so the record names them no more: a take-up by it would else take another one alike for one of them. A UI that
+-- goes before that finds them named.
+Signal.On("read ended", function(guildId, _, _, _, _, _, covered)
+  local trader = covered and guildId and Traders.Number(guildId)
+  local text = trader and Traders.Scan(trader)
+  if text then
+    local flags = Get1(text, 1)
+    Put(buf, 0, flags % 4 >= OVER and flags - OVER or flags, 1)
+    Traders.SetScan(trader, Digits.Text(buf, 1, 1) .. string.sub(text, 2, HEAD))
+  end
+end)
 
 -- At a UI load: a record past TAKE_UP_MS is let go, so the saved data keeps only those that may still be taken up.
 -- The key `scanProbe` the probe build 1.0.5 kept its scan records under is let go with them: nothing reads it.

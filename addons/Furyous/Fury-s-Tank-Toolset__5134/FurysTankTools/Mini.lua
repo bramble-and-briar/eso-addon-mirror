@@ -1,30 +1,12 @@
--- Fury's Tank Toolset - Battle Box (live fight numbers)
--- A small box of its own with what is happening in the fight right now. None of it is the same as
--- the meter: the meter shows your stats, this box shows the fight.
---   Fight         how long this fight has gone on (grey once it is over)
---   Taunt up      how much of the time the mobs you taunted were taunted by you (Taunts.lua)
---   Block up      how much of the fight you held block
---   Health, Stamina, Magicka  the average level this fight (% of max) and the time spent under 25%
---   Damage taken  all damage you took this fight, and per second over the last 5 seconds
---   If base only  what that damage would have been with only your resistances: each hit divided
---                 back by your block and damage reduction (Protection, champion stars) at that
---                 moment, and shielded damage added back the same way
---   Healing in    all healing you got this fight, and per second over the last 5 seconds
---   Shielded      damage your shields soaked up this fight
---   Hits blocked  how many enemy hits you blocked, of all enemy hits (damage over time is no hit)
---   Biggest hit   the most damage one hit did to you this fight
---   Debuffs       optional: uptime of Major Breach, Minor Breach, Minor Vulnerability and Off
---                 Balance on your target (the same reading as the tank page, Page.lua)
---   Missed blocks optional line, from MissedBlocks.lua
--- The numbers start over when a new fight starts (after more than 3 seconds out of combat), and
--- the last fight's numbers stay until then. Read from the game's combat events on you, and
--- every half second while you fight. Written from scratch.
+-- Fury's Tank Toolset - Battle Box (live fight numbers). A small box of its own with what is happening
+-- in the fight right now. None of it is the same as the meter: the meter shows your stats, this box
+-- shows the fight.
 
 local TT = FurysTankTools
 
 local TICK = 500
 local NAME = "FurysTankTools_Mini"
--- 1.0.25: 236 wide (was 210) for the wider digits of the header font.
+-- 236 wide (was 210) for the wider digits of the header font.
 local ROW_H, WIDTH, PAD = 18, 236, 6
 local WINDOW_MS = 5000     -- "per second" is over the last 5 seconds
 local NEW_FIGHT_GAP = 3000 -- ms out of combat before the next fight starts new numbers
@@ -85,19 +67,17 @@ local DEBUFF_NAMES = {
     minorVuln = "Minor Vulnerability", offBalance = "Off Balance",
 }
 
-local win, box, hud, closeX
+local win, box, hud, closeX, grip
 local rows = {}
 local running = false
 local listening = false
 local sampling = false
 local shownCount = 0       -- lines the box was last sized for
 local Layout               -- defined below Update
-local Build                -- 1.0.27: makes the box, the first time it is wanted
+local Build                -- makes the box, the first time it is wanted
 
--- 1.0.17: "per second over the last 5 seconds" used to keep a small record of every hit and
--- every heal, which in a trial is thousands of records the game then has to clean up. Now the
--- last 5 seconds are 51 tenth-of-a-second boxes that are used again and again: a hit adds to the
--- box of its moment, and nothing new is made.
+-- "per second over the last 5 seconds" used to keep a small record of every hit and every heal, which
+-- in a trial is thousands of records the game then has to clean up.
 local SLOT_MS = 100
 local SLOTS = WINDOW_MS / SLOT_MS + 1
 
@@ -120,7 +100,8 @@ end
 
 -- The fight's numbers.
 local function NewFight(now)
-    return { startMs = now, endMs = nil, zone = zo_strformat("<<1>>", GetUnitZone("player")), boss = nil, taken = 0, healed = 0, shield = 0, hits = 0, blocks = 0,
+    return { startMs = now, endMs = nil, zone = zo_strformat("<<1>>", GetUnitZone("player")), boss = nil, taken = 0, healed = 0, shield = 0,
+        hits = 0, blocks = 0,
              biggest = 0, base = 0, recentTaken = NewRecent(), recentHealed = NewRecent(), samples = 0, blockSamples = 0,
              level = { health = 0, stamina = 0, magicka = 0 }, low = { health = 0, stamina = 0, magicka = 0 } }
 end
@@ -165,13 +146,13 @@ local HEAL = {
     [ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
 }
 
--- 2026.12.21.06: hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only).
+-- Hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only).
 
 local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, _, hitValue, _, damageType)
     if isError or hitValue <= 0 then return end
     if not TT.FightTracking() then return end
-    -- 2026.12.21.06: once the fight has ended, later hits and heals are not added to it (the
-    -- killing blow that lands just after you died still counts).
+    -- Once the fight has ended, later hits and heals are not added to it (the killing blow that lands
+    -- just after you died still counts).
     if fight.startMs == 0 or (fight.endMs and not IsUnitDead("player")) then return end
     local now = GetFrameTimeMilliseconds()
     if HEAL[result] then
@@ -240,7 +221,7 @@ local function Listen(want)
     end
 end
 
--- 1.0.17: only what changed since the last half second is sent to the game.
+-- Only what changed since the last half second is sent to the game.
 local function Set(key, text, color)
     local row = rows[key]
     if row.text ~= text then
@@ -253,10 +234,9 @@ local function Set(key, text, color)
     end
 end
 
--- One sample every half second while the fight goes on: block, resources, and your block and
--- damage reduction numbers for "If base only". Runs while the Battle Box or "Track fights for the
--- page" is on, even with the box hidden, so the tank page always has every number. 1.0.28: only
--- in combat (SampleGate below starts and stops it).
+-- One sample every half second while the fight goes on: block, resources, and your block and damage
+-- reduction numbers for "If base only". Runs while the Battle Box or "Track fights for the page" is
+-- on, even with the box hidden, so the tank page always has every number.
 local function Sample()
     if not TT.FightTracking() then return end
     active = TT.ActiveLeft()
@@ -318,7 +298,9 @@ function TT.LiveLines(now)
             local average = fight.level[key] / fight.samples
             local lowSeconds = fight.low[key] * TICK / 1000
             local text = string.format("%d%%", zo_round(average * 100))
-            if lowSeconds >= 1 then text = zo_strformat(GetString(SI_FURYSTANKTOOLS_PCT_LOW_TIME), text, Duration(lowSeconds * 1000)) end
+            if lowSeconds >= 1 then
+                text = zo_strformat(GetString(SI_FURYSTANKTOOLS_PCT_LOW_TIME), text, Duration(lowSeconds * 1000))
+            end
             v[key] = { text, average >= 0.6 and T.GOOD or average >= 0.35 and T.WARN or T.BAD }
         end
     end
@@ -369,8 +351,8 @@ function TT.LiveFightInfo()
              durationMs = (fight.endMs or GetFrameTimeMilliseconds()) - fight.startMs }
 end
 
--- When the current (or last) fight started and ended (ms); the end is nil while it goes on, and
--- both are nil before the first fight. For the tank page (1.0.17).
+-- When the current (or last) fight started and ended (ms); the end is nil while it goes on, and both
+-- are nil before the first fight. For the tank page.
 function TT.LiveFightTimes()
     if fight.startMs == 0 then return nil, nil end
     return fight.startMs, fight.endMs
@@ -490,8 +472,8 @@ function TT.RefreshMini()
         TT.FeedOff(NAME .. "SampleGate", "combat")
         SampleGate(nil, false)
     end
-    -- 1.0.27: the box is made the first time the Battle Box is turned on (or the boxes are
-    -- unlocked). The fight bookkeeping above also serves the tank page, so it doesn't need the box.
+    -- The box is made the first time the Battle Box is turned on (or the boxes are unlocked). The
+    -- fight bookkeeping above also serves the tank page, so it doesn't need the box.
     if not win then
         if not (sv.miniOn or sv.moving) then return end
         Build()
@@ -509,8 +491,9 @@ function TT.RefreshMini()
     win:SetAnchor(CENTER, GuiRoot, CENTER, sv.miniX, sv.miniY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
-    -- 1.0.20: the shared floating panel look (LibFury, T.Hud): violet line on top, thin frame,
-    -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
+    grip:SetHidden(not sv.moving)
+    -- The shared floating panel look (LibFury, T.Hud): violet line on top, thin frame, and a violet
+    -- frame with "Unlocked: drag to move" above it while the boxes are unlocked.
     hud.Set(sv.meterBg, sv.moving)
 
     TT.FeedOff(NAME, "combat")
@@ -537,7 +520,7 @@ local function OnMoveStop()
     sv.miniX, sv.miniY = zo_round(x - cx), zo_round(y - cy)
 end
 
--- Made the first time the Battle Box is turned on or the boxes are unlocked (1.0.27; before, at load).
+-- Made the first time the Battle Box is turned on or the boxes are unlocked (before, at load).
 Build = function()
     local T = TT.Theme
     win = WINDOW_MANAGER:CreateTopLevelWindow(NAME)
@@ -547,6 +530,12 @@ Build = function()
     box = WINDOW_MANAGER:CreateControl(NAME .. "Box", win, CT_CONTROL)
     box:SetAnchorFill(win)
     hud = T.Hud(NAME, box)
+    grip = LibFury.RoleBox.SizeGrip(T, win, { low = 60, high = 200, step = 5,
+        get = function() return TT.SV().miniScale end,
+        set = function(size)
+            TT.SV().miniScale = size
+            TT.RefreshMini()
+        end })
     closeX = TT.AddCloseX(box, NAME .. "Close")
 
     for _, spec in ipairs(ROWS) do

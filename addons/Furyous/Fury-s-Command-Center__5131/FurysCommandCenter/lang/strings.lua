@@ -300,5 +300,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "A new theme shows after the game reloa
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "Chat messages from all Fury addons",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "The strip is %s. Tiles turned on: %d. The inbox is %s. Stealth mode is %s.",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "Keys for the window, the strip and Stealth mode: press Esc, click Controls, then click Fury's Addons.",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury and part of a Fury addon's name opens that addon, for example /fury armory.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

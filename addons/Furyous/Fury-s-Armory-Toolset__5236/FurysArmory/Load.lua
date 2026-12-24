@@ -484,6 +484,10 @@ end
 -- doesn't go through, the Character window stayed in respec mode, so closing it asked to discard.
 -- It is put back to normal first, the way the game does it after a respec that worked.
 local function EndAttributeRespec()
+    -- 2026.12.23.01 (full review A8): the Character window makes its attribute rows the first
+    -- time it shows. Never shown this session, it is still in its normal mode and there is
+    -- nothing to put back; touching it then threw a Lua error and left the load stuck.
+    if not STATS.initialized then return end
     STATS.resetAddedPoints = true
     STATS:SetAttributePointAllocationMode(ATTRIBUTE_POINT_ALLOCATION_MODE_PURCHASE_ONLY)
     STATS:UpdateSpendablePoints()

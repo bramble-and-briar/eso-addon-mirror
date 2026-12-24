@@ -1,5 +1,78 @@
 # LibFury changelog
 
+## 2026.12.24.03
+- Fury-skinned buttons come from a template that carries their handlers, edge and fill: about 3 fewer SetHandler and 2 fewer CreateControl calls per button when a window is built. Buttons look and act the same.
+
+## 2026.12.24.02
+- Added T.KeepSize: a window can be resized and its size is remembered without a setting of its own. The gear set editor can be made taller.
+
+## 2026.12.24.01
+- Resize grips of every resizable window come from one shared template that already has their four mouse handlers (32 fewer handler calls per window when it is built). Nothing looks or works differently.
+
+## 2026.12.23.14
+- Move my windows: an open Tank, Healer or DPS Toolset window closes while you move things and comes back after Done or Esc.
+
+## 2026.12.23.13
+- Code tidy: two checks for functions that are always there removed (gear windows). README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.12
+- New for addons: LibFury.RoleBox.SizeGrip, a corner you drag to size a box while it is being moved. The boxes of Healer Toolset and DPS Toolset have it through RoleBox.Frame.
+
+## 2026.12.23.11
+- Long lines wrapped (line breaks only). New shared pieces for the addons: LibFury.RoleBox.Label / Frame / Window (the box and window makers Healer and DPS Toolset each had a copy of), LibFury.TravelCost and LibFury.OnlinePeople (moved out of Guild Toolset). Nothing changes in game.
+
+## 2026.12.23.10
+- Code tidy only: LibFury.lua is split into one file per feature (Invite, Ready, Roles, Characters, RoleBox, Compare). Same code, same names. Needs one full game restart (new files).
+
+## 2026.12.23.09
+- Nothing changes in game. Twenty-one functions that nested four to six levels deep were untangled into smaller ones, and loops that searched for one entry became direct lookups, so the code is easier to read and check.
+
+## 2026.12.23.08
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
+## 2026.12.23.07
+- New for the role toolsets: LibFury.Roles.Code (the verify-code maths), LibFury.Roles.TrimCards and LibFury.Clock. The Tank, Healer and DPS Toolsets each carried their own copy.
+
+## 2026.12.23.06
+- The "Fury's Command Center isn't installed" panel beside a window is now a window of its own, so its buttons and "Don't show again" can be pressed.
+- Move my windows: the Esc and cursor-key hooks are only in place while the move screen is up, and are taken out again when it closes.
+
+## 2026.12.23.05
+- Set timers box: a used weapon charge or armour wear no longer makes it read all your gear again.
+- Enemy debuffs and Set timers boxes do no reading or drawing while they cannot show.
+
+## 2026.12.23.04
+- Fights: the shared fight reader no longer makes a new table on every combat event when several boxes read the same events.
+- Before the pull: an experience scroll, an Ambrosia or an event's experience buff no longer counts as food.
+- Buttons and drop-downs fitted to their text have the right width on 1440p and 4K screens and at any UI scale.
+- Lists sorted by LibFury can sort a date or an "ago" column by its real time (the addon hands the time over).
+- New for addon code: T.TextWidth(label, text), LibFury.Ready.Food(), a second answer from T.SortRows' getValue. Only added.
+
+## 2026.12.23.03
+- Pop-ups: a question that comes up by itself no longer takes the keyboard, so the Enter you press to send a chat line can no longer answer Yes. Answer it with the mouse, or click the pop-up once and use Enter and Esc as before. A pop-up you asked for with a click or a typed command works as before.
+- Faster first minute after a login or /reloadui: a window is made ahead of time only when this character opened it in the last 7 days. The settings window of an addon follows this rule now; other windows follow as their addons are updated.
+- Made-ahead steps that cost almost nothing no longer hold up the others.
+- New for addon code: L.Prebuild(steps, key), L.AfterLogin(fn, order), L.AskedFor(). Only added.
+## 2026.12.23.02
+- New: `/fcheck` (or `/furycheck`) tests the whole set. It lists LibFury and every Fury addon you have with its version, and says which are turned off, which did not load, and what each of those is missing: a library that is not installed, turned off, or too old.
+- Only added.
+
+## 2026.12.23.01
+- Settings pages: the drop-down that switches between Fury addons no longer covers the end of a long page title. It sits on the Author and Version line now.
+
+## 2026.12.22.04
+- The short notes Fury's addons used to put in the game's corner alerts ("Your assistant isn't ready yet" and the like) now show in the shared alert stack, with the addon's icon and name, in smaller text that wraps. New for addon code: T.Note(text, level, ms).
+- Only added.
+
+## 2026.12.22.03
+- Gear sets, carry kits and groups now live in LibFury, so Fury's Quality of Life can show them without Fury's Armory Toolset. Both addons use the same list. Sets made in the Armory Toolset are copied over once; the Armory Toolset keeps its old copy as a backup.
+- Carry kits: a set that holds any number of pieces in any slots, for your bag (a training kit, say). Take it out of the bank and put it back in one click. It is never worn as a whole.
+- Groups can be "Carry only": their sets may share slots, and the group is taken out and stored, never worn.
+- Take out: moves a set's pieces from the open bank or storage chest into your bag without putting them on. When your bag is full it stops and names what stayed in the bank.
+- Right-click a piece in your bag, bank or chest: "Add to <the set you used last>", "Add to a gear set..." (pick a set or name a new one) and "Remove from <set>". Needs LibCustomMenu.
+- Gear keys 1 to 5 (Controls > Fury's Addons): give each a set, kit or group in its editor. A set or group is worn; a kit at the bank is taken out, or stored when it is in your bag.
+- Only added.
+
 ## 2026.12.22.02
 - Smoother first seconds after a login or /reloadui: windows made ahead of time are now made in smaller pieces, so the frame rate no longer drops while they are made.
 - Prebuild steps may answer true to run again (a long job in small pieces). Only added.

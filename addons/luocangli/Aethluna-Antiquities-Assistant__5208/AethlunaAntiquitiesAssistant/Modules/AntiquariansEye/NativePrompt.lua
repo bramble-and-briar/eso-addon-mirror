@@ -122,9 +122,7 @@ function NativePrompt.SuppressNow()
 
 ptp.digSiteEyeDeclined = true
 
-if ZO_INTERACT_TYPE.DIG_SITE_EYE then
-    ptp:RemoveFromIncomingQueue(ZO_INTERACT_TYPE.DIG_SITE_EYE)
-end
+ptp:RemoveFromIncomingQueue(ZO_INTERACT_TYPE.DIG_SITE_EYE)
 end
 
 ------------------------------------------------------------

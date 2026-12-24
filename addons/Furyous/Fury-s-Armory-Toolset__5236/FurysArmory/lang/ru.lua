@@ -1272,5 +1272,7 @@ SI_FURYSARMORY_ALSO_ON = "Другие персонажи с классовым�
 SI_FURYSARMORY_READY_ROLE = "Билд <<1>> сохранён с ролью «<<2>>», ваша роль в группе: <<3>>",
 SI_FURYSARMORY_STYLE_IN_QOL = "«Стиль Вооружения» находится в Fury's Quality of Life: введите /fqol <<1>>.",
 SI_FURYSARMORY_STYLE_GONE = "«Стиль Вооружения» (текущая сборка, замок, порядок сортировки и подсказка названия на экране Вооружения) вернулся в Fury's Quality of Life, где и появился. В Fury's Armory Toolset его больше нет.\n\nЧтобы пользоваться им дальше, установите Fury's Quality of Life: в Minion найдите Fury's Quality of Life. Ваши настройки перейдут сами, когда оба аддона впервые будут включены.",
+SI_FURYSARMORY_TM_LOCKED_NOT_PICKED = "заблокировано, поэтому смена особенности не выбирается заранее",
+SI_FURYSARMORY_TM_USED_NOT_PICKED = "другой билд использует этот предмет как есть, поэтому смена особенности не выбирается заранее",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

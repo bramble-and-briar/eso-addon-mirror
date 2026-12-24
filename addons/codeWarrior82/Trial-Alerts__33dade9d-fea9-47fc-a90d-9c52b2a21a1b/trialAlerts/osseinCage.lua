@@ -1,5 +1,5 @@
 --TODO: add mechanics and trial lead health based
---TODO track realm shaper and daydrop in first fight
+--track realm shaper and daydrop in first fight
 
 osseinCage = osseinCage or {}
 trialAlerts = trialAlerts or {}

@@ -1092,10 +1092,18 @@ buildSteps[#buildSteps + 1] = function()
     scene:AddFragment(fragment)
 end
 for _, step in ipairs(A.IconSteps()) do buildSteps[#buildSteps + 1] = step end
-local finishBuild = LibFury.Prebuild(buildSteps)
+-- 2026.12.23.01 (full review B4): the window was put in the made-ahead line while the file
+-- loaded, so it was built after every login even with the Armory Toolset turned off. It is
+-- queued only while the addon is on (A.Listen), and only made ahead when this character opened
+-- it in the last 7 days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time).
+local finishBuild
+function A.PrebuildWindow()
+    if not finishBuild then finishBuild = LibFury.Prebuild(buildSteps, "FurysArmory.window") end
+end
 
 local function Build()
     if built then return end
+    A.PrebuildWindow()
     finishBuild()
     built = true
 end

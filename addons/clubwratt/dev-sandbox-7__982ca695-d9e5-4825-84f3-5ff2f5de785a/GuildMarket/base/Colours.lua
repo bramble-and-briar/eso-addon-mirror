@@ -36,10 +36,7 @@
 --   Colours.Up(text, seconds)        how long a listing has been up, by how long the market has passed it over: the
 --                                    fresh green under a day, as it is to a week, the warning orange from a week
 --                                    (getting old, as the Scans' ages), the loss red from two weeks
---   Colours.UP_S                     those three edges, in seconds: a definition, the edges of the age bands the
---                                    add-on counts listings in (facts/Traders.AGE_H's day, week and two weeks; a
---                                    test holds the two together), so what a console measures of a band speaks of
---                                    one colour
+--   Colours.UP_S                     those three edges, in seconds: a definition
 --   Colours.Stood(text, shortest, longest)   how long a listing stood before it sold, known as a range, in Up's
 --                                    colours where both ends agree on one: green where it surely sold within a day
 --                                    (its longest under a day), orange or red where it surely stood a week or two

@@ -1,12 +1,14 @@
 local NAME="HavocHUD"
 local em,wm=EVENT_MANAGER,WINDOW_MANAGER
 local settings,stats,mirror,activeLabel,activeLine,slots,moving
-local syncDragMode, inventoryPrefs
+local syncDragMode
 local bars,lastPower={},{}
+local xpRow,mountRow,nextXP= nil,nil,0
+local mountPower=COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA or POWERTYPE_MOUNT_STAMINA
 local originalScale,appliedScale
 local nativeAlpha={}
 local GOLD={.94,.76,.41,1}
-local defaults={scale=100,dual=true,resources=true,x=38,y=240,barX=-1,barY=-1,effectTimers=true,cooldownTimers=true,styleIcons=true}
+local defaults={scale=100,dual=true,resources=true,x=38,y=240,barX=-1,barY=-1,effectTimers=true,cooldownTimers=true,styleIcons=true,xp=true,mount=true}
 local powerTypes={COMBAT_MECHANIC_FLAGS_HEALTH or POWERTYPE_HEALTH,COMBAT_MECHANIC_FLAGS_MAGICKA or POWERTYPE_MAGICKA,COMBAT_MECHANIC_FLAGS_STAMINA or POWERTYPE_STAMINA}
 
 local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
@@ -34,18 +36,19 @@ end
 local function positionStats()
     local w,h=screen()
     settings.x=clamp(settings.x,4,math.max(4,w-268))
-    settings.y=clamp(settings.y,4,math.max(4,h-124))
-    rect(stats,GuiRoot,settings.x,settings.y,264,120)
+    local minY=settings.xp~=false and 28 or 4
+    settings.y=clamp(settings.y,minY,math.max(minY,h-132))
+    rect(stats,GuiRoot,settings.x,settings.y,264,128)
 end
 local function nativeHealth()
-    return {ZO_PlayerAttributeHealth,ZO_PlayerAttributeMagicka,ZO_PlayerAttributeStamina}
+    return {ZO_PlayerAttributeHealth,ZO_PlayerAttributeMagicka,ZO_PlayerAttributeStamina,ZO_PlayerAttributeMountStamina}
 end
-local function showNative(hide)
+local function showNative(hide,hideMount)
     local controls=nativeHealth()
-    for i=1,3 do
+    for i=1,4 do
         local c=controls[i]
         if c and c.SetAlpha and c.GetAlpha then
-            if hide then
+            if hide and (i~=4 or hideMount) then
                 if nativeAlpha[c]==nil then nativeAlpha[c]=c:GetAlpha() end
                 if c:GetAlpha()~=0 then c:SetAlpha(0) end
             elseif nativeAlpha[c]~=nil then
@@ -59,13 +62,54 @@ local function isHud()
     if IsInGamepadPreferredMode and IsInGamepadPreferredMode() then return false end
     return (SCENE_MANAGER and (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui"))) or false
 end
+local function updateXP()
+    xpRow.bg:SetHidden(settings.xp==false)
+    if settings.xp==false then return end
+    local now=GetFrameTimeMilliseconds()
+    if now<nextXP then return end
+    nextXP=now+1000
+    local level=GetUnitLevel("player")
+    local cap,current,title
+    if level>=50 then
+        local cp=GetPlayerChampionPointsEarned()
+        title="CP "..tostring(cp)
+        current=GetPlayerChampionXP()
+        cap=GetNumChampionXPInChampionPoint(cp)
+    else
+        title="STUFE "..tostring(level)
+        current=GetUnitXP("player")
+        cap=GetNumExperiencePointsInLevel(level)
+    end
+    xpRow.title:SetText(title)
+    if type(current)=="number" and type(cap)=="number" and cap>0 then
+        local ratio=clamp(current/cap,0,1)
+        xpRow.fill:SetWidth(math.max(1,256*ratio));xpRow.fill:SetHidden(ratio<=0)
+        xpRow.value:SetText(string.format("XP %.1f%%",ratio*100))
+    else
+        xpRow.fill:SetHidden(true);xpRow.value:SetText(level>=50 and "MAX" or "")
+    end
+end
 local function updateStats(visible)
     local enabled=visible and settings.resources and GetUnitPower and powerTypes[1] and powerTypes[2] and powerTypes[3]
     local drawn=enabled and not IsUnitDead("player")
     local show=drawn or (enabled and moving)
     stats:SetHidden(not show)
-    showNative(drawn and true or false)
+    local mountReady=false
+    if drawn and settings.mount~=false and mountPower and IsMounted() then
+        local amount,total=GetUnitPower("player",mountPower)
+        if type(amount)=="number" and type(total)=="number" and total>0 then
+            mountReady=true
+            if mountRow.current~=amount or mountRow.maximum~=total then
+                mountRow.fill:SetWidth(math.max(1,256*clamp(amount/total,0,1)));mountRow.fill:SetHidden(amount<=0)
+                mountRow.value:SetText(string.format("%d / %d",amount,total))
+                mountRow.current,mountRow.maximum=amount,total
+            end
+        end
+    end
+    mountRow.bg:SetHidden(not mountReady)
+    showNative(drawn and true or false,mountReady)
     if not show then return end
+    updateXP()
     local ready=true
     for i=1,3 do
         local now,cap=GetUnitPower("player",powerTypes[i])
@@ -209,12 +253,12 @@ local function onAbilityUsed(_,slot)
     local now=clockMs()
     local cast,duration=0,0
     if GetAbilityCastInfo then
-        local ok,_,ms=pcall(GetAbilityCastInfo,id,nil,"player")
-        if ok and type(ms)=="number" and ms>0 then cast=ms end
+        local _,ms=GetAbilityCastInfo(id,nil,"player")
+        if type(ms)=="number" and ms>0 then cast=ms end
     end
     if GetAbilityDuration then
-        local ok,ms=pcall(GetAbilityDuration,id,nil,"player")
-        if ok and type(ms)=="number" and ms>0 then duration=ms end
+        local ms=GetAbilityDuration(id,nil,"player")
+        if type(ms)=="number" and ms>0 then duration=ms end
     end
     local entry={id=id,at=now,cast=cast,duration=duration}
     usedSlots[category]=usedSlots[category] or {}
@@ -391,13 +435,7 @@ local function update()
 end
 
 local dragX,dragY,dragLeft,dragTop
-local function savePositions()
-    if inventoryPrefs then
-        inventoryPrefs.havocHUDPositions={x=settings.x,y=settings.y,barX=settings.barX,barY=settings.barY}
-    end
-end
 local function stopDrag()
-    if dragX then savePositions() end
     dragX,dragY=nil,nil
     if em.UnregisterForUpdate then em:UnregisterForUpdate(NAME.."Drag") end
 end
@@ -437,13 +475,12 @@ syncDragMode=function(enabled)
 end
 local function saveScale(n)
     settings.scale=clamp(math.floor(n),70,300)
-    if inventoryPrefs then inventoryPrefs.havocHUDScale=settings.scale end
 end
 local function reset()
     saveScale(100)
     settings.dual,settings.resources,settings.x,settings.y=true,true,38,240
     settings.barX,settings.barY=-1,-1
-    stopDrag();savePositions()
+    stopDrag()
     positionStats();if mirror then alignMirror() end;update()
 end
 local function build()
@@ -461,8 +498,20 @@ local function build()
         local value=text(bg,nil,"","ZoFontGameBold");rect(value,bg,110,0,143,27);value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         bars[i]={fill=fill,value=value}
     end
+    local function extraRow(key,y,h,r,g,b,title)
+        local bg=backdrop(stats,NAME..key,.05,.06,.085,.94)
+        rect(bg,stats,2,y,260,h)
+        local fill=wm:CreateControl(nil,bg,CT_TEXTURE)
+        fill:SetAnchor(TOPLEFT,bg,TOPLEFT,2,2);fill:SetDimensions(1,h-4);fill:SetColor(r,g,b,.95);fill:SetMouseEnabled(false)
+        local heading=text(bg,nil,title,"ZoFontGameSmall");rect(heading,bg,7,0,125,h)
+        local value=text(bg,nil,"","ZoFontGameBold");rect(value,bg,135,0,118,h);value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        bg:SetHidden(true)
+        return {bg=bg,fill=fill,title=heading,value=value}
+    end
+    xpRow=extraRow("XP",-24,22,.58,.42,.12,"STUFE")
+    mountRow=extraRow("Mount",95,27,.62,.40,.18,"REITTIER")
     stats.grip=wm:CreateControl(NAME.."ResourceGrip",stats,CT_CONTROL)
-    rect(stats.grip,stats,0,0,264,92)
+    rect(stats.grip,stats,0,-24,264,150)
     stats.grip:SetMouseEnabled(false)
     stats.grip:SetHidden(true)
     stats.grip:SetHandler("OnMouseDown",startDrag)
@@ -523,7 +572,7 @@ local function build()
 
 end
 local function options()
-    local lam=LibAddonMenu2 or (LibStub and LibStub("LibAddonMenu-2.0",true))
+    local lam=LibAddonMenu2
     if not lam then return end
     lam:RegisterAddonPanel(NAME.."Settings",{type="panel",name="Havoc HUD",displayName="Havoc HUD",author="Havoc",version="0.1.9",registerForRefresh=true})
     lam:RegisterOptionControls(NAME.."Settings",{
@@ -539,36 +588,56 @@ local function options()
             setFunc=function(v)settings.dual=v;update()end},
         {type="checkbox",name="Leben, Magicka und Ausdauer als Stapel anzeigen",default=true,getFunc=function()return settings.resources end,
             setFunc=function(v)settings.resources=v;update()end},
+        {type="checkbox",name="Erfahrungsleiste anzeigen",default=true,getFunc=function()return settings.xp~=false end,
+            setFunc=function(v)settings.xp=v;nextXP=0;positionStats();update()end},
+        {type="checkbox",name="Reittier-Ausdauer anzeigen",default=true,getFunc=function()return settings.mount~=false end,
+            setFunc=function(v)settings.mount=v;update()end},
         {type="button",name="Position der Waffenleisten zuruecksetzen",func=function()
-            settings.barX,settings.barY=-1,-1;savePositions();if mirror then alignMirror() end end},
-        {type="button",name="Position zurücksetzen",func=function()settings.x,settings.y=38,240;positionStats();savePositions()end},
+            settings.barX,settings.barY=-1,-1;if mirror then alignMirror() end end},
+        {type="button",name="Position zurücksetzen",func=function()settings.x,settings.y=38,240;positionStats()end},
     })
 end
 em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
     if addon~=NAME then return end
     em:UnregisterForEvent(NAME,EVENT_ADD_ON_LOADED)
-    settings=ZO_SavedVars:NewAccountWide("HavocHUDSettings",1,nil,defaults)
+    settings=ZO_SavedVars:NewAccountWide("HavocHUDSavedVars",1,nil,defaults)
     -- One-time migration: restore the two timer displays the player requested.
     if not settings.timerRestoreV2 then
         settings.effectTimers=true;settings.cooldownTimers=true;settings.timerRestoreV2=true
     end
-    if type(HavocInventarSettings)=="table" then
-        inventoryPrefs=ZO_SavedVars:NewAccountWide("HavocInventarSettings",1,nil,{})
+    if not settings.ownPreferencesV1 then
+        local oldRoot=HavocHUDSettings
+        local oldProfile=type(oldRoot)=="table" and oldRoot.Default
+        local oldAccount=type(oldProfile)=="table" and oldProfile[GetDisplayName()]
+        local own=type(oldAccount)=="table" and oldAccount["$AccountWide"]
+        if type(own)=="table" then
+            for key in pairs(defaults) do if own[key]~=nil then settings[key]=own[key] end end
+        end
+        -- Read the legacy account-wide backup without opening or editing another addon's SavedVariables.
+        local root=HavocInventarSettings
+        local profile=type(root)=="table" and root.Default
+        local account=type(profile)=="table" and profile[GetDisplayName()]
+        local legacy=type(account)=="table" and account["$AccountWide"]
+        if type(legacy)=="table" then
+            saveScale(tonumber(legacy.havocHUDScale) or tonumber(settings.scale) or 100)
+            local position=legacy.havocHUDPositions
+            if type(position)=="table" then
+                for _,k in ipairs({"x","y","barX","barY"}) do settings[k]=tonumber(position[k]) or settings[k] end
+            end
+        end
+        settings.ownPreferencesV1=true
     end
-    saveScale(tonumber(inventoryPrefs and inventoryPrefs.havocHUDScale) or tonumber(settings.scale) or 100)
-    local position=inventoryPrefs and inventoryPrefs.havocHUDPositions
-    if type(position)=="table" then
-        for _,k in ipairs({"x","y","barX","barY"}) do settings[k]=tonumber(position[k]) or settings[k] end
-    end
+    saveScale(tonumber(settings.scale) or 100)
     local function init()
         if stats then return end
         build();options()
         em:RegisterForUpdate(NAME,90,update)
-        if EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED then em:RegisterForEvent(NAME,EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,update) end
-        if EVENT_COLLECTIBLE_UPDATED then em:RegisterForEvent(NAME.."StyleIcons",EVENT_COLLECTIBLE_UPDATED,function() styleCache={};update() end) end
-        if EVENT_ACTION_SLOT_ABILITY_USED then em:RegisterForEvent(NAME.."Used",EVENT_ACTION_SLOT_ABILITY_USED,onAbilityUsed) end
-        if EVENT_ACTION_SLOT_EFFECT_UPDATE then em:RegisterForEvent(NAME.."Effects",EVENT_ACTION_SLOT_EFFECT_UPDATE,update) end
-        if EVENT_ACTION_SLOT_EFFECTS_CLEARED then em:RegisterForEvent(NAME.."EffectClear",EVENT_ACTION_SLOT_EFFECTS_CLEARED,update) end
+        em:RegisterForEvent(NAME.."XP",EVENT_EXPERIENCE_UPDATE,function() nextXP=0 end)
+        em:RegisterForEvent(NAME,EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,update)
+        em:RegisterForEvent(NAME.."StyleIcons",EVENT_COLLECTIBLE_UPDATED,function() styleCache={};update() end)
+        em:RegisterForEvent(NAME.."Used",EVENT_ACTION_SLOT_ABILITY_USED,onAbilityUsed)
+        em:RegisterForEvent(NAME.."Effects",EVENT_ACTION_SLOT_EFFECT_UPDATE,update)
+        em:RegisterForEvent(NAME.."EffectClear",EVENT_ACTION_SLOT_EFFECTS_CLEARED,update)
         update()
     end
     em:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,init)
@@ -580,14 +649,16 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         elseif arg=="effekte" then settings.effectTimers=not settings.effectTimers;update()
         elseif arg=="cooldowns" then settings.cooldownTimers=not settings.cooldownTimers;update()
         elseif arg=="skillskins" then settings.styleIcons=settings.styleIcons==false;styleCache={};update();message(settings.styleIcons and "Skill-Stile an." or "Skill-Stile aus.")
+        elseif arg=="xp" then settings.xp=settings.xp==false;nextXP=0;positionStats();update()
+        elseif arg=="reittier" then settings.mount=settings.mount==false;update()
         elseif arg=="werte" then settings.resources=not settings.resources;update()
         elseif tonumber(arg) then saveScale(tonumber(arg));update()
         elseif mirror and arg:match("^leiste%s+%d+%s+%d+$") then
             local x,y=arg:match("^leiste%s+(%d+)%s+(%d+)$")
-            settings.barX,settings.barY=tonumber(x),tonumber(y);alignMirror();savePositions()
+            settings.barX,settings.barY=tonumber(x),tonumber(y);alignMirror()
         elseif arg:match("^pos%s+%d+%s+%d+$") then
             local x,y=arg:match("^pos%s+(%d+)%s+(%d+)$")
-            settings.x,settings.y=tonumber(x),tonumber(y);positionStats();savePositions()
+            settings.x,settings.y=tonumber(x),tonumber(y);positionStats()
         else message("/havocleisten 100 = Größe · /havocleisten bewegen · /havocleisten werte · /havocleisten reset")
         end
     end

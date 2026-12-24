@@ -133,12 +133,15 @@ local NUMBERS = { STAT_MAGICKA_MAX, STAT_MAGICKA_REGEN_COMBAT, STAT_SPELL_POWER,
 -- The stone's own number comes from its text; each Divines piece adds the percent in its trait text.
 local ARMOR_SLOTS = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET }
 
--- The first number in a text, with its % sign if it has one ("2,028" and "2.028" are 2028).
+-- The first number in a text, with its % sign if it has one.
+-- 2026.12.23.03: the text is put into English number form first (LibFury.English), so "9,1 %" on
+-- a German, French, Spanish or Russian client reads as 9.1 and not as 91. A space before the
+-- percent sign (also the non-breaking one) is allowed.
 local function FirstNumber(text)
-    local num, pct = string.match(text or "", "(%d[%d,%.]*)(%%?)")
+    text = LibFury.English(text or "")
+    local num, pct = string.match(text, "(%d[%d,%.]*)[%s\194\160]*(%%?)")
     if not num then return nil end
     num = string.gsub(string.gsub(num, ",", ""), "%.$", "")
-    if string.find(num, "^%d+%.%d%d%d$") then num = string.gsub(num, "%.", "") end
     return tonumber(num), pct == "%"
 end
 

@@ -561,9 +561,36 @@ local function EnchantOnly(it, d)
         and (select(6, GetItemLinkSetInfo(link, false))) == d.set
 end
 
+-- 2026.12.23.04 (full review A3-3, Albert: "Do it"): two builds can share one piece. A trait
+-- change for one build changes that very piece, and the other build still finds it by its id
+-- and wears it with the new trait. So: the pieces this character's saved variations, shared
+-- builds and gear sets hold, by their own id, with the trait they were saved with. A piece that
+-- is saved somewhere with the trait it has right now is wanted as it is by that build.
+local function SavedAsIs()
+    local traits = {}
+    local function Add(gear)
+        for _, g in ipairs(gear or {}) do
+            if g.u and g.link then
+                traits[g.u] = traits[g.u] or {}
+                traits[g.u][GetItemLinkTraitInfo(g.link)] = true
+            end
+        end
+    end
+    for _, var in pairs(A.Char().vars or {}) do
+        if var.snap then Add(A.VarSnap(var).gear) end
+    end
+    for n in pairs(A.Shared().vars or {}) do
+        local var = A.Var("s" .. n)
+        if var and var.snap then Add(A.VarSnap(var).gear) end
+    end
+    for _, set in pairs(A.Sets()) do Add(set.gear) end
+    return traits
+end
+
 -- One row per piece: { d, item, name, want, opts = { { kind, cost, cur, piece, link } }, pick, why }
 local function Collect(snap)
     local found = {}
+    local asIs
     if snap.hubGear then
         local _, hubRows = A.HubMatch(snap.hubGear, nil, snap.noNear)
         for _, r in ipairs(hubRows) do
@@ -595,7 +622,13 @@ local function Collect(snap)
         end
         if f.item and CanRetrait(f.item, d) then
             local cost, rcur = GetItemRetraitCost()
-            row.opts[#row.opts + 1] = { kind = "retrait", cost = cost, cur = rcur }
+            -- 2026.12.23.01 (full review A8): a piece you locked is never picked for a trait
+            -- change by the window itself (it can't be undone); you can still choose it.
+            asIs = asIs or SavedAsIs()
+            local mine = f.item.u and asIs[f.item.u]
+            row.opts[#row.opts + 1] = { kind = "retrait", cost = cost, cur = rcur,
+                                        locked = IsItemPlayerLocked(f.item.bag, f.item.slot),
+                                        used = mine ~= nil and mine[GetItemLinkTraitInfo(f.item.link)] == true }
         end
         if not piece then row.why = link end
         row.name = f.item and Clean(GetItemLinkName(f.item.link)) or (piece and Clean(GetItemLinkName(link))) or A.HubPieceText(d)
@@ -610,7 +643,13 @@ local function Collect(snap)
             if o.kind == "rebuild" then re = o else rt = o end
         end
         row.retraitMore = rt and re and rt.cost >= re.cost
-        if re and rt and rt.cur == re.cur and rt.cost < re.cost then
+        if rt and rt.locked and row.want then
+            row.want = row.want .. (row.want ~= "" and "; " or "") .. GetString(SI_FURYSARMORY_TM_LOCKED_NOT_PICKED)
+        end
+        if rt and rt.used and not rt.locked and row.want then
+            row.want = row.want .. (row.want ~= "" and "; " or "") .. GetString(SI_FURYSARMORY_TM_USED_NOT_PICKED)
+        end
+        if re and rt and rt.cur == re.cur and rt.cost < re.cost and not rt.locked and not rt.used then
             row.pick = "retrait"
         elseif re then
             row.pick = "rebuild"
@@ -1043,6 +1082,7 @@ end
 function A.TransmuteOn() return A.IsOn() and A.SV().transmute == true end
 
 local stationListening = false
+local glyphCheckLater = false
 function A.TransmuteListen()
     local on = A.TransmuteOn()
     if on ~= stationListening then
@@ -1057,5 +1097,17 @@ function A.TransmuteListen()
         end
     end
     -- pieces still waiting for a glyph from before a reload
+    -- 2026.12.22.05 (Q243 A3): at load the character's data is still packed; it is looked at a few
+    -- seconds after arriving instead (unpacking it at load was a third of a second of the freeze)
+    if A.IsOn() and A.CharAsleep() then
+        if not glyphCheckLater then
+            glyphCheckLater = true
+            EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Later", EVENT_PLAYER_ACTIVATED, function()
+                EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Later", EVENT_PLAYER_ACTIVATED)
+                zo_callLater(function() A.TransmuteListen() end, 5000)
+            end)
+        end
+        return
+    end
     if A.IsOn() and A.Char().glyphs then GlyphListen(true) else GlyphListen(false) end
 end

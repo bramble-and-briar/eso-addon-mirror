@@ -50,16 +50,21 @@
 --                                   opens the item and finds the same listing among its own (Listings.Match, SAME),
 --                                   the nearest end first; a seller of nil is not asked for
 --   Listings.Remove(i)              takes the cursor's i-th listing out
+--   Listings.Out(item, kind, trader, stack, price, hour, seller)
+--                                   takes out the listing of exactly these facts, `hour` its end in hours. It is there: its
+--                                   caller read it, and the item's version has not moved since. The cursor is left alone
+--   Listings.Settle(item)           what was taken out of the item is written out as opening it would (Runs.Settle)
 --   Listings.Version(item)          rises whenever the item's listings change
 --   Listings.Move(from, into, raise, most, traders) -> moved, left
 --                                   a fold's part: moves up to `most` of one item's listings to another, each
 --                                   kind raised by `raise`, adding before it removes, in this one step; the
 --                                   traders they stand at are added to the list `traders`
 --   Listings.Retain(now [, gone])   sets what the store's merges shed from the runs they write: a listing over
---                                   an hour past its end at `now`, and every listing of a trader that `gone`
---                                   (a table by trader number) holds. nil: nothing is shed. Empties the count below
---   Listings.Shed()                 by trader, the listings shed by the merge since Retain: upkeep adds them to
---                                   the trader's count as the merge ends
+--                                   an hour past its end at `now`; a trader that `gone` (a table by trader number)
+--                                   holds is taken out of it where a listing of it is kept. nil: nothing is shed.
+--                                   Empties the count below
+--   Listings.Shed()                 by trader, the listings merges shed since they were last told: a table that
+--                                   upkeep empties as it tells the traders, at each stretch folded
 --   Listings.Store()                the Runs store, for upkeep's merges
 --
 -- Add, Remove and Move note the item for "item touched"; the caller ends its step with Saved.Flush.
@@ -73,7 +78,8 @@ local Saved = GM.Saved
 
 local Listings = {}
 
-local Get2, Get3, Get5, Put = Digits.Get2, Digits.Get3, Digits.Get5, Digits.Put
+local Get2, Get3, Get5, Put, VALUE = Digits.Get2, Digits.Get3, Digits.Get5, Digits.Put, Digits.VALUE
+local byte = string.byte
 local EPOCH = Saved.EPOCH
 
 Listings.SAME, Listings.MOVED, Listings.ALIKE, Listings.CHEAPER = 4, 3, 2, 1
@@ -88,26 +94,36 @@ local MOST2, MOST5 = Digits.Most(2), Digits.Most(5)
 
 local R = nil
 local cutoff = nil      -- the hour before which a merge sheds a listing; nil: it sheds nothing
-local dropped = nil     -- the traders whose every listing a merge sheds
+local spent = nil       -- the traders taken to have no listing left: one a merge keeps shows it has
 local shed = {}
 
 local function Keep(text, at)
-  local trader = Get2(text, at + 2)
-  if Get3(text, at + 11) < cutoff or (dropped and dropped[trader]) then
-    shed[trader] = (shed[trader] or 0) + 1
+  if Get3(text, at + 11) < cutoff then
     return false
   end
+  local trader = spent and Get2(text, at + 2)
+  if trader and spent[trader] then
+    spent[trader] = nil
+  end
   return true
+end
+
+local function Count(text, at)
+  local trader = Get2(text, at + 2)
+  shed[trader] = (shed[trader] or 0) + 1
 end
 
 Saved.Part("listings", function(world)
   return world.listings == nil or Runs.Valid(world.listings)
 end, function(world)
   R = Runs.Attach(world, "listings", WIDTH)
+  R.shed = Count
   Listings.Retain(nil)
   Saved.Store("listings", R)
 end, function()
   Runs.Flush(R)
+end, function()
+  return Runs.Waits(R)
 end)
 
 function Listings.Store()
@@ -118,10 +134,13 @@ function Listings.Open(item)
   return Runs.Open(R, item)
 end
 
+-- (The record's sixteen digits in one call, not a call a field: a heavy item's walk is hundreds of these.)
 function Listings.Read(i)
   local text, at = Runs.At(R, i)
-  return Get2(text, at), Get2(text, at + 2), Get2(text, at + 4), Get5(text, at + 6),
-    EPOCH + Get3(text, at + 11) * 3600, Get2(text, at + 14)
+  local a, b, c, d, e, f, g, h, j, k, l, m, n, o, p, q = byte(text, at, at + 15)
+  return VALUE[a] * 90 + VALUE[b], VALUE[c] * 90 + VALUE[d], VALUE[e] * 90 + VALUE[f],
+    (((VALUE[g] * 90 + VALUE[h]) * 90 + VALUE[j]) * 90 + VALUE[k]) * 90 + VALUE[l],
+    EPOCH + ((VALUE[m] * 90 + VALUE[n]) * 90 + VALUE[o]) * 3600, VALUE[p] * 90 + VALUE[q]
 end
 
 function Listings.Stands(ends, now)
@@ -149,8 +168,8 @@ function Listings.Better(grade, apart, best, bestApart)
   return best == nil or grade > best or (grade == best and apart < bestApart)
 end
 
--- Writes one listing's record, its end given in hours, under the item.
-local function Write(item, kind, trader, stack, price, hour, seller)
+-- One listing's record, its end given in hours, into the store's buffer.
+local function Record(kind, trader, stack, price, hour, seller)
   local rec = R.rec
   Put(rec, 0, kind, 2)
   Put(rec, 2, trader, 2)
@@ -158,6 +177,10 @@ local function Write(item, kind, trader, stack, price, hour, seller)
   Put(rec, 6, price, 5)
   Put(rec, 11, hour, 3)
   Put(rec, 14, seller, 2)
+end
+
+local function Write(item, kind, trader, stack, price, hour, seller)
+  Record(kind, trader, stack, price, hour, seller)
   Runs.Add(R, item)
   Saved.Touch(item)
 end
@@ -193,6 +216,16 @@ function Listings.Remove(i)
   Runs.Remove(R, i)
 end
 
+function Listings.Out(item, kind, trader, stack, price, hour, seller)
+  Record(kind, trader, stack, price, hour, seller)
+  Saved.Touch(item)
+  Runs.Take(R, item)
+end
+
+function Listings.Settle(item)
+  Runs.Settle(R, item)
+end
+
 function Listings.Version(item)
   return Runs.Version(R, item)
 end
@@ -221,10 +254,10 @@ function Listings.Retain(now, gone)
     shed[trader] = nil
   end
   if now then
-    cutoff, dropped = Saved.Hours(now) - 1, gone
+    cutoff, spent = Saved.Hours(now) - 1, gone
     R.keep = Keep
   else
-    cutoff, dropped = nil, nil
+    cutoff, spent = nil, nil
     R.keep = nil
   end
 end

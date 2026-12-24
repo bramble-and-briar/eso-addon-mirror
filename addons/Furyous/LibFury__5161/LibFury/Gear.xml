@@ -1,0 +1,154 @@
+<GuiXml>
+    <Controls>
+        <!-- One of the eight strips a resizable window is dragged by (T.Resizable). The handlers come with
+             the template, so a window's grips need no SetHandler calls. -->
+        <Control name="LibFuryGrip" mouseEnabled="true" virtual="true">
+            <OnMouseEnter>LibFury.Grip.Enter(self)</OnMouseEnter>
+            <OnMouseExit>LibFury.Grip.Exit(self)</OnMouseExit>
+            <OnMouseDown>LibFury.Grip.Down(self, button)</OnMouseDown>
+            <OnMouseUp>LibFury.Grip.Up(self, button)</OnMouseUp>
+        </Control>
+
+        <!-- A Fury-skinned button (T.Button). The handlers and the edge and fill come with the template, so
+             a button needs no SetHandler and no CreateControl calls of its own. -->
+        <Button name="LibFuryButton" inherits="ZO_DefaultButton" virtual="true">
+            <OnMouseEnter>LibFury.Btn.Enter(self)</OnMouseEnter>
+            <OnMouseExit>LibFury.Btn.Exit(self)</OnMouseExit>
+            <OnClicked>LibFury.Btn.Click(self, button)</OnClicked>
+            <OnEffectivelyShown>LibFury.Btn.Shown(self)</OnEffectivelyShown>
+            <Controls>
+                <Texture name="$(parent)FuryEdge" layer="CONTROLS" level="3">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)FuryFill" layer="CONTROLS" level="4">
+                    <Anchor point="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
+                </Texture>
+            </Controls>
+        </Button>
+
+        <!-- LibFury gear sets (2026.12.22.03): one row of a list (the side window, the editor's pieces) -->
+        <Control name="LibFuryGearRow" mouseEnabled="true" virtual="true">
+            <Dimensions y="26" />
+            <OnMouseEnter>LibFury.Gear.RowEnter(self)</OnMouseEnter>
+            <OnMouseExit>LibFury.Gear.RowExit(self)</OnMouseExit>
+            <OnMouseUp>if upInside then LibFury.Gear.RowClick(self, button) end</OnMouseUp>
+            <OnMouseDoubleClick>LibFury.Gear.RowDoubleClick(self)</OnMouseDoubleClick>
+            <Controls>
+                <Texture name="$(parent)Pick" color="2D2566" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Where" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="B4B0D8" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS">
+                    <Dimensions x="150" y="22" />
+                    <Anchor point="RIGHT" offsetX="-4" />
+                </Label>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
+                    <Dimensions y="22" />
+                    <Anchor point="TOPLEFT" offsetX="6" offsetY="2" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)Where" relativePoint="TOPLEFT" offsetX="-6" offsetY="0" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- a heading in a list (DPS, Heal, Tank, Kits...) -->
+        <Control name="LibFuryGearHead" virtual="true">
+            <Dimensions y="26" />
+            <Controls>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|15|soft-shadow-thick" color="5CC2FF" wrapMode="ELLIPSIS">
+                    <Dimensions y="20" />
+                    <Anchor point="BOTTOMLEFT" offsetX="4" offsetY="-3" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-3" />
+                </Label>
+                <Texture name="$(parent)Line" color="5CC2FF" alpha="0.35">
+                    <Dimensions y="1" />
+                    <Anchor point="BOTTOMLEFT" />
+                    <Anchor point="BOTTOMRIGHT" />
+                </Texture>
+            </Controls>
+        </Control>
+
+        <!-- the side window at the bank, a storage chest or the inventory -->
+        <TopLevelControl name="LibFuryGearSide" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="440" y="600" />
+            <Anchor point="TOPLEFT" offsetX="30" offsetY="140" />
+            <OnMoveStop>LibFury.Gear.SideMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>LibFury.Gear.HideSide()</OnClicked>
+                </Button>
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="10" offsetY="126" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-8" offsetY="-150" />
+                </Control>
+                <Label name="$(parent)Detail" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" maxLineCount="4">
+                    <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-56" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-56" />
+                    <Dimensions y="84" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- the editor of a gear set, carry kit or group -->
+        <TopLevelControl name="LibFuryGearEdit" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="460" y="560" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>LibFury.Gear.HideEdit()</OnClicked>
+                </Button>
+                <Label name="$(parent)Count" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="B4B0D8">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="200" />
+                </Label>
+                <Control name="$(parent)List" inherits="ZO_ScrollList">
+                    <Anchor point="TOPLEFT" offsetX="10" offsetY="224" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-8" offsetY="-60" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Add to a gear set (right-click a piece) -->
+        <TopLevelControl name="LibFuryGearAdd" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="420" y="300" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>LibFury.Gear.HideAdd()</OnClicked>
+                </Button>
+                <Label name="$(parent)Item" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="52" />
+                    <Anchor point="TOPRIGHT" offsetX="-16" offsetY="52" />
+                </Label>
+                <Label name="$(parent)Or" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" color="5CC2FF">
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="126" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

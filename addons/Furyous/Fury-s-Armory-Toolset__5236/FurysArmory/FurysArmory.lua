@@ -10,12 +10,19 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.22.02",
+    version = "2026.12.23.05",
 }
 local A = FurysArmory
 local sv
 
 function A.SV() return sv end
+
+-- 2026.12.22.05 (Albert Q243 A3, the freeze at login): true while this character's saved data is
+-- still packed as text (A.Rest). Unpacking it (A.Wake, inside A.Char) is left out of the load.
+function A.CharAsleep()
+    local c = sv and sv.chars and sv.chars[GetCurrentCharacterId()]
+    return c ~= nil and c.z ~= nil
+end
 
 -- This character's own saved data: its variations, the "Before last load" copy and the armory backup.
 function A.Char()
@@ -133,6 +140,7 @@ function A.Listen(on)
         end)
         -- the game saves on logout, quit and reload, right after this
         EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_DEACTIVATED, A.PackAll)
+        A.PrebuildWindow()   -- 2026.12.23.01: made ahead only while the addon is on
     else
         EVENT_MANAGER:UnregisterForEvent(name, EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
         EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_DEACTIVATED)
@@ -189,11 +197,11 @@ local function OnLoaded(_, name)
     A.Theme.Slash(Slash, "/furyarmory", "/farmory")
     A.InitSettings()
     A.Listen(A.IsOn())
-    -- 2026.12.21.34 (Command Center review A1-A6): this addon's tiles, once every addon has loaded
-    EVENT_MANAGER:RegisterForEvent(A.name .. "CC", EVENT_PLAYER_ACTIVATED, function()
-        EVENT_MANAGER:UnregisterForEvent(A.name .. "CC", EVENT_PLAYER_ACTIVATED)
-        if FurysCommandCenter then A.RegisterTiles(FurysCommandCenter) end
-    end)
+    -- 2026.12.21.34 (Command Center review A1-A6): this addon's tiles.
+    -- 2026.12.23.02: at load (the Command Center is an optional dependency now, so it has loaded
+    -- first). They were added at the first loading screen, where the Command Center could build
+    -- its settings before them and leave their check boxes out.
+    if FurysCommandCenter then A.RegisterTiles(FurysCommandCenter) end
     -- 2026.12.17.26: a key in Controls > Keybindings > Fury's Armory Toolset
     -- (its name is in lang/en.lua since 2026.12.19.09)
 end

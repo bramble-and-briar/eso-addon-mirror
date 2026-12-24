@@ -107,7 +107,7 @@ local function PickColor(style, custom, r, g, b)
         return custom.r or 1, custom.g or 1, custom.b or 1
     end
     if style == "Gold" then return Shared.GOLD_R, Shared.GOLD_G, Shared.GOLD_B end
-    if style == "Rainbow" then return 1, 1, 1 end
+    if style == "Rainbow" or style == "White" then return 1, 1, 1 end
     return r, g, b
 end
 
@@ -117,7 +117,7 @@ function Shared.ResolveColors()
     if color then r, g, b = color:UnpackRGB() end
     local sv = Shared.SV()
     Shared.ringR, Shared.ringG, Shared.ringB = PickColor(sv.actionBarRingStyle, sv.actionBarRingColor, r, g, b)
-    Shared.numR, Shared.numG, Shared.numB = PickColor(sv.actionBarNumStyle, sv.actionBarNumColor, r, g, b)
+    Shared.numR, Shared.numG, Shared.numB = PickColor(sv.actionBarNumberStyle, sv.actionBarNumColor, r, g, b)
     Shared.readyR, Shared.readyG, Shared.readyB = PickColor(sv.actionBarReadyStyle, sv.actionBarReadyColor, r, g, b)
     Shared.glowR, Shared.glowG, Shared.glowB = PickColor(sv.actionBarGlowStyle, sv.actionBarGlowColor, r, g, b)
     Shared.readyRainbow = sv.actionBarReadyStyle == "Rainbow"
@@ -214,10 +214,10 @@ local function CreateSlot(name, parent, slotIndex, withKey, isBack)
     slot.cd:SetHidden(true)
     slot.stacks:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     slot.stacks:SetVerticalAlignment(TEXT_ALIGN_TOP)
-    slot.stacks:SetColor(0.45, 0.9, 1, 1)
+    slot.stacks:SetColor(Shared.STACK_COLOR[1], Shared.STACK_COLOR[2], Shared.STACK_COLOR[3], 1)
 
     if withKey then
-        slot.key = NewLabel(name .. "Key", parent, 1)
+        slot.key = NewLabel(name .. "Key", parent, 7)
         ZO_Keybindings_RegisterLabelForBindingUpdate(slot.key, "ACTION_BUTTON_" .. slotIndex, false,
             "GAMEPAD_ACTION_BUTTON_" .. slotIndex, nil, nil, nil, Shared.KEY_SCALE)
     end
@@ -273,6 +273,7 @@ function AB:CreatePanel()
     panel:SetClampedToScreen(true)
     panel:SetDrawLayer(DL_BACKGROUND)
     panel:SetDrawTier(DT_LOW)
+    panel:SetDrawLevel(1)
     panel:SetHidden(true)
     self.panel = panel
 
@@ -299,6 +300,7 @@ function AB:CreatePanel()
     local miniTop = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_ActionBarMiniPanel")
     miniTop:SetDrawLayer(DL_BACKGROUND)
     miniTop:SetDrawTier(DT_LOW)
+    miniTop:SetDrawLevel(1)
     miniTop:SetDrawLevel(1)
     miniTop:SetHidden(true)
     miniTop:SetAnchorFill(panel)
@@ -412,6 +414,8 @@ function AB:Layout()
     local showKeys = sv.actionBarButtons == true
     local keyH     = zo_floor(size * 0.5)
     local side     = gap * 2
+    local middle   = showKeys and sv.actionBarButtonsAt == "Middle"
+    local rowGap   = middle and gap + zo_floor(size * Shared.MIDDLE_SPACE + 0.5) or gap
 
     local rowsW  = Shared.SLOT_COUNT * size + (Shared.SLOT_COUNT - 1) * gapX
     local rowsH  = size * 2 + gap
@@ -424,7 +428,7 @@ function AB:Layout()
     panel:SetDimensions(width, height)
     self.panelHeight = height
 
-    local backY = size + gap
+    local backY = size + rowGap
     for i = 1, Shared.SLOT_COUNT do
         local x = rowsX + (i - 1) * (size + gapX)
         LayoutSlot(Shared.back[i], panel, x, backY, size, border, edge)
@@ -432,7 +436,11 @@ function AB:Layout()
 
         local key = Shared.front[i].key
         key:ClearAnchors()
-        key:SetAnchor(TOP, panel, TOPLEFT, x + zo_floor(size / 2), rowsH)
+        if middle then
+            key:SetAnchor(CENTER, panel, TOPLEFT, x + zo_floor(size / 2), size + zo_floor(rowGap / 2))
+        else
+            key:SetAnchor(TOP, panel, TOPLEFT, x + zo_floor(size / 2), rowsH)
+        end
         key:SetDimensions(size, keyH)
         key:SetFont(Shared.Font(zo_floor(keyH * 0.8), "soft-shadow-thick"))
         key:SetHidden(not showKeys)
@@ -523,6 +531,7 @@ local function SetSlotIcon(slot, hotbar)
     slot.hotbar = hotbar
     local icon = SlotIcon(slot.slotIndex, hotbar)
     slot.used = icon ~= nil
+    slot.stackSkill = icon and Shared.StackSkill(slot.slotIndex, hotbar) or nil
     if icon then
         slot.icon:SetTexture(icon)
         slot.icon:SetHidden(false)

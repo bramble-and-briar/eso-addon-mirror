@@ -1,13 +1,8 @@
--- Fury's Tank Toolset - tank meter
--- A small box with the numbers a tank cares about: physical and spell resistance (colored
--- against the cap), block mitigation and block cost, and stamina and magicka regen (red when
--- it stops), and the damage you take blocking and not blocking (the same numbers as the tank
--- page), and the big hits you took without blocking. Each part is its own switch. Written from scratch.
---
--- The numbers are the game's own (the same ones the character screen shows), read every 250 ms
--- while the box is showing. Regen "stopped" means the game's regen number is 0. With "Also
--- watch the bar" on, a bar that is not full and has not gone up for a little over two seconds
--- counts as stopped too.
+-- Fury's Tank Toolset - tank meter. A small box with the numbers a tank cares about: physical and
+-- spell resistance (colored against the cap), block mitigation and block cost, and stamina and magicka
+-- regen (red when it stops), and the damage you take blocking and not blocking (the same numbers as
+-- the tank page), and the big hits you took without blocking. Each part is its own switch. Written
+-- from scratch.
 
 local TT = FurysTankTools
 
@@ -19,11 +14,11 @@ local BAR_WAIT   = 2200           -- ms a bar may go without rising before it co
 
 local TICK = 250
 local UPDATE_NAME = "FurysTankTools_Meter"
--- 1.0.25: 290 wide (was 260) for the wider digits of the header font.
+-- 290 wide (was 260) for the wider digits of the header font.
 local ROW_H, WIDTH, PAD = 22, 290, 8
 local BLOCK_CAP = 90             -- block mitigation cap, percent
 
-local win, box, hud, closeX
+local win, box, hud, closeX, grip
 local rows = {}          -- key -> { name = label, value = label }
 local order = {}         -- keys of the rows in use, top to bottom
 local running = false
@@ -90,7 +85,7 @@ end
 local function SetRow(key, text, color)
     local row = rows[key]
     if not row then return end
-    -- 1.0.17: only what changed since the last read is sent to the game.
+    -- Only what changed since the last read is sent to the game.
     if row.text ~= text then
         row.text = text
         row.value:SetText(text)
@@ -206,7 +201,7 @@ local function Layout()
         row.value:SetHidden(true)
     end
     order = {}
-    -- 1.0.29: with the meter's switch off, no rows (unlocked to move, it shows its frame only).
+    -- With the meter's switch off, no rows (unlocked to move, it shows its frame only).
     if not sv.meterOn then
         win:SetDimensions(WIDTH, PAD * 2)
         return
@@ -266,10 +261,10 @@ end
 local Build
 local PARTS = { "meterResist", "meterExtra", "meterBlock", "meterMitigation", "meterRegen" }
 
--- Is any part of the meter turned on? (1.0.27)
+-- Is any part of the meter turned on?
 function TT.MeterPartsOn()
     local sv = TT.SV()
-    if not sv.meterOn then return false end   -- 1.0.29: the meter's own on/off switch
+    if not sv.meterOn then return false end   -- the meter's own on/off switch
     for _, field in ipairs(PARTS) do
         if sv[field] then return true end
     end
@@ -279,7 +274,7 @@ end
 function TT.RefreshMeter()
     local sv = TT.SV()
     TT.WatchAfterFight()
-    -- 1.0.27: nothing is made until a part of the meter is turned on (or the boxes are unlocked)
+    -- Nothing is made until a part of the meter is turned on (or the boxes are unlocked)
     if not win then
         if not (sv.moving or TT.MeterPartsOn()) then return end
         Build()
@@ -307,8 +302,9 @@ function TT.RefreshMeter()
     win:SetAnchor(CENTER, GuiRoot, CENTER, sv.meterX, sv.meterY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
-    -- 1.0.20: the shared floating panel look (LibFury, T.Hud): violet line on top, thin frame,
-    -- and a violet frame with "Unlocked: drag to move" above it while the boxes are unlocked.
+    grip:SetHidden(not sv.moving)
+    -- The shared floating panel look (LibFury, T.Hud): violet line on top, thin frame, and a violet
+    -- frame with "Unlocked: drag to move" above it while the boxes are unlocked.
     hud.Set(sv.meterBg, sv.moving)
 
     local anyOn = #order > 0
@@ -344,7 +340,7 @@ function TT.MeterDebug()
     end
 end
 
--- Made the first time a part is turned on or the boxes are unlocked (1.0.27; before, at load).
+-- Made the first time a part is turned on or the boxes are unlocked (before, at load).
 Build = function()
     local T = TT.Theme
     win = WINDOW_MANAGER:CreateTopLevelWindow("FurysTankTools_Meter")
@@ -353,6 +349,12 @@ Build = function()
     box = WINDOW_MANAGER:CreateControl("FurysTankTools_MeterBox", win, CT_CONTROL)
     box:SetAnchorFill(win)
     hud = T.Hud("FurysTankTools_Meter", box)
+    grip = LibFury.RoleBox.SizeGrip(T, win, { low = 60, high = 200, step = 5,
+        get = function() return TT.SV().meterScale end,
+        set = function(size)
+            TT.SV().meterScale = size
+            TT.RefreshMeter()
+        end })
     closeX = TT.AddCloseX(box, "FurysTankTools_MeterClose")
 
     -- Only on the game screen (with or without the mouse cursor), never in menus.

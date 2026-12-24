@@ -27,9 +27,8 @@ function IndexRate.Took(units, ms)
   tookMs, tookUnits = tookMs + ms, tookUnits + units
   if tookMs >= SAMPLE_MS then
     local saw = tookMs / tookUnits
-    if not makeRate then
-      makeRate = saw
-    elseif saw > makeRate then
+    makeRate = makeRate or FIRST_MS   -- (the first sample too may hold a frame's stall: it raises the rate as any other does)
+    if saw > makeRate then
       makeRate = saw < makeRate * RATE_UP and saw or makeRate * RATE_UP
     else
       makeRate = makeRate + (saw - makeRate) * RATE_DOWN

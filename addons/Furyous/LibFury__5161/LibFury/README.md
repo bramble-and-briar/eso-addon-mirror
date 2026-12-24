@@ -18,6 +18,17 @@ One switch for classes, streams and screen sharing. While it is on, every Fury a
 - Your hidden list and the switch are saved on your PC only, in `SavedVariables/LibFury.lua`.
 - It covers Fury's addons only. The game's own windows and other addons still show what they show.
 
+## Self-test
+
+Type `/fcheck` (or `/furycheck`) in chat to test the whole set. It lists LibFury and every Fury addon you have with its version, and says which are turned off, which did not load, and what each of those is missing: a library that is not installed, turned off, or too old.
+
+## Gear sets at the bank
+
+Fury's Quality of Life and Fury's Armory Toolset share one list of gear sets, carry kits and groups, kept here once per PC. A small window next to the bank or a storage chest lets you Wear a set, Take out a set or kit into your bag, or Store it back. Right-click a piece in your bag or bank to add it to a set (needs [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html)). Gear keys 1 to 5 are under Controls > Fury's Addons.
+
+- Carry kit: any number of pieces in any slots, for your bag. Handy for a training kit you swap in on the fly.
+- Group: several gear sets worn together, or "Carry only" to take them out and store them together.
+
 Until December 2026 every Fury addon carried its own copy of this code. One library means a fix reaches every Fury addon at once.
 
 ## For addon authors
@@ -44,3 +55,9 @@ Shared fight reader (since 2026.12.21.01): `LibFury.Fight.On(owner, feed, fn)` a
 License: PolyForm Noncommercial 1.0.0.
 
 Auto invite (2026.12.13.04): `LibFury.Invite` is invite by code, once for every addon that shows it. `Invite:AddHost({ name, active = fn, chat = fn(text, kind), open = fn })`, `Invite:Panel(MyAddon.Theme, parent, "MyAddonInvitePanel", { wide = true } or { buttons = true })`, `Invite:SetEventSource(fn)` for a pasted event's `{ title, size, minCP }`, `Invite:Tile(FurysCommandCenter, menuName)` for the Command Center tile, and `Invite:IsOn()`, `Invite:Toggle()`, `Invite:Code()`. Settings are saved in LibFury_Saved, once per PC.
+
+Gear (2026.12.22.03): `LibFury.Gear` holds gear sets, carry kits and groups in LibFury_Saved.gear. `Gear:AddHost({ name, T, active = fn, chat = fn(text), wear = fn(kind, id), busy = fn, full = { text, tip, fn }, shows = { ... }, changed = fn })`, `Gear:HostChanged()`, `Gear.Store(seed)` (copies an older home of the list once), `Gear.TakeOut`, `Gear.StoreGear`, `Gear.Wear`, `Gear.Edit(kind, id)`, `Gear.SetOpt("side" | "bagSide" | "menu", on)`.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

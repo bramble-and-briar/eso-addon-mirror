@@ -2349,6 +2349,15 @@ LibLazyCrafting.getItemLinkFromParticulars = getItemLinkFromParticulars
 LibLazyCrafting.functionTable.getItemLinkFromRequest = getItemLinkFromRequest
 LibLazyCrafting.getItemLinkFromRequest = getItemLinkFromRequest
 
+local shouldWarnImprovement = true
+local function rateLimitImprovementWarn()
+	if shouldWarnImprovement then
+		ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.GENERAL_ALERT_ERROR , "Improvement skill is not at maximum. Improvement prevented to save mats." )
+		shouldWarnImprovement = false
+	end
+end
+EVENT_MANAGER:RegisterForEvent(LibLazyCrafting.name.."RateLimitImprovementWarning", EVENT_END_CRAFTING_STATION_INTERACT, function() shouldWarnImprovement = true end)
+
 -- LibLazyCrafting.functionTable.getItemLinkFromRequest = getItemLinkFromRequest
 
 local function smithingInteractionCheck(self, station)
@@ -2381,6 +2390,14 @@ LibLazyCrafting.craftInteractionTables[CRAFTING_TYPE_BLACKSMITHING] =
 			local _,_,stackSize = GetSmithingImprovementItemInfo(station, GetItemLinkFunctionalQuality(GetItemLink(request.ItemBagID, request.ItemSlotID)))
 			if stackSize< numBooster then
 				return false
+			end
+			local currentSkill, maxSkill = getImprovementLevel(station)
+			if currentSkill~=maxSkill then
+				local currentItemQuality = GetItemFunctionalQuality(request.ItemBagID, request.ItemSlotID)
+				if request.quality>1 and currentItemQuality > 1 then
+					rateLimitImprovementWarn()
+					return false
+				end
 			end
 			return true
 		end

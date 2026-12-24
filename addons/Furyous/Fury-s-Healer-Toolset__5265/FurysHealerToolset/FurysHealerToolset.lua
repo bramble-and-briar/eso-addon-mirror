@@ -17,7 +17,7 @@ local HT = FurysHealerToolset
 
 HT.name    = "FurysHealerToolset"
 HT.title   = "Fury's Healer Toolset"
-HT.version = "2026.12.22.03"
+HT.version = "2026.12.23.05"
 
 local defaults = {
     welcomed = false,
@@ -335,6 +335,22 @@ function HT.RefreshAll()
     for _, fn in ipairs(REFRESH) do fn() end
 end
 
+-- 2026.12.22.04 (Albert Q243 A4, the freeze at login): at load the boxes are made one per step
+-- right after the load instead of all in the load itself. (Made the first time a box shows would
+-- move it to the start of a fight for boxes that show only in combat.)
+local refreshTask
+function HT.RefreshInSteps()
+    refreshTask = refreshTask or LibAsync:Create(HT.name .. "FirstRefresh")
+    local i = 0
+    refreshTask:Call(function()
+        i = i + 1
+        local fn = REFRESH[i]
+        if not fn then return false end
+        fn()
+        return true
+    end)
+end
+
 function HT.SetMoving(on)
     sv.moving = on
     HT.RefreshAll()
@@ -640,7 +656,7 @@ local function OnAddOnLoaded(_, name)
     HT.Theme.AddMover(HT.SetMoving)
 
     HT.InitSettings()
-    HT.RefreshAll()
+    HT.RefreshInSteps()
 
     HT.Theme.Slash(Slash, "/furyheal", "/fheal")
     EVENT_MANAGER:RegisterForEvent(HT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)

@@ -1,0 +1,7 @@
+HavocMinimap 0.1.19 - 23.12.2026
+DE: Aktuell verfolgte Questziele auch aus groesserer Entfernung am Minimap-Rand sichtbar, sofern ESO eine Position auf der aktuellen Karte meldet; sonstige und pausierte Quests bleiben nahbereichsbegrenzt.
+EN: Currently assisted quest objectives can appear at the minimap edge from further away when ESO provides a position on the current map; other and paused quests remain nearby only.
+
+HavocMinimap 0.1.18 - 23.12.2026
+DE: Zuverlässig registrierte eigene Einstellungsdatei; Migration früherer Kartenwerte; LibStub entfernt; Bücher-Abfragen und Pin-Berechnung optimiert; Quest-Schnittstelle statt Zugriff auf Quest-Speicher.
+EN: Reliably registered independent settings; migrated previous map values; removed LibStub; optimized lorebook queries and pin calculation; read-only quest interface instead of accessing quest saved variables.

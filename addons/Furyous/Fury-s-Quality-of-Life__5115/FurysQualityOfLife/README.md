@@ -52,7 +52,7 @@ The 12 steps:
 11. **Out in the world.** Fishing bite alert (suggested) with a **Try the alert** button, the right bait, Loot history, Side panel, Chat windows.
 12. **You're set.** A list of what is on and what is still off, with **Open the main window** and **Open settings**.
 
-The guide shows the switches most people want first, not every one. The last step counts the features that have an on/off switch: 47 of the 49 (House lights and Hidden game settings have none). Everything else is in the main window (`/fqol`).
+The guide shows the switches most people want first, not every one. The last step counts the features that have an on/off switch: 48 of the 50 (House lights and Hidden game settings have none). Everything else is in the main window (`/fqol`).
 
 ### Headline comfort: Select all when you deconstruct
 A **Select all** button next to the big item slot puts every item of the list you are looking at into the slot with one click. It leaves your locked, set and researchable items alone, and it only selects: you still press Deconstruct yourself.  
@@ -221,6 +221,18 @@ Addons can't send chat by themselves, so these only fill the group chat box: pre
 *Starts turned off.*  
 In group dungeons, trials and arenas, when you go into combat, one line in your own chat window names who pulled, with their role and the boss if there is one. It goes by the first damage report a group member shares through LibGroupCombatStats (optional library; most trial players run an addon that uses it, and turning this on shares your own damage numbers through it too). When no report comes in time, it says it couldn't tell. Nobody else sees it. Switches: skip it when a tank pulled, only boss fights, hide "couldn't tell". It can also flash on screen, or go in the group chat box once the fight is over, for you to send. Reports come about every two seconds, so it is close, not a referee.  
 
+## Gear sets at the bank
+
+*Starts turned off.*  
+
+- Gear sets, carry kits and groups you take out of the bank and put back in one click. A small window opens next to your bank or a storage chest (its own switch): pick a row, then **Wear**, **Take out** (into your bag, nothing worn) or **Store** (back into the open bank or chest; pieces you wear are named first and come off only if you say so). The same window can open next to your inventory (its own switch).
+- **Carry kit**: any pieces, any number, in any slots, for your bag. Made for a training kit: take it out, swap pieces in on the fly when a skill line maxes, and store it again without going through the bank piece by piece.
+- **Gear set**: one piece per slot, worn together. **Group**: several gear sets worn together, or **Carry only** to take them out and store them together.
+- **New** in the side window makes a carry kit, a gear set from what you wear, or a group. Right-click a row to **Edit** (name, type, tags, key, pieces) or **Delete** it.
+- **Right-click a piece** in your bag, bank, chest or character window (its own switch, needs [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html)): **Add to** the set you used last, **Add to a gear set...** (pick one, or name a new one and tick Carry kit), or **Remove from** a set it is in.
+- **Gear keys 1 to 5** in Controls > Fury's Addons: give each a set, kit or group in its editor. A set or group is worn; a kit at the bank is taken out, or stored when it is already in your bag.
+- With [Fury's Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html) installed, both addons show the same list and the same window, which then also lists your variations.
+
 ## Group finder window
 
 *Starts turned off.*  
@@ -273,7 +285,7 @@ Your own frame: class icon, name and champion points in gold on top, then health
 ## Side panel
 
 *Starts turned off.*  
-A small upright bar of six buttons on the game screen, A to Z (seven in a house where you can change the lights). Assistant: click it for a menu of the kinds you own (banker, merchant, ragpicker for deconstruction, armorer, smuggler) and pick one to summon it; which banker, merchant and so on is picked in the settings, else the first one you own. Companion: click it for a menu of the companions you own. Each shows the one you have out, and picking that one again sends it away. Difficulty: shows normal or veteran; click to switch, when the game lets you (solo or as group leader, not inside a dungeon). Emotes: click it for your favorite emotes, A to Z, and All emotes, which opens the game's Emotes window; right-click an emote there and pick Add to side panel favorites, and right-click a favorite in the menu to take it off. House lights: only in a house where you can change the lights, a light switch that turns them all on or all off (see House lights). Role: shows your group finder role; click it to pick another. Tools: click it for a menu of the tools you own from Collections > Tools (like the Antiquarian's Eye), A to Z; pick one to use it. The buttons need the mouse cursor. Every button has a hover tip. Movable.  
+A small upright bar of seven buttons on the game screen, A to Z (eight in a house where you can change the lights). Assistant: click it for a menu of the kinds you own (banker, merchant, ragpicker for deconstruction, armorer, smuggler) and pick one to summon it; which banker, merchant and so on is picked in the settings, else the first one you own. Companion: click it for a menu of the companions you own. Each shows the one you have out, and picking that one again sends it away. Difficulty: shows normal or veteran; click to switch, when the game lets you (solo or as group leader, not inside a dungeon). Emotes: click it for your favorite emotes, A to Z, and All emotes, which opens the game's Emotes window; right-click an emote there and pick Add to side panel favorites, and right-click a favorite in the menu to take it off. House lights: only in a house where you can change the lights, a light switch that turns them all on or all off (see House lights). QoL Features: click it for a menu of this addon's windows, A to Z: Auto invite, Crafting order, Group finder, Leads, Run scorecard and Survey maps (each while its feature is on), Move my windows and the main window; it also turns the combat log on or off and says which it is now. Hover over it for today's and tomorrow's pledges. Role: shows your group finder role; click it to pick another. Tools: click it for a menu of the tools you own from Collections > Tools (like the Antiquarian's Eye), A to Z; pick one to use it. The buttons need the mouse cursor. Every button has a hover tip. Movable.  
 
 ## Stack tracker: Crux number on skills (Arcanist)
 
@@ -464,7 +476,7 @@ For Arcanists: the number of crux you have (1 to 3), bottom right on every slott
 
 ## Crafting order
 
-A window that reads a crafting order posted by the Fury's Crafting bot on Discord and puts its pieces in Dolgubon's Lazy Set Crafter's queue. Copy the whole order in Discord, paste it in the window with Ctrl+V, and each piece shows as an item link with its trait, glyph and style (or what is wrong with it). Add puts them all in Lazy Set Crafter's queue; craft them at the stations as usual. Pieces in the crafter's choice style use Lazy Set Crafter's free style choice. Needs Dolgubon's Lazy Set Crafter.  
+A window that reads a crafting order posted by the Fury's Crafting bot on Discord and puts its pieces in Dolgubon's Lazy Set Crafter's queue. Copy the whole order in Discord, paste it in the window with Ctrl+V, and each piece shows as an item link with its trait, glyph and style (or what is wrong with it). Add puts them all in Lazy Set Crafter's queue; craft them at the stations as usual. Pieces in the crafter's choice style use Lazy Set Crafter's free style choice. Needs Dolgubon's Lazy Set Crafter. Accepted orders keeps every order you took: right-click one to mail its finished pieces (they are attached for you, 6 a mail; you press Send), mark it done or remove it.  
 Open it with `/fcraftorder`, the button in its settings box, or a key you can bind.
 
 ## Destroy event writs
@@ -557,6 +569,22 @@ Turn on its switch first (main window > Leads). Until then, `/fqol leads` only s
 - The zone you are in first, two sorts, filters for surveys and maps, shown with the world map too, move and lock, `/fqol surveys` and a key.
 - At a survey spot: a node counter (of 6), how many reports for that spot are left, and an alert on your last one (on screen and/or a sound, on the first or the last node).
 - Needs the game in English.
+
+## House editor
+
+*Starts turned off.*  
+Moves placed furniture exactly: one item by numbers or small nudges, a group of items together, a group (or furnishings straight from your bags) laid out in a pattern (floor, wall, room, row, stairs, circle and more), your assistants and storage set up in front of you, and backups that put the house back. Works in your own houses and where you are a decorator.  
+
+- How do I: the first tab lists the common jobs, each with the few steps it takes and a button that goes there.
+- Keys in the game's housing editor (Controls > Keybindings > Housing Editor > Fury's Quality of Life): Pick what I look at, Snap, Undo, open/close the window, and nudge keys.
+- Marks in the house: every picked item gets a ring on the floor and a number in the order picked. Preview on the Layout tab shows a dashed ring for every spot before anything moves.
+- Item: pick the item you look at (or the last one placed), type where it stands (X, Y, Z in cm) and how it is turned (pitch, yaw, roll in degrees), or nudge and turn it in steps relative to your view. Stand it straight, copy and paste a spot, or Snap it against the nearest item.
+- Group: add what you look at, all of one kind, all of one category, all within a distance of you, or all by name (such as mundus). Move, turn, level and face the whole group together; Line up, Space evenly, Flip, Bring to me, Center on what I look at.
+- Layout: Floor, Wall, Room, Row, Stairs, Circle, Spiral, Stack, Scatter, Arc, Bridge, Cube, Pyramid, Cone, Dome, Sphere. Use the items you picked, or place a kind of furnishing straight from your bags, bank, storage chests or Furniture Vault. Which item goes where: in the order you picked them, A to Z by name (good for mundus stones), or at random.
+- Helpers: One press sets up your assistants (banker, merchant, fence, armory and the rest), storage chests and coffers and the Furniture Vault in a horseshoe around you, facing you. They stay there. Stand where you want them and look toward the middle first.
+- Backups: A backup is where every item in this house stands. One is saved by itself before each group move, layout, setup or restore (at most one every 5 minutes; the last 3 are kept). Save your own with a name to keep it for good. Restore shows what will happen first, moves items back (also ones picked up and placed again since), and can take picked-up items out of your bags; items it cannot find are skipped and listed.
+- Small window: only the nudges, Snap and Undo, so the house stays in view.
+- Opens beside the game's housing editor (a switch in the box), from `/fhouseeditor` or `/fqol houseeditor`, a key in Controls, and a side panel button in houses you own. Undo, Redo and Stop on every tab; Undo also takes back items you moved by hand. Every move is paced one item at a time.
 
 ## House lights
 

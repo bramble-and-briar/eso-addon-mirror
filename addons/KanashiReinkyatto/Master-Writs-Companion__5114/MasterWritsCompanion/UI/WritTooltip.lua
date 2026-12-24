@@ -83,13 +83,21 @@ local function MaterialsText(recipe)
   return table.concat(lines, "\n")
 end
 
--- Nil when no material has a price; "at least" when only some have.
-local function CostText(recipe, vouchers)
-  if not recipe.cost then return nil end
-  local text = string.format(L.WRIT_TOOLTIP_COST, ZO_CommaDelimitNumber(zo_round(recipe.cost)))
-  if vouchers > 0 then
-    text = text .. " · " .. string.format(L.WRIT_TOOLTIP_PER_VOUCHER, ZO_CommaDelimitNumber(zo_round(recipe.cost / vouchers)))
+-- "3,921 g · 3,921 g/v", the gold per voucher in its colour (see VoucherColor) unless plain or only "at least".
+local function GoldText(cost, vouchers, partial, plain)
+  local text = string.format(L.WRIT_TOOLTIP_COST, ZO_CommaDelimitNumber(zo_round(cost)))
+  if vouchers <= 0 then return text end
+  local perVoucher = string.format(L.WRIT_TOOLTIP_PER_VOUCHER, ZO_CommaDelimitNumber(zo_round(cost / vouchers)))
+  if not (plain or partial) then
+    perVoucher = MasterWritsCompanion.VoucherColor.Paint(perVoucher, cost / vouchers)
   end
+  return text .. " · " .. perVoucher
+end
+
+-- Nil when no material has a price; "at least" when only some have.
+local function CostText(recipe, vouchers, plain)
+  if not recipe.cost then return nil end
+  local text = GoldText(recipe.cost, vouchers, recipe.partial, plain)
   return recipe.partial and string.format(L.WRIT_TOOLTIP_AT_LEAST, text) or text
 end
 
@@ -137,25 +145,34 @@ end
 
 local TEXT, VALUE = "C5C29E", "FFFFFF"
 
-local function AddTo(tooltip, link)
+-- listing: what the seller asks for this writ, in a guild store.
+local function AddTo(tooltip, link, listing)
   if not link or link == "" or not MasterWritsCompanion.WritTooltip.IsOn() then return end
   local writ = MasterWritsCompanion.Writs.Describe(link)
   if not writ then return end
   local recipe, other = MasterWritsCompanion.Plan.WritRecipe(writ)
   local learned = writ.foodItemId and MasterWritsCompanion.Recipes.Of(writ.foodItemId)
   local unknown = writ.foodItemId and not (learned and learned.known)
-  if not recipe and not unknown then return end
+  -- What stops this character from crafting it: said before anything is bought or started.
+  local problem = MasterWritsCompanion.Plan.WritProblem(writ)
+  if not recipe and not unknown and not problem then return end
   ZO_Tooltip_AddDivider(tooltip)
   if unknown then AddLine(tooltip, L.WRIT_TOOLTIP_UNKNOWN, "ZoFontGame", C.RED) end
+  if problem then AddLine(tooltip, MasterWritsCompanion.CapitalFirst(problem), "ZoFontGame", C.RED) end
   if not recipe then return end
   AddLine(tooltip, MaterialsText(recipe), MATERIALS_FONT, TEXT)
+  local withListing = listing and recipe.cost and not recipe.partial and writ.vouchers > 0
   local cost = CostText(recipe, writ.vouchers)
   if cost then
     AddLine(tooltip, other and string.format(L.WRIT_TOOLTIP_CHEAPEST, cost) or cost, "ZoFontGame", VALUE)
   end
+  if withListing then
+    AddLine(tooltip, string.format(L.WRIT_TOOLTIP_WITH_LISTING, GoldText(listing + recipe.cost, writ.vouchers)),
+      "ZoFontGame", VALUE)
+  end
   if other then
     AddLine(tooltip, MaterialsText(other), MATERIALS_FONT, TEXT)
-    AddLine(tooltip, string.format(L.WRIT_TOOLTIP_FROM_STOCK, CostText(other, writ.vouchers) or ""), "ZoFontGame", C.GREEN)
+    AddLine(tooltip, string.format(L.WRIT_TOOLTIP_FROM_STOCK, CostText(other, writ.vouchers, true) or ""), "ZoFontGame", C.GREEN)
   end
 end
 
@@ -169,8 +186,12 @@ function MasterWritsCompanion.WritTooltip.Init()
   Hook(ItemTooltip, "SetLootItem", GetLootItemLink)
   Hook(PopupTooltip, "SetLink", Self)
   -- AwesomeGuildStore puts its own version in once it has started: hooked after that.
+  -- A store's result: its price for one writ too. AwesomeGuildStore answers both for its own item ids.
   local function HookGuildStore()
-    Hook(ItemTooltip, "SetTradingHouseItem", GetTradingHouseSearchResultItemLink)
+    ZO_PostHook(ItemTooltip, "SetTradingHouseItem", function(control, index)
+      local _, _, _, stackCount, _, _, purchasePrice = GetTradingHouseSearchResultItemInfo(index)
+      AddTo(control, GetTradingHouseSearchResultItemLink(index), purchasePrice and purchasePrice / math.max(stackCount, 1))
+    end)
     Hook(ItemTooltip, "SetTradingHouseListing", GetTradingHouseListingItemLink)
   end
   if AwesomeGuildStore and AwesomeGuildStore.RegisterCallback and AwesomeGuildStore.callback then

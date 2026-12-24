@@ -100,6 +100,7 @@
                         <!-- ══════════════════════════════════
                              标题栏（高 52）
                                标题：居中，42px
+                               设置：左上角
                                关闭 / 刷新：右上角，中心对齐
                              ══════════════════════════════════ -->
                         <Control name="$(parent)Title">
@@ -108,6 +109,18 @@
                             <Dimensions y="52" />
 
                             <Controls>
+                                <!-- 设置按钮：左上角，45x45，与刷新按钮同尺寸 -->
+                                <Button name="$(parent)Settings">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="3" />
+                                    <Dimensions x="45" y="45" />
+                                    <Textures normal="/esoui/art/skillsadvisor/advisor_tabicon_settings_up.dds"
+                                              pressed="/esoui/art/skillsadvisor/advisor_tabicon_settings_down.dds"
+                                              mouseOver="/esoui/art/skillsadvisor/advisor_tabicon_settings_over.dds" />
+                                    <OnClicked>
+                                        AethlunaAA.LeadsUI.OpenSettings()
+                                    </OnClicked>
+                                </Button>
+
                                 <!-- 关闭按钮：右上角，26x26
                                      距右边和上边都是 12px（offsetX/offsetY 相等） -->
                                 <Button name="$(parent)Close">
@@ -439,10 +452,14 @@
              列宽与排序表头严格一致：
                Name 200 / SetType 200 / Zone 160 / State 120 / Time 弹性
              ============================================================ -->
-        <Control name="AAA_LeadsRow" virtual="true">
+        <Control name="AAA_LeadsRow" virtual="true" mouseEnabled="true">
             <Dimensions y="28" />
 
             <Controls>
+                <Texture name="$(parent)BG" color="00000000">
+                    <AnchorFill />
+                </Texture>
+
                 <Label name="$(parent)Name"
                        font="ZoFontGame"
                        color="FFFFFF"

@@ -96,7 +96,9 @@ Signal.On("listing cancelled", function(guildId, link, stack, price, secondsLeft
   end
   Log.Add("capture C07", "a cancel caught: %s x%s for %s at guild %s (the game's answer to his cancel)", Items.Name(item)
     or name, stack, Text.Count(price), guildId)
-  Signal.Emit("own listing cancelled", guildId, item, kind, stack, price, Clock.Seconds() + secondsLeft)
+  local ends = Clock.Seconds() + secondsLeft
+  Own.Gone(guildId, item, kind, stack, price, ends)
+  Signal.Emit("own listing cancelled", guildId, item, kind, stack, price, ends)
 end)
 
 -- How far before its posting a listing's end less the run may read: an end an earlier build kept to the hour.
@@ -106,11 +108,13 @@ local END_MARGIN_S = 3600
 local MINUTE_S = 60
 
 local function Kept(sort, guildId, item, kind, units, price, time, eventId, anew)
-  if sort ~= Journal.SOLD or not anew or Own.At(guildId) + MINUTE_S > time then
+  if sort ~= Journal.SOLD or not anew or Own.Made(guildId) + MINUTE_S > time then
     return
   end
-  kind = Own.Take(guildId, item, kind, units, price, time, time + Listed.RUN_S + END_MARGIN_S)
+  local ends
+  kind, ends = Own.Take(guildId, item, kind, units, price, time, time + Listed.RUN_S + END_MARGIN_S)
   if kind then
+    Own.Gone(guildId, item, kind, units, price, ends)
     Log.Add("capture C07", "a sale of his caught: %s x%s for %s at guild %s (%s): the listing leaves his list",
       Items.Name(item) or "an item", units, Text.Count(price), guildId, eventId == 0 and "its mail" or "the guild's history")
     Signal.Emit("own listing sold", guildId, item, kind, units, price)

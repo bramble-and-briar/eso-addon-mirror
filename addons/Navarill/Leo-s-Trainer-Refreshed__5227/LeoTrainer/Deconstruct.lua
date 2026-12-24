@@ -12,6 +12,10 @@ local Deconstruct = {
 }
 
 function Deconstruct.CanItemBeDeconstructed(bagId, slotIndex, itemLink, craftSkill)
+    if IsItemPlayerLocked(bagId, slotIndex) then
+        return false
+    end
+
     local uid = LeoTrainer.GetItemUniqueIdString and LeoTrainer.GetItemUniqueIdString(bagId, slotIndex)
     if uid and LeoTrainer.data and LeoTrainer.data.reservations and LeoTrainer.data.reservations[uid] then
         return false
@@ -57,12 +61,12 @@ function Deconstruct.CanItemBeDeconstructed(bagId, slotIndex, itemLink, craftSki
     return true
 end
 
-function Deconstruct.HandleItem(bagId, slotIndex, itemLink, craftSkill)
+function Deconstruct.HandleItem(bagId, slotIndex, itemLink, craftSkill, suppressLog)
     if bagId ~= BAG_BACKPACK and not LeoTrainer.settings.deconstruct.allowBank then return false end
 
     if not Deconstruct.CanItemBeDeconstructed(bagId, slotIndex, itemLink, craftSkill) then return false end
 
-    if LeoTrainer.settings.deconstruct.listInChat then
+    if LeoTrainer.settings.deconstruct.listInChat and not suppressLog then
         local bagName = "Backpack"
         if bagId == BAG_BANK or bagId == BAG_SUBSCRIBER_BANK then bagName = "Bank" end
         LeoTrainer.log("Can be deconstructed: " .. itemLink .. " (" .. bagName .. ")")
@@ -73,6 +77,7 @@ function Deconstruct.HandleItem(bagId, slotIndex, itemLink, craftSkill)
         slotIndex = slotIndex,
         itemLink = itemLink,
         craftSkill = craftSkill,
+        uid = LeoTrainer.GetItemUniqueIdString and LeoTrainer.GetItemUniqueIdString(bagId, slotIndex),
         selected = false
     })
 
@@ -80,6 +85,16 @@ function Deconstruct.HandleItem(bagId, slotIndex, itemLink, craftSkill)
 end
 
 function Deconstruct.DoDeconstruct(fromBags)
+    if not LeoTrainer.IsInUsableStation() or GetCraftingInteractionType() <= 0 then
+        return false
+    end
+
+    if IsPerformingCraftProcess() == true
+        or (ZO_CraftingUtils_IsPerformingCraftProcess and ZO_CraftingUtils_IsPerformingCraftProcess()) then
+        LeoTrainer.debug("Still crafting; skipping deconstruct.")
+        return false
+    end
+
     if fromBags == nil then
         fromBags = { BAG_BACKPACK }
         if LeoTrainer.settings.deconstruct.allowBank then
@@ -87,27 +102,43 @@ function Deconstruct.DoDeconstruct(fromBags)
         end
     end
 
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(Deconstruct.keybindStripDescriptor)
-    if #Deconstruct.queue > 0 then
-        if GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
-            and ENCHANTING and ENCHANTING.modeBar
-            and ENCHANTING.enchantingMode ~= ENCHANTING_MODE_EXTRACTION then
-            ZO_MenuBar_SelectDescriptor(ENCHANTING.modeBar, ENCHANTING_MODE_EXTRACTION)
-        end
-        PrepareDeconstructMessage()
-        for _, itemData in pairs(Deconstruct.queue) do
-            for _, bagId in pairs(fromBags) do
-                if itemData.bagId == bagId then
-                    LeoTrainer.log("Deconstructing " .. itemData.itemLink)
-                    AddItemToDeconstructMessage(itemData.bagId, itemData.slotIndex, 1)
-                end
+    local allowedBags = {}
+    for _, bagId in ipairs(fromBags) do
+        allowedBags[bagId] = true
+    end
+
+    local toDecon = {}
+    for _, itemData in ipairs(Deconstruct.queue) do
+        if allowedBags[itemData.bagId]
+            and GetItemId(itemData.bagId, itemData.slotIndex) ~= 0
+            and not IsItemPlayerLocked(itemData.bagId, itemData.slotIndex) then
+            local currentUid = itemData.uid and LeoTrainer.GetItemUniqueIdString and LeoTrainer.GetItemUniqueIdString(itemData.bagId, itemData.slotIndex)
+            if (not itemData.uid) or (currentUid == itemData.uid) then
+                table.insert(toDecon, itemData)
             end
         end
-        SendDeconstructMessage()
-        Deconstruct.queue = {}
-        return true
     end
-    return false
+
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(Deconstruct.keybindStripDescriptor)
+    Deconstruct.queue = {}
+
+    if #toDecon == 0 then
+        return false
+    end
+
+    if GetCraftingInteractionType() == CRAFTING_TYPE_ENCHANTING
+        and ENCHANTING and ENCHANTING.modeBar
+        and ENCHANTING.enchantingMode ~= ENCHANTING_MODE_EXTRACTION then
+        ZO_MenuBar_SelectDescriptor(ENCHANTING.modeBar, ENCHANTING_MODE_EXTRACTION)
+    end
+
+    PrepareDeconstructMessage()
+    for _, itemData in ipairs(toDecon) do
+        LeoTrainer.log("Deconstructing " .. itemData.itemLink)
+        AddItemToDeconstructMessage(itemData.bagId, itemData.slotIndex, 1)
+    end
+    SendDeconstructMessage()
+    return true
 end
 
 function Deconstruct.ShouldDeconstruct(craftSkill)
@@ -117,9 +148,7 @@ function Deconstruct.ShouldDeconstruct(craftSkill)
 end
 
 function Deconstruct.UpdateKeybind(craftSkill)
-    local line = LeoTrainer.CraftToLineSkill(craftSkill)
-    local maxLevel = line <= 0 or GetSkillLineDynamicInfo(SKILL_TYPE_TRADESKILL, line) >= 50
-    if #Deconstruct.queue > 0 and not maxLevel then
+    if #Deconstruct.queue > 0 and Deconstruct.ShouldDeconstruct(craftSkill) then
         KEYBIND_STRIP:AddKeybindButtonGroup(Deconstruct.keybindStripDescriptor)
     end
 end
@@ -127,7 +156,7 @@ end
 function Deconstruct.OnStationEnter(craftSkill)
     Deconstruct.UpdateKeybind(craftSkill)
     local done = false
-    if LeoTrainer.settings.deconstruct.auto then
+    if LeoTrainer.settings.deconstruct.auto and Deconstruct.ShouldDeconstruct(craftSkill) then
         done = Deconstruct.DoDeconstruct()
     end
     LeoTrainer.nextStage(done)

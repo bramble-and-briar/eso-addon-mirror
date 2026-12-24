@@ -371,7 +371,7 @@ end
 ------------------------------------------------------------
 function EyeButton.ShouldPoll()
     local det = Addon.Modules.AntiquitiesMap
-        and Addon.Modules.AntiquitiesMap.digDetection
+        and Addon.Modules.AntiquitiesMap.excavationDetection
 
     if not det then return false end
 

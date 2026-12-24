@@ -153,8 +153,8 @@ local function StepStorage()
                 function() return A.SV().autoBanker == true end, function(v) A.SV().autoBanker = v end),
             Switch(GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY),
                 GetString(SI_FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET_2),
-                function() return A.SV().sideBag == true end,
-                function(v) A.SV().sideBag = v A.BagSideListen() end),
+                function() return LibFury.Gear.Opts().bagSide == true end,
+                function(v) LibFury.Gear.SetOpt("bagSide", v) end),
             Text(GetString(SI_FURYSARMORY_SH_BANK_MORE)),
         } }
 end
@@ -228,7 +228,7 @@ local function StepDone()
                     Line(A.SV().autoHelper == true, GetString(SI_FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT)),
                     Line(A.Storage().on == true, GetString(SI_FURYSARMORY_GEAR_IN_THE_BANK)),
                     Line(A.SV().autoBanker == true, GetString(SI_FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT)),
-                    Line(A.SV().sideBag == true, GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY)),
+                    Line(LibFury.Gear.Opts().bagSide == true, GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY)),
                     Line(A.SV().transmute == true, GetString(SI_FURYSARMORY_TM_SETTING_BOX)),
                     Line(A.SV().look == true, GetString(SI_LIBFURY_W_LOOK)),
                     Line(A.SV().quick == true, GetString(SI_FURYSARMORY_QUICKSLOTS_2)),

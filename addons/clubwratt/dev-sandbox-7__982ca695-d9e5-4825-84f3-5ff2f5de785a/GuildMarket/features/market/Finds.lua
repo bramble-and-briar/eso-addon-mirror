@@ -14,6 +14,8 @@
 -- held to a search's category whose trader's filing was never asked (a material: its link settled it, nothing was
 -- asked) is judged meanwhile by the Market's own category, as the Market's reading judges it, and asked about as the
 -- Market asks (Questions.Category, wanted as "marks" while a search is held to a category): its answer touches it.
+-- An item too heavy to make as its row is drawn (Readings.Long) is held to them once a job has made it (engine/Later): it
+-- is drawn as it was last found until then, and the place on show is asked again only where that turned out otherwise.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Signal = GM.Signal
@@ -22,6 +24,9 @@ local Questions = GM.Questions
 local TradeSearch = GM.TradeSearch
 local ShoppingList = GM.ShoppingList
 local Search = GM.MarketSearch
+local Later = GM.Later
+local Views = GM.Views
+local Shell = GM.Shell
 
 local Finds = {}
 
@@ -31,6 +36,8 @@ local MARKS = "marks"           -- who wants categories, to Questions.Wanting
 local tests, count = {}, 0      -- one a saved search: { holder, spec, M }; how many stand
 local built = nil               -- the list's version the tests stand for (ShoppingList.Version)
 local verdict = {}              -- by item: whether a saved search finds it
+local last = {}                 -- by heavy item: whether one did as it was last made
+local moved = false             -- a heavy item was made and found otherwise than it is drawn
 local clearAt = 0               -- when the verdicts are let go next
 local scratch = {}              -- the library's searches, as Build reads them
 
@@ -61,6 +68,39 @@ local function Build()
   Questions.Wanting(filing, MARKS)
 end
 
+-- Whether a saved search finds the item (nil: not known until it is made; F: it is, its record), and whether its filing is
+-- worth asking about.
+local function Judge(item, now, F)
+  local found, ask = false, false
+  for i = 1, count do
+    local taken, unfiled = Readings.Matches(tests[i].M, item, now, F)
+    ask = ask or unfiled
+    if taken then
+      return true, false
+    elseif taken == nil then
+      found = nil
+    end
+  end
+  return found, ask
+end
+
+local heavy
+heavy = Later.New("a heavy item held to the saved searches", function(item, F)
+  local found = Judge(item, F.now, F) == true
+  verdict[item] = found
+  if (last[item] == true) ~= found then
+    last[item], moved = found, true
+  end
+  if moved and not Later.Wants(heavy) then
+    moved = false
+    local place = Shell.Place()
+    local view = place and Views.Get(place.view)
+    if view and view.get then
+      Shell.Again()
+    end
+  end
+end)
+
 local function Found(item)
   if type(item) ~= "number" or item < 1 then
     return false
@@ -76,20 +116,16 @@ local function Found(item)
   end
   local found = verdict[item]
   if found == nil then
-    found = false
-    local ask = false
-    for i = 1, count do
-      local taken, unfiled = Readings.Matches(tests[i].M, item, now)
-      ask = ask or unfiled
-      if taken then
-        found = true
-        break
-      end
-    end
-    if ask and not found then
+    local ask
+    found, ask = Judge(item, now, nil)
+    if ask then
       Questions.Category(item)      -- (its answer touches the item: its verdict is made again, and its row drawn)
     end
     verdict[item] = found
+    if found == nil then
+      Later.Ask(heavy, item)
+      return last[item] == true
+    end
   end
   return found
 end

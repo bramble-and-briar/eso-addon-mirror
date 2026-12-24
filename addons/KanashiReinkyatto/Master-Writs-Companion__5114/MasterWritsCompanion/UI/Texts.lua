@@ -9,6 +9,7 @@ local CONTROL_TEXTS = {
   MasterWritsCompanion_SettingsWindowFeedbackTitle = "FEEDBACK", MasterWritsCompanion_SettingsWindowFeedbackHint = "SETTINGS_FEEDBACK_HINT",
   MasterWritsCompanion_SettingsWindowPriceHint = "SETTINGS_PRICE_HINT", MasterWritsCompanion_SettingsWindowWritsTitle = "SETTINGS_WRITS",
   MasterWritsCompanion_SettingsWindowReplaceHint = "REPLACE_REAGENTS_HINT", MasterWritsCompanion_SettingsWindowTooltipHint = "WRIT_TOOLTIP_HINT",
+  MasterWritsCompanion_SettingsWindowVoucherTitle = "SETTINGS_VOUCHER", MasterWritsCompanion_SettingsWindowVoucherHint = "VOUCHER_HINT",
   MasterWritsCompanion_SettingsWindowButtonTitle = "OPEN_BUTTON", MasterWritsCompanion_SettingsWindowButtonHint = "OPEN_BUTTON_HINT",
   MasterWritsCompanion_SettingsWindowFeedbackMail = "BUTTON_FEEDBACK_MAIL", MasterWritsCompanion_SettingsWindowFeedbackESOUI = "BUTTON_FEEDBACK_ESOUI",
   MasterWritsCompanion_WindowKeyItems = "KEEP_MATERIALS", MasterWritsCompanion_WindowDeselectUnprofitable = "DESELECT_KEPT",

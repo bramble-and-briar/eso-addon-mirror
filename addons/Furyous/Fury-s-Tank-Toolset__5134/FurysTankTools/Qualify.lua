@@ -1,28 +1,8 @@
--- Fury's Tank Toolset - Qualification test and Qualification Card (1.0.43; page 2 Tank stats 2026.12.10.01)
--- A tank test: hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt
--- up the whole time and without dying. Pass and you get a card to show (a window made for a
--- screenshot, and text to copy for Discord), with a code anyone with Tank Toolset can check.
---
--- Nothing here runs until you press "Start qualification test" (/ftank test). No events, no
--- timers, no controls before that. When the test ends (pass, fail or Stop), everything is
--- unregistered again.
---
--- Tiers:
---   Basic     you passed: 10:00, taunt up the whole time, no death
---   Advanced  and 3 of your buffs/debuffs were up 50% or more of the time they could be up
---   Expert    and 5 of them were up 80% or more
--- Counted effects are only the ones YOU put up: Major and Minor debuffs, Crusher and Off Balance
--- on the boss, the effects of the sets you wear (by the set's name) on the boss, and buffs on you
--- that reach the group (1.0.48): a Major/Minor named in a slotted skill's or worn set's text that
--- says group/allies, or a group set's own buff. Self-only buffs don't count. English text only.
--- When a worn set's active bonus says "for N seconds ... once every M seconds", the effects it
--- names are judged against the most they can be up (N/M of the fight). From the game's own set
--- text (GetItemLinkSetBonusInfo), so no list of sets is kept here. English text only.
---
--- The verify code: the card's numbers packed into 18 letters and digits, with a check worked out
--- from them and your @account. /ftank verify CODE @account unpacks it and shows what it says.
--- It catches an edited picture. It can't stop someone who reads this code: the code is public.
--- The encounter log, on for every test, is the real proof.
+-- Fury's Tank Toolset - Qualification test and Qualification Card (page 2 Tank stats). A tank test:
+-- hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time
+-- and without dying. Pass and you get a card to show (a window made for a screenshot, and text to copy
+-- for Discord), with a code anyone with Tank Toolset can check. Nothing here runs until you press
+-- "Start qualification test" (/ftank test).
 
 local TT = FurysTankTools
 local Q = {}
@@ -35,14 +15,14 @@ local DROP_MAX   = 500           -- a taunt gap longer than this fails the test
 local TICK       = 100           -- ms between checks while the test runs
 local SAMPLE_EVERY = 5           -- effects are read every 5th check (half a second)
 local OUT_MAX    = 2000          -- out of combat this long ends the fight
-local SYNERGY_MS = 20000         -- 2026.12.20.02 (Albert, H2): a synergy you cast counts as up this long
+local SYNERGY_MS = 20000         -- a synergy you cast counts as up this long
                                  -- (each player can take a synergy once every 20 seconds)
 local ADV_N, ADV_PCT = 3, 0.5
 local EXP_N, EXP_PCT = 5, 0.8
 local TAUNT = { [38254] = true, [38541] = true }
 local TIERS = { GetString(SI_LIBFURY_W_BASIC), GetString(SI_LIBFURY_W_ADVANCED), GetString(SI_LIBFURY_W_EXPERT) }
 local KEEP_CARDS = 10            -- newest cards you did not keep
-local KEEP_MAX = 5               -- 2026.12.10.08 (Albert): cards you keep; new passes never push them out
+local KEEP_MAX = 5               -- cards you keep; new passes never push them out
 local ART = "FurysTankTools/Art/"
 
 local T                          -- TT.Theme, set at first use
@@ -50,21 +30,9 @@ local run                        -- the test in progress (nil when none)
 
 local function SV() return TT.SV() end
 
--- 2026.12.10.08: kept cards (card.keep) always stay; of the rest, the KEEP_CARDS newest stay.
--- The list is newest first.
-function Q.TrimCards(cards)
-    local loose = 0
-    for i = 1, #cards do
-        if not cards[i].keep then loose = loose + 1 end
-    end
-    for i = #cards, 1, -1 do
-        if loose <= KEEP_CARDS then break end
-        if not cards[i].keep then
-            table.remove(cards, i)
-            loose = loose - 1
-        end
-    end
-end
+-- Kept cards (card.keep) always stay; of the rest, the KEEP_CARDS newest stay. The list is newest
+-- first.
+function Q.TrimCards(cards) LibFury.Roles.TrimCards(cards, "keep", KEEP_CARDS) end
 
 local function KeptCount()
     local n = 0
@@ -73,16 +41,12 @@ local function KeptCount()
     end
     return n
 end
+
 local function Say(text) TT.Msg(text) end
 
-local function Clock(ms)
-    local s = math.floor(math.max(ms, 0) / 1000)
-    return string.format("%d:%02d", math.floor(s / 60), s % 60)
-end
+local Clock = LibFury.Clock
 
-------------------------------------------------------------------------------
 -- The checks before Start (also watched while the test runs)
-------------------------------------------------------------------------------
 local function ZoneId()
     return GetZoneId(GetUnitZoneIndex("player"))
 end
@@ -100,76 +64,33 @@ local function AllPass(c)
     return c.zone and c.vet and c.solo and c.log
 end
 
-------------------------------------------------------------------------------
 -- The verify code
-------------------------------------------------------------------------------
-local ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"   -- no I, L, O, U: nothing to mix up
-local KEY = "FurysTankTools-Qualify-1"
-local BASE_TIME = 1767225600                         -- 2026-01-01 00:00 UTC
-
-local function Hash(text, mod)
-    local h = 7
-    for i = 1, #text do h = (h * 131 + string.byte(text, i)) % mod end
-    return h
-end
-
-local function Encode(n, chars)
-    local out = {}
-    for i = chars, 1, -1 do
-        local d = n % 32
-        out[i] = string.sub(ALPHABET, d + 1, d + 1)
-        n = (n - d) / 32
-    end
-    return table.concat(out)
-end
-
-local function Decode(text)
-    local n = 0
-    for i = 1, #text do
-        local at = string.find(ALPHABET, string.sub(text, i, i), 1, true)
-        if not at then return nil end
-        n = n * 32 + at - 1
-    end
-    return n
-end
-
-local function Check(a, b0, account)
-    return Hash(KEY .. ":" .. a .. ":" .. b0 .. ":" .. zo_strlower(account), 1048573)
-end
+-- The maths lives in LibFury.Roles.Code; this toolset keeps its own key and what
+-- it packs, so codes of old cards read as before.
+local Code = LibFury.Roles.Code("FurysTankTools-Qualify-1")
 
 -- card: { time, permille, tier, count, number, account }
 local function MakeCode(card)
-    local minutes = math.max(math.floor((card.time - BASE_TIME) / 60), 0) % 4194304
-    local a = ((minutes * 1024 + card.permille) * 4 + card.tier) * 16 + math.min(card.count, 15)
-    local b0 = (card.number % 4096) * 65536 + Hash(zo_strlower(card.account), 65521)
-    local b = b0 * 1048576 + Check(a, b0, card.account)
-    local text = Encode(a, 8) .. Encode(b, 10)
-    return string.sub(text, 1, 6) .. "-" .. string.sub(text, 7, 12) .. "-" .. string.sub(text, 13, 18)
+    local a = ((Code.Minutes(card.time) * 1024 + card.permille) * 4 + card.tier) * 16 + math.min(card.count, 15)
+    return Code.Make(a, card.number, card.account)
 end
 
 -- Returns the card the code says, or nil and why not.
 local function ReadCode(code, account)
-    code = zo_strupper(code or "")
-    code = string.gsub(code, "[%s%-]", "")
-    code = string.gsub(code, "O", "0")
-    code = string.gsub(code, "[IL]", "1")
-    if #code ~= 18 then return nil, GetString(SI_FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND) end
-    local a, b = Decode(string.sub(code, 1, 8)), Decode(string.sub(code, 9, 18))
-    if not a or not b then return nil, GetString(SI_FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A) end
-    local check = b % 1048576
-    local b0 = (b - check) / 1048576
-    if Check(a, b0, account) ~= check then return nil, "mismatch" end
+    local a, number = Code.Read(code, account)
+    if not a then
+        if number == "length" then return nil, GetString(SI_FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND) end
+        if number == "letter" then return nil, GetString(SI_FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A) end
+        return nil, "mismatch"
+    end
     local count = a % 16; a = (a - count) / 16
     local tier = a % 4; a = (a - tier) / 4
     local permille = a % 1024; a = (a - permille) / 1024
-    local number = math.floor(b0 / 65536)
     if tier < 1 or tier > 3 or permille > 1000 then return nil, "mismatch" end
-    return { time = BASE_TIME + a * 60, permille = permille, tier = tier, count = count, number = number, account = account }
+    return { time = Code.Time(a), permille = permille, tier = tier, count = count, number = number, account = account }
 end
 
-------------------------------------------------------------------------------
 -- The test
-------------------------------------------------------------------------------
 local function Plain(name) return TT.PlainName(name) end
 
 local majorMinor = {}
@@ -190,15 +111,15 @@ local WORN_SLOTS = {
     EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
 }
 
--- 1.0.47: an active set bonus that says "for N seconds ... once every M seconds" limits the
--- effects it names (the set's own name, and any Major/Minor it applies): they can be up at most
--- N/M of the time. Stonehulk Domination: Major Vulnerability 12 s, once every 15 s = 80%.
+-- An active set bonus that says "for N seconds ... once every M seconds" limits the effects it names
+-- (the set's own name, and any Major/Minor it applies): they can be up at most N/M of the time.
+-- Stonehulk Domination: Major Vulnerability 12 s, once every 15 s = 80%.
 local function PlainText(text)
     return (string.gsub(string.gsub(text or "", "|c%x%x%x%x%x%x", ""), "|r", ""))
 end
 
--- 1.0.48: a skill or set text that reaches the group ("you and your grouped allies", "group
--- members", "allies") gives a buff that counts on you; a self-only one does not.
+-- A skill or set text that reaches the group ("you and your grouped allies", "group members",
+-- "allies") gives a buff that counts on you; a self-only one does not.
 local function ReachesGroup(text)
     local low = string.lower(text)
     return string.find(low, "group", 1, true) ~= nil or string.find(low, "allies", 1, true) ~= nil
@@ -211,17 +132,15 @@ local function AddMajorMinor(text, into)
     end
 end
 
--- 1.0.48: the Major and Minor buffs your slotted skills (both bars) give the group.
+-- The Major and Minor buffs your slotted skills (both bars) give the group.
 local function SkillGroupBuffs(into)
     for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         for slot = LibFury.FIRST_SKILL_SLOT, LibFury.ULT_SLOT do
             local kind, id = GetSlotType(slot, bar), GetSlotBoundId(slot, bar)
             if kind == ACTION_TYPE_CRAFTED_ABILITY then id = GetAbilityIdForCraftedAbilityId(id)
             elseif kind ~= ACTION_TYPE_ABILITY then id = 0 end
-            if id and id > 0 then
-                local text = PlainText(GetAbilityDescription(id, nil, "player"))
-                if ReachesGroup(text) then AddMajorMinor(text, into) end
-            end
+            local text = id and id > 0 and PlainText(GetAbilityDescription(id, nil, "player"))
+            if text and ReachesGroup(text) then AddMajorMinor(text, into) end
         end
     end
 end
@@ -237,53 +156,53 @@ local function BonusCooldowns(text, setName, into)
     end
 end
 
--- 1.0.49: pieces are counted per set over both bars (body and jewelry + the better bar's weapons,
--- a two-handed weapon = 2), so a set finished by a back bar weapon counts its bonuses even when
--- the clock starts on the front bar. Perfected and normal pieces of a set are counted together.
+-- Pieces are counted per set over both bars (body and jewelry + the better bar's weapons, a two-handed
+-- weapon = 2), so a set finished by a back bar weapon counts its bonuses even when the clock starts on
+-- the front bar. Perfected and normal pieces of a set are counted together.
 local FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
 local BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
+
+-- One worn piece, counted under its set; perfected pieces are counted a second time in f.p.
+local function CountPiece(sets, found, order, slot, link)
+    local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
+    if not hasSet then return end
+    local base = GetItemSetUnperfectedSetId(setId)
+    local perfected = base > 0
+    local key = perfected and base or setId
+    local f = found[key]
+    if not f then
+        f = { link = link, bonuses = numBonuses, n = { body = 0, front = 0, back = 0 },
+              p = { body = 0, front = 0, back = 0 } }
+        found[key] = f; order[#order + 1] = f
+    end
+    sets[Plain(setName)] = true
+    if perfected then sets[Plain(GetItemSetName(base))] = true end
+    if not f.name and perfected then f.name = Plain(GetItemSetName(base)) end
+    if not f.name then f.name = Plain(setName) end
+    local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
+    local part = FRONT[slot] and "front" or BACK[slot] and "back" or "body"
+    f.n[part] = f.n[part] + weight
+    if perfected then f.p[part] = f.p[part] + weight end
+end
 
 local function WornSets()
     local sets, limits, group = {}, {}, {}
     local found, order = {}, {}
     for _, slot in ipairs(WORN_SLOTS) do
         local link = GetItemLink(BAG_WORN, slot)
-        if link ~= "" then
-            local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
-            if hasSet then
-                local base = GetItemSetUnperfectedSetId(setId)
-                local perfected = base > 0
-                local key = perfected and base or setId
-                local f = found[key]
-                if not f then
-                    f = { link = link, bonuses = numBonuses, n = { body = 0, front = 0, back = 0 },
-                          p = { body = 0, front = 0, back = 0 } }
-                    found[key] = f; order[#order + 1] = f
-                end
-                sets[Plain(setName)] = true
-                if perfected then sets[Plain(GetItemSetName(base))] = true end
-                if not f.name then
-                    if perfected then f.name = Plain(GetItemSetName(base)) else f.name = Plain(setName) end
-                end
-                local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
-                local part = FRONT[slot] and "front" or BACK[slot] and "back" or "body"
-                f.n[part] = f.n[part] + weight
-                if perfected then f.p[part] = f.p[part] + weight end
-            end
-        end
+        if link ~= "" then CountPiece(sets, found, order, slot, link) end
     end
     for _, f in ipairs(order) do
         local all = f.n.body + math.max(f.n.front, f.n.back)
         local perf = f.p.body + math.max(f.p.front, f.p.back)
         for index = 1, f.bonuses do
             local need, text, perfectedBonus = GetItemLinkSetBonusInfo(f.link, true, index)
-            if text and (perfectedBonus and perf or all) >= need then
-                BonusCooldowns(text, f.name, limits)
-                local plain = PlainText(text)
-                if ReachesGroup(plain) then
-                    group[f.name] = true
-                    AddMajorMinor(plain, group)
-                end
+            local active = text and (perfectedBonus and perf or all) >= need
+            if active then BonusCooldowns(text, f.name, limits) end
+            local plain = active and PlainText(text)
+            if plain and ReachesGroup(plain) then
+                group[f.name] = true
+                AddMajorMinor(plain, group)
             end
         end
     end
@@ -332,9 +251,9 @@ local function ReadMine(tag, sets, setsOnly, into)
     end
 end
 
--- 2026.12.20.02 (Albert): synergies you give count like buffs and debuffs. A slotted skill whose
--- text offers a synergy is up for SYNERGY_MS after each cast of it (from your own casts: who
--- takes it is not reported). 100% = a fresh one every 20 seconds. English text only, as above.
+-- Synergies you give count like buffs and debuffs. A slotted skill whose text offers a synergy is up
+-- for SYNERGY_MS after each cast of it (from your own casts: who takes it is not reported). 100% = a
+-- fresh one every 20 seconds. English text only, as above.
 local synergyGiver = {}          -- ability id -> true/false, worked out once per id
 local function GivesSynergy(id)
     local known = synergyGiver[id]
@@ -346,7 +265,9 @@ local function GivesSynergy(id)
 end
 
 local function OnSlotUsed(_, slot)
-    if not run or not run.startMs or slot < LibFury.FIRST_SKILL_SLOT or slot > LibFury.ULT_SLOT then return end
+    if not run or not run.startMs or slot < LibFury.FIRST_SKILL_SLOT or slot > LibFury.ULT_SLOT then
+        return
+    end
     local bar = GetActiveHotbarCategory()
     local kind, id = GetSlotType(slot, bar), GetSlotBoundId(slot, bar)
     if kind == ACTION_TYPE_CRAFTED_ABILITY then id = GetAbilityIdForCraftedAbilityId(id)
@@ -356,8 +277,8 @@ local function OnSlotUsed(_, slot)
     run.synergies[name] = { icon = GetAbilityIcon(id), last = GetFrameTimeMilliseconds() }
 end
 
--- Every half second: which of your effects are up. Kept per sample, so the judging at the end
--- can use what the whole fight showed (1.0.47).
+-- Every half second: which of your effects are up. Kept per sample, so the judging at the end can use
+-- what the whole fight showed.
 local function Sample(tag, now)
     run.samples = run.samples + 1
     local seen = {}
@@ -376,8 +297,8 @@ local function Sample(tag, now)
     end
 end
 
--- 1.0.47: share of the time an effect could be up that it was up (0 to 1). An effect a worn set
--- limits (BonusCooldowns) is judged against its most possible: up 12 s of every 15 s is 100%.
+-- Share of the time an effect could be up that it was up (0 to 1). An effect a worn set limits
+-- (BonusCooldowns) is judged against its most possible: up 12 s of every 15 s is 100%.
 local function Judge(e, samples, limits)
     local share = samples > 0 and e.up / samples or 0
     local limit = limits and limits[e.name]
@@ -401,7 +322,7 @@ local function Tick()
         run.boss = Plain(GetUnitName(tag))
         run.lastSeen = now
         run.sets, run.limits, run.group = WornSets()
-        Q.StatsBegin(now)   -- 2026.12.10.01: page 2 of the card
+        Q.StatsBegin(now)   -- page 2 of the card
         T.Alert(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING), "info", 3000, run.boss, true)
         Say(string.format(GetString(SI_FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00), run.boss))
         return
@@ -409,7 +330,9 @@ local function Tick()
 
     local at = now - run.startMs
     local tag = BossTag(run.boss)
-    if not tag or IsUnitDead(tag) then return Fail(string.format(GetString(SI_FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT), run.boss, Clock(at))) end
+    if not tag or IsUnitDead(tag) then
+        return Fail(string.format(GetString(SI_FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT), run.boss, Clock(at)))
+    end
     if HasMyTaunt(tag) then
         if run.downAt then
             local gap = now - run.downAt
@@ -429,7 +352,9 @@ local function Tick()
         run.outAt = nil
     else
         run.outAt = run.outAt or now
-        if now - run.outAt > OUT_MAX then return Fail(string.format(GetString(SI_FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME), Clock(run.outAt - run.startMs))) end
+        if now - run.outAt > OUT_MAX then
+            return Fail(string.format(GetString(SI_FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME), Clock(run.outAt - run.startMs)))
+        end
     end
     Q.StatsTick(now, tag, TAUNT)
     run.ticks = run.ticks + 1
@@ -450,7 +375,7 @@ local function OnDeath(_, unitTag, isDead)
     end
 end
 
--- 2026.12.10.01: for QualifyStats.lua (page 2)
+-- For QualifyStats.lua (page 2)
 function Q.TierName(tier) return TIERS[tier] end
 Q.ClockText = Clock
 
@@ -499,7 +424,18 @@ Fail = function(why)
     Say(string.format(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY), why))
     T.Alert(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2), "bad", 5000, why, true)
     RefreshTest(string.format(GetString(SI_FURYSTANKTOOLS_FAILED_WHY), why))
-    if test then Show(test.win) end
+    -- The window does not open (and take the mouse) while the boss is still hitting you; the alert and
+    -- the chat line say why. It opens when the fight is over.
+    if not test then return end
+    if not IsUnitInCombat("player") then
+        Show(test.win)
+        return
+    end
+    LibFury.Fight.On("FurysTankTools_TestAfter", "combat", function(inCombat)
+        if inCombat then return end
+        LibFury.Fight.Off("FurysTankTools_TestAfter", "combat")
+        if test and not run then Show(test.win) end
+    end)
 end
 
 local function ByPct(a, b)
@@ -510,7 +446,7 @@ end
 Pass = function(now)
     local r = run
     if r.downAt then r.downMs = r.downMs + (now - r.downAt) end
-    local stats = Q.StatsFinish(now - r.startMs)   -- 2026.12.10.01: page 2
+    local stats = Q.StatsFinish(now - r.startMs)   -- page 2
     Stop()
     local span = now - r.startMs
     local permille = math.floor((span - r.downMs) * 1000 / span + 0.5)
@@ -535,23 +471,23 @@ Pass = function(now)
         account = GetDisplayName(), character = Plain(GetUnitName("player")), world = GetWorldName(),
         boss = r.boss, lengthMs = span, longestMs = r.longest, effects = list,
         version = TT.version, stats = stats,
-        synergies = true,   -- 2026.12.20.02: synergies you gave were counted (older cards keep their note)
+        synergies = true,   -- synergies you gave were counted (older cards keep their note)
     }
     card.code = MakeCode(card)
     sv.qualifyCards = sv.qualifyCards or {}
     table.insert(sv.qualifyCards, 1, card)
     Q.TrimCards(sv.qualifyCards)
+    TT.ShareCards()   -- the card is in the shared list too (This character only)
     Say(string.format(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS), TIERS[tier]))
-    T.Alert(string.format(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER), TIERS[tier]), "good", 6000, GetString(SI_FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN), true)
+    T.Alert(string.format(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER), TIERS[tier]), "good", 6000,
+        GetString(SI_FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN), true)
     RefreshTest(string.format(GetString(SI_FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED), TIERS[tier]))
-    -- 2026.12.10.06 (Albert): the card opens at the pass itself, not when combat ends, so you
-    -- know the test is done and you can quit.
+    -- The card opens at the pass itself, not when combat ends, so you know the test is done and you
+    -- can quit.
     ShowCard(card)
 end
 
-------------------------------------------------------------------------------
 -- Small helpers for building windows
-------------------------------------------------------------------------------
 local function Label(name, parent, font, color, align)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(TT.Theme.Font(font))
@@ -621,10 +557,8 @@ Hide = function(win)
     SCENE_MANAGER:HideTopLevel(win)
 end
 
-------------------------------------------------------------------------------
--- While a test runs (1.0.45, Albert): the test window shrinks to a small box with the clock and a
--- Stop the test button, out of the way. Drag it anywhere; the place is remembered.
-------------------------------------------------------------------------------
+-- While a test runs: the test window shrinks to a small box with the clock and a Stop the test button,
+-- out of the way. Drag it anywhere; the place is remembered.
 local hud
 
 ShowHud = function(at)
@@ -667,14 +601,13 @@ HideHud = function()
     if hud then hud:SetHidden(true) end
 end
 
-------------------------------------------------------------------------------
 -- The test window (/ftank test)
-------------------------------------------------------------------------------
 
 local CHECKS = {
     { key = "zone", yes = GetString(SI_FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM), no = GetString(SI_FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM) },
     { key = "vet", yes = GetString(SI_FURYSTANKTOOLS_VETERAN_DIFFICULTY), no = GetString(SI_FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY) },
-    { key = "solo", yes = GetString(SI_FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT), no = GetString(SI_FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND) },
+    { key = "solo", yes = GetString(SI_FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT),
+        no = GetString(SI_FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND) },
     { key = "log", yes = GetString(SI_FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON), no = GetString(SI_FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF) },
 }
 
@@ -682,7 +615,7 @@ local FOR_TEXT = GetString(SI_FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES)
 
 local function BuildTest()
     if test then return end
-    local W, H = 580, 860   -- 2026.12.20.02: 800 -> 860 for the synergies line
+    local W, H = 580, 860   -- 800 -> 860 for the synergies line
     local win = NewWindow(NAME .. "Test", W, H)
     local bg = WINDOW_MANAGER:CreateControl(NAME .. "TestBg", win, CT_BACKDROP)
     bg:SetAnchorFill(win)
@@ -700,7 +633,7 @@ local function BuildTest()
     intro:SetDimensions(W - 48, 0)
     intro:SetAnchor(TOPLEFT, win, TOPLEFT, 24, 64)
     intro:SetText(GetString(SI_FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM))
-    -- 1.0.50: who the test is for, and what each tier says about you
+    -- Who the test is for, and what each tier says about you
     local forHead = Label(NAME .. "TestForHead", win, T.FONT_HEADER, T.BLUE)
     forHead:SetAnchor(TOPLEFT, intro, BOTTOMLEFT, 0, 14)
     forHead:SetText(GetString(SI_FURYSTANKTOOLS_WHAT_IT_SHOWS))
@@ -711,7 +644,7 @@ local function BuildTest()
     local head = Label(NAME .. "TestHead", win, T.FONT_HEADER, T.BLUE)
     head:SetAnchor(TOPLEFT, forText, BOTTOMLEFT, 0, 14)
     head:SetText(GetString(SI_LIBFURY_W_BEFORE_YOU_START))
-    -- 1.0.50: each line wraps instead of being cut; the next line starts under it
+    -- Each line wraps instead of being cut; the next line starts under it
     local last, lastIsHead = head, true
     for i, check in ipairs(CHECKS) do
         local text = Label(NAME .. "TestCheck" .. i, win, T.FONT_BODY, T.TEXT)
@@ -788,9 +721,7 @@ function Q.ShowTest()
     Show(test.win)
 end
 
-------------------------------------------------------------------------------
 -- The card window
-------------------------------------------------------------------------------
 local cardWin
 local CW, CH = 780, 1050
 local ROWS = 8           -- effect rows shown (2 columns x 4)
@@ -806,7 +737,7 @@ local function BuildCard()
     local c = { win = win, G = G }
     cardWin = c
 
-    -- A soft gold glow behind the crest (1.0.46: our own art; the drawn fade showed as a solid block).
+    -- A soft gold glow behind the crest (our own art, the drawn fade showed as a solid block).
     local glow = Tex(NAME .. "CardGlow", win, "QualifyGlow.dds", 620, 330)
     glow:SetDrawLayer(DL_BACKGROUND)
     glow:SetDrawLevel(2)
@@ -835,8 +766,9 @@ local function BuildCard()
     c.number = Label(NAME .. "CardNumber", win, small, T.SUB, TEXT_ALIGN_RIGHT)
     c.number:SetAnchor(TOPRIGHT, win, TOPRIGHT, -80, 50)
     c.brand:SetAnchor(TOPRIGHT, c.number, BOTTOMRIGHT, 0, 2)
-    -- 2026.12.10.01: two pages, the card and the tank stats (QualifyStats.lua)
-    c.tab1 = T.Button(NAME .. "CardTab1", win, GetString(SI_FURYSTANKTOOLS_N1_CARD), function() end, GetString(SI_FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS))
+    -- Two pages, the card and the tank stats (QualifyStats.lua)
+    c.tab1 = T.Button(NAME .. "CardTab1", win, GetString(SI_FURYSTANKTOOLS_N1_CARD), function() end,
+        GetString(SI_FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS))
     c.tab1:SetDimensions(90, 28)
     c.tab1:SetAnchor(TOPLEFT, win, TOPLEFT, 96, 42)
     c.tab1:SetEnabled(false)
@@ -844,7 +776,7 @@ local function BuildCard()
         GetString(SI_FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM))
     c.tab2:SetDimensions(90, 28)
     c.tab2:SetAnchor(LEFT, c.tab1, RIGHT, 6, 0)
-    -- 2026.12.10.08 (Albert): keep your best cards, and open any of them.
+    -- Keep your best cards, and open any of them.
     c.list = T.Button(NAME .. "CardList", win, GetString(SI_FURYSTANKTOOLS_MY_CARDS), function() Q.ShowCards() end,
         GetString(SI_FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS))
     c.list:SetDimensions(186, 28)
@@ -875,7 +807,7 @@ local function BuildCard()
     c.kind:SetAnchor(TOP, c.crest, BOTTOM, 0, 0)
     c.kind:SetText(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_CARD))
     c.tier = Label(NAME .. "CardTier", win, "$(ANTIQUE_FONT)|60|soft-shadow-thick", G, TEXT_ALIGN_CENTER)
-    -- 1.0.46: sized by its text (a fixed width cut "ADVANCED" short).
+    -- Sized by its text (a fixed width cut "ADVANCED" short).
     c.tier:SetAnchor(TOP, c.kind, BOTTOM, 0, 0)
     for i, side in ipairs({ -1, 1 }) do
         local rule = WINDOW_MANAGER:CreateControl(NAME .. "CardRule" .. i, win, CT_TEXTURE)
@@ -947,7 +879,7 @@ local function BuildCard()
         local bar = WINDOW_MANAGER:CreateControl(base .. "Bar", win, CT_TEXTURE)
         bar:SetDrawLayer(DL_CONTROLS)
         bar:SetAnchor(TOPLEFT, win, TOPLEFT, x + 44, y + 26)
-        T.Corners(bar, T.ESO and T.SUB or T.VIOLET, 0.8, 1, 0.8, 1)   -- 2026.12.19.04: ESO accent is white
+        T.Corners(bar, T.ESO and T.SUB or T.VIOLET, 0.8, 1, 0.8, 1)   -- ESO accent is white
         c.rows[i] = { icon = icon, name = name, pct = pct, track = track, bar = bar, width = colW - 44, edge = edge }
     end
     c.effNote = Label(NAME .. "CardEffNote", win, LibFury.FONT_14, T.MUTED)
@@ -975,7 +907,7 @@ local function BuildCard()
         c.ladder[i] = { bg = bg, pips = pips, text = text, faint = faint, gold = gold }
     end
 
-    -- 1.0.46: why this card is not the next tier up (nothing on an Expert card).
+    -- Why this card is not the next tier up (nothing on an Expert card).
     c.why = Label(NAME .. "CardWhy", win, LibFury.FONT_16, T.WARN, TEXT_ALIGN_CENTER)
     c.why:SetDimensions(CW - 128, 0)
     c.why:SetAnchor(TOP, win, TOP, 0, ladY + ladH + 8)
@@ -995,7 +927,8 @@ local function BuildCard()
         GetString(SI_FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS), "main")
     c.copy:SetDimensions(170, 30)
     c.copy:SetAnchor(TOPRIGHT, win, TOPRIGHT, -60, footY)
-    c.done = T.Button(NAME .. "CardDone", win, GetString(SI_DIALOG_CLOSE), function() Hide(win) end, GetString(SI_FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS))
+    c.done = T.Button(NAME .. "CardDone", win, GetString(SI_DIALOG_CLOSE), function() Hide(win) end,
+        GetString(SI_FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS))
     c.done:SetDimensions(130, 30)
     c.done:SetAnchor(TOP, c.copy, BOTTOM, 0, 6)
 end
@@ -1105,7 +1038,7 @@ ShowCard = function(card)
     elseif anySet then
         note = GetString(SI_FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET)
     end
-    if card.synergies then   -- 2026.12.20.02: cards that counted the synergies you gave say so
+    if card.synergies then   -- cards that counted the synergies you gave say so
         note = GetString(SI_FURYSTANKTOOLS_ONLY_EFFECTS_SYN)
         if #shown == 0 then
             note = GetString(SI_FURYSTANKTOOLS_NO_EFFECTS_SYN)
@@ -1121,21 +1054,23 @@ ShowCard = function(card)
         ShowLines(l.gold, this)
         ShowLines(l.faint, not this)
         l.bg:SetAlpha(this and 0.10 or 0.03)
-        l.text:SetText(string.format(GetString(this and SI_FURYSTANKTOOLS_TIER_THIS_CARD or (earned and SI_FURYSTANKTOOLS_TIER_EARNED or SI_FURYSTANKTOOLS_TIER_NOT_EARNED)), TIERS[i]))
+        l.text:SetText(string.format(GetString(this and SI_FURYSTANKTOOLS_TIER_THIS_CARD
+                or (earned and SI_FURYSTANKTOOLS_TIER_EARNED or SI_FURYSTANKTOOLS_TIER_NOT_EARNED)),
+            TIERS[i]))
         l.text:SetColor((this and c.G or (earned and T.SUB or T.MUTED)):UnpackRGBA())
         for _, pip in ipairs(l.pips) do pip:SetAlpha(earned and 1 or 0.3) end
     end
     c.why:SetText(Q.WhyNot(card))
     c.code:SetText(card.code)
     c.checks:SetText(GetString(SI_FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG))
-    -- Cards from before 2026.12.10.01 have no page 2.
+    -- Old cards have no page 2.
     c.tab2:SetEnabled(card.stats ~= nil)
     Q.RefreshKeep()
     Q.HideStats()
     Show(c.win)
 end
 
--- 2026.12.10.08: the card's Keep button.
+-- The card's Keep button.
 function Q.RefreshKeep()
     if not cardWin or not cardWin.card then return end
     local card = cardWin.card
@@ -1160,7 +1095,7 @@ function Q.ToggleKeep(card)
     Q.RefreshCards()
 end
 
--- 2026.12.10.01: turn the page. The new page opens where the old one was.
+-- Turn the page. The new page opens where the old one was.
 function Q.ShowPage(page)
     T = TT.Theme
     if page == 2 then
@@ -1180,9 +1115,7 @@ function Q.ShowPage(page)
     end
 end
 
-------------------------------------------------------------------------------
--- My cards (2026.12.10.08, Albert): the cards you keep, then your newest. Click one to open it.
-------------------------------------------------------------------------------
+-- My cards: the cards you keep, then your newest. Click one to open it.
 local listWin
 local LW = 640
 local LROW = 30
@@ -1329,9 +1262,7 @@ function Q.ShowLastCard()
     ShowCard(cards[1])
 end
 
-------------------------------------------------------------------------------
 -- Copy text (for Discord) and the verify result: one text window
-------------------------------------------------------------------------------
 local textWin
 
 local function BuildText()
@@ -1365,6 +1296,7 @@ local function BuildText()
     end, GetString(SI_LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
     select:SetDimensions(140, 30)
     select:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -18)
+    T.KeepSize(win)
     textWin = { win = win, title = title, hint = hint, box = box, select = select }
 end
 
@@ -1383,11 +1315,6 @@ local function ShowText(title, hint, text, selectable)
 end
 
 Q.ShowText = ShowText
-
--- 2026.12.10.04: the card's copy is the one Discord post (QualifyStats.lua).
-function Q.CopyCard(card)
-    Q.CopyDiscord(card)
-end
 
 function Q.Verify(args)
     T = TT.Theme

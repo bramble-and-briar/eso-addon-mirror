@@ -1,7 +1,16 @@
 AI DISCLOSURE
 AI assistance was used for Lua development, API research, refactoring and automated testing. The author contributed code and tested the addon in ESO. Automated tests use a simulated ESO API.
 
-RAMALADNI 1.0.6-Stable
+RAMALADNI 1.0.7-Stable
+
+Timers are keyed by account name and synergy group. Events without a resolved group member are discarded immediately. Later identification does not reconstruct skipped activations.
+
+Group synergy tracking for healers and raid leaders
+Enable Healer Synergies or All Synergies in /ramaladni. Both panels can run together. Group members stay listed. Only detected activations appear next to each player, restricted to support synergies for healers and including all supported synergies for raid leaders. Orb and Shards share a cooldown.
+Icons follow activation order and wrap within each row. Green means over 3 seconds, red means 1–3 seconds, and ~ means estimated. Icons disappear at expiry. Empty rows indicate no known active cooldowns.
+Use /ramaladni syn-test to toggle three simulated [TEST] panels even solo. Activations are automatic. Leave chat and enter cursor mode. Drag the header, use Ctrl + wheel to zoom (50–150%) and click [Open] or [Locked] to toggle the lock. Layouts are saved independently per character and server.
+Use Reset panels or /ramaladni syn-reset for all layouts. Append healer, raid or wolf to reset one layout.
+The panel needs no other installs. Range, missing unit information or missed events may leave rows unknown or absent. It does not reconstruct earlier activations, including after loading a zone. Only Energy Orb and Overflowing Altar duration markers have been checked in live combat logs. Use /ramaladni syn while grouped to log matching events for 90 seconds.
 
 The interface uses Russian on ru clients and English elsewhere. Search accepts Russian, English and IDs. Game-supplied names and descriptions may retain the client language.
 

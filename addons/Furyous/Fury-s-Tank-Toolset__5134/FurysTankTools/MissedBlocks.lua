@@ -1,15 +1,8 @@
--- Fury's Tank Toolset - missed blocks
--- Counts the big hits you took without blocking. The game has no "heavy attack" flag, and a list
--- of boss abilities would need upkeep, so a hit counts as big when the damage you took is more
--- than a share of your max health picked in the settings. That number is worked out once when a
--- fight starts (from your max health then) and stays the same for the whole fight. Shown as a line on the meter and/or the Battle Box (with a
--- short red flash on each miss), and in "Your last fight" on the tank page. Written from scratch.
---
--- A hit counts as missed when the game reports it as full damage (not blocked) on you, from an
--- enemy, while you are not holding block. A hit that lands while you hold block is unblockable,
--- so it is not counted, unless you have blocked that same attack before: then the block came too
--- late, and it counts. A hit that lands after you died (the killing blow) counts. Damage over time ticks are not hits and are not counted. The damage is
--- what you took after resistances; a part a damage shield soaks up is not in it.
+-- Fury's Tank Toolset - missed blocks. Counts the big hits you took without blocking. The game has no
+-- "heavy attack" flag, and a list of boss abilities would need upkeep, so a hit counts as big when the
+-- damage you took is more than a share of your max health picked in the settings. That number is
+-- worked out once when a fight starts (from your max health then) and stays the same for the whole
+-- fight.
 
 local TT = FurysTankTools
 
@@ -49,8 +42,8 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
     if isError then return end
     if not TT.RoleOk("fightTankOnly") then return end
     if sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
-    -- 1.0.17: the name is cleaned once and remembered (Effects.lua), and a small hit is dropped
-    -- before its name is looked at.
+    -- The name is cleaned once and remembered (Effects.lua), and a small hit is dropped before its
+    -- name is looked at.
     if result == ACTION_RESULT_BLOCKED_DAMAGE then
         blockable[TT.PlainName(abilityName)] = true
         return
@@ -72,20 +65,21 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
         TT.Msg(string.format("Big hit: %s %s from %s%s", name, Short(hitValue), TT.PlainName(sourceName), note))
     end
     if blocking and not late then return end
-    -- 2026.12.21.06: a hit after the fight has ended is not added to it (the killing blow, which
-    -- can land after you died, still counts).
+    -- A hit after the fight has ended is not added to it (the killing blow, which can land after you
+    -- died, still counts).
     if not IsUnitInCombat("player") and not IsUnitDead("player") then return end
     local now = GetFrameTimeMilliseconds()
     miss.count = miss.count + 1
     miss.last = hitValue
     miss.lastMs = now
     miss.biggest = math.max(miss.biggest, hitValue)
-    table.insert(miss.recent, 1, { name = late and string.format(GetString(SI_FURYSTANKTOOLS_NAME_LATE_BLOCK), name) or name, value = hitValue })
+    table.insert(miss.recent, 1,
+        { name = late and string.format(GetString(SI_FURYSTANKTOOLS_NAME_LATE_BLOCK), name) or name, value = hitValue })
     if #miss.recent > KEEP then table.remove(miss.recent) end
 end
 
--- 2026.12.21.06: a short break in combat (under 3 seconds) is the same fight, as on the Battle
--- Box and the tank page, so the count only starts over when a new fight starts.
+-- A short break in combat (under 3 seconds) is the same fight, as on the Battle Box and the tank page,
+-- so the count only starts over when a new fight starts.
 local function OnCombatState(_, inCombat)
     local now = GetFrameTimeMilliseconds()
     if inCombat then
@@ -96,8 +90,8 @@ local function OnCombatState(_, inCombat)
     end
 end
 
--- True while the Battle Box shows the line, or fights are tracked for the tank page.
--- 2026.12.10.07 (Albert): not on the Tank meter any more; the meter shows only your own stats.
+-- True while the Battle Box shows the line, or fights are tracked for the tank page. Not on the Tank
+-- meter any more; the meter shows only your own stats.
 function TT.MissedTracking()
     local sv = TT.SV()
     return (sv.miniOn and sv.miniMissed) or sv.fightOn
@@ -160,7 +154,8 @@ function TT.MissedDebug()
     debugOn = not debugOn
     TT.RefreshMissed()
     if debugOn then
-        TT.Msg(string.format(GetString(SI_FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent, LibFury.Num(zo_round(limit))))
+        TT.Msg(string.format(GetString(SI_FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent,
+            LibFury.Num(zo_round(limit))))
     else
         TT.Msg(GetString(SI_FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF))
     end

@@ -1272,5 +1272,7 @@ SI_FURYSARMORY_ALSO_ON = "Autres personnages ayant les lignes de classe de ce bu
 SI_FURYSARMORY_READY_ROLE = "Le build <<1>> est enregistré comme <<2>>, votre rôle de groupe est <<3>>",
 SI_FURYSARMORY_STYLE_IN_QOL = "Style d'armurerie se trouve dans Fury's Quality of Life : tapez /fqol <<1>>.",
 SI_FURYSARMORY_STYLE_GONE = "Style d'armurerie (archétype actuel, le verrou, l'ordre de tri et la suggestion de nom sur l'écran d'armurerie du jeu) est revenu dans Fury's Quality of Life, là où il a commencé. Fury's Armory Toolset ne l'a plus.\n\nPour continuer à l'utiliser, installez Fury's Quality of Life : dans Minion, cherchez Fury's Quality of Life. Vos réglages suivent tout seuls la première fois que les deux extensions sont activées.",
+SI_FURYSARMORY_TM_LOCKED_NOT_PICKED = "verrouillé, donc aucun changement de trait n'est présélectionné",
+SI_FURYSARMORY_TM_USED_NOT_PICKED = "un autre build utilise cette pièce telle quelle, donc aucun changement de trait n'est présélectionné",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

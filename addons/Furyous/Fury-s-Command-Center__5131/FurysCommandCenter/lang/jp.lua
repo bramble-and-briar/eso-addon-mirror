@@ -297,5 +297,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "新しいテーマは、ゲームが�
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "すべてのFuryアドオンのチャットメッセージ",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "バー: %s。オンのタイル: %d。受信箱: %s。ステルスモード: %s。",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "ウィンドウ、バー、ステルスモードのキー: Esc を押し、「操作」をクリックし、Fury's Addons をクリックします。",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury と Fury アドオン名の一部で、そのアドオンを開きます (例: /fury armory)。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

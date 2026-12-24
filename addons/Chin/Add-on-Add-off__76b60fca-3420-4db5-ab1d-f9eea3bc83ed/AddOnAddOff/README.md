@@ -1,6 +1,6 @@
 # Add-on, Add-off
 
-Switches your add-ons automatically for World, PvE and PvP. PlayStation and Xbox.
+Switches your add-ons for World, PvE and PvP. PlayStation and Xbox.
 
 ## Needs
 LibHarvensAddonSettings.
@@ -12,7 +12,7 @@ Settings > Add-ons > Add-on, Add-off > Profiles.
 - PvE: dungeons, trials, arenas, Infinite Archive.
 - PvP: Cyrodiil, Imperial City, battlegrounds.
 
-Pick which add-ons load in each. Libraries are never turned off; one is turned on when an add-on needs it. When you arrive somewhere that needs a different set, the UI reloads once as you load in. This clears chat.
+Pick which add-ons load in each. Libraries are never turned off; one is turned on when an add-on needs it. Automatic is off on a new install. Turn it on in the settings to switch as you travel; it makes loading screens longer. With it on, when you arrive somewhere that needs a different set, the UI reloads once as you load in. This clears chat.
 
 The profiles screen shows how many add-ons are running. The add-on does nothing in the background.
 

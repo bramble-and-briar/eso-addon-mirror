@@ -28,7 +28,7 @@
 --
 -- What is counted: over the last SPAN_S (28 days), each going of a trader of his guilds that a read found gone (not
 -- one his guild's sale ended: those were found by the sale itself, Gone.Sold; not one he bought; not one written by
--- a build before the sale model's signs were kept, which says nothing of how it was found) and whose fate is sold or
+-- a build before whether a sale ended it was kept, which says nothing of how it was found: Goings.Ended) and whose fate is sold or
 -- removed (a fate not known is the history's gap, not an outcome, and is left out). Its situation's three shares
 -- (Chance.Situations, on the item as Figures makes it, the pricer's own making) are added to the three cells of its
 -- how and band: each share to known, and to sold where it sold.
@@ -153,8 +153,7 @@ local function FillGoings(c, item, own)
     G.order[i], G.kind[i], G.trader[i], G.stack[i], G.total[i], G.time[i] = i, kind, trader, stack, price, when
     G.how[i], G.window[i], G.clear[i], G.counted[i] = how, window * 3600, clear, 0
     if own[trader] == 1 and how >= FREE and how <= BOTH and stack > 0 and when >= c.from then
-      local seller, _, _, ended = Goings.Signs(i)
-      if seller and not ended then
+      if Goings.Ended(i) == false then      -- (nothing: a build before did not say how it was found, and it is not counted)
         G.counted[i], counted = 1, counted + 1
       end
     end
@@ -214,7 +213,7 @@ local function Item(c, item, own, deadlineMs)
       if G.counted[i] == 1 and (fate == SOLD or fate == REMOVED) then
         local s, t, none, band = Chance.Situations(k)
         Count(c, G.how[i], fate == SOLD, s, t, none, band, G.clear[i])
-      elseif In.goingOwn[k] ~= 1 and In.goingHow[k] ~= Evidence.WENT_BOUGHT then
+      elseif In.goingHow[k] < Evidence.OWN and In.goingHow[k] ~= Evidence.WENT_BOUGHT then
         c.others = c.others + 1
         c.raised = c.raised + (Out.goingChance[k] > Chance.Of(In, k) + 1e-9 and 1 or 0)
       end

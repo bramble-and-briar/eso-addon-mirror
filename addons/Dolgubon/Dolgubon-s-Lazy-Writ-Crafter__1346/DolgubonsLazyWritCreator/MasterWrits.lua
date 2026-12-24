@@ -86,15 +86,15 @@ function DolgubonGlobalDebugOutput(...)
 	if GetDisplayName()=="@Dolgubon" and (DolgubonGlobalDebugToggle or localDebugToggle) then
 		d(...)
 	else
-		local t = {...}
-		for i = 1, #t do
-			local str = t[i]
-			str = tostring(str)
-			DolgubonDebugRunningDebugString = DolgubonDebugRunningDebugString.."\n"..str
-			if string.len(DolgubonDebugRunningDebugString)>2100 then
-				DolgubonDebugRunningDebugString = string.sub(DolgubonDebugRunningDebugString, string.len(DolgubonDebugRunningDebugString)-2099)
-			end
-		end
+		-- local t = {...}
+		-- for i = 1, #t do
+		-- 	local str = t[i]
+		-- 	str = tostring(str)
+		-- 	DolgubonDebugRunningDebugString = DolgubonDebugRunningDebugString.."\n"..str
+		-- 	if string.len(DolgubonDebugRunningDebugString)>2100 then
+		-- 		DolgubonDebugRunningDebugString = string.sub(DolgubonDebugRunningDebugString, string.len(DolgubonDebugRunningDebugString)-2099)
+		-- 	end
+		-- end
 	end
 end
 

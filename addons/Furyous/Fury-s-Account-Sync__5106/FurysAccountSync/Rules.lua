@@ -115,6 +115,10 @@ AS.RULES = {
         "modules.hoppers.hopperFix", "modules.hoppers.watchFix",
         "modules.log.packed", "modules.log.entries", "modules.log.oldLogSince",
         "modules.members.dismissed", "modules.members.rankInfo", "modules.members.oldest",
+        -- 2026.12.23.01 (full review A3): the rank snapshot and the who-left records are each
+        -- account's own; copied, the other account lost its records and compared its rosters
+        -- with the main's snapshot.
+        "modules.members.lastRank", "modules.members.lastRankAt", "modules.members.removed",
         "modules.milestones.done", "modules.milestones.waiting",
         "modules.raffle.deposits", "modules.raffle.raffles", "modules.raffle.current", "modules.raffle.nextId",
         "modules.raffle.assign", "modules.raffle.locked", "modules.raffle.mailCheckedAt", "modules.raffle.past",
@@ -274,11 +278,17 @@ end
 
 -- 2026.12.21.03 (ESO Profiler: the settings page's first open spent about 0.3 s on this walk):
 -- the walk is done ahead of time, once you stand idle after login (LibFury.Prebuild).
+-- 2026.12.23.01 (full review B3): only where its result will be shown without asking (addon
+-- copying on, on an account that is not the main), and last in the line (order 9), so the other
+-- addons' windows no longer wait behind it. The settings page and the report still finish the
+-- walk on demand (AS.UnlistedAddons).
 LibFury.Prebuild({ function()
-    if unlisted and unlistedFor == AS.SV().main then return end
+    local sv = AS.SV()
+    if not (sv.what and sv.what.addons) or AS.IsMain() then return end
+    if unlisted and unlistedFor == sv.main then return end
     if not Walk(WALK_STEP) then return true end
     FinishWalk()
-end })
+end }, { order = 9 })
 
 -- Adds a saved-data name to the player's own list. Returns true, or false and why not.
 function AS.AddExtra(name)

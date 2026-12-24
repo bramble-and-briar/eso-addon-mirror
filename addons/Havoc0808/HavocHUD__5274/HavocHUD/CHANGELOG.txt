@@ -1,0 +1,7 @@
+HavocHUD 0.2.1 - 23.12.2026
+DE: Erfahrungsleiste mit Stufe und XP-Prozent oberhalb Leben; auf Stufe 50 Championfortschritt. Reittier-Ausdauer unter Ausdauer, nur beim Reiten. Beide mit dem Attributblock verschiebbar und optional abschaltbar (/havocleisten xp, /havocleisten reittier).
+EN: XP bar with level and percentage above health; champion progression at level 50. Mount stamina below stamina while mounted only. Both move with the resource panel and can be toggled (/havocleisten xp, /havocleisten reittier).
+
+HavocHUD 0.2.0 - 23.12.2026
+DE: Eigene, zuverlässig registrierte Einstellungsdatei mit Migration ohne Schreibzugriff auf HavocInventar; direkte dokumentierte Zeit-API; veralteten LibStub-Fallback entfernt; API-Version 101051.
+EN: Registered independent settings with migration without writing to HavocInventar; direct documented timing API; removed deprecated LibStub fallback; API version 101051.

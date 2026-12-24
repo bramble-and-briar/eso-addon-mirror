@@ -684,10 +684,41 @@ local function PaintTile(button)
     return n > 0
 end
 
+-- 2026.12.22.02 (Albert Q243 A2, the freeze at login): the strip's first counts are worked out one
+-- icon per step after it is built, not all in the frame the world shows. While that runs, the
+-- regular counting waits.
+-- 2026.12.22.03: every layout counts in steps, not only the first. Each addon that registers a
+-- tile when the world shows lays the strip out again, and those layouts counted every icon at
+-- once (1.3 s in the frame the world shows). A newer layout ends the older run (run number).
+local stepping = false
+local stepTask
+local stepRun = 0
+
+local function PaintInSteps()
+    local list, i = shownList, 0
+    stepRun = stepRun + 1
+    local run = stepRun
+    stepping = true
+    stepTask = stepTask or LibAsync:Create("FurysCommandCenterFirstCounts")
+    stepTask:Call(function()
+        if run ~= stepRun then return false end
+        i = i + 1
+        local button = list[i]
+        if list ~= shownList or not button then
+            stepping = false
+            PaintWords()
+            return false
+        end
+        if button.furyTile then PaintTile(button) elseif button.furyGroup then PaintGroup(button)
+        elseif button.furyStealth then PaintStealth(button) end
+        return true
+    end)
+end
+
 -- Counts the tiles on the strip. Returns true when a tile went from something to nothing (or
 -- back) while quiet tiles are hidden, so the strip has to be laid out again.
 local function CountAll(onlyId)
-    if not strip then return end
+    if not strip or stepping then return end
     if buttons.home then PaintHome(buttons.home) end
     local relayout = false
     for _, button in ipairs(shownList) do
@@ -726,23 +757,83 @@ local StopCounting
 
 -- 1.0.23: the timer itself only runs while the strip or the window is on screen. Before, it
 -- kept ticking every 3 seconds while both were hidden and only skipped the counting.
+-- 2026.12.23.03 (full review X2-2, Albert: "Do it"): the regular count went through every tile
+-- of every addon in one frame, every 3 seconds and each time the strip came back on screen (the
+-- end of a fight, closing the map or a menu). It goes round in small steps now: a pass starts
+-- every 3 seconds and counts PASS_STEP tiles each quarter second, so no frame carries them all
+-- and a number is still only a few seconds old. A count somebody asks for (CC.Recount, a click,
+-- a setting) is still done at once.
+local PASS_TICK, PASS_STEP = 250, 3
+local pass            -- the pass under way: { list, i, hidden, relayout }
+local passAt = -100000  -- when the last pass started (frame time, ms)
+
+local function StartPass()
+    passAt = GetFrameTimeMilliseconds()
+    pass = { list = shownList, i = 0, relayout = false }
+    if buttons.home then PaintHome(buttons.home) end
+    if CC.ViewOpen() then CC.RefreshCards() end
+end
+
+local function PassStep()
+    if not strip or stepping then return end
+    if not pass then return end
+    if pass.list ~= shownList then StartPass() end   -- the strip was laid out again meanwhile
+    local quiet = CC.saved.quiet
+    local done = 0
+    -- first the buttons on the strip
+    while done < PASS_STEP and pass.i < #pass.list do
+        pass.i = pass.i + 1
+        local button = pass.list[pass.i]
+        if button.furyTile then
+            local busy = PaintTile(button)
+            if quiet and not busy then pass.relayout = true end
+            done = done + 1
+        elseif button.furyGroup then
+            PaintGroup(button)
+            done = done + 1
+        end
+    end
+    if pass.i < #pass.list then return end
+    -- then, with quiet tiles hidden: a hidden tile may have something now
+    if quiet and not CC.saved.grouped and not pass.relayout then
+        pass.hidden = pass.hidden or { tiles = CC.TileList(), i = 0 }
+        local h = pass.hidden
+        while done < PASS_STEP and h.i < #h.tiles do
+            h.i = h.i + 1
+            local tile = h.tiles[h.i]
+            if CC.TileOn(tile) then
+                local button = buttons[TileKey(tile.id)]
+                if not (button and not button:IsHidden()) then
+                    if CC.CountOf(tile) > 0 then pass.relayout = true end
+                    done = done + 1
+                end
+            end
+        end
+        if h.i < #h.tiles and not pass.relayout then return end
+    end
+    local relayout = pass.relayout
+    pass = nil
+    PaintWords()
+    if relayout then Layout() end
+end
+
 local function StartCounting()
     if counting then return end
     counting = true
-    EVENT_MANAGER:RegisterForUpdate("FurysCommandCenterCount", COUNT_EVERY, function()
-        local viewOpen = CC.ViewOpen()
-        if strip:IsHidden() and not viewOpen then
+    EVENT_MANAGER:RegisterForUpdate("FurysCommandCenterCount", PASS_TICK, function()
+        if strip:IsHidden() and not CC.ViewOpen() then
             StopCounting()   -- nobody can see a number: the timer goes away until one shows again
             return
         end
-        CountAll()
-        if viewOpen then CC.RefreshCards() end
+        if not pass and GetFrameTimeMilliseconds() - passAt >= COUNT_EVERY then StartPass() end
+        PassStep()
     end)
 end
 
 StopCounting = function()
     if not counting then return end
     counting = false
+    pass = nil
     EVENT_MANAGER:UnregisterForUpdate("FurysCommandCenterCount")
 end
 
@@ -853,12 +944,8 @@ Layout = function()
         grip:SetAnchor(BOTTOMRIGHT, strip, TOPRIGHT, -size.pad - 2, size.pad + (size.grip + 3) / 2)
     end
 
-    -- counts, without laying out again
-    for _, button in ipairs(shownList) do
-        if button.furyTile then PaintTile(button) elseif button.furyGroup then PaintGroup(button)
-        elseif button.furyStealth then PaintStealth(button) end
-    end
-    PaintWords()
+    -- counts, without laying out again (in steps, see PaintInSteps)
+    PaintInSteps()
     HideFlyout()
     PaintHome(shownList[1])
 end
@@ -942,7 +1029,8 @@ local function Build()
     -- 1.0.11: the numbers are brought up to date the moment the strip comes back into view
     fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then
-            if CC.saved.shown then CountAll() end
+            -- 2026.12.23.03: in steps, not all in this frame (see StartPass)
+            if CC.saved.shown and not stepping then StartPass() end
             CC.SyncCounting(true)
         elseif newState == SCENE_FRAGMENT_HIDDEN then
             CC.SyncCounting(false)   -- 1.0.23: no timer while the strip is out of sight

@@ -88,12 +88,18 @@ local function AddTo(zones, link, qty, where, altName)
     else z.alts[altName] = (z.alts[altName] or 0) + qty end
 end
 
+-- 2026.12.23.07 (full review C5): the backpack slots that held a survey report or a treasure map
+-- at the last read, so a change to any other slot needs no new read (see OnBagChanged).
+local mapSlots = {}
+
 local function ReadBag()
     bagCounts = {}
+    mapSlots = {}
     local list = {}
     for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
         local link = GetItemLink(BAG_BACKPACK, slot)
         if link ~= "" and Kind(link) then
+            mapSlots[slot] = true
             local _, qty = GetItemInfo(BAG_BACKPACK, slot)
             list[#list + 1] = { link = link, qty = qty }
             if Kind(link) == "survey" then bagCounts[link] = (bagCounts[link] or 0) + qty end
@@ -421,7 +427,13 @@ local function InTheWorld()
     return HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()
 end
 
-local function OnBagChanged()
+local function OnBagChanged(_, _, slot)
+    -- 2026.12.23.07 (full review C5: the whole backpack was read again for every looted, crafted,
+    -- sold or mailed item). Only a slot that held a report or map, or holds one now, matters.
+    if slot and not mapSlots[slot] then
+        local link = GetItemLink(BAG_BACKPACK, slot)
+        if link == "" or not Kind(link) then return end
+    end
     local before = bagCounts
     local zones = Zones()   -- reads the bag again (bagCounts)
     if InTheWorld() then
@@ -465,7 +477,9 @@ local function Listen(on)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, OnArrive)
         if not reticleHooked then
             reticleHooked = true
-            ZO_PostHook(RETICLE, "TryHandlingInteraction", OnReticle)
+            -- 2026.12.23.07 (full review C5): the game's own hook. ZO_PostHook wrapped the reticle's
+            -- call and made a new table every frame for the rest of the session.
+            SecurePostHook(RETICLE, "TryHandlingInteraction", OnReticle)
         end
     else
         for _, event in ipairs({ EVENT_INVENTORY_SINGLE_SLOT_UPDATE, EVENT_CLIENT_INTERACT_RESULT, EVENT_LOOT_RECEIVED,

@@ -9,7 +9,14 @@
 --                               (the game's SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY), nil where the game handed none.
 --                               stack is the count in the bag slot the tooltip is of, where that slot is known
 --                               (below); nil else. Returns what takes the feature's lines away. fn answers from
---                               what is held ready: it runs inside the frame that draws the tooltip
+--                               what is held ready: it runs inside the frame that draws the tooltip. Where better
+--                               ones are on their way it returns true, and asks Renew once it has them
+--   Tooltips.Awaited()          the link of the item whose tooltip, in sight, has lines that wait (fn returned true); nil
+--                               with none: another item's was laid since, it was cleared, or it is out of sight
+--   Tooltips.Renew(fn) -> true or false   the lines that waited are laid anew in that tooltip where they stand, as
+--                               fn(itemLink, add, name, stack) gives them, by the rule of Lines; once a tooltip. The
+--                               game lays nothing again (RENEWING, below). False where nothing waited in sight, or
+--                               the lines are those that stand: then nothing is touched
 --   Tooltips.Selected(label, kind, fn)   a screen that lays its entry's tooltip in the tooltip of type kind
 --                               (GAMEPAD_LEFT_TOOLTIP): fn() -> bag, slot of the entry that tooltip is of while the
 --                               screen is on show, nothing else. Its word on its own tooltip outranks the game's
@@ -91,6 +98,16 @@
 -- found: logged once a UI load, "ui U23") the lines still price the slot and say which stack (features/tooltip).
 -- The features are handed the name the title shows.
 --
+-- RENEWING. A layout of the game's costs the pool about 0.16 MB, throws the scroll and asks for a tooltip that a
+-- screen of the game's laid, which only that screen can lay again. So the section the lines stand in is emptied and
+-- filled again (its own Reset and AddLine, the labels back from their pool), all in one frame. The game places what it
+-- lays by a distance from the tooltip's top (control.offsetY, zo_tooltip.lua:716-729), so where the section grew or
+-- shrank by a line the parts under it move by as much, and the tooltip's height with them (its scroll follows the
+-- height by itself: resizeToFitDescendents, zo_scrolltooltip_gamepad.xml:9). The screen narration's rows are the
+-- section's own table, which Reset replaces (:575), so the tooltip's row is handed the new one. The section is ours
+-- only while the tooltip's pool counts it as in use: hidden with its scene a tooltip is emptied with no clear
+-- (:1224-1232).
+--
 -- How the item in sight is known: the same hook keeps the link by tooltip, a second one on ZO_Tooltip:ClearLines
 -- (the game clears a tooltip before every layout and as it takes it off) forgets it, and Held asks the game's
 -- tooltips which of them has its fragment showing. One text a tooltip is all that is held.
@@ -116,6 +133,10 @@ local heldBy = setmetatable({}, { __mode = "k" })   -- a tooltip -> the item lin
 local hearers = {}              -- { label, fn }
 local lastLaid = nil            -- what the add-on's card last laid is of (an item's link, words' title): laid again
                                 -- of the same, it keeps its scroll
+-- The tooltip whose lines wait (Renew): it, the section they stand in, what it was laid for, every line of the section
+-- (text, whether a divider is above it), and which of them the feature's are: `from` to `to`. tooltip nil: none.
+local waits = { tooltip = nil, section = nil, label = nil, link = nil, name = nil, stack = nil, from = 0, to = 0,
+  n = 0, texts = {}, divided = {} }
 local slotTip, slotBag, slotIndex = nil, nil, nil   -- the tooltip whose top section the game named a slot to, and it
 local selections = {}           -- { label, kind, fn } in the order registered (Selected)
 
@@ -128,6 +149,9 @@ end
 local function OnClear(tooltip)
   if slotTip == tooltip then
     slotTip = nil
+  end
+  if waits.tooltip == tooltip then
+    waits.tooltip, waits.section = nil, nil
   end
   if heldBy[tooltip] then
     heldBy[tooltip] = nil
@@ -257,6 +281,25 @@ local function Retitle(tooltip, itemLink, name, stack)
   return renamed
 end
 
+-- The lines gathered (1 to count) into the section.
+local function Fill(tooltip, section)
+  local style, texture = tooltip:GetStyle("bodyDescription"), Divider()
+  for i = 1, count do
+    if divided[i] then
+      section:AddTexture(texture, tooltip:GetStyle("dividerLine"))
+    end
+    section:AddLine(lines[i], style)
+  end
+end
+
+-- What waits takes a copy of the lines gathered: the section's, all of them.
+local function Copy()
+  for i = 1, count > waits.n and count or waits.n do
+    waits.texts[i], waits.divided[i] = i <= count and lines[i] or nil, i <= count and divided[i] or nil
+  end
+  waits.n = count
+end
+
 local function OnItemTitle(tooltip, itemLink, name)
   heldBy[tooltip] = itemLink
   Tell()
@@ -265,25 +308,27 @@ local function OnItemTitle(tooltip, itemLink, name)
   if stack and stack ~= Count(name) then
     name = Retitle(tooltip, itemLink, name, stack) or name
   end
+  local from, to, label = 0, 0, nil
   for i = 1, #features do
     local before = count
-    if not Guard.Call(features[i].label, features[i].fn, itemLink, Add, name, stack) then
+    local ran, isWaiting = Guard.Call(features[i].label, features[i].fn, itemLink, Add, name, stack)
+    if not ran then
       count = before
+    elseif isWaiting == true and count > before then
+      from, to, label = before + 1, count, features[i].label
     end
   end
   if count == 0 then
     return
   end
-  local style, texture = tooltip:GetStyle("bodyDescription"), Divider()
   local section = tooltip:AcquireSection(tooltip:GetStyle("bodySection"))
-  for i = 1, count do
-    if divided[i] then
-      section:AddTexture(texture, tooltip:GetStyle("dividerLine"))
-    end
-    section:AddLine(lines[i], style)
-    lines[i] = nil
-  end
+  Fill(tooltip, section)
   tooltip:AddSection(section)
+  if label then
+    waits.tooltip, waits.section, waits.label, waits.from, waits.to = tooltip, section, label, from, to
+    waits.link, waits.name, waits.stack = itemLink, name, stack
+    Copy()
+  end
 end
 
 function Tooltips.Lines(label, fn)
@@ -302,17 +347,101 @@ function Tooltips.Selected(label, kind, fn)
   selections[#selections + 1] = { label = "a screen's entry, " .. label, kind = kind, fn = fn }
 end
 
-function Tooltips.Held()
+-- The first of the game's tooltips in sight that holds an item (`only`: that one, where it is); nil with none.
+local function InSight(only)
   for i = 1, #TYPES do
     local kind = rawget(_G, TYPES[i])
     local container = kind and GAMEPAD_TOOLTIPS:GetTooltipContainer(kind)
     local tooltip = container and container.tip and container.tip.tooltip
-    local link = tooltip and heldBy[tooltip]
-    if link and GAMEPAD_TOOLTIPS:GetTooltipFragment(kind):IsShowing() then
-      return link
+    if tooltip and heldBy[tooltip] and (not only or tooltip == only)
+        and GAMEPAD_TOOLTIPS:GetTooltipFragment(kind):IsShowing() then
+      return tooltip
     end
   end
   return nil
+end
+
+function Tooltips.Held()
+  local tooltip = InSight(nil)
+  return tooltip and heldBy[tooltip]
+end
+
+function Tooltips.Awaited()
+  return waits.tooltip and InSight(waits.tooltip) and waits.link or nil
+end
+
+-- Whether the section is still one of the tooltip's own.
+local function Stands(tooltip, section)
+  for _, each in pairs(tooltip.sectionPool:GetActiveObjects()) do
+    if each == section then
+      return true
+    end
+  end
+  return false
+end
+
+-- The parts laid under the section moved down by `by`, and the tooltip grown by as much.
+local function Shift(tooltip, section, by)
+  local root, contents = tooltip.layoutRootAnchor, tooltip.contentsControl
+  for i = 1, contents:GetNumChildren() do
+    local part = contents:GetChild(i)
+    if part ~= section and part.offsetY and part.offsetY > section.offsetY then
+      part.offsetY = part.offsetY + by
+      part:ClearAnchors()
+      part:SetAnchor(root, nil, root, part.offsetX, part.offsetY)
+    end
+  end
+  tooltip.primaryCursor = tooltip.primaryCursor + by
+  tooltip:AddToPrimaryDimension(by)
+end
+
+-- The section filled anew with the lines gathered, in its place (RENEWING, above).
+local function Refill(tooltip, section)
+  local high, narrated = section:GetPrimaryDimension(), section:GetNarrationText()
+  section:Reset()
+  Fill(tooltip, section)
+  local by = section:GetPrimaryDimension() - high
+  if by ~= 0 then
+    Shift(tooltip, section, by)
+  end
+  local rows = tooltip.narrationText
+  for r = 1, #rows do
+    for c = 1, #rows[r] do
+      rows[r][c] = rows[r][c] == narrated and section:GetNarrationText() or rows[r][c]
+    end
+  end
+end
+
+-- The waiting feature's lines gathered anew among the section's others. False where fn threw, or they are those that stand.
+local function Gather(fn)
+  count = 0
+  for i = 1, waits.from - 1 do
+    Add(waits.texts[i], waits.divided[i])
+  end
+  if not Guard.Call(waits.label, fn, waits.link, Add, waits.name, waits.stack) then
+    return false
+  end
+  for i = waits.to + 1, waits.n do
+    Add(waits.texts[i], waits.divided[i])
+  end
+  local same = count == waits.n
+  for i = 1, same and count or 0 do
+    same = same and lines[i] == waits.texts[i]
+  end
+  return not same
+end
+
+function Tooltips.Renew(fn)
+  local tooltip, section = waits.tooltip, waits.section
+  if not Tooltips.Awaited() then
+    return false
+  end
+  waits.tooltip, waits.section = nil, nil
+  if not Stands(tooltip, section) or not Gather(fn) then
+    return false
+  end
+  Refill(tooltip, section)
+  return true
 end
 
 function Tooltips.Hear(label, fn)

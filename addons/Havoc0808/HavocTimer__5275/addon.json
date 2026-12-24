@@ -18,7 +18,7 @@
     "HavocTimer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5275/",
-  "fingerprint": "9d64b21c041d112bacb56c1204ad740f370265f2dc6888e9a7d5130bcccf9d47",
+  "fingerprint": "b2b9678bf6a0119524fcabf74f1b930b07f41a6841e8807cd46be96f6e7f8720",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19681.png",
     "https://cdn-eso.mmoui.com/preview/pvw19682.png"
@@ -29,11 +29,11 @@
   "source_id": "5275",
   "source_url": "https://www.esoui.com/downloads/info5275-HavocTimer.html",
   "stats": {
-    "downloads": 0,
+    "downloads": 16,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 14
   },
   "title": "HavocTimer",
-  "updated_at": 1797937245000,
-  "version": "1.0.1"
+  "updated_at": 1798027440000,
+  "version": "1.0.3"
 }

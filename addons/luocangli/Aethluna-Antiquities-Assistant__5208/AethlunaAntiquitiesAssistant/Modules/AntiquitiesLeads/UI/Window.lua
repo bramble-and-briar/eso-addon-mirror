@@ -63,9 +63,299 @@ local S = {
 
     -- 列宽缓存（供 SetupRow 用，避免每行重算）
     colWidths = nil,
+
+    -- 行悬浮提示临时限制最大宽度前，InformationTooltip 原来的 maxX
+    tooltipMaxX = nil,
 }
 
 local function L(tag) return Utils.GetString(tag) end
+
+------------------------------------------------------------
+-- 行悬浮提示：线索来源 + 背景高亮
+------------------------------------------------------------
+
+local ROW_HOVER_COLOR = { 0.25, 0.45, 0.75, 0.35 }
+local SOURCE_HIGHLIGHT_COLOR = "3A92FF"
+
+local function GetAntiquityInfoById(id)
+    if type(id) ~= "number" then return nil end
+
+    local name, quality
+    if type(GetAntiquityName) == "function" then
+        name = GetAntiquityName(id)
+    end
+    if type(GetAntiquityQuality) == "function" then
+        quality = GetAntiquityQuality(id)
+    end
+
+    if S.allRecords and ((type(name) ~= "string" or name == "") or quality == nil) then
+        for _, rec in ipairs(S.allRecords) do
+            if rec.id == id then
+                if type(name) ~= "string" or name == "" then
+                    name = rec.name
+                end
+                if quality == nil then
+                    quality = rec.quality
+                end
+                break
+            end
+        end
+    end
+
+    if type(name) ~= "string" or name == "" then
+        return nil
+    end
+    return name, quality
+end
+
+--- 用指定颜色代码给线索来源文本染色。
+local function ColorSourceText(text, colorHex)
+    if type(text) ~= "string" or text == "" then
+        return ""
+    end
+    if type(colorHex) ~= "string" or colorHex == "" then
+        return text
+    end
+    return string.format("|c%s%s|r", colorHex, text)
+end
+
+--- 线索来源重点染色（区域、Boss 等统一使用区域蓝色）。
+local function ColorSourceHighlight(text)
+    return ColorSourceText(text, SOURCE_HIGHLIGHT_COLOR)
+end
+
+--- 解析线索来源里的区域占位符：
+---   {z}      当前古物所在的挖掘区域
+---   {z1578}  指定 zoneId 的区域
+local function ResolveSourceZoneTokens(text, currentZone)
+    if type(text) ~= "string" then return text end
+
+    return (text:gsub("{z(%d*)}", function(idText)
+        local zoneName
+        if idText == "" then
+            zoneName = currentZone
+        else
+            local zoneId = tonumber(idText)
+            if zoneId and type(GetZoneNameById) == "function" then
+                zoneName = GetZoneNameById(zoneId)
+            end
+        end
+        if type(zoneName) ~= "string" or zoneName == "" then
+            zoneName = L("LEADS_ZONE_UNKNOWN")
+        end
+        return ColorSourceHighlight(zoneName)
+    end))
+end
+
+--- 解析线索来源里的重点染色标记：
+---   {h}需要染色的文字{/h}
+local function ResolveSourceHighlightTokens(text)
+    if type(text) ~= "string" then return text end
+    return (text:gsub("{h}(.-){/h}", function(inner)
+        return ColorSourceHighlight(inner)
+    end))
+end
+
+local function GetResolvedSourceText(data)
+    local id = data.id
+    local zone = data.zoneName
+    if type(zone) ~= "string" or zone == "" then
+        zone = L("LEADS_ZONE_UNKNOWN")
+    end
+    local coloredZone = ColorSourceHighlight(zone)
+
+    -- 基础古物：区域基础古物
+    -- 基础古物 ID+1 / ID+2：区域挖掘 (ID-1 的古物名) 古物奖励
+    if type(id) == "number" and M.state and M.state.IsBasic then
+        if M.state.IsBasic(id) then
+            return ResolveSourceHighlightTokens(
+                string.format(L("LEADS_SOURCE_BASIC"), coloredZone))
+        end
+
+        if M.state.IsBasic(id - 1) or M.state.IsBasic(id - 2) then
+            local prevName, prevQuality = GetAntiquityInfoById(id - 1)
+            prevName = prevName or tostring(id - 1)
+            if prevQuality ~= nil and M.quality and type(M.quality.GetHex) == "function" then
+                local hex = M.quality.GetHex(prevQuality)
+                if type(hex) == "string" and hex ~= "" then
+                    prevName = ColorSourceText(prevName, hex)
+                end
+            end
+            return ResolveSourceHighlightTokens(
+                string.format(L("LEADS_SOURCE_BASIC_REWARD"), coloredZone, prevName))
+        end
+    end
+
+    local source = M.sources and M.sources.Get and M.sources.Get(id)
+    if not source then
+        return L("LEADS_SOURCE_UNKNOWN")
+    end
+    source = ResolveSourceZoneTokens(source, zone)
+    return ResolveSourceHighlightTokens(source)
+end
+
+function Window.GetSourceTooltipText(data)
+    return string.format(L("LEADS_TOOLTIP_SOURCE"), GetResolvedSourceText(data))
+end
+
+--- 去掉聊天输入不支持的染色标记。
+local function StripChatMarkup(text)
+    if type(text) ~= "string" then return "" end
+    text = text:gsub("|c%x%x%x%x%x%x", "")
+    text = text:gsub("|r", "")
+    return text
+end
+
+--- 把来源里的染色片段转换为聊天可读的强调符号。
+--- 中文用「」，英文用双引号；同时去掉来源中旧式引号，避免双重包裹。
+local function ResolveChatSource(data)
+    local text = GetResolvedSourceText(data)
+    if type(text) ~= "string" then return "" end
+
+    text = text:gsub("“(|c%x%x%x%x%x%x[^|]-|r)”", "%1")
+    text = text:gsub("‘(|c%x%x%x%x%x%x[^|]-|r)’", "%1")
+    text = text:gsub("'(|c%x%x%x%x%x%x[^|]-|r)'", "%1")
+    text = text:gsub('"(|c%x%x%x%x%x%x[^|]-|r)"', "%1")
+
+    local open = L("LEADS_CHAT_HIGHLIGHT_OPEN")
+    local close = L("LEADS_CHAT_HIGHLIGHT_CLOSE")
+    -- 英文所有格：把 's 纳入引号内，避免出现 "High King"'s 这种写法。
+    text = text:gsub("|c%x%x%x%x%x%x([^|]-)|r('s)", function(inner, suffix)
+        return open .. inner .. suffix .. close
+    end)
+    text = text:gsub("|c%x%x%x%x%x%x([^|]-)|r", function(inner)
+        return open .. inner .. close
+    end)
+    text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+    return text
+end
+
+--- 取出古物名称；聊天发送时名称不加标签。
+function Window.GetChatName(data)
+    if type(data) ~= "table" then return nil end
+
+    local name = data.name
+    if type(name) ~= "string" or name == "" then
+        name = GetAntiquityInfoById(data.id)
+    end
+    name = StripChatMarkup(name or "")
+    if name == "" then return nil end
+    return name
+end
+
+--- 生成第二个选项的完整聊天文本：
+--- 古物名称：<名称>，线索来源：<来源>。
+function Window.GetChatText(data)
+    local name = Window.GetChatName(data)
+    if not name then return nil end
+
+    local source = ResolveChatSource(data)
+    if source == "" then
+        source = StripChatMarkup(L("LEADS_SOURCE_UNKNOWN"))
+    end
+    return string.format(L("LEADS_CHAT_FORMAT"), name, source)
+end
+
+local function SendChatText(text)
+    if type(text) ~= "string" or text == "" then return end
+    if type(StartChatInput) ~= "function" then return end
+
+    local editControl = CHAT_SYSTEM
+        and CHAT_SYSTEM.textEntry
+        and CHAT_SYSTEM.textEntry.editControl
+    if editControl and editControl:HasFocus() then
+        editControl:Clear()
+    end
+
+    if type(IsProtectedFunction) == "function"
+        and IsProtectedFunction("StartChatInput") then
+        if type(CallSecureProtected) == "function" then
+            CallSecureProtected("StartChatInput", text)
+        else
+            StartChatInput(text)
+        end
+    else
+        StartChatInput(text)
+    end
+end
+
+--- 关闭右键菜单（如果当前有打开）。
+local function CloseChatMenu()
+    if type(ClearMenu) == "function" then
+        ClearMenu()
+    end
+    if ZO_Menu and type(ZO_Menu.SetHidden) == "function" then
+        ZO_Menu:SetHidden(true)
+    end
+end
+
+--- 选项一：只把古物名称放入聊天输入框。
+function Window.SendNameToChat(data)
+    SendChatText(Window.GetChatName(data))
+end
+
+--- 选项二：把古物名称和线索来源一起放入聊天输入框。
+function Window.SendNameAndSourceToChat(data)
+    SendChatText(Window.GetChatText(data))
+end
+
+local function OnRowMouseEnter(control)
+    local bg = control:GetNamedChild("BG")
+    if bg then bg:SetColor(unpack(ROW_HOVER_COLOR)) end
+
+    local data = control.leadData
+    if not data then return end
+
+    InitializeTooltip(InformationTooltip, control, BOTTOMLEFT, 0, -2, TOPLEFT)
+    local minX, minY, maxX, maxY = InformationTooltip:GetDimensionConstraints()
+    if S.tooltipMaxX == nil then S.tooltipMaxX = maxX end
+    InformationTooltip:SetDimensionConstraints(minX, minY, 520, maxY)
+    SetTooltipText(InformationTooltip, Window.GetSourceTooltipText(data))
+end
+
+local function OnRowMouseExit(control)
+    local bg = control:GetNamedChild("BG")
+    if bg then bg:SetColor(0, 0, 0, 0) end
+
+    if S.tooltipMaxX ~= nil then
+        local minX, minY, maxX, maxY = InformationTooltip:GetDimensionConstraints()
+        InformationTooltip:SetDimensionConstraints(minX, minY, S.tooltipMaxX, maxY)
+        S.tooltipMaxX = nil
+    end
+    ClearTooltip(InformationTooltip)
+end
+
+--- 右键线索行：弹出“发送到聊天栏”菜单。
+local function OnRowMouseUp(control, button, upInside)
+    if button ~= MOUSE_BUTTON_INDEX_RIGHT then return end
+    if upInside == false then return end
+
+    local data = control.leadData
+    if not data then return end
+
+    -- 延迟弹出，避免同一次右键抬起立即关闭菜单。
+    zo_callLater(function()
+        -- 延迟期间窗口可能已经关闭，此时不再弹出菜单。
+        if not Window.IsShown() then return end
+
+        if type(ClearMenu) ~= "function"
+            or type(AddMenuItem) ~= "function"
+            or type(ShowMenu) ~= "function" then
+            return
+        end
+
+        ClearMenu()
+        AddMenuItem(L("LEADS_CHAT_MENU_SEND_NAME"), function()
+            Window.SendNameToChat(data)
+        end)
+        AddMenuItem(L("LEADS_CHAT_MENU_SEND_FULL"), function()
+            Window.SendNameAndSourceToChat(data)
+        end)
+        -- 第二个参数 1：左键点击菜单外部一次就关闭。
+        -- 原生 ShowMenu 默认值为 2，需要点击外部两次才会关闭。
+        ShowMenu(control, 1)
+    end, 50)
+end
 
 ------------------------------------------------------------
 -- 品质档位
@@ -179,12 +469,14 @@ local function GetSummary(dim)
     elseif dim == "state" then
         if f.stateAll then return L("LEADS_FILTER_ALL_STATE") end
 
-        -- 状态下拉顺序：待挖掘 → 待占卜 → 已挖过 → 未挖过
+        -- 状态下拉顺序：待挖掘 → 待占卜 → 基础古物 → 已挖·套装未齐 → 已挖过 → 未挖过
         local order = {
-            M.state.PENDING_DIG,
+            M.state.PENDING_EXCAVATION,
             M.state.PENDING_SCRY,
-            M.state.DUG,
-            M.state.NEVER_DUG,
+            M.state.BASIC,
+            M.state.EXCAVATED_SET_PENDING,
+            M.state.EXCAVATED,
+            M.state.NEVER_EXCAVATED,
         }
 
         local names = {}
@@ -294,15 +586,13 @@ local function BuildOptionData(dim)
         }
 
         -- 筛选下拉里列出的状态
-        --
-        -- BASIC（基础古物）不在此列出：
-        --   这一档的判定依赖套装进度等额外信息，
-        --   当前版本按通用规则归入其他状态。
         for _, st in ipairs({
-            M.state.PENDING_DIG,
+            M.state.PENDING_EXCAVATION,
             M.state.PENDING_SCRY,
-            M.state.DUG,
-            M.state.NEVER_DUG,
+            M.state.BASIC,
+            M.state.EXCAVATED_SET_PENDING,
+            M.state.EXCAVATED,
+            M.state.NEVER_EXCAVATED,
         }) do
             local info = M.state.GetDisplay(st)
             opts[#opts + 1] = {
@@ -502,6 +792,34 @@ function LeadsList:Setup()
             return (a.name or "") < (b.name or "")
         end
 
+        -- 显示古物 ID 时，名称列实际显示的是 "(ID) 名称"，
+        -- 按名称排序也改成按 ID 的数字大小排，避免 10、101、11 这种字符串顺序。
+        if self.currentSortKey == "name" and M.settings and M.settings.leadsShowId then
+            local idA = tonumber(a.id) or 0
+            local idB = tonumber(b.id) or 0
+            if idA ~= idB then
+                if self.currentSortOrder == ZO_SORT_ORDER_DOWN then
+                    return idA > idB
+                end
+                return idA < idB
+            end
+            return (a.name or "") < (b.name or "")
+        end
+
+        -- 显示区域 ID 时，区域列实际显示的是 "(区域ID) 区域名"，
+        -- 按区域排序也改成按区域 ID 的数字大小排。
+        if self.currentSortKey == "zone" and M.settings and M.settings.leadsShowZoneId then
+            local zoneIdA = tonumber(a.zoneId) or 0
+            local zoneIdB = tonumber(b.zoneId) or 0
+            if zoneIdA ~= zoneIdB then
+                if self.currentSortOrder == ZO_SORT_ORDER_DOWN then
+                    return zoneIdA > zoneIdB
+                end
+                return zoneIdA < zoneIdB
+            end
+            return (a.zoneName or "") < (b.zoneName or "")
+        end
+
         return ZO_TableOrderingFunction(
             a, b,
             self.currentSortKey,
@@ -537,7 +855,7 @@ function LeadsList:FilterScrollList()
     -- 拿不到有效值，「待挖掘」判不出来，列表里会显示成「未挖过」。
     if S.warnLabel then
         local full = true
-        local det = Addon.Modules.AntiquitiesMap and Addon.Modules.AntiquitiesMap.digDetection
+        local det = Addon.Modules.AntiquitiesMap and Addon.Modules.AntiquitiesMap.excavationDetection
 
         if det and det.IsAntiquitySkillUnlocked then
             local v = det.IsAntiquitySkillUnlocked()
@@ -566,6 +884,12 @@ end
 
 --- 行控件内容填充。
 function LeadsList:SetupRow(control, data)
+    control.leadData = data
+    control:SetMouseEnabled(true)
+    control:SetHandler("OnMouseEnter", OnRowMouseEnter)
+    control:SetHandler("OnMouseExit", OnRowMouseExit)
+    control:SetHandler("OnMouseUp", OnRowMouseUp)
+
     local nameLbl  = control:GetNamedChild("Name")
     local stateLbl = control:GetNamedChild("State")
     local setLbl   = control:GetNamedChild("SetType")
@@ -591,13 +915,22 @@ function LeadsList:SetupRow(control, data)
 
     -- 名称：用品质色着色（保留品质信息在视觉上的表达）
     local qhex = M.quality.GetHex(data.quality) or "FFFFFF"
-    if nameLbl then nameLbl:SetText(string.format("|c%s%s|r", qhex, data.name)) end
+    local displayName = data.name
+    if M.settings and M.settings.leadsShowId and data.id ~= nil then
+        displayName = string.format("(%s) %s", tostring(data.id), data.name)
+    end
+    if nameLbl then nameLbl:SetText(string.format("|c%s%s|r", qhex, displayName)) end
 
     if stateLbl then
         -- 状态：只显示文字 + 颜色，不带图标字符
         local info = data.stateInfo
+        local stateText = L(info.nameKey)
+        if M.settings and M.settings.leadsShowExcavationCount then
+            stateText = string.format(L("LEADS_STATE_EXCAVATION_COUNT"),
+                stateText, tonumber(data.recovered) or 0)
+        end
         stateLbl:SetText(string.format("|c%s%s|r",
-            info.color, L(info.nameKey)))
+            info.color, stateText))
     end
 
     if setLbl then
@@ -609,7 +942,13 @@ function LeadsList:SetupRow(control, data)
         end
     end
 
-    if zoneLbl then zoneLbl:SetText(data.zoneName or "?") end
+    if zoneLbl then
+        local zoneText = data.zoneName or "?"
+        if M.settings and M.settings.leadsShowZoneId and data.zoneId ~= nil then
+            zoneText = string.format("(%s) %s", tostring(data.zoneId), zoneText)
+        end
+        zoneLbl:SetText(zoneText)
+    end
 
     if timeLbl then
         if data.remaining then
@@ -962,6 +1301,12 @@ function Window.RestoreFilterState()
         for _, zid in ipairs(saved.zones) do f.zones[zid] = true end
     end
 
+    -- 兼容旧版本保存下来的非法状态：既不是全部、也不是当前、
+    -- 又没有具体区域选择时，回退到全部区域。
+    if not f.zoneAll and not f.zoneCurrent and next(f.zones) == nil then
+        f.zoneAll = true
+    end
+
     if type(saved.qualityAll) == "boolean" then f.qualityAll = saved.qualityAll end
     if type(saved.qualities) == "table" then
         f.qualities = {}
@@ -1014,7 +1359,7 @@ end
 local function RegisterTopLevelOnce()
     if S.topLevelRegistered then return end
     if not S.win then return end
-    -- SCENE_MANAGER:RegisterTopLevel 是 ESO 内置方法（displayleads 等插件直接用）
+    -- SCENE_MANAGER:RegisterTopLevel 是 ESO 内置方法
 
     -- 第二个参数 false = 不锁定 UI 模式（不隐藏其他 UI 元素）
     SCENE_MANAGER:RegisterTopLevel(S.win, false)
@@ -1044,6 +1389,11 @@ function Window.Create()
 
     S.win = win
     Window.control = win
+
+    -- 窗口被 ESC / 命令 / 场景管理器隐藏时，一并关闭右键菜单。
+    win:SetHandler("OnHide", function()
+        CloseChatMenu()
+    end)
 
     -- 窗口行为
     win:SetMovable(true)
@@ -1104,6 +1454,19 @@ win:SetDimensionConstraints(760, 420, 1600, 1100)
                 if icon then
                     icon:SetTexture("/esoui/art/help/help_tabicon_feedback_up.dds")
                 end
+                ClearTooltip(InformationTooltip)
+            end)
+        end
+
+        -- 设置按钮：点击后关闭线索窗口，打开本插件的 LAM 设置面板
+        local settingsBtn = titleBar:GetNamedChild("Settings")
+        if settingsBtn then
+            settingsBtn:SetHandler("OnMouseEnter", function(control)
+                InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -8, TOP)
+                SetTooltipText(InformationTooltip, L("LEADS_SETTINGS_TOOLTIP"))
+            end)
+
+            settingsBtn:SetHandler("OnMouseExit", function()
                 ClearTooltip(InformationTooltip)
             end)
         end
@@ -1270,8 +1633,7 @@ end
 --- 关掉游戏的设置界面（如果开着）。
 ---
 --- 为什么不是只 Hide("settings")：
----   LAM 的设置面板挂在 gameMenuInGame 场景里
----   （见 LibAddonMenu 源码 panelData.callback 里 sm:AddFragment(...)），
+---   LAM 的设置面板挂在 gameMenuInGame 场景里，
 ---   只隐藏 "settings" 场景关不掉插件设置页，
 ---   结果就是线索窗口和设置面板叠在一起。
 ---
@@ -1295,6 +1657,7 @@ function Window.CloseSettingsPanel()
 end
 
 function Window.Hide()
+    CloseChatMenu()
     if S.win then
         -- 走场景管理器，才能和 Scene 的显示状态保持一致
         HideViaScene()
@@ -1437,6 +1800,20 @@ function AAA_LeadsUI.Close()
     Window.Hide()
 end
 
+--- 标题栏设置按钮：关闭线索窗口并打开本插件的 LAM 设置面板。
+function AAA_LeadsUI.OpenSettings()
+    Window.Hide()
+
+    if Addon.Core.options and Addon.Core.options.Open then
+        Addon.Core.options.Open()
+    elseif LibAddonMenu2 and LibAddonMenu2.OpenToPanel
+       and Addon.Core.options and Addon.Core.options.panel then
+        LibAddonMenu2:OpenToPanel(Addon.Core.options.panel)
+    else
+        SCENE_MANAGER:Show("settings")
+    end
+end
+
 --- 取排序表头的本地化文字。
 ---
 --- 供 XML 的 OnInitialized 调用：
@@ -1510,4 +1887,3 @@ end
 function AAA_LeadsUI.HeaderText(ctrlName)
     return Window.GetHeaderText(ctrlName)
 end
-

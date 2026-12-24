@@ -84,23 +84,27 @@ function A.InitSettings()
           setFunc = function(v) A.Storage().keepShared = v end,
           default = false, disabled = function() return not A.StorageOn() or A.Storage().putBack == false end,
           tooltip = GetString(SI_FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF) },
+        -- 2026.12.22.03: the side windows are LibFury's now (shared with Fury's Quality of Life), so
+        -- these switches are the same ones Quality of Life shows
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_BANK),
-          getFunc = function() return A.Storage().side ~= false end,
-          setFunc = function(v)
-              A.Storage().side = v
-              if v then A.ShowBankSide() else A.HideBankSide("bank") end
-          end,
-          default = true, disabled = function() return not A.StorageOn() end,
-          tooltip = GetString(SI_FURYSARMORY_A_SMALL_FURY_S_ARMORY_TOOLSET) },
+          getFunc = function() return LibFury.Gear.Opts().side == true end,
+          setFunc = function(v) LibFury.Gear.SetOpt("side", v) end,
+          default = true, disabled = function() return not A.IsOn() end,
+          tooltip = GetString(SI_LIBFURY_GEAR_OPT_SIDE_TIP) },
         -- 2026.12.15.50/.51: the same window next to the inventory, off until you turn it on; works without Gear storage
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY),
-          getFunc = function() return A.SV().sideBag == true end,
-          setFunc = function(v)
-              A.SV().sideBag = v
-              A.BagSideListen()
-          end,
+          getFunc = function() return LibFury.Gear.Opts().bagSide == true end,
+          setFunc = function(v) LibFury.Gear.SetOpt("bagSide", v) end,
           default = false, disabled = function() return not A.IsOn() end,
-          tooltip = GetString(SI_FURYSARMORY_THE_SAME_SMALL_WINDOW_OPENS_NEXT) },
+          tooltip = GetString(SI_LIBFURY_GEAR_OPT_BAG_TIP) },
+        -- 2026.12.22.03 (Albert's Q229): right-click a piece to add it to a gear set or carry kit
+        { type = "checkbox", name = GetString(SI_LIBFURY_GEAR_OPT_MENU),
+          getFunc = function() return LibFury.Gear.Opts().menu == true end,
+          setFunc = function(v) LibFury.Gear.SetOpt("menu", v) end,
+          default = false, disabled = function() return not A.IsOn() or not LibFury.Gear.MenuReady() end,
+          tooltip = LibFury.Gear.MenuReady() and GetString(SI_LIBFURY_GEAR_OPT_MENU_TIP)
+              or GetString(SI_LIBFURY_GEAR_OPT_MENU_TIP) .. "\n\n" .. GetString(SI_LIBFURY_GEAR_OPT_MENU_NEEDS) },
+        { type = "description", text = GetString(SI_LIBFURY_GEAR_OPT_KEYS) },
         { type = "description",
           text = GetString(SI_FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES) },
         -- 2026.12.15.59: the look with each variation, off until you turn it on

@@ -19,7 +19,10 @@
 --     purchase booked)
 --   as the add-on's screen goes from over the trader ("screen hiding") and as a scan ends ("scan ended"), where
 --     a page came or changed meanwhile: under the screen nothing of the results is in sight, and a scan's pages
---     pass at one every few seconds with a hundred items' figures each, so neither is judged while it lasts
+--     pass at one every few seconds with a hundred items' figures each, so neither is judged while it lasts. As the
+--     screen goes the page waits STAY_MS first: mostly he is leaving the trader, and "trader left" then calls it off.
+--     Judged at once, each leaving priced items of a page he never saw (console.log 137225 to 137327: +6.5 MB of the
+--     pool over four traders, the arrays of an item with thousands of facts among them)
 -- Nothing is judged where the game's trader screen is not as expected (TraderStock not attached).
 -- As the job ends "trader page judged" (deals) is told, the rows in sight are set up again by the game and marked
 -- as each passes Stock's row hook, and the results' buttons ask their names again. A row is worded there, when it
@@ -65,6 +68,7 @@ local job = nil
 local later = nil               -- what calls off the judging that waits (for a read's word, or for the screen to go)
 
 local UNREAD_MS = 1000
+local STAY_MS = 700             -- the screen gone this long and the trader still open: he looks at its results
 
 local function Clear()
   for slot = 1, slots do
@@ -206,14 +210,14 @@ Signal.On("item touched", function(item)
   end
 end)
 
-local function Due()
+local function Due(ms)
   if stale then
-    Later(0)
+    Later(ms)
   end
 end
 
-Signal.On("screen hiding", Due)
-Signal.On("scan ended", Due)
+Signal.On("screen hiding", function() Due(STAY_MS) end)
+Signal.On("scan ended", function() Due(0) end)
 
 Signal.On("trader left", function()
   NotLater()

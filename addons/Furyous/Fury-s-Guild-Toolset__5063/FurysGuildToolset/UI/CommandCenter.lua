@@ -109,13 +109,16 @@ local function OpenCases()
     local list, counts = {}, {}
     if not (bank.sv and bank.sv.enabled) then return list, counts end
     for _, case in ipairs(bank.sv.cases) do
-        if case.status == "open" and (case.severity or 0) >= 1 and GT:IsAlertGuild(case.guildId) then
+        -- 2026.12.23.02: not the ones "Mark all seen" on the Bank tab set aside (case.quiet)
+        if case.status == "open" and not case.quiet and (case.severity or 0) >= 1 and GT:IsAlertGuild(case.guildId) then
             list[#list + 1] = case
             counts[case.guildId] = (counts[case.guildId] or 0) + 1
         end
     end
     return list, counts
 end
+
+GT.BankTileChanged = function() CC:Changed("FurysGuildToolset.actionDue") end
 
 local function NewAlerts()
     local bank = Bank()

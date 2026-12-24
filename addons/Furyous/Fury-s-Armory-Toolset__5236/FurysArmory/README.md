@@ -171,6 +171,7 @@ Optional, off until you turn it on: Fury's Armory Toolset settings > Gear storag
 - **Side window at the bank**: a small Fury's Armory Toolset window opens next to your bank. Pick a gear set, group or variation there and it goes on without leaving the bank. **Store** puts a set's pieces into the bank.
 - **Side window at the inventory** (its own switch, off): the same small window next to your inventory.
 - **Full window** in the side window opens the whole Fury's Armory Toolset window right there.
+- **Take out** in the side window moves a set's or kit's pieces from the bank or chest into your bag, without wearing them. **New** makes a carry kit, a set from what you wear, or a group. Right-click a row to Edit or Delete it.
 - **Duplicate sets**: keep as many copies of a set in the bank as you like, so several characters can use the same build. Two identical rings take two copies.
 - Only the gear of the variation you left is ever put back. What doesn't fit stays where it is, and is named.
 
@@ -202,6 +203,11 @@ More about sets:
 - **Set check**: before anything moves, the outfit you would end up in is counted. A set that is short or over is named, and you choose to go on or cancel.
 - **Groups** (the Groups tab): several sets under one name, like your off tank outfit. **Wear** puts them all on at once.
 - **DPS, Heal and Tank** tags keep the list in order.
+- **Carry kits**: a set that holds any pieces, any number, in any slots, for your bag. Made for a training kit: take it out at the bank, swap pieces in on the fly when a skill line maxes, store it again. Make one with **New** in the side window, or tick **Carry kit** in the Add to a gear set pop-up. A kit is never worn as a whole.
+- **Carry only** groups: their sets may share slots. The group is taken out and stored together, never worn.
+- **Right-click** a piece in your bag, bank or chest (switch in Gear storage, needs [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html)): **Add to** the set you used last, **Add to a gear set...** (pick one or name a new one), or **Remove from** a set it is in.
+- **Gear keys 1 to 5** (Controls > Fury's Addons): give each a set, kit or group in its editor. A set or group is worn; a kit at the bank is taken out, or stored when it is in your bag.
+- **Shared with Fury's Quality of Life**: the list lives in LibFury, so Quality of Life shows the same sets, kits and groups in the same side window, without this addon.
 - Sets made before this version were moved into the shared list once per character: a set with the same slots as Armor, Jewelry or Monster became that type, the rest became Custom.
 
 ![The Groups tab](../docs/images/groups.png)

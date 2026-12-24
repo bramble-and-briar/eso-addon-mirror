@@ -493,8 +493,6 @@ CombatBar.strings =
     dbgName = GetString(CBAR_DBG_NAME),
     dbgTT = GetString(CBAR_DBG_TT),
 
-    -- disclaimer
-    disclaimer = GetString(CBAR_DISCLAIMER),
 }
 
 CombatBar.defaultAbilityConfigProfileName = "Default"

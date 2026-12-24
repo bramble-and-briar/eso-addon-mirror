@@ -130,7 +130,6 @@ local strings =
     CBAR_DBG_NAME = "Debug mode",
     CBAR_DBG_TT = "Display ability update events in the chat (|cFF0000SPAM WARNING!|r).",
 
-    CBAR_DISCLAIMER = "All credit goes to |cFFFF00@andy.s|r for his incredible work and dedication to the community.\nAt first I only made a few customization changes to better suit myself personally and added options to enable adjustments of these.\nThe tracking functions for the ability timers are inspired by the work of Solinur and Phinix, and I've learned all I know about it from reading their code (and I still have much to learn).",
 }
 
 for stringId, stringValue in pairs(strings) do

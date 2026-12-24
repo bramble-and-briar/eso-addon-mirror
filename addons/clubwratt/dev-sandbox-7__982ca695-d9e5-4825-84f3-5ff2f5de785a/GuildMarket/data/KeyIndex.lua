@@ -9,7 +9,10 @@
 --   KeyIndex.Add(K, digest, number) keeps a number under a digest
 --   KeyIndex.Seek(K, digest) -> n   how many numbers the digest has; the cursor is the index's, good for this step
 --   KeyIndex.Number(K, i)           the cursor's i-th number
---   KeyIndex.Remove(K, i)           takes the cursor's i-th number out
+--   KeyIndex.Drop(K, digest, from, to)  takes out every number of the digest from `from` to `to`; moves the cursor
+--   KeyIndex.Shared(runs, b, tally) -> true, or false past the last
+--                                   one block of an index's merged entries (`runs`: K.runs) counted into `tally`: `digests`, `numbers`, and
+--                                   `most`, the numbers under the digest that holds most. What waits for a merge is not in it
 --   KeyIndex.Flush(K)               writes what Add and Remove gathered into the saved tree
 --   K.runs                          the store underneath, for whoever runs its merges
 --   KeyIndex.DIGESTS                729,000: how many digests there are
@@ -52,8 +55,28 @@ function KeyIndex.Number(K, i)
   return Digits.Get(text, at, K.width)
 end
 
-function KeyIndex.Remove(K, i)
-  Runs.Remove(K.runs, i)
+function KeyIndex.Drop(K, digest, from, to)
+  for i = 1, KeyIndex.Seek(K, digest) do
+    local number = KeyIndex.Number(K, i)
+    if number >= from and number <= to then
+      Runs.Remove(K.runs, i)
+    end
+  end
+end
+
+function KeyIndex.Shared(runs, b, tally)
+  local text = runs.s.base[b]
+  local at = 1
+  while text and at <= #text do
+    local digest, count = Digits.Get3(text, at), Digits.Get1(text, at + Runs.KEY)
+    if digest ~= tally.digest then
+      tally.digest, tally.digests, tally.under = digest, (tally.digests or 0) + 1, 0
+    end
+    tally.numbers, tally.under = (tally.numbers or 0) + count, tally.under + count
+    tally.most = math.max(tally.most or 0, tally.under)
+    at = at + Runs.HEAD + count * runs.w
+  end
+  return text ~= nil
 end
 
 function KeyIndex.Flush(K)

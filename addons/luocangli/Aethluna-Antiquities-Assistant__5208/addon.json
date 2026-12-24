@@ -18,7 +18,7 @@
     "AethlunaAntiquitiesAssistant"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5208/",
-  "fingerprint": "bc7990135f7bf2395cad3fd742bf2134992e7c22d685a38371af2d4586325113",
+  "fingerprint": "6f9d91ab510a38cab59062a6c5a5825f169d35edc86d098983edfb6dc5c6299d",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19275.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19276.jpg",
@@ -31,11 +31,11 @@
   "source_id": "5208",
   "source_url": "https://www.esoui.com/downloads/info5208-AethlunaAntiquitiesAssistant.html",
   "stats": {
-    "downloads": 90,
+    "downloads": 107,
     "favorites": 2,
-    "monthly_downloads": 87
+    "monthly_downloads": 104
   },
   "title": "Aethluna Antiquities Assistant",
-  "updated_at": 1797579978000,
-  "version": "1.1.2"
+  "updated_at": 1798064372000,
+  "version": "1.2.0"
 }

@@ -1,0 +1,9 @@
+## SavedVariables: HavocGruppenSavedVars
+## Title: |cEFD08AHavoc Gruppen|r
+## Description: Verschiebbare Gruppen und Aktivitaeten im Havoc-Design.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocGruppen.lua

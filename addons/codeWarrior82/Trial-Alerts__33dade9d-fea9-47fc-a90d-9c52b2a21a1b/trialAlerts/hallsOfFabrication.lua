@@ -6,7 +6,7 @@ trialAlerts = trialAlerts or {}
 hallsOfFabrication.bossTracking = {}
 hallsOfFabrication.currentMode = nil
 
--- Hunter-Killer Negatrix & Positrox combined health & balance tracking
+--Hunter-Killer Negatrix & Positrox combined health & balance tracking
 hallsOfFabrication.dinoHealth = {} -- [bossName] = { value = num, max = num, percent = num }
 hallsOfFabrication.dinoLastJointPercent = nil
 hallsOfFabrication.dinoBalanceChecked = {} -- [bossName] = true once 15% balance check has fired for that boss
@@ -58,39 +58,77 @@ hallsOfFabrication.bossHealth = {
 
 --helper functions for alerts
 local function notifyKillAdds()
-    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-        trialAlerts.notifyLoud("Kill adds", 4000)
+    if trialAlerts.savedVariables.roleType == "tank" then
+        trialAlerts.notify("Off tank taunt adds", "Adds Spawning")
     end
 end
 local function notifyDestroyTerminals()
-    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-        trialAlerts.notifyLoud("Destroy terminals", 4000)
+    if trialAlerts.savedVariables.roleType == "dd" then
+        trialAlerts.notify("Destroy terminals", "Terminals")
     end
 end
 local function notifyGetToMiddle()
-    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-        trialAlerts.notifyLoud("Get to the middle", 4000)
-    end
+    trialAlerts.notify("Get to the middle", "Execute Phase")
 end
+
+--helper functions for triplets boss (Reducer, Reactor, Reclaimer)
+local function notifyTripletOvercharge(bossName)
+    trialAlerts.notify(bossName .. " almost overcharged", bossName .. " Overcharging")
+end
+local function notifyTripletEnrage(bossName)
+    trialAlerts.notify(bossName .. " almost enraged - Burn Reclaimer", bossName .. " Enrage")
+end
+local function notifyReclaimerExecute()
+    trialAlerts.notify("Execute Reclaimer", "Execute")
+end
+
+local function buildTripletThresholds(bossName, isReclaimer)
+    local executeFn = isReclaimer and notifyReclaimerExecute or function() notifyTripletEnrage(bossName) end
+    return {
+        [75] = function() notifyTripletOvercharge(bossName) end,
+        [45] = function() notifyTripletOvercharge(bossName) end,
+        [25] = function() notifyTripletOvercharge(bossName) end,
+        [16] = executeFn,
+    }
+end
+
+local reducerThresholds = buildTripletThresholds("Reducer", false)
+local reactorThresholds = buildTripletThresholds("Reactor", false)
+local reclaimerThresholds = buildTripletThresholds("Reclaimer", true)
 
 --threshold notifications
 local assemblyGeneralThresholds = {
-    [91] = notifyKillAdds,
+    [90] = notifyKillAdds,
     [88] = notifyKillAdds,
     [85] = notifyDestroyTerminals,
-    [71] = notifyKillAdds,
+    [70] = notifyKillAdds,
     [68] = notifyKillAdds,
     [65] = notifyDestroyTerminals,
-    [51] = notifyKillAdds,
+    [50] = notifyKillAdds,
     [48] = notifyKillAdds,
     [45] = notifyDestroyTerminals,
-    [31] = notifyKillAdds,
+    [30] = notifyKillAdds,
     [28] = notifyKillAdds,
     [25] = notifyGetToMiddle,
 }
 
 --threshold notifications for each boss and difficulty, local because of running once at runtime
 local healthNotifications = {
+    ["Reducer"] = {
+        normal = reducerThresholds,
+        veteran = reducerThresholds,
+        hardMode = reducerThresholds,
+    },
+    ["Reactor"] = {
+        normal = reactorThresholds,
+        veteran = reactorThresholds,
+        hardMode = reactorThresholds,
+    },
+    ["Reclaimer"] = {
+        normal = reclaimerThresholds,
+        veteran = reclaimerThresholds,
+        hardMode = reclaimerThresholds,
+    },
     ["Assembly General"] = {
         normal = assemblyGeneralThresholds,
         veteran = assemblyGeneralThresholds,

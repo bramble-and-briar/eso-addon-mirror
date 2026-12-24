@@ -1,0 +1,10 @@
+## SavedVariables: HavocHandwerkSavedVars
+## Title: |cEFD08AHavoc Handwerk|r
+## Description: Verschiebbare Handwerksstationen mit nativen ESO-Funktionen.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocHandwerk.lua
+HavocHandwerkWeitere.lua

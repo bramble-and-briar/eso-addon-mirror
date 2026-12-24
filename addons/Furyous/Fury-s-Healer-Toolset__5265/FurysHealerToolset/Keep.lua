@@ -84,6 +84,11 @@ local KIND_TITLE = {
 
 local function Update()
     local sv = SV()
+    -- 2026.12.23.02 (full review C2): a box that cannot show does no reading and no drawing.
+    if not sv.moving and not HT.WhenOk("keep") then
+        b.Show(false)
+        return
+    end
     local T = HT.Theme
     local F, sk = HT.Fight.Current()
     local rows, oh, worn

@@ -39,6 +39,7 @@ function MT:CreatePanel()
     local panel = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_MeterPanel")
     panel:SetDrawLayer(DL_BACKGROUND)
     panel:SetDrawTier(DT_LOW)
+    panel:SetDrawLevel(1)
     panel:SetMouseEnabled(false)
     panel:SetDimensions(10, 10)
     panel:SetHidden(true)
@@ -227,8 +228,33 @@ local function ValueText(key, entry)
 end
 
 function MT:Stats()
-    local info = Shared.CurrentInfo()
-    return info.dps, info.hps, info.raw
+    return Shared.CurrentInfo()
+end
+
+function MT:UsesFrames()
+    local sv = Shared.SV()
+    local frames = ME.GroupFrames
+    return sv.meterShow == true and sv.meterWhere == "frames" and frames ~= nil and frames:IsOn()
+end
+
+function MT:InFrames()
+    return self:UsesFrames() and ME.GroupFrames:IsLive()
+end
+
+local function FightShowing()
+    if Shared.SV().meterHidePvP and Shared.InPvP() then return false end
+    return (Shared.fight.active and Shared.fight.hit) or Shared.lingering
+end
+
+function MT:NumbersShowing()
+    return Shared.numbersOn
+end
+
+function MT:UpdateNumbers()
+    local on = self:InFrames() and FightShowing() == true
+    if on == Shared.numbersOn then return end
+    Shared.numbersOn = on
+    if ME.GroupFrames then ME.GroupFrames:MarkAll() end
 end
 
 function MT:ShowsGroup()
@@ -366,15 +392,17 @@ end
 -- Visibility
 --------------------------------------------------
 function MT:ShouldShow()
-    if self.preview or self.moving then return true end
+    if self.moving then return true end
+    if self.preview then return not self:UsesFrames() end
     local sv = Shared.SV()
-    if not sv.meterShow then return false end
+    if not sv.meterShow or self:InFrames() then return false end
     if not (LibUser562:IsHudShowing() or ME.placing == true) then return false end
     if sv.meterHidePvP and Shared.InPvP() and ME.placing ~= true then return false end
     return (Shared.fight.active and Shared.fight.hit) or Shared.lingering
 end
 
 function MT:UpdateVisibility()
+    self:UpdateNumbers()
     if Shared.SV().meterShow or self.preview or self.moving then self:EnsurePanel() end
     if not self.panel then return end
     local show = self:ShouldShow()
@@ -383,12 +411,20 @@ function MT:UpdateVisibility()
     self:UpdateTicking()
 end
 
+function MT:OnTick()
+    if Shared.numbersOn then
+        ME.GroupFrames:MarkDirty("player")
+    else
+        self:Render()
+    end
+end
+
 function MT:UpdateTicking()
-    local tick = not self.panel:IsHidden() and Shared.fight.active and Shared.fight.hit and not (self.preview or self.moving)
+    local tick = (Shared.numbersOn or not self.panel:IsHidden()) and Shared.fight.active and Shared.fight.hit and not (self.preview or self.moving)
     if tick == Shared.ticking then return end
     Shared.ticking = tick
     if tick then
-        EVENT_MANAGER:RegisterForUpdate(Shared.EVENT_NAME .. "Tick", Shared.TICK_MS, function() MT:Render() end)
+        EVENT_MANAGER:RegisterForUpdate(Shared.EVENT_NAME .. "Tick", Shared.TICK_MS, function() MT:OnTick() end)
     else
         EVENT_MANAGER:UnregisterForUpdate(Shared.EVENT_NAME .. "Tick")
     end
@@ -424,6 +460,7 @@ end
 
 function MT:SetPreview(value)
     self.preview = value == true
+    if ME.GroupFrames then ME.GroupFrames:SetNumbersPreview(self.preview and self:UsesFrames()) end
     self:Render()
     self:UpdateVisibility()
 end
@@ -434,6 +471,10 @@ end
 
 function MT:Refresh()
     self:UpdateListening()
+    if ME.GroupFrames then
+        ME.GroupFrames:SetNumbersPreview(self.preview and self:UsesFrames())
+        ME.GroupFrames:OnLayoutChanged()
+    end
     self:ApplyPosition()
     self:Layout()
     self:Render()

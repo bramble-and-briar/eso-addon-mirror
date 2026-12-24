@@ -18,7 +18,7 @@
     "HavocHUD"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5274/",
-  "fingerprint": "e4aea20e334bdde45079838ce7bbbf8593ea27aee36530693a5794fabddb4eb1",
+  "fingerprint": "8adf8ae87814e1bf6ae13840751bfcbd5606508d409da529ef618effc6daed9e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19679.png",
     "https://cdn-eso.mmoui.com/preview/pvw19680.png"
@@ -29,11 +29,11 @@
   "source_id": "5274",
   "source_url": "https://www.esoui.com/downloads/info5274-HavocHUD.html",
   "stats": {
-    "downloads": 0,
+    "downloads": 19,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 16
   },
   "title": "HavocHUD",
-  "updated_at": 1797936710000,
-  "version": "0.1.9"
+  "updated_at": 1798027371000,
+  "version": "0.2.1"
 }

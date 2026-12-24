@@ -152,6 +152,10 @@ end
 
 -- Bind when looted: a new item in the bag.
 local function OnSlotUpdate(_, bag, slot)   -- only new items arrive (REGISTER_FILTER_IS_NEW_ITEM, 2026.12.17.07)
+    -- 2026.12.23.06 (full review A6): a piece taken from a mail or a trade is not loot. Bound, it
+    -- can never be sold or handed on, so those are left alone (Bind when a vendor opens and the
+    -- Bind button still see them later).
+    if SCENE_MANAGER:IsShowing("mailInbox") or TRADE_WINDOW:IsTrading() then return end
     local itemId = Wanted(bag, slot)
     if not itemId then return end
     -- the same piece may already be in the bag: bind the lowest quality one

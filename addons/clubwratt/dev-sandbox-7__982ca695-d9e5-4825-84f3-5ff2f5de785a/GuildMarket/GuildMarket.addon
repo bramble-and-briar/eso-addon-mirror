@@ -1,7 +1,7 @@
 ## Title: Guild Market
 ## Author: clubwratt
-## Version: 1.0.97
-## AddOnVersion: 316
+## Version: 1.0.104
+## AddOnVersion: 323
 ## APIVersion: 101051 101052
 ## Description: Guild trader prices for gamepad: scans traders, reads your guilds' sales, prices every item.
 ## SavedVariables: GuildMarketSavedVars
@@ -25,6 +25,7 @@ base/Guard.lua
 base/Signal.lua
 base/Where.lua
 data/Digits.lua
+data/Ordered.lua
 data/Pages.lua
 data/Runs.lua
 data/KeyIndex.lua
@@ -61,14 +62,18 @@ game/Dealings.lua
 game/Tsc.lua
 game/Vars.lua
 facts/Links.lua
+facts/Narrow.lua
 facts/Saved.lua
 facts/Answers.lua
 facts/Goings.lua
 facts/Journal.lua
+facts/Ledger.lua
 facts/Listings.lua
+facts/Copies.lua
 facts/Beside.lua
 facts/Outside.lua
 facts/Own.lua
+facts/ReadKnown.lua
 facts/Sales.lua
 facts/Sellers.lua
 facts/Settings.lua
@@ -78,7 +83,6 @@ facts/Traders.lua
 facts/BuyList.lua
 facts/Items.lua
 facts/Names.lua
-facts/ReadKnown.lua
 facts/Stands.lua
 facts/Still.lua
 facts/Gone.lua
@@ -109,12 +113,14 @@ engine/rule/Price.lua
 engine/Figures.lua
 engine/IndexRecords.lua
 engine/IndexReach.lua
+engine/Later.lua
 engine/SaleRates.lua
 engine/Index.lua
 engine/Readings.lua
 engine/GuildItems.lua
 engine/GuildSales.lua
 engine/ItemReadings.lua
+engine/Selling.lua
 capture/Answers.lua
 capture/Outside.lua
 capture/Own.lua
@@ -124,7 +130,6 @@ capture/HistoryHeld.lua
 capture/HistoryHost.lua
 capture/HistoryReader.lua
 capture/HistoryWake.lua
-capture/Purchases.lua
 capture/Rule.lua
 capture/SaleMail.lua
 capture/SaveError.lua
@@ -132,9 +137,10 @@ capture/Standing.lua
 capture/Stands.lua
 capture/Start.lua
 capture/TraderPage.lua
-capture/ScanBar.lua
 capture/TakeUp.lua
+capture/ScanBar.lua
 capture/Scan.lua
+capture/Purchases.lua
 capture/Search.lua
 capture/Upkeep.lua
 ui/Alert.lua
@@ -143,6 +149,7 @@ ui/Cover.lua
 ui/FocusBox.lua
 ui/Filters.lua
 ui/Gauge.lua
+ui/Left.lua
 ui/Order.lua
 ui/Panel.lua
 ui/Actions.lua
@@ -151,6 +158,7 @@ ui/Confirm.lua
 ui/ScanPicture.lua
 ui/Bar.lua
 ui/TableSections.lua
+ui/TableShelf.lua
 ui/TableWidths.lua
 ui/TableDraw.lua
 ui/Table.lua
@@ -162,6 +170,7 @@ features/buy/Question.lua
 features/buy/Buy.lua
 features/buylist/BuyRound.lua
 features/diag/Census.lua
+features/diag/DryRun.lua
 features/diag/ListingAges.lua
 features/diag/Meter.lua
 features/diag/Hitches.lua
@@ -184,6 +193,7 @@ features/lookup/Inventory.lua
 features/lookup/Lookup.lua
 features/market/ByFigure.lua
 features/market/ByName.lua
+features/market/Heavy.lua
 features/market/Join.lua
 features/market/List.lua
 features/market/ReadOn.lua

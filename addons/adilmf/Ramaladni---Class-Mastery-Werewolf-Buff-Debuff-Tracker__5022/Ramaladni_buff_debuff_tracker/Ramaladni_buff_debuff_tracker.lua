@@ -85,7 +85,7 @@ local R = {sv=nil, entries={}, autoMastery={}, autoWerewolf={}, masteryDirty=tru
 local MAX_TARGETS_PER_EFFECT=64
 local DEBUG_MESSAGES_PER_SECOND=6
 local MAX = 12
-local DEFAULTS = {nextId=1,entries={},masteryPositions={},werewolfPositions={},foodEnabled=false,foodCache={},foodPosition={x=430,y=390},groupFrenzyPosition={x=680,y=350},window={x=240,y=120},learned={buff={},debuff={}}}
+local DEFAULTS = {nextId=1,entries={},masteryPositions={},werewolfPositions={},healerSynergies=false,allSynergies=false,synergyPosition={x=50,y=280},foodEnabled=false,foodCache={},foodPosition={x=430,y=390},groupFrenzyPosition={x=680,y=350},window={x=240,y=120},learned={buff={},debuff={}}}
 local PRESETS = {
     buff = {
         { name='Малая свирепость / Minor Savagery', id=61898 },
@@ -381,6 +381,7 @@ local function UpdateHudSceneVisibility()
   if visible then R.masteryDirty=true end
   local show=R.hudVisible and visible
   FOOD.SetVisible(show)
+  MASTERY.Synergies.SetVisible(R.hudVisible and R.hudSceneVisible)
   GROUPFRENZY.SetVisible(show)
   for _,widget in pairs(R.widgets) do
     widget.win:SetHidden(not show)
@@ -638,7 +639,19 @@ local function RebuildTrackingIndex()
     end
     end -- ordinary/mastery index; werewolf has native player+ID filters
   end
-  R.index={statusFocus=statusFocus,buff=buffAura,debuff=debuffAura,vulnerability=vulnerability,resetCount=resetCount,ownMark=ownMark,ownEffects=ownEffects,ownObservers=ownObservers,off=off,reticleEntry=reticleEntry,reticleIds=reticleIds,byId=byId,byName=byName,hasNames=(next(byName)~=nil),
+  -- Ordinary indicators use filtered events. Reconcile only on a boundary.
+  local need={buff=false,debuff=false}
+  local continuous={buff=buffAura~=nil,debuff=not not (debuffAura or statusFocus or vulnerability or ownMark or reticleEntry or next(off))}
+  for _,e in ipairs(entries) do
+    local meta=e.kind=='mastery' and MASTERY.byKey[e.masteryKey]
+    if e.kind=='buff' or e.kind=='debuff' then
+      need[e.kind]=true
+    elseif meta and not meta.classEvents then
+      local side=meta.target and 'debuff' or 'buff'
+      if meta.model~='passive_percent' and meta.model~='target_missing_health' then need[side]=true end
+    end
+  end
+  R.index={need=need,continuous=continuous,restore={buff=true,debuff=true},statusFocus=statusFocus,buff=buffAura,debuff=debuffAura,vulnerability=vulnerability,resetCount=resetCount,ownMark=ownMark,ownEffects=ownEffects,ownObservers=ownObservers,off=off,reticleEntry=reticleEntry,reticleIds=reticleIds,byId=byId,byName=byName,hasNames=(next(byName)~=nil),
            nameMemo={},nameMemoRing={},memoNext=1}
   if R.effectEventsReady then SyncEffectEvents() end
 end
@@ -691,6 +704,7 @@ local function ApplyEffect(entry,beginTime,endTime,source,actualId)
     local id=ValidId(actualId) or entry.abilityId
     if not state.buffSources then state.buffSources={} end
     local oldEnd=state.buffSources[id]
+    if oldEnd==endTime then return end
     if entry.cooldown and entry.cooldown>0 and (not oldEnd or oldEnd<=now) then
       state.cooldownUntil=math.max(state.cooldownUntil,begin+entry.cooldown)
     end
@@ -800,7 +814,7 @@ end
 
 -- The endTime is SERVER-REPORTED absolute expiry, not a guessed spell duration.
 -- Nazaray increases this expiry on Major/Minor debuffs, without reapplying them.
--- EFFECT_RESULT_UPDATED and periodic target scans both refresh the same timer.
+-- EFFECT_RESULT_UPDATED and target snapshots both refresh the same timer.
 local function ApplyDebuff(entry,beginTime,endTime,unitId,unitName,unitTag,source,change,actualId)
   local state=R.states[entry.uid]
   if not state then return end
@@ -812,6 +826,13 @@ local function ApplyDebuff(entry,beginTime,endTime,unitId,unitName,unitTag,sourc
     local base=TargetKey(unitId,unitName,unitTag)
     local suffix='|effect:'..tostring(observedId)
     key=base..suffix
+    -- A restored snapshot must not duplicate an existing identified timer.
+    if source=='reticle-scan' and base:sub(1,5)=='name:' then
+      for k,t in pairs(state.targets) do
+        if k:sub(1,3)=='id:' and k:sub(-#suffix)==suffix and t.unitName==base:sub(6)
+           and t.untilTime==endTime then return end
+      end
+    end
     -- A reticle name-only scan can precede the identified target event.
     -- Migrate its one specific source entry; never merge other group IDs.
     if base:sub(1,3)=='id:' and type(unitName)=='string' and unitName~='' then
@@ -831,6 +852,7 @@ local function ApplyDebuff(entry,beginTime,endTime,unitId,unitName,unitTag,sourc
   local old=state.targets[key]
   local begin=(type(beginTime)=='number' and beginTime>0) and beginTime or now
   if type(endTime)~='number' or endTime<=now then return end
+  if old and old.untilTime==endTime and old.beginTime==begin and change==EFFECT_RESULT_UPDATED then return end
   local prevEnd=old and old.untilTime or nil
   -- The reticle scan can lag behind a Nazaray extension event. Never let
   -- an older scan shorten an authoritative, still-active expiry. Fades and
@@ -995,7 +1017,18 @@ end
 local ApplyMastery
 -- Reused only for player buff scans; no temporary table allocation per tick.
 local buffSeen={}
-local function ScanUnit(kind,focusChanged)
+local function ScanUnit(kind,focusChanged,scheduled)
+  local idx=R.index
+  local player=kind=='buff'
+  local food=player and FOOD.IsEnabled()
+  local wolf=player and WEREWOLF.IsTransformed()
+  local initial=not scheduled or focusChanged or idx.restore[kind]
+  local recover=initial or R.filtersOK==false
+  local reconcile=recover and idx.need[kind]
+  if scheduled and not (reconcile or idx.continuous[kind] or food or (wolf and initial)) then return end
+  idx.restore[kind]=false
+  local matchAll=recover
+  local matchSelected=matchAll or (not player and next(idx.off))
   local unitTag=(kind=='buff') and 'player' or 'reticleover'
   local aura=R.index[kind]
   if aura then
@@ -1033,7 +1066,7 @@ local function ScanUnit(kind,focusChanged)
   if kind=='buff' then
     for uid in pairs(buffSeen) do buffSeen[uid]=nil end
     seen=buffSeen
-    FOOD.BeginScan()
+    if food then FOOD.BeginScan() end
   end
   local unitName=(kind=='debuff' and GetUnitName(unitTag)) or ''
   if focus then focus.name=unitName end
@@ -1067,24 +1100,24 @@ local function ScanUnit(kind,focusChanged)
       end
     end
     if ValidId(id) then
-      local effect=R.index.ownEffects[id]
+      local effect=(matchAll or not player) and R.index.ownEffects[id]
       if effect and effect.unit==unitTag and (effect.restore or
           (effect.source==COMBAT_UNIT_TYPE_PLAYER and own)) then
         if seen then seen[effect.uid]=true end
         effect.observe(R.states[effect.uid],nil,start,finish,stacks,now,nil,buffSlot)
       end
       if kind=='buff' then
-        local observer=own and R.index.ownObservers[id]
+        local observer=matchAll and own and R.index.ownObservers[id]
         if observer then observer(id,start,finish,nil,now) end
-        WEREWOLF.ObserveScan(id,start,finish,stacks)
-        FOOD.Observe(id,name,start,finish,icon,removable)
+        if wolf and initial then WEREWOLF.ObserveScan(id,start,finish,stacks) end
+        if food then FOOD.Observe(id,name,start,finish,icon,removable) end
       end
-      for _,entry in ipairs(ScanMatches(id,name)) do
+      for _,entry in ipairs(matchSelected and ScanMatches(id,name) or EMPTY_MATCHES) do
         if R.index.off[entry.uid] then
           if kind=='debuff' and (id==OB.immunityId or effectType==BUFF_EFFECT_TYPE_DEBUFF) then
             OB.Scan(R.states[entry.uid],id,start,finish,now)
           end
-        elseif entry.kind=='mastery' then
+        elseif entry.kind=='mastery' and matchAll then
           local meta=MASTERY.byKey[entry.masteryKey]
           if meta and ((meta.target and kind=='debuff') or (not meta.target and kind=='buff')) then
             local state=R.states[entry.uid]
@@ -1094,7 +1127,7 @@ local function ScanUnit(kind,focusChanged)
               ApplyMastery(entry,EFFECT_RESULT_UPDATED,start,finish,countStacks,unitTag,unitName,nil,'unit-scan',id)
             end
           end
-        elseif entry.kind==kind then
+        elseif entry.kind==kind and matchAll then
           if kind=='buff' then
             seen[entry.uid]=true
             ApplyEffect(entry,start,finish,'player-scan',id)
@@ -1108,7 +1141,8 @@ local function ScanUnit(kind,focusChanged)
     end
   end
   if kind=='buff' then
-    FOOD.EndScan(now)
+    if food then FOOD.EndScan(now) end
+    if not matchAll then return end
     for _,effect in pairs(R.index.ownEffects) do
       if effect.restore then
         effect.restore=false
@@ -1140,14 +1174,20 @@ local function Tick()
   if R.masteryDirty and R.hudSceneVisible and Now()>=(R.masteryRefreshAt or 0) then
     SyncAutoMastery()
   end
-  -- All player buffs are sampled regardless of what the camera points at.
+  -- Transformation detection stays active even with no selected effects.
   WEREWOLF.RefreshForm()
-  ScanUnit('buff')
-  if WEREWOLF.ConsumeChanges(Now()) then SyncAutoWerewolf() end
-  GROUPFRENZY.Tick(Now(),R.hudVisible and R.hudSceneVisible,WEREWOLF.IsTransformed())
+  local wolf=WEREWOLF.IsTransformed()
+  if wolf~=R.lastWolf then
+    R.lastWolf=wolf
+    if wolf then R.index.restore.buff=true elseif next(R.autoWerewolf) then SyncAutoWerewolf() end
+  end
+  ScanUnit('buff',false,true)
+  if wolf and WEREWOLF.ConsumeChanges(Now()) then SyncAutoWerewolf() end
+  local members=MASTERY.Synergies.Tick(Now(),R.hudVisible and R.hudSceneVisible)
+  GROUPFRENZY.Tick(Now(),R.hudVisible and R.hudSceneVisible,WEREWOLF.IsTransformed(),members)
   -- The live reticle selects Wildfire Embers, Malevolent Promise and Off Balance. Other debuffs
   -- continue to track event targets after the reticle moves.
-  ScanUnit('debuff')
+  ScanUnit('debuff',false,true)
   UpdateWidgets()
 end
 ApplyMastery=function(entry,change,start,finish,stacks,unitTag,unitName,unitId,source,actualId,effectType)
@@ -1189,12 +1229,12 @@ end
 local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,stacks,iconName,buffType,effectType,abilityType,statusEffectType,unitName,unitId,abilityId,sourceType)
   local entries=R.index.byId[abilityId]
   if not entries then return end
-  local changed=false
+  local immediate=false
   for _,entry in ipairs(entries) do
     if R.index.off[entry.uid] then
-      if OB.Event(R.states[entry.uid],abilityId,start,finish,change,unitTag,unitId,Now()) then changed=true end
+      if OB.Event(R.states[entry.uid],abilityId,start,finish,change,unitTag,unitId,Now()) then immediate=true end
     elseif entry.kind=='mastery' then
-      if ApplyMastery(entry,change,start,finish,stacks,unitTag,unitName,unitId,'effect-event',abilityId,effectType) then changed=true end
+      if ApplyMastery(entry,change,start,finish,stacks,unitTag,unitName,unitId,'effect-event',abilityId,effectType) then immediate=true end
     else
     local relevant
     if entry.kind=='buff' then
@@ -1207,8 +1247,6 @@ local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,sta
         DisplayName(entry),entry.kind,tostring(unitTag),tostring(change),tostring(finish),tostring(relevant)))
     end
     if relevant then
-      changed=true
-
       if entry.kind=='buff' then
         local state=R.states[entry.uid]
         if state then
@@ -1228,7 +1266,8 @@ local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,sta
     end
     end -- regular buff/debuff
   end
-  if changed then UpdateWidgets() end
+  -- Ordinary timers redraw on Tick so an immediate FADE + GAIN never flashes idle.
+  if immediate then UpdateWidgets() end
 end
 local function OnBossRosterChanged()
   for uid in pairs(R.index.off) do
@@ -1308,13 +1347,19 @@ local function OnCombatStateChanged(_,inCombat)
     EM:RegisterForUpdate(ADDON..'CombatCleanup',2000,CombatCleanup)
   end
 end
+local function RestoreEffects()
+  R.index.restore.buff=true
+  R.index.restore.debuff=true
+  Tick()
+end
 local function OnTargetChange()
+  if not (R.index.need.debuff or R.index.continuous.debuff) then return end
   -- Discard the previous reticle binding before reading the next unit.
   for uid in pairs(R.index.off) do
     local state=R.states[uid]
     if state then OB.Focus(state,Now()) end
   end
-  ScanUnit('debuff',true)
+  ScanUnit('debuff',true,true)
   UpdateWidgets()
 end
 -- Search uses only the explicitly classified dictionary and verified presets.
@@ -1681,7 +1726,7 @@ SyncAutoWerewolf=function()
   local now=Now()
   for slot,meta in ipairs(WEREWOLF.effects) do
     local record=WEREWOLF.GetActive(meta,now)
-    local wanted=WEREWOLF.IsTransformed() or (meta.external and record~=nil)
+    local wanted=WEREWOLF.IsTransformed()
     local entry=R.autoWerewolf[meta.key]
     if wanted then
       if not entry then
@@ -1769,7 +1814,7 @@ local function Config()
   local copyright=Label(win,'Copyright © 2026 Northknightwest (Ramaladni).',110,14,555,26,'$(MEDIUM_FONT)|16|soft-shadow-thin')
   copyright:SetColor(.83,.77,.59,1)
   copyright:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.6 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.6 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
+  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.7 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.7 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
   heading:SetColor(1,1,1,1)
   heading:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   Button('RamaladniCloseV3',win,'X',723,15,30,30,function()
@@ -1790,13 +1835,15 @@ local function Config()
     Refill('buff');Refill('debuff');HideResults();Say(L('Поисковая база обновлена.','Search index refreshed.'))
   end)
   Button('RamaladniDeleteAllV4',win,L('Удалить баффы/дебаффы','Remove buffs/debuffs'),503,520,239,33,DeleteAllEffects)
-  Label(win,L('Добавленные индикаторы (ЛКМ — перемещение):','Tracked indicators (left-click and drag to move)'),22,570,580,26,'ZoFontGameBold')
-  R.ui.count=Label(win,'',22,594,420,20,'ZoFontGameSmall')
+  Label(win,L('Добавленные индикаторы (ЛКМ — перемещение):','Tracked indicators (left-click and drag to move)'),22,562,510,26,'ZoFontGameBold')
+  R.ui.count=Label(win,'',22,591,285,20,'ZoFontGameSmall')
   local foodCheck=WM:CreateControlFromVirtual('RamaladniFoodCheck',win,'ZO_CheckButton')
-  foodCheck:SetAnchor(TOPLEFT,win,TOPLEFT,465,590)
+  foodCheck:SetAnchor(TOPLEFT,win,TOPLEFT,555,559)
   ZO_CheckButton_SetCheckState(foodCheck,FOOD.IsEnabled())
   ZO_CheckButton_SetToggleFunction(foodCheck,function(_,checked) FOOD.SetEnabled(checked);Tick() end)
-  Label(win,L('Еда и питьё','Food & Drink'),495,594,245,20,'ZoFontGameSmall')
+  Label(win,L('Еда и питьё','Food & Drink'),585,563,165,20,'ZoFontGameSmall')
+  MASTERY.Synergies.Options(win,Label)
+  Button('RamaladniResetPanels',win,L('Сброс панелей','Reset panels'),425,878,128,32,function() MASTERY.Panels.Reset() end)
   R.ui.rows={}
   for i=1,MAX do
     local y=615+(i-1)*20
@@ -1885,6 +1932,7 @@ function Keybinds.ToggleHud()
   if not R.sv then return end
   R.hudVisible=not R.hudVisible
   FOOD.SetVisible(R.hudVisible and R.hudSceneVisible)
+  MASTERY.Synergies.SetVisible(R.hudVisible and R.hudSceneVisible)
   GROUPFRENZY.SetVisible(R.hudVisible and R.hudSceneVisible)
   for _,widget in pairs(R.widgets) do
     widget.win:SetHidden(not (R.hudVisible and R.hudSceneVisible))
@@ -2010,6 +2058,10 @@ local function OnLoaded(_,name)
         end
       end
     elseif arg=='offbalance' then InspectOffBalance()
+    elseif arg=='syn-test' then MASTERY.Panels.Toggle(Say)
+    elseif arg=='syn-reset' then MASTERY.Panels.Reset()
+    elseif arg=='syn-reset healer' or arg=='syn-reset raid' or arg=='syn-reset wolf' then MASTERY.Panels.Reset(arg:match('%S+$'))
+    elseif arg=='syn' then MASTERY.Synergies.Diagnose(Say)
     elseif arg=='food' then FOOD.Debug()
     elseif arg=='fury' then
       WEREWOLF.DebugFury()
@@ -2017,12 +2069,13 @@ local function OnLoaded(_,name)
       local w=entry and R.widgets[entry.uid]
       Say(L('Индикатор вспышки ярости: ','Rampage HUD: ')..tostring(w~=nil)..L(' текст=',' text=')..tostring(w and w.lastText)..L(' скрыто=',' hidden=')..tostring(w and w.win:IsHidden()))
     elseif arg=='test' then Test()
-    else Say(L('Команды: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, test.','Commands: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, test.')) end
+    else Say(L('Команды: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, syn, syn-test, syn-reset, test.','Commands: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, syn, syn-test, syn-reset, test.')) end
   end
   EM:RegisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED,function()
     EM:UnregisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED)
     FOOD.Init(R.sv)
     GROUPFRENZY.Init(R.sv)
+    MASTERY.Synergies.Init(R.sv)
     RegisterHudSceneCallbacks()
     for _,e in ipairs(R.sv.entries) do MakeWidget(e) end
     RegisterAutoMasteryEvents()
@@ -2032,7 +2085,8 @@ local function OnLoaded(_,name)
     R.effectEventsReady=true
     SyncEffectEvents()
     EM:RegisterForEvent(ADDON..'Target',EVENT_RETICLE_TARGET_CHANGED,OnTargetChange)
-    EM:RegisterForEvent(ADDON..'Full',EVENT_EFFECTS_FULL_UPDATE,Tick)
+    EM:RegisterForEvent(ADDON..'Full',EVENT_EFFECTS_FULL_UPDATE,RestoreEffects)
+    EM:RegisterForEvent(ADDON..'Restore',EVENT_PLAYER_ACTIVATED,RestoreEffects)
     EM:RegisterForEvent(ADDON..'Combat',EVENT_PLAYER_COMBAT_STATE,OnCombatStateChanged)
     R.combat=(IsUnitInCombat('player')) or false
     EM:RegisterForUpdate(ADDON..'Tick',200,Tick)

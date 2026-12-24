@@ -220,9 +220,15 @@ local function ItemName(link)
 end
 
 -- Midnight (on this PC's clock) at the start of the day that holds ts.
+-- 2026.12.23.06: the last answer is kept. The loops over a member's withdrawals ask for the same
+-- end time again and again; each asking made a new nine-field table (os.date), up to 3.4 million
+-- of them when all bank alerts were worked out again from the History log.
+local dayAskedFor, dayAnswer
 local function DayStart(ts)
+    if ts == dayAskedFor then return dayAnswer end
     local t = os.date("*t", ts)
-    return ts - (t.hour * 3600 + t.min * 60 + t.sec)
+    dayAskedFor, dayAnswer = ts, ts - (t.hour * 3600 + t.min * 60 + t.sec)
+    return dayAnswer
 end
 
 -- Whether a withdrawal at ts counts together with one at endTs: the same calendar day up to
@@ -320,6 +326,7 @@ function BankWatch:OnHistoryEvent(guildId, category, info, isLive)
         if severity > case.severity then
             case.severity = severity
             case.seen = nil   -- it got worse, so it is new again
+            case.quiet = nil  -- 2026.12.23.02: and back in Fury's Command Center
             if case.status ~= "open" then
                 case.status = "open"
                 case.escalated = true
@@ -412,6 +419,10 @@ function BankWatch:OnItemDeposit(guildId, info)
     if #list == 0 then return end
     table.sort(list, function(a, b) if a.ts ~= b.ts then return a.ts < b.ts end return a.id < b.id end)
     local left = info.quantity or 1
+    -- 2026.12.23.04 (full review A4): only the alerts that hold a withdrawal this deposit was
+    -- matched to are counted again. Every alert of the member was, and an alert older than the
+    -- two days the ledger keeps then counted 0 and closed itself as "put back".
+    local fromTs, toTs
     for _, entry in ipairs(list) do
         if left == 0 then break end
         local give = math.min((entry.qty or 1) - (entry.ret or 0), left)
@@ -420,10 +431,17 @@ function BankWatch:OnItemDeposit(guildId, info)
         entry.retIds = entry.retIds or {}
         entry.retIds[info.eventId] = give
         left = left - give
+        if give > 0 then
+            fromTs = math.min(fromTs or entry.ts, entry.ts)
+            toTs = math.max(toTs or entry.ts, entry.ts)
+        end
     end
-    for _, case in ipairs(self.sv.cases) do
-        if case.guildId == guildId and case.name == info.displayName and case.kind == "items" then
-            self:RecountCase(case, entries)
+    if fromTs then
+        for _, case in ipairs(self.sv.cases) do
+            if case.guildId == guildId and case.name == info.displayName and case.kind == "items"
+                and case.firstTs <= toTs and case.lastTs >= fromTs then
+                self:RecountCase(case, entries)
+            end
         end
     end
     GT.Report:RefreshIfShown()
@@ -434,11 +452,18 @@ end
 -- done (warned, demoted...) stays as it was; an auto-demote can't be undone by a return.
 function BankWatch:RecountCase(case, entries)
     local total = 0
+    local known = false
     for _, entry in ipairs(entries) do
-        if entry.kind == case.kind and entry.ts >= case.firstTs and entry.ts <= case.lastTs and Counts(entry) then
-            total = math.max(total, self:WindowTotal(entries, case.kind, entry.ts, case.guildId))
+        if entry.kind == case.kind and entry.ts >= case.firstTs and entry.ts <= case.lastTs then
+            known = true
+            if Counts(entry) then
+                total = math.max(total, self:WindowTotal(entries, case.kind, entry.ts, case.guildId))
+            end
         end
     end
+    -- 2026.12.23.04: nothing of this alert is in the ledger any more (it keeps two days), so
+    -- there is nothing to count again and the alert stays as it is.
+    if not known then return end
     case.total = total
     local severity = self:GetSeverity(case.kind, total, case.guildId)
     if severity < case.severity then
@@ -464,6 +489,8 @@ function BankWatch:RebuildFromLog(entries)
         if (a.t == "item_in") ~= (b.t == "item_in") then return b.t == "item_in" end
         return a.id < b.id
     end)
+    -- 2026.12.23.04: Bank alerts turned off: nothing is wiped and nothing is rebuilt.
+    if not self.sv.enabled then return 0 end
     local oldCases = self.sv.cases
     self.sv.cases, self.sv.ledger = {}, {}
     self.rebuilding = true
@@ -667,6 +694,9 @@ function BankWatch:MaybeAutoDemote(case)
     })
     if g.autoDemoteNote then self:AutoNote(case, entry) end
     if g.autoDemoteMail then self:AutoSendDemotionMail(case, entry) end
+    -- 2026.12.23.04 (full review A4): ask the game to write the saved file soon. After a crash
+    -- the old file knew nothing of this demotion, and the next login demoted one more rank.
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
 end
 
 -- After an auto-demote: why, as one line at the end of their guild note (same line as the
@@ -924,7 +954,7 @@ function BankWatch:GetCaseRow(case)
     local lines = {
         zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_3), case.name, case.guildName),
         string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK), case.rankName or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_FROM_TO), U.FormatDate(case.firstTs), U.FormatDate(case.lastTs)),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_FROM_TO), U.ShownDate(case.firstTs), U.ShownDate(case.lastTs)),
     }
     if case.kind == "items" then
         local items = {}
@@ -1169,6 +1199,12 @@ function BankWatch:RegisterTab()
             { label = GetString(SI_FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS), tip = GetString(SI_FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH), fn = function() GT:Rescan() end },
             { label = GetString(SI_FURYSGUILDTOOLSET_MARK_ALL_SEEN), tip = GetString(SI_FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY), fn = function()
                 self:MarkShownSeen()
+                -- 2026.12.23.02 (Albert): the button also takes the open alerts off Fury's Command
+                -- Center ("waiting for a warn or demote") until one gets worse. Leaving the tab does not.
+                for _, case in ipairs(self:GetVisibleCases()) do
+                    if case.status == "open" then case.quiet = true end
+                end
+                if GT.BankTileChanged then GT.BankTileChanged() end
                 GT.Report:RefreshIfShown()
             end },
             { label = GetString(SI_FURYSGUILDTOOLSET_DISMISS_ALL_OPEN), tip = GetString(SI_FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T), fn = function()

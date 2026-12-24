@@ -9,6 +9,9 @@ local AUTHORS = "|cFF77CC@KanashiReinkyatto|r & |cFFD700@KuraidamaSetsuro|r"
 -- The price addons under the drop-down: in use, installed, missing.
 local USED, INSTALLED, MISSING = MasterWritsCompanion.COLOR.GREEN, "D0D0D0", "6B6B6B"
 local MARGIN, HEADING_GAP = 18, 8
+-- The boxes of the voucher price colours, as wide as in UI.xml.
+local SWATCH_HEIGHT, SWATCH_GAP = 14, 4
+local STOP_WIDTH = 52
 local window, sourceBox, iconBox
 
 -- Feedback: an in-game mail to the author on their megaserver (only there: mail can't reach another server), or
@@ -51,6 +54,16 @@ function MasterWritsCompanion.Settings.Refresh()
   end
   ZO_CheckButton_SetCheckState(window:GetNamedChild("Replace"), MasterWritsCompanion.sv.replaceReagents == true)
   ZO_CheckButton_SetCheckState(window:GetNamedChild("WritTooltip"), MasterWritsCompanion.WritTooltip.IsOn())
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("VoucherColor"), MasterWritsCompanion.VoucherColor.IsOn())
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("VoucherWindow"), MasterWritsCompanion.VoucherColor.InWindow())
+  ZO_CheckButton_SetCheckState(window:GetNamedChild("StoreVoucher"), MasterWritsCompanion.GuildStore.IsOn())
+  for index, stop in ipairs(MasterWritsCompanion.VoucherColor.Stops()) do
+    local edit = window:GetNamedChild("VoucherStops" .. index .. "Edit")
+    edit:SetText(tostring(stop))
+    local color = ZO_ColorDef:New(MasterWritsCompanion.VoucherColor.StopColor(index))
+    edit:SetColor(color:UnpackRGBA())
+    window:GetNamedChild("VoucherStops" .. index .. "Swatch").color:SetColor(color:UnpackRGBA())
+  end
   ZO_CheckButton_SetCheckState(window:GetNamedChild("ShowButton"), MasterWritsCompanion.OpenButton.IsOn())
   ZO_CheckButton_SetCheckState(window:GetNamedChild("LockButton"), MasterWritsCompanion.OpenButton.IsLocked())
   iconBox:SetSelectedItemText(IconText(MasterWritsCompanion.OpenButton.Icon()))
@@ -70,6 +83,7 @@ end
 local function FitWindow()
   FitHeading("PriceTitle")
   FitHeading("WritsTitle")
+  FitHeading("VoucherTitle")
   FitHeading("ButtonTitle")
   FitHeading("FeedbackTitle")
   local top, bottom = window:GetTop(), window:GetNamedChild("FeedbackMail"):GetBottom()
@@ -100,6 +114,56 @@ end
 function MasterWritsCompanion.Settings.SavePosition()
   MasterWritsCompanion.sv.settingsLeft = window:GetLeft()
   MasterWritsCompanion.sv.settingsTop = window:GetTop()
+end
+
+-- A colour's gold per voucher typed in: kept if it is between its neighbours, else the box shows the old one again.
+-- The voucher colours changed: the guild store list and the window's G/V column show them again.
+local function VoucherColorsChanged()
+  MasterWritsCompanion.GuildStore.Refresh()
+  MasterWritsCompanion.UI.Refresh("view")
+end
+
+function MasterWritsCompanion.Settings.OnStopChanged(edit)
+  MasterWritsCompanion.VoucherColor.SetStop(edit:GetParent().stopIndex, edit:GetText())
+  MasterWritsCompanion.Settings.Refresh()
+  VoucherColorsChanged()
+end
+
+function MasterWritsCompanion.Settings.OnSwatchEnter(swatch)
+  ZO_Tooltips_ShowTextTooltip(swatch, BOTTOM, L.VOUCHER_COLOR_PICK)
+end
+
+-- With no menu open, the game takes the cursor away as soon as its dialog closes: given back, since the player is
+-- still in the settings.
+local function KeepCursor()
+  zo_callLater(function()
+    if not window:IsHidden() and not SCENE_MANAGER:IsInUIMode() then
+      SCENE_MANAGER:SetInUIMode(true)
+    end
+  end, 0)
+end
+
+-- Click: the game's colour picker for this stop's colour (it answers when closed). Right-click: the default.
+function MasterWritsCompanion.Settings.OnSwatchClicked(swatch, button)
+  local index = swatch.stopIndex
+  MasterWritsCompanion.Log("Voucher colour %d: mouse button %s", index, tostring(button))
+  local function SetColor(hex)
+    MasterWritsCompanion.VoucherColor.SetStopColor(index, hex)
+    MasterWritsCompanion.Settings.Refresh()
+    VoucherColorsChanged()
+  end
+  if button == MOUSE_BUTTON_INDEX_RIGHT then
+    SetColor(nil)
+  elseif button == MOUSE_BUTTON_INDEX_LEFT then
+    local r, g, b = ZO_ColorDef:New(MasterWritsCompanion.VoucherColor.StopColor(index)):UnpackRGB()
+    MasterWritsCompanion.UI.WithDialogOnTop(function()
+      -- No alpha given: no transparency slider.
+      COLOR_PICKER:Show(function(newR, newG, newB)
+        SetColor(ZO_ColorDef:New(newR, newG, newB):ToHex())
+        KeepCursor()
+      end, r, g, b)
+    end)
+  end
 end
 
 local function Pick(key)
@@ -179,6 +243,38 @@ function MasterWritsCompanion.Settings.Init()
   end)
   ZO_CheckButton_SetLabelText(writTooltip, L.WRIT_TOOLTIP)
   ZO_CheckButton_SetToggleFunction(writTooltip, function(_, checked) MasterWritsCompanion.WritTooltip.SetOn(checked) end)
+  local function Check(name, label, toggle)
+    local box = window:GetNamedChild(name)
+    ZO_CheckButton_SetLabelText(box, label)
+    ZO_CheckButton_SetToggleFunction(box, function(_, checked)
+      toggle(checked)
+      VoucherColorsChanged()
+    end)
+  end
+  Check("VoucherColor", L.VOUCHER_COLOR, MasterWritsCompanion.VoucherColor.SetOn)
+  Check("VoucherWindow", L.VOUCHER_WINDOW, MasterWritsCompanion.VoucherColor.SetInWindow)
+  Check("StoreVoucher", L.VOUCHER_STORE, MasterWritsCompanion.GuildStore.SetOn)
+  local stops = window:GetNamedChild("VoucherStops")
+  local count = #MasterWritsCompanion.VoucherColor.Stops()
+  local gap = (stops:GetWidth() - count * STOP_WIDTH) / (count - 1)
+  for index = 1, count do
+    local box = CreateControlFromVirtual("$(parent)", stops, "MasterWritsCompanion_VoucherStop", index)
+    box.stopIndex = index
+    box:SetAnchor(TOPLEFT, stops, TOPLEFT, (index - 1) * (STOP_WIDTH + gap), 0)
+    -- The stop's colour under its box: click to pick another, right-click for the default. A button, since a
+    -- press on a plain texture drags the window instead.
+    local swatch = WINDOW_MANAGER:CreateControl(stops:GetName() .. index .. "Swatch", stops, CT_BUTTON)
+    swatch.stopIndex = index
+    swatch:SetDimensions(STOP_WIDTH, SWATCH_HEIGHT)
+    swatch:SetAnchor(TOPLEFT, box, BOTTOMLEFT, 0, SWATCH_GAP)
+    swatch:SetMouseEnabled(true)
+    swatch:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
+    swatch.color = WINDOW_MANAGER:CreateControl(swatch:GetName() .. "Color", swatch, CT_TEXTURE)
+    swatch.color:SetAnchorFill(swatch)
+    swatch:SetHandler("OnMouseEnter", MasterWritsCompanion.Settings.OnSwatchEnter)
+    swatch:SetHandler("OnMouseExit", ZO_Tooltips_HideTextTooltip)
+    swatch:SetHandler("OnClicked", MasterWritsCompanion.Settings.OnSwatchClicked)
+  end
   iconBox = ZO_ComboBox_ObjectFromContainer(window:GetNamedChild("ButtonIcon"))
   iconBox:SetSortsItems(false)
   iconBox:SetPreshowDropdownCallback(FillIcons)
@@ -187,7 +283,7 @@ function MasterWritsCompanion.Settings.Init()
   ZO_CheckButton_SetToggleFunction(show, function(_, checked) MasterWritsCompanion.OpenButton.SetOn(checked) end)
   ZO_CheckButton_SetLabelText(lock, L.OPEN_BUTTON_LOCK)
   ZO_CheckButton_SetToggleFunction(lock, function(_, checked) MasterWritsCompanion.OpenButton.SetLocked(checked) end)
-  for _, name in ipairs({ "PriceTitle", "WritsTitle", "ButtonTitle", "FeedbackTitle" }) do
+  for _, name in ipairs({ "PriceTitle", "WritsTitle", "VoucherTitle", "ButtonTitle", "FeedbackTitle" }) do
     local title = window:GetNamedChild(name)
     for side, points in pairs({ Left = { RIGHT, LEFT, -HEADING_GAP }, Right = { LEFT, RIGHT, HEADING_GAP } }) do
       local line = WINDOW_MANAGER:CreateControl(title:GetName() .. side, window, CT_TEXTURE)

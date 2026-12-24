@@ -10,7 +10,10 @@
 --                                       n + width; a value that does not fit is an error, never wrapped
 --   Digits.Text(buf, from, to)          the text of the bytes buf[from .. to]
 --   Digits.Get(text, at, width)         the number whose first digit is the byte at `at`
---   Digits.Get1 .. Digits.Get5(text, at)  the same for one width, a little faster
+--   Digits.Get1 .. Digits.Get5(text, at), Digits.Get9   the same for one width, a little faster (nine digits hold every
+--                                       whole number under 2^53, and some past it, which are not exact)
+--   Digits.VALUE                        a byte's value as a digit, by its code: for a reader of a whole record in one call
+--                                       of string.byte, where a call a field costs too much. Read, never written
 --   Digits.Same(a, i, b, j, n)          the n bytes of text a from i equal the n bytes of text b from j
 --   Digits.Sum(text, at, n)             one number made of the n bytes from `at`: equal bytes give equal numbers
 --
@@ -40,6 +43,8 @@ do
     VALUE[code] = VALUE[code] or 0
   end
 end
+
+Digits.VALUE = VALUE
 
 local MOST = { 89, 8099, 728999, 65609999, 5904899999, 531440999999 }
 
@@ -110,6 +115,12 @@ end
 function Digits.Get5(text, at)
   local a, b, c, d, e = byte(text, at, at + 4)
   return (((VALUE[a] * 90 + VALUE[b]) * 90 + VALUE[c]) * 90 + VALUE[d]) * 90 + VALUE[e]
+end
+
+function Digits.Get9(text, at)
+  local a, b, c, d, e, f, g, h, i = byte(text, at, at + 8)
+  return ((((((((VALUE[a] * 90 + VALUE[b]) * 90 + VALUE[c]) * 90 + VALUE[d]) * 90 + VALUE[e]) * 90 + VALUE[f]) * 90
+    + VALUE[g]) * 90 + VALUE[h]) * 90 + VALUE[i])
 end
 
 function Digits.Get(text, at, width)

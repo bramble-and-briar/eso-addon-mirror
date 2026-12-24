@@ -78,6 +78,28 @@ function Utils.GetLanguage()
     return currentLang
 end
 
+--- 当前账号名（形如 "@Player"）。取不到时返回 "unknown"。
+function Utils.GetAccountName()
+    if type(GetDisplayName) == "function" then
+        local name = GetDisplayName()
+        if type(name) == "string" and name ~= "" then
+            return name
+        end
+    end
+    return "unknown"
+end
+
+--- 当前服务器名（如 "NA Megaserver"）。取不到时返回 "unknown"。
+function Utils.GetServerName()
+    if type(GetWorldName) == "function" then
+        local name = GetWorldName()
+        if type(name) == "string" and name ~= "" then
+            return name
+        end
+    end
+    return "unknown"
+end
+
 --- 取本地化字符串。缺失时回退英文，再回退到 tag 本身，保证永不为 nil。
 function Utils.GetString(tag, ...)
     if not currentStrings then
@@ -93,11 +115,7 @@ function Utils.GetString(tag, ...)
         return tostring(tag)
     end
     if select("#", ...) > 0 then
-        -- 文案里的占位符与参数不匹配时不抛错，保留原文
-        local ok, formatted = pcall(string.format, text, ...)
-        if ok then
-            return formatted
-        end
+        return string.format(text, ...)
     end
     return text
 end
@@ -110,9 +128,7 @@ local PREFIX_RESET = "|r"
 
 function Utils.Print(msg, ...)
     if select("#", ...) > 0 then
-        -- 文案里的占位符与参数不匹配时不抛错，保留原文
-        local ok, formatted = pcall(string.format, msg, ...)
-        if ok then msg = formatted end
+        msg = string.format(msg, ...)
     end
     local tag = Utils.GetString("CHAT_PREFIX")
     CHAT_SYSTEM:AddMessage(string.format("%s[%s]%s %s", PREFIX_COLOR, tag, PREFIX_RESET, tostring(msg)))
@@ -120,9 +136,7 @@ end
 
 function Utils.PrintError(msg, ...)
     if select("#", ...) > 0 then
-        -- 文案里的占位符与参数不匹配时不抛错，保留原文
-        local ok, formatted = pcall(string.format, msg, ...)
-        if ok then msg = formatted end
+        msg = string.format(msg, ...)
     end
     local tag = Utils.GetString("CHAT_PREFIX")
     CHAT_SYSTEM:AddMessage(string.format("|cff5555[%s]|r %s", tag, tostring(msg)))
@@ -135,9 +149,7 @@ function Utils.Debug(msg, ...)
         return
     end
     if select("#", ...) > 0 then
-        -- 文案里的占位符与参数不匹配时不抛错，保留原文
-        local ok, formatted = pcall(string.format, msg, ...)
-        if ok then msg = formatted end
+        msg = string.format(msg, ...)
     end
     local tag = Utils.GetString("CHAT_PREFIX")
     CHAT_SYSTEM:AddMessage(string.format("|c888888[%s:debug]|r %s", tag, tostring(msg)))

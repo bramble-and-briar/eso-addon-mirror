@@ -22,7 +22,7 @@
     "FurysDPSToolset"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5271/",
-  "fingerprint": "24bfe605ce82960e8aef2488afb29c71ca7861b4a1dfedab1c4ac4651446ef5c",
+  "fingerprint": "f23091ce7ade49e7924299739db3fc46eec76f6eaf21c1865c3a7ca58df8aba3",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19628.png",
     "https://cdn-eso.mmoui.com/preview/pvw19629.png",
@@ -34,11 +34,11 @@
   "source_id": "5271",
   "source_url": "https://www.esoui.com/downloads/info5271-FurysDPSToolset.html",
   "stats": {
-    "downloads": 37,
+    "downloads": 69,
     "favorites": 1,
-    "monthly_downloads": 19
+    "monthly_downloads": 47
   },
   "title": "Fury's DPS Toolset",
-  "updated_at": 1797991589000,
-  "version": "2026.12.22.01"
+  "updated_at": 1798074188000,
+  "version": "2026.12.23.04"
 }

@@ -177,22 +177,33 @@ function Raffle:Initialize(sv)
     end
 end
 
--- Deposits older than this are dropped (KEEP_DAYS, or the start of a raffle that began earlier).
+-- How far back payments are still wanted: KEEP_DAYS, or the start of a raffle that began
+-- earlier and is not drawn yet.
+-- 2026.12.23.04 (full review B10): a drawn raffle left in the list no longer counts here. It
+-- kept every gold deposit of every ticked guild for ever, and the saved file kept growing.
 function Raffle:KeepFrom()
     local cutoff = GetTimeStamp() - KEEP_DAYS * 86400
     for _, r in ipairs(self.sv.raffles) do
         local start = self:StartTime(r)
-        if start and start < cutoff then cutoff = start end
+        if start and start < cutoff and not r.draw then cutoff = start end
     end
     return cutoff
 end
 
+-- A payment older than KEEP_DAYS stays only while a raffle in the list still needs it: it
+-- counts for one (also locked to a drawn raffle, or assigned by hand), or it still waits on the
+-- Unassigned list with a reason.
 function Raffle:Prune()
     local sv = self.sv
-    local cutoff = self:KeepFrom()
+    local cutoff = GetTimeStamp() - KEEP_DAYS * 86400
     local kept = {}
     for _, d in ipairs(sv.deposits) do
-        if d.ts >= cutoff then kept[#kept + 1] = d else self.seen[Raffle.SeenKey(d)] = nil end
+        local keep = d.ts >= cutoff
+        if not keep then
+            local r, why = self:Route(d)
+            keep = r ~= nil or why ~= nil
+        end
+        if keep then kept[#kept + 1] = d else self.seen[Raffle.SeenKey(d)] = nil end
     end
     sv.deposits = kept
     for _, list in ipairs({ sv.assign, sv.locked }) do
@@ -369,6 +380,9 @@ function Raffle:RecordMail(mailId, money, cod)
         who = U.NormalizeName(sender), amt = money, subj = subject }
     table.insert(self.sv.deposits, d)
     self:Dirty()
+    -- 2026.12.23.04 (full review A5): ask the game to write the saved file soon. Once the gold
+    -- is taken the mail cannot be found again, so a crash before the next reload lost the payment.
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
     local r, why = self:Route(d)
     if r then
         self:ConfirmSoon()
@@ -1337,6 +1351,9 @@ function Raffle:DrawNow(r)
         if not self.sv.assign[key] then self.sv.locked[key] = r.id end
     end
     self:Dirty()
+    -- 2026.12.23.04 (full review A5): written to disk soon, so a crash right after the draw
+    -- does not bring the raffle back undrawn.
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)
     return draw
 end
 
@@ -1393,6 +1410,7 @@ function Raffle:VoidAndRedraw(r, who)
         else
             U.Print(GetString(SI_FURYSGUILDTOOLSET_NO_TICKETS_ARE_LEFT_TO_DRAW))
         end
+        GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)   -- 2026.12.23.04
         return res
     end
 end
@@ -1418,8 +1436,9 @@ end
 -- 1.34.63 (Albert): the show opens WAITING, with nothing drawn, so it can sit on screen (or full
 -- screen, for streaming) until you click Start. Start is the real draw (except in a rehearsal,
 -- where it picks pretend winners): the winners are picked and saved that moment, and the show
--- reveals them. Closing the window before Start draws nothing. Once drawn, closing the window,
--- a reload or a crash changes nothing about who won.
+-- reveals them. Closing the window before Start draws nothing. Once drawn, closing the window
+-- or a reload changes nothing about who won. 2026.12.23.04: the draw also asks the game to
+-- write the saved file soon; a crash in the seconds before the game does so can still lose it.
 local SHOW_NAME = "FurysGuildToolset_RaffleShow"
 local SHOW_TICK_MS = 40
 local SHOW_KEYS = { "Title", "Prize", "Tag", "Big", "Sub", "Marks", "Close", "Solid" }
@@ -2188,12 +2207,12 @@ function Raffle:RowTooltip(r, b)
         if owed > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_STILL_HOLD_OF_MAILED_TICKET), U.FormatGold(owed)) end
     end
     for _, c in ipairs(r.changes) do
-        if c.who == b.who then lines[#lines + 1] = string.format("%s: %s", U.FormatDate(c.ts), c.text) end
+        if c.who == b.who then lines[#lines + 1] = string.format("%s: %s", U.ShownDate(c.ts), c.text) end
     end
     if self:ConfirmOn() then
         local c = r.confirmed[b.who]
         if c then
-            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION), c.how == "hand" and (GetString(SI_FURYSGUILDTOOLSET_MARKED)) or GetString(SI_FURYSGUILDTOOLSET_MAILED), U.FormatDate(c.ts), TicketsWord(c.n or 0))
+            lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_CONFIRMATION), c.how == "hand" and (GetString(SI_FURYSGUILDTOOLSET_MARKED)) or GetString(SI_FURYSGUILDTOOLSET_MAILED), U.ShownDate(c.ts), TicketsWord(c.n or 0))
         elseif b.tickets > 0 then
             lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_NO_TICKET_CONFIRMATION_YET)
         end
@@ -2331,6 +2350,7 @@ end
 
 function Raffle:MarkConfirmed(r, who, n, how)
     r.confirmed[who] = { n = n, ts = GetTimeStamp(), how = how }
+    GetAddOnManager():RequestAddOnSavedVariablesPrioritySave(GT.name)   -- 2026.12.23.04
     GT.Report:RefreshIfShown()
 end
 
@@ -2617,7 +2637,8 @@ function Raffle:TabRows()
                 b.last > 0 and U.FormatDate(b.last) or "",
                 self:RowResult(r, b),
             },
-            tooltip = self:RowTooltip(r, b),
+            -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+            tooltip = function() return self:RowTooltip(r, b) end,
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, self:RowMenu(r, b))
     end
@@ -2683,7 +2704,7 @@ function Raffle:UnassignedRows()
         end
         local row = {
             cells = { d.who, U.FormatGold(d.amt), PaymentWhere(d), U.FormatDate(d.ts), d.subj or "", self:UnassignedState(u) },
-            tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN), d.who, U.FormatGold(d.amt), PaymentWhere(d), U.FormatDate(d.ts),
+            tooltip = string.format(GetString(SI_FURYSGUILDTOOLSET_PAID_BY_ON_RAFFLES_SELLING_THEN), d.who, U.FormatGold(d.amt), PaymentWhere(d), U.ShownDate(d.ts),
                 #names > 0 and table.concat(names, "; ") or GetString(SI_FURYSGUILDTOOLSET_NONE)),
         }
         rows[#rows + 1] = GT.Report.AddMenu(row, self:UnassignedMenu(u))

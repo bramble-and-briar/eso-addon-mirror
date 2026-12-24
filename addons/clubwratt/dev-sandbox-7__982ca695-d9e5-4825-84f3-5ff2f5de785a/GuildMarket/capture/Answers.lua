@@ -19,7 +19,8 @@
 --                              True where it was queued; false where its id has a whole answer, failed this session
 --                              or waits already, where the item waits for its first answer anyway, or where
 --                              CATEGORIES_A_SESSION were queued. Once the answer is kept the item is touched,
---                              so what was derived from it is made anew
+--                              so what was derived from it is made anew; so is, once a session, each other item of
+--                              the id a screen wanted it for (writs, and a gear's forms, are items of their own)
 --   Questions.Wanting(on [, who])   whether `who` wants categories now (nil: the screen on show, which wants them
 --                              while a category filter is set on the Market on show; "marks": the saved searches'
 --                              marks, while one of them is held to a category, features/market/Finds). While none
@@ -33,7 +34,7 @@
 --
 -- When: never before "settled" (the first seconds after arrival belong to every add-on), as a BACKGROUND job a
 -- few ids a step, and never when Room refuses the room a question takes. An id with an answer already kept (on
--- this megaserver or another) is settled at once with nothing asked.
+-- this megaserver or another) is settled at once with nothing asked, but a gear's level where its level code is new.
 -- What: only an id no answer is kept for. A failed or empty answer (the game holds no item of the id, a question
 -- that throws) is kept as nothing: the id is passed over for the rest of the session and asked again in the next.
 -- At his first need of the add-on once settled (Loop.Needed) the items still waiting from earlier sessions are
@@ -86,6 +87,7 @@ local wanted = {}              -- ids queued for their category though their ite
 local again = {}               -- ids queued to be asked again: their answer's category is retired, or it has no filing
 local filings = 0              -- how many of those queued this session
 local retired = {}             -- the walk's scratch: the ids of one bucket
+local telling = {}             -- items queued to be told of the answer their id has, or gets before their turn
 local categories, wanting = 0, false   -- how many of those this session; whether any wants them now
 local wanters = {}                     -- by who: true while it wants them (Questions.Wanting)
 local asked, settled = 0, false
@@ -102,10 +104,25 @@ local function Push(item, itemId)
   waitItem[tail], waitId[tail] = item, itemId
 end
 
+-- The level of the gear's form is asked of the game, once a level code (Answers.PutRank): of a form met after its id was answered
+-- too, or its rows would name no level.
+local function RankOf(item, first)
+  Items.Kinds(item)
+  local _, subtype, level = Items.Kind(first)
+  local code = subtype * 51 + level
+  local rank = not Answers.Rank(code) and ItemInfo.Rank(Items.Link(item, first))
+  if rank then
+    Answers.PutRank(code, rank)
+  end
+end
+
 -- The game's answer, kept, settles the item: it is that sort, or folds into the item already of its id or name.
 -- One settled as itself is touched: what was derived from it before the answer is made anew.
 local function Settle(item, itemId)
   local sort = Answers.Of(itemId)
+  if sort == Items.GEAR and Items.Kinds(item) > 0 then
+    RankOf(item, 1)
+  end
   if Items.Settle(item, sort) == item then
     Saved.Touch(item)
   end
@@ -125,9 +142,22 @@ local function Folds()
   end
 end
 
--- Asks the game about one id by its item's link, keeps a whole answer, and settles the item with it.
+-- The item's first kind of the id: 1 but for an item joined with another, which has kinds of other ids.
+local function KindOf(item, itemId)
+  for kind = 1, Items.Kinds(item) do
+    if Items.Kind(kind) == itemId then
+      return kind
+    end
+  end
+  return 1
+end
+
+-- Asks the game about one id by its item's link, keeps a whole answer, and settles the item with it. (Joined with another
+-- since it was queued, it has no link of its own: it is asked about as that one.)
 local function Ask(item, itemId)
-  local link = Items.Link(item, 1)
+  item = Items.Into(item)
+  local first = KindOf(item, itemId)
+  local link = Items.Link(item, first)
   local sort, category, own, companion, piece = ItemInfo.Ask(link)
   asked, jobAsked = asked + 1, jobAsked + 1
   if not (sort and Answers.Put(itemId, SORT[sort], CODE[category], own, companion, piece, TradeSearch.Filed(link))) then
@@ -135,12 +165,7 @@ local function Ask(item, itemId)
     return
   end
   if sort == "gear" then
-    Items.Kinds(item)
-    local _, subtype, level = Items.Kind(1)
-    local rank = ItemInfo.Rank(link)
-    if rank then
-      Answers.PutRank(subtype * 51 + level, rank)
-    end
+    RankOf(item, first)
   end
   Settle(item, itemId)
 end
@@ -150,6 +175,13 @@ end
 local function Next()
   local item, itemId = waitItem[head], waitId[head]
   head = head + 1
+  if telling[item] == false then
+    telling[item] = true        -- (once a session)
+    if Answers.Has(itemId) then
+      Saved.Touch(item)
+    end
+    return false
+  end
   if again[itemId] then
     again[itemId] = nil
     if failed[itemId] then
@@ -234,7 +266,16 @@ function Questions.Category(item)
     return false
   end
   local itemId = Items.Kind(1)
-  if failed[itemId] or wanted[itemId] or again[itemId] or (Answers.Has(itemId) and select(6, Answers.Of(itemId)) ~= 0) then
+  if failed[itemId] then
+    return false
+  elseif wanted[itemId] or again[itemId] or (Answers.Has(itemId) and select(6, Answers.Of(itemId)) ~= 0) then
+    -- (another item of the id is asked about, or was: writs of one id are items of their own, and one answer is all of
+    -- theirs. This one was priced without it, so it is told)
+    if telling[item] == nil then
+      telling[item] = false
+      Push(item, itemId)
+      Start()
+    end
     return false
   end
   wanted[itemId], categories = true, categories + 1

@@ -60,6 +60,7 @@ local MAX_FOOTER_BUTTONS = 9   -- 1.15.0: 7 for the Events tab; 2026.12.11.08: 8
 -- 2026.12.13.03: 9, Events has View + 7 + Export / copy (with 8, Copy for Discord was dropped)
 local EXPORT_PART_CHARS = 20000
 local REFRESH_DELAY_MS = 100   -- 1.27.0: redraw requests from events are collected and done once
+local TITLES_EVERY_MS = 2000   -- 2026.12.23.05: the other tabs' titles are worked out this often at most
 local SEARCH_DELAY_MS = 250    -- 1.27.0: the list is searched once you pause typing
 local SEARCH_TIMER = "FurysGuildToolset_ReportSearchWait"
 -- The copy window's hint for exports; Copy for Discord sets its own (Report.exportHint).
@@ -275,7 +276,17 @@ Report.MENU_HINT = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_A_ROW_FOR_OPTIONS)
 
 function Report.AddMenu(row, items)
     if #items == 0 then return row end
-    row.tooltip = (row.tooltip and (row.tooltip .. "\n") or "") .. GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS)
+    -- 2026.12.23.05 (full review D3): the tooltip may be a function, worked out when the mouse
+    -- comes over the row instead of for every row on every redraw.
+    local tip, right = row.tooltip, GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS)
+    if type(tip) == "function" then
+        row.tooltip = function()
+            local text = tip()
+            return (text and (text .. "\n") or "") .. right
+        end
+    else
+        row.tooltip = (tip and (tip .. "\n") or "") .. right
+    end
     row.OnRightClick = function(control)
         ClearMenu()
         -- 1.34.24: an item with expand = function() return { items } end is worked out only
@@ -646,7 +657,8 @@ function Report:Initialize()
         for _, key in ipairs(warmKeys) do pool:ReleaseObject(key) end
         warmKeys = {}
     end
-    self.finishWarm = LibFury.Prebuild(steps)
+    -- 2026.12.23.04: made ahead only when this character opened the report in the last 7 days.
+    self.finishWarm = LibFury.Prebuild(steps, "FurysGuildToolset.report")
     -- Hide a row's hover text as soon as the list scrolls. Left anchored to a row that is moving
     -- (or being reused for another line), the tooltip could trip the game's
     -- "Too many anchors processed" error. Hovering the row again shows it.
@@ -962,7 +974,8 @@ local function PlainWidth(measure, text)
     local icons = 0
     text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
     text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    return measure:GetStringWidth(text) + icons
+    -- 2026.12.23.05 (full review E7): GetStringWidth is in pixels, columns are in UI units
+    return measure:GetStringWidth(text) / GetUIGlobalScale() + icons
 end
 
 -- 1.34.58: in a window wider than the old 1200, the extra room is shared out over the columns
@@ -1066,7 +1079,7 @@ function Report:CountLines(row, columns)
         if text and text ~= "" then
             local plain = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
             -- Words wrap whole, so a line holds a bit less than the full column width.
-            local needed = math.ceil(self.measure:GetStringWidth(plain) / (column.width * 0.9))
+            local needed = math.ceil(self.measure:GetStringWidth(plain) / GetUIGlobalScale() / (column.width * 0.9))
             if needed > lines then lines = needed end
         end
     end
@@ -1325,16 +1338,26 @@ function Report:Refresh()
     self.frame = {}
     self.frameTime = GetFrameTimeMilliseconds()
 
-    for i, tab in ipairs(self.tabs) do
-        local button = self.tabButtons[i]
-        if button then
-            -- 1.27.0: a tab whose feature is turned off has a dimmed title.
-            local title = Resolve(tab.title)
-            if tab.GetOffText and tab.GetOffText() then title = "|c" .. GT.Theme.HEX.MUTED .. title .. "|r" end
-            button:SetText(title)
-            GT.Theme.TabActive(button, tab.id == self.currentTab)
-        end
+    -- 2026.12.23.05 (full review D1: every redraw worked out the titles of all 13 tabs, which
+    -- reads every roster and builds three lists just for the counts). The tab you are on always
+    -- gets its title; the others at most every 2 seconds, and once more 2 seconds after the last
+    -- redraw so no count stays old.
+    local allTitles = self.titlesTab ~= self.currentTab or not self.titlesAt
+        or self.frameTime - self.titlesAt >= TITLES_EVERY_MS
+    if allTitles then
+        self.titlesTab, self.titlesAt = self.currentTab, self.frameTime
+    elseif not self.titlesLater then
+        self.titlesLater = true
+        zo_callLater(function()
+            self.titlesLater = false
+            if not self.control or self.control:IsHidden() then return end
+            self.frame = {}
+            self.frameTime = GetFrameTimeMilliseconds()
+            self.titlesTab, self.titlesAt = self.currentTab, self.frameTime
+            self:SetTabTitles(true)
+        end, TITLES_EVERY_MS)
     end
+    self:SetTabTitles(allTitles)
 
     local tab = self:GetTab(self.currentTab)
     if not tab then return end
@@ -1702,6 +1725,24 @@ function Report:RedrawWhenMenuCloses()
     end
     self.refreshPending = false
     self:Refresh()
+end
+
+local function TabTitle(tab)
+    -- 1.27.0: a tab whose feature is turned off has a dimmed title.
+    local title = Resolve(tab.title)
+    if tab.GetOffText and tab.GetOffText() then title = "|c" .. GT.Theme.HEX.MUTED .. title .. "|r" end
+    return title
+end
+
+-- Writes the tab buttons: every title (all), or only the title of the tab that is open.
+function Report:SetTabTitles(all)
+    for i, tab in ipairs(self.tabs) do
+        local button = self.tabButtons[i]
+        if button then
+            if all or tab.id == self.currentTab then button:SetText(TabTitle(tab)) end
+            GT.Theme.TabActive(button, tab.id == self.currentTab)
+        end
+    end
 end
 
 function Report:RefreshIfShown()

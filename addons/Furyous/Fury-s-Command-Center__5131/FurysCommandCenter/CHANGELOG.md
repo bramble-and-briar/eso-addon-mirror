@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.23.03
+- The strip no longer counts every tile in one frame every 3 seconds and each time it comes back on screen. A pass starts every 3 seconds and counts three tiles each quarter second. A count you ask for (a click, a setting) is still done at once.
+
+## 2026.12.23.02
+- /fury and part of a Fury addon's name now opens that addon, the same as it does without the Command Center. A word nothing matches says so in chat; it used to open or close the Command Center window.
+
+## 2026.12.23.01
+- Faster first minute after a login or /reloadui: the Command Center window is made ahead of time only when this character opened it in the last 7 days (needs LibFury 2026.12.23.03), and its tiles are then counted one per step instead of all in one frame.
+
+## 2026.12.22.03
+- The strip also counts one icon at a time when it is laid out again, for example when another addon adds its tiles as the world shows. Those later layouts still counted every icon at once.
+
+## 2026.12.22.02
+- Shorter freeze when the world shows after a login: the strip's numbers are worked out one icon at a time right after it appears, instead of all at once.
+
+## 2026.12.22.01
+- No more short freeze when the world shows after a login: each tile's hover text in the settings is worked out when you hover it, not for every tile up front.
+
 ## 2026.12.21.12
 - Stealth mode: the Inbox and Bridge no longer show a hidden account's character names, and the Inbox hover tip reads "Hidden" like the row. Needs LibFury 2026.12.21.32.
 

@@ -21,6 +21,7 @@ KOTK.GroupData = KOTK.GroupData or {}
 local isMetricsActive = false
 local syncCycle = 0
 local lastPingMs = 0
+local lastSentP1, lastSentP2 = nil, nil
 local lastEnemyHitName, lastEnemyHitMs = nil, 0
 
 local function IsInAnyPvPZone()
@@ -28,9 +29,8 @@ local function IsInAnyPvPZone()
 end
 
 local function SendSingleCyclePing(forceCycle)
-    if not IsInAnyPvPZone() or not IsUnitGrouped("player") then return end
+    if not IsInAnyPvPZone() or not IsUnitGrouped("player") or GetGroupSize() <= 1 then return end
     local now = GetGameTimeMilliseconds()
-    if (now - (KOTK.LastPriorityPingMs or 0)) < 2500 then return end
     if (now - lastPingMs) < (forceCycle and 1200 or 2500) then return end
     lastPingMs = now
 
@@ -39,14 +39,14 @@ local function SendSingleCyclePing(forceCycle)
     local sd = KOTK.SessionData
     if cycle == 1 then
         local k = math.min(999, math.max(0, math.floor(sd.kills or 0)))
-        local d = math.min(999, math.max(0, math.floor(sd.deaths or 0)))
-        local a = math.min(999, math.max(0, math.floor(sd.assists or 0)))
-        KOTK.SendGroupPacket(1000000000 + k * 1000000 + d * 1000 + a)
+        local d = math.min(249, math.max(0, math.floor(sd.deaths or 0)))
+        local a = math.min(249, math.max(0, math.floor(sd.assists or 0)))
+        local pkt = 100000000 + k * 100000 + d * 250 + a; if forceCycle or pkt ~= lastSentP1 then lastSentP1 = pkt; KOTK.SendGroupPacket(pkt) end
     else
         local dn = math.min(999, math.max(0, math.floor((sd.done or 0) / 10000)))
-        local hl = math.min(999, math.max(0, math.floor((sd.heal or 0) / 10000)))
-        local tk = math.min(999, math.max(0, math.floor((sd.taken or 0) / 10000)))
-        KOTK.SendGroupPacket(2000000000 + dn * 1000000 + hl * 1000 + tk)
+        local hl = math.min(249, math.max(0, math.floor((sd.heal or 0) / 10000)))
+        local tk = math.min(249, math.max(0, math.floor((sd.taken or 0) / 10000)))
+        local pkt = 200000000 + dn * 100000 + hl * 250 + tk; if forceCycle or pkt ~= lastSentP2 then lastSentP2 = pkt; KOTK.SendGroupPacket(pkt) end
     end
 end
 
@@ -78,19 +78,21 @@ local function StoreGroupEntry(pingTag, updater)
     end
 end
 local function OnGroupProtocolData(pingTag, data)
-    local payload = type(data) == "table" and data.payload or data
+    local payload = data and data.payload
     if type(payload) ~= "number" or not pingTag or AreUnitsEqual("player", pingTag) then return end
-    if payload >= 1000000000 and payload < 2000000000 then
-        local rem = payload - 1000000000
-        local k = math.floor(rem / 1000000)
-        local d = math.floor((rem % 1000000) / 1000)
-        local a = rem % 1000
+    if payload >= 100000000 and payload < 200000000 then
+        local rem = payload - 100000000
+        local k = math.floor(rem / 100000)
+        local rem2 = rem % 100000
+        local d = math.floor(rem2 / 250)
+        local a = rem2 % 250
         StoreGroupEntry(pingTag, function(e) e.kills = k; e.deaths = d; e.assists = a end)
-    elseif payload >= 2000000000 and payload < 3000000000 then
-        local rem = payload - 2000000000
-        local dn = math.floor(rem / 1000000) * 10000
-        local hl = math.floor((rem % 1000000) / 1000) * 10000
-        local tk = (rem % 1000) * 10000
+    elseif payload >= 200000000 and payload < 300000000 then
+        local rem = payload - 200000000
+        local dn = math.floor(rem / 100000) * 10000
+        local rem2 = rem % 100000
+        local hl = math.floor(rem2 / 250) * 10000
+        local tk = (rem2 % 250) * 10000
         StoreGroupEntry(pingTag, function(e) e.done = dn; e.heal = hl; e.taken = tk end)
     elseif payload >= 300000000 and payload < 400000000 and KOTK.OnGroupControlData then
         KOTK.OnGroupControlData(pingTag, payload - 300000000)
@@ -219,14 +221,14 @@ local function OnZoneOrGroupChanged(eventCode)
     if eventCode == EVENT_PLAYER_ACTIVATED then
         SetMetricsActive(IsInAnyPvPZone())
     end
-    if IsInAnyPvPZone() and IsUnitGrouped("player") then SendSingleCyclePing(1) end
+    if IsInAnyPvPZone() and IsUnitGrouped("player") and GetGroupSize() > 1 then if eventCode == EVENT_GROUP_MEMBER_JOINED then SendSingleCyclePing(1); zo_callLater(function() SendSingleCyclePing(2) end, 1500) else SendSingleCyclePing(nil) end end
 end
 
 function KOTK.InitCombatSync()
     if LibGroupBroadcast and not kotkLgbProtocol then
         local handler = LibGroupBroadcast:RegisterHandler("KingOfTheKill")
         local proto = handler:DeclareProtocol(490, "KOTK")
-        proto:AddField(LibGroupBroadcast.CreateNumericField("payload", { minValue = 0, maxValue = 3000000000 }))
+        proto:AddField(LibGroupBroadcast.CreateNumericField("payload", { minValue = 0, maxValue = 310000000 }))
         proto:OnData(OnGroupProtocolData)
         proto:Finalize({ isRelevantInCombat = true, replaceQueuedMessages = false })
         kotkLgbProtocol = proto

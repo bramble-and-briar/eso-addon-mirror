@@ -144,7 +144,7 @@ function CompassPins.Refresh()
         return false
     end
 
-    local heading = GetPlayerCameraHeading() or 0
+    local heading = GetPlayerCameraHeading()
     if heading > pi then heading = heading - 2 * pi end
 
     -- 范围：UI 上限制在 64~1024，但存档可能被手动改坏，

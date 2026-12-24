@@ -42,7 +42,7 @@ local UT = UltTracker
 
 UT.name        = ADDON_NAME
 UT.displayName = "Ult Tracker"
-UT.version     = "1.6.4"
+UT.version     = "1.7.2"
 
 local SV_VERSION = 1
 
@@ -147,13 +147,19 @@ end
 
 -- 1.4.3 both bars: { points, active = 1 front / 2 back,
 --   [1] = { id, cost }, [2] = { id, cost } }
+-- 1.6.5: one table, filled in again on each call (this runs several times a
+-- second; see the note in Bars.lua about memory). Use it right away.
+local myBars = { { id = 0, cost = 0 }, { id = 0, cost = 0 } }
 function UT:MyBars()
     local mech = COMBAT_MECHANIC_FLAGS_ULTIMATE
-    local out = { points = mech and (GetUnitPower("player", mech) or 0) or 0, active = 1 }
-    local cats = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
+    local out = myBars
+    out.points = mech and (GetUnitPower("player", mech) or 0) or 0
+    out.active = 1
     local bar = GetActiveHotbarCategory and GetActiveHotbarCategory() or nil
     if bar ~= nil and bar == HOTBAR_CATEGORY_BACKUP then out.active = 2 end
-    for i, cat in ipairs(cats) do
+    for i = 1, 2 do
+        local cat = HOTBAR_CATEGORY_PRIMARY
+        if i == 2 then cat = HOTBAR_CATEGORY_BACKUP end
         local id, cost = 0, 0
         if cat ~= nil then
             local okId, v = pcall(GetSlotBoundId, ULT_SLOT, cat)
@@ -163,7 +169,7 @@ function UT:MyBars()
                 if okC then cost = tonumber(c) or 0 end
             end
         end
-        out[i] = { id = id, cost = cost }
+        out[i].id, out[i].cost = id, cost
     end
     return out
 end
@@ -224,20 +230,26 @@ function UT:PackBars(b)
     return d3, b[1].id or 0, b[2].id or 0, d6
 end
 
-function UT:UnpackBars(d3, d4, d5, d6)
+-- into: this player's table from the last packet, filled in again (1.6.5).
+function UT:UnpackBars(d3, d4, d5, d6, into)
     d3, d6 = U32(d3), U32(d6)
     if not d3 or math.floor(d3 / 0x1000000) % 0x100 ~= MAGIC2 then return nil end
     local active = math.floor(d3 / 0x10000) % 0x100
-    return {
-        points = d3 % 0x10000,
-        active = (active == 2) and 2 or 1,
-        { id = U32(d4) or 0, cost = d6 and math.floor(d6 / 0x10000) or 0 },
-        { id = U32(d5) or 0, cost = d6 and d6 % 0x10000 or 0 },
-    }
+    local b = into or { {}, {} }
+    b.points = d3 % 0x10000
+    b.active = (active == 2) and 2 or 1
+    b[1].id, b[1].cost = U32(d4) or 0, d6 and math.floor(d6 / 0x10000) or 0
+    b[2].id, b[2].cost = U32(d5) or 0, d6 and d6 % 0x10000 or 0
+    return b
 end
 
 function UT:MasterOn()
     return not (BadBatch and BadBatch.IsEnabled) or BadBatch:IsEnabled()
+end
+
+local function BarPct(bars, i)
+    local c = bars[i].cost
+    return c > 0 and math.min(100, math.floor(bars.points * 100 / c)) or 0
 end
 
 function UT:MaybeSend()
@@ -247,15 +259,11 @@ function UT:MaybeSend()
     local bars = self:MyBars()
     -- 1.4.3: also resend when the bar in use or a slotted ult changes, or
     -- when the back-bar ult crosses 5% or becomes ready.
-    local sig = string.format("%d:%d:%d", bars.active, bars[1].id, bars[2].id)
-    local function BarPct(i)
-        local c = bars[i].cost
-        return c > 0 and math.min(100, math.floor(bars.points * 100 / c)) or 0
-    end
-    local other = BarPct(bars.active == 1 and 2 or 1)
+    local newSetup = bars.active ~= self.lastActive or bars[1].id ~= self.lastId1 or bars[2].id ~= self.lastId2
+    local other = BarPct(bars, bars.active == 1 and 2 or 1)
     local t = Now()
     local changed = self.lastPct == nil or full ~= self.lastFull or math.abs(pct - self.lastPct) >= MIN_STEP
-        or sig ~= self.lastSig or math.abs(other - (self.lastOther or 0)) >= MIN_STEP
+        or newSetup or math.abs(other - (self.lastOther or 0)) >= MIN_STEP
         or ((other >= 100) ~= ((self.lastOther or 0) >= 100))
     if not changed and self.lastSent and t - self.lastSent < HEARTBEAT_S then return end
     if GetGroupAddOnDataBroadcastCooldownRemainingMS and GetGroupAddOnDataBroadcastCooldownRemainingMS() > 0 then return end
@@ -264,7 +272,8 @@ function UT:MaybeSend()
     self.lastResult = ok and result or ("error " .. tostring(result))
     if ok and (result == nil or result == GROUP_ADD_ON_DATA_BROADCAST_RESULT_SUCCESS) then
         self.lastPct, self.lastFull, self.lastSent = pct, full, t
-        self.lastSig, self.lastOther = sig, other
+        self.lastActive, self.lastId1, self.lastId2 = bars.active, bars[1].id, bars[2].id
+        self.lastOther = other
         self.sentCount = (self.sentCount or 0) + 1
     end
 end
@@ -276,8 +285,11 @@ function UT:OnData(senderTag, d1, d2, d3, d4, d5, d6)
     if not pct then return end
     local name = senderTag and GetUnitDisplayName(senderTag)
     if not name or name == "" or name == GetDisplayName() then return end
-    local bars = self:UnpackBars(d3, d4, d5, d6)
-    self.data[name] = { pct = pct, full = full, t = Now(), id = U32(d2) or 0, bars = bars }
+    local d = self.data[name]
+    if not d then d = {}; self.data[name] = d end
+    d.barsKept = self:UnpackBars(d3, d4, d5, d6, d.barsKept) or d.barsKept
+    local bars = U32(d3) and math.floor(U32(d3) / 0x1000000) % 0x100 == MAGIC2 and d.barsKept or nil
+    d.pct, d.full, d.t, d.id, d.bars = pct, full, Now(), U32(d2) or 0, bars
     if bars then self.twinPackets = (self.twinPackets or 0) + 1 end
     self.ourPackets = (self.ourPackets or 0) + 1
 end
@@ -367,6 +379,17 @@ local function MakeCell(name, parent)
     return c
 end
 
+-- 1.6.5: icon paths are kept, so the game doesn't make the text again.
+local iconPaths = {}
+local function AbilityIcon(id)
+    local icon = iconPaths[id]
+    if not icon and GetAbilityIcon then
+        icon = GetAbilityIcon(id)
+        if icon and icon ~= "" then iconPaths[id] = icon end
+    end
+    return icon
+end
+
 -- cell = { id, pct 0-100, ready, dim, unknown }
 local function DrawCell(c, cell, size)
     c:SetDimensions(size, size)
@@ -375,7 +398,7 @@ local function DrawCell(c, cell, size)
         if g.horizontal then g:SetHeight(edge) else g:SetWidth(edge) end
     end
     local unknown = cell.unknown or (cell.id or 0) == 0
-    local icon = (not unknown) and GetAbilityIcon and GetAbilityIcon(cell.id) or nil
+    local icon = (not unknown) and AbilityIcon(cell.id) or nil
     if not unknown and (not icon or icon == "") then unknown = true end
     local ready = cell.ready and not unknown
     Paint(c.bg, unknown and C_UNK or (ready and C_GOLD or C_LINE))
@@ -466,11 +489,13 @@ function UT:FlagMissing()
 end
 
 local function CellsFromBars(b)
-    local cells = {}
+    local cells = b.cells
+    if not cells then cells = { {}, {} }; b.cells = cells end
     for i = 1, 2 do
         local cost = b[i].cost or 0
         local pct = cost > 0 and math.min(100, math.floor((b.points or 0) * 100 / cost)) or 0
-        cells[i] = { id = b[i].id or 0, pct = pct, ready = cost > 0 and (b.points or 0) >= cost, dim = b.active ~= i }
+        local c = cells[i]
+        c.id, c.pct, c.ready, c.dim = b[i].id or 0, pct, cost > 0 and (b.points or 0) >= cost, b.active ~= i
     end
     return cells
 end
@@ -488,7 +513,9 @@ function UT:StateFor(tag, t)
                 cells = CellsFromBars(d.bars)
             else
                 -- Older Bad Batch: only the bar in use is known.
-                cells = { { id = d.id or 0, pct = d.pct, ready = d.full }, { unknown = true } }
+                cells = d.oldCells
+                if not cells then cells = { {}, { unknown = true } }; d.oldCells = cells end
+                cells[1].id, cells[1].pct, cells[1].ready = d.id or 0, d.pct, d.full
             end
         end
     end
@@ -519,7 +546,8 @@ end
 
 -- Gives names their right edge back when the icons go away.
 function UT:UnfitNames(keep)
-    for name, frame in pairs(self.fitted or {}) do
+    if not self.fitted then return end
+    for name, frame in pairs(self.fitted) do
         if not keep[name] then
             local ok1, point, rel, relPoint, ox, oy = name:GetAnchor(0)
             if ok1 then
@@ -532,15 +560,17 @@ function UT:UnfitNames(keep)
     end
 end
 
+local NONE = {}
+local used, keepNames = {}, {} -- refilled on each draw
 function UT:Render()
     if not self.tlw then return end
     local show = self:Showing()
     self.tlw:SetHidden(not show)
-    if not show then self:UnfitNames({}); return end
+    if not show then self:UnfitNames(NONE); return end
     local t = Now()
     local large = LargeGroup()
-    local used = {}
-    local keepNames = {}
+    for k in pairs(used) do used[k] = nil end
+    for k in pairs(keepNames) do keepNames[k] = nil end
     for i = 1, GetGroupSize() do
         local tag = GetGroupUnitTagByIndex(i)
         local pill, twin = self.pills[i], self.twins[i]
@@ -744,27 +774,29 @@ local function FillOver(control, bar, pct, frameScale)
     control:SetAnchor(BOTTOMRIGHT, bar, BOTTOMRIGHT, -off, 0)
 end
 
+function UT:FixShield(module, attributeBar, barInfo, leftControl, rightControl, value)
+    local layout = module and module.layoutData
+    if not (layout and layout.barLeftOverlayTemplate == RAID_SHIELD_TEMPLATE) then return end
+    if rightControl or not leftControl or leftControl:IsHidden() then return end
+    local bar = attributeBar and attributeBar.barControls and attributeBar.barControls[1]
+    local maxV = barInfo and barInfo.attributeMax or 0
+    if not bar or maxV <= 0 then return end
+    -- the scale we put on this member's frame (LayoutSmall), else 1
+    local fs
+    local tag = module.GetUnitTag and module:GetUnitTag()
+    local uf = tag and UNIT_FRAMES and UNIT_FRAMES.GetFrame and UNIT_FRAMES:GetFrame(tag)
+    if uf and uf.frame and uf.frame.GetScale then fs = tonumber(uf.frame:GetScale()) end
+    if not fs or fs <= 0 then fs = self:SmallLayoutScale() or 1 end
+    FillOver(leftControl, bar, zo_clamp(value / maxV, 0, 1), fs)
+end
+
 function UT:PatchShieldOverlay()
     local M = ZO_UnitVisualizer_PowerShieldModule
     if self.shieldPatched or not (M and M.ApplyValueToBar) then return end
     local original = M.ApplyValueToBar
     M.ApplyValueToBar = function(module, attributeBar, barInfo, leftControl, rightControl, value, ...)
         original(module, attributeBar, barInfo, leftControl, rightControl, value, ...)
-        local ok, err = pcall(function()
-            local layout = module and module.layoutData
-            if not (layout and layout.barLeftOverlayTemplate == RAID_SHIELD_TEMPLATE) then return end
-            if rightControl or not leftControl or leftControl:IsHidden() then return end
-            local bar = attributeBar and attributeBar.barControls and attributeBar.barControls[1]
-            local maxV = barInfo and barInfo.attributeMax or 0
-            if not bar or maxV <= 0 then return end
-            -- the scale we put on this member's frame (LayoutSmall), else 1
-            local fs
-            local tag = module.GetUnitTag and module:GetUnitTag()
-            local uf = tag and UNIT_FRAMES and UNIT_FRAMES.GetFrame and UNIT_FRAMES:GetFrame(tag)
-            if uf and uf.frame and uf.frame.GetScale then fs = tonumber(uf.frame:GetScale()) end
-            if not fs or fs <= 0 then fs = UT:SmallLayoutScale() or 1 end
-            FillOver(leftControl, bar, zo_clamp(value / maxV, 0, 1), fs)
-        end)
+        local ok, err = pcall(UT.FixShield, UT, module, attributeBar, barInfo, leftControl, rightControl, value)
         if not ok then UT.lastError = "Shield fix: " .. tostring(err) end
     end
     self.shieldPatched = true
@@ -837,8 +869,10 @@ function UT:HookFrameUpdates()
     self.ufHooked = true
 end
 
+local groupTags = {} -- refilled on each call
 local function GroupTags()
-    local tags = {}
+    local tags = groupTags
+    for i = #tags, 1, -1 do tags[i] = nil end
     for i = 1, GetGroupSize() do
         local tag = GetGroupUnitTagByIndex(i)
         if tag then tags[#tags + 1] = tag end
@@ -886,8 +920,10 @@ function UT:LayoutSmall()
                 prev = frame
             end
         end
-        self.smallStatus = string.format("on, %d%%, one column", math.floor(scale * 100 + 0.5))
-        self.smallOn = true
+        if self.smallOn ~= scale then
+            self.smallStatus = string.format("on, %d%%, one column", math.floor(scale * 100 + 0.5))
+        end
+        self.smallOn = scale
     elseif self.smallOn then
         -- Back to normal size and the game's two-column grid.
         for _, fo in pairs(uf.raidFrames) do
@@ -937,14 +973,17 @@ function UT:LayoutColumns()
             a2:SetAnchor(TOPLEFT, a1, TOPLEFT, x, 0)
             self:Unanchor()
         end
-        self.columnStatus = "right column moved " .. ColumnShift()
+        if self.columnShown ~= ColumnShift() then
+            self.columnShown = ColumnShift()
+            self.columnStatus = "right column moved " .. self.columnShown
+        end
     elseif self.col2Home then
         local h = self.col2Home
         a2:ClearAnchors()
         a2:SetAnchor(h[1], h[2], h[3], h[4], h[5])
         self.col2Home, self.col2Left = nil, nil
         self:Unanchor()
-        self.columnStatus = "normal"
+        self.columnStatus, self.columnShown = "normal", nil
     end
 end
 

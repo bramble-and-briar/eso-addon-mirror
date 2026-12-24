@@ -1,6 +1,6 @@
 # DailyTracker
 
-By: `@Montedono` | Version: `1.1.2` | ESO API: `101051 101052` (PC Keyboard, PC Gamepad & Console PS5 / Xbox)
+By: `@Montedono` | Version: `1.1.3` | ESO API: `101051 101052` (PC Keyboard, PC Gamepad & Console PS5 / Xbox)
 
 ## License
 

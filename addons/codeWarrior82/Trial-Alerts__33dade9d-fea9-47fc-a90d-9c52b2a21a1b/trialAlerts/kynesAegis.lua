@@ -194,8 +194,8 @@ local healthNotifications = {
         hardMode = {
             [91] = notifyFalgravnLightning,
             [81] = notifyFalgravnLightning,
-            [75] = notifyFalgravnFloor1,
-            [40] = notifyFalgravnFloor2,
+            [76] = notifyFalgravnFloor1,
+            [41] = notifyFalgravnFloor2,
         },
     },
 }

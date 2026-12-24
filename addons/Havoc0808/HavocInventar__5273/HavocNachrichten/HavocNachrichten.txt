@@ -1,0 +1,9 @@
+## SavedVariables: HavocNachrichtenSavedVars
+## Title: |cEFD08AHavoc Nachrichten|r
+## Description: Verschiebbare Nachrichten und Versand.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocNachrichten.lua

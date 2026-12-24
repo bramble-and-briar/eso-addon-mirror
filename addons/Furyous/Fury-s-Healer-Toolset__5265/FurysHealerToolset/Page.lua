@@ -31,10 +31,7 @@ local STATS = {
     STAT_STAMINA_MAX, STAT_STAMINA_REGEN_COMBAT,
 }
 
-local function Clock(ms)
-    local s = math.floor(math.max(ms or 0, 0) / 1000)
-    return string.format("%d:%02d", math.floor(s / 60), s % 60)
-end
+local Clock = LibFury.Clock
 
 local function Pct(share) return zo_round((share or 0) * 100) .. "%" end
 
@@ -295,10 +292,13 @@ end
 
 -- 2026.12.21.07 (ESO Profiler: the first open took about 0.1 s): the window is made ahead of time,
 -- once you stand idle after login (LibFury.Prebuild). It stays hidden until you open it.
-LibFury.Prebuild({ function() if not win then Build() end end })
+-- 2026.12.23.01 (full review B1): made ahead only when this character opened it in the last 7
+-- days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time). noteOpen() notes the opening.
+local noteOpen = LibFury.Prebuild({ function() if not win then Build() end end }, "FurysHealerToolset.page")
 
 -- Opens the window, on the tab you name (overview, setup, fights, test, trackers, learn) or the one you were on.
 function HT.ShowPage(key)
+    noteOpen()
     if not win then Build() end
     if key then tab = key end
     if win:IsHidden() then HT.ShowWindow(win) else HT.PageTab(tab) end

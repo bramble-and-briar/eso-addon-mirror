@@ -1,13 +1,13 @@
 ## Title: TTCLootAlert
-## APIVersion: 101050 101051
+## APIVersion: 101051 101052
 ## Author: @Leahcim70
-## Version: 1.0.14
-## AddOnVersion: 10014
-## Description: Alerts you, when you loot an expensive item
-## DependsOn: LibPrice>=70530 LibItemLink>=940 LibAddonMenu-2.0>=41
+## Version: 1.0.15
+## AddOnVersion: 10015
+## Description: Alerts you when you loot an expensive item and marks valuable items in your inventory (keyboard and gamepad).
+## DependsOn: LibPrice>=70530
+## OptionalDependsOn: LibAddonMenu-2.0>=41 LibHarvensAddonSettings
 ## SavedVariables: TTCLootAlertSavedVariables
 
 lang/default.lua
-lang/de.lua
+lang/$(language).lua
 TTCLootAlert.lua
-

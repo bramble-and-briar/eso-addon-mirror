@@ -43,7 +43,7 @@ local BD = Build
 
 BD.name        = ADDON_NAME
 BD.displayName = "Build"
-BD.version     = "1.6.4"
+BD.version     = "1.7.2"
 
 local SV_VERSION = 1
 local SCENE_NAME = "badBatchBuildGamepad"
@@ -1055,15 +1055,8 @@ function BD:Initialize()
     self:RegisterMenu()
     SLASH_COMMANDS["/bbbuild"] = function() self:Open() end
 
-    -- Learn the two buffs whenever they show up, even with the sheet closed.
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_EFFECT_CHANGED, function(_, changeType, _, effectName, unitTag, _, _, _, _, _, _, _, _, _, _, abilityId)
-        if changeType ~= EFFECT_RESULT_GAINED or not effectName then return end
-        local low = zo_strlower(effectName)
-        for key, match in pairs(BUFF_NAMES) do
-            if low:find(match, 1, true) and abilityId then self.sv.learned[key] = abilityId end
-        end
-    end)
-    EVENT_MANAGER:AddFilterForEvent(ADDON_NAME, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    -- 1.6.5: no longer listens to every buff change. That was for the old
+    -- simulated stats views (removed in 1.0.6) and only made throwaway data.
 end
 
 -- Bundled in the Bad Batch add-on: wait for "BadBatch" to load.

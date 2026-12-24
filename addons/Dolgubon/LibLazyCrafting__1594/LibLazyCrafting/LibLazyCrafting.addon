@@ -6,9 +6,9 @@
 ; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
 ## APIVersion: 101050 101051
-## Title: LibLazyCrafting v4.042
-## Version: 4.042
-## AddOnVersion: 4042
+## Title: LibLazyCrafting v4.043
+## Version: 4.043
+## AddOnVersion: 4043
 ## Author: Dolgubon
 ## Contributors: ziggr
 ## OptionalDependsOn: pChat LibStub HomeStationMarker LibRecipe

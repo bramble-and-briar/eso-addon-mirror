@@ -132,7 +132,8 @@ local function MakeRow(t)
     row.holder:SetDimensions(MOST * (SIZE + GAP), SIZE)
     row.holder:SetAnchor(TOPLEFT, row.control, TOPLEFT, 0, 0)
     row.boxes = {}
-    for n = 1, MOST do row.boxes[n] = MakeBox(name .. "Box" .. n, row.holder, (n - 1) * (SIZE + GAP)) end
+    -- 2026.12.23.06: only as many boxes as this tracker can ever show (it made five for each)
+    for n = 1, t.most do row.boxes[n] = MakeBox(name .. "Box" .. n, row.holder, (n - 1) * (SIZE + GAP)) end
     row.timer = WINDOW_MANAGER:CreateControl(name .. "Timer", row.control, CT_LABEL)
     row.timer:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|thick-outline"))
     row.timer:SetDimensions(TIMER_W, SIZE)
@@ -162,8 +163,10 @@ local function Make()
     win:SetDimensions(MOST * (SIZE + GAP) + TIMER_W, SIZE)
     win:SetClampedToScreen(true)
     win:SetHandler("OnMoveStop", OnMoveStop)
+    -- 2026.12.23.06 (full review B11): a row is made the first time it has something to show
+    -- (Layout). All six class rows were made at login, about 188 controls, though a character
+    -- shows one.
     for _, t in ipairs(TRACKERS) do
-        t.row = MakeRow(t)
         t.count, t.ending, t.shown = 0, 0, 0
     end
     -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
@@ -220,7 +223,11 @@ local function Layout()
         local row = t.row
         local show = sv[t.field] and (sv.stackMove or t.count > 0 or t.slotted > 0)
         if show and sv.stackCombat and not (inCombat or sv.stackMove) then show = false end
-        row.control:SetHidden(not show)
+        if show and not row then
+            row = MakeRow(t)
+            t.row = row
+        end
+        if row then row.control:SetHidden(not show) end
         if show then
             any = true
             local most = t.buffMost or (t.slotted > 0 and t.slotted) or t.most
@@ -246,7 +253,7 @@ local function Layout()
             if count >= most then color = T.GOLD end
             local iconFile = t.icon
             if t.abilities and t.slottedIcon and t.key ~= "FI" then iconFile = t.slottedIcon end
-            for n = 1, MOST do
+            for n = 1, #row.boxes do
                 local d = row.boxes[n]
                 d.control:SetHidden(n > most)
                 SetIcon(d, iconFile)
@@ -306,9 +313,9 @@ local function Tick()
     local wave = 0.6 + 0.4 * math.cos(nowMs / 120)
     for _, t in ipairs(TRACKERS) do
         local row = t.row
-        if not row.control:IsHidden() then
+        if row and not row.control:IsHidden() then
             local seen = Seen(row)
-            for n = 1, MOST do
+            for n = 1, #row.boxes do
                 local start = row.filling[n]
                 if start then
                     local level = (nowMs - start) / FILL_MS

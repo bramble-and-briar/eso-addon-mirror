@@ -46,7 +46,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.22.05"
+QOL.version = "2026.12.23.11"
 
 -- 2026.12.19.05: a word put inside a sentence in lower case. German writes nouns with a
 -- capital letter, so it stays as it is there.
@@ -58,6 +58,9 @@ end
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
 local defaults = {
+    -- Crafting order (CraftOrder.lua): the Accepted orders list's view and sorting; the orders are craftOrders
+    craftView = "open", craftSort = "time", craftDown = true,
+
     welcomed = false,          -- the one-time welcome line was shown
 
     -- Select all: the button shows on every deconstruct screen (crafting stations, enchanting
@@ -212,6 +215,12 @@ local defaults = {
     resHideGame = false,       -- hide the game's health, magicka and stamina bars
     resMove = false,
     -- resX/resY: saved place, none until moved
+
+    -- House editor (2026.12.22.11, Albert's ask): HouseEditor.lua + HouseEditorWindow.lua
+    houseEditor = false,
+    heWithEditor = true,       -- opens beside the game's housing editor (while the feature is on)
+    -- heBackups[house] = { auto = {...}, named = {...} }: packed backups; heLayout, heStep, heTurn,
+    -- heNear, heTab, heX/heY, heHelperKinds: the window's choices
 
     -- Side panel (2026.12.12.01)
     panelOn = false,
@@ -864,6 +873,7 @@ local function Help()
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT))
+    Say(GetString(SI_FURYSQUALITYOFLIFE_HE_SLASH))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW))
@@ -871,6 +881,7 @@ local function Help()
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE))
     Say(GetString(SI_FURYSQUALITYOFLIFE_RUN_HELP))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO))
+    Say(GetString(SI_FURYSQUALITYOFLIFE_GF_SLASH))   -- 2026.12.22.07: was missing from this list
     Say(GetString(SI_FURYSQUALITYOFLIFE_CRAFT_SLASH))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW))
     QOL.Theme.SlashHelp("/fqol", "move")   -- 2026.12.21.08 (one-product review, B2): the shared "move" line
@@ -903,6 +914,8 @@ local function Slash(args)
         QOL.FilletAll()
     elseif cmd == "destroywrits" then
         QOL.DestroyEventWrits()
+    elseif cmd == "houseeditor" then
+        QOL.ToggleHouseEditor()
     elseif cmd == "lights" then
         QOL.HouseLightsOn()
     elseif cmd == "lightsoff" then
@@ -1038,6 +1051,9 @@ local function OnAddOnLoaded(_, name)
     -- AutoInvite.lua yet; skip it then instead of stopping here (settings below must still load).
     QOL.InitAutoInvite()   -- 2026.12.13.10
     QOL.InitCraftOrder()   -- 2026.12.22.04
+    -- 2026.12.22.11: a game only reloaded after the update has not read the new files yet
+    if QOL.InitHouseEditor then QOL.InitHouseEditor() end
+    QOL.InitGearSets()     -- 2026.12.22.09: LibFury.Gear (Albert)
     -- 2026.12.14.14: ideas from Kyzderp's Derps
     QOL.InitQuestTracker()
     QOL.InitRapport()

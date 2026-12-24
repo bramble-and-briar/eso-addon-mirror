@@ -417,6 +417,7 @@ Views.Declare({
   beside = Beside,
   words = Words,
   get = Get,
+  left = TradesReading.Left,
 })
 
 local function AgainNow()

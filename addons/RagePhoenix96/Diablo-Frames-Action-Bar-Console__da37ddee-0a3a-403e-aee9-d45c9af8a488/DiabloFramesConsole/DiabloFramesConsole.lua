@@ -1,4 +1,4 @@
--- Diablo Frames Console 0.1.5, GPL-3.0-or-later.
+-- Diablo Frames Console 0.1.6, GPL-3.0-or-later.
 -- Original art: Forsion. Original addon: BulDeZir.
 -- Gamepad HUD port: native active buttons, event-driven orbs, shared addon settings.
 local NAME = "DiabloFramesConsole"
@@ -59,14 +59,16 @@ local function Label(name, parent, width, height)
     return control
 end
 -- All native state touched by this addon is recorded and restored on disable.
-function DFC:Remember(control)
+function DFC:Remember(control, sizeOnly)
     if not control or self.originals[control] then return end
-    local state = { anchors = {}, scale = control:GetScale() }
+    local state = { scale = control:GetScale() }
+    self.originals[control] = state
+    if sizeOnly then return end
+    state.anchors = {}
     for index = 0, control:GetNumAnchors() - 1 do
         local valid, point, relative, relativePoint, x, y, constraints = control:GetAnchor(index)
         if valid then state.anchors[#state.anchors + 1] = { point, relative, relativePoint, x, y, constraints } end
     end
-    self.originals[control] = state
 end
 function DFC:RestoreNative()
     for control in pairs(self.originals) do self:RestoreControl(control) end
@@ -74,9 +76,12 @@ end
 function DFC:RestoreControl(control)
     local state = control and self.originals[control]
     if not state then return end
-    control:ClearAnchors()
-    for _, anchor in ipairs(state.anchors) do control:SetAnchor(anchor[1], anchor[2], anchor[3], anchor[4], anchor[5], anchor[6]) end
-    control:SetScale(state.scale)
+    if state.anchors then
+        control:ClearAnchors()
+        for _, anchor in ipairs(state.anchors) do control:SetAnchor(anchor[1], anchor[2], anchor[3], anchor[4], anchor[5], anchor[6]) end
+    end
+    if state.resized then control:SetDimensions(state.width, state.height) end
+    if state.anchors or state.rescaled then control:SetScale(state.scale) end
     self.originals[control] = nil
 end
 local function SynergyContainer()
@@ -360,9 +365,45 @@ function DFC:QueueUltimatePrompts()
         self:PlacePrompts(ZO_ActionBar_GetButton(slot, HOTBAR_CATEGORY_COMPANION), true)
     end, 0)
 end
+-- Gamepad template sizes are local units. The HUD preset belongs only on
+-- ZO_ActionBar1; multiplying an already scaled child can shrink it on each load.
+local function Playing(timeline)
+    return timeline and timeline:IsPlaying()
+end
+function DFC:CheckSize(control, size)
+    if not control then return false end
+    self:Remember(control, true)
+    local state = self.originals[control]
+    local width, height = control:GetDimensions()
+    if not state.width then state.width, state.height = width, height end
+    local small = width < size - 0.5 or height < size - 0.5
+    local scaled = control:GetScale() < 0.995
+    if scaled then
+        control:SetScale(1)
+        state.rescaled = true
+    end
+    if small then
+        control:SetDimensions(size, size)
+        state.resized = true
+    end
+    return small or scaled
+end
+function DFC:CheckButtonSize(button, ultimate)
+    if not button or not button.slot or Playing(button.hotbarSwapAnimation)
+        or Playing(button.bounceAnimation) or Playing(button.iconBounceAnimation) then return end
+    local size = ultimate and (ZO_GAMEPAD_ULTIMATE_BUTTON_SIZE or 67) or (ZO_GAMEPAD_ACTION_BUTTON_SIZE or 61)
+    local slotChanged = self:CheckSize(button.slot, ultimate and 70 or 64)
+    local cardChanged = self:CheckSize(button.flipCard, size)
+    self:CheckSize(button.icon, size)
+    -- ESO caches the flip card's dimensions in the swap animation.
+    if (slotChanged or cardChanged) and button.hotbarSwapAnimation and button.ApplySwapAnimationStyle then
+        button:ApplySwapAnimationStyle()
+    end
+end
 function DFC:Layout()
     self:RefreshVisibility()
     if not self.active then self:HideBackBar(); self:RestoreNative(); return end
+    if self.zoning then return end
     local preset = PRESETS[self.settings.preset] or PRESETS[2]
     local width, height = GuiRoot:GetWidth(), GuiRoot:GetHeight()
     if width <= 0 or height <= 0 then return end
@@ -379,13 +420,16 @@ function DFC:Layout()
     self:Remember(ZO_ActionBar1)
     ZO_ActionBar1:SetScale(scale)
     Anchor(ZO_ActionBar1, CENTER, self.activeRow, CENTER)
-    local function Place(button, offsetX)
+    local category = GetActiveHotbarCategory()
+    local normalBar = category == HOTBAR_CATEGORY_PRIMARY or category == HOTBAR_CATEGORY_BACKUP
+    local function Place(button, offsetX, ultimate)
         if not button or not button.slot then return end
         self:Remember(button.slot)
+        if normalBar and not IsUnitDead("player") then self:CheckButtonSize(button, ultimate) end
         Anchor(button.slot, CENTER, ZO_ActionBar1, CENTER, offsetX, 0)
         self:PlacePrompts(button)
     end
-    for index, center in ipairs(SLOT_X) do Place(ZO_ActionBar_GetButton(SlotNumber(index)), center) end
+    for index, center in ipairs(SLOT_X) do Place(ZO_ActionBar_GetButton(SlotNumber(index)), center, index == 6) end
     Place(ZO_ActionBar_GetButton(1, HOTBAR_CATEGORY_QUICKSLOT_WHEEL), -SLOT_X[6])
     local companion = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, HOTBAR_CATEGORY_COMPANION)
     if companion and companion.slot then
@@ -404,6 +448,21 @@ function DFC:QueueLayout()
         self.pending = false
         self:Layout()
     end, 100)
+end
+-- A zone load may reapply the native style after the first layout. Check
+-- twice, past the swap/bounce timelines, without running a permanent poll.
+function DFC:AfterTravel()
+    self.zoning = false
+    self:QueueLayout()
+    local token = {}
+    self.travelToken = token
+    local function recheck()
+        if self.travelToken ~= token or self.zoning or not self.active or not self.settings.enabled
+            or not IsInGamepadPreferredMode() or IsMounted() or IsUnitDead("player") then return end
+        self:Layout()
+    end
+    zo_callLater(recheck, 650)
+    zo_callLater(recheck, 2000)
 end
 function DFC:ShowSettings()
     local library = LibHarvensAddonSettings
@@ -431,7 +490,7 @@ function DFC:BuildSettings()
     local menu = library:AddAddon("Diablo Frames Console", { allowDefaults = false, allowRefresh = true })
     self.settingsMenu = menu
     menu.author = "BulDeZir, Forsion; Console Adaptation Contributors"
-    menu.version = "0.1.5"
+    menu.version = "0.1.6"
     local function Checkbox(label, key, enableKey)
         menu:AddSetting({
             type = library.ST_CHECKBOX, label = label, default = DEFAULTS[key],
@@ -517,16 +576,17 @@ function DFC:Initialize()
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_EFFECTS_CLEARED, function() self:StopTimers() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function()
         self.zoning = true
+        self.travelToken = nil
         self:HideBackBar()
     end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
-        self.zoning = false
-        self:QueueLayout()
-    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function() self:AfterTravel() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
         -- The native platform style is reapplied by ESO. Do not restore obsolete anchors over it.
         self:HideBackBar()
-        for control, state in pairs(self.originals) do control:SetScale(state.scale) end
+        self.travelToken = nil
+        for control, state in pairs(self.originals) do
+            if state.anchors or state.rescaled then control:SetScale(state.scale) end
+        end
         self.originals = {}
         self:QueueLayout()
     end)

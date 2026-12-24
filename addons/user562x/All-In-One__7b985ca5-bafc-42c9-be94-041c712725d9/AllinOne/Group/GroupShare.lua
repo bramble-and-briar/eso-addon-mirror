@@ -13,6 +13,10 @@ local MESSAGE_LAYOUT_MORE = 3
 local LAYOUT_SLOTS_FIRST = 6
 local LAYOUT_SLOTS_MORE = 7
 local HASH_SIZE = 16777216
+local MAX_SECONDS = 2047
+local SECONDS_LOW = 16
+local SECONDS_LOW_AT = 134217728
+local SECONDS_HIGH_AT = 16777216
 local TOKEN_SIZE = 64
 local TICK_MS        = 1000
 local SEND_COMBAT_MS = 2000
@@ -139,8 +143,7 @@ function GS:OwnStatus()
     local sv = SV()
     local mag, magMax = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
     local stam, stamMax = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_STAMINA)
-    local dps, hps, raw = 0, 0, 0
-    if ME.Meter and ME.Meter.Stats then dps, hps, raw = ME.Meter:Stats() end
+    local info = ME.Meter:Stats()
     local color = sv.meterNameCustom
     local s = own
     s.ult      = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE) or 0
@@ -151,9 +154,12 @@ function GS:OwnStatus()
     s.mag      = Percent(mag, magMax)
     s.stam     = Percent(stam, stamMax)
     s.camp     = GS.CampLocked()
-    s.dps      = zo_floor(dps or 0)
-    s.hps      = zo_floor(hps or 0)
-    s.raw      = zo_floor(raw or 0)
+    s.dps      = zo_floor(info.dps)
+    s.hps      = zo_floor(info.hps)
+    s.raw      = zo_floor(info.raw)
+    s.damage   = info.damage
+    s.healing  = info.healing
+    s.seconds  = zo_round(info.length)
     s.nameMode = sv.meterNameColor or "default"
     s.r        = type(color) == "table" and color.r or 1
     s.g        = type(color) == "table" and color.g or 1
@@ -163,12 +169,15 @@ function GS:OwnStatus()
 end
 
 local function Pack(s)
+    local seconds = s.seconds <= MAX_SECONDS and s.seconds or 0
     local v1 = zo_min(s.ult, 1023)
         + s.mag * 1024
         + s.stam * 131072
         + (s.camp and 1 or 0) * 16777216
         + (NAME_MODES[s.nameMode] or 0) * 33554432
+        + (seconds % SECONDS_LOW) * SECONDS_LOW_AT
     local v4 = zo_min(s.cost1, 4095) + zo_min(s.cost2, 4095) * 4096
+        + zo_floor(seconds / SECONDS_LOW) * SECONDS_HIGH_AT
     local rgb = zo_floor(s.r * 255 + 0.5) * 65536 + zo_floor(s.g * 255 + 0.5) * 256 + zo_floor(s.b * 255 + 0.5)
     local effective = 100
     if s.raw > 0 then effective = zo_clamp(zo_floor(s.hps / s.raw * 100 + 0.5), 0, 100) end
@@ -177,6 +186,7 @@ end
 
 local function Unpack(out, v1, v2, v3, v4, v5, v6, v7)
     v1, v4, v7 = v1 or 0, v4 or 0, v7 or 0
+    local seconds = zo_floor(v1 / SECONDS_LOW_AT) + zo_floor(v4 / SECONDS_HIGH_AT) * SECONDS_LOW
     local ult, rest = Split(v1, 1024)
     local mag; mag, rest = Split(rest, 128)
     local stam; stam, rest = Split(rest, 128)
@@ -197,6 +207,8 @@ local function Unpack(out, v1, v2, v3, v4, v5, v6, v7)
     out.dps      = v5 or 0
     out.hps      = zo_floor(raw * effective / 100)
     out.raw      = raw
+    out.damage   = seconds > 0 and out.dps * seconds or nil
+    out.healing  = seconds > 0 and out.hps * seconds or nil
     out.nameMode = NAME_MODE_KEYS[mode] or "default"
     out.r        = zo_floor(rgb / 65536) / 255
     out.g        = (zo_floor(rgb / 256) % 256) / 255

@@ -2,7 +2,7 @@
   <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
     <Category name="HavocInventar">
       <Action name="HAVOC_INVENTORY">
-        <Down>HavocInventoryToggle()</Down>
+        <Down>HavocInventar.Toggle()</Down>
       </Action>
     </Category>
   </Layer>

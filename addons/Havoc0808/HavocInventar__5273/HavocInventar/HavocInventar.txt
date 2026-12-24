@@ -1,9 +1,9 @@
 ## Title: |cEFD08AHavocInventar|r
-## Description: Maus- und Tastaturinventar mit Raster und transparentem Währungs-HUD.
+## Description: Dunkel-goldenes, modulares ESO-Oberflaechen-Komplettpaket.
 ## Author: Havoc
-## Version: 0.9.5
-## AddOnVersion: 905
-## APIVersion: 101050 101051 101052
+## Version: 1.0.1
+## AddOnVersion: 10001
+## APIVersion: 101051
 ## OptionalDependsOn: ItemSaverLite LibFilters-3.0 LibCustomMenu
 ## SavedVariables: HavocInventarSettings
 

@@ -75,6 +75,7 @@ function GF:CreatePanel()
     local block = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_GroupFramesPanel")
     block:SetDrawLayer(DL_BACKGROUND)
     block:SetDrawTier(DT_LOW)
+    block:SetDrawLevel(1)
     block:SetMouseEnabled(false)
     block:SetDimensions(10, 10)
     block:SetHidden(true)
@@ -82,6 +83,8 @@ function GF:CreatePanel()
 
     local arrowTop = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_GroupArrowPanel")
     arrowTop:SetDrawLayer(DL_BACKGROUND)
+    arrowTop:SetDrawTier(DT_LOW)
+    arrowTop:SetDrawLevel(0)
     arrowTop:SetMouseEnabled(false)
     local arrow = WINDOW_MANAGER:CreateControlFromVirtual("AllinOne_GroupArrow", arrowTop, "AllinOne_LeaderArrow")
     arrow.container = arrow:GetNamedChild("Div")
@@ -101,10 +104,13 @@ function GF:CreatePanel()
 
     local markerTop = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_GroupMarkerPanel")
     markerTop:SetDrawLayer(DL_BACKGROUND)
+    markerTop:SetDrawTier(DT_LOW)
+    markerTop:SetDrawLevel(0)
     markerTop:SetMouseEnabled(false)
     markerTop:SetHidden(true)
     self.markerTop = markerTop
-    local marker = Shared.Texture("AllinOne_GroupMarker", markerTop, 1)
+    local marker = Shared.Texture("AllinOne_GroupMarker", markerTop, 0)
+    marker:SetDrawLayer(DL_BACKGROUND)
     marker:SetTexture(Shared.LEADER_ICON)
     marker:Create3DRenderSpace()
     marker:Set3DLocalDimensions(Shared.MARKER_SIZE, Shared.MARKER_SIZE)
@@ -122,6 +128,18 @@ function GF:EnsurePanel()
     self:ApplyPosition()
 end
 
+local function EdgeLimits()
+    local scale = (tonumber(Shared.SV().gfStretch) or 100) / 100
+    local minX = zo_ceil(Shared.edgeLeft * scale)
+    return minX, zo_max(minX, zo_floor(GuiRoot:GetWidth() - Shared.edgeRight * scale))
+end
+
+local function MoveBounds()
+    if not Shared.edgeLeft then return nil end
+    local minX, maxX = EdgeLimits()
+    return minX, maxX, 0, GuiRoot:GetHeight()
+end
+
 local function EnsureFrames(count)
     for i = #Shared.frames + 1, zo_min(count, Shared.MAX_MEMBERS) do
         Shared.frames[i] = Shared.CreateFrame(i, GF.panel)
@@ -129,43 +147,59 @@ local function EnsureFrames(count)
     end
 end
 
+local function Columns()
+    return zo_clamp(tonumber(Shared.SV().gfColumns) or Shared.DEFAULTS.gfColumns, 1, 2)
+end
+
 function GF:Layout(count, places)
     if not self.panel then return end
     local sv = Shared.SV()
     local size = sv.gfSize or Shared.DEFAULTS.gfSize
     local magStam = sv.gfMagStam == true
+    local numbers = ME.Meter ~= nil and ME.Meter:UsesFrames()
     local placeKey = {}
     for i = 1, Shared.MAX_MEMBERS do
         local place = places and places[i]
         if not place then place = { 0, i - 1 } end
         placeKey[i] = place[1] .. "." .. place[2]
     end
-    local key = table.concat({ size, tostring(magStam), count, sv.gfFont, table.concat(placeKey, ",") }, ":")
+    local key = table.concat({ size, tostring(magStam), tostring(numbers), count, sv.gfFont, table.concat(placeKey, ",") }, ":")
     if key == Shared.layoutKey then return end
     Shared.layoutKey = key
 
     local gap = zo_max(2, zo_floor(Shared.CARD_GAP * size / Shared.BASE_SIZE + 0.5))
     local width, height = 0, 0
     local maxColumn, maxRow = 0, 0
+    for i = 1, count do
+        local place = places and places[i] or { 0, i - 1 }
+        maxColumn = zo_max(maxColumn, place[1])
+        maxRow = zo_max(maxRow, place[2])
+    end
     for i = 1, #Shared.frames do
         local f = Shared.frames[i]
-        width, height = Shared.LayoutFrame(f, size, magStam)
         local place = places and places[i] or { 0, i - 1 }
+        width, height = Shared.LayoutFrame(f, size, magStam, numbers, numbers and maxColumn > 0 and place[1] == 0)
         f.control:ClearAnchors()
         f.control:SetAnchor(TOPLEFT, self.panel, TOPLEFT, place[1] * (width + gap), place[2] * (height + gap))
-        if i <= count then
-            maxColumn = zo_max(maxColumn, place[1])
-            maxRow = zo_max(maxRow, place[2])
-        end
     end
     local usedColumns, rows = maxColumn + 1, maxRow + 1
     self.panel:SetDimensions(usedColumns * width + (usedColumns - 1) * gap, rows * height + (rows - 1) * gap)
+
+    if numbers then
+        local extra = Shared.frames[1].fullExtra
+        local two = Columns() == 2
+        Shared.edgeLeft = two and extra or 0
+        Shared.edgeRight = (two and width * 2 + gap or width) + extra
+    else
+        Shared.edgeLeft, Shared.edgeRight = nil, nil
+    end
+    self:ApplyPosition()
 end
 
 function GF:Arrange(list)
     local sv = Shared.SV()
     local order = sv.gfOrder or Shared.DEFAULTS.gfOrder
-    local columns = zo_clamp(tonumber(sv.gfColumns) or Shared.DEFAULTS.gfColumns, 1, 2)
+    local columns = Columns()
     if order == "game" and #list <= STANDARD_GROUP_SIZE_THRESHOLD then columns = 1 end
 
     local share = ME.GroupShare
@@ -218,8 +252,10 @@ end
 function GF:ApplyPosition()
     if not self.panel then return end
     local sv = Shared.SV()
+    local x = sv.gfPosX
+    if Shared.edgeLeft then x = zo_clamp(x, EdgeLimits()) end
     self.panel:ClearAnchors()
-    self.panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, sv.gfPosX, sv.gfPosY)
+    self.panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, sv.gfPosY)
     ME:ApplyStretch(self.panel, sv.gfStretch, 0, 0)
 end
 
@@ -279,6 +315,10 @@ function GF:UpdateTag(tag)
     if f and DoesUnitExist(tag) then self:FillFrame(f, Shared.LiveData(tag)) end
 end
 
+function GF:MarkAll()
+    for tag in pairs(Shared.tagFrames) do Shared.dirty[tag] = true end
+end
+
 function GF:MarkDirty(tag)
     if type(tag) == "string" then Shared.dirty[tag] = true end
 end
@@ -316,6 +356,33 @@ function GF:ShouldShow()
     return Shared.ZoneAllowed()
 end
 
+function GF:IsOn()
+    return Shared.SV().gfShow == true
+end
+
+function GF:IsLive()
+    return self:IsOn() and IsUnitGrouped("player") == true and Shared.ZoneAllowed()
+end
+
+function GF:NumbersShowing()
+    if self.preview or self.moving then return true end
+    return ME.Meter:NumbersShowing()
+end
+
+function GF:SetNumbersPreview(value)
+    value = value == true
+    if self.numbersPreview == value then return end
+    self.numbersPreview = value
+    self:SetPreview(value)
+end
+
+local function TellMeter()
+    local live = GF:IsLive()
+    if live == (Shared.toldLive == true) then return end
+    Shared.toldLive = live
+    ME.Meter:UpdateVisibility()
+end
+
 function GF:SetGameFramesHidden(hidden)
     local groups = rawget(_G, "ZO_UnitFramesGroups")
     if not groups then return end
@@ -329,15 +396,14 @@ function GF:SetGameFramesHidden(hidden)
 end
 
 function GF:UpdateVisibility()
+    TellMeter()
     if self.preview or self.moving or (Shared.SV().gfShow and IsUnitGrouped("player")) then self:EnsurePanel() end
     if not self.panel then return end
     local show = self:ShouldShow()
     if show then self:Render() end
     self.panel:SetHidden(not show)
     self:UpdateEffect()
-    local sv = Shared.SV()
-    local live = sv.gfShow and IsUnitGrouped("player") and Shared.ZoneAllowed()
-    self:SetGameFramesHidden(live and sv.gfHideGame == true)
+    self:SetGameFramesHidden(self:IsLive() and Shared.SV().gfHideGame == true)
     self:UpdateTicking(show)
     self:UpdatePointing()
 end
@@ -388,6 +454,7 @@ function GF:StartMove()
     self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
+        bounds      = MoveBounds,
         moveSpeed   = Shared.MOVE_SPEED,
         scaleSpeed  = Shared.SCALE_SPEED,
         sizeMin     = Shared.SIZE_MIN,
@@ -407,7 +474,7 @@ function GF:StartMove()
         getStretch = function() return Shared.SV().gfStretch or 100 end,
         setStretch = function(percent)
             Shared.SV().gfStretch = percent
-            ME:ApplyStretch(GF.panel, percent, 0, 0)
+            GF:ApplyPosition()
         end,
         onShow = function()
             ME:SetPlacing(true)

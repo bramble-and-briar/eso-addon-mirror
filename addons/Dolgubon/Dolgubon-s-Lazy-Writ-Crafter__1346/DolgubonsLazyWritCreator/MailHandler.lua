@@ -3,6 +3,9 @@ local hirelingMailSubjects = WritCreater.hirelingMailSubjects
 local hirelingMails = 
 {}
 
+-- We'll use this to slow it down if there's lots of mails
+local numLooted = 0
+
 local currentWorkingMail
 local function lootMails()
 	if #hirelingMails == 0 then
@@ -77,7 +80,7 @@ local function deleteLootedMail(mailId)
 
 	if hirelingMails[1] == mailId then
 		table.remove(hirelingMails, 1)
-		zo_callLater(lootMails, math.max(GetLatency()+10, 300))
+		zo_callLater(lootMails, math.max(GetLatency()+10*numLooted, 600))
 	end
 	-- table.remove(hirelingMails, mailId)
 	-- zo_callLater(lootMails, 40)
@@ -93,16 +96,16 @@ function lootReadMail(event, mailId)
 	local  _,_,subject, _,_,system,customer, _, numAtt, money = GetMailItemInfo(mailId)
 	if not customer and money == 0 and system and hirelingMailSubjects[subject] then
 		if antiKick>40 then
-			antiKick = 0
+			-- antiKick = 0
 			-- hopefully helps prevent kicks from server
 			-- reset so if they go back in they can loot again
-			return
+			-- return
 		end
 		if numAtt > 0 and (FindFirstEmptySlotInBag(BAG_BACKPACK) or IsESOPlusSubscriber()) then
 			-- d("Writ Crafter: Looting "..subject)
 			antiKick = antiKick + 1
 			ZO_MailInboxShared_TakeAll(mailId)
-			zo_callLater(function() deleteLootedMail(mailId) end, math.max(GetLatency()+10, 300))
+			zo_callLater(function() deleteLootedMail(mailId) end, math.max(GetLatency()+10*numLooted, 600)+antiKick*10)
 			return
 		elseif FindFirstEmptySlotInBag(BAG_BACKPACK) == nil and numAtt > 0 then
 			return

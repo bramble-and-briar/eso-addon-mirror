@@ -41,6 +41,11 @@ Shared.LINE_H        = 4
 Shared.TEXT_SIZE     = 18
 Shared.MAX_ULT       = 500
 Shared.MARKER_SIZE   = 3
+Shared.NUMBER_GAP    = 8
+Shared.NUMBER_SIZE   = 22
+Shared.DIVIDER_W     = 2
+Shared.DIVIDER_H     = 20
+Shared.TEXT_DROP     = 5
 
 Shared.LEADER_ICON = "EsoUI/Art/UnitFrames/Gamepad/gp_Group_Leader.dds"
 
@@ -54,6 +59,11 @@ Shared.SHIELD_COLOR = { 1, 1, 1, 0.45 }
 Shared.TRAUMA_COLOR = { 0.45, 0.1, 0.55, 0.85 }
 Shared.MAG_COLOR    = { 0.008, 0.322, 0.780, 1 }
 Shared.STAM_COLOR   = { 0, 1, 0, 1 }
+Shared.DPS_COLOR    = { 1, 1, 1 }
+Shared.DIVIDER_COLOR = { 0.55, 0.55, 0.55, 1 }
+Shared.HPS_COLOR    = { 0.5, 0.88, 0.5 }
+Shared.DAMAGE_COLOR = { 0.73, 0.73, 0.73 }
+Shared.HEALING_COLOR = { 0.66, 0.78, 0.66 }
 
 Shared.SCOPED = {
     gfShow          = false,
@@ -122,22 +132,23 @@ GF.textChoices = {
 }
 
 Shared.PREVIEW = {
-    { name = "Group Member 1",  leader = true, you = true, role = LFG_ROLE_TANK, classId = 1,   health = 1,    ult = 500, cost1 = 250, cost2 = 200, mag = 60,  stam = 90 },
-    { name = "Group Member 2",  role = LFG_ROLE_HEAL, classId = 6,   health = 0.8, shield = 0.3, ult = 120, cost1 = 250, cost2 = 175, mag = 85, stam = 40 },
-    { name = "Group Member 3",  role = LFG_ROLE_DPS,  classId = 117, health = 0.55, trauma = 0.15, ult = 210, cost1 = 200, cost2 = 250, mag = 30, stam = 70 },
+    { name = "Group Member 1",  leader = true, you = true, role = LFG_ROLE_TANK, classId = 1,   health = 1,    ult = 500, cost1 = 250, cost2 = 200, mag = 60,  stam = 90, dps = 9800, damage = 813400 },
+    { name = "Group Member 2",  role = LFG_ROLE_HEAL, classId = 6,   health = 0.8, shield = 0.3, ult = 120, cost1 = 250, cost2 = 175, mag = 85, stam = 40, hps = 24600, healing = 2041800 },
+    { name = "Group Member 3",  role = LFG_ROLE_DPS,  classId = 117, health = 0.55, trauma = 0.15, ult = 210, cost1 = 200, cost2 = 250, mag = 30, stam = 70, dps = 61800, damage = 5129400 },
     { name = "Group Member 4",  role = LFG_ROLE_DPS,  classId = 3,   dead = true },
     { name = "Group Member 5",  role = LFG_ROLE_DPS,  classId = 2,   dead = true, ressing = true },
     { name = "Group Member 6",  role = LFG_ROLE_HEAL, classId = 4,   dead = true, pending = true },
     { name = "Group Member 7",  role = LFG_ROLE_DPS,  classId = 5,   health = 0.9, outOfRange = true },
     { name = "Group Member 8",  role = LFG_ROLE_DPS,  classId = 1,   offline = true },
-    { name = "Group Member 9",  role = LFG_ROLE_DPS,  classId = 6,   health = 0.7, camp = true, ult = 75, cost1 = 150, cost2 = 150, mag = 50, stam = 50 },
+    { name = "Group Member 9",  role = LFG_ROLE_DPS,  classId = 6,   health = 0.7, camp = true, ult = 75, cost1 = 150, cost2 = 150, mag = 50, stam = 50, dps = 54900, damage = 4556700 },
     { name = "Group Member 10", role = LFG_ROLE_TANK, classId = 117, health = 0.95 },
-    { name = "Group Member 11", role = LFG_ROLE_DPS,  classId = 3,   health = 0.35, ult = 300, cost1 = 250, cost2 = 250, mag = 15, stam = 95 },
+    { name = "Group Member 11", role = LFG_ROLE_DPS,  classId = 3,   health = 0.35, ult = 300, cost1 = 250, cost2 = 250, mag = 15, stam = 95, dps = 47100, damage = 3909300 },
     { name = "Group Member 12", role = LFG_ROLE_DPS,  classId = 2,   health = 0.65, shield = 0.5 },
 }
 
 GF.preview = false
 GF.moving  = false
+GF.numbersPreview = false
 
 local listening    = false
 Shared.ticking      = false
@@ -176,6 +187,15 @@ function Shared.Short(value)
     value = zo_floor((value or 0) + 0.5)
     if value >= 1000000 then return string.format("%.1fM", value / 1000000) end
     if value >= 1000 then return string.format("%.1fK", value / 1000) end
+    return tostring(value)
+end
+
+function Shared.TotalText(value)
+    value = zo_floor((value or 0) + 0.5)
+    if value >= 1000000000 then return string.format("%.2fB", value / 1000000000) end
+    if value >= 100000000 then return string.format("%.1fM", value / 1000000) end
+    if value >= 1000000 then return string.format("%.2fM", value / 1000000) end
+    if value >= 1000 then return string.format("%.0fK", value / 1000) end
     return tostring(value)
 end
 

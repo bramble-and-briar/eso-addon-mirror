@@ -213,6 +213,7 @@ local function doesCurrentCrafterKnowTrait(craft, line, trait, currentKey)
 end
 
 local function addItemsToLLC()
+    Craft.isCrafting = false
     local craftSkill = GetCraftingInteractionType()
     local currentKey = LeoTrainer.GetCurrentCharacterKey and LeoTrainer.GetCurrentCharacterKey() or GetCurrentCharacterId()
     local budget = {
@@ -241,7 +242,12 @@ function Craft.StillHaveCraftToDo(craftSkill)
     local currentKey = LeoTrainer.GetCurrentCharacterKey and LeoTrainer.GetCurrentCharacterKey() or GetCurrentCharacterId()
     for _, data in pairs(LeoTrainer.data.craftQueue) do
         local canTrainerCraft = isTrainerMatch(data.trainer, currentKey)
-        if canTrainerCraft and data.craft == craftSkill and not data.crafted then return true end
+        if canTrainerCraft
+            and data.craft == craftSkill
+            and not data.crafted
+            and doesCurrentCrafterKnowTrait(data.craft, data.line, data.trait, currentKey) then
+            return true
+        end
     end
 
     return false
@@ -270,8 +276,17 @@ function Craft.OnStationExit(craftSkill)
 end
 
 function Craft.StartCraft(craftSkill)
-    LeoTrainerWindowQueuePanelQueueScrollCraftAll:SetState(BSTATE_DISABLED)
+    if LeoTrainerWindowQueuePanelQueueScrollCraftAll then
+        LeoTrainerWindowQueuePanelQueueScrollCraftAll:SetState(BSTATE_DISABLED)
+    end
     if craftSkill == nil then craftSkill = GetCraftingInteractionType() end
+    if craftSkill <= 0 or craftSkill == CRAFTING_TYPE_ENCHANTING or GetCraftingInteractionType() ~= craftSkill then
+        LeoTrainer.nextStage()
+        return
+    end
+    if not Craft.namesToPatternIndexes[craftSkill] or not next(Craft.namesToPatternIndexes[craftSkill].lines) then
+        Craft.GetPatternIndexes(craftSkill)
+    end
     addItemsToLLC()
     if not Craft.isCrafting then
         LeoTrainer.nextStage()

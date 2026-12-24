@@ -1,7 +1,7 @@
 ## Title: King of the Kill
 ## APIVersion: 101051 101052
-## Version: 20.6
-## AddOnVersion: 214
+## Version: 21.0
+## AddOnVersion: 218
 ## Author: @Akalaan
 ## IsLibrary: false
 ## SavedVariables: KingOfTheKillPublicSV KingOfTheKillVars

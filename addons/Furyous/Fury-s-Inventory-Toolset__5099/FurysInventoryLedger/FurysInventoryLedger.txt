@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Inventory Toolset|r |c8A86B0v2026.12.22.02|r
+## Title: |cA08CFFFury's Inventory Toolset|r |c8A86B0v2026.12.23.02|r
 ## Description: Every item you own in one list: each character's bags and gear, the bank, craft bag, house storage, Furniture Vault, placed furniture, and your currencies. See it all on a summary page with running currency totals, copy it in game, or export it to Excel.
 ## Author: Furyous
-## Version: 2026.12.22.02
-## AddOnVersion: 2026122202
+## Version: 2026.12.23.02
+## AddOnVersion: 2026122302
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysInventoryLedger_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026122202
+## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026122307
 ## OptionalDependsOn: FurysCommandCenter LibPrice TamrielTradeCentre MasterMerchant ArkadiusTradeTools
 
 lang/strings.lua

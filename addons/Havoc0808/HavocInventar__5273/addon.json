@@ -15,14 +15,42 @@
   "content_id": "esoui:5273",
   "deleted": false,
   "directories": [
-    "HavocInventar"
+    "HavocAllianzkrieg",
+    "HavocArsenal",
+    "HavocBenachrichtigungen",
+    "HavocCharakter",
+    "HavocFertigkeiten",
+    "HavocFreunde",
+    "HavocGefaehrten",
+    "HavocGilden",
+    "HavocGildenhandel",
+    "HavocGruppen",
+    "HavocHandwerk",
+    "HavocHehler",
+    "HavocHilfe",
+    "HavocInventar",
+    "HavocMonturtisch",
+    "HavocNachrichten",
+    "HavocSammlungen",
+    "HavocSpielerhandel",
+    "HavocStallmeister",
+    "HavocTagebuch",
+    "HavocTransmutation",
+    "HavocWohnen"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5273/",
-  "fingerprint": "17b1204f6664f1341ce2cdeca49adcc1ab3eb50a7de408ddbb3fc140e6d095a4",
+  "fingerprint": "ee1dd84a498e72bb6e9c9193300238ebe9528dbdc047dbb22e1918ac03ab7bdf",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19676.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19677.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19678.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19718.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19716.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19717.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19715.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19714.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19711.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19712.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19713.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19719.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19720.png"
   ],
   "platform": "pc",
   "published": true,
@@ -30,11 +58,11 @@
   "source_id": "5273",
   "source_url": "https://www.esoui.com/downloads/info5273-HavocInventar.html",
   "stats": {
-    "downloads": 0,
+    "downloads": 37,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 32
   },
   "title": "HavocInventar",
-  "updated_at": 1797941020000,
-  "version": "0.9.5"
+  "updated_at": 1798057589000,
+  "version": "1.0.1"
 }

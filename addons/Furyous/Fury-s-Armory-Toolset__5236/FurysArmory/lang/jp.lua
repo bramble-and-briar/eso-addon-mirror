@@ -1272,5 +1272,7 @@ SI_FURYSARMORY_ALSO_ON = "このビルドのクラススキルラインを持つ
 SI_FURYSARMORY_READY_ROLE = "ビルド <<1>> は <<2>> として保存されていますが、グループロールは <<3>> です",
 SI_FURYSARMORY_STYLE_IN_QOL = "武装スタイルは Fury's Quality of Life にあります。/fqol <<1>> と入力してください。",
 SI_FURYSARMORY_STYLE_GONE = "武装スタイル (ゲームの武装画面の現在のビルド、ロック、並べ替え、名前の提案) は、元の Fury's Quality of Life に戻りました。Fury's Armory Toolset にはもうありません。\n\n引き続き使うには Fury's Quality of Life を入手してください。Minion で Fury's Quality of Life を検索します。両方のアドオンが初めてオンになったとき、設定は自動で引き継がれます。",
+SI_FURYSARMORY_TM_LOCKED_NOT_PICKED = "ロック中のため、特性変更は自動選択されません",
+SI_FURYSARMORY_TM_USED_NOT_PICKED = "別のビルドがこの装備をそのまま使っているため、特性変更は自動選択されません",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

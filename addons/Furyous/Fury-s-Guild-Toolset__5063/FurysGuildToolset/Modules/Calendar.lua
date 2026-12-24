@@ -38,21 +38,27 @@ local MOTD_DAYS = 7
 local MOTD_MAX_EVENTS = 4
 local TONIGHT_BEFORE_H = 2 -- "Tonight" keeps events that started up to 2 hours ago
 
--- Kinds: a color each, found from words in the event's sesh channel and title (first match wins,
--- in this order: PvP before Trial before Dungeon, "vet training trial" must not read as a dungeon).
+-- Kinds: a color each, found from words in the event's sesh channel and title. KINDS is the order
+-- shown (legend, filter). 2026.12.22.11 (Q218): whole words only ("ava" was found in "available",
+-- "raid" in "afraid"), and trial and dungeon names are looked for before the PvP words, so
+-- "Moon Hunter Keep" is a dungeon. "vet training trial" still reads as a trial, not a dungeon.
+-- A word ending in "*" also matches longer words ("cyro*" = Cyrodiil, "aetherian*" = Aetherian Archive).
 local KINDS = {
     { id = "pvp", hex = "FFA45C", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_PVP),
-      words = { "pvp", "cyro", "cyrodiil", "imperial city", "battleground", " bg", "ava", "keep" } },
+      words = { "pvp", "cyro*", "imperial city", "battleground*", "bg", "bgs", "ava", "keep", "keeps" } },
     { id = "trial", hex = "A08CFF", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_TRIAL),
-      words = { "trial", "raid", "aetherian", "hel ra", "sanctum", "maw", "halls of fab", "asylum", "cloudrest",
-                "sunspire", "kyne", "rockgrove", "dread sail", "sanity", "lucent", "ossein", "vas", "vss", "vka",
+      words = { "trial*", "raid*", "aetherian*", "hel ra", "sanctum", "maw", "halls of fab*", "asylum", "cloudrest",
+                "sunspire", "kyne*", "rockgrove", "dread sail", "sanity*", "lucent", "ossein", "vas", "vss", "vka",
                 "vrg", "vdsr", "vse", "vlc", "voc", "vcr", "vmol", "vhof", "vhrc", "vaa", "vso" } },
     { id = "dungeon", hex = "5CC2FF", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_DUNGEON),
-      words = { "dungeon", "fun run", "pledge", "dlc", "arena", "maelstrom", "vateshran", "infinite archive", "vet hm" } },
+      words = { "dungeon*", "fun run*", "pledge*", "dlc", "arena*", "maelstrom", "vateshran", "infinite archive", "vet hm",
+                "moon hunter keep", "direfrost keep" } },
     { id = "social", hex = "5EE6A0", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_SOCIAL),
-      words = { "party", "raffle", "social", "meeting", "fashion", "housing", "fishing", "game", "auction",
-                "lottery", "giveaway", "tour", "hangout", "celebration", "contest" } },
+      words = { "party", "parties", "raffle*", "social*", "meeting*", "fashion", "housing", "fishing", "game", "games",
+                "auction*", "lottery", "giveaway*", "tour", "tours", "hangout*", "celebration*", "contest*" } },
 }
+-- The order the words are looked for in: Trial, Dungeon, PvP, Social.
+local KIND_CHECK = { KINDS[2], KINDS[3], KINDS[1], KINDS[4] }
 local OTHER = { id = "other", hex = "B4B0D8", label = GetString(SI_FURYSGUILDTOOLSET_CAL_KIND_OTHER) }
 
 local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
@@ -60,10 +66,16 @@ local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "
 local function KindOf(ev)
     -- sesh feeds carry no channel, so the first line of the description counts too ("FRIDAY FUN RUN TRIAL").
     local first = (ev.d or ""):match("^[^\n]*") or ""
-    local text = " " .. zo_strlower((ev.w or "") .. " " .. (ev.t or "") .. " " .. first) .. " "
-    for _, kind in ipairs(KINDS) do
+    -- everything that isn't a letter or digit becomes one space, so a word always has spaces around it
+    local text = " " .. zo_strlower((ev.w or "") .. " " .. (ev.t or "") .. " " .. first):gsub("[%p%s%c]+", " ") .. " "
+    for _, kind in ipairs(KIND_CHECK) do
         for _, word in ipairs(kind.words) do
-            if text:find(word, 1, true) then return kind end
+            local stem = word:match("^(.-)%*$")
+            if stem then
+                if text:find(" " .. stem, 1, true) then return kind end
+            elseif text:find(" " .. word .. " ", 1, true) then
+                return kind
+            end
         end
     end
     return OTHER
@@ -214,6 +226,7 @@ end
 local function Box(name, parent)
     local back = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
     back:SetEdgeTexture("", 1, 1, 1, 0)
+    back:SetCenterColor(0, 0, 0, 0)   -- a game backdrop starts solid white
     return back
 end
 
@@ -296,6 +309,7 @@ function Cal:BuildPanel(parent)
     d:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 2)
     d:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, 0)
     d:SetWidth(DETAIL_W)
+    d:SetCenterColor(0, 0, 0, 0.35)   -- a dark shade over the window's worn texture, like the day boxes
     ui.dTitle = Label("$(parent)Title", d, T.FONT_HEADER, T.VIOLET)
     ui.dTitle:SetAnchor(TOPLEFT, d, TOPLEFT, 12, 10)
     ui.dTitle:SetWidth(DETAIL_W - 24)
@@ -809,13 +823,14 @@ function Cal:OpenInEvents()
         if E.sv.event and E.sv.event.title == ev.t then
             E.sv.event.desc = desc
             E.sv.event.calendarStart = ev.s
+            E.sv.event.zone = self:ZoneWord(self:Guild())
             E.cache = nil
             GT.Report:RefreshIfShown()
         end
         return
     end
     E.sv.event = { title = ev.t, time = "<t:" .. ev.s .. ":F>", sections = {}, desc = desc, requirements = {},
-        pastedAt = GetTimeStamp(), sesh = true, calendarStart = ev.s }
+        pastedAt = GetTimeStamp(), sesh = true, calendarStart = ev.s, zone = self:ZoneWord(self:Guild()) }
     E.cache = nil
     U.Print(GetString(SI_FURYSGUILDTOOLSET_CAL_PASTE_SIGN_UPS_FOR), ev.t)
     GT.Report:Show("events")

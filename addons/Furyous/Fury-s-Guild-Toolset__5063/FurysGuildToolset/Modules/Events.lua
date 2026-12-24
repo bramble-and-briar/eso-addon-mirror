@@ -314,6 +314,14 @@ function Events.ShowTime(text)
     end))
 end
 
+-- 2026.12.22.11 (Q219): the same for text other people read (guild chat, whispers). The clock is
+-- yours, so the guild's time zone word saved with a Calendar event (" Central") goes behind it.
+function Events.ChatTime(ev)
+    local text = Events.ShowTime(ev.time)
+    if text and ev.zone and tostring(ev.time):find("<t:%d+") then text = text .. ev.zone end
+    return text
+end
+
 -- Returns the timestamp and the time zone name it used ("CT", or nil for your own).
 function Events.StartTime(text, now)
     if not text or text == "" then return nil end
@@ -1307,7 +1315,7 @@ function Events:Values(state, name, open)
     local need = self:NeedText(state, open)
     local tag = TrialTag(ev)
     return {
-        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or Events.ShowTime(ev.time) or "now", date = Events.ShowTime(ev.time) or "", me = GetDisplayName(), name = name or "",
+        event = tag and string.format("%s (%s)", ev.title, tag) or ev.title, time = state.startTs and Relative(state.startTs) or Events.ChatTime(ev) or "now", date = Events.ChatTime(ev) or "", me = GetDisplayName(), name = name or "",
         need = need ~= "" and need or GetString(SI_FURYSGUILDTOOLSET_MORE_PEOPLE),
         cp = (ev.minCP or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_CP_2), ev.minCP) or "",
         code = Invite:Code(),

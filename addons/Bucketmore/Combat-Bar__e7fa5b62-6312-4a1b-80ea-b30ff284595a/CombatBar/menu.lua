@@ -5930,15 +5930,6 @@ function CombatBar.BuildMenu(sv, cv, defaults)
         table.insert(optionsTable, { type = "divider" })
         tableIndex = tableIndex + 1
 
-        table.insert(optionsTable,
-            {
-                type = "description",
-                text = CombatBar.strings.disclaimer,
-                width = "full",
-            })
-        tableIndex = tableIndex + 1
-
-        table.insert(optionsTable, { type = "divider" })
 
         return optionsTable
     end
@@ -5947,6 +5938,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
     table.insert(options, 1, { type = "description", text = "バージョン " .. CombatBar.GetVersion(), width = "full" })
     table.insert(options, CombatBar.GetReadyMenu())
     table.insert(options, CombatBar.GetPoisonMenu())
+    options = CombatBar.TidyMenu(options)
     LAM:RegisterOptionControls(name, options)
 
     --- @diagnostic disable-next-line: redefined-local

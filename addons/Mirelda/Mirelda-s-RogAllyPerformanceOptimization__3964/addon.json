@@ -8,8 +8,8 @@
   "category_id": "159",
   "compatibility": [
     {
-      "name": "Season One",
-      "version": "12.1.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     }
   ],
   "content_id": "esoui:3964",
@@ -18,9 +18,11 @@
     "RogAllyPerformanceOptimization"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3964/",
-  "fingerprint": "7a887ac8d7ab999ecdb8990db2367d0787fe79ec6de7572d25b6793c75714c8e",
+  "fingerprint": "397e43120ef252effdcae36db796db2dfd9696dceb2cba28f7f0cde72cd7907c",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw13443.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw13443.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19721.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19722.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -28,11 +30,11 @@
   "source_id": "3964",
   "source_url": "https://www.esoui.com/downloads/info3964-MireldasRogAllyPerformanceOptimization.html",
   "stats": {
-    "downloads": 1999,
+    "downloads": 2148,
     "favorites": 0,
-    "monthly_downloads": 40
+    "monthly_downloads": 64
   },
   "title": "Mirelda's RogAllyPerformanceOptimization",
-  "updated_at": 1791836310000,
-  "version": "1.22"
+  "updated_at": 1798050536000,
+  "version": "2.0.2"
 }

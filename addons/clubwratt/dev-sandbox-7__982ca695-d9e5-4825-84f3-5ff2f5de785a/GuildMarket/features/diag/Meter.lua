@@ -26,6 +26,12 @@
 --        the least: scan: a page 9.20 MB (the pool +6.54, 637 calls), the sale rates 4.10 MB (+2.69, 501), ...; 31
 --        other calls 1.20 MB together; 21.40 MB in all, the pool +14.90 inside them; the collector's steps let go
 --        18.30 MB of the heap, and the pool moved -0.02 MB inside them
+--   mem M07: as the UI goes, what each use cost the pool, the first time in this UI load and at a repeat: a tooltip laid as the
+--        cursor rested: the first +0.412 MB (heap +0.08), the next 9 +0.060 each (heap +0.01), 60 later +0.021 each (heap
+--        +0.01); of these an item not laid before +0.055 each (31), one laid before +0.004 each (29); the table's drawing:
+--        ...; the bar as it changed: ...
+--   code K02: the pool stood at 12.10 MB as the add-on's first file ran: every add-on loaded before it, its own screens'
+--        layouts (the manifest lists those first) and what earlier UI loads left
 --   code K01: the pool stood at 15.20 MB as diag's first file ran (after 52 of the add-on's modules, every layer
 --        below the features) and at 45.30 MB at the add-on's load event (+30.10: the add-on's later files,
 --        every later add-on's files and every add-on's saved data)
@@ -57,6 +63,7 @@ local Signal = GM.Signal
 local Work = GM.Work
 local Loop = GM.Loop
 local Memory = GM.Memory
+local Tooltips = GM.Tooltips
 local Room = GM.Room
 
 local Meter = {}
@@ -95,6 +102,20 @@ local account = { grew = {}, freed = {}, pool = {}, calls = {} }
 local withinHeap = nil
 local COLLECTOR = "the collector"   -- Work's label for Collector.Pace's call inside the frame
 local ACCOUNT_NAMED = 12            -- calls named on the M06 line
+
+-- What the uses that raise the pool with no heap under them cost (round 2, C1): by the label of the door, or of the call
+-- directly inside one, each use's change of the pool and the heap, the first of the UI load, the 2nd to the 10th and the later.
+local USES = {
+  { label = "the table's cursor, rested", name = "a tooltip laid as the cursor rested", laid = {}, new = { 0, 0 }, again = { 0, 0 } },
+  { label = "the table's drawing", name = "the table's drawing" },
+  { label = "a listener of \"work shown\"", name = "the bar as it changed" },
+}
+local SOON = 10
+local useOf = {}
+for _, use in ipairs(USES) do
+  use.n, use.pool, use.heap = 0, { 0, 0, 0 }, { 0, 0, 0 }
+  useOf[use.label] = use
+end
 
 local atPool, atHeap, atMs = nil, 0, 0          -- read as the outermost door was entered
 local markPool, markHeap, markMs, low = nil, 0, 0, 0   -- the last line's figures, and the lowest since
@@ -196,6 +217,19 @@ local function Account(label, pool, heap)
   account.calls[label] = (account.calls[label] or 0) + 1
 end
 
+-- A use counted has returned: what it moved. Of a tooltip, whether its item had one laid before in this UI load too.
+local function Used(use, pool, heap)
+  use.n = use.n + 1
+  local when = use.n == 1 and 1 or use.n <= SOON and 2 or 3
+  use.pool[when], use.heap[when] = use.pool[when] + pool, use.heap[when] + heap
+  local link = use.laid and Tooltips.Held()
+  if link then
+    local sums = use.laid[link] and use.again or use.new
+    sums[1], sums[2] = sums[1] + pool, sums[2] + 1
+    use.laid[link] = true
+  end
+end
+
 local function LeaveWithin(label)
   if onCall then
     onCall(label)
@@ -204,7 +238,11 @@ local function LeaveWithin(label)
   if pool and withinPool then
     within.pool[label] = (within.pool[label] or 0) + pool - withinPool
     within.calls[label] = (within.calls[label] or 0) + 1
-    Account(label, pool, Memory.Heap())
+    local heap = Memory.Heap()
+    Account(label, pool, heap)
+    if useOf[label] then
+      Used(useOf[label], pool - withinPool, heap and withinHeap and heap - withinHeap or 0)
+    end
   end
 end
 
@@ -248,6 +286,26 @@ local function SayAccount()
     "made at the least: %s; %.2f MB in all, the pool %+.2f inside them; the collector's steps let go %.2f MB of the " ..
     "heap, and the pool moved %+.2f MB inside them", count > 0 and table.concat(said, ", ") or "none",
     grew, Mb(pool), account.freed[COLLECTOR] or 0, Mb(account.pool[COLLECTOR] or 0))
+end
+
+-- What the uses cost, the first time and at a repeat, as the UI goes.
+local function SayUses()
+  local said = {}
+  for _, use in ipairs(USES) do
+    if use.n > 0 then
+      local soon, later = math.min(use.n, SOON) - 1, math.max(use.n - SOON, 0)
+      local text = Text.Format("%s: the first %+.3f MB (heap %+.2f), the next %s %+.3f each (heap %+.2f), %s later %+.3f each (heap %+.2f)",
+        use.name, use.pool[1], use.heap[1], Text.Count(soon), use.pool[2] / math.max(soon, 1), use.heap[2] / math.max(soon, 1),
+        Text.Count(later), use.pool[3] / math.max(later, 1), use.heap[3] / math.max(later, 1))
+      if use.laid then
+        text = text .. Text.Format("; of these an item not laid before %+.3f each (%s), one laid before %+.3f each (%s)",
+          use.new[1] / math.max(use.new[2], 1), Text.Count(use.new[2]), use.again[1] / math.max(use.again[2], 1), Text.Count(use.again[2]))
+      end
+      said[#said + 1] = text
+    end
+  end
+  Log.Add("mem M07", "as the UI goes, what each use cost the pool, the first time in this UI load and at a repeat: %s",
+    #said > 0 and table.concat(said, "; ") or "none used")
 end
 
 -- The calls within the doors since the last line whose pool moved most, as text; their sums are then emptied.
@@ -315,6 +373,9 @@ local function Leave(label)
   end
   local ms = Clock.Ms() - atMs
   Add(stretch, label, pool - atPool, Heap(atHeap) - atHeap, ms)
+  if useOf[label] then
+    Used(useOf[label], pool - atPool, Heap(atHeap) - atHeap)
+  end
   if onFrame and label == FRAME then
     onFrame(ms)
   end
@@ -339,6 +400,10 @@ local function Begin()
   Log.Add("mem M01", "Guild Market %s: at the add-on's load event the pool stood at %.2f MB of %.0f (%s; work rests "
     .. "from %.0f, halts from %.0f) and the Lua heap at %.1f MB; the meter counts from here", GM.version, pool, size,
     given and "the game's size" or "named: the game gives no size", Room.TIGHT_MB, Room.LIMIT_MB, heap)
+  if GM.poolAtFirst then
+    Log.Add("code K02", "the pool stood at %.2f MB as the add-on's first file ran: every add-on loaded before it, its own screens' "
+      .. "layouts and what earlier UI loads left", GM.poolAtFirst)
+  end
   Log.Add("code K01", "the pool stood at %.2f MB as diag's first file ran (after %s of the add-on's modules, every " ..
     "layer below the features) and at %.2f MB at the add-on's load event (%+.2f: the add-on's later files, every "
     .. "later add-on's files and every add-on's saved data); the heap %.1f -> %.1f MB", filePool,
@@ -392,6 +457,7 @@ local function Goes()
     Text.Count(lines), loadHeap, heap, Mb(inPool), HeapMb(inHeap), Text.Count(inCalls), inMs / 1000, text,
     Mb(pool - loadPool - inPool), HeapMb(heap - loadHeap - inHeap))
   SayAccount()
+  SayUses()
 end
 
 if filePool then

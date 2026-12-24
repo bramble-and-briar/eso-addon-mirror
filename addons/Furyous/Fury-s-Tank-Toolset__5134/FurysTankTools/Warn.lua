@@ -1,9 +1,7 @@
--- Fury's Tank Toolset - Combat warning (2026.12.17.01)
--- A big word (Block, Dodge, Interrupt...) on screen when the game itself gives that combat tip.
--- The game sends the tip only when its own setting is on (Settings > Combat > Active Combat
--- Tips). While this is on, the game's own small tip is not shown, so you see only this one.
--- Size, place and sound are yours to pick. Written from scratch; the idea comes from TankHelper
--- by Bleifish.
+-- Fury's Tank Toolset - Combat warning. A big word (Block, Dodge, Interrupt...) on screen when the
+-- game itself gives that combat tip. The game sends the tip only when its own setting is on (Settings
+-- > Combat > Active Combat Tips). While this is on, the game's own small tip is not shown, so you see
+-- only this one. Size, place and sound are yours to pick.
 
 local TT = FurysTankTools
 
@@ -13,7 +11,7 @@ local FADE_SHOW = 600            -- ms: how long it stays after the tip ends
 local REPEAT_GAP = 120           -- ms between the plays of "Times it plays"
 local WIDTH, HEIGHT = 520, 96
 
-local win, box, word, line
+local win, box, word, line, grip
 local listening = false
 local hooked = false
 local shownId                    -- the tip on screen now
@@ -24,7 +22,8 @@ TT.WARN_NO_SOUND = "none"
 
 -- The sound choices: no sound, the game's own tip sound, then the taunt list's sounds.
 function TT.WarnSoundChoices()
-    local names, keys = { GetString(SI_FURYSTANKTOOLS_NO_SOUND), GetString(SI_FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND) }, { TT.WARN_NO_SOUND, TT.WARN_GAME_SOUND }
+    local names, keys = { GetString(SI_FURYSTANKTOOLS_NO_SOUND), GetString(SI_FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND) },
+        { TT.WARN_NO_SOUND, TT.WARN_GAME_SOUND }
     local more, moreKeys = TT.TauntSoundChoices()
     for index = 1, #more do
         names[#names + 1] = more[index]
@@ -135,6 +134,12 @@ local function Build()
     box.moveBg = T.Rect(NAME .. "MoveBg", box, T.STRIPE, DL_BACKGROUND, 1)
     box.moveBg:SetAnchorFill(box)
     box.moveBg:SetAlpha(0.7)
+    grip = LibFury.RoleBox.SizeGrip(T, win, { low = 50, high = 300, step = 10,
+        get = function() return TT.SV().warnSize end,
+        set = function(size)
+            TT.SV().warnSize = size
+            TT.RefreshWarn()
+        end })
     box:SetHidden(true)
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)
@@ -156,6 +161,7 @@ function TT.RefreshWarn()
     win:SetAnchor(CENTER, GuiRoot, CENTER, sv.warnX, sv.warnY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
+    grip:SetHidden(not sv.moving)
     box.moveBg:SetHidden(not sv.moving)
     if sv.moving then
         word:SetText(GetString(SI_FURYSTANKTOOLS_WARN_BLOCK))

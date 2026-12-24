@@ -18,7 +18,7 @@
     "FocusAbilities"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5256/",
-  "fingerprint": "e5f9797a30ef47bf0762401cf62dc133f137e944c350cbe7f26de814c4f47ec3",
+  "fingerprint": "c36d39a28fab0c3227f14bded05e6b0a697118c655afd8cd145cf58ff659f778",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5256",
   "source_url": "https://www.esoui.com/downloads/info5256-FocusAbilities.html",
   "stats": {
-    "downloads": 11,
+    "downloads": 45,
     "favorites": 0,
-    "monthly_downloads": 9
+    "monthly_downloads": 45
   },
   "title": "FocusAbilities",
-  "updated_at": 1797689432000,
-  "version": "1.0.2"
+  "updated_at": 1798091712000,
+  "version": "1.1.1"
 }

@@ -1,6 +1,6 @@
 ## APIVersion: 101051 101052
-## Version: 0.13.46
-## AddOnVersion: 001345
+## Version: 0.13.47
+## AddOnVersion: 001347
 ## Title: PerfectPixel
 ## Author: @KL1SK, Baertram, Dakjaniels
 ## Description: PerfectPixle changes a lot UI elements.

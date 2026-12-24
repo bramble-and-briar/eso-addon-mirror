@@ -22,7 +22,7 @@
     "KingOfTheKill"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5201/",
-  "fingerprint": "7282bae4dfe9876077f3ab0a179d1b60e9f55a2756e0ed5f28a6b774e6eaa314",
+  "fingerprint": "0859747401e24c79d909b4be464949c52f26694ee13538bfbe634451f33020bc",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19269.png",
     "https://cdn-eso.mmoui.com/preview/pvw19381.png",
@@ -41,11 +41,11 @@
   "source_id": "5201",
   "source_url": "https://www.esoui.com/downloads/info5201-KingoftheKill.html",
   "stats": {
-    "downloads": 197,
+    "downloads": 211,
     "favorites": 1,
-    "monthly_downloads": 190
+    "monthly_downloads": 208
   },
   "title": "King of the Kill",
-  "updated_at": 1797892542000,
-  "version": "20.6"
+  "updated_at": 1798061701000,
+  "version": "21.0"
 }

@@ -41,7 +41,7 @@ local BR = Bars
 
 BR.name        = ADDON_NAME
 BR.displayName = "Bars"
-BR.version     = "1.6.4"
+BR.version     = "1.7.2"
 
 local SV_VERSION = 1
 local TEX_ICON   = "BadBatch/textures/bb_bars.dds"
@@ -128,9 +128,20 @@ local function Refresh()
     if BadBatch and BadBatch.Refresh then BadBatch:Refresh() end
 end
 
+-- 1.6.5 (PS5: add-on memory climbed 1.3 MB a minute, RustedHulk): anything
+-- made on every tick piles up faster than the game clears it. Code that runs
+-- on a tick or in a hook below reuses its tables and texts.
+
 -- "17.6K" above 10,000, "9,800" below, like the mockup.
+local shortK = {} -- "17.6K" texts, by hundreds (a few hundred at most)
 local function Short(n)
     n = tonumber(n) or 0
+    if n >= 10000 and n < 999950 then
+        local key = math.floor(n / 100 + 0.5)
+        local text = shortK[key]
+        if not text then text = string.format("%.1fK", key / 10); shortK[key] = text end
+        return text
+    end
     if n >= 1000000 then return string.format("%.1fM", n / 1000000) end
     if n >= 10000 then return string.format("%.1fK", n / 1000) end
     if ZO_CommaDelimitNumber then return ZO_CommaDelimitNumber(math.floor(n + 0.5)) end
@@ -269,33 +280,33 @@ function BR:LayoutPlayerBar(b)
     end
 end
 
+-- Hides one game piece, or puts it back the way it was.
+local function HidePiece(b, c, hidden)
+    if hidden then
+        if b.originals[c] == nil then b.originals[c] = c:IsHidden() end
+        if not c:IsHidden() then c:SetHidden(true) end
+    elseif b.originals[c] ~= nil then
+        c:SetHidden(b.originals[c])
+        b.originals[c] = nil
+    end
+end
+
 function BR:HideGamePieces(b, hidden)
     -- 1.1.3: every child of the game's container (1.1.2 hid a fixed list and a
     -- red health overlay still showed above our bar on PS5)
     -- 1.1.3: the container itself too, so anything the game draws inside it
     -- (shield, regen arrows and other overlays) goes with it.
-    local kids = { b.container }
+    HidePiece(b, b.container, hidden)
+    local found = false
     local n = b.container.GetNumChildren and b.container:GetNumChildren() or 0
     for i = 1, n do
         local c = b.container:GetChild(i)
-        if c then kids[#kids + 1] = c end
+        if c then found = true; HidePiece(b, c, hidden) end
     end
-    if #kids == 1 then
+    if not found then
         for _, childName in ipairs(b.def.hide) do
             local c = b.container:GetNamedChild(childName)
-            if c then kids[#kids + 1] = c end
-        end
-    end
-    for _, c in ipairs(kids) do
-        local childName = c
-        if c then
-            if hidden then
-                if b.originals[childName] == nil then b.originals[childName] = c:IsHidden() end
-                if not c:IsHidden() then c:SetHidden(true) end
-            elseif b.originals[childName] ~= nil then
-                c:SetHidden(b.originals[childName])
-                b.originals[childName] = nil
-            end
+            if c then HidePiece(b, c, hidden) end
         end
     end
 end
@@ -358,7 +369,10 @@ function BR:UpdatePlayerBar(b)
     b.lastFrac, b.lastW, b.lastH = frac, w, b.h
     if self.sv.numbers then
         b.label:SetHidden(false)
-        b.label:SetText(Short(cur))
+        if b.cur ~= cur then
+            b.cur = cur
+            b.label:SetText(Short(cur))
+        end
     else
         b.label:SetHidden(true)
     end
@@ -377,6 +391,12 @@ end
 
 function BR:PlayerOn()
     return self:Active() and self.sv.player
+end
+
+function BR:ApplyPlayerBar(b, on)
+    self:HideGamePieces(b, on)
+    b.root:SetHidden(not on)
+    if on then self:UpdatePlayerBar(b) end
 end
 
 function BR:ApplyPlayer()
@@ -398,14 +418,14 @@ function BR:ApplyPlayer()
         return
     end
     for _, b in ipairs(self.playerBars) do
-        local good, err = pcall(function()
-            self:HideGamePieces(b, on)
-            b.root:SetHidden(not on)
-            if on then self:UpdatePlayerBar(b) end
-        end)
+        local good, err = pcall(self.ApplyPlayerBar, self, b, on)
         if not good then self.lastError = tostring(err) end
     end
-    if not on then self.playerStatus = "Off" else self.playerStatus = #self.playerBars .. " of 3 bars" end
+    if not on then
+        self.playerStatus = "Off"
+    elseif self.playerStatus == "Off" or not self.playerStatus then
+        self.playerStatus = #self.playerBars .. " of 3 bars"
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -501,6 +521,7 @@ end
 -- GetGroupFrameAnchor). We move the frames to that grid in our own order.
 local RAID_ROW_Y = 42   -- ZO_GAMEPAD_RAID_FRAME_HEIGHT 40 + RAID_FRAME_PAD_Y 2
 
+local raidTags = {}
 function BR:PlaceRaidFrames(leaderFirst)
     local uf = UNIT_FRAMES
     if not (uf and uf.raidFrames and GetGroupSize and GetGroupUnitTagByIndex) then return 0 end
@@ -508,7 +529,8 @@ function BR:PlaceRaidFrames(leaderFirst)
     if size < 2 then return 0 end
     -- 1.4.3: groups of 2-4 are laid out by Ult Tracker (bigger, one column).
     if UltTracker and UltTracker.SmallLayoutScale and UltTracker.sv and UltTracker:SmallLayoutScale() then return 0 end
-    local tags = {}
+    local tags = raidTags
+    for i = #tags, 1, -1 do tags[i] = nil end
     for i = 1, size do
         local tag = GetGroupUnitTagByIndex(i)
         if tag then tags[#tags + 1] = tag end
@@ -566,6 +588,8 @@ end
 -- Ult Tracker fixes where the pieces sit (UltTracker:PatchShieldOverlay).
 local RAID_SHIELD_TEMPLATE = "ZO_PowerShieldBarRaidFrameOverlay"
 local GAME_SHIELD_GRADIENT -- built on first use (ZO_ColorDef needed)
+local OUR_SHIELD_GRADIENT  -- same
+local healthGradients = {} -- by colour setting
 
 function BR:StyleShield(overlay)
     if not (overlay and ZO_StatusBar_SetGradientColor and ZO_ColorDef) then return end
@@ -573,10 +597,16 @@ function BR:StyleShield(overlay)
         GAME_SHIELD_GRADIENT = { ZO_ColorDef:New(.5, .5, 1, .3), ZO_ColorDef:New(.25, .25, .5, .5) }
     end
     if self:GroupOn() then
-        local col = (COLOURS[self.sv.colours] or COLOURS.brand)[COMBAT_MECHANIC_FLAGS_HEALTH]
-        local sh = ZO_ColorDef:New(SHIELD[1], SHIELD[2], SHIELD[3], SHIELD[4])
-        ZO_StatusBar_SetGradientColor(overlay, { sh, sh })
-        if overlay.fakeHealthBar then ZO_StatusBar_SetGradientColor(overlay.fakeHealthBar, GradientFor(col)) end
+        if not OUR_SHIELD_GRADIENT then
+            local sh = ZO_ColorDef:New(SHIELD[1], SHIELD[2], SHIELD[3], SHIELD[4])
+            OUR_SHIELD_GRADIENT = { sh, sh }
+        end
+        local key = COLOURS[self.sv.colours] and self.sv.colours or "brand"
+        if not healthGradients[key] then
+            healthGradients[key] = GradientFor(COLOURS[key][COMBAT_MECHANIC_FLAGS_HEALTH])
+        end
+        ZO_StatusBar_SetGradientColor(overlay, OUR_SHIELD_GRADIENT)
+        if overlay.fakeHealthBar then ZO_StatusBar_SetGradientColor(overlay.fakeHealthBar, healthGradients[key]) end
         overlay.bbStyled = self.sv.colours
     elseif overlay.bbStyled then
         ZO_StatusBar_SetGradientColor(overlay, GAME_SHIELD_GRADIENT)
@@ -586,6 +616,17 @@ function BR:StyleShield(overlay)
     end
 end
 
+function BR:OnShieldShown(module, info)
+    local layout = module and module.layoutData
+    if not (layout and layout.barLeftOverlayTemplate == RAID_SHIELD_TEMPLATE) then return end
+    local tag = module.GetUnitTag and module:GetUnitTag()
+    if tag and IsGroupCompanionUnitTag and IsGroupCompanionUnitTag(tag) then return end
+    local overlay = info and info.overlayControls and info.overlayControls[1]
+    if not overlay then return end
+    self.shieldOverlays[overlay] = true
+    self:StyleShield(overlay)
+end
+
 function BR:PatchShield()
     local M = ZO_UnitVisualizer_PowerShieldModule
     if self.shieldHooked or not (M and M.ShowOverlay) then return end
@@ -593,16 +634,7 @@ function BR:PatchShield()
     local original = M.ShowOverlay
     M.ShowOverlay = function(module, attributeBar, info, ...)
         original(module, attributeBar, info, ...)
-        local ok, err = pcall(function()
-            local layout = module and module.layoutData
-            if not (layout and layout.barLeftOverlayTemplate == RAID_SHIELD_TEMPLATE) then return end
-            local tag = module.GetUnitTag and module:GetUnitTag()
-            if tag and IsGroupCompanionUnitTag and IsGroupCompanionUnitTag(tag) then return end
-            local overlay = info and info.overlayControls and info.overlayControls[1]
-            if not overlay then return end
-            BR.shieldOverlays[overlay] = true
-            BR:StyleShield(overlay)
-        end)
+        local ok, err = pcall(BR.OnShieldShown, BR, module, info)
         if not ok then BR.lastError = "Shield colour: " .. tostring(err) end
     end
     self.shieldHooked = true
@@ -621,7 +653,7 @@ end
 function BR:ApplyGroup()
     local uf = UNIT_FRAMES
     if not (uf and uf.raidFrames) then
-        self.groupStatus = "game frames not found"
+        self.groupStatus, self.groupStatusOn = "game frames not found", nil
         return
     end
     local on = self:GroupOn()
@@ -630,7 +662,10 @@ function BR:ApplyGroup()
         local good, err = pcall(self.StyleRaidFrame, self, frameObj, on)
         if good then count = count + 1 else self.lastError = tostring(err) end
     end
-    self.groupStatus = on and (count .. " frames styled") or "Off"
+    if self.groupStatusOn ~= on or self.groupStatusCount ~= count then
+        self.groupStatusOn, self.groupStatusCount = on, count
+        self.groupStatus = on and (count .. " frames styled") or "Off"
+    end
     self:ApplyShields()
 end
 
@@ -647,7 +682,7 @@ end
 function BR:Settings()
     -- a setting changed: re-measure and repaint everything
     if self.playerBars then
-        for _, b in ipairs(self.playerBars) do b.h, b.fw, b.sw, b.align = nil, nil, nil, nil end
+        for _, b in ipairs(self.playerBars) do b.h, b.fw, b.sw, b.align, b.cur = nil, nil, nil, nil, nil end
     end
     if UNIT_FRAMES and UNIT_FRAMES.raidFrames then
         for _, frameObj in pairs(UNIT_FRAMES.raidFrames) do

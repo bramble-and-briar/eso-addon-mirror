@@ -1,0 +1,9 @@
+## Title: |cEFD08AHavoc Allianzkrieg|r
+## Description: Verschiebbare Allianzkrieg- und Kampagnenmenues mit nativen ESO-Funktionen.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: HavocAllianzkriegSavedVars
+
+HavocAllianzkrieg.lua

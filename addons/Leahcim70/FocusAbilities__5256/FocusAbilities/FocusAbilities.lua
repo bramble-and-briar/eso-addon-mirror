@@ -2,7 +2,7 @@ FocusAbilities = FocusAbilities or {}
 local FA = FocusAbilities
 
 FA.name = "FocusAbilities"
-FA.version = "1.0.2" -- wird beim Release aus dem Tag gesetzt, siehe .github/workflows/release.yml
+FA.version = "1.1.1" -- wird beim Release aus dem Tag gesetzt, siehe .github/workflows/release.yml
 
 local FIRST_SLOT = 3 -- erste Fertigkeit (1/2 sind leichter/schwerer Angriff)
 local ULT_SLOT = 8
@@ -32,10 +32,6 @@ local FRAME_PADDING = 0              -- der Rahmen sitzt genau auf der Kante des
 local IDLE_FRAME_ALPHA = 0.28        -- Deckkraft des farblosen Rahmens im Ruhezustand
 local RING_TEXTURE_SCALE = 64 / 45   -- ein Ringfeld ist 64 px groß, der Ring darin 45 px
 local MUTED_ALPHA = 0.1      -- Deckkraft abgeschalteter Fertigkeiten
--- Abgeschaltete Fertigkeit der aktiven Leiste, hinter der ein Symbol der anderen Leiste liegt:
--- dunkle Kachel mit grauem Symbol, damit das hintere Symbol nicht wie das vordere aussieht
-local MUTED_COVER_ALPHA = 0.8       -- Deckkraft der dunklen Kachel
-local MUTED_COVERED_ICON_ALPHA = 0.3 -- Deckkraft des grauen Symbols darauf
 local SECONDARY_ALPHA = 0.45 -- Deckkraft fälliger Fertigkeiten, die nicht als Nächstes dran sind
 local CRUX_ABILITY_ID = 184220 -- Crux des Arkanisten
 local CRUX_MAX = 3
@@ -90,12 +86,17 @@ FA.defaults =
 
 local sv
 local window, root, moveBackdrop
+local barMarker             -- kleine Ziffer 1/2 für die aktive Leiste, solange die Anzeige ausgeblendet ist
+local markerFontSize
+local markerDirty = true
+local rootHidden = nil      -- ist die Anzeige gerade ausgeblendet ("Nur im Kampf anzeigen")?
 local cameraControl         -- unsichtbares Hilfselement, über das die Kamera der Spielwelt ausgelesen wird
 local REFERENCE_DISTANCE = 950 -- cm Kameraabstand, bei dem ein Symbol genau die eingestellte Größe hat
 local MIN_3D_SCALE, MAX_3D_SCALE = 0.5, 2.2
 local slots = {}            -- Liste aller Slot-Anzeigen
 local slotLookup = {}       -- [bar][slotIndex] = Slot-Anzeige
 local potionSlot            -- Anzeige für den Trank im Schnellzugriff
+local POTION_BAR = 99       -- Kennung des Trank-Slots; keine echte Leiste, steht deshalb weder in slots noch in slotLookup
 local nativeSeen = {}       -- [abilityId] = true, sobald das Spiel selbst einen Timer geliefert hat
 local durationCache = {}    -- [abilityId] = Dauer in ms laut Tooltip
 local unlocked = false
@@ -112,6 +113,7 @@ local STATE_READY = 3    -- Ultimative oder Trank nutzbar (Gelegenheit, keine Pf
 local STATE_WARN = 4     -- läuft bald aus, jetzt erneuern
 local STATE_OFFER = 5    -- wird angeboten (Crux, Proc, Gegnerleben), jetzt benutzen
 local STATE_EXPIRED = 6  -- abgelaufen oder nicht aktiv, jetzt benutzen
+local STATE_OPENER = 7   -- vor dem Kampf: damit beginnt die Eröffnung (ruhig markiert, pulsiert nicht)
 
 local COLOR_RUNNING = { 1, 1, 1 }
 local COLOR_READY = { 0.45, 0.9, 0.5 }
@@ -124,6 +126,7 @@ local STATE_COLORS =
     [STATE_WARN] = COLOR_WARN,
     [STATE_OFFER] = COLOR_READY,
     [STATE_EXPIRED] = COLOR_EXPIRED,
+    [STATE_OPENER] = COLOR_EXPIRED,
 }
 -- Fällige Zustände und ihre Dringlichkeit bei gleicher Priorität
 local DUE_WEIGHT =
@@ -171,15 +174,7 @@ local function CreateSlot(bar, slotIndex)
     shadow:SetDrawLevel(0)
     shadow:SetColor(0, 0, 0, 0)
 
-    -- Deckende dunkle Kachel: verdeckt bei abgeschalteten Fertigkeiten das Symbol der anderen Leiste dahinter
-    local cover = WINDOW_MANAGER:CreateControl(name .. "Cover", control, CT_TEXTURE)
-    cover:SetAnchorFill(control)
-    cover:SetDrawLevel(1)
-    cover:SetColor(0, 0, 0, 0)
-    cover:SetHidden(true)
-
     local icon = WINDOW_MANAGER:CreateControl(name .. "Icon", control, CT_TEXTURE)
-    icon:SetAnchorFill(control)
     icon:SetDrawLevel(2)
 
     -- Farbiger Teil des Symbols, wächst von unten
@@ -195,6 +190,19 @@ local function CreateSlot(bar, slotIndex)
     frame:SetAnchor(CENTER, control, CENTER, 0, 0)
     frame:SetDrawLevel(3)
     frame:SetHidden(true)
+
+    -- Zweite Hälften für Symbole der anderen Leiste: Die vom vorderen Symbol überdeckte Ecke bleibt frei,
+    -- der sichtbare Winkel besteht aus dem Streifen darunter (Hauptgrafik) und dem rechts daneben (siehe PlaceCut)
+    local shadow2 = WINDOW_MANAGER:CreateControl(name .. "Shadow2", control, CT_TEXTURE)
+    shadow2:SetColor(0, 0, 0, 0)
+    shadow2:SetHidden(true)
+    local icon2 = WINDOW_MANAGER:CreateControl(name .. "Icon2", control, CT_TEXTURE)
+    icon2:SetHidden(true)
+    local fill2 = WINDOW_MANAGER:CreateControl(name .. "Fill2", control, CT_TEXTURE)
+    fill2:SetHidden(true)
+    local frame2 = WINDOW_MANAGER:CreateControl(name .. "Frame2", control, CT_TEXTURE)
+    frame2:SetTexture(TEXTURE_FRAME)
+    frame2:SetHidden(true)
 
     -- Ring der anderen Leiste: blasse Spur, farbiger Füllstand und leuchtender Punkt für "fällig"
     local ringBack = WINDOW_MANAGER:CreateControl(name .. "RingBack", control, CT_TEXTURE)
@@ -232,10 +240,15 @@ local function CreateSlot(bar, slotIndex)
         index = slotIndex,
         control = control,
         shadow = shadow,
-        cover = cover,
         icon = icon,
         fill = fill,
         frame = frame,
+        shadow2 = shadow2,
+        icon2 = icon2,
+        fill2 = fill2,
+        frame2 = frame2,
+        cutX = nil,           -- Symbol der anderen Leiste: bis hierhin (von links und von oben) verdeckt das vordere Symbol
+        cutY = nil,
         ringBack = ringBack,
         ring = ring,
         dot = dot,
@@ -284,6 +297,9 @@ end
 -- mit der Kamera auf den Bildschirm projiziert. Höhe, Abstand und Neigung der Kamera verändern den
 -- Bogen dadurch von selbst so, als würden die Symbole um den Charakter schweben.
 local cam = {} -- Kamera und Bogen-Achsen des aktuellen Bildes
+local camMoved = true      -- hat sich seit der vorigen Abfrage etwas an Kamera, Charakter oder Bildausschnitt geändert?
+local cameraUsable = nil   -- lieferte die Kamera bei der letzten Anordnung eine Projektion?
+local FRUSTUM_PROBE_DEPTH = 1000 -- cm; in dieser Tiefe wird der Bildausschnitt verglichen, um ein geändertes Sichtfeld zu bemerken
 
 local function UpdateCamera()
     Set3DRenderSpaceToCurrentCamera(cameraControl:GetName())
@@ -291,7 +307,22 @@ local function UpdateCamera()
     local fX, fY, fZ = cameraControl:Get3DRenderSpaceForward()
     local rX, rY, rZ = cameraControl:Get3DRenderSpaceRight()
     local uX, uY, uZ = cameraControl:Get3DRenderSpaceUp()
-    if not cX or not fX or not rX or not uX then return false end
+    local _, pX, pY, pZ = GetUnitRawWorldPosition("player")
+    if not cX or not fX or not rX or not uX or not pX then return false end
+    local uiWidth, uiHeight = GuiRoot:GetDimensions()
+    local probeWidth, probeHeight = GetWorldDimensionsOfViewFrustumAtDepth(FRUSTUM_PROBE_DEPTH)
+
+    -- Steht alles still, muss der Bogen nicht neu berechnet und gesetzt werden (siehe ComputePlacements).
+    -- "Rechts" folgt aus "vorne" und "oben" und braucht keinen eigenen Vergleich.
+    camMoved = cX ~= cam.x or cY ~= cam.y or cZ ~= cam.z
+        or fX ~= cam.forwardX or fY ~= cam.forwardY or fZ ~= cam.forwardZ
+        or uX ~= cam.upX or uY ~= cam.upY or uZ ~= cam.upZ
+        or pX ~= cam.rawPlayerX or pY ~= cam.rawPlayerY or pZ ~= cam.rawPlayerZ
+        or uiWidth ~= cam.uiWidth or uiHeight ~= cam.uiHeight
+        or probeWidth ~= cam.probeWidth or probeHeight ~= cam.probeHeight
+    cam.rawPlayerX, cam.rawPlayerY, cam.rawPlayerZ = pX, pY, pZ
+    cam.uiWidth, cam.uiHeight = uiWidth, uiHeight
+    cam.probeWidth, cam.probeHeight = probeWidth, probeHeight
 
     -- Die drei Achsen der Kamera stehen senkrecht aufeinander und haben die Länge 1. Deshalb braucht es
     -- keine Matrix: Die Lage eines Punktes aus Sicht der Kamera ergibt sich direkt aus den Skalarprodukten
@@ -309,10 +340,7 @@ local function UpdateCamera()
     cam.nearX, cam.nearZ = nX / nLength, nZ / nLength
     cam.sideX, cam.sideZ = rX / sLength, rZ / sLength
 
-    local _, pX, pY, pZ = GetUnitRawWorldPosition("player")
-    if not pX then return false end
     cam.playerX, cam.playerY, cam.playerZ = pX, pY + sv.height3d * 100, pZ
-    cam.uiWidth, cam.uiHeight = GuiRoot:GetDimensions()
     return true
 end
 
@@ -343,8 +371,14 @@ end
 
 local placements = {} -- [Spalte] = { x, y, scale }, wird wiederverwendet
 
-local function ComputePlacements(count)
-    local use3d = sv.follow3d and UpdateCamera()
+-- Berechnet die Spalten neu. Liefert false, wenn sich seit der letzten Anordnung nichts bewegt hat
+-- und die bisherigen Positionen weiter gelten ("force" = auf jeden Fall neu berechnen).
+local function ComputePlacements(count, force)
+    local use3d = (sv.follow3d and UpdateCamera()) == true
+    local unchanged = use3d == cameraUsable and not (use3d and camMoved)
+    cameraUsable = use3d
+    if unchanged and not force then return false end
+
     for i = 1, count do
         local placement = placements[i]
         if not placement then
@@ -366,6 +400,29 @@ local function ComputePlacements(count)
             placement.x, placement.y, placement.scale = GetArcPosition(i, count)
         end
     end
+    return true
+end
+
+-- Legt eine Grafik an, die "size" groß ist und mittig auf dem "slotSize" großen Slot sitzt.
+-- Mit cutX/cutY bleibt die Ecke oben links frei, die das vordere Symbol überdeckt: "main" zeigt dann
+-- nur den Streifen unterhalb, "extra" den Streifen rechts daneben. So scheint hinten nichts durch.
+local function PlaceCut(main, extra, control, slotSize, size, cutX, cutY)
+    main:ClearAnchors()
+    if not cutX then
+        main:SetAnchor(CENTER, control, CENTER, 0, 0)
+        main:SetDimensions(size, size)
+        main:SetTextureCoords(0, 1, 0, 1)
+        return
+    end
+    local margin = (size - slotSize) / 2
+    local u, v = (cutX + margin) / size, (cutY + margin) / size
+    main:SetAnchor(BOTTOM, control, BOTTOM, 0, margin)
+    main:SetDimensions(size, slotSize + margin - cutY)
+    main:SetTextureCoords(0, 1, v, 1)
+    extra:ClearAnchors()
+    extra:SetAnchor(TOPRIGHT, control, TOPRIGHT, margin, -margin)
+    extra:SetDimensions(slotSize + margin - cutX, cutY + margin)
+    extra:SetTextureCoords(u, 1, 0, v)
 end
 
 -- Setzt Position und Größe eines Slots. "full" = auch Darstellung und Übergänge zurücksetzen.
@@ -376,29 +433,54 @@ local function PlaceSlot(slot, placement, full)
     local slotSize = zo_round(sv.iconSize * scale)
     local control = slot.control
     control:ClearAnchors()
+    local frameSize
+    local cutX, cutY
     if isBack and not isLine then
-        -- Andere Leiste als Symbole: etwas kleiner, nach rechts unten versetzt und hinter der aktiven Leiste
+        -- Andere Leiste als Symbole: nach rechts unten versetzt und hinter der aktiven Leiste
         local frontSize = slotSize
         slotSize = zo_round(frontSize * BACK_ICON_SCALE)
         slot.width, slot.height = slotSize, slotSize
         control:SetAnchor(CENTER, window, TOP, x + frontSize * BACK_ICON_OFFSET_X, y + frontSize * BACK_ICON_OFFSET_Y)
-        local frameSize = slotSize * FRAME_TEXTURE_SCALE
-        slot.frame:SetDimensions(frameSize, frameSize)
-        slot.shadow:SetDimensions(frameSize, frameSize)
+        frameSize = slotSize * FRAME_TEXTURE_SCALE
+        -- Liegt davor ein Symbol der aktiven Leiste, wird die überdeckte Ecke ausgespart
+        local front = slotLookup[topBar] and slotLookup[topBar][slot.index]
+        if front and front.visible then
+            cutX = zo_clamp(slotSize / 2 + frontSize * (0.5 - BACK_ICON_OFFSET_X), 0, slotSize)
+            cutY = zo_clamp(slotSize / 2 + frontSize * (0.5 - BACK_ICON_OFFSET_Y), 0, slotSize)
+            if cutX <= 0 or cutY <= 0 then
+                cutX, cutY = nil, nil
+            end
+        end
     elseif isLine then
         -- Der sichtbare Ring hat den eingestellten Durchmesser; die Grafik ist wegen des Leuchtrands größer
         local ringSize = sv.dotSize * scale
         slot.width, slot.height = ringSize * RING_TEXTURE_SCALE, ringSize * RING_TEXTURE_SCALE
         control:SetAnchor(CENTER, window, TOP, x, y + slotSize / 2 + RING_GAP * scale + ringSize / 2)
-        slot.shadow:SetDimensions(slot.width, slot.height)
+        frameSize = slot.width
     else
         slot.width, slot.height = slotSize, slotSize
         control:SetAnchor(CENTER, window, TOP, x, y)
-        local frameSize = (slotSize + 2 * FRAME_PADDING) * FRAME_TEXTURE_SCALE
-        slot.frame:SetDimensions(frameSize, frameSize)
-        slot.shadow:SetDimensions(frameSize, frameSize)
+        frameSize = (slotSize + 2 * FRAME_PADDING) * FRAME_TEXTURE_SCALE
     end
     control:SetDimensions(slot.width, slot.height)
+
+    slot.cutX, slot.cutY = cutX, cutY
+    PlaceCut(slot.shadow, slot.shadow2, control, slot.width, frameSize, cutX, cutY)
+    if not isLine then
+        PlaceCut(slot.icon, slot.icon2, control, slotSize, slotSize, cutX, cutY)
+        PlaceCut(slot.frame, slot.frame2, control, slotSize, frameSize, cutX, cutY)
+        if cutX then
+            -- Der Füllstand wächst von unten; was über den unteren Streifen hinausgeht, zeigt die zweite Hälfte
+            slot.fill2:ClearAnchors()
+            slot.fill2:SetAnchor(BOTTOMRIGHT, control, TOPRIGHT, 0, cutY)
+        end
+    end
+    slot.icon2:SetHidden(not cutX)
+    slot.frame2:SetHidden(not cutX)
+    if not cutX then
+        slot.shadow2:SetHidden(true)
+        slot.fill2:SetHidden(true)
+    end
 
     local modeChanged = slot.isLine ~= isLine
     slot.isLine = isLine
@@ -410,19 +492,23 @@ local function PlaceSlot(slot, placement, full)
             slot.pop = 0
         end
         slot.shadow:SetTexture(isLine and TEXTURE_SHADOW_RING or TEXTURE_SHADOW_ICON)
+        slot.shadow2:SetTexture(TEXTURE_SHADOW_ICON)
         -- Die aktive Leiste liegt immer vor der anderen
         local depth = isBack and 0 or 10
         slot.shadow:SetDrawLevel(depth)
-        slot.cover:SetDrawLevel(depth + 1)
+        slot.shadow2:SetDrawLevel(depth)
         slot.icon:SetDrawLevel(depth + 2)
+        slot.icon2:SetDrawLevel(depth + 2)
         slot.ringBack:SetDrawLevel(depth + 2)
         slot.fill:SetDrawLevel(depth + 3)
+        slot.fill2:SetDrawLevel(depth + 3)
         slot.ring:SetDrawLevel(depth + 3)
         slot.frame:SetDrawLevel(depth + 4)
+        slot.frame2:SetDrawLevel(depth + 4)
         slot.dot:SetDrawLevel(depth + 4)
         slot.timer:SetDrawLevel(depth + 5)
         slot.stacks:SetDrawLevel(depth + 5)
-        slot.cover:SetHidden(true)
+        slot.fill2:SetHidden(true)
         slot.icon:SetHidden(isLine)
         slot.ringBack:SetHidden(not isLine)
         slot.ring:SetHidden(true)
@@ -445,10 +531,15 @@ end
 -- Feste Spalten: der Trank ganz links (wie auf der normalen Aktionsleiste), dann eine Spalte je Slot-Nummer.
 -- Die Spalten hängen nur von den Einstellungen ab, nie davon, welche Fertigkeiten gerade angezeigt werden.
 -- So sitzt der Ring von Slot 3 der anderen Leiste immer unter dem Symbol von Slot 3 der aktiven Leiste.
-local function Layout(full)
+local function GetColumnCount()
     local firstColumn = sv.showPotion and 1 or 0
-    local count = firstColumn + (sv.showUltimate and ULT_SLOT or (ULT_SLOT - 1)) - FIRST_SLOT + 1
-    ComputePlacements(count)
+    return firstColumn + (sv.showUltimate and ULT_SLOT or (ULT_SLOT - 1)) - FIRST_SLOT + 1, firstColumn
+end
+
+local function Layout(full)
+    local count, firstColumn = GetColumnCount()
+    -- Im 3D-Modus wird das in jedem Bild aufgerufen: Stehen Kamera und Charakter still, bleibt alles, wie es ist
+    if not ComputePlacements(count, full) then return end
 
     for _, slot in ipairs(slots) do
         local placement = slot.visible and placements[firstColumn + slot.index - FIRST_SLOT + 1]
@@ -467,6 +558,27 @@ local function Layout(full)
         window:SetDimensions(2 * sv.radius * math.sin(halfArc) + sv.iconSize,
             sv.radius * sv.tilt / 100 + sv.iconSize + RING_GAP + sv.dotSize)
     end
+end
+
+-- Ist die Anzeige außerhalb des Kampfes ausgeblendet, steht in der Mitte des Bogens nur eine kleine Ziffer
+-- für die aktive Leiste. Sie folgt im 3D-Modus der Kamera wie die Symbole.
+local function LayoutMarker(force)
+    local count = GetColumnCount()
+    if not ComputePlacements(count, force) then return end
+    local a, b = placements[zo_floor((count + 1) / 2)], placements[zo_ceil((count + 1) / 2)]
+    barMarker:ClearAnchors()
+    barMarker:SetAnchor(CENTER, window, TOP, (a.x + b.x) / 2, (a.y + b.y) / 2)
+    local fontSize = zo_max(12, zo_round(sv.iconSize * (a.scale + b.scale) / 2 * 0.2) * 2)
+    if fontSize ~= markerFontSize then
+        markerFontSize = fontSize
+        barMarker:SetFont(string.format("$(BOLD_FONT)|%d|soft-shadow-thick", fontSize))
+    end
+end
+
+local function UpdateBarMarker()
+    barMarker:SetText(topBar == HOTBAR_CATEGORY_BACKUP and "2" or "1")
+    LayoutMarker(markerDirty)
+    markerDirty = false
 end
 
 local function IsSlotEnabled(slot, abilityId)
@@ -566,10 +678,14 @@ local function ComputeSlot(slot, nowMs, inCombat)
         slot.texture = texture
         slot.icon:SetTexture(texture)
         slot.fill:SetTexture(texture)
+        slot.icon2:SetTexture(texture)
+        slot.fill2:SetTexture(texture)
     end
 
     slot.state, slot.fraction, slot.text = STATE_IDLE, 0, nil
     slot.plain = sv.situational[abilityId] == true
+    slot.uncast = false
+    slot.opener = false
     -- Abgeschaltete Fertigkeit: behält ihren Platz, ist aber fast unsichtbar und zeigt nie etwas an
     slot.muted = sv.hidden[abilityId] == true
     if slot.muted then return end
@@ -636,6 +752,11 @@ local function ComputeSlot(slot, nowMs, inCombat)
 
     local leadMs = GetLeadMs(slot)
     local situational = sv.situational[abilityId]
+    -- Fertigkeit, die erneuert werden soll ("vor Ablauf", "nach Ablauf", "Prebuff"), läuft gerade nicht:
+    -- Ihr Symbol ist dann voll in Originalfarben zu sehen, auch wenn (noch) kein Hinweis gezeigt wird.
+    slot.uncast = remain <= 0 and index ~= ULT_SLOT and not situational and not sv.alwaysOn[abilityId]
+        and (sv.prebuff[abilityId] or sv.afterExpiry[abilityId] or sv.timed[abilityId]
+            or GetBaseDuration(abilityId) >= MIN_TIMED_DURATION_MS) == true
     if remain > 0 then
         slot.fraction = zo_clamp(1 - remain / zo_max(slot.total or remain, 1), 0, 1)
         if sv.showDot and remain <= leadMs and not sv.afterExpiry[abilityId] and not situational
@@ -653,17 +774,39 @@ local function ComputeSlot(slot, nowMs, inCombat)
         end
     elseif sv.alwaysOn[abilityId] then
         -- "Muss immer aktiv sein" (z. B. Banner): Erinnerung, sobald die Fertigkeit nicht an ist
-        if mayRemind and not IsAbilityActive(slot, abilityId, nowMs) then
-            slot.state = STATE_EXPIRED
+        -- Solange sie aus ist, ist auch ihr Symbol voll in Originalfarben zu sehen.
+        slot.uncast = not IsAbilityActive(slot, abilityId, nowMs)
+        if slot.uncast then
+            if mayRemind then
+                slot.state = STATE_EXPIRED
+            else
+                slot.opener = true
+            end
         end
     elseif sv.prebuff[abilityId] and not inCombat then
         -- "Prebuff": schon vor dem Kampf anbieten, sobald ein angreifbares Ziel anvisiert ist
         if sv.showDot and engaged then
             slot.state = STATE_OFFER
         end
-    elseif index ~= ULT_SLOT and mayRemind and not situational
+    elseif index ~= ULT_SLOT and not situational
         and (sv.prebuff[abilityId] or sv.timed[abilityId] or GetBaseDuration(abilityId) >= MIN_TIMED_DURATION_MS) then
-        slot.state = STATE_EXPIRED
+        if mayRemind then
+            slot.state = STATE_EXPIRED
+        else
+            -- Wird noch nicht angemahnt, käme aber im Kampf sofort dran: Anwärter für die Eröffnung (siehe ComputeAll)
+            slot.opener = true
+        end
+    end
+
+    -- Ultimative ohne laufenden Timer: füllt sich mit den gesammelten Ultimative-Punkten
+    if index == ULT_SLOT and slot.state == STATE_IDLE then
+        local cost = GetSlotAbilityCost(index, COMBAT_MECHANIC_FLAGS_ULTIMATE, bar)
+        if cost > 0 then
+            slot.fraction = zo_clamp(GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE) / cost, 0, 1)
+            if slot.fraction > 0 then
+                slot.state = STATE_RUNNING
+            end
+        end
     end
 
     if slot.state <= STATE_RUNNING and IsUltimateReady(slot) then
@@ -704,67 +847,72 @@ end
 -- Angebotene Fertigkeiten (Proc, Crux, Gegnerleben) und Ultimative/Trank bereit stehen außerhalb
 -- der Reihenfolge und werden immer voll sichtbar gezeigt
 local function IsStrong(state, strong)
-    return strong or state == STATE_READY or state == STATE_OFFER
+    return strong or state == STATE_READY or state == STATE_OFFER or state == STATE_OPENER
 end
 
 local function Pulses(state)
     return state == STATE_EXPIRED or state == STATE_OFFER
 end
 
--- Liegt hinter diesem Symbol der aktiven Leiste ein sichtbares, nicht abgeschaltetes Symbol der anderen Leiste?
-local function HasBackIconBehind(slot)
-    if slot == potionSlot or slot.bar ~= topBar or not sv.backBarIcons then return false end
-    for _, bar in ipairs(FA.BARS) do
-        if bar ~= slot.bar then
-            local other = slotLookup[bar][slot.index]
-            if other and other.visible and not other.muted then return true end
-        end
-    end
-    return false
-end
-
 local function RenderIcon(slot, pulse, strong)
     local icon, fill, frame = slot.icon, slot.fill, slot.frame
+    local icon2, fill2, frame2 = slot.icon2, slot.fill2, slot.frame2
     local state, fraction = slot.state, slot.fraction
+    local cut = slot.cutX ~= nil
     strong = IsStrong(state, strong)
     icon:SetColor(1, 1, 1)
+    icon2:SetColor(1, 1, 1)
 
     -- Im Kampf (oder mit anvisiertem Gegner) sind die ruhenden Symbole kräftiger, weil dann Effekte dahinter liegen
     local idleAlpha = (engaged and zo_max(sv.iconAlpha, sv.iconAlphaCombat) or sv.iconAlpha) / 100
     local iconAlpha, desaturation, fillAlpha = idleAlpha, 0.9, 0
-    local covered = slot.muted and HasBackIconBehind(slot)
-    if covered then
-        iconAlpha, desaturation = MUTED_COVERED_ICON_ALPHA, 1
-    elseif slot.muted then
+    local upperFill = false -- reicht der Füllstand über den unteren Streifen eines ausgesparten Symbols hinaus?
+    if slot.muted then
         iconAlpha, desaturation = MUTED_ALPHA, 1
-    elseif state == STATE_EXPIRED or state == STATE_OFFER or state == STATE_READY then
+    elseif state == STATE_EXPIRED or state == STATE_OFFER or state == STATE_READY or state == STATE_OPENER then
         -- Benutzen: Symbol in Originalfarben; voll sichtbar, wenn es als Nächstes dran ist
-        iconAlpha, desaturation = strong and 1 or zo_max(SECONDARY_ALPHA, idleAlpha), 0
-    elseif slot.plain then
-        -- Situative Fertigkeit: immer voll sichtbar in Originalfarben, aber ohne farbigen Rahmen oder Pulsieren
+        iconAlpha, desaturation = (strong or slot.uncast) and 1 or zo_max(SECONDARY_ALPHA, idleAlpha), 0
+    elseif slot.plain or (slot.uncast and engaged) then
+        -- Situative Fertigkeit: immer voll sichtbar in Originalfarben, aber ohne farbigen Rahmen oder Pulsieren.
+        -- Ebenso, sobald gekämpft oder ein Gegner anvisiert wird, eine zu pflegende Fertigkeit, die gerade nicht läuft.
         iconAlpha, desaturation = 1, 0
     elseif fraction >= 0.02 then
         -- Grundsymbol blass und grau, darüber der farbige Teil, der mit der abgelaufenen Zeit von unten wächst
         fillAlpha = 0.9
-        fill:SetTextureCoords(0, 1, 1 - fraction, 1)
-        fill:SetHeight(zo_max(1, slot.height * fraction))
+        local size = slot.height
+        local filled = size * fraction
+        local lower = cut and zo_min(filled, size - slot.cutY) or filled
+        fill:SetTextureCoords(0, 1, 1 - lower / size, 1)
+        fill:SetHeight(zo_max(1, lower))
+        if cut and filled > lower then
+            upperFill = true
+            fill2:SetTextureCoords(slot.cutX / size, 1, 1 - fraction, slot.cutY / size)
+            fill2:SetDimensions(size - slot.cutX, filled - lower)
+        end
+    elseif not engaged then
+        -- Ruhe ohne Kampf und ohne Ziel: alle Symbole in Originalfarben, einheitlich gedimmt
+        desaturation = 0
     end
 
-    icon:SetAlpha(Smooth(slot, "iconAlpha", iconAlpha))
-    icon:SetDesaturation(Smooth(slot, "desaturation", desaturation))
+    iconAlpha = Smooth(slot, "iconAlpha", iconAlpha)
+    desaturation = Smooth(slot, "desaturation", desaturation)
+    icon:SetAlpha(iconAlpha)
+    icon:SetDesaturation(desaturation)
     fillAlpha = Smooth(slot, "fillAlpha", fillAlpha)
     fill:SetAlpha(fillAlpha)
     fill:SetHidden(fillAlpha < 0.01)
-
-    local coverAlpha = Smooth(slot, "coverAlpha", covered and MUTED_COVER_ALPHA or 0)
-    slot.cover:SetColor(0, 0, 0, coverAlpha)
-    slot.cover:SetHidden(coverAlpha < 0.01)
+    fill2:SetAlpha(fillAlpha)
+    fill2:SetHidden(not upperFill or fillAlpha < 0.01)
+    if cut then
+        icon2:SetAlpha(iconAlpha)
+        icon2:SetDesaturation(desaturation)
+    end
 
     -- Jedes Symbol trägt immer einen Rahmen, damit es nie als nackte eckige Kachel dasteht:
     -- dezent und farblos im Ruhezustand, farbig und leuchtend bei Handlungsbedarf
     local color, frameAlpha = COLOR_RUNNING, IDLE_FRAME_ALPHA
     if slot.muted then
-        frameAlpha = covered and IDLE_FRAME_ALPHA or MUTED_ALPHA
+        frameAlpha = MUTED_ALPHA
     elseif state > STATE_RUNNING then
         color = STATE_COLORS[state]
         frameAlpha = strong and 1 or SECONDARY_ALPHA
@@ -775,6 +923,8 @@ local function RenderIcon(slot, pulse, strong)
     end
     frame:SetColor(color[1], color[2], color[3], frameAlpha)
     frame:SetHidden(false)
+    frame2:SetColor(color[1], color[2], color[3], frameAlpha)
+    frame2:SetHidden(not cut)
 end
 
 -- Ring der anderen Leiste: füllt sich im Uhrzeigersinn mit der abgelaufenen Zeit,
@@ -797,8 +947,9 @@ local function RenderRing(slot, pulse, strong)
         end
     end
 
-    -- Situative Fertigkeit: immer ein voller, farbloser Ring ohne besondere Kennzeichnung
-    local plain = slot.plain and not slot.muted and state <= STATE_RUNNING
+    -- Situative Fertigkeit: immer ein voller, farbloser Ring ohne besondere Kennzeichnung.
+    -- Ebenso, sobald gekämpft oder ein Gegner anvisiert wird, eine zu pflegende Fertigkeit, die gerade nicht läuft.
+    local plain = (slot.plain or (slot.uncast and engaged)) and not slot.muted and state <= STATE_RUNNING
     if plain then
         ringAlpha = 0.6
     end
@@ -857,6 +1008,8 @@ local function RenderSlot(slot, pulse, strong)
     shadowAlpha = Smooth(slot, "shadowAlpha", shadowAlpha)
     slot.shadow:SetColor(0, 0, 0, shadowAlpha)
     slot.shadow:SetHidden(shadowAlpha < 0.01)
+    slot.shadow2:SetColor(0, 0, 0, shadowAlpha)
+    slot.shadow2:SetHidden(shadowAlpha < 0.01 or not slot.cutX)
 
     if slot.isLine then
         RenderRing(slot, pulse, strong)
@@ -900,6 +1053,8 @@ local function ComputePotion(inCombat)
         slot.texture = texture
         slot.icon:SetTexture(texture)
         slot.fill:SetTexture(texture)
+        slot.icon2:SetTexture(texture)
+        slot.fill2:SetTexture(texture)
     end
 
     local remain, duration, isGlobal = GetSlotCooldownInfo(quickslot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
@@ -921,12 +1076,33 @@ local function ComputePotion(inCombat)
     end
 end
 
-local function UpdateAll(nowMs, inCombat, pulse)
+-- Ein Durchlauf besteht aus drei getrennten Teilen: rechnen (ComputeAll), bei Bedarf neu anordnen (Layout)
+-- und zeichnen (RenderAll). Das Rechnen kann eine Neuanordnung auslösen, etwa wenn ein Slot sichtbar wird;
+-- gezeichnet wird deshalb erst danach, und zwar genau einmal.
+local function ComputeAll(nowMs, inCombat)
     for _, slot in ipairs(slots) do
         ComputeSlot(slot, nowMs, inCombat)
     end
+    -- Eröffnung: Ist vor dem Kampf ein Gegner anvisiert, wird die Fertigkeit markiert, die nach dem
+    -- ersten Treffer als erste dran wäre (aktive Leiste vor der anderen, dann Slot-Nummer)
+    if sv.showDot and engaged and not inCombat then
+        local best, bestKey
+        for _, slot in ipairs(slots) do
+            if slot.visible and not slot.muted and slot.opener and slot.state == STATE_IDLE then
+                local key = (slot.bar == topBar and 0 or 10) + slot.index
+                if not bestKey or key < bestKey then
+                    best, bestKey = slot, key
+                end
+            end
+        end
+        if best then
+            best.state = STATE_OPENER
+        end
+    end
     ComputePotion(inCombat)
+end
 
+local function RenderAll(pulse)
     local nextSlot = sv.highlightNext and FindNextSlot() or nil
     for _, slot in ipairs(slots) do
         RenderSlot(slot, pulse, not sv.highlightNext or slot == nextSlot)
@@ -944,9 +1120,6 @@ local function OnUpdate()
         lastEngagedMs = nowMs
     end
     engaged = nowMs - lastEngagedMs <= ENGAGED_HOLD_MS
-    local hideRoot = sv.hideOutOfCombat and not engaged
-    root:SetHidden(hideRoot)
-    if hideRoot then return end
 
     local activeBar = GetActiveHotbarCategory()
     -- Bei Sonderleisten (z. B. Werwolf) bleibt die zuletzt aktive Leiste sichtbar
@@ -955,18 +1128,32 @@ local function OnUpdate()
         layoutDirty = true
     end
 
+    local hideRoot = sv.hideOutOfCombat and not engaged
+    root:SetHidden(hideRoot)
+    if hideRoot ~= rootHidden then
+        -- Ziffer und Symbole teilen sich die berechneten Spalten: beim Wechsel beide neu anordnen
+        rootHidden = hideRoot
+        barMarker:SetHidden(not hideRoot)
+        markerDirty = true
+        layoutDirty = true
+    end
+    if hideRoot then
+        UpdateBarMarker()
+        return
+    end
+
     -- Sanftes Pulsieren zwischen 55 % und 100 % für die Fertigkeit, die als Nächstes dran ist
     local pulse = 1
     if sv.pulse then
         pulse = 0.775 + 0.225 * math.sin(nowMs / PULSE_PERIOD_MS * 2 * math.pi)
     end
 
-    UpdateAll(nowMs, inCombat, pulse)
+    ComputeAll(nowMs, inCombat)
     if layoutDirty then
+        -- Setzt auch die Darstellung der Slots zurück; das Zeichnen direkt danach stellt sie im selben Durchlauf wieder her
         Layout(true)
-        -- Nach einer Neuanordnung sofort neu zeichnen, damit nichts für einen Moment falsch aussieht
-        UpdateAll(nowMs, inCombat, pulse)
     end
+    RenderAll(pulse)
 end
 
 -- Ersatz-Timer: Liefert das Spiel für eine Fertigkeit keinen eigenen Timer, zählt die Dauer aus der Beschreibung
@@ -1051,6 +1238,7 @@ end
 function FA.Refresh()
     FA.ApplyActionBarVisibility()
     layoutDirty = true
+    markerDirty = true
     OnUpdate()
 end
 
@@ -1081,7 +1269,11 @@ local function CreateUI()
         end
     end
 
-    potionSlot = CreateSlot(99, 0)
+    potionSlot = CreateSlot(POTION_BAR, 0)
+
+    barMarker = WINDOW_MANAGER:CreateControl("FocusAbilitiesBarMarker", window, CT_LABEL)
+    barMarker:SetColor(1, 1, 1, 0.6)
+    barMarker:SetHidden(true)
 
     -- Hilfselement für die Kamera-Abfrage im 3D-Modus
     cameraControl = WINDOW_MANAGER:CreateControl("FocusAbilitiesCamera", GuiRoot, CT_CONTROL)
@@ -1091,7 +1283,10 @@ local function CreateUI()
 
     -- Im 3D-Modus folgen die Positionen der Kamera in jedem Bild, nicht nur 20-mal pro Sekunde
     window:SetHandler("OnUpdate", function()
-        if sv.follow3d and not layoutDirty and not root:IsHidden() then
+        if not sv.follow3d then return end
+        if rootHidden then
+            LayoutMarker(false)
+        elseif rootHidden == false and not layoutDirty then
             Layout(false)
         end
     end)

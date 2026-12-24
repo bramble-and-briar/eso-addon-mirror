@@ -237,6 +237,83 @@ local function PruneStaleDailies(dailiesMap, charRec, todayKey, maxAgeDays, pinn
     end
 end
 
+-- One-time migration for pre-v1.1.0 aggregate "evt_new_life" records/overrides/pins.
+-- Splits any known Breda / Anicus Novius quest into its individual "evt_nl_*" bucket
+-- and removes the obsolete aggregate row so it no longer shows "AVAIL" alongside the
+-- individual rows. Runs once per SavedVariables root so future unknown New Life quests
+-- that legitimately fall back to "evt_new_life" are unaffected.
+local function MigrateLegacyNewLifeEvent(root)
+    if type(root) ~= "table" then return end
+    if type(root.migrations) ~= "table" then root.migrations = {} end
+    if root.migrations.evtNewLifeSplit then return end
+
+    local classify = DT.QuestCatalog and DT.QuestCatalog.ClassifyQuest
+    if type(root.servers) == "table" then
+        for _, srvRec in pairs(root.servers) do
+            if type(srvRec) == "table" and type(srvRec.accounts) == "table" then
+                for _, acctRec in pairs(srvRec.accounts) do
+                    if type(acctRec) == "table" and type(acctRec.characters) == "table" then
+                        for _, charRec in pairs(acctRec.characters) do
+                            if type(charRec) == "table" then
+                                local evts = charRec.eventDailies
+                                if type(evts) == "table" and type(evts.evt_new_life) == "table" then
+                                    local oldRec = evts.evt_new_life
+                                    if classify then
+                                        local target = classify({
+                                            questId = tonumber(oldRec.questId) or 0,
+                                            questName = type(oldRec.questName) == "string" and oldRec.questName or "",
+                                            repeatType = QUEST_REPEAT_DAILY,
+                                            questType = QUEST_TYPE_HOLIDAY_EVENT,
+                                        })
+                                        if target and target.kind == "event"
+                                            and type(target.key) == "string"
+                                            and target.key:sub(1, 7) == "evt_nl_"
+                                        then
+                                            local dst = evts[target.key]
+                                            if type(dst) ~= "table" then
+                                                oldRec.label = target.label
+                                                evts[target.key] = oldRec
+                                            else
+                                                if (tonumber(oldRec.doneDay) or 0) > (tonumber(dst.doneDay) or 0) then
+                                                    dst.doneDay = oldRec.doneDay
+                                                end
+                                                if (tonumber(oldRec.acceptedDay) or 0) > (tonumber(dst.acceptedDay) or 0) then
+                                                    dst.acceptedDay = oldRec.acceptedDay
+                                                end
+                                                if oldRec.hasActiveQuest and not dst.hasActiveQuest then
+                                                    dst.hasActiveQuest = true
+                                                    dst.startedDay = oldRec.startedDay
+                                                    dst.activeQuests = oldRec.activeQuests
+                                                    dst.readyQuests = oldRec.readyQuests
+                                                    dst.readyToTurnIn = oldRec.readyToTurnIn
+                                                end
+                                            end
+                                        end
+                                    end
+                                    evts.evt_new_life = nil
+                                end
+                                if type(charRec.overrides) == "table" then
+                                    charRec.overrides.evt_new_life = nil
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local settings = root.settings
+    if type(settings) == "table" then
+        if type(settings.pinnedRows) == "table" then settings.pinnedRows.evt_new_life = nil end
+        if type(settings.pinnedRowLabels) == "table" then settings.pinnedRowLabels.evt_new_life = nil end
+        if type(settings.hiddenRows) == "table" then settings.hiddenRows.evt_new_life = nil end
+        if type(settings.hiddenTodoRows) == "table" then settings.hiddenTodoRows.evt_new_life = nil end
+    end
+
+    root.migrations.evtNewLifeSplit = true
+end
+
 local function MigrateAndValidateRoot(root, prevVersion)
     -- Normalize account maps in settings to canonical lowercase keys
     for mapKey in pairs(ACCOUNT_MAP_KEYS) do
@@ -387,6 +464,8 @@ local function MigrateAndValidateRoot(root, prevVersion)
             end
         end
     end
+
+    MigrateLegacyNewLifeEvent(root)
 
     -- Schema version marker updated only after migration completes
     root.schemaVersion = math.max(prevVersion, SCHEMA_VERSION)

@@ -27,10 +27,14 @@ local function Option(field, name, tooltip)
 end
 
 local function TileBox(tile)
-    local tip = CC.TileTip(tile)
     return {
         type = "checkbox", name = zo_strformat(GetString(SI_FURYSCOMMANDCENTER_TILE_NAME), tile.name),
-        tooltip = ((tip and tip ~= "") and (tip .. "\n") or "") .. (tile.essential and (GetString(SI_FURYSCOMMANDCENTER_ON_FROM_THE_START)) or GetString(SI_FURYSCOMMANDCENTER_STARTS_TURNED_OFF)),
+        -- 2026.12.22.01 (Q222): the tile's hover text is worked out when you hover, not for every tile
+        -- when the settings are set up at login (a tile's tip can count guild members or bids).
+        tooltip = function()
+            local tip = CC.TileTip(tile)
+            return ((tip and tip ~= "") and (tip .. "\n") or "") .. (tile.essential and (GetString(SI_FURYSCOMMANDCENTER_ON_FROM_THE_START)) or GetString(SI_FURYSCOMMANDCENTER_STARTS_TURNED_OFF))
+        end,
         getFunc = function() return CC.TileOn(tile) end,
         setFunc = function(on) CC.SetTileOn(tile, on) end,
         default = tile.essential == true,

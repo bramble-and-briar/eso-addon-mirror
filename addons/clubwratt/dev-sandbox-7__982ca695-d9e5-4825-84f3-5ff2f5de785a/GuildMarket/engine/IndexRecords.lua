@@ -5,7 +5,7 @@
 -- item moved since. engine/Index alone judges by that when to make it anew (Index.Due); this file alone packs, holds and
 -- saves it, so what is known of an item is written, saved, read back and compared together.
 --
--- THE RECORD: three whole numbers under 2^53, in `Pages` by item; 0, 0, 0 for one never made. From the lowest field up:
+-- THE RECORD: three whole numbers under 2^53, by item; 0, 0, 0 for one never made. From the lowest field up:
 --   n1   flags 256: MADE, MOVED (a fact of the item moved since), QUEUED (engine/Index's queue holds it), UNSAVED (the
 --        saved record is older), NEAR (a deal, or one were its price at its own next mark up: Deal), FAST, SCALP, HAS (a
 --        listing stands) . category 16 (its slot, base/Categories) . the hour made 1,024 (since 2026, modulo) . the count
@@ -16,8 +16,17 @@
 --   n3   the trader of that listing 8,192 (0 none) . where a trader's Browse tab files the item 512 . its margin 8,192 .
 --        its return 2,048 . the confidence 128
 -- Times are kept, never ages, so no field moves with the clock. When the listing was last seen is not kept: it is looked
--- up by its trader and its put-up (Seen), as the row itself is, so a trader read again moves no record.
+-- up by its trader and its put-up (LastSeen), as the row itself is, so a trader read again moves no record.
 -- A code never orders two items against their figures: equal figures have equal codes, a greater one no lesser code.
+--
+-- WHERE A RECORD STANDS. The saved copy is in memory all the time, so the numbers of an item read back from it are left
+-- there and looked up as they are asked for: what is held of the item beside it is one number, its SHORT record, all that a
+-- pass over every item by the Market's own sort reads. Its lowest 12 bits are n1's (the flags, which move here, and the
+-- category), its highest field is n1's; between them, from the lowest: the recipe's number 128 . BESIDE, the rest is not in
+-- the item's block . 2^30, the put-up and the trader, or for one BESIDE where it is: the text of `later` and the byte in it,
+-- or a slot . SLOT. A record made in this UI load has a slot of three numbers. A page of Pages.SIZE items of which half have
+-- one gives them back and holds n1, n2 and n3 of all its items by place, so at the most what is held is three numbers an
+-- item. Once every record is written into blocks anew, all are read from those.
 --
 -- THE RECIPE is what every record is made by beside its own facts, in words (engine/Index says them): the saved form, the
 -- pricing code, the settings, the outside table's line of copies, the sale rates. Each new one has the next number, and a record keeps the
@@ -37,16 +46,21 @@
 --   Records.Stand(trader [, to])      the standing a trader's items were last marked at, set where `to` is given
 --                                     (engine/IndexReach's number, saved with the records)
 --   Records.AnyStand() -> true or false   whether any trader has one
---   Records.Pages() -> P1, P2, P3     the arrays, to read;  Records.Get(item) -> n1, n2, n3
+--   Records.Get(item) -> n1, n2, n3    the record;  Records.One(item, k [, short]) -> its k-th number alone, of
+--                                     a record made; `short`, its short record where the caller has it
+--   for a pass over many: Records.Count() -> how many places;  Records.PageCount() -> how many pages of Pages.SIZE places;
+--                                     Records.Page(p) -> n, page1, page2, page3: the places in use, and the page's
+--                                     numbers by place; page1 alone where the records are short
 --   Records.SORTS[sort] = { page, div, mod, flip, ... }     where the code of each of the eight sorts lies
 --                                     (floor(n<page> / div) % mod; page 0: Seen); flip: a greater code is a lesser figure
 --   Records.Code(sort, n1, n2, n3)    that code;  Records.Exact(spec, code): items of that code have one figure
 --   Records.Bit(n1, flag), Records.Category(n1)
 --   Records.Filed(item, n3)           the filing as Figures' `filed` gives it (one past the field's room is worked out)
---   Records.Seen(n2, n3) -> minutes since 2026 the listing was last seen (facts/Still, as Figures' seenAt)
---   Records.LastRead() -> at, before  for a pass over many: by trader, the minute its last whole read ended, and the
---                                     hour before which a listing was put up for that read to be the last that showed it
---                                     (no later scan's range reached it); any other is asked of Seen
+--   Records.LastRead()                as a pass over many begins: notes by trader the minute its last whole read ended,
+--                                     and the hour before which a listing was put up for that read to be the last that
+--                                     showed it (no later scan's range reached it); any other is asked of facts/Still
+--   Records.LastSeen(item, n1, n2, n3) -> minutes since 2026 the listing was last seen (as Figures' seenAt), by what
+--                                     LastRead noted; n1 alone where it is a short record
 --   Records.Read(deadlineMs) -> done  reads the saved records back, a text a piece; an item made in this UI load keeps its
 --                                     own. Nothing is read back before the Market's first need
 --   Records.Write() -> records, texts, all    as the UI goes: the records made since they were last saved; `all` where
@@ -95,7 +109,10 @@ local ENDS_AT, LO_AT, RECIPE_AT = 2 ^ 17, 2 ^ 34, 2 ^ 46
 local FILED_AT, MARGIN_AT, RETURN_AT, CONF_AT = 2 ^ 13, 2 ^ 22, 2 ^ 35, 2 ^ 46
 local HOURS, MINUTES, TRADERS, FILINGS, RECIPES = 2 ^ 17, 2 ^ 22, 2 ^ 13, 2 ^ 9, 127
 local NOWHERE, PAST = FILINGS - 1, FILINGS - 2      -- filed nowhere; a filing the field has no room for
-Records.BARE_AT, Records.RECIPE_AT, Records.PUTS, Records.TRADERS = BARE_AT, RECIPE_AT, HOURS, TRADERS   -- (for a pass)
+-- The short record's fields between n1's lowest 12 bits and its highest field.
+local SHORT_RECIPE_AT, BESIDE, WHERE_AT, WHERES, SLOT_AT = 2 ^ 12, 2 ^ 19, 2 ^ 20, 2 ^ 30, 2 ^ 50
+Records.BARE_AT, Records.RECIPE_AT, Records.SHORT_RECIPE_AT = BARE_AT, RECIPE_AT, SHORT_RECIPE_AT             -- (for a pass)
+Records.RECIPES = RECIPES + 1
 
 -- Beside where a code lies: `unit` is the size of the part that is a scale (the whole code, or a deal's return
 -- under the Sells tier), `center` where a signed scale has its zero, `exactTo` how far from it the scale is the
@@ -118,12 +135,24 @@ local SPLIT = 90 ^ 4                        -- a number under 2^53 is five digit
 
 local floor, ceil, log = math.floor, math.ceil, math.log
 local SLOT, EPOCH = GM.Categories.SLOT, Saved.EPOCH
-local Put, Get3, Get4, Get5 = Digits.Put, Digits.Get3, Digits.Get4, Digits.Get5
+local Put, Get3, Get9 = Digits.Put, Digits.Get3, Digits.Get9
 
-local P1, P2, P3 = Pages.New(), Pages.New(), Pages.New()
+local WHOLE = 2 ^ 53                        -- a number read back is under it, whatever bytes a damaged tree holds
+local TEXT = 4096                           -- a place in `later`: the text's number times this, and the byte
+
+local P1, P2, P3 = nil, nil, nil            -- by item: the short record, or n1; n2 and n3, on a page spread alone
+local S1, S2, S3 = nil, nil, nil            -- by slot: the three numbers; of a slot given back S1 is the next such slot
+local free, used, slotted = 0, 0, nil       -- the slot given back last (0 none); how many are in use, in all and by page
+local blocks, later = nil, nil              -- the texts the short records are read from: the saved copy's own
 local read, readAt = true, 1                -- whether the saved records are read back, and the next text to read
 local rewrite = false                       -- the next writing is of every record: the tree has let go what stands here
 local buf = {}
+
+local function Empty()
+  P1, P2, P3, S1, S2, S3 = Pages.New(), Pages.New(), Pages.New(), Pages.New(), Pages.New(), Pages.New()
+  free, used, slotted, blocks, later = 0, 0, {}, {}, {}
+end
+Empty()
 
 local function New()
   return { form = Records.FORM, recipe = 0, words = "", blocks = {}, later = {}, moved = {}, stands = {} }
@@ -134,12 +163,62 @@ Settings.Default("keepMarket", true)
 
 -- ---------------------------------------------------------------- the record
 
-function Records.Pages()
-  return P1, P2, P3
+local function Where(short)
+  return floor(short / WHERE_AT) % WHERES
 end
 
+-- The slot a record has, nothing where it has none.
+local function Slot(item)
+  local short = Pages.Get(P1, item) or 0
+  if short % 2 == MADE and not Pages.Made(P2, item) and short % (SLOT_AT * 2) >= SLOT_AT then
+    return Where(short)
+  end
+  return nil
+end
+
+function Records.One(item, k, short)
+  if not short then
+    if Pages.Made(P2, item) then
+      return Pages.Get(k == 1 and P1 or k == 2 and P2 or P3, item)
+    end
+    short = Pages.Get(P1, item)
+  end
+  if short % (BESIDE * 2) < BESIDE then
+    return Get9(blocks[ceil(item / PER)], (item - 1) % PER * WIDTH + k * 9 - 8) % WHOLE
+  elseif short % (SLOT_AT * 2) >= SLOT_AT then
+    return Pages.Get(k == 1 and S1 or k == 2 and S2 or S3, Where(short))
+  end
+  local where = Where(short)
+  return Get9(later[floor(where / TEXT)], where % TEXT + k * 9 - 9) % WHOLE
+end
+local One = Records.One
+
 function Records.Get(item)
-  return Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0
+  local short = Pages.Get(P1, item) or 0
+  if short % 2 ~= MADE then
+    return short, 0, 0
+  end
+  if Pages.Made(P2, item) then
+    return short, Pages.Get(P2, item), Pages.Get(P3, item)
+  end
+  local n1 = One(item, 1, short)
+  return n1 - n1 % 16 + short % 16, One(item, 2, short), One(item, 3, short)      -- (the live flags are the short record's)
+end
+
+function Records.Count()
+  return Pages.Count(P1)
+end
+
+function Records.PageCount()
+  return Pages.PageCount(P1)
+end
+
+function Records.Page(p)
+  local page1, n = Pages.Page(P1, p)
+  if Pages.Made(P2, p * Pages.SIZE) then
+    return n, page1, (Pages.Page(P2, p)), (Pages.Page(P3, p))
+  end
+  return n, page1
 end
 
 function Records.Bit(n1, flag)
@@ -155,7 +234,7 @@ function Records.Filed(item, n3)
   return filed == NOWHERE and Answers.NOWHERE or filed == PAST and select(2, Figures.Place(item)) or filed
 end
 
-function Records.Seen(n2, n3)
+local function Seen(n2, n3)
   local trader = n3 % TRADERS
   if trader == 0 or trader > Traders.Count() then
     return 0
@@ -175,13 +254,24 @@ function Records.LastRead()
     end
     wholeAt[t], before[t] = floor((ended - EPOCH) / 60), hour
   end
-  return wholeAt, before
+end
+
+function Records.LastSeen(item, n1, n2, n3)
+  local put, trader
+  if not n2 and n1 % (BESIDE * 2) < BESIDE then
+    put = floor(n1 / WHERE_AT) % WHERES
+    trader = floor(put / HOURS)
+    put = put - trader * HOURS
+  else
+    put, trader = (n2 or One(item, 2, n1)) % HOURS, (n3 or One(item, 3, n1)) % TRADERS
+  end
+  return put < (before[trader] or 0) and wholeAt[trader] or Seen(put, trader)
 end
 
 function Records.Code(sort, n1, n2, n3)
   local spec = Records.SORTS[sort]
   if spec.page == 0 then
-    return Records.Seen(n2, n3)
+    return Seen(n2, n3)
   end
   return floor((spec.page == 1 and n1 or spec.page == 2 and n2 or n3) / spec.div) % spec.mod
 end
@@ -237,11 +327,55 @@ function Records.Of(F)
     + Signed(F.margin, 1024, 190, 4096) * MARGIN_AT + Signed(F.percent, 512, 64, 1024) * RETURN_AT
 end
 
--- The three arrays reach the same item, so a pass finds each page of one in all.
+-- The short record of the three: `where` the rest stands beside its block (SLOT_AT among it for a slot), nil in its block.
+local function Short(n1, n2, n3, where)
+  return n1 % SHORT_RECIPE_AT + floor(n2 / RECIPE_AT) * SHORT_RECIPE_AT + (n1 >= BARE_AT and BARE_AT or 0)
+    + (where and BESIDE + where or (n2 % HOURS + n3 % TRADERS * HOURS) * WHERE_AT)
+end
+
+-- Every item of the page by place, and their slots given back; with none left in use, the slots' own room too.
+local two, three = {}, {}
+local function Spread(p)
+  local from, to = (p - 1) * Pages.SIZE + 1, math.min(p * Pages.SIZE, Pages.Count(P1))
+  for item = from, to do
+    local slot, k, n1 = Slot(item), item - from + 1, nil
+    n1, two[k], three[k] = Records.Get(item)
+    if slot then
+      Pages.Set(S1, slot, free)
+      free, used = slot, used - 1
+    end
+    Pages.Set(P1, item, n1)
+  end
+  for item = from, to do
+    Pages.Set(P2, item, two[item - from + 1])
+    Pages.Set(P3, item, three[item - from + 1])
+  end
+  slotted[p] = nil
+  if used == 0 then
+    S1, S2, S3, free = Pages.New(), Pages.New(), Pages.New(), 0
+  end
+end
+
 local function Set(item, n1, n2, n3)
-  Pages.Set(P1, item, n1)
-  Pages.Set(P2, item, n2)
-  Pages.Set(P3, item, n3)
+  if Pages.Made(P2, item) then
+    Pages.Set(P1, item, n1)
+    Pages.Set(P2, item, n2)
+    Pages.Set(P3, item, n3)
+    return
+  end
+  local slot, p = Slot(item), ceil(item / Pages.SIZE)
+  if not slot then
+    slotted[p], used = (slotted[p] or 0) + 1, used + 1
+    slot = free > 0 and free or Pages.Count(S1) + 1
+    free = free > 0 and Pages.Get(S1, free) or 0
+  end
+  Pages.Set(S1, slot, n1)
+  Pages.Set(S2, slot, n2)
+  Pages.Set(S3, slot, n3)
+  Pages.Set(P1, item, Short(n1, n2, n3, slot * WHERE_AT + SLOT_AT))
+  if slotted[p] * 2 >= math.min(Pages.SIZE, Pages.Count(P1) - (p - 1) * Pages.SIZE) then
+    Spread(p)                               -- (at two thirds of a page the slots would cost what the page does by place)
+  end
 end
 
 function Records.Put(item, F)
@@ -252,23 +386,27 @@ function Records.Put(item, F)
 end
 
 function Records.Queue(item, on)
-  local n1, n2, n3 = Records.Get(item)
+  local n1 = Pages.Get(P1, item) or 0
   if (n1 % UNSAVED >= QUEUED) == on then
     return false
   end
-  Set(item, n1 + (on and QUEUED or -QUEUED), n2, n3)
+  Pages.Set(P1, item, n1 + (on and QUEUED or -QUEUED))
   return true
 end
 
 function Records.Proof(item)
-  local n1, n2 = Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0
-  return n1 % 2 == MADE, n1 % QUEUED >= MOVED, floor(n2 / RECIPE_AT), floor(n1 / MADE_AT) % Records.HOURS,
+  local flags = Pages.Get(P1, item) or 0
+  if flags % 2 ~= MADE then
+    return false
+  end
+  local short = not Pages.Made(P2, item) and flags or nil
+  local n1, n2 = One(item, 1, short), One(item, 2, short)
+  return true, flags % QUEUED >= MOVED, floor(n2 / RECIPE_AT), floor(n1 / MADE_AT) % Records.HOURS,
     n1 % 256 >= Records.HAS and EPOCH + floor(n2 / ENDS_AT) % HOURS * 3600 or nil
 end
 
 function Records.Class(item)
-  local n1 = Pages.Get(P1, item) or 0
-  return n1 % 2 == MADE and floor(n1 / COST_AT) % 16 or nil
+  return (Pages.Get(P1, item) or 0) % 2 == MADE and floor(One(item, 1) / COST_AT) % 16 or nil
 end
 
 -- ---------------------------------------------------------------- the saved copy
@@ -279,7 +417,7 @@ end
 
 -- Every record goes, here and in the tree: what they were made from is gone, or no number tells them apart.
 local function LetGo()
-  P1, P2, P3 = Pages.New(), Pages.New(), Pages.New()
+  Empty()
   read, readAt = true, 1
   kept.blocks, kept.later, kept.moved, kept.stands = {}, {}, {}, {}
 end
@@ -343,7 +481,8 @@ local function All(list, size, most)
     return false
   end
   for k, value in pairs(list) do
-    if type(k) ~= "number" or size and not (type(value) == "string" and #value > 0 and #value % size == 0)
+    if type(k) ~= "number"
+        or size and not (type(value) == "string" and #value > 0 and #value < TEXT and #value % size == 0)
         or most and not Counts(value, most) then
       return false
     end
@@ -369,14 +508,15 @@ end, function(w)
   end
   kept = On() and w.index or New()
   w.index = On() and kept or nil
-  read = false
+  read, blocks, later = false, kept.blocks, kept.later
 end)
 
--- Switched off, the saved copy goes at once and what stands here stays; switched on, all of it is saved as the UI goes.
+-- Switched off, the saved copy goes at once: what stands here stays, and what was not read back yet is not. Switched on, all
+-- of it is saved as the UI goes.
 Signal.On(Settings.CHANGED, function(name)
   if name == "keepMarket" and world then
     if not On() then
-      kept.blocks, kept.later, rewrite = {}, {}, true
+      kept.blocks, kept.later, rewrite, read = {}, {}, true, true
     end
     world.index = On() and kept or nil
   end
@@ -384,18 +524,21 @@ end)
 
 Signal.On(Forget.EMPTIED, LetGo)
 
-local function Number(text, at)
-  return Get5(text, at) * SPLIT + Get4(text, at + 5)
-end
-
--- One saved record, where the item is not made in this UI load and no later entry of it was taken already.
+-- One saved record, where the item is not made in this UI load and no later entry of it was taken already. `where`: its
+-- place in `later`, nil for one of its block.
 local taken, marked = 0, 0
-local function Take(item, text, at)
+local function Take(item, count, text, at, where)
   local was = Pages.Get(P1, item) or 0
-  local n1 = Number(text, at)
-  if item >= 1 and item <= Items.Count() and was % 2 == 0 and n1 % 2 == MADE and n1 < 2 ^ 53 then
-    local moved = Marked(item)
-    Set(item, n1 - n1 % 16 + MADE + was % 16 + (moved and MOVED or 0), Number(text, at + 9) % 2 ^ 53, Number(text, at + 18) % 2 ^ 53)
+  local n1 = Get9(text, at)
+  if item >= 1 and item <= count and was % 2 == 0 and n1 % 2 == MADE and n1 < WHOLE then
+    local n2, n3 = Get9(text, at + 9) % WHOLE, Get9(text, at + 18) % WHOLE
+    local moved = kept.moved[ceil(item / BITS)] and Marked(item)
+    n1 = n1 - n1 % 16 + MADE + was % 16 + (moved and MOVED or 0)
+    if Pages.Made(P2, item) then
+      Set(item, n1, n2, n3)
+    else
+      Pages.Set(P1, item, Short(n1, n2, n3, where))
+    end
     taken, marked = taken + 1, marked + (moved and 1 or 0)
   end
 end
@@ -407,18 +550,19 @@ function Records.Read(deadlineMs)
   if readAt == 1 then
     taken, marked = 0, 0
   end
-  local later, blocks = #kept.later, ceil(Items.Count() / PER)
-  while readAt <= later + blocks do
-    if readAt <= later then
-      local text = kept.later[later + 1 - readAt]
+  local count, laters = Items.Count(), #later
+  local all = ceil(count / PER)
+  while readAt <= laters + all do
+    local t = laters + 1 - readAt
+    if t > 0 then
+      local text = later[t]
       for at = #text - WIDTH - 2, 1, -WIDTH - 3 do
-        Take(Get3(text, at), text, at + 3)
+        Take(Get3(text, at), count, text, at + 3, (t * TEXT + at + 3) * WHERE_AT)
       end
     else
-      local block = readAt - later
-      local text = kept.blocks[block] or ""
-      for at = 1, #text, WIDTH do
-        Take((block - 1) * PER + (at - 1) / WIDTH + 1, text, at)
+      local text = blocks[1 - t] or ""
+      for at = 1, math.min(#text, PER * WIDTH), WIDTH do
+        Take(-t * PER + (at - 1) / WIDTH + 1, count, text, at)
       end
     end
     readAt = readAt + 1
@@ -426,10 +570,10 @@ function Records.Read(deadlineMs)
       break
     end
   end
-  read = readAt > later + blocks
+  read = readAt > laters + all
   if read and taken > 0 then
     Log.Add("engine N02", "index: the records saved before this UI load are read back: %.0f of %.0f item(s), %.0f of them of facts "
-      .. "that moved since; %.0f text(s) of later ones beside %.0f block(s)", taken, Items.Count(), marked, later, #kept.blocks)
+      .. "that moved since; %.0f text(s) of later ones beside %.0f block(s)", taken, Items.Count(), marked, laters, #blocks)
   end
   return read
 end
@@ -470,6 +614,22 @@ local function Unsaved(item)
   return (Pages.Get(P1, item) or 0) % 16 >= UNSAVED
 end
 
+-- Every record is in the blocks just written: each is read from there, and what stood beside the blocks before goes.
+local function Settle()
+  for p = 1, Records.PageCount() do
+    local n, page1, page2, page3 = Records.Page(p)
+    for k = 1, n do
+      local n1 = page1[k]                   -- (n1 or the short record: what Short takes of them is the same in both)
+      if n1 % 2 == MADE and (page2 or n1 % (BESIDE * 2) >= BESIDE) then
+        local item = (p - 1) * Pages.SIZE + k
+        page1[k] = Short(n1, page2 and page2[k] or One(item, 2, n1), page3 and page3[k] or One(item, 3, n1))
+      end
+    end
+  end
+  P2, P3, S1, S2, S3 = Pages.New(), Pages.New(), Pages.New(), Pages.New(), Pages.New()
+  free, used, slotted, blocks, later = 0, 0, {}, kept.blocks, kept.later
+end
+
 function Records.Write()
   local records = 0
   for item = 1, Pages.Count(P1) do
@@ -499,6 +659,9 @@ function Records.Write()
         Mark(item, false)
       end
     end
+  end
+  if all then
+    Settle()
   end
   return records, #texts, all
 end

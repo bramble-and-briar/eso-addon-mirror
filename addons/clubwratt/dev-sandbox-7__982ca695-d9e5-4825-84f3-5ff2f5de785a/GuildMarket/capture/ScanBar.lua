@@ -7,8 +7,8 @@
 --                              time it took to come
 --   ScanBar.Fresh(c) -> ended  a page is in hand: true where the phase of the newest listings (c.fresh) ends inside
 --                              it, which a take-up's turn reads (capture/TakeUp)
---   ScanBar.Stopped(c)         the scan stops short with the proof of its range, before its read ends: the bar says
---                              so (below) and stays while the range's end is written
+--   ScanBar.Stopped(c)         the scan stops short, before its read ends: where it has a range to write the bar says
+--                              so (below) and stays while that is written
 --   ScanBar.Said(c)            the scan has ended: one line, scan S09, of what its bar showed (below)
 --   ScanBar.Hide(c)            the scan's activity taken off the bar (not while its read's end is being written)
 --
@@ -73,8 +73,8 @@
 --   as it opens         "Scanning: new since 5h, whole 3d ago" (since the trader's newest proving read, Still.Newest,
 --                       and its last whole read), or "Scanning: first scan of this trader" where it was never read
 --                       whole; the fraction at the axis's 0
---   page by page        "Scanning: to 1d; page 12 of about 53": how deep in listing age its pages reached (the oldest
---                       listing they showed: Reads.Oldest, as the bar opened; a take-up by record from its first go's
+--   page by page        "Scanning: to 1d; page 12 of about 53": how deep in listing age its proven pages reach (the
+--                       end of the last listing on them: Reads.Proven, as the bar opened; a take-up from its first go's
 --                       depth) and the page it is on, "of about M" where the trader was read whole before (M from its
 --                       listings then), "of up to M" where it was not and Smart Trader counted its guild's members,
 --                       else no M; the fraction that age over the RUN_S the axis spans. Past the target depth (the
@@ -113,6 +113,7 @@ local Goings = GM.Goings
 local Settings = GM.Settings
 local ShoppingList = GM.ShoppingList
 local TraderPage = GM.TraderPage
+local TakeUp = GM.TakeUp
 local Log = GM.Log
 
 local ScanBar = {}
@@ -142,21 +143,19 @@ local landed = 0                -- when the page before came (Clock.Ms), or the 
 -- its guild's members could fill (LISTINGS_A_MEMBER each).
 local function Page(c)
   local pages = c.expect > 0 and math.ceil(c.expect / PAGE_SLOTS) or 0
-  local page = "page " .. Text.Whole(c.next + 1)
-  if pages >= c.next + 1 then
+  local number = TakeUp.Next(c) + 1
+  local page = "page " .. Text.Whole(number)
+  if pages >= number then
     return page .. " of about " .. Text.Whole(pages)
-  elseif pages == 0 and c.most >= c.next + 1 then
+  elseif pages == 0 and c.most >= number then
     return page .. " of up to " .. Text.Whole(c.most)
   end
   return page
 end
 
--- How deep in listing age the scan's pages reached, as the bar opened (seconds); nil where they showed none.
-local function Depth(c)
-  local oldest = Reads.Oldest()
-  if c.upOldest and not (oldest and oldest < c.upOldest) then
-    oldest = c.upOldest     -- (a take-up by record: from its first go's depth)
-  end
+-- How deep in listing age the scan's proven pages reach, as the bar opened (seconds); nil where none is proven.
+local function Depth()
+  local _, oldest = Reads.Proven()
   return oldest and math.max(0, picture.now - (Saved.OfHours(oldest) - RUN_S))
 end
 
@@ -166,8 +165,8 @@ local function Put(c, share)
 end
 
 function ScanBar.Show(c)
-  local depth = Depth(c)
-  if c.lastMore == false then
+  local depth = Depth()
+  if select(3, Reads.Proven()) then
     c.shown.label = "Scanning: finishing"
     picture.ms = 0
     Put(c, 1)
@@ -176,7 +175,7 @@ function ScanBar.Show(c)
       .. Text.Span(picture.target) or "") .. "; " .. Page(c)
     Put(c, math.min(1, depth / RUN_S))
   else
-    c.shown.label = c.next == 0 and c.opening or "Scanning: " .. Page(c)
+    c.shown.label = TakeUp.Next(c) == 0 and c.opening or "Scanning: " .. Page(c)
     Put(c, 0)
   end
 end
@@ -187,7 +186,7 @@ local function Nothing()
 end
 
 function ScanBar.Stopped(c)
-  local reach, depth = Reads.Reach(), Depth(c)
+  local reach, depth = Reads.Reach(), Depth()
   if c.shown and reach and depth then
     c.stopping = true
     c.shown.label = "Scan stopped at " .. Text.Span(depth) .. ": " .. Text.Whole(Reads.Missed(reach, Nothing)) .. " gone"
@@ -326,7 +325,7 @@ function ScanBar.Said(c)
     otherwise, otherwiseAt = otherwise + gone[h], otherwiseAt + (gone[h] > 0 and 1 or 0)
     onList, onListAt = onList + listed[h], onListAt + (listed[h] > 0 and 1 or 0)
   end
-  local depth = Depth(c)
+  local depth = Depth()
   Log.Add("scan S09", "%s: bar opened %s days unscanned; reached %s%s in %s pages: %s listings likely sold in %s "
     .. "slices, the most in one %s; %s gone otherwise at %s ages; %s listings of Shopping List items at %s ages",
     c.guildName or "a trader", days, depth and Text.Span(depth) or "none",

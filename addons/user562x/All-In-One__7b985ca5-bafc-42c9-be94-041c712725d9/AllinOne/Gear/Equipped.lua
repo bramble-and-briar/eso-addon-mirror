@@ -99,6 +99,7 @@ function Gear:CreatePanel()
     local panel = WINDOW_MANAGER:CreateTopLevelWindow("AllinOne_GearPanel")
     panel:SetDrawLayer(DL_BACKGROUND)
     panel:SetDrawTier(DT_LOW)
+    panel:SetDrawLevel(1)
     panel:SetMouseEnabled(false)
     panel:SetHidden(true)
     self.panel = panel

@@ -76,7 +76,7 @@ local function LLC_CraftAlchemyPotion(self, selventBagId, solventSlotId, reagent
 	return LLC_CraftAlchemyItemByItemId(self, GetItemId(selventBagId, solventSlotId),GetItemId( reagent1BagId, reagent1SlotId),GetItemId(reagent2BagId, reagent2SlotId), reagent3itemId, timesToMake,autocraft, reference)
 end
 
-
+local currentCraftAttempt = {}
 
 local function LLC_AlchemyCraftInteraction(station, earliest, addon , position)
 	dbug("FUNCTION:LLCAlchemyCraft")
@@ -141,6 +141,7 @@ end
 local function LLC_AlchemyCraftingComplete(station, lastCheck)
 	dbug("EVENT:CraftComplete")
 	LibLazyCrafting.stackableCraftingComplete(station, lastCheck, CRAFTING_TYPE_ALCHEMY, currentCraftAttempt)
+	currentCraftAttempt = {}
 
 end
 

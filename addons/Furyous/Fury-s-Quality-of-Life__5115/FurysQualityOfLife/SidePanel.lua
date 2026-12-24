@@ -4,7 +4,7 @@
 -- README). Our own code.
 --
 -- 2026.12.19.10: a seventh, House lights, between Emotes and Role, only in a house where you may
--- change the lights.
+-- change the lights. 2026.12.22.08: an eighth, QoL Features (a menu of this addon's windows).
 -- A small upright bar of six buttons on the game screen, A to Z: Assistant (a menu of the kinds
 -- you own: banker, merchant, ragpicker, armorer, smuggler), Companion (a menu of the companions you
 -- own), Difficulty (normal or veteran; click to switch, when you are allowed to), Emotes (your
@@ -236,6 +236,58 @@ local function ClickTools(_, control)
             UseCollectible(item.id, PLAYER)
             BackToGame()
         end)
+    end
+    ShowMenu(control)
+end
+
+-- QoL Features button (2026.12.22.08, Albert Q225/Q226): one menu of Quality of Life's own windows,
+-- A to Z, so nobody needs to know a slash command. A window shows only while its feature is on.
+-- The combat log line says whether the log is on now; picking it switches it. The tip also has
+-- today's and tomorrow's Undaunted pledges.
+local FEATURES_ICON = "FurysQualityOfLife/Art/Icon.dds"
+local EDITOR_ICON = "EsoUI/Art/Housing/Keyboard/furniture_tabIcon_place_up.dds"   -- 2026.12.22.11
+
+local function FeatureLines()
+    local sv = QOL.SV()
+    local onOff = GetString(IsEncounterLogEnabled() and SI_CHECK_BUTTON_ON or SI_CHECK_BUTTON_OFF)
+    local list = {
+        { name = GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE), show = sv.autoInvite, run = QOL.ToggleAutoInvite },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG) .. " (" .. onOff .. ")", show = true,
+          run = function() QOL.ToggleCombatLog(); BackToGame() end },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER), show = true, run = QOL.ToggleCraftOrder },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_GF_BOX), show = sv.gf, run = QOL.ToggleGroupFinder },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE), show = sv.houseEditor and QOL.ToggleHouseEditor ~= nil,
+          run = function() QOL.ToggleHouseEditor() end },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_LEADS), show = sv.leads, run = QOL.ToggleLeads },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS), show = true, run = QOL.StartMoving },
+        { name = QOL.title, show = true, run = QOL.ToggleStart },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_RUN_SUMMARY), show = sv.runSummary, run = QOL.ToggleRunSummary },
+        { name = GetString(SI_FURYSQUALITYOFLIFE_SURVEY_MAPS), show = sv.surveys, run = QOL.ToggleSurveys },
+    }
+    local shown = {}
+    for _, line in ipairs(list) do
+        if line.show then shown[#shown + 1] = line end
+    end
+    table.sort(shown, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)   -- A to Z in every language
+    return shown
+end
+
+local function PaintFeatures(entry)
+    entry.icon:SetTexture(FEATURES_ICON)
+end
+
+local function FeaturesTip()
+    local today, tomorrow = QOL.TodaysPledges(0), QOL.TodaysPledges(1)
+    return Bold(GetString(SI_FURYSQUALITYOFLIFE_PANEL_FEATURES)) .. GetString(SI_FURYSQUALITYOFLIFE_PANEL_FEATURES_TIP)
+        .. "\n\n" .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ_GLIRION_URGARLAG), today[1], today[2], today[3])
+        .. "\n" .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_TOMORROW_MAJ_GLIRION_URGARLAG), tomorrow[1], tomorrow[2], tomorrow[3])
+end
+
+local function ClickFeatures(_, control)
+    QOL.Theme.HideTip()
+    ClearMenu()
+    for _, line in ipairs(FeatureLines()) do
+        AddMenuItem(line.name, function() line.run() end)
     end
     ShowMenu(control)
 end
@@ -487,13 +539,21 @@ local function Make()
     local emotes = MakeButton(4, ClickEmotes, EmotesTip)
     emotes.paint = PaintEmotes
     emotesControl = emotes.control
+    -- 2026.12.22.11: House editor, only in a house you own while the feature is on (A to Z: before House lights)
+    local editor = MakeButton(9, function() if QOL.ToggleHouseEditor then QOL.ToggleHouseEditor() end end,
+        function() return Bold(GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE)) .. GetString(SI_FURYSQUALITYOFLIFE_HE_PANEL_TIP) end)
+    editor.paint = function(entry) entry.icon:SetTexture(EDITOR_ICON) end
+    editor.shown = function() return QOL.HouseEditorButtonShown ~= nil and QOL.HouseEditorButtonShown() end
     -- 2026.12.19.10: House lights, only in a house where you may change the lights
     local house = MakeButton(5, ClickHouse, HouseTip)
     house.paint = PaintHouse
     house.shown = QOL.CanChangeHouseLights
-    local role = MakeButton(6, ClickRole, RoleTip)
+    -- 2026.12.22.08: QoL Features, between House lights and Role (A to Z)
+    local features = MakeButton(6, ClickFeatures, FeaturesTip)
+    features.paint = PaintFeatures
+    local role = MakeButton(7, ClickRole, RoleTip)
     role.paint = PaintRole
-    local tools = MakeButton(7, ClickTools, ToolsTip)
+    local tools = MakeButton(8, ClickTools, ToolsTip)
     tools.paint = PaintTools
     -- a light back behind the buttons, so the bar reads as one piece
     local back = QOL.Theme.Rect(PREFIX .. "Back", piece.body, QOL.Theme.PANEL, DL_BACKGROUND, 0)

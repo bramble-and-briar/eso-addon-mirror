@@ -37,6 +37,12 @@ local function S1(ms) return DT.Theme.Fmt("%.1f", (ms or 0) / 1000) end
 
 -- Your food or drink: its name and the seconds left, or nil.
 function R.Food()
+    -- 2026.12.23.02 (full review E6): LibFury's reader (2026.12.23.04 and later) leaves out
+    -- experience scrolls and drinks, which last as long as food but are not food.
+    if LibFury.Ready and LibFury.Ready.Food then
+        local left, name = LibFury.Ready.Food()
+        return name, left or 0
+    end
     local now, best, bestLeft = GetFrameTimeSeconds(), nil, 0
     for i = 1, GetNumBuffs("player") do
         local name, started, ends, _, _, _, _, effectType = GetUnitBuffInfo("player", i)

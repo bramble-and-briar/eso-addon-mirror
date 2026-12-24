@@ -469,9 +469,11 @@ end
 --when UI closes
 local function onMenuClosed()
     if IsUnitDead("player") then return end
+
+    local notifType = trialAlerts.savedVariables.notificationType
     --enable text field that is being used or clear text of any not in use
-    if notifyingNorm then trialTrackNormNotify:SetHidden(false) else trialTrackNormNotify:SetText("") end
-    if notifyingLoud then trialTrackLoudNotify:SetHidden(false) else trialTrackLoudNotify:SetText("") end
+    if notifyingNorm and notifType == "Normal" then trialTrackNormNotify:SetHidden(false) else trialTrackNormNotify:SetText("") end
+    if notifyingLoud and notifType == "Obnoxious" then trialTrackLoudNotify:SetHidden(false) else trialTrackLoudNotify:SetText("") end
     if isBoxActive then trialTrackBox:SetHidden(false) else trialAlerts.clearAllBox() end
 end
 
@@ -668,6 +670,7 @@ local function scheduleCombatResetCheck()
             trialAlerts.clearAllBox()
             trialAlerts.clearAllNotifications()
             trialAlerts.resetToken = nil
+            trialAlerts.resetAlertTimestamps()
             if not zone or not zone.name then return end
             if zone.name.resetLocal then
                 zone.name.resetLocal()
@@ -903,9 +906,9 @@ end
 
 --stop tracking a trial
 local function stopZoneTracking()
-
     trialAlerts.isTrackingZone = false
     trialAlerts.clearAllNotifications()
+    trialAlerts.resetAlertTimestamps()
     if zone and zone.name and zone.name.stopTracking then
         EVENT_MANAGER:UnregisterForEvent(trialAlerts.appName .. "_trialComplete", EVENT_RAID_TRIAL_COMPLETE)
         zone.name.stopTracking()

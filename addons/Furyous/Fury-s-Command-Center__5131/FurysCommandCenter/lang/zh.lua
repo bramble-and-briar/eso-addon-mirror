@@ -297,5 +297,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "新主题会在游戏重载界面后�
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "所有 Fury 插件的聊天消息",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "图标条：%s。已开启的磁贴：%d。收件箱：%s。隐身模式：%s。",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "窗口、图标条和隐身模式的按键：按 Esc，点击“控制”，再点击 Fury's Addons。",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury 加上 Fury 插件名称的一部分可打开该插件，例如 /fury armory。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

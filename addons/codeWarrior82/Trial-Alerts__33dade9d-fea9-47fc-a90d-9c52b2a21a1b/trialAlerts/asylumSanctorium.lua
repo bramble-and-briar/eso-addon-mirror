@@ -52,12 +52,10 @@ end
 
 --alert for Saint Olms big jumps (Gusts of Steam)
 local function olmsJumpAlert(hp, isExecute)
-    if trialAlerts.savedVariables.notificationType == "Obnoxious" then
-        if isExecute then
-            trialAlerts.notify("Olms Jumping (Don't stand in 2 fire areas)", "Olms Jumping (" .. hp .. "%)")
-        else
-            trialAlerts.notify("Olms Jumping, Move to Sides!", "Olms Jumping (" .. hp .. "%)")
-        end
+    if isExecute then
+        trialAlerts.notify("Olms Jumping (Don't stand in 2 fire areas)", "Olms Jumping (" .. hp .. "%)")
+    else
+        trialAlerts.notify("Olms Jumping, Move to Sides!", "Olms Jumping (" .. hp .. "%)")
     end
 end
 

@@ -1,17 +1,5 @@
--- Fury's Tank Toolset - fight details for the tank page
--- Everything about a fight that goes deeper than the Battle Box, shown under Your last fight on
--- the tank page and kept with saved fights:
---   hits on you: normal / critical / blocked / shielded / damage over time, by attack and by enemy
---   the big hits, your deaths and what hit you last, who healed you
---   stamina and magicka spent and gained, the skills you cast, taunts per minute
---   kill or wipe (boss health at the end)
---   your sets' effects: the sets you wear are read from your gear, and any buff or debuff with
---   that set's name is tracked (on the boss, on you, on your group); no list of sets to keep
---   Major and Minor buffs on your group members
---   1.0.51: times you were stunned or knocked down, times you broke free, and the synergies you took
---   a graph of your health, stamina, magicka, damage taken and boss health over the fight
--- The ideas come from Combat Metrics by Solinur; written from scratch.
--- Collected only while fights are tracked (TT.FightTracking: the switch, Tank role, not in PvP).
+-- Fury's Tank Toolset: fight details for the tank page. Everything about a fight that goes deeper than
+-- the Battle Box, shown under Your last fight and kept with saved fights.
 
 local TT = FurysTankTools
 
@@ -40,17 +28,17 @@ local function NewDetails(now)
         sets = {}, setSamples = 0, targetSamples = 0, groupSamples = 0,
         group = {},            -- [buff name] = { [member name] = samples }, plus members seen
         members = {},          -- [member name] = samples taken of that member
-        accounts = {},         -- 1.0.21: [character name] = @account, for group members and you
+        accounts = {},         -- [character name] = @account, for group members and you
         graph = { h = {}, s = {}, m = {}, dmg = {}, boss = {} }, graphDamage = 0,
         bossLast = nil, bossName = nil, result = nil,
         cc = 0, breaks = 0, synergies = {},   -- 1.0.51
-        given = {},                           -- 2026.12.20.02: synergies you gave (your casts)
+        given = {},                           -- synergies you gave (your casts)
     }
 end
 d = NewDetails(0)
 d.active = false
 
--- 1.0.17: a name is cleaned once and remembered (Effects.lua), not on every hit.
+-- A name is cleaned once and remembered (Effects.lua), not on every hit.
 local function Clean(name)
     return TT.PlainName(name)
 end
@@ -59,9 +47,7 @@ local function Seconds(now)
     return math.floor((now - d.startMs) / 1000)
 end
 
-------------------------------------------------------------------------------
 -- Your sets: read from the gear you wear when the fight starts.
-------------------------------------------------------------------------------
 local WORN_SLOTS = {
     EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
     EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
@@ -72,28 +58,27 @@ local function ReadSets()
     local found, list = {}, {}
     for _, slot in ipairs(WORN_SLOTS) do
         local link = GetItemLink(BAG_WORN, slot)
+        local hasSet, setName, _, numNormal, maxEquipped, setId, numPerfected
         if link ~= "" then
-            local hasSet, setName, _, numNormal, maxEquipped, setId, numPerfected = GetItemLinkSetInfo(link, true)
-            if hasSet then
-                -- perfected pieces count too, under the plain set's name (its effects carry that name)
-                local numEquipped = math.min(numNormal + numPerfected, maxEquipped)
-                local base = GetItemSetUnperfectedSetId(setId)
-                if base > 0 then setName = GetItemSetName(base) end
-                local name = Clean(setName)
-                if not found[name] then
-                    found[name] = true
-                    list[#list + 1] = { name = name, worn = numEquipped, max = maxEquipped,
-                                        onTarget = 0, onYou = 0, onGroup = 0, groupSamples = 0 }
-                end
+            hasSet, setName, _, numNormal, maxEquipped, setId, numPerfected = GetItemLinkSetInfo(link, true)
+        end
+        if hasSet then
+            -- perfected pieces count too, under the plain set's name (its effects carry that name)
+            local numEquipped = math.min(numNormal + numPerfected, maxEquipped)
+            local base = GetItemSetUnperfectedSetId(setId)
+            if base > 0 then setName = GetItemSetName(base) end
+            local name = Clean(setName)
+            if not found[name] then
+                found[name] = true
+                list[#list + 1] = { name = name, worn = numEquipped, max = maxEquipped,
+                                    onTarget = 0, onYou = 0, onGroup = 0, groupSamples = 0 }
             end
         end
     end
     return list
 end
 
-------------------------------------------------------------------------------
 -- Combat events on you
-------------------------------------------------------------------------------
 local DAMAGE = {
     [ACTION_RESULT_DAMAGE] = "normal", [ACTION_RESULT_CRITICAL_DAMAGE] = "crit",
     [ACTION_RESULT_BLOCKED_DAMAGE] = "blocked",
@@ -104,9 +89,9 @@ local HEAL = {
     [ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
 }
 
--- 1.0.17: the entry for a name in one of the fight's lists, made the first time it is needed.
--- Before, every hit built two or three small throwaway lists just to pass its numbers along; now
--- a hit adds its numbers straight to the entry and makes nothing new.
+-- The entry for a name in one of the fight's lists, made the first time it is needed. Before, every
+-- hit built two or three small throwaway lists just to pass its numbers along; now a hit adds its
+-- numbers straight to the entry and makes nothing new.
 local function Entry(map, key)
     local entry = map[key]
     if not entry then
@@ -121,9 +106,9 @@ local function Count(map, key)
     entry.n = (entry.n or 0) + 1
 end
 
--- 1.0.21: the @account of a character in your group (or you), read when they first show up in
--- a list, so the tank page can show account names (Tank Toolset settings > Tank page and fights >
--- Show players as). Pets, companions and people outside your group have none and keep their name.
+-- The @account of a character in your group (or you), read when they first show up in a list, so the
+-- tank page can show account names (Tank Toolset settings > Tank page and fights > Show players as).
+-- Pets, companions and people outside your group have none and keep their name.
 local function AccountOf(name)
     local known = d.accounts[name]
     if known ~= nil then return known or nil end
@@ -144,8 +129,8 @@ local function AccountOf(name)
     return found or nil
 end
 
--- 2026.12.21.05: hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only,
--- filtered by the game, so misses, immunes, power drains... are never sent to Lua).
+-- Hits on you come from LibFury.Fight's "hitOnPlayer" feed (damage and heals only, filtered by the
+-- game, so misses, immunes, power drains... are never sent to Lua).
 
 local COUNT_KEY = { normal = "normalN", crit = "critN", blocked = "blockedN", dot = "dotN" }
 
@@ -193,7 +178,8 @@ local function OnCombatEvent(_, result, isError, abilityName, _, _, sourceName, 
     if kind ~= "dot" then
         local _, maxHealth = GetUnitPower("player", POWERTYPE_HEALTH)
         if hitValue >= maxHealth * BIG_SHARE then
-            table.insert(d.big, 1, { t = Seconds(GetFrameTimeMilliseconds()), name = ability, value = hitValue, blocked = kind == "blocked" })
+            table.insert(d.big, 1,
+                { t = Seconds(GetFrameTimeMilliseconds()), name = ability, value = hitValue, blocked = kind == "blocked" })
             if #d.big > KEEP_BIG then table.remove(d.big) end
         end
     end
@@ -224,21 +210,18 @@ local function OnPower(_, unitTag, _, powerType, value)
         if change < 0 and powerType == POWERTYPE_STAMINA and IsRollDodge(-change) then
             Count(d.casts, GetString(SI_FURYSTANKTOOLS_ROLL_DODGE))
         elseif change < 0 and powerType == POWERTYPE_STAMINA then
-            TT.DetailsStaminaDrop(-change)   -- 1.0.51: maybe a break free
+            TT.DetailsStaminaDrop(-change)   -- maybe a break free
         end
     end
     power.last = value
 end
 
--- Skills and ultimates from your action bar. Slots 1 and 2 (weapon attacks, block) are left out:
--- the game reports them oddly, so light and heavy attacks and bashes are counted from their hits.
--- 1.0.39: the skill that opens a fight is pressed a moment before the fight starts, so it was
--- left out. The last skill pressed outside a fight is kept, and counted when a fight starts
--- within OPENER_MS of it (TT.DetailsNewFight).
+-- Skills and ultimates from your action bar. Slots 1 and 2 (weapon attacks, block) are left out: the
+-- game reports them oddly, so light and heavy attacks and bashes are counted from their hits.
 local OPENER_MS = 2000
 local openerName, openerAt
--- 2026.12.20.02 (Albert): a slotted skill whose text offers a synergy is a synergy you gave each
--- time you cast it (who took it is not reported to addons). English text only.
+-- A slotted skill whose text offers a synergy is a synergy you gave each time you cast it (who took it
+-- is not reported to addons). English text only.
 local synergyGiver = {}   -- ability id -> true/false, worked out once per id
 local function GivesSynergy(slotNum)
     local bar = GetActiveHotbarCategory()
@@ -270,10 +253,10 @@ end
 
 -- Your hits on enemies: light attacks, heavy attacks and bashes, one count per hit that landed.
 local OUT_RESULTS = { ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE }
-local outLabel = {}            -- 1.0.17: ability name -> its line, or false; worked out once per name
--- 2026.12.08.01: light and heavy attacks are also known by the kind of attack the game reports
--- with each hit, and a bash by the game's own name for it, so these lines fill in on every game
--- language. The English names stay as a second way to know them.
+local outLabel = {}            -- ability name -> its line, or false; worked out once per name
+-- Light and heavy attacks are also known by the kind of attack the game reports with each hit, and a
+-- bash by the game's own name for it, so these lines fill in on every game language. The English names
+-- stay as a second way to know them.
 local BASH_NAME = Clean(GetAbilityName(21970))
 local function OnYourHit(_, result, isError, abilityName, _, slotType)
     if isError or not d.active or not TT.FightTracking() then return end
@@ -284,26 +267,18 @@ local function OnYourHit(_, result, isError, abilityName, _, slotType)
         if slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK or string.find(name, "^Light Attack") then
             label = GetString(SI_FURYSTANKTOOLS_LIGHT_ATTACKS)
         elseif slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK or string.find(name, "^Heavy Attack") then
-            label = GetString(SI_FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED)   -- 1.0.33: heavies that hit, also ones let go early
+            label = GetString(SI_FURYSTANKTOOLS_HEAVY_ATTACKS_LANDED)   -- heavies that hit, also ones let go early
         elseif name == "Bash" or (BASH_NAME ~= "" and name == BASH_NAME) then
-            label = GetString(SI_FURYSTANKTOOLS_BASH_LANDED)   -- 1.0.32: bashes that hit; ESO Logs counts every press
+            label = GetString(SI_FURYSTANKTOOLS_BASH_LANDED)   -- bashes that hit; ESO Logs counts every press
         end
         outLabel[name] = label
     end
     if label then Count(d.casts, label) end
 end
 
-------------------------------------------------------------------------------
--- 1.0.51: stuns and synergies
+-- Stuns and synergies
 -- Stunned or knocked down: the game says the player is stunned (EVENT_PLAYER_STUNNED_STATE_CHANGED),
--- or a stun, knockback, fear, levitate or charm lands on you. Whatever comes within CC_MERGE_MS of
--- the last one is the same crowd control, so one stun counts once.
--- Broke free: your own Break Free (ability 16565), or a stamina drop while you are stunned (or just
--- after: the stun ends as you break it). Nothing else of yours can spend stamina while you are stunned.
--- Synergies taken: the game tells which synergy you are offered (GetCurrentSynergyInfo). For a short
--- time after that, your own casts are compared with its name; a cast with that name is a synergy you
--- took. No list of synergies is kept. Combat Metrics by Solinur counts synergies too; written from scratch.
-------------------------------------------------------------------------------
+-- or a stun, knockback, fear, levitate or charm lands on you.
 local CC_RESULTS = { ACTION_RESULT_STUNNED, ACTION_RESULT_KNOCKBACK, ACTION_RESULT_FEARED,
                      ACTION_RESULT_LEVITATED, ACTION_RESULT_CHARMED }
 local CC_MERGE_MS = 1000
@@ -401,7 +376,7 @@ local function OnYourCast(_, _, isError, abilityName)
     if now - (synergyLast[name] or -SYNERGY_MERGE_MS) < SYNERGY_MERGE_MS then return end
     synergyLast[name] = now
     if seenNames then seenNames.took = true end
-    TT.SynergyTaken(name)   -- 2026.12.21.05: the Timers box shows when it can be taken again
+    TT.SynergyTaken(name)   -- the Timers box shows when it can be taken again
     if not Counting() then
         Debug("Synergy taken: " .. name .. " (no fight tracked, not counted)")
         return
@@ -527,11 +502,9 @@ local function OnDeath(_, unitTag, isDead)
     GraphPoint(0)
 end
 
-------------------------------------------------------------------------------
--- Samples once a second: sets, group Major/Minor, boss health, the graph
-------------------------------------------------------------------------------
--- 1.0.17: both come from the shared reader (Effects.lua), so the boss and you are read once
--- for every part of the addon, and the names are not cleaned again each second.
+-- Samples once a second: sets, group Major/Minor, boss health, the graph Both come from the shared
+-- reader (Effects.lua), so the boss and you are read once for every part of the addon, and the names
+-- are not cleaned again each second.
 local function HasEffects(unit)
     return TT.EffectsPlain(unit)
 end
@@ -549,6 +522,25 @@ local function IsMajorMinor(name)
         majorMinor[name] = known
     end
     return known
+end
+
+-- One living group member: Major and Minor buffs on them, and your sets' buffs on them.
+local function SampleMember(tag)
+    local member = Clean(GetUnitName(tag))
+    d.members[member] = (d.members[member] or 0) + 1
+    if d.accounts[member] == nil then d.accounts[member] = GetUnitDisplayName(tag) end
+    local has = HasEffects(tag)
+    for name in pairs(has) do
+        if IsMajorMinor(name) then
+            d.group[name] = d.group[name] or {}
+            local byMember = d.group[name]
+            byMember[member] = (byMember[member] or 0) + 1
+        end
+    end
+    for _, set in ipairs(d.sets) do
+        set.groupSamples = set.groupSamples + 1
+        if has[set.name] then set.onGroup = set.onGroup + 1 end
+    end
 end
 
 local function Sample()
@@ -575,24 +567,7 @@ local function Sample()
         for index = 1, GetGroupSize() do
             local tag = GetGroupUnitTagByIndex(index)
             if tag and DoesUnitExist(tag) and IsUnitOnline(tag) and not IsUnitDead(tag) then
-                local member = Clean(GetUnitName(tag))
-                d.members[member] = (d.members[member] or 0) + 1
-                if d.accounts[member] == nil then d.accounts[member] = GetUnitDisplayName(tag) end
-                local has = HasEffects(tag)
-                for name in pairs(has) do
-                    if IsMajorMinor(name) then
-                        local byMember = d.group[name]
-                        if not byMember then
-                            byMember = {}
-                            d.group[name] = byMember
-                        end
-                        byMember[member] = (byMember[member] or 0) + 1
-                    end
-                end
-                for _, set in ipairs(d.sets) do
-                    set.groupSamples = set.groupSamples + 1
-                    if has[set.name] then set.onGroup = set.onGroup + 1 end
-                end
+                SampleMember(tag)
             end
         end
     end
@@ -600,9 +575,7 @@ local function Sample()
     if sampleCount % GRAPH_EVERY == 0 then GraphPoint() end
 end
 
-------------------------------------------------------------------------------
 -- Fight start and end (called by Mini.lua, which owns the fight)
-------------------------------------------------------------------------------
 function TT.DetailsNewFight(now)
     d = NewDetails(now)
     if openerName and GetFrameTimeMilliseconds() - openerAt <= OPENER_MS then Count(d.casts, openerName) end
@@ -642,9 +615,7 @@ function TT.InPvP()
     return IsPlayerInAvAWorld() or IsActiveWorldBattleground()
 end
 
-------------------------------------------------------------------------------
 -- Snapshot: plain numbers and text, for the page and for saved fights
-------------------------------------------------------------------------------
 local function Top(map, field, count)
     local list = {}
     for _, entry in pairs(map) do list[#list + 1] = entry end
@@ -654,10 +625,8 @@ local function Top(map, field, count)
     return top, #list
 end
 
--- Fewer graph points for keeping: averages of runs of points.
--- Long fights are cut down to GRAPH_POINTS. `lowest` keeps the lowest reading of each group
--- (for health, stamina and magicka: a tank needs to see the dips, and a death must show as 0);
--- otherwise the group is averaged.
+-- Fewer graph points for keeping: averages of runs of points. Long fights are cut down to
+-- GRAPH_POINTS.
 local function Shrink(values, lowest)
     if #values <= GRAPH_POINTS then return ZO_ShallowTableCopy(values) end
     local out, step = {}, #values / GRAPH_POINTS
@@ -696,11 +665,11 @@ function TT.DetailsSnapshot(now)
         for index, entry in ipairs(list) do list[index] = ZO_ShallowTableCopy(entry) end
     end
     snap.big = ZO_DeepTableCopy(d.big)
-    -- 1.0.51: stuns, break frees and synergies (saved fights from before have none of these).
+    -- Stuns, break frees and synergies (saved fights from before have none of these).
     snap.cc, snap.breaks = d.cc, d.breaks
     snap.synergies = Top(d.synergies, "n", TOP_SYNERGIES)
     for index, entry in ipairs(snap.synergies) do snap.synergies[index] = ZO_ShallowTableCopy(entry) end
-    snap.given = Top(d.given, "n", TOP_SYNERGIES)   -- 2026.12.20.02
+    snap.given = Top(d.given, "n", TOP_SYNERGIES)
     for index, entry in ipairs(snap.given) do snap.given[index] = ZO_ShallowTableCopy(entry) end
     snap.deaths = ZO_DeepTableCopy(d.deaths)
     snap.stamina = { spent = d.power[POWERTYPE_STAMINA].spent, gained = d.power[POWERTYPE_STAMINA].gained }
@@ -754,9 +723,8 @@ local function SampleGate(_, inCombat)
     end
 end
 
-------------------------------------------------------------------------------
--- 1.0.51: stuns, break free and synergies are watched while fights are tracked. 2026.12.21.05:
--- also while the Timers box shows synergies (nothing is counted then: see Counting()).
+-- Stuns, break free and synergies are watched while fights are tracked. Also while the Timers box
+-- shows synergies (nothing is counted then: see Counting()).
 local watchingStuns = false
 function TT.RefreshSynergyWatch()
     local sv = TT.SV()
@@ -775,11 +743,11 @@ function TT.RefreshDetails()
     if want == listening then return end
     listening = want
     if want then
-        -- 2026.12.21.05: the fight is read through LibFury's shared reader (LibFury.Fight), so
-        -- Fury's other role toolsets and this one ask the game once.
+        -- The fight is read through LibFury's shared reader (LibFury.Fight), so Fury's other role
+        -- toolsets and this one ask the game once.
         TT.Feed(NAME .. "In", "hitOnPlayer", OnCombatEvent)
-        -- 1.0.17: only stamina and magicka changes are sent here (before, every health and
-        -- ultimate change of yours came in too and was thrown away).
+        -- Only stamina and magicka changes are sent here (before, every health and ultimate change of
+        -- yours came in too and was thrown away).
         TT.Feed(NAME .. "Power", "stamina", OnPower)
         TT.Feed(NAME .. "Power", "magicka", OnPower)
         TT.Feed(NAME, "slotUsed", OnSlotUsed)

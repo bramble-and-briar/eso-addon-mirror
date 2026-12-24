@@ -22,10 +22,16 @@
 -- The walk is made for a guild and a Period, and again where the facts changed since (`stale`) or the rows in hand
 -- are older than KEPT_S; a sort, the search words, the shoulders to the guild's Listings and back, and Back from an
 -- item's page order the rows in hand again and walk nothing. While it runs the page says so and the bar shows. The
--- engine writes one "reading:" line a walk.
+-- Left, its rows are kept for his way back (Back from an item's page, the shoulders) and let go once they would not be shown
+-- again: a fact changed, KEPT_S since the walk, or little room (work/Room). The
+-- engine writes one "reading:" line a walk. The page walked again while it shows (a scan's end, a guild's days read) shows its
+-- rows throughout, each its item's, with the figures of the walk before until its own are made again (GuildItems, spec.again). The Fair Price beside a row's price is the item's of now, made as the row is
+-- drawn; an item too heavy for one frame (Readings.Long) is drawn without it and again once it is made (engine/Later).
 local GM = GuildMarket
 local Text = GM.Text
 local Clock = GM.Clock
+local Events = GM.Events
+local Room = GM.Room
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Colours = GM.Colours
@@ -34,6 +40,7 @@ local Items = GM.Items
 local Names = GM.Names
 local Sales = GM.Sales
 local Figures = GM.Figures
+local Later = GM.Later
 local GuildItems = GM.GuildItems
 local Readings = GM.Readings
 local HistoryHeld = GM.HistoryHeld
@@ -62,8 +69,8 @@ local NO_GUILD = "This row adds up all your guilds. Open one guild's row to see 
 local NOTHING_KEPT = "Nothing is kept of this guild: its trader was never scanned, and it is not a guild of yours whose sales history is read."
 
 -- held.R: the walk's rows on show; held.guild, period, now: the guild and Period they were walked for, and when;
--- held.stale: the facts changed since. held.order: the rows in the order asked, made again at each hand-over.
-local held = { R = nil, guild = 0, period = nil, now = 0, stale = true, order = {}, matched = {}, names = {},
+-- held.away: the page is not on show; held.stands: a walk under way is the one on show made again; held.stale: the facts changed since. held.fair, by item: the Fair Price of a heavy one, made since. held.order: the rows in the order asked, made again at each hand-over.
+local held = { R = nil, away = true, guild = 0, period = nil, now = 0, stale = true, stands = false, fair = {}, rows = nil, order = {}, matched = {}, names = {},
   key = nil, down = true, kept = false }
 
 local function Period(id)
@@ -75,12 +82,12 @@ local function Period(id)
   return PERIODS[3]
 end
 
--- The slot of a row (an item) in the walk on show; nil where it has none, and while a walk runs (its slots are
--- being filled: a row of the walk before, still on show, is worded blank, never with another walk's figures): what
+-- The slot of a row (an item) in the walk on show; nil where it has none, and while a walk of another guild or Period runs
+-- (a row of the walk before, still on show, is worded blank, never with another Period's figures): what
 -- every cell asks first, since the table may still hold the rows of the place before as it asks.
 local function Slot(row)
   local R = held.R
-  return R ~= nil and not R.pending and type(row) == "number" and R.slotOf[row] or nil
+  return R ~= nil and (held.stands or not R.pending) and type(row) == "number" and R.slotOf[row] or nil
 end
 
 local function Sold(row)
@@ -108,7 +115,7 @@ local function Before(a, b)
     end
     return va < vb
   end
-  return a < b
+  return held.R.item[a] < held.R.item[b]
 end
 
 -- Fills `held.matched` with the items whose names hold every word; false where no word was typed.
@@ -155,6 +162,24 @@ local function Order(rows, ask)
   rows:Counted("relevant", Relevance.Counted(n, of))
 end
 
+-- A heavy item in sight is made: its row again, with its Fair Price.
+local heavy = Later.New("a Fair Price on a guild's Sales", function(item, F)
+  held.fair[item] = F.price
+  if held.rows and held.rows:Live() then
+    held.rows:Changed(item)
+  end
+end)
+
+-- The item's Fair Price at the walk's clock; nothing while a heavy one is being made.
+local function Fair(item)
+  if not Readings.Long(item) then
+    return Figures.Of(item, held.now).price
+  elseif not held.fair[item] then
+    Later.Ask(heavy, item)
+  end
+  return held.fair[item]
+end
+
 -- The hand-over, guarded: a throw in it is logged once and the page still ends its reading (the console swallows a
 -- throw inside a job's callback, which would leave the page on its reading text).
 local function Hand(rows, ask)
@@ -166,32 +191,66 @@ local function Hand(rows, ask)
   rows:Final()
 end
 
+local function Drop()
+  if held.away and GuildItems.Let(CALLER) then
+    held.R, held.order, held.matched, held.names, held.fair = nil, {}, {}, {}, {}
+  end
+end
+local old, oldOff = Events.Timer("a guild's Sales: its rows are old", Drop)
+
+local function Left()
+  held.away, held.rows = true, nil
+  if held.R and not held.R.pending and not held.stale and Room.Look() == Room.OPEN then
+    old(math.max(0, held.now + KEPT_S - Clock.Seconds()) * 1000)
+  else
+    Drop()
+  end
+end
+
+Signal.On("room changed", function(room)
+  if room ~= Room.OPEN then
+    Drop()
+  end
+end)
+
+local function Stop()
+  Readings.Cancel(CALLER)
+  Later.Clear(heavy)
+end
+
 local function Read(ask, rows)
   local guild = ask.given and ask.given.guild
+  held.away = false
+  oldOff()
   if not guild then
     held.R = nil
     rows:Final()
     return nil
   end
+  held.rows = rows
   local period, now = Period(ask.filters.period), Clock.Seconds()
   if held.R and not held.R.pending and not held.stale and held.guild == guild and held.period == period
       and now - held.now <= KEPT_S then
     Hand(rows, ask)                     -- (a sort, the words, a way back to the page: the rows in hand)
-    return nil
+    return Stop
   end
+  Later.Clear(heavy)
+  for item in pairs(held.fair) do
+    held.fair[item] = nil
+  end
+  -- (the rows of a walk cut short stand as those of one that ended do: a slot is its item's)
+  held.stands = held.R ~= nil and not held.R.failed and held.guild == guild and held.period == period
   held.guild, held.period, held.now, held.stale = guild, period, now, false
   held.kept = false
   for i = 1, Sales.Guilds(held.names) do
     held.kept = held.kept or held.names[i] == guild
   end
-  held.R = GuildItems.Sales(CALLER, { guild = guild, since = now - period.seconds, covers = HistoryHeld.Covers }, function(R)
+  held.R = GuildItems.Sales(CALLER, { guild = guild, since = now - period.seconds, again = held.stands, covers = HistoryHeld.Covers }, function(R)
     if not R.pending and rows:Live() then
       Hand(rows, ask)
     end
   end)
-  return function()
-    Readings.Cancel(CALLER)
-  end
+  return Stop
 end
 
 local function Quality(row)
@@ -243,7 +302,7 @@ function CELLS.price(row)
   if each <= 0 then
     return ""
   end
-  local fair = Figures.Of(held.R.item[row], held.now).price
+  local fair = Fair(held.R.item[row]) or 0
   return Figure(Text.Gold(each)) .. (fair > 0 and " / " .. Text.Gold(fair) or "")
 end
 
@@ -367,19 +426,21 @@ Views.Declare({
   beside = function(row) return Get(row, "link") end,
   words = Words,
   get = Get,
+  left = Left,
 })
 
 -- The facts changed: the rows in hand are of before. The page on show stays as it is (a walk at each item touched
 -- would never end while a scan runs); its next opening, change of Period or return walks again.
 local function Stale()
   held.stale = true
+  Drop()
 end
 Signal.On("item touched", Stale)
 
 -- A scan ended, a guild's days read came whole (what became of its gone listings may be known now), or the scans or
 -- the sales were forgotten: the page on show is walked again, the cursor where it stands.
 local function Again()
-  held.stale = true
+  Stale()
   local place = Shell.Place()
   if place and place.view == VIEW then
     Shell.Again()

@@ -1,8 +1,21 @@
 ## Title: Mirelda's RogAllyPerformanceOptimization
 ## Author: Mirelda
-## Version: 1.22
+## Version: 2.0.2
 ## APIVersion: 101051 101052
-## Description: Dynamically balances visuals and performance, keeping your gameplay smooth and steady at 45 FPS, without noticeable changes to graphics quality. Perfectly tuned for ROG Ally and Ally X.
+## Description: Dynamically adjusts view distance, visual effects and FSR for smoother gameplay. The default 45 FPS mode is recommended for the ROG Ally and Ally X (Ryzen Z1 Extreme). The 60 FPS mode is aimed at Intel PTL and other higher-performance handhelds.
 ## SavedVariables: RogAllyPerformanceOptimization
 
-RogAllyPerformanceOptimization.lua
+Policy.lua
+Messages.lua
+Statistics.lua
+Sampling.lua
+Graphics.lua
+Diagnostics.lua
+Decisions.lua
+FsrDecisions.lua
+Fsr.lua
+Controller.lua
+Runtime.lua
+Commands.lua
+Settings.lua
+Notifications.lua

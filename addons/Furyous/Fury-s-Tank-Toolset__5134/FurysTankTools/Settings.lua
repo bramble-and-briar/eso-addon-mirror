@@ -1,5 +1,5 @@
--- Fury's Tank Toolset - settings page (Settings > Addons > Fury's Tank Toolset)
--- 1.0.13: one box per feature; inside each, what it shows, then when it shows, then its look.
+-- Fury's Tank Toolset - settings page (Settings > Addons > Fury's Tank Toolset). One box per feature;
+-- inside each, what it shows, then when it shows, then its look.
 
 local TT = FurysTankTools
 
@@ -18,7 +18,7 @@ local function Switch(field, name, tooltip, refresh, default)
     return option
 end
 
--- 1.0.40: the Start here walkthrough shows the same switches (Walkthrough.lua).
+-- The Start here walkthrough shows the same switches (Walkthrough.lua).
 function TT.WalkSwitch(field) return walkSwitches[field] end
 
 local function Slider(field, name, tooltip, low, high, step, refresh, default)
@@ -31,17 +31,16 @@ local function Slider(field, name, tooltip, low, high, step, refresh, default)
              getFunc = Get, setFunc = Set, default = default }
 end
 
--- One switch per line of a box: on = the line shows. Saved as a list of the lines turned off, so
--- every line shows until you turn it off. Only the lines that pick() keeps (nil: all of them).
--- 1.0.13: the lines sit right under the switch of their part, pushed in, instead of in a box of
--- their own, so all of a box's switches are in one place.
+-- One switch per line of a box: on = the line shows. Saved as a list of the lines turned off, so every
+-- line shows until you turn it off. Only the lines that pick() keeps (nil: all of them).
 local function LineSwitches(lines, field, refresh, partOf, tipOf, pick)
     local controls = {}
     for _, line in ipairs(lines) do
         if not pick or pick(line) then
             local key = line.key
             controls[#controls + 1] = {
-                type = "checkbox", name = "      " .. string.format(GetString(SI_FURYSTANKTOOLS_LABEL_LINE), line.label), tooltip = tipOf(line),
+                type = "checkbox", name = "      " .. string.format(GetString(SI_FURYSTANKTOOLS_LABEL_LINE), line.label),
+                    tooltip = tipOf(line),
                 getFunc = function() return not TT.SV()[field][key] end,
                 setFunc = function(value)
                     TT.SV()[field][key] = (not value) or nil
@@ -55,9 +54,9 @@ local function LineSwitches(lines, field, refresh, partOf, tipOf, pick)
     return controls
 end
 
--- 1.0.13: every feature sits in its own box that opens and closes (a LibAddonMenu submenu,
--- closed at first), the same as Fury's Quality of Life. Inside a box the settings come in
--- small groups, each under a sub-heading: what it shows first, then when it shows, then its look.
+-- Every feature sits in its own box that opens and closes (a LibAddonMenu submenu, closed at first),
+-- the same as Fury's Quality of Life. Inside a box the settings come in small groups, each under a
+-- sub-heading: what it shows first, then when it shows, then its look.
 local function Box(name, tip, groups, state)
     local controls = {}
     for _, group in ipairs(groups) do
@@ -68,8 +67,8 @@ local function Box(name, tip, groups, state)
             controls[#controls + 1] = control
         end
     end
-    -- 1.0.18: the boxes are sorted A to Z by the shared file; Characters stays first.
-    -- 1.0.41: state (a saved field) adds "on" or "off" to the name of a box with a main switch.
+    -- The boxes are sorted A to Z by the shared file; Characters stays first. State (a saved field)
+    -- adds "on" or "off" to the name of a box with a main switch.
     return { type = "submenu", name = name, controls = controls, fixed = (name == GetString(SI_LIBFURY_W_CHARACTERS)),
              state = state and function() return TT.SV()[state] == true end or nil,
              tooltip = string.format(GetString(SI_FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), name, tip) }
@@ -131,13 +130,14 @@ function TT.InitSettings()
     local function MiniLines(debuff)
         return LineSwitches(TT.MINI_LINES, "miniHide", TT.RefreshMini,
             function(line) return TT.SV().miniOn and (not line.debuff or TT.SV().miniDebuffs) end,
-            function(line) return type(line.tip) == "string" and string.format(GetString(SI_FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP), line.tip) or GetString(SI_FURYSTANKTOOLS_SHOWS_THIS_LINE_2) end,
+            function(line) return type(line.tip) == "string" and string.format(GetString(SI_FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP), line.tip)
+                or GetString(SI_FURYSTANKTOOLS_SHOWS_THIS_LINE_2) end,
             function(line) return (line.debuff or false) == debuff end)
     end
 
     local meterShows = { heading = GetString(SI_FURYSTANKTOOLS_WHAT_IT_SHOWS),
         tip = GetString(SI_FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH) }
-    -- 1.0.29 (Albert): one switch for the whole meter; the parts keep their choices while it is off.
+    -- One switch for the whole meter; the parts keep their choices while it is off.
     Add(meterShows, { Switch("meterOn", GetString(SI_FURYSTANKTOOLS_SHOW_THE_TANK_METER),
         GetString(SI_FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR),
         function() TT.RefreshMissed(); TT.RefreshMeter() end) })
@@ -185,7 +185,8 @@ function TT.InitSettings()
         Box(GetString(SI_LIBFURY_W_CHARACTERS), GetString(SI_FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS), {
             { { type = "dropdown", name = GetString(SI_FURYSTANKTOOLS_SETTINGS_FOR),
               tooltip = GetString(SI_FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE),
-              choices = { GetString(SI_FURYSTANKTOOLS_ALL_CHARACTERS), GetString(SI_FURYSTANKTOOLS_THIS_CHARACTER_ONLY) }, choicesValues = { "all", "char" },
+              choices = { GetString(SI_FURYSTANKTOOLS_ALL_CHARACTERS), GetString(SI_FURYSTANKTOOLS_THIS_CHARACTER_ONLY) },
+                  choicesValues = { "all", "char" },
               getFunc = function()
                   if TT.IsPerCharacter() then return "char" end
                   return "all"
@@ -201,7 +202,7 @@ function TT.InitSettings()
               disabled = function() return not TT.IsPerCharacter() end } },
         }),
 
-        -- 1.0.41: two groups. What you watch in real time, then what the fight is measured by.
+        -- Two groups. What you watch in real time, then what the fight is measured by.
         { type = "header", name = GetString(SI_FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY), group = true },
 
         Box(GetString(SI_FURYSTANKTOOLS_CROSSHAIR_WARNING), GetString(SI_FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN), {
@@ -216,7 +217,8 @@ function TT.InitSettings()
                 tooltip = GetString(SI_FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE),
                 choices = shapeNames, choicesValues = shapeKeys,
                 getFunc = GetShape, setFunc = SetShape, default = "shield" },
-              Slider("crossSize", GetString(SI_LIBFURY_W_SIZE), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS), 16, 128, 2, TT.RefreshCrosshair, 40),
+              Slider("crossSize", GetString(SI_LIBFURY_W_SIZE), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS), 16, 128, 2,
+                  TT.RefreshCrosshair, 40),
               { type = "colorpicker", name = GetString(SI_GUILD_HERALDRY_COLOR),
                 tooltip = GetString(SI_FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON),
                 getFunc = GetColor, setFunc = SetColor, default = { r = 1, g = 0.25, b = 0.3, a = 1 } } },
@@ -245,7 +247,8 @@ function TT.InitSettings()
             { heading = GetString(SI_LIBFURY_W_LOOK), tip = GetString(SI_FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER),
               Switch("meterBg", GetString(SI_FURYSTANKTOOLS_DARK_BACKGROUND),
                 GetString(SI_FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS), TT.RefreshMeter, true),
-              Slider("meterScale", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_METER_IS), 60, 200, 5, TT.RefreshMeter, 100) },
+              Slider("meterScale", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_METER_IS), 60, 200, 5,
+                  TT.RefreshMeter, 100) },
         }, "meterOn"),
 
         Box(GetString(SI_FURYSTANKTOOLS_TAUNT_LIST), GetString(SI_FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE), {
@@ -258,7 +261,8 @@ function TT.InitSettings()
                 GetString(SI_FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND), TT.RefreshTaunts),
               Switch("listOthers", GetString(SI_FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS),
                 GetString(SI_FURYSTANKTOOLS_SHOW_OTHER_TANKS_TAUNTS_TIP), TT.RefreshTaunts),
-              Slider("listMax", GetString(SI_FURYSTANKTOOLS_MOST_ROWS), GetString(SI_FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS), 1, 12, 1, TT.RefreshTaunts, 6) },
+              Slider("listMax", GetString(SI_FURYSTANKTOOLS_MOST_ROWS), GetString(SI_FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS), 1, 12, 1,
+                  TT.RefreshTaunts, 6) },
             { heading = GetString(SI_FURYSTANKTOOLS_WHICH_MOBS), tip = GetString(SI_FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE),
               Switch("listPriority", GetString(SI_FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS),
                 GetString(SI_FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF), TT.RefreshTaunts) },
@@ -277,8 +281,8 @@ function TT.InitSettings()
                 GetString(SI_FURYSTANKTOOLS_AREA_SOUND_TIP), TT.RefreshTaunts) },
         }, "listOn"),
 
-        -- 2026.12.17.01: the Timers box (idea from Hyper Tanking Tools) and the combat warning
-        -- (idea from TankHelper).
+        -- The Timers box (idea from Hyper Tanking Tools) and the combat warning (idea from
+        -- TankHelper).
         Box(GetString(SI_FURYSTANKTOOLS_TIMERS), GetString(SI_FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON), {
             { heading = GetString(SI_FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(SI_FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK),
               Switch("timersOn", GetString(SI_FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX),
@@ -297,7 +301,8 @@ function TT.InitSettings()
               Switch("timersTankOnly", GetString(SI_FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS),
                 GetString(SI_FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE), TT.RefreshTimers) },
             { heading = GetString(SI_LIBFURY_W_LOOK), tip = GetString(SI_FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS),
-              Slider("timersScale", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS), 60, 250, 5, TT.RefreshTimers, 100),
+              Slider("timersScale", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS), 60, 250, 5,
+                  TT.RefreshTimers, 100),
               { type = "button", name = GetString(SI_FURYSTANKTOOLS_MOVE_MY_WINDOWS), width = "half",
                 tooltip = GetString(SI_FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR),
                 func = function() TT.StartMoving(TT.OpenSettings) end } },
@@ -307,12 +312,14 @@ function TT.InitSettings()
             { heading = GetString(SI_FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(SI_FURYSTANKTOOLS_TURN_THE_WARNING_ON),
               { type = "description",
                 text = function()
-                    return GetString(TT.GameTipsOn() and SI_FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE or SI_FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF)
+                    return GetString(TT.GameTipsOn() and SI_FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE
+                        or SI_FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF)
                 end },
               Switch("warnOn", GetString(SI_FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING),
                 GetString(SI_FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE), TT.RefreshWarn) },
             { heading = GetString(SI_LIBFURY_W_LOOK), tip = GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND),
-              Slider("warnSize", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS), 50, 300, 10, TT.RefreshWarn, 100),
+              Slider("warnSize", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS), 50, 300, 10,
+                  TT.RefreshWarn, 100),
               { type = "button", name = GetString(SI_FURYSTANKTOOLS_MOVE_MY_WINDOWS), width = "half",
                 tooltip = GetString(SI_FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2),
                 func = function() TT.StartMoving(TT.OpenSettings) end } },
@@ -338,7 +345,8 @@ function TT.InitSettings()
                 text = GetString(SI_FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE) },
               { type = "dropdown", name = GetString(SI_FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES),
                 tooltip = GetString(SI_FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY),
-                choices = { GetString(SI_FURYSTANKTOOLS_HIDE_RIGHT_AWAY), GetString(SI_FURYSTANKTOOLS_FOR_A_FEW_MINUTES), GetString(SI_FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM) },
+                choices = { GetString(SI_FURYSTANKTOOLS_HIDE_RIGHT_AWAY), GetString(SI_FURYSTANKTOOLS_FOR_A_FEW_MINUTES),
+                    GetString(SI_FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM) },
                 choicesValues = { "hide", "minutes", "click" },
                 getFunc = function() return TT.SV().afterFight end,
                 setFunc = function(value) TT.SV().afterFight = value end, default = "hide",
@@ -355,7 +363,7 @@ function TT.InitSettings()
         Box(GetString(SI_FURYSTANKTOOLS_BATTLE_BOX), GetString(SI_FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS), {
             miniShows,
             { heading = GetString(SI_FURYSTANKTOOLS_WHEN_IT_SHOWS), tip = GetString(SI_FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING),
-              -- 1.0.41: these three start ticked on a new install (FurysTankTools.lua).
+              -- These three start ticked on a new install (FurysTankTools.lua).
               Switch("miniCombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT),
                 GetString(SI_FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT), TT.RefreshMini, true),
               { type = "checkbox", name = GetString(SI_FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS),
@@ -367,7 +375,8 @@ function TT.InitSettings()
               Switch("miniTankOnly", GetString(SI_FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS),
                 GetString(SI_FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE), TT.RefreshMini, true) },
             { heading = GetString(SI_LIBFURY_W_LOOK), tip = GetString(SI_FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX),
-              Slider("miniScale", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS), 60, 200, 5, TT.RefreshMini, 100) },
+              Slider("miniScale", GetString(SI_FURYSTANKTOOLS_SIZE_2), GetString(SI_FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS), 60, 200, 5,
+                  TT.RefreshMini, 100) },
         }, "miniOn"),
 
         Box(GetString(SI_FURYSTANKTOOLS_QUALIFICATION_TEST), GetString(SI_FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST), {
@@ -414,11 +423,13 @@ function TT.InitSettings()
                 GetString(SI_FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS), nil, false),
               { type = "dropdown", name = GetString(SI_FURYSTANKTOOLS_WHICH_FIGHTS),
                 tooltip = GetString(SI_FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS),
-                choices = { GetString(SI_FURYSTANKTOOLS_BOSS_FIGHTS_ONLY), GetString(SI_FURYSTANKTOOLS_ALL_FIGHTS) }, choicesValues = { "boss", "all" },   -- words, not true/false: a false value is read as "no value"
+                choices = { GetString(SI_FURYSTANKTOOLS_BOSS_FIGHTS_ONLY), GetString(SI_FURYSTANKTOOLS_ALL_FIGHTS) },
+                    choicesValues = { "boss", "all" },   -- words, not true/false: a false value is read as "no value"
                 getFunc = function() return TT.SV().autoBossOnly == true and "boss" or "all" end,
                 setFunc = function(value) TT.SV().autoBossOnly = (value == "boss") end, default = "boss",
                 disabled = function() return not TT.SV().autoOn end },
-              Slider("autoMax", GetString(SI_FURYSTANKTOOLS_HOW_MANY_FIGHTS), GetString(SI_FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS), 1, 30, 1, function() end, 10),
+              Slider("autoMax", GetString(SI_FURYSTANKTOOLS_HOW_MANY_FIGHTS), GetString(SI_FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS), 1,
+                  30, 1, function() end, 10),
               Slider("autoMinSeconds", GetString(SI_FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS),
                 GetString(SI_FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN), 5, 120, 5, function() end, 15),
               { type = "button", name = GetString(SI_LIBFURY_W_DELETE_ALL_FIGHTS),
@@ -427,12 +438,12 @@ function TT.InitSettings()
                 func = function() TT.DeleteAllFights() end, width = "half" } },
         }, "fightOn"),
     }
-    for _, o in ipairs(TT.Theme.ChatOptions()) do options[#options + 1] = o end   -- 2026.12.11: Chat messages
-    for _, o in ipairs(TT.Theme.ThemeOptions()) do options[#options + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
-    options = TT.Theme.Boxes(options)   -- 1.0.18: sorts the boxes A to Z
+    for _, o in ipairs(TT.Theme.ChatOptions()) do options[#options + 1] = o end   -- Chat messages
+    for _, o in ipairs(TT.Theme.ThemeOptions()) do options[#options + 1] = o end   -- Theme (Fury's theme / ESO theme)
+    options = TT.Theme.Boxes(options)   -- sorts the boxes A to Z
     TT.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysTankTools_Settings", options)
-    TT.Theme.StylePanel(panel)   -- 1.0.18: glyph and Prose Antique title
+    TT.Theme.StylePanel(panel)   -- glyph and Prose Antique title
 end
 
 function TT.OpenSettings()

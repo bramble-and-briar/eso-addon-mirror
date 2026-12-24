@@ -5,10 +5,12 @@
 --
 --   GuildItems.Sales(caller, spec, changed) -> R
 --       a job of rank SCREEN, cancelled by the caller's next reading (Readings.Begin), that fills one `Rows` holder
---       kept for the caller (engine/Rows.lua states the holder and the taker). The rows come whole as the walk ends,
---       in the order of the items' numbers: the taker orders them.
+--       kept for the caller (engine/Rows.lua states the holder and the taker). The rows come whole as the walk ends:
+--       the taker orders them.
 --       spec.guild    the guild's id
 --       spec.since    the first second counted; 0: everything kept
+--       spec.again    true where the caller's page shows the rows of its last reading and asks the same again (its guild
+--                     and Period): they stand until this one ends, below
 --       spec.covers   function(guildId, from, to): whether the guild's days read hold every sale of that time
 --                     (capture's HistoryHeld.Covers, handed in: the engine uses nothing of capture)
 --       A row an item with a sale counted or a listing gone whose fate is not known. Columns, by slot:
@@ -35,7 +37,13 @@
 --       R.failed       true where the walk threw (the scheduler logs it once): the reading ends with no row, so
 --                      its page says so and is never left waiting
 --       R.slotOf[item] the slot of an item's row, nil where it has none: emptied as the caller's next reading
---                      begins, so a taker whose rows are items never reads a slot of another walk
+--                      begins, so a taker whose rows are items never reads a slot of another walk. Where spec.again, it
+--                      stands instead: an item keeps its slot, whose figures are the walk before's until this one has
+--                      made the item again, and one that has nothing left keeps them until the walk ends. So a page
+--                      walked again under him shows its rows throughout, out of one holder
+--
+--   GuildItems.Let(caller) -> true or false
+--       as ItemReadings.Let: the walk's rows are wanted no more, and a holder of many is let go
 --
 -- A listing gone from his own guild's trader that sold is its sale, counted once among `sales` (ItemFates pairs the
 -- two, as on an item's Sales); so nothing is counted twice. The chance is Figures', never worked out here.
@@ -70,6 +78,7 @@ local UNKNOWN, REMOVED = ItemFates.UNKNOWN, ItemFates.REMOVED
 local COLUMNS = { "item", "kind", "sales", "units", "gold", "went", "likely", "likelyUnits", "likelyGold", "removed", "last",
   "relevant" }
 
+local NONE = {}
 local held = {}               -- caller -> its reading
 local ids = {}                -- scratch: Sales.Guilds
 -- One item's figures as they are added up, written to its row by Put.
@@ -196,20 +205,35 @@ local function Priced(M, item, deadline)
   return true
 end
 
+-- A slot that is no item's row: one let go by the walk before (End), or a new one.
+local function Free(M, R)
+  local slot = M.free
+  while slot <= R.slots and M.slotOf[R.item[slot]] == slot do
+    slot = slot + 1
+  end
+  M.free = slot + 1
+  if slot > R.slots then
+    Rows.Slot(R)
+  end
+  return slot
+end
+
 -- Writes the item's figures to its row: a new row where it has something to show, the row it had where it was
--- made before (emptied where nothing is left: such a row is left out of the order as the reading ends).
+-- made before. R.sort[slot]: the walk the row is of (nothing sorts this holder); one of another walk, nothing left of its
+-- item, is let go as the walk ends.
 local function Put(M, R, item)
   local slot = M.slotOf[item]
-  if not slot then
-    if A.sales + A.went == 0 then
-      return
+  if A.sales + A.went == 0 then
+    if slot then
+      R.sort[slot] = 0
     end
-    slot = Rows.Slot(R)
-    M.slotOf[item] = slot
+    return
   end
+  slot = slot or Free(M, R)
+  M.slotOf[item], R.sort[slot] = slot, M.run
   R.item[slot], R.kind[slot], R.sales[slot], R.units[slot], R.gold[slot] = item, A.kind, A.sales, A.units, A.gold
   R.went[slot], R.likely[slot], R.likelyUnits[slot], R.likelyGold[slot] = A.went, A.likely, A.likelyUnits, A.likelyGold
-  R.removed[slot], R.last[slot], R.sort[slot], R.tie[slot] = A.removed, A.last, slot, slot
+  R.removed[slot], R.last[slot] = A.removed, A.last
   R.relevant[slot] = A.sales + A.relevant
 end
 
@@ -238,8 +262,10 @@ end
 local function End(M, R)
   M.on = false
   for slot = 1, R.slots do
-    if R.sales[slot] + R.went[slot] > 0 then
+    if R.sort[slot] == M.run then
       Rows.Append(R, slot)
+    elseif M.slotOf[R.item[slot]] == slot then
+      M.slotOf[R.item[slot]] = nil
     end
   end
   Log.Add("reading R01", "a guild's sales: guild %.0f, from %.0f: %.0f row(s) in %.0f ms from the ask (its own %.0f ms in "
@@ -282,7 +308,7 @@ end
 function GuildItems.Sales(caller, spec, changed)
   local M = held[caller]
   if not M then
-    M = { R = Rows.New(COLUMNS), slotOf = {}, late = {}, mark = {} }
+    M = { R = Rows.New(COLUMNS), slotOf = {}, late = {}, mark = {}, run = 0, free = 1 }
     M.job = { name = "reading: a guild's sales", label = "Reading", rank = Work.SCREEN, step = Step, reading = M }
     -- However it ends it hears no more of the items; one that threw ends with no row, and its taker is told.
     M.job.done = function(_, reason)
@@ -295,7 +321,8 @@ function GuildItems.Sales(caller, spec, changed)
     M.R.job = M.job
     held[caller] = M
   end
-  for item in pairs(M.slotOf) do
+  local slots = spec.again and M.R.slots or 0
+  for item in pairs(spec.again and NONE or M.slotOf) do
     M.slotOf[item] = nil
   end
   for item in pairs(M.mark) do
@@ -314,11 +341,24 @@ function GuildItems.Sales(caller, spec, changed)
   if not (M.kept or trader) then
     M.at = Items.Count() + 1          -- (nothing is kept of the guild: no item is walked)
   end
+  M.run, M.free = M.run + 1, 1
   Rows.Clear(M.R, false, changed)
+  M.R.slots = slots
   M.R.estimate, M.R.trader, M.R.slotOf, M.R.failed = trader ~= nil and not M.own and not M.kept, trader, M.slotOf, false
   Readings.Begin(caller, M.job)
   M.on = true                         -- (after the beginning, which ends the caller's walk under way: its end is heard first)
   return M.R
+end
+
+function GuildItems.Let(caller)
+  local M = held[caller]
+  Readings.Cancel(caller)
+  if not (M and Rows.Heavy(M.R)) then
+    return false
+  end
+  held[caller] = nil
+  Readings.Let(caller)
+  return true
 end
 
 -- An item the walk has passed changed: it is made again before the reading ends.

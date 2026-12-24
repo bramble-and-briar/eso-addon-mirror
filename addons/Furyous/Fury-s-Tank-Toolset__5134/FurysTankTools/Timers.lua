@@ -1,15 +1,5 @@
--- Fury's Tank Toolset - Timers box (2026.12.17.01)
--- A small box of its own with two parts:
---   On the boss  one bar per debuff YOU put on the boss (Major and Minor debuffs, Crusher, and the
---                debuffs of sets you wear), with the time left. A debuff you put up earlier in
---                this fight that has dropped shows red "off". Off Balance (from anyone) and its
---                immunity share one bar: violet while it is up, grey while the boss is immune.
---   Your sets    one row per proc set you wear: "ready" in green, or the seconds until it can
---                proc again. The cooldown comes from the set's own text ("once every N
---                seconds"); a set without that text is listed once two procs showed its gap.
--- The boss is the first boss, or your target when there is no boss (TT.TargetUnit). No lists of
--- mobs or mechanics: only your own effects and your worn sets. Written from scratch; the idea
--- comes from Hyper Tanking Tools by Hyperioxes.
+-- Fury's Tank Toolset - Timers box. A small box of its own: your debuffs on the boss with the time
+-- left, and the timed effects you keep up.
 
 local TT = FurysTankTools
 
@@ -23,13 +13,13 @@ local OFF_BALANCE_IMMUNE_ID = 134599   -- Off Balance Immunity (also matched by 
 local OFF_BALANCE_IMMUNE = "Off Balance Immunity"
 local MAX_ROWS = 14
 
-local win, box, hud, title, bossHead, setsHead, synHead
+local win, box, hud, title, bossHead, setsHead, synHead, grip
 local SYNERGY_CD = 20            -- seconds: a player can take the same synergy once every 20 seconds
 local synergies = {}             -- synergy name -> second it can be taken again
 local synOrder = {}
 local areaAsked = false          -- the taunt list was told the Area taunt row is on
 
--- 2026.12.21.05: called by the fight details when you take a synergy.
+-- Called by the fight details when you take a synergy.
 function TT.SynergyTaken(name)
     if not synergies[name] then synOrder[#synOrder + 1] = name end
     synergies[name] = GetFrameTimeSeconds() + SYNERGY_CD
@@ -43,9 +33,7 @@ local setsDirty = true
 local procSets = {}              -- set name -> { cd = seconds or nil, readyAt = seconds, last = seconds, learned = bool }
 local procOrder = {}
 
-------------------------------------------------------------------------------
 -- Worn sets: which proc sets you wear and their cooldown, read again when your gear changes.
-------------------------------------------------------------------------------
 local WORN_SLOTS = {
     EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
     EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
@@ -58,33 +46,35 @@ local function PlainText(text)
     return (string.gsub(string.gsub(text or "", "|c%x%x%x%x%x%x", ""), "|r", ""))
 end
 
+-- One worn piece, counted under its set (a perfected set under the plain set).
+local function CountPiece(found, order, slot, link)
+    local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
+    if not hasSet then return end
+    local base = GetItemSetUnperfectedSetId(setId)
+    local key = setId
+    local name = setName
+    if base > 0 then
+        key = base
+        name = GetItemSetName(base)
+    end
+    local f = found[key]
+    if not f then
+        f = { link = link, bonuses = numBonuses, n = { body = 0, front = 0, back = 0 },
+              name = TT.PlainName(name) }
+        found[key] = f
+        order[#order + 1] = f
+    end
+    local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
+    local part = FRONT[slot] and "front" or BACK[slot] and "back" or "body"
+    f.n[part] = f.n[part] + weight
+end
+
 local function ReadSets()
     setsDirty = false
     local found, order = {}, {}
     for _, slot in ipairs(WORN_SLOTS) do
         local link = GetItemLink(BAG_WORN, slot)
-        if link ~= "" then
-            local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
-            if hasSet then
-                local base = GetItemSetUnperfectedSetId(setId)
-                local key = setId
-                local name = setName
-                if base > 0 then
-                    key = base
-                    name = GetItemSetName(base)
-                end
-                local f = found[key]
-                if not f then
-                    f = { link = link, bonuses = numBonuses, n = { body = 0, front = 0, back = 0 },
-                          name = TT.PlainName(name) }
-                    found[key] = f
-                    order[#order + 1] = f
-                end
-                local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
-                local part = FRONT[slot] and "front" or BACK[slot] and "back" or "body"
-                f.n[part] = f.n[part] + weight
-            end
-        end
+        if link ~= "" then CountPiece(found, order, slot, link) end
     end
     local old = procSets
     procSets, procOrder = {}, {}
@@ -96,7 +86,7 @@ local function ReadSets()
             if count >= need then
                 active = true
                 local every = tonumber(string.match(PlainText(text), "once every (%d+%.?%d*) second"))
-                if every then cd = every end
+                cd = every or cd
             end
         end
         if active then
@@ -146,9 +136,7 @@ local function OnEffect(_, changeType, _, effectName)
     Proc(effectName)
 end
 
-------------------------------------------------------------------------------
 -- Drawing
-------------------------------------------------------------------------------
 local function RowControls(index)
     local row = rowControls[index]
     if row then return row end
@@ -182,30 +170,66 @@ local function PlaceRow(row, y)
     row.info:SetAnchor(RIGHT, box, TOPRIGHT, -PAD, y + BAR_H / 2)
 end
 
+-- Each row remembers what it shows; a control is only called when its value changed. Colors are
+-- compared as the theme's own color objects, so another theme paints again.
 local function ShowRow(index, y, text, info, fraction, color, infoColor)
     local T = TT.Theme
     local row = RowControls(index)
-    PlaceRow(row, y)
-    row.back:SetHidden(false)
-    row.name:SetHidden(false)
-    row.info:SetHidden(false)
-    row.name:SetText(text)
-    row.info:SetText(info)
-    T.Paint(row.name, T.TEXT)
-    T.Paint(row.info, infoColor or T.TEXT)
-    local width = (WIDTH - 2 * PAD - 52) * zo_clamp(fraction, 0, 1)
-    row.fill:SetHidden(width < 1)
-    row.fill:SetWidth(math.max(width, 1))
-    T.Paint(row.fill, color)
+    infoColor = infoColor or T.TEXT
+    if row.y ~= y then row.y = y; PlaceRow(row, y) end
+    if row.shown ~= true then
+        row.shown = true
+        row.back:SetHidden(false)
+        row.name:SetHidden(false)
+        row.info:SetHidden(false)
+    end
+    if row.text ~= text then row.text = text; row.name:SetText(text) end
+    if row.infoText ~= info then row.infoText = info; row.info:SetText(info) end
+    if row.nameColor ~= T.TEXT then row.nameColor = T.TEXT; T.Paint(row.name, T.TEXT) end
+    if row.infoColor ~= infoColor then row.infoColor = infoColor; T.Paint(row.info, infoColor) end
+    local width = zo_floor((WIDTH - 2 * PAD - 52) * zo_clamp(fraction, 0, 1))
+    if row.width ~= width then
+        row.width = width
+        row.fill:SetHidden(width < 1)
+        row.fill:SetWidth(math.max(width, 1))
+    end
+    if row.color ~= color then row.color = color; T.Paint(row.fill, color) end
 end
 
 local function HideRows(from)
     for index = from, #rowControls do
         local row = rowControls[index]
-        row.back:SetHidden(true)
-        row.fill:SetHidden(true)
-        row.name:SetHidden(true)
-        row.info:SetHidden(true)
+        if row.shown ~= false then
+            row.shown = false
+            row.width = nil   -- the fill is hidden here too; the next ShowRow sets it again
+            row.back:SetHidden(true)
+            row.fill:SetHidden(true)
+            row.name:SetHidden(true)
+            row.info:SetHidden(true)
+        end
+    end
+end
+
+-- A section heading at y: placed and shown only when that changes. Update hides the unused ones.
+local headUsed = {}
+local headY = {}
+local function PlaceHead(head, y)
+    headUsed[head] = true
+    if headY[head] ~= y then
+        headY[head] = y
+        head:ClearAnchors()
+        head:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+        head:SetHidden(false)
+    end
+end
+local function HideUnusedHeads(...)
+    for i = 1, select("#", ...) do
+        local head = select(i, ...)
+        if not headUsed[head] and headY[head] ~= false then
+            headY[head] = false
+            head:SetHidden(true)
+        end
+        headUsed[head] = nil
     end
 end
 
@@ -228,6 +252,17 @@ end
 
 -- The boss's debuffs this moment: { name = { left, total } }, Off Balance and its immunity.
 local now_debuffs = {}
+-- One kept pair of numbers per name instead of a new table per debuff per tick.
+local pairsKept = {}
+local function Pair(name, left, total)
+    local p = pairsKept[name]
+    if not p then
+        p = {}
+        pairsKept[name] = p
+    end
+    p[1], p[2] = left, total
+    return p
+end
 local function ReadBoss(tag, now)
     for key in pairs(now_debuffs) do now_debuffs[key] = nil end
     local offBalance, immune
@@ -235,22 +270,23 @@ local function ReadBoss(tag, now)
         local rawName, started, ending, _, _, _, _, _, _, _, abilityId, _, byMe = GetUnitBuffInfo(tag, index)
         local name = TT.PlainName(rawName)
         if abilityId == OFF_BALANCE_IMMUNE_ID or name == OFF_BALANCE_IMMUNE then
-            immune = { ending - now, ending - started }
+            immune = Pair("\1immune", ending - now, ending - started)
         elseif name == OFF_BALANCE then
-            offBalance = { ending - now, ending - started }
+            offBalance = Pair("\1off", ending - now, ending - started)
         elseif byMe and Counts(name) then
-            now_debuffs[name] = { ending - now, ending - started }
+            now_debuffs[name] = Pair(name, ending - now, ending - started)
         end
     end
     return offBalance, immune
 end
 
+local names, namesOf, namesAt = {}, nil, -1
+local function BySeen(a, b) return seen[a] < seen[b] end
+
 local function BossRows(sv, now, index, y)
     local T = TT.Theme
     local tag = TT.TargetUnit()
-    bossHead:SetHidden(false)
-    bossHead:ClearAnchors()
-    bossHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+    PlaceHead(bossHead, y)
     y = y + HEAD_H
     if not tag then
         return index, y
@@ -262,9 +298,13 @@ local function BossRows(sv, now, index, y)
             seen[name] = seenCount
         end
     end
-    local names = {}
-    for name in pairs(seen) do names[#names + 1] = name end
-    table.sort(names, function(a, b) return seen[a] < seen[b] end)
+    -- the list in first-seen order, made again only when a new name was seen (or a new fight)
+    if namesOf ~= seen or namesAt ~= seenCount then
+        namesOf, namesAt = seen, seenCount
+        names = {}
+        for name in pairs(seen) do names[#names + 1] = name end
+        table.sort(names, BySeen)
+    end
     for _, name in ipairs(names) do
         if index > MAX_ROWS then break end
         local d = now_debuffs[name]
@@ -286,7 +326,8 @@ local function BossRows(sv, now, index, y)
             ShowRow(index, y, OFF_BALANCE, Seconds(left), left / total, T.SELECT)
         elseif immune then
             local left, total = math.max(immune[1], 0), math.max(immune[2], 0.1)
-            ShowRow(index, y, string.format(GetString(SI_FURYSTANKTOOLS_EFFECT_IMMUNE), OFF_BALANCE), Seconds(left), left / total, T.EDGE, T.MUTED)
+            ShowRow(index, y, string.format(GetString(SI_FURYSTANKTOOLS_EFFECT_IMMUNE), OFF_BALANCE), Seconds(left), left / total, T.EDGE,
+                T.MUTED)
         end
         index, y = index + 1, y + ROW_H
     end
@@ -296,9 +337,7 @@ end
 local function SetRows(now, index, y)
     local T = TT.Theme
     if setsDirty then ReadSets() end
-    setsHead:SetHidden(false)
-    setsHead:ClearAnchors()
-    setsHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+    PlaceHead(setsHead, y)
     y = y + HEAD_H
     for _, name in ipairs(procOrder) do
         if index > MAX_ROWS then break end
@@ -317,8 +356,8 @@ local function SetRows(now, index, y)
     return index, y
 end
 
--- 2026.12.21.05: one row for the area taunt: how many of your mobs it would take now, or the
--- seconds until the next one is ready. Nothing to show while you hold no mob.
+-- One row for the area taunt: how many of your mobs it would take now, or the seconds until the next
+-- one is ready. Nothing to show while you hold no mob.
 local function AreaRow(now, index, y)
     local T = TT.Theme
     if index > MAX_ROWS then return index, y end
@@ -334,14 +373,11 @@ local function AreaRow(now, index, y)
     return index + 1, y + ROW_H
 end
 
--- 2026.12.21.05: one row per synergy you took in this fight: ready, or the seconds until you can
--- take it again.
+-- One row per synergy you took in this fight: ready, or the seconds until you can take it again.
 local function SynergyRows(now, index, y)
     local T = TT.Theme
     if #synOrder == 0 then return index, y end
-    synHead:SetHidden(false)
-    synHead:ClearAnchors()
-    synHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+    PlaceHead(synHead, y)
     y = y + HEAD_H
     for _, name in ipairs(synOrder) do
         if index > MAX_ROWS then break end
@@ -358,17 +394,14 @@ end
 
 local function Example(index, y)
     local T = TT.Theme
-    bossHead:SetHidden(false)
-    bossHead:ClearAnchors()
-    bossHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+    PlaceHead(bossHead, y)
     y = y + HEAD_H
     ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_MAJOR_BREACH), "14.3", 0.7, T.SELECT); index, y = index + 1, y + ROW_H
     ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_OFF_BALANCE_IMMUNE), "6.0", 0.4, T.EDGE, T.MUTED); index, y = index + 1, y + ROW_H
-    setsHead:SetHidden(false)
-    setsHead:ClearAnchors()
-    setsHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
+    PlaceHead(setsHead, y)
     y = y + HEAD_H
-    ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_EXAMPLE_SET), GetString(SI_FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(SI_FURYSTANKTOOLS_EXAMPLE_SET), GetString(SI_FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD); index,
+        y = index + 1, y + ROW_H
     return index, y
 end
 
@@ -385,9 +418,6 @@ local function Update()
     end
     local now = GetFrameTimeSeconds()
     local index, y = 1, PAD + 22
-    bossHead:SetHidden(true)
-    setsHead:SetHidden(true)
-    synHead:SetHidden(true)
     if sv.moving then
         index, y = Example(index, y)
     else
@@ -397,6 +427,7 @@ local function Update()
         if sv.timersSynergies then index, y = SynergyRows(now, index, y) end
     end
     HideRows(index)
+    HideUnusedHeads(bossHead, setsHead, synHead)
     local height = y + PAD
     if height ~= shownHeight then
         shownHeight = height
@@ -422,6 +453,7 @@ local function OnCombat(_, inCombat)
     if inCombat then
         for key in pairs(seen) do seen[key] = nil end
         seenCount = 0
+        namesAt = -1   -- the kept list of names is made again
         -- A new fight: synergies that are ready again leave the box until you take them again.
         local nowS = GetFrameTimeSeconds()
         for index = #synOrder, 1, -1 do
@@ -472,6 +504,12 @@ local function Build()
     box:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
     box:SetDimensions(WIDTH, 100)
     hud = T.Hud(NAME, box)
+    grip = LibFury.RoleBox.SizeGrip(T, win, { low = 60, high = 250, step = 5, topLeft = true,
+        get = function() return TT.SV().timersScale end,
+        set = function(size)
+            TT.SV().timersScale = size
+            TT.RefreshTimers()
+        end })
     title = WINDOW_MANAGER:CreateControl(NAME .. "Title", box, CT_LABEL)
     title:SetFont(T.FONT_HEADER)
     T.Paint(title, T.VIOLET)
@@ -518,6 +556,7 @@ function TT.RefreshTimers()
     win:SetAnchor(TOPLEFT, GuiRoot, CENTER, sv.timersX, sv.timersY)
     win:SetMouseEnabled(sv.moving)
     win:SetMovable(sv.moving)
+    grip:SetHidden(not sv.moving)
     hud.Set(sv.meterBg, sv.moving)
     local needed = sv.moving or (sv.timersOn and (not sv.timersCombatOnly or IsUnitInCombat("player")))
     if needed then StartLoop() else StopLoop() end

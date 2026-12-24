@@ -294,8 +294,21 @@ local AWAKE = { who = true, cur = true }   -- stays readable while the character
 
 -- Wakes a character: its text becomes tables again. Damaged text is never thrown away: it is
 -- kept under zBad and the character starts empty.
+local kept   -- 2026.12.23.01: { c, z, body } of this character, across a loading screen
+
 function A.Wake(c)
     if not c.z then return end
+    -- 2026.12.23.01 (full review B5): after a loading screen the tables put to rest a moment
+    -- ago are still in memory, so they are handed back as they are. Reading the whole text
+    -- again cost a hitch after every zone change; only a real login or reload reads it now.
+    if kept and kept.c == c and kept.z == c.z then
+        for k, v in pairs(kept.body) do
+            if c[k] == nil then c[k] = v end
+        end
+        c.z = nil
+        kept = nil
+        return
+    end
     local text = table.concat(c.z)
     local body, pos = Read(text, 1)
     if type(body) == "table" and pos == #text + 1 then
@@ -328,6 +341,8 @@ function A.Rest(c)
     if type(back) ~= "table" or pos ~= #text + 1 then return end
     for k in pairs(body) do c[k] = nil end
     c.z = Cut(text)
+    local chars = A.SV().chars
+    if chars and chars[GetCurrentCharacterId()] == c then kept = { c = c, z = c.z, body = body } end
 end
 
 -- Every character goes to rest: each time the game is about to save (logout, quit, reload, and

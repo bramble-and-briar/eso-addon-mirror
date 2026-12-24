@@ -1,0 +1,9 @@
+## SavedVariables: HavocFertigkeitenSavedVars
+## Title: |cEFD08AHavoc Fertigkeiten|r
+## Description: Verschiebbare native Fertigkeiten im Havoc-Design.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocFertigkeiten.lua

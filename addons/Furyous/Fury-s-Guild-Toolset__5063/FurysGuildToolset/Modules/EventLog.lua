@@ -153,24 +153,89 @@ function EventLog:Initialize(sv)
         if sv.maxEntries == 50000 then sv.maxEntries = EventLog.defaults.maxEntries end
         sv.settingsVersion = 2
     end
-    self:LoadPacked()
-    self:ImportOldLog()
-    self:Prune()
-    self.seen = {}
-    for _, e in ipairs(self.entries) do
-        self.seen[SeenKey(e.g, GroupOfType(e.t), e.id)] = true
-    end
+    -- 2026.12.22.13 (Albert Q243 A1, the freeze at login): the saved log (up to 20,000 lines) is
+    -- read in small pieces after the load instead of all at once during it. Until it is read the
+    -- log is empty; everything that needs it waits with EventLog:WhenReady (guild history reading,
+    -- Members' rank dates, Blacklisted by, Rescan).
+    self.entries, self.seen, self.ready = {}, {}, false
+    self.waiting = self.waiting or {}
     self:RegisterTab()
+    self:ReadInPieces()
+end
+
+-- fn runs once the saved log has been read (at once when it already has).
+function EventLog:WhenReady(fn)
+    if self.ready then fn() return end
+    self.waiting = self.waiting or {}
+    self.waiting[#self.waiting + 1] = fn
+end
+
+local READ_STEP = 250   -- saved lines read per step (LibAsync decides how many steps fit in a frame)
+local readTask = LibAsync:Create(GT.name .. "_LogRead")
+
+-- Same work as the old load (LoadPacked, ImportOldLog, Prune, the seen keys), in steps.
+function EventLog:ReadInPieces()
+    local packed = self.sv.packed
+    local entries, lines, i, stage = {}, {}, 1, 1
+    local function Step()
+        if stage == 1 then
+            local last = zo_min(i + READ_STEP - 1, #packed)
+            for n = i, last do
+                local line = packed[n]
+                local e = Unpack(line)
+                if e then
+                    entries[#entries + 1] = e
+                    lines[e] = line
+                end
+            end
+            i = last + 1
+            if i <= #packed then return true end
+            self.entries, self.loadedLines = entries, lines
+            self:ImportOldLog()
+            self:Prune()
+            stage, i = 2, 1
+            return true
+        end
+        local list, seen = self.entries, self.seen
+        local last = zo_min(i + READ_STEP * 4 - 1, #list)
+        for n = i, last do
+            local e = list[n]
+            seen[SeenKey(e.g, GroupOfType(e.t), e.id)] = true
+        end
+        i = last + 1
+        if i <= #list then return true end
+        self:Ready()
+        return false
+    end
+    readTask:Call(Step)
+end
+
+function EventLog:Ready()
+    self.ready = true
+    local waiting = self.waiting or {}
+    self.waiting = {}
+    for _, fn in ipairs(waiting) do fn() end
+    if self.importNote and self.activated then
+        U.Print("%s", self.importNote)
+        self.importNote = nil
+    end
+    GT.Report:RefreshIfShown()
 end
 
 -- Reads the saved lines into self.entries, the list every tab and module works from.
 function EventLog:LoadPacked()
-    local entries = {}
+    -- 2026.12.22.11 (Q221): each event's saved line is remembered until the log has been pruned, so
+    -- Prune can write the kept lines back as they are instead of packing 20,000 events again.
+    local entries, lines = {}, {}
     for _, line in ipairs(self.sv.packed) do
         local e = Unpack(line)
-        if e then entries[#entries + 1] = e end
+        if e then
+            entries[#entries + 1] = e
+            lines[e] = line
+        end
     end
     self.entries = entries
+    self.loadedLines = lines
 end
 
 -- 1.28.0: moves a log saved by an older version (sv.entries) into the packed log. Every event
@@ -201,6 +266,7 @@ function EventLog:ImportOldLog()
                 if back and SameEvent(e, back) then
                     known[key] = true
                     self.entries[#self.entries + 1] = back
+                    if self.loadedLines then self.loadedLines[back] = line end
                     sv.packed[#sv.packed + 1] = line
                     added = added + 1
                 else
@@ -232,6 +298,7 @@ function EventLog:RemoveOldLog()
 end
 
 function EventLog:OnPlayerActivated()
+    self.activated = true
     if self.importNote then
         U.Print("%s", self.importNote)
         self.importNote = nil
@@ -246,7 +313,12 @@ function EventLog:Prune()
     end
     local overflow = #kept - self.sv.maxEntries
     if overflow > 0 then
-        table.sort(kept, function(a, b) return a.ts < b.ts end)
+        -- 2026.12.22.11 (Q221): a log already in time order (the usual case) isn't sorted again
+        local inOrder = true
+        for i = 2, #kept do
+            if kept[i].ts < kept[i - 1].ts then inOrder = false break end
+        end
+        if not inOrder then table.sort(kept, function(a, b) return a.ts < b.ts end) end
         local newest = {}
         for i = overflow + 1, #kept do newest[#newest + 1] = kept[i] end
         kept = newest
@@ -254,10 +326,11 @@ function EventLog:Prune()
     self.entries = kept
     -- The saved lines follow the list: written again only when something dropped out.
     if #kept ~= #self.sv.packed then
-        local packed = {}
-        for i, e in ipairs(kept) do packed[i] = Pack(e) end
+        local packed, lines = {}, self.loadedLines
+        for i, e in ipairs(kept) do packed[i] = (lines and lines[e]) or Pack(e) end
         self.sv.packed = packed
     end
+    self.loadedLines = nil
     self.returns = nil
 end
 
@@ -478,10 +551,16 @@ function EventLog:GapWants(guildId, category)
     -- 2026.12.09.06: a full log (maxEntries) drops its oldest events; reading those back from the
     -- game would add them again and again.
     if #self.entries >= self.sv.maxEntries then
-        local oldest
-        for _, e in ipairs(self.entries) do
-            if not oldest or e.ts < oldest then oldest = e.ts end
+        -- 2026.12.23.05 (full review C8: all 20,000 entries were walked up to 15 times per
+        -- check). The oldest time is kept for as long as the list is the same one, same length.
+        if self.oldestOf ~= self.entries or self.oldestN ~= #self.entries then
+            local oldest
+            for _, e in ipairs(self.entries) do
+                if not oldest or e.ts < oldest then oldest = e.ts end
+            end
+            self.oldestOf, self.oldestN, self.oldestTs = self.entries, #self.entries, oldest
         end
+        local oldest = self.oldestTs
         if oldest then from = math.max(from, oldest) end
     end
     return from

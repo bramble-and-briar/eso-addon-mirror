@@ -154,7 +154,38 @@ if not "!FILE_DATE!"=="!TODAY!" (
 echo.
 
 REM ---------------------------------------------------------------------------
-REM   3. 生成上传文件名 / Build the upload file name
+REM   2.5 按账号提取 mapData / Extract mapData per account
+REM
+REM   游戏可能把存档写成单行紧凑格式，纯批处理逐行扫描不可靠。
+REM   这里调用系统自带 PowerShell 仅做本地文本提取，不联网。
+REM   每个有非空 mapData 的账号生成一个单独文件；空表/空账号不生成。
+REM
+REM   ESO may write SavedVariables on one line. PowerShell is used only
+REM   for local text extraction. Each account with a non-empty mapData
+REM   gets its own temporary file; empty accounts are skipped.
+REM ---------------------------------------------------------------------------
+set "UPLOAD_DIR=%TEMP%\aaa_mapdata_upload"
+if exist "!UPLOAD_DIR!" rd /s /q "!UPLOAD_DIR!" >nul 2>&1
+mkdir "!UPLOAD_DIR!" >nul 2>&1
+if not exist "!UPLOAD_DIR!" goto :mapdata_extract_fail
+
+set "AAA_SV_FILE=!SAVE_FILE!"
+set "AAA_MAP_DIR=!UPLOAD_DIR!"
+powershell.exe -NoProfile -NoLogo -Command "$ErrorActionPreference='Stop';try{$p=$env:AAA_SV_FILE;$dir=$env:AAA_MAP_DIR;$t=[IO.File]::ReadAllText($p,[Text.Encoding]::UTF8);$ms=[regex]::Matches($t,'\[\x22mapData\x22\]\s*=\s*\{');if($ms.Count -eq 0){exit 2};$ams=[regex]::Matches($t,'\[\x22(@[^\x22]*)\x22\]');$groups=@{};$counts=@{};$order=@();foreach($mm in $ms){$open=$mm.Index+$mm.Length-1;$d=0;$q=$false;$e=$false;$end=-1;for($i=$open;$i -lt $t.Length;$i++){$ch=$t[$i];if($q){if($e){$e=$false}elseif($ch -eq '\'){$e=$true}elseif($ch -eq [char]34){$q=$false}}else{if($ch -eq [char]34){$q=$true}elseif($ch -eq '{'){$d++}elseif($ch -eq '}'){$d--;if($d -eq 0){$end=$i;break}}}};if($end -lt 0){exit 4};$blk=$t.Substring($mm.Index,$end-$mm.Index+1);$n=([regex]::Matches($blk,'\[\d+\]\s*=\s*\x22')).Count;if($n -gt 0){$acct='unknown';foreach($am in $ams){if($am.Index -lt $mm.Index){$acct=$am.Groups[1].Value}else{break}};if(-not $groups.ContainsKey($acct)){$groups[$acct]=@();$counts[$acct]=0;$order+=$acct};$groups[$acct]=@($groups[$acct])+$blk;$counts[$acct]=$counts[$acct]+$n}};if($order.Count -eq 0){[IO.File]::WriteAllText((Join-Path $dir 'count.txt'),'0',[Text.Encoding]::ASCII);exit 3};$idx=0;foreach($acct in $order){$idx++;[IO.File]::WriteAllText((Join-Path $dir ($idx.ToString()+'.lua')),($groups[$acct] -join [Environment]::NewLine),[Text.Encoding]::UTF8);[IO.File]::WriteAllText((Join-Path $dir ($idx.ToString()+'.account.txt')),$acct,[Text.Encoding]::ASCII);$safe=$acct -replace '[^0-9A-Za-z@._-]','';if([string]::IsNullOrWhiteSpace($safe)){$safe='unknown'};[IO.File]::WriteAllText((Join-Path $dir ($idx.ToString()+'.safeaccount.txt')),$safe,[Text.Encoding]::ASCII);[IO.File]::WriteAllText((Join-Path $dir ($idx.ToString()+'.count.txt')),[string]$counts[$acct],[Text.Encoding]::ASCII)};[IO.File]::WriteAllText((Join-Path $dir 'count.txt'),[string]$idx,[Text.Encoding]::ASCII);exit 0}catch{exit 5}"
+set "EXTRACT_CODE=%ERRORLEVEL%"
+if "%EXTRACT_CODE%"=="2" goto :mapdata_missing
+if "%EXTRACT_CODE%"=="3" goto :mapdata_empty
+if "%EXTRACT_CODE%"=="4" goto :mapdata_incomplete
+if not "%EXTRACT_CODE%"=="0" goto :mapdata_extract_fail
+
+set "FILE_COUNT=0"
+if exist "!UPLOAD_DIR!\count.txt" set /p FILE_COUNT=<"!UPLOAD_DIR!\count.txt"
+if not defined FILE_COUNT set "FILE_COUNT=0"
+if "%FILE_COUNT%"=="0" goto :mapdata_empty
+echo.
+
+REM ---------------------------------------------------------------------------
+REM   3. 准备按账号上传 / Prepare per-account uploads
 REM      格式 / Format: uploads/账号名_Unix时间戳.lua
 REM                    uploads/accountName_unixTimestamp.lua
 REM
@@ -174,49 +205,13 @@ REM    file, needs no system information, still distinguishes players, and
 REM    does not expose any extra machine details.
 REM ---------------------------------------------------------------------------
 
-REM 从存档里取账号名。ESO 的存档格式是：
-REM   ["@someone"] =
-REM 用 findstr 找含 @ 的行，用方括号作分隔符取第二段，再去掉首尾引号。
-REM Extract the account name. ESO writes the save file as:
-REM   ["@someone"] =
-REM find the line containing @, split on the brackets, then trim the quotes.
-set "RAWACCT="
-for /f "tokens=2 delims=[]" %%A in ('findstr /c:"@" "!SAVE_FILE!" 2^>nul') do (
-    if not defined RAWACCT set "RAWACCT=%%A"
-)
-
-REM 去掉首尾的双引号：  "@name"  ->  @name
-REM Trim the surrounding quotes:  "@name"  ->  @name
-set "ACCT=!RAWACCT!"
-if "!ACCT:~0,1!"=="""" set "ACCT=!ACCT:~1!"
-if "!ACCT:~-1!"=="""" set "ACCT=!ACCT:~0,-1!"
-if not defined ACCT set "ACCT=unknown"
-
-REM 安全化：只保留字母、数字、@、-、_，其余丢弃
-REM Sanitise: keep letters, digits, @, - and _ only.
-set "SAFEACCT="
-set "TMPACCT=!ACCT!"
-:strip_acct
-if not defined TMPACCT goto strip_done
-set "CH=!TMPACCT:~0,1!"
-set "TMPACCT=!TMPACCT:~1!"
-if "!CH!"=="@" set "SAFEACCT=!SAFEACCT!@"
-if "!CH!"=="-" set "SAFEACCT=!SAFEACCT!-"
-if "!CH!"=="_" set "SAFEACCT=!SAFEACCT!_"
-echo !CH!| findstr /r /c:"^[0-9A-Za-z]$" >nul 2>&1 && set "SAFEACCT=!SAFEACCT!!CH!"
-goto strip_acct
-:strip_done
-if not defined SAFEACCT set "SAFEACCT=unknown"
-
 REM Unix 时间戳（1970-01-01 起的秒数）
 REM Unix timestamp (seconds since 1970-01-01)
 REM
-REM 纯批处理计算，不调用 PowerShell / wmic：
-REM   两者都是启发式扫描的重点关注对象，这里改用 %DATE% / %TIME%，
+REM 时间戳仍用纯批处理计算，不额外调用 PowerShell / wmic：
 REM   精度到分钟即可 —— 文件名只需要「同账号不同批次不重名」。
-REM Pure batch arithmetic - avoids powershell.exe and wmic, both of which
-REM heuristic scanners watch closely. Minute precision is enough here: the
-REM filename only needs to keep different uploads from colliding.
+REM The timestamp is still computed with batch arithmetic - no extra
+REM powershell / wmic call. Minute precision is enough for the filename.
 set "UNIXTS=0"
 set "YY=%DATE:~0,4%"
 set "MO=%DATE:~5,2%"
@@ -229,54 +224,99 @@ if "!HH:~0,1!"==" " set "HH=0!HH:~1,1!"
 set /a "UNIXTS=(((!YY!-1970)*365+(!MO!-1)*30+(!DD!-1))*24+!HH!)*3600+!MI!*60"
 if "!UNIXTS!"=="0" set "UNIXTS=%RANDOM%"
 
-set "OBJECT_KEY=uploads/!SAFEACCT!_!UNIXTS!.lua"
+set "UPLOAD_OK_COUNT=0"
+set "UPLOAD_FAIL_COUNT=0"
+set "UPLOAD_TOTAL_RECORDS=0"
+set "IDX=1"
 
-echo [3/4] 准备上传 / Preparing upload
-echo       账号 / Account   : !SAFEACCT!
-echo       时间戳 / Timestamp : !UNIXTS!
+REM ---------------------------------------------------------------------------
+REM   4. 逐个账号上传 / Upload each account
+REM ---------------------------------------------------------------------------
+
+:upload_loop
+if !IDX! GTR !FILE_COUNT! goto :upload_summary
+
+set "CUR_FILE=!UPLOAD_DIR!\!IDX!.lua"
+set "CUR_ACCT_FILE=!UPLOAD_DIR!\!IDX!.account.txt"
+set "CUR_SAFE_FILE=!UPLOAD_DIR!\!IDX!.safeaccount.txt"
+set "CUR_COUNT_FILE=!UPLOAD_DIR!\!IDX!.count.txt"
+
+if not exist "!CUR_FILE!" goto :mapdata_extract_fail
+
+set "CUR_ACCT="
+if exist "!CUR_ACCT_FILE!" set /p CUR_ACCT=<"!CUR_ACCT_FILE!"
+if not defined CUR_ACCT set "CUR_ACCT=unknown"
+set "CUR_SAFE="
+if exist "!CUR_SAFE_FILE!" set /p CUR_SAFE=<"!CUR_SAFE_FILE!"
+if not defined CUR_SAFE set "CUR_SAFE=unknown"
+set "CUR_REC=0"
+if exist "!CUR_COUNT_FILE!" set /p CUR_REC=<"!CUR_COUNT_FILE!"
+if not defined CUR_REC set "CUR_REC=0"
+
+set "OBJECT_KEY=uploads/!CUR_SAFE!_!UNIXTS!.lua"
+
+echo [3/4] 准备上传 / Preparing upload  （!IDX! / !FILE_COUNT!）
+echo       账号 / Account   : !CUR_ACCT!
+echo       文件 / File      : !OBJECT_KEY!
+echo       记录 / Points    : !CUR_REC!
 echo.
 
-REM ---------------------------------------------------------------------------
-REM   3.5 上传内容说明 / What gets uploaded
-REM
-REM  上传的是完整的存档文件（AAA_SavedVars）。
-REM  服务端只解析 accounts → 服务器 → mapData 里的点位坐标，
-REM  settings 段（标记大小 / 颜色 / 角色开关等界面偏好）会被忽略，
-REM  既不入库也不对外公开。
-REM
-REM  为什么不再先剥离 settings：
-REM    之前用一个独立脚本（PowerShell / JScript）先把 settings 删掉
-REM    再上传。但调用这类脚本需要 ExecutionPolicy Bypass 或
-REM    ActiveXObject，两者都是杀毒软件启发式扫描的重点关注对象，
-REM    经常导致整个压缩包被误判拦截，反而让玩家装不上插件。
-REM    服务端本来就要解析存档，忽略一个多余的段是零成本的。
-REM
-REM  The complete save file (AAA_SavedVars) is uploaded. The server only
-REM  reads the dig-site coordinates under accounts -> server -> mapData.
-REM  The settings block (marker size, colour, per-character switches and
-REM  other UI preferences) is ignored - neither stored nor shared.
-REM
-REM  Why the settings block is no longer stripped first:
-REM    The previous version ran a separate PowerShell / JScript helper to
-REM    delete the block before uploading. Invoking such a helper needs
-REM    either ExecutionPolicy Bypass or ActiveXObject, and both are
-REM    exactly what heuristic scanners watch for - the whole archive
-REM    often got flagged, which stopped players from installing at all.
-REM    The server parses the save file anyway, so ignoring one extra
-REM    block costs nothing.
-REM ---------------------------------------------------------------------------
+call :upload_file
+set "UP_RC=!ERRORLEVEL!"
+if "!UP_RC!"=="2" goto :cred_expired
+if "!UP_RC!"=="0" (
+    set /a UPLOAD_OK_COUNT+=1
+    set /a UPLOAD_TOTAL_RECORDS+=!CUR_REC!
+    del "!CUR_FILE!" >nul 2>&1
+    del "!CUR_ACCT_FILE!" >nul 2>&1
+    del "!CUR_SAFE_FILE!" >nul 2>&1
+    del "!CUR_COUNT_FILE!" >nul 2>&1
+) else (
+    set /a UPLOAD_FAIL_COUNT+=1
+)
+set /a IDX+=1
+goto :upload_loop
 
-set "UPLOAD_FILE=!SAVE_FILE!"
+:upload_summary
+echo ============================================
+echo   上传完成 / Upload finished
+echo ============================================
+echo.
+echo   上传账号 / Accounts uploaded : !UPLOAD_OK_COUNT! / !FILE_COUNT!
+echo   失败账号 / Failed            : !UPLOAD_FAIL_COUNT!
+echo   记录总数 / Total points      : !UPLOAD_TOTAL_RECORDS!
+echo.
+if "!UPLOAD_FAIL_COUNT!" NEQ "0" goto :upload_some_failed
+echo   所有账号上传成功 / All uploads succeeded
+echo.
+rd /s /q "!UPLOAD_DIR!" >nul 2>&1
+pause
+endlocal
+exit /b 0
+
+:upload_some_failed
+echo   部分账号上传失败，失败文件保留在：
+echo   Some uploads failed. Failed files are kept in:
+echo     !UPLOAD_DIR!
+echo.
+echo   如果反复失败，请把该目录里的 .lua 文件发给作者。
+echo   If it keeps failing, send the .lua files in that folder to the author.
+echo.
+pause
+endlocal
+exit /b 1
 
 REM ---------------------------------------------------------------------------
-REM   4. 上传 / Upload
+REM   单个账号上传（内部子程序）
 REM ---------------------------------------------------------------------------
+:upload_file
+set "BODY_FILE=%TEMP%\aaa_resp.txt"
+set "CODE_FILE=%TEMP%\aaa_code.txt"
+if exist "!BODY_FILE!" del "!BODY_FILE!" >nul 2>&1
+if exist "!CODE_FILE!" del "!CODE_FILE!" >nul 2>&1
 
 echo [4/4] 上传中 / Uploading...
 echo.
-
-set "BODY_FILE=%TEMP%\aaa_resp.txt"
-set "CODE_FILE=%TEMP%\aaa_code.txt"
 
 REM 注意：除文件字段外一律用 --form-string。
 REM 用 -F 会把值里的分号当参数分隔符，导致
@@ -285,7 +325,7 @@ REM 只传了前半截，与 policy 里的值对不上，服务器报 AccessDenied。
 REM NOTE: use --form-string for everything except the file field.
 REM -F treats the semicolon as a parameter separator, so
 REM   q-sign-time=1700000000;1924905600
-REM would only send the first half and the server returns AccessDenied.
+REM would only send the first half, and the server returns AccessDenied.
 REM 加 --progress-bar 而不是 -s：`-s` 是完全静默传输，这是启发式扫描
 REM 关注的特征之一。显示进度条既能让玩家看到在做什么，也让脚本行为
 REM 更透明。
@@ -300,7 +340,7 @@ curl.exe --progress-bar -X POST "!ENDPOINT!" ^
     --form-string "q-sign-time=%SIGNTIME%" ^
     --form-string "q-key-time=%SIGNTIME%" ^
     --form-string "q-signature=%SIGNATURE%" ^
-    -F "file=@!UPLOAD_FILE!" ^
+    -F "file=@!CUR_FILE!" ^
     -o "!BODY_FILE!" ^
     -w "%%{http_code}" > "!CODE_FILE!" 2>nul
 
@@ -311,44 +351,105 @@ if not exist "!CODE_FILE!" (
     echo   Windows 10 version 1803 and later includes curl.
     echo.
     echo   请手动把这个文件发给作者 / Please send this file to the author:
-    echo     !SAVE_FILE!
+    echo     !CUR_FILE!
     echo.
-    goto :end_fail
+    exit /b 1
 )
 
 set /p HTTPCODE=<"!CODE_FILE!"
 if "!HTTPCODE!"=="" set "HTTPCODE=0"
 
 echo.
-if "!HTTPCODE!"=="204" goto :upload_ok
-if "!HTTPCODE!"=="200" goto :upload_ok
-REM 凭据失效判断：403 + AccessDenied 说明签名被拒，多半是插件版本旧了。
-REM Credential check: 403 + AccessDenied means the signature was rejected,
-REM which almost always means the add-on is outdated.
-if "!HTTPCODE!"=="403" goto :cred_expired
+if "!HTTPCODE!"=="204" goto :upload_file_ok
+if "!HTTPCODE!"=="200" goto :upload_file_ok
+if "!HTTPCODE!"=="403" goto :upload_file_cred
 if exist "!BODY_FILE!" (
     findstr /C:"AccessDenied" "!BODY_FILE!" >nul 2>&1
-    if not errorlevel 1 goto :cred_expired
+    if not errorlevel 1 goto :upload_file_cred
 )
 
-goto :upload_fail
-
-:upload_ok
 echo ============================================
-echo   上传成功 / Upload succeeded
+echo   上传失败 / Upload failed  (HTTP !HTTPCODE!)
 echo ============================================
 echo.
-echo   你的数据会帮助所有玩家找到更多挖掘点。
-echo   Your data helps every player find more dig sites.
+echo   账号 / Account : !CUR_ACCT!
+echo   文件 / File    : !CUR_FILE!
 echo.
-echo   你可以关闭这个窗口了 / You can close this window now
+echo   可能原因 / Possible causes:
+echo     - 网络不稳定，请稍后重试
+echo       Network unstable, please try again later
+echo     - 上传内容超过 1MB
+echo       The upload exceeds 1 MB
+echo     - 防火墙拦截了连接
+echo       A firewall blocked the connection
+echo.
+if exist "!BODY_FILE!" (
+    echo   服务器返回 / Server response:
+    type "!BODY_FILE!"
+    echo.
+)
+echo   该账号的数据文件保留在 / The data file is kept at:
+echo     !CUR_FILE!
 echo.
 del "!BODY_FILE!" >nul 2>&1
 del "!CODE_FILE!" >nul 2>&1
+exit /b 1
+
+:upload_file_cred
+del "!BODY_FILE!" >nul 2>&1
+del "!CODE_FILE!" >nul 2>&1
+exit /b 2
+
+:upload_file_ok
+echo ============================================
+echo   上传成功 / Upload succeeded  (HTTP !HTTPCODE!)
+echo ============================================
+echo.
+echo   账号 / Account : !CUR_ACCT!
+echo   已上传 mapData 数据块：!CUR_REC! 条记录
+echo   Uploaded mapData block: !CUR_REC! points
+echo.
+del "!BODY_FILE!" >nul 2>&1
+del "!CODE_FILE!" >nul 2>&1
+exit /b 0
+
+REM ---------------------------------------------------------------------------
+REM   错误处理 / Error handling
+REM ---------------------------------------------------------------------------
+
+:mapdata_missing
+echo.
+echo [错误 / Error] 存档里没有找到 mapData 数据块
+echo   No mapData block was found in the save file.
+echo.
+rd /s /q "!UPLOAD_DIR!" >nul 2>&1
+goto :end_fail
+
+:mapdata_empty
+echo.
+echo   没有可上传的挖掘点数据（mapData 为空）。
+echo   No dig-site data to upload (mapData is empty).
+echo.
+echo   已取消上传 / Upload cancelled
+echo.
+rd /s /q "!UPLOAD_DIR!" >nul 2>&1
 pause
 endlocal
 exit /b 0
 
+:mapdata_incomplete
+echo.
+echo [错误 / Error] mapData 数据块不完整 / mapData block is incomplete
+echo.
+rd /s /q "!UPLOAD_DIR!" >nul 2>&1
+goto :end_fail
+
+:mapdata_extract_fail
+echo.
+echo [错误 / Error] 读取存档失败 / Failed to extract mapData
+echo.
+rd /s /q "!UPLOAD_DIR!" >nul 2>&1
+goto :end_fail
 
 REM ---------------------------------------------------------------------------
 REM   凭据失效 —— 插件版本太旧，需要更新
@@ -377,32 +478,7 @@ echo     HTTP !HTTPCODE!  AccessDenied
 echo   如果已是最新版仍失败，请把这段话发给作者。
 echo   If you are already on the latest version, send this to the author.
 echo.
-goto :end_fail
-
-:upload_fail
-echo ============================================
-echo   上传失败 / Upload failed  (HTTP !HTTPCODE!)
-echo ============================================
-echo.
-echo   可能原因 / Possible causes:
-echo     - 网络不稳定，请稍后重试
-echo       Network unstable, please try again later
-echo     - 存档文件超过 1MB
-echo       The save file exceeds 1 MB
-echo     - 防火墙拦截了连接
-echo       A firewall blocked the connection
-echo.
-if exist "!BODY_FILE!" (
-    echo   服务器返回 / Server response:
-    type "!BODY_FILE!"
-    echo.
-)
-echo   如果反复失败，请把这个文件直接发给作者
-echo   If it keeps failing, send this file to the author directly:
-echo     !SAVE_FILE!
-echo.
-del "!BODY_FILE!" >nul 2>&1
-del "!CODE_FILE!" >nul 2>&1
+rd /s /q "!UPLOAD_DIR!" >nul 2>&1
 goto :end_fail
 
 :end_fail

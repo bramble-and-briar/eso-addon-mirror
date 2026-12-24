@@ -27,8 +27,9 @@
 --                  the listener of "purchase booked": a trade of that guild read from the history, not yet booked,
 --                  of the item, units and price within MATCH_S, is this purchase and is marked booked; else a new
 --                  trade with no event id. Ends with Saved.Flush
---   Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair) -> true or false
---                  sets the Fair Price for one of the trade KEPT named
+--   Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair [, kind]) -> true or false
+--                  sets the Fair Price for one of the trade KEPT named: of two alike in one minute, of one of that kind
+--                  before any of another, and of one that has none yet
 --   Trades.Item(link) -> item, kind, named
 --                  the item of a trade of his, for capture: Items.Resolve's of the link, with the name and quality
 --                  the game gives for it (ItemInfo.Named) where no item of the link has a name yet, since a guild's
@@ -77,8 +78,11 @@ local BOUGHT, SOLD, LISTED = Journal.BOUGHT, Journal.SOLD, Journal.LISTED
 local floor, abs = math.floor, math.abs
 
 -- The records of the window [time - window, time + window] that `test` takes: the nearest in time (its day and
--- place) and how many.
-local function Seek(time, test, a, b, c, d, e, window)
+-- place) and how many. With a `kind`, one of that kind before any of another: two pieces of one gear name, alike in units and
+-- price, are two trades, and only where none of the kind is there may the link have been told otherwise.
+local OTHER_KIND = 1e9
+
+local function Seek(time, test, a, b, c, d, e, window, kind)
   window = window or MATCH_S
   local bestDay, bestAt, bestGap, n = nil, nil, nil, 0
   for day = Saved.Days(time - window), Saved.Days(time + window) do
@@ -86,6 +90,10 @@ local function Seek(time, test, a, b, c, d, e, window)
       local gap = test(i, time, a, b, c, d, e)
       if gap then
         n = n + 1
+        if kind then
+          local _, _, its, itsKind = Journal.Read(i)
+          gap = (its == b and itsKind == kind) and gap or gap + OTHER_KIND     -- (`b`: the item, in every test that is handed a kind)
+        end
         if not bestGap or gap < bestGap then
           bestDay, bestAt, bestGap = day, i, gap
         end
@@ -169,13 +177,17 @@ local function Written(sort, guildId, item, kind, units, price, time, eventId, l
   if not Journal.Add(sort, guildId, item, kind, units, price, time, eventId, 0, live) then
     return "refused"
   end
-  local minute = time - time % 60
+  -- (found again by all it says, the last of those alike: a day lists the records of one minute as they were written)
+  local minute, written = time - time % 60, nil
   for j = 1, Journal.Open(Saved.Days(time)) do
-    local _, _, _, _, _, _, t, id, _, l = Journal.Read(j)
-    if t == minute and id == eventId and l == live then
-      Tell(j, true)
-      break
+    local s, g, it, k, u, p, t, id, _, l = Journal.Read(j)
+    if t == minute and id == eventId and l == live and s == sort and g == guildId and it == item and k == kind and u == units
+        and p == price then
+      written = j
     end
+  end
+  if written then
+    Tell(written, true)
   end
   return "written"
 end
@@ -198,19 +210,31 @@ function Trades.FromHistory(sort, guildId, eventId, item, kind, units, price, ti
     return "again"
   end
   if sort == BOUGHT then
-    local day, i = Seek(time, Twin, guildId, item, units, price, true)
+    local day, i = Seek(time, Twin, guildId, item, units, price, true, nil, kind)
     if day then
       Take(day, i, eventId, true)
       return "matched"
     end
   elseif sort == SOLD then
-    local day, i = Seek(time, SaleTwin, guildId, item, units, price, true)
+    local day, i = Seek(time, SaleTwin, guildId, item, units, price, true, nil, kind)
     if day then
       Take(day, i, eventId, false)
       return "matched"
     end
   end
   return Written(sort, guildId, item, kind, units, price, time, eventId, false)
+end
+
+-- A sale of his, of any item, whose mail would bring that gold (`test(price)`), within `within` of the time, by the minute.
+local function Paid(i, time, test, within)
+  local s, _, _, _, _, p, t = Journal.Read(i)
+  local gap = s == SOLD and test(p) and abs(t - (time - time % 60))
+  return gap and gap <= (within or MATCH_S) and gap or nil
+end
+
+function Trades.SoldFor(time, test, within)
+  local _, _, n = Seek(time, Paid, test, within)
+  return n
 end
 
 function Trades.FromMail(guildId, item, kind, units, price, time, k)
@@ -229,7 +253,7 @@ function Trades.Booked(trader, item, kind, stack, price, time)
   if not guildId then
     return
   end
-  local day, i = Seek(time, Twin, guildId, item, stack, price, false)
+  local day, i = Seek(time, Twin, guildId, item, stack, price, false, nil, kind)
   if day then
     Journal.Open(day)
     local _, _, _, _, _, _, _, eventId = Journal.Read(i)
@@ -321,7 +345,7 @@ end
 
 local function Cancelled(guildId, item, kind, stack, price, ends)
   local now, put = Clock.Seconds(), ends - RunS()
-  local day, i = Seek(put, OpenListing, guildId, item, stack, price, nil, LIST_MATCH_S)
+  local day, i = Seek(put, OpenListing, guildId, item, stack, price, nil, LIST_MATCH_S, kind)
   if day then
     Journal.Open(day)
     local _, _, _, _, _, _, _, _, fair, live = Journal.Read(i)
@@ -338,18 +362,22 @@ local function ListsRead(guildId)
   end
 end
 
-function Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair)
-  local minute = time - time % 60
-  local day = Saved.Days(time)
-  for i = 1, Journal.Open(day) do
-    local s, g, it, _, u, p, t, id, _, live = Journal.Read(i)
+function Trades.SetFair(sort, guildId, item, units, price, time, eventId, fair, kind)
+  local minute, at, atLive, atGrade = time - time % 60, nil, nil, -1
+  for i = 1, Journal.Open(Saved.Days(time)) do
+    local s, g, it, k, u, p, t, id, has, live = Journal.Read(i)
     if s == sort and g == guildId and it == item and u == units and p == price and t == minute and id == eventId then
-      local done = Journal.Set(i, eventId, fair, live)
-      Saved.Flush()
-      return done
+      local grade = (k == kind and 2 or 0) + (has == 0 and 1 or 0)
+      if grade > atGrade then
+        at, atLive, atGrade = i, live, grade
+      end
     end
   end
-  return false
+  local done = at ~= nil and Journal.Set(at, eventId, fair, atLive)
+  if done then
+    Saved.Flush()
+  end
+  return done
 end
 
 -- The walk naming the journal's nameless items, then folding purchases kept twice: { first, day, last, i, seen,

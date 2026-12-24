@@ -1,14 +1,7 @@
--- Fury's Tank Toolset - one reader for buffs and debuffs (1.0.17)
--- The meter, the Battle Box, the tank page, the fight details and the crosshair warning all need
--- to know which effects are on you, on the boss and on your group. Before, each of them read the
--- game's lists on its own, several times a second, and cleaned every name again each time. Now
--- they all ask here:
---   a name is cleaned once and remembered;
---   your own effects are read again only when the game says one of them changed (and once a
---   second anyway, as a safety net);
---   a boss's or a group member's effects are read at most once every 200 ms, however many parts
---   ask; the enemy under the crosshair once per frame.
--- The lists handed out are never changed afterwards, so a part may keep one.
+-- Fury's Tank Toolset - one reader for buffs and debuffs. The meter, the Battle Box, the tank page,
+-- the fight details and the crosshair warning all need to know which effects are on you, on the boss
+-- and on your group. Before, each of them read the game's lists on its own, several times a second,
+-- and cleaned every name again each time.
 
 local TT = FurysTankTools
 
@@ -17,9 +10,7 @@ local PLAYER_KEEP = 1000       -- ms: your effects are read again at least this 
 local OTHER_KEEP = 200         -- ms: a boss or a group member
 local SAME_FORMAT = GetString(SI_ABILITY_NAME) == "<<1>>"
 
-------------------------------------------------------------------------------
 -- Names, cleaned once
-------------------------------------------------------------------------------
 local abilityNames = {}        -- as the game sends it -> as an ability name
 local plainNames = {}          -- as the game sends it -> plain ("<<1>>")
 
@@ -43,9 +34,7 @@ function TT.PlainName(raw)
     return name
 end
 
-------------------------------------------------------------------------------
 -- Effects on a unit
-------------------------------------------------------------------------------
 local cache = {}               -- unit tag -> { at, ability = { [name] = true }, plain = { ... } }
 local playerChanged = true
 local watching = false
@@ -66,8 +55,8 @@ local function Watch()
     TT.Feed(NAME, "reticle", OnReticle)
 end
 
--- 1.0.28: stops watching when a fight ends (or fight tracking is turned off). The next read
--- starts it again and reads fresh.
+-- Stops watching when a fight ends (or fight tracking is turned off). The next read starts it again
+-- and reads fresh.
 function TT.EffectsRest()
     if not watching then return end
     watching = false
@@ -120,10 +109,8 @@ function TT.EffectsPlain(unit)
     return entry.plain
 end
 
-------------------------------------------------------------------------------
 -- The enemy to read debuffs from: the first living boss, or else a hostile enemy under the
 -- crosshair. (Was written out twice, in Page.lua and FightDetails.lua.)
-------------------------------------------------------------------------------
 local BOSS_TAGS = {}
 for index = 1, MAX_BOSSES do BOSS_TAGS[index] = "boss" .. index end
 TT.BOSS_TAGS = BOSS_TAGS

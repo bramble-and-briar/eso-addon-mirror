@@ -185,22 +185,27 @@ local function Fits(sort, guildId, item, kind, units, price, minutes, eventId, t
   return false
 end
 
--- The guild's number, given where it has none.
+-- The guild's number, given where it has none: its place in what is saved. (Everything that may ask for memory comes before the
+-- one write into the saved texts, and after it nothing does: refused, the guild has no number yet, there or here.)
 local function Number(guildId)
   local number = numberOf[guildId]
   if number then
     return number
   end
-  number = #idOf + 1
-  idOf[number], numberOf[guildId] = guildId, number
   local guilds = world.journalGuilds
+  number = 1
+  for t = 1, #guilds do
+    number = number + #guilds[t] / ID_WIDTH
+  end
   local last = guilds[#guilds]
   local text = Digits.Text(buf, 1, Put(buf, 0, guildId, ID_WIDTH))
+  numberOf[guildId], idOf[number] = false, guildId
   if last and #last < IDS_TEXT * ID_WIDTH then
     guilds[#guilds] = last .. text
   else
     guilds[#guilds + 1] = text
   end
+  numberOf[guildId] = number
   return number
 end
 
@@ -246,7 +251,7 @@ local function MinuteAt(place)
 end
 
 -- The day open still stands as the cursor left it: nothing of the day written or taken out since, and the store's
--- cursor still on it (another day opened, a merge's swap, a new world each move it).
+-- cursor still on it (another day opened, a merge's steps, a new world each move it).
 local function StillOpen(day)
   return day == openDay and R.ckey == day and R.cn == count and Runs.Version(R, day) == openVersion
 end

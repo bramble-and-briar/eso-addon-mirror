@@ -265,12 +265,12 @@ local function uniqueBonus(desc)
  return false
 end
 local enSets={[738]='Blind',[770]="Perfected Xoryn's Masterpiece",[650]="Perfected Pillager's Profit"}
-local function equipment(out)
+local function equipment(out,collect)
  local sets,ordered={},{}
  local function item(slot,b)
   local link=GetItemLink(BAG_WORN,slot,LINK_STYLE_DEFAULT)
   if link=='' then return end
-  if b then glyph(out,link,b,slot==weapons[2] or slot==weapons[4]) end
+  if b and out then glyph(out,link,b,slot==weapons[2] or slot==weapons[4]) end
   local has,name,n,_,_,id,perfect=GetItemLinkSetInfo(link,true)
   if not has then return end
   local s=sets[id]
@@ -288,17 +288,22 @@ local function equipment(out)
   for i=1,s.n do
    local need,raw,perfected=GetItemLinkSetBonusInfo(s.link,true,i)
    if need<=max(s[1],s[2]) and (not perfected or s.perfect>=need) then
-    local where=need..L(' предм. - ',' pc - ')..(need<=min(s[1],s[2]) and L('обе панели','both bars') or barLabel..(s[1]>=need and 1 or 2))
-    local desc=clean(raw)
-    local found=named(out,5,s.name,where,desc)
-    -- Omit plain stat lines. Preserve unique procs without a named buff.
-    if not found and desc~='' and ((i==s.n and setLabels[s.id]) or uniqueBonus(desc)) then
-     append(out,5,'set'..s.id..'/'..i,(i==s.n and setLabels[s.id]) or L('Бонус комплекта','Set bonus'),s.name,where,desc)
+    if collect then
+     collect(clean(raw),i==s.n and clean(s.name) or nil)
+    else
+     local where=need..L(' предм. - ',' pc - ')..(need<=min(s[1],s[2]) and L('обе панели','both bars') or barLabel..(s[1]>=need and 1 or 2))
+     local desc=clean(raw)
+     local found=named(out,5,s.name,where,desc)
+     -- Omit plain stat lines. Preserve unique procs without a named buff.
+     if not found and desc~='' and ((i==s.n and setLabels[s.id]) or uniqueBonus(desc)) then
+      append(out,5,'set'..s.id..'/'..i,(i==s.n and setLabels[s.id]) or L('Бонус комплекта','Set bonus'),s.name,where,desc)
+     end
     end
    end
   end
  end
 end
+
 function Report.Scan(active)
  if #terms==0 then buildTerms() end
  local out={index={}}

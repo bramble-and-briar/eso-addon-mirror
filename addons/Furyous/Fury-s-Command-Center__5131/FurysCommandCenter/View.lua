@@ -575,10 +575,26 @@ end
 -- much again): the window, the Bridge, the inbox rows and the addon cards are made ahead of
 -- time, a step at a time, once you stand idle after login (LibFury.Prebuild). The window stays
 -- hidden; opening it lays the tab out with what is new then.
+-- 2026.12.23.01 (full review B1, B7): made ahead only when this character opened the window in
+-- the last 7 days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time). Two jobs
+-- with one key: noteOpen() notes the opening and builds the window only; the tabs fill in as
+-- before. Before the Bridge is laid out, every tile is counted once, one tile per step, so the
+-- first (heaviest) counts no longer share one frame.
 local INBOX_PREWARM = 30
+local noteOpen = LibFury.Prebuild({ function() if not win then Build() end end }, "FurysCommandCenter.view")
+local warmTile = 0
 local prebuild = {
-    function() if not win then Build() end end,
-    function() CC.LayoutBridge(win:GetWidth() - 2 * MARGIN, win:GetHeight() - TOP - 16) end,
+    function()
+        warmTile = warmTile + 1
+        local tile = CC.TileList()[warmTile]
+        if not tile then return end
+        CC.CountOf(tile)
+        return true
+    end,
+    function()
+        if not win then Build() end
+        CC.LayoutBridge(win:GetWidth() - 2 * MARGIN, win:GetHeight() - TOP - 16)
+    end,
 }
 for step = 1, INBOX_PREWARM / 10 do
     prebuild[#prebuild + 1] = function()
@@ -605,7 +621,7 @@ for _ = 1, 16 do
         end
     end
 end
-LibFury.Prebuild(prebuild)
+LibFury.Prebuild(prebuild, "FurysCommandCenter.view")
 
 -- Opens the view on a tab ("bridge", "addons" or "inbox"; default: the one last shown). "settings" opens
 -- the settings page in Settings > Addons.
@@ -614,6 +630,7 @@ function CC.OpenView(which)
         CC.OpenSettings()
         return
     end
+    noteOpen()
     if not win then Build() end
     if win:IsHidden() then
         CC.BridgeOpened()

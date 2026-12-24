@@ -933,7 +933,7 @@ local function MakeNameLink()
             text = QOL.SuggestBuildName(buildData:GetBuildIndex())
         end
         if text == "" then
-            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, GetString(SI_FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY))
+            PlaySound(SOUNDS.NEGATIVE_CLICK); QOL.Theme.Note(GetString(SI_FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY), "bad")
             return
         end
         PlaySound(SOUNDS.DEFAULT_CLICK)
@@ -954,7 +954,7 @@ local function HookScreen()
     -- Locked builds: the game's Save asks nothing and changes nothing (keyboard and gamepad).
     ZO_PreHook(ZO_ARMORY_MANAGER, "ShowBuildOperationConfirmationDialog", function(_, operationType, buildIndex)
         if operationType == ARMORY_BUILD_OPERATION_TYPE_SAVE and IsLocked(buildIndex) then
-            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, LockedText(buildIndex))
+            PlaySound(SOUNDS.NEGATIVE_CLICK); QOL.Theme.Note(LockedText(buildIndex), "bad")
             return true
         end
     end)

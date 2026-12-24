@@ -14,8 +14,6 @@ LibFury:New({
 -- 2026.12.19: the ESO theme for the controls made in XML. T.Window does the window backdrops; this gives
 -- the other XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
 local XML_LOOK = {
-    { "FurysArmoryBankTitle", LibFury.FONT_22_THICK, "TEXT" },
-    { "FurysArmoryBankDetail", LibFury.FONT_14, "SUB" },
     { "FurysArmoryChecklistTitle", LibFury.FONT_24_THICK, "TEXT" },
     { "FurysArmoryChecklistTarget", LibFury.FONT_16, "SUB" },
     { "FurysArmoryCopyTitle", LibFury.FONT_26_THICK, "TEXT" },
@@ -34,15 +32,6 @@ local XML_LOOK = {
     { "FurysArmoryWindowFooter", LibFury.FONT_15, "MUTED" },
 }
 local ROW_LOOK = {
-    FurysArmoryBankRow = {
-        { "Pick", nil, "SELECT", 1 },
-        { "Where", LibFury.FONT_14, "SUB" },
-        { "Name", LibFury.FONT_16, "TEXT" },
-    },
-    FurysArmoryBankGroup = {
-        { "Name", LibFury.FONT_15_THICK, "BLUE" },
-        { "Line", nil, "BLUE", 0.35 },
-    },
     FurysArmorySetRow = {
         { "Pick", nil, "SELECT", 1 },
         { "Name", LibFury.FONT_17, "TEXT" },

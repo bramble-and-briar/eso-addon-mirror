@@ -101,8 +101,8 @@ function KeybindOpen.Open()
     -- 要用 GetScene 拿到场景对象再问 IsShowing。
     local alreadyShown = false
     if type(sm.GetScene) == "function" then
-        local ok, scene = pcall(sm.GetScene, sm, "gameMenuInGame")
-        if ok and scene and type(scene.IsShowing) == "function" then
+        local scene = sm:GetScene("gameMenuInGame")
+        if scene and type(scene.IsShowing) == "function" then
             local showing = scene.IsShowing(scene)
             alreadyShown = showing == true
         end

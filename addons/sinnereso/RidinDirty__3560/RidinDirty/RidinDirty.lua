@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.22",
+	version = "2026.12.23",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -47,7 +47,7 @@ local TICK_REASON = nil
 local REASON_INFO = nil
 -- Special Bouncy Controls & Functions --
 local Travel, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDTradeableItems, CUS_WTD_SLT
-local BANK_BAGS, HOUSE_BAGS, DEPO_CACHE, TRAVEL_TAB, TP_WORDS, DPS_STATS, SKP_DLG_TAB, TRD_LNK_TAB, CRAFT_TAB = { BAG_BANK, BAG_SUBSCRIBER_BANK }, {}, {}, {}, {}, {}, {}, {}, {}
+local BANK_BAGS, HOUSE_BAGS, DEPO_CACHE, TRAVEL_TAB, DPS_STATS, SKP_DLG_TAB, TRD_LNK_TAB, CRAFT_TAB = { BAG_BANK, BAG_SUBSCRIBER_BANK }, {}, {}, {}, {}, {}, {}, {}, {}
 local AVP_DATA = { apGain = 0, telvDiff = 0, vetGain = 0 }
 --|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
 local LOOT_TABLE = {
@@ -577,6 +577,11 @@ local function TravelQueueOn()
 		if IsCollectibleUnlocked(9004) then DoCommand("/dayoflights") end
 	end
 end
+
+local function HasPrimaryHouse()
+    local houseId = GetHousingPrimaryHouse()
+    return houseId ~= nil and houseId > 0, houseId
+end
 --local isUnlocked = IsCollectibleUnlocked(collectibleId)
 local function GetHouseID(search)
     local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
@@ -586,7 +591,7 @@ local function GetHouseID(search)
         local houseName = string.lower(GetCollectibleName(collectibleId))
         if string.find(houseName, search, 1, true) ~= nil then
             local houseId = GetCollectibleReferenceId(collectibleId)
-            return houseId
+            return houseId ~= nil and houseId > 0, houseId
         end
     end
 	return false
@@ -596,9 +601,10 @@ function Travel()--> pre-declared local
 	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not travel from this location.")) return end
 	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and can not travel.")) return end
 	local isKeybind = (not TRAVEL_TAB.isPrimaryHome and not TRAVEL_TAB.isOtherHome and not TRAVEL_TAB.isPlayerHome and not TRAVEL_TAB.isZone)
+	local houseExists, houseID = GetHouseID(TRAVEL_TAB.word2)
 	local savedPlayer = RD.acctVars.savedPlayer
 	local travelOutside = RD.acctVars.travelOutside
-	if TRAVEL_TAB.isPrimaryHome then
+	if TRAVEL_TAB.isPrimaryHome and HasPrimaryHouse() then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
 				TravelQueueOff(nil, nil, true)
@@ -613,7 +619,10 @@ function Travel()--> pre-declared local
 			RequestJumpToHouse(GetHousingPrimaryHouse(), travelOutside)
 			return
 		end
-	elseif TRAVEL_TAB.isOtherHome then
+	elseif (TRAVEL_TAB.isOtherHome or TRAVEL_TAB.isPlayerHome) and not houseExists then
+		ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("No house found matching: " .. TRAVEL_TAB.word2 .. "."))
+		return
+	elseif TRAVEL_TAB.isOtherHome and houseExists then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
 				TravelQueueOff(nil, nil, true)
@@ -623,19 +632,19 @@ function Travel()--> pre-declared local
 				return
 			end
 		else
-			if IsCollectibleUnlocked(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2))) then
+			if IsCollectibleUnlocked(GetCollectibleIdForHouse(houseID)) then
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to your " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2))))
-				RequestJumpToHouse(GetHouseID(TRAVEL_TAB.word2), travelOutside)
+				df(RD_LOGO .. "Traveling to your " .. GetCollectibleName(GetCollectibleIdForHouse(houseID)))
+				RequestJumpToHouse(houseID, travelOutside)
 				return
 			else
 				if IsMounted() then CallSecureProtected("ToggleMount") end
-				df(RD_LOGO .. "Traveling to preview " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2))))
-				RequestJumpToHouse(GetHouseID(TRAVEL_TAB.word2), travelOutside)
+				df(RD_LOGO .. "Traveling to preview " .. GetCollectibleName(GetCollectibleIdForHouse(houseID)))
+				RequestJumpToHouse(houseID, travelOutside)
 				return
 			end
 		end
-	elseif TRAVEL_TAB.isPlayerHome then
+	elseif TRAVEL_TAB.isPlayerHome and houseExists then
 		if IsUnitInCombat("player") then
 			if HourGlass:GetAlpha() == 1 then
 				TravelQueueOff(nil, nil, true)
@@ -646,8 +655,8 @@ function Travel()--> pre-declared local
 			end
 		else
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			df(RD_LOGO .. "Traveling to " .. (TRAVEL_TAB.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(GetHouseID(TRAVEL_TAB.word2)))))
-			JumpToSpecificHouse(TRAVEL_TAB.word1, GetHouseID(TRAVEL_TAB.word2))
+			df(RD_LOGO .. "Traveling to " .. (TRAVEL_TAB.word1 .. "'s " .. GetCollectibleName(GetCollectibleIdForHouse(houseID))))
+			JumpToSpecificHouse(TRAVEL_TAB.word1, houseID)
 			return
 		end
 	elseif TRAVEL_TAB.isZone or isKeybind then
@@ -2207,6 +2216,8 @@ local function CombatState(eventCode, inCombat)
 		end
 	elseif inCombat == false or (inCombat == nil and IsUnitDead("player")) then
 		if not InPvpZone() then
+			EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED)
+			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_CombatReticle")
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeter")
 			if not IsUnitDead("player") and (DPS_STATS.damageDone or 0) > 0 then
 				DPSMeter.label:SetText(zo_strformat("DPS: " .. ZO_LocalizeDecimalNumber(zo_roundToNearest(DPS_STATS.damageDone / ((DPS_STATS.endTime or DPS_STATS.startTime + 1000) - DPS_STATS.startTime), 0.1)) .. "K"))
@@ -2215,8 +2226,6 @@ local function CombatState(eventCode, inCombat)
 			else
 				DPSMeter.label:SetText("")
 			end
-			EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED)
-			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_CombatReticle")
 			ZO_ClearTable(DPS_STATS)
 		end
 		TauntCounter:SetAlpha(0)
@@ -3263,25 +3272,20 @@ local function InitializeSlashCommands()
 	end
 	if not Teleport and not EasyTravel then-- Compatibility
 		SLASH_COMMANDS["/tp"] = function (options)
-			ZO_ClearTable(TP_WORDS)
 			ZO_ClearTable(TRAVEL_TAB)
-			for word in string.gmatch(options, "%S+") do
-				table.insert(TP_WORDS, word)
-				if #TP_WORDS == 2 then break end
-			end
-			if not TP_WORDS[1] then TravelInstructions() return end
-			local isPrimaryHome = (string.lower(TP_WORDS[1]) == "home" and TP_WORDS[2] == nil)
-			local isOtherHome = (string.lower(TP_WORDS[1]) == "home" and TP_WORDS[2] ~= nil)
-			local isPlayerHome = (string.find(TP_WORDS[1], "@", 1, true) and TP_WORDS[2] ~= nil)
-			local isZone = (string.lower(TP_WORDS[1]) ~= "home" and TP_WORDS[2] == nil)
-			TRAVEL_TAB = {
-				word1 = TP_WORDS[1],
-				word2 = TP_WORDS[2],
-				isPrimaryHome = (string.lower(TP_WORDS[1]) == "home" and TP_WORDS[2] == nil),
-				isOtherHome = (string.lower(TP_WORDS[1]) == "home" and TP_WORDS[2] ~= nil),
-				isPlayerHome = (string.find(TP_WORDS[1], "@", 1, true) and TP_WORDS[2] ~= nil),
-				isZone = (string.lower(TP_WORDS[1]) ~= "home" and TP_WORDS[2] == nil),
-			}
+			-- for word in string.gmatch(options, "%S+") do
+				-- table.insert(TP_WORDS, word)
+				-- if #TP_WORDS == 2 then break end
+			-- end
+			local option1, option2 = string.match(options, "^%s*(%S+)%s*(%S*)")
+			if option2 == "" then option2 = nil end
+			if not option1 then TravelInstructions() return end
+			TRAVEL_TAB.word1 = option1
+			TRAVEL_TAB.word2 = option2
+			TRAVEL_TAB.isPrimaryHome = (string.lower(option1) == "home" and option2 == nil)
+			TRAVEL_TAB.isOtherHome = (string.lower(option1) == "home" and option2 ~= nil)
+			TRAVEL_TAB.isPlayerHome = (string.find(option1, "@", 1, true) and option2 ~= nil)
+			TRAVEL_TAB.isZone = (string.lower(option1) ~= "home" and option2 == nil)
 			local isInvalid = (not TRAVEL_TAB.isPrimaryHome and not TRAVEL_TAB.isOtherHome and not TRAVEL_TAB.isPlayerHome and not TRAVEL_TAB.isZone)
 			if isInvalid then
 				TravelInstructions()

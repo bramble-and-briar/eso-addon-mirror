@@ -5,6 +5,10 @@
 -- no table made: each goes before the first scanned row it comes before by the sort's value (after those of an
 -- equal value). His figures are what the rule makes of any listing at his price (Figures.Judge: what a buyer would
 -- make of it), so by Profit and % his stand among the others; his prices nothing: the scans keep none of his.
+-- The item is priced by the reading, over as many frames as it takes (an item of thousands of facts: a fifth of a
+-- second), and what the page shows of it beside the scans' rows is taken in the step that has it whole (Took): the
+-- listing the Market's row stands for, his listings' figures, the guilds' average. So no cell, card or order prices the
+-- item again, and all of a page is of one making.
 --
 -- Columns: the item's icon, Item (the name in its quality's colour, the Buy List's star where the listing is on
 -- it), Age (since it was put up: its end
@@ -29,6 +33,10 @@
 -- listings read", "own listing posted", "own listing sold", "read ended": a read of a trader hands his listings it
 -- shows to his list).
 --
+-- MEMORY. The page read again reads into a second holder while the rows on show stand on the first. The one not on show is let
+-- go once SPARE_MS pass with no further re-reading (a scan makes one every few seconds, and would make its arrays anew each
+-- time), and both once the page is left (ui/Left).
+--
 -- Given `guild` as well (opened from a guild's page, Nav): the rows are the listings at that guild's trader and his
 -- own in that guild, for that visit; the reading and every figure are the same, the narrowing is in the hand-over.
 -- All Guilds (the action `allGuilds`) opens the page of the item with no guild. One "ui:" line such an opening.
@@ -40,6 +48,7 @@
 --   ItemListings.VIEW   "itemListings"
 local GM = GuildMarket
 local Clock = GM.Clock
+local Events = GM.Events
 local Text = GM.Text
 local Signal = GM.Signal
 local Items = GM.Items
@@ -51,6 +60,7 @@ local BuyList = GM.BuyList
 local Evidence = GM.Evidence
 local Readings = GM.Readings
 local ItemReadings = GM.ItemReadings
+local Rows = GM.Rows
 local Views = GM.Views
 local Shell = GM.Shell
 local ItemWords = GM.ItemWords
@@ -81,12 +91,18 @@ local SORTS = { price = { "each", true }, age = { "ends", false }, profit = { "m
   seen = { "seen", true }, guild = { "guildOrder", true } }
 
 local R = nil                   -- the holder of the reading on show
+local CALLERS = { ItemListings.VIEW, ItemListings.VIEW .. ", asked again" }
 -- The item on show, the reading's sort and its way, and the listing the Market's row of the item stands for
 -- (Figures.Of's rep: its trader, kind, stack, price, end and seller; trader 0 where none stands), and 1 where the Market frames
 -- that row in gold (Figures.Of's frame).
 local shown = { item = 0, by = "each", down = false, repTrader = 0, repKind = 0, repStack = 0, repTotal = 0,
-  repEnds = 0, repSeller = 0, framed = 0, guild = nil, trader = nil, told = nil,       -- guild, trader: those given; nil for every guild's
+  repEnds = 0, repSeller = 0, framed = 0, seen = 0, seenEach = 0,    -- (seen: the guilds' sales in the days counted, and
+  guild = nil, trader = nil, told = nil,       -- their price for one). guild, trader: those given; nil for every guild's
   filters = nil, shown = 0, of = 0 }    -- the filters' values asked; how many rows the filters show, of how many
+
+-- His listings of the item on show under the rule, by their numbers (Own.Next), as the reading's making had them: the
+-- terms judged (kind, stack, price) and what the rule said.
+local judged = { kind = {}, stack = {}, total = {}, margin = {}, percent = {}, deal = {}, price = {} }
 
 -- Whether a row is one of the holder's: what every function of the view asks first, since the table may hold
 -- other rows as it asks (the rows of the place before, sorted as the page opens, before this view's reading).
@@ -107,8 +123,24 @@ local function His(row)
   return guildId, kind, stack, price, ends
 end
 
+-- His listing `mine` of these terms judged, on the figures of the item last made.
+local function Judge(mine, kind, stack, total)
+  judged.kind[mine], judged.stack[mine], judged.total[mine] = kind, stack, total
+  judged.margin[mine], judged.percent[mine], judged.deal[mine], judged.price[mine] = Figures.Judge(kind, stack, total)
+end
+
+-- A figure of his listing under the rule. One the making did not meet in these terms (his list moved since, and the page
+-- is about to be read again) is judged now.
+local function Verdict(mine, key, kind, stack, total)
+  if judged.kind[mine] ~= kind or judged.stack[mine] ~= stack or judged.total[mine] ~= total then
+    Figures.Of(shown.item, Clock.Seconds())
+    Judge(mine, kind, stack, total)
+  end
+  return judged[key][mine]
+end
+
 -- A row's value of one of the holder's columns. His own has no level; its margin, percent, deal and Fair Price
--- are the rule's for any listing at its price (Figures.Judge, on the item's figures as they stand); it has the
+-- are the rule's for any listing at its price (Figures.Judge, on the item's figures as the reading made them); it has the
 -- trader of its guild (0: not known) and is seen when his list there was last read.
 local function Value(row, key)
   if Has(row) then
@@ -118,9 +150,7 @@ local function Value(row, key)
   if not guildId then
     return nil
   elseif key == "margin" or key == "percent" or key == "deal" or key == "price" then
-    Figures.Of(shown.item, Clock.Seconds())
-    local margin, percent, deal, fair = Figures.Judge(kind, stack, price)
-    return key == "margin" and margin or key == "percent" and percent or key == "deal" and deal or fair
+    return Verdict(-row, key, kind, stack, price)
   elseif key == "kind" then return kind
   elseif key == "stack" then return stack
   elseif key == "total" then return price
@@ -232,9 +262,9 @@ local function Words(row, place, add)
       .. (Relevance.Followed(followups) and "" or ", never followed up"))
   end
   add("Listed " .. Text.Ago(now - ends + LISTING_S))
-  local F = Figures.Of(shown.item, now)
-  if F.seen > 0 and F.seenEach > 0 then
-    add("Guild avg: " .. Text.Gold(F.seenEach) .. " (" .. Text.Count(F.seen) .. (F.seen == 1 and " sale)" or " sales)"))
+  if shown.seen > 0 and shown.seenEach > 0 then
+    add("Guild avg: " .. Text.Gold(shown.seenEach) .. " (" .. Text.Count(shown.seen)
+      .. (shown.seen == 1 and " sale)" or " sales)"))
   end
   Where.Add(add, "item listings", ItemWords.Guild(trader), Stands.Place(mine or Guild(row), now))
 end
@@ -355,19 +385,25 @@ local function Hand(holder, rows, ask, first)
   rows:Final()
 end
 
-local function Read(ask, rows)
-  local item = ask.given and ask.given.item
-  if not item then
-    rows:Final()
-    return nil
-  end
-  shown.item, shown.filters = item, ask.filters
-  shown.guild = ask.given.guild
-  shown.trader = shown.guild and Traders.Number(shown.guild) or nil
-  ItemAccount.Open(item)
-  local F = Figures.Of(item, Clock.Seconds())
+-- What the page shows of the item beside the scans' rows, taken as the reading has it made.
+local function Took(F)
   shown.repTrader, shown.repKind, shown.repStack, shown.repTotal = F.repTrader, F.repKind, F.repStack, F.repTotal
   shown.repEnds, shown.repSeller, shown.framed = F.repEnds, F.repSeller, F.frame
+  shown.seen, shown.seenEach = F.seen, F.seenEach
+  for old in pairs(judged.kind) do
+    judged.kind[old] = nil
+  end
+  local mine = Own.Next(shown.item, 0)
+  while mine do
+    local _, _, kind, stack, price = Own.Mine(mine)
+    Judge(mine, kind, stack, price)
+    mine = Own.Next(shown.item, mine)
+  end
+end
+
+-- The order asked for, of an item with a Fair Price or with none: the reading's sort, its way, and whether the listing
+-- the Market's row stands for leads.
+local function Order(ask, isPriced)
   local by = SORTS[ask.sort] or SORTS.profit
   local down = ask.order == "down"
   if not by[2] then
@@ -377,17 +413,111 @@ local function Read(ask, rows)
   -- leaves more): that listing comes first, the rest by their profit. With no Fair Price there is no profit, and
   -- the Market's pick is the cheapest: the cheapest for one first.
   local first = by == SORTS.profit and down
-  if first and F.price <= 0 then
+  if first and not isPriced then
     by, down, first = SORTS.price, false, false
   end
-  shown.by, shown.down = by[1], down
-  R = ItemReadings.Listings(ItemListings.VIEW, item, { sort = by[1], down = down }, function(holder)
+  return by[1], down, first
+end
+
+local side = 1                  -- which of the two holders the rows on show were read into
+local SPARE_MS = 20000
+local spare, spareOff = Events.Timer("an item's Listings: the rows before", function()
+  ItemReadings.Let(CALLERS[3 - side])
+end)
+
+-- What a listing on show is numbered in the holder just read: the one of its very terms, of a batch the one of its rank;
+-- nothing where it stands no more.
+local TERMS = { "kind", "trader", "stack", "total", "ends", "seller" }
+-- By holder, his own listings of the item as its rows were handed over: by its number (a place in a list of his, which
+-- another listing takes as one before it goes), its guild and terms.
+local hisTerms = { {}, {} }
+
+local function KeepHis(at)
+  local terms = {}
+  local mine = Own.Next(shown.item, 0)
+  while mine do
+    terms[mine] = table.concat({ Own.Mine(mine) }, " ")
+    mine = Own.Next(shown.item, mine)
+  end
+  hisTerms[at] = terms
+end
+
+-- The number the listing of his that was `was` in the holder before has now, of several alike the one of its rank.
+local function SameHis(terms, was)
+  local rank, found = 0, nil
+  for mine, words in pairs(terms) do
+    rank = rank + ((mine <= was and words == terms[was]) and 1 or 0)
+  end
+  local mine = Own.Next(shown.item, 0)
+  while mine and rank > 0 do
+    if table.concat({ Own.Mine(mine) }, " ") == terms[was] then
+      rank, found = rank - 1, mine
+    end
+    mine = Own.Next(shown.item, mine)
+  end
+  return found
+end
+
+local function Same(from, into, terms)
+  return function(row)
+    if row < 1 then
+      local mine = SameHis(terms, -row)
+      return mine and -mine or nil
+    end
+    return Rows.Like(from, row, into, into.slots, TERMS)
+  end
+end
+
+local function Read(ask, rows)
+  local item = ask.given and ask.given.item
+  if not item then
+    rows:Final()
+    return nil
+  end
+  if item ~= shown.item then
+    shown.repTrader, shown.framed, shown.seen = 0, 0, 0      -- (none of the item before is this one's)
+  end
+  shown.item, shown.filters = item, ask.filters
+  shown.guild = ask.given.guild
+  shown.trader = shown.guild and Traders.Number(shown.guild) or nil
+  ItemAccount.Open(item)
+  local first
+  local function Made(F)
+    Took(F)
+    shown.by, shown.down, first = Order(ask, F.price > 0)
+    return shown.by, shown.down
+  end
+  -- (the page asked again: its rows stand, read from their own holder, until the new ones land out of the other)
+  spareOff()
+  local stands = ask.kept and R ~= nil and R or nil
+  local into = stands and 3 - side or side
+  local caller = CALLERS[into]
+  Readings.Cancel(CALLERS[3 - into])
+  local read = ItemReadings.Listings(caller, item, { made = Made }, function(holder)
     if not holder.pending and rows:Live() then
+      R, side = holder, into
+      if stands then
+        rows:Same(Same(stands, holder, hisTerms[3 - into]))
+        stands = nil                 -- (this function stays with the holder now on show, and would keep the other)
+      end
+      spare(SPARE_MS)                -- (also after a sort, which called off the wait begun by the re-reading before it)
+      KeepHis(into)
       Hand(holder, rows, ask, first)
     end
   end)
+  if not stands then
+    R = read
+  end
   return function()
-    Readings.Cancel(ItemListings.VIEW)
+    Readings.Cancel(caller)
+  end
+end
+
+local function Left()
+  spareOff()
+  ItemReadings.Let(CALLERS[3 - side])
+  if ItemReadings.Let(CALLERS[side]) then
+    R = nil
   end
 end
 
@@ -461,6 +591,7 @@ Views.Declare({
   beside = function(row) return Get(row, "link"), Get(row, "stack") end,
   words = Words,
   get = Get,
+  left = Left,
 })
 
 -- The item on show changed under the page: its rows are read again.

@@ -108,7 +108,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Fluffiels' Panic Beams](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Fluffiels/Fluffiels-Panic-Beams__4579) | Fluffiels | PC / Mac | 1.09 |
 | [FlysTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/FlysTimer__4661) | tim99 | PC / Mac | 1.0 |
 | [FOB - Companion Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FlatBadger/FOB---Companion-Helper__3282) | FlatBadger | PC / Mac | 3.2.2 |
-| [FocusAbilities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Leahcim70/FocusAbilities__5256) | Leahcim70 | PC / Mac | 1.0.2 |
+| [FocusAbilities](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Leahcim70/FocusAbilities__5256) | Leahcim70 | PC / Mac | 1.1.1 |
 | [FollowItem](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IRo/FollowItem__1860) | IRo | PC / Mac | 2.2 |
 | [FollowMe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/FollowMe__4255) | Soul_Hagans | PC / Mac | 2.1.0 |
 | [Font Accessibility - Font Changer based on Pawksicles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lucifer1309/Font-Accessibility---Font-Changer-based-on-Pawksicles__4012) | Lucifer1309 | PC / Mac | 1.7.0 |
@@ -155,14 +155,14 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Furniture Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/Furniture-Tracker__655e721d-2e85-48fd-83f9-bcbb1e9c7392) | killerkev77 | Console | — |
 | [FurnitureShoppingList (patched)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/FurnitureShoppingList-patched__1865) | manavortex | PC / Mac | 2.0.0 |
 | [Fury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DustyWarehouse/Fury__2422) | DustyWarehouse | PC / Mac | 1.11 |
-| [Fury's Account Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Account-Sync__5106) | Furyous | PC / Mac | 2026.12.22.05 |
+| [Fury's Account Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Account-Sync__5106) | Furyous | PC / Mac | 2026.12.23.02 |
 | [Fury's Addons Menu (Retired)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Addons-Menu-Retired__5126) | Furyous | PC / Mac | 1.4.0 |
-| [Fury's Armory Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Armory-Toolset__5236) | Furyous | PC / Mac | 2026.12.22.02 |
+| [Fury's Armory Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Armory-Toolset__5236) | Furyous | PC / Mac | 2026.12.23.05 |
 | [Fury's Character Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Character-Toolset__5078) | Furyous | PC / Mac | 2026.12.22.01 |
-| [Fury's Command Center](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Command-Center__5131) | Furyous | PC / Mac | 2026.12.21.12 |
-| [Fury's DPS Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-DPS-Toolset__5271) | Furyous | PC / Mac | 2026.12.22.01 |
-| [Fury's Guild Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Guild-Toolset__5063) | Furyous | PC / Mac | 2026.12.22.10 |
-| [Fury's Healer Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Healer-Toolset__5265) | Furyous | PC / Mac | 2026.12.22.03 |
-| [Fury's Inventory Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Inventory-Toolset__5099) | Furyous | PC / Mac | 2026.12.22.02 |
-| [Fury's Quality of Life](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Quality-of-Life__5115) | Furyous | PC / Mac | 2026.12.22.05 |
-| [Fury's Tank Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Tank-Toolset__5134) | Furyous | PC / Mac | 2026.12.22.02 |
+| [Fury's Command Center](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Command-Center__5131) | Furyous | PC / Mac | 2026.12.23.03 |
+| [Fury's DPS Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-DPS-Toolset__5271) | Furyous | PC / Mac | 2026.12.23.04 |
+| [Fury's Guild Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Guild-Toolset__5063) | Furyous | PC / Mac | 2026.12.23.09 |
+| [Fury's Healer Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Healer-Toolset__5265) | Furyous | PC / Mac | 2026.12.23.05 |
+| [Fury's Inventory Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Inventory-Toolset__5099) | Furyous | PC / Mac | 2026.12.23.02 |
+| [Fury's Quality of Life](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Quality-of-Life__5115) | Furyous | PC / Mac | 2026.12.23.11 |
+| [Fury's Tank Toolset](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/Fury-s-Tank-Toolset__5134) | Furyous | PC / Mac | 2026.12.24.02 |

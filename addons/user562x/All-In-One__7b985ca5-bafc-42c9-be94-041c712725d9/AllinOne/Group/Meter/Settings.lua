@@ -59,7 +59,7 @@ function MT:GetOptions()
                 {
                     type    = "toggle",
                     name    = "Preview",
-                    tooltip = ME:PreviewTip("the meter with sample numbers"),
+                    tooltip = ME:PreviewTip("sample DPS and HPS"),
                     getFunc = function() return MT.preview end,
                     setFunc = function(val) MT:SetPreview(val) end,
                 },
@@ -71,6 +71,29 @@ function MT:GetOptions()
                     func       = function() MT:StartMove() end,
                 },
                 { type = "header", name = "When It Shows" },
+                {
+                    type     = "dropdown",
+                    name     = "Where It Shows",
+                    choices  = self.whereChoices,
+                    default  = Shared.SCOPED.meterWhere,
+                    tooltip  = "Where you see DPS and HPS:\n" .. ME:Bullets({
+                                "Meter: on its own",
+                                "Group Frames: integrated into your Group Frames",
+                            }) .. "\n\nIn your " .. ME:TipName("Group Frames") .. ", after each member's ults:\n" .. ME:Bullets({
+                                "DDs and tanks: DPS, then total damage",
+                                "|c7FE07FHealers|r: HPS, then total healing",
+                            }) .. "\n\nLooks cleanest with everyone in 1 column. Set " .. ME:TipName("Columns") .. " to 1 Column in Group Frames, under " .. ME:TipName("Layout") .. "."
+                            .. "\n\nWith 2 columns, the left column's numbers go before the name, so your columns stay together. Your frames stop a little before the edge of the screen to leave room for the numbers."
+                            .. "\n\nIf your Group Frames aren't on screen, like when you're solo, the meter shows instead.\n\n"
+                            .. ME:TipWarn("You only see numbers for group members who also have Group Sharing and their meter on.")
+                            .. "\n\n" .. ME:DefaultTip("Meter"),
+                    disabled = IsOff,
+                    getFunc  = function() return Shared.SV().meterWhere end,
+                    setFunc  = function(val)
+                        Shared.SV().meterWhere = val
+                        MT:Refresh()
+                    end,
+                },
                 {
                     type     = "toggle",
                     name     = "Hide in PvP",

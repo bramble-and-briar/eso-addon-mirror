@@ -4,45 +4,52 @@
 --                               the next piece of upkeep, or pieces until Clock.Ms() reaches the deadline; `now`
 --                               is the calendar time retention compares with. The tree is written out as it
 --                               returns. Finished: nothing is left to do now. In order:
---                                 1. a merge under way goes on, a block a piece
+--                                 1. a merge under way goes on, a block a piece; a stretch of blocks at a time takes
+--                                    its place in the saved tree (data/RunsMerge)
 --                                 2. the store whose recent part holds the most adds and removals, once it
 --                                    holds MERGE_AT (Merges: `least`), begins its merge; of a store that
---                                    retention names, that merge is its sweep (every block written anew, shedding
---                                    what is past its window)
+--                                    retention names, that merge is its sweep (every record looked at, those past
+--                                    their window shed)
 --                                 3. once a day: the sweep of each store last swept three days ago or more
+--   (`may`, the last argument of Step and Merges: asked before a merge begins; where it says no, the work left waits)
 --   Upkeep.Merges(now, deadlineMs [, least]) -> finished
 --                               the same, for pieces 1 and 2 alone: the merges, with none of the day's work; a
 --                               store begins its merge once it holds `least` (default MERGE_AT)
 --   Upkeep.Due(now)             whether a step has anything to do
+--   Upkeep.Overdue(now)         whether the day's work was last done OVERDUE_DAYS ago or more (false of a tree it was
+--                               never done for)
 --   Upkeep.Finish(now)          every piece to its end, at once (a test, an instrument)
 --   Upkeep.Cost(now [, least]) -> bytes, name, waiting
---                               the most the merges a step may make take (RunsMerge.Cost): the largest store's
---                               merge of those due, holding `least` or more (with `now`: or whose sweep the day's
---                               work then makes), its name and how many records wait in it. They run one after
---                               another, each in the room the one before let go
+--                               the text the largest of the merges a step may make makes in all (RunsMerge.Cost): of
+--                               the stores due, holding `least` or more (with `now`: or whose sweep the day's work then
+--                               makes), its name and how many records wait in it
 --   Upkeep.Drop()               the merge upkeep began, let go where the job stepping it ended short of its end:
---                               the saved tree is as it was, and a later step begins it anew. A merge someone else
---                               began (a forget's, even one begun on a store whose merge upkeep began and the forget
---                               stepped to its end) is theirs to end, with its retention
+--                               what it folded stays folded, the rest waits, and a later step begins again with that.
+--                               A merge someone else began is theirs to end
 --   Upkeep.MERGE_AT             8,000
 --   Upkeep.MERGE_CAP            24,000: what a store holds before its merge begins past a UI load's start
 --                               (capture/Upkeep says when that is)
 --
--- What each store keeps is what the rule's windows read, and no more:
---   listings   until an hour past the listing's end. The trader is told how many were shed (Traders.AddShed), so
+-- What each store keeps is what the rule's windows read, and no more. A store brings its own retention (Saved.Store); the
+-- listings' is here:
+--   listings   until an hour past the listing's end. The trader is told how many were shed (Traders.AddShed) in the very
+--              step that takes them out of the saved tree, so its count is what stands whenever the tree is saved, and
 --              its next whole read counts them as there before and lapsed. A trader not read for 30 days (the longest a listing runs) is
---              dropped at a sweep: its listings, its counts and lists, its sellers' places. Never one a read holds
+--              dropped at a sweep: its counts and lists, its sellers' places; its listings have run out by then, and one the
+--              sweep keeps a listing of was read since (a scan the UI went from in the middle has ended no read, so its
+--              read time is the one before): it stays. Never one a read holds
 --              (Reads.Holds: open, or kept for its take-up), whenever that read began: it is not marked as the
---              sweep begins, and one marked whose read began since is not dropped as the sweep ends; what the
---              sweep shed of it is counted as any merge's shed, and the next sweep looks at it again
+--              sweep begins, and one marked is not dropped as the sweep ends where a read of it is open or kept then,
+--              or ended since; the next sweep looks at it again
 --   sales      every sale single, its time to the minute, until it is past 28 days and shed (the rule reads
 --              sales back 28 days; the history reader asks the game for 28 days back). The day sums an earlier
 --              build made of sales past 7 days are shed at the same age, so none is left 28 days after the last
---   goings     30 days: the window in which a going can count as a sale
+--   goings     30 days, whatever form each is in: the window in which a going can count as a sale
 --   kinds, forms, names, settled, sellers: merged, nothing shed (an item, once numbered, keeps its number)
 --
 -- A sweep's cost follows the store's size, and so does a merge's once a few thousand changes wait: they fall in most
--- blocks (MERGE_AT below). So the merge of a store that sheds is its sweep, and the day's work sweeps only a store no
+-- blocks (MERGE_AT below). A sweep cut short (a UI load) has shed what it reached, and is not noted as the store's: it
+-- is due as before. So the merge of a store that sheds is its sweep, and the day's work sweeps only a store no
 -- merge has swept for three days; until its sweep a reader passes over a listing past its end.
 --
 -- A shed moves figures and marks nothing: it touches no item (Saved.Touch), so no kept number is made anew for it. A
@@ -52,8 +59,8 @@
 -- row or a tooltip is made from the facts as they stand. To mark them here would make anew every item a record was
 -- shed of.
 --
--- What is saved, at world.upkeep: `day` (the last day whose work was done), `stage` (0: no day's work under way; else
--- the store it has reached), `sweptOn` (by store's name, the day of its last sweep), `swept` (the last day an earlier
+-- What is saved, at world.upkeep: `day` (the last day whose work was done), `stage` (0: no day's work under way; 1:
+-- one is. Builds before kept the store's place there, which another build's list of stores does not share), `sweptOn` (by store's name, the day of its last sweep), `swept` (the last day an earlier
 -- build swept every store: what a store with no day of its own is taken to have). An earlier build's `item` and
 -- `sweep` are left as they lie and read by nothing.
 local GM = GuildMarket
@@ -62,9 +69,8 @@ local Runs = GM.Runs
 local RunsMerge = GM.RunsMerge
 local Saved = GM.Saved
 local Listings = GM.Listings
-local Sales = GM.Sales
-local Goings = GM.Goings
 local Sellers = GM.Sellers
+local Ledger = GM.Ledger
 local Traders = GM.Traders
 local Reads = GM.Reads
 local TraderTable = GM.TraderTable
@@ -90,33 +96,42 @@ Upkeep.MERGE_CAP = 24000
 
 local MERGE_AT = Upkeep.MERGE_AT
 local SWEEP_DAYS = 3
+local OVERDUE_DAYS = 7
 local TRADER_DAYS = 30
--- The stores retention sheds from (Retain): a merge of one is its sweep.
-local SHEDS = { listings = true, sales = true, sums = true, goings = true, goingsBefore = true }
+local LISTINGS = "listings"    -- the store whose retention is upkeep's own, since it drops traders with it
 
 local state = nil             -- world.upkeep
 local merging = nil           -- the store whose merge is under way: an entry of Saved.Stores()
 local sweeping = nil          -- the day that merge began on, where it is a sweep: noted once it ends
 local gone = {}               -- the traders the listings' sweep under way drops
+local unread = 0              -- the time none of them was read since, as the sweep began
 
--- The listings' merge has ended: the traders are told what it shed, and those dropped are emptied.
-local function ListingsSwapped()
-  for trader in pairs(gone) do
-    if Reads.Holds(trader) then
-      gone[trader] = nil
-    end
+-- Whether the trader was read last before `unread`: no scan of it, and no search of one item there that ended whole, since.
+local function LongUnread(trader)
+  local _, read = Traders.Info(trader)
+  return read > 0 and read < unread and not Reads.Holds(trader)
+    and not (Traders.Sightings(trader) > 0 and select(2, Traders.Sighting(trader, 1)) >= unread)
+end
+
+-- A stretch of the listings has been folded: the traders are told what left the saved tree with it. With the last one
+-- those the sweep drops are emptied.
+local function ListingsFolded(_, last)
+  local shed = Listings.Shed()
+  for trader, count in pairs(shed) do
+    Traders.AddShed(trader, count)
+    Traders.Counted(trader, -count, 0, 0)
+    shed[trader] = nil
   end
-  for trader, count in pairs(Listings.Shed()) do
-    if not gone[trader] then
-      Traders.AddShed(trader, count)
-      Traders.Counted(trader, -count, 0, 0)
-    end
+  if not last then
+    return
   end
   for trader in pairs(gone) do
-    Traders.Drop(trader)
-    Sellers.Drop(trader)
+    if LongUnread(trader) then              -- (nor read meanwhile)
+      Traders.Drop(trader)
+      Sellers.Drop(trader)
+      TraderTable.Stale()                  -- (it counts the lines let go: made anew before the next making reads them)
+    end
     gone[trader] = nil
-    TraderTable.Stale()                    -- (it counts the lines let go: made anew before the next making reads them)
   end
   Listings.Retain(nil)
 end
@@ -132,37 +147,48 @@ end, function(world)
   for trader in pairs(gone) do
     gone[trader] = nil
   end
-  Listings.Store().swapped = ListingsSwapped
+  Listings.Store().folded = ListingsFolded
+  Ledger.Open(world)              -- (every store is open: this part is the last that has to do with one)
+end, Ledger.Note, function()
+  return true                      -- (the ledger notes what stands written, so it comes with the last write of a step)
 end)
 
--- Sets what a store's merge sheds, as of `now` (nil: nothing); a sweep of the listings also drops the traders
--- long unread.
-local function Retain(name, now, sweep)
-  if name == "listings" then
-    for trader in pairs(gone) do
-      gone[trader] = nil
-    end
-    for trader = 1, sweep and Traders.Count() or 0 do
-      local _, read = Traders.Info(trader)
-      if read > 0 and read < now - TRADER_DAYS * 86400 and not Reads.Holds(trader) then
-        gone[trader] = true
-      end
-    end
-    Listings.Retain(now, gone)
-  elseif name == "sales" or name == "sums" then
-    Sales.Retain(now)
-  elseif name == "goings" or name == "goingsBefore" then
-    Goings.Retain(now)
+-- Whether retention sheds from the store: a merge of it is then its sweep.
+local function Sheds(store)
+  return store.name == LISTINGS or store.retain ~= nil
+end
+
+-- Sets what a store's merge sheds, as of `now` (nil: nothing), by what the store brought (Saved.Store); a sweep of the
+-- listings also drops the traders long unread.
+local function Retain(store, now, sweep)
+  if store.retain then
+    store.retain(now)
   end
+  if store.name ~= LISTINGS then
+    return
+  end
+  for trader in pairs(gone) do
+    gone[trader] = nil
+  end
+  unread = now and now - TRADER_DAYS * 86400 or 0
+  for trader = 1, sweep and Traders.Count() or 0 do
+    if LongUnread(trader) then
+      gone[trader] = true
+    end
+  end
+  Listings.Retain(now, gone)
 end
 
 -- Begins the store's merge, a sweep or not. An empty store has none to begin: its sweep is over at once.
 local function Begin(store, now, sweep)
-  Retain(store.name, now, sweep)
+  Retain(store, now, sweep)
   RunsMerge.Begin(store.runs, sweep, Upkeep)
   merging = Runs.Merging(store.runs) and store or nil
   sweeping = merging and sweep and Saved.Days(now) or nil
   if sweep and not merging then
+    if store.name == LISTINGS then
+      ListingsFolded(nil, true)              -- (the traders it drops go with the last stretch, and there is none)
+    end
     state.sweptOn[store.name] = Saved.Days(now)
   end
 end
@@ -190,25 +216,21 @@ local function Fullest(least)
   return pick, false
 end
 
--- The day's work: each store in turn, swept where that is due. Returns whether there was anything to do.
+-- The day's work: the first store whose sweep is due begins it, until none is. Returns whether there was anything to do.
 local function Daily(now)
   local today = Saved.Days(now)
-  if state.stage == 0 then
-    if today <= state.day then
-      return false
-    end
-    state.stage = 1
+  if state.stage == 0 and today <= state.day then
+    return false
   end
   local stores, count = Saved.Stores()
-  if state.stage <= count then
-    if SweepDue(stores[state.stage], now) then
-      Begin(stores[state.stage], now, true)
-    else
-      state.stage = state.stage + 1     -- (swept: by this day's work, or by a merge since)
+  for i = 1, count do
+    if SweepDue(stores[i], now) then
+      state.stage = 1
+      Begin(stores[i], now, true)
+      return true
     end
-    return true
   end
-  state.stage, state.day = 0, today     -- (a stage past the last, as an earlier build's summing left it, ends too)
+  state.stage, state.day = 0, today
   return true
 end
 
@@ -228,15 +250,15 @@ local function MergePiece(now, deadlineMs, least)
   if begun then
     merging, sweeping = store, nil
   elseif store then
-    Begin(store, now, SHEDS[store.name])
+    Begin(store, now, Sheds(store))
   end
   return store ~= nil
 end
 
 -- Pieces of work until none is left or the deadline has come; the tree is written out as it returns.
-local function Run(daily, now, deadlineMs, least)
+local function Run(daily, now, deadlineMs, least, may)
   repeat
-    if not (MergePiece(now, deadlineMs, least) or (daily and Daily(now))) then
+    if not merging and may and not may() or not (MergePiece(now, deadlineMs, least) or (daily and Daily(now))) then
       Saved.Flush()
       return true
     end
@@ -245,16 +267,20 @@ local function Run(daily, now, deadlineMs, least)
   return false
 end
 
-function Upkeep.Step(now, deadlineMs)
-  return Run(true, now, deadlineMs)
+function Upkeep.Step(now, deadlineMs, may)
+  return Run(true, now, deadlineMs, nil, may)
 end
 
-function Upkeep.Merges(now, deadlineMs, least)
-  return Run(false, now, deadlineMs, least)
+function Upkeep.Merges(now, deadlineMs, least, may)
+  return Run(false, now, deadlineMs, least, may)
 end
 
 function Upkeep.Due(now)
   return merging ~= nil or Fullest() ~= nil or state.stage ~= 0 or Saved.Days(now) > state.day
+end
+
+function Upkeep.Overdue(now)
+  return state.day > 0 and Saved.Days(now) >= state.day + OVERDUE_DAYS
 end
 
 function Upkeep.Cost(now, least)
@@ -275,7 +301,7 @@ end
 
 function Upkeep.Drop()
   if merging and RunsMerge.Drop(merging.runs, Upkeep) then
-    Retain(merging.name, nil, false)
+    Retain(merging, nil, false)
   end
   merging, sweeping = nil, nil
 end

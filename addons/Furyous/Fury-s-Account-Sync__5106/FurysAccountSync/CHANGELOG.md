@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.23.02
+- Windows tool 0.2.15: a "Server: NA / EU" box at the top when this PC has saved files for both megaservers. Picking the other server opens the tool again on that server's folder. The addon itself is unchanged.
+
+## 2026.12.23.01
+- Copying Guild Toolset settings no longer overwrites another account's rank snapshot and its records of who left a guild. Each account keeps its own.
+- The look for addons that are not on the settings list no longer runs after every login. It runs ahead only on accounts that copy addon settings, last in line, and otherwise when you open the settings page or the report.
+- Windows tool 0.2.14: finds the EU megaserver's folder (liveeu), with its own backups; the backup made before a restore no longer removes an older backup (it could delete the one you picked); the texts no longer say the main account is never changed (the "Chat, meters, quest tracker, HUD" box also sets the main's other characters).
+
 ## 2026.12.22.05
 - The same error came back for another game function ("PerformInterrupt"). The look now pauses only on saved settings tables, which can never be one of the game's private functions.
 

@@ -15,6 +15,7 @@ Shared.UPDATE_MS     = 100
 Shared.GLOBAL_CD_MS  = 1500
 Shared.POTION_CD_MS  = 5000
 Shared.KEY_SCALE     = 100
+Shared.MIDDLE_SPACE  = 0.1
 Shared.NUMBER_DROP   = 0.12
 Shared.PULSE_LOW     = 0.45
 Shared.GLOW_INNER    = 1.18
@@ -111,7 +112,8 @@ Shared.SUBMENU_ICON = "EsoUI/Art/Addons/Gamepad/gp_mod_listing_category_abilityB
 
 Shared.PREVIEW_FRONT  = { 16, 0, 12, 0, 6 }
 Shared.PREVIEW_BACK   = { 10, 4, 0, 14, 0 }
-Shared.PREVIEW_STACKS = { 0, 0, 3, 0, 0 }
+Shared.PREVIEW_STACKS = { 0, 5, 3, 0, 0 }
+Shared.STACK_COLOR    = { 0.18, 0.86, 0.13 }
 
 AB.charDefaults = {
     actionBarUseCharacter = false,
@@ -138,11 +140,12 @@ AB.defaults = {
     actionBarPulseSpeed = 5,
     actionBarRingStyle  = "Alliance",
     actionBarRingColor  = { r = 1, g = 1, b = 1, a = 1 },
-    actionBarNumStyle   = "Alliance",
+    actionBarNumberStyle = "White",
     actionBarNumColor   = { r = 1, g = 1, b = 1, a = 1 },
     actionBarSize       = 50,
     actionBarStretch    = 100,
     actionBarButtons    = true,
+    actionBarButtonsAt  = "Bottom",
     actionBarUltNumber  = "Points",
     actionBarPosX       = 960,
     actionBarPosY       = 1050,
@@ -151,6 +154,11 @@ AB.defaults = {
 AB.showChoices = {
     { name = "Always",    value = "Always" },
     { name = "In Combat", value = "Combat" },
+}
+
+AB.buttonChoices = {
+    { name = "Bottom", value = "Bottom" },
+    { name = "Middle", value = "Middle" },
 }
 
 AB.resourceChoices = {

@@ -1,3 +1,28 @@
+King of the Kill - Version 21.0
+Created by @Akalaan (PC EU)
+
+[FIX - LIBGROUPBROADCAST 31-BIT PAYLOAD & BG PILL FILTER - v21.0]
+- Fixed LibGroupBroadcast (Protocol ID 490) numeric field overflow above 2^31-1 so squad scoreboard stats, MVP votes, and killstreak broadcasts sync reliably across all group members.
+- Restricted the PvP Queue HUD BG pill highlight strictly to active Battleground queues (ignoring PvE dungeon queues).
+King of the Kill - Version 20.9
+Created by @Akalaan (PC EU)
+
+[BUGFIXES & PERFORMANCE - v20.9]
+- Fixed a Lua character-class range bug in /kotkshare and /kotkdailyshare that stripped uppercase letters, numbers, and '@' from shared player names.
+- Fixed group join sync so newly joined squad members receive both K/D/A and Damage/Healing/Tanked packets via LibGroupBroadcast (Protocol ID 490).
+- Eliminated redundant UI anchor recalculations on stationary banner animations for smoother zerg frame rates.
+King of the Kill - Version 20.8
+Created by @Akalaan (PC EU)
+
+[DEEP CODE AUDIT & CLEANUP - v20.8]
+- Removed dead UI control references, redundant campaign queue leave calls, legacy map-ping cooldown state, and unnecessary existence checks on guaranteed ESO globals.
+King of the Kill - Version 20.7
+Created by @Akalaan (PC EU)
+
+[HOTFIX - PVP QUEUE HUD VISIBILITY & BANDWIDTH POLISH - v20.7]
+- Fixed the PvP Queue HUD reappearing or flashing a white frame on login/scene transitions when toggled OFF in settings.
+- Optimized LibGroupBroadcast sync to only transmit stats packets when values actually change.
+- Removed the remaining redundant 'or' fallbacks on guaranteed ESO API functions.
 King of the Kill - Version 20.6
 Created by @Akalaan (PC EU)
 

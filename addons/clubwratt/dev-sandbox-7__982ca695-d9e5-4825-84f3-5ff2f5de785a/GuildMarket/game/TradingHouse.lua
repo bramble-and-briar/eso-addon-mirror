@@ -49,8 +49,8 @@
 --                                          "not sent": the game ended this add-on's own search without sending it
 --                                          (its name match found no item of the name, or the name was too short:
 --                                          tradinghouse_shared.lua:501-507), words saying which
---   TradingHouse.Search() -> search, kind, plain, page, more, cameAt
---                                          the search in hand (cameAt: when its last page came, seconds). plain: its filters were read, each one, and none
+--   TradingHouse.Search() -> search, kind, plain, page, more
+--                                          the search in hand. plain: its filters were read, each one, and none
 --                                          narrows it (STORE, OTHER); for ITEM, none but the item's own (no price
 --                                          range and no level range, which the game leaves as the player set them)
 --   TradingHouse.Item()                    the link an ITEM search was sent for
@@ -59,7 +59,8 @@
 --   TradingHouse.Slots() -> n              the slots of the page the results list holds
 --   TradingHouse.Listing(slot) -> link, stack, price, quality, name, seller, secondsLeft, id, special, currency
 --                                          one slot's listing as the results list holds it (nothing asked of the
---                                          game): the price is for the whole stack; id is the game's id of the
+--                                          game), its time left counted on from when its page came, however long the page
+--                                          has been on show: the price is for the whole stack; id is the game's id of the
 --                                          listing as a table key (a number, or its text where the number cannot
 --                                          be a key); special: one of the guild's own items, no listing. Nothing
 --                                          for an empty slot (a listing bought off the page)
@@ -275,7 +276,8 @@ local function OnExecuted(page, field, up, same)
     s.plain = (kind == TradingHouse.ITEM and noRange) or (kind ~= TradingHouse.ITEM and unfiltered)
     expect, expectLink = nil, nil
   elseif field ~= s.field or up ~= s.up then
-    s.id, s.kind = s.id + 1, TradingHouse.OTHER      -- (the same filters in another order: other pages)
+    -- (the same filters in another order: other pages. An item's own name narrows them still: never the whole store)
+    s.id, s.kind, s.plain = s.id + 1, TradingHouse.OTHER, s.plain and s.kind ~= TradingHouse.ITEM
   end
   -- (said awaited inside the call itself, where the game says so at once: the stand-in's engine does. Read wrong, the
   -- trader is only taken as free a little sooner, as before the hold)
@@ -436,7 +438,7 @@ end
 local function OnGuildChanged()
   if guildId and GetCurrentTradingHouseGuildDetails() ~= guildId then
     Leave()
-    attachTries = 0
+    attachTries, others = 0, 0            -- (a search made in the other guild's store is none of this one's)
     Enter()
   end
 end
@@ -491,7 +493,7 @@ function TradingHouse.Where()
 end
 
 function TradingHouse.Search()
-  return s.id, s.kind, s.plain, s.page, s.more, s.cameAt
+  return s.id, s.kind, s.plain, s.page, s.more
 end
 
 function TradingHouse.Item()
@@ -517,7 +519,7 @@ function TradingHouse.Listing(slot)
       nil, true, itemData.currencyType
   end
   return itemData.itemLink, itemData.stackCount, itemData.purchasePrice, itemData.displayQuality, itemData.name,
-    itemData.sellerName, itemData.timeRemaining, TradingHouse.Key(itemData.itemUniqueId), false, itemData.currencyType
+    itemData.sellerName, itemData.timeRemaining - (Clock.Seconds() - s.cameAt), TradingHouse.Key(itemData.itemUniqueId), false, itemData.currencyType
 end
 
 function TradingHouse.Cooldown()
@@ -554,6 +556,16 @@ function TradingHouse.Awaits()
   return what, what and (Clock.Ms() - awaitedAt) / 1000 or 0, lock, search.waitingToSearch == true
 end
 
+-- The add-on's own new search goes out as one: a sort or a page he asked for that the game gave up unsent (he left while its
+-- cooldown ran) leaves its page number and "the filters of the search before" on the game's search until a request is sent
+-- (ZO_TradingHouseSearch:ChangeSort, SearchNextPage, CancelPendingSearch), and this one would go out as that.
+local function Anew()
+  local search = TRADING_HOUSE_SEARCH
+  if not search.waitingToSearch then
+    search.targetPage, search.useLastExecutedSearchFilters = nil, false
+  end
+end
+
 function TradingHouse.SearchStore(clear)
   if not guildId or not attached then
     return false, "no trader"
@@ -573,6 +585,7 @@ function TradingHouse.SearchStore(clear)
   SetOrder(TRADING_HOUSE_SORT_EXPIRY_TIME, ZO_SORT_ORDER_DOWN)
   expect, expectLink = TradingHouse.STORE, nil
   Signal.Emit("search handed", TradingHouse.STORE)
+  Anew()
   TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
   asking = false
   return true
@@ -608,6 +621,7 @@ function TradingHouse.SearchItem(link)
   TRADING_HOUSE_SEARCH:LoadSearchItem(link)
   local filled = CategoryOff()
   Signal.Emit("search handed", TradingHouse.ITEM)
+  Anew()
   TRADING_HOUSE_GAMEPAD:EnterBrowseResults()
   asking = false
   return true, filled

@@ -8,7 +8,7 @@
 
     Scanner 只取原始 API 数据。这里在原始数据上补算派生字段：
 
-        state        五态判定结果
+        state        六态判定结果
         typeKey      类型稳定标识（筛选比较用）
         typeName     类型本地化名（显示用）
         zoneName     区域名
@@ -49,12 +49,25 @@ function Index.Build(records)
 
     if type(records) ~= "table" then return result end
 
+    -- 先算类型：既用于记录展示，也用于识别每个区域的起始古物。
+    -- 提前算好可避免 BuildZoneStarters 再重复调用一遍 Type.Get。
+    local typeKeys, typeNames = {}, {}
+    for _, rec in ipairs(records) do
+        local typeKey, typeName = M.type.Get(rec.id, rec.setId, rec.setName)
+        typeKeys[rec] = typeKey
+        typeNames[rec] = typeName
+    end
+
+    local setMinRecovered = M.state.BuildSetMinRecovered(records)
+    local basicIds = M.state.BuildBasicIds(records, typeKeys)
+
     for _, rec in ipairs(records) do
         -- 状态
-        local state = M.state.Get(rec)
+        local state = M.state.Get(rec, setMinRecovered, basicIds)
 
         -- 类型（套装直接用记录里的 setName，避免重复查询）
-        local typeKey, typeName = M.type.Get(rec.id, rec.setId, rec.setName)
+        local typeKey = typeKeys[rec]
+        local typeName = typeNames[rec]
 
         -- 区域名
         -- 传 rec.id：zoneId 拿不到时按古物 ID 兜底（如 103 加布里埃尔的证明之瓶）
@@ -101,7 +114,7 @@ function Index.Build(records)
             -- 表头排序键：name / state / settype / zone / time
             --
             -- state 用 stateRank 而不是 state 本身：
-            --   状态值 1-5 是编号，但显示优先级是「待挖 → 待占 → 无需 → 已挖 → 未挖」，
+            --   状态编号不是显示优先级；顺序是「待挖 → 待占 → 基础 → 套装未齐 → 已挖 → 未挖」，
             --   直接按编号排会和预期不符。stateRank 是优先级数字，
             --   这样状态列也能走 ZO_TableOrderingFunction（自动支持正反排序）。
             stateRank   = M.state.PRIORITY[state] or 99,

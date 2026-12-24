@@ -427,7 +427,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 **Use it**
 
 - `/fcrier` (or the Communications tab, Saved messages, or a keybind) opens the menu. Click a message to put it in the chat box, then press Enter.
-- `/fcrier next` (or a keybind) posts the next message in the rotation. The rotation goes through your list in order and nothing is left out or bunched up: in a round every message is posted as often as its weight says, and the turns of a heavier message are spread evenly, never in a row. It remembers its place between reloads, logins and characters, and a reminder message you didn't send comes back at the next reminder.
+- `/fcrier next` (or a keybind) posts the next message in the rotation. The rotation goes through your list and nothing is left out or bunched up: a message comes back after all weights added up divided by its own weight (weights adding up to 40: weight 1 about every 40 posts, weight 2 about every 20), never in a row. A message you add comes up once soon, then waits its turn like the others. It remembers its place between reloads, logins and characters, and a reminder message you didn't send comes back at the next reminder.
 
 **Set it up**
 

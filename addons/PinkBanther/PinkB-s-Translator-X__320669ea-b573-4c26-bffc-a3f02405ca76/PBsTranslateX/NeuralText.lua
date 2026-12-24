@@ -130,7 +130,10 @@ local function MaskTerms(text, masks)
 					if terms.vague[name] and not own then
 						-- an everyday word that is also a keep's nickname ("ash", "king", "fare")
 						local prev = i > 2 and words[i - 2].word and lower(words[i - 2].word) or ""
-						if not (cyrodiil and place and terms.before[prev]) then place = nil end
+						local after = words[last + 1] and words[last + 1].sep == " " and words[last + 2] and words[last + 2].word
+						if not (cyrodiil and place and (terms.before[prev] or after and terms.after and terms.after[lower(after)]
+							or terms.alone and terms.alone[name] and (n == 1 or n == 2 and words[2].sep and find(words[2].sep, "^%?")
+								or terms.near and (terms.near[prev] or prev ~= "the" and prev ~= "a" and prev ~= "my" and prev ~= "your" and after and (terms.near[lower(after)] or find(after, "^%d+$")))))) then place = nil end
 						item = nil
 					end
 					local mark
@@ -236,6 +239,7 @@ function N.Prepare(text)
 	if T.PlayerNames then text = T.PlayerNames.Mask(text, "chat", Keep) end
 	text = gsub(text, "[Hh][Tt][Tt][Pp][Ss]?://[^ ]+", Keep)
 	if full then return nil end
+	if T.KeepShorthand then text = N.Shorthand(T.KeepShorthand(text)) end
 	text = MaskTerms(text, masks)
 	text = MaskNumbers(text, masks)
 	if not text then return nil end

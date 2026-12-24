@@ -1,5 +1,22 @@
 Ramaladni — Changelog
 
+v1.0.7-Stable — 2026-12-23
+- Added optional Healer Synergies and All Synergies panels. Enable either or both in /ramaladni.
+- Active cooldowns appear in activation order beside each player. Orb and Shards share one timer.
+- Timers follow account names and synergy groups. Duplicate and unidentified activations are ignored.
+- Drag, lock and zoom each group panel independently, including Feeding Frenzy. Use Ctrl + mouse wheel for zoom.
+- Preview the panels with /ramaladni syn-test and reset layouts with /ramaladni syn-reset.
+- Track selected effects by ability ID and restore timers on selection, activation, target changes and full updates.
+- Skip unused player and target scans while preserving Class Mastery and Off Balance checks.
+- Skip disabled food tracking and automatic werewolf effects outside wolf form.
+- Share group roster data within each update and skip unchanged UI properties.
+- Verify cached Feeding Frenzy indices during group checks and search again if the index changes.
+
+Synergy references and credits
+ESO ID Dictionary by sheumais, Synergy Cooldown by Kyzeragon and Group Synergy Tracker by init3.
+Combat logs by Northknightwest with Kibert and ienKazami. Development included AI assistance.
+Automated tests use a simulated ESO API. Live duration markers were checked for Energy Orb and Overflowing Altar.
+
 v1.0.6-Stable — 2026-12-22
 - Self Buff / Debuff now uses the werewolf bar in wolf form and the active bar during Blood Scion. Reopen or refresh after changing form.
 - Added automatic Russian and English interface selection. Search still supports both languages and numeric IDs.

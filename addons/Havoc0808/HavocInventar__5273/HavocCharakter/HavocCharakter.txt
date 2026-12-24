@@ -1,0 +1,9 @@
+## SavedVariables: HavocCharakterSavedVars
+## Title: |cEFD08AHavoc Charakter|r
+## Description: Verschiebbare Charakterwerte und Belohnungen im Havoc-Design.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocCharakter.lua

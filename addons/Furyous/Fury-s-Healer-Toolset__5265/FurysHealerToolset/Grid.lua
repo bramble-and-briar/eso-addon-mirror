@@ -98,6 +98,11 @@ local function Left(ending, now)
 end
 
 local function Update()
+    -- 2026.12.23.02 (full review C2): a box that cannot show does no reading and no drawing.
+    if not SV().moving and not (IsUnitGrouped("player") and HT.WhenOk("grid")) then
+        b.Show(false)
+        return
+    end
     local T = HT.Theme
     local cols = Columns()
     local tags = {}

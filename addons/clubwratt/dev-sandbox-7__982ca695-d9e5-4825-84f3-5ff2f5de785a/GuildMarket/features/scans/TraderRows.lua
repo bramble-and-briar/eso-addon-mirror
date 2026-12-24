@@ -649,7 +649,7 @@ local function Stood(guildId, lines)
   local place = Stands.Place(guildId, now)
   lines[#lines + 1] = "This week: " .. (place or "not known")
   for k = 1, WEEKS_SHOWN do
-    local past = Stands.Past(guildId, k)
+    local past = Stands.Ago(guildId, k, now)
     if past then
       lines[#lines + 1] = (k == 1 and "Last week: " or (Text.Whole(k) .. " weeks ago: ")) .. past
     end

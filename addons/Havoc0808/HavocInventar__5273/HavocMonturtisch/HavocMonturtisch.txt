@@ -1,0 +1,9 @@
+## SavedVariables: HavocMonturtischSavedVars
+## Title: |cEFD08AHavoc Monturtisch|r
+## Description: Verschiebbare Ausruestungs- und Monturtisch-Ansichten.
+## Author: Havoc
+## Version: 0.1.1
+## AddOnVersion: 101
+## APIVersion: 101051
+
+HavocMonturtisch.lua

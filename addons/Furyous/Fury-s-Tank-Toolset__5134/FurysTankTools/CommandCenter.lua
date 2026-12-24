@@ -38,15 +38,14 @@ CC:RegisterTile({
     open = function() TT.OpenSettings() end,
 })
 
--- 2026.12.21.02 (Command Center review B1): the "Before the pull" tile, shared with Healer
--- Toolset through LibFury (food, mundus, empty skill and champion slots, only while you queue or
--- are grouped in a dungeon or trial). Registered once, by whichever toolset asks first.
+-- The "Before the pull" tile, shared with Healer Toolset through LibFury (food, mundus, empty skill
+-- and champion slots, only while you queue or are grouped in a dungeon or trial). Registered once, by
+-- whichever toolset asks first.
 LibFury.Ready:Tile(CC, ADDON)
 
--- 2026.12.22.01 (Albert E2): two tank lines on the same tile, only while your group role is Tank.
--- "No taunt": none of the taunt skills you used before is on your bars (says nothing until the
--- taunt list has seen a taunt skill of yours land twice). "No Crusher": no weapon on either bar
--- has the Crusher enchantment (the game's own enchantment type, any language).
+-- Two tank lines on the same tile, only while your group role is Tank. "No taunt": none of the taunt
+-- skills you used before is on your bars (says nothing until the taunt list has seen a taunt skill of
+-- yours land twice).
 local WEAPONS = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
 
 local function Tanking()

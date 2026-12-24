@@ -7,6 +7,7 @@ local isDepositing = false
 local bankOpen = false
 local pendingMove = nil
 local lastBankActivity = 0
+local depositGeneration = 0
 local EVENT_NAMESPACE = "LeoTrainerBank"
 
 local IDLE_POLL_MS = 150
@@ -42,6 +43,7 @@ local function StopIdleWait()
 end
 
 local function StopDepositQueue()
+    depositGeneration = depositGeneration + 1
     StopIdleWait()
     if depositedCount > 0 then
         local label = depositedCount == 1 and "item" or "items"
@@ -57,26 +59,37 @@ local function StopDepositQueue()
     end
 end
 
+local function isSameBackpackItem(entry)
+    if GetItemId(entry.sourceBag, entry.sourceSlot) == 0 then
+        return false
+    end
+    if entry.uid and LeoTrainer.GetItemUniqueIdString then
+        return LeoTrainer.GetItemUniqueIdString(entry.sourceBag, entry.sourceSlot) == entry.uid
+    end
+    return true
+end
+
 local ProcessNextDeposit
 
 local function OnDepositTimeout()
     EVENT_MANAGER:UnregisterForUpdate(EVENT_NAMESPACE .. "DepositTick")
-    if not pendingMove or not bankOpen then return end
+    if not isDepositing or not pendingMove or not bankOpen then return end
 
     local entry = pendingMove.entry
     pendingMove = nil
 
-    -- If the item is still in the backpack, ESO dropped or rate-limited the move; retry it
-    if GetItemId(entry.sourceBag, entry.sourceSlot) ~= 0 and (entry.retries or 0) < MAX_RETRIES then
+    -- If the same item is still in the backpack slot, ESO dropped or rate-limited the move; retry it
+    if isSameBackpackItem(entry) and (entry.retries or 0) < MAX_RETRIES then
         entry.retries = (entry.retries or 0) + 1
         table.insert(depositQueue, 1, entry)
     end
 
-    zo_callLater(ProcessNextDeposit, 150)
+    local gen = depositGeneration
+    zo_callLater(function() ProcessNextDeposit(gen) end, 150)
 end
 
 local function OnBankSlotUpdated(_, bagId, slotId)
-    if not pendingMove then return end
+    if not isDepositing or not pendingMove then return end
     if bagId ~= pendingMove.destBag or slotId ~= pendingMove.destSlot then
         return
     end
@@ -91,10 +104,15 @@ local function OnBankSlotUpdated(_, bagId, slotId)
 
     depositedCount = depositedCount + 1
 
-    zo_callLater(ProcessNextDeposit, MOVE_DELAY_MS)
+    local gen = depositGeneration
+    zo_callLater(function() ProcessNextDeposit(gen) end, MOVE_DELAY_MS)
 end
 
-ProcessNextDeposit = function()
+ProcessNextDeposit = function(gen)
+    if not isDepositing or (gen and gen ~= depositGeneration) then
+        return
+    end
+
     if not bankOpen then
         StopDepositQueue()
         return
@@ -119,9 +137,8 @@ ProcessNextDeposit = function()
         return
     end
 
-    local itemId = GetItemId(entry.sourceBag, entry.sourceSlot)
-    if itemId == 0 then
-        ProcessNextDeposit()
+    if not isSameBackpackItem(entry) then
+        ProcessNextDeposit(depositGeneration)
         return
     end
 
@@ -162,7 +179,7 @@ function Bank.StartDepositQueue(items)
             EVENT_MANAGER:AddFilterForEvent(ns, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bagId)
             EVENT_MANAGER:AddFilterForEvent(ns, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
         end
-        ProcessNextDeposit()
+        ProcessNextDeposit(depositGeneration)
     end
 end
 

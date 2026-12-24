@@ -1,0 +1,11 @@
+Dieses Add-on wurde von Havoc mit KI-Unterstützung entwickelt (einschließlich Codegenerierung) und lokal im Spiel getestet. / This addon was developed by Havoc with AI assistance (including generated code) and tested locally in the game.
+
+DE: Skill- und Buff-Symbole stammen aus ESO; Zeitwerte über die ESO-Fähigkeits- und Effekt-API.
+Danke an Baertram für die konkreten Prüfberichte und technischen Hinweise. ESO-API und Original-UI-Quellcode (ZeniMax Online Studios, öffentlich über https://github.com/esoui/esoui, Live API 101051) als technische Referenz.
+
+EN: Skill and buff icons come from ESO; timing information is based on ESO ability and effect APIs.
+Thanks to Baertram for the concrete review reports and technical feedback. ESO API and original UI source (ZeniMax Online Studios, publicly accessible at https://github.com/esoui/esoui, live API 101051) used as technical references.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+
+Crux effect ID 184220: public ESOUI reports for Combat Metronome (https://www.esoui.com/downloads/info2373) and LUI Extended (https://www.esoui.com/downloads/info818). Only the ESO effect identifier is referenced; no third-party implementation or artwork is included.

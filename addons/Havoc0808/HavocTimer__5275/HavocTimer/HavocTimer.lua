@@ -2,8 +2,11 @@ local NAME="HavocTimer"
 local em,wm=EVENT_MANAGER,WINDOW_MANAGER
 local settings,panels,editing,drag,update
 local uses,lastUsed={},nil
+-- ESO Crux effect ID 184220; corroborated by public ESOUI Combat Metronome and LUI Extended effect reports. No third-party implementation or art is used.
+local CRUX_ID=184220
+local cruxIcon,cruxClass
 local GOLD={.94,.76,.41,1}
-local defaults={buffX=420,buffY=160,skillX=420,skillY=260,buffs=true,skills=true,mundus=true,buffScale=100,skillScale=100}
+local defaults={buffX=420,buffY=160,skillX=420,skillY=260,buffs=true,skills=true,mundus=true,buffScale=100,skillScale=100,crux=true,cruxX=510,cruxY=260,cruxScale=100}
 local function positive(n) return type(n)=="number" and n>0 end
 local function clock() return GetFrameTimeMilliseconds() end
 local function pos(control,parent,x,y,w,h)
@@ -54,12 +57,12 @@ local function used(_,slot)
     end
     local cast,duration,channeled=0,0,false
     if GetAbilityCastInfo then
-        local ok,channel,ms=pcall(GetAbilityCastInfo,id,nil,"player")
-        if ok and positive(ms) then cast=ms;channeled=channel==true end
+        local channel,ms=GetAbilityCastInfo(id,nil,"player")
+        if positive(ms) then cast=ms;channeled=channel==true end
     end
     if GetAbilityDuration then
-        local ok,ms=pcall(GetAbilityDuration,id,nil,"player")
-        if ok and positive(ms) then duration=ms end
+        local ms=GetAbilityDuration(id,nil,"player")
+        if positive(ms) then duration=ms end
     end
     local record={id=id,at=clock(),cast=cast,duration=duration,channeled=channeled}
     uses[cat]=uses[cat] or {};uses[cat][slot]=record;lastUsed=record
@@ -107,7 +110,7 @@ local function skillEntries()
     return items,ids
 end
 local function buffEntries(skillIds)
-    local items,mundus,seen={},{},{}
+    local items,mundus,seen,cruxCount={},{},{},0
     if GetUnitActiveMundusStoneBuffIndices then
         for _,index in ipairs({GetUnitActiveMundusStoneBuffIndices("player")}) do mundus[index]=true end
     end
@@ -117,7 +120,10 @@ local function buffEntries(skillIds)
         local name,started,ending,_,stack,icon,_,effectType,_,_,id=GetUnitBuffInfo("player",i)
         local left=type(ending)=="number" and (ending-now)*1000 or 0
         local permanent=mundus[i] and settings.mundus
-        if (permanent or (effectType==BUFF_EFFECT_TYPE_BUFF and positive(left) and not skillIds[id]))
+        if id==CRUX_ID then
+            cruxCount=math.max(cruxCount,math.max(0,math.min(3,tonumber(stack) or 0)))
+            if type(icon)=="string" and icon~="" then cruxIcon=icon end
+        elseif (permanent or (effectType==BUFF_EFFECT_TYPE_BUFF and positive(left) and not skillIds[id]))
             and type(icon)=="string" and icon~="" then
             local key=tostring(id)..":"..tostring(name)
             if not seen[key] then
@@ -127,7 +133,7 @@ local function buffEntries(skillIds)
         end
     end
     table.sort(items,function(a,b) if a.sort==b.sort then return tostring(a.name)<tostring(b.name) end return a.sort<b.sort end)
-    return items
+    return items,cruxCount
 end
 local function label(parent,text,r,g,b)
     local l=wm:CreateControl(nil,parent,CT_LABEL)
@@ -231,6 +237,12 @@ local function render(panel,items)
         c.icon:SetTexture(item.icon)
         c.main:SetText(item.main);c.second:SetText(item.second)
         c.bg:SetHidden(false);c.main:SetHidden(item.main=="");c.second:SetHidden(item.second=="")
+        if panel.key=="crux" then
+            local filled=item.filled
+            c.icon:SetColor(filled and .5 or .30,filled and 1 or .30,filled and .55 or .30,filled and 1 or .58)
+            c.bg:SetEdgeColor(filled and .32 or .28,filled and .95 or .28,filled and .43 or .28,1)
+            c.main:SetColor(.55,1,.62,1)
+        end
     end
     for i=#items+1,#panel.cells do
         panel.cells[i].bg:SetHidden(true);panel.cells[i].main:SetHidden(true)
@@ -239,18 +251,26 @@ end
 
 update=function()
     if not panels then return end
-    if not hud() then panels.buffs.win:SetHidden(true);panels.skills.win:SetHidden(true);return end
+    if not hud() then panels.buffs.win:SetHidden(true);panels.skills.win:SetHidden(true);panels.crux.win:SetHidden(true);return end
     local skills,ids=skillEntries()
-    local buffs=buffEntries(ids)
+    local buffs,cruxCount=buffEntries(ids)
     render(panels.buffs,settings.buffs and buffs or {})
     render(panels.skills,settings.skills and skills or {})
+    if settings.crux and (cruxClass or cruxCount>0 or editing) and cruxIcon and cruxIcon~="" then
+        local cruxItems={}
+        local shownCount=editing and 3 or cruxCount
+        for i=1,3 do
+            cruxItems[i]={icon=cruxIcon,main=i==2 and tostring(shownCount).."/3" or "",second="",filled=i<=shownCount}
+        end
+        render(panels.crux,cruxItems)
+    else panels.crux.win:SetHidden(true) end
 end
 local function message(s) if d then d("|cEFD08AHavocTimer|r: "..s) end end
 local function setEdit(v)
     editing=v;stopDrag()
     if editing then
-        if SCENE_MANAGER and SCENE_MANAGER.SetInUIMode then SCENE_MANAGER:SetInUIMode(true) end
-        message("Titel ziehen; + und - aendern die Groesse. /havoctimer sperrt beide Anzeigen.")
+        SCENE_MANAGER:SetInUIMode(true)
+        message("Titel ziehen; + und - aendern die Groesse. /havoctimer sperrt die Anzeigen.")
     else message("Positionen gespeichert.") end
     update()
 end
@@ -260,10 +280,12 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
     settings=ZO_SavedVars:NewAccountWide("HavocTimerSettings",1,nil,defaults)
     local function init()
         if panels then return end
-        panels={buffs=newPanel("buff","BUFFS"),skills=newPanel("skill","SKILL-TIMER")}
+        cruxClass=GetUnitClassId("player")==117
+        cruxIcon=GetAbilityIcon(CRUX_ID)
+        panels={buffs=newPanel("buff","BUFFS"),skills=newPanel("skill","SKILL-TIMER"),crux=newPanel("crux","CRUX")}
         em:RegisterForUpdate(NAME,100,update)
-        if EVENT_ACTION_SLOT_ABILITY_USED then em:RegisterForEvent(NAME,EVENT_ACTION_SLOT_ABILITY_USED,used) end
-        if EVENT_GLOBAL_MOUSE_UP then em:RegisterForEvent(NAME,EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end) end
+        em:RegisterForEvent(NAME,EVENT_ACTION_SLOT_ABILITY_USED,used)
+        em:RegisterForEvent(NAME,EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)
         if EVENT_COMBAT_EVENT and ACTION_RESULT_INTERRUPT and COMBAT_UNIT_TYPE_PLAYER then
             em:RegisterForEvent(NAME,EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,_,targetType)
                 if result==ACTION_RESULT_INTERRUPT and targetType==COMBAT_UNIT_TYPE_PLAYER and lastUsed and lastUsed.channeled and clock()-lastUsed.at<lastUsed.cast then
@@ -272,7 +294,7 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
             end)
             if REGISTER_FILTER_COMBAT_RESULT then em:AddFilterForEvent(NAME,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_INTERRUPT) end
         end
-        if EVENT_PLAYER_DEAD then em:RegisterForEvent(NAME,EVENT_PLAYER_DEAD,function() uses={};lastUsed=nil end) end
+        em:RegisterForEvent(NAME,EVENT_PLAYER_DEAD,function() uses={};lastUsed=nil end)
         update()
     end
     em:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,init)
@@ -280,9 +302,10 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         if not panels then return end
         arg=(arg or ""):lower()
         if arg=="reset" then
-            stopDrag();for _,key in ipairs({"buffX","buffY","skillX","skillY","buffScale","skillScale"}) do settings[key]=defaults[key] end;update();message("Positionen zurueckgesetzt.")
+            stopDrag();for _,key in ipairs({"buffX","buffY","skillX","skillY","buffScale","skillScale","cruxX","cruxY","cruxScale"}) do settings[key]=defaults[key] end;update();message("Positionen zurueckgesetzt.")
         elseif arg=="buffs" then settings.buffs=not settings.buffs;update();message(settings.buffs and "Buffs an." or "Buffs aus.")
         elseif arg=="skills" then settings.skills=not settings.skills;update();message(settings.skills and "Skills an." or "Skills aus.")
+        elseif arg=="crux" then settings.crux=not settings.crux;update();message(settings.crux and "Crux an." or "Crux aus.")
         elseif arg=="mundus" then settings.mundus=not settings.mundus;update();message(settings.mundus and "Mundus an." or "Mundus aus.")
         else setEdit(not editing) end
     end

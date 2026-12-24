@@ -1,24 +1,13 @@
 -- Fury's Tank Toolset
 -- Tools for tanks, each one a switch on the settings page. Every switch starts turned off, so
 -- the addon does nothing until you pick what you want.
---
--- Features so far:
---   Crosshair.lua  a warning on the crosshair when your target isn't taunted
---   Meter.lua      a small meter: resistances (with the cap), block, stamina and magicka regen
---   Taunts.lua     a list of the mobs you taunted, with time left, taunt counter and immunity
---   Mini.lua       a small box with live fight numbers
---   MissedBlocks.lua  counts the big hits you took without blocking
---   FightDetails.lua  the deeper fight tables and graph on the tank page
---   Page.lua       the tank page: mitigation, caps, effective health, buffs, fight summary
---   Timers.lua     time left on your debuffs on the boss, and your proc sets' cooldowns
---   Warn.lua       a big Block / Dodge / Interrupt word when the game gives that combat tip
 
 FurysTankTools = {}
 local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Toolset"
-TT.version = "2026.12.22.02"
+TT.version = "2026.12.24.02"
 
 -- The fight is read through LibFury's shared reader (LibFury.Fight): Fury's role toolsets ask the
 -- game once between them. A handler keeps the game event's own shape (event code first). `keep`
@@ -74,12 +63,12 @@ local defaults = {
     listOn = false,            -- one row per mob you taunted
     listPriority = false,      -- only bosses and big adds
     listMax = 6,               -- most rows shown
-    tauntStolenBlue = false,   -- 1.0.15: a taunt another tank took flashes blue ("Taken") instead of red
-    listAreaReady = false,     -- 2026.12.17.02: "N ready for area taunt" in the list's title
-    listOthers = false,        -- 2026.12.21.05: a row for each mob another tank holds
-    areaSoundOn = false,       -- 2026.12.21.05: a sound when 3 or more mobs are ready for an area taunt
-    tauntIdsLearned = {},      -- 2026.12.17.02: taunt effect ids learned in game (area taunts)
-    tauntSkillIds = {},        -- 2026.12.22.01: ability ids of your skills that proved to taunt
+    tauntStolenBlue = false,   -- a taunt another tank took flashes blue ("Taken") instead of red
+    listAreaReady = false,     -- "N ready for area taunt" in the list's title
+    listOthers = false,        -- a row for each mob another tank holds
+    areaSoundOn = false,       -- a sound when 3 or more mobs are ready for an area taunt
+    tauntIdsLearned = {},      -- taunt effect ids learned in game (area taunts)
+    tauntSkillIds = {},        -- ability ids of your skills that proved to taunt
     tauntSoundOn = false,      -- a sound when one of your taunts has 5 seconds left
     tauntSound = "DUEL_BOUNDARY_WARNING",   -- which game sound (a key of the game's SOUNDS list)
     listX = -560, listY = -60, -- top left corner, from the middle of the screen
@@ -93,18 +82,18 @@ local defaults = {
     miniTankOnly = false,      -- show it only while your group role is Tank
     miniMissed = false,        -- the missed-blocks line in the Battle Box
 
-    -- Timers box (2026.12.17.01)
+    -- Timers box
     timersOn = false,          -- the box
     timersBoss = true,         -- part: your debuffs on the boss, and Off Balance
     timersSets = true,         -- part: your proc sets' cooldowns
-    timersArea = false,        -- 2026.12.21.05 part: area taunt (how many mobs are ready, or when the next is)
-    timersSynergies = false,   -- 2026.12.21.05 part: when each synergy you took can be taken again
+    timersArea = false,        -- part: area taunt (how many mobs are ready, or when the next is)
+    timersSynergies = false,   -- part: when each synergy you took can be taken again
     timersCombatOnly = true,   -- only in combat
     timersTankOnly = false,    -- only while your group role is Tank
     timersScale = 100,
     timersX = -560, timersY = 140,   -- top left corner, from the middle of the screen
 
-    -- Combat warning (2026.12.17.01)
+    -- Combat warning
     warnOn = false,            -- a big word when the game gives a combat tip
     warnSize = 100,            -- %
     warnSound = "ACTIVE_COMBAT_TIP_SHOWN",   -- a key of the game's SOUNDS list, or "none"
@@ -149,12 +138,8 @@ function TT.SV()
     return sv
 end
 
-------------------------------------------------------------------------------
--- All characters or this character only. The choice is made per character. A change reloads the
--- UI (after a confirm pop-up), so every part of the addon picks up the other settings.
-------------------------------------------------------------------------------
--- Keys that are not settings: the per-character copies themselves, the saved-file version, and
--- "moving" (never saved on purpose).
+-- All characters or this character only. The choice is made per character. A change reloads the UI
+-- (after a confirm pop-up), so every part of the addon picks up the other settings.
 local NOT_COPIED = { charSettings = true, version = true, dataVersion = true, moving = true }
 
 local function DeepCopy(value)
@@ -177,6 +162,38 @@ end
 
 function TT.IsPerCharacter()
     return sv ~= shared
+end
+
+-- Qualification cards belong to the account, not to one character's settings. With "This character
+-- only" a new card went into that character's copy alone, other characters never listed it, and going
+-- back to "All characters" deleted it.
+function TT.ShareCards()
+    if sv == shared then return end
+    shared.qualifyCards = sv.qualifyCards
+    shared.qualifyCount = sv.qualifyCount
+end
+
+-- At load, for a character on its own settings: cards its copy holds that the shared list lacks
+-- are added to the shared list (newest first), and the copy then uses the shared list itself.
+local function JoinCards(own)
+    local list = shared.qualifyCards or {}
+    local seen = {}
+    for _, card in ipairs(list) do seen[card.code or (tostring(card.time) .. ":" .. tostring(card.number))] = true end
+    local added = false
+    for _, card in ipairs(own.qualifyCards or {}) do
+        local key = card.code or (tostring(card.time) .. ":" .. tostring(card.number))
+        if not seen[key] then
+            seen[key] = true
+            list[#list + 1] = card
+            added = true
+        end
+    end
+    if added then table.sort(list, function(a, b) return (a.time or 0) > (b.time or 0) end) end
+    local count = math.max(shared.qualifyCount or 0, own.qualifyCount or 0)
+    if #list > 0 then
+        shared.qualifyCards, own.qualifyCards = list, list
+    end
+    if count > 0 then shared.qualifyCount, own.qualifyCount = count, count end
 end
 
 local function RefreshSettingsPanel()
@@ -240,12 +257,8 @@ function TT.Msg(text)
 end
 local Say = TT.Msg
 
-------------------------------------------------------------------------------
--- Moving the crosshair icon, the meter, the Battle Box and the taunt list. While moving, all show
--- all the time so you can drag them; nothing is saved about it, so a reload always starts locked.
--- 2026.12.12.01: one shared "Move my windows" screen for every Fury addon (LibFury), so these
--- unlock together with the windows of your other Fury addons. Done or Esc locks them.
-------------------------------------------------------------------------------
+-- Moving the crosshair icon, the meter, the Battle Box and the taunt list. While moving, all show all
+-- the time so you can drag them; nothing is saved about it, so a reload always starts locked.
 function TT.SetMoving(on)
     sv.moving = on
     TT.RefreshCrosshair()
@@ -286,10 +299,8 @@ function TT.ResetPlaces()
     Say(GetString(SI_FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE))
 end
 
-------------------------------------------------------------------------------
 -- After a fight: the meter and the Battle Box (when set to show only in combat) can stay up for a
 -- few minutes after the fight, or until you close them. A new fight always brings them back.
-------------------------------------------------------------------------------
 local held = false        -- the boxes stay up although the fight is over
 local holdToken = 0       -- makes an older timer do nothing
 
@@ -328,8 +339,8 @@ local function OnBoxesCombat(_, inCombat)
     RefreshBoxes()
 end
 
--- 1.0.27: this only listens while it can matter: the meter or the Battle Box is on and set to
--- show only in combat. Before, it listened at every fight start and end with everything off.
+-- This only listens while it can matter: the meter or the Battle Box is on and set to show only in
+-- combat. Before, it listened at every fight start and end with everything off.
 local afterFightOn = false
 function TT.WatchAfterFight()
     local want = (TT.MeterPartsOn() and sv.meterCombatOnly) or (sv.miniOn and sv.miniCombatOnly)
@@ -367,15 +378,13 @@ function TT.CloseXShown()
     return held and not sv.moving and not IsUnitInCombat("player")
 end
 
-------------------------------------------------------------------------------
 -- Start here: the one window of this addon. Its title carries the version and its gear opens
 -- the settings.
-------------------------------------------------------------------------------
 local START_INTRO = GetString(SI_FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED)
 
--- 1.0.12: the intro video, opened from the Video tutorial button in this page's title row.
+-- The intro video, opened from the Video tutorial button in this page's title row.
 local VIDEO_URL = "https://youtube.com/live/JoKIYP2f_t8"
-TT.videoUrl = VIDEO_URL   -- 1.0.40: the Start here walkthrough has the button too
+TT.videoUrl = VIDEO_URL   -- the Start here walkthrough has the button too
 
 local START_SECTIONS = {
     { title = GetString(SI_FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT),
@@ -478,8 +487,8 @@ function TT.ShowStart()
         startReady = true
         T.SetTitle(win, TT.title, TT.version)
         local gear = T.Gear(win, win:GetNamedChild("Close"), TT.OpenSettings, GetString(SI_FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF))
-        -- 1.0.12: Video tutorial, right after the title and its version (where Start here sits
-        -- in other windows), so the title bar icons start past it.
+        -- Video tutorial, right after the title and its version (where Start here sits in other
+        -- windows), so the title bar icons start past it.
         local video = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysTankTools_StartHereVideo", win, "ZO_DefaultButton"))
         video:SetDimensions(170, 28)
         video:SetAnchor(LEFT, win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
@@ -503,11 +512,9 @@ function TT.ToggleStart()
     end
 end
 
-------------------------------------------------------------------------------
--- Where are you as a tank? Three steps, picked in Start here (2026.12.21.08), the same as Fury's
--- other role toolsets. A step turns nothing on: its switches say (suggested) in Start here, and a
--- later step has everything in the steps before it.
-------------------------------------------------------------------------------
+-- Where are you as a tank? Three steps, picked in Start here, the same as Fury's other role toolsets.
+-- A step turns nothing on: its switches say (suggested) in Start here, and a later step has everything
+-- in the steps before it.
 TT.STEPS = {
     { key = "start",   name = GetString(SI_FURYSTANKTOOLS_STEP_STARTING_OUT), text = GetString(SI_FURYSTANKTOOLS_STEP_STARTING_OUT_TEXT),
       on = { "crossOn", "crossTankOnly", "listOn", "tauntSoundOn", "meterOn", "meterTankOnly", "meterResist",
@@ -525,14 +532,21 @@ function TT.PickStep(index)
     Say(string.format(GetString(SI_FURYSTANKTOOLS_STEP_DONE), step.name))
 end
 
+-- A step's switches as a set, made the first time it is asked for.
+local function Suggests(step, field)
+    if not step.onSet then
+        step.onSet = {}
+        for _, key in ipairs(step.on) do step.onSet[key] = true end
+    end
+    return step.onSet[field] == true
+end
+
 -- True when the step you picked (or an earlier one) suggests this switch. Before you pick, the
 -- first step's switches are the suggested ones.
 function TT.StepSuggests(field)
     local picked = TT.SV().step
     for _, step in ipairs(TT.STEPS) do
-        for _, key in ipairs(step.on) do
-            if key == field then return true end
-        end
+        if Suggests(step, field) then return true end
         if step.key == picked or not picked then return false end
     end
     return false
@@ -541,16 +555,12 @@ end
 -- True when any step suggests this switch.
 function TT.InAStep(field)
     for _, step in ipairs(TT.STEPS) do
-        for _, key in ipairs(step.on) do
-            if key == field then return true end
-        end
+        if Suggests(step, field) then return true end
     end
     return false
 end
 
-------------------------------------------------------------------------------
 -- Slash commands
-------------------------------------------------------------------------------
 local function Help()
     Say(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), TT.title, TT.version))
     Say(GetString(SI_FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK))
@@ -578,7 +588,7 @@ local function Slash(args)
     local cmd = zo_strlower(args or "")
     cmd = string.gsub(cmd, "^%s+", "")
     cmd = string.gsub(cmd, "%s+$", "")
-    -- 1.0.43: /ftank verify CODE @account keeps the rest of the line as typed.
+    -- /ftank verify CODE @account keeps the rest of the line as typed.
     local first, rest = string.match(args or "", "^%s*(%S+)%s*(.-)%s*$")
     if first and zo_strlower(first) == "verify" then
         TT.Qualify.Verify(rest)
@@ -625,15 +635,26 @@ local function Slash(args)
     end
 end
 
-------------------------------------------------------------------------------
 -- Start-up
-------------------------------------------------------------------------------
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_PLAYER_ACTIVATED)
-    -- 1.0.40: on a new install the Start here walkthrough opens with the tank page the first time.
+    -- On a new install the Start here walkthrough opens with the tank page the first time.
     if TT.Theme.Welcome(sv, "welcomed", GetString(SI_FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
         sv.walkthroughPending = true
     end
+end
+
+local initTask
+function TT.InitInSteps(list)
+    initTask = initTask or LibAsync:Create(TT.name .. "FirstRefresh")
+    local i = 0
+    initTask:Call(function()
+        i = i + 1
+        local fn = list[i]
+        if not fn then return false end
+        fn()
+        return true
+    end)
 end
 
 local function OnAddOnLoaded(_, name)
@@ -647,49 +668,48 @@ local function OnAddOnLoaded(_, name)
     -- Copies ("This character only", "Copy to all characters") walk the real table.
     local meta = getmetatable(shared)
     sharedRaw = meta and type(meta.__index) == "table" and meta.__index or shared
-    -- 1.0.41 (Albert): the Battle Box is a lot on screen, so on a brand-new install it starts set
-    -- to show only in combat, only in boss fights and only while your group role is Tank. It is
-    -- still off until you turn it on. Settings that exist already are never changed.
+    -- The Battle Box is a lot on screen, so on a brand-new install it starts set to show only in
+    -- combat, only in boss fights and only while your group role is Tank. It is still off until you
+    -- turn it on. Settings that exist already are never changed.
     if newInstall then
         shared.miniCombatOnly, shared.miniBossOnly, shared.miniTankOnly = true, true, true
     end
     -- A character that picked "This character only" uses its own copy. Nobody has one until
     -- they pick it, so existing settings stay exactly as they were.
     local own = shared.charSettings and shared.charSettings[GetCurrentCharacterId()]
-    if own then sv = own end
+    if own then
+        sv = own
+        JoinCards(own)   -- Qualification cards stay shared
+    end
     -- "Which fights" once saved its label instead of off: a saved text means All fights was picked
     if type(sv.autoBossOnly) == "string" then sv.autoBossOnly = false end
-    -- 1.0.29: one switch for the whole Tank meter. It is not in the defaults: a new install
-    -- starts with it off, and settings made before it keep the meter as it was (on when any part
-    -- of it was on).
+    -- One switch for the whole Tank meter. It is not in the defaults: a new install starts with it
+    -- off, and settings made before it keep the meter as it was (on when any part of it was on).
     if sv.meterOn == nil then
         sv.meterOn = (sv.meterResist or sv.meterExtra or sv.meterBlock or sv.meterMitigation
             or sv.meterRegen or sv.meterMissed) == true
     end
-    -- 2026.12.10.07 (Albert): missed blocks left the Tank meter (it shows only your own stats).
-    -- Had it on the meter: the Battle Box line takes over, once.
+    -- Missed blocks left the Tank meter (it shows only your own stats). Had it on the meter: the
+    -- Battle Box line takes over, once.
     if sv.meterMissed then sv.miniMissed = true end
     sv.meterMissed = nil
     for key, value in pairs(defaults) do
         if sv[key] == nil then sv[key] = value end
     end
     sv.moving = false
-    TT.Theme.AddMover(TT.SetMoving)   -- 2026.12.12.01: joins the shared Move my windows screen
+    TT.Theme.AddMover(TT.SetMoving)   -- joins the shared Move my windows screen
 
 
-    TT.InitCrosshair()
-    TT.InitMeter()
-    TT.InitTaunts()
-    TT.InitPage()
-    TT.InitMini()
-    TT.InitMissed()
-    TT.InitDetails()
+    -- The boxes are made one per step right after the load instead of all in the load itself. The
+    -- timers and the heavy-hit warning stay here: they claim their boxes from the other role toolsets.
     TT.InitTimers()
     TT.InitWarn()
     TT.InitSettings()
+    TT.InitInSteps({ TT.InitCrosshair, TT.InitMeter, TT.InitTaunts, TT.InitPage, TT.InitMini,
+        TT.InitMissed, TT.InitDetails })
     TT.WatchAfterFight()
 
-    TT.Theme.Slash(Slash, "/furytank", "/ftank")   -- 2026.12.08.01: /ftank only when it is free
+    TT.Theme.Slash(Slash, "/furytank", "/ftank")   -- /ftank only when it is free
     EVENT_MANAGER:RegisterForEvent(TT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end
 

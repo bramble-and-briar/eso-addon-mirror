@@ -36,7 +36,6 @@ for fightKey, members in pairs(fightMembers) do
 end
 
 --Z'Maja health percentages where a skipped mini boss joins the fight, indexed by +level
---TODO verify these live, taken from an older guide
 local miniSpawnHealth = {
     [0] = {},
     [1] = { 51 },

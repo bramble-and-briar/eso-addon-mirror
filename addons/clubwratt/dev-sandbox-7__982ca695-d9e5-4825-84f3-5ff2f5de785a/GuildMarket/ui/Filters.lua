@@ -579,7 +579,12 @@ function Filters:Reset()
 end
 
 function Filters:Set(id, value)
+  -- (words set turn a tick alone off, as words typed do: Told)
+  local off = self.words and id == self.words.id and value ~= (self.values[id] or "") and self.alone or nil
   self.values[id] = value
+  if off then
+    self.values[off] = false
+  end
   if self.words and id == self.words.id then
     self.typed = value
     self.edit:SetText(value)
@@ -589,6 +594,7 @@ function Filters:Set(id, value)
     Draw(self, i)            -- (an opener's words may read the value)
   end
   Aside(self)
+  return off
 end
 
 function Filters:Searches()

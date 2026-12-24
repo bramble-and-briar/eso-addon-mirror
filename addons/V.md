@@ -6,6 +6,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 
 | Add-on | Author | Platform | Version |
 | --- | --- | --- | --- |
+| [Valentine-Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/1anB/Valentine-Compass__1d595d3b-0932-41b2-ae4d-fa040a08a56b) | 1anB | Console | — |
 | [Valknarr Theme](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/valknarr/Valknarr-Theme__08a203b9-7317-4950-aefa-26260d7908f8) | valknarr | Console | — |
 | [Valknarr UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/valknarr/Valknarr-UI__2d43e3ed-9017-4e93-95f0-125ddf2d99fa) | valknarr | Console | — |
 | [ValuesBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/ValuesBars__4940) | TenienteR | PC / Mac | 1.0.1 |

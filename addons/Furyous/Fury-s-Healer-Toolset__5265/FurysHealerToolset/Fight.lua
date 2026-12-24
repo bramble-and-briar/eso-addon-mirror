@@ -437,17 +437,22 @@ local function Sample()
         while #list > 0 and now - list[1].t > KEEP_MS do table.remove(list, 1) end
         if not IsUnitDead(tag) then hpSum, hpN = hpSum + hp, hpN + 1 end
     end
-    if F.x and hpN > 0 then Spike(F.x, now, hpSum / hpN) end
-    local mainMax, mainShare = -1, 1
-    for _, power in ipairs({ POWERTYPE_MAGICKA, POWERTYPE_STAMINA }) do
-        local cur, max = GetUnitPower("player", power)
-        local share = max > 0 and cur / max or 1
-        if share < F.low[power] then F.low[power] = share end
-        if max > mainMax then mainMax, mainShare = max, share end
+    -- 2026.12.23.04: while you are dead the game reports empty magicka and stamina. That is not
+    -- running dry: no lowest value, no time dry, no time full and no spike reading are taken then.
+    local dead = IsUnitDead("player")
+    if F.x and hpN > 0 and not dead then Spike(F.x, now, hpSum / hpN) end
+    if not dead then
+        local mainMax, mainShare = -1, 1
+        for _, power in ipairs({ POWERTYPE_MAGICKA, POWERTYPE_STAMINA }) do
+            local cur, max = GetUnitPower("player", power)
+            local share = max > 0 and cur / max or 1
+            if share < F.low[power] then F.low[power] = share end
+            if max > mainMax then mainMax, mainShare = max, share end
+        end
+        -- Time dry counts your main resource only (the bigger pool, as the test does).
+        if mainShare <= DRY then F.dryMs = F.dryMs + TICK end
+        if mainShare >= FULL then F.fullMs = F.fullMs + TICK end
     end
-    -- Time dry counts your main resource only (the bigger pool, as the test does).
-    if mainShare <= DRY then F.dryMs = F.dryMs + TICK end
-    if mainShare >= FULL then F.fullMs = F.fullMs + TICK end
     if GetActiveHotbarCategory() == HOTBAR_CATEGORY_BACKUP then F.backTicks = F.backTicks + 1 end
     if not F.boss then
         for _, tag in ipairs(BOSS_TAGS) do

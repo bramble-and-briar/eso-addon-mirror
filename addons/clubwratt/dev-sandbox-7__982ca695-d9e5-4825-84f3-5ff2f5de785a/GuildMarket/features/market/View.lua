@@ -127,7 +127,8 @@ local function Stop(S)
     S.timer()
     S.timer = nil
   end
-  S.reading, S.weaving, S.counting, S.rows, S.wants, S.onMs = false, false, false, nil, nil, nil
+  -- (`placing` is left on where one threw: no reading would end again)
+  S.reading, S.weaving, S.counting, S.placing, S.rows, S.wants, S.onMs = false, false, false, false, nil, nil, nil
   if live == S then
     live = nil
     Questions.Wanting(false)
@@ -289,7 +290,7 @@ function Weave(S)
   S.whole, S.placing = false, not whole
   for i = 1, S.touchedCount do
     local item = S.touched[i]
-    S.touched[i], S.isTouched[item] = nil, nil
+    S.isTouched[item] = nil
     if not whole and Readings.Replace(S.callers[S.side], item) then
       S.rows:Changed(item)
     end
@@ -332,10 +333,10 @@ end
 -- (Holder), and this reading goes into the other holder and a join of its own. At its landing those are let go
 -- (Finish), and the next such reading takes them up again.
 local function Keep(S, on)
+  if on and S.KR then return end        -- (asked again before the reading behind it landed: the rows on show are still KR's)
   S.KR, S.KJ = nil, nil
   if on and S.R then
-    S.KR, S.KJ, S.J, S.spare = S.R, S.J, S.spare or Join.New(), S.J
-    S.side = 3 - S.side
+    S.KR, S.KJ, S.J, S.spare, S.side = S.R, S.J, S.spare or Join.New(), S.J, 3 - S.side
   end
 end
 
@@ -344,8 +345,8 @@ local function Read(ask, rows)
   Stop(S)
   S.rows, S.ask, S.fails, S.failed, S.refused, S.dirty, S.settling = rows, ask, 0, false, false, false, false
   S.named, S.wait, S.againAt = nil, nil, nil
-  for i = 1, S.touchedCount do
-    S.isTouched[S.touched[i]], S.touched[i] = nil, nil
+  for item in pairs(S.isTouched) do
+    S.isTouched[item] = nil     -- (by what is marked: a placing that threw has let some of the list go)
   end
   S.touchedCount, S.whole = 0, false
   S.list = ask.filters.buyList == true
@@ -362,7 +363,7 @@ local function Read(ask, rows)
     Counted(S)                  -- (after the list's rows: the Shopping List's count is the walk they made)
     rows:Final()
     Signal.Emit(MarketView.READ, S.name, n)
-    return S.cancel
+    return List.Till(S.cancel)
   end
   Counted(S, true)
   if ask.cursor == "held" and ask.given and ask.given.item then
@@ -405,8 +406,8 @@ Signal.On("item touched", function(item)
   end
   if S.list then
     if List.Holds(item) or BuyList.OfItem(item, 1) then
-      S.dirty = true
-      Weave(S)
+      S.dirty = true            -- (read again once, at the next frame, however many of its items a write touches)
+      Soon(S, 0)
     end
     return
   elseif S.shop then
@@ -446,7 +447,7 @@ end)
 -- row's are its own record's (ShoppingRows.Of).
 local function Holder(S, row)
   if S and S.shop then
-    return Shopping.Of(row, Clock.Seconds()), 1
+    return Shopping.Of(row, Clock.Seconds()), 1   -- (none while a heavy item is made: a blank row)
   end
   local slot = S and S.KJ and Join.Slot(S.KJ, row)
   if slot then
@@ -569,7 +570,7 @@ local function SeenCell(row, place)
   if row < 0 then
     local now = Clock.Seconds()
     local L = List.Of(row, now)
-    return L.stands == 1 and Cells.Seen(L.seen, now, Still.There(L.put, L.seen, now)) or Words.GONE
+    return L.stands == 1 and Cells.Seen(L.seen, now, Still.There(L.put, L.seen, now)) or L.waits == 1 and "" or Words.GONE
   end
   local R, slot = At(row, place)
   if not R then

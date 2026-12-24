@@ -73,7 +73,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Master Merchant 3.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Master-Merchant-3.0__2753) | Sharlikran | PC / Mac | 3.8.34 |
 | [Master Merchant RU Patch (for v1.9.2)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/Master-Merchant-RU-Patch-for-v1.9.2__1450) | ForgottenLight | PC / Mac | 1.9.2.1 |
 | [Master Writ Inventory Marker (WritWorthy Extension)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Master-Writ-Inventory-Marker-WritWorthy-Extension__2887) | code65536 | PC / Mac | 4.0.4 |
-| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.5.5b |
+| [Master Writs Companion](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KanashiReinkyatto/Master-Writs-Companion__5114) | KanashiReinkyatto | PC / Mac | 0.5.6b |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Adalan/MasterThief__1014) | Adalan | PC / Mac | 1.9 |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f3c99a31-b8b1-46d8-9717-1c3877f00995) | thewizadt | Console | — |
 | [MasterThief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/MasterThief__f7a31693-2690-4ce0-973f-0af5e5ce92f8) | thewizadt | Console | — |
@@ -134,7 +134,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Miracle's Better Scoreboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Miracle19/Miracle-s-Better-Scoreboard__5013) | Miracle19 | PC / Mac | Version 3 |
 | [Mirelda's CraftAutoLoot Upgrade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-CraftAutoLoot-Upgrade__4299) | Mirelda | PC / Mac | 1.0 |
 | [Mirelda's QuickWheelAssist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-QuickWheelAssist__3963) | Mirelda | PC / Mac | 1.0 |
-| [Mirelda's RogAllyPerformanceOptimization](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-RogAllyPerformanceOptimization__3964) | Mirelda | PC / Mac | 1.22 |
+| [Mirelda's RogAllyPerformanceOptimization](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-RogAllyPerformanceOptimization__3964) | Mirelda | PC / Mac | 2.0.2 |
 | [MirrorLand GuildHalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/t.vicson/MirrorLand-GuildHalls__3016) | t.vicson | PC / Mac | 2.0.0 |
 | [Missing Food/Drink Buff CSA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/Missing-Food-Drink-Buff-CSA__a8df6914-51e2-4059-8c77-a773a30bee81) | Dack.Janiels | Console | — |
 | [Missing Map Textures Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Missing-Map-Textures-Patch__1203) | CaptainBlagbird | PC / Mac | 1.2.13 |

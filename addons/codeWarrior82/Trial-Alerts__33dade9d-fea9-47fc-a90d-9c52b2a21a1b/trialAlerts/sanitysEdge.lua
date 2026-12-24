@@ -44,7 +44,7 @@ sanitysEdge.bossHealth = {
 --helper functions for alerts
 local function notifyWamasu()
     if trialAlerts.savedVariables.roleType == "dd" then
-        trialAlerts.notify("Kill the Wamasu and Interupt archers", "Wamasu and Archers")
+        trialAlerts.notify("Kill the Wamasu and Interrupt archers", "Wamasu and Archers")
     end
 end
 local function notifyPortals()
@@ -55,7 +55,7 @@ end
 local function notifyWamasuAndFrost()
     local role = trialAlerts.savedVariables.roleType
     if role == "dd" then
-        trialAlerts.notify("Kill the Wamasu and Interupt archers", "Wamasu and Archers")
+        trialAlerts.notify("Kill the Wamasu and Interrupt archers", "Wamasu and Archers")
     elseif role == "healer" then
         trialAlerts.notify("Double Frost Bombs for rest of fight", "Double Frost Bombs started")
     end

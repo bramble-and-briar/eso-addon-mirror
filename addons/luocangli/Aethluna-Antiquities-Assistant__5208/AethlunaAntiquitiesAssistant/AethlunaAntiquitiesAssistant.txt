@@ -1,8 +1,8 @@
 ## Title: |c66ccffAethluna Antiquities Assistant|r
 ## Author: Aethluna
 ## APIVersion: 101051
-## AddOnVersion: 010102
-## Version: 1.1.2
+## AddOnVersion: 010200
+## Version: 1.2.0
 ## Description: Assistant for antiquity-related features.
 ## SavedVariables: AAA_SavedVars
 ## DependsOn: LibAddonMenu-2.0>=43 libAddonKeybinds>=6
@@ -70,7 +70,7 @@ Modules/AntiquitiesMap/AntiquitiesMap.lua
 Data/MergedMapData.lua
 Modules/AntiquitiesMap/Data/Storage.lua
 Modules/AntiquitiesMap/Data/Index.lua
-Modules/AntiquitiesMap/Detect/DigDetection.lua
+Modules/AntiquitiesMap/Detect/ExcavationDetection.lua
 Modules/AntiquitiesMap/Pins/Layout.lua
 Modules/AntiquitiesMap/Pins/CompassPins.lua
 Modules/AntiquitiesMap/Pins/WorldPins.lua
@@ -94,6 +94,7 @@ Modules/AntiquitiesLeads/Data/Type.lua
 Modules/AntiquitiesLeads/Data/Quality.lua
 Modules/AntiquitiesLeads/Data/Expiry.lua
 Modules/AntiquitiesLeads/Data/Zones.lua
+Modules/AntiquitiesLeads/Data/Sources.lua
 Modules/AntiquitiesLeads/Data/Filter.lua
 Modules/AntiquitiesLeads/Data/Index.lua
 Modules/AntiquitiesLeads/Expiry/Notifier.lua

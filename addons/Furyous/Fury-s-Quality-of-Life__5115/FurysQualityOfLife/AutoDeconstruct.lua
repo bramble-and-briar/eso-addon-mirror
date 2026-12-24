@@ -154,8 +154,21 @@ end
 
 local function Finish()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_CRAFT_COMPLETED)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_CRAFT_FAILED)
     Report()
     run = nil
+end
+
+-- 2026.12.23.06 (full review A6): a batch the game refused. Its items are still in the bag, so
+-- they come off the count again.
+local function UncountBatch()
+    local sent = run and run.sent
+    if not sent then return end
+    run.sent = nil
+    for i = 1, #sent do
+        run.done = run.done - 1
+        run.counts[sent[i]] = (run.counts[sent[i]] or 1) - 1
+    end
 end
 
 -- One batch: as much as the game takes in one go. Returns true when a batch was sent.
@@ -183,6 +196,7 @@ local function NextBatch()
     local room = zo_min(MAX_ITEM_SLOTS_PER_DECONSTRUCTION, MAX_ITERATIONS_PER_DECONSTRUCTION)
     PrepareDeconstructMessage()
     local any = false
+    local sent = {}
     for i = 1, zo_min(#list, room) do
         local item = list[i]
         -- an item the game refuses, or that is still there after its batch, is never tried again
@@ -191,12 +205,18 @@ local function NextBatch()
             any = true
             run.done = run.done + 1
             run.counts[item.quality] = (run.counts[item.quality] or 0) + 1
+            sent[#sent + 1] = item.quality
         else
             break
         end
     end
     if any then
-        SendDeconstructMessage()
+        run.sent = sent
+        -- 2026.12.23.06: the game says at once when it does not take the batch
+        if not SendDeconstructMessage() then
+            UncountBatch()
+            return false
+        end
         run.batches = (run.batches or 0) + 1
     end
     return any
@@ -241,8 +261,19 @@ Schedule = function(ms)
 end
 
 local function OnCraftCompleted()
+    if run then run.sent = nil end
     -- a moment for the bag to update before the next batch is collected
     Schedule(300)
+end
+
+-- 2026.12.23.06 (full review A6): the game refused the batch after it was sent. No "craft
+-- completed" follows, so the run used to hang until the station closed, and the closing line
+-- counted items that were never deconstructed. The run ends here with the right count.
+local function OnCraftFailed()
+    if not run or not run.sent then return end   -- not our batch (another craft at this station)
+    UncountBatch()
+    tick = tick + 1   -- a step already scheduled does nothing
+    Finish()
 end
 
 -- `approved`: the keys of the items ticked in the pop-up (2026.12.13.09); nothing else is touched.
@@ -251,6 +282,7 @@ local function Go(approved, kept)
     if not here then return end
     run = { counts = {}, tried = {}, left = run and run.left or {}, done = 0, only = approved, kept = kept, batches = 0 }
     EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CRAFT_COMPLETED, OnCraftCompleted)
+    EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CRAFT_FAILED, OnCraftFailed)
     Step()
 end
 

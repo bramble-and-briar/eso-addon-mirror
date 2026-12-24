@@ -297,5 +297,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "Un tema nuevo se ve después de que el
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "Mensajes del chat de todos los addons de Fury",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "Barra: %s. Fichas activadas: %d. Bandeja de entrada: %s. Modo sigilo: %s.",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "Teclas para la ventana, la barra y el Modo sigilo: pulsa Esc, haz clic en Controles y luego en Fury's Addons.",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury y parte del nombre de un complemento de Fury abre ese complemento, por ejemplo /fury armory.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

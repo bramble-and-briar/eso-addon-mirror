@@ -49,7 +49,7 @@
 --                                 is drawn on its rows or headers
 --   tbl:Heard(fn)                 fn(row, headerId) when what is under the cursor has changed, once a frame; both
 --                                 nil while the cursor is off the table (Focus)
---   tbl:Stop()                    drops the reading and the frame's work, for the screen's hiding
+--   tbl:Stop()                    drops the reading, the rows and the frame's work, for the screen's hiding
 --   tbl:Keep(on)                  on: the list on show, landed, is kept aside with where the cursor and the window
 --                                 stand, for tbl:Return; false where there was none to keep. Off, or at the next
 --                                 keep, the list kept goes. One list at most, and nothing copied: the table's store
@@ -115,6 +115,8 @@ local Log = GM.Log
 local Controls = GM.Controls
 local TableDraw = GM.TableDraw
 local Sections = GM.TableSections
+local Shelf = GM.TableShelf
+local Clear = Shelf.Clear
 local Order = GM.Order       -- used only for a column sorted by its text
 local Events = GM.Events
 local Clock = GM.Clock
@@ -239,19 +241,6 @@ function Table.New(options)
     Waited(self)
   end)
   return self
-end
-
--- A store's rows go.
-local function Clear(s)
-  for i = 1, s.count do
-    s.list[i] = nil
-  end
-  if s.keys then
-    for i = 1, s.count do
-      s.keys[i] = nil
-    end
-  end
-  s.count = 0
 end
 
 -- The rows go, and the cursor and the window with them.
@@ -429,6 +418,10 @@ local function Swap(self)
   self.count, back.count = back.count, self.count
   Clear(back)
   self.into, self.fresh, self.arrived = self, self.fresh or self.renew, true
+  if under ~= nil and self.same then
+    under = self.same(under)          -- (what it is numbered in the new rows; nothing: it is none of them)
+  end
+  self.same = nil
   local at = under ~= nil and Index(self, under)
   if at then                          -- (the row under the cursor stands in the new rows: the cursor stays on it, the
     self.cursor = at                  -- window where it stood, moved by Clamp only as far as showing it needs)
@@ -439,7 +432,7 @@ end
 function Table:Begin(texts, how)
   Aim(self, how and how.cursor or "top", how and how.row)
   self.ask, self.ended, self.thrown = self.ask + 1, false, Guard.Thrown()
-  self.texts = texts or {}
+  self.texts, self.same = texts or {}, nil
   Clear(self.back)
   self.into, self.renew, self.began, self.handed = self.back, self.aim ~= "kept", Clock.Ms(), 0
   self.back.keys = self.byText and (self.back.keys or {}) or nil
@@ -463,31 +456,22 @@ function Waited(self)
   end
 end
 
--- The list on show kept aside, or put back (tbl:Keep, tbl:Return): the table's store and the shelf's trade places.
-local function Trade(self, shelf)
-  self.list, shelf.list, self.keys, shelf.keys = shelf.list, self.list, shelf.keys, self.keys
-  self.count, shelf.count = shelf.count, self.count
-end
-
+-- The list on show kept aside, or put back (ui/TableShelf.lua).
 function Table:Keep(on)
-  local shelf = self.shelf
-  Clear(shelf)
-  if not (on and self.ended and self.final and self.into == self and self.count > 0) then
+  Clear(self.shelf)
+  -- (landed; or the whole list on show, put back or asked again, while the reading behind it has not landed)
+  local whole = self.ended and self.into == self or self.aim == "kept" and self.into == self.back
+  if not (on and whole and self.final and self.count > 0) then
     return false
   end
-  shelf.cursor, shelf.top, shelf.onHeaders = self.cursor, self.top, self.onHeaders
-  Trade(self, self.shelf)
-  return true
+  return Shelf.Keep(self)
 end
 
 function Table:Return()
-  local shelf = self.shelf
-  if shelf.count == 0 then
+  if self.shelf.count == 0 then
     return nil
   end
-  Clear(self)
-  Trade(self, shelf)
-  self.cursor, self.top, self.onHeaders = shelf.cursor, shelf.top, shelf.onHeaders
+  Shelf.Return(self)
   self.final, self.ended, self.arrived, self.aim, self.moved = true, true, true, "kept", false
   Mark(self)
   return self.count
@@ -496,6 +480,7 @@ end
 function Table:Stop()
   self.waited()
   self.ask = self.ask + 1
+  Shelf.Let(self)
   if self.pending then
     self.pending()
     self.pending = nil
@@ -676,6 +661,14 @@ local function Due(tbl)
   end
 end
 
+-- What a row on show is numbered among this reading's rows: fn(row) -> row or nothing. For a view whose numbers stand for
+-- places in a list that has changed since; told before the rows land, asked as they do.
+function Rows:Same(fn)
+  if self.of.ask == self.ask then
+    self.of.same = fn
+  end
+end
+
 function Rows:Live()
   return self.of.ask == self.ask
 end
@@ -710,12 +703,16 @@ function Rows:Place(row, position)
   local s = tbl.into
   local was = Index(s, row)
   local own = was ~= nil and s == tbl and was == tbl.cursor     -- (the cursor's own row moves: the cursor with it)
+  local cursor, top = s.cursor, s.top
   if was then
     Take(s, was)
   end
   local key = tbl.byText and KeyOf(tbl, row)
   local at = key and Order.At(s.keys, s.count, key, tbl.sortOrder == "down") or math.max(1, math.min(s.count + 1, position))
   Put(s, row, at, key)
+  if was and not own and s.cursor == cursor then
+    s.top = top                       -- (moved on one side of the cursor: the window stands, at the first row too)
+  end
   if own then
     Follow(tbl, at - tbl.cursor)
   end

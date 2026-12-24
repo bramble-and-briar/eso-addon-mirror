@@ -297,5 +297,6 @@ SI_FURYSCOMMANDCENTER_G_ALL_THEME_NOTE = "Новая тема появится �
 SI_FURYSCOMMANDCENTER_G_ALL_CHAT = "Сообщения в чате от всех аддонов Fury",
 SI_FURYSCOMMANDCENTER_G_DONE_SUMMARY = "Панель: %s. Включено плиток: %d. Входящие: %s. Режим скрытности: %s.",
 SI_FURYSCOMMANDCENTER_G_DONE_KEYS = "Клавиши для окна, панели и режима скрытности: нажмите Esc, выберите «Управление», затем Fury's Addons.",
+SI_FURYSCOMMANDCENTER_FURY_ADDON_WORD = "/fury и часть названия модификации Fury открывает эту модификацию, например /fury armory.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

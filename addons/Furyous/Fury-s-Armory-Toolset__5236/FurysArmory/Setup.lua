@@ -546,7 +546,7 @@ local function SaveBase(base)
     local s = S()
     local clear = not s.keep or (s.early == base)
     if not ArmoryOpen() then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, GetString(SI_FURYSARMORY_SETUP_SAVE_NEED_ARMORY))
+        PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(GetString(SI_FURYSARMORY_SETUP_SAVE_NEED_ARMORY), "bad")
         return
     end
     T().Confirm(GetString(SI_FURYSARMORY_SETUP_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SETUP_SAVE_ASK), base.slot, SlotName(base.slot)),
@@ -559,14 +559,14 @@ local function SaveBase(base)
                 if GetItemLink(BAG_WORN, slot) ~= "" then worn[#worn + 1] = slot end
             end
             if #worn > GetNumBagFreeSlots(BAG_BACKPACK) then
-                ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(SI_FURYSARMORY_SETUP_GEAR_NO_ROOM), #worn))
+                PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(zo_strformat(GetString(SI_FURYSARMORY_SETUP_GEAR_NO_ROOM), #worn), "bad")
                 return
             end
             busy, saveSlot, base.saving = "save", base.slot, true
             local function Save()
                 if not ArmoryOpen() then
                     busy, base.saving = nil, nil
-                    ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, GetString(SI_FURYSARMORY_SETUP_SAVE_NEED_ARMORY))
+                    PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(GetString(SI_FURYSARMORY_SETUP_SAVE_NEED_ARMORY), "bad")
                     Refresh()
                     return
                 end
@@ -579,7 +579,7 @@ local function SaveBase(base)
                     local sk, at, cp = SpentSkills(), SpentAttributes(), SpentChampion()
                     if sk + at + cp > 0 then
                         busy, base.saving = nil, nil
-                        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(SI_FURYSARMORY_SETUP_NOT_CLEAR), sk, at, cp))
+                        PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(zo_strformat(GetString(SI_FURYSARMORY_SETUP_NOT_CLEAR), sk, at, cp), "bad")
                         Refresh()
                         return
                     end

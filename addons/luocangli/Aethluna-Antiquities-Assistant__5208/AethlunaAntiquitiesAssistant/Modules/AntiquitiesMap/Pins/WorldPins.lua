@@ -69,6 +69,23 @@ function WorldPins.Initialize()
 
     WorldPins.pool = ZO_ControlPool:New("AAA_WorldPin", parent, "AAAWorldPin")
 
+    -- 把 3D 标记容器挂到 HUD 场景片段里：
+    -- 占卜/挖掘等全屏小游戏接管界面时会隐藏 HUD 场景，
+    -- 场景片段跟着隐藏，3D 图标就不会再穿透显示在小游戏前面。
+    -- 平时 HUD 场景常驻显示，标记照常穿透地形/墙体。
+    if ZO_SimpleSceneFragment and type(ZO_SimpleSceneFragment.New) == "function" then
+        local fragment = ZO_SimpleSceneFragment:New(parent)
+        if HUD_UI_SCENE and type(HUD_UI_SCENE.AddFragment) == "function" then
+            HUD_UI_SCENE:AddFragment(fragment)
+        end
+        if HUD_SCENE and type(HUD_SCENE.AddFragment) == "function" then
+            HUD_SCENE:AddFragment(fragment)
+        end
+        if LOOT_SCENE and type(LOOT_SCENE.AddFragment) == "function" then
+            LOOT_SCENE:AddFragment(fragment)
+        end
+    end
+
     -- 切换角色/区域后世界原点会变，需要重新校准
     EVENT_MANAGER:RegisterForEvent(Addon.name .. "_WorldPinsZone", EVENT_PLAYER_ACTIVATED, function()
         if WorldPins.disabled then return end
@@ -153,7 +170,7 @@ function WorldPins.Update()
     local useDepth = false   -- 固定不启用深度测试：光柱始终穿墙可见
 
     -- 相机朝向：光柱和图标都靠它来"正面朝向相机"
-    local cameraHeading = GetPlayerCameraHeading() or 0
+    local cameraHeading = GetPlayerCameraHeading()
 
     local seen = {}
 
@@ -183,7 +200,7 @@ function WorldPins.Update()
                 if icon and not icon:Has3DRenderSpace() then icon:Create3DRenderSpace() end
             end)
             if not ok3d then
-                pcall(function() WorldPins.pool:ReleaseObject(newKey) end)
+                WorldPins.pool:ReleaseObject(newKey)
                 return
             end
 

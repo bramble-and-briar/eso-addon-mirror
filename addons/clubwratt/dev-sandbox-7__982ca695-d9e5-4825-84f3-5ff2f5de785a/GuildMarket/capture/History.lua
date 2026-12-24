@@ -160,8 +160,29 @@ local function Take(guildId, eventId, time, seller, buyer, link, quantity, price
   return false, mine, sold
 end
 
+-- The slice under way: the guild, the highest and the last id of the events it has taken in, and the event in hand. One that
+-- threw left them kept and not noted as read: they are noted before anything more is read, or they would be read and added again.
+-- An event that threw twice running is passed over: it would throw at every pass, and its guild and those after it wait for good.
+local slice = { guildId = nil, top = 0, last = nil, at = nil }
+local threwAt = nil                     -- the event in hand as the last slice threw
+
+local function Note()
+  local guildId, last, at = slice.guildId, slice.last, slice.at
+  slice.guildId, slice.last, slice.at = nil, nil, nil
+  if guildId and at and at == threwAt then
+    last = at
+    Log.Once("history event " .. tostring(at), "capture C04", "history: event %.0f of guild %s threw twice and is passed over", at, guildId)
+  end
+  threwAt = guildId and at or threwAt
+  if guildId and last then
+    Sales.Cover(guildId, last, slice.top)
+    Saved.Flush()
+  end
+end
+
 -- Reads one slice of a guild's unread history. Returns true when nothing is left unread.
 local function Slice(guildId, deadline)
+  Note()
   local events = GuildHistory.Count(guildId)
   local top, bottom = Stretch(guildId)
   if events == 0 or not top or not Sales.Guild(guildId) then
@@ -170,11 +191,13 @@ local function Slice(guildId, deadline)
   local now = Clock.Seconds()
   local index = FirstAtOrBelow(guildId, events, top)
   local seen, kept, last, whole, bought, own = 0, 0, nil, false, 0, 0
+  slice.guildId, slice.top = guildId, top
   while true do
     if index > events then
       whole = true
       break
     end
+    slice.at = GuildHistory.Id(guildId, index)
     local id, time, seller, buyer, link, quantity, price, redacted = GuildHistory.Event(guildId, index)
     if id < bottom then
       whole = true
@@ -186,11 +209,14 @@ local function Slice(guildId, deadline)
     end
     bought, own = bought + (mine and 1 or 0), own + (sold and took and 1 or 0)
     last, seen, index = id, seen + 1, index + 1
+    slice.last = id
     if seen >= SLICE_EVENTS or Clock.Ms() >= deadline then
       break
     end
   end
+  slice.at = nil
   Sales.Cover(guildId, whole and bottom or last, top)
+  slice.guildId, slice.last = nil, nil
   Saved.Flush()
   passSeen[guildId], passKept[guildId] = (passSeen[guildId] or 0) + seen, (passKept[guildId] or 0) + kept
   passOwn[guildId], passBought[guildId] = (passOwn[guildId] or 0) + own, (passBought[guildId] or 0) + bought
@@ -238,8 +264,11 @@ Start = function()
   if job or not settled or count == 0 or not Saved.World() then
     return
   end
-  job = Work.Add({ name = "history", rank = Work.BACKGROUND, step = Step, done = function()
+  job = Work.Add({ name = "history", rank = Work.BACKGROUND, step = Step, done = function(_, reason)
     job = nil
+    if reason == "failed" then
+      Note()
+    end
     Work.Hide(shown)
     Signal.Emit(History.DONE)
   end })

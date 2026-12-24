@@ -101,4 +101,4 @@ local function dialogHook(...)
 	end, 10)
 end
 
-ZO_PreHook("ZO_Dialogs_ShowDialog", dialogHook)
+SecurePostHook("ZO_Dialogs_ShowDialog", dialogHook)

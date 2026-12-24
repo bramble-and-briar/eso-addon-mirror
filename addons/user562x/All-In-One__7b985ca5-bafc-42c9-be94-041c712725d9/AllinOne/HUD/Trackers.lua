@@ -203,6 +203,7 @@ function Trackers:CreatePanel()
     self.panel:SetClampedToScreen(true)
     self.panel:SetDrawLayer(DL_BACKGROUND)
     self.panel:SetDrawTier(DT_LOW)
+    self.panel:SetDrawLevel(1)
     self.panel:SetHidden(true)
     self:ApplyPosition()
 

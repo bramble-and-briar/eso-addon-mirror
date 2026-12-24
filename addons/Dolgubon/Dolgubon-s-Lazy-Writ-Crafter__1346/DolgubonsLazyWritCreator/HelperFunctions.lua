@@ -70,13 +70,19 @@ local craftingHouses =
         {displayName = "@Kelinmiriel", houseId = 40, greeting = "Welcome to Kelinmiriel's house!", subheading = "Stations to your left", chatMessage = ""},
         {displayName = "@AuctionsBMW", houseId = 62, greeting = "Welcome to Black Market Wares' guild house!", subheading = "Stations to your left", 
             chatMessage ="Like their guild house and want to join? Check them out here: |H1:guild:1427|hBlack Market Wares|h"},
+        {displayName = "@code65536", houseId = 47, greeting = "Welcome to CCA (Code's Crafting Abode)", subheading = "Stations straight ahead", chatMessage = ""},
     },
     ["EU Megaserver"] = 
     {
         {displayName = "@JN_Slevin", houseId = 56, greeting = "Welcome to JNSlevin's house!", subheading = "Stations to the left", 
             chatMessage = "Welcome to the Independent Trading Team [ITT]'s guild house! if you find yourself in need of a "..
         "trading guild please join discord.gg/itt or contact @JN_Slevin, @LouAnja or @RichestGuyinESO. From Mournhold to Alinor we have a space for every every type of trader you might be!"},
+        {displayName = "@code65536", houseId = 47, greeting = "Welcome to CCA (Code's Crafting Abode)", subheading = "Stations straight ahead", chatMessage = ""},
         {displayName = "@Ek1", houseId = 66, greeting = "Welcome to Ek1's house!", subheading = "Stations right here!", chatMessage = ""},
+    },
+    ["PTS Megaserver"] =
+    {
+        {displayName = "@code65536", houseId = 47, greeting = "Welcome to CCA (Code's Crafting Abode)", subheading = "Stations straight ahead", chatMessage = ""},
     }
 }
 
@@ -104,9 +110,6 @@ local function welcomePlayerToHouse()
 end
 
 function WritCreater.portToCraftingHouse()
-    if GetWorldName()=="PTS" then 
-        return
-    end
     if not craftingHouses[GetWorldName()] then return end -- no houses available :(
     houseToUse = craftingHouses[GetWorldName()][math.random(1, #craftingHouses[GetWorldName()] ) ]
     JumpToSpecificHouse(houseToUse.displayName, houseToUse.houseId)

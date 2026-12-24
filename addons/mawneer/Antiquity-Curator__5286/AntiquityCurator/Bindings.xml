@@ -1,0 +1,9 @@
+<Bindings>
+    <Layer name="General">
+        <Category name="Antiquity Curator">
+            <Action name="ACUR_TOGGLE">
+                <Down>AntiquityCurator.Toggle()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

@@ -271,6 +271,8 @@ end
 
 -- Recomputes the hopper report from the History log (used by /gt reset).
 function HopperWatch:RebuildFromLog(entries)
+    -- 2026.12.23.04 (full review A4): turned off: the saved joins and records stay as they are.
+    if not self.sv.enabled then return 0 end
     local list = {}
     for _, e in ipairs(entries) do
         if e.t == "join" or e.t == "app_ok" or e.t == "leave" or e.t == "kick" then list[#list + 1] = e end
@@ -664,20 +666,24 @@ function HopperWatch:WatchlistTabRows()
         local note = open[1] and self:BlacklistNote(open[1]) or e.watch and e.watch.reason or nil
         for _, item in ipairs(GT.Report.ContactItems(name, { note = note })) do actions[#actions + 1] = item end
         for _, item in ipairs(self:BlacklistEditItems(name, e.bans)) do actions[#actions + 1] = item end
+        -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+        local function Tip()
         local tip = {}
         for _, ban in ipairs(e.bans) do
-            local by = ban.who and string.format(GetString(SI_FURYSGUILDTOOLSET_BY_ON), ban.who, U.FormatDate(ban.ts)) or GetString(SI_FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN)
+            local by = ban.who and string.format(GetString(SI_FURYSGUILDTOOLSET_BY_ON), ban.who, U.ShownDate(ban.ts)) or GetString(SI_FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN)
             tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BLACKLISTED_IN_2), U.GuildName(ban.guildId), by, ban.note ~= "" and ban.note or GetString(SI_FURYSGUILDTOOLSET_NO_NOTE))
         end
         for _, record in ipairs(e.hops) do
             tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_JOINED_3), record.status == "open" and (GetString(SI_FURYSGUILDTOOLSET_NEW_HOPPER_IN)) or GetString(SI_FURYSGUILDTOOLSET_HOPPED), record.guildName,
-                U.FormatDate(record.joinTs), record.kicked and "kicked" or "left", U.FormatDate(record.leaveTs))
+                U.ShownDate(record.joinTs), record.kicked and "kicked" or "left", U.ShownDate(record.leaveTs))
         end
-        if e.watch then tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE), U.FormatDate(e.watch.ts), e.watch.reason or "") end
+        if e.watch then tip[#tip + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE_DATE), U.ShownDate(e.watch.ts), e.watch.reason or "") end
+        return table.concat(tip, "\n")
+        end
         local ts = self:LatestTs(e)
         rows[#rows + 1] = GT.Report.AddMenu({
             cells = { name, self:LevelText(e), self:ByText(e), self:NoteText(e), ts > 0 and U.FormatAgo(ts) or "" },
-            tooltip = table.concat(tip, "\n"),
+            tooltip = Tip,
             key = name, sel = { name = name, watched = e.watch ~= nil, note = (e.watch and e.watch.reason) or self:NoteText(e, true) },   -- 2026.12.11.09
         }, actions)
     end

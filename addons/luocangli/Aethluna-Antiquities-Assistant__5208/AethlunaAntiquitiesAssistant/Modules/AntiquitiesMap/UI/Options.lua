@@ -87,8 +87,8 @@ function Addon.Core.utils.PrintDebug()
     Line("currentMap", tostring(Addon.Core.utils.GetCurrentMapName()))
 
     -- 记录触发：只看事件，不做位置监测
-    Line("digEvent", M.digDetection.GetEventStatusText())
-    Line("registered", tostring(M.digDetection.eventRegistered))
+    Line("excavationEvent", M.excavationDetection.GetEventStatusText())
+    Line("registered", tostring(M.excavationDetection.eventRegistered))
     Line("autoRecord", tostring(M.settings.autoRecord))
 
     Line("hasMergedData", tostring(M.storage.hasMergedData))
@@ -138,7 +138,7 @@ function Addon.Core.utils.PrintRenderDebug()
     -- 罗盘：暴露底层原始量，而不是渲染时加工后的值
     if M.compassPins and not M.compassPins.disabled then
         local px2, py2 = Addon.Core.utils.GetPlayerWorldPosition()
-        local heading = GetPlayerCameraHeading() or 0
+        local heading = GetPlayerCameraHeading()
         if px2 then
             Line("heading",
                 string.format("deg=%.1f  raw=%.4f  /2pi=%.4f",

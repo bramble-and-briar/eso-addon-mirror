@@ -43,7 +43,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "War Analytics"
-KD.version     = "1.6.4"
+KD.version     = "1.7.2"
 
 local SV_VERSION = 1
 
@@ -251,12 +251,13 @@ end
 function KD:OnKillFeed(...)
     self.feedSeen = (self.feedSeen or 0) + 1
     if not self:Counting() then return end
-    local names = {}
+    local killer, victim
     for i = 1, select("#", ...) do
         local v = select(i, ...)
-        if type(v) == "string" and v:sub(1, 1) == "@" then names[#names + 1] = v end
+        if type(v) == "string" and v:byte(1) == 64 then -- "@"
+            if not killer then killer = v elseif not victim then victim = v end
+        end
     end
-    local killer, victim = names[1], names[2]
     if not killer or not victim then return end
     self.lastVictim = victim
     if self:IsOurs(victim) then self:AddDeath(victim) end

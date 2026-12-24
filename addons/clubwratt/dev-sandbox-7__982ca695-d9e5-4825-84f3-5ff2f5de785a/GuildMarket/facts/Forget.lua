@@ -19,6 +19,7 @@
 --   Forget.Step(deadlineMs) -> finished
 --                     the next pieces until Clock.Ms() reaches the deadline (one piece at the least); the tree is
 --                     written out as it returns
+--   Forget.Drop()                a forget whose work threw is under way no more; what it emptied stays empty
 --   Forget.Running() -> what   the forget under way; nothing where none is
 --   Forget.EMPTIED    "facts forgotten": told in the very step that puts an empty store in a full one's place, so
 --                     whoever saved what it derived from the facts (engine/IndexRecords) lets it go in that step, and
@@ -27,21 +28,15 @@
 -- The player's journal, own listings, Buy List, settings and answers, and the items themselves, are never read
 -- or written here.
 --
--- How it keeps the tree whole: a store is let go by a sweep of its own merge (data/Runs) under a retention that
--- sheds every record: until the merge's last step the saved tree holds the store as it was, and that step puts the
--- new, empty base in its place in one assignment; records added after the merge began (a page read meanwhile)
--- stay. A merge of the store already under way (upkeep's) is first stepped to its end. For the scans, the traders'
--- reads are let go in the step that puts the swept listings in place, as upkeep drops a trader (facts/Upkeep), so a
--- forget cut short (a reload, a crash after a write) leaves both as they were: dropped before it, the traders'
--- item lists were gone while the listings stood, and the next read of a trader added each listing again. A trader
--- read since the forget began keeps its read: its listings of that read stay too. As each store's sweep ends its
--- retention is set back to none (the store's
--- `swapped`, upkeep's own being put back), so no later merge sheds more. Last, every item is noted as touched,
+-- How it keeps the tree whole: a store is emptied in one step (RunsMerge.Empty: a new, empty store in its place in one
+-- assignment; a merge of it under way ends there), and for the scans the traders' reads are let go in that same step, as
+-- upkeep drops a trader (facts/Upkeep). So a forget cut short (a reload, a crash after a write) leaves both or neither:
+-- dropped before the listings, the traders' item lists were gone while the listings stood, and the next read of a trader
+-- added each listing again. A trader read since the forget began keeps its read. Last, every item is noted as touched,
 -- CHUNK items a piece, so the index and every reading hear of it, and the traders' table is made again.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Signal = GM.Signal
-local Runs = GM.Runs
 local RunsMerge = GM.RunsMerge
 local Saved = GM.Saved
 local Items = GM.Items
@@ -58,31 +53,23 @@ Forget.SCANS, Forget.SALES = "scans", "sales"
 Forget.EMPTIED = "facts forgotten"
 Signal.Declare(Forget.EMPTIED)
 
-local FAR = 2 ^ 40            -- a time past every record's: a retention at it sheds them all
 local CHUNK = 256             -- items touched a piece
 
 local what, now = nil, 0
 local stage, item = 0, 0
 local stages = nil
 
--- The stores to sweep, in order, each with how its retention is set and unset.
-local function ListingsShed(at)
-  Listings.Retain(at, nil)
-end
-
+-- The stores to empty, in order.
 local function ScanStages()
-  return {
-    { store = Listings.Store, retain = ListingsShed, dropTraders = true },
-    { store = Goings.Before, retain = Goings.Retain },
-    { store = Goings.Store, retain = Goings.Retain },
-  }
+  local list = { { runs = Listings.Store(), dropTraders = true } }
+  for _, runs in ipairs(Goings.Stores()) do
+    list[#list + 1] = { runs = runs }
+  end
+  return list
 end
 
 local function SalesStages()
-  return {
-    { store = Sales.Store, retain = Sales.Retain },
-    { store = Sales.SumStore, retain = Sales.Retain },
-  }
+  return { { runs = Sales.Store() }, { runs = Sales.SumStore() } }
 end
 
 -- Every trader not read since the forget began (`now`, the second it began counting as before it) let go.
@@ -95,44 +82,14 @@ local function DropTraders()
   TraderTable.Stale()                      -- (it counts the lines let go: made anew before the next making reads them)
 end
 
--- One piece of a store's sweep. Returns true once the store is swept.
-local function Sweep(S, deadlineMs)
-  local R = S.store()
-  if S.begun then
-    if Runs.Merging(R) then
-      RunsMerge.Step(R, deadlineMs)
-    end
-    return not S.begun or not Runs.Merging(R)
-  end
-  if Runs.Merging(R) then
-    RunsMerge.Step(R, deadlineMs)      -- (upkeep's merge, under its own retention, goes to its end first)
-    return false
-  end
-  local theirs = R.swapped
-  R.swapped = function()
-    if S.dropTraders then
+local function Piece()
+  if stage <= #stages then
+    RunsMerge.Empty(stages[stage].runs)
+    if stages[stage].dropTraders then
       DropTraders()
     end
-    S.retain(nil)
-    R.swapped = theirs
-    S.begun = false
+    stage = stage + 1
     Signal.Emit(Forget.EMPTIED)
-  end
-  S.retain(FAR)
-  S.begun = true
-  RunsMerge.Begin(R, true)
-  if not Runs.Merging(R) then
-    R.swapped(R)                  -- (an empty store: no merge begins, so its swap is now: the traders go with it)
-    return true
-  end
-  return false
-end
-
-local function Piece(deadlineMs)
-  if stage <= #stages then
-    if Sweep(stages[stage], deadlineMs) then
-      stage = stage + 1
-    end
     return false
   end
   local last = Items.Count()
@@ -176,10 +133,14 @@ function Forget.Step(deadlineMs)
   end
   local finished
   repeat
-    finished = Piece(deadlineMs)
+    finished = Piece()
   until finished or not deadlineMs or Clock.Ms() >= deadlineMs
   Saved.Flush()
   return finished
+end
+
+function Forget.Drop()
+  what, stages = nil, nil
 end
 
 function Forget.Running()

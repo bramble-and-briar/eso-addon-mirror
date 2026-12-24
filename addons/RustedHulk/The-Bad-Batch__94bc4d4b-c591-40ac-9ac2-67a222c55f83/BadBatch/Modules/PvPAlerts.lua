@@ -31,7 +31,7 @@ local PA = PvPAlerts
 
 PA.name        = ADDON_NAME
 PA.displayName = "PvP Alerts"
-PA.version     = "1.6.4"
+PA.version     = "1.7.2"
 
 local SV_VERSION = 1
 
@@ -437,6 +437,7 @@ function PA:GetPotionState()
 
     local link = GetSlotItemLink(slot, cat)
     if not link or link == "" then return "empty" end
+    self.potionLink = link -- 1.6.5: kept, so the same text isn't made again 4x a second
     if GetItemLinkItemType(link) ~= ITEMTYPE_POTION then return "notpotion" end
 
     if GetSlotItemCount then
@@ -551,34 +552,48 @@ function PA:RememberFood(abilityId)
     ids[abilityId] = true
 end
 
+-- 1.6.5: is this buff on the "not food" list? Asked once per ability.
+local notFood = {}
+local function IsNotFood(abilityId, name)
+    if not abilityId or abilityId == 0 then return NameMatches(name, NOT_FOOD_WORDS) end
+    local v = notFood[abilityId]
+    if v == nil then v = NameMatches(name, NOT_FOOD_WORDS); notFood[abilityId] = v end
+    return v
+end
+
 -- Returns the food buff, or nil. A buff found only by its remembered id and
 -- with no timer is returned with timed = false (time left unknown).
+-- 1.6.5: reads the buffs without making a table for each; the answer is one
+-- table that is filled in again on each call.
+local foundFood = {}
+local keptText = {} -- buff names and icon paths, kept so they aren't made again each time
 function PA:FindFoodBuff()
     local t = Now()
     local ids = self:KnownFoodIds()
-    local byId, best, bestLength
-    for _, buff in ipairs(GetPlayerBuffs()) do
-        if NameMatches(buff.name, NOT_FOOD_WORDS) then
+    local bestLength, bestIndex, idIndex
+    for i = 1, GetNumBuffs("player") do
+        local name, started, ending, _, _, icon, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
+        if name then keptText[name] = true end
+        if icon then keptText[icon] = true end
+        if IsNotFood(abilityId, name) then
             -- 0.7.7: forget a buff that was wrongly learned as food (Ayleid Well).
-            if buff.id and ids[buff.id] then ids[buff.id] = nil end
-        else
-            if buff.timed then
-                local length = math.max(buff.ending - buff.started, buff.ending - t)
-                if (length >= FOOD_MIN_SECONDS and length <= FOOD_MAX_SECONDS) or ids[buff.id] then
-                    if not best or length > bestLength then
-                        best, bestLength = buff, length
-                    end
-                end
-            elseif ids[buff.id] and not byId then
-                byId = buff
+            if abilityId and ids[abilityId] then ids[abilityId] = nil end
+        elseif ending and started and ending > started then
+            local length = math.max(ending - started, ending - t)
+            if (length >= FOOD_MIN_SECONDS and length <= FOOD_MAX_SECONDS) or (abilityId and ids[abilityId]) then
+                if not bestIndex or length > bestLength then bestIndex, bestLength = i, length end
             end
+        elseif abilityId and ids[abilityId] and not idIndex then
+            idIndex = i
         end
     end
-    if best then
-        self:RememberFood(best.id)
-        return best
-    end
-    return byId
+    local index = bestIndex or idIndex
+    if not index then return nil end
+    local name, started, ending, _, _, _, _, _, _, _, abilityId = GetUnitBuffInfo("player", index)
+    foundFood.name, foundFood.started, foundFood.ending = name, started or 0, ending or 0
+    foundFood.id, foundFood.timed = abilityId, bestIndex ~= nil
+    if bestIndex then self:RememberFood(abilityId) end
+    return foundFood
 end
 
 function PA:CheckFood()

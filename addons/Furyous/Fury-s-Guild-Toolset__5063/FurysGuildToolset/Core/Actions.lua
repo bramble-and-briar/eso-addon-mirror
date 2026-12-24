@@ -242,11 +242,41 @@ local function SchedulePump(ms)
     zo_callLater(function() pumpScheduled = false; MailPump() end, ms)
 end
 
+-- 2026.12.23.04 (full review A2): SendMail(to, subject, body) goes out through the game's one
+-- "mail being written" slot, so gold, a C.O.D. amount or items you left in a mail you started
+-- would travel with our mail, and your started mail would be emptied. True while you have a
+-- mail started: our mails wait until you send or clear it. The addon never clears it for you.
+local function OwnDraft()
+    if GetQueuedMoneyAttachment() > 0 or GetQueuedCOD() > 0 then return true end
+    for slot = 1, MAIL_MAX_ATTACHED_ITEMS do
+        local _, _, _, stack = GetQueuedItemAttachmentInfo(slot)
+        if stack and stack > 0 then return true end
+    end
+    local send = MAIL_SEND
+    if send and send.to and send.subject and send.body then
+        return send.to:GetText() ~= "" or send.subject:GetText() ~= "" or send.body:GetText() ~= ""
+    end
+    return false
+end
+
+local draftTold = false   -- the "waiting for your started mail" line is said once per wait
+
 local function Blocked()
     -- Opening the mailbox would pull you out of a guild bank, crafting station or dialogue,
     -- so wait until you're free.
-    return IsUnitInCombat("player") or IsUnitDead("player") or IsInteracting()
-        or SCENE_MANAGER:IsShowing("mailInbox") or SCENE_MANAGER:IsShowing("mailSend")
+    if IsUnitInCombat("player") or IsUnitDead("player") or IsInteracting()
+        or SCENE_MANAGER:IsShowing("mailInbox") or SCENE_MANAGER:IsShowing("mailSend") then
+        return true
+    end
+    if OwnDraft() then
+        if not draftTold then
+            draftTold = true
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_MAIL_WAITS_FOR_YOUR_DRAFT), #mailQueue)
+        end
+        return true
+    end
+    draftTold = false
+    return false
 end
 
 local function RunJob(job)
@@ -298,6 +328,11 @@ local function RunJob(job)
             job.final = true
             Finish(false, "the server didn't answer in time; the mail may still have arrived, so it was not sent again")
         end, MAIL_TIMEOUT_MS)
+        -- 2026.12.23.04: you started a mail of your own while the mailbox opened; try later.
+        if OwnDraft() then
+            Finish(false, GetString(SI_FURYSGUILDTOOLSET_MAIL_YOU_STARTED_ONE))
+            return
+        end
         SendMail(job.to, job.subject, job.body)
     end
     if mailboxOpen then

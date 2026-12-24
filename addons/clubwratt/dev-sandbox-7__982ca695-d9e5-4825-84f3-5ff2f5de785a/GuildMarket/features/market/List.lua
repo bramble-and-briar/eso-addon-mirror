@@ -25,7 +25,11 @@
 --                                           was put up), seller (its place among the trader's sellers), margin,
 --                                           percent, deal (1: the rule's deal) and seen (when it was last seen
 --                                           standing, Figures.Seen, as on every page) are its own
+--                                   waits   1 where the item is heavy (Readings.Long) and not made yet: held and all
+--                                           after it are 0 till it is. Made once, its row is worded from what that
+--                                           left, and again as its facts move (MarketHeavy)
 --                                 Asked twice for one row in one frame it answers from what the first made
+--   List.Till(cancel) -> fn       the reading's cancel, with the making of a heavy row ended too (MarketHeavy)
 --   List.Name(row)                the item's name as the list keeps it, a new text
 --   List.GuildName(row)           the guild's name as the list keeps it, a new text
 local GM = GuildMarket
@@ -41,6 +45,8 @@ local Evidence = GM.Evidence
 local ByName = GM.MarketByName
 local ByFigure = GM.MarketByFigure
 local Deal = GM.Deal
+local Readings = GM.Readings
+local Heavy = GM.MarketHeavy
 
 local List = {}
 
@@ -49,7 +55,12 @@ local handed = {}               -- scratch of a Read: the rows, in the order the
 local L = { row = 0, ms = -1, place = 0, item = 0, kind = 0, guild = 0, trader = 0, stack = 0, total = 0, each = 0,
   quality = 0, level = 0,
   held = 0, count = 0, price = 0, conf = 0, tier = 0, stands = 0, ends = 0, seller = 0, margin = 0, percent = 0,
-  deal = 0, put = 0, seen = 0 }
+  deal = 0, put = 0, seen = 0, waits = 0 }
+-- What a making leaves of a row, and what says that a row is still the same entry; and the heavy rows' records kept.
+local MADE = { "held", "count", "quality", "price", "conf", "tier", "level", "stands", "ends", "seller", "margin", "percent",
+  "seen", "deal", "put" }
+local ENTRY = { "item", "kind", "guild", "total", "stack" }
+local kept = {}
 
 local function Level(row)
   return List.Of(row, Clock.Seconds()).level
@@ -84,7 +95,19 @@ local SORTS = {               -- by the Market's column, the figure a row is ord
   seen = Standing(function(L) return L.seen end),
 }
 
+local was = {}                  -- those the reading before stood for
+local keys = {}                 -- by place, the entry (BuyList.Key) the rows on show stand for
+
+-- The row an entry on show has among the places of now.
+local function Same(row)
+  local key = was[-row]
+  local place = key and BuyList.Seek(key)
+  return place and -place or nil
+end
+
 function List.Read(rows, sort, order)
+  was, keys = keys, was
+  rows:Same(Same)
   for item in pairs(held) do
     held[item] = nil
   end
@@ -96,6 +119,10 @@ function List.Read(rows, sort, order)
       n = n + 1
       handed[n] = -place
     end
+    keys[place] = BuyList.Key(place)
+  end
+  for place = #keys, BuyList.Count() + 1, -1 do
+    keys[place] = nil
   end
   for i = #handed, n + 1, -1 do
     handed[i] = nil
@@ -105,6 +132,7 @@ function List.Read(rows, sort, order)
   elseif SORTS[sort] then
     ByFigure.Sort(handed, n, order ~= "up", SORTS[sort])
   end
+  Heavy.Begin(rows)
   for i = 1, n do
     rows:Add(handed[i])
     -- A place holds another listing after a change of the list: the row's words are made anew.
@@ -163,22 +191,74 @@ local function Fill(item, kind, trader, stack, total, now, place)
   end
 end
 
-function List.Of(row, now)
-  local ms = Clock.Ms()
-  if L.row == row and L.ms == ms then
-    return L
-  end
+-- L is the row's: the entry as the list keeps it, and nothing made yet.
+local function Entered(row, ms)
   local item, kind, guildId, total, stack, each = BuyList.Read(-row)
   local trader = guildId and Traders.Number(guildId) or 0
   L.row, L.ms, L.place = row, ms, -row
   L.item, L.kind, L.guild, L.trader = item or 0, kind or 0, guildId or 0, trader
   L.total, L.stack, L.each = total or 0, stack or 0, each or 0
   L.held, L.count, L.quality, L.price, L.conf, L.tier, L.level = 0, 0, 0, 0, 0, 0, 0
-  L.stands, L.ends, L.seller, L.margin, L.percent, L.seen, L.deal, L.put = 0, 0, 0, 0, 0, 0, 0, 0
-  if not item then
+  L.stands, L.ends, L.seller, L.margin, L.percent, L.seen, L.deal, L.put, L.waits = 0, 0, 0, 0, 0, 0, 0, 0, 0
+end
+
+-- A heavy item is made (its record F): what that leaves of the row is kept. (The list may have changed since the row asked:
+-- its place then holds another entry, which asks for itself.)
+local function Keep(row, F)
+  Entered(row, -1)
+  if L.item ~= F.item then
+    return
+  end
+  Fill(L.item, L.kind, L.trader, L.stack, L.total, F.now, -row)
+  local k = kept[row] or {}
+  kept[row] = k
+  for i = 1, #MADE do
+    k[MADE[i]] = L[MADE[i]]
+  end
+  for i = 1, #ENTRY do
+    k[ENTRY[i]] = L[ENTRY[i]]
+  end
+  k.byEnds, k.bySeller = BuyList.Ends(-row), BuyList.SellerNumber(-row)
+  Heavy.Keep(k, L.item, F.now)
+end
+
+-- Whether a kept record is of the entry L holds.
+local function IsOf(k, row)
+  for i = 1, k and #ENTRY or 0 do
+    if k[ENTRY[i]] ~= L[ENTRY[i]] then
+      return false
+    end
+  end
+  return k ~= nil and k.byEnds == BuyList.Ends(-row) and k.bySeller == BuyList.SellerNumber(-row)
+end
+
+-- L's row of a heavy item from its kept record, the item wanted where that is of other facts than now's, or none is.
+local function Kept(row, now)
+  local k = kept[row]
+  local isOf = IsOf(k, row)
+  L.waits = isOf and 0 or 1
+  for i = 1, isOf and #MADE or 0 do
+    L[MADE[i]] = k[MADE[i]]
+  end
+  if not isOf or not Heavy.Fresh(k, L.item, now) then
+    Heavy.Ask(L.item, row, Keep)
+  end
+end
+
+List.Till = Heavy.Till
+
+function List.Of(row, now)
+  local ms = Clock.Ms()
+  if L.row == row and L.ms == ms then
     return L
   end
-  Fill(item, kind, trader, stack, total, now, -row)
+  Entered(row, ms)
+  local item = L.item
+  if item >= 1 and item <= Items.Count() and Readings.Long(item) then
+    Kept(row, now)
+  elseif item >= 1 then
+    Fill(item, L.kind, L.trader, L.stack, L.total, now, -row)
+  end
   return L
 end
 

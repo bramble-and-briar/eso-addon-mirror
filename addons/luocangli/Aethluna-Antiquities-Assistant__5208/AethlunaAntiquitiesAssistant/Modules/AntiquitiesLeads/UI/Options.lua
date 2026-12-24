@@ -8,6 +8,11 @@
 
         [重置本模块设置]                  ← 顶部，独立于子菜单
 
+        ▸ 古物信息
+              ☑ 显示古物 ID
+              ☑ 显示区域 ID
+              ☑ 显示挖掘次数
+
         ▸ 古物线索过期提示
               ☑ 启用过期提示
               提示范围：当前地图 / 全部地图
@@ -238,6 +243,69 @@ lam:RefreshPanel(Addon.Core.options.PANEL_ID)
             name      = S("LEADS_SEC_COMMANDS"),
             controls  = sub,
             reference = "AAA_Sub_LeadsCommands",
+        })
+    end
+
+    ------------------------------------------------------------
+    -- 古物信息（排在过期提示前面）
+    ------------------------------------------------------------
+    do
+        local sub = {}
+
+        table.insert(sub, {
+            type    = "checkbox",
+            name    = S("LEADS_OPT_SHOW_ID"),
+            tooltip = S("LEADS_OPT_SHOW_ID_TOOLTIP"),
+            getFunc = function()
+                return M.settings.leadsShowId == true
+            end,
+            setFunc = function(value)
+                M.settings.leadsShowId = value
+                if M.window and M.window.RefreshList then
+                    M.window.RefreshList()
+                end
+            end,
+            default = false,
+        })
+
+        table.insert(sub, {
+            type    = "checkbox",
+            name    = S("LEADS_OPT_SHOW_ZONE_ID"),
+            tooltip = S("LEADS_OPT_SHOW_ZONE_ID_TOOLTIP"),
+            getFunc = function()
+                return M.settings.leadsShowZoneId == true
+            end,
+            setFunc = function(value)
+                M.settings.leadsShowZoneId = value
+                if M.window and M.window.RefreshList then
+                    M.window.RefreshList()
+                end
+            end,
+            default = false,
+        })
+
+        table.insert(sub, {
+            type    = "checkbox",
+            name    = S("LEADS_OPT_SHOW_EXCAVATION_COUNT"),
+            tooltip = S("LEADS_OPT_SHOW_EXCAVATION_COUNT_TOOLTIP"),
+            getFunc = function()
+                return M.settings.leadsShowExcavationCount == true
+            end,
+            setFunc = function(value)
+                M.settings.leadsShowExcavationCount = value
+                if M.window and M.window.RefreshList then
+                    M.window.RefreshList()
+                end
+            end,
+            default = false,
+        })
+
+        -- 插到过期提示前面：古物信息优先显示
+        table.insert(options, 3, {
+            type      = "submenu",
+            name      = S("LEADS_SEC_INFO"),
+            controls  = sub,
+            reference = "AAA_Sub_LeadsInfo",
         })
     end
 

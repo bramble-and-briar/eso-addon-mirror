@@ -1,0 +1,9 @@
+## SavedVariables: HavocGildenSavedVars
+## Title: |cEFD08AHavoc Gilden|r
+## Description: Verschiebbare Gildenansichten mit Havoc-Rahmen.
+## Author: Havoc
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051
+
+HavocGilden.lua

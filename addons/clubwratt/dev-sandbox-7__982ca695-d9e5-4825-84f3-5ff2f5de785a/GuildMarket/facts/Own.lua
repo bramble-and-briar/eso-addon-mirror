@@ -29,24 +29,29 @@
 --   Own.At(guildId) -> seconds      when the guild's list was last made whole, from the game's list or a whole
 --                                   read of its trader; 0: never, or a listing has been taken out of it since
 --                                   (Own.Forget)
+--   Own.Made(guildId) -> seconds    the same, and of a list that reads as not current, when it was made whole before
+--                                   that: what sold earlier is not on it. 0: never made whole, or not known
 --   Own.By(guildId) -> by           which made it: Own.GAME (the game's list; also a list never made whole) or
 --                                   Own.SCAN (a whole read of the guild's trader)
 --   Own.Look(guildId)               a read of the guild's trader begins: the listings of his it shows are gathered
 --   Own.Shown(item, kind, stack, price, ends) -> true or false
 --                                   the read under way showed a listing of his. Refused (false): no read under
 --                                   way, a value that does not fit, more than Own.MOST
+--   Own.Gone(guildId, item, kind, stack, price, ends)   one of his taken down or sold while a read of that trader is under way:
+--                                   if the read showed it before, it shows it no more (of several alike, the one whose end
+--                                   is nearest)
 --   Own.Looked(whole, now) -> shown, new, left
 --                                   the read is over: whole (it saw every listing at the trader) or not. How many
 --                                   of his it showed, how many of those the list lacked, how many it took out of
 --                                   the list. Writes one line in the log's `scan` area where it showed or took out
 --                                   any; and, once a UI load, where a whole read showed none of his while the
 --                                   guild's list holds some and no read has yet recognised one of his
---   Own.Take(guildId, item, kind, stack, price, from, to) -> kind or nothing
+--   Own.Take(guildId, item, kind, stack, price, from, to) -> kind, ends or nothing
 --                                   takes one listing out of the guild's kept list: of that item, stack and price,
 --                                   its end within from..to (seconds), one of that kind before one of another kind,
 --                                   then the earliest end first (it sold). The list
 --                                   stays as it was made, when and by which: what is left still stands. Returns the
---                                   kind of the one taken; nothing where none is such
+--                                   kind of the one taken and its end; nothing where none is such
 --   Own.Guilds(out) -> n            fills `out` with the guilds that have a list
 --   Own.Next(item, mine) -> mine or nothing
 --                                   the item's next listing after `mine` (0: its first) in any guild's list, as a
@@ -69,7 +74,7 @@
 --   Own.MOST                        100: the most listings one guild's list holds (the game lets a player post 30)
 --
 -- What is saved, at world.own: by guild id, { at = minutes since 2026, list = one text of 16-byte records, by =
--- Own.SCAN where a read of the trader made it }: item 3 digits, kind 2, stack 2, price 5, end 4 (minutes since
+-- Own.SCAN where a read of the trader made it, made = the `at` it had where it reads as not current (at 0) }: item 3 digits, kind 2, stack 2, price 5, end 4 (minutes since
 -- 2026). At world.ownRecognised: true once a read of a trader has shown a listing of his (Own.Shown took one); else
 -- nil. At world.ownMinutes: true once the lists are of 16-byte records; a tree an earlier build wrote (15-byte
 -- records, the end 3 digits of hours) is written over in the new records as it opens, each end at its hour.
@@ -191,7 +196,7 @@ function Own.Post(guildId, item, kind, stack, price, ends)
     return false
   end
   local n = Write(0, item, kind, stack, price, ends)
-  own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
+  own[guildId] = { at = kept and kept.at or 0, made = kept and kept.made, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
   changes = changes + 1
   return true
 end
@@ -210,6 +215,17 @@ end
 function Own.At(guildId)
   local kept = own and own[guildId]
   return kept and kept.at > 0 and Saved.OfMinutes(kept.at) or 0
+end
+
+-- The minute a kept list was last made whole, whether or not it reads as current; nil where that is not known.
+local function MadeAt(kept)
+  return kept.at > 0 and kept.at or kept.made
+end
+
+function Own.Made(guildId)
+  local kept = own and own[guildId]
+  local made = kept and MadeAt(kept)
+  return made and Saved.OfMinutes(made) or 0
 end
 
 function Own.By(guildId)
@@ -231,6 +247,22 @@ function Own.Shown(item, kind, stack, price, ends)
     saved.ownRecognised = true
   end
   return true
+end
+
+function Own.Gone(guildId, item, kind, stack, price, ends)
+  local at, apart = nil, 0
+  for s = 1, look.guildId == guildId and look.n or 0 do
+    local off = math.abs(sEnds[s] - ends)
+    if sItem[s] == item and sKind[s] == kind and sStack[s] == stack and sPrice[s] == price and (not at or off < apart) then
+      at, apart = s, off
+    end
+  end
+  if at then
+    for k = at, look.n - 1 do
+      sItem[k], sKind[k], sStack[k], sPrice[k], sEnds[k] = sItem[k + 1], sKind[k + 1], sStack[k + 1], sPrice[k + 1], sEnds[k + 1]
+    end
+    look.n = look.n - 1
+  end
 end
 
 -- The kept record in `list` that is the same listing as shown listing s, not matched before; nothing where none is.
@@ -282,7 +314,7 @@ function Own.Looked(whole, now)
     own[guildId] = { at = Saved.Minutes(now), by = Own.SCAN, list = Digits.Text(buf, 1, n) }
     changes = changes + 1
   elseif new > 0 and #list + n <= Own.MOST * WIDTH then
-    own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
+    own[guildId] = { at = kept and kept.at or 0, made = kept and kept.made, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
     changes = changes + 1
   end
   look.guildId, look.kept = nil, nil
@@ -306,9 +338,9 @@ function Own.Take(guildId, item, kind, stack, price, from, to)
   if not best then
     return nil
   end
-  own[guildId] = { at = kept.at, by = kept.by, list = string.sub(list, 1, best - 1) .. string.sub(list, best + WIDTH) }
+  own[guildId] = { at = kept.at, made = kept.made, by = kept.by, list = string.sub(list, 1, best - 1) .. string.sub(list, best + WIDTH) }
   changes = changes + 1
-  return Get2(list, best + 3)
+  return Get2(list, best + 3), Saved.OfMinutes(bestEnd)
 end
 
 function Own.Guilds(out)
@@ -369,7 +401,7 @@ function Own.Forget(item)
       end
     end
     if gone > 0 then
-      own[guildId] = { at = 0, list = Digits.Text(buf, 1, n) }
+      own[guildId] = { at = 0, made = MadeAt(kept), list = Digits.Text(buf, 1, n) }
       changes = changes + 1
       left = left + gone
     end
@@ -385,6 +417,7 @@ function Own.NotCurrent()
   for _, world in pairs(root and type(root.worlds) == "table" and root.worlds or NONE) do
     for _, kept in pairs(type(world) == "table" and type(world.own) == "table" and world.own or NONE) do
       if type(kept) == "table" then
+        kept.made = MadeAt(kept)
         kept.at = 0
       end
     end

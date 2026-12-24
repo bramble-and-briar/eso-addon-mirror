@@ -38,7 +38,7 @@ local Utils = Addon.Core.utils
 
 function Commands.Initialize()
     local Cmd = Addon.Core.commandManager
-    if not Cmd then return end    -- 命令系统未加载时跳过（单元测试环境）
+    if not Cmd then return end    -- 命令系统未加载时跳过
 
     local mod = "AntiquitiesLeads"
 
@@ -49,6 +49,7 @@ function Commands.Initialize()
     Cmd.Register("leadstate", function(rest)
         Commands.ShowState(rest)
     end, Utils.GetString("LEADS_CMD_STATE_HELP"), mod, 61)
+
 end
 
 ------------------------------------------------------------
@@ -102,16 +103,20 @@ function Commands.ShowState(rest)
     end
 
     -- 输出每条匹配的详情
+    local setMinRecovered = M.state.BuildSetMinRecovered(records)
+    local basicIds = M.state.BuildBasicIds(records)
     for _, rec in ipairs(matched) do
-        Commands.PrintRecordDetail(rec)
+        Commands.PrintRecordDetail(rec, setMinRecovered, basicIds)
     end
 end
 
 --- 输出一条古物的完整判定详情。
 ---
 --- @param rec table Scanner 产出的记录
-function Commands.PrintRecordDetail(rec)
-    local state = M.state.Get(rec)
+--- @param setMinRecovered table|nil 套装最低挖掘次数表
+--- @param basicIds table|nil 最终基础古物 ID 表
+function Commands.PrintRecordDetail(rec, setMinRecovered, basicIds)
+    local state = M.state.Get(rec, setMinRecovered, basicIds)
     local info  = M.state.GetDisplay(state)
     local rank  = M.state.PRIORITY[state] or 99
 
@@ -123,7 +128,7 @@ function Commands.PrintRecordDetail(rec)
         rec.haveLead and Utils.GetString("LEADS_ST_YES") or Utils.GetString("LEADS_ST_NO")))
     Utils.Print(string.format(Utils.GetString("LEADS_ST_PROGRESS"),
         rec.goals or 0))
-    Utils.Print(string.format(Utils.GetString("LEADS_ST_DUG"),
+        Utils.Print(string.format(Utils.GetString("LEADS_ST_EXCAVATED"),
         rec.recovered or 0))
     Utils.Print(string.format(Utils.GetString("LEADS_ST_REPEAT"),
         rec.repeatable and Utils.GetString("LEADS_ST_REP_YES") or Utils.GetString("LEADS_ST_REP_NO")))

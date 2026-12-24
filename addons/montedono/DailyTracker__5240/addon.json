@@ -22,7 +22,7 @@
     "DailyTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5240/",
-  "fingerprint": "0cdb0e0223506b6afc241f14d6ccfdc14ba7de4370f5158bfe84faac60ffa82e",
+  "fingerprint": "b9c7e46cf9d6c78014280100345c53af1424aa28b1145390075002bc7cc1b0dd",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5240",
   "source_url": "https://www.esoui.com/downloads/info5240-DailyTracker.html",
   "stats": {
-    "downloads": 72,
+    "downloads": 88,
     "favorites": 0,
-    "monthly_downloads": 69
+    "monthly_downloads": 82
   },
   "title": "DailyTracker",
-  "updated_at": 1797796315000,
-  "version": "1.1.2"
+  "updated_at": 1798081329000,
+  "version": "1.1.3"
 }

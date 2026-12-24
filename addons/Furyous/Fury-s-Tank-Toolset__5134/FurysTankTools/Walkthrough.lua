@@ -1,14 +1,7 @@
--- Fury's Tank Toolset - Start here (1.0.40): a first-time walkthrough with the real switches in it
--- (LibFury). It opens with the tank page the first time on a new install; the Start here
--- button on the tank page, the settings page and /ftank start bring it back. The page it replaced
--- is still there, as "What each feature does" (last step, and /ftank guide).
---
--- 1.0.41: every choice is the user's own click. No button turns on several things at once; a few
--- switches carry a (suggested) tag, which is a word and not a color. The Battle Box is not
--- suggested: it is a lot on screen for a first-timer.
--- 2026.12.18.01: rewritten in plain words, one thing per step, and now covers every feature:
--- taunt sound, area taunt count, Timers box, combat warning (with a Test button), the
--- Qualification test and the keys in Controls > Fury's Addons.
+-- Fury's Tank Toolset - Start here: a first-time walkthrough with the real switches in it (LibFury).
+-- It opens with the tank page the first time on a new install; the Start here button on the tank page,
+-- the settings page and /ftank start bring it back. The page it replaced is still there, as "What each
+-- feature does" (last step, and /ftank guide). Every choice is the user's own click.
 
 local TT = FurysTankTools
 
@@ -58,8 +51,8 @@ local function StepWelcome()
         }) }
 end
 
--- 2026.12.21.08: "Where are you as a tank?", the same three steps as Fury's other role toolsets.
--- Picking one turns nothing on: it decides which switches say (suggested) in the steps after it.
+-- "Where are you as a tank?", the same three steps as Fury's other role toolsets. Picking one turns
+-- nothing on: it decides which switches say (suggested) in the steps after it.
 local function StepWhere()
     local controls = {}
     for index, step in ipairs(TT.STEPS) do
@@ -240,8 +233,10 @@ end
 
 local function StepDone()
     local features = {
-        { "crossOn", GetString(SI_FURYSTANKTOOLS_CROSSHAIR_WARNING_2) }, { "listOn", GetString(SI_FURYSTANKTOOLS_TAUNT_LIST_2) }, { "tauntSoundOn", GetString(SI_FURYSTANKTOOLS_TAUNT_SOUND_2) },
-        { "meterOn", GetString(SI_FURYSTANKTOOLS_TANK_METER_2) }, { "timersOn", GetString(SI_FURYSTANKTOOLS_TIMERS_BOX) }, { "warnOn", GetString(SI_FURYSTANKTOOLS_COMBAT_WARNING_2) },
+        { "crossOn", GetString(SI_FURYSTANKTOOLS_CROSSHAIR_WARNING_2) }, { "listOn", GetString(SI_FURYSTANKTOOLS_TAUNT_LIST_2) },
+            { "tauntSoundOn", GetString(SI_FURYSTANKTOOLS_TAUNT_SOUND_2) },
+        { "meterOn", GetString(SI_FURYSTANKTOOLS_TANK_METER_2) }, { "timersOn", GetString(SI_FURYSTANKTOOLS_TIMERS_BOX) },
+            { "warnOn", GetString(SI_FURYSTANKTOOLS_COMBAT_WARNING_2) },
         { "fightOn", GetString(SI_FURYSTANKTOOLS_FIGHT_TRACKING_2) }, { "miniOn", GetString(SI_FURYSTANKTOOLS_BATTLE_BOX) },
     }
     return { title = GetString(SI_FURYSTANKTOOLS_YOU_RE_SET), note = NOTE_LAST,
@@ -254,7 +249,8 @@ local function StepDone()
                 if #names == 0 then
                     return GetString(SI_FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO)
                 end
-                return string.format(GetString(SI_FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING), #names, #features, table.concat(names, ", "))
+                return string.format(GetString(SI_FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING), #names, #features,
+                    table.concat(names, ", "))
               end },
             { type = "button", name = GetString(SI_FURYSTANKTOOLS_OPEN_THE_TANK_PAGE), width = "half",
               tooltip = GetString(SI_FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK),
@@ -281,7 +277,7 @@ function TT.ShowWalkthrough()
             -- WARN_STEP and MOVE_STEP (top of the file) are the places of StepWarning and StepMove here.
             steps = { StepWelcome(), StepWhere(), StepCrosshair(), StepTaunts(), StepSound(), StepMeter(), StepTimers(),
                 StepWarning(), StepMove(), StepFight(), StepTest(), StepRead(), StepDone() },
-            -- 2026.12.12.01: no onDone any more: the shared move screen always locks the pieces when it ends
+            -- No onDone any more: the shared move screen always locks the pieces when it ends
         })
     end
     walk:Show(1)

@@ -38,18 +38,24 @@ local function UpdateSlot(slot, isFront, index, nowMs)
         stacks = isFront and Shared.PREVIEW_STACKS[index] or 0
     else
         remain = GetActionSlotEffectTimeRemaining(slotIndex, hotbar)
-        stacks = GetActionSlotEffectStackCount(slotIndex, hotbar)
+        stacks = GetActionSlotEffectStackCount(slotIndex, hotbar) or 0
+        if stacks <= 0 then stacks = Shared.StackCount(slot.stackSkill) end
     end
 
     if remain > 0 then
         Shared.SetLabel(slot.timer, Shared.TimerText(remain))
         Shared.SetLabelColor(slot.timer, Shared.TimerColor(remain))
         slot.timer:SetHidden(false)
+    elseif stacks > 0 then
+        local color = Shared.STACK_COLOR
+        Shared.SetLabel(slot.timer, Shared.NumberText(stacks))
+        Shared.SetLabelColor(slot.timer, color[1], color[2], color[3])
+        slot.timer:SetHidden(false)
     else
         slot.timer:SetHidden(true)
     end
 
-    if stacks and stacks > 0 then
+    if stacks > 0 and remain > 0 then
         Shared.SetLabel(slot.stacks, Shared.NumberText(stacks))
         slot.stacks:SetHidden(false)
     else

@@ -69,8 +69,8 @@ end
 
 local function IsImperialCampaign(campId, campName)
     if campId and campId > 0 then
-        local flag = IsImperialCityCampaign(campId); local ok = true
-        if ok and flag ~= nil then return flag == true end
+        local flag = IsImperialCityCampaign(campId)
+        if flag ~= nil then return flag == true end
     end
     local lower = string.lower(tostring(campName or ""))
     return string.find(lower, "imperial city", 1, true) ~= nil
@@ -80,7 +80,7 @@ end
 local function ReloadBgQueues()
     RefillArray(bgLabels, nil); RefillArray(bgKeys, nil); bgEntryByKey = {}
     local mgr = ZO_ACTIVITY_FINDER_ROOT_MANAGER
-    if not mgr or not ZO_ActivityFinderFilterModeData then return end
+    if not mgr then return end
     local filter = ZO_ActivityFinderFilterModeData:New(
         LFG_ACTIVITY_BATTLE_GROUND_LOW_LEVEL,
         LFG_ACTIVITY_BATTLE_GROUND_CHAMPION,
@@ -91,7 +91,7 @@ local function ReloadBgQueues()
     local seen, seq = {}, 0
     for _, actType in ipairs(filter:GetActivityTypes()) do
         if mgr:GetNumLocationsByActivity(actType, filter:GetVisibleEntryTypes()) > 0 then
-            local locked = ZO_ActivityFinderTemplate_Shared and ZO_ActivityFinderTemplate_Shared:GetLevelLockInfoByActivity(actType)
+            local locked = ZO_ActivityFinderTemplate_Shared:GetLevelLockInfoByActivity(actType)
             if not locked then
                 for _, entry in ipairs(mgr:GetLocationsData(actType)) do
                     if filter:IsEntryTypeVisible(entry:GetEntryType()) and entry:IsActive() then
@@ -127,7 +127,7 @@ local function ReloadAllChoices()
         local id = GetSelectionCampaignId(i)
         if id and id > 0 and not seen[id] then
             seen[id] = true
-            local label = zo_strformat("<<1>>", GetCampaignName(id) or tostring(id))
+            local label = zo_strformat("<<1>>", GetCampaignName(id))
             if IsImperialCampaign(id, label) then table.insert(icLabels, label); table.insert(icIds, id)
             else table.insert(cyroLabels, label); table.insert(cyroIds, id) end
         end
@@ -182,7 +182,7 @@ local function ReadCampStatus(campId)
         for _, grouped in ipairs({ false, true }) do
             local st = GetCampaignQueueState(campId, grouped)
             if st ~= nil and st ~= 0 and st ~= CAMPAIGN_QUEUE_REQUEST_STATE_FINISHED then
-                local pos = GetCampaignQueuePosition(campId, grouped) or 0
+                local pos = GetCampaignQueuePosition(campId, grouped)
                 local live = campLiveStatus[campId]
                 if pos <= 0 and live and (live.pos or 0) > 0 then pos = live.pos end
                 return true, pos, grouped, st
@@ -194,23 +194,21 @@ local function ReadCampStatus(campId)
     return false, 0, false, nil
 end
 
-local function ReadBgStatus()
-    local st = GetActivityFinderStatus()
-    local queued = IsCurrentlySearchingForGroup()
-        or st == ACTIVITY_FINDER_STATUS_QUEUED
-        or st == ACTIVITY_FINDER_STATUS_READY_CHECK
-        or st == ACTIVITY_FINDER_STATUS_FORMING_GROUP
-    if queued and bgQueuedSince == 0 then bgQueuedSince = GetTimeStamp() elseif not queued then bgQueuedSince = 0 end
-    return queued, st == ACTIVITY_FINDER_STATUS_READY_CHECK
-end
-
 local function IsCurrentActivityBg()
     local actId = GetCurrentLFGActivityId()
-    if actId <= 0 then return false end
-    local actType = GetActivityType(actId)
-    return actType == LFG_ACTIVITY_BATTLE_GROUND_LOW_LEVEL
-        or actType == LFG_ACTIVITY_BATTLE_GROUND_CHAMPION
-        or actType == LFG_ACTIVITY_BATTLE_GROUND_NON_CHAMPION
+    return actId > 0 and select(4, GetActivityInfo(actId)) == LFG_ACTIVITY_BATTLEGROUND
+end
+
+local function ReadBgStatus()
+    local st = GetActivityFinderStatus()
+    local actId = GetCurrentLFGActivityId()
+    local isBg = actId > 0 and select(4, GetActivityInfo(actId)) == LFG_ACTIVITY_BATTLEGROUND
+    local queued = isBg and (IsCurrentlySearchingForGroup()
+        or st == ACTIVITY_FINDER_STATUS_QUEUED
+        or st == ACTIVITY_FINDER_STATUS_READY_CHECK
+        or st == ACTIVITY_FINDER_STATUS_FORMING_GROUP)
+    if queued and bgQueuedSince == 0 then bgQueuedSince = GetTimeStamp() elseif not queued then bgQueuedSince = 0 end
+    return queued, isBg and (st == ACTIVITY_FINDER_STATUS_READY_CHECK)
 end
 
 local function AcceptPendingPvpPrompt()
@@ -518,7 +516,7 @@ local cfg = CharQueueCfg()
     }) do
         local b = e.btn
         b:SetHidden(false); b:SetAlpha(gA); b:SetDrawLayer(DL_CONTROLS); b:SetDrawLevel(25)
-        local lbl = b.GetLabelControl and b:GetLabelControl()
+        local lbl = b:GetLabelControl()
         if lbl then lbl:SetHidden(false); lbl:SetAlpha(1); lbl:SetDrawLayer(DL_OVERLAY); lbl:SetDrawLevel(40) end
         local pill = barCtrl._pillDiscs[e.key]
         pill:SetHidden(styleId ~= 3)
@@ -579,12 +577,8 @@ local function SwitchCampaignQueue(theater, title, mouseBtn)
     local queued, _, qGrouped = ReadCampStatus(campId)
     local live = campLiveStatus[campId]
     if mouseBtn == MOUSE_BUTTON_INDEX_RIGHT or queued or (live and live.queued) then
-        do
-            LeaveCampaignQueue(campId, qGrouped == true)
-            LeaveCampaignQueue(campId, grouped == true)
-            LeaveCampaignQueue(campId, false)
-            LeaveCampaignQueue(campId, true)
-        end
+        LeaveCampaignQueue(campId, false)
+        LeaveCampaignQueue(campId, true)
         campLiveStatus[campId] = nil
         campIgnoreUntil[campId] = GetGameTimeMilliseconds() + 6000
         d(UseFrench() and ("|cFFAA00[KOTK File]|r File " .. title .. " quitt\195\169e (ID " .. tostring(campId) .. ").") or ("|cFFAA00[KOTK Queue]|r Left " .. title .. " queue (ID " .. tostring(campId) .. ")."))
@@ -604,7 +598,9 @@ local function CreateQueueBar()
     barCtrl:SetClampedToScreen(true); barCtrl:SetMouseEnabled(true); barCtrl:SetMovable(false)
     barCtrl:SetHandler("OnMouseDown", function(_, mb) if mb == MOUSE_BUTTON_INDEX_LEFT then StartBarDrag() end end)
     barCtrl:SetHandler("OnMouseUp", function(_, mb) if mb == MOUSE_BUTTON_INDEX_LEFT then StopBarDrag() end end)
+    barCtrl:SetHidden(true)
     local bg = WINDOW_MANAGER:CreateControl("KOTKQueueBarBg", barCtrl, CT_BACKDROP)
+    bg:SetCenterColor(0, 0, 0, 0); bg:SetEdgeColor(0, 0, 0, 0)
     bg:SetAnchorFill(); bg:SetEdgeTexture("", 1, 1, 1)
     local handle = WINDOW_MANAGER:CreateControl("KOTKQueueBarGrip", barCtrl, CT_LABEL)
     handle:SetDimensions(42, 42); handle:SetAnchor(CENTER, barCtrl, CENTER, 0, 0)
@@ -622,14 +618,14 @@ local function CreateQueueBar()
             ReloadBgQueues()
             local picks = SelectedBgEntries()
             local mgr = ZO_ACTIVITY_FINDER_ROOT_MANAGER
-            if #picks > 0 and mgr and mgr.StartSearch then
+            if #picks > 0 and mgr then
                 mgr:ClearSelections()
                 local names = {}
                 for _, item in ipairs(picks) do
                     item.entry:SetSelected(true)
                     table.insert(names, zo_strformat("<<1>>", item.entry.rawName or tostring(item.key)))
                 end
-                if not (IsCurrentlySearchingForGroup and IsCurrentlySearchingForGroup()) then mgr:StartSearch() end
+                if not IsCurrentlySearchingForGroup() then mgr:StartSearch() end
                 bgQueuedSince = GetTimeStamp()
                 d((UseFrench() and "|c00FF88[KOTK File]|r File BG lanc\195\169e (" or "|c00FF88[KOTK Queue]|r BG queue started (") .. tostring(#names) .. ") : " .. table.concat(names, ", "))
             else
@@ -681,6 +677,7 @@ local function CreateQueueBar()
     end)
     do
         local frag = ZO_SimpleSceneFragment:New(barCtrl)
+        frag:RegisterCallback("StateChange", function(_, newState) if newState == SCENE_SHOWN or newState == SCENE_SHOWING then RenderQueueBar() end end)
         HUD_SCENE:AddFragment(frag); HUD_UI_SCENE:AddFragment(frag)
     end
 end
@@ -812,6 +809,7 @@ end)
 EM:RegisterForEvent("KOTK_QueueInit", EVENT_PLAYER_ACTIVATED, function()
     local sv = ActiveSV()
     if sv then
+        if sv.queueBarEnabled == nil then sv.queueBarEnabled = true end
         if sv.queueBarLocked == nil then sv.queueBarLocked = false end
         if not sv.queueBarPreset6 then sv.queueBarPreset6 = true; sv.queueBarStyle = 6; sv.queueBarOuterBorder = false; sv.queueBarScale = 100; sv.queueBarAlpha = 100; sv.queueBarBgOpacity = 100 end
         if sv.queueBarOuterBorder == nil then sv.queueBarOuterBorder = false end

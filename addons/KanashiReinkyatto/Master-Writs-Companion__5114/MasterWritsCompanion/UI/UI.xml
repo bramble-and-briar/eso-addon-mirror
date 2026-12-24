@@ -328,6 +328,17 @@
     </TopLevelControl>
 
     <!-- Settings: the price source and feedback. Opened by the gear next to the main window's title. -->
+    <!-- A colour's gold per voucher in the settings: typed in, kept when it leaves the box (Settings.lua). -->
+    <Backdrop name="MasterWritsCompanion_VoucherStop" virtual="true" inherits="ZO_EditBackdrop">
+      <Dimensions x="52" y="28" />
+      <Controls>
+        <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="6">
+          <OnEnter>self:LoseFocus()</OnEnter>
+          <OnFocusLost>MasterWritsCompanion.Settings.OnStopChanged(self)</OnFocusLost>
+        </EditBox>
+      </Controls>
+    </Backdrop>
+
     <TopLevelControl name="MasterWritsCompanion_SettingsWindow" tier="HIGH" layer="OVERLAY" level="2" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
       <Dimensions x="380" y="300" />
       <Anchor point="CENTER" offsetY="-40" />
@@ -391,19 +402,42 @@
           <Anchor point="TOPLEFT" relativeTo="$(parent)WritTooltip" relativePoint="BOTTOMLEFT" offsetY="6" />
         </Label>
 
-        <!-- The button at stations and banks: shown, locked in place, and its icon at the right. -->
-        <Label name="$(parent)ButtonTitle" font="ZoFontWinH4" color="D4B477">
+        <!-- Gold per voucher in colour: on or off, the guild store list, and where each colour is. -->
+        <Label name="$(parent)VoucherTitle" font="ZoFontWinH4" color="D4B477">
           <Anchor point="TOP" relativeTo="$(parent)TooltipHint" relativePoint="BOTTOM" offsetY="14" />
         </Label>
-        <Button name="$(parent)ShowButton" inherits="ZO_CheckButton">
+        <Button name="$(parent)VoucherColor" inherits="ZO_CheckButton">
           <Anchor point="TOPLEFT" relativeTo="$(parent)TooltipHint" relativePoint="BOTTOMLEFT" offsetY="46" />
+        </Button>
+        <Button name="$(parent)VoucherWindow" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)VoucherColor" relativePoint="BOTTOMLEFT" offsetY="10" />
+        </Button>
+        <Button name="$(parent)StoreVoucher" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)VoucherWindow" relativePoint="BOTTOMLEFT" offsetY="10" />
+        </Button>
+        <Label name="$(parent)VoucherHint" font="ZoFontGameSmall" color="999999">
+          <Dimensions x="344" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)StoreVoucher" relativePoint="BOTTOMLEFT" offsetY="6" />
+        </Label>
+        <!-- One box per colour, cheapest first (filled from Settings.lua). -->
+        <Control name="$(parent)VoucherStops">
+          <Dimensions x="344" y="46" />
+          <Anchor point="TOPLEFT" relativeTo="$(parent)VoucherHint" relativePoint="BOTTOMLEFT" offsetY="8" />
+        </Control>
+
+        <!-- The button at stations and banks: shown, locked in place, and its icon at the right. -->
+        <Label name="$(parent)ButtonTitle" font="ZoFontWinH4" color="D4B477">
+          <Anchor point="TOP" relativeTo="$(parent)VoucherStops" relativePoint="BOTTOM" offsetY="14" />
+        </Label>
+        <Button name="$(parent)ShowButton" inherits="ZO_CheckButton">
+          <Anchor point="TOPLEFT" relativeTo="$(parent)VoucherStops" relativePoint="BOTTOMLEFT" offsetY="46" />
         </Button>
         <Button name="$(parent)LockButton" inherits="ZO_CheckButton">
           <Anchor point="TOPLEFT" relativeTo="$(parent)ShowButton" relativePoint="BOTTOMLEFT" offsetY="10" />
         </Button>
         <Control name="$(parent)ButtonIcon" inherits="ZO_ComboBox">
           <Dimensions x="84" y="31" />
-          <Anchor point="TOPRIGHT" relativeTo="$(parent)TooltipHint" relativePoint="BOTTOMRIGHT" offsetY="52" />
+          <Anchor point="TOPRIGHT" relativeTo="$(parent)VoucherStops" relativePoint="BOTTOMRIGHT" offsetY="52" />
         </Control>
         <Label name="$(parent)ButtonHint" font="ZoFontGameSmall" color="999999">
           <Dimensions x="344" />

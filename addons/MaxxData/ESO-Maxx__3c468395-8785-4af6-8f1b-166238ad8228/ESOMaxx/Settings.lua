@@ -27,12 +27,32 @@ local function MarkerIndex(path, images)
 	end
 end
 
+local loreEndingItems = {
+	loreReaderPageEnding = { { name = "End of page" }, { name = "End" }, { name = "Next" }, { name = "More" }, { name = "None" } },
+	loreReaderLoreEnding = { { name = "End of Lore" }, { name = "The End" }, { name = "Done" }, { name = "Finished" }, { name = "None" } },
+}
+
 local defaults = {
 	enabled = true,
 	experimentalEnabled = false,
+	lightingMemento = 341,
+	lightingScheduleEnabled = false,
+	lightingStart = 1080,
+	lightingEnd = 360,
+	lightingResetAtBoundary = true,
+	lightingOverride = 0,
+	lightingOverrideExpiry = 0,
+	lightingShowClock = false,
+	lightingClockOffsetX = 400,
+	lightingClockOffsetY = 460,
 	loreReaderEnabled = true,
 	loreReaderAutomatic = false,
 	loreReaderAutoRead = false,
+	loreReaderInterrupt = true,
+	loreReaderInterruptDelay = 2,
+	loreReaderTutorial = true,
+	loreReaderPageEnding = "Next",
+	loreReaderLoreEnding = "End of Lore",
 	loreReaderFont = "Sans",
 	loreReaderSize = 36,
 	loreReaderTextRed = 1, loreReaderTextGreen = 1, loreReaderTextBlue = 1, loreReaderTextAlpha = 1,
@@ -94,6 +114,7 @@ local defaults = {
 	showPinDesc = false,
 	pinTextMigrated = false,
 	debuggingEnabled = false,
+	mapDiagnosticsEnabled = false,
 	waypointWarnings = false,
 	waypointTextScale = 100,
 	waypointOffset = -100,
@@ -109,7 +130,14 @@ local defaults = {
 }
 
 local ranges = {
+	lightingStart = { 0, 1410, 30 },
+	lightingEnd = { 0, 1410, 30 },
+	lightingOverride = { 0, 2, 1 },
+	lightingOverrideExpiry = { 0, 100000000000, 1 },
+	lightingClockOffsetX = { -820, 1000, 10 },
+	lightingClockOffsetY = { -410, 500, 10 },
 	loreReaderSize = { 24, 72, 2 },
+	loreReaderInterruptDelay = { 0, 5, 0.25 },
 	loreReaderTextRed = { 0, 1 }, loreReaderTextGreen = { 0, 1 }, loreReaderTextBlue = { 0, 1 }, loreReaderTextAlpha = { 0, 1 },
 	loreReaderBackgroundRed = { 0, 1 }, loreReaderBackgroundGreen = { 0, 1 }, loreReaderBackgroundBlue = { 0, 1 }, loreReaderBackgroundAlpha = { 0, 1 },
 	mapMagnifierMaximum = { 100, 500, 25 },
@@ -154,6 +182,11 @@ local function Validate(key, value)
 				Fail("invalid increment for " .. key .. ": " .. tostring(value))
 			end
 		end
+	elseif key == "lightingMemento" then
+		if not ESOMaxxLighting.Memento(value) then Fail("unsupported memento: " .. tostring(value)) end
+	elseif loreEndingItems[key] then
+		for _, item in ipairs(loreEndingItems[key]) do if item.name == value then return end end
+		Fail("invalid " .. key .. ": " .. tostring(value))
 	elseif key == "loreReaderFont" then
 		if value ~= "Sans" and value ~= "Serif" then Fail("invalid loreReaderFont: " .. tostring(value)) end
 	elseif key == "waypointMarker" or key == "questCompassMarker" or key == "positionPinFlareMarker" then
@@ -161,8 +194,8 @@ local function Validate(key, value)
 		if type(value) ~= "string" or not MarkerIndex(value, images) then Fail("unsupported image: " .. tostring(value)) end
 	elseif key == "questMotion" or key == "mapWaypointMotion" or key == "positionPinFlareMotion" then
 		if value ~= "Grow" and value ~= "Shrink" and value ~= "Static" and not (key == "positionPinFlareMotion" and value == "Traveling") then Fail("invalid " .. key .. ": " .. tostring(value)) end
-	elseif (key == "enabled" or key == "experimentalEnabled" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
-		or key == "showPinType" or key == "showPinDesc" or key == "pinTextMigrated" or key == "debuggingEnabled"
+	elseif (key == "enabled" or key == "experimentalEnabled" or key == "lightingScheduleEnabled" or key == "lightingResetAtBoundary" or key == "lightingShowClock" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "loreReaderInterrupt" or key == "loreReaderTutorial" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
+		or key == "showPinType" or key == "showPinDesc" or key == "pinTextMigrated" or key == "debuggingEnabled" or key == "mapDiagnosticsEnabled"
 		or key == "flareSettingsMigrated" or key == "mapWaypointEnabled" or key == "waypointDistanceEnabled" or key == "questDistanceEnabled" or key == "showPinDetails" or key == "waypointWarnings" or key == "waypointColorMigrated" or key == "waypointUseImageColors" or key == "questCompassEnabled" or key == "questCompassUseImageColors" or key == "positionPinFlareEnabled" or key == "positionPinFlareDefaultMigrated") and type(value) ~= "boolean" then
 		Fail("invalid " .. key .. ": " .. tostring(value))
 	end
@@ -193,7 +226,9 @@ function ESOMaxxInitializeSettings(onChange, version)
 	end
 	local saved = ZO_SavedVars:NewAccountWide("ESOMaxxSavedVariables", 1, nil, {})
 	local fresh = saved.enabled == nil
+	local migrateMapDiagnostics = saved.mapDiagnosticsEnabled == nil
 	saved = ZO_SavedVars:NewAccountWide("ESOMaxxSavedVariables", 1, nil, defaults)
+	if migrateMapDiagnostics then saved.mapDiagnosticsEnabled = saved.debuggingEnabled end
 	if fresh then
 		saved.flareSettingsMigrated = true
 		saved.waypointColorMigrated = true
@@ -272,6 +307,9 @@ function ESOMaxxInitializeSettings(onChange, version)
 		if key == "mapFlareMax" and value < saved.mapFlareMin then saved.mapFlareMin = value end
 		if key == "positionPinFlareMin" and value > saved.positionPinFlareSize then saved.positionPinFlareSize = value end
 		if key == "positionPinFlareSize" and value < saved.positionPinFlareMin then saved.positionPinFlareMin = value end
+		if key == "lightingScheduleEnabled" or key == "lightingStart" or key == "lightingEnd" or key == "lightingResetAtBoundary" then
+			ESOMaxxLighting.ScheduleChanged(saved)
+		end
 		Changed()
 	end
 	local function Add(kind, label, help, key, extra)
@@ -340,6 +378,84 @@ function ESOMaxxInitializeSettings(onChange, version)
 	end
 
 	Add(lib.ST_CHECKBOX, "ESO Maxx", "Turn all ESO Maxx effects on or off. Default: On.", "enabled")
+	local function WrapSelector(setting)
+		local update = setting.UpdateControl
+		function setting:UpdateControl()
+			if self.control then
+				local dropdown = self.control:GetDropDown()
+				if not dropdown or type(dropdown.SetAllowWrapping) ~= "function" then Fail("lighting selector wrapping is unavailable") end
+				dropdown:SetAllowWrapping(true)
+			end
+			update(self)
+		end
+		return setting
+	end
+	local lightingModes = { { name = "Force On", override = 1 }, { name = "Force Off", override = 2 }, { name = "Use Schedule", override = 0 } }
+	local lightingSetting = WrapSelector(panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Lighting", tooltip = Description("Lighting", "Force On refreshes the selected memento; Force Off stops refreshes and lets the existing effect expire. Use Schedule clears the override immediately; with Scheduling off, lighting stays off. Forced modes return to the schedule at the next boundary when that option is on. Requires ESO Maxx. Default: Use Schedule."),
+		items = lightingModes, default = "Use Schedule",
+		getFunction = function()
+			ESOMaxxLighting.Current(saved)
+			for _, item in ipairs(lightingModes) do if item.override == saved.lightingOverride then return item end end
+		end,
+		setFunction = function(_, name)
+			for _, item in ipairs(lightingModes) do
+				if item.name == name then
+					if item.override == 0 then ESOMaxxLighting.Reset(saved)
+					else ESOMaxxLighting.SetManual(saved, item.override == 1) end
+					Changed()
+					return
+				end
+			end
+			Fail("invalid Lighting: " .. tostring(name))
+		end,
+		disable = function() return not saved.enabled or type(GetTimeStamp) ~= "function" end }))
+	local function MementoItems()
+		if type(IsCollectibleUnlocked) ~= "function" or type(GetCollectibleCategoryType) ~= "function" or not COLLECTIBLE_CATEGORY_TYPE_MEMENTO then
+			Fail("memento ownership APIs are unavailable")
+		end
+		local items = {}
+		for _, memento in ipairs(ESOMaxxLighting.Mementos) do
+			local acquired = IsCollectibleUnlocked(memento.id) and GetCollectibleCategoryType(memento.id) == COLLECTIBLE_CATEGORY_TYPE_MEMENTO
+			if acquired then items[#items + 1] = { name = memento.name, id = memento.id } end
+		end
+		return items
+	end
+	local ownedMementos = MementoItems()
+	local savedAcquired = false
+	for _, item in ipairs(ownedMementos) do if item.id == saved.lightingMemento then savedAcquired = true end end
+	if not savedAcquired and #ownedMementos > 0 then
+		d("ESO Maxx lighting: saved memento is not acquired; selecting " .. ownedMementos[1].name .. ".")
+		saved.lightingMemento = ownedMementos[1].id
+	end
+	local function MementoDescription()
+		local owned = {}
+		for _, item in ipairs(MementoItems()) do owned[item.id] = true end
+		local help = "Choose an owned memento used by Lighting and its schedule. Left/right wraps between the first and last choice."
+		if next(owned) == nil then help = help .. " No supported mementos are acquired; this selector is unavailable." end
+		for _, memento in ipairs(ESOMaxxLighting.Mementos) do
+			help = help .. "\n\n" .. memento.name .. (owned[memento.id] and " - Acquired" or " - Not acquired") .. "\n" .. memento.source
+		end
+		return Description("Lighting memento", help .. "\n\nOther effects may be better beacons than terrain lights. Crate availability varies; do not buy crates just for this experiment. Changing selection stops refreshing the previous effect but does not immediately remove it.")
+	end
+	WrapSelector(panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Lighting memento", tooltip = MementoDescription,
+		items = MementoItems, default = ownedMementos[1] and ownedMementos[1].name,
+		disable = function() return #MementoItems() == 0 end,
+		getFunction = function()
+			for _, item in ipairs(MementoItems()) do if item.id == saved.lightingMemento then return item end end
+		end,
+		setFunction = function(_, name)
+			for _, memento in ipairs(ESOMaxxLighting.Mementos) do
+				if name == memento.name then
+					for _, item in ipairs(MementoItems()) do
+						if item.id == memento.id then Set("lightingMemento", item.id) return end
+					end
+					d("ESO Maxx lighting: " .. memento.name .. " is not acquired; selection unchanged.")
+					if panel.selected then panel:UpdateControls() end
+					return
+				end
+			end
+			Fail("invalid Lighting memento: " .. tostring(name))
+		end }))
 	Add(lib.ST_CHECKBOX, "Show Pin Type", "Show the centered pin type in Distance +1. Requires the corresponding distance option. Default: Off.", "showPinType")
 	Add(lib.ST_CHECKBOX, "Show Pin Description", "Show ESO's description in Distance +1 when type is off, or Distance +2 when type is on. Empty descriptions leave the slot blank. Requires the corresponding distance option. Default: Off.", "showPinDesc")
 	Add(lib.ST_SLIDER, "Distance text size", "Scale quest and waypoint distance and pin details text. Default: 100%.", "waypointTextScale",
@@ -441,13 +557,43 @@ function ESOMaxxInitializeSettings(onChange, version)
 			Changed()
 		end, default = { 1, 1, 0, 1 } })
 	end
+	local scheduleSetting
+	local function SchedulingLabel(timestamp)
+		return "Scheduling (" .. ESOMaxxLighting.TimeText(timestamp) .. ")"
+	end
+	local function AddLightingSection()
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Lighting settings", tooltip = Description("Lighting settings", "Memento schedule and Tamriel clock settings. Requires ESO Maxx.") })
+		scheduleSetting = panel:AddSetting({ type = lib.ST_CHECKBOX, label = function() return SchedulingLabel() end,
+			tooltip = function() return Description(SchedulingLabel(), "Automatically turn lighting on between the selected Tamriel times. The label shows current Tamriel time. Default: Off. A manual override takes precedence.") end,
+			getFunction = function() return saved.lightingScheduleEnabled end,
+			setFunction = function(value) Set("lightingScheduleEnabled", value) end, default = defaults.lightingScheduleEnabled })
+		Add(lib.ST_CHECKBOX, "Show Tamriel time", "Show the in-game time during gameplay, independently of the memento schedule. Requires ESO Maxx. Default: Off.", "lightingShowClock")
+		Add(lib.ST_CHECKBOX, "Return to schedule at boundary", "Clear a forced mode at the next scheduled start or end. Off keeps it until Use Schedule is selected on the main menu. Default: On.", "lightingResetAtBoundary")
+		local items = {}
+		for minute = 0, 1410, 30 do items[#items + 1] = { name = string.format("%02d:%02d", math.floor(minute / 60), minute % 60), minute = minute } end
+		local function AddTime(label, key, help)
+			panel:AddSetting({ type = lib.ST_DROPDOWN, label = label, tooltip = Description(label, help), items = items, default = string.format("%02d:%02d", math.floor(defaults[key] / 60), defaults[key] % 60),
+				getFunction = function() return items[saved[key] / 30 + 1] end,
+				setFunction = function(_, name) for _, item in ipairs(items) do if item.name == name then Set(key, item.minute) return end end Fail("invalid " .. key .. ": " .. tostring(name)) end })
+		end
+		AddTime("Start time", "lightingStart", "Tamriel time to start the lantern. Default: 18:00. Start and end must differ.")
+		AddTime("End time", "lightingEnd", "Tamriel time to stop refreshing the lantern. Default: 06:00. Start and end must differ.")
+		Add(lib.ST_SLIDER, "Clock horizontal offset", "Relative to screen center: negative is left, positive is right. Values are in UI units. Default: 400.", "lightingClockOffsetX", { min = -820, max = 1000, step = 10, format = "%.0f", unit = " UI units", disable = function() return not saved.lightingShowClock end })
+		Add(lib.ST_SLIDER, "Clock vertical offset", "Relative to screen center: negative is down, positive is up. Values are in UI units. Default: 460.", "lightingClockOffsetY", { min = -410, max = 500, step = 10, format = "%.0f", unit = " UI units", disable = function() return not saved.lightingShowClock end })
+	end
 	local function AddAboutSection()
-	panel:AddSetting({ type = lib.ST_SECTION, label = "About...", tooltip = Description("About...", "Version, experimental feature and diagnostic controls.") })
+	local label = "About: " .. version .. "..."
+	panel:AddSetting({ type = lib.ST_SECTION, label = label, tooltip = label .. "\n\nVersion, experimental feature and diagnostic controls." })
 	panel:AddSetting({ type = lib.ST_LABEL, label = "Version: " .. version, canSelect = true,
 		tooltip = "Version: " .. version .. "\n\nInstalled ESO Maxx version." })
-	Add(lib.ST_CHECKBOX, "Experimental features", "Allow unfinished or experimental features to run. Individual feature switches remain available. Remembered account-wide. Default: Off.", "experimentalEnabled")
-	Add(lib.ST_CHECKBOX, "Debugging", "Show a six-line diagnostic below the compass, refreshed once per second while the compass is visible. Reports first-rejection counts and centered pin type numbers, not names or coordinates. A * marks a suppressed centered pin. Does not require Experimental Features. Default: Off.", "debuggingEnabled")
+	Add(lib.ST_CHECKBOX, "Experimental features", "Reserved for future experiments. No current feature requires this switch. Remembered account-wide. Default: Off.", "experimentalEnabled")
+	Add(lib.ST_CHECKBOX, "Debugging", "General diagnostic switch, independent of Map diagnostics. No general traces are currently installed; reader tracing has been removed. Default: Off.", "debuggingEnabled")
+	Add(lib.ST_CHECKBOX, "Map diagnostics", "Show the six-line map and quest/compass information below the compass, refreshed once per second while visible. Independent of Debugging and Experimental features; requires ESO Maxx. No names or coordinates. Existing display preference is preserved. Default: Off.", "mapDiagnosticsEnabled")
 	Add(lib.ST_CHECKBOX, "Warning Messages", "Show direction and distance unavailable messages. Default: Off. Essential feature errors are always reported.", "waypointWarnings")
+	end
+	local function AddTutorialSection()
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Tutorials", tooltip = Description("Tutorials", "Optional guidance for ESO Maxx features.") })
+		Add(lib.ST_CHECKBOX, "Lore Reader tutorial", "Explain how to enable unavailable lore narration. Tutorial messages use system chat; enable ESO Narrate Chat to hear them. Off suppresses all enable-narration guidance, including short reminders. Re/Read and Stop require Accessibility Mode and Screen Narration. Technical errors remain reported. Default: On.", "loreReaderTutorial")
 	end
 	local function AddMagnifierSection()
 		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Magnifier", tooltip = Description("Map Magnifier", "World-map zoom settings.") })
@@ -464,10 +610,22 @@ function ESOMaxxInitializeSettings(onChange, version)
 			{ min = -410, max = 500, step = 10, format = "%.0f", unit = " UI units", disable = function() return not saved.mapMagnifierShowZoom end })
 	end
 	local function AddLoreSection()
-		panel:AddSetting({ type = lib.ST_SECTION, label = "Lore Exploration", tooltip = Description("Lore Exploration", "Experimental accessible world-lore reading view.") })
-		Add(lib.ST_CHECKBOX, "Accessible lore view", "Enable the world-lore reading view. Requires ESO Maxx and Experimental features. Default: On.", "loreReaderEnabled")
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Lore Exploration", tooltip = Description("Lore Exploration", "Accessible world-lore reading view.") })
+		Add(lib.ST_CHECKBOX, "Accessible lore view", "Enable the world-lore reading view. Requires ESO Maxx, independently of Experimental features. Default: On.", "loreReaderEnabled")
 		Add(lib.ST_CHECKBOX, "Automatic lore view", "Open the accessible view automatically for supported world lore. Off: choose Accessible View when needed. Default: Off.", "loreReaderAutomatic")
-		Add(lib.ST_CHECKBOX, "Auto read aloud", "Wait one second after the accessible page opens, changes or returns from settings, then stop queued and active speech and read that page. Requires ESO Screen Narration. May interrupt unrelated speech. Stop cancels a pending read. Default: Off.", "loreReaderAutoRead")
+		Add(lib.ST_CHECKBOX, "Auto read aloud", "Read the accessible page on opening, paging or return. Requires ESO Screen Narration. With Narrator Interrupt on, read after its delayed stop; otherwise read immediately. Off never starts Maxx speech automatically. Default: Off.", "loreReaderAutoRead")
+		Add(lib.ST_CHECKBOX, "Narrator Interrupt", "On opening, paging or return, wait for Interrupt Delay then attempt to stop queued and active speech, independently of Auto read. Auto read off: stop only. May interrupt unrelated speech. Manual Re/Read and Stop still interrupt when available. Default: On.", "loreReaderInterrupt")
+		Add(lib.ST_SLIDER, "Interrupt Delay", "Seconds before automatic interruption, even with Auto read off. Zero stops immediately. If Auto read is on, read after stopping. Requires Narrator Interrupt, not Auto read. Default: 2.00 seconds.", "loreReaderInterruptDelay",
+			{ min = 0, max = 5, step = 0.25, format = "%.2f", unit = " seconds", disable = function() return not saved.loreReaderInterrupt end })
+		local function AddEnding(label, key, help)
+			if not lib.ST_DROPDOWN then Fail("LibHarvensAddonSettings dropdown unavailable") end
+			local items = loreEndingItems[key]
+			panel:AddSetting({ type = lib.ST_DROPDOWN, label = label, tooltip = Description(label, help), items = items, default = defaults[key],
+				getFunction = function() for _, item in ipairs(items) do if item.name == saved[key] then return item end end end,
+				setFunction = function(_, name) Set(key, name) end })
+		end
+		AddEnding("Page ending", "loreReaderPageEnding", "Phrase spoken after a page when more lore remains. None adds nothing. Applies to manual and automatic reads, independently of tutorials. Does not change displayed text. Default: Next.")
+		AddEnding("Lore ending", "loreReaderLoreEnding", "Phrase spoken after the final page instead of Page ending, including single-page lore. None adds nothing and does not fall back to Page ending. Independent of tutorials. Default: End of Lore.")
 		local fonts = { { name = "Sans" }, { name = "Serif" } }
 		panel:AddSetting({ type = lib.ST_DROPDOWN, label = "Lore font", tooltip = Description("Lore font", "Choose a readable font. Default: Sans."), items = fonts, default = defaults.loreReaderFont,
 			getFunction = function() for _, item in ipairs(fonts) do if item.name == saved.loreReaderFont then return item end end end,
@@ -486,10 +644,25 @@ function ESOMaxxInitializeSettings(onChange, version)
 		AddLoreColor("Lore background color", "loreReaderBackground", "Background color and opacity. Default: opaque black.", { 0, 0, 0, 1 })
 	end
 	AddAboutSection()
+	AddTutorialSection()
+	AddLightingSection()
 	AddLoreSection()
 	AddMagnifierSection()
 	AddWaypointSection()
 	AddPositionSection()
 	AddQuestSection()
-	return saved
+	local previousValues = {}
+	local function RefreshVisible(setting, value)
+		if not panel.selected or not setting.control or setting.control:IsHidden() then return end
+		if lib.list and lib.list.currentSection ~= setting.currentSection then return end
+		if value ~= previousValues[setting] then
+			setting:UpdateControl()
+			previousValues[setting] = value
+		end
+	end
+	return saved, function(timestamp)
+		ESOMaxxLighting.Desired(saved, timestamp)
+		RefreshVisible(lightingSetting, saved.lightingOverride)
+		RefreshVisible(scheduleSetting, SchedulingLabel(timestamp))
+	end
 end

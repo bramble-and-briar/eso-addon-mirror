@@ -75,13 +75,16 @@
 --                                 taken, so as many candidates are made in all as a reading of `limit` makes
 --                                 (limit + SLACK). False, with nothing begun, where no more can come: the limit is
 --                                 not above the reading's, or the match is passed whole and no spare waits
+--   Readings.Let(caller)          the same, and nothing of the reading's job is held here any more: for an engine reading
+--                                 whose holder is let go
 --   Readings.Begin(caller, job)   for the other readings of the engine: cancels the caller's reading and adds `job`
 --   Readings.Matcher(spec [, M]) -> M   one item at a time held to a Market spec's filters and words (its sort,
 --                                 limit, first and bare aside): a mark a page draws (features/market's saved
 --                                 searches). M is filled again where it is handed back; the words' items are not
 --                                 walked, so an item met after it was made is held to them all the same
---   Readings.Matches(M, item, now) -> taken, unfiled   whether a reading of that spec would take the item, by its
---                                 figures made now (Figures.Of). Its name and its category are held first, from the
+--   Readings.Matches(M, item, now, F) -> taken, unfiled   whether a reading of that spec would take the item, by its
+--                                 figures made now (Figures.Of). A heavy item (Long) is not made for it: nil, not known,
+--                                 until it is handed made (F, Figures.Of's record of it). Its name and its category are held first, from the
 --                                 name and the kept answers alone, so an item they leave out is never made.
 --                                 unfiled: true where its name passed, the spec files by a trader's Browse tab
 --                                 (`filed`) and the item's filing was never asked: held to `categories` meanwhile, as
@@ -125,7 +128,8 @@ local Readings = {}
 local SLACK = 64          -- candidates taken beyond the limit
 local STALE_MOST = 64     -- items never made or whose facts moved that a reading takes
 local PASSES = 4          -- the most passes of one reading: so many times limit + SLACK candidates at the most
-local TRADERS, PUTS, RECIPE_AT, BARE_AT = Records.TRADERS, Records.PUTS, Records.RECIPE_AT, Records.BARE_AT
+local RECIPE_AT, BARE_AT = Records.RECIPE_AT, Records.BARE_AT
+local SHORT_RECIPE_AT, RECIPES = Records.SHORT_RECIPE_AT, Records.RECIPES
 local RANKS = 2 ^ 52      -- past every rank: an item with none is ordered as this, last either way
 -- The sort by name beside IndexRecords' SORTS: page 4 is NameOrder's ranks, a greater rank further on A to Z, so "down"
 -- is Z to A. A rank can be a fraction (one placed half way): the code holds it to 1/256.
@@ -149,6 +153,11 @@ function Readings.Cancel(caller)
   if job and job.life and not job.life.ended then
     Work.Cancel(job)
   end
+end
+
+function Readings.Let(caller)
+  Readings.Cancel(caller)
+  jobOf[caller] = nil
 end
 
 function Readings.Begin(caller, job)
@@ -224,14 +233,16 @@ local function Met(M, item, state)
   end
 end
 
--- One stretch of the pass: `n` items whose three numbers lie at 1..n of the arrays; item i is items[i], or
--- first + i where no list is given. From M.passI on, looking at the clock after each item: true once the stretch is
--- passed, false where the deadline came first (M.passI is then the next item's place).
+-- One stretch of the pass: `n` items whose three numbers lie at 1..n of the arrays, or whose short records lie at 1..n of
+-- page1, page2 and page3 being nil (IndexRecords); item i is items[i], or first + i where no list is given. From M.passI
+-- on, looking at the clock after each item: true once the stretch is passed, false where the deadline came first (M.passI
+-- is then the next item's place).
 local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4)
   local ok, catOk, seenFrom, recipe, fileOk = M.ok, M.slotOk, M.seenFrom, M.recipe, M.fileOk
-  local bySeen, Seen, readAt, putBefore = M.page == 0, Records.Seen, M.readAt, M.putBefore
+  local bySeen, One, LastSeen, sort = M.page == 0, Records.One, Records.LastSeen, M.page
   local looks = bySeen or seenFrom > 0
-  local codes = M.page == 1 and page1 or M.page == 2 and page2 or M.page == 3 and page3 or page4 or page1
+  local codes = page4 or page2 and (sort == 1 and page1 or sort == 2 and page2 or page3) or nil
+  local recipes, recipeAt = page2 or page1, page2 and RECIPE_AT or SHORT_RECIPE_AT
   local div, mod, turned = M.div, M.mod, M.turned
   local boundKey, boundItem, hKey, hItem = M.boundKey, M.boundItem, M.hKey, M.hItem
   local firstPass = M.passes == 0
@@ -240,17 +251,13 @@ local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4
     local n1 = page1[i]
     local flags = n1 % 256
     local item = items and items[i] or first + i
-    local filed = fileOk and ok[flags] and Records.Filed(item, page3[i]) or 0       -- (0 never asked)
-    local seen = 0
-    if looks and ok[flags] then              -- (last seen is looked up: by the trader's last whole read for most)
-      local trader = page3[i] % TRADERS
-      seen = page2[i] % PUTS < (putBefore[trader] or 0) and readAt[trader] or Seen(page2[i], page3[i])
-    end
+    local filed = fileOk and ok[flags] and Records.Filed(item, page3 and page3[i] or One(item, 3, n1)) or 0    -- (0 never asked)
+    local seen = looks and ok[flags] and LastSeen(item, n1, page2 and page2[i], page3 and page3[i]) or 0
     if bareLeft > 0 and (n1 >= BARE_AT or fileOk and filed == 0) and ok[flags] and seen >= seenFrom then
       bareLeft, R.bareCount = bareLeft - 1, R.bareCount + 1
       R.bare[R.bareCount] = item
     end
-    if firstPass and (flags % 4 ~= 1 or floor(page2[i] / RECIPE_AT) ~= recipe) then
+    if firstPass and (flags % 4 ~= 1 or floor(recipes[i] / recipeAt) % RECIPES ~= recipe) then
       Met(M, item, flags % 4)
     end
     local placed
@@ -260,11 +267,12 @@ local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4
       placed = not catOk or catOk[floor(n1 / 256) % 16]
     end
     if ok[flags] and placed and seen >= seenFrom then
-      local key = bySeen and seen or floor((codes[i] or 0) / div) % mod
+      local code = bySeen and 0 or codes and (codes[i] or 0) or One(item, sort, n1)
+      local key = bySeen and seen or floor(code / div) % mod
       if turned then
         key = mod - 1 - key
       end
-      if page4 and (codes[i] or 0) == 0 then
+      if page4 and code == 0 then
         key = -1                -- (no name, or no rank yet: after every name, either way)
       end
       if not boundKey or key < boundKey or (key == boundKey and item > boundItem) then
@@ -293,7 +301,7 @@ local function Pass(M, deadline)
     -- have taken beyond the candidates made before it)
     M.room = M.taken < M.limit + SLACK and M.limit + SLACK - M.taken or M.limit + SLACK
     M.recipe = Records.Standing()
-    M.readAt, M.putBefore = Records.LastRead()
+    Records.LastRead()
     if M.words then
       local w1, w2, w3, w4 = M.w1, M.w2, M.w3, M.w4
       for i = 1, M.wordCount do
@@ -302,24 +310,23 @@ local function Pass(M, deadline)
       end
     end
   end
-  local P1, P2, P3 = Records.Pages()
   if M.words then
     if not PassOver(M, M.w1, M.w2, M.w3, M.wordCount, 0, M.wordItems, deadline, M.page == 4 and M.w4) then
       return false
     end
   else
-    while M.passP <= Pages.PageCount(P1) do
+    while M.passP <= Records.PageCount() do
       local p = M.passP
-      local page1, n = Pages.Page(P1, p)
+      local n, page1, page2, page3 = Records.Page(p)
       local page4 = M.page == 4 and (Pages.Page(NameOrder.Pages(), p) or NONE)
-      if not PassOver(M, page1, Pages.Page(P2, p), Pages.Page(P3, p), n, (p - 1) * Pages.SIZE, nil, deadline, page4) then
+      if not PassOver(M, page1, page2, page3, n, (p - 1) * Pages.SIZE, nil, deadline, page4) then
         return false
       end
       M.passP = p + 1
     end
     if M.passes == 0 then
       -- The items past the arrays' end were never made: some are taken, the rest counted.
-      local from, to = Pages.Count(P1) + 1, Items.Count()
+      local from, to = Records.Count() + 1, Items.Count()
       local take = to - from + 1 < STALE_MOST - M.staleCount and to - from + 1 or STALE_MOST - M.staleCount
       for item = from, from + take - 1 do
         Beside(M, item)
@@ -634,6 +641,8 @@ function Readings.Market(caller, spec, changed, quiet, before)
   M.limit, M.first = spec.limit or 300, spec.first or 12
   M.words = spec.words ~= nil and spec.words ~= ""
   M.wordCount = M.words and Names.Match(spec.words, M.wordItems) or 0
+  M.wordPatterns, M.itemsThen = M.wordPatterns or {}, Items.Count()
+  M.wordPatternCount = M.words and Names.Patterns(spec.words, M.wordPatterns) or 0
   M.run, M.passes, M.taken, M.size, M.at, M.left, M.most = M.run + 1, 0, 0, 0, 1, 0, PASSES
   M.staleCount, M.staleAt, M.boundKey, M.boundItem, M.toldFirst, M.passP = 0, 1, nil, nil, false, nil
   M.spareCount, M.madeCount = 0, 0
@@ -653,7 +662,8 @@ local function Worded(M, item)
       return true
     end
   end
-  return false
+  -- (one met since the ask is in no list the ask made: its name is held to the words)
+  return item > M.itemsThen and Names.Holds(M.wordPatterns, M.wordPatternCount, item)
 end
 
 function Readings.Long(item)
@@ -692,6 +702,10 @@ function Readings.Replace(caller, item)
     Place(M, slot)
   end
   Note(M, item, now, passes and slot or 0)
+  if M.spareCount > 0 and passes and R.n == M.limit and R.order[R.n] == slot then
+    R.n, M.spareCount = R.n - 1, M.spareCount + 1      -- (fallen to the end: a spare may come before it)
+    M.spare[M.spareCount] = slot
+  end
   if R.n < M.limit and M.spareCount > 0 then
     Spares(M)                   -- (a row gone: the best spare takes the place at the end)
   end
@@ -731,7 +745,7 @@ function Readings.Matcher(spec, M)
   return M
 end
 
-function Readings.Matches(M, item, now)
+function Readings.Matches(M, item, now, F)
   if M.patternCount > 0 and not Names.Holds(M.patterns, M.patternCount, item) then
     return false
   end
@@ -740,8 +754,11 @@ function Readings.Matches(M, item, now)
   if not Placed(M, place) then
     return false, unfiled
   end
+  if not F and Readings.Long(item) then
+    return nil, unfiled
+  end
   M.R.now = now
-  return Passes(M, Figures.Of(item, now), item), unfiled
+  return Passes(M, F or Figures.Of(item, now), item), unfiled
 end
 
 GM.Readings = Readings

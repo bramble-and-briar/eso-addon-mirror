@@ -177,6 +177,10 @@ end
 ---------------------------------------------------------------------------
 -- What to sell
 ---------------------------------------------------------------------------
+-- Rogue's Potions: Roguish Stealth Draught (invisibility) and Roguish Escape Draught (speed). Every
+-- level shares the same item id. Looted, but worth keeping.
+local KEEP_POTIONS = { [74728] = true, [74729] = true }
+
 -- Why an item would be sold ("trash", "treasure", ...), or nil to keep it. isMine(bag, slot) says
 -- whether one of your characters crafted it.
 function QM.SellReason(bag, slot, isMine)
@@ -199,6 +203,7 @@ function QM.SellReason(bag, slot, isMine)
     end
     if itemType == ITEMTYPE_TRASH then return o.sellTrash and "trash" or nil end
     if itemType == ITEMTYPE_TREASURE then return o.sellTreasure and "treasure" or nil end
+    if KEEP_POTIONS[safe(GetItemId, bag, slot) or 0] then return nil end
     if itemType == ITEMTYPE_POTION or itemType == ITEMTYPE_POISON then return o.sellPotions and "potions" or nil end
     if itemType == ITEMTYPE_TOOL then
         -- repair kits; green or lower only
@@ -483,6 +488,11 @@ end
 -- merchant by the rules above.
 local OPEN_GAP_MS = 800 -- between containers
 local LOOT_WAIT_MS = 3000 -- give up on a container's loot window after this long
+local FAILED_WAIT_MS = 300 -- after the game refuses an item, time for the rest to arrive
+local MAX_LOOT_TRIES = 5 -- "take all" requests per container
+-- Never opened for you: the Dark Brotherhood supplier's Unmarked Sack only holds a Monk's Disguise,
+-- which is unique, so with one already owned the sack can't be emptied.
+local NEVER_OPEN = { [79504] = true }
 local FREE_SLOTS_NEEDED = 5
 local opening = nil -- { opened, goldBefore, waiting }
 local blocked = false -- the game refused to let us open items this session
@@ -560,7 +570,8 @@ end
 
 -- Would we open this backpack slot?
 function QM.IsOpenable(bag, slot)
-    if (safe(GetItemId, bag, slot) or 0) == 0 then return false end
+    local id = safe(GetItemId, bag, slot) or 0
+    if id == 0 or NEVER_OPEN[id] then return false end
     if stuck[containerKey(bag, slot)] then return false end
     local kind = QM.ContainerKind(bag, slot)
     if not kind or not opts[KIND_OPTION[kind]] then return false end
@@ -627,6 +638,14 @@ local function checkLast(o)
     end
 end
 
+-- Stop waiting for this container, close its loot, and carry on.
+local function giveUp(token)
+    if not (opening and opening.waiting and opening.waiting.token == token) then return end
+    opening.waiting = nil
+    safe(EndLooting) -- don't leave a hidden loot window open (e.g. bags filled up)
+    later(openNext, OPEN_GAP_MS)
+end
+
 openNext = function()
     local o = opening
     if not o then return end
@@ -649,16 +668,10 @@ openNext = function()
         return
     end
     o.opened = o.opened + 1
-    o.waiting = { slot = slot, token = {} }
+    o.waiting = { slot = slot, token = {}, tries = 0 }
     local token = o.waiting.token
     -- if no loot window shows up (an empty pouch, money straight to your purse), carry on anyway
-    later(function()
-        if opening and opening.waiting and opening.waiting.token == token then
-            opening.waiting = nil
-            safe(EndLooting) -- don't leave a hidden loot window open (e.g. bags filled up)
-            later(openNext, OPEN_GAP_MS)
-        end
-    end, LOOT_WAIT_MS)
+    later(function() giveUp(token) end, LOOT_WAIT_MS)
 end
 
 -- Start (or continue) opening, if there's anything to open and it's a good moment.
@@ -671,11 +684,22 @@ function QM.OpenContainers()
 end
 
 local function onLootUpdated()
-    if not opening or not opening.waiting then return end
+    local waiting = opening and opening.waiting
+    if not waiting or waiting.failed or waiting.tries >= MAX_LOOT_TRIES then return end
+    waiting.tries = waiting.tries + 1
     -- take everything (stolen items aside; containers we open aren't stolen). LootAll directly,
     -- since the game's own Take All reads the loot window we kept hidden.
     if LootAll then safe(LootAll, true)
     elseif LOOT_SHARED and LOOT_SHARED.LootAllItems then pcall(LOOT_SHARED.LootAllItems, LOOT_SHARED) end
+end
+
+-- The game refused an item (you already have a unique one, for example). Asking again would only
+-- refuse again, so close the container; checkLast then leaves it alone.
+local function onLootFailed()
+    local waiting = opening and opening.waiting
+    if not waiting or waiting.failed then return end
+    waiting.failed = true
+    later(function() giveUp(waiting.token) end, FAILED_WAIT_MS)
 end
 
 -- While we're opening a container, keep the game's loot window from showing: we take everything
@@ -713,6 +737,7 @@ watchContainers = function()
     if not EVENT_MANAGER then return end
     local name = "ESOC_QuartermasterOpen"
     if EVENT_LOOT_UPDATED then EVENT_MANAGER:RegisterForEvent(name, EVENT_LOOT_UPDATED, function() pcall(onLootUpdated) end) end
+    if EVENT_LOOT_ITEM_FAILED then EVENT_MANAGER:RegisterForEvent(name, EVENT_LOOT_ITEM_FAILED, function() pcall(onLootFailed) end) end
     if EVENT_LOOT_CLOSED then EVENT_MANAGER:RegisterForEvent(name, EVENT_LOOT_CLOSED, function() pcall(onLootClosed) end) end
     if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
         EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId, slotIndex, isNewItem)
@@ -811,7 +836,7 @@ function QM.CreateSettings(saved, extra)
         check("Items marked as junk", "Everything you marked as junk.", "sellJunk"),
         check("Trash", "Items in the Trash category.", "sellTrash"),
         check("Treasure", "Treasure that isn't stolen (stolen goods only sell at a fence).", "sellTreasure"),
-        check("Looted potions and poisons", "Never ones crafted by your characters, never Crown potions.", "sellPotions"),
+        check("Looted potions and poisons", "Never ones crafted by your characters, Crown potions, or Rogue's Potions (Roguish Stealth and Escape Draughts).", "sellPotions"),
         check("Monster trophies", "Trophies dropped by monsters, worth only their gold.", "sellTrophies"),
         check("Repair kits (green or lower)", "Higher-quality, group and Crown repair kits are kept.", "sellRepairKits"),
         check("Ornate gear (any quality)", "Ornate pieces are worth more sold than deconstructed.", "sellOrnate"),

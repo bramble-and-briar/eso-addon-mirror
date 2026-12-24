@@ -52,7 +52,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [KillZaeler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Blippi/KillZaeler__4543) | Blippi | PC / Mac | 1.7.0 |
 | [Kindler Beggar Liar Thief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Kindler-Beggar-Liar-Thief__4321) | sshogrin | PC / Mac | 1.2.1 |
 | [KInfo - Inventory INFO \[GERMAN / ENGLISH\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KostiK/KInfo---Inventory-INFO-GERMAN-ENGLISH__1489) | KostiK | PC / Mac | 1.4.5 |
-| [King of the Kill](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Akalaan/King-of-the-Kill__5201) | Akalaan | PC / Mac | 20.6 |
+| [King of the Kill](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Akalaan/King-of-the-Kill__5201) | Akalaan | PC / Mac | 21.0 |
 | [Kinras Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Kinras-Tracker__3229) | helixanon | PC / Mac | v0 |
 | [KMailMaterials](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/KMailMaterials__4934) | Konten | PC / Mac | 2.0.0 |
 | [Known Vendor Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ypselon/Known-Vendor-Filter__5049) | Ypselon | PC / Mac | 1.1 |

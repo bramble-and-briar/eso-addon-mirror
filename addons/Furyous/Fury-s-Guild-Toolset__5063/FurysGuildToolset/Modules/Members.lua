@@ -65,6 +65,7 @@ Members.defaults = {
     memberDays = 21,
     recruitDays = 14,
     alertOnLogin = false,
+    alertOnScreen = true,    -- 2026.12.23.01: off = the login notice only goes to chat
     -- Contact templates. <<1>> = @name, <<2>> = guild, <<3>> = days offline, <<4>> = their limit in days.
     contactSubject = "<<2>>",
     contactText = GetString(SI_FURYSGUILDTOOLSET_HI),
@@ -105,15 +106,18 @@ end
 function Members:Initialize(sv)
     self.sv = sv
     -- Rank dates logged by the History tab before this module existed.
+    -- 2026.12.22.13: once the History log has been read (it is read in pieces after the load).
     local log = GT:GetModule("log")
-    for _, e in ipairs(log.entries) do
-        if e.t == "join" then self:Apply(e.g, "join", e.who, e.ts, e.rank)
-        elseif e.t == "app_ok" then self:Apply(e.g, "join", e.target, e.ts, e.rank)
-        elseif e.t == "promote" or e.t == "demote" then self:Apply(e.g, e.t, e.target, e.ts, e.rank)
-        elseif e.t == "leave" then self:Apply(e.g, "leave", e.who, e.ts)
-        elseif e.t == "kick" then self:Apply(e.g, "leave", e.target, e.ts, nil, nil, e.who)
+    log:WhenReady(function()
+        for _, e in ipairs(log.entries) do
+            if e.t == "join" then self:Apply(e.g, "join", e.who, e.ts, e.rank)
+            elseif e.t == "app_ok" then self:Apply(e.g, "join", e.target, e.ts, e.rank)
+            elseif e.t == "promote" or e.t == "demote" then self:Apply(e.g, e.t, e.target, e.ts, e.rank)
+            elseif e.t == "leave" then self:Apply(e.g, "leave", e.who, e.ts)
+            elseif e.t == "kick" then self:Apply(e.g, "leave", e.target, e.ts, nil, nil, e.who)
+            end
         end
-    end
+    end)
     -- 1.26.4: the Last promoted column is gone (Time at rank shows the same); its sort falls back.
     if self.sv.filter.sort == "promoted" then self.sv.filter.sort = "atrank" end
     self:RegisterTabs()
@@ -209,7 +213,13 @@ function Members:OnPlayerActivated()
         zo_callLater(function()
             local n = #self:GetInactive()
             if n > 0 then
-                U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT), n))
+                local text = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_BEEN_OFFLINE_LONGER_THAN_YOUR_LIMIT), n)
+                -- 2026.12.23.01 (Albert Q252): "On screen" off keeps it in chat only
+                if self.sv.alertOnScreen == false then
+                    GT.Theme.Chat(text, nil, "alert")
+                else
+                    U.Alert(text)
+                end
             end
         end, 5000)
     end
@@ -224,21 +234,25 @@ function Members:GetRoster(guildId)
     return GT.Report:Cached("members:roster:" .. guildId, function() return self:ReadRoster(guildId) end)
 end
 
+-- One member's row, from what GetGuildMemberInfo(guildId, i) answered.
+local function RosterRow(guildId, i, now, name, note, rankIndex, status, secsSinceLogoff)
+    local online = status ~= PLAYER_STATUS_OFFLINE
+    -- The character they are on now, or were on last (the game keeps it for offline members).
+    local _, character, zoneName, classId, alliance, level, championPoints = GetGuildMemberCharacterInfo(guildId, i)
+    return {
+        status = status, character = zo_strformat("<<1>>", character), zone = zo_strformat("<<1>>", zoneName),
+        classId = classId, alliance = alliance, level = level, championPoints = championPoints,
+        guildId = guildId, name = name, note = note, rankIndex = rankIndex,
+        rankName = GetFinalGuildRankName(guildId, rankIndex),
+        online = online, offlineSecs = online and 0 or secsSinceLogoff,
+        lastOnline = online and now or (now - secsSinceLogoff),
+    }
+end
+
 function Members:ReadRoster(guildId)
     local list, now = {}, GetTimeStamp()
     for i = 1, GetNumGuildMembers(guildId) do
-        local name, note, rankIndex, status, secsSinceLogoff = GetGuildMemberInfo(guildId, i)
-        local online = status ~= PLAYER_STATUS_OFFLINE
-        -- The character they are on now, or were on last (the game keeps it for offline members).
-        local _, character, zoneName, classId, alliance, level, championPoints = GetGuildMemberCharacterInfo(guildId, i)
-        list[#list + 1] = {
-            status = status, character = zo_strformat("<<1>>", character), zone = zo_strformat("<<1>>", zoneName),
-            classId = classId, alliance = alliance, level = level, championPoints = championPoints,
-            guildId = guildId, name = name, note = note, rankIndex = rankIndex,
-            rankName = GetFinalGuildRankName(guildId, rankIndex),
-            online = online, offlineSecs = online and 0 or secsSinceLogoff,
-            lastOnline = online and now or (now - secsSinceLogoff),
-        }
+        list[#list + 1] = RosterRow(guildId, i, now, GetGuildMemberInfo(guildId, i))
     end
     return list
 end
@@ -581,11 +595,14 @@ function Members:GetMemberRow(m)
     }
     if all then cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. U.GuildName(m.guildId) .. "|r" end
     cells[#cells + 1] = "|c" .. GT.Theme.HEX.SUB .. OneLine(m.note) .. "|r"
+    -- 2026.12.23.05 (full review D3): the hover text is worked out when the mouse comes over the
+    -- row. It was written for every member on every redraw (2,500 texts with five full guilds).
+    local function tooltip()
     local who = {}
     for _, part in ipairs({ m.character, self:LevelText(m), self:ClassName(m), self:AllianceName(m) }) do
         if part ~= "" then who[#who + 1] = part end
     end
-    local tooltip = table.concat({
+    local text = table.concat({
         m.name .. " - " .. U.GuildName(m.guildId),
         string.format(GetString(SI_FURYSGUILDTOOLSET_STATUS_TEXT), self:StatusName(m)),
         string.format(GetString(SI_FURYSGUILDTOOLSET_CHARACTER_TEXT), (#who > 0) and table.concat(who, ", ") or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN)),
@@ -597,7 +614,9 @@ function Members:GetMemberRow(m)
         string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
     }, "\n")
     local oldRank = self:ReturningLine(m.guildId, m.name)
-    if oldRank then tooltip = tooltip .. "\n" .. oldRank end
+    if oldRank then text = text .. "\n" .. oldRank end
+    return text
+    end
     -- Offline members are drawn a bit faded so the ones online now stand out.
     local row = { cells = cells, tooltip = tooltip, faded = not m.online,
         key = m.name .. "|" .. m.guildId, sel = { name = m.name, guildId = m.guildId } }   -- 2026.12.11.09: Ctrl-click / Shift-click
@@ -684,13 +703,25 @@ end
 function Members:BuildInactive()
     local list = {}
     local me = GetDisplayName()
+    local now = GetTimeStamp()
     for _, guildId in ipairs(U.GetGuildIds()) do
         if GT:IsAlertGuild(guildId) and self:G(guildId).inactiveEnabled then
-            for _, m in ipairs(self:GetRoster(guildId)) do
-                local days = self:GetLimitDays(self:GetRule(guildId, m.rankIndex), guildId)
-                if days and m.name ~= me and not m.online and m.offlineSecs > days * DAY then
-                    local dismissedAt = self.sv.dismissed[DismissKey(guildId, m.name)]
-                    if not dismissedAt or m.lastOnline > dismissedAt + 3600 then
+            -- 2026.12.23.04 (full review B8): the day limit is worked out once per rank, not once
+            -- per member, and the full row (character, zone, rank name) is only read for members
+            -- over their limit. Five full guilds took about 100,000 calls; this takes under 8,000
+            -- and gives the same list.
+            local limit = {}   -- [rankIndex] = days, or false for a rank that is not checked
+            for i = 1, GetNumGuildMembers(guildId) do
+                local name, note, rankIndex, status, secsSinceLogoff = GetGuildMemberInfo(guildId, i)
+                local days = limit[rankIndex]
+                if days == nil then
+                    days = self:GetLimitDays(self:GetRule(guildId, rankIndex), guildId) or false
+                    limit[rankIndex] = days
+                end
+                if days and name ~= me and status == PLAYER_STATUS_OFFLINE and secsSinceLogoff > days * DAY then
+                    local dismissedAt = self.sv.dismissed[DismissKey(guildId, name)]
+                    if not dismissedAt or now - secsSinceLogoff > dismissedAt + 3600 then
+                        local m = RosterRow(guildId, i, now, name, note, rankIndex, status, secsSinceLogoff)
                         m.limitDays = days
                         list[#list + 1] = m
                     end
@@ -967,13 +998,16 @@ function Members:GetInactiveRow(m)
         self:InGuildCell(m),
         "|c" .. GT.Theme.HEX.SUB .. OneLine(m.note) .. "|r",
     }
-    local tooltip = table.concat({
-        m.name .. " - " .. U.GuildName(m.guildId),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_IN_GUILD_TEXT), self:DescribeJoined(m)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_HELD_TIME), m.rankName, self:DescribeRankTime(m)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), FormatDay(m.lastOnline)),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
-    }, "\n")
+    -- 2026.12.23.05 (full review D3): worked out when the mouse comes over the row
+    local function tooltip()
+        return table.concat({
+            m.name .. " - " .. U.GuildName(m.guildId),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_IN_GUILD_TEXT), self:DescribeJoined(m)),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_RANK_HELD_TIME), m.rankName, self:DescribeRankTime(m)),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_LAST_ONLINE_TEXT), FormatDay(m.lastOnline)),
+            string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_TEXT), m.note ~= "" and m.note or GetString(SI_FURYSGUILDTOOLSET_NONE_3)),
+        }, "\n")
+    end
     return GT.Report.AddLazyMenu({ cells = cells, tooltip = tooltip }, function() return self:MemberItems(m, true) end, true)
 end
 
@@ -1308,6 +1342,9 @@ function Members:BuildSettings(options)
     local controls = {
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_ALERT_AT_LOGIN), tooltip = GetString(SI_FURYSGUILDTOOLSET_TELL_ME_AT_LOGIN_HOW_MANY),
           getFunc = LibFury.SvGet(sv, "alertOnLogin"), setFunc = LibFury.SvSet(sv, "alertOnLogin"), default = defaults.alertOnLogin },
+        { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN), tooltip = GetString(SI_FURYSGUILDTOOLSET_MEMBERS_ALERT_ON_SCREEN_TIP),
+          getFunc = function() return sv.alertOnScreen ~= false end, setFunc = function(value) sv.alertOnScreen = value end,
+          disabled = function() return not sv.alertOnLogin end, default = defaults.alertOnScreen },
         -- 2026.12.20.03 (Albert): old ranks of people who left; Members tab Show: Removed lists them.
         { type = "checkbox", name = GetString(SI_FURYSGUILDTOOLSET_TELL_ME_WHEN_A_REMOVED_MEMBER_COMES_BACK), tooltip = GetString(SI_FURYSGUILDTOOLSET_A_CHAT_LINE_WHEN_SOMEONE_WHO_LEFT),
           getFunc = LibFury.SvGet(sv, "returnAlert"), setFunc = LibFury.SvSet(sv, "returnAlert"), default = defaults.returnAlert },

@@ -24,7 +24,7 @@
     "gamedata"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4702/",
-  "fingerprint": "a08332cacad44b693fee822ce7a5931a72e8c0fbdd3100901679c2513fea8fe1",
+  "fingerprint": "aa1058cf1b61300832e8ce85eb0186553bf42ace20967a8126a1f2d7212b546f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16677.png"
   ],
@@ -34,11 +34,11 @@
   "source_id": "4702",
   "source_url": "https://www.esoui.com/downloads/info4702-GoA_ESO_UA.html",
   "stats": {
-    "downloads": 1787,
+    "downloads": 1798,
     "favorites": 1,
-    "monthly_downloads": 517
+    "monthly_downloads": 498
   },
   "title": "GoA_ESO_UA",
-  "updated_at": 1797968184000,
-  "version": "1.48.53"
+  "updated_at": 1798052344000,
+  "version": "1.48.54"
 }

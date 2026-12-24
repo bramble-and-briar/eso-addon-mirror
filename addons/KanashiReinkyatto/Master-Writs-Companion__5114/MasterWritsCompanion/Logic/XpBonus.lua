@@ -257,10 +257,14 @@ end
 
 -- What a hand-in really gave beyond the bonuses the game shows (an event, the Ring of Mara...), measured from its
 -- experience: { hidden (percent), at (frame time) }, nil when there is none. Only for characters with Champion
--- Points, and master writs only: those give a fixed experience (seen in game: 16,841; the bonuses add up: 16,841 x
--- (1 + 1.73 + 1.00 + 0.10) = 64,501). Below champion points it depends on the level, in steps of no formula; holiday
--- writs give different amounts. Kept in memory only, and dropped once it may be out of date.
+-- Points: those get a fixed experience (seen in game: 16,841 for a master writ; the bonuses add up: 16,841 x
+-- (1 + 1.73 + 1.00 + 0.10) = 64,501). Below champion points it depends on the level, in steps of no formula.
+-- Kept in memory only, and dropped once it may be out of date.
 local MASTER_WRIT_XP = 16841
+-- Holiday writs, by kind: only the kinds seen in game, the others aren't measured (their hand-ins are logged).
+-- Imperial charity: 20,936 with +173% shown and an event, 21,497 with the Ring of Mara too; all three: 12,517 with
+-- +23% shown and an event.
+local HOLIDAY_WRIT_XP = { imperial = 5613, newlife = 5613, witches = 5613 }
 local MEASURE_LASTS_SECONDS = 15 * 60
 local measured
 
@@ -289,11 +293,18 @@ end
 -- pool lasts (seen in game: 150,220 = 16,841 x 4 x 2.23): the hand-in it ran out at gives a mix, and isn't measured.
 -- Nor across a new champion point (the count started over), nor a result no bonus explains.
 local ENLIGHTENED = 4
-local function Measure(level, championPoints, previous, current, reward)
-  if reward.event or level ~= 50 or (championPoints or 0) <= 0 or current < previous then return end
+local function Measure(level, championPoints, previous, current, reward, holidayKind)
+  if level ~= 50 or (championPoints or 0) <= 0 or current < previous then return end
   local enlightened = GetEnlightenedPool() > 0
+  if reward.event then
+    MasterWritsCompanion.Log("XP of a holiday writ: %s, %d XP, game's bonus %s%%, enlightened %s", tostring(holidayKind),
+      current - previous, tostring(GameTotal()), tostring(enlightened))
+  end
+  local writXp = MASTER_WRIT_XP
+  if reward.event then writXp = HOLIDAY_WRIT_XP[holidayKind or ""] end
+  if not writXp then return end
   if reward.enlightened and not enlightened then return end
-  local base = MASTER_WRIT_XP * (enlightened and ENLIGHTENED or 1)
+  local base = writXp * (enlightened and ENLIGHTENED or 1)
   local hidden = math.floor(((current - previous) / base - 1) * 100 - (GameTotal() or 0) + 0.5)
   if hidden < -1 or hidden > 400 then return end
   measured = { hidden = math.max(0, hidden), at = GetFrameTimeSeconds() }
@@ -347,9 +358,9 @@ local function OnQuestComplete(_, questName, level, previous, current, championP
   session.xp = (session.xp or 0) + gained
   session.gold = (session.gold or 0) + reward.gold
   session.vouchers = (session.vouchers or 0) + reward.vouchers
-  MasterWritsCompanion.Journal.RecordHandIn(name, reward.vouchers, reward.event)
+  local holidayKind = MasterWritsCompanion.Journal.RecordHandIn(name, reward.vouchers, reward.event)
   MasterWritsCompanion.Log("Writ done: %s, %d XP, %d gold, %d vouchers", name, gained, reward.gold, reward.vouchers)
-  Measure(level, championPoints, previous or 0, current or 0, reward)
+  Measure(level, championPoints, previous or 0, current or 0, reward, holidayKind)
   MasterWritsCompanion.XpWindow.Refresh()
   MasterWritsCompanion.UI.RefreshXpGained()
 end

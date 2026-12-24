@@ -2,7 +2,7 @@ local A = AddOnAddOff
 local P = {}
 A.Profiles = P
 function P.New(inventory)
-    local config = { automatic = true, zoneOverrides = {}, profiles = {}, revision = 1 }
+    local config = { automatic = false, zoneOverrides = {}, profiles = {}, revision = 1 }
     for _, name in ipairs(A.profiles) do
         config.profiles[name] = { enabled = true, addons = {} }
         P.Import(config, name, inventory)

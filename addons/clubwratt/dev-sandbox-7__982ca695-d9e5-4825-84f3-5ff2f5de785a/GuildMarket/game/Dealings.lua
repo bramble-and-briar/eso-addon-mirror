@@ -171,7 +171,7 @@ local function FillFromSlot(record, slot)
   if not link then
     return false
   end
-  Fill(record, link, stack, price, secondsLeft, seller, id, select(6, TradingHouse.Search()), quality, name)
+  Fill(record, link, stack, price, secondsLeft, seller, id, Clock.Seconds(), quality, name)
   return true
 end
 

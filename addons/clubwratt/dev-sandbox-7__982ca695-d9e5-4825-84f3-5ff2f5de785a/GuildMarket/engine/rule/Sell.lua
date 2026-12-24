@@ -37,7 +37,8 @@
 --     sellQuick, sellQuickTotal   the quick base and its start price
 --     sellBeat, sellBeatAt        the listing to beat, for one, and its place in In's listing arrays (0: none)
 --     sellBeatNear                where it stands: 2 at his trader, 1 in its district, 0 elsewhere or none
---   Sell.At(In, Out, total, stack): sellEach (for one), sellBrings (gold after fee and cut), and Depth.Of's figures
+--   Sell.At(In, Out, total, stack): sellEach (for one), sellBrings (gold after fee and cut), and Depth.At's figures,
+--     against what Depth.Stand took last: of the item it reads nothing, so another may have been made since
 --
 -- PURE, for the screen's presses and lines:
 --   Sell.Step(total, stack, direction) -> total   the stack's price with its price for one moved to the next whole
@@ -237,7 +238,7 @@ end
 function Sell.At(In, Out, total, stack)
   local each = total / (stack > 1 and stack or 1)
   Out.sellEach, Out.sellBrings = each, Deal.Net(total, In.keep)
-  Depth.Of(In, Out, each)
+  Depth.At(Out, each)
 end
 
 -- The stack's price after its price for one moved to the next whole gold up (direction 1) or down (-1), a gold

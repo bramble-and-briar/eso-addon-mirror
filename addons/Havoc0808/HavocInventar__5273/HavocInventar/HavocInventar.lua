@@ -1,12 +1,26 @@
 
 local A = "HavocInventar"
-if ZO_CreateStringId then ZO_CreateStringId("SI_BINDING_NAME_HAVOC_INVENTORY","Havoc-Inventar öffnen") end
+HavocInventar = {} -- One public namespace for the XML keybinding.
+local addon = HavocInventar
+ZO_CreateStringId("SI_BINDING_NAME_HAVOC_INVENTORY","Havoc-Inventar öffnen")
 local SCENE = "havocInventory"
 local EM, WM = EVENT_MANAGER, WINDOW_MANAGER
-local defaults = { hidden = false, combat = false, sort = 1, savedIds={}, savedLinks={}, openWithI=true, panelPositions={}, bankStyle=true, language="auto" }
+local defaults = { hidden = false, combat = false, sort = 1, savedIds={}, savedLinks={}, openWithI=true, panelPositions={}, bagScale=1, walletScale=1, bankStyle=true, language="auto" }
 local sv, hud, win, scene, hudRows
 local language="de"
 local english={
+    ["Mausrad: Taschengröße ändern"]="Mouse wheel: resize bag",
+    ["Taschengröße: "]="Bag scale: ",
+    ["Währungsgröße: "]="Currency scale: ",
+    ["Mausrad: Währungsgröße ändern"]="Mouse wheel: resize currency panel",
+    ["Gold pro Stapel · Rechtsklick verkauft · Geschützte ausgeblendet"]="Gold per stack · Right-click sells · Protected items hidden",
+    ["Gold pro Stapel · Anklicken für Rückkauf"]="Gold per stack · Select to buy back",
+    ["Rückkauf"]="Buyback",
+    ["RÜCKKAUF"]="BUYBACK",
+    ["Zurückkaufen"]="Buy back",
+    ["Anklicken für Details · Zurückkaufen zum angezeigten Preis"]="Select for details · Buy back at the listed price",
+    ["Nicht genug Gold"]="Not enough gold",
+    ["Keine verkauften Gegenstände zum Rückkauf"]="No sold items available for buyback",
     ["Havoc: Gegenstand sichern"]="Havoc: Save item",
     ["Havoc: Sicherung entfernen"]="Havoc: Remove protection",
     ["Havoc: Alle Stapel sichern"]="Havoc: Save all stacks",
@@ -98,6 +112,14 @@ local english={
     ["Keine Items für diesen Filter"]="No items match this filter",
     ["KONTAKTE"]="CONTACTS",
     ["Kopf"]="Head",
+    ["Verkleidung"]="Disguise",
+    ["Gift"]="Poison",
+    ["Gestohlen"]="Stolen",
+    ["Vergleich"]="Compare",
+    ["Aktionen"]="Actions",
+    ["Stapeln"]="Stack",
+    ["Questobjekte"]="Quest items",
+    ["Stapeln ist hier nicht verfuegbar."]="Stacking is unavailable here.",
     ["Kronen"]="Crowns",
     ["Kronen-Edelsteine"]="Crown Gems",
     ["Legendär"]="Legendary",
@@ -137,6 +159,8 @@ local english={
     ["Taille"]="Waist",
     ["TASCHE"]="BAG",
     ["Taschenreihenfolge"]="Bag order",
+    ["Selbstverteilung"]="Manual layout",
+    ["Typ > Qualität"]="Type > Quality",
     ["Überlegen"]="Superior",
     ["Unbekannt"]="Unknown",
     ["Verbrauch"]="Consumables",
@@ -174,7 +198,12 @@ local cells, equipped, tabs = {}, {}, {}
 local current, pinned, hovered = {}, nil, nil
 local filter, query, page, lastAmounts, gains = "Alle", "", 0, {}, {}
 local render, detail, updateHud, toggle, rebuild, protectMenu, nativeActions, primaryAction, useSlot, picked, itemUseLabel, useInventoryItem
-local cols, rows, step = 9, 6, 48
+local cols, rows, step = 12, 18, 37
+local MAX_BAG_DISPLAY=215
+local bagCapacity=0
+local manualGrid={}
+local pendingUnequip
+local manualMatches=0
 local PAGE = cols*rows
 local color = {
     bg={.035,.04,.07,.96}, tile={.07,.08,.115,.98},
@@ -324,6 +353,7 @@ local function readSlot(bag,slot)
                   (GetItemLinkQuality and GetItemLinkQuality(link)) or q or 0
     return {bag=bag,slot=slot,link=link,icon=icon or "",count=count or 1,quality=quality,
         name=name or L("Unbekannt"),nameKey=low(name),cat=category(GetItemType(bag,slot)),
+        stolen=IsItemStolen and IsItemStolen(bag,slot) or false,
         protection=protection(bag,slot,link)}
 end
 local function same(a,b) return a and b and a.bag==b.bag and a.slot==b.slot and a.link==b.link end
@@ -378,12 +408,23 @@ protectMenu=function(item,anchor)
     if not item then return end
     if not (ClearMenu and AddMenuItem and ShowMenu) then toggleHavocMark(item);return end
     ClearMenu()
+    if item.bag==BAG_WORN then
+        AddMenuItem(L("Ablegen"),function() primaryAction(item,anchor) end)
+    elseif item.bag==BAG_BACKPACK and GetItemEquipType and GetItemEquipType(item.bag,item.slot)~=EQUIP_TYPE_INVALID and (item.cat=="Waffen" or item.cat=="Rüstung" or GetItemEquipType(item.bag,item.slot)==EQUIP_TYPE_COSTUME or GetItemEquipType(item.bag,item.slot)==EQUIP_TYPE_POISON) then
+        AddMenuItem(L("Ausrüsten"),function() primaryAction(item,anchor) end)
+    end
     local marked=havocMarked(item.bag,item.slot,item.link)
     AddMenuItem(marked and L("Havoc: Sicherung entfernen") or L("Havoc: Gegenstand sichern"),function() toggleHavocMark(item) end)
     if not marked then AddMenuItem(L("Havoc: Alle Stapel sichern"),function() toggleHavocMark(item,true) end) end
     if item.protection=="native" then AddMenuItem(L("ESO-Sperre entfernen"),function() changeProtection(item) end)
     elseif not marked and CanItemBePlayerLocked and CanItemBePlayerLocked(item.bag,item.slot) then
         AddMenuItem(L("Gegenstand mit ESO sperren"),function() changeProtection(item) end)
+    end
+    if ZO_LinkHandler_InsertLink and SI_ITEM_ACTION_LINK_TO_CHAT then
+        AddMenuItem(GetString(SI_ITEM_ACTION_LINK_TO_CHAT),function()
+            local fresh=readSlot(item.bag,item.slot)
+            if same(item,fresh) then ZO_LinkHandler_InsertLink(fresh.link) end
+        end)
     end
     local useLabel=itemUseLabel(item)
     if useLabel then AddMenuItem(useLabel,function() useInventoryItem(item) end) end
@@ -462,18 +503,19 @@ primaryAction=function(item,_,targetSlot)
     local info=readSlot(item.bag,item.slot)
     if not same(item,info) then return end
     local t=GetItemEquipType and GetItemEquipType(info.bag,info.slot)
-    if not t or t==EQUIP_TYPE_INVALID or (info.cat~="Waffen" and info.cat~="Rüstung") then
+    if not t or t==EQUIP_TYPE_INVALID or (info.cat~="Waffen" and info.cat~="Rüstung" and t~=EQUIP_TYPE_COSTUME and t~=EQUIP_TYPE_POISON) then
         if targetSlot==nil then useInventoryItem(item) end
         return
+    end
+    if targetSlot~=nil then
+        if ((targetSlot==EQUIP_SLOT_COSTUME)~=(t==EQUIP_TYPE_COSTUME)) then return end
+        if ((targetSlot==EQUIP_SLOT_POISON or targetSlot==EQUIP_SLOT_BACKUP_POISON)~=(t==EQUIP_TYPE_POISON)) then return end
     end
     local function perform()
         local fresh=readSlot(info.bag,info.slot)
         if not same(info,fresh) then return end
         if IsUnitInCombat and IsUnitInCombat("player") then
             say(L("Ausrüstung kann im Kampf hier nicht gewechselt werden."));return
-        end
-        if targetSlot~=nil and blockedEquipmentSlot(targetSlot) then
-            say(L("Der Platz oder die zweite Hand ist geschützt."));return
         end
         local ok
         if info.bag==BAG_WORN then
@@ -508,14 +550,26 @@ nativeActions=function(item,anchor)
     local actual=readSlot(item.bag,item.slot)
     if not same(item,actual) or actual.protection then return end
     if ClearMenu then ClearMenu() end
+    -- Reuse the live native slot context menu: the game checks which actions are legal.
+    if ZO_InventorySlot_ShowContextMenu then
+        for _,cell in ipairs(cells) do
+            if same(actual,cell.item) and cell.nativeHit and not cell.nativeHit:IsHidden() then
+                ZO_InventorySlot_ShowContextMenu(cell.nativeHit); return
+            end
+        end
+        for _,entry in ipairs(equipped) do
+            local cell=entry.cell
+            if same(actual,cell.item) and cell.nativeHit and not cell.nativeHit:IsHidden() then
+                ZO_InventorySlot_ShowContextMenu(cell.nativeHit); return
+            end
+        end
+    end
     SCENE_MANAGER:Show("inventory")
 end
 local function currencyFromClient(kind)
-    if not GetCurrencyAmount or kind==nil then return end
-    local loc=GetCurrencyPlayerStoredLocation and GetCurrencyPlayerStoredLocation(kind) or CURRENCY_LOCATION_CHARACTER
-    if loc==nil then return end
-    local ok,n=pcall(GetCurrencyAmount,kind,loc)
-    if ok and type(n)=="number" and n>=0 then return n end
+    if kind==nil or not IsCurrencyValid(kind) then return end
+    local loc=GetCurrencyPlayerStoredLocation(kind)
+    return GetCurrencyAmount(kind,loc)
 end
 local function readWallet()
     local data,seen={},{}
@@ -530,9 +584,7 @@ local function readWallet()
     end
     add(CURT_MONEY,"Gold");add(CURT_ALLIANCE_POINTS,L("Allianzpunkte"))
     add(CURT_CROWNS,L("Kronen"));add(CURT_CROWN_GEMS,L("Kronen-Edelsteine"))
-    if CURT_ITERATION_BEGIN and CURT_ITERATION_END then
-        for kind=CURT_ITERATION_BEGIN,CURT_ITERATION_END do add(kind) end
-    end
+    for kind=CURT_ITERATION_BEGIN,CURT_ITERATION_END do add(kind) end
     return data
 end
 local function drawWallet(rescan)
@@ -547,10 +599,10 @@ local function drawWallet(rescan)
         local value=item and currencyFromClient(item.kind)
         r.name:SetText(item and item.name or "")
         r.value:SetText(item and grouped(value) or "")
-        if item and ZO_Currency_GetPlatformCurrencyIcon then
-            local ok,icon=pcall(ZO_Currency_GetPlatformCurrencyIcon,item.kind)
-            r.icon:SetHidden(not ok or not icon or icon=="")
-            if ok and icon and icon~="" then r.icon:SetTexture(icon) end
+        if item then
+            local icon=ZO_Currency_GetPlatformCurrencyIcon(item.kind)
+            r.icon:SetHidden(not icon or icon=="")
+            if icon and icon~="" then r.icon:SetTexture(icon) end
         else r.icon:SetHidden(true) end
     end
     w.count:SetText(pageCount>1 and (w.page.." / "..pageCount) or "")
@@ -564,7 +616,7 @@ local function amount(kind)
     if kind==CURT_MONEY and GetCurrentMoney then return GetCurrentMoney() end
     if kind==CURT_ALLIANCE_POINTS and GetAlliancePoints then return GetAlliancePoints() end
 end
-local function moneyTick(withDelta)
+local function moneyTick(withDelta, skipWallet)
     for i,r in ipairs(hudRows) do
         local n=amount(r.kind)
         local old=lastAmounts[i]
@@ -576,7 +628,7 @@ local function moneyTick(withDelta)
         local g=gains[i]
         r.delta:SetText(g and g.untilTime>GetFrameTimeMilliseconds() and ("+"..grouped(g.n)) or "")
     end
-    if win and win.wallet and SCENE_MANAGER:IsShowing(SCENE) then drawWallet(not withDelta) end
+    if not skipWallet and win and win.wallet and SCENE_MANAGER:IsShowing(SCENE) then drawWallet(not withDelta) end
 end
 local function drawQuality(item)
     if item and GetItemQualityColor and item.quality then
@@ -597,6 +649,21 @@ local function moveDragIcon()
     win.dragIcon:ClearAnchors()
     win.dragIcon:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x+12,y+13)
 end
+local function manualKey(item)
+    if GetItemUniqueId and Id64ToString then
+        local uid=Id64ToString(GetItemUniqueId(item.bag,item.slot))
+        if uid and uid~="0" then return uid end
+    end
+    return tostring(item.slot)..":"..item.link
+end
+local function manualPositions()
+    sv.manualLayouts=type(sv.manualLayouts)=="table" and sv.manualLayouts or {}
+    local character=tostring(GetCurrentCharacterId())
+    local world=GetWorldName and GetWorldName() or ""
+    local key=world..":"..character
+    sv.manualLayouts[key]=type(sv.manualLayouts[key])=="table" and sv.manualLayouts[key] or {}
+    return sv.manualLayouts[key]
+end
 local function completeDrag(_,mouse)
     if not picked then return end
     if mouse~=MOUSE_BUTTON_INDEX_LEFT and mouse~=MOUSE_BUTTON_INDEX_RIGHT then return end
@@ -604,7 +671,81 @@ local function completeDrag(_,mouse)
     clearDrag()
     if mouse~=MOUSE_BUTTON_INDEX_LEFT or not MouseIsOver or not SCENE_MANAGER:IsShowing(SCENE) then return end
     local currentItem=readSlot(item.bag,item.slot)
-    if not same(item,currentItem) or currentItem.protection then return end
+    if not same(item,currentItem) then return end
+    local droppedPosition,droppedItem
+    for i,cell in ipairs(cells) do
+        if (not win.craftBag or not win.craftBag.showing or not win.craftBag.showing()) and (not win.questBag or not win.questBag.showing()) and cell.hit and MouseIsOver(cell.hit) then droppedPosition=page*cols+i;droppedItem=cell.item;break end
+    end
+    if droppedPosition and droppedPosition>math.max(0,GetBagSize(BAG_BACKPACK)) then return end
+    if droppedPosition and currentItem.bag==BAG_WORN then
+        if sv.sort==5 and filter=="Alle" and query=="" then
+            local before={}
+            for slot=0,(GetBagSize(BAG_BACKPACK))-1 do
+                local entry=readSlot(BAG_BACKPACK,slot)
+                if entry then before[manualKey(entry)]=true end
+            end
+            pendingUnequip={key=manualKey(currentItem),link=currentItem.link,slot=currentItem.slot,position=droppedPosition,before=before,expires=GetFrameTimeMilliseconds()+5000}
+        end
+        primaryAction(currentItem)
+        return
+    end
+    -- A real stack merge uses the same item-instance identity as ESO's own inventory.
+    if droppedPosition and currentItem.bag==BAG_BACKPACK and droppedItem and droppedItem.bag==BAG_BACKPACK and droppedItem.slot~=currentItem.slot and GetSlotStackSize then
+        local fresh=readSlot(BAG_BACKPACK,droppedItem.slot)
+        if same(droppedItem,fresh) then
+            local sourceCount,sourceMax=GetSlotStackSize(BAG_BACKPACK,currentItem.slot)
+            local destCount,maxStack=GetSlotStackSize(BAG_BACKPACK,fresh.slot)
+            local sourceId=GetItemInstanceId and GetItemInstanceId(BAG_BACKPACK,currentItem.slot)
+            local destId=GetItemInstanceId and GetItemInstanceId(BAG_BACKPACK,fresh.slot)
+            local identical=(sourceId~=nil and sourceId~=0 and sourceId==destId) or currentItem.link==fresh.link
+            if identical and type(sourceMax)=="number" and sourceMax>1 and type(maxStack)=="number" and maxStack>1
+                and currentItem.stolen==fresh.stolen
+                and (not IsItemBound or IsItemBound(BAG_BACKPACK,currentItem.slot)==IsItemBound(BAG_BACKPACK,fresh.slot)) then
+                if currentItem.protection or fresh.protection then say(L("Gegenstand ist geschuetzt."));return end
+                local amount=math.min(sourceCount,math.max(0,maxStack-destCount))
+                if amount>0 and (not IsUnitInCombat or not IsUnitInCombat("player")) then
+                    if not requestEquipAction("RequestMoveItem",BAG_BACKPACK,currentItem.slot,BAG_BACKPACK,fresh.slot,amount) then say(L("Stapeln ist hier nicht verfuegbar.")) end
+                end
+                return
+            end
+        end
+    end
+    if droppedPosition and currentItem.bag==BAG_BACKPACK and sv.sort==5 and filter=="Alle" and query=="" then
+        if droppedPosition>bagCapacity then return end
+        local positions=manualPositions()
+        local key=manualKey(currentItem)
+        local oldPosition=positions[key]
+        local target=manualGrid[droppedPosition]
+
+        if oldPosition and droppedPosition~=oldPosition then
+            if target and manualKey(target)~=key then positions[manualKey(target)]=oldPosition end
+            positions[key]=droppedPosition
+            rebuild()
+        end
+        return
+    end
+    if currentItem.bag==BAG_WORN then
+        local source=currentItem.slot
+        local target
+        for _,entry in ipairs(equipped) do
+            if entry.cell.hit and MouseIsOver(entry.cell.hit) then target=entry.slot;break end
+        end
+        local mainPair=(source==EQUIP_SLOT_MAIN_HAND and target==EQUIP_SLOT_OFF_HAND) or
+            (source==EQUIP_SLOT_OFF_HAND and target==EQUIP_SLOT_MAIN_HAND)
+        local backupPair=(source==EQUIP_SLOT_BACKUP_MAIN and target==EQUIP_SLOT_BACKUP_OFF) or
+            (source==EQUIP_SLOT_BACKUP_OFF and target==EQUIP_SLOT_BACKUP_MAIN)
+        if (mainPair or backupPair) and GetItemEquipType and
+            GetItemEquipType(BAG_WORN,source)==EQUIP_TYPE_ONE_HAND and
+            (not IsUnitInCombat or not IsUnitInCombat("player")) then
+            local dest=readSlot(BAG_WORN,target)
+            if dest and GetItemEquipType(BAG_WORN,target)==EQUIP_TYPE_ONE_HAND then
+                -- One native move request; the game swaps the equipped weapons atomically.
+                requestEquipAction("RequestMoveItem",BAG_WORN,source,BAG_WORN,target,1)
+            end
+        end
+        return
+    end
+    if currentItem.bag~=BAG_BACKPACK then return end
     for _,v in ipairs(equipped) do
         if v.slot~=nil and MouseIsOver(v.cell.hit) then
             primaryAction(currentItem,nil,v.slot)
@@ -612,18 +753,48 @@ local function completeDrag(_,mouse)
         end
     end
 end
+local function inventoryItemIsNew(item)
+    if not item or item.bag~=BAG_BACKPACK or not SHARED_INVENTORY or not SHARED_INVENTORY.IsItemNew then return false end
+    return SHARED_INVENTORY:IsItemNew(item.bag,item.slot) and true or false
+end
+
+local function clearInventoryNewStatus(cell)
+    local item=cell.item
+    if not inventoryItemIsNew(item) or not SHARED_INVENTORY.ClearNewStatus then return end
+    if GetItemLink(item.bag,item.slot,LINK_STYLE_DEFAULT)~=item.link then return end
+    SHARED_INVENTORY:ClearNewStatus(item.bag,item.slot)
+    if cell.newBadge then cell.newBadge:SetHidden(not inventoryItemIsNew(item)) end
+    if MAIN_MENU_KEYBOARD and MAIN_MENU_KEYBOARD.RefreshCategoryBar then MAIN_MENU_KEYBOARD:RefreshCategoryBar() end
+end
+
 local nativeItemSlotCount=0
 local function makeCell(parent,x,y,w,h,fn)
     local b=box(parent,x,y,w,h)
-    b.icon=control(CT_TEXTURE,b,3,3,w-6,h-6)
+    b.icon=control(CT_TEXTURE,b,1.5,1.5,w-3,h-3)
     b.stack=label(b,2,h-17,w-7,16,"","ZoFontGameSmall",color.text,TEXT_ALIGN_RIGHT)
-    b.lock=control(CT_TEXTURE,b,1,1,17,17)
+    local lockSize=math.min(28,math.min(w,h)*.60); b.lock=control(CT_TEXTURE,b,(w-lockSize)/2,(h-lockSize)/2,lockSize,lockSize); b.lock:SetDrawLayer(DL_OVERLAY)
     b.lock:SetTexture(ZO_KEYBOARD_LOCKED_ICON or "EsoUI/Art/Inventory/inventory_locked_icon.dds")
     b.lock:SetHidden(true)
+    local badgeSize=math.min(27,w*.70)
+    b.newBadge=box(b,w-badgeSize,0,badgeSize,badgeSize,{.025,.025,.025,.92},{.8,.63,.24,.85})
+    b.newBadge:SetDrawLayer(DL_OVERLAY)
+    b.newBadge:SetMouseEnabled(false)
+    b.newBadge:SetHidden(true)
+    b.stolenIcon=control(CT_TEXTURE,b,1,1,badgeSize-2,badgeSize-2)
+    b.stolenIcon:SetTexture("EsoUI/Art/Inventory/inventory_stolenItem_icon.dds")
+    b.stolenIcon:SetDrawLayer(DL_OVERLAY)
+    b.stolenIcon:SetMouseEnabled(false)
+    b.stolenIcon:SetHidden(true)
+    b.newIcon=control(CT_TEXTURE,b.newBadge,1,1,badgeSize-2,badgeSize-2)
+    b.newIcon:SetTexture("EsoUI/Art/Inventory/newItem_icon.dds")
+    b.newIcon:SetDrawLayer(DL_OVERLAY)
+    b.newIcon:SetMouseEnabled(false)
+    b.newIcon:SetHidden(false)
     b:SetMouseEnabled(false)
     b.icon:SetMouseEnabled(false);b.stack:SetMouseEnabled(false);b.lock:SetMouseEnabled(false)
     local function onEnter()
         hovered=b.item
+        if hovered then clearInventoryNewStatus(b) end
         if hovered then b:SetEdgeColor(rgba(color.gold)) end
         if not pinned then detail(hovered) end
     end
@@ -636,7 +807,16 @@ local function makeCell(parent,x,y,w,h,fn)
     local function onDrag(_,key)
         if key and key~=MOUSE_BUTTON_INDEX_LEFT or not EVENT_GLOBAL_MOUSE_UP or not MouseIsOver or not GetUIMousePosition then return end
         local item=b.item
-        if not item or item.bag~=BAG_BACKPACK or item.protection or (item.cat~="Waffen" and item.cat~="Rüstung") then return end
+        if not item then return end
+        local equipType=GetItemEquipType and GetItemEquipType(item.bag,item.slot)
+        local gear=item.cat=="Waffen" or item.cat=="Rüstung" or equipType==EQUIP_TYPE_COSTUME or equipType==EQUIP_TYPE_POISON
+        local manual=item.bag==BAG_BACKPACK and sv.sort==5 and filter=="Alle" and query==""
+        local stackable=false
+        if item.bag==BAG_BACKPACK and GetSlotStackSize then
+            local _,maxStack=GetSlotStackSize(item.bag,item.slot)
+            stackable=type(maxStack)=="number" and maxStack>1
+        end
+        if not manual and not stackable and not (gear and (item.bag==BAG_WORN or item.bag==BAG_BACKPACK)) then return end
         if GetCursorContentType and GetCursorContentType()~=MOUSE_CONTENT_EMPTY then return end
         picked=item
         if win.dragIcon then
@@ -753,10 +933,13 @@ local function populate(cell,item)
     cell.item=item
     activateNativeCell(cell,item)
     cell.icon:SetHidden(not item)
+    if cell.emptyEquipIcon then cell.emptyEquipIcon:SetHidden(item~=nil) end
     cell.lock:SetHidden(not (item and item.protection))
+    cell.newBadge:SetHidden(not inventoryItemIsNew(item))
+    if cell.stolenIcon then cell.stolenIcon:SetHidden(not (item and item.stolen)) end
     if item and item.protection then
-        local alpha=item.protection=="native" and 1 or .82
-        cell.lock:SetColor(1,item.protection=="native" and .83 or .61,.31,alpha)
+
+        cell.lock:SetColor(item.protection=="native" and .48 or .18,1,item.protection=="native" and .65 or .32,1)
     end
     updateCellPercent(cell,item)
     if item then
@@ -794,27 +977,62 @@ local function itemDescription(item)
             add(L("◇  EIGENSCHAFT")..(detailText(name) and ("  ·  "..name) or ""),detailText(body) or L("Aktiv"))
         end
     end
+    local effects={}
+    local effectTitle=L("WIRKUNG")
+    local cooldown=0
+    local hasAbility=false
     if GetItemLinkOnUseAbilityInfo then
-        local _,title,body=GetItemLinkOnUseAbilityInfo(link)
-        add(detailText(title) or L("WIRKUNG"),body)
-    end
-    if GetItemLinkTraitOnUseAbilityInfo and GetMaxTraits then
-        for i=1,GetMaxTraits() do
-            local has,title,body=GetItemLinkTraitOnUseAbilityInfo(link,i)
-            if has then add(detailText(title) or L("EIGENSCHAFT BEI BENUTZUNG"),body) end
+        local has,title,body,cd=GetItemLinkOnUseAbilityInfo(link)
+        hasAbility=has and true or false
+        if hasAbility and detailText(body) then
+            effectTitle=detailText(title) or effectTitle
+            effects[#effects+1]=body
+            cooldown=tonumber(cd) or 0
         end
     end
+    if not hasAbility and GetItemLinkTraitOnUseAbilityInfo and GetMaxTraits then
+        for i=1,GetMaxTraits() do
+            local has,body,cd=GetItemLinkTraitOnUseAbilityInfo(link,i)
+            if has and detailText(body) then
+                effects[#effects+1]=body
+                cooldown=math.max(cooldown,tonumber(cd) or 0)
+            end
+        end
+    end
+    if #effects>0 then
+        if cooldown>0 and ZO_FormatTimeMilliseconds and zo_strformat and SI_ITEM_FORMAT_STR_ON_USE_COOLDOWN then
+            local cd=ZO_FormatTimeMilliseconds(cooldown,TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES,TIME_FORMAT_PRECISION_SECONDS)
+            effects[#effects]=zo_strformat(SI_ITEM_FORMAT_STR_ON_USE_COOLDOWN,effects[#effects],cd)
+        end
+        t[#t+1]={title=effectTitle,lines=effects}
+    end
     if GetItemLinkSetInfo and GetItemLinkSetBonusInfo then
-        local has,name,count,n,max=GetItemLinkSetInfo(link,item.bag==BAG_WORN)
+        local has,name,count,n,max,setId,perfectedCount=GetItemLinkSetInfo(link)
         if has and count then
             local lines={}
+            local total=(n or 0)+(perfectedCount or 0)
+            if type(max)=="number" and max>0 then total=math.min(total,max) end
+            local allowed=true
+            if setId and GetItemSetSuppressionInfo and ITEM_SET_SUPPRESSION_TYPE_NONE then
+                local suppression,reference=GetItemSetSuppressionInfo(setId)
+                if suppression~=ITEM_SET_SUPPRESSION_TYPE_NONE and setId~=reference then allowed=false end
+            end
+            if setId and GetItemSetClassRestrictions then
+                local restricted,passes=GetItemSetClassRestrictions(setId)
+                if restricted and not passes then allowed=false end
+            end
             for i=1,count do
-                local need,body=GetItemLinkSetBonusInfo(link,item.bag==BAG_WORN,i)
-                if detailText(body) then lines[#lines+1]=tostring(need)..L(" Teile: ")..body end
+                local need,body,isPerfected=GetItemLinkSetBonusInfo(link,item.bag==BAG_WORN,i)
+                if detailText(body) then
+                    local equipped=isPerfected and (perfectedCount or 0) or total
+                    local active=allowed and type(need)=="number" and equipped>=need
+                    local dot=active and "|c62E879●|r " or "|c888888●|r "
+                    lines[#lines+1]=dot..tostring(need)..L(" Teile: ")..body
+                end
             end
             if #lines>0 then
-                local equippedCount=type(n)=="number" and type(max)=="number" and max>0 and ("  ·  "..n.."/"..max) or ""
-                add("SET  ·  "..(name or "")..equippedCount,table.concat(lines,"\n"))
+                local equippedCount=type(n)=="number" and type(max)=="number" and max>0 and ("  ·  "..total.."/"..max) or ""
+                t[#t+1]={title="SET  ·  "..(name or "")..equippedCount,lines=lines}
             end
         end
     end
@@ -825,8 +1043,23 @@ local function itemDescription(item)
     end
     return t
 end
-local function drawFullDetails(item)
-    local view=win.description
+local weaponDetailNames={
+    [WEAPONTYPE_AXE]={"Einhandaxt","One-handed Axe"},
+    [WEAPONTYPE_HAMMER]={"Einhandstreitkolben","One-handed Mace"},
+    [WEAPONTYPE_SWORD]={"Einhandschwert","One-handed Sword"},
+    [WEAPONTYPE_DAGGER]={"Dolch","Dagger"},
+    [WEAPONTYPE_TWO_HANDED_AXE]={"Zweihandaxt","Two-handed Axe"},
+    [WEAPONTYPE_TWO_HANDED_HAMMER]={"Zweihandstreitkolben","Two-handed Maul"},
+    [WEAPONTYPE_TWO_HANDED_SWORD]={"Zweihandschwert","Two-handed Sword"},
+    [WEAPONTYPE_BOW]={"Bogen","Bow"},
+    [WEAPONTYPE_FIRE_STAFF]={"Flammenstab","Inferno Staff"},
+    [WEAPONTYPE_FROST_STAFF]={"Froststab","Ice Staff"},
+    [WEAPONTYPE_LIGHTNING_STAFF]={"Blitzstab","Lightning Staff"},
+    [WEAPONTYPE_HEALING_STAFF]={"Heilungsstab","Restoration Staff"},
+    [WEAPONTYPE_SHIELD]={"Schild","Shield"},
+}
+local function drawFullDetails(item,customView)
+    local view=customView or win.description
     if not view then return end
     for _,nodes in pairs(view.nodes) do for _,row in ipairs(nodes) do row:SetHidden(true) end end
     local changed=(not same(view.item,item)) or (item and view.item and view.item.protection~=item.protection)
@@ -844,7 +1077,7 @@ local function drawFullDetails(item)
         return c
     end
     local function text(text,font,tint,center)
-        local c=row(CT_LABEL,8,90,view.width-16)
+        local c=row(CT_LABEL,8,4096,view.width-16)
         c:SetFont(font);c:SetColor(rgba(tint));c:SetHorizontalAlignment(center and TEXT_ALIGN_CENTER or TEXT_ALIGN_LEFT)
         if TEXT_ALIGN_TOP then c:SetVerticalAlignment(TEXT_ALIGN_TOP) end
         c:SetText(text)
@@ -871,10 +1104,20 @@ local function drawFullDetails(item)
         view.price:SetText("")
         text(L("Kein Item gewählt"),"ZoFontGameBold",color.dim,true)
         text(L("Zeig auf einen Gegenstand. Ein Klick hält die Infos zum Lesen fest."),"ZoFontGame",color.dim,true)
+        if view.scroll and ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(view.scroll) end
+        if changed and view.scroll and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(view.scroll) end
         return
     end
     local icon=row(CT_TEXTURE,(view.width-50)/2,50,50)
     icon:SetTexture(item.icon)
+    local location=row(CT_TEXTURE,(view.width+50)/2+12,26,26)
+    if item.bag==BAG_WORN then
+        location:SetTexture("EsoUI/Art/CharacterWindow/gearSlot_chest.dds")
+        location:SetColor(.42,1,.50,1)
+    else
+        location:SetTexture("EsoUI/Art/Inventory/inventory_tabIcon_items_up.dds")
+        location:SetColor(1,.83,.45,1)
+    end
     y=y+56
     local r,g,b=drawQuality(item)
     text(item.name,"ZoFontGameBold",{r,g,b,1},true)
@@ -882,6 +1125,21 @@ local function drawFullDetails(item)
     local cp=detailNumber(GetItemLinkRequiredChampionPoints,link)
     local level=detailNumber(GetItemLinkRequiredLevel,link)
     local stats=L(item.cat)
+    if item.cat=="R\195\188stung" and GetItemLinkArmorType then
+        local armorType=GetItemLinkArmorType(link)
+        if armorType==ARMORTYPE_LIGHT then
+            stats=language=="en" and "Light Armor" or "Leichte R\195\188stung"
+        elseif armorType==ARMORTYPE_MEDIUM then
+            stats=language=="en" and "Medium Armor" or "Mittlere R\195\188stung"
+        elseif armorType==ARMORTYPE_HEAVY then
+            stats=language=="en" and "Heavy Armor" or "Schwere R\195\188stung"
+        end
+    end
+    if GetItemLinkWeaponType then
+        local weaponType=GetItemLinkWeaponType(link)
+        local names=weaponDetailNames[weaponType]
+        if names then stats=names[language=="en" and 2 or 1] end
+    end
     if cp and cp>0 then stats=stats.."  ·  CP "..grouped(cp)
     elseif level and level>0 then stats=stats..L("  ·  Stufe ")..grouped(level) end
     local rating=item.cat=="Waffen" and detailNumber(GetItemLinkWeaponPower,link) or
@@ -889,6 +1147,7 @@ local function drawFullDetails(item)
     if rating and rating>0 then stats=stats.."  ·  "..(item.cat=="Waffen" and L("Schaden ") or L("Rüstung "))..grouped(rating) end
     if item.count>1 then stats=stats..L("  ·  Menge ")..grouped(item.count) end
     text(stats,"ZoFontGame",color.text,true)
+    if item.stolen then text(L("Gestohlen"),"ZoFontGameBold",{1,.32,.24,1},true) end
     if DoesItemLinkHaveArmorDecay and DoesItemLinkHaveArmorDecay(link) then
         local condition=detailNumber(GetItemCondition,item.bag,item.slot) or detailNumber(GetItemLinkCondition,link)
         if condition then text(L("Haltbarkeit  ")..grouped(condition).." %","ZoFontGame",color.dim,true) end
@@ -899,7 +1158,14 @@ local function drawFullDetails(item)
     for _,section in ipairs(itemDescription(item)) do
         line()
         text(section.title,"ZoFontGameSmall",color.gold,false)
-        text(section.text,"ZoFontGame",color.text,false)
+        if section.lines then
+            for _,bonus in ipairs(section.lines) do
+                text(bonus,"ZoFontGame",color.text,false)
+                y=y+3
+            end
+        else
+            text(section.text,"ZoFontGame",color.text,false)
+        end
         y=y+4
     end
     if item.protection then
@@ -909,6 +1175,7 @@ local function drawFullDetails(item)
     local value=detailNumber(GetItemSellValueWithBonuses,item.bag,item.slot)
     if value==nil and GetItemInfo then local _,_,sell=GetItemInfo(item.bag,item.slot);value=sell end
     view.price:SetText(type(value)=="number" and (L("Händlerwert: ")..grouped(value).." Gold"..(item.count>1 and L(" pro Stück") or "")) or L("Händlerwert: nicht verfügbar"))
+    if view.scroll and ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(view.scroll) end
     if changed and view.scroll and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(view.scroll) end
 end
 detail=function(item)
@@ -925,8 +1192,9 @@ detail=function(item)
     drawFullDetails(item)
     win.guard:SetHidden(not item)
     win.action:SetHidden(not item or item.protection~=nil)
+    if win.refreshComparison then win.refreshComparison(item) end
     local equipType=item and GetItemEquipType and GetItemEquipType(item.bag,item.slot)
-    local gear=item and (item.cat=="Waffen" or item.cat=="Rüstung") and equipType and equipType~=EQUIP_TYPE_INVALID
+    local gear=item and (item.cat=="Waffen" or item.cat=="Rüstung" or equipType==EQUIP_TYPE_COSTUME or equipType==EQUIP_TYPE_POISON) and equipType and equipType~=EQUIP_TYPE_INVALID
     local useLabel=itemUseLabel(item)
     win.primary:SetHidden(not gear and not useLabel)
     if item then
@@ -934,26 +1202,102 @@ detail=function(item)
         win.guard.text:SetText(item.protection and L("Schutz ändern") or L("Gegenstand schützen"))
     end
 end
-local order={ "Taschenreihenfolge", "Name", "Qualität" }
+local order={ "Taschenreihenfolge", "Name", "Qualität", "Typ > Qualität", "Selbstverteilung" }
+local function itemGroupSortKey(item)
+    local kind=tonumber((GetItemType(item.bag,item.slot))) or 0
+    local sub=0
+    if kind==ITEMTYPE_WEAPON and GetItemLinkWeaponType then
+        sub=tonumber((GetItemLinkWeaponType(item.link))) or 0
+    elseif kind==ITEMTYPE_ARMOR and GetItemLinkEquipType then
+        sub=tonumber((GetItemLinkEquipType(item.link))) or 0
+    end
+    return kind*1000+sub
+end
 rebuild=function()
     current={}
-    local listSize=GetBagSize(BAG_BACKPACK) or 0
+    local listSize=GetBagSize(BAG_BACKPACK)
+    bagCapacity=listSize
     local used, protected=0,0
+    local allItems={}
     for i=0,listSize-1 do
         local item=readSlot(BAG_BACKPACK,i)
         if item then
             used=used+1
+            if sv.sort==5 then allItems[#allItems+1]=item end
             if item.protection then protected=protected+1 end
             local matches=filter=="Alle" or (filter=="Geschützt" and item.protection) or (filter==item.cat and not item.protection)
-            if matches and (query=="" or item.nameKey:find(query,1,true)) then current[#current+1]=item end
+            if matches and (query=="" or item.nameKey:find(query,1,true)) then
+                if sv.sort==4 then item.groupSort=itemGroupSortKey(item) end
+                current[#current+1]=item
+            end
         end
     end
+    if sv.sort==5 then
+        local capacity=listSize
+        local positions=manualPositions()
+        if pendingUnequip then
+            local request=pendingUnequip
+            if GetFrameTimeMilliseconds()>request.expires or request.position>capacity then
+                pendingUnequip=nil
+            else
+                local worn=readSlot(BAG_WORN,request.slot)
+                if not worn or manualKey(worn)~=request.key or worn.link~=request.link then
+                    local match,fallback,ambiguous
+                    for _,entry in ipairs(allItems) do
+                        local key=manualKey(entry)
+                        if entry.link==request.link and not request.before[key] then
+                            if key==request.key then match=entry;break end
+                            if fallback then ambiguous=true else fallback=entry end
+                        end
+                    end
+                    match=match or (not ambiguous and fallback)
+                    if match then
+                        local key=manualKey(match)
+                        for other,pos in pairs(positions) do
+                            if other~=key and pos==request.position then positions[other]=nil end
+                        end
+                        positions[key]=request.position
+                        pendingUnequip=nil
+                    end
+                end
+            end
+        end
+        local visible={}
+        for _,item in ipairs(current) do visible[manualKey(item)]=true end
+        manualMatches=#current
+        manualGrid={}
+        local live={}
+        local pending={}
+        for _,item in ipairs(allItems) do
+            local key=manualKey(item)
+            live[key]=true
+            local pos=positions[key]
+            if type(pos)=="number" and pos==math.floor(pos) and pos>=1 and pos<=capacity and not manualGrid[pos] then
+                manualGrid[pos]=item
+            else
+                pending[#pending+1]=item
+            end
+        end
+        for key in pairs(positions) do if not live[key] then positions[key]=nil end end
+        local pos=1
+        for _,item in ipairs(pending) do
+            while manualGrid[pos] do pos=pos+1 end
+            if pos<=capacity then positions[manualKey(item)]=pos;manualGrid[pos]=item end
+        end
+        current={}
+        for i=1,capacity do
+            local item=manualGrid[i]
+            current[i]=(item and visible[manualKey(item)] and item) or false
+        end
+    else
     table.sort(current,function(a,b)
         if (a.protection~=nil) ~= (b.protection~=nil) then return a.protection==nil end
-        if sv.sort==3 and a.quality~=b.quality then return a.quality>b.quality end
+        if sv.sort==4 and a.groupSort~=b.groupSort then return a.groupSort<b.groupSort end
+        if (sv.sort==3 or sv.sort==4) and a.quality~=b.quality then return a.quality>b.quality end
         if sv.sort~=1 and a.nameKey~=b.nameKey then return a.nameKey<b.nameKey end
         return a.slot<b.slot
     end)
+    end
     win.used:SetText(used.."/"..listSize..L(" Plätze · ")..protected..L(" geschützt"))
     if pinned then
         local again=readSlot(pinned.bag,pinned.slot)
@@ -962,23 +1306,40 @@ rebuild=function()
     render()
 end
 render=function()
-    local maxOffset=math.max(0,math.ceil(#current/cols)-rows)
+    local displayCapacity=math.max(MAX_BAG_DISPLAY,bagCapacity)
+    local maxOffset=math.max(0,math.ceil(displayCapacity/cols)-rows)
     page=math.max(0,math.min(page,maxOffset))
     local first=page*cols
-    for k=1,PAGE do populate(cells[k],current[first+k]) end
+    for k=1,PAGE do
+        local cell=cells[k]
+        local idx=first+k
+        local outside=idx>displayCapacity
+        local locked=idx>bagCapacity and not outside
+        cell:SetHidden(outside)
+        populate(cell,not locked and not outside and current[idx] or nil)
+        cell.capacityLock:SetHidden(not locked)
+        if locked then
+            cell:SetCenterColor(.025,.025,.035,.92)
+            cell:SetEdgeColor(.20,.20,.23,.70)
+        end
+        if outside then
+            cell.customHit:SetMouseEnabled(false)
+            if cell.nativeHit then cell.nativeHit:SetMouseEnabled(false) end
+        end
+    end
     for _,v in ipairs(equipped) do populate(v.cell,readSlot(BAG_WORN,v.slot)) end
     for k,v in ipairs(tabs) do v:SetCenterColor(rgba(filter==categories[k] and color.active or color.tile)) end
     if maxOffset>0 then
-        win.page:SetText((first+1).."–"..math.min(first+PAGE,#current)..L(" von ")..#current..L("  ·  Mausrad"))
+        win.page:SetText((first+1).."–"..math.min(first+PAGE,displayCapacity)..L(" von ")..displayCapacity..L("  ·  Mausrad"))
     else
-        win.page:SetText(#current..L(" Treffer"))
+        win.page:SetText((sv.sort==5 and manualMatches or #current)..L(" Treffer"))
     end
-    win.noItems:SetHidden(#current>0)
+    win.noItems:SetHidden((sv.sort==5 and manualMatches or #current)>0)
     detail(pinned)
 end
 local function scroll(delta) page=page+(delta<0 and 1 or -1);render() end
 local function tooltipText(c,text)
-    if ZO_Tooltips_ShowTextTooltip then ZO_Tooltips_ShowTextTooltip(c,TOP,text) end
+    ZO_Tooltips_ShowTextTooltip(c,TOP,text)
 end
 -- Always use ESO's category and scene-group navigation. Havoc only decorates
 -- the content below it, and does not hide or reposition the native menu.
@@ -1268,17 +1629,301 @@ local function ensureMouse()
     if SCENE_MANAGER.SetInUIMode then SCENE_MANAGER:SetInUIMode(true)
     elseif SetGameCameraUIMode then SetGameCameraUIMode(true) end
 end
+local function createCraftBagView(parent,w,h,s,normal,normalGrip,openNative,onClose)
+    local frame=control(CT_CONTROL,parent,0,0,w,h)
+    local background=box(frame,0,0,w,h,{.035,.04,.07,1},color.gold)
+    background:SetDrawLayer(DL_BACKGROUND);background:SetMouseEnabled(false)
+    frame:SetMouseEnabled(true);frame:SetHidden(true)
+    local icon=control(CT_TEXTURE,frame,10*s,6*s,26*s,26*s)
+    icon:SetTexture("EsoUI/Art/Inventory/inventory_tabIcon_Craftbag_up.dds")
+    icon:SetMouseEnabled(false)
+    local title=language=="en" and "CRAFT BAG  |  ESO PLUS" or "HANDWERKSTASCHE  |  ESO PLUS"
+    label(frame,40*s,6*s,w-140*s,28*s,title,"ZoFontGameBold",color.gold)
+    local function hideBag()
+        normal:SetHidden(true)
+        if normalGrip then normalGrip:SetHidden(true) end
+    end
+    local function showBag()
+        normal:SetHidden(false)
+        if normalGrip then normalGrip:SetHidden(false) end
+    end
+    local close=button(frame,w-94*s,6*s,84*s,28*s,language=="en" and "Bag" or "Tasche",function() frame:SetHidden(true);showBag();if ClearTooltip and ItemTooltip then ClearTooltip(ItemTooltip) end;onClose() end)
+    local native=button(frame,w-88*s,39*s,78*s,23*s,"ESO",openNative)
+    native.text:SetFont("ZoFontGameSmall")
+    local status=label(frame,12*s,39*s,w-106*s,23*s,"","ZoFontGameSmall",color.dim)
+    local scroll=WM:CreateControlFromVirtual(A.."CraftScroll",frame,"ZO_ScrollContainer")
+    place(scroll,frame,10*s,67*s,w-20*s,h-76*s)
+    local inner=scroll.scroll or (scroll.GetNamedChild and scroll:GetNamedChild("Scroll"))
+    local body=inner and inner.GetNamedChild and inner:GetNamedChild("Child")
+    if not body and scroll.GetNamedChild then body=scroll:GetNamedChild("ScrollChild") end
+    if not body then
+        frame:SetHidden(true)
+        return {open=function() openNative() end,close=function() end,refresh=function() end}
+    end
+    local groups={
+        {ITEM_TYPE_DISPLAY_CATEGORY_BLACKSMITHING,"Schmiedekunst","Blacksmithing"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_CLOTHING,"Schneiderei","Clothing"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_WOODWORKING,"Schreinerei","Woodworking"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_JEWELRYCRAFTING,"Schmuckhandwerk","Jewelry crafting"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_ALCHEMY,"Alchemie","Alchemy"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_ENCHANTING,"Verzaubern","Enchanting"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_PROVISIONING,"Versorgen","Provisioning"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_STYLE_MATERIAL,"Stilmaterialien","Style materials"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_TRAIT_ITEM,"Eigenschaftsmaterialien","Trait materials"},
+        {ITEM_TYPE_DISPLAY_CATEGORY_MISCELLANEOUS,"Sonstiges","Miscellaneous"},
+    }
+    local headings,tiles={},{}
+    local columns=10
+    local stride=math.floor((w-43*s)/columns)
+    local side=stride-3*s
+    local tileHeight=side+15*s
+    local function getTile(i)
+        if tiles[i] then return tiles[i] end
+        local c=box(body,0,0,side,tileHeight,color.tile,color.line)
+        c.icon=control(CT_TEXTURE,c,2,2,side-4,side-4)
+        c.qty=label(c,1,side-1,side-2,15*s,"","ZoFontGameSmall",color.text,TEXT_ALIGN_CENTER)
+        c.icon:SetMouseEnabled(false);c.qty:SetMouseEnabled(false)
+        local ok,slot=pcall(function() return WM:CreateControlFromVirtual(A.."CraftSlot"..i,c,"ZO_InventorySlot") end)
+        if ok and slot then
+            place(slot,c,0,0,side,tileHeight)
+            c.slot=slot
+            slot:SetHandler("OnMouseEnter",function(self)
+                if c.entry then
+                    c:SetEdgeColor(rgba(color.gold))
+                    if InitializeTooltip and ItemTooltip then InitializeTooltip(ItemTooltip,self,LEFT,-8,0,RIGHT);ItemTooltip:SetBagItem(BAG_VIRTUAL,c.entry.id) end
+                end
+            end)
+            slot:SetHandler("OnMouseExit",function()
+                c:SetEdgeColor(rgba(color.line))
+                if ClearTooltip and ItemTooltip then ClearTooltip(ItemTooltip) end
+            end)
+        end
+        tiles[i]=c
+        return c
+    end
+    local function refresh(reset)
+        if frame:IsHidden() then return end
+        local sets={}
+        for i=1,#groups do sets[i]={items={},total=0} end
+        local types,total=0,0
+        if GetNextVirtualBagSlotId and BAG_VIRTUAL then
+            local id=GetNextVirtualBagSlotId()
+            local seen={}
+            while id and not seen[id] do
+                seen[id]=true
+                local link=GetItemLink(BAG_VIRTUAL,id,LINK_STYLE_DEFAULT)
+                local icon,count,_,usable,locked=GetItemInfo(BAG_VIRTUAL,id)
+                if link and link~="" and type(count)=="number" and count>0 then
+                    local name=GetItemLinkName(link)
+                    name=zo_strformat and zo_strformat("<<C:1>>",name) or name
+                    local index=#groups
+                    if ZO_ItemFilterUtils and ZO_ItemFilterUtils.IsItemLinkFilterDataInItemTypeDisplayCategory then
+                        for i=1,#groups-1 do
+                            if groups[i][1] and ZO_ItemFilterUtils.IsItemLinkFilterDataInItemTypeDisplayCategory(link,groups[i][1]) then index=i;break end
+                        end
+                    end
+                    local quality=GetItemLinkDisplayQuality and GetItemLinkDisplayQuality(link) or (GetItemLinkQuality and GetItemLinkQuality(link)) or 0
+                    local group=sets[index]
+                    group.items[#group.items+1]={id=id,link=link,name=name or "",icon=icon or "",count=count,usable=usable,locked=locked,quality=quality}
+                    group.total=group.total+count
+                    types=types+1;total=total+count
+                end
+                id=GetNextVirtualBagSlotId(id)
+            end
+        end
+        for _,c in ipairs(tiles) do c:SetHidden(true);c.entry=nil end
+        for _,head in ipairs(headings) do head:SetHidden(true) end
+        status:SetText(grouped(types)..(language=="en" and " materials  |  " or " Materialien  |  ")..grouped(total)..(language=="en" and " total" or " gesamt"))
+        local y,n=0,0
+        for index,group in ipairs(sets) do
+            local title=language=="en" and groups[index][3] or groups[index][2]
+            local hrow=headings[index]
+            if not hrow then hrow=label(body,0,0,w-45*s,29*s,"","ZoFontGameBold",color.gold);headings[index]=hrow end
+            place(hrow,body,0,y,w-45*s,29*s)
+            hrow:SetText(title.."  |  "..grouped(group.total))
+            hrow:SetHidden(false)
+            y=y+29*s
+            table.sort(group.items,function(a,b)
+                local an,bn=low(a.name),low(b.name)
+                if an~=bn then return an<bn end
+                return a.id<b.id
+            end)
+            for i,entry in ipairs(group.items) do
+                n=n+1
+                local c=getTile(n)
+                local col=(i-1)%columns
+                local row=math.floor((i-1)/columns)
+                place(c,body,col*stride,y+row*(tileHeight+4*s),side,tileHeight)
+                c.entry=entry;c:SetHidden(false);c.icon:SetTexture(entry.icon)
+                c.qty:SetText(grouped(entry.count))
+                local r,g,b=drawQuality(entry);c:SetEdgeColor(r,g,b,.95)
+                if c.slot then
+                    local ok=pcall(function()
+                        ZO_Inventory_BindSlot(c.slot,SLOT_TYPE_CRAFT_BAG_ITEM,entry.id,BAG_VIRTUAL)
+                        ZO_Inventory_SetupSlot(c.slot,entry.count,entry.icon,entry.usable,entry.locked)
+                        for _,name in ipairs({"Icon","StackCount","Cooldown"}) do local child=c.slot:GetNamedChild(name);if child then child:SetHidden(true) end end
+                    end)
+                    c.slot:SetHidden(not ok);c.slot:SetMouseEnabled(ok)
+                end
+            end
+            if #group.items==0 then
+                y=y+10*s
+            else
+                y=y+math.ceil(#group.items/columns)*(tileHeight+4*s)+12*s
+            end
+        end
+        if types==0 then
+            status:SetText(language=="en" and "No crafting materials stored" or "Keine Materialien in der Handwerkstasche")
+        end
+        body:SetDimensions(w-43*s,math.max(1,y))
+        if ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(scroll) end
+        if reset and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(scroll) end
+    end
+    return {
+        open=function()
+            hideBag();frame:SetHidden(false)
+            local ok,err=pcall(refresh,true)
+            if not ok then status:SetText(language=="en" and "Error loading materials" or "Fehler beim Laden der Materialien");say(tostring(err)) end
+        end,
+        close=function() frame:SetHidden(true);showBag();if ClearTooltip and ItemTooltip then ClearTooltip(ItemTooltip) end end,
+        refresh=function() if not frame:IsHidden() then hideBag();local ok,err=pcall(refresh,false);if not ok then status:SetText(tostring(err)) end end end,
+        showing=function() return not frame:IsHidden() end,
+    }
+end
+local function createQuestBagView(parent,w,h,s,normal,normalGrip,openNative,onClose)
+    local frame=control(CT_CONTROL,parent,0,0,w,h)
+    local bg=box(frame,0,0,w,h,{.035,.04,.07,1},color.gold)
+    bg:SetDrawLayer(DL_BACKGROUND);bg:SetMouseEnabled(false)
+    frame:SetMouseEnabled(true);frame:SetHidden(true)
+    label(frame,12*s,6*s,w-120*s,28*s,language=="en" and "QUEST ITEMS" or "QUESTGEGENSTANDE","ZoFontGameBold",color.gold)
+    local function clearTip() if ClearTooltip and ItemTooltip then ClearTooltip(ItemTooltip) end end
+    local function close()
+        local wasOpen=not frame:IsHidden()
+        frame:SetHidden(true)
+        if wasOpen then
+            normal:SetHidden(false)
+            if normalGrip then normalGrip:SetHidden(false) end
+            clearTip()
+        end
+    end
+    button(frame,w-94*s,6*s,84*s,28*s,language=="en" and "Bag" or "Tasche",function() close();onClose() end)
+    local native=button(frame,w-88*s,39*s,78*s,23*s,"ESO",function() close();openNative() end)
+    native.text:SetFont("ZoFontGameSmall")
+    local status=label(frame,12*s,39*s,w-106*s,23*s,"","ZoFontGameSmall",color.dim)
+    local scroll=WM:CreateControlFromVirtual(A.."QuestBagScroll",frame,"ZO_ScrollContainer")
+    place(scroll,frame,10*s,67*s,w-20*s,h-76*s)
+    local inner=scroll.scroll or (scroll.GetNamedChild and scroll:GetNamedChild("Scroll"))
+    local body=inner and inner.GetNamedChild and inner:GetNamedChild("Child")
+    if not body and scroll.GetNamedChild then body=scroll:GetNamedChild("ScrollChild") end
+    if not body or not SHARED_INVENTORY or not SHARED_INVENTORY.GenerateFullQuestCache then
+        return {open=openNative,close=close,showing=function() return false end}
+    end
+    local tiles,headings={},{}
+    local cols=10
+    local stride=math.floor((w-43*s)/cols)
+    local side=stride-3*s
+    local tileHeight=side+15*s
+    local function getTile(i)
+        if tiles[i] then return tiles[i] end
+        local c=box(body,0,0,side,tileHeight,color.tile,color.line)
+        c.icon=control(CT_TEXTURE,c,2,2,side-4,side-4)
+        c.qty=label(c,1,side-1,side-2,15*s,"","ZoFontGameSmall",color.text,TEXT_ALIGN_CENTER)
+        c.icon:SetMouseEnabled(false);c.qty:SetMouseEnabled(false)
+        local slot=WM:CreateControlFromVirtual(A.."QuestBagSlot"..i,c,"ZO_InventorySlot")
+        place(slot,c,0,0,side,tileHeight);c.slot=slot
+        slot:SetHandler("OnMouseEnter",function(self)
+            local e=c.entry
+            if not e then return end
+            c:SetEdgeColor(rgba(color.gold))
+            if ItemTooltip and InitializeTooltip then
+                InitializeTooltip(ItemTooltip,self,LEFT,-8,0,RIGHT)
+                if e.toolIndex then ItemTooltip:SetQuestTool(e.questIndex,e.toolIndex)
+                else ItemTooltip:SetQuestItem(e.questIndex,e.stepIndex,e.conditionIndex) end
+            end
+        end)
+        slot:SetHandler("OnMouseExit",function() c:SetEdgeColor(rgba(color.line));clearTip() end)
+        tiles[i]=c
+        return c
+    end
+    local refreshing=false
+    local function refresh(reset)
+        if frame:IsHidden() or refreshing then return end
+        refreshing=true
+        local ok,err=pcall(function()
+            local cache=SHARED_INVENTORY:GenerateFullQuestCache() or {}
+            for _,c in ipairs(tiles) do c:SetHidden(true);c.entry=nil;c.slot:SetMouseEnabled(false) end
+            for _,heading in ipairs(headings) do heading:SetHidden(true) end
+            local y,n,groupIndex=0,0,0
+            for q=1,MAX_JOURNAL_QUESTS do
+                local entries={}
+                for _,entry in pairs(cache[q] or {}) do
+                    if entry.stackCount and entry.stackCount>0 and entry.iconFile then entries[#entries+1]=entry end
+                end
+                if #entries>0 then
+                    groupIndex=groupIndex+1
+                    local heading=headings[groupIndex]
+                    if not heading then heading=label(body,0,0,w-45*s,29*s,"","ZoFontGameBold",color.gold);headings[groupIndex]=heading end
+                    place(heading,body,0,y,w-45*s,29*s)
+                    heading:SetText(GetJournalQuestName(q) or L("Questobjekte"));heading:SetHidden(false)
+                    y=y+29*s
+                    table.sort(entries,function(a,b) return (a.name or "")<(b.name or "") end)
+                    for i,e in ipairs(entries) do
+                        n=n+1
+                        local c=getTile(n)
+                        place(c,body,((i-1)%cols)*stride,y+math.floor((i-1)/cols)*(tileHeight+4*s),side,tileHeight)
+                        c.entry=e;c.icon:SetTexture(e.iconFile);c.qty:SetText(grouped(e.stackCount))
+                        ZO_InventorySlot_SetType(c.slot,SLOT_TYPE_QUEST_ITEM)
+                        ZO_Inventory_SetupSlot(c.slot,e.stackCount,e.iconFile)
+                        ZO_Inventory_SetupQuestSlot(c.slot,e.questIndex,e.toolIndex,e.stepIndex,e.conditionIndex)
+                        for _,name in ipairs({"Icon","StackCount","Cooldown"}) do local child=c.slot:GetNamedChild(name);if child then child:SetHidden(true) end end
+                        c.slot:SetMouseEnabled(true);c:SetHidden(false)
+                    end
+                    y=y+math.ceil(#entries/cols)*(tileHeight+4*s)+12*s
+                end
+            end
+            status:SetText(n==0 and (language=="en" and "No quest items" or "Keine Questgegenstaende") or grouped(n).."  |  "..L("Questobjekte"))
+            body:SetDimensions(w-43*s,math.max(1,y))
+            if ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(scroll) end
+            if reset and ZO_Scroll_ResetToTop then ZO_Scroll_ResetToTop(scroll) end
+        end)
+        refreshing=false
+        if not ok then close();say(tostring(err));openNative() end
+    end
+    local pending=false
+    local function queueRefresh()
+        if frame:IsHidden() or refreshing or pending then return end
+        pending=true
+        zo_callLater(function() pending=false;refresh(false) end,50)
+    end
+    if SHARED_INVENTORY.RegisterCallback then
+        SHARED_INVENTORY:RegisterCallback("FullQuestUpdate",queueRefresh)
+        SHARED_INVENTORY:RegisterCallback("SingleQuestUpdate",queueRefresh)
+    end
+    return {
+        open=function() normal:SetHidden(true);if normalGrip then normalGrip:SetHidden(true) end;frame:SetHidden(false);refresh(true) end,
+        close=close,showing=function() return not frame:IsHidden() end
+    }
+end
+
 local function createWindow()
     win=WM:CreateTopLevelWindow(A.."Window")
     local width=GuiRoot.GetWidth and GuiRoot:GetWidth() or 1920
     local height=GuiRoot.GetHeight and GuiRoot:GetHeight() or 1080
     local sz=math.min(1.24,math.max(1,height/850),math.max(1,width/1340))
     local usable=height/sz
-    rows=math.max(5,math.min(10,math.floor((usable-610)/44)+4))
+    local previousRows=math.max(5,math.min(10,math.floor((usable-610)/44)+4))
+    local gearExtra=(previousRows-6)*44
+    local gearStep=math.min(57,math.max(43,math.floor((usable-220)/7)))
+    local gearCell=math.min(46,gearStep-16)
+    local gearBottom=122+6*gearStep+19+gearCell+18+7
+    local gearControlsY=gearBottom+6
+    rows=18;cols=12;step=37
     PAGE=cols*rows
-    local extra=(rows-6)*44
-    local walletRows=math.min(10,math.max(3,math.floor((usable-580-extra)/23)))
-    local windowHeight=(544+extra+walletRows*23)*sz
+    local gridStep=math.min(44,math.max(20,math.floor((usable-170)/rows)))
+    local gridCell=math.min(36,gridStep-1)
+    local extra=rows*gridStep-6*44
+    local walletRows=math.min(10,math.max(3,math.floor((usable-580-gearExtra)/23)))
+    local windowHeight=math.min(height,(544+gearExtra+walletRows*23)*sz)
     win:SetMovable(false);win:SetClampedToScreen(true)
     win:SetDrawLayer(DL_OVERLAY);win:SetMouseEnabled(false);win:SetHidden(true)
     local mid=width/2
@@ -1308,7 +1953,7 @@ local function createWindow()
     local rawBox,rawLabel,rawButton,rawCell,rawControl=box,label,button,makeCell,control
     local pane=WM:CreateControl(A.."DetailPane",win,CT_CONTROL)
     local detailW=450
-    local detailH=math.min(660,math.max(425,height-103))
+    local detailH=math.max(425,math.min(height-103,tonumber(sv.detailHeight) or height-103))
     pane:SetDimensions(detailW,detailH);pane:SetMouseEnabled(false)
     win.detailPane=pane
     local infoEdge=equipX-12*sz
@@ -1320,8 +1965,9 @@ local function createWindow()
     end
     local function py(x,y)
         if rightDock and x>=690 and y>=82 then y=y-48
-        elseif rightDock and x<222 and y>=477 then y=y-57
-        elseif (x>=222 and x<690 and y>=441) or (x<222 and y>=477) then y=y+extra end
+        elseif x<222 and y>=477 then y=gearControlsY+y-477
+        elseif x>=222 and x<690 and y>=441 and y<473 then y=y+extra
+        elseif x>=222 and x<690 and y>=473 then y=y+gearExtra end
         return y*sz
     end
     local windowTop=math.max(8,math.min(46,math.floor((height-windowHeight)/3)))
@@ -1336,11 +1982,14 @@ local function createWindow()
     local function position(p,x,y,save,clamp)
         if clamp then
             local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
-            x=math.max(0,math.min(x,math.max(0,sw-p.w)))
-            y=math.max(0,math.min(y,math.max(0,sh-p.h)))
+            local maxX=math.max(0,sw-p.w*(p.scale or 1))
+            local minX=p.compareReserve and math.min(p.compareReserve,maxX) or 0
+            x=math.max(minX,math.min(x,maxX))
+            y=math.max(0,math.min(y,math.max(0,sh-p.h*(p.scale or 1))))
         end
-        p.control:ClearAnchors()
-        p.control:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x,y)
+        local anchor=p.anchor or p.control
+        anchor:ClearAnchors()
+        anchor:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x,y)
         p.currentX,p.currentY=x,y
         if save then sv.panelPositions[p.key]={x=x,y=y} end
     end
@@ -1348,7 +1997,10 @@ local function createWindow()
         local saved=sv.panelPositions[p.key]
         if type(saved)=="table" and type(saved.x)=="number" and type(saved.y)=="number" then
             position(p,saved.x,saved.y,false,true)
-        else position(p,p.x,p.y,false,false) end
+        else
+            if p.key=="Wallet" then position(p,math.max(16,p.x-470*sz),p.y,false,true)
+            else position(p,p.x,p.y,false,true) end
+        end
     end
     local dragging
     local function stopWindowDrag()
@@ -1381,7 +2033,7 @@ local function createWindow()
             if key==MOUSE_BUTTON_INDEX_LEFT then stopWindowDrag() end
         end)
         grip:SetHandler("OnMouseEnter",function(self) tooltipText(self,L("Fenster verschieben: Linke Maustaste halten")) end)
-        grip:SetHandler("OnMouseExit",function() if ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end end)
+        grip:SetHandler("OnMouseExit",function() ZO_Tooltips_HideTextTooltip() end)
         return grip
     end
     if EVENT_GLOBAL_MOUSE_UP then
@@ -1398,7 +2050,36 @@ local function createWindow()
         sv.standardInventoryMenuLayout=true
     end
     local bag=panel("Bag",bagX,windowTop+82*sz,458*sz,(385+extra)*sz)
+    bag.anchor=bag.control
+    bag.control=WM:CreateControl(A.."BagScaledContent",bag.anchor,CT_CONTROL)
+    place(bag.control,bag.anchor,0,0,bag.w,bag.h)
+    bag.control:SetMouseEnabled(false)
+    local function resizePanel(p,value,save,setting,maximum)
+        local limit=math.max(.5,math.min(maximum,(GuiRoot:GetWidth()-20)/p.w,(GuiRoot:GetHeight()-30)/p.h))
+        local chosen=math.max(.75,math.min(maximum,tonumber(value) or 1))
+        p.scale=math.min(chosen,limit)
+        p.control:SetScale(p.scale)
+        p.anchor:SetDimensions(p.w*p.scale,p.h*p.scale)
+        if save then
+            sv[setting]=chosen
+            position(p,p.currentX or p.x,p.currentY or p.y,true,true)
+        end
+        return p.scale
+    end
+    local function resizeBag(value,save) return resizePanel(bag,value,save,"bagScale",1.35) end
+    resizeBag(sv.bagScale,false)
+    win.resizeBag=resizeBag
+    local bagNormal=WM:CreateControl(A.."BagNormal",bag.control,CT_CONTROL)
+    place(bagNormal,bag.control,0,0,bag.w,bag.h)
+    bagNormal:SetMouseEnabled(false)
     local cash=panel("Wallet",bagX,windowTop+py(222,473),458*sz,(61+walletRows*23)*sz)
+    cash.anchor=cash.control
+    cash.control=WM:CreateControl(A.."WalletScaledContent",cash.anchor,CT_CONTROL)
+    place(cash.control,cash.anchor,0,0,cash.w,cash.h)
+    cash.control:SetMouseEnabled(false)
+    local function resizeWallet(value,save) return resizePanel(cash,value,save,"walletScale",2) end
+    resizeWallet(sv.walletScale,false)
+    win.resizeWallet=resizeWallet
     local detailPanel=panel("Details",win.infoEdge and (win.infoEdge-detailW) or 42,math.max(62,math.min(68,math.max(62,height-detailH-14))),detailW,detailH,pane)
     panels={gear,bag,cash,detailPanel}
     for _,p in ipairs(panels) do restore(p) end
@@ -1412,49 +2093,122 @@ local function createWindow()
         if parent~=win then return parent,map(x),py(x,y) end
         if x>=690 and y>=82 then return pane,(x-690)*sz,(y-82)*sz end
         local p=x<222 and gear or (y>=473 and cash or bag)
-        return p.control,map(x)-p.x,py(x,y)-(p.y-windowTop)
+        return (p==bag and bagNormal or p.control),map(x)-p.x,py(x,y)-(p.y-windowTop)
     end
     local function box(parent,x,y,w,h,...) local c,xx,yy=at(parent,x,y);return rawBox(c,xx,yy,w*sz,h*sz,...) end
     local function label(parent,x,y,w,h,...) local c,xx,yy=at(parent,x,y);return rawLabel(c,xx,yy,w*sz,h*sz,...) end
     local function button(parent,x,y,w,h,...) local c,xx,yy=at(parent,x,y);return rawButton(c,xx,yy,w*sz,h*sz,...) end
     local function makeCell(parent,x,y,w,h,...)
         local p=x<222 and gear or bag
-        return rawCell(p.control,map(x)-p.x,y*sz-(p.y-windowTop),w*sz,h*sz,...)
+        return rawCell(p==bag and bagNormal or p.control,map(x)-p.x,y*sz-(p.y-windowTop),w*sz,h*sz,...)
     end
     local function control(ty,parent,x,y,w,h,...) local c,xx,yy=at(parent,x,y);return rawControl(ty,c,xx,yy,w*sz,h*sz,...) end
     box(win,16,34,equipWidth,41,color.bg,color.gold):SetMouseEnabled(false)
     -- The inventory uses ESO's original main menu, not a duplicate navigation bar.
     local standard
+    local returnFromQuickslots=false
+    local nativeInventory=SCENE_MANAGER:GetScene("inventory")
+    if INVENTORY_MENU_BAR and INVENTORY_MENU_BAR.ToggleQuickslotsTab and ZO_PreHook then
+        ZO_PreHook(INVENTORY_MENU_BAR,"ToggleQuickslotsTab",function()
+            if returnFromQuickslots and SCENE_MANAGER:IsShowing("inventory") and KEYBOARD_QUICKSLOT_FRAGMENT and KEYBOARD_QUICKSLOT_FRAGMENT:IsShowing() then
+                returnFromQuickslots=false
+                SCENE_MANAGER:Show(SCENE)
+                return true
+            end
+        end)
+    end
+    if nativeInventory then
+        nativeInventory:RegisterCallback("StateChange",function(_,state)
+            if state==SCENE_HIDING or state==SCENE_HIDDEN then
+                if returnFromQuickslots then
+                    returnFromQuickslots=false
+                    local main=MAIN_MENU_KEYBOARD
+                    local category=main and main.categoryInfo and main.categoryInfo[MENU_CATEGORY_INVENTORY]
+                    if sv.openWithI and category and main.SetLastSceneName then main:SetLastSceneName(category,SCENE) end
+                end
+            end
+        end)
+    end
     local function standardInventory() SCENE_MANAGER:Show("inventory") end
+    local function openQuickslots()
+        if not SCENE_MANAGER:IsShowing(SCENE) then return end
+        local native=SCENE_MANAGER:GetScene("inventory")
+        local bar=INVENTORY_MENU_BAR
+        if not native or not bar or not bar.ToggleQuickslotsTab then standardInventory();return end
+        local function openTab(_,state)
+            if state~=SCENE_SHOWN then return end
+            native:UnregisterCallback("StateChange",openTab)
+            if not (KEYBOARD_QUICKSLOT_FRAGMENT and KEYBOARD_QUICKSLOT_FRAGMENT:IsShowing()) then
+                bar:ToggleQuickslotsTab()
+            end
+            returnFromQuickslots=true
+        end
+        native:RegisterCallback("StateChange",openTab)
+        standardInventory()
+    end
+    local quickslotKeys={
+        alignment=KEYBIND_STRIP_ALIGN_CENTER,
+        {name="Havoc Quickslots",keybind="UI_SHORTCUT_QUICK_SLOTS",ethereal=true,callback=openQuickslots}
+    }
+    local quickslotRegistered=false
     rawButton(gear.control,(equipWidth-38)*sz,5*sz,31*sz,29*sz,"X",toggle)
-    win.equipPanel=box(win,16,82,equipWidth,rightDock and 333 or (385+extra))
+    win.equipPanel=box(win,16,82,equipWidth,gearBottom-82)
     local bagPanel=box(win,222,82,458,385+extra)
     bagPanel:SetMouseEnabled(true)
     bagPanel:SetHandler("OnMouseWheel",function(_,delta) scroll(delta) end)
     label(win,26,41,rightDock and 130 or 170,28,L("HAVOC / INVENTAR"),rightDock and "ZoFontGameSmall" or "ZoFontGameBold",color.gold)
     label(win,26,89,170,26,L("AUSRÜSTUNG"),"ZoFontGameBold",color.gold)
     label(win,232,89,98,26,L("TASCHE"),"ZoFontGameBold",color.gold)
-    standard=button(win,333,88,125,28,L("ESO-Inventar"),standardInventory)
+    standard=button(win,333,88,35,28,"ESO",standardInventory)
+    local quick=button(win,371,88,26,28,"Q",openQuickslots)
+    local craftButton=button(win,400,88,66,28,language=="en" and "Craft" or "Handwerk",function() if win.questBag and win.questBag.showing() then win.questBag.close() end;if win.craftBag then win.craftBag.open() end end)
+    craftButton.text:SetFont("ZoFontGameSmall")
+    quick.hit:SetHandler("OnMouseEnter",function(self) tooltipText(self,GetString(SI_INVENTORY_MODE_QUICKSLOTS)) end)
+    quick.hit:SetHandler("OnMouseExit",function() ZO_Tooltips_HideTextTooltip() end)
+    local questButton=button(win,468,88,44,28,"Quest",function() if win.openQuestItems then win.openQuestItems() end end)
+    questButton.text:SetFont("ZoFontGameSmall")
+    questButton.hit:SetHandler("OnMouseEnter",function(self) tooltipText(self,L("Questobjekte")) end)
+    questButton.hit:SetHandler("OnMouseExit",function() ZO_Tooltips_HideTextTooltip() end)
     standard.hit.havocBagNative=true
     standard.text:SetFont("ZoFontGameSmall")
-    win.used=label(win,472,89,198,26,"","ZoFontGameSmall",color.dim,TEXT_ALIGN_RIGHT)
+    win.used=label(win,514,89,156,26,"","ZoFontGameSmall",color.dim,TEXT_ALIGN_RIGHT)
+    -- Havoc's paper-doll layout, based on the user's own sketch. Each native slot appears once.
     local e={
-        {EQUIP_SLOT_HEAD,L("Kopf")},{EQUIP_SLOT_NECK,L("Hals")},{EQUIP_SLOT_SHOULDERS,L("Schulter")},{EQUIP_SLOT_CHEST,L("Brust")},
-        {EQUIP_SLOT_HAND,"Hände"},{EQUIP_SLOT_WAIST,L("Taille")},{EQUIP_SLOT_LEGS,L("Beine")},{EQUIP_SLOT_FEET,L("Füße")},
-        {EQUIP_SLOT_RING1,"Ring 1"},{EQUIP_SLOT_RING2,"Ring 2"},{EQUIP_SLOT_MAIN_HAND,L("Waffe")},{EQUIP_SLOT_OFF_HAND,L("Nebenhand")},
-        {EQUIP_SLOT_BACKUP_MAIN,L("Reserve 1")},{EQUIP_SLOT_BACKUP_OFF,L("Reserve 2")}
+        {EQUIP_SLOT_HEAD,L("Kopf"),.5,0},
+        {EQUIP_SLOT_SHOULDERS,L("Schulter"),.18,1},{EQUIP_SLOT_NECK,L("Hals"),.82,1},
+        {EQUIP_SLOT_CHEST,L("Brust"),.5,1},{EQUIP_SLOT_WAIST,L("Taille"),.5,2},{EQUIP_SLOT_HAND,L("Handschuh"),.18,2},
+        {EQUIP_SLOT_RING1,"Ring 1",.82,2},{EQUIP_SLOT_LEGS,L("Beine"),.5,3},{EQUIP_SLOT_RING2,"Ring 2",.82,3},
+        {EQUIP_SLOT_COSTUME,L("Verkleidung"),.18,4},{EQUIP_SLOT_FEET,L("Füße"),.5,4},
+        {EQUIP_SLOT_MAIN_HAND,L("Waffe"),.18,5},{EQUIP_SLOT_OFF_HAND,L("Nebenhand"),.5,5},{EQUIP_SLOT_POISON,L("Gift"),.82,5},
+        {EQUIP_SLOT_BACKUP_MAIN,L("Reserve 1"),.18,6},{EQUIP_SLOT_BACKUP_OFF,L("Reserve 2"),.5,6},{EQUIP_SLOT_BACKUP_POISON,L("Gift"),.82,6}
     }
-    for i,v in ipairs(e) do
-        local c=(i-1)%2
-        local rr=math.floor((i-1)/2)
-        local x,y=25+c*(rightDock and 145 or 92),122+rr*(rightDock and 42 or (47+math.max(0,extra)/7))
-        local cell=makeCell(win,x,y,39,39)
+    local dividerY=122+5*gearStep-34
+    rawBox(gear.control,10*sz,(dividerY-1)*sz,(equipWidth-20)*sz,1*sz,color.gold,color.gold):SetMouseEnabled(false)
+    rawLabel(gear.control,10*sz,(dividerY+1)*sz,(equipWidth-20)*sz,17*sz,L("Waffen"),"ZoFontGameSmall",color.gold,TEXT_ALIGN_CENTER):SetMouseEnabled(false)
+    local captionW=math.min(91,equipWidth*.31)
+    for _,v in ipairs(e) do
+        local cx=equipWidth*.5+(v[3]-.5)*math.min(equipWidth,218)
+        local y=122+v[4]*gearStep+(v[4]>=5 and 19 or 0)-34
+        local cell=rawCell(gear.control,(cx-gearCell/2)*sz,y*sz,gearCell*sz,gearCell*sz)
         cell.wornSlot=v[1]
-        cell.slotName=v[2]=="Hände" and "Handschuh" or v[2]
-        cell.slotLabel=label(win,x+42,y,rightDock and 94 or 50,38,cell.slotName,"ZoFontGameSmall",color.dim)
+        cell.emptyEquipIcon=rawControl(CT_TEXTURE,cell,2,2,gearCell*sz-4,gearCell*sz-4)
+        cell.emptyEquipIcon:SetTexture(ZO_Character_GetEmptyEquipSlotTexture(v[1]))
+        cell.emptyEquipIcon:SetColor(.75,.75,.75,.77)
+        cell.emptyEquipIcon:SetMouseEnabled(false)
+        cell.emptyEquipIcon:SetHidden(true)
+        cell.slotName=v[2]
+        cell.slotLabel=rawLabel(gear.control,(cx-captionW/2)*sz,(y+gearCell)*sz,captionW*sz,16*sz,cell.slotName,"ZoFontGameSmall",color.dim,TEXT_ALIGN_CENTER)
+        cell.slotLabel:SetMouseEnabled(false)
         equipped[#equipped+1]={cell=cell,slot=v[1]}
     end
-    local editBack=box(win,232,120,256,26,color.bg,color.line)
+    local editBack=box(win,232,120,184,26,color.bg,color.line)
+    local stackAll=button(win,420,120,68,26,L("Stapeln"),function()
+        if not SCENE_MANAGER:IsShowing(SCENE) or (IsUnitInCombat and IsUnitInCombat("player")) then return end
+        if not requestEquipAction("StackBag",BAG_BACKPACK) then say(L("Stapeln ist hier nicht verfuegbar.")) end
+    end)
+    stackAll.text:SetFont("ZoFontGameSmall")
+    stackAll.hit:SetHandler("OnMouseEnter",function(self) tooltipText(self,GetString(SI_ITEM_ACTION_STACK_ALL)) end)
+    stackAll.hit:SetHandler("OnMouseExit",function() ZO_Tooltips_HideTextTooltip() end)
     local ed=WM:CreateControlFromVirtual(A.."Search",editBack,"ZO_DefaultEditForBackdrop")
     ed:SetAnchor(TOPLEFT,editBack,TOPLEFT,8,2);ed:SetAnchor(BOTTOMRIGHT,editBack,BOTTOMRIGHT,-8,-2)
     if ed.SetDefaultText then ed:SetDefaultText(L("Suchen …")) end
@@ -1475,7 +2229,14 @@ local function createWindow()
         tabX=tabX+tabW[i]+1
     end
     for j=0,rows-1 do for i=0,cols-1 do
-        cells[#cells+1]=makeCell(win,232+i*step,180+j*44,43,41,scroll)
+        local cell=makeCell(win,232+i*step+(step-gridCell)/2,180+j*gridStep,gridCell,gridCell,scroll)
+        local d=math.min(23,cell:GetWidth()*.65)
+        cell.capacityLock=rawControl(CT_TEXTURE,cell,(cell:GetWidth()-d)/2,(cell:GetHeight()-d)/2,d,d)
+        cell.capacityLock:SetTexture(ZO_KEYBOARD_LOCKED_ICON or "EsoUI/Art/Inventory/inventory_locked_icon.dds")
+        cell.capacityLock:SetColor(.54,.54,.58,.9)
+        cell.capacityLock:SetMouseEnabled(false)
+        cell.capacityLock:SetHidden(true)
+        cells[#cells+1]=cell
     end end
     win.noItems=label(win,244,260,410,50,L("Keine Items für diesen Filter"),"ZoFontGameBold",color.dim,TEXT_ALIGN_CENTER)
     win.page=label(win,284,441,336,23,"","ZoFontGameSmall",color.dim,TEXT_ALIGN_CENTER)
@@ -1484,6 +2245,104 @@ local function createWindow()
     win.detailFrame:SetMouseEnabled(false)
     rawLabel(pane,16,7,detailW-32,25,L("GEGENSTANDSDETAILS"),"ZoFontGameBold",color.gold)
     win.detailMode=rawLabel(pane,16,33,detailW-32,22,"","ZoFontGameSmall",color.dim)
+    win.compare=rawButton(pane,detailW-136,30,120,24,L("Vergleich"),function() end)
+    win.compare.text:SetFont("ZoFontGameSmall")
+    win.compare:SetHidden(true)
+    do
+        -- Comparison layout is read-only and uses ESO's actual equipped slots.
+        local columnW=math.min(detailW,math.max(210,math.floor((GuiRoot:GetWidth()-detailW-40)/2)))
+        local compareH=math.min(detailH,GuiRoot:GetHeight()-62)
+        local comparisonPanel=panel("Comparison",0,detailPanel.currentY,columnW,compareH)
+        local container=comparisonPanel.control
+        container:SetDrawLayer(DL_OVERLAY);container:SetHidden(true)
+        local views={}
+        local close
+        local closeButton
+        for i=1,2 do
+            local frame=rawControl(CT_CONTROL,container,(i-1)*(columnW+8),0,columnW,compareH)
+            local border=rawBox(frame,0,0,columnW,compareH,color.bg,color.gold)
+            border:SetMouseEnabled(false)
+            rawLabel(frame,14,7,columnW-50,25,language=="en" and "EQUIPPED" or "AUSGERÜSTET","ZoFontGameBold",{.52,1,.55,1})
+            local slotLabel=rawLabel(frame,14,32,columnW-28,22,"","ZoFontGameSmall",color.gold)
+            local scroll=WM:CreateControlFromVirtual(A.."ComparisonScroll"..i,frame,"ZO_ScrollContainer")
+            place(scroll,frame,10,57,columnW-20,compareH-101)
+            local inner=scroll.scroll or (scroll.GetNamedChild and scroll:GetNamedChild("Scroll"))
+            local child=inner and inner.GetNamedChild and inner:GetNamedChild("Child")
+            if not child and scroll.GetNamedChild then child=scroll:GetNamedChild("ScrollChild") end
+            if not child then child=rawControl(CT_CONTROL,frame,10,57,columnW-20,compareH-101) end
+            local price=rawLabel(frame,14,compareH-37,columnW-28,24,"","ZoFontGameSmall",color.gold)
+            views[i]={frame=frame,border=border,slotLabel=slotLabel,scroll=scroll,child=child,width=columnW-42,nodes={},price=price}
+        end
+        -- The comparison is anchored to the main details window rather than independently moved.
+        -- Selecting the same item again closes its comparison.
+        -- Only the main details panel stores a position.
+        local comparisonActive=false
+        local function clear()
+            comparisonActive=false;container:SetHidden(true)
+            detailPanel.compareReserve=nil
+        end
+        close=clear;win.clearComparison=clear
+        local function slotsFor(item)
+            if not item or item.bag~=BAG_BACKPACK or not GetItemEquipType then return end
+            if GetItemActorCategory and GAMEPLAY_ACTOR_CATEGORY_PLAYER and GetItemActorCategory(item.bag,item.slot)~=GAMEPLAY_ACTOR_CATEGORY_PLAYER then return end
+            local a,b
+            local t=GetItemEquipType(item.bag,item.slot)
+            if t==EQUIP_TYPE_ONE_HAND then
+                local pair=GetActiveWeaponPairInfo and GetActiveWeaponPairInfo()
+                if pair==ACTIVE_WEAPON_PAIR_BACKUP then a,b=EQUIP_SLOT_BACKUP_MAIN,EQUIP_SLOT_BACKUP_OFF
+                else a,b=EQUIP_SLOT_MAIN_HAND,EQUIP_SLOT_OFF_HAND end
+            elseif t==EQUIP_TYPE_RING then a,b=EQUIP_SLOT_RING1,EQUIP_SLOT_RING2
+            elseif GetItemLinkComparisonEquipSlots then a,b=GetItemLinkComparisonEquipSlots(item.link) end
+            if a==EQUIP_SLOT_NONE then a=nil end
+            if b==EQUIP_SLOT_NONE or b==a then b=nil end
+            return a,b
+        end
+        local function refreshComparison(item)
+            if not item or not pinned or not same(item,pinned) then clear();return end
+            comparisonActive=true
+            local a,b=slotsFor(item)
+            if a==nil then clear();return end
+            local wanted=b and 2 or 1
+            local totalW=columnW*wanted+8*(wanted-1)
+            local resized=comparisonPanel.w~=totalW
+            comparisonPanel.w=totalW;container:SetWidth(totalW)
+            detailPanel.compareReserve=totalW+8
+            if (detailPanel.currentX or 0)<detailPanel.compareReserve then
+                position(detailPanel,detailPanel.compareReserve,detailPanel.currentY or 62,false,true)
+            end
+            container:ClearAnchors()
+            container:SetAnchor(TOPRIGHT,pane,TOPLEFT,-8,0)
+            container:SetHidden(false)
+            for i=1,2 do
+                local v=views[i];local slot=i==1 and a or b
+                if slot==nil then v.frame:SetHidden(true) else
+                    v.frame:SetHidden(false)
+                    local slotName=""
+                    for _,e in ipairs(equipped) do if e.slot==slot then slotName=L(e.cell.slotName);break end end
+                    local worn=readSlot(BAG_WORN,slot)
+                    v.slotLabel:SetText(slotName..(not worn and (language=="en" and " | Empty" or " | Nicht belegt") or ""))
+                    if worn then
+                        local r,g,b=drawQuality(worn);v.border:SetEdgeColor(r,g,b,1)
+                        drawFullDetails(worn,v)
+                    else
+                        v.border:SetEdgeColor(rgba(color.gold))
+                        drawFullDetails(nil,v)
+                    end
+                end
+            end
+        end
+        win.refreshComparison=refreshComparison
+        win.resizeComparison=function(h)
+            compareH=h;comparisonPanel.h=h;container:SetHeight(h)
+            for _,v in ipairs(views) do
+                v.frame:SetHeight(h);v.border:SetHeight(h)
+                place(v.scroll,v.frame,10,57,columnW-20,h-101)
+                if v.child:GetParent()==v.frame then place(v.child,v.frame,10,57,columnW-20,h-101) end
+                place(v.price,v.frame,14,h-37,columnW-28,24)
+                if ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(v.scroll) end
+            end
+        end
+    end
     local scroller=WM:CreateControlFromVirtual(A.."ItemDetailsScroll",pane,"ZO_ScrollContainer")
     place(scroller,pane,10,57,detailW-20,detailH-154)
     local scrollControl=scroller.scroll or (scroller.GetNamedChild and scroller:GetNamedChild("Scroll"))
@@ -1491,11 +2350,55 @@ local function createWindow()
     if not body and scroller.GetNamedChild then body=scroller:GetNamedChild("ScrollChild") end
     if not body then body=rawControl(CT_CONTROL,pane,10,57,detailW-20,detailH-154) end
     local price=rawLabel(pane,16,detailH-38,detailW-32,27,"","ZoFontGameBold",color.gold)
-    rawBox(pane,16,detailH-45,detailW-32,1,color.line,color.line):SetMouseEnabled(false)
+    local detailSeparator=rawBox(pane,16,detailH-49,detailW-32,1,color.line,color.line)
+    detailSeparator:SetMouseEnabled(false)
     win.description={scroll=scroller,child=body,width=detailW-42,nodes={},price=price}
     win.guard=rawButton(pane,16,detailH-89,169,32,L("Gegenstand schützen"),function() protectMenu(pinned or hovered,win.guard) end)
     win.primary=rawButton(pane,192,detailH-89,106,32,L("Ausrüsten"),function() if pinned then primaryAction(pinned,win.primary) end end)
-    win.action=rawButton(pane,305,detailH-89,129,32,L("ESO-Inventar"),function() if pinned then nativeActions(pinned,win.action) end end)
+    win.action=rawButton(pane,305,detailH-89,129,32,L("Aktionen"),function() if pinned then nativeActions(pinned,win.action) end end)
+    do
+        local grip=rawBox(pane,8,detailH-12,detailW-16,9,{.15,.12,.08,.8},color.gold)
+        grip:SetMouseEnabled(true)
+        local resizeStart
+        local function resizeDetail(newHeight)
+            local maxH=math.max(425,GuiRoot:GetHeight()-(pane:GetTop() or 0)-8)
+            local h=math.floor(math.max(425,math.min(maxH,newHeight))+.5)
+            if h==detailH then return end
+            detailH=h;detailPanel.h=h
+            if win.resizeComparison then win.resizeComparison(h) end
+            pane:SetHeight(h);win.detailFrame:SetHeight(h)
+            place(scroller,pane,10,57,detailW-20,h-154)
+            if body:GetParent()==pane then place(body,pane,10,57,detailW-20,h-154) end
+            place(price,pane,16,h-41,detailW-32,27)
+            place(detailSeparator,pane,16,h-49,detailW-32,1)
+            place(win.guard,pane,16,h-89,169,32)
+            place(win.primary,pane,192,h-89,106,32)
+            place(win.action,pane,305,h-89,129,32)
+            place(grip,pane,8,h-12,detailW-16,9)
+            if ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(scroller) end
+        end
+        local function stopResize()
+            if not resizeStart then return end
+            resizeStart=nil
+            grip:SetHandler("OnUpdate",nil)
+            sv.detailHeight=detailH
+        end
+        win.stopDetailResize=stopResize
+        grip:SetHandler("OnMouseDown",function(_,key)
+            if key~=MOUSE_BUTTON_INDEX_LEFT or not GetUIMousePosition then return end
+            stopWindowDrag()
+            local _,my=GetUIMousePosition()
+            resizeStart={y=my,h=detailH}
+            grip:SetHandler("OnUpdate",function()
+                local _,y=GetUIMousePosition()
+                if resizeStart and y then resizeDetail(resizeStart.h+y-resizeStart.y) end
+            end)
+        end)
+        grip:SetHandler("OnMouseUp",function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopResize() end end)
+        if EVENT_GLOBAL_MOUSE_UP then EM:RegisterForEvent(A.."DetailResize",EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopResize() end end) end
+        grip:SetHandler("OnMouseEnter",function(self) tooltipText(self,language=="en" and "Drag to resize item details" or "Ziehen: Höhe der Gegenstandsdetails ändern") end)
+        grip:SetHandler("OnMouseExit",function() ZO_Tooltips_HideTextTooltip() end)
+    end
     local wallet={rows={},page=1}
     win.wallet=wallet
     box(win,222,473,458,61+walletRows*23,color.bg,color.line):SetMouseEnabled(false)
@@ -1528,9 +2431,61 @@ local function createWindow()
     -- Separate title-only drag handles. Item cells keep their existing controls.
     handle(gear,10*sz,6*sz,(equipWidth-56)*sz,29*sz)
     handle(gear,10*sz,55*sz,170*sz,26*sz)
-    handle(bag,10*sz,7*sz,98*sz,26*sz)
-    handle(cash,10*sz,7*sz,220*sz,24*sz)
+    local bagGrip=handle(bag,10*sz,7*sz,98*sz,26*sz)
+    bagGrip:SetHandler("OnMouseWheel",function(_,delta)
+        if delta==0 or dragging or picked or GetCursorContentType()~=MOUSE_CONTENT_EMPTY then return end
+        local nextScale=math.floor(bag.scale*20+.5)/20+(delta>0 and .05 or -.05)
+        local applied=resizeBag(nextScale,true)
+        tooltipText(bagGrip,L("Taschengröße: ")..math.floor(applied*100+.5).."% · "..L("Mausrad: Taschengröße ändern"))
+    end)
+    bagGrip:SetHandler("OnMouseEnter",function(self) tooltipText(self,L("Fenster verschieben: Linke Maustaste halten").." · "..L("Mausrad: Taschengröße ändern")) end)
+    local cashGrip=handle(cash,10*sz,7*sz,220*sz,24*sz)
+    cashGrip:SetHandler("OnMouseWheel",function(_,delta)
+        if delta==0 or dragging or picked or GetCursorContentType()~=MOUSE_CONTENT_EMPTY then return end
+        local nextScale=math.floor(cash.scale*20+.5)/20+(delta>0 and .05 or -.05)
+        local applied=resizeWallet(nextScale,true)
+        tooltipText(cashGrip,L("Währungsgröße: ")..math.floor(applied*100+.5).."% · "..L("Mausrad: Währungsgröße ändern"))
+    end)
+    cashGrip:SetHandler("OnMouseEnter",function(self) tooltipText(self,L("Fenster verschieben: Linke Maustaste halten").." · "..L("Mausrad: Währungsgröße ändern")) end)
     handle(detailPanel,12,5,detailW-24,28)
+    local craftReturn=WM:CreateTopLevelWindow(A.."NativeCraftReturn")
+    craftReturn:SetDimensions(162*sz,34*sz)
+    craftReturn:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,24,105)
+    craftReturn:SetDrawLayer(DL_OVERLAY);craftReturn:SetMouseEnabled(false);craftReturn:SetHidden(true)
+    rawButton(craftReturn,0,0,162*sz,34*sz,language=="en" and "Back to Havoc" or "Zurück zu Havoc",function() SCENE_MANAGER:Show(SCENE) end)
+    local returnScene=SCENE_MANAGER:GetScene("inventory")
+    if returnScene then
+        returnScene:RegisterCallback("StateChange",function(_,state)
+            if state==SCENE_HIDING or state==SCENE_HIDDEN then
+                if not craftReturn:IsHidden() then
+                    craftReturn:SetHidden(true)
+                    local main=MAIN_MENU_KEYBOARD
+                    local category=main and main.categoryInfo and main.categoryInfo[MENU_CATEGORY_INVENTORY]
+                    if category and sv.openWithI and main.SetLastSceneName then main:SetLastSceneName(category,SCENE) end
+                end
+            end
+        end)
+    end
+    local function openNativeInventoryMode(mode)
+        local native=SCENE_MANAGER:GetScene("inventory")
+        local bar=INVENTORY_MENU_BAR
+        if native and bar and bar.modeBar and mode then
+            local function selectCraft(_,state)
+                if state~=SCENE_SHOWN then return end
+                native:UnregisterCallback("StateChange",selectCraft)
+                bar.modeBar:SelectFragment(mode)
+                craftReturn:SetHidden(false)
+            end
+            native:RegisterCallback("StateChange",selectCraft)
+        end
+        standardInventory()
+    end
+    win.questBag=createQuestBagView(bag.control,bag.w,bag.h,sz,bagNormal,bagGrip,function() openNativeInventoryMode(SI_INVENTORY_MODE_QUEST_ITEMS) end,function() rebuild() end)
+    win.openQuestItems=function()
+        if win.craftBag and win.craftBag.showing() then win.craftBag.close() end
+        win.questBag.open()
+    end
+    win.craftBag=createCraftBagView(bag.control,bag.w,bag.h,sz,bagNormal,bagGrip,function() openNativeInventoryMode(SI_INVENTORY_MODE_CRAFT_BAG) end,function() rebuild() end)
     if EVENT_GLOBAL_MOUSE_UP and MouseIsOver and GetUIMousePosition then
         local ghost=WM:CreateControl(A.."DragIcon",win,CT_TEXTURE)
         ghost:SetDimensions(38,38);ghost:SetMouseEnabled(false);ghost:SetDrawLayer(DL_OVERLAY)
@@ -1553,10 +2508,18 @@ local function createWindow()
     elseif main and main.categoryBarFragment then
         scene:AddFragment(main.categoryBarFragment)
     end
+    if KEYBIND_STRIP_FRAGMENT and (not scene.HasFragment or not scene:HasFragment(KEYBIND_STRIP_FRAGMENT)) then scene:AddFragment(KEYBIND_STRIP_FRAGMENT) end
     scene:RegisterCallback("StateChange",function(_,state)
-        if state==SCENE_SHOWING then ensureMouse();page=0;pinned=nil;hovered=nil;win.positionDetailPane();rebuild();moneyTick(false)
+        if state==SCENE_SHOWING then
+            if KEYBIND_STRIP and not quickslotRegistered then KEYBIND_STRIP:AddKeybindButtonGroup(quickslotKeys);quickslotRegistered=true end
+            if sv.openWithI and main and category and main.SetLastSceneName then main:SetLastSceneName(category,SCENE) end
+            ensureMouse();page=0;pinned=nil;hovered=nil;win.positionDetailPane();rebuild();moneyTick(false)
         elseif state==SCENE_HIDING or state==SCENE_HIDDEN then
-            stopWindowDrag();hud.moving=false;clearDrag()
+            if KEYBIND_STRIP and quickslotRegistered then KEYBIND_STRIP:RemoveKeybindButtonGroup(quickslotKeys);quickslotRegistered=false end
+            if win.clearComparison then win.clearComparison() end
+            if win.questBag then win.questBag.close() end
+            if win.craftBag then win.craftBag.close() end
+            stopWindowDrag();if win.stopDetailResize then win.stopDetailResize() end;hud.moving=false;clearDrag()
             ed:LoseFocus(); updateHud()
         end
     end)
@@ -1573,7 +2536,7 @@ updateHud=function()
     local move=hud.moving and inv
     hud:SetMouseEnabled(move and true or false);hud:SetMovable(move and true or false)
     hud:SetHidden(not (move or (normal and not sv.hidden and not fight)))
-    moneyTick(true)
+    moneyTick(true, true)
     if inv then
         for _,entry in ipairs(equipped) do updateCellPercent(entry.cell,entry.cell.item) end
     end
@@ -1606,7 +2569,7 @@ toggle=function()
     if SCENE_MANAGER:IsShowing(SCENE) then SCENE_MANAGER:Hide(SCENE)
     else ensureMouse();SCENE_MANAGER:Show(SCENE) end
 end
-function HavocInventoryToggle() if scene then toggle() end end
+function addon.Toggle() if scene then toggle() end end
 local function refreshIfOpen()
     if not SCENE_MANAGER:IsShowing(SCENE) then return end
     EM:UnregisterForUpdate(A.."Refresh")
@@ -1616,15 +2579,25 @@ local function refreshIfOpen()
     end)
 end
 
+local function refreshCraftBagIfOpen()
+    if not SCENE_MANAGER:IsShowing(SCENE) or not win.craftBag or not win.craftBag.showing() then return end
+    EM:UnregisterForUpdate(A.."CraftBagRefresh")
+    EM:RegisterForUpdate(A.."CraftBagRefresh",85,function()
+        EM:UnregisterForUpdate(A.."CraftBagRefresh")
+        if SCENE_MANAGER:IsShowing(SCENE) and win.craftBag.showing() then win.craftBag.refresh() end
+    end)
+end
+
 local function createVendorGrid()
     local store=SCENE_MANAGER:GetScene("store")
     if not store or not store.RegisterCallback or not ZO_ScrollList_GetDataList then return end
     local W,H=GuiRoot:GetWidth(),GuiRoot:GetHeight()
     if W<800 or H<560 then return end
     local w=math.min(598,math.floor(W*.55))
-    local rows=math.max(4,math.min(9,math.floor((H*.73-204)/62)))
-    local footer=38+rows*62
-    local h=footer+156
+    local goldIcon=zo_iconFormat(ZO_Currency_GetPlatformCurrencyIcon(CURT_MONEY),11,11); local rowStep=90
+    local rows=math.max(2,math.min(9,math.floor((H*.73-236)/rowStep)))
+    local footer=38+rows*rowStep
+    local h=footer+188
     local panel=WM:CreateTopLevelWindow(A.."VendorGrid")
     panel:SetDimensions(w,h);panel:SetDrawLayer(DL_OVERLAY);panel:SetMouseEnabled(false);panel:SetHidden(true)
     local mode,folded,page,selected=nil,false,0,nil
@@ -1632,8 +2605,8 @@ local function createVendorGrid()
     local cells,visible={},{}
     local section=box(panel,0,0,w,h,color.bg,color.gold)
     section:SetMouseEnabled(false)
-    local title=label(section,13,6,math.max(40,w-382),30,L("HÄNDLER"),"ZoFontGameBold",color.gold)
-    local body=box(section,11,45,w-22,h-59,color.bg,color.line)
+    local title=label(section,13,6,w-150,30,L("HÄNDLER"),"ZoFontGameBold",color.gold)
+    local body=box(section,11,77,w-22,h-91,color.bg,color.line)
     body:SetMouseEnabled(false)
     local help=label(body,9,2,w-40,25,"","ZoFontGameSmall",color.dim)
     local pageLabel=label(body,79,footer,w-186,31,"","ZoFontGameSmall",color.dim,TEXT_ALIGN_CENTER)
@@ -1641,32 +2614,36 @@ local function createVendorGrid()
     local hint=label(body,9,footer+69,w-173,27,"","ZoFontGameSmall",color.dim)
     local refresh,act
     local fold=button(section,w-125,7,112,29,L("ESO-Liste"),function() folded=not folded;selected=nil;refresh() end)
-    local sellTab,buyTab,repairTab
+    local sellTab,buyTab,repairTab,buybackTab
     local function switch(desired)
         if not SCENE_MANAGER:IsShowing("store") or not STORE_WINDOW or not STORE_WINDOW.modeBar then return end
         local bar=STORE_WINDOW.modeBar
         if not bar.SelectFragment or not ZO_Store_IsShopping or not ZO_Store_IsShopping() then return end
         if desired=="buy" and IsStoreEmpty and IsStoreEmpty() then return end
         if desired=="repair" and (not CanStoreRepair or not CanStoreRepair()) then return end
-        local descriptor=desired=="repair" and SI_STORE_MODE_REPAIR or desired=="buy" and SI_STORE_MODE_BUY or SI_STORE_MODE_SELL
+        local descriptor=desired=="repair" and SI_STORE_MODE_REPAIR or desired=="buy" and SI_STORE_MODE_BUY or desired=="buyback" and SI_STORE_MODE_BUY_BACK or SI_STORE_MODE_SELL
         if not descriptor or mode==desired then return end
         bar:SelectFragment(descriptor)
         refresh()
     end
-    buyTab=button(section,w-383,7,76,29,L("Kaufen"),function() switch("buy") end)
-    sellTab=button(section,w-302,7,86,29,L("Verkaufen"),function() switch("sell") end)
-    repairTab=button(section,w-211,7,81,29,L("Reparieren"),function() switch("repair") end)
+    local tabWidth=math.floor((w-34)/4)
+    buyTab=button(section,11,39,tabWidth,29,L("Kaufen"),function() switch("buy") end)
+    sellTab=button(section,15+tabWidth,39,tabWidth,29,L("Verkaufen"),function() switch("sell") end)
+    buybackTab=button(section,19+tabWidth*2,39,tabWidth,29,L("Rückkauf"),function() switch("buyback") end)
+    repairTab=button(section,23+tabWidth*3,39,tabWidth,29,L("Reparieren"),function() switch("repair") end)
+    buybackTab.hit.havocVendorTab="buyback"
     repairTab.hit.havocVendorTab="repair"
     buyTab.hit.havocVendorTab="buy";sellTab.hit.havocVendorTab="sell";fold.hit.havocVendorFold=true
     local prev=button(body,8,footer+1,54,30,"<",function() page=page-1;refresh() end)
     local nextPage=button(body,w-84,footer+1,54,30,">",function() page=page+1;refresh() end)
     local buy=button(body,w-161,footer+66,127,30,L("Kaufen …"),function() if selected then act(selected,nil) end end)
-    local columns=math.floor((w-34)/57)
+    local columns=math.floor((w-34)/68)
     local perPage=columns*rows
     local function phase()
         if not SCENE_MANAGER:IsShowing("store") or not STORE_WINDOW or not ZO_Store_IsShopping or not ZO_Store_IsShopping() then return end
         if not STORE_WINDOW.GetWindowMode or STORE_WINDOW:GetWindowMode()~=ZO_STORE_WINDOW_MODE_NORMAL then return end
         if REPAIR_FRAGMENT and REPAIR_FRAGMENT.IsShowing and REPAIR_FRAGMENT:IsShowing() then return "repair" end
+        if BUY_BACK_FRAGMENT and BUY_BACK_FRAGMENT:IsShowing() and BUY_BACK_WINDOW and BUY_BACK_WINDOW.list then return "buyback" end
         if STORE_FRAGMENT and STORE_FRAGMENT.IsShowing and STORE_FRAGMENT:IsShowing() then return "buy" end
         if BACKPACK_STORE_LAYOUT_FRAGMENT and BACKPACK_STORE_LAYOUT_FRAGMENT.IsShowing and BACKPACK_STORE_LAYOUT_FRAGMENT:IsShowing()
                 and INVENTORY_FRAGMENT and INVENTORY_FRAGMENT.IsShowing and INVENTORY_FRAGMENT:IsShowing() then return "sell" end
@@ -1674,6 +2651,7 @@ local function createVendorGrid()
     local function listFor(kind)
         if kind=="repair" then return nil end
         if kind=="buy" then return STORE_WINDOW and STORE_WINDOW.list end
+        if kind=="buyback" then return BUY_BACK_WINDOW and BUY_BACK_WINDOW.list end
         local inv=PLAYER_INVENTORY and PLAYER_INVENTORY.inventories and PLAYER_INVENTORY.inventories[INVENTORY_BACKPACK]
         return inv and inv.listView
     end
@@ -1722,7 +2700,23 @@ local function createVendorGrid()
             available=d.meetsRequirementsToBuy==true,other=(d.currencyQuantity1 or 0)>0 or (d.currencyQuantity2 or 0)>0,
             signature=table.concat({d.name,d.stack,d.stackBuyPrice or "",d.currencyType1 or "",d.currencyQuantity1 or "",d.currencyType2 or "",d.currencyQuantity2 or ""},"|")}
     end
+    local function buybackItem(slot)
+        if type(slot)~="number" or slot<1 or slot>GetNumBuybackItems() then return end
+        local icon,name,count,price,quality,_,displayQuality=GetBuybackItemInfo(slot)
+        if not count or count<=0 or type(price)~="number" or type(name)~="string" then return end
+        local link=GetBuybackItemLink(slot,LINK_STYLE_DEFAULT)
+        if not link or link=="" then return end
+        local total=count*price
+        return {slot=slot,name=name,icon=icon or "",quality=displayQuality or quality,count=count,price=total,link=link,
+            available=GetCurrencyAmount(CURT_MONEY,CURRENCY_LOCATION_CHARACTER)>=total,
+            signature=table.concat({link,name,count,total},"|")}
+    end
     local function findCurrent(item,kind)
+        if kind=="buyback" then
+            local actual=buybackItem(item.slot)
+            if actual and actual.signature==item.signature and actual.available then return actual end
+            return
+        end
         for _,raw in ipairs(dataList(kind)) do
             local d=raw.data or raw
             if d.slotIndex==item.slot then
@@ -1749,6 +2743,10 @@ local function createVendorGrid()
             selected=nil
         elseif kind=="buy" and not hit and STORE_WINDOW.OpenBuyMultiple then
             STORE_WINDOW:OpenBuyMultiple(actual.slot)
+        elseif kind=="buyback" and not hit then
+            selected=nil
+            BuybackItem(actual.slot)
+            refresh()
         end
     end
     local hoveredCell,shownTooltip,shownKey
@@ -1765,7 +2763,7 @@ local function createVendorGrid()
     local function showVendorTooltip(cell)
         local item=cell and cell.item
         clearVendorTooltip()
-        if not item or (mode~="sell" and mode~="buy") or folded or panel:IsHidden() then return end
+        if not item or (mode~="sell" and mode~="buy" and mode~="buyback") or folded or panel:IsHidden() then return end
         if ItemTooltip and InitializeTooltip and ClearTooltip then
             local ok,displayed=pcall(function()
                 -- Anchor outside the grid so it does not cover the items.
@@ -1778,6 +2776,9 @@ local function createVendorGrid()
                 -- The same tooltip APIs used by ESO's original inventory/store.
                 if mode=="sell" and ItemTooltip.SetBagItem and item.bag~=nil then
                     ItemTooltip:SetBagItem(item.bag,item.slot)
+                    return true
+                elseif mode=="buyback" and ItemTooltip.SetBuybackItem then
+                    ItemTooltip:SetBuybackItem(item.slot)
                     return true
                 elseif mode=="buy" and ItemTooltip.SetStoreItem then
                     ItemTooltip:SetStoreItem(item.slot)
@@ -1825,12 +2826,13 @@ local function createVendorGrid()
     body:SetMouseEnabled(true)
     body:SetHandler("OnMouseWheel",wheel)
     for i=1,perPage do
-        local tile=box(body,8+((i-1)%columns)*57,33+math.floor((i-1)/columns)*62,53,56,color.tile,color.line)
+        local tile=box(body,8+((i-1)%columns)*68,33+math.floor((i-1)/columns)*rowStep,64,84,color.tile,color.line)
         tile:SetMouseEnabled(false)
         local cell={box=tile}
-        cell.icon=control(CT_TEXTURE,tile,4,4,45,45);cell.icon:SetMouseEnabled(false)
-        cell.count=label(tile,3,33,45,20,"","ZoFontGameSmall",color.text,TEXT_ALIGN_RIGHT);cell.count:SetMouseEnabled(false)
-        cell.hit=control(CT_BUTTON,tile,0,0,53,56);cell.hit:SetMouseEnabled(true)
+        cell.icon=control(CT_TEXTURE,tile,4,4,56,56);cell.icon:SetMouseEnabled(false)
+        cell.count=label(tile,3,44,55,20,"","ZoFontGameSmall",color.text,TEXT_ALIGN_RIGHT);cell.count:SetMouseEnabled(false)
+        cell.price=label(tile,1,64,62,18,"","ZoFontGameSmall",color.gold,TEXT_ALIGN_CENTER);cell.price:SetMouseEnabled(false)
+        cell.hit=control(CT_BUTTON,tile,0,0,64,84);cell.hit:SetMouseEnabled(true)
         cell.hit.havocVendorCell=i
         cell.hit:SetHandler("OnMouseWheel",wheel)
         cell.hit:SetHandler("OnMouseUp",function(self,which,inside)
@@ -1865,15 +2867,16 @@ local function createVendorGrid()
         end
         showNativeList(kind and not folded and listFor(kind) or nil)
         showBackdrop(kind and kind~="repair" and not folded)
-        panel:SetHidden(not kind)
+        panel:SetHidden(not kind or kind=="repair")
         if not kind then stopVendorHover();return end
         local nativeRepair=kind=="repair"
         body:SetHidden(folded or nativeRepair)
-        section:SetDimensions(w,(folded or nativeRepair) and 43 or h)
+        section:SetDimensions(w,(folded or nativeRepair) and 75 or h)
         fold.text:SetText(folded and L("Havoc-Raster") or L("ESO-Liste"))
-        title:SetText(nativeRepair and L("REPARATUR") or kind=="sell" and L("DEINE TASCHE") or L("HÄNDLERWAREN"))
+        title:SetText(nativeRepair and L("REPARATUR") or kind=="sell" and L("DEINE TASCHE") or kind=="buyback" and L("RÜCKKAUF") or L("HÄNDLERWAREN"))
         sellTab:SetCenterColor(rgba(kind=="sell" and color.active or color.tile))
         buyTab:SetCenterColor(rgba(kind=="buy" and color.active or color.tile))
+        buybackTab:SetCenterColor(rgba(kind=="buyback" and color.active or color.tile))
         local canBuy=not IsStoreEmpty or not IsStoreEmpty()
         buyTab.text:SetColor(rgba(canBuy and color.text or color.dim))
         buyTab.hit:SetMouseEnabled(canBuy)
@@ -1887,7 +2890,7 @@ local function createVendorGrid()
         for _,raw in ipairs(dataList(kind)) do
             local d=raw.data or raw
             local item
-            if kind=="sell" then item=saleItem(d) else item=buyItem(d) end
+            if kind=="sell" then item=saleItem(d) elseif kind=="buyback" then item=buybackItem(d.slotIndex) else item=buyItem(d) end
             if item then visible[#visible+1]=item end
         end
         if kind=="sell" and sv and sv.sort==3 then
@@ -1901,6 +2904,11 @@ local function createVendorGrid()
             if item then
                 cell.icon:SetTexture(item.icon)
                 cell.count:SetText(item.count>1 and tostring(item.count) or "")
+                local total=kind=="sell" and item.price*item.count or item.price
+                local special=kind=="buy" and item.other
+                cell.price:SetText(special and "Details" or total and (goldIcon..grouped(total)) or "")
+                cell.price:SetHidden(not total and not special)
+                cell.price:SetColor(rgba(special and color.dim or kind=="buyback" and not item.available and color.dim or color.gold))
                 local r,g,b=drawQuality(item)
                 cell.box:SetEdgeColor(r,g,b,1)
             end
@@ -1916,12 +2924,14 @@ local function createVendorGrid()
             end
             selected=current
         end
-        help:SetText(kind=="sell" and L("Rechtsklick: verkaufen · Geschützte Gegenstände ausgeblendet") or L("Anklicken für Details · Kaufen öffnet die ESO-Bestätigung"))
-        pageLabel:SetText(#visible==0 and L("Keine Gegenstände") or (page*columns+1).."–"..math.min(#visible,page*columns+perPage)..L(" von ")..#visible..(maxPage>0 and L("  ·  Mausrad") or ""))
+        help:SetText(kind=="sell" and L("Gold pro Stapel · Rechtsklick verkauft · Geschützte ausgeblendet") or kind=="buyback" and L("Gold pro Stapel · Anklicken für Rückkauf") or L("Anklicken für Details · Kaufen öffnet die ESO-Bestätigung"))
+        pageLabel:SetText(#visible==0 and L(kind=="buyback" and "Keine verkauften Gegenstände zum Rückkauf" or "Keine Gegenstände") or (page*columns+1).."–"..math.min(#visible,page*columns+perPage)..L(" von ")..#visible..(maxPage>0 and L("  ·  Mausrad") or ""))
         prev:SetHidden(maxPage==0);nextPage:SetHidden(maxPage==0)
         itemLabel:SetText(selected and selected.name or "")
-        hint:SetText(selected and (selected.other and L("Preis in der ESO-Bestätigung") or (selected.price and (tostring(selected.price).." Gold") or "")) or "")
-        buy:SetHidden(kind~="buy" or not selected or not selected.available)
+        hint:SetText(selected and (selected.other and L("Preis in der ESO-Bestätigung") or (selected.price and (grouped(kind=="sell" and selected.price*selected.count or selected.price).." Gold") or "")) or "")
+        buy.text:SetText(kind=="buyback" and L("Zurückkaufen") or L("Kaufen ."))
+        if kind=="buyback" and selected and not selected.available then hint:SetText(tostring(selected.price).." Gold - "..L("Nicht genug Gold")) end
+        buy:SetHidden((kind~="buy" and kind~="buyback") or not selected or not selected.available)
     end
     store:RegisterCallback("StateChange",function(_,state)
         if state==SCENE_SHOWING or state==SCENE_SHOWN then
@@ -2037,7 +3047,7 @@ local function createBankTheme()
         slot:SetAnchorFill(tile);slot:SetMouseEnabled(false);slot:SetHidden(true)
         slot.tooltipAnchor=tile
         slot:SetHandler("OnMouseWheel",wheel)
-        local lock=control(CT_TEXTURE,tile,2,2,15,15)
+        local lockSize=math.min(28,square*.60); local lock=control(CT_TEXTURE,tile,(square-lockSize)/2,(square-lockSize)/2,lockSize,lockSize); lock:SetDrawLayer(DL_OVERLAY); lock:ClearAnchors(); lock:SetAnchor(CENTER,tile,CENTER,0,0)
         lock:SetTexture(ZO_KEYBOARD_LOCKED_ICON or "EsoUI/Art/Inventory/inventory_locked_icon.dds")
         lock:SetMouseEnabled(false);lock:SetHidden(true)
         local cell={tile=tile,back=back,button=slot,lock=lock};cells[i]=cell
@@ -2104,7 +3114,7 @@ local function createBankTheme()
         for i=1,rows*columns do
             local cell=cells[i] or makeBankCell(i)
             place(cell.tile,body,((i-1)%columns)*step,math.floor((i-1)/columns)*step,square,square)
-            cell.back:SetDimensions(square,square)
+            cell.back:SetDimensions(square,square); local lockSize=math.min(28,square*.60); cell.lock:SetDimensions(lockSize,lockSize)
             cell.tile:SetHidden(false)
         end
         for i=rows*columns+1,#cells do
@@ -2180,7 +3190,7 @@ local function createBankTheme()
             cell.key=key
         end
         cell.button:SetHidden(false);cell.button:SetMouseEnabled(true)
-        cell.lock:SetHidden(not marked)
+        cell.lock:SetHidden(not marked); cell.lock:SetColor(marked=="native" and .48 or .18,1,marked=="native" and .65 or .32,1)
         local r,g,b=drawQuality(entry);cell.back:SetEdgeColor(r,g,b,1)
     end
     refresh=function()
@@ -2230,8 +3240,14 @@ local function createBankTheme()
             end
         end,90)
     end
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then EM:RegisterForEvent(A.."BankRows",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,bankUpdated) end
-    if EVENT_INVENTORY_FULL_UPDATE then EM:RegisterForEvent(A.."BankRowsAll",EVENT_INVENTORY_FULL_UPDATE,bankUpdated) end
+    -- ESO inventory.lua: the bank uses BAG_BANK and BAG_SUBSCRIBER_BANK;
+    -- its deposit tab is backed by BAG_BACKPACK.
+    for _,bag in ipairs({BAG_BACKPACK,BAG_BANK,BAG_SUBSCRIBER_BANK}) do
+        local namespace=A.."BankRows"..bag
+        EM:RegisterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,bankUpdated)
+        EM:AddFilterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,bag)
+    end
+    EM:RegisterForEvent(A.."BankRowsAll",EVENT_INVENTORY_FULL_UPDATE,bankUpdated)
     SLASH_COMMANDS["/havocbankreset"]=function()
         sv.bankCategory=1;sv.bankQuality=-1;sv.bankSort=1;sv.bankSearch="";search=""
         edit:SetText("");captions();changed()
@@ -2251,7 +3267,17 @@ local function opened(_,name)
     language=chooseLanguage(sv.language)
     if SafeAddString and SI_BINDING_NAME_HAVOC_INVENTORY then SafeAddString(SI_BINDING_NAME_HAVOC_INVENTORY,L("Havoc-Inventar öffnen"),1) end
     if not order[sv.sort] then sv.sort=1 end
-    migrate();setupSales();setupHavocContextMenu();createHud();createWindow();createCollectionsTheme();createJournalTheme();createGroupTheme();createContactsTheme();createGuildsTheme();createMailTheme();createVendorGrid();createBankTheme()
+    migrate();setupSales();setupHavocContextMenu();createHud();createWindow();createVendorGrid();createBankTheme()
+    -- The standalone journal owns these scenes when installed. Retain the old theme as fallback.
+    EM:RegisterForEvent(A.."JournalFallback",EVENT_PLAYER_ACTIVATED,function()
+        EM:UnregisterForEvent(A.."JournalFallback",EVENT_PLAYER_ACTIVATED)
+        if not HavocTagebuchActive then createJournalTheme() end
+        if not HavocSammlungenActive then createCollectionsTheme() end
+        if not HavocGruppenActive then createGroupTheme() end
+        if not HavocFreundeActive then createContactsTheme() end
+        if not HavocGildenActive then createGuildsTheme() end
+        if not HavocNachrichtenActive then createMailTheme() end
+    end)
 
     -- Do not hook ToggleCategory: protected ESO screens such as Tamriel Tomes
     -- must be opened through the original keyboard menu without an addon call wrapper.
@@ -2265,6 +3291,18 @@ local function opened(_,name)
     setPreferredInventory()
     SLASH_COMMANDS["/havoclang"]=function(arg) changeLanguage(low(arg or ""):match("^%s*(.-)%s*$")) end
     SLASH_COMMANDS["/havocinv"]=toggle
+    SLASH_COMMANDS["/havoctasche"]=function(arg)
+        local n=tonumber(arg)
+        if not n or not win or not win.resizeBag then say("/havoctasche 100 (75-135%)");return end
+        local actual=win.resizeBag(n/100,true)
+        say(L("Taschengröße: ")..math.floor(actual*100+.5).."%")
+    end
+    SLASH_COMMANDS["/havocgeld"]=function(arg)
+        local n=tonumber(arg)
+        if not n or not win or not win.resizeWallet then say("/havocgeld 100 (75-200%)");return end
+        local actual=win.resizeWallet(n/100,true)
+        say(L("Währungsgröße: ")..math.floor(actual*100+.5).."%")
+    end
     SLASH_COMMANDS["/havocfensterreset"]=function() if win and win.resetPanelPositions then win.resetPanelPositions();say(L("Fensterpositionen zurueckgesetzt.")) end end
     SLASH_COMMANDS["/havocstandard"]=function() SCENE_MANAGER:Show("inventory") end
     SLASH_COMMANDS["/havocitaste"]=function() sv.openWithI=not sv.openWithI;setPreferredInventory();say(sv.openWithI and L("Inventartaste: HavocInventar") or L("Inventartaste: ESO-Standard")) end
@@ -2274,10 +3312,23 @@ local function opened(_,name)
         else sv.hidden=not sv.hidden end
         updateHud()
     end
-    for _,ev in ipairs({EVENT_INVENTORY_SINGLE_SLOT_UPDATE,EVENT_INVENTORY_FULL_UPDATE}) do
-        EM:RegisterForEvent(A,ev,refreshIfOpen)
+    for _,bag in ipairs({BAG_BACKPACK,BAG_WORN}) do
+        local namespace=A.."InventoryRows"..bag
+        EM:RegisterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,refreshIfOpen)
+        EM:AddFilterForEvent(namespace,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,bag)
     end
-    if EVENT_CURRENCY_UPDATE then EM:RegisterForEvent(A,EVENT_CURRENCY_UPDATE,function() moneyTick(true) end) end
+    EM:RegisterForEvent(A.."CraftBagRows",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,refreshCraftBagIfOpen)
+    EM:AddFilterForEvent(A.."CraftBagRows",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_VIRTUAL)
+    EM:RegisterForEvent(A.."InventoryAll",EVENT_INVENTORY_FULL_UPDATE,function()
+        refreshIfOpen()
+        refreshCraftBagIfOpen()
+    end)
+    EM:RegisterForEvent(A.."BagUpgrade",EVENT_INVENTORY_BOUGHT_BAG_SPACE,refreshIfOpen)
+    EM:RegisterForEvent(A.."MountUpgrade",EVENT_RIDING_SKILL_IMPROVEMENT,refreshIfOpen)
+    EM:RegisterForUpdate(A.."BagCapacity",1000,function()
+        if SCENE_MANAGER:IsShowing(SCENE) and GetBagSize(BAG_BACKPACK)~=bagCapacity then rebuild() end
+    end)
+    EM:RegisterForEvent(A,EVENT_CURRENCY_UPDATE,function() moneyTick(true) end)
     EM:RegisterForUpdate(A.."HUD",350,updateHud)
     updateHud()
 end

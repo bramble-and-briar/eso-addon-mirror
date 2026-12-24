@@ -1,7 +1,7 @@
 ## Title: Aeternal Group Tools
-## Description: |cff5900Description|r                          Aeternal Multi-PvP-Group Tools
+## Description: |cff5900Description|r                          PvP Group HUD, 3D indicators, ultimate trackers, camp preview, outing stats. Utilities tracking and build inspector for Aeternal Leads
 ## Author: |cff5900To|cb16754ud|c6374a8id|c1581fcef|r
-## Version: 2.0.6
+## Version: 2.1.2
 ## APIVersion: 101051
 ## SavedVariables: AeternalGroupToolsSV
 ## DependsOn: LibAddonMenu-2.0 LibGroupBroadcast LibGroupCombatStats LibGroupResources
@@ -9,3 +9,4 @@
 
 AeternalGroupTools.lua
 AeternalGroupTools_Session.lua
+AeternalGroupTools_Inspect.lua

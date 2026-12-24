@@ -1,0 +1,9 @@
+## Title: Laundro-Mats
+## Description: Cooks your stolen provisioning ingredients into food and drink, then marks the results as junk so you can vendor them. Tracks the vendor value.
+## Author: Traveler Knight
+## Version: 0.1.2
+## SavedVariables: LaundroMats_SavedVars
+## APIVersion: 101051
+
+LaundroMatsPlanner.lua
+LaundroMats.lua

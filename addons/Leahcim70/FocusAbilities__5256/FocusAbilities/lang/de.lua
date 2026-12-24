@@ -49,7 +49,7 @@ local strings =
     showPotion = "Trank anzeigen",
     showPotionTip = "Zeigt den aktuellen Schnellzugriff ganz links im Bogen. Das Symbol füllt sich während der Abklingzeit, ein grüner Rahmen heißt: im Kampf wieder nutzbar.",
     hideOutOfCombat = "Nur im Kampf oder mit Ziel anzeigen",
-    hideOutOfCombatTip = "Die Anzeige erscheint im Kampf und sobald du ein angreifbares Ziel anvisierst. Zwei Sekunden danach verschwindet sie wieder.",
+    hideOutOfCombatTip = "Die Anzeige erscheint im Kampf und sobald du ein angreifbares Ziel anvisierst. Zwei Sekunden danach verschwindet sie wieder. Solange sie ausgeblendet ist, zeigt eine kleine Ziffer die aktive Leiste (1 oder 2).",
     hideActionBar = "Aktionsleiste des Spiels ausblenden",
     hideActionBarTip = "Blendet die normale Aktionsleiste am unteren Bildschirmrand aus, samt Schnellzugriff und Ultimativer. Die Tasten funktionieren weiter.",
 
@@ -88,6 +88,7 @@ local strings =
         "|cffffffBei wenig Gegnerleben anbieten|r – für Hinrichtungs-Fertigkeiten, Schwelle siehe oben.\n" ..
         "|cffffffSituativ|r – immer voll sichtbar, aber ohne farbigen Rahmen und ohne Erinnerung. Für Heilungen und Ähnliches, die du nach Bedarf einsetzt.\n" ..
         "|cffffffAus|r – behält ihren Platz, ist aber fast unsichtbar. Für Spam-Fertigkeiten.\n" ..
+        "Fertigkeiten zum Erneuern, Prebuffs und \"Muss immer aktiv sein\" sind voll in ihren Farben zu sehen, solange sie nicht laufen und du kämpfst oder einen Gegner anvisierst. Vor dem Kampf ist außerdem die Fertigkeit rot markiert, mit der die Rotation beginnt.\n" ..
         "Die Auswahl gilt für die Fertigkeit selbst, egal auf welchem Slot sie liegt. Die Liste zeigt die aktuell ausgerüsteten Fertigkeiten.",
     modeBefore = "Vor Ablauf erneuern",
     modeAfter = "Nach Ablauf erneuern",

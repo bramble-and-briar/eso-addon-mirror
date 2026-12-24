@@ -49,7 +49,7 @@ FocusAbilities.L =
     showPotion = "Show potion",
     showPotionTip = "Shows the current quickslot item at the far left of the arc. The icon fills during the cooldown; a green frame means it is usable again in combat.",
     hideOutOfCombat = "Show only in combat or with a target",
-    hideOutOfCombatTip = "The display appears in combat and as soon as you aim at an attackable target. It disappears two seconds afterwards.",
+    hideOutOfCombatTip = "The display appears in combat and as soon as you aim at an attackable target. It disappears two seconds afterwards. While it is hidden, a small digit shows the active bar (1 or 2).",
     hideActionBar = "Hide the game's action bar",
     hideActionBarTip = "Hides the regular action bar at the bottom of the screen, including quickslot and ultimate. The keys keep working.",
 
@@ -88,6 +88,7 @@ FocusAbilities.L =
         "|cffffffOffer at low enemy health|r – for execute skills, threshold see above.\n" ..
         "|cffffffSituational|r – always fully visible, but without a coloured frame and without reminders. For heals and the like that you use as needed.\n" ..
         "|cffffffOff|r – keeps its place but is almost invisible. For spammable skills.\n" ..
+        "Skills to renew, prebuffs and \"must always be active\" are shown in full colour while they are not running and you are fighting or aiming at an enemy. Before combat, the skill that starts the rotation is also marked in red.\n" ..
         "The choice applies to the skill itself, no matter which slot it is on. The list shows the currently slotted skills.",
     modeBefore = "Renew before expiry",
     modeAfter = "Renew after expiry",

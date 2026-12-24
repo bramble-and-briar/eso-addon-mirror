@@ -4,6 +4,21 @@
             <Action name="LIBFURY_STEALTH">
                 <Down>LibFury:ToggleStealth()</Down>
             </Action>
+            <Action name="LIBFURY_GEAR_1">
+                <Down>LibFury.Gear.KeyPressed(1)</Down>
+            </Action>
+            <Action name="LIBFURY_GEAR_2">
+                <Down>LibFury.Gear.KeyPressed(2)</Down>
+            </Action>
+            <Action name="LIBFURY_GEAR_3">
+                <Down>LibFury.Gear.KeyPressed(3)</Down>
+            </Action>
+            <Action name="LIBFURY_GEAR_4">
+                <Down>LibFury.Gear.KeyPressed(4)</Down>
+            </Action>
+            <Action name="LIBFURY_GEAR_5">
+                <Down>LibFury.Gear.KeyPressed(5)</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

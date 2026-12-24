@@ -130,6 +130,15 @@ local function GoldPerVoucherText(group)
   return value and Number(value) or "—"
 end
 
+-- The same in its voucher colour when the player turned that on for the window (not when only "at least").
+local function VoucherColorText(group)
+  local value = GoldPerVoucher(group)
+  if not value or group.costPartial or not MasterWritsCompanion.VoucherColor.InWindow() then
+    return GoldPerVoucherText(group)
+  end
+  return MasterWritsCompanion.VoucherColor.Paint(Number(value), value)
+end
+
 -- Vouchers for one writ of the group ("40-47" when its writs differ), shown even for unqueued writs.
 local function VoucherText(group)
   if not group.voucherMax then return "—" end
@@ -387,7 +396,7 @@ SetupRowContent = function(row, data)
     SetSteps(row, group.queued > 0, group.queued < group.inventoryCount)
     SetReady(row, QueuedReady(group), group.queued)
     row:GetNamedChild("Vouchers"):SetText(VoucherText(group))
-    row:GetNamedChild("GoldPerVoucher"):SetText(GoldPerVoucherText(group))
+    row:GetNamedChild("GoldPerVoucher"):SetText(VoucherColorText(group))
     return
   end
   -- Past the bag: nothing to queue or skip any more.
@@ -475,17 +484,27 @@ function MasterWritsCompanion.UI.OnRowEnter(row)
     }
     ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. lines[row.part], "ZoFontGame", ZO_ColorDef:New(TINT_HEX[RowTint(row.group, row.part)]):UnpackRGB())
   else
+    -- A queued one of them, so its tooltip says "skip" only when all are skipped.
     local writ
     for _, candidate in ipairs(row.group.writs) do
       if not candidate.state then
-        writ = candidate
-        break
+        writ = writ or candidate
+        if not MasterWritsCompanion.Session.IsExcluded(candidate.uid) then
+          writ = candidate
+          break
+        end
       end
     end
     ItemTooltip:SetBagItem(writ.bag, writ.slot)
+    if row.group.queued > 0 and row.group.queued < row.group.inventoryCount then
+      ItemTooltip:AddLine(L.TOOLTIP_PREFIX .. string.format(L.MARK_QUEUED, row.group.queued, row.group.inventoryCount),
+        "ZoFontGameBold", ZO_ColorDef:New(C.ORANGE):UnpackRGB())
+    end
     local kind, why = MasterWritsCompanion.WritTooltip.Mark(row.group, true)
     -- The writ's own tooltip says that already.
-    if kind and not (why == L.PROBLEM_RECIPE_UNKNOWN and MasterWritsCompanion.WritTooltip.IsOn()) then
+    local said = MasterWritsCompanion.WritTooltip.IsOn()
+      and (why == L.PROBLEM_RECIPE_UNKNOWN or why == MasterWritsCompanion.Plan.WritProblem(writ))
+    if kind and not said then
       ItemTooltip:AddLine((kind == "problem" and row.group.problem and L.TOOLTIP_PREFIX or "") .. why, "ZoFontGame",
         ZO_ColorDef:New(MARK[kind].text):UnpackRGB())
     end

@@ -247,12 +247,25 @@ local function Report()
         return
     end
     local parts = {}
-    for _, link in ipairs(order) do parts[#parts + 1] = link .. " x" .. refined[link] end
+    for _, link in ipairs(order) do
+        if refined[link] > 0 then parts[#parts + 1] = link .. " x" .. refined[link] end   -- 2026.12.23.06: not a refused batch
+    end
     Ran(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_LIST), table.concat(parts, ", ")))
 end
 
 -- One batch: as much as the game takes in one go. Returns true when a batch was sent,
 -- "busy" while crafting is still going (2026.12.13.15: was false, which ended the run).
+local sentBatch   -- 2026.12.23.06: { [link] = amount } of the batch the game has not answered yet
+
+-- 2026.12.23.06 (full review A6): a batch the game refused comes off the report again.
+local function UncountBatch()
+    if not sentBatch then return end
+    for link, amount in pairs(sentBatch) do
+        if refined and refined[link] then refined[link] = refined[link] - amount end
+    end
+    sentBatch = nil
+end
+
 local function NextBatch()
     if not craft then return false end
     if CraftBusy() then return "busy" end
@@ -274,6 +287,7 @@ local function NextBatch()
     local turnsLeft, slotsLeft = MAX_ITERATIONS_PER_DECONSTRUCTION, MAX_ITEM_SLOTS_PER_DECONSTRUCTION
     PrepareDeconstructMessage()
     local any = false
+    local sent = {}
     for _, item in ipairs(list) do
         if turnsLeft <= 0 or slotsLeft <= 0 then break end
         local amount = zo_min(item.amount, turnsLeft * perTurn)
@@ -287,12 +301,18 @@ local function NextBatch()
                 order[#order + 1] = link
             end
             refined[link] = refined[link] + amount
+            sent[link] = (sent[link] or 0) + amount
         else
             break
         end
     end
     if any then
-        SendDeconstructMessage()
+        sentBatch = sent
+        -- 2026.12.23.06: the game says at once when it does not take the batch
+        if not SendDeconstructMessage() then
+            UncountBatch()
+            return false
+        end
         batches = batches + 1
     end
     return any
@@ -300,6 +320,8 @@ end
 
 local function Finish()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_CRAFT_COMPLETED)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_CRAFT_FAILED)
+    sentBatch = nil
     Report()
     refined, order = nil, nil
     -- 2026.12.13.05: auto deconstruct waits for auto refine to finish
@@ -350,8 +372,18 @@ Schedule = function(ms)
 end
 
 local function OnCraftCompleted()
+    sentBatch = nil
     -- a moment for the bags to update before the next batch is collected
     Schedule(300)
+end
+
+-- 2026.12.23.06 (full review A6): the game refused our batch after it was sent. No "craft
+-- completed" follows, so the run used to hang (and auto deconstruct never started after it).
+local function OnCraftFailed()
+    if not refined or not sentBatch then return end   -- not our batch
+    UncountBatch()
+    tick = tick + 1   -- a step already scheduled does nothing
+    Finish()
 end
 
 local function OnStationOpened(_, craftType, _, craftMode)
@@ -380,6 +412,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
         refined, order = {}, {}
         batches, stopped = 0, false
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CRAFT_COMPLETED, OnCraftCompleted)
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CRAFT_FAILED, OnCraftFailed)
         busySince = nil
         -- after the station's own screens are up
         Schedule(500)

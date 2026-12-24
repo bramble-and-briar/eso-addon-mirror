@@ -25,13 +25,16 @@ end
 -- LibHistoire has saved (that can take a few minutes the first time).
 function BlacklistBy:OnPlayerActivated()
     local log = GT.EventLog
-    for _, e in ipairs(log and log.entries or {}) do
-        if e.t == "bl_add" then
-            self:Note(e.g, e.target, e.who, e.ts)
-        elseif e.t == "bl_remove" then
-            self:Note(e.g, e.target, e.who, e.ts, true)
+    -- 2026.12.22.13: once the History log has been read (it is read in pieces after the load).
+    log:WhenReady(function()
+        for _, e in ipairs(log.entries) do
+            if e.t == "bl_add" then
+                self:Note(e.g, e.target, e.who, e.ts)
+            elseif e.t == "bl_remove" then
+                self:Note(e.g, e.target, e.who, e.ts, true)
+            end
         end
-    end
+    end)
 end
 
 function BlacklistBy:GetHistoryCategories()

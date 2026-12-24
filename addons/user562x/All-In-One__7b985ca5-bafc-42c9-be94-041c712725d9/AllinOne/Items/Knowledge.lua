@@ -10,6 +10,7 @@ CK.featureName = "Character Knowledge"
 local KNOWN_HEX   = "33DD33"
 local UNKNOWN_HEX = "FF4444"
 local UNCHECKED_HEX = "888888"
+local UNCHECKED_LABEL = "Not checked yet, log in on: "
 local HEADERS = {
     grimoire = "Grimoire Known",
     script   = "Script Known",
@@ -22,6 +23,8 @@ local UNKNOWN_ICON = "EsoUI/Art/HUD/Gamepad/gp_radialIcon_cancel_down.dds"
 local MOTIF_BOOK_ID = 2166
 local MOTIF_ITEM_LINK = "|H1:item:16424:4:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h"
 local RECORD_DELAY = 1500
+local RETRY_DELAY = 3000
+local MAX_RETRIES = 10
 local RECORD_NAME = "AllinOne_KnowledgeRecord"
 
 local DEFAULTS = {
@@ -42,6 +45,7 @@ CK.typeChoices = {
 
 local hookedTips = {}
 local recordPending = false
+local retries = 0
 
 --------------------------------------------------
 -- Helpers
@@ -188,17 +192,24 @@ end
 
 local function RecordMotifs(record)
     local categoryIndex = MotifCategory()
-    if not categoryIndex then return end
-    local motifs = {}
+    if not categoryIndex then return false end
     local _, numCollections = GetLoreCategoryInfo(categoryIndex)
+    if not numCollections or numCollections == 0 then return false end
+    local motifs = type(record.motifs) == "table" and record.motifs or {}
+    local complete = true
     for collectionIndex = 1, numCollections do
         local _, _, _, totalBooks = GetLoreCollectionInfo(categoryIndex, collectionIndex)
-        motifs[collectionIndex] = Bits(totalBooks or 0, function(bookIndex)
-            local _, _, known = GetLoreBookInfo(categoryIndex, collectionIndex, bookIndex)
-            return known == true
-        end)
+        if totalBooks and totalBooks > 0 then
+            motifs[collectionIndex] = Bits(totalBooks, function(bookIndex)
+                local _, _, known = GetLoreBookInfo(categoryIndex, collectionIndex, bookIndex)
+                return known == true
+            end)
+        else
+            complete = false
+        end
     end
     record.motifs = motifs
+    return complete
 end
 
 function CK:Record()
@@ -209,8 +220,24 @@ function CK:Record()
     record.name = zo_strformat("<<1>>", GetUnitName("player"))
     pcall(RecordRecipes, record)
     pcall(RecordScribing, record)
-    pcall(RecordMotifs, record)
+    local ok, complete = pcall(RecordMotifs, record)
     characters[id] = record
+    return ok and complete == true
+end
+
+local function RecordMotifsAgain()
+    local record = Data().characters[CurrentId()]
+    if not record then return true end
+    local ok, complete = pcall(RecordMotifs, record)
+    return ok and complete == true
+end
+
+local function Retry()
+    if retries >= MAX_RETRIES then return end
+    retries = retries + 1
+    zo_callLater(function()
+        if not RecordMotifsAgain() then Retry() end
+    end, RETRY_DELAY)
 end
 
 local function QueueRecord()
@@ -218,7 +245,7 @@ local function QueueRecord()
     recordPending = true
     zo_callLater(function()
         recordPending = false
-        CK:Record()
+        if not CK:Record() and retries == 0 then Retry() end
     end, RECORD_DELAY)
 end
 
@@ -230,6 +257,7 @@ function CK:RegisterRecording()
         EVENT_MULTIPLE_RECIPES_LEARNED,
         EVENT_STYLE_LEARNED,
         EVENT_LORE_BOOK_LEARNED,
+        EVENT_LORE_LIBRARY_INITIALIZED,
         EVENT_CRAFTED_ABILITY_LOCK_STATE_CHANGED,
         EVENT_CRAFTED_ABILITY_SCRIPT_LOCK_STATE_CHANGED,
     }
@@ -318,7 +346,7 @@ local function KnowledgeLine(itemLink)
         lines[#lines + 1] = zo_iconFormat(UNKNOWN_ICON, "100%", "100%") .. " " .. Colorize(UNKNOWN_HEX, table.concat(unknown, ", "))
     end
     if #unchecked > 0 then
-        lines[#lines + 1] = Colorize(UNCHECKED_HEX, table.concat(unchecked, ", "))
+        lines[#lines + 1] = Colorize("FFFFFF", UNCHECKED_LABEL) .. Colorize(UNCHECKED_HEX, table.concat(unchecked, ", "))
     end
     if #lines == 0 then return nil end
     return lines, header
@@ -523,9 +551,7 @@ function CK:OnPlayerActivated()
     if not self.recordedThisSession then
         self.recordedThisSession = true
         PruneDeleted()
-        zo_callLater(function()
-            CK:Record()
-        end, RECORD_DELAY)
+        QueueRecord()
     end
 end
 

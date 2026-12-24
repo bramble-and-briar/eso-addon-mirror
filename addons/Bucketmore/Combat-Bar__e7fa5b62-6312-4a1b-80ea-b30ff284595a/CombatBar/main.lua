@@ -4,7 +4,7 @@ local CombatBar = CombatBar
 -----------------------------[    Constants   ]--------------------------------
 -------------------------------------------------------------------------------
 local NAME = "CombatBar"
-local VERSION = "3.5.0"
+local VERSION = "3.7.1"
 local slashCommand = "/combatbar"
 local EM = GetEventManager()
 local WM = GetWindowManager()
@@ -2866,6 +2866,7 @@ function CombatBar.UpdateOverlay(index, updateTime, activeHotbarCategory, inacti
 end
 
 function CombatBar.ShouldShowTargetCount(effect, activeCount)
+    do return end -- 3.6.1で廃止
     if not (SV.showTargetCount and activeCount and activeCount ~= 0) then return nil end
 
     if activeCount > 1
@@ -3993,6 +3994,7 @@ local function ResolveWidgetDuration(effect, currentTime, allowExternal, externa
 end
 
 function CombatBar.UpdateSingleEffectWidget(abilityId, widget, control, updateTime)
+    do return end -- 3.6.1で廃止
     local widgetVars = GetAbilityConfigSavedVars()
     local showForMove = widgetVars.effectWidgetsLocked == false or CombatBar.effectWidgetPreview == true
     local activeAlpha = zo_clamp(tonumber(widget.activeAlpha) or widgetVars.effectWidgetActiveAlphaDefault or defaultSettings.effectWidgetActiveAlphaDefault, 0, 1)
@@ -4092,6 +4094,7 @@ function CombatBar.IsEffectWidgetExternalAllowed(abilityId)
 end
 
 function CombatBar.AddEffectWidget(abilityId, allowExternal, scaleOffset, activeAlpha, inactiveAlpha, externalOnly)
+    do return end -- 3.6.1で廃止
     if not abilityId then
         return false
     end
@@ -4153,6 +4156,7 @@ function CombatBar.RemoveEffectWidget(abilityId)
 end
 
 function CombatBar.RefreshEffectWidgets()
+    do return end -- 3.6.1で廃止
     local widgets = GetAbilityConfigSavedVars().effectWidgets
     hasEnabledEffectWidgets = false
 
@@ -4220,6 +4224,7 @@ function CombatBar.SetEffectWidgetPreview(active)
 end
 
 function CombatBar.UpdateEffectWidgets(updateTime)
+    do return end -- 3.6.1で廃止
     for abilityId, widget in pairs(GetAbilityConfigSavedVars().effectWidgets) do
         if widget and widget.enabled ~= false then
             local control = CombatBar.effectWidgetControls[abilityId]

@@ -33,7 +33,10 @@
 --     beside  = function(row, place) return link, stack end, -- or: return nil, title, text (below)
 --     get     = function(row, name) return value end,        -- what Nav's "row.<name>" reads from a row
 --     status  = function(place) return line1, line2 end,     -- a view with no filters: two lines of words
---   })                                                       -- in the filter row's band (below)
+--                                                            -- in the filter row's band (below)
+--     left    = function() ... end,           -- its places were left a minute ago (ui/Left): nothing asks about its
+--                                             -- rows, so what was held for them alone is let go (ItemReadings: Let)
+--   })
 --
 -- A ROW is whatever value the feature chooses to stand for one line: an item's number, a listing's place, a
 -- small text. The table keeps rows in one flat list and never looks inside one; it words a row only while the
@@ -55,11 +58,14 @@
 --   rows:Remove(row)           a row that no longer belongs
 --   rows:Changed(row)          a row's figures moved: it is worded again if it is in sight
 --   rows:Land(row)             where the cursor should land (the cheapest listing, the held item)
+--   rows:Same(fn)              told before Final where the place is asked again and its rows are numbered anew: fn(row) is
+--                              what a row on show is numbered now (nil: none), so the cursor stays on it
 --   rows:Final()               the order is final: the marks on the rows go, and an empty table says so
 --   rows:Counted(id, text)     a count beside the filter of that id (below)
 --   rows:Live()                false once the next ask or the screen's hiding has dropped this reading
 -- Until rows:Final() every row is marked as not final. read may return a function: the shell calls it when the
--- next ask comes or the screen hides, so the reading's job is cancelled. Calls on rows after that do nothing.
+-- next ask comes (with true where the place is asked again, its rows on show standing: ask.kept) or the screen hides, so
+-- the reading's job is cancelled. Calls on rows after that do nothing.
 --
 -- A FILTER's about is one to three plain sentences for a player who has never used the add-on, saying what the
 -- filter shows or hides and how to read its count; the tooltip beside the table shows them, under the filter's
@@ -295,7 +301,7 @@ function Views.Declare(view)
   if view.status ~= nil and (type(view.status) ~= "function" or view.filters and view.filters[1]) then
     Fault(view, "has a status that is no function, or status and filters: they share the band above the table")
   end
-  for _, mark in ipairs({ "frame", "heading", "group", "span", "words" }) do
+  for _, mark in ipairs({ "frame", "heading", "group", "span", "words", "left" }) do
     if view[mark] ~= nil and type(view[mark]) ~= "function" then
       Fault(view, "has a " .. mark .. " that is no function")
     end

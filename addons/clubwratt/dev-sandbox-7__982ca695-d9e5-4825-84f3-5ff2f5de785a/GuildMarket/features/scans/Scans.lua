@@ -35,7 +35,7 @@
 -- The Scans open on their first row however he comes to them, as every place does (ui/Shell.lua); Back from a
 -- guild's pages returns to the row pressed. While the Scans, the Districts or the Stalls are on show, a scan's beginning, each of its pages, its end, a trader opened, a
 -- guild's history read, its days read come whole (HistoryHeld.WHOLE: the timer after its name becomes the star),
--- his guilds' sums made whole anew (GuildSales.MADE) and a move of TSC's prices (Standing.MOVED) ask the reading and
+-- his guilds' sums made whole anew (GuildSales.MADE), a merge of the sales ended (Sales.MERGED: its sums are due) and a move of TSC's prices (Standing.MOVED) ask the reading and
 -- the status lines again, so the trader
 -- being scanned stays first, its cells follow the scan, and his guilds' sales a day show as soon as they are read.
 -- Asked again, the reading copies his guilds' kept sums (GuildSales) and walks no item. Once the add-on has
@@ -49,6 +49,7 @@ local GM = GuildMarket
 local Signal = GM.Signal
 local Loop = GM.Loop
 local GuildSales = GM.GuildSales
+local Sales = GM.Sales
 local Views = GM.Views
 local Actions = GM.Actions
 local Shell = GM.Shell
@@ -230,6 +231,7 @@ Signal.On("scan ended", Again)
 Signal.On(History.READ, Again)
 Signal.On(HistoryHeld.WHOLE, Again)
 Signal.On(GuildSales.MADE, Again)
+Signal.On(Sales.MERGED, Again)
 Signal.On(Standing.MOVED, Again)
 Signal.On(Housekeeping.FORGOT, Again)
 Signal.On(Here.MOVED, Again)

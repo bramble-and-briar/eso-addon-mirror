@@ -746,7 +746,7 @@ function TraderTable.Make(now)
   count = Traders.Count()
   local any, guilds = false, 0
   for guildId in pairs(named) do
-    if not Traders.Number(guildId) and Sales.Ranges(guildId, ranges) == 0 then
+    if not Traders.Number(guildId) then         -- (one with a trader is counted with it, below)
       guilds = guilds + 1
     end
   end

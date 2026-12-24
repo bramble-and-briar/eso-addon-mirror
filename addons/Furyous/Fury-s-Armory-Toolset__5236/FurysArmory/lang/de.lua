@@ -1272,5 +1272,7 @@ SI_FURYSARMORY_ALSO_ON = "Andere Charaktere mit den Klassenlinien dieses Builds:
 SI_FURYSARMORY_READY_ROLE = "Build <<1>> ist als <<2>> gespeichert, deine Gruppenrolle ist <<3>>",
 SI_FURYSARMORY_STYLE_IN_QOL = "Arsenal-Stil gehört zu Fury's Quality of Life: Gib /fqol <<1>> ein.",
 SI_FURYSARMORY_STYLE_GONE = "Arsenal-Stil (aktuelle Zusammenstellung, das Schloss, die Sortierung und der Namensvorschlag im Arsenal-Bildschirm des Spiels) ist zurück zu Fury's Quality of Life gezogen, wo es angefangen hat. Fury's Armory Toolset hat es nicht mehr.\n\nUm es weiter zu nutzen, hol dir Fury's Quality of Life: Suche in Minion nach Fury's Quality of Life. Deine Einstellungen kommen von selbst mit, sobald beide Addons zum ersten Mal an sind.",
+SI_FURYSARMORY_TM_LOCKED_NOT_PICKED = "gesperrt, daher wird keine Eigenschaftsänderung vorgewählt",
+SI_FURYSARMORY_TM_USED_NOT_PICKED = "ein anderer Build nutzt dieses Teil so, wie es ist, daher wird keine Eigenschaftsänderung vorgewählt",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

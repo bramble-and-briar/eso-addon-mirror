@@ -95,9 +95,12 @@ end
 
 -- Notices -------------------------------------------------------------------
 
--- Large center-screen notice plus the usual corner alert.
+-- Large center-screen notice plus a note in the shared alert stack.
 function AutoLog:Notice(title, subtitle, sound)
-    ZO_Alert(UI_ALERT_CATEGORY_ALERT, sound, title)
+    local onScreen = U.OnScreen("auto")
+    -- the big notice below plays the sound itself
+    if onScreen and sound and not self.sv.bigNotice then PlaySound(sound) end
+    if onScreen then GT.Theme.Note(title, "info") end
     if not self.sv.bigNotice then return end
     local params = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, sound)
     params:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_DISPLAY_ANNOUNCEMENT)
@@ -129,7 +132,20 @@ function AutoLog:ShowAlert(entry)
     FurysGuildToolset_AutoAlertBody:SetText(table.concat(lines, "\n"))
     FurysGuildToolset_AutoAlert:SetHeight(20 + FurysGuildToolset_AutoAlertTitle:GetTextHeight() + 14 + FurysGuildToolset_AutoAlertBody:GetTextHeight() + 18 + 30 + 20)
     PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
-    U.ShowOnTop(FurysGuildToolset_AutoAlert)
+    -- 2026.12.23.05 (full review C9): the window does not open (and take the mouse) in the middle
+    -- of a fight. The sound plays now; the window opens when the fight is over.
+    if not IsUnitInCombat("player") then
+        U.ShowOnTop(FurysGuildToolset_AutoAlert)
+        return
+    end
+    if self.alertWaits then return end
+    self.alertWaits = true
+    EVENT_MANAGER:RegisterForEvent("FurysGuildToolset_AutoAlertWait", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+        if inCombat then return end
+        EVENT_MANAGER:UnregisterForEvent("FurysGuildToolset_AutoAlertWait", EVENT_PLAYER_COMBAT_STATE)
+        self.alertWaits = false
+        U.ShowOnTop(FurysGuildToolset_AutoAlert)
+    end)
 end
 
 function AutoLog:HideAlert()
@@ -170,7 +186,7 @@ function AutoLog:RecordDemotion(info)
     U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO), entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
     U.Inbox(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK), entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
     U.Tell("auto", "imp", GetString(SI_FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK),
-        entry.amount, U.FormatDate(entry.firstTs), U.FormatDate(entry.lastTs), entry.rule)
+        entry.amount, U.ShownDate(entry.firstTs), U.ShownDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
         U.Tell("auto", "imp", "    %s  %s", Time(list[i].ts), list[i].text)
     end
@@ -306,11 +322,11 @@ local function PlainRank(e)
 end
 
 function AutoLog:GetTooltip(e)
-    local lines = { U.FormatDate(e.ts) }
+    local lines = { U.ShownDate(e.ts) }
     if e.kind == "demote" then
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSGUILDTOOLSET_IN_TO), e.who, e.guild, e.fromRank or "?", e.toRank)
         lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_RULE_TEXT), e.rule)
-        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.FormatDate(e.firstTs), U.FormatDate(e.lastTs))
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.ShownDate(e.firstTs), U.ShownDate(e.lastTs))
         for i = 1, math.min(25, #e.withdrawals) do
             local w = e.withdrawals[i]
             lines[#lines + 1] = string.format("  %s  %s", os.date("%m-%d %H:%M", w.ts), w.text)

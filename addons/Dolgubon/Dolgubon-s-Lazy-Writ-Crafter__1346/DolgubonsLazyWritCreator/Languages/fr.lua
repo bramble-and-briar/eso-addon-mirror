@@ -9,7 +9,7 @@
 -- Load Order Requirements: None
 -- 
 -----------------------------------------------------------------------------------
-
+local USE_LOWERCASE_NUMBER_SUFFIXES = false
 function WritCreater.langWritNames() --Exacts!!!  I know for german alchemy writ is Alchemistenschrieb - so ["G"] = schrieb, and ["A"]=Alchemisten
 	local names = {
 	["G"] = "Commande",

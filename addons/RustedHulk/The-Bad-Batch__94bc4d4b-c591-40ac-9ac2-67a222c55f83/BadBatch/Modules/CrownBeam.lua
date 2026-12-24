@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "1.6.4"
+CB.version     = "1.7.2"
 
 local SV_VERSION = 1
 
@@ -278,14 +278,15 @@ local function MapKey()
     return "map"
 end
 
+-- A whole map is somewhere between 200 m and 2000 km across; anything
+-- else is a bad sample (map pin not caught up yet).
+local function Plausible(v) return math.abs(v) > 20000 and math.abs(v) < 200000000 end
+
 -- Learns map-to-world scale (cm per map unit, per axis) from two points
 -- whose world and map positions are both known.
 function CB:LearnScale(dwx, dwz, dnx, dny, minCm)
     local cal = self.cal
     minCm = minCm or 3000
-    -- A whole map is somewhere between 200 m and 2000 km across; anything
-    -- else is a bad sample (map pin not caught up yet).
-    local function Plausible(v) return math.abs(v) > 20000 and math.abs(v) < 200000000 end
     if math.abs(dwx) > minCm and math.abs(dnx) > 1e-5 then
         local sx = dwx / dnx
         if Plausible(sx) and (not cal.sx or (sx > 0) == (cal.sx > 0)) then

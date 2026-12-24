@@ -1,0 +1,11 @@
+## SavedVariables: HavocMinimapSavedVars HavocMinimapSettings
+## Title: |cEFD08AHavoc Minimap|r
+## Description: Round minimap with saved zoom, size and character playtime.
+## Author: Havoc
+## Version: 0.1.19
+## AddOnVersion: 119
+## APIVersion: 101051
+## OptionalDependsOn: LibAddonMenu-2.0
+
+HavocMapData.lua
+HavocMinimap.lua

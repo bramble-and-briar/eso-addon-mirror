@@ -19,12 +19,10 @@ local L = ADDON.L
 --   }
 --   sv.totals = { kills = n, deaths = n }
 --
--- The totals are kept apart from the days on purpose: neither deleting the old days (below) nor
--- clearing the daily records may take the rank with it. The rank is worked out from the totals.
+-- The totals are kept apart from the days on purpose: clearing the daily records may not take the
+-- rank with it. The rank is worked out from the totals.
 --
--- The days are kept for RETENTION_DAYS and then deleted, oldest first, so the saved data cannot
--- grow without end: each day holds a list of skills and of players, and the players list in
--- particular gets a new entry for every stranger met.
+-- The days are kept without limit; only the player deletes them.
 ---------------------------------------------------------------------------------------------------
 
 local records = {}
@@ -42,10 +40,6 @@ local DEATH_RECAP_DELAY_MS = 2200
 
 -- A death is only given an attack if the recap is read soon after the feed line counted it.
 local DEATH_PENDING_MS = 15000
-
--- How many days of records are kept: today and the ones before it.
-local RETENTION_DAYS = 60
-records.RETENTION_DAYS = RETENTION_DAYS
 
 local sv
 
@@ -240,28 +234,6 @@ function records:Day(dayKey, create)
     return day
 end
 
--- Deletes the day records that have grown older than RETENTION_DAYS: what is kept is today and the
--- RETENTION_DAYS - 1 days before it. The totals are not touched. Returns how many days went.
---
--- Nothing is deleted if the clock does not answer (the day number comes out as nothing or less),
--- and a day dated in the future -- a clock that was set back -- is left alone.
-function records:Prune()
-    local today = self:DayKey()
-    if today <= 0 then
-        return 0
-    end
-    local oldestKept = today - (RETENTION_DAYS - 1)
-    local removed = 0
-    for key in pairs(sv.records) do
-        local number = tonumber(key)
-        if not number or number < oldestKept then
-            sv.records[key] = nil
-            removed = removed + 1
-        end
-    end
-    return removed
-end
-
 -- The recorded days, newest first, as numbers.
 function records:DayKeys()
     local keys = {}
@@ -283,7 +255,7 @@ end
 -- Periods
 --
 -- A period ("scope") is what a ranking or a count is taken over:
---   "all"            every recorded day, which is at most the last RETENTION_DAYS days
+--   "all"            every recorded day
 --   a day number     that day (a string of digits works too)
 --   "m202610"        every recorded day of that month
 --   "today"          the day it is when the question is asked
@@ -334,7 +306,7 @@ end
 function records:ScopeText(scope)
     local resolved = self:ResolveScope(scope)
     if resolved == nil or resolved == "all" then
-        return string.format(L("SCOPE_ALL_SHORT"), RETENTION_DAYS)
+        return L("SCOPE_ALL_SHORT")
     end
     if IsMonthScope(resolved) then
         local text = self:MonthText(tonumber(resolved:sub(2)))
@@ -587,7 +559,7 @@ function records:Streak()
     return self.streak or 0
 end
 
--- How many times this player has been killed by the player in the days that are kept, this kill
+-- How many times this player has been killed by the player in all the recorded days, this kill
 -- included once it is counted. The same key as AddPlayer: the account name, or the character name
 -- when there is none.
 function records:KillCountOf(displayName, characterName)
@@ -608,7 +580,6 @@ end
 -- the feed gives them. Returns the record of the kill, which learns its skill when the killing blow
 -- is paired with it.
 function records:OnKill(victimDisplayName, victimCharacterName)
-    self:Prune()
     local dayKey = self:DayKey()
     local day = self:Day(dayKey, true)
     day.kills = day.kills + 1
@@ -632,7 +603,6 @@ end
 
 -- The player was killed, by the player with these names.
 function records:OnDeath(killerDisplayName, killerCharacterName)
-    self:Prune()
     local dayKey = self:DayKey()
     local day = self:Day(dayKey, true)
     day.deaths = day.deaths + 1
@@ -699,8 +669,6 @@ function records:Initialize(savedVars)
             sv.records[key] = nil
         end
     end
-    -- Whatever grew too old while the game was closed goes now.
-    self:Prune()
 
     -- Only the player's own killing blows reach OnKillingBlow: the engine drops everything else.
     EVENT_MANAGER:RegisterForEvent(NAMESPACE .. "Blow", EVENT_COMBAT_EVENT, OnKillingBlow)

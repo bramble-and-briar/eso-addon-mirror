@@ -210,9 +210,12 @@ function DT.PageTab(key)
 end
 
 -- The window is made ahead of time, once you stand idle after login. It stays hidden until opened.
-LibFury.Prebuild({ function() if not win then Build() end end })
+-- 2026.12.23.01 (full review B1): made ahead only when this character opened it in the last 7
+-- days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time). noteOpen() notes the opening.
+local noteOpen = LibFury.Prebuild({ function() if not win then Build() end end }, "FurysDPSToolset.page")
 
 function DT.ShowPage(key)
+    noteOpen()
     if not win then Build() end
     if key then tab = key end
     if win:IsHidden() then

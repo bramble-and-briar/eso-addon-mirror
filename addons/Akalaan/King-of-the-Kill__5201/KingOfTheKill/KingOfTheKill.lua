@@ -12,7 +12,7 @@ function KOTK.FormatNumber(n)
     return tostring(n)
 end
 --[[
-    King of the Kill (PvP Announcer) - PUBLIC COMPETITIVE EDITION v20.6
+    King of the Kill (PvP Announcer) - PUBLIC COMPETITIVE EDITION v21.0
     Copyright (c) 2026 @Akalaan. All Rights Reserved.
 ]]
 KingOfTheKill._farmLog = KingOfTheKill._farmLog or {}
@@ -386,7 +386,7 @@ end
 local function BuildPublicMenu()
     local LAM = LibAddonMenu2
     if not LAM then return end
-    LAM:RegisterAddonPanel("KingOfTheKillPublicOptions", { type="panel", name="King of the Kill", displayName="|cFFD700King of the Kill (PvP Announcer)|r", author="@Akalaan", version = "20.6", registerForRefresh = true, requiresReload = true, registerForDefaults=true })
+    LAM:RegisterAddonPanel("KingOfTheKillPublicOptions", { type="panel", name="King of the Kill", displayName="|cFFD700King of the Kill (PvP Announcer)|r", author="@Akalaan", version = "21.0", registerForRefresh = true, requiresReload = true, registerForDefaults=true })
     local controls = {
         { type="dropdown", name=function() return L("LANG_LABEL") end, choices={"English","Français"}, choicesValues={"en","fr"}, requiresReload = true, getFunc=function() return SV.language or "en" end, setFunc=function(v) SV.language=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default="en" },
         { type="description", text=function() return L("CREATED_BY") end },
@@ -444,6 +444,45 @@ if SV_Backup and not SV_Backup._migratedAllTimeV2 then
     SV_Backup._migratedToPublicSV = true
     SV_Backup._migratedAllTimeV2 = true
 end
+if SV_Backup and not SV_Backup._migratedDuelsV1 and type(SV_Backup.duelsByChar) == "table" then
+    SV.duelsByChar = SV.duelsByChar or {}
+    for cid, b in pairs(SV_Backup.duelsByChar) do
+        if type(b) == "table" then
+            local dst = SV.duelsByChar[cid] or { duels1v1 = { wins = 0, losses = 0, winStreak = 0, bestWinStreak = 0, byOpponent = {} }, nemesis = { byOpponent = {} } }
+            dst.duels1v1 = dst.duels1v1 or { wins = 0, losses = 0, winStreak = 0, bestWinStreak = 0, byOpponent = {} }
+            dst.duels1v1.byOpponent = dst.duels1v1.byOpponent or {}
+            dst.nemesis = dst.nemesis or { byOpponent = {} }
+            dst.nemesis.byOpponent = dst.nemesis.byOpponent or {}
+            if type(b.duels1v1) == "table" then
+                dst.duels1v1.wins = (dst.duels1v1.wins or 0) + (b.duels1v1.wins or 0)
+                dst.duels1v1.losses = (dst.duels1v1.losses or 0) + (b.duels1v1.losses or 0)
+                dst.duels1v1.bestWinStreak = math.max(dst.duels1v1.bestWinStreak or 0, b.duels1v1.bestWinStreak or 0)
+                if type(b.duels1v1.byOpponent) == "table" then
+                    for opp, rec in pairs(b.duels1v1.byOpponent) do
+                        local cur = dst.duels1v1.byOpponent[opp] or { w = 0, l = 0, last = 0 }
+                        cur.w = (cur.w or 0) + (rec.w or 0)
+                        cur.l = (cur.l or 0) + (rec.l or 0)
+                        cur.last = math.max(cur.last or 0, rec.last or 0)
+                        cur.cid, cur.cName, cur.cIcon, cur.cp, cur.lvl, cur.acct = cur.cid or rec.cid, cur.cName or rec.cName, cur.cIcon or rec.cIcon, cur.cp or rec.cp, cur.lvl or rec.lvl, cur.acct or rec.acct
+                        dst.duels1v1.byOpponent[opp] = cur
+                    end
+                end
+            end
+            if type(b.nemesis) == "table" and type(b.nemesis.byOpponent) == "table" then
+                for opp, rec in pairs(b.nemesis.byOpponent) do
+                    local cur = dst.nemesis.byOpponent[opp] or { k = 0, d = 0, z = rec.z or "Cyro", last = 0 }
+                    cur.k = (cur.k or 0) + (rec.k or 0)
+                    cur.d = (cur.d or 0) + (rec.d or 0)
+                    cur.last = math.max(cur.last or 0, rec.last or 0)
+                    cur.cid, cur.cName, cur.cIcon, cur.cp, cur.lvl, cur.acct = cur.cid or rec.cid, cur.cName or rec.cName, cur.cIcon or rec.cIcon, cur.cp or rec.cp, cur.lvl or rec.lvl, cur.acct or rec.acct
+                    dst.nemesis.byOpponent[opp] = cur
+                end
+            end
+            SV.duelsByChar[cid] = dst
+        end
+    end
+    SV_Backup._migratedDuelsV1 = true
+end
     SV.allTimeStats = SV.allTimeStats or { totalKills=0, bestStreak=0, medals={} }
     SV.allTimeStats.medals = SV.allTimeStats.medals or {}
     SV.iconStreak30 = idxSecret30; SV.iconStreak50 = idxSecret50
@@ -455,7 +494,7 @@ end
     local function SetupAntiOverlap()
         local function IsBlockingActive() return SV and SV.enabled and (SV.hideNativeKillMsg ~= false) and (IsActiveWorldBattleground() or IsPlayerInAvAWorld()) end
         local handlers = ZO_CenterScreenAnnounce_GetEventHandlers()
-        if handlers and handlers[EVENT_BATTLEGROUND_KILL] then local orig = handlers[EVENT_BATTLEGROUND_KILL]; handlers[EVENT_BATTLEGROUND_KILL] = function(...) if IsBlockingActive() then return end return orig(...) end end
+        if handlers[EVENT_BATTLEGROUND_KILL] then local orig = handlers[EVENT_BATTLEGROUND_KILL]; handlers[EVENT_BATTLEGROUND_KILL] = function(...) if IsBlockingActive() then return end return orig(...) end end
         do
             local origP = CENTER_SCREEN_ANNOUNCE.AddMessageWithParams
             CENTER_SCREEN_ANNOUNCE.AddMessageWithParams = function(self, params, ...)

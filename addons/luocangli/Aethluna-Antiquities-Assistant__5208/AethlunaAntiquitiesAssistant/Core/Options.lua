@@ -430,8 +430,10 @@ end
 ------------------------------------------------------------
 function Options.Open()
     Options.Build()
-    if LibAddonMenu2 and LibAddonMenu2.OpenToPanel then
-LibAddonMenu2:OpenToPanel(Options.PANEL_ID)
+    -- OpenToPanel 需要 RegisterAddonPanel 返回的 panel 控件，不是面板 ID 字符串。
+    -- 传字符串时 LAM 找不到对应行，会只打开设置场景但不定位到本插件。
+    if LibAddonMenu2 and LibAddonMenu2.OpenToPanel and Options.panel then
+        LibAddonMenu2:OpenToPanel(Options.panel)
     else
         SCENE_MANAGER:Show("settings")
     end

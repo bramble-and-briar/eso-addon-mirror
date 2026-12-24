@@ -19,12 +19,12 @@
     ══════════════════════════════════════════════════════════════
 
         AAA_SavedVars = {
-            version  = 1,
-            settings = { ... },              -- 设置：账号共享
+            version = 1,
             accounts = {
                 ["@账号名"] = {              -- 每个账号独立
                     ["NA Megaserver"] = {    -- 每个服务器独立
-                        mapData = { [mapName] = { "x,y,z,ts,src", ... } },
+                        settings = { ... },  -- 设置：与 mapData 同级按账号/服务器隔离
+                        mapData  = { [mapName] = { "x,y,z,ts,src", ... } },
                     },
                 },
             },
@@ -34,8 +34,9 @@
       · 换账号登录时不应该看到别人的探索记录
       · NA / EU 两个服务器坐标体系不同，混在一起会错位
 
-    为什么设置仍账号共享：
-      · 界面语言、pin 大小这类偏好，玩家不希望每次换号重设
+    为什么每个账号/服务器各有自己的设置：
+      · 和点位数据保持同一层级
+      · 上传时只需要取 mapData，不会带上 settings
 
     记录字段（逗号分隔，5 个）：
         1 x      世界坐标（米）
@@ -90,23 +91,15 @@ local STORAGE_OVERWRITE_DUPLICATE = false
 --   · NA / EU 坐标体系不同，混在一起会错位
 ------------------------------------------------------------
 
---- 当前登录账号名（形如 "@Aethluna"）。
+--- 当前登录账号名（形如 "@Player"）。
 --- 未登录/取不到时返回 "unknown"，保证不会崩。
 function Storage.GetAccountName()
-    local name = GetDisplayName()
-    if type(name) == "string" and name ~= "" then
-        return name
-    end
-    return "unknown"
+    return Addon.Core.utils.GetAccountName()
 end
 
 --- 当前服务器名（"NA Megaserver" / "EU Megaserver" 等）。
 function Storage.GetServerName()
-    local name = GetWorldName()
-    if type(name) == "string" and name ~= "" then
-        return name
-    end
-    return "unknown"
+    return Addon.Core.utils.GetServerName()
 end
 
 --- 取当前账号在当前服务器的数据表 { [mapName] = { "x,y,z,ts,src", ... } }。
@@ -192,43 +185,31 @@ end
 -- 初始化
 ------------------------------------------------------------
 function Storage.Initialize()
-    AAA_SavedVars = AAA_SavedVars or {}
-
     local sv = AAA_SavedVars
     sv.version = sv.version or Addon.DATA_VERSION
     sv.names   = nil   -- 旧版遗留字段，不再使用
 
     sv.accounts = sv.accounts or {}
 
-    -- 设置：先把本模块的默认值合并进全局默认表，再补齐存档缺失项
-    for key, default in pairs(M.defaultSettings) do
-        if Addon.defaultSettings[key] == nil then
-            Addon.defaultSettings[key] = default
-        end
+    -- 设置表由 Core/Settings 统一初始化并补齐默认值；
+    -- 这里只保留本模块自己的强制项。
+    local settings = GetSettings()
+    if type(settings) ~= "table" then
+        local coreSettings = Addon.Core.settings
+        settings = coreSettings and coreSettings.GetTable and coreSettings.GetTable() or {}
+        M.settings = settings
     end
-
-    sv.settings = sv.settings or {}
-    for key, default in pairs(Addon.defaultSettings) do
-        if sv.settings[key] == nil then
-            if type(default) == "table" then
-                sv.settings[key] = Addon.Core.utils.DeepCopy(default)
-            else
-                sv.settings[key] = default
-            end
-        end
-    end
-    M.settings = sv.settings
 
     -- 这两项固定开启：旧存档里如果被关过，这里强制纠正回来。
     -- 它们没有对应的 UI 开关了，留着 false 会让用户以为是 bug。
-    sv.settings.autoRecord     = true
-    sv.settings.showMergedData = true
+    settings.autoRecord     = true
+    settings.showMergedData = true
 
     -- 默认配色：薄荷绿（127, 255, 212）
     -- 图标和 3D 光柱都会用这个颜色着色。
     -- 设为纯白（1,1,1）则保持贴图原色不着色。
-    if type(sv.settings.pinColor) ~= "table" then
-        sv.settings.pinColor = { r = 127/255, g = 255/255, b = 212/255, a = 1.00 }
+    if type(settings.pinColor) ~= "table" then
+        settings.pinColor = { r = 127/255, g = 255/255, b = 212/255, a = 1.00 }
     end
 
     -- 解码缓存
@@ -258,7 +239,7 @@ end
 ---
 --- 与 ClearAll 的区别：
 ---   ClearAll          只清当前账号 + 当前服务器（玩家主动清理本角色数据）
----   ClearAllAccounts  清掉整个 accounts 表（仅供手动/调试使用，不参与自动流程）
+---   ClearAllAccounts  清掉所有账号/服务器的 mapData（保留各自的 settings）
 ---
 --- 设置项不受影响（语言、pin 大小等仍然保留）。
 --- @return number 被清除的记录总数
@@ -283,7 +264,17 @@ function Storage.ClearAllAccounts()
         end
     end
 
-    sv.accounts = {}
+    if type(sv.accounts) == "table" then
+        for _, byServer in pairs(sv.accounts) do
+            if type(byServer) == "table" then
+                for _, bucket in pairs(byServer) do
+                    if type(bucket) == "table" and type(bucket.mapData) == "table" then
+                        bucket.mapData = {}
+                    end
+                end
+            end
+        end
+    end
 
     Storage.decoded    = {}
     Storage.decodedOwn = {}
@@ -423,7 +414,7 @@ function Storage.LoadMergedData()
         if stamp > handled then
             local pruned, kept = Storage.PruneCoveredRecords()
 
-            AAA_SavedVars.settings.lastMergeHandledAt = stamp
+            GetSettings().lastMergeHandledAt = stamp
 
             if pruned > 0 then
                 Addon.Core.utils.Print(

@@ -34,6 +34,9 @@
 --                        has its rank written as its ordinal, and those seated nowhere (more entries than listings
 --                        standing, or come from a listing gone) are let go (how many is returned), so that no other row
 --                        of the group changes and the row let go keeps no mark
+--   BuyList.Move(from, into, raise)   an item was folded into another (Items.Fold): its entries are that one's, their kinds
+--                        raised as its kinds were
+--   BuyList.InHand() -> key      the entry in hand; nothing where none is
 --   BuyList.Hand(key)    the entry the Buy List's round has in hand (BuyList.Key; nil: none), which a purchase of
 --                        its five values takes off (Bought)
 --   BuyList.Bought(item, kind, guildId, stack, price, ends, seller) -> place or nothing
@@ -380,8 +383,24 @@ function BuyList.AtTrader(guildId, from)
   return nil
 end
 
+function BuyList.Move(from, into, raise)
+  for index = 1, list and #list or 0 do
+    local text = list[index]
+    local o = Form(text)
+    if Get3(text, 1 + o) == from then
+      Put(buf, Put(buf, 0, into, 3), Get2(text, 4 + o) + raise, 2)
+      list[index] = sub(text, 1, o) .. Digits.Text(buf, 1, 5) .. sub(text, 6 + o)
+      hand = hand == text and list[index] or hand
+    end
+  end
+end
+
 function BuyList.Hand(key)
   hand = key
+end
+
+function BuyList.InHand()
+  return hand
 end
 
 -- The ranks of an entry for a purchase, highest first (0: it is not the one); an entry that knows its end ranks one

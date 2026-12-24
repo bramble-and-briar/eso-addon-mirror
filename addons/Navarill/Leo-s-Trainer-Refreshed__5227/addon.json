@@ -18,7 +18,7 @@
     "LeoTrainer"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5227/",
-  "fingerprint": "1bd9f9ab7c4897404437fd2f85a189646361bf767b456fc7680d2910ae8dc98e",
+  "fingerprint": "8b0120f36c245c25958f6673b30cbc56797387555551b8459fb1d3b5f10e6f3a",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19368.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19369.jpg",
@@ -30,11 +30,11 @@
   "source_id": "5227",
   "source_url": "https://www.esoui.com/downloads/info5227-LeosTrainerRefreshed.html",
   "stats": {
-    "downloads": 67,
+    "downloads": 73,
     "favorites": 0,
-    "monthly_downloads": 63
+    "monthly_downloads": 71
   },
   "title": "Leo's Trainer (Refreshed)",
-  "updated_at": 1797959413000,
-  "version": "2.3.5"
+  "updated_at": 1798050036000,
+  "version": "2.3.6"
 }

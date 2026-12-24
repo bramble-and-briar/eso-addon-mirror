@@ -443,37 +443,88 @@ local function KioskName(name)
     return zo_strformat("<<1>>", name)
 end
 
--- Sorts out the bids placed for a week's trader. A bid that got a refund (same trader) lost;
--- the rest won, once the trader change has happened. Returns:
---   { bids = { { k, a, who, ts, result = "won" | "lost" | "pending" } }, all = total bid,
---     cost = what the trader really cost (winning bids + traders hired outright),
---     won = name of the trader won or hired, pending = true while bidding is still open }
+-- Sorts out the bids placed for a week's trader. Returns:
+--   { bids = { { k, a, who, ts, result = "won" | "lost" | "pending" | "unknown", raised } },
+--     all = total bid, cost = what the trader really cost (the winning bid + traders hired
+--     outright), won = name of the trader won or hired, pending = true while bidding is still open }
+-- 2026.12.23.07 (full review E2): one line per trader.
+--   * A raised bid is a second line in the bank history holding only the extra gold, so the
+--     lines for one trader are added up.
+--   * The refund gives the whole bid back as one line: a trader with a refund lost, and what
+--     came back is what was bid.
+--   * A guild wins one trader at most. Of the bids without a refund, the trader the guild had
+--     that week (w.trader) won; when only one is left, that one won. When several are left and
+--     the trader is not known, none is counted: they read "unknown" and the cost is not known.
+-- Before, every line was its own bid: a raise counted as a second winning bid, and every bid
+-- whose refund was not read yet counted as won and was added to the cost.
+local function TraderKey(text)
+    local TB = GT.TraderBids
+    local key = TB and TB.Key(text)
+    return key or zo_strlower(KioskName(text) or "?")
+end
+
 function TraderWeek:GetTraderOutcome(start, w)
     local pending = start > self:CurrentWeekStart()
-    local refunds = {}
-    for _, r in ipairs(w.refundList) do refunds[#refunds + 1] = r end
-    local out = { bids = {}, all = w.bids, cost = w.hires, pending = pending }
+    local byKey, list = {}, {}
     for _, b in ipairs(w.bidList) do
-        local result = pending and "pending" or "won"
-        if not pending then
-            for i, r in ipairs(refunds) do
-                if KioskName(r.k) == KioskName(b.k) then
-                    table.remove(refunds, i)
-                    result = "lost"
-                    break
-                end
-            end
+        local key = TraderKey(b.k)
+        local e = byKey[key]
+        if not e then
+            e = { key = key, k = b.k, a = 0, who = b.who, ts = b.ts, parts = 0, refund = 0, refunds = 0 }
+            byKey[key] = e
+            list[#list + 1] = e
         end
-        if result == "won" then
-            out.cost = out.cost + b.a
-            out.won = out.won or KioskName(b.k)
+        e.a, e.parts = e.a + b.a, e.parts + 1
+    end
+    local out = { bids = {}, all = w.bids, cost = w.hires, pending = pending }
+    if not pending then
+        for _, r in ipairs(w.refundList) do
+            local e = byKey[TraderKey(r.k)]
+            if e then e.refund, e.refunds = e.refund + r.a, e.refunds + 1 end
         end
-        out.bids[#out.bids + 1] = { k = b.k, a = b.a, who = b.who, ts = b.ts, result = result }
+    end
+    local open = {}   -- bids with no refund: one of them won
+    for _, e in ipairs(list) do
+        if pending then
+            e.result = "pending"
+        elseif e.refunds > 0 then
+            e.result = "lost"
+            e.a = e.refund
+        else
+            open[#open + 1] = e
+        end
+    end
+    local held = w.trader and TraderKey(w.trader)
+    local winner
+    if #open == 1 and (not held or held == open[1].key) then
+        winner = open[1]
+    elseif held then
+        for _, e in ipairs(open) do
+            if e.key == held then winner = e end
+        end
+    end
+    local unsure = false
+    for _, e in ipairs(open) do
+        if e == winner then
+            e.result = "won"
+        elseif winner or #w.hireList > 0 then
+            e.result = "lost"   -- no refund on record, but another trader was won or hired
+        else
+            e.result = "unknown"
+            unsure = true
+        end
+    end
+    if winner then
+        out.cost = out.cost + winner.a
+        out.won = KioskName(winner.k)
+    end
+    for _, e in ipairs(list) do
+        out.bids[#out.bids + 1] = { k = e.k, a = e.a, who = e.who, ts = e.ts, result = e.result, raised = e.parts > 1 }
     end
     for _, h in ipairs(w.hireList) do out.won = out.won or KioskName(h.k) end
     out.won = out.won or w.trader
     -- No bid of ours recorded (placed before the addon could see it) but we know the trader.
-    out.costKnown = pending or #w.bidList > 0 or #w.hireList > 0 or not out.won
+    out.costKnown = (pending or #w.bidList > 0 or #w.hireList > 0 or not out.won) and not unsure
     return out
 end
 
@@ -600,7 +651,8 @@ local function BalanceCell(tax, cost)
     return (diff >= 0 and "|c" .. GT.Theme.HEX.GOOD or "|c" .. GT.Theme.HEX.BAD) .. text .. "|r"
 end
 
-local RESULT_LABEL = { won = GetString(SI_FURYSGUILDTOOLSET_WON_2), lost = GetString(SI_FURYSGUILDTOOLSET_LOST_REFUNDED), pending = GetString(SI_FURYSGUILDTOOLSET_BIDDING_OPEN) }
+local RESULT_LABEL = { won = GetString(SI_FURYSGUILDTOOLSET_WON_2), lost = GetString(SI_FURYSGUILDTOOLSET_LOST_REFUNDED), pending = GetString(SI_FURYSGUILDTOOLSET_BIDDING_OPEN),
+    unknown = GetString(SI_FURYSGUILDTOOLSET_UNKNOWN) }
 
 local function BidLines(o)
     local parts = {}
@@ -643,7 +695,7 @@ function TraderWeek:WeekTooltip(guildId, start, w, o, prev)
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY), U.FormatGold(GoldOut(w, o)))
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ITEMS_STACKS_IN_ITEMS_STACKS_OUT), w.stacksIn, w.qtyIn, w.stacksOut, w.qtyOut)
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_NET_TAX_AND_DEPOSITS_MINUS_GOLD), U.FormatGold(NetGold(w, o)))
-    if w.bankGold then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BANK_GOLD_COUNTED), U.FormatGold(w.bankGold), U.FormatDate(w.bankGoldTs)) end
+    if w.bankGold then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BANK_GOLD_COUNTED), U.FormatGold(w.bankGold), U.ShownDate(w.bankGoldTs)) end
     lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ROSTER_JOINED_LEFT_KICKED), w.joined, w.left, w.kicked)
     return table.concat(lines, "\n")
 end
@@ -1716,7 +1768,7 @@ V.bids = {
     tip = function(e)
         local lines = {}
         if e.rank then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_ON_YOUR_LIST), e.rank, U.GuildName(e.g)) end
-        if e.placed then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BID_IN_BY), U.FormatGold(e.placed), e.who or "?", U.FormatDate(e.at)) end
+        if e.placed then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BID_IN_BY), U.FormatGold(e.placed), e.who or "?", U.ShownDate(e.at)) end
         local h = TraderWeek:TraderHistory(e.g, e.name)
         if h then lines[#lines + 1] = h.summary end
         lines[#lines + 1] = GetString(SI_FURYSGUILDTOOLSET_RIGHT_CLICK_FOR_OPTIONS)
@@ -1744,7 +1796,9 @@ local HISTORY_SHOW = {
     { id = "notopened", label = GetString(SI_FURYSGUILDTOOLSET_NOT_OPENED) },
     { id = "won", label = GetString(SI_FURYSGUILDTOOLSET_WON_3) },
 }
-local RESULT_WORD = { won = GetString(SI_FURYSGUILDTOOLSET_WON_2), lost = GetString(SI_FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE), notopened = GetString(SI_FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF), pending = GetString(SI_FURYSGUILDTOOLSET_BIDDING_OPEN) }
+local RESULT_WORD_SHORT = { unknown = GetString(SI_FURYSGUILDTOOLSET_UNKNOWN) }
+local RESULT_WORD = { won = GetString(SI_FURYSGUILDTOOLSET_WON_2), lost = GetString(SI_FURYSGUILDTOOLSET_LOST_IT_WENT_FOR_MORE), notopened = GetString(SI_FURYSGUILDTOOLSET_NOT_OPENED_A_HIGHER_BID_OF), pending = GetString(SI_FURYSGUILDTOOLSET_BIDDING_OPEN),
+    unknown = GetString(SI_FURYSGUILDTOOLSET_UNKNOWN) }
 
 -- { [trader key] = { name, g, bids, won, lost, notopened, wonAt, wonWhen, lostAt, last = { start, result }, weeks = { lines } } }
 function TraderWeek:BidHistory(guildId)
@@ -1767,7 +1821,7 @@ function TraderWeek:BidHistory(guildId)
                 local key = zo_strlower(name)
                 local h = out[key]
                 if not h then
-                    h = { name = name, g = guildId, bids = 0, won = 0, lost = 0, notopened = 0, pending = 0, weeks = {} }
+                    h = { name = name, g = guildId, bids = 0, won = 0, lost = 0, notopened = 0, pending = 0, unknown = 0, weeks = {} }
                     out[key] = h
                 end
                 h.bids = h.bids + 1
@@ -1834,7 +1888,7 @@ V.history = {
         local function Dim(n) return n > 0 and tostring(n) or "|c" .. GT.Theme.HEX.MUTED .. "0|r" end
         return { e.label, e.key ~= "" and e.key or GetString(SI_FURYSGUILDTOOLSET_UNKNOWN_2), tostring(e.bids), Dim(e.won), Dim(e.lost), Dim(e.notopened),
             e.wonAt and GoldCell(e.wonAt) or GetString(SI_FURYSGUILDTOOLSET_NEVER_2), e.lostAt and GoldCell(e.lostAt) or "|c" .. GT.Theme.HEX.MUTED .. "-|r",
-            e.last and string.format("%s, %s", ShortDate(e.last.start), e.last.result == "notopened" and (GetString(SI_FURYSGUILDTOOLSET_NOT_OPENED_2)) or e.last.result) or "" }
+            e.last and string.format("%s, %s", ShortDate(e.last.start), e.last.result == "notopened" and (GetString(SI_FURYSGUILDTOOLSET_NOT_OPENED_2)) or RESULT_WORD_SHORT[e.last.result] or e.last.result) or "" }
     end,
     tip = function(e)
         local lines = {}

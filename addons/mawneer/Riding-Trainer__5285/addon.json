@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/mawneer/Riding-Trainer__5285",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "mawneer",
+  "canonical_id": "esoui:5285",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5285",
+  "deleted": false,
+  "directories": [
+    "RidingTrainer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5285/",
+  "fingerprint": "81ab9f7ff86aed894fbb379bc3a4ab9f1317ca41d5f040cf5df41a5d59e2eb5c",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19736.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19737.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19738.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5285",
+  "source_url": "https://www.esoui.com/downloads/info5285-RidingTrainer.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "Riding Trainer",
+  "updated_at": 1798048727000,
+  "version": "1.0.0"
+}

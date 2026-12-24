@@ -383,9 +383,12 @@ local function Build()
     copy:SetAnchor(LEFT, win.other, RIGHT, 10, 0)
 end
 
+local noteOpen   -- 2026.12.23.01: notes the opening for the made-ahead rule (set below)
+
 -- Show a record's sheet (1 or 2).
 function SH.Show(record, which)
     if not record then return end
+    noteOpen()
     if not win then Build() end
     rec, page = record, which or 1
     Fill()
@@ -393,4 +396,6 @@ function SH.Show(record, which)
 end
 
 -- The window is made ahead of time, once you stand idle after login. It stays hidden until opened.
-LibFury.Prebuild({ function() if not win and DT.Fight.Needed() then Build() end end })
+-- 2026.12.23.01 (full review B1): made ahead only when this character opened it in the last 7
+-- days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time). noteOpen() notes the opening.
+noteOpen = LibFury.Prebuild({ function() if not win and DT.Fight.Needed() then Build() end end }, "FurysDPSToolset.sheets")

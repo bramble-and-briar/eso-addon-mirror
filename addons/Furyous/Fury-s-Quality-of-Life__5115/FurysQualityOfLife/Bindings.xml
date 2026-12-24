@@ -37,6 +37,9 @@
             <Action name="FURYSQUALITYOFLIFE_AUTO_INVITE">
                 <Down>FurysQualityOfLife.ToggleAutoInvite()</Down>
             </Action>
+            <Action name="FURYSQUALITYOFLIFE_HOUSE_EDITOR">
+                <Down>FurysQualityOfLife.ToggleHouseEditor()</Down>
+            </Action>
             <Action name="FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON">
                 <Down>FurysQualityOfLife.HouseLightsOn()</Down>
             </Action>
@@ -60,6 +63,48 @@
             </Action>
             <Action name="FURYSQUALITYOFLIFE_GF_REPOST">
                 <Down>FurysQualityOfLife.GroupFinderRepost()</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <!-- 2026.12.23.01: the game's housing editor has its own key layer and lets no General key
+         through, so the House editor's keys live in that layer. -->
+    <Layer name="SI_KEYBINDINGS_LAYER_HOUSING_EDITOR">
+        <Category name="Fury's Quality of Life">
+            <Action name="FURYSQUALITYOFLIFE_HE_WINDOW">
+                <Down>FurysQualityOfLife.ToggleHouseEditor()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_PICK">
+                <Down>FurysQualityOfLife.HouseEditorPick()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_SNAP">
+                <Down>FurysQualityOfLife.HouseEditorSnap()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_UNDO">
+                <Down>FurysQualityOfLife.HouseEditorUndo()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_LEFT">
+                <Down>FurysQualityOfLife.HouseEditorNudge(-1, 0, 0, 0)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_RIGHT">
+                <Down>FurysQualityOfLife.HouseEditorNudge(1, 0, 0, 0)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_AWAY">
+                <Down>FurysQualityOfLife.HouseEditorNudge(0, 1, 0, 0)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_NEAR">
+                <Down>FurysQualityOfLife.HouseEditorNudge(0, -1, 0, 0)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_UP">
+                <Down>FurysQualityOfLife.HouseEditorNudge(0, 0, 1, 0)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_DOWN">
+                <Down>FurysQualityOfLife.HouseEditorNudge(0, 0, -1, 0)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_TURN_LEFT">
+                <Down>FurysQualityOfLife.HouseEditorNudge(0, 0, 0, 1)</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HE_TURN_RIGHT">
+                <Down>FurysQualityOfLife.HouseEditorNudge(0, 0, 0, -1)</Down>
             </Action>
         </Category>
     </Layer>

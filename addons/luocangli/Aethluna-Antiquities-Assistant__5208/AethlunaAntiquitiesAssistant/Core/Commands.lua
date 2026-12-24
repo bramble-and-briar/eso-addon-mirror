@@ -89,36 +89,35 @@ function CommandManager.Dispatch(msg)
     end
 
     local entry = CommandManager.commands[command]
-    if entry then
-        local ok, err = pcall(entry.handler, rest)
-        if not ok then
-            Utils.PrintError("command '/aaa " .. command .. "' failed: " .. tostring(err))
+    if not entry then
+        -- 前缀匹配：允许 /aaa sn 匹配 sniff。
+        -- 先解析出唯一命令，再和完整命令走同一个 pcall 出口。
+        local matches = {}
+        for name in pairs(CommandManager.commands) do
+            if name:sub(1, #command) == command then
+                table.insert(matches, name)
+            end
         end
-        return
-    end
 
-    -- 前缀匹配：允许 /aaa sn 匹配 sniff
-    local matches = {}
-    for name in pairs(CommandManager.commands) do
-        if name:sub(1, #command) == command then
-            table.insert(matches, name)
+        if #matches == 1 then
+            command = matches[1]
+            entry = CommandManager.commands[command]
+        elseif #matches > 1 then
+            table.sort(matches)
+            Utils.Print(Utils.GetString("CMD_AMBIGUOUS"),
+                command, table.concat(matches, ", "))
+            return
+        else
+            Utils.Print(Utils.GetString("CMD_UNKNOWN"), command)
+            CommandManager.PrintHelp()
+            return
         end
     end
 
-    if #matches == 1 then
-        CommandManager.commands[matches[1]].handler(rest)
-        return
+    local ok, err = pcall(entry.handler, rest)
+    if not ok then
+        Utils.PrintError("command '/aaa " .. command .. "' failed: " .. tostring(err))
     end
-
-    if #matches > 1 then
-        table.sort(matches)
-        Utils.Print(Utils.GetString("CMD_AMBIGUOUS"),
-            command, table.concat(matches, ", "))
-        return
-    end
-
-    Utils.Print(Utils.GetString("CMD_UNKNOWN"), command)
-    CommandManager.PrintHelp()
 end
 
 ------------------------------------------------------------

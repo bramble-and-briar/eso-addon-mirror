@@ -770,6 +770,7 @@ end
 function TB:SayPlan(name)
     for _, guildId in ipairs(U.GetGuildIds()) do
         local i = self:PlanIndex(guildId, name)
+        if i and GT.bidFillTaken and GT.bidFillTaken(guildId) then i = nil end
         if i then
             local entry = self:Plan(guildId)[i]
             self:AskBids(guildId, function()
@@ -788,11 +789,15 @@ end
 -- Puts your planned amount in the game's bid window when it picks a guild. It only fills the
 -- box: you still press Bid. A hook can't be taken off again, so it is added the first time the
 -- setting is on and checks the setting each time.
+-- GT.bidFillTaken (2026.12.23.07): another addon that fills the same box can set this function.
+-- While it answers true for a guild, this one leaves the box and its chat line alone, so two
+-- plans never write over each other.
 function TB:HookBidWindow()
     if self.bidHooked then return end
     self.bidHooked = true
     SecurePostHook(BID_ON_KIOSK_DIALOG, "OnGuildSelected", function(dialog, guildId)
         if not self.sv.fillBid then return end
+        if GT.bidFillTaken and GT.bidFillTaken(guildId) then return end
         local i = self:PlanIndex(guildId, GetUnitName("interact"))
         if not i then return end
         local amount = self:Plan(guildId)[i].a
@@ -828,7 +833,7 @@ function TB:RemindCheck()
                 local _, totals = self:Compare(guildId)
                 if totals.missing > 0 then
                     U.Alert(string.format(GetString(SI_FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN), U.GuildName(guildId),
-                        totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())), { tab = "trader", level = "warn" })
+                        totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())), { tab = "trader", level = "warn" }, "bids")
                 end
             end, true)
         end

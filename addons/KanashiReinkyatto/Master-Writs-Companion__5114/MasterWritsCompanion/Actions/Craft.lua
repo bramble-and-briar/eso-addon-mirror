@@ -119,7 +119,7 @@ local function AlchemySlots(group, amount)
     end
   end
   local function Missing(itemId)
-    return string.format(L.IN_BAG_OR_CRAFT_BAG, MasterWritsCompanion.ItemName(MasterWritsCompanion.LinkFromItemId(itemId)))
+    return string.format(L.PROBLEM_NOT_ENOUGH_IN_BAG, MasterWritsCompanion.ItemName(MasterWritsCompanion.LinkFromItemId(itemId)))
   end
   local solventId = MasterWritsCompanion.Alchemy.SolventItemId(group.isPoison)
   local solventBag, solventSlot, solventCount = CraftSlot(solventId)
@@ -144,9 +144,9 @@ local function AlchemySlots(group, amount)
       return slots, math.min(amount, WholeWritCrafts(group, count))
     end
   end
-  if not mayReplace then return nil, Missing(firstMissing) end
-  -- Keep materials are named only when leaving their reagents out ruled something out.
-  return nil, leftOut and string.format(L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT, group.name) or L.PROBLEM_NO_EXACT_POTION
+  -- Keep materials are named only when leaving their reagents out ruled something out; else what the planned
+  -- reagents are short of.
+  return nil, leftOut and string.format(L.PROBLEM_NO_REAGENTS_WITHOUT_KEPT, group.name) or Missing(firstMissing)
 end
 
 -- Returns how many crafts were requested, or 0 and why not; a third value true means only this writ is

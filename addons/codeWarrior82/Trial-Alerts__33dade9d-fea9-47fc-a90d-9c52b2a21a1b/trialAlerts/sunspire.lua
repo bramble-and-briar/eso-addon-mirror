@@ -1,5 +1,5 @@
 --TODO: add mechanics and trial lead health based
---TODO: hooking the lava-spit / summon ability ID will be the time atronachs spawn
+--hooking the lava-spit / summon ability ID will be the time atronachs spawn
 
 sunspire = sunspire or {}
 trialAlerts = trialAlerts or {}

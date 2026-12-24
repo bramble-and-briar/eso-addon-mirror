@@ -124,8 +124,6 @@ function ADDON.InitializeSettings()
     local function BuildRecordRows()
         local records = ADDON.records
         scope = "all"
-        -- A day may have passed since anything was recorded: drop what has grown too old.
-        records:Prune()
 
         local rows = {}
         local function Row(text)
@@ -149,7 +147,7 @@ function ADDON.InitializeSettings()
         rows[#rows + 1] = {
             type = Library.ST_DROPDOWN,
             label = L("RANKING_PERIOD"),
-            tooltip = string.format(L("RANKING_PERIOD_TIP"), records.RETENTION_DAYS),
+            tooltip = L("RANKING_PERIOD_TIP"),
             items = periodItems,
             default = periodItems[1].name,
             -- "Reset to defaults" must not pop the ranking window up.
@@ -180,7 +178,6 @@ function ADDON.InitializeSettings()
         for _, day in ipairs(days) do
             Row(records:DayLine(day))
         end
-        Row(string.format(L("RETENTION_NOTE"), records.RETENTION_DAYS))
 
         rows[#rows + 1] = { type = Library.ST_SECTION, label = L("SECTION_ABILITIES") }
         local items = { { name = records:ScopeText("all"), data = "all" } }

@@ -25,8 +25,9 @@
 -- fine to re-ask but should only be scanning to the last verified full scan time. Even for an empty guild we should
 -- know the last time we determined empty: full scan success." The game's word that it has no more of a guild (its
 -- request complete) makes nothing whole: a store the game let go of in part reads complete too (the shortguild
--- report); an answer leaves a store that had sales holding some, so only none held after it counts. A sale of it
--- held ends it: the guild's days are then the stretches of its sales, as any guild's.
+-- report); an answer leaves a store that had sales holding some, so only none held after it counts. Once a sale of it is
+-- held the guild is whole by its sales' stretches, as any guild; the stretch of none stands beside them, but for a sale from
+-- before that answer: then the answer was not all of the guild, and the stretch goes.
 --   HistoryHeld.Floor(guildId, time) -> true where kept: the game was asked for every sale of the guild older
 --                                 than the oldest it holds, down to `time`, and has none (James, 2026-12-13: "If we
 --                                 made a robust scan for a certain range, that range should be considered
@@ -46,7 +47,7 @@
 --
 -- Saved in the world, the days read: historyHeld[guild id] = { newest id, newest time, oldest id, oldest time, ... }:
 -- the stretches of the guild's sales the add-on has read with no sale missing, newest first, none overlapping, at
--- most STRETCHES_MOST, none wholly older than 28 days. An oldest id of 0 (Floor's) says that nothing older is missing
+-- most STRETCHES_MOST, none but the newest wholly older than 28 days. An oldest id of 0 (Floor's) says that nothing older is missing
 -- down to that time. A stretch is the game's: the stretch it holds up to date
 -- (GuildHistory.Gapless), or a range it holds without a hole that meets a stretch held; each taken only once every
 -- event the game holds of the guild has been read (History.Pending). historyForgot: the second "Forget all sales"
@@ -93,7 +94,8 @@ end, function(w)
 end)
 
 -- The days read (heldOf, above): a stretch is added, joined with every stretch whose ids it overlaps; the oldest go
--- past STRETCHES_MOST, and any wholly older than 28 days. In place: no table is made but a guild's first.
+-- past STRETCHES_MOST, and any wholly older than 28 days but the newest: where the game says it reaches the present, no sale
+-- came since (a guild whose newest sale is 29 days old read as 0 days held). In place: no table is made but a guild's first.
 local function Hold(guildId, newestId, newestTime, oldestId, oldestTime)
   local s = heldOf[guildId]
   if not s then
@@ -128,7 +130,7 @@ local function Hold(guildId, newestId, newestTime, oldestId, oldestTime)
   s[at], s[at + 1], s[at + 2], s[at + 3] = newestId, newestTime, oldestId, oldestTime
   n = n + 4
   local floor = Clock.Seconds() - KEPT_S
-  while n > 0 and (n > STRETCHES_MOST * 4 or s[n - 2] < floor) do
+  while n > 4 and (n > STRETCHES_MOST * 4 or s[n - 2] < floor) do
     s[n - 3], s[n - 2], s[n - 1], s[n] = nil, nil, nil, nil
     n = n - 4
   end
@@ -163,9 +165,19 @@ local function Present(guildId)
   return gaplessId ~= nil and gaplessId <= s[1] and GuildHistory.UpToDate(guildId)
 end
 
+-- The stretch of no sale (newest id 0, so the last) goes where the game holds a sale from before its answer.
+local function Disprove(guildId)
+  local s, count = heldOf[guildId], GuildHistory.Count(guildId)
+  local n = s and #s or 0
+  if n > 0 and s[n - 3] == 0 and count > 0 and GuildHistory.Time(guildId, count) < s[n - 2] then
+    s[n - 3], s[n - 2], s[n - 1], s[n] = nil, nil, nil, nil
+  end
+end
+
 -- What the game holds of the guild, taken into the days read once all of it has been read: the stretch it holds up
 -- to date, and each range it holds without a hole that meets a stretch held.
 local function Grow(guildId)
+  Disprove(guildId)
   if History.Pending(guildId) or GuildHistory.Count(guildId) == 0 then
     return
   end
@@ -249,7 +261,7 @@ end
 -- reaches no later than its newest sale read.
 function HistoryHeld.Covers(guildId, from, to)
   local s = heldOf[guildId]
-  if not s or not s[1] or not Mine(guildId)
+  if not s or not s[1] or not Mine(guildId) or from < Clock.Seconds() - KEPT_S     -- (the sales of then are let go)
       or world and world.historyForgot and from <= world.historyForgot then
     return false
   end
@@ -307,6 +319,7 @@ local function Heard(guildId, answered, _, reset)
   if answered and not reset and GuildHistory.Count(guildId) == 0 and Mine(guildId) then
     heldOf[guildId] = { 0, Clock.Seconds(), 0, 0 }
   end
+  Disprove(guildId)
   Tell(guildId)
 end
 

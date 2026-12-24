@@ -1,0 +1,9 @@
+## SavedVariables: HavocSammlungenSavedVars
+## Title: |cEFD08AHavoc Sammlungen|r
+## Description: Verschiebbare Sammlungen im Havoc-Design.
+## Author: Havoc
+## Version: 0.1.1
+## AddOnVersion: 101
+## APIVersion: 101051
+
+HavocSammlungen.lua

@@ -18,7 +18,11 @@
 -- engine has, where the old one kept a second figure for it.
 --
 -- WHAT IT WRITES
---   Depth.Of(In, Out, each):
+--   Depth.Stand(In, Out)   what every price of the head group is held against, taken once: its standing listings, the
+--                          wait at its front and its proven rate, in arrays of this file's own, and the trend. It
+--                          outlasts the item in In and Out: a price he dials (engine/Selling) is answered from it while
+--                          other items are made
+--   Depth.At(Out, each)    a price for one against what Stand took last:
 --     ahead, cheaper, tied   those ahead at `each` by traffic; the listings cheaper; those at the same price
 --     waitAt, tierAt         the wait there, hours (0: not known), and its Sells tier
 --     trend, trendKnown      percent a day; 1 where it is known
@@ -52,12 +56,16 @@ local function ShareOf(In, trader)
   return share < 1 and share or 1
 end
 
-local function WaitAt(Out, ahead)
-  if Out.wait <= 0 or Out.proven <= 0 then
+-- What Stand took: by place, in the listings' own order, each standing listing's price for one and what it counts for; how
+-- many; the wait at the front and the proven rate. (The order holds: a sum of shares hangs on it in its last digit.)
+local stoodEach, stoodShare, stood, front, proven = {}, {}, 0, 0, 0
+
+local function WaitAt(ahead)
+  if front <= 0 or proven <= 0 then
     return 0
   end
-  local wait = 24 * (ahead + 1) / Out.proven
-  return wait > Out.wait and wait or Out.wait
+  local wait = 24 * (ahead + 1) / proven
+  return wait > front and wait or front
 end
 
 -- The two sides of the trend: gold, sales and hours ago, each summed by the sales' weight.
@@ -104,23 +112,31 @@ local function Trend(In, Out)
   Out.trend, Out.trendKnown, Out.trendStep = speed, 1, speed < 0 and -step or step
 end
 
-function Depth.Of(In, Out, each)
-  local g, now = Out.group, In.now
-  local ahead, cheaper, tied = 0, 0, 0
+function Depth.Stand(In, Out)
+  local g, now, n = Out.group, In.now, 0
   for i = 1, In.listings do
     if Out.listingGroup[i] == g and In.listingEnds[i] > now then
-      local asked = In.listingEach[i]
-      if asked < each then
-        ahead, cheaper = ahead + ShareOf(In, In.listingTrader[i]), cheaper + 1
-      elseif asked == each then
-        ahead, tied = ahead + ShareOf(In, In.listingTrader[i]) / 2, tied + 1
-      end
+      n = n + 1
+      stoodEach[n], stoodShare[n] = In.listingEach[i], ShareOf(In, In.listingTrader[i])
+    end
+  end
+  stood, front, proven = n, Out.wait, Out.proven
+  Trend(In, Out)
+end
+
+function Depth.At(Out, each)
+  local ahead, cheaper, tied = 0, 0, 0
+  for k = 1, stood do
+    local asked = stoodEach[k]
+    if asked < each then
+      ahead, cheaper = ahead + stoodShare[k], cheaper + 1
+    elseif asked == each then
+      ahead, tied = ahead + stoodShare[k] / 2, tied + 1
     end
   end
   Out.ahead, Out.cheaper, Out.tied = ahead, cheaper, tied
-  Out.waitAt = WaitAt(Out, ahead)
+  Out.waitAt = WaitAt(ahead)
   Out.tierAt = Pace.TierOf(Out.waitAt)
-  Trend(In, Out)
 end
 
 function Depth.Units(In, Out, each)

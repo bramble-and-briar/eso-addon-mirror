@@ -22,7 +22,7 @@
     "LibLazyCrafting"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1594/",
-  "fingerprint": "7c926f269bf2989ee74f2d3ae7aca5b793cdc372358a1f0b87d783c8fde47c25",
+  "fingerprint": "6b02ab1f7f252d9a0c09f8bf15a10c143b619c422a2f8bc03e82ab9abf1b2f0b",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "1594",
   "source_url": "https://www.esoui.com/downloads/info1594-LibLazyCrafting.html",
   "stats": {
-    "downloads": 6667819,
-    "favorites": 1174,
-    "monthly_downloads": 27992
+    "downloads": 6735462,
+    "favorites": 1179,
+    "monthly_downloads": 17792
   },
   "title": "LibLazyCrafting",
-  "updated_at": 1790567416000,
-  "version": "4.042"
+  "updated_at": 1798009764000,
+  "version": "4.043"
 }

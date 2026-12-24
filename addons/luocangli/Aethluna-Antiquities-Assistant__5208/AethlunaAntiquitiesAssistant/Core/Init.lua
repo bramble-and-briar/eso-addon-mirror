@@ -93,7 +93,7 @@ Addon.DATA_VERSION = 1
 -- 坐标来源
 ------------------------------------------------------------
 Addon.SOURCE = {
-    DIGSITE = 1,
+    EXCAVATION_SITE = 1,
     PLAYER  = 2,
     CAMERA  = 3,
     MERGED  = 4,
@@ -272,8 +272,8 @@ function AethlunaAA.ToggleMap()
     -- 拿不到控件时退回面板级刷新。
     local refreshed = false
     local cbRef = "AAA_Opt_MapEnabled"
-    local okRef, ctrl = pcall(function() return _G[cbRef] end)
-    if okRef and type(ctrl) == "table" and ctrl.UpdateValue then
+    local ctrl = _G[cbRef]
+    if type(ctrl) == "table" and ctrl.UpdateValue then
         ctrl.UpdateValue(ctrl, false)
         refreshed = true
     end

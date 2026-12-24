@@ -1,8 +1,15 @@
-# Diablo Frames Console 0.1.5
+# Diablo Frames Console 0.1.6
 
 Unofficial gamepad adaptation using the original Diablo Frames artwork.
 This remains an in-game test prototype. Offline tests do not establish Xbox
 compatibility, rendering, or the absence of UI-security errors.
+
+## Changes In 0.1.6
+
+- Restores undersized active skill, ultimate and quickslot icons after travel.
+  Checks again after loading to catch late changes to the native action bar.
+  Skips skills while their weapon-swap or button animations are running.
+- No reset is needed. The chosen size, position and inactive row are preserved.
 
 ## Changes In 0.1.5
 
@@ -61,7 +68,10 @@ menu > Add-Ons > Diablo Frames Console. Fancy Action Bar is not required.
 5. Check active skills, ultimate, quickslot, companion ultimate, bar swaps,
    special bars, death, resurrection, mounts, werewolf, and scene transitions.
 6. Check resizing and disabling. Native control positions should return.
-7. Test in combat and record any complete Lua error, including source location.
+7. Travel between zones repeatedly with each HUD size. Compare icons with
+   the frame before travel, two seconds after arrival and after a weapon swap.
+   Check mounted travel and dismounting as well.
+8. Test in combat and record any complete Lua error, including source location.
 
 Optional chat commands: /dfc, /dfc on, /dfc off, and /dfc reset.
 Keyboard mode intentionally retains the native HUD.

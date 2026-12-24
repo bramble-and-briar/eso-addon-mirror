@@ -1,5 +1,50 @@
 # Fury's Tank Toolset changelog
 
+## 2026.12.24.02
+- Fixed: a Qualification test card opens again and its Keep button works (a lost function stopped the card window from opening since 2026.12.23.05). One unused function removed.
+
+## 2026.12.24.01
+- The copy text window can be resized by dragging an edge; the size is remembered.
+
+## 2026.12.23.11
+- README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.10
+- Move my windows: drag the corner of the crosshair icon, the meter, the Battle Box, the Timers box or the combat warning to size it. The Size sliders still work.
+
+## 2026.12.23.09
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.08
+- Nothing changes in game. Fourteen functions that nested four to six levels deep were untangled (the taunt list, fight details, the champion star reader, the qualification card), and the two checks that looked through each step's switch list now look the switch up directly.
+
+## 2026.12.23.07
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
+## 2026.12.23.06
+- Crosshair warning: its 200 ms check now runs only while you look at a living enemy. Before it ran the whole time the warning was switched on.
+
+## 2026.12.23.05
+- The qualification test's verify-code maths, card trimming and clock text now come from LibFury, shared with the other role toolsets. Codes of old cards read as before (checked on 20,000 made-up cards). Needs LibFury 2026.12.23.07.
+
+## 2026.12.23.04
+- Qualification cards are shared by all your characters, also for a character set to This character only. Cards such a character earned are added to the shared list at its next login, and going back to All characters no longer deletes them.
+
+## 2026.12.23.03
+- Champion stars are found by their id, so the defensive stars count on German, French, Spanish, Russian, Japanese and Chinese clients too. They were looked up by English name, so in other languages Damage you take, effective health, Mitigation and the card left them out.
+- Star percentages written with a decimal comma are read right.
+
+## 2026.12.23.02
+- Timers box: a row is only placed, written and painted again when what it shows changed (it was all redone ten times a second), and it no longer makes new tables on every tick.
+- A failed test no longer opens its window (and takes the mouse) while you are still in the fight. The alert and chat line say why; the window opens when the fight is over.
+- Page: the check whether a number fits its column is right at any UI scale and on 1440p and 4K screens.
+
+## 2026.12.23.01
+- Faster first minute after a login or /reloadui: the page and its labels are made ahead of time only when this character opened the page in the last 7 days (needs LibFury 2026.12.23.03). Before, they were made after every login on every character, also with every feature off.
+
+## 2026.12.22.03
+- Shorter freeze when the world shows after a login: the crosshair icon, meter, taunt list and Battle Box are made one at a time right after the load instead of during it.
+
 ## 2026.12.22.02
 - Smoother first seconds after a login or /reloadui: the page's labels made ahead of time are made 10 at a time instead of 30.
 

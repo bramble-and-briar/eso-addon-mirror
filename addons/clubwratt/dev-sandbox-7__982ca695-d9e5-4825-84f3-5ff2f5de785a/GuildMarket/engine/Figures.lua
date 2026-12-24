@@ -52,12 +52,7 @@
 --     listings           the places Figures.Listing reads (the standing listings)
 --     sales              the guilds' sales seen in the days counted, of every level
 --     goings, gone       the goings kept (Figures.Going reads them); those neither bought nor put up again
---   AFTER Figures.Sell(stack, level, quality, trader): sellFair, sellFairTotal, sellQuick, sellQuickTotal, sellBeat,
---     sellBeatNear (trader: that of the store he lists into, Sell.Of); the level shown becomes the kind's. AFTER Figures.SellAt(total, stack): sellEach, sellBrings and Depth's figures:
---     ahead, cheaper, tied, waitAt (hours), tierAt, trend (percent a day), trendKnown, trendStep
---   AFTER Figures.Against(each): againstLow, againstOutside, againstGuild, againstFair: the price for one `each`
---     against lowEach, the outside figure where it fits (outsideFits 1), seenEach and price, as percents over (above
---     0) or under (below 0); 0 where that figure is 0 (Sell.Against)
+--   (what a price he sets for it would bring and wait is no figure of the item: engine/Selling)
 --
 -- All of these read the item last made, in the same step:
 --   Figures.Level(level, quality) -> price, conf, how, tier, wait, outside, outsideFits
@@ -75,9 +70,6 @@
 --   Figures.Going(i) -> kind, trader, stack, total, each, when, how, window, clear, chance, level
 --                                  going i: how it went (1 to 5), its window in seconds, and the chance the
 --                                  rule gives it of having been a sale
---   Figures.Sell(stack, level, quality, trader), Figures.SellAt(total, stack)
---                                  run the rule Sell (SellAt runs Depth through it) and copy what they wrote into F
---
 --   Figures.Seen(i)                when standing listing i was last seen standing (facts/Still: Still.SeenAt, the
 --                                  read open as the making began), seconds; F.seenAt is the representative's
 --   Figures.Rests(item, now) -> facts, shared
@@ -144,7 +136,6 @@ local Chance = GM.Chance
 local Price = GM.Price
 local Pace = GM.Pace
 local Deal = GM.Deal
-local Sell = GM.Sell
 local Still = GM.Still
 
 local Figures = {}
@@ -178,15 +169,17 @@ local F = {
   repEach = 0, repStack = 0, repTotal = 0, repTrader = 0, repEnds = 0, repKind = 0, repSeller = 0,
   margin = 0, percent = 0, floor = 0, deal = 0, why = 0, near = 0, frame = 0, scalp = 0, put = 0, age = 0, seenAt = 0, sortSales = 0,
   listings = 0, sales = 0, goings = 0, gone = 0,
-  ahead = 0, cheaper = 0, tied = 0, waitAt = 0, tierAt = 0, trend = 0, trendKnown = 0, trendStep = 0,
-  sellFair = 0, sellFairTotal = 0, sellQuick = 0, sellQuickTotal = 0, sellBeat = 0, sellBeatNear = 0, sellEach = 0,
-  sellBrings = 0,
-  againstLow = 0, againstOutside = 0, againstGuild = 0, againstFair = 0,
 }
 
--- Beside In's arrays, by the same places: what a listing and a going are that the rules do not read.
-local listKind, listTotal, listSeller, listSeen = {}, {}, {}, {}
-local goneKind, goneTotal = {}, {}
+-- What listing i asks in all, and what going i asked: whole gold, which its price for one and its stack give back.
+local function ListTotal(i)
+  return floor(In.listingEach[i] * In.listingStack[i] + 0.5)
+end
+
+local function GoneTotal(i)
+  return floor(In.goingEach[i] * In.goingStack[i] + 0.5)
+end
+
 -- The item's kinds met in this making: each one's level, quality and item id, read once.
 local kindRun, kindLevel, kindQuality, kindId = {}, {}, {}, {}
 local used, usedCount, kindCount = {}, 0, 0
@@ -267,13 +260,17 @@ local openTrader, openBegan = 0, 0
 local filled, opened, there = 0, false, 0
 local newest, counted, goings, gone = 0, 0, 0, 0
 
--- The facts a piece takes of the store that Open opens: their first and last place, and whether they end it.
-local function Next(Open, budget, first)
+-- The facts a piece takes of the store that Open opens: their first and last place, and whether they end it. Before the
+-- first of them the arrays of In[name] are given room for all, one a piece (Evidence.Room): none of them then.
+local function Next(Open, name, budget, first)
   if first then
     filled, opened = 0, false
   end
   if not opened then
     there, opened = Open(F.item), true
+  end
+  if filled == 0 and not Evidence.Room(name, In[name] + there) then
+    return 1, 0, false
   end
   local from, to = filled + 1, filled + budget < there and filled + budget or there
   filled = to
@@ -281,8 +278,8 @@ local function Next(Open, budget, first)
 end
 
 local function FillListings(_, _, budget, first)
-  local from, to, over = Next(Listings.Open, budget, first)
-  local now, n = F.now, In.listings
+  local from, to, over = Next(Listings.Open, "listings", budget, first)
+  local now = F.now
   for i = from, to do
     local kind, trader, stack, price, ends, seller = Listings.Read(i)
     if Listings.Stands(ends, now) and stack > 0 then
@@ -290,9 +287,7 @@ local function FillListings(_, _, budget, first)
       local put = ends - LISTING_S
       local seen = Still.SeenAt(trader, put, openTrader, openBegan)
       TraderTable.Watch(trader)
-      Evidence.Listing(price / stack, stack, level, quality, trader, ends, seen > put and seen - put or 0, kind)
-      n = n + 1
-      listKind[n], listTotal[n], listSeller[n], listSeen[n] = kind, price, seller, seen
+      Evidence.Listing(price / stack, stack, level, quality, trader, ends, seen - put, kind, seller)
       newest = seen > newest and seen or newest
     end
   end
@@ -301,7 +296,7 @@ local function FillListings(_, _, budget, first)
 end
 
 local function FillSales(_, _, budget, first)
-  local from, to, over = Next(Sales.Open, budget, first)
+  local from, to, over = Next(Sales.Open, "sales", budget, first)
   local since = F.now - In.daysCounted * DAY
   for i = from, to do
     local kind, guildId, quantity, price, time = Sales.Read(i)
@@ -315,7 +310,7 @@ local function FillSales(_, _, budget, first)
 end
 
 local function FillSums(_, _, budget, first)
-  local from, to, over = Next(Sales.OpenSums, budget, first)
+  local from, to, over = Next(Sales.OpenSums, "sales", budget, first)
   local since = F.now - In.daysCounted * DAY
   for i = from, to do
     local kind, guildId, sales, units, gold, day = Sales.ReadSum(i)
@@ -330,7 +325,7 @@ local function FillSums(_, _, budget, first)
 end
 
 local function FillGoings(_, _, budget, first)
-  local from, to, over = Next(Goings.Open, budget, first)
+  local from, to, over = Next(Goings.Open, "goings", budget, first)
   for i = from, to do
     local kind, trader, stack, price, when, how, left, window, clear = Goings.Read(i)
     if stack > 0 then
@@ -339,10 +334,8 @@ local function FillGoings(_, _, budget, first)
       TraderTable.Watch(trader)
       local cut = TraderTable.Cut(trader)
       Evidence.Going(price / stack, stack, when, window * 3600, how, clear, trader, level, quality,
-        TraderTable.DistrictAt(trader, when - window * 1800), cut and when - window * 1800 <= cut and 1 or nil, kind,
-        when + left * 3600 - LISTING_S)
+        cut and when - window * 1800 <= cut and 1 or nil, kind, when + left * 3600 - LISTING_S)
       goings = goings + 1
-      goneKind[goings], goneTotal[goings] = kind, price
       if how == Evidence.WENT_FREE or how == Evidence.WENT_UNDERCUT then
         gone = gone + 1
       end
@@ -389,22 +382,22 @@ local function CopyListings()
   F.has, F.listings = Out.count > 0 and 1 or 0, In.listings
   local low, rep = Out.low, Out.rep
   if low > 0 then
-    F.lowEach, F.lowStack, F.lowTotal, F.lowTrader = In.listingEach[low], In.listingStack[low], listTotal[low], In.listingTrader[low]
-    F.lowEnds, F.lowKind, F.lowSeller = In.listingEnds[low], listKind[low], listSeller[low]
+    F.lowEach, F.lowStack, F.lowTotal, F.lowTrader = In.listingEach[low], In.listingStack[low], ListTotal(low), In.listingTrader[low]
+    F.lowEnds, F.lowKind, F.lowSeller = In.listingEnds[low], In.listingKind[low], In.listingSeller[low]
   else
     F.lowEach, F.lowStack, F.lowTotal, F.lowTrader, F.lowEnds, F.lowKind, F.lowSeller = 0, 0, 0, 0, 0, 0, 0
   end
   F.rep = rep
   if rep > 0 then
-    F.repEach, F.repStack, F.repTotal, F.repTrader = In.listingEach[rep], In.listingStack[rep], listTotal[rep], In.listingTrader[rep]
-    F.repEnds, F.repKind, F.repSeller = In.listingEnds[rep], listKind[rep], listSeller[rep]
+    F.repEach, F.repStack, F.repTotal, F.repTrader = In.listingEach[rep], In.listingStack[rep], ListTotal(rep), In.listingTrader[rep]
+    F.repEnds, F.repKind, F.repSeller = In.listingEnds[rep], In.listingKind[rep], In.listingSeller[rep]
     F.put = In.listingEnds[rep] - LISTING_S
   else
     F.repEach, F.repStack, F.repTotal, F.repTrader, F.repEnds, F.repKind, F.repSeller, F.put = 0, 0, 0, 0, 0, 0, 0, 0
   end
   F.margin, F.percent, F.floor, F.deal, F.why, F.near = Out.margin, Out.percent, Out.floor, Out.deal, Out.why, Out.near
   -- (seen as Figures.Seen says it, so the Market's Seen and an item page's are one value)
-  F.frame, F.scalp, F.age, F.seenAt, F.sortSales = Out.frame, Out.scalp, Out.age, rep > 0 and listSeen[rep] or 0, Out.sortSales
+  F.frame, F.scalp, F.age, F.seenAt, F.sortSales = Out.frame, Out.scalp, Out.age, rep > 0 and Figures.Seen(rep) or 0, Out.sortSales
 end
 
 local function Settle()
@@ -552,16 +545,17 @@ function Figures.Level(level, quality)
   return 0, 0, 0, 0, 0, 0, 0
 end
 
+-- (A kind the making met is answered from it, as the groups are: read again at each ask, `used` grew by an entry a time.)
 function Figures.Kind(kind)
   kindCount = Items.Kinds(F.item)
-  kindRun[kind] = nil
   return KindOf(kind)
 end
 
 function Figures.Listing(i)
   local margin, percent, deal, why = Deal.Listing(In, Out, i)
-  return listKind[i], In.listingTrader[i], In.listingStack[i], listTotal[i], In.listingEach[i], In.listingEnds[i],
-    listSeller[i], margin, percent, deal, why, Out.listingWeight[i], In.listingLevel[i], Out.by.price[Out.listingGroup[i]]
+  local g = Out.listingGroup[i]
+  return In.listingKind[i], In.listingTrader[i], In.listingStack[i], ListTotal(i), In.listingEach[i], In.listingEnds[i],
+    In.listingSeller[i], margin, percent, deal, why, Out.listingWeight[i], Out.by.level[g], Out.by.price[g]
 end
 
 function Figures.Judge(kind, stack, total)
@@ -579,7 +573,7 @@ end
 
 function Figures.Find(kind, trader, stack, total, from)
   for i = from or 1, In.listings do
-    if listTotal[i] == total and In.listingStack[i] == stack and In.listingTrader[i] == trader and listKind[i] == kind then
+    if In.listingTrader[i] == trader and In.listingStack[i] == stack and In.listingKind[i] == kind and ListTotal(i) == total then
       return i
     end
   end
@@ -587,37 +581,12 @@ function Figures.Find(kind, trader, stack, total, from)
 end
 
 function Figures.Going(i)
-  return goneKind[i], In.goingTrader[i], In.goingStack[i], goneTotal[i], In.goingEach[i], In.goingTime[i], In.goingHow[i],
-    In.goingWindow[i], In.goingClear[i], Out.goingChance[i], In.goingLevel[i]
-end
-
-local function CopyDepth()
-  F.ahead, F.cheaper, F.tied, F.waitAt, F.tierAt = Out.ahead, Out.cheaper, Out.tied, Out.waitAt, Out.tierAt
-  F.trend, F.trendKnown, F.trendStep = Out.trend, Out.trendKnown, Out.trendStep
-end
-
-function Figures.Sell(stack, level, quality, trader)
-  Sell.Of(In, Out, stack, level, quality, trader)
-  CopyHead()
-  F.sellFair, F.sellFairTotal, F.sellQuick, F.sellQuickTotal = Out.sellFair, Out.sellFairTotal, Out.sellQuick, Out.sellQuickTotal
-  F.sellBeat, F.sellBeatNear = Out.sellBeat, Out.sellBeatNear
-  memoItem, underItem = nil, nil                       -- (the head shown is another: neither made nor half made stands)
-end
-
-function Figures.SellAt(total, stack)
-  Sell.At(In, Out, total, stack)
-  F.sellEach, F.sellBrings = Out.sellEach, Out.sellBrings
-  CopyDepth()
-end
-
-function Figures.Against(each)
-  local outside = F.outsideFits == 1 and F.outside or 0
-  F.againstLow, F.againstOutside = Sell.Against(each, F.lowEach), Sell.Against(each, outside)
-  F.againstGuild, F.againstFair = Sell.Against(each, F.seenEach), Sell.Against(each, F.price)
+  return In.goingKind[i], In.goingTrader[i], In.goingStack[i], GoneTotal(i), In.goingEach[i], In.goingTime[i],
+    In.goingHow[i] % Evidence.OWN, In.goingWindow[i], In.goingClear[i], Out.goingChance[i], Out.by.level[Out.goingGroup[i]]
 end
 
 function Figures.Seen(i)
-  return listSeen[i]
+  return In.listingEnds[i] - LISTING_S + In.listingAge[i]
 end
 
 -- (FillListings' filter, then Deal's Walk: a listing stands where its end is past now and its stack is over 0; the

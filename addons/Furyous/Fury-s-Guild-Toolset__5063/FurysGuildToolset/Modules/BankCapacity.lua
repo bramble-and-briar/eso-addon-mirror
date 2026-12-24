@@ -75,7 +75,7 @@ function BankCapacity:Check(guildId)
         if not self.sv.alerted[guildId] then
             self.sv.alerted[guildId] = true
             U.Alert(zo_strformat(GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_IS_FULL_SLOTS), U.GuildName(guildId), percent,
-                used, size), { tab = "bank", level = "warn" })
+                used, size), { tab = "bank", level = "warn" }, "space")
         end
     elseif percent < alertAt - REARM_BELOW_POINTS then
         self.sv.alerted[guildId] = nil

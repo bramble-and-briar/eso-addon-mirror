@@ -94,7 +94,7 @@ end
 local function Add(id)
     local problem = A.StackProblem(st.list, id)
     if problem then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(SI_FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED), tostring(A.Sets()[id].name), tostring(problem)))
+        PlaySound(SOUNDS.NEGATIVE_CLICK); A.Theme.Note(zo_strformat(GetString(SI_FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED), tostring(A.Sets()[id].name), tostring(problem)), "bad")
         A.Msg(zo_strformat(GetString(SI_FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED), tostring(A.Sets()[id].name), tostring(problem)))
         return
     end
@@ -351,6 +351,8 @@ end
 
 -- id = the group to change, or nil for a new one.
 function A.ShowGroupEdit(id)
+    -- 2026.12.22.03: a carry only group (its sets may share slots) has LibFury's simple editor
+    if id and A.Groups()[id] and A.Groups()[id].carry then LibFury.Gear.Edit("groups", id) return end
     Build()
     A.HideSetEdit()
     local group = id and A.Groups()[id]

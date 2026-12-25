@@ -1,7 +1,7 @@
 ## Title: Trade Scout
 ## Author: TradeScout
-## Version: 0.5.0
-## AddOnVersion: 500
+## Version: 0.7.1
+## AddOnVersion: 701
 ## APIVersion: 101051 101052
 ## Description: Scans a watch list at the guild trader you are standing at, keeps prices by date, and can send them to your own home server.
 ## SavedVariables: TradeScoutSavedVars
@@ -12,6 +12,7 @@ Deflate.lua
 Items.lua
 Catalog.lua
 Core.lua
+Results.lua
 Scan.lua
 Sales.lua
 Spots.lua

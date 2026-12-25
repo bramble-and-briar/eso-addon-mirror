@@ -412,6 +412,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Lost Treasure](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CrazyDutchGuy/Lost-Treasure__561) | CrazyDutchGuy | PC / Mac | 34 |
 | [LostPassives](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/necco889/LostPassives__3733) | necco889 | PC / Mac | 0.0.2 |
 | [Loud Lockpick](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Loud-Lockpick__5174) | lousytourist | PC / Mac | 26.12.07 |
+| [Lousy Tourist's Transmute counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lousytourist/Lousy-Tourist-s-Transmute-counter__5290) | lousytourist | PC / Mac | 26.12.24 |
 | [LovelyEmotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes__1890) | ShinyBones | PC / Mac | 5.2 |
 | [LovelyEmotes - EmoteModification](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShinyBones/LovelyEmotes---EmoteModification__3934) | ShinyBones | PC / Mac | 1.0 |
 | [Low Int Dialog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Low-Int-Dialog__5272) | dragonskaterxx | PC / Mac | 1.0.0 |

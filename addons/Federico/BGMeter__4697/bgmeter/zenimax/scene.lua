@@ -45,13 +45,15 @@ function M.register_top_level(control, on_escape)
     if not s or type(s.RegisterTopLevel) ~= "function" then return false end
     owned[control] = on_escape
     ensure_hooks(s)
-    return pcall(function() s:RegisterTopLevel(control, false) end)
+    s:RegisterTopLevel(control, false)
+    return true
 end
 
 function M.enter_ui_mode()
     local s = SCENE_MANAGER
     if not s or type(s.SetInUIMode) ~= "function" then return false end
-    return pcall(function() s:SetInUIMode(true) end)
+    s:SetInUIMode(true)
+    return true
 end
 
 function M.escape_pressed() return escape_pressed end
@@ -59,7 +61,8 @@ function M.escape_pressed() return escape_pressed end
 function M.push(name)
     local s = SCENE_MANAGER
     if not s or type(s.Push) ~= "function" then return false end
-    return pcall(function() s:Push(name) end)
+    s:Push(name)
+    return true
 end
 
 function M.push_bg_leaderboard(lbType)
@@ -67,7 +70,7 @@ function M.push_bg_leaderboard(lbType)
     local lb = BATTLEGROUND_LEADERBOARDS
     if not lb or type(lb.SelectByBattlegroundLeaderboardType) ~= "function" then return true end
     local function select_node()
-        pcall(function() lb:SelectByBattlegroundLeaderboardType(lbType, false) end)
+        lb:SelectByBattlegroundLeaderboardType(lbType, false)
     end
     local scene = LEADERBOARDS_SCENE
     if scene and type(scene.GetState) == "function" and scene:GetState() == SCENE_SHOWN then
@@ -88,8 +91,8 @@ end
 function M.next_is_hud()
     local sm = SCENE_MANAGER
     if not sm or type(sm.GetNextScene) ~= "function" then return false end
-    local ok, nxt = pcall(function() return sm:GetNextScene() end)
-    if not ok or not nxt or type(nxt.GetName) ~= "function" then return false end
+    local nxt = sm:GetNextScene()
+    if not nxt then return false end
     local name = nxt:GetName()
     return name == "hud" or name == "hudui"
 end

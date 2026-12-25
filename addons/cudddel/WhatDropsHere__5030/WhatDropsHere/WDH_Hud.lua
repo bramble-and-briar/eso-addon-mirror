@@ -204,6 +204,20 @@ local function ShowFor(view, name, isOwned, lock)
     view.label:SetHidden(not view.hasText)
 end
 
+-- Votan's Fisherman (by votan) lists the catches of a fishing hole next to the crosshair
+-- ("Show loot on HUD"). Then WhatDropsHere hides its display at fishing holes, so the loot does
+-- not appear twice; they are still recorded. Switching the option off in Fisherman brings the
+-- WhatDropsHere display back.
+local function FishermanShowsLoot()
+    return VOTANS_FISHERMAN ~= nil and VOTANS_FISHERMAN.settings ~= nil and VOTANS_FISHERMAN.settings.showLootOnHUD == true
+end
+
+local function LeaveToFisherman(view)
+    if not view.hasText or not FishermanShowsLoot() then return false end
+    local rec = WDH.FindRecord(WDH.CurrentZoneId(), view.shownKey)
+    return rec ~= nil and rec.fishing == true
+end
+
 local function HudAllowed()
     return Settings().hud and not IsUnitInCombat("player")
 end
@@ -216,6 +230,7 @@ local function OnTryHandlingInteraction(_, interactionPossible)
     end
     local _, name, _, isOwned, addInfo, ctxInfo = GetGameCameraInteractableActionInfo()
     ShowFor(interactView, name, isOwned, addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil)
+    if LeaveToFisherman(interactView) then interactView.label:SetHidden(true) end
 end
 
 -- Living target under the crosshair (not a player, not dead)

@@ -1,9 +1,10 @@
 -- lang/de.lua
 -- German strings (override the English ones from lang/en.lua)
 
-local WDH_STRINGS    = WhatDropsHere.L
-local WDH_SLOT_NAMES = WhatDropsHere.SLOT_NAMES
-local WDH_CAT_NAMES  = WhatDropsHere.CAT_NAMES
+local WDH            = WhatDropsHere
+local WDH_STRINGS    = WDH.L
+local WDH_SLOT_NAMES = WDH.SLOT_NAMES
+local WDH_CAT_NAMES  = WDH.CAT_NAMES
 
 local function Override(target, source)
     for key, value in pairs(source) do target[key] = value end
@@ -84,6 +85,22 @@ Override(WDH_STRINGS, {
     HUD_OFF             = "|c88FF88[WDH]|r Anzeige am Fadenkreuz AUS.",
     HUD_UNITS_ON        = "|c88FF88[WDH]|r Anzeige für lebende Ziele AN.",
     HUD_UNITS_OFF       = "|c88FF88[WDH]|r Anzeige für lebende Ziele AUS.",
+    SETS_ON             = "|c88FF88[WDH]|r Fenster mit den Sets der Zone AN.",
+    SETS_OFF            = "|c88FF88[WDH]|r Fenster mit den Sets der Zone AUS.",
+
+    -- Zone sets window
+    SETS_SUBTITLE       = "Sets",
+    SETS_SEEN           = "%dx gefunden",
+    SETS_MORE           = "+%d weitere",
+    SETS_NONE           = "Noch keine Sets für diese Zone bekannt.",
+    SETS_NO_LIBSETS     = "Nur selbst gefundene Sets. Alle Sets der Zone mit LibSets.",
+    SETS_GROUP_OVERLAND = "Beute",
+    SETS_GROUP_ANTIQUITY = "Antiquitäten",
+    SETS_GROUP_CRAFTED  = "Herstellbar",
+    SETS_GROUP_DUNGEON  = "Verlies",
+    SETS_GROUP_TRIAL    = "Prüfung",
+    SETS_NORMAL         = "Normal",
+    SETS_VETERAN        = "Veteran",
 
     -- Reset
     RESET_CONFIRM       = "ja",
@@ -114,6 +131,22 @@ WDH_STRINGS.MENU_TYPES_INFO       = "Je Art der Quelle: ab welcher Qualität Ein
 WDH_STRINGS.MENU_ENEMIES          = "Feinde"
 WDH_STRINGS.MENU_ENEMIES_TT       = "Leichen von Gegnern, Tieren und NPCs."
 WDH_STRINGS.MENU_UNITS            = "   auch lebende Feinde"
+WDH_STRINGS.MENU_SETS_HEADER      = "Sets der Zone"
+WDH_STRINGS.MENU_SETS             = "Fenster anzeigen"
+WDH_STRINGS.MENU_SETS_TT          = "Fenster auf dem HUD mit den Sets, die in der aktuellen Zone droppen (mit LibSets alle), " ..
+                                    "wie viele Teile du davon gesammelt und wie viele du hier gefunden hast. " ..
+                                    "Mit dem Mauszeiger verschiebbar. Im Kampf ausgeblendet. Auch /wdh_sets oder per Tastenbelegung."
+WDH_STRINGS.MENU_SETS_OVERLAND    = "Beute in der offenen Welt"
+WDH_STRINGS.MENU_SETS_OVERLAND_TT = "Sets von Gegnern, Bossen, Gewölben, öffentlichen Verliesen und Truhen der Zone " ..
+                                    "(auch Cyrodiil, Kaiserstadt, Schlachtfelder)."
+WDH_STRINGS.MENU_SETS_ANTIQUITY   = "Antiquitäten"
+WDH_STRINGS.MENU_SETS_ANTIQUITY_TT = "Mythische Gegenstände der Zone: Sets aus einem Teil, die man ausgräbt und aus Fragmenten zusammensetzt."
+WDH_STRINGS.MENU_SETS_CRAFTED     = "Herstellbare Sets"
+WDH_STRINGS.MENU_SETS_CRAFTED_TT  = "Sets, die an den Set-Handwerksstationen der Zone hergestellt werden. Sie droppen nie."
+WDH_STRINGS.MENU_SETS_DUNGEON     = "Sets aus Verliesen"
+WDH_STRINGS.MENU_SETS_DUNGEON_TT  = "Sets aus Verliesen und Arenen, auch Monstersets. Nur im jeweiligen Verlies bzw. in der Arena."
+WDH_STRINGS.MENU_SETS_TRIAL       = "Sets aus Prüfungen"
+WDH_STRINGS.MENU_SETS_TRIAL_TT    = "Sets aus Prüfungen. Nur in der jeweiligen Prüfung."
 WDH_STRINGS.MENU_UNITS_TT         = "Zeigt die Statistik schon beim Anvisieren eines lebenden Ziels (außerhalb des Kampfes). Nur eindeutige Zuordnungen, keine Sammelplünderungen."
 WDH_STRINGS.MENU_CONTAINERS       = "Truhen und Behälter"
 WDH_STRINGS.MENU_CONTAINERS_TT    = "Truhen, Säcke, Fässer, Kisten, Rucksäcke und andere Behälter mit Lootfenster."
@@ -181,6 +214,7 @@ Override(WDH_CAT_NAMES, {
     COLLECTIBLE     = "Sammlungsstück",
     TREASURE_MAP    = "Schatzkarte",
     SURVEY          = "Fundbericht",
+    SCRIBING_INK    = "Leuchtende Tinte",
     TROPHY          = "Trophäe",
     CONTAINER       = "Behälter",
     MAT_SMITH       = "Schmiedematerial",
@@ -195,6 +229,7 @@ Override(WDH_CAT_NAMES, {
     REAGENT         = "Reagenz",
     SOLVENT         = "Lösungsmittel",
     INGREDIENT      = "Zutat",
+    FISH            = "Fisch",
     RUNE_ASPECT     = "Aspektrune",
     RUNE_ESSENCE    = "Essenzrune",
     RUNE_POTENCY    = "Machtrune",
@@ -208,3 +243,6 @@ Override(WDH_CAT_NAMES, {
     NO_ITEM         = "Sonstiges (kein Item)",
     MISC            = "Sonstiges",
 })
+
+-- Keybind (bindings.xml)
+SafeAddString(SI_BINDING_NAME_WHATDROPSHERE_TOGGLE_ZONE_SETS, "Sets der Zone ein-/ausblenden", 1)

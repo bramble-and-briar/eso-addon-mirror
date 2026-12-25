@@ -15,32 +15,16 @@ local MS = 40
 local IN_MS, HOLD_MS, OUT_MS = 350, 2600, 600
 local STILL_MS = 3000
 local BREATH_MS = 2600
-local HUE_MS = 1200
 local SHEEN_MS = 1600
 local CUP = 96
 local GLOW = 190
 local TOP_Y = 150
-local VERTS = { VERTEX_POINTS_TOPLEFT or 1, VERTEX_POINTS_TOPRIGHT or 2, VERTEX_POINTS_BOTTOMLEFT or 4, VERTEX_POINTS_BOTTOMRIGHT or 8 }
-local VERT_HUE = { 0, 0.25, 0.75, 0.5 }
 
 local ui = nil
 local run = { on = false, still = false, t0 = 0, tier = nil, rank = 0 }
 
 local function now()
-    if GetGameTimeMilliseconds then return GetGameTimeMilliseconds() end
-    return os.clock() * 1000
-end
-
-local function hue_rgb(h)
-    local x = (h % 1) * 6
-    local i = math.floor(x)
-    local f = x - i
-    if i == 0 then return 1, f, 0 end
-    if i == 1 then return 1 - f, 1, 0 end
-    if i == 2 then return 0, 1, f end
-    if i == 3 then return 0, 1 - f, 1 end
-    if i == 4 then return f, 0, 1 end
-    return 1, 0, 1 - f
+    return GetGameTimeMilliseconds()
 end
 
 local function ease_out(t)
@@ -56,23 +40,23 @@ local function build()
     root:SetDimensions(460, CUP + 80)
     root:SetAnchor(TOP, GuiRoot, TOP, 0, TOP_Y)
     root:SetDrawTier(DT_HIGH)
-    if DL_OVERLAY and root.SetDrawLayer then root:SetDrawLayer(DL_OVERLAY) end
+    root:SetDrawLayer(DL_OVERLAY)
     root:SetMouseEnabled(false)
     root:SetHidden(true)
     local glow = P.icon(root, "bgmeter/assets/glow.dds")
     glow:SetDimensions(GLOW, GLOW)
     glow:SetAnchor(CENTER, root, TOP, 0, CUP / 2 + 6)
-    if glow.SetBlendMode then glow:SetBlendMode(TEX_BLEND_MODE_ADD) end
-    if glow.SetDrawLevel then glow:SetDrawLevel(1) end
+    glow:SetBlendMode(TEX_BLEND_MODE_ADD)
+    glow:SetDrawLevel(1)
     local glass = P.icon(root, Pn.TROPHY_GLASS)
     glass:SetDimensions(CUP, CUP)
     glass:SetAnchor(CENTER, root, TOP, 0, CUP / 2 + 6)
-    if glass.SetDrawLevel then glass:SetDrawLevel(2) end
+    glass:SetDrawLevel(2)
     local metal = P.icon(root, Pn.TROPHY_METAL)
     metal:SetDimensions(CUP, CUP)
     metal:SetAnchor(CENTER, root, TOP, 0, CUP / 2 + 6)
-    if metal.SetDrawLevel then metal:SetDrawLevel(3) end
-    local sheen = BGMeter.UI.cupfx.sheen(root, metal, Pn.TROPHY_METAL, 4)
+    metal:SetDrawLevel(6)
+    local sheen = BGMeter.UI.cupfx.sheen(root, metal, Pn.TROPHY_METAL, 7)
     local title = P.label(root, S.FONT.banner, K.COLOR.gold)
     title:SetAnchor(TOP, root, TOP, 0, CUP + 14)
     title:SetDimensions(460, 38)
@@ -81,7 +65,7 @@ local function build()
     sub:SetAnchor(TOP, title, BOTTOM, 0, 2)
     sub:SetDimensions(460, 20)
     sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    ui = { root = root, glow = glow, glass = glass, metal = metal, sheen = sheen, title = title, sub = sub }
+    ui = { root = root, glow = glow, glass = glass, metal = metal, sheen = sheen, title = title, sub = sub, rig = BGMeter.UI.cupfx.rig(root, metal, 7, 3) }
     return ui
 end
 
@@ -94,6 +78,7 @@ local function stop()
         ui.root:SetHidden(true)
         BGMeter.UI.cupfx.sheen_tick(ui.sheen, nil)
         ui.ps = BGMeter.UI.cupfx.stop(ui.ps)
+        BGMeter.UI.cupfx.unload(ui.rig)
     end
 end
 
@@ -122,27 +107,18 @@ local function tick()
         local gs = (t % SHEEN_MS) / SHEEN_MS
         BGMeter.UI.cupfx.sheen_tick(ui.sheen, (gs < 0.5) and (gs / 0.5) or nil)
     end
+    BGMeter.UI.cupfx.tick(ui.rig, t)
     local breath = 0.80 + 0.20 * math.sin(2 * math.pi * t / BREATH_MS)
-    if tier.hue then
-        local u = (t % HUE_MS) / HUE_MS
-        local r, g, b = hue_rgb(u)
-        ui.glow:SetColor(0.45 + 0.55 * r, 0.45 + 0.55 * g, 0.45 + 0.55 * b, tier.glow * breath)
-        if ui.glass.SetVertexColors then
-            for i = 1, 4 do
-                local r2, g2, b2 = hue_rgb(u + VERT_HUE[i])
-                ui.glass:SetVertexColors(VERTS[i], 0.45 + 0.55 * r2, 0.45 + 0.55 * g2, 0.45 + 0.55 * b2, 1)
-            end
-        end
-    else
-        local c = tier.col
-        ui.glow:SetColor(c[1], c[2], c[3], tier.glow * breath)
-    end
+    local c = tier.col
+    ui.glow:SetColor(c[1], c[2], c[3], tier.glow * breath)
 end
 
 function T.show(tier, rank)
     if not tier then return end
     local u = build()
     BGMeter.UI.panel.trophy_paint(u.metal, u.glass, tier)
+    BGMeter.UI.panel.trophy_fit(u.metal, CUP, tier.zoom, CENTER, u.root, TOP, 0, CUP / 2 + 6)
+    BGMeter.UI.panel.trophy_fit(u.glass, CUP, tier.zoom, CENTER, u.root, TOP, 0, CUP / 2 + 6)
     u.sheen:SetTexture((BGMeter.UI.panel.trophy_textures(tier)))
     local word = tier.word:gsub("!", "")
     u.title:SetText(word:upper())
@@ -156,10 +132,11 @@ function T.show(tier, rank)
     u.root:SetHidden(false)
     u.ps = BGMeter.UI.cupfx.stop(u.ps)
     if tier.fx and not run.still then
-        local c = tier.fxcol or tier.col
-        u.ps = BGMeter.UI.cupfx.particles(u.metal, tier.fx, c[1], c[2], c[3], 6)
+        local c = tier.col
+        u.ps = BGMeter.UI.cupfx.particles(u.metal, tier.fx, c[1], c[2], c[3], 8)
         if u.ps then u.ps:Start() end
     end
+    BGMeter.UI.cupfx.load(u.rig, (not run.still) and tier.recipe or nil)
     BGMeter.Sound.play("rankup")
     if not run.on then
         run.on = true
@@ -171,6 +148,8 @@ end
 function T.hide() stop() end
 function T.active() return run.on end
 function T.word() return run.tier and run.tier.word or nil end
+function T.tier() return run.tier end
+function T.cup() return ui and ui.metal or nil end
 
 local demo_i = 0
 function T.demo()

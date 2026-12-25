@@ -36,6 +36,7 @@ end
 
 local D = Drawer.new({
     key = "marks",
+    art = true,
     index = 1,
     title = "Marks",
     icon = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",

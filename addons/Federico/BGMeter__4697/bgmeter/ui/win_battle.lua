@@ -6,8 +6,8 @@ local W = U.W
 local SEC = U.SEC
 local set_text, set_bar, make_clickable = U.set_text, U.set_bar, U.make_clickable
 local ICON_STAR, ICON_SORTUP, ICON_SORTDN = U.ICON_STAR, U.ICON_SORTUP, U.ICON_SORTDN
-local VP_LEFT = (VERTEX_POINTS_TOPLEFT or 1) + (VERTEX_POINTS_BOTTOMLEFT or 4)
-local VP_RIGHT = (VERTEX_POINTS_TOPRIGHT or 2) + (VERTEX_POINTS_BOTTOMRIGHT or 8)
+local VP_LEFT = (VERTEX_POINTS_TOPLEFT) + (VERTEX_POINTS_BOTTOMLEFT)
+local VP_RIGHT = (VERTEX_POINTS_TOPRIGHT) + (VERTEX_POINTS_BOTTOMRIGHT)
 local MVP_GLOW = "bgmeter/assets/glow.dds"
 local ICE = { 0.72, 0.90, 1.00 }
 
@@ -24,19 +24,17 @@ local Prefs = BGMeter.Prefs
 local Faces = BGMeter.Faces
 
 local COLS = {
-    { key = "damage",  label = "DMG",  w = 56, priority = 100, words = "Damage dealt", icon = "esoui/art/icons/progression_tabicon_2handed" },
-    { key = "healing", label = "HEAL", w = 50, priority = 90,  words = "Healing done", icon = "esoui/art/icons/progression_tabicon_healinglight" },
-    { key = "taken",   label = "TKN",  w = 56, priority = 82,  words = "Damage taken", icon = "esoui/art/icons/progression_tabicon_avadefender" },
-    { key = "kills",   label = "K",    w = 36, priority = 95,  words = "Kills",        icon = "esoui/art/treeicons/tutorial_idexicon_combat" },
-    { key = "deaths",  label = "D",    w = 36, priority = 95,  words = "Deaths",       icon = "esoui/art/treeicons/tutorial_idexicon_death" },
-    { key = "assists", label = "A",    w = 36, priority = 80,  words = "Assists",      icon = "esoui/art/icons/progression_tabicon_avaleadership" },
+    { key = "damage",  label = "DMG",  w = 56, priority = 100, words = "Damage dealt", icon = "damage" },
+    { key = "healing", label = "HEAL", w = 50, priority = 90,  words = "Healing done", icon = "healing" },
+    { key = "taken",   label = "TKN",  w = 56, priority = 82,  words = "Damage taken", icon = "taken" },
+    { key = "kills",   label = "K",    w = 36, priority = 95,  words = "Kills",        icon = "kills" },
+    { key = "deaths",  label = "D",    w = 36, priority = 95,  words = "Deaths",       icon = "deaths" },
+    { key = "assists", label = "A",    w = 36, priority = 80,  words = "Assists",      icon = "assists" },
     { key = "caps",    label = "CAP",  w = 40, priority = 85,  flag = true },
-    { key = "score",   label = "PTS",  w = 50, priority = 100, words = "Medal score",  icon = "esoui/art/journal/journal_tabicon_leaderboard" },
+    { key = "score",   label = "PTS",  w = 50, priority = 100, words = "Medal score",  icon = "score" },
 }
-local FLAG_ICONS = {
-    caps    = "EsoUI/Art/MapPins/battlegrounds_capturePoint_pin_neutral.dds",
-    carried = "esoui/art/icons/mapkey/mapkey_bg_murderball.dds",
-}
+local FLAG_ICONS = { caps = "caps", carried = "carried" }
+local SORT = K.SORT_ICON
 local HEADER_ICON = 26
 local ROWS_TOP = 32
 local Grid = BGMeter.UI.Grid
@@ -63,17 +61,41 @@ local INDEX_X, ICON_X, NAME_X = 6, 24, 50
 local BAR_X, BAR_RIGHT = 50, 6
 local GRID_TOP = 28
 
-local function tint(icon, color)
-    icon:SetColor(color[1], color[2], color[3], 1)
+local function header_art(h, name)
+    h.art = SORT.art .. name .. ".dds"
+    h.icon:SetTexture(h.art)
+    h.glow:SetTexture(SORT.art .. name .. "_glow.dds")
 end
 
-local function header_art(h, up, over, down)
-    h.up, h.over, h.down = up, over or up, down or up
-    h.icon:SetTexture(up)
+local function glow_set(h, a)
+    local g = SORT.glow
+    h.glow_a = a
+    h.glow:SetColor(g[1], g[2], g[3], a)
+    h.glow:SetHidden(a <= 0)
+end
+
+local function glow_to(h, target, ms)
+    h.glow_gen = (h.glow_gen or 0) + 1
+    local gen, from = h.glow_gen, h.glow_a or 0
+    if ms <= 0 or from == target then return glow_set(h, target) end
+    h.glow:SetHidden(false)
+    BGMeter.Anim.value(from, target, ms, function(a)
+        if h.glow_gen == gen then glow_set(h, a) end
+    end)
+end
+
+local function header_state(h, state)
+    local shade = (state == "down" and SORT.pressed) or ((state == "over" or h.active) and SORT.lit) or SORT.rest
+    h.icon:ClearAnchors()
+    h.icon:SetAnchor(TOPRIGHT, h, TOPRIGHT, 0, state == "down" and SORT.sink or 0)
+    h.icon:SetColor(shade, shade, shade, 1)
+    if state == "down" then glow_to(h, SORT.glow_down, 0)
+    elseif state == "over" then glow_to(h, SORT.glow_over, SORT.fade_in_ms)
+    else glow_to(h, 0, SORT.fade_out_ms) end
 end
 
 local function make_header(b, col)
-    local h = BGMeter.zenimax.ui.create_control(nil, b.container, CT_CONTROL)
+    local h = BGMeter.zenimax.ui.create_control(nil, b.table, CT_CONTROL)
     h:SetDimensions(col.w, HEADER_ICON)
     h:SetMouseEnabled(true)
     h.col = col
@@ -82,29 +104,33 @@ local function make_header(b, col)
     h.label:SetAnchor(TOPRIGHT, h, TOPRIGHT, 0, 0)
     h.label:SetDimensions(col.w, 16)
     h.label:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    h.glow = P.icon(h)
+    h.glow:SetDrawLevel(0)
+    h.glow:SetHidden(true)
     h.icon = P.icon(h)
+    h.icon:SetDrawLevel(1)
     h.icon:SetDimensions(HEADER_ICON, HEADER_ICON)
     h.icon:SetAnchor(TOPRIGHT, h, TOPRIGHT, 0, 0)
     h.icon:SetHidden(true)
+    h.glow:SetAnchorFill(h.icon)
     h.arrow = P.icon(h)
     h.arrow:SetDimensions(10, 10)
-    h.arrow:SetAnchor(RIGHT, h.icon, LEFT, -1, 0)
+    h.arrow:SetAnchor(TOPRIGHT, h, TOPRIGHT, -(HEADER_ICON + 1), (HEADER_ICON - 10) / 2)
     h.arrow:SetHidden(true)
-    h.tint = K.COLOR.text_dim
     h:SetHandler("OnMouseEnter", function()
-        if h.over and not h.icon:IsHidden() then h.icon:SetTexture(h.over); tint(h.icon, K.COLOR.text) end
+        if h.art and not h.icon:IsHidden() then header_state(h, "over") end
         local t = W.tips[h]
         if t and t ~= "" and U.card_show then U.card_show(h, BOTTOM, t) end
     end)
     h:SetHandler("OnMouseExit", function()
-        if h.up then h.icon:SetTexture(h.up); tint(h.icon, h.tint) end
+        if h.art then header_state(h, "rest") end
         if U.card_hide then U.card_hide() end
     end)
     h:SetHandler("OnMouseDown", function()
-        if h.down and not h.icon:IsHidden() then h.icon:SetTexture(h.down) end
+        if h.art and not h.icon:IsHidden() then header_state(h, "down") end
     end)
     h:SetHandler("OnMouseUp", function(_, _, upInside)
-        if h.up then h.icon:SetTexture(h.up) end
+        if h.art then header_state(h, "rest") end
         if upInside then W.sort_by(col.key == "caps" and (W.flagcol_key or "caps") or col.key) end
     end)
     return h
@@ -112,7 +138,7 @@ end
 
 local function one_line(lbl)
     lbl:SetHeight(14)
-    if TEXT_WRAP_MODE_ELLIPSIS and lbl.SetWrapMode then lbl:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS) end
+    lbl:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
 end
 
 local function list_width() return W.cur_w - 2 * L.margin - L.haul_w - L.gap end
@@ -122,9 +148,11 @@ local function build_battle(win)
     b.container = BGMeter.zenimax.ui.create_control(nil, win, CT_CONTROL)
     b.container:SetAnchor(TOPLEFT, win, TOPLEFT, L.margin, L.header_h)
     b.container:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -(L.haul_w + L.gap + L.margin), -L.footer_h)
+    b.table = BGMeter.zenimax.ui.create_control(nil, b.container, CT_CONTROL)
+    b.table:SetAnchorFill(b.container)
 
     b.headers = {}
-    local nameH = P.label(b.container, S.FONT.small, K.COLOR.text_dim)
+    local nameH = P.label(b.table, S.FONT.small, K.COLOR.text_dim)
     nameH:SetText("PLAYER")
     nameH:SetAnchor(TOPLEFT, b.container, TOPLEFT, NAME_X, 0)
     make_clickable(nameH, function() W.sort_by("name") end)
@@ -135,15 +163,14 @@ local function build_battle(win)
     for _, col in ipairs(COLS) do
         local h = make_header(b, col)
         h:SetHidden(true)
-        if col.icon then header_art(h, col.icon .. "_up.dds", col.icon .. "_over.dds", col.icon .. "_down.dds") end
+        if col.icon then header_art(h, col.icon) end
         if col.words then
             W.tips[h] = col.words .. "  ·  " .. col.label
-            if col.key == "taken" then W.tips[h] = W.tips[h] .. "\nHover a value for the damage taken per death." end
         end
         b.headers[col.key] = h
     end
 
-    b.gridFrame = BGMeter.zenimax.ui.create_control(nil, b.container, CT_CONTROL)
+    b.gridFrame = BGMeter.zenimax.ui.create_control(nil, b.table, CT_CONTROL)
     b.gridFrame:SetAnchor(TOPLEFT, b.container, TOPLEFT, 0, GRID_TOP)
     b.gridFrame:SetAnchor(TOPRIGHT, b.container, TOPRIGHT, 0, GRID_TOP)
     b.gridFrame:SetHeight(1)
@@ -152,7 +179,7 @@ local function build_battle(win)
     b.gridFrame:SetHidden(true)
     b.teamBoxes, b.runs = {}, {}
     for i = 1, 3 do
-        local c = BGMeter.zenimax.ui.create_control(nil, b.container, CT_CONTROL)
+        local c = BGMeter.zenimax.ui.create_control(nil, b.table, CT_CONTROL)
         c:SetHeight(1)
         c:SetHidden(true)
         local fill = P.rect(c, { 0, 0, 0, 0 })
@@ -161,7 +188,7 @@ local function build_battle(win)
         b.runs[i] = { team = 0, y0 = 0, n = 0 }
     end
 
-    b.row_pool = BGMeter.Plot.pool.new(function() return W._make_row(b.container) end,
+    b.row_pool = BGMeter.Plot.pool.new(function() return W._make_row(b.table) end,
         function(row) row.container:SetHidden(true) end)
 
     local edge = K.COLOR.text_dim
@@ -393,6 +420,7 @@ local function build_battle(win)
         end,
         function(h) h:SetHidden(true); h:ClearAnchors(); W.tips[h] = nil end)
 
+    if U.build_presence then U.build_presence(b) end
     return b
 end
 
@@ -400,11 +428,15 @@ local function cell_hover(row, cell)
     cell:SetMouseEnabled(true)
     cell:SetHandler("OnMouseEnter", function()
         P.set_rect_color(row.highlight, { 1, 1, 1, K.ALPHA.row_hover })
+        if U.profile_hover then U.profile_hover(row.prow) end
+        if U.presence_row_hover then U.presence_row_hover(row.prow) end
         local t = W.tips[cell]
         if t and U.card_show then U.card_show(cell, BOTTOM, t) end
     end)
     cell:SetHandler("OnMouseExit", function()
         P.set_rect_color(row.highlight, row.baseHL or { 0, 0, 0, 0 })
+        if U.profile_hover then U.profile_hover(nil) end
+        if U.presence_row_hover then U.presence_row_hover(nil) end
         if U.card_hide then U.card_hide() end
     end)
     cell:SetHandler("OnMouseUp", function(_, _, upInside)
@@ -441,10 +473,8 @@ function W._make_row(parent)
     row.name:SetAnchor(LEFT, row.container, LEFT, NAME_X, 0)
     row.name:SetHeight(L.row_h)
     row.name:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-    if row.name.SetMaxLineCount then row.name:SetMaxLineCount(1) end
-    if TEXT_WRAP_MODE_ELLIPSIS and row.name.SetWrapMode then
-        row.name:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    end
+    row.name:SetMaxLineCount(1)
+    row.name:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
 
     for _, col in ipairs(COLS) do
         local lbl = P.label(row.container, S.FONT.row, K.COLOR.text)
@@ -454,7 +484,6 @@ function W._make_row(parent)
         row.cells[col.key] = lbl
     end
     row.layoutKey = nil
-    cell_hover(row, row.cells.taken)
     cell_hover(row, row.cells.caps)
 
     row.container:SetHandler("OnMouseEnter", function()
@@ -464,6 +493,7 @@ function W._make_row(parent)
         end
         P.set_rect_color(row.highlight, { 1, 1, 1, K.ALPHA.row_hover })
         if U.profile_hover then U.profile_hover(row.prow) end
+        if U.presence_row_hover then U.presence_row_hover(row.prow) end
         if row.face and U.card_show then
             U.card_show(row.container, BOTTOM, Faces.brief(row.face))
         end
@@ -471,6 +501,7 @@ function W._make_row(parent)
     row.container:SetHandler("OnMouseExit", function()
         P.set_rect_color(row.highlight, row.baseHL or { 0, 0, 0, 0 })
         if U.profile_hover then U.profile_hover(nil) end
+        if U.presence_row_hover then U.presence_row_hover(nil) end
         if row.face and U.card_hide then U.card_hide() end
     end)
     return row
@@ -481,7 +512,7 @@ local function apply_dynamic_min_width(m)
     local maxw = 0
     for _, prow in ipairs(m.battle) do
         W.measure:SetText(U.player_ident(prow))
-        local tw = W.measure:GetTextWidth() or 0
+        local tw = W.measure:GetTextWidth()
         if tw > maxw then maxw = tw end
     end
     if maxw <= 0 then return end
@@ -498,6 +529,7 @@ local function apply_dynamic_min_width(m)
         extra = 46 + 2
     end
     if BGMeter.Prefs.get("show_balance") then extra = extra + L.balance_h + 2 end
+    if BGMeter.Prefs.get("show_presence") ~= false then extra = extra + (SEC.PRESENCE_BAR or 20) end
     local needed_h = L.header_h + ROWS_TOP + #m.battle * L.row_h + L.chart_h + extra + 8 + L.footer_h + 12
     local dyn_h = math.max(L.min_h, math.min(needed_h, L.max_h))
 
@@ -546,6 +578,8 @@ end
 function SEC.battle(m, animate)
     local b = W.battle
     b.row_pool:release_all()
+    b.rowOf = b.rowOf or {}
+    for k in pairs(b.rowOf) do b.rowOf[k] = nil end
     local want_caps = caps_relevant(m)
     caps_shown = want_caps
     b.grid:set_enabled("caps", want_caps)
@@ -584,18 +618,18 @@ function SEC.battle(m, animate)
         local base = (ckey == "name") and (grouped and "PLAYER  ·  by team" or "PLAYER") or (col and col.label or ckey)
         if ckey == "caps" then base = flabel end
         local active = (ckey == "caps" and key == fkey) or ckey == key
-        if col and icons and h.up then
+        if col and icons and h.art then
             h.label:SetHidden(true)
             h.icon:SetHidden(false)
-            h.tint = active and K.COLOR.text or K.COLOR.text_dim
-            h.icon:SetTexture(h.up)
-            tint(h.icon, h.tint)
+            h.active = active
+            header_state(h, "rest")
             h.arrow:SetTexture(arrow)
             h.arrow:SetHidden(not active)
         else
             local lbl = h
             if col then
                 h.icon:SetHidden(true)
+                glow_to(h, 0, 0)
                 h.arrow:SetHidden(true)
                 h.label:SetHidden(false)
                 lbl = h.label
@@ -641,6 +675,7 @@ function SEC.battle(m, animate)
     for i, prow in ipairs(m.battle) do
         local row = b.row_pool:acquire()
         row.prow = prow
+        b.rowOf[prow] = row
         if grouped then
             local t = prow.team or 0
             if not run or run.team ~= t then
@@ -692,12 +727,6 @@ function SEC.battle(m, animate)
             local txt
             if col.key == "damage" or col.key == "healing" or col.key == "score" or col.key == "taken" then
                 txt = F.abbrev(v)
-                if col.key == "taken" then
-                    local deaths = prow.deaths or 0
-                    if v <= 0 then W.tips[cell] = nil
-                    elseif deaths > 0 then W.tips[cell] = string.format("%s damage taken\n%s per death", F.abbrev(v), F.abbrev(v / deaths))
-                    else W.tips[cell] = string.format("%s damage taken\nnever died", F.abbrev(v)) end
-                end
             elseif ck == "carried" then
                 txt = (v > 0) and F.duration(v * 1000) or "0"
                 local def = prow.defPts or 0
@@ -740,7 +769,7 @@ function SEC.battle(m, animate)
                 row.mvpGlow = P.icon(row.container, MVP_GLOW)
                 row.mvpGlow:SetDimensions(40, 40)
                 row.mvpGlow:SetAnchor(CENTER, row.name, LEFT, 11, 0)
-                if row.mvpGlow.SetBlendMode then row.mvpGlow:SetBlendMode(TEX_BLEND_MODE_ADD) end
+                row.mvpGlow:SetBlendMode(TEX_BLEND_MODE_ADD)
                 row.mvpGlow:SetColor(ICE[1], ICE[2], ICE[3], 0.7)
             end
             row.mvpFrame:SetHidden(false)
@@ -753,7 +782,7 @@ function SEC.battle(m, animate)
             if not row.youFrame then
                 row.youFrame = P.frame_thin(row.container)
                 row.youFrame:SetAnchorFill(row.container)
-                if row.youFrame.SetEdgeColor then row.youFrame:SetEdgeColor(0.86, 0.86, 0.86, 0.7) end
+                row.youFrame:SetEdgeColor(0.86, 0.86, 0.86, 0.7)
             end
             row.youFrame:SetHidden(false)
         elseif row.youFrame then
@@ -761,21 +790,17 @@ function SEC.battle(m, animate)
         end
         row.container:SetHandler("OnMouseUp", function(_, button, upInside)
             if not upInside then return end
-            if MOUSE_BUTTON_INDEX_RIGHT and button == MOUSE_BUTTON_INDEX_RIGHT then
+            if button == MOUSE_BUTTON_INDEX_RIGHT then
                 local name = prow.displayName or prow.charName
                 if name and not prow.isLocal
                     and type(ClearMenu) == "function" and type(AddMenuItem) == "function"
                     and type(ShowMenu) == "function" then
                     name = (name:gsub("%^.*$", ""))
                     ClearMenu()
-                    if CHAT_SYSTEM and CHAT_SYSTEM.StartTextEntry and CHAT_CHANNEL_WHISPER then
-                        AddMenuItem("Whisper " .. name, function()
-                            CHAT_SYSTEM:StartTextEntry("", CHAT_CHANNEL_WHISPER, name)
-                        end)
-                    end
-                    if type(GroupInviteByName) == "function" then
-                        AddMenuItem("Invite to Group", function() GroupInviteByName(name) end)
-                    end
+                    AddMenuItem("Whisper " .. name, function()
+                        CHAT_SYSTEM:StartTextEntry("", CHAT_CHANNEL_WHISPER, name)
+                    end)
+                    AddMenuItem("Invite to Group", function() GroupInviteByName(name) end)
                     ShowMenu(row.container)
                 end
                 return

@@ -1,13 +1,14 @@
 ## Title: ESO Maxx
-## Description: Map, navigation, lore reading, memento lighting and Tamriel clock accessibility aids.
+## Description: Antiquity filters, map, navigation, lore reading, memento lighting and Tamriel clock accessibility aids.
 ## Author: MaxxData
-## Version: 0.24.0-poc
+## Version: 0.26.0-poc
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: ESOMaxxSavedVariables
 
 ; Reference API target only. Confirm the current PS5 API before upload.
 Lighting.lua
+Antiquities.lua
 Settings.lua
 Waypoint.lua
 LoreReader.lua

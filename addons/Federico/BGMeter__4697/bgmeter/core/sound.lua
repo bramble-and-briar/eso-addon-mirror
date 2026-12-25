@@ -22,7 +22,7 @@ function Sound.play(cue)
     local key = CUE[cue]
     if not key then return end
     local id = SOUNDS and SOUNDS[key]
-    if id then pcall(PlaySound, id) end
+    if id then PlaySound(id) end
 end
 
 Sound.AUDITION = {
@@ -39,7 +39,7 @@ function Sound.audition(arg)
         local key = arg:upper()
         local id = SOUNDS and SOUNDS[key]
         if id then
-            pcall(PlaySound, id)
+            PlaySound(id)
             BGMeter.Log.say("sound: %s", key)
         else
             BGMeter.Log.say("unknown sound '%s'", key)
@@ -49,7 +49,7 @@ function Sound.audition(arg)
     audit_i = (audit_i % #Sound.AUDITION) + 1
     local key = Sound.AUDITION[audit_i]
     local id = SOUNDS and SOUNDS[key]
-    if id then pcall(PlaySound, id) end
+    if id then PlaySound(id) end
     BGMeter.Log.say("sound %d/%d: %s", audit_i, #Sound.AUDITION, key)
 end
 

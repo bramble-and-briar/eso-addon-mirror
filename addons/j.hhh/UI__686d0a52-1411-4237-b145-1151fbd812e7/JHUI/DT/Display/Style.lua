@@ -2,7 +2,6 @@
 
 local DT = JHUI_DebuffTracker
 local Style = DT.Style
-local C = DT.Const
 local U = DT.Util
 
 -- Window/row look per bar style (icons/text/alert displays use "clean" chrome unless classic).

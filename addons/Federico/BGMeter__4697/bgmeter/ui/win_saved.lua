@@ -14,6 +14,7 @@ local hexc = F.hexc
 
 local D = Drawer.new({
     key = "saved",
+    art = true,
     index = 2,
     bottom = true,
     title = "Saved matches",
@@ -34,7 +35,7 @@ local D = Drawer.new({
         r.name:SetAnchor(LEFT, r.container, LEFT, 12, 0)
         r.name:SetAnchor(RIGHT, r.container, RIGHT, -78, 0)
         r.count:SetDimensions(72, Drawer.row_h())
-        if r.count.SetFont then r.count:SetFont(S.FONT.small) end
+        r.count:SetFont(S.FONT.small)
     end,
     row_fill = function(self, r, e)
         local m = e.m

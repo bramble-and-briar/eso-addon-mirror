@@ -4,8 +4,8 @@ local RMS = RobusMatrixschrank
 
 RMS.name = "RobusMatrixschrank"
 -- Release metadata: keep manifest Version, AddOnVersion and APIVersion in sync.
-RMS.version = "0.0.5"
-RMS.addOnVersion = 4
+RMS.version = "0.0.6"
+RMS.addOnVersion = 6
 RMS.supportedAPIVersions = { [101051] = true }
 
 -- Informational only: an unknown API does not prove incompatibility.
@@ -227,6 +227,30 @@ local rmsEnglishFragments = {
     {"Bufffood abgelaufen!", "Buff food expired!"},
 
 }
+-- Display names only: never use these values as storage or detection keys.
+local raidDisplayNames = {
+    {"Count Ryelaz and Zilyesset", "Graf Ryelaz und Zilyesset", "Count Ryelaz and Zilyesset"},
+    {"Lucent Citadel", "Luminit-Zitadelle", "Lucent Citadel"},
+    {"Arcane Knot", "Arkaner Knoten", "Arcane Knot"},
+    {"Orphic Shattered Shard", "Orphische Splitterscherbe", "Orphic Shattered Shard"},
+    {"Ossein Cage", "Gebeinkäfig", "Ossein Cage"},
+    {"Red Witch Gedna Relvel", "Rothexe Gedna Relvel", "Red Witch Gedna Relvel"},
+    {"Jynorah and Skorkhif", "Jynorah und Skorkhif", "Jynorah and Skorkhif"},
+    {"Blood Drinker Thisa", "Bluttrinkerin Thisa", "Blood Drinker Thisa"},
+    {"Overfiend Kazpian", "Oberunhold Kazpian", "Overfiend Kazpian"},
+}
+function RMS.LocalizeRaidName(value)
+    if type(value) ~= "string" then return value end
+    local prefs = RMS.savedVariables and RMS.savedVariables.hdPreferences
+    local english = prefs and prefs.language == "en"
+    for _, names in ipairs(raidDisplayNames) do
+        if value == names[1] or value == names[2] or value == names[3] then
+            return names[english and 3 or 2]
+        end
+    end
+    return value
+end
+
 function RMS.TranslateDisplay(value)
     local prefs = RMS.savedVariables and RMS.savedVariables.hdPreferences
     if not prefs or prefs.language ~= "en" or type(value) ~= "string" then return value end
@@ -1345,82 +1369,52 @@ end
 -- GESPEICHERTE SETS ZUSAMMENFASSEN
 -- ========================================
 
-function RMS.GetSetupEquipmentSets(index)
-
-    local equipment =
-        RMS.GetSetupEquipment(index)
-
-    local sets = {}
-
-    if not equipment then
-
-        return sets
-
+-- Count only real equipment slots, using fresh item-link metadata.
+function RMS.SummarizeEquipmentSets(equipment)
+    local groups, order = {}, {}
+    if type(equipment) ~= "table" then return groups, order end
+    local function twoHanded(item)
+        if not item or item.empty then return false end
+        local w = RMS.SafeCall(GetItemLinkWeaponType, item.itemLink) or item.weaponType
+        if not w or w == 0 then return false end
+        return w == WEAPONTYPE_TWO_HANDED_SWORD or w == WEAPONTYPE_TWO_HANDED_AXE
+            or w == WEAPONTYPE_TWO_HANDED_HAMMER or w == WEAPONTYPE_BOW
+            or w == WEAPONTYPE_FIRE_STAFF or w == WEAPONTYPE_FROST_STAFF
+            or w == WEAPONTYPE_LIGHTNING_STAFF or w == WEAPONTYPE_HEALING_STAFF
     end
-
-    for _, slotData in ipairs(RMS.equipmentSlots) do
-
-        local item =
-            equipment[slotData.key]
-
-        if item
-            and not item.empty
-            and item.setData
-            and item.setData.hasSet then
-
-            local setName =
-                item.setData.name
-
-            if type(setName) == "string"
-                and setName ~= "" then
-
-                if not sets[setName] then
-
-                    sets[setName] = {
-
-                        name = setName,
-
-                        armorAndJewelry = 0,
-
-                        frontWeapons = 0,
-
-                        backWeapons = 0,
-
-                    }
-
+    for _, slot in ipairs(RMS.equipmentSlots) do
+        local k, item = slot.key, equipment[slot.key]
+        local front = k == "mainHand" or k == "offHand"
+        local back = k == "backupMain" or k == "backupOff"
+        local blocked = (k == "offHand" and twoHanded(equipment.mainHand))
+            or (k == "backupOff" and twoHanded(equipment.backupMain))
+        if not blocked and item and not item.empty and type(item.itemLink) == "string" and item.itemLink ~= "" then
+            local d = RMS.GetEquipmentSetData(item.itemLink)
+            if d.hasSet and type(d.name) == "string" and d.name ~= "" then
+                local key = d.setId ~= 0 and d.setId or d.name
+                if not groups[key] then
+                    groups[key] = {name=d.name, link=item.itemLink, bonuses=d.bonuses,
+                        maxEquipped=d.maxEquipped, armorAndJewelry=0, frontWeapons=0, backWeapons=0, front=0, back=0}
+                    order[#order+1] = key
                 end
-
-                local entry = sets[setName]
-
-                local key = slotData.key
-
-                if key == "mainHand"
-                    or key == "offHand" then
-
-                    entry.frontWeapons =
-                        entry.frontWeapons + 1
-
-                elseif key == "backupMain"
-                    or key == "backupOff" then
-
-                    entry.backWeapons =
-                        entry.backWeapons + 1
-
-                else
-
-                    entry.armorAndJewelry =
-                        entry.armorAndJewelry + 1
-
-                end
-
+                local g = groups[key]
+                local count = ((k == "mainHand" or k == "backupMain") and twoHanded(item)) and 2 or 1
+                if front then g.frontWeapons = g.frontWeapons + count
+                elseif back then g.backWeapons = g.backWeapons + count
+                else g.armorAndJewelry = g.armorAndJewelry + 1 end
+                g.front = g.armorAndJewelry + g.frontWeapons
+                g.back = g.armorAndJewelry + g.backWeapons
             end
-
         end
-
     end
+    return groups, order
+end
 
+function RMS.GetSetupEquipmentSets(index)
+    local groups = RMS.SummarizeEquipmentSets(RMS.GetSetupEquipment(index))
+    local sets = {}
+    for _, g in pairs(groups) do sets[g.name] = g end
     return sets
-
 end
 
 -- ========================================

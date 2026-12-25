@@ -31,6 +31,8 @@ local TARGETS = {
     { "mom_pool",       "momentum",      160,  1 },
     { "kills_pool",     "kills",         220,  1 },
     { "hit_pool",       "hits",          220,  2 },
+    { "pres_pool",      "presence.rects", 2000, 1 },
+    { "pres_line_pool", "presence.lines", 400, 1 },
     { "line_pool",      "map.path",      1500, 1, "map" },
     { "team_pool",      "map.team",      1700, 1, "map" },
     { "tc_line_pool",   "map.score",     740,  1, "map" },

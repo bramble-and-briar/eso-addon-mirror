@@ -1,20 +1,37 @@
 ## Title: TrialPositions
 ## Author: @AlexMoin
-## Version: 2.2
-## AddOnVersion: 22037
 ## APIVersion: 101051
-## Description: Create, customize and share ESO Trial and non-Trial assignments with role-aware positions and reusable templates.
+## AddOnVersion: 23014
+## Version: 2.3.2
+## IsLibrary: false
+## Description: Create, customize and share Trial and non-Trial assignments with role-aware positions and reusable templates.
 ## SavedVariables: TrialPositions_SavedVars
-## OptionalDependsOn: LibAddonMenu-2.0
 
+# Keybindings
 data/Bindings.xml
+
+# Data and shared utilities
 data/TrialPositions_Data.lua
 data/TrialPositions_Utils.lua
+
+# Core functionality
 data/TrialPositions_Core.lua
 data/TrialPositions_Themes.lua
+
+# User interface
 data/TrialPositions_UI.lua
 data/TrialPositions_UI_Menus.lua
+
+# Custom assignments and data transfer
 data/TrialPositions_Custom.lua
 data/TrialPositions_Custom_Transfer.lua
+
+# Settings and appearance
 data/TrialPositions_Settings.lua
+
+# Add-on initialization
 TrialPositions.lua
+
+# This Add-on is not created by, affiliated with, or sponsored by ZeniMax Media Inc. or its affiliates.
+# The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States
+# and/or other countries. All rights reserved.

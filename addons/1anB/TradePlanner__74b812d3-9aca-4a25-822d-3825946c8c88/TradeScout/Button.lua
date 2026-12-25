@@ -10,7 +10,7 @@ TS.Button = Button
 local WATCH = "TradeScoutButton"
 
 local function Press()
-    if TS.Scan.Running() then TS.Scan.Pause("Paused") else TS.Scan.Start() end
+    if TS.Results.Up() then TS.Results.Next() elseif TS.Scan.Running() then TS.Scan.Pause("Paused") else TS.Scan.Start() end
 end
 local keys = {}
 for i, action in ipairs({ "UI_SHORTCUT_QUINARY", "UI_SHORTCUT_LEFT_STICK" }) do
@@ -26,7 +26,7 @@ end
 
 ---The picture of the button an action is on; nil when it has none.
 local function Picture(key)
-    local picture, code = ZO_Keybindings_GetHighestPriorityBindingStringFromAction(key.keybind, nil, nil, true, false, 150)
+    local picture, code = ZO_Keybindings_GetHighestPriorityBindingStringFromAction(key.keybind, KEYBIND_TEXT_OPTIONS_FULL_NAME, KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP, true, false, 150)
     -- both actions on one button would leave us fighting over it
     if key == keys[1] and code == KEY_GAMEPAD_LEFT_STICK then return nil end
     return picture
@@ -46,14 +46,14 @@ local function Drop()
     if key then KEYBIND_STRIP:RemoveKeybindButton(key) end
 end
 
--- The button the player sees: our own label at the lower right, just above the game's row of buttons.
+-- The button the player sees: our own label at the lower right, above the guild's name and the game's row of buttons.
 local window, label, text
 local function Paint(words)
     if words == text then return end
     text = words
     if not window then
         window = WINDOW_MANAGER:CreateTopLevelWindow("TradeScoutButtonWindow")
-        window:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, -90, -75)
+        window:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, -90, -150)
         window:SetDimensions(430, 56)
         window:SetDrawTier(DT_HIGH)
         window:SetMouseEnabled(false)
@@ -72,6 +72,7 @@ local function Paint(words)
 end
 
 local function Words()
+    if TS.Results.Up() then return TS.Results.Words() end
     local run = TS.Scan.Running() and TS.Scan.last
     if run then return string.format("Pause scan (%d of %d)", math.min(run.at, #run.items), #run.items) end
     local held = TS.Scan.Paused()

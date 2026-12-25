@@ -409,6 +409,18 @@ end
 -- ANWENDEN BEENDEN
 -- ========================================
 
+-- Only wait if the requested slots actually differ.
+function RMS.GetSetupChampionWait(setup)
+    local remaining = GetRemainingCooldown()
+    if remaining <= 0 or not setup or not setup.championSaved then return 0 end
+    local ok, entries = pcall(BuildChampionList, setup)
+    if not ok or not entries then return 0 end
+    for _, entry in ipairs(entries) do
+        if not SlotMatches(entry) then return remaining end
+    end
+    return 0
+end
+
 local function FinishRequest()
 
     EVENT_MANAGER:UnregisterForEvent(

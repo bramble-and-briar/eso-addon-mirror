@@ -1,0 +1,10 @@
+## Title: Random Actions
+## Author: Random Actions
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: RandomActions_SV
+## Description: Adds Random tiles to Collections > Customized Actions, so recalling, mining and the rest pick a new look after each use.
+
+RandomActions.lua
+RandomActions_UI.lua

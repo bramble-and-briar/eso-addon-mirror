@@ -523,23 +523,10 @@ function UI.GetEquipmentTooltipRows(index)
 
     local sets = {}
 
-    for _, item in pairs(equipment) do
-
-        if type(item) == "table"
-            and not item.empty
-            and item.setData
-            and item.setData.hasSet then
-
-            local setName = UI.CleanItemName(
-                item.setData.name
-            )
-
-            if setName ~= "" then
-                sets[setName] = true
-            end
-
-        end
-
+    local groups = RMS.SummarizeEquipmentSets(equipment)
+    for _, group in pairs(groups) do
+        local name = UI.CleanItemName(group.name)
+        if name ~= "" then sets[name] = true end
     end
 
     local setNames = {}
@@ -1485,7 +1472,7 @@ function UI.RefreshMatrix()
         local setup = RMS.GetSetup(index)
 
         if setup then
-            card.title:SetText(index .. "  " .. setup.name)
+            card.title:SetText(index .. "  " .. RMS.LocalizeRaidName(setup.name))
         else
             card.title:SetText(index .. "  Setup " .. index)
         end
@@ -2454,6 +2441,28 @@ end
 -- FENSTER OEFFNEN UND SCHLIESSEN
 -- ========================================
 
+-- BUG-008: camera mode belongs to visible RMS windows, not setup jobs.
+local rmsCameraOwned = false
+function RMS.OpenSetupInput()
+    if rmsCameraOwned then return end
+    if IsGameCameraUIMode and IsGameCameraUIMode() then return end
+    SetGameCameraUIMode(true)
+    rmsCameraOwned = true
+end
+
+function RMS.ReleaseSetupInput()
+    if not rmsCameraOwned then return end
+    for _, name in ipairs({"RMSMainWindow", "RMSDesignPreviewWindow", "RMSActiveHUDSettings"}) do
+        local control = _G[name]
+        if control and not control:IsHidden() then return end
+    end
+    rmsCameraOwned = false
+    if SCENE_MANAGER and not (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")) then return end
+    if not IsGameCameraUIMode or IsGameCameraUIMode() then
+        SetGameCameraUIMode(false)
+    end
+end
+
 function UI.Toggle()
 
     if not UI.window then
@@ -2473,7 +2482,7 @@ function UI.Toggle()
 
     UI.window:SetHidden(not show)
 
-    SetGameCameraUIMode(show)
+    if show then RMS.OpenSetupInput() else RMS.ReleaseSetupInput() end
 
     if show then
 

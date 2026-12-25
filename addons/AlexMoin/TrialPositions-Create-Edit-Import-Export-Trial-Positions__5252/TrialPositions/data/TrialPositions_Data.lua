@@ -27,10 +27,12 @@ TP.ZONE_IDS = {
     OSSEIN_CAGE = 1548,
 }
 
+-- The HoF key remains stable for SavedVariables compatibility; its displayed
+-- mechanic name is supplied separately as "Execute" below.
 TP.MECHANIC_KEYS = {
     HOF_LAST_BOSS = "Last Boss",
     KNOT_HM = "Knot(HM)",
-    KNOT_TIGHT_GRIP = "Knot (tight grip)",
+    KNOT_TIGHT_GRIP = "Knot(Tight Grip)",
 }
 
 -- Role names are deliberately independent of ESO's numeric LFG role constants.
@@ -113,11 +115,12 @@ TP.TRIALS = {
                 "Left", "Left", "Left", "Left",
                 "Right", "Right", "Right", "Right",
             }),
-            -- Last Boss: Orange 1/2 are healers, Red 1/2 are tanks, and two DPS cover each compass direction.
+            -- Execute: Orange 1/2 are healers, Red 1/2 are tanks, and two DPS cover each compass direction.
             mechanic(TP.MECHANIC_KEYS.HOF_LAST_BOSS, {
                 "Orange 1", "Orange 2", "Red 1", "Red 2",
                 "N", "N", "W", "W", "E", "E", "S", "S",
             }, {
+                displayName = "Execute",
                 description = "Orange 1/2 = healers; Red 1/2 = tanks; two DPS per compass direction.",
                 assignment = roleAssignment(
                     TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS,
@@ -162,32 +165,32 @@ TP.TRIALS = {
         name = "Sunspire",
         zoneId = TP.ZONE_IDS.SUNSPIRE,
         mechanics = {
-            -- Tombs: Three DDs cover the tombs; one separate healer slot is assigned in addition.
-            mechanic("Tombs", {"T1", "T2", "T3", "Healer"}, {
+            -- Tombs(D-D-D): Three DDs cover the tombs; one separate healer slot is assigned in addition.
+            mechanic("Tombs(D-D-D)", {"T1", "T2", "T3", "Healer"}, {
                 assignment = roleAssignment(
                     TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
                     {"healer", "dps"},
                     {healer = {4}, dps = {1, 2, 3}}
                 ),
             }),
-            -- Tombs(Healer): T1 and T2 are healer slots; T3 is a DD slot.
-            mechanic("Tombs(Healer)", {"T1", "T2", "T3"}, {
+            -- Tombs(H-H-D): T1 and T2 are healer slots; T3 is a DD slot.
+            mechanic("Tombs(H-H-D)", {"T1", "T2", "T3"}, {
                 assignment = roleAssignment(
                     TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
                     {"healer", "dps"},
                     {healer = {1, 2}, dps = {3}}
                 ),
             }),
+            -- Tombs(HM): Two sub-slots (A/B) are defined for each of the three tombs.
+            mechanic("Tombs(HM)", {"T1A", "T1B", "T2A", "T2B", "T3A", "T3B"}),
             -- Portals: Assign the left, middle and right portal positions.
             mechanic("Portals", {"P.Left", "P.Middle", "P.Right"}),
             -- Positions(HM): Eight numbered slots for the hard-mode assignment.
             mechanic("Positions(HM)", {"1", "2", "3", "4", "5", "6", "7", "8"}),
-            -- Tombs(HM): Two sub-slots (A/B) are defined for each of the three tombs.
-            mechanic("Tombs(HM)", {"T1A", "T1B", "T2A", "T2B", "T3A", "T3B"}),
         },
     },
     -- KYNE'S AEGIS
-    -- Provides numbered positions plus boat, line and hard-mode stack assignments.
+    -- Provides numbered positions plus boat, conga and hard-mode stack assignments.
     {
         id = "kynes_aegis",
         name = "Kyne's Aegis",
@@ -197,8 +200,8 @@ TP.TRIALS = {
             mechanic("Positions", {"1", "2", "3", "4", "5", "6", "7", "8"}),
             -- Boat: One shared boat assignment.
             mechanic("Boat", {"Boat"}),
-            -- Line: Five distinct line positions.
-            mechanic("Line", {"Line1", "Line2", "Line3", "Line4", "Line5"}),
+            -- Conga: Five distinct positions numbered from 1 to 5.
+            mechanic("Conga", {"1", "2", "3", "4", "5"}),
             -- Stack(HM): Two players are assigned to each of the four numbered stacks.
             mechanic("Stack(HM)", {"1", "1", "2", "2", "3", "3", "4", "4"}),
         },
@@ -234,8 +237,8 @@ TP.TRIALS = {
         mechanics = {
             -- Interrupts: Labels identify exit/entrance and right/left positions; some include a swap.
             mechanic("Interrupts", {"Exit.R & Swap", "Exit.L & Swap", "Entrance.R", "Entrance.L"}),
-            -- Reefs: The three numeric reef-group labels are preserved as supplied.
-            mechanic("Reefs", {"12-5-8", "3-6-9", "4-7-10"}),
+            -- Reefs: The three numeric reef-group labels identify their assigned positions.
+            mechanic("Reefs", {"1-2-5-8", "3-6-9", "4-7-10"}),
             -- Bridges: Assign two players to each bridge (B1, B2 and B3).
             mechanic("Bridges", {"B1", "B1", "B2", "B2", "B3", "B3"}),
             -- Interrupts(HM): Dome and Interrupt positions use separate display and chat sections.
@@ -244,8 +247,8 @@ TP.TRIALS = {
                 "Interrupt: Exit.R", "Interrupt: Exit.L", "Interrupt: Entrance.R", "Interrupt: Entrance.L",
             }, {
                 chatSections = {
-                    {title = "Dome", first = 1, last = 4, prefix = "Dome: "},
-                    {title = "Interrupt", first = 5, last = 8, prefix = "Interrupt: "},
+                    {title = "DOME", first = 1, last = 4, prefix = "Dome: "},
+                    {title = "INTERRUPT", first = 5, last = 8, prefix = "Interrupt: "},
                 },
             }),
         },
@@ -294,10 +297,11 @@ TP.TRIALS = {
                     }
                 ),
             }),
-            -- Knot (tight grip): Same tank/healer order as HM, with two DPS slots (5-6).
+            -- Knot(Tight Grip): Same tank/healer order as HM, with two DPS slots (5-6).
             mechanic(TP.MECHANIC_KEYS.KNOT_TIGHT_GRIP, {
                 "1", "2", "3", "4", "5", "6",
             }, {
+                legacyKey = "Knot (tight grip)",
                 assignment = roleAssignment(
                     TP.ASSIGNMENT_STRATEGIES.KNOT,
                     {"tank", "healer", "dps"},
@@ -305,6 +309,20 @@ TP.TRIALS = {
                         tank = {1, 4},
                         healer = {2, 3},
                         dps = {5, 6},
+                    }
+                ),
+            }),
+            -- Xoryn(HM): Orange 1/2 are healer slots; positions 1-8 are DPS slots.
+            mechanic("Xoryn(HM)", {
+                "Orange1", "Orange2", "1", "2", "3",
+                "4", "5", "6", "7", "8",
+            }, {
+                assignment = roleAssignment(
+                    TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
+                    {"healer", "dps"},
+                    {
+                        healer = {1, 2},
+                        dps = {3, 4, 5, 6, 7, 8, 9, 10},
                     }
                 ),
             }),

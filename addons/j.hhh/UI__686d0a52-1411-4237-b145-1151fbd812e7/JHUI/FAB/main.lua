@@ -8,7 +8,6 @@ local VERSION = "2.19.9"
 local slashCommand = "/jhfab"
 local EM = GetEventManager()
 local WM = GetWindowManager()
-local SM = SCENE_MANAGER
 local strformat = string.format
 local tableInsert = table.insert
 local tableRemove = table.remove
@@ -77,6 +76,8 @@ FancyActionBar.constants = nil
 local defaultSettings = FancyActionBar.defaultSettings -- default settings variables...
 local abilityConfig = {}                               -- parsed FancyActionBar.abilityConfig.
 local slots = {}
+local countdownState = {} -- keyed by data slot, not the physical overlay
+local lastQuickslot
 local sourceAbilities = {}                             -- to track which abilities are currently slotting effects
 local slottedEffectIds = {}                            -- to match skills with their tracked effect
 local lastAreaTargets = {}                             -- unit id for 'offline' target when casting ground effects always change. check if it was the same target id before fading if before 0
@@ -1863,9 +1864,6 @@ local function IsPragmaticBeam(abilityId)
     return abilityId == 186366 or abilityId == 193398
 end
 
-local function IsChanneledRecast(effectId)
-    return channeledAbility.id == effectId and (channeledAbility.pending or channeledAbility.active)
-end
 
 local function GetChannelEndTime(effect)
     if effect and effect.castEndTime and effect.castEndTime > 0 then
@@ -2075,6 +2073,9 @@ end
 
 function FancyActionBar.SetSlottedEffect(index, abilityId, effectId)
     local prev = slots[index]
+    if not prev or prev.abilityId ~= abilityId or prev.effectId ~= effectId then
+        countdownState[index] = nil
+    end
 
     if not abilityId or abilityId == 0 then
         if prev and prev.abilityId then
@@ -2457,11 +2458,44 @@ end
 -- abilities
 --------------
 
+-- Presentation-only countdown state. A true expiry holds a red zero for one
+-- second from the first observed expiry; empty slots never manufacture a zero.
+-- Deadlines are recorded while positive, so early cancellations/target losses
+-- and old timers after a hidden HUD do not masquerade as natural expirations.
+local function RenderCountdown(index, label, duration, currentTime, formatted, maxObservationGap)
+    local state = countdownState[index]
+    if duration > 0 then
+        if not state then state = {}; countdownState[index] = state end
+        state.deadline = currentTime + duration
+        state.zeroUntil = nil
+        label:SetText(formatted)
+        label:SetColor(1,1,1,1)
+        return true
+    end
+    if state then
+        if not state.zeroUntil and state.deadline
+            and currentTime >= state.deadline - 0.000001
+            and currentTime <= state.deadline + maxObservationGap then
+            state.zeroUntil = currentTime + 1
+        end
+        if state.zeroUntil and currentTime < state.zeroUntil then
+            label:SetText("0")
+            label:SetColor(1,0,0,1)
+            return true
+        end
+        countdownState[index] = nil
+    end
+    label:SetText("")
+    label:SetColor(1,1,1,1)
+    return false
+end
+
 function FancyActionBar.ResetOverlayDuration(overlay)
     if not overlay then
         return
     end
     overlay.timer:SetText("")
+    overlay.timer:SetColor(1,1,1,1)
     overlay.bg:SetHidden(true)
     overlay.target:SetText("")
     if overlay.stack then
@@ -2507,41 +2541,12 @@ function FancyActionBar.ShouldShowExpire(duration)
 end
 
 function FancyActionBar.FormatTextForDurationOfActiveEffect(fading, toggle, effect, duration, currentTime)
-    local timer, color = "", nil
-    if duration <= 0 then
-        local hadTimedEffect = effect.beginTime and effect.endTime and effect.endTime >= effect.beginTime
-        local isBlockCancelFade = IsChannelCancelFade(effect, currentTime)
-        local isWaitingForRefreshedEffect = effect.castTime and effect.endTime and effect.castTime >= effect.endTime
-        local canDelayFade = (SV.delayFade and not effect.instantFade) or (effect.isDebuff and (effect.endTime > currentTime) and (SV.keepLastTarget == false))
-        if (fading or hadTimedEffect or isBlockCancelFade) and canDelayFade then
-            -- adding or (effect.isDebuff and SV.keepLastTarget == false) is to try to prevent a flicker of 0 on reticleover when a debuff isn't active
-            local delayEnd = (effect.endTime + SV.fadeDelay) - currentTime
-            if delayEnd > 0 and not isWaitingForRefreshedEffect then
-                timer = tostring(zo_max(0, zo_ceil(assert(tonumber(duration)))))
-            end
-        end
-    else
-        if FancyActionBar.ShouldShowExpire(duration)
-        then
-            timer = strformat("%0.1f", duration)
-        else
-            timer = strformat("%0.0f", duration)
-        end
+    if duration <= 0 then return "" end
+    if FancyActionBar.ShouldShowExpire(duration) then
+        -- A positive remaining fraction must not round to a white zero.
+        return strformat("%0.1f", zo_max(0.1, duration))
     end
-
-    if effect.toggled or toggle then
-        local expire = fading or (not toggle)
-        if SV.showTickExpire and expire then
-            color = SV.tickColor
-        else
-            color = (expire and SV.showExpire) and SV.expireColor or SV.toggledColor
-        end
-    elseif (fading and SV.showExpire) then
-        color = SV.expireColor
-    else
-        color = FancyActionBar.constants.duration.color
-    end
-    return timer, color
+    return strformat("%0.0f", zo_max(1, duration))
 end
 
 local function refreshPlayerUltTimer(currentTime)
@@ -2607,10 +2612,12 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
 
     if not isUlt then
         if not slot or abilityConfig[slot.abilityId] == false or not slot.effectId or slot.effectId == 0 then
+            countdownState[index] = nil
             FancyActionBar.ResetOverlayDuration(overlay)
             return false
         end
         if not effect or effect.ignore or not effect.id or effect.id == 0 then
+            countdownState[index] = nil
             FancyActionBar.ResetOverlayDuration(overlay)
             return false
         end
@@ -2640,7 +2647,7 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
     local isCastTime, isParentTime, isFading = false, false, false
     local targetsActiveCount = nil
     local parentEndTime = slot and SV.allowParentTime and slot.parentEndTime and slot.parentEndTime > currentTime and slot.parentEndTime or nil
-    local ultEndTime, instantFade, timerColor
+    local ultEndTime, instantFade
     local hasActiveCastWindow = FancyActionBar.IsChanneledAbilityActive(effect, currentTime)
 
     if (SV.showCastDuration or IsPragmaticBeam(effect.id) or IsPragmaticBeam(slot and slot.abilityId)) and hasActiveCastWindow then
@@ -2695,7 +2702,6 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
         end
 
         if useUltDisplay then
-            timerColor = FancyActionBar.constants.ult.duration.color
             if isPlayerUlt then
                 ultEndTime = playerUltTimer.endTime
                 instantFade = playerUltTimer.instantFade
@@ -2734,47 +2740,27 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
     local highlightToggled = isToggled or effect.passive
     local highlightProfile = isUlt and highlights.ult or highlights.regular
 
-    local labelText, labelColor = "", nil
+    local timerVisible = false
     local bgColor = nil
-    if useUltDisplay then
-        timerColor = timerColor or FancyActionBar.constants.ult.duration.color
-        local durationControl = overlay.timer
-        local displayThreshold = -((SV.delayFade and not instantFade and not isCastTime) and SV.fadeDelay or 0.1)
-        if duration > displayThreshold then
+    if overlay and not stacksOnly then
+        if isUlt and not useUltDisplay then
+            countdownState[index] = nil
+            overlay.timer:SetText("")
+            overlay.timer:SetColor(1,1,1,1)
+        else
+            local formatted = ""
             if duration > 0 then
-                if (FancyActionBar.constants.update.showDecimal and (duration <= FancyActionBar.constants.update.showDecimalStart)) then
-                    durationControl:SetText(strformat("%0.1f", duration))
-                else
-                    durationControl:SetText(zo_ceil(duration))
-                end
-                if (duration <= SV.showExpireStart) and SV.showExpire then
-                    durationControl:SetColor(unpack(SV.expireColor))
-                else
-                    durationControl:SetColor(unpack(timerColor))
-                end
-            else
-                local timerBeginTime = (isPlayerUlt and playerUltTimer.endTime and playerUltTimer.beginTime) or effect.beginTime
-                local hadTimedEffect = timerBeginTime and ultEndTime and ultEndTime >= timerBeginTime
-                local isBlockCancelFade = IsChannelCancelFade(effect, currentTime)
-                if (hadTimedEffect or isBlockCancelFade) and not isCastTime and SV.delayFade and not instantFade then
-                    local delayEnd = (ultEndTime + SV.fadeDelay) - currentTime
-                    if delayEnd > 0 then
-                        durationControl:SetText(0)
-                        if SV.showExpire then durationControl:SetColor(unpack(SV.expireColor)) else durationControl:SetColor(unpack(timerColor)) end
+                if useUltDisplay then
+                    if FancyActionBar.ShouldShowExpire(duration) then
+                        formatted = strformat("%0.1f", zo_max(0.1,duration))
                     else
-                        durationControl:SetText("")
+                        formatted = tostring(zo_ceil(duration))
                     end
                 else
-                    durationControl:SetText("")
+                    formatted = FancyActionBar.FormatTextForDurationOfActiveEffect(isFading,isToggled,effect,duration,currentTime)
                 end
             end
-            hasDuration = true
-        else
-            durationControl:SetText("")
-        end
-    elseif not stacksOnly then
-        if hasDuration or isToggled or isFading or isParentTime then
-            labelText, labelColor = FancyActionBar.FormatTextForDurationOfActiveEffect(isFading, isToggled, effect, duration, currentTime)
+            timerVisible = RenderCountdown(index,overlay.timer,duration,currentTime,formatted,0.35)
         end
     end
 
@@ -2782,18 +2768,12 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
         bgColor = FancyActionBar.GetHighlightColor(isFading, effect.toggled or effect.passive or isToggled, highlightToggled, isParentTime, highlightProfile)
     end
 
-    local hasDisplay = useUltDisplay and (duration > -((SV.delayFade and not instantFade and not isCastTime) and SV.fadeDelay or 0.1)) or hasDuration or isToggled or isFading or isParentTime
+    local hasDisplay = timerVisible or (useUltDisplay and (duration > -((SV.delayFade and not instantFade and not isCastTime) and SV.fadeDelay or 0.1))) or hasDuration or isToggled or isFading or isParentTime
     local hasStacks = false
     if overlay then
         hasStacks = FancyActionBar.UpdateStacksControl(slot, overlay.stack, currentTime, index)
         FancyActionBar.UpdateTargetsControl(effect, overlay.target, currentTime, targetsActiveCount)
         if not stacksOnly then
-            if not isUlt then
-                overlay.timer:SetText(labelText)
-                if labelColor then
-                    overlay.timer:SetColor(unpack(labelColor))
-                end
-            end
             UpdateBackgroundVisuals(overlay.bg, bgColor, index)
         end
     end
@@ -3060,32 +3040,35 @@ end
 --------------
 -- Quick Slot
 --------------
-function FancyActionBar.UpdateQuickSlotOverlay() -- from LUI. update every 500ms
+function FancyActionBar.UpdateQuickSlotOverlay() -- upstream quickslot update, 500ms
     local t = FancyActionBar.qsOverlay.timer
     local slotIndex = GetCurrentQuickslot()
-    local remain, duration, global = GetSlotCooldownInfo(slotIndex, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    if (duration > 5000) then
-        t:SetHidden(false)
-        if remain > 86400000 then    -- more then 1 day
-            t:SetText(string.format("%d d", zo_floor(remain / 86400000)))
-        elseif remain > 6000000 then -- over 100 minutes - display XXh
-            t:SetText(string.format("%dh", zo_floor(remain / 3600000)))
-        elseif remain > 600000 then  -- over 10 minutes - display XXm
-            t:SetText(string.format("%dm", zo_floor(remain / 60000)))
+    if slotIndex ~= lastQuickslot then
+        countdownState[QUICK_SLOT] = nil
+        lastQuickslot = slotIndex
+    end
+    local remain, duration = GetSlotCooldownInfo(slotIndex, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    local remaining = (type(duration) == "number" and duration > 5000 and type(remain) == "number" and remain > 0) and remain/1000 or 0
+    local formatted = ""
+    if remaining > 0 then
+        if remain > 86400000 then
+            formatted = strformat("%d d", zo_floor(remain / 86400000))
+        elseif remain > 6000000 then
+            formatted = strformat("%dh", zo_floor(remain / 3600000))
+        elseif remain > 600000 then
+            formatted = strformat("%dm", zo_floor(remain / 60000))
         elseif remain > 60000 then
             local m = zo_floor(remain / 60000)
-            local s = remain / 1000 - 60 * m
-            t:SetText(string.format("%d:%.2d", m, s))
+            local seconds = zo_floor(remain / 1000 - 60 * m)
+            formatted = strformat("%d:%.2d", m, seconds)
         else
-            t:SetText(string.format("%.1d", 0.001 * remain))
-        end
-    else
-        if not FancyActionBar.InMenu() then
-            t:SetText("")
+            formatted = strformat("%d", zo_max(1,zo_floor(remaining)))
         end
     end
+    if RenderCountdown(QUICK_SLOT,t,remaining,time(),formatted,0.75) then
+        t:SetHidden(false)
+    end
 end
-
 
 
 --------------
@@ -3137,6 +3120,7 @@ function FancyActionBar.UpdateUltimateValueLabels(player, value) -- update ultim
         end
         if o3 and o3.value then
             o3.value:SetText(SV.hideCompanionUlt and "" or FancyActionBar.GetValueString(modeC, value, ultCosts.cost3))
+            o3.value:SetColor(1,1,1,1)
         end
     end
 end
@@ -3594,7 +3578,11 @@ function FancyActionBar.ToggleQuickSlotDuration() -- enable / disable quickslot 
     then
         EM:RegisterForUpdate(NAME .. "UpdateQuickSlot", 500, FancyActionBar.UpdateQuickSlotOverlay)
     else
-        FancyActionBar.qsOverlay:GetNamedChild("Duration"):SetText("")
+        countdownState[QUICK_SLOT] = nil
+        lastQuickslot = nil
+        local timer = FancyActionBar.qsOverlay:GetNamedChild("Duration")
+        timer:SetText("")
+        timer:SetColor(1,1,1,1)
     end
 end
 
@@ -3853,7 +3841,7 @@ local function SetupUltAndQuickslotOverlays()
     local QO = FancyActionBar.CreateQuickSlotOverlay(QUICK_SLOT)
     AnchorOverlayToSlot(QO, QSB)
     QO.timer = QO:GetNamedChild("Duration")
-    QO.timer:SetColor(unpack(FancyActionBar.constants.qs.color))
+    QO.timer:SetColor(1,1,1,1)
 
     local qsFrame = FancyActionBar.qsOverlay:GetNamedChild("Frame")
     if qsFrame then

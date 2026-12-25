@@ -43,7 +43,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "War Analytics"
-KD.version     = "1.7.2"
+KD.version     = "1.7.6"
 
 local SV_VERSION = 1
 
@@ -81,6 +81,7 @@ KD.defaults = {
     showTitle     = true,  -- 1.4.3: the "WAR" heading (RustedHulk)
     showScrolls   = true,  -- 1.4.3: SCROLLS section
     showKD        = true,
+    showAP        = true,  -- 1.7.5: AP earned, right half of the K:D row (RustedHulk)
     width         = 100,   -- 1.3.3: % of the normal panel width (longer names fit)
     kdAnchor      = true,  -- 1.3.1: K:D stays put, the war list grows upward (RustedHulk)
     warLayout     = 0,     -- 2 once the 1.2.9 panel position (left side) has been applied
@@ -91,6 +92,7 @@ KD.defaults = {
     myKills   = 0,
     myDeaths  = 0,
     since     = 0,         -- GetTimeStamp() of the last reset (0 = never)
+    ap        = 0,         -- 1.7.5: Alliance Points earned since the last reset
 }
 
 -- Alignment of the two pills (chip and FPS / ping line). The point is the
@@ -114,6 +116,8 @@ local C_MUTED = Hex("B39C90")
 local C_FAINT = Hex("8A766C")
 local C_GREEN = Hex("7BC47F") -- ping dot only
 local C_RED   = Hex("E0675C")
+local C_AP    = Hex("729269")  -- 1.7.5: soft green; PS5 draws it ~1.47x brighter (~#A8D69A)
+local C_DIV   = Hex("8A766C", 0.45)
 
 -- PS5 draws add-on colours ~1.47x brighter than the hex (Bars, 1.1.x photos),
 -- so coloured fills are divided down to land on the intended shade.
@@ -248,6 +252,34 @@ end
 
 -- EVENT_PVP_KILL_FEED_DEATH. GUESS: the argument order is not relied on;
 -- the first @name is taken as the killer and the second as the victim.
+-- 1.7.5: AP counter. Adds up only AP you gain (kills, captures, ticks,
+-- rewards); spending and bank moves are ignored. Your own AP, not the group's.
+local AP_SKIP = {}
+for _, k in ipairs({ "CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL", "CURRENCY_CHANGE_REASON_GUILD_BANK_WITHDRAWAL",
+                     "CURRENCY_CHANGE_REASON_PLAYER_INIT" }) do
+    if _G[k] ~= nil then AP_SKIP[_G[k]] = true end
+end
+
+function KD:OnAPUpdate(difference, reason)
+    difference = tonumber(difference) or 0
+    if difference <= 0 or AP_SKIP[reason] then return end
+    local sv = self.sv
+    if not sv.enabled then return end
+    if sv.pvpOnly and not self:InPvPZone() then return end
+    sv.ap = (tonumber(sv.ap) or 0) + difference
+    self.apHeard = (self.apHeard or 0) + 1
+    if sv.since == 0 then sv.since = GetTimeStamp() end
+    self:Render()
+end
+
+local function FormatAP(n)
+    n = tonumber(n) or 0
+    if n >= 1000000 then return string.format("%.1fM", n / 1000000) end
+    if n >= 10000 then return string.format("%.1fK", n / 1000) end
+    if n >= 1000 then return string.format("%d,%03d", math.floor(n / 1000), n % 1000) end
+    return tostring(n)
+end
+
 function KD:OnKillFeed(...)
     self.feedSeen = (self.feedSeen or 0) + 1
     if not self:Counting() then return end
@@ -275,6 +307,7 @@ end
 function KD:Reset()
     local sv = self.sv
     sv.kills, sv.deaths, sv.myKills, sv.myDeaths = 0, 0, 0, 0
+    sv.ap = 0
     sv.since = GetTimeStamp()
     self.recent = {}
     self:Render()
@@ -810,6 +843,7 @@ local PW      = BASE_W -- current width: BASE_W x sv.width (1.3.3, RustedHulk)
 local ROW_H   = 32
 local ROW_GAP = 3
 local KD_H    = 40
+local AP_W    = 150 -- 1.7.5: right half of the K:D row (divider to edge)
 local COL_W   = 34    -- each alliance siege column
 local TIME_W  = 62
 local ICON    = 26
@@ -970,12 +1004,19 @@ local function MakePanel(name)
     tlw.kills = Label(name .. "Kills", tlw.kd, FONT_KD); Paint(tlw.kills, C_GOLD)
     tlw.kills:SetAnchor(LEFT, tlw.swords, RIGHT, 8, 0); tlw.kills:SetDimensions(90, KD_H)
     tlw.skull = Tex(name .. "Skull", tlw.kd, TEX_SKULL, 3); tlw.skull:SetDimensions(24, 24); Paint(tlw.skull, C_TEXT)
-    tlw.skull:SetAnchor(LEFT, tlw.kd, LEFT, 140, 0)
     tlw.deaths = Label(name .. "Deaths", tlw.kd, FONT_KD); Paint(tlw.deaths, C_TEXT)
     tlw.deaths:SetAnchor(LEFT, tlw.skull, RIGHT, 8, 0); tlw.deaths:SetDimensions(90, KD_H)
     tlw.ratio = Label(name .. "Ratio", tlw.kd, FONT_KD); Paint(tlw.ratio, C_GOLD)
     tlw.ratio:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    tlw.ratio:SetAnchor(RIGHT, tlw.kd, RIGHT, -12, 0); tlw.ratio:SetDimensions(110, KD_H)
+    -- 1.7.5 split row: K:D | AP. Divider, AP icon and AP number on the right.
+    tlw.kdDiv = Tex(name .. "KDDiv", tlw.kd, TEX_WHITE, 2); tlw.kdDiv:SetDimensions(1, KD_H - 14); Paint(tlw.kdDiv, C_DIV)
+    local apIcon = (GetCurrencyGamepadIcon and CURT_ALLIANCE_POINTS) and GetCurrencyGamepadIcon(CURT_ALLIANCE_POINTS) or nil
+    if not apIcon or apIcon == "" then apIcon = "EsoUI/Art/currency/gamepad/gp_alliancePoints.dds" end
+    tlw.apIcon = Tex(name .. "APIcon", tlw.kd, apIcon, 3); tlw.apIcon:SetDimensions(26, 26)
+    tlw.apIcon:SetAnchor(LEFT, tlw.kdDiv, RIGHT, 12, 0)
+    tlw.ap = Label(name .. "AP", tlw.kd, FONT_KD); Paint(tlw.ap, C_AP)
+    tlw.ap:SetAnchor(LEFT, tlw.apIcon, RIGHT, 8, 0); tlw.ap:SetDimensions(AP_W - 58, KD_H)
+    tlw.kdSplit = nil -- set by KD:LayoutKD
 
     -- FPS and PING: plain text under the K:D, left-aligned, no backing.
     tlw.perf = Label(name .. "Perf", root, FONT_PERF); tlw.perf:SetDimensions(PW - 20, 22)
@@ -985,6 +1026,27 @@ local function MakePanel(name)
     tlw.pop:SetDimensions(PW, 26)
     tlw.pop:SetHidden(true)
     return tlw
+end
+
+-- 1.7.5: K:D row with or without the AP half. Re-anchors only on change.
+function KD:LayoutKD(split)
+    local tlw = self.tlw
+    if tlw.kdSplit == split then return end
+    tlw.kdSplit = split
+    tlw.kdDiv:SetHidden(not split); tlw.apIcon:SetHidden(not split); tlw.ap:SetHidden(not split)
+    tlw.skull:ClearAnchors(); tlw.ratio:ClearAnchors(); tlw.kdDiv:ClearAnchors()
+    if split then
+        tlw.kills:SetDimensions(60, KD_H)
+        tlw.skull:SetAnchor(LEFT, tlw.kd, LEFT, 110, 0)
+        tlw.deaths:SetDimensions(60, KD_H)
+        tlw.kdDiv:SetAnchor(RIGHT, tlw.kd, RIGHT, -AP_W, 0)
+        tlw.ratio:SetAnchor(RIGHT, tlw.kdDiv, LEFT, -12, 0); tlw.ratio:SetDimensions(76, KD_H)
+    else
+        tlw.kills:SetDimensions(90, KD_H)
+        tlw.skull:SetAnchor(LEFT, tlw.kd, LEFT, 140, 0)
+        tlw.deaths:SetDimensions(90, KD_H)
+        tlw.ratio:SetAnchor(RIGHT, tlw.kd, RIGHT, -12, 0); tlw.ratio:SetDimensions(110, KD_H)
+    end
 end
 
 function KD:CreateDisplay()
@@ -1266,6 +1328,8 @@ function KD:Render()
         tlw.kills:SetText(tostring(sv.kills))
         tlw.deaths:SetText(tostring(sv.deaths))
         tlw.ratio:SetText(self:Ratio())
+        self:LayoutKD(sv.showAP ~= false)
+        if sv.showAP ~= false then tlw.ap:SetText(FormatAP(sv.ap)) end
         Place(tlw.kd, tlw, y)
         y = y + KD_H + 4
     end
@@ -1393,6 +1457,10 @@ function KD:RegisterEvents()
         em:RegisterForEvent(ADDON_NAME .. "_Feed", EVENT_PVP_KILL_FEED_DEATH, function(_, ...) self:OnKillFeed(...) end)
         self.feedRegistered = true
     end
+
+    -- 1.7.5: AP earned (your own).
+    em:RegisterForEvent(ADDON_NAME .. "_AP", EVENT_ALLIANCE_POINT_UPDATE,
+        function(_, _, _, difference, reason) self:OnAPUpdate(difference, reason) end)
 
     -- War: attack changes redraw within 0.2 s; the 1 s tick does the rest.
     if EVENT_KEEP_UNDER_ATTACK_CHANGED then
@@ -1554,6 +1622,11 @@ function KD:RegisterBadBatchMenu()
                       get = function() return sv.showKD end,
                       set = function(v) sv.showKD = v; Redraw() end,
                       disabled = Off },
+                    { type = "toggle", label = "Show AP", default = def.showAP,
+                      tooltip = "Shows the Alliance Points you earned since the last reset, at the right end of the K:D row.",
+                      get = function() return sv.showAP ~= false end,
+                      set = function(v) sv.showAP = v; Redraw() end,
+                      disabled = KDOff },
                     resetOpt,
                     { type = "choice", label = "Auto reset", default = def.autoReset,
                       tooltip = "Resets the K:D for you. Never keeps it until you press Reset.",
@@ -1576,6 +1649,8 @@ function KD:RegisterBadBatchMenu()
                       set = function(v) sv.showPerf = v; Redraw() end,
                       disabled = Off },
                     { type = "info", label = "Counting since", diag = true, value = function() return SinceText(sv.since) end },
+                    { type = "info", label = "AP", diag = true, value = function()
+                        return string.format("%d earned, %d updates heard", tonumber(sv.ap) or 0, KD.apHeard or 0) end },
                     { type = "info", label = "Mine", diag = true, value = function()
                         return string.format("%d kills, %d deaths", sv.myKills, sv.myDeaths) end },
                     { type = "info", label = "Kill feed events seen", diag = true, value = function()

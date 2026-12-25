@@ -25,6 +25,59 @@ local function jit(i, a, b)
     return math.floor(a + f * (b - a))
 end
 
+local CLASS_IDS = { 1, 2, 3, 4, 5, 6, 117 }
+
+local function spread(total, n, seed)
+    local w, sum = {}, 0
+    for s = 1, n do
+        local burst = (jit(seed * 131 + s, 0, 1000) / 1000) ^ 3
+        local wave = 1 + 0.8 * math.sin(s / n * 6.28 * (1 + seed % 3) + seed)
+        w[s] = (s == 1) and 0 or (0.15 + 2.2 * burst) * math.max(0.1, wave)
+        sum = sum + w[s]
+    end
+    local out, acc = {}, 0
+    for s = 1, n do
+        acc = acc + w[s] / sum
+        out[s] = math.floor(total * acc + 0.5)
+    end
+    return out
+end
+
+local function make_player_series(m)
+    local Match = BGMeter.Match
+    local tl = m.timeline
+    if not tl or not tl.t then return end
+    local n = #tl.t
+    tl.p = {}
+    for i, r in ipairs(m.battle) do
+        local rec = {
+            tm = r.team, f = 1,
+            s  = Match.pack_series(spread(r.damage or 0, n, i), n),
+            sh = Match.pack_series(spread(r.healing or 0, n, i + 40), n),
+            st = Match.pack_series(spread(r.taken or 0, n, i + 80), n),
+            sa = Match.pack_series(spread(r.assists or 0, n, i + 120), n),
+        }
+        for k, def in ipairs(Match.COUNTERS) do
+            local total = r[def.stat] or 0
+            if total > 0 then
+                local arr = spread(total, n, i + 160 + k * 7)
+                local idx, val, cnt, prev = {}, {}, 0, 0
+                for s = 1, n do
+                    if arr[s] ~= prev then
+                        cnt = cnt + 1
+                        idx[cnt], val[cnt], prev = s, arr[s], arr[s]
+                    end
+                end
+                if cnt > 0 then
+                    rec.q = rec.q or {}
+                    rec.q[def.key] = Match.pack_sparse(idx, val, cnt)
+                end
+            end
+        end
+        tl.p[r.displayName] = rec
+    end
+end
+
 local function make_rows(m, n, teams, tracker)
     local Match = BGMeter.Match
     for i = 1, n do
@@ -32,6 +85,7 @@ local function make_rows(m, n, teams, tracker)
         r.displayName = ROSTER[i]
         r.isLocal = (i == 5)
         r.team = teams[((i - 1) % #teams) + 1]
+        r.classId = CLASS_IDS[((i * 3) % #CLASS_IDS) + 1]
         r.damage  = jit(i, 40000, 420000)
         r.healing = (i % 4 == 0) and jit(i + 30, 180000, 700000) or jit(i + 60, 2000, 90000)
         r.taken   = math.floor(r.damage * 0.6)
@@ -171,6 +225,7 @@ local function finish(m, mode)
     m.haul.apGained, m.haul.xpGained, m.haul.cpGained, m.haul.medals = 9800, 41200, 1, lr and lr.medals or 6
     m.haul.vetStart = { rank = 14, tier = 14, percent = 0.73, progressToNext = 3650, tierTotal = 5000, seasonName = "Whitestrake's Mayhem", secondsLeft = 387600, inZone = true }
     m.haul.vetEnd   = { rank = 14, tier = 14, percent = 0.79, progressToNext = 3950, tierTotal = 5000, rankTitle = "Veteran Lieutenant", seasonName = "Whitestrake's Mayhem", secondsLeft = 387600, inZone = true }
+    if Mock.series then make_player_series(m) end
     Match.derive(m)
     if m.competitive then
         m.standing = { rank = 214, prevRank = 221, rankDelta = 7, score = 5350, prevScore = 5105, scoreDelta = 245, mmr = 1580, impacts = true }
@@ -541,14 +596,18 @@ local ALIAS = {
 
 function Mock.run(arg)
     local a = (arg or ""):lower()
+    local share = a:match("^%s*share") ~= nil
+    if share then a = a:gsub("^%s*share", "") end
     local tri = a:match("^%s*tri") ~= nil
     if tri then a = a:gsub("^%s*tri", "") end
     local mode = ALIAS[a:gsub("%s+", "")]
     if not mode then
-        BGMeter.Log.say("mock modes: dm  dom  ck  ball  relic  ·  three-sided: tri dm  tri dom  tri ck  tri ball  tri relic")
+        BGMeter.Log.say("mock modes: dm  dom  ck  ball  relic  ·  three-sided: tri dm  tri dom  tri ck  tri ball  tri relic  ·  with per-player series: share dm  share tri dom")
         return
     end
+    Mock.series = share
     if tri then TRI[mode]() else BUILDERS[mode]() end
+    Mock.series = false
 end
 
 local VET_PRESETS = {

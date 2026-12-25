@@ -227,9 +227,9 @@ MyUIMover.Register(function()
             for _,parts in ipairs(b.effectParts) do
                 for _,part in ipairs(parts) do
                     if mode=="shield" then
-                        part:SetDrawLevel(3);part:SetColor(1,1,1,.3)
+                        part:SetDrawLevel(3);part:SetColor(.8,.8,.8,.22)
                     else
-                        part:SetDrawLevel(1);part:SetColor(.55,.22,.85,.85)
+                        part:SetDrawLevel(1);part:SetColor(.55,.22,.85,.22)
                     end
                     part:SetHidden(true)
                 end

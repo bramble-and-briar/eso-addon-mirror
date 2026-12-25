@@ -1,6 +1,6 @@
 # What Drops Here? (Beta)
 
-> **Beta-Version 0.5.1.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
+> **Beta-Version 0.6.0.** Die Grundfunktionen sind getestet, aber vieles lässt sich allein nicht in absehbarer Zeit prüfen:
 > Verliese und Prüfungen, Weltbosse, Taschendiebstahl, Diebstahl, Spuren, andere Auto-Loot-Addons, Gamepad-Modus.
 > Rückmeldungen sind sehr willkommen, siehe [Beta-Rückmeldung](#beta-rückmeldung).
 >
@@ -44,6 +44,25 @@ Die Statistik gilt pro Quelle und Zone und für alle Charaktere deines Accounts,
 - Erscheint bei Vorkommen, Behältern, Leichen, Kleintieren und auch bei **lebenden** Gegnern, Tieren und NPCs.
 - Je Eintrag: Gesamtmenge und Anteil der Plünderungen, in denen er dabei war.
 - **Im Kampf ausgeblendet.**
+- An **Fischgründen** überlässt WDH die Anzeige Votan's Fisherman, wenn es installiert ist und Beute im HUD zeigt.
+  Die Fänge werden trotzdem gespeichert.
+
+## Fenster „Sets der Zone“
+
+Ein kleines Fenster im HUD zeigt die Gegenstandssets der aktuellen Zone. Verschiebbar, im Kampf ausgeblendet,
+an/aus mit `/wdh_sets` oder einer Taste (Steuerung → Tastenbelegung).
+
+- **Rubriken:** Beute (Overland-Sets, auch aus öffentlichen Verliesen), Antiquitäten (mythische Gegenstände),
+  Herstellbar, Verlies, Prüfung. Jede ist im Menü abschaltbar; Verlies- und Prüfungssets erscheinen nur in der Instanz, mit der Schwierigkeit
+  in der Rubrik (z. B. „Prüfung (Veteran)“); perfektionierte Sets droppen nur im Veteranenmodus und fehlen im normalen Modus.
+- **(19/22)** ist der Stand in der Set-Sammlung des Spiels (*Sammlungen → Gegenstandssets*): 22 Teile führt das Spiel
+  für dieses Set (Rüstung, Waffen, Schmuck), 19 davon sind freigeschaltet. Freigeschaltet wird ein Teil, sobald es an den
+  Account gebunden ist (beim Aufheben oder Ausrüsten); ein ungebundenes Teil in der Bank zählt nicht. Die Sammlung gilt
+  für den ganzen Account. Vollständige Sets sind grün.
+- **„5x gefunden“** stammt aus den eigenen Daten von WDH: wie oft in dieser Zone ein Teil des Sets erbeutet wurde,
+  gebunden oder nicht.
+- Die Set-Liste braucht [LibSets](https://www.esoui.com/downloads/info2241-LibSets.html). Ohne LibSets zeigt das
+  Fenster nur Sets, die in der Zone schon gefunden wurden.
 
 ## Einstellungen
 
@@ -75,6 +94,7 @@ erscheint bei einem fremden Behälter die Diebstahl-Statistik.
 | `/wdh <Name>` | Quelle suchen (erst aktuelle Zone, dann alle) |
 | `/wdh_zone` | alle Quellen der aktuellen Zone |
 | `/wdh_zones` | alle Zonen mit gespeicherten Daten |
+| `/wdh_sets` | Fenster „Sets der Zone“ an/aus |
 | `/wdh_hud` | Anzeige am Fadenkreuz an/aus |
 | `/wdh_units` | Anzeige für lebende Ziele an/aus |
 | `/wdh_show 0-5` | Anzeige-Schwelle (Qualität) für alle eingeschalteten Arten; einzeln im Menü |
@@ -141,7 +161,8 @@ nicht nur was genommen wurde. Die Filter deines Auto-Loot-Addons verfälschen di
 ZIP von den [Releases](https://github.com/cudddel-spec/WhatDropsHere/releases) laden und nach
 `Dokumente\Elder Scrolls Online\live\AddOns\` entpacken, sodass dort der Ordner `WhatDropsHere` liegt.
 
-Optional: [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) für das Einstellungsmenü.
+Optional: [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) für das Einstellungsmenü,
+[LibSets](https://www.esoui.com/downloads/info2241-LibSets.html) für das Fenster „Sets der Zone“.
 
 ## Entwicklung
 
@@ -163,6 +184,7 @@ Optional: [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.
 - **Votan's Fisherman** (votan): Idee, Informationen direkt am Fadenkreuz zu zeigen
 - **HarvestMap** (Shinni): Rohstoffvorkommen an der Art der Interaktion erkennen
 - **Much Smarter AutoLoot** (Lykeion): Gold des Lootfensters aus `LOOT_SHARED` lesen
+- **LibSets** (Baertram): Set-Daten für das Fenster „Sets der Zone“ (optionale Bibliothek)
 
 Aus diesen Addons wurde kein Code kopiert.
 

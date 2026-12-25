@@ -1,0 +1,12 @@
+Simple Off Balance Tracker 1.5.1 — original author Shienar.
+Source supplied as a link by the user:
+https://github.com/bramble-and-briar/eso-addon-mirror-shard-06/tree/main/addons/Shienar/Simple-Off-Balance-Tracker__a2157cd5-8974-464f-b688-df9b184b6350
+Git tree b87fca051017f555a4aece57a8c29a2e23a92829.
+No new license asserted; mirror did not include a separate license file.
+Original unique active IDs, immunity ID, target-only tracking, timer precision,
+colors, font customization, position, reset and combat-only visibility retained.
+LibHarvensAddonSettings replaced with JH UI LAM. Joystick-specific adjustment
+replaced with the central controller Move Frames editor and numeric offsets.
+New private saved variables prevent collisions with the standalone addon.
+No migration of old Duesentrieb tracker settings (different configuration).
+Corrects stale target text; stops polling while hidden or previewing.

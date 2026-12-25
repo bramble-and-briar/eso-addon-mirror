@@ -23,7 +23,6 @@ Jo.hasCRShade = {
 	[102271] = "Shadow of the Fallen",
 }
 
-local FOOD_BUFF_NONE = 0
 local FOOD_BUFF_MAX_HEALTH = 1
 local FOOD_BUFF_MAX_MAGICKA = 2
 local FOOD_BUFF_MAX_STAMINA = 4

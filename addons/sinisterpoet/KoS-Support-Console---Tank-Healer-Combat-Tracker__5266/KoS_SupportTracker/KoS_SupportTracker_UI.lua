@@ -7,8 +7,9 @@ local state = K.state
 -- Dark charcoal: (0.06, 0.06, 0.08, 0.90-0.92)
 -- Gold accent:   #E0B229 (0.88, 0.70, 0.16)
 -- Crimson/red:   #C83232 / #E05252 (0.78, 0.20, 0.20)
-local COL_GOLD = "|cD8BC73"
-local COL_RED  = "|cD95A52"
+local COL_GOLD    = "|cE0B229"
+local COL_CRIMSON = "|cC83232"
+local COL_RED     = "|cE05252"
 local COL_OK   = "|c5BB988"
 local COL_WHT  = "|cEAE4D8"
 local COL_GRAY = "|cA8A49B"
@@ -1001,44 +1002,44 @@ local function StyleBackdrop(ctrl, r, g, b, a, er, eg, eb, ea, edgeWidth)
         ctrl:SetCenterColor(r, g, b, a)
     end
     if ctrl.SetEdgeColor then
-        ctrl:SetEdgeColor(er or 0.85, eg or 0.74, eb or 0.45, ea or 0.88)
+        ctrl:SetEdgeColor(er or 0.88, eg or 0.70, eb or 0.16, ea or 0.88)
     end
 end
 
 -- KoS signature refined obsidian / antique-gold / crimson theme (zero external textures)
 function K.ApplyThemeColors()
-    StyleBackdrop(KoS_SupportTracker_LiveHUD_BG, 0.05, 0.05, 0.07, 0.93, 0.85, 0.74, 0.45, 0.90, 2)
-    StyleBackdrop(KoS_SupportTracker_LiveHUD_TopRule, 0.79, 0.31, 0.26, 0.95, 0.79, 0.31, 0.26, 0.0, 1)
-    StyleBackdrop(KoS_SupportTracker_SummaryCard_BG, 0.05, 0.05, 0.07, 0.94, 0.85, 0.74, 0.45, 0.90, 2)
-    StyleBackdrop(KoS_SupportTracker_SummaryCard_TopRule, 0.79, 0.31, 0.26, 0.95, 0.79, 0.31, 0.26, 0.0, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_BG, 0.05, 0.05, 0.07, 0.94, 0.85, 0.74, 0.45, 0.92, 2)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_TopRule, 0.79, 0.31, 0.26, 0.95, 0.79, 0.31, 0.26, 0.0, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_HeaderBG, 0.08, 0.08, 0.11, 0.92, 0.85, 0.74, 0.45, 0.42, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_TabBarBG, 0.07, 0.07, 0.10, 0.92, 0.85, 0.74, 0.45, 0.34, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_HistoryBG, 0.07, 0.07, 0.10, 0.90, 0.79, 0.31, 0.26, 0.38, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_FightBrowserBtn_BG, 0.14, 0.12, 0.09, 0.92, 0.85, 0.74, 0.45, 0.65, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_BossFilterBtn_BG, 0.13, 0.10, 0.10, 0.92, 0.79, 0.31, 0.26, 0.68, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_CmpTargetBtn_BG, 0.13, 0.10, 0.10, 0.92, 0.85, 0.74, 0.45, 0.68, 1)
+    StyleBackdrop(KoS_SupportTracker_LiveHUD_BG, 0.05, 0.05, 0.07, 0.93, 0.88, 0.70, 0.16, 0.90, 2)
+    StyleBackdrop(KoS_SupportTracker_LiveHUD_TopRule, 0.78, 0.20, 0.20, 0.95, 0.78, 0.20, 0.20, 0.0, 1)
+    StyleBackdrop(KoS_SupportTracker_SummaryCard_BG, 0.05, 0.05, 0.07, 0.94, 0.88, 0.70, 0.16, 0.90, 2)
+    StyleBackdrop(KoS_SupportTracker_SummaryCard_TopRule, 0.78, 0.20, 0.20, 0.95, 0.78, 0.20, 0.20, 0.0, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_BG, 0.05, 0.05, 0.07, 0.94, 0.88, 0.70, 0.16, 0.92, 2)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_TopRule, 0.78, 0.20, 0.20, 0.95, 0.78, 0.20, 0.20, 0.0, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_HeaderBG, 0.08, 0.08, 0.11, 0.92, 0.88, 0.70, 0.16, 0.42, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_TabBarBG, 0.07, 0.07, 0.10, 0.92, 0.88, 0.70, 0.16, 0.34, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_HistoryBG, 0.07, 0.07, 0.10, 0.90, 0.78, 0.20, 0.20, 0.38, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_FightBrowserBtn_BG, 0.14, 0.12, 0.09, 0.92, 0.88, 0.70, 0.16, 0.65, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_BossFilterBtn_BG, 0.13, 0.10, 0.10, 0.92, 0.78, 0.20, 0.20, 0.68, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_CmpTargetBtn_BG, 0.13, 0.10, 0.10, 0.92, 0.88, 0.70, 0.16, 0.68, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_Col1BG, 0.07, 0.07, 0.09, 0.88, 0.44, 0.39, 0.28, 0.46, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_Col2BG, 0.07, 0.07, 0.09, 0.88, 0.44, 0.39, 0.28, 0.46, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_Col3BG, 0.07, 0.07, 0.09, 0.88, 0.44, 0.39, 0.28, 0.46, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_FooterBG, 0.08, 0.08, 0.11, 0.92, 0.85, 0.74, 0.45, 0.36, 1)
-    StyleBackdrop(KoS_SupportTracker_FightBrowser_BG, 0.05, 0.05, 0.07, 0.96, 0.85, 0.74, 0.45, 0.92, 2)
-    StyleBackdrop(KoS_SupportTracker_FightBrowser_TopRule, 0.79, 0.31, 0.26, 0.95, 0.79, 0.31, 0.26, 0.0, 1)
-    StyleBackdrop(KoS_SupportTracker_FightBrowser_HeaderRowBG, 0.10, 0.10, 0.13, 0.95, 0.85, 0.74, 0.45, 0.40, 1)
-    StyleBackdrop(KoS_SupportTracker_FightBrowser_PrevPageBtn_BG, 0.11, 0.11, 0.14, 0.92, 0.85, 0.74, 0.45, 0.50, 1)
-    StyleBackdrop(KoS_SupportTracker_FightBrowser_NextPageBtn_BG, 0.11, 0.11, 0.14, 0.92, 0.85, 0.74, 0.45, 0.50, 1)
-    StyleBackdrop(KoS_SupportTracker_FightBrowser_BossOnlyBtn_BG, 0.11, 0.11, 0.14, 0.92, 0.85, 0.74, 0.45, 0.50, 1)
-    StyleBackdrop(KoS_SupportTracker_DiscordModal_BG, 0.05, 0.05, 0.07, 0.96, 0.85, 0.74, 0.45, 0.92, 2)
-    StyleBackdrop(KoS_SupportTracker_DiscordModal_TopRule, 0.79, 0.31, 0.26, 0.95, 0.79, 0.31, 0.26, 0.0, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_FooterBG, 0.08, 0.08, 0.11, 0.92, 0.88, 0.70, 0.16, 0.36, 1)
+    StyleBackdrop(KoS_SupportTracker_FightBrowser_BG, 0.05, 0.05, 0.07, 0.96, 0.88, 0.70, 0.16, 0.92, 2)
+    StyleBackdrop(KoS_SupportTracker_FightBrowser_TopRule, 0.78, 0.20, 0.20, 0.95, 0.78, 0.20, 0.20, 0.0, 1)
+    StyleBackdrop(KoS_SupportTracker_FightBrowser_HeaderRowBG, 0.10, 0.10, 0.13, 0.95, 0.88, 0.70, 0.16, 0.40, 1)
+    StyleBackdrop(KoS_SupportTracker_FightBrowser_PrevPageBtn_BG, 0.11, 0.11, 0.14, 0.92, 0.88, 0.70, 0.16, 0.50, 1)
+    StyleBackdrop(KoS_SupportTracker_FightBrowser_NextPageBtn_BG, 0.11, 0.11, 0.14, 0.92, 0.88, 0.70, 0.16, 0.50, 1)
+    StyleBackdrop(KoS_SupportTracker_FightBrowser_BossOnlyBtn_BG, 0.11, 0.11, 0.14, 0.92, 0.88, 0.70, 0.16, 0.50, 1)
+    StyleBackdrop(KoS_SupportTracker_DiscordModal_BG, 0.05, 0.05, 0.07, 0.96, 0.88, 0.70, 0.16, 0.92, 2)
+    StyleBackdrop(KoS_SupportTracker_DiscordModal_TopRule, 0.78, 0.20, 0.20, 0.95, 0.78, 0.20, 0.20, 0.0, 1)
     -- v3.5.0 Incoming & Timeline Panels
     StyleBackdrop(KoS_SupportTracker_DetailWindow_IncomingHost_LeftBG, 0.07, 0.07, 0.09, 0.90, 0.44, 0.39, 0.28, 0.46, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_IncomingHost_ColBarBG, 0.11, 0.10, 0.13, 0.95, 0.85, 0.74, 0.45, 0.36, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_IncomingHost_ColBarBG, 0.11, 0.10, 0.13, 0.95, 0.88, 0.70, 0.16, 0.36, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_IncomingHost_RightTopBG, 0.07, 0.07, 0.09, 0.90, 0.44, 0.39, 0.28, 0.46, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_IncomingHost_RightBotBG, 0.07, 0.07, 0.09, 0.90, 0.79, 0.31, 0.26, 0.50, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_IncomingHost_RightBotBG, 0.07, 0.07, 0.09, 0.90, 0.78, 0.20, 0.20, 0.50, 1)
     StyleBackdrop(KoS_SupportTracker_DetailWindow_TimelineHost_Chart1BG, 0.07, 0.07, 0.09, 0.90, 0.36, 0.56, 0.44, 0.46, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_TimelineHost_Chart2BG, 0.07, 0.07, 0.09, 0.90, 0.79, 0.31, 0.26, 0.46, 1)
-    StyleBackdrop(KoS_SupportTracker_DetailWindow_TimelineHost_Chart3BG, 0.07, 0.07, 0.09, 0.90, 0.85, 0.74, 0.45, 0.46, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_TimelineHost_Chart2BG, 0.07, 0.07, 0.09, 0.90, 0.78, 0.20, 0.20, 0.46, 1)
+    StyleBackdrop(KoS_SupportTracker_DetailWindow_TimelineHost_Chart3BG, 0.07, 0.07, 0.09, 0.90, 0.88, 0.70, 0.16, 0.46, 1)
 end
 
 local function UpdateTabLabels()
@@ -1111,7 +1112,7 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
             s3Val = COL_GOLD .. K.FormatCompactNumber(shdTotal) .. "|r",
             s4Label = "CLN",
             s4Val = COL_WHT .. tostring(Num(enc.purgeCount, 0)) .. "|r/" .. tostring(Num(enc.ccBreakCount, 0)),
-            summaryTitle = string.format("%sKoS|r %s[PvP] HEALER|r %s(%.1fs)|r", COL_GOLD, COL_RED, COL_GRAY, elapsedSec),
+            summaryTitle = string.format("%sKoS|r %s[PvP] HEALER|r %s(%.1fs)|r", COL_CRIMSON, COL_WHT, COL_GRAY, elapsedSec),
             line1 = COL_GRAY .. enc.label .. "|r",
             line2 = string.format("%sEff HPS:|r %s%.0f/s|r  %sSelf/Ally:|r %.0f%%/%.0f%%  %sShd:|r %s",
                 COL_GRAY, COL_WHT, hps, COL_GRAY, selfPct, allyPct, COL_GRAY, K.FormatCompactNumber(shdTotal)),
@@ -1139,7 +1140,7 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
             s3Val = COL_WHT .. tostring(Num(enc.tauntHits, 0)) .. "|r" .. ((Num(enc.tauntDropCount, 0) > 0) and (COL_RED .. "(" .. tostring(enc.tauntDropCount) .. "g)|r") or ""),
             s4Label = "ULT",
             s4Val = ultCol .. string.format("+%.1f/s", ultInPerSec) .. "|r",
-            summaryTitle = string.format("%sKoS|r %s[%s] TANK|r %s(%.1fs)|r", COL_GOLD, COL_RED, modeTag, COL_GRAY, elapsedSec),
+            summaryTitle = string.format("%sKoS|r %s[%s] TANK|r %s(%.1fs)|r", COL_CRIMSON, COL_WHT, modeTag, COL_GRAY, elapsedSec),
             line1 = COL_GRAY .. enc.label .. "|r",
             line2 = string.format("%sDebuff:|r %.1f%%  %sBlock:|r %.0f%% (%d)  %sDodge:|r %.0f%% (%d)  %sUlt:|r +%.2f/-%.2f/s",
                 COL_GRAY, debuffPct, COL_GRAY, mr.blockRatePct, mr.blkHits,
@@ -1174,7 +1175,7 @@ function K.ComputeMetricsForEncounter(enc, isLive, isFrozenLast)
             s3Val = COL_GRAY .. string.format("%.0f%%", overhealPct) .. "|r",
             s4Label = "ULT",
             s4Val = ultCol .. string.format("+%.1f/s", ultInPerSec) .. "|r",
-            summaryTitle = string.format("%sKoS|r %s[%s] HEALER|r %s(%.1fs)|r", COL_GOLD, COL_RED, modeTag, COL_GRAY, elapsedSec),
+            summaryTitle = string.format("%sKoS|r %s[%s] HEALER|r %s(%.1fs)|r", COL_CRIMSON, COL_WHT, modeTag, COL_GRAY, elapsedSec),
             line1 = COL_GRAY .. enc.label .. "|r",
             line2 = string.format("%sAlly HPS:|r %.0f/s  %sEff HPS:|r %.0f/s  %sOH:|r %.1f%%  %sMag:|r %+.0f/s",
                 COL_GRAY, allyEff / elapsedSec, COL_GRAY, hps, COL_GRAY, overhealPct, COL_GRAY, magNet / elapsedSec),
@@ -1268,8 +1269,8 @@ local barPools = {}
 local function GetBarFillRGBA(pct)
     local p = Num(pct, 0)
     if p >= 85 then return 0.24, 0.56, 0.40, 0.58 end
-    if p >= 60 then return 0.68, 0.56, 0.28, 0.55 end
-    return 0.62, 0.22, 0.20, 0.58
+    if p >= 60 then return 0.88, 0.70, 0.16, 0.55 end
+    return 0.78, 0.20, 0.20, 0.58
 end
 
 local function EnsureBarPool(poolKey, parentCtrl, anchorTopCtrl, width, maxRows, rowH, gapY)
@@ -1750,13 +1751,13 @@ local function EnsureFightBrowserRows()
 
         btn:SetHandler("OnMouseEnter", function()
             bg:SetCenterColor(0.18, 0.16, 0.11, 0.94)
-            bg:SetEdgeColor(0.85, 0.74, 0.45, 0.80)
+            bg:SetEdgeColor(0.88, 0.70, 0.16, 0.80)
         end)
         btn:SetHandler("OnMouseExit", function()
             local rowData = fightBrowserRows[i]
             if rowData and rowData.isSelected then
                 bg:SetCenterColor(0.20, 0.17, 0.10, 0.94)
-                bg:SetEdgeColor(0.85, 0.74, 0.45, 0.88)
+                bg:SetEdgeColor(0.88, 0.70, 0.16, 0.88)
             else
                 bg:SetCenterColor(0.09, 0.09, 0.12, 0.85)
                 bg:SetEdgeColor(0.25, 0.24, 0.22, 0.50)
@@ -1846,7 +1847,7 @@ function K.UpdateFightBrowser()
             r.isSelected = (state.selectedEncounterIndex == encIdx)
             if r.isSelected then
                 r.bg:SetCenterColor(0.20, 0.17, 0.10, 0.94)
-                r.bg:SetEdgeColor(0.85, 0.74, 0.45, 0.88)
+                r.bg:SetEdgeColor(0.88, 0.70, 0.16, 0.88)
             else
                 r.bg:SetCenterColor(0.09, 0.09, 0.12, 0.85)
                 r.bg:SetEdgeColor(0.25, 0.24, 0.22, 0.50)
@@ -1940,7 +1941,7 @@ local function EnsureIncomingRows()
         local fill = WINDOW_MANAGER:CreateControl(name .. "_Fill", bg, CT_BACKDROP)
         fill:SetAnchor(TOPLEFT, bg, TOPLEFT, 1, 1)
         fill:SetDimensions(2, rowH - 2)
-        StyleBackdrop(fill, 0.62, 0.22, 0.20, 0.45, 0, 0, 0, 0, 1)
+        StyleBackdrop(fill, 0.78, 0.20, 0.20, 0.45, 0, 0, 0, 0, 1)
 
         local icon = WINDOW_MANAGER:CreateControl(name .. "_Icon", bg, CT_TEXTURE)
         icon:SetDimensions(20, 20)
@@ -2039,7 +2040,7 @@ local function EnsureIncomingTypeBars()
         local fill = WINDOW_MANAGER:CreateControl(name .. "_Fill", bg, CT_BACKDROP)
         fill:SetAnchor(TOPLEFT, bg, TOPLEFT, 1, 1)
         fill:SetDimensions(2, 17)
-        StyleBackdrop(fill, 0.62, 0.22, 0.20, 0.55, 0, 0, 0, 0, 1)
+        StyleBackdrop(fill, 0.78, 0.20, 0.20, 0.55, 0, 0, 0, 0, 1)
 
         local lLbl = WINDOW_MANAGER:CreateControl(name .. "_L", bg, CT_LABEL)
         lLbl:SetFont("ZoFontGameSmall")
@@ -2342,7 +2343,7 @@ local function RenderTimelineTab(enc, elapsedSec)
             local mh = math.floor(((sl.blkRate + sl.shdRate) / maxD) * (plotH - 2) + 0.5)
             if dh > 0 then
                 c2.primary:SetDimensions(slotBarW, math.max(2, math.min(plotH - 2, dh)))
-                c2.primary:SetCenterColor(0.76, 0.25, 0.23, 0.86)
+                c2.primary:SetCenterColor(0.78, 0.20, 0.20, 0.86)
                 c2.primary:SetHidden(false)
             else
                 c2.primary:SetHidden(true)
@@ -2351,7 +2352,7 @@ local function RenderTimelineTab(enc, elapsedSec)
                 c2.secondary:ClearAnchors()
                 c2.secondary:SetAnchor(BOTTOMLEFT, c2.hit, BOTTOMLEFT, 1, 0)
                 c2.secondary:SetDimensions(slotBarW, math.max(2, math.min(plotH - 2, mh)))
-                c2.secondary:SetCenterColor(0.88, 0.72, 0.34, 0.78)
+                c2.secondary:SetCenterColor(0.88, 0.70, 0.16, 0.78)
                 c2.secondary:SetHidden(false)
             else
                 c2.secondary:SetHidden(true)
@@ -2366,7 +2367,7 @@ local function RenderTimelineTab(enc, elapsedSec)
             local dbh = math.floor((sl.debuffPct / 100) * 32 + 0.5)
             if dbh > 0 then
                 c3.primary:SetDimensions(slotBarW, math.max(2, math.min(32, dbh)))
-                c3.primary:SetCenterColor(0.76, 0.29, 0.25, 0.85)
+                c3.primary:SetCenterColor(0.78, 0.20, 0.20, 0.85)
                 c3.primary:SetHidden(false)
             else
                 c3.primary:SetHidden(true)
@@ -2375,7 +2376,7 @@ local function RenderTimelineTab(enc, elapsedSec)
                 c3.secondary:ClearAnchors()
                 c3.secondary:SetAnchor(BOTTOMLEFT, c3.hit, BOTTOMLEFT, 1, -38)
                 c3.secondary:SetDimensions(slotBarW, math.max(2, math.min(32, bh)))
-                c3.secondary:SetCenterColor(0.85, 0.74, 0.45, 0.88)
+                c3.secondary:SetCenterColor(0.88, 0.70, 0.16, 0.88)
                 c3.secondary:SetHidden(false)
             else
                 c3.secondary:SetHidden(true)
@@ -2539,7 +2540,7 @@ function K.UpdateDetailWindow()
 
     local accountName = K.GetAccountDisplayName and K.GetAccountDisplayName() or ""
     local gradeCol = isIdleStandby and COL_GRAY or ((covGrade == "A") and COL_OK or ((covGrade == "B" or covGrade == "C") and COL_GOLD or COL_RED))
-    KoS_SupportTracker_DetailWindow_Title:SetText(string.format("%sKoS|r %sSUPPORT CONSOLE v%s|r %s[%s]|r %s%s|r", COL_GOLD, COL_RED, K.VERSION, COL_WHT, modeTag, COL_GRAY, accountName))
+    KoS_SupportTracker_DetailWindow_Title:SetText(string.format("%sKoS|r %sSupport Console|r %sv%s|r %s[%s]|r %s%s|r", COL_CRIMSON, COL_WHT, COL_GRAY, K.VERSION, COL_WHT, modeTag, COL_GRAY, accountName))
     K.ApplyDetailWindowScale()
     local statusPart = (statusText ~= "") and (" " .. statusText) or ""
     KoS_SupportTracker_DetailWindow_Subtitle:SetText(string.format("%s%s|r%s %s%s|r %s%s|r", COL_GRAY, normLbl, statusPart, COL_WHT, timerPlain, gradeCol, gradePlain))
@@ -2934,7 +2935,7 @@ function K.ToggleGradePopup()
         local enc = (state.selectedEncounterIndex and state.encounters[state.selectedEncounterIndex]) or state.current
         if enc then K.PopulateGradePopup(enc) end
         if KoS_SupportTracker_GradePopup_BG then
-            StyleBackdrop(KoS_SupportTracker_GradePopup_BG, 0.05, 0.05, 0.07, 1.0, 0.85, 0.74, 0.45, 0.95, 1)
+            StyleBackdrop(KoS_SupportTracker_GradePopup_BG, 0.05, 0.05, 0.07, 1.0, 0.88, 0.70, 0.16, 0.95, 1)
         end
         if KoS_SupportTracker_GradePopup.SetDrawTier and DT_HIGH then KoS_SupportTracker_GradePopup:SetDrawTier(DT_HIGH) end
         if KoS_SupportTracker_GradePopup.SetDrawLayer and DL_OVERLAY then KoS_SupportTracker_GradePopup:SetDrawLayer(DL_OVERLAY) end
@@ -2978,7 +2979,7 @@ function K.ShowExportText(text, title, hintText)
     end
     if titleLabel then
         local warning = truncated and (COL_RED .. " - TOO LONG|r") or ""
-        titleLabel:SetText(COL_GOLD .. "KoS|r " .. COL_OK .. (title or "Report Export") .. "|r" .. warning .. " (Press Ctrl+C to Copy)")
+        titleLabel:SetText(COL_CRIMSON .. "KoS|r " .. COL_WHT .. (title or "Report Export") .. "|r" .. warning .. " (Press Ctrl+C to Copy)")
     end
     if subHintLabel then
         if truncated then
@@ -3218,14 +3219,14 @@ function K.ShowSummaryCard()
         local canPrev = (total > 0) and ((selIdx == nil) or (selIdx > 1))
         KoS_SupportTracker_SummaryCard_PrevBtn:SetEnabled(canPrev)
         if KoS_SupportTracker_SummaryCard_PrevBtn_Label then
-            KoS_SupportTracker_SummaryCard_PrevBtn_Label:SetColor(canPrev and 0.85 or 0.40, canPrev and 0.74 or 0.38, canPrev and 0.45 or 0.34, 1)
+            KoS_SupportTracker_SummaryCard_PrevBtn_Label:SetColor(canPrev and 0.88 or 0.40, canPrev and 0.70 or 0.38, canPrev and 0.16 or 0.34, 1)
         end
     end
     if KoS_SupportTracker_SummaryCard_NextBtn then
         local canNext = (total > 0) and (selIdx ~= nil)
         KoS_SupportTracker_SummaryCard_NextBtn:SetEnabled(canNext)
         if KoS_SupportTracker_SummaryCard_NextBtn_Label then
-            KoS_SupportTracker_SummaryCard_NextBtn_Label:SetColor(canNext and 0.85 or 0.40, canNext and 0.74 or 0.38, canNext and 0.45 or 0.34, 1)
+            KoS_SupportTracker_SummaryCard_NextBtn_Label:SetColor(canNext and 0.88 or 0.40, canNext and 0.70 or 0.38, canNext and 0.16 or 0.34, 1)
         end
     end
     local sumMode = encToShow and K.GetEncounterMode(encToShow) or K.DetectModeProfile()
@@ -3286,7 +3287,7 @@ function K.EmitDropAlert(alertKey, message, nowMs)
     if type(d) == "function" then
         d(formatted)
     end
-    if CENTER_SCREEN_ANNOUNCE and CENTER_SCREEN_ANNOUNCE.CreateMessageParams and CENTER_SCREEN_ANNOUNCE.AddMessageWithParams and CSA_CATEGORY_SMALL_TEXT then
+    if CENTER_SCREEN_ANNOUNCE and CENTER_SCREEN_ANNOUNCE.CreateMessageParams then
         local snd = (SOUNDS and (SOUNDS.CHAMPION_POINT_CHANGED or SOUNDS.NONE)) or nil
         local params = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_SMALL_TEXT, snd)
         if params and params.SetText then

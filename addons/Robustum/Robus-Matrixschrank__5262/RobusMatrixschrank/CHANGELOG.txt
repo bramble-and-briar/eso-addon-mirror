@@ -1,6 +1,24 @@
 Robus´Matrixschrank – Changelog
 Robustum
 
+0.0.6
+DE:
+- Neues HUD für das aktive Setup mit neun Designs, Einstellungen und kompakter Seitenanzeige (S1, S2 usw.).
+- Verbesserte Set-Übersicht und Zählung einschließlich Zweihandwaffen; korrigierte Anzeige perfektionierter Arenawaffen.
+- Robo-Inventarfenster mit Raid- und Seitenzuordnung, Scrollsteuerung und überarbeitetem Rahmen.
+- Überarbeitete CP-Wartezeit und Setup-Warteschlange.
+- Erweiterte automatische Boss- und Trash-Setup-Wechsel; im Raid getestet, weitere Prüfungen folgen.
+- Überarbeitete Eingabemodus-Freigabe nach manuellen Setup-Wechseln; bisherige Tests erfolgreich, weitere Beobachtung folgt.
+- Wizard’s Wardrobe in den Credits als Inspiration ergänzt.
+EN:
+- New active-setup HUD with nine designs, settings and compact page labels (S1, S2, etc.).
+- Improved set summary and counting, including two-handed weapons; corrected perfected arena weapon display.
+- Robo inventory window with trial and page assignments, scrolling and revised frame.
+- Revised CP waiting period and setup queue.
+- Extended automatic boss and trash setup switching; tested in a trial, further testing pending.
+- Revised input-mode release after manual setup changes; initial tests successful, further monitoring pending.
+- Added Wizard’s Wardrobe to credits as inspiration.
+
 0.0.5 – Release-Kandidat / release candidate
 DE: Mindestversion LibFoodDrinkBuff 19; globale Funktion und Champion-API korrigiert; DDS-Texturen komprimiert und Außenrahmen aller sieben Themen vereinheitlicht; Event-Registrierungen und API-Fallbacks überarbeitet; Setup-Laden beschleunigt. Speicherstruktur unverändert. KI-Offenlegung und Credits ergänzt.
 EN: Minimum LibFoodDrinkBuff version 19; corrected global function and Champion API; compressed DDS textures and unified outer borders across seven themes; revised event registrations and API fallbacks; faster setup loading. Storage structure unchanged. Added AI disclosure and credits.

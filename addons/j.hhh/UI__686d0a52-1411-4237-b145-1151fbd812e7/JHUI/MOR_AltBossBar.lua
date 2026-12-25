@@ -6,7 +6,6 @@ local SETTINGS
 -- Console builds may omit MAX_BOSSES. Use ESO's normal six boss slots as fallback.
 local BOSS_SLOT_COUNT = math.max(1, math.floor(tonumber(MAX_BOSSES) or tonumber(MAX_BOSS_UNITS) or 6))
 
-local ICONSIZE = math.max(8,(tonumber(ZO_COMPASS_FRAME_HEIGHT_KEYBOARD) or 30)-8)
 local bossTags = {}
 for i=1,BOSS_SLOT_COUNT do bossTags[i]="boss"..i end
 local BOSS_HEIGHT = 30
@@ -601,9 +600,6 @@ function combinedBossBar:Initialize()
     self.bossHealthsMax = {}
 
 
-    local function onCombinedPowerUpdate(unitTag, powerPoolIndex, powerType, powerPool, powerPoolMax)
-        self:OnPowerUpdate(unitTag, powerPool, powerPoolMax)
-    end
 
     for i = 1, BOSS_SLOT_COUNT do
         local bossTag = bossTags[i]

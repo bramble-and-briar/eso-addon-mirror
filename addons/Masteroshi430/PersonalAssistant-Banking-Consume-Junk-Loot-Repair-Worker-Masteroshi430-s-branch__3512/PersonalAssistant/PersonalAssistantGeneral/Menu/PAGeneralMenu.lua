@@ -42,37 +42,33 @@ local function _createPAGeneralMenu()
         name = GetString(SI_PA_MENU_GENERAL_SHOW_WELCOME),
         getFunc = PAGMenuFunctions.getWelcomeMessageSetting,
         setFunc = PAGMenuFunctions.setWelcomeMessageSetting,
-        default = PAGMenuDefaults.welcomeMessage,
+        default = PAGMenuDefaults.General.welcomeMessage,
     })
 
-    local houseId = GetHousingPrimaryHouse()
-    if houseId then
-        PAGeneralOptionsTable:insert({
-            type = "header",
-            name = PAC.COLOR.YELLOW:Colorize(GetString(SI_PA_MENU_GENERAL_TELEPORT_HEADER)),
-        })
+    PAGeneralOptionsTable:insert({
+        type = "header",
+        name = PAC.COLOR.YELLOW:Colorize(GetString(SI_PA_MENU_GENERAL_TELEPORT_HEADER)),
+    })
 
-        PAGeneralOptionsTable:insert({
-            type = "button",
-            name = GetString(SI_PA_MENU_GENERAL_TELEPORT_PRIMARY_HOUSE),
-            width = "half",
-            func = PAGMenuFunctions.teleportToPrimaryHouse,
-            disabled = PAGMenuFunctions.isTeleportToPrimaryHouseDisabled,
-            isDangerous = true,
-            warning = GetString(SI_PA_MENU_GENERAL_TELEPORT_PRIMARY_HOUSE_W),
-        })
+    PAGeneralOptionsTable:insert({
+        type = "button",
+        name = GetString(SI_PA_MENU_GENERAL_TELEPORT_PRIMARY_HOUSE),
+        width = "half",
+        func = PAGMenuFunctions.teleportToPrimaryHouse,
+        disabled = PAGMenuFunctions.isTeleportToPrimaryHouseDisabled,
+        isDangerous = true,
+        warning = GetString(SI_PA_MENU_GENERAL_TELEPORT_PRIMARY_HOUSE_W),
+    })
 
-        PAGeneralOptionsTable:insert({
-             type = "checkbox",
-             name = GetString(SI_PA_MENU_GENERAL_TELEPORT_OUTSIDE),
-             tooltip = GetString(SI_PA_MENU_GENERAL_TELEPORT_OUTSIDE_T),
-             width = "half",
-             getFunc = PAGMenuFunctions.getJumpOutsideSetting,
-             setFunc = PAGMenuFunctions.setJumpOutsideSetting,
-             disabled = PAGMenuFunctions.isTeleportToPrimaryHouseDisabled,
-             default = PAGMenuDefaults.jumpOutside,
-        })
-    end
+    PAGeneralOptionsTable:insert({
+         type = "checkbox",
+         name = GetString(SI_PA_MENU_GENERAL_TELEPORT_OUTSIDE),
+         tooltip = GetString(SI_PA_MENU_GENERAL_TELEPORT_OUTSIDE_T),
+         width = "half",
+         getFunc = PAGMenuFunctions.getJumpOutsideSetting,
+         setFunc = PAGMenuFunctions.setJumpOutsideSetting,
+         default = PAGMenuDefaults.General.jumpOutside,
+    })
 
     -- register additional buttons to switch between languages (only for Addon author)
     if GetUnitName("player") == PACAddon.AUTHOR then

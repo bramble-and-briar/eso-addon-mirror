@@ -57,6 +57,22 @@ local function HudCheckbox(key, name, tooltip, disabled)
     }
 end
 
+-- Checkbox for a group of the zone sets window
+local function SetsGroupCheckbox(key, name, tooltip, default)
+    return {
+        type     = "checkbox",
+        name     = name,
+        tooltip  = tooltip,
+        getFunc  = function() return Settings()[key] end,
+        setFunc  = function(value)
+            Settings()[key] = value
+            WDH.ZoneSets:Refresh()
+        end,
+        disabled = function() return not Settings().zoneSets end,
+        default  = default,
+    }
+end
+
 local function HudDisabled()
     return not Settings().hud
 end
@@ -165,6 +181,22 @@ function Menu:Init()
             disabled = HudDisabled,
             default  = 6,
         },
+
+        -- Window with the sets of the zone
+        { type = "header", name = WDH_STRINGS.MENU_SETS_HEADER },
+        {
+            type     = "checkbox",
+            name     = WDH_STRINGS.MENU_SETS,
+            tooltip  = WDH_STRINGS.MENU_SETS_TT,
+            getFunc  = function() return Settings().zoneSets end,
+            setFunc  = function(value) WDH.ZoneSets:SetOn(value) end,
+            default  = true,
+        },
+        SetsGroupCheckbox("zoneSetsOverland", WDH_STRINGS.MENU_SETS_OVERLAND, WDH_STRINGS.MENU_SETS_OVERLAND_TT, true),
+        SetsGroupCheckbox("zoneSetsAntiquity", WDH_STRINGS.MENU_SETS_ANTIQUITY, WDH_STRINGS.MENU_SETS_ANTIQUITY_TT, true),
+        SetsGroupCheckbox("zoneSetsCrafted",  WDH_STRINGS.MENU_SETS_CRAFTED,  WDH_STRINGS.MENU_SETS_CRAFTED_TT,  false),
+        SetsGroupCheckbox("zoneSetsDungeon",  WDH_STRINGS.MENU_SETS_DUNGEON,  WDH_STRINGS.MENU_SETS_DUNGEON_TT,  true),
+        SetsGroupCheckbox("zoneSetsTrial",    WDH_STRINGS.MENU_SETS_TRIAL,    WDH_STRINGS.MENU_SETS_TRIAL_TT,    true),
 
         -- Display by source type
         { type = "header", name = WDH_STRINGS.MENU_TYPES_HEADER },

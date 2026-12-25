@@ -253,6 +253,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CoordsAndHeading Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jord56/CoordsAndHeading-Patch__2875) | Jord56 | PC / Mac | 1.0.1 |
 | [CoordsAndHeading Patch 1.0.2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jord56/CoordsAndHeading-Patch-1.0.2__2876) | Jord56 | PC / Mac | 1.0.2 |
 | [Coral Aerie Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/branddi/Coral-Aerie-Helper__3554) | branddi | PC / Mac | 1.0.2 |
+| [corpse loot emote](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Stabyoulous/corpse-loot-emote__4d369b9f-1d72-4d76-b277-1111ab2e5621) | Stabyoulous | Console | — |
 | [CorpseTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mettaleggroll/CorpseTracker__4941) | mettaleggroll | PC / Mac | 0.5.5 |
 | [Cosmetic Cupboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AnotherORC/Cosmetic-Cupboard__3329) | AnotherORC | PC / Mac | v3.4.1 |
 | [Cost Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheBunnynator1001/Cost-Calculator__2530) | TheBunnynator1001 | PC / Mac | 1.0.0 |

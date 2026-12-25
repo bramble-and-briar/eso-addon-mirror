@@ -30,7 +30,6 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [KelaPadUI Gamepad UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rkirgizov/KelaPadUI-Gamepad-UI__2740) | rkirgizov | PC / Mac | 1.2.1 |
 | [KeybindCombos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Swarog/KeybindCombos__4615) | Swarog | PC / Mac | 1.0.0 |
 | [KeyBinder!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheYcUtS/KeyBinder__2085) | TheYcUtS | PC / Mac | 1.4 |
-| [Keybinding: Holiday Memento](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Keybinding-Holiday-Memento__2310) | code65536 | PC / Mac | 2.0.0 |
 | [Keybinding: Log Out](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Keybinding-Log-Out__1456) | code65536 | PC / Mac | 1.0.18 |
 | [Keybinding: Miscellaneous Mementos](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Keybinding-Miscellaneous-Mementos__2309) | code65536 | PC / Mac | 2.1.7 |
 | [Keybinding: Toggle "Double Tap to Dodge"](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Keybinding-Toggle-Double-Tap-to-Dodge__2292) | code65536 | PC / Mac | 1.0.9 |
@@ -57,7 +56,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [KMailMaterials](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/KMailMaterials__4934) | Konten | PC / Mac | 2.0.0 |
 | [Known Vendor Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ypselon/Known-Vendor-Filter__5049) | Ypselon | PC / Mac | 1.1 |
 | [KoMGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awfuldead/KoMGuild__2656) | awfuldead | PC / Mac | 1.2.3b |
-| [KoS Gaming Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Gaming-Hub__5247) | sinisterpoet | PC / Mac | 1.2.8 |
+| [KoS Gaming Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Gaming-Hub__5247) | sinisterpoet | PC / Mac | 1.2.12 |
 | [KoS Support Console - Tank & Healer Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Support-Console---Tank-Healer-Combat-Tracker__5266) | sinisterpoet | PC / Mac | 4.0.5 |
 | [KOTATSU' STATION JP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/fujisanndei/KOTATSU-STATION-JP__3504) | fujisanndei | PC / Mac | 1.0 |
 | [kozy-eso BuildPort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KozyESO/kozy-eso-BuildPort__4938) | KozyESO | PC / Mac | 0.12.0 |

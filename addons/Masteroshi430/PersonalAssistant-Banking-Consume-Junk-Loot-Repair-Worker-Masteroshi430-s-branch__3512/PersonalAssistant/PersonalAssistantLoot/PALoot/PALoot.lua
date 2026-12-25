@@ -485,7 +485,7 @@ local function OnInventorySingleSlotUpdate(eventCode, bagId, slotIndex, isNewIte
 
             -- Recipes
             if itemType == ITEMTYPE_RECIPE then
-                if PALootSavedVars.LootEvents.LootRecipes.unknownRecipeMsg or PALootSavedVars.LootEvents.LootStyles.autoLearnRecipe or PALootSavedVars.LootEvents.LootStyles.autoLearnFurnishingPlan then
+                if PALootSavedVars.LootEvents.LootRecipes.unknownRecipeMsg or PALootSavedVars.LootEvents.LootStyles.autoLearnRecipe or PALootSavedVars.LootEvents.LootStyles.autoLearnFurnishingPlan or PALootSavedVars.LootEvents.LootStyles.autoMarkAsJunkRecipes then
                     local isRecipeKnown = PAHF.IsRecipeKnown(itemLink)
                     if not isRecipeKnown then
 					    if PALootSavedVars.LootEvents.LootRecipes.unknownRecipeMsg then
@@ -671,7 +671,7 @@ local function OnInventorySingleSlotUpdate(eventCode, bagId, slotIndex, isNewIte
 				
 			-- Scribing Grimoires			
 			elseif _isScribingEnabled() and GetItemLinkItemUseType(itemLink) == ITEM_USE_TYPE_CRAFTED_ABILITY then
-                if PALootSavedVars.LootEvents.LootStyles.unknownScribingScriptMsg or PALootSavedVars.LootEvents.LootStyles.autoLearnScribingScript or PALootSavedVars.LootEvents.LootStyles.autoMarkAsJunkScribingGrimoire then
+                if PALootSavedVars.LootEvents.LootStyles.unknownScribingScriptMsg or PALootSavedVars.LootEvents.LootStyles.autoLearnScribingGrimoire or PALootSavedVars.LootEvents.LootStyles.autoMarkAsJunkScribingGrimoire then
                     local isKnown = PAHF.IsScribingGrimoireKnown(itemLink)
  					if not isKnown then
  					    if PALootSavedVars.LootEvents.LootStyles.unknownScribingScriptMsg then
@@ -707,18 +707,26 @@ local function OnInventorySingleSlotUpdate(eventCode, bagId, slotIndex, isNewIte
 				   
 			       if itemQuality == ITEM_FUNCTIONAL_QUALITY_NORMAL then 
                 local maxQuests = MAX_JOURNAL_QUESTS or 25 
+                local hasFishingQuest = false
                 for questIndex = 1, maxQuests do
-                    if IsValidQuestIndex(questIndex) then
-                        -- exclude fishing quests
-                        if GetJournalQuestId(questIndex) == 7469 then
-                           return
-                        end
+                    -- exclude fishing quests
+                    if IsValidQuestIndex(questIndex) and GetJournalQuestId(questIndex) == 7469 then
+                        hasFishingQuest = true
+                        break
                     end
                 end
-             
-				       zo_callLater(function()  CallSecureProtected("UseItem", bagId, slotIndex) end, 1000)
-					   PAL.println(SI_PA_CHAT_LOOT_AUTO_FILLET, itemLink)
-				   end
+
+                if not hasFishingQuest then
+                    local fishItemId = GetItemId(bagId, slotIndex)
+                    zo_callLater(function()
+                        -- the slot may have changed, or combat may have started, during the delay
+                        if GetItemId(bagId, slotIndex) == fishItemId and not IsUnitInCombat("player") then
+                            CallSecureProtected("UseItem", bagId, slotIndex)
+                        end
+                    end, 1000)
+                    PAL.println(SI_PA_CHAT_LOOT_AUTO_FILLET, itemLink)
+                end
+			   end
 				   
 			-- Auto assemble collectibles	    
 			elseif PALootSavedVars.LootEvents.Collectibles.AutoCombine and (collectibleCategoryType == COLLECTIBLE_CATEGORY_TYPE_COMBINATION_FRAGMENT or (itemUseType == ITEM_USE_TYPE_COMBINATION or

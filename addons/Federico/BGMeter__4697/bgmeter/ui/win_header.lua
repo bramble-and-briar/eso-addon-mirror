@@ -34,7 +34,7 @@ local function build_header(win)
     h.emblem = P.icon(win, K.LOGO)
     h.emblem:SetDimensions(78, 78)
     h.emblem:SetAnchor(TOPLEFT, win, TOPLEFT, -20, -20)
-    if h.emblem.SetDrawLevel then h.emblem:SetDrawLevel(20) end
+    h.emblem:SetDrawLevel(20)
 
     h.title = P.label(win, S.FONT.title, K.COLOR.text)
     h.title:SetText(K.TITLE)
@@ -48,7 +48,7 @@ local function build_header(win)
     h.bannerGlow = P.icon(win, "EsoUI/Art/Crafting/crafting_tooltip_glow_center.dds")
     h.bannerGlow:SetAnchor(TOP, win, TOP, 0, 2)
     h.bannerGlow:SetDimensions(360, 64)
-    if h.bannerGlow.SetBlendMode then h.bannerGlow:SetBlendMode(TEX_BLEND_MODE_ADD) end
+    h.bannerGlow:SetBlendMode(TEX_BLEND_MODE_ADD)
     h.bannerGlow:SetHidden(true)
 
     h.banner = P.label(win, S.FONT.banner, K.COLOR.text)

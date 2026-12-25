@@ -30,7 +30,7 @@ local function in_header()
     if not W.built then return false end
     local _, y = BGMeter.zenimax.api.get_ui_mouse()
     local top = W.win:GetTop()
-    local scale = W.win:GetScale() or 1
+    local scale = W.win:GetScale()
     return y ~= nil and y >= top and y <= top + L.header_h * scale
 end
 
@@ -65,6 +65,7 @@ local SETTINGS_SECTIONS = {
         { kind = "toggle", key = "show_balance",   label = "Match balance strip" },
         { kind = "toggle", key = "show_race",      label = "Damage lead strip" },
         { kind = "toggle", key = "show_kills",     label = "Kill pressure strip" },
+        { kind = "toggle", key = "show_presence",  label = "Share of the fight chart" },
         { kind = "toggle", key = "show_faces",     label = "Familiar faces" },
         { kind = "slider", key = "opacity",        label = "Background opacity",
           min = 0.60, max = 1.0, step = 0.01 },
@@ -155,7 +156,7 @@ local function build_settings()
                 sl:SetDimensions(88, 14)
                 sl:SetAnchor(TOPRIGHT, win, TOPRIGHT, -(PADX + 42), y + 6)
                 sl:SetMinMax(t.min or 0, t.max or 1)
-                if sl.SetValueStep then sl:SetValueStep(t.step or 0.01) end
+                sl:SetValueStep(t.step or 0.01)
                 local applying = false
                 local function show(v) pct:SetText(string.format("%d%%", math.floor(v * 100 + 0.5))) end
                 paint = function()
@@ -295,7 +296,7 @@ local function build()
     W.version:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -12, -11)
     W.version:SetDimensions(48, 12)
     W.version:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-    if W.version.SetAlpha then W.version:SetAlpha(0.55) end
+    W.version:SetAlpha(0.55)
 
     W.win      = win
     W.header   = build_header(win)
@@ -675,13 +676,6 @@ function W._persist_hidden(hidden)
     if sv then sv.window = sv.window or {}; sv.window.hidden = hidden end
 end
 
-local function safe_m(obj, method, ...)
-    if not obj or type(obj[method]) ~= "function" then return nil end
-    local ok, a = pcall(obj[method], obj, ...)
-    if not ok then return nil end
-    return a
-end
-
 function W.init()
     local zc = BGMeter.zenimax.constants
     if zc.EVENT_PLAYER_COMBAT_STATE then
@@ -690,23 +684,19 @@ function W.init()
     if SCENE_MANAGER then
         local function handler(_, newState) W.on_scene_state(newState) end
         for _, name in ipairs({ "hud", "hudui" }) do
-            local sc = safe_m(SCENE_MANAGER, "GetScene", name)
-            if sc and type(sc.RegisterCallback) == "function" then
-                pcall(function() sc:RegisterCallback("StateChange", handler) end)
-            end
+            local sc = SCENE_MANAGER:GetScene(name)
+            if sc then sc:RegisterCallback("StateChange", handler) end
         end
-        local gm = safe_m(SCENE_MANAGER, "GetScene", "gameMenuInGame")
-        if gm and type(gm.RegisterCallback) == "function" then
-            pcall(function()
-                gm:RegisterCallback("StateChange", function(_, newState)
-                    if newState == SCENE_SHOWING or newState == SCENE_SHOWN then
-                        if BGMeter.UI.menu and BGMeter.UI.menu.on_game_menu then
-                            BGMeter.UI.menu.on_game_menu()
-                        end
-                        if settings_open then W.toggle_settings() end
-                        if W.built and not W.win:IsHidden() then W.hide() end
+        local gm = SCENE_MANAGER:GetScene("gameMenuInGame")
+        if gm then
+            gm:RegisterCallback("StateChange", function(_, newState)
+                if newState == SCENE_SHOWING or newState == SCENE_SHOWN then
+                    if BGMeter.UI.menu and BGMeter.UI.menu.on_game_menu then
+                        BGMeter.UI.menu.on_game_menu()
                     end
-                end)
+                    if settings_open then W.toggle_settings() end
+                    if W.built and not W.win:IsHidden() then W.hide() end
+                end
             end)
         end
     end

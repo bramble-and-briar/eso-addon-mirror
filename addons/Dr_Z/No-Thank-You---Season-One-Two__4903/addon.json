@@ -22,9 +22,16 @@
     "NoThankYou"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4903/",
-  "fingerprint": "10bd8005d39fc0510428c89b321e552e59ecf0e1dfd9d59c4ef9a56c76f21410",
+  "fingerprint": "e3b3f6eb4055d3905f6810b7f4cceb735af52a52ed779c7d899d099b7b8f80aa",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw17655.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw17655.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19758.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19759.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19760.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19761.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19762.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19763.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19764.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -32,11 +39,11 @@
   "source_id": "4903",
   "source_url": "https://www.esoui.com/downloads/info4903-NoThankYou-SeasonOneTwo.html",
   "stats": {
-    "downloads": 821,
-    "favorites": 5,
-    "monthly_downloads": 453
+    "downloads": 1149,
+    "favorites": 8,
+    "monthly_downloads": 221
   },
   "title": "No, Thank You! - Season One & Two",
-  "updated_at": 1795307697000,
-  "version": "12.2.0"
+  "updated_at": 1798180160000,
+  "version": "12.2.2"
 }

@@ -3,13 +3,11 @@ local K = KoS_SupportTracker
 local Num = K.Num
 local state = K.state
 
-if ZO_CreateStringId then
-    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_TOGGLE_CONSOLE", "Toggle Console Window")
-    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_TOGGLE_ROLE", "Switch Tank / Healer Role")
-    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_BOSS_FILTER", "Cycle Boss Debuff Filter")
-    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_BOSS_ONLY", "Toggle Boss-Only Fight Filter")
-    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_DISCORD", "Open Discord Summary Export")
-end
+ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_TOGGLE_CONSOLE", "Toggle Console Window")
+ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_TOGGLE_ROLE", "Switch Tank / Healer Role")
+ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_BOSS_FILTER", "Cycle Boss Debuff Filter")
+ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_BOSS_ONLY", "Toggle Boss-Only Fight Filter")
+ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_DISCORD", "Open Discord Summary Export")
 
 local function HandleModeCommand(args)
     local raw = string.lower((args or ""):gsub("^%s*(.-)%s*$", "%1"))
@@ -129,17 +127,17 @@ local function HandleCommand(args)
         if K.ToggleBossOnlyMode then K.ToggleBossOnlyMode(true) end
     elseif cmd == "sync" then
         sv.syncEnabled = not (sv.syncEnabled == false)
-        d("|cD8BC73[KoS Sync]|r Peer Sync is now " .. (sv.syncEnabled and "|c5BB988ON|r" or "|cC94E42OFF|r")
+        d("|cE0B229[KoS Sync]|r Peer Sync is now " .. (sv.syncEnabled and "|c5BB988ON|r" or "|cE05252OFF|r")
             .. " (backend: " .. tostring(state.syncBackend or "standalone") .. ").")
         K.UpdateLiveHUD()
     elseif cmd == "horn" then
         sv.hornCalloutEnabled = not (sv.hornCalloutEnabled == false)
-        d("|cD8BC73[KoS]|r Smart Horn / Major Force Hold Callout is now " .. (sv.hornCalloutEnabled and "|c5BB988ON|r." or "|cC94E42OFF|r."))
+        d("|cE0B229[KoS]|r Smart Horn / Major Force Hold Callout is now " .. (sv.hornCalloutEnabled and "|c5BB988ON|r." or "|cE05252OFF|r."))
     elseif cmd == "stats" then
         local enc = K.GetViewedEncounter()
         if enc and enc.playerStats then
             local ps = enc.playerStats
-            d(string.format("|cD8BC73[KoS Stats]|r Phys %s, Spell %s, CritRes %s, HP %s",
+            d(string.format("|cE0B229[KoS Stats]|r Phys %s, Spell %s, CritRes %s, HP %s",
                 K.GetResistCapTag(ps.peakPhysResist),
                 K.GetResistCapTag(ps.peakSpellResist),
                 K.FormatCompactNumber(ps.peakCritResist),
@@ -149,7 +147,7 @@ local function HandleCommand(args)
         state.selectedEncounterIndex = nil
         state.selectedBossFilter = ""
         K.ToggleDetailWindow(true)
-        d("|cD8BC73[KoS]|r Showing live/latest encounter (" .. tostring(#state.encounters) .. " saved fights stored).")
+        d("|cE0B229[KoS]|r Showing live/latest encounter (" .. tostring(#state.encounters) .. " saved fights stored).")
     elseif string.match(cmd, "^f%s+(%d+)$") then
         local idx = tonumber(string.match(cmd, "^f%s+(%d+)$"))
         if idx and state.encounters[idx] then
@@ -232,7 +230,7 @@ local function HandleCommand(args)
         K.UpdateLiveHUD()
         d("|cE0B229[KoS]|r Reset HUD position, unlocked movement, and set mode/roster to Auto.")
     else
-        d("|cD8BC73[KoS Support v" .. K.VERSION .. "]|r /kost, /kost alerts [off|minimal|full], /kost sumhide [0-120], /kost inc, /kost tl, /kost fights, /kost bossonly, /kost sync, /kost horn, /kost boss, /kost stats, /kosmode, /koslock, /kosdiscord")
+        d("|cE0B229[KoS Support v" .. K.VERSION .. "]|r /kost, /kost alerts [off|minimal|full], /kost sumhide [0-120], /kost inc, /kost tl, /kost fights, /kost bossonly, /kost sync, /kost horn, /kost boss, /kost stats, /kosmode, /koslock, /kosdiscord")
     end
 end
 
@@ -543,7 +541,7 @@ local function BindUIHandlers()
     end
 
     local detailWin = KoS_SupportTracker_DetailWindow
-    if ZO_PreHook and ZO_SceneManager_ToggleGameMenuBinding then
+    if ZO_PreHook then
         ZO_PreHook("ZO_SceneManager_ToggleGameMenuBinding", function()
             if KoS_SupportTracker_DiscordModal and not KoS_SupportTracker_DiscordModal:IsHidden() then
                 K.HideDiscordModal()
@@ -601,7 +599,7 @@ local function BindUIHandlers()
         tradinghouse = true,
         bank = true,
     }
-    if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
+    if SCENE_MANAGER then
         SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, oldState, newState)
             if newState ~= SCENE_SHOWING and newState ~= SCENE_SHOWN then return end
             local sceneName = (scene and scene.GetName and scene:GetName()) or ""
@@ -740,7 +738,7 @@ local function OnAddonLoaded(_, addonName)
     if sv.tauntCountdownEnabled == nil then sv.tauntCountdownEnabled = true end
     if sv.bossOnlyFilter == nil then sv.bossOnlyFilter = false end
     if sv.modeOverride == "solo" and IsUnitGrouped and IsUnitGrouped("player") then
-        d("|cD8BC73[KoS Mode]|r You are grouped, but mode is locked to |cE0B229Solo|r. Use |cFFFFFF/kosmode auto|r for automatic [4-Man]/[12-Man] labels.")
+        d("|cE0B229[KoS Mode]|r You are grouped, but mode is locked to |cE0B229Solo|r. Use |cFFFFFF/kosmode auto|r for automatic [4-Man]/[12-Man] labels.")
     end
     BindUIHandlers()
     K.ApplyThemeColors()
@@ -764,74 +762,47 @@ local function OnAddonLoaded(_, addonName)
         end)
     end
     -- v3.9.3 12-Man FPS Optimization: scope EVENT_COMBAT_EVENT strictly to player-source, pet-source, and player-target
-    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE and REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE then
-        local srcNs = K.ADDON_NAME .. "_CbtSrc"
-        EVENT_MANAGER:RegisterForEvent(srcNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
-        EVENT_MANAGER:AddFilterForEvent(srcNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        if REGISTER_FILTER_IS_ERROR then
-            EVENT_MANAGER:AddFilterForEvent(srcNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
-        end
-        local petNs = K.ADDON_NAME .. "_CbtPet"
-        EVENT_MANAGER:RegisterForEvent(petNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
-        EVENT_MANAGER:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET)
-        if REGISTER_FILTER_IS_ERROR then
-            EVENT_MANAGER:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
-        end
-        local tgtNs = K.ADDON_NAME .. "_CbtTgt"
-        EVENT_MANAGER:RegisterForEvent(tgtNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
-        EVENT_MANAGER:AddFilterForEvent(tgtNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        if REGISTER_FILTER_IS_ERROR then
-            EVENT_MANAGER:AddFilterForEvent(tgtNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
-        end
-    else
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, K.OnCombatEvent)
-        if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_IS_ERROR then
-            EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
-        end
-    end
+    local srcNs = K.ADDON_NAME .. "_CbtSrc"
+    EVENT_MANAGER:RegisterForEvent(srcNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+    EVENT_MANAGER:AddFilterForEvent(srcNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    EVENT_MANAGER:AddFilterForEvent(srcNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+    local petNs = K.ADDON_NAME .. "_CbtPet"
+    EVENT_MANAGER:RegisterForEvent(petNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+    EVENT_MANAGER:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET)
+    EVENT_MANAGER:AddFilterForEvent(petNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+    local tgtNs = K.ADDON_NAME .. "_CbtTgt"
+    EVENT_MANAGER:RegisterForEvent(tgtNs, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+    EVENT_MANAGER:AddFilterForEvent(tgtNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    EVENT_MANAGER:AddFilterForEvent(tgtNs, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
 
     EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, K.OnPowerUpdate)
-    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_UNIT_TAG then
-        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
-    end
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
 
     -- v3.9.3 12-Man FPS Optimization: register EVENT_EFFECT_CHANGED strictly for player, group, reticleover, and boss tags
-    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_UNIT_TAG then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffP", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
-        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffP", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffR", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
-        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffR", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
-        if REGISTER_FILTER_UNIT_TAG_PREFIX then
-            EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffG", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
-            EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffG", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
-            EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffB", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
-            EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffB", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
-        else
-            for bi = 1, 6 do
-                local bTag = "boss" .. tostring(bi)
-                EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffB" .. tostring(bi), EVENT_EFFECT_CHANGED, K.OnEffectChanged)
-                EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffB" .. tostring(bi), EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, bTag)
-            end
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffP", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffP", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffR", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffR", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffG", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffG", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_EffB", EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_EffB", EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+    local function HandleUnitDeath(eventCode, unitTag, isDead)
+        if isDead == true then
+            K.OnUnitDeathStateChanged(eventCode, unitTag, isDead)
         end
-    else
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_EFFECT_CHANGED, K.OnEffectChanged)
     end
-    if EVENT_UNIT_DEATH_STATE_CHANGED and K.OnUnitDeathStateChanged then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_UNIT_DEATH_STATE_CHANGED, function(eventCode, unitTag, isDead)
-            if isDead == true and (unitTag == "player" or (type(unitTag) == "string" and string.match(unitTag, "^group%d+$"))) then
-                K.OnUnitDeathStateChanged(eventCode, unitTag, isDead)
-            end
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_DeathP", EVENT_UNIT_DEATH_STATE_CHANGED, HandleUnitDeath)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_DeathP", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME .. "_DeathG", EVENT_UNIT_DEATH_STATE_CHANGED, HandleUnitDeath)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME .. "_DeathG", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
     -- Instant sync when changing Tank/Healer in ESO's Group & Activity Finder UI (even solo/unqueued)
-    if PREFERRED_ROLES and PREFERRED_ROLES.RegisterCallback then
-        PREFERRED_ROLES:RegisterCallback("LFGRoleChanged", function()
-            if K.SyncRoleFromESO then
-                K.SyncRoleFromESO(nil, true, true)
-            end
-        end)
-    end
+    PREFERRED_ROLES:RegisterCallback("LFGRoleChanged", function()
+        if K.SyncRoleFromESO then
+            K.SyncRoleFromESO(nil, true, true)
+        end
+    end)
     if ZO_PostHook and PREFERRED_ROLES and PREFERRED_ROLES.SetRoleToggled then
         ZO_PostHook(PREFERRED_ROLES, "SetRoleToggled", function(_, role, isSelected)
             if isSelected ~= false and (role == LFG_ROLE_TANK or role == LFG_ROLE_HEAL) and K.SyncRoleFromESO then
@@ -841,42 +812,33 @@ local function OnAddonLoaded(_, addonName)
             end
         end)
     end
-    if EVENT_GROUP_MEMBER_ROLE_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, function(_, unitTag, newRole)
-            if unitTag == "player" or (AreUnitsEqual and AreUnitsEqual(unitTag, "player")) then
-                if K.SyncRoleFromESO then
-                    K.SyncRoleFromESO(newRole, true, true)
-                end
-            end
-        end)
-    end
-    if EVENT_GROUP_UPDATE then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_UPDATE, function()
-            if K.RefreshLiveContext then
-                K.RefreshLiveContext(true)
-            end
-            if K.SyncRoleFromESO then
-                K.SyncRoleFromESO(nil, false, false)
-            end
-        end)
-    end
-    if EVENT_GROUP_MEMBER_JOINED then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, function()
-            if K.RefreshLiveContext then
-                K.RefreshLiveContext(true)
-            end
-            if K.SyncRoleFromESO then
-                K.SyncRoleFromESO(nil, false, false)
-            end
-        end)
-    end
-    if EVENT_GROUP_MEMBER_LEFT then
-        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_LEFT, function()
-            if K.RefreshLiveContext then
-                K.RefreshLiveContext(true)
-            end
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, function(_, _, newRole)
+        if K.SyncRoleFromESO then
+            K.SyncRoleFromESO(newRole, true, true)
+        end
+    end)
+    EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_UPDATE, function()
+        if K.RefreshLiveContext then
+            K.RefreshLiveContext(true)
+        end
+        if K.SyncRoleFromESO then
+            K.SyncRoleFromESO(nil, false, false)
+        end
+    end)
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, function()
+        if K.RefreshLiveContext then
+            K.RefreshLiveContext(true)
+        end
+        if K.SyncRoleFromESO then
+            K.SyncRoleFromESO(nil, false, false)
+        end
+    end)
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_LEFT, function()
+        if K.RefreshLiveContext then
+            K.RefreshLiveContext(true)
+        end
+    end)
     if ZO_PostHook and UpdateSelectedLFGRole then
         ZO_PostHook("UpdateSelectedLFGRole", function(newRole)
             if K.SyncRoleFromESO then

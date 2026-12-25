@@ -26,6 +26,34 @@ local themeCover
 local resizeArt
 local activeStyle="original"
 local validStyles={original=true,bronze=true,rainbow=true,parchment=true,muted=true,brown=true,blue=true}
+local themedBackdrops, themedCategories = {}, {}
+local interiorColors = {
+    original={0.2157,0.1373,0.2980},
+    bronze={0.2706,0.1922,0.1255},
+    rainbow={0.1686,0.2549,0.2941},
+    parchment={0.3569,0.2745,0.1686},
+    muted={0.2235,0.2588,0.2353},
+    brown={0.2706,0.1686,0.1255},
+    blue={0.1373,0.2196,0.3176},
+}
+local function ColorInterior(control)
+    local c=interiorColors[activeStyle] or interiorColors.original
+    control:SetCenterColor(c[1],c[2],c[3],1)
+end
+local function RegisterInterior(control)
+    themedBackdrops[#themedBackdrops+1]=control
+    ColorInterior(control)
+end
+local function RegisterCategory(control,index)
+    themedCategories[#themedCategories+1]={control=control,index=index}
+    control:SetTexture("RobusMatrixschrank/Textures/RMS_"..activeStyle.."_Category"..index..".dds")
+end
+local function RefreshInteriors()
+    for _,control in ipairs(themedBackdrops) do ColorInterior(control) end
+    for _,entry in ipairs(themedCategories) do
+        entry.control:SetTexture("RobusMatrixschrank/Textures/RMS_"..activeStyle.."_Category"..entry.index..".dds")
+    end
+end
 local function ThemePath(name)
     local prefix=activeStyle=="original" and "" or ("Theme_"..activeStyle.."_")
     return "RobusMatrixschrank/Textures/"..prefix..name..".dds"
@@ -184,6 +212,7 @@ local function Background(parent,x,y,w,h)
     local control=CreateControl(parent,CT_BACKDROP)
     Place(control,parent,x,y,w,h)
     control:SetCenterColor(.025,.035,.065,1)
+    if parent==window then RegisterInterior(control) end
     control:SetEdgeColor(0,0,0,0)
     control:SetDrawLayer(DL_OVERLAY)
     control:SetDrawLevel(110)
@@ -797,7 +826,7 @@ local function CreateStatusIcons(card,right,rows)
                     if r>l and b>t then
                         local icon=CreateControl(window,CT_TEXTURE)
                         Place(icon,window,l,t,r-l,b-t)
-                        icon:SetTexture("RobusMatrixschrank/Textures/DesignTile"..(ty*4+tx+1)..".dds")
+                        icon:SetTexture("RobusMatrixschrank/Textures/RMSStatusTile"..(ty*4+tx+1)..".dds")
                         icon:SetTextureCoords((l-tx*tw)/tw,(r-tx*tw)/tw,
                             (t-ty*th)/th,(b-ty*th)/th)
                         icon:SetDrawLayer(DL_OVERLAY)
@@ -1110,7 +1139,7 @@ local button=Button(window,x+235,y+1,53,46,function()
 
     Place(frame,button,0,0,57,46)
 
-    frame:SetCenterColor(.09,.075,.025,1)
+    RegisterInterior(frame)
     frame:SetEdgeTexture(nil,1,1,2)
     frame:SetEdgeColor(0,0,0,0)
     frame:SetDrawLayer(DL_OVERLAY)
@@ -1409,36 +1438,33 @@ local function ShowCPTip(cardIndex, equipmentMode, foodMode, skillsMode, skillRo
             add("")
             add("|cE8C77A"..title.."|r")
             if not data then add(CPWord("Nicht verfügbar","Unavailable")); return end
-            local groups,order={},{}
-            for _,slot in ipairs(RMS.equipmentSlots or {}) do
-                local v=data[slot.key]
-                local d=v and v.setData
-                if v and not v.empty and d and d.hasSet then
-                    local key=d.setId and d.setId~=0 and d.setId or d.name
-                    if not groups[key] then groups[key]={name=d.name,link=v.itemLink,bonuses=d.bonuses,front=0,back=0}; order[#order+1]=key end
-                    local g=groups[key]
-                    local count=1
-                    local weapon=v.weaponType
-                    if weapon and (weapon==WEAPONTYPE_TWO_HANDED_SWORD or weapon==WEAPONTYPE_TWO_HANDED_AXE or weapon==WEAPONTYPE_TWO_HANDED_HAMMER or weapon==WEAPONTYPE_BOW or weapon==WEAPONTYPE_FIRE_STAFF or weapon==WEAPONTYPE_FROST_STAFF or weapon==WEAPONTYPE_LIGHTNING_STAFF or weapon==WEAPONTYPE_HEALING_STAFF) then count=2 end
-                    if slot.key~="backupMain" and slot.key~="backupOff" then g.front=g.front+count end
-                    if slot.key~="mainHand" and slot.key~="offHand" then g.back=g.back+count end
-                end
-            end
-            if #order==0 then add(CPWord("Keine Sets","No sets")) end
+            local groups,order=RMS.SummarizeEquipmentSets(data)
+            local shown=0
             for _,key in ipairs(order) do
                 local g=groups[key]
-                add("|cE8C77A"..clean(g.name).." ("..g.front.." / "..g.back..")|r")
-                for i=1,showBonuses and math.min(10,tonumber(g.bonuses) or 0) or 0 do
-                    local required,desc=api(GetItemLinkSetBonusInfo,g.link,false,i)
-                    if type(required)=="number" and type(desc)=="string" then
-                        add("|c"..(math.max(g.front,g.back)>=required and "66FF88" or "AAAAAA")..required..": "..clean(desc).."|r")
+                local count=math.max(g.front,g.back)
+                local required=tonumber(g.maxEquipped) or 0
+                if required>0 and count>0 then
+                    shown=shown+1
+                    local complete=count>=required
+                    local color=complete and "66FF88" or "E8C77A"
+                    local status=complete and CPWord("Komplett","Complete") or CPWord("Teilweise","Partial")
+                    local displayName=g.name
+                    -- Weapon-only two-piece sets: show the actual equipped weapon name.
+                    if required==2 and g.armorAndJewelry==0 and g.link then
+                        local weaponName=api(GetItemLinkName,g.link)
+                        if type(weaponName)=="string" and weaponName~="" then
+                            displayName=weaponName
+                        end
                     end
+                    add("|c"..color..clean(displayName).." ("..math.min(count,required).."/"..required..") – "..status.."|r")
                 end
             end
+            if shown==0 then add(CPWord("Keine Sets","No sets")) end
         end
         add("|cE8C77A"..CPWord("Ausrüstung","Equipment").." – "..clean(setup.name).."|r")
-        sets(current,CPWord("Aktuelle Sets (Leiste 1 / 2)","Current sets (bar 1 / 2)"),true)
-        if not currentOnly then sets(saved,CPWord("Gespeicherte Sets (Leiste 1 / 2)","Saved sets (bar 1 / 2)"),false) end
+        sets(current,CPWord("Aktuelle Sets","Current sets"))
+        if not currentOnly then sets(saved,CPWord("Gespeicherte Sets","Saved sets")) end
         add("")
         add("|cE8C77A"..CPWord("Ausrüstungsteile – Vergleich","Equipment pieces – comparison").."|r")
         local names={"Head","Shoulders","Chest","Hands","Waist","Legs","Feet","Neck","Ring 1","Ring 2","Main hand","Off hand","Backup main","Backup off"}
@@ -1617,7 +1643,7 @@ local function CreateCategoryButtons(index,right,lower)
 
         local goldIcon=CreateControl(window,CT_TEXTURE)
         Place(goldIcon,window,positions[c],y,57,53)
-        goldIcon:SetTexture("RobusMatrixschrank/Textures/HDGoldCategory"..c..".dds")
+        RegisterCategory(goldIcon,c)
         goldIcon:SetDrawLayer(DL_OVERLAY)
         goldIcon:SetDrawLevel(124)
         goldIcon:SetMouseEnabled(false)
@@ -1806,7 +1832,7 @@ local function OpenRaids(anchor)
         local zoneId=raid.zoneId
 
         list[#list+1]={
-            name=English() and (raid.name or raid.storageKey)=="Allgemein" and "General" or CleanName(raid.name or raid.storageKey),
+            name=English() and (raid.name or raid.storageKey)=="Allgemein" and "General" or CleanName(RMS.LocalizeRaidName(raid.name or raid.storageKey)),
             selected=current==(raid.storageKey or raid.name),
             callback=function()
                 return RMS.SelectRaidByZoneId(zoneId)
@@ -2051,11 +2077,11 @@ end
 
 local function CreateHDMainCategories()
     local cover=Background(window,548,116,460,64)
-    cover:SetCenterColor(.025,.025,.025,1)
+    ColorInterior(cover)
     for i=1,4 do
         local art=CreateControl(window,CT_TEXTURE)
         Place(art,window,({548,676,804,932})[i],117,76,61)
-        art:SetTexture("RobusMatrixschrank/Textures/HDGoldCategory"..i..".dds")
+        RegisterCategory(art,i)
         art:SetDrawLayer(DL_OVERLAY)
         art:SetDrawLevel(126)
         art:SetMouseEnabled(false)
@@ -2163,7 +2189,7 @@ Refresh=function()
     local pageName=page and page.name or "Seite 1"
 
     raidLabel:SetText(page and PageDisplayName(page) or DisplayPage(pageName))
-    pageLabel:SetText(English() and raidName=="Allgemein" and "General" or raidName)
+    pageLabel:SetText(English() and raidName=="Allgemein" and "General" or RMS.LocalizeRaidName(raidName))
 
     local raidKey=RaidKey()
     local pageId=page and page.id
@@ -2185,7 +2211,7 @@ Refresh=function()
         card.pageId=pageId
 
         card.name:SetText(setup and
-            (setupIndex.." "..CleanName(setup.name)) or "")
+            (setupIndex.." "..CleanName(RMS.LocalizeRaidName(setup.name))) or "")
 
         if card.renameButton then card.renameButton:SetHidden(setup==nil); card.renameButton:SetEnabled(setup~=nil) end
         if card.resetButton then
@@ -2378,6 +2404,7 @@ local function OpenSettings()
                 Report(English() and "Sound unavailable." or "Warnton nicht verfügbar.")
             end
         end,233)
+        Action(box,24,417,220,45,"HUD Fenster",function() if RMS.ActiveHUD then CloseSettings(); RMS.ActiveHUD.OpenSettings() end end,233)
         releaseInfo=Text(box,24,469,503,28,18,234,"",true)
         apiInfo=Text(box,24,497,503,30,17,234,"",true)
         Action(box,150,538,251,45,"Anwenden",function()
@@ -2390,6 +2417,7 @@ local function OpenSettings()
             prefs.warningVolume=nil
             RMS.savedVariables.hdPreferences=prefs
             activeStyle=ReadStyle()
+            RefreshInteriors()
             if characterCover then characterCover:SetTexture(ThemePath("DesignTile8")) end
             if resizeArt then resizeArt:SetTexture(ThemePath("HDResizeCorner")) end
             for i,texture in ipairs(themeTiles) do
@@ -2470,7 +2498,7 @@ local function ClosePreview()
         window:SetHidden(true)
     end
 
-    SetGameCameraUIMode(false)
+    RMS.ReleaseSetupInput()
 end
 
 -- HD-FENSTER
@@ -2698,7 +2726,7 @@ function RMS.ToggleDesignPreview()
 
             Refresh()
             window:SetHidden(false)
-            SetGameCameraUIMode(true)
+            RMS.OpenSetupInput()
             StartResetRefresh()
 
         else
@@ -2821,9 +2849,32 @@ end)
     local markers = setmetatable({}, {__mode="k"})
     local index, worn = {}, {}
     local stats = {}
-    local tip, tipArt, tipText, owner
+    local tip, tipArt, tipText, owner, track, thumb, up, down, header
+    local rows, offset, visible, maxOffset = {}, 0, 1, 0
+    local dragY, dragOffset, outsideSince
+    local function over(control)
+        if not control or control:IsHidden() then return false end
+        local x,y=GetUIMousePosition()
+        return x>=control:GetLeft() and x<=control:GetRight() and y>=control:GetTop() and y<=control:GetBottom()
+    end
+    local function render()
+        offset=math.max(0,math.min(maxOffset,math.floor(offset+.5)))
+        local out={}
+        for i=offset+1,math.min(#rows,offset+visible) do out[#out+1]=rows[i] end
+        tipText:SetText(table.concat(out,"\n"))
+        if maxOffset>0 then
+            local h=math.max(18,track:GetHeight()*visible/#rows)
+            thumb:SetDimensions(12,h)
+            thumb:ClearAnchors()
+            thumb:SetAnchor(TOP,track,TOP,0,(track:GetHeight()-h)*offset/maxOffset)
+        end
+    end
+    local function wheel(_,delta) offset=offset-delta*3; render() end
+    local function scrollBy(n) offset=offset+n; render() end
     local function hideTip()
         owner=nil
+        dragY=nil; outsideSince=nil
+        EVENT_MANAGER:UnregisterForUpdate("RMSRoboTipHover")
         if tip then tip:SetHidden(true) end
     end
     local function checked(row,data)
@@ -2845,14 +2896,21 @@ end)
                 local name=page.name or ""
                 if en() then name=name:gsub("^Seite (%d+)$","Page %1") end
                 if page.rmsCustomName and page.rmsCustomName~="" then name=name.." – "..page.rmsCustomName end
-                for _,setup in ipairs(page.setups or {}) do
+                for setupIndex,setup in ipairs(page.setups or {}) do
+                    local setupName=setup.name or ""
+                    local bossName=page.protectedSetupNames and page.protectedSetupNames[setupIndex]
+                    if bossName and bossName~="Trash" then
+                        local bossNumber
+                        for n,boss in ipairs(raid.bosses or {}) do if boss==bossName then bossNumber=n; break end end
+                        if bossNumber then setupName="Boss "..bossNumber.." – "..bossName..(setupName~=bossName and (" / "..setupName) or "") end
+                    end
                     local seen={}
                     for _,item in pairs(setup.equipment or {}) do
                         local id=type(item)=="table" and not item.empty and item.uniqueId
                         if type(id)=="string" and id~="" and id~="0" and not seen[id] then
                             seen[id]=true
                             nextIndex[id]=nextIndex[id] or {}
-                            table.insert(nextIndex[id],(raid.name or raid.storageKey):gsub("[,^]in$", "").." / "..name.." / "..(setup.name or ""))
+                            table.insert(nextIndex[id],{raid=(raid.name or raid.storageKey):gsub("[,^]in$", ""), page=name, setup=setupName})
                         end
                     end
                 end
@@ -2886,6 +2944,7 @@ end)
             marker:SetMouseEnabled(true)
             marker:SetHandler("OnMouseEnter",function(self)
                 local ok=pcall(function()
+                    if owner==self and tip and not tip:IsHidden() then return end
                     rebuild()
                     local id=self.roboId
                     if not id or not index[id] then return end
@@ -2895,45 +2954,127 @@ end)
                         tip:SetDrawLayer(DL_OVERLAY)
                         tip:SetDrawLevel(260)
                         tip:SetClampedToScreen(true)
-                        tip:SetMouseEnabled(false)
+                        tip:SetMouseEnabled(true)
+                        tip:SetHandler("OnMouseWheel",wheel)
                         local bg=CreateControl(tip,CT_BACKDROP)
-                        bg:SetAnchorFill(tip)
-                        bg:SetCenterColor(.025,.035,.055,1)
+                        bg:SetAnchor(TOPLEFT,tip,TOPLEFT,8,8)
+                        bg:SetAnchor(BOTTOMRIGHT,tip,BOTTOMRIGHT,-8,-8)
+                        bg:SetCenterColor(.067,.075,.11,1)
                         bg:SetEdgeColor(0,0,0,0)
                         bg:SetMouseEnabled(false)
-                        tipArt=CreateControl(tip,CT_TEXTURE)
-                        tipArt:SetAnchorFill(tip)
-                        tipArt:SetTexture("RobusMatrixschrank/Textures/HDTooltipFrame.dds")
-                        tipArt:SetDrawLayer(DL_OVERLAY)
-                        tipArt:SetDrawLevel(1)
-                        tipArt:SetMouseEnabled(false)
+                        local function framePart(name)
+                            local part=CreateControl(tip,CT_TEXTURE)
+                            part:SetTexture("RobusMatrixschrank/Textures/Robo24"..name..".dds")
+                            part:SetDrawLayer(DL_OVERLAY); part:SetDrawLevel(1); part:SetMouseEnabled(false)
+                            return part
+                        end
+                        local function corner(name, anchor)
+                            local part=framePart(name); part:SetDimensions(24,24); part:SetAnchor(anchor,tip,anchor,0,0)
+                        end
+                        local function edge(name,a,b,x1,y1,x2,y2)
+                            local part=framePart(name); if name=="Top" or name=="Bottom" then part:SetHeight(8) else part:SetWidth(8) end; part:SetAnchor(a,tip,a,x1,y1); part:SetAnchor(b,tip,b,x2,y2)
+                        end
+                        edge("Top",TOPLEFT,TOPRIGHT,24,0,-24,0)
+                        edge("Bottom",BOTTOMLEFT,BOTTOMRIGHT,24,0,-24,0)
+                        edge("Left",TOPLEFT,BOTTOMLEFT,0,24,0,-24)
+                        edge("Right",TOPRIGHT,BOTTOMRIGHT,0,24,0,-24)
+                        corner("TL",TOPLEFT); corner("TR",TOPRIGHT); corner("BL",BOTTOMLEFT); corner("BR",BOTTOMRIGHT)
                         tipText=CreateControl(tip,CT_LABEL)
-                        tipText:SetAnchor(TOPLEFT,tip,TOPLEFT,18,18)
+                        tipText:SetAnchor(TOPLEFT,tip,TOPLEFT,18,70)
                         tipText:SetDrawLayer(DL_OVERLAY)
                         tipText:SetDrawLevel(2)
                         tipText:SetMouseEnabled(false)
                         tipText:SetVerticalAlignment(TEXT_ALIGN_TOP)
+                        header=CreateControl(tip,CT_LABEL)
+                        header:SetAnchor(TOPLEFT,tip,TOPLEFT,18,14)
+                        header:SetFont("$(BOLD_FONT)|16|soft-shadow-thick")
+                        header:SetDrawLayer(DL_OVERLAY); header:SetDrawLevel(2)
+                        header:SetMouseEnabled(false)
+                        track=CreateControl(tip,CT_BACKDROP)
+                        track:SetCenterColor(.10,.08,.04,1)
+                        track:SetEdgeTexture(nil,1,1,1); track:SetEdgeColor(.65,.48,.18,1)
+                        track:SetDrawLayer(DL_OVERLAY); track:SetDrawLevel(3); track:SetMouseEnabled(true)
+                        thumb=CreateControl(track,CT_BACKDROP)
+                        thumb:SetCenterColor(.78,.53,.18,1); thumb:SetEdgeTexture(nil,1,1,1); thumb:SetEdgeColor(1,.83,.4,1)
+                        local thumbArt=CreateControl(thumb,CT_TEXTURE)
+                        thumbArt:SetAnchorFill(thumb); thumbArt:SetTexture("RobusMatrixschrank/Textures/RoboGoldThumb.dds"); thumbArt:SetDrawLayer(DL_OVERLAY); thumbArt:SetDrawLevel(5); thumbArt:SetMouseEnabled(false)
+                        thumb:SetDrawLayer(DL_OVERLAY); thumb:SetDrawLevel(4); thumb:SetMouseEnabled(true)
+                        thumb:SetHandler("OnMouseDown",function(_,button) if button==MOUSE_BUTTON_INDEX_LEFT then local _,y=GetUIMousePosition(); dragY=y; dragOffset=offset end end)
+                        thumb:SetHandler("OnMouseUp",function() dragY=nil end)
+                        track:SetHandler("OnMouseDown",function(_,button) if button==MOUSE_BUTTON_INDEX_LEFT then local _,y=GetUIMousePosition(); local travel=track:GetHeight()-thumb:GetHeight(); if travel>0 then offset=(y-track:GetTop()-thumb:GetHeight()/2)/travel*maxOffset; render() end end end)
+                        track:SetHandler("OnMouseWheel",wheel); thumb:SetHandler("OnMouseWheel",wheel)
+                        local function arrow(text,step)
+                            local b=CreateControl(tip,CT_TEXTURE)
+                            b:SetTexture("RobusMatrixschrank/Textures/RoboArrow"..text..".dds")
+                            b:SetDimensions(20,22)
+                            b:SetDrawLayer(DL_OVERLAY); b:SetDrawLevel(5); b:SetMouseEnabled(true)
+                            b:SetHandler("OnMouseDown",function(_,button) if button==MOUSE_BUTTON_INDEX_LEFT then scrollBy(step) end end)
+                            b:SetHandler("OnMouseWheel",wheel)
+                            return b
+                        end
+                        up=arrow("Up",-1); down=arrow("Down",1)
+
                     end
                     local colors={original={.72,.47,.86},bronze={.65,.43,.24},rainbow={.65,.48,.85},parchment={.82,.74,.53},muted={.35,.65,.55},brown={.65,.39,.22},blue={.35,.68,.95}}
                     local p=R.savedVariables and R.savedVariables.hdPreferences
                     local c=colors[(p and p.style) or activeStyle] or colors.original
-                    tipArt:SetColor(c[1],c[2],c[3],1)
-                    local lines={"|cFFD166Robus´Matrixschrank|r", worn[id] and (en() and "|c55FF88Currently equipped|r" or "|c55FF88Aktuell ausgerüstet|r") or (en() and "|cFF5555Not equipped|r" or "|cFF5555Nicht ausgerüstet|r")}
-                    for _,line in ipairs(index[id]) do lines[#lines+1]=line end
+                    local status=worn[id] and (en() and "|c55FF88Currently equipped|r" or "|c55FF88Aktuell ausgerüstet|r") or (en() and "|cFF5555Not equipped|r" or "|cFF5555Nicht ausgerüstet|r")
                     local w=math.min(520,GuiRoot:GetWidth()*.42)
+                    header:SetDimensions(w-36,48)
+                    header:SetText("|cFFD166Robus´Matrixschrank|r  ("..#index[id]..")\n"..status)
                     tipText:SetFont("$(BOLD_FONT)|16|soft-shadow-thick")
-                    tipText:SetDimensions(w-36,0)
-                    tipText:SetText(table.concat(lines,"\n"))
-                    local h=tipText:GetTextHeight()+36
+                    tipText:SetDimensions(w-60,0)
+                    rows={}
+                    local lastRaid,lastPage
+                    -- Split long entries into measured visual lines so scrolling never clips text.
+                    local function addLine(text, color)
+                        local line=""
+                        local function styled(v) return color and ("|c"..color..v.."|r") or v end
+                        for word in text:gmatch("%S+") do
+                            local candidate=line=="" and word or line.." "..word
+                            tipText:SetText(styled(candidate))
+                            if line~="" and tipText:GetTextHeight()>24 then rows[#rows+1]=styled(line); line=word else line=candidate end
+                        end
+                        if line~="" then rows[#rows+1]=styled(line) end
+                    end
+                    for _,entry in ipairs(index[id]) do
+                        if entry.raid~=lastRaid then addLine(entry.raid,"FFD166"); lastRaid=entry.raid; lastPage=nil end
+                        if entry.page~=lastPage then addLine(entry.page,"D5C6A0"); lastPage=entry.page end
+                        addLine("• "..entry.setup)
+                    end
+                    tipText:SetText("Ag\nAg")
+                    local lineHeight=math.max(20,math.ceil(tipText:GetTextHeight()/2)+2)
+                    visible=math.max(1,math.floor((GuiRoot:GetHeight()*.75-92)/lineHeight))
+                    visible=math.min(visible,#rows)
+                    maxOffset=math.max(0,#rows-visible); offset=0
+                    local h=92+visible*lineHeight
                     tip:SetDimensions(w,h)
                     tip:ClearAnchors()
                     tip:SetAnchor(RIGHT,self,LEFT,-8,0)
-                    owner=self
-                    tip:SetHidden(false)
+                    up:ClearAnchors(); up:SetAnchor(TOPRIGHT,tip,TOPRIGHT,-12,65)
+                    down:ClearAnchors(); down:SetAnchor(BOTTOMRIGHT,tip,BOTTOMRIGHT,-12,-12)
+                    track:ClearAnchors(); track:SetAnchor(TOP,up,BOTTOM,0,0); track:SetAnchor(BOTTOM,down,TOP,0,0); track:SetWidth(14)
+                    for _,control in ipairs({up,down,track,thumb}) do control:SetHidden(maxOffset==0) end
+                    owner=self; outsideSince=nil; dragY=nil
+                    tip:SetHidden(false); render()
+                    EVENT_MANAGER:UnregisterForUpdate("RMSRoboTipHover")
+                    EVENT_MANAGER:RegisterForUpdate("RMSRoboTipHover",30,function()
+                        if not owner or owner:IsHidden() then hideTip(); return end
+                        if dragY then
+                            if type(IsMouseButtonDown)=="function" and not IsMouseButtonDown(MOUSE_BUTTON_INDEX_LEFT) then dragY=nil else
+                                local _,y=GetUIMousePosition(); local travel=track:GetHeight()-thumb:GetHeight()
+                                if travel>0 then offset=dragOffset+(y-dragY)*maxOffset/travel; render() end
+                            end
+                        end
+                        if dragY or over(owner) or over(tip) then outsideSince=nil else
+                            outsideSince=outsideSince or GetFrameTimeMilliseconds()
+                            if GetFrameTimeMilliseconds()-outsideSince>450 then hideTip() end
+                        end
+                    end)
                 end)
                 if not ok then hideTip() end
             end)
-            marker:SetHandler("OnMouseExit",function(self) if owner==self then hideTip() end end)
+            marker:SetHandler("OnMouseExit",function() end)
             markers[row]=marker
         end
         local id=data and uid(data.bagId or BAG_BACKPACK,data.slotIndex)

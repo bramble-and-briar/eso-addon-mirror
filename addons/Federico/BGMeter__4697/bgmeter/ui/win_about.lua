@@ -84,6 +84,7 @@ local CACHE_CAP = 4 * 1024 * 1024
 
 local D = Drawer.new({
     key = "about",
+    art = true,
     index = 1,
     bottom = true,
     title = "About",
@@ -116,7 +117,7 @@ local D = Drawer.new({
         r.name:SetAnchor(TOPLEFT, r.container, TOPLEFT, 4, 5)
         r.name:SetAnchor(TOPRIGHT, r.container, TOPRIGHT, -4, 5)
         r.name:SetHeight(13)
-        if r.name.SetFont then r.name:SetFont(S.FONT.small) end
+        r.name:SetFont(S.FONT.small)
         S.color(r.name, K.COLOR.text)
         r.count:ClearAnchors()
         r.count:SetAnchor(BOTTOMLEFT, r.container, BOTTOMLEFT, 4, -5)

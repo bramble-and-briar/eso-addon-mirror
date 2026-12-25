@@ -16,21 +16,13 @@ local API_NAMES = {
     "GetMapNumTiles", "GetMapTileTexture", "GetMapNumTilesForMapId", "GetMapTileTextureForMapId",
     "GetCurrentMapId", "GetCurrentMapIndex", "GetCurrentMapZoneIndex", "GetMapName", "GetMapType", "GetMapContentType",
     "SetMapToPlayerLocation", "DoesCurrentMapMatchMapForPlayerLocation", "GetMapCustomMaxZoom",
-    "GetPlayerActiveZoneId", "GetUnitZoneIndex", "GetZoneNameByIndex", "GetMapInfoById",
+    "GetUnitZoneIndex", "GetZoneNameByIndex", "GetMapInfoById",
     "GetGroupSize", "GetGroupUnitTagByIndex", "IsUnitOnline", "IsUnitInGroupSupportRange",
     "ZO_WorldMap_IsWorldMapShowing", "WorldPositionToGuiRender3DPosition", "GetPlayerCameraHeading",
     "GetNumObjectives", "GetObjectiveIdsForIndex", "IsBattlegroundObjective", "GetObjectiveInfo",
 }
 
 local function g(name) return _G[name] end
-
-local function safe(name, ...)
-    local fn = g(name)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b, c, d, e = pcall(fn, ...)
-    if not ok then return nil end
-    return a, b, c, d, e
-end
 
 local function f3(v)
     if type(v) ~= "number" then return tostring(v) end
@@ -62,9 +54,9 @@ end
 
 local function group_tags()
     local out = {}
-    local n = safe("GetGroupSize") or 0
+    local n = GetGroupSize()
     for i = 1, math.min(n, MAX_GROUP) do
-        local tag = safe("GetGroupUnitTagByIndex", i)
+        local tag = GetGroupUnitTagByIndex(i)
         if tag then out[#out + 1] = tag end
     end
     return out
@@ -72,9 +64,9 @@ end
 
 local function objectives()
     local out = {}
-    local n = safe("GetNumObjectives") or 0
+    local n = GetNumObjectives()
     for i = 1, math.min(n, MAX_OBJ) do
-        local keepId, objectiveId, ctx = safe("GetObjectiveIdsForIndex", i)
+        local keepId, objectiveId, ctx = GetObjectiveIdsForIndex(i)
         if keepId and objectiveId then
             out[#out + 1] = { keepId = keepId, objectiveId = objectiveId, ctx = ctx }
         end
@@ -89,7 +81,7 @@ function Geo.probe_lines(reason)
         if select("#", ...) > 0 then L[#L + 1] = string.format(fmt, ...) else L[#L + 1] = fmt end
     end
     add("=== geo probe (%s)  ·  bgmeter %s  ·  api %s  ·  t=%s ===",
-        tostring(reason or "manual"), BGMeter.Constants.VERSION, tostring(safe("GetAPIVersion")), tostring(safe("GetTimeStamp")))
+        tostring(reason or "manual"), BGMeter.Constants.VERSION, tostring(GetAPIVersion()), tostring(GetTimeStamp()))
     add("--- api presence ---")
     local present, missing = {}, {}
     for _, name in ipairs(API_NAMES) do
@@ -99,40 +91,40 @@ function Geo.probe_lines(reason)
     add("MISSING: %s", (#missing > 0) and table.concat(missing, " ") or "(none)")
 
     add("--- where ---")
-    add("bg active=%s state=%s bgId=%s name=%s", tostring(safe("IsActiveWorldBattleground")), tostring(safe("GetCurrentBattlegroundState")),
-        tostring(safe("GetCurrentBattlegroundId")), tostring(clean(safe("GetBattlegroundName", safe("GetCurrentBattlegroundId") or 0))))
-    add("zone: activeZoneId=%s unitZone=%s zoneIndex=%s", tostring(safe("GetPlayerActiveZoneId")), tostring(clean(safe("GetUnitZone", "player"))), tostring(safe("GetUnitZoneIndex", "player")))
-    add("world map showing=%s", tostring(safe("ZO_WorldMap_IsWorldMapShowing")))
+    add("bg active=%s state=%s bgId=%s name=%s", tostring(IsActiveWorldBattleground()), tostring(GetCurrentBattlegroundState()),
+        tostring(GetCurrentBattlegroundId()), tostring(clean(GetBattlegroundName(GetCurrentBattlegroundId()))))
+    add("zone: unitZone=%s zoneIndex=%s", tostring(clean(GetUnitZone("player"))), tostring(GetUnitZoneIndex("player")))
+    add("world map showing=%s", tostring(ZO_WorldMap_IsWorldMapShowing()))
 
     add("--- current map (before SetMapToPlayerLocation) ---")
     local function map_block()
         add("mapId=%s mapIndex=%s zoneIndex=%s name=%s type=%s content=%s matchesPlayer=%s",
-            tostring(safe("GetCurrentMapId")), tostring(safe("GetCurrentMapIndex")), tostring(safe("GetCurrentMapZoneIndex")),
-            tostring(clean(safe("GetMapName"))), tostring(safe("GetMapType")), tostring(safe("GetMapContentType")),
-            tostring(safe("DoesCurrentMapMatchMapForPlayerLocation")))
-        local nx, ny = safe("GetMapNumTiles")
-        add("tiles: %s x %s  customMaxZoom=%s", tostring(nx), tostring(ny), tostring(safe("GetMapCustomMaxZoom")))
+            tostring(GetCurrentMapId()), tostring(GetCurrentMapIndex()), tostring(GetCurrentMapZoneIndex()),
+            tostring(clean(GetMapName())), tostring(GetMapType()), tostring(GetMapContentType()),
+            tostring(DoesCurrentMapMatchMapForPlayerLocation()))
+        local nx, ny = GetMapNumTiles()
+        add("tiles: %s x %s  customMaxZoom=%s", tostring(nx), tostring(ny), tostring(GetMapCustomMaxZoom()))
         local total = (tonumber(nx) or 0) * (tonumber(ny) or 0)
         for i = 1, math.min(total, 16) do
-            add("  tile %d = %s", i, tostring(safe("GetMapTileTexture", i)))
+            add("  tile %d = %s", i, tostring(GetMapTileTexture(i)))
         end
-        local mapId = safe("GetCurrentMapId")
+        local mapId = GetCurrentMapId()
         if mapId then
-            local mx, my = safe("GetMapNumTilesForMapId", mapId)
-            add("byId: tiles %s x %s  tile1=%s", tostring(mx), tostring(my), tostring(safe("GetMapTileTextureForMapId", mapId, 1)))
+            local mx, my = GetMapNumTilesForMapId(mapId)
+            add("byId: tiles %s x %s  tile1=%s", tostring(mx), tostring(my), tostring(GetMapTileTextureForMapId(mapId, 1)))
         end
-        local x, y, heading, inMap, symbolic = safe("GetMapPlayerPosition", "player")
+        local x, y, heading, inMap, symbolic = GetMapPlayerPosition("player")
         add("player map pos: x=%s y=%s heading=%s inCurrentMap=%s symbolic=%s", f3(x), f3(y), f3(heading), tostring(inMap), tostring(symbolic))
-        local zoneId, wx, wy, wz = safe("GetUnitWorldPosition", "player")
+        local zoneId, wx, wy, wz = GetUnitWorldPosition("player")
         add("player world pos: zone=%s x=%s y=%s z=%s", tostring(zoneId), tostring(wx), tostring(wy), tostring(wz))
-        local rz, rx, ry, rzz = safe("GetUnitRawWorldPosition", "player")
+        local rz, rx, ry, rzz = GetUnitRawWorldPosition("player")
         add("player raw world pos: zone=%s x=%s y=%s z=%s", tostring(rz), tostring(rx), tostring(ry), tostring(rzz))
-        add("camera heading=%s", f3(safe("GetPlayerCameraHeading")))
+        add("camera heading=%s", f3(GetPlayerCameraHeading()))
     end
     map_block()
 
     add("--- SetMapToPlayerLocation ---")
-    local res = safe("SetMapToPlayerLocation")
+    local res = SetMapToPlayerLocation()
     add("result=%s (MAP_CHANGED=%s FAILED=%s CURRENT_MAP_UNCHANGED=%s)", tostring(res),
         tostring(SET_MAP_RESULT_MAP_CHANGED), tostring(SET_MAP_RESULT_FAILED), tostring(SET_MAP_RESULT_CURRENT_MAP_UNCHANGED))
     add("--- current map (after) ---")
@@ -140,24 +132,24 @@ function Geo.probe_lines(reason)
 
     add("--- group ---")
     local tags = group_tags()
-    add("group size=%s tags=%d", tostring(safe("GetGroupSize")), #tags)
+    add("group size=%s tags=%d", tostring(GetGroupSize()), #tags)
     for _, tag in ipairs(tags) do
-        local x, y, heading, inMap = safe("GetMapPlayerPosition", tag)
-        local zoneId, wx, wy, wz = safe("GetUnitWorldPosition", tag)
+        local x, y, heading, inMap = GetMapPlayerPosition(tag)
+        local zoneId, wx, wy, wz = GetUnitWorldPosition(tag)
         add("  %s %s online=%s range=%s team=%s map=%s,%s inMap=%s world=%s,%s,%s (zone %s)",
-            tag, tostring(clean(safe("GetUnitName", tag))), tostring(safe("IsUnitOnline", tag)), tostring(safe("IsUnitInGroupSupportRange", tag)),
-            tostring(safe("GetUnitBattlegroundTeam", tag)), f3(x), f3(y), tostring(inMap), tostring(wx), tostring(wy), tostring(wz), tostring(zoneId))
+            tag, tostring(clean(GetUnitName(tag))), tostring(IsUnitOnline(tag)), tostring(IsUnitInGroupSupportRange(tag)),
+            tostring(GetUnitBattlegroundTeam(tag)), f3(x), f3(y), tostring(inMap), tostring(wx), tostring(wy), tostring(wz), tostring(zoneId))
     end
 
     add("--- objectives ---")
     local objs = objectives()
-    add("numObjectives=%s (listed %d)", tostring(safe("GetNumObjectives")), #objs)
+    add("numObjectives=%s (listed %d)", tostring(GetNumObjectives()), #objs)
     for i, o in ipairs(objs) do
-        local name, otype = safe("GetObjectiveInfo", o.keepId, o.objectiveId, o.ctx)
-        local pinType, px, py, cont = safe("GetObjectivePinInfo", o.keepId, o.objectiveId, o.ctx)
-        local sType, sx, sy = safe("GetObjectiveSpawnPinInfo", o.keepId, o.objectiveId, o.ctx)
+        local name, otype = GetObjectiveInfo(o.keepId, o.objectiveId, o.ctx)
+        local pinType, px, py, cont = GetObjectivePinInfo(o.keepId, o.objectiveId, o.ctx)
+        local sType, sx, sy = GetObjectiveSpawnPinInfo(o.keepId, o.objectiveId, o.ctx)
         add("  [%d] %s type=%s bg=%s ids=%s:%s ctx=%s pin=%s at %s,%s continuous=%s spawnPin=%s at %s,%s",
-            i, tostring(clean(name)), tostring(otype), tostring(safe("IsBattlegroundObjective", o.keepId, o.objectiveId, o.ctx)),
+            i, tostring(clean(name)), tostring(otype), tostring(IsBattlegroundObjective(o.keepId, o.objectiveId, o.ctx)),
             tostring(o.keepId), tostring(o.objectiveId), tostring(o.ctx), tostring(pinType), f3(px), f3(py), tostring(cont),
             tostring(sType), f3(sx), f3(sy))
     end
@@ -177,19 +169,19 @@ local function sample_now()
     local now = (type(A.now_ms) == "function") and A.now_ms() or 0
     local parts = {}
     parts[#parts + 1] = "t=" .. tostring(now)
-    parts[#parts + 1] = "bg=" .. tostring(safe("GetCurrentBattlegroundState"))
-    parts[#parts + 1] = "map=" .. tostring(safe("GetCurrentMapId")) .. "/" .. tostring(safe("DoesCurrentMapMatchMapForPlayerLocation"))
-    parts[#parts + 1] = "wm=" .. tostring(safe("ZO_WorldMap_IsWorldMapShowing"))
-    local x, y, h, inMap = safe("GetMapPlayerPosition", "player")
+    parts[#parts + 1] = "bg=" .. tostring(GetCurrentBattlegroundState())
+    parts[#parts + 1] = "map=" .. tostring(GetCurrentMapId()) .. "/" .. tostring(DoesCurrentMapMatchMapForPlayerLocation())
+    parts[#parts + 1] = "wm=" .. tostring(ZO_WorldMap_IsWorldMapShowing())
+    local x, y, h, inMap = GetMapPlayerPosition("player")
     parts[#parts + 1] = "p=" .. q(x) .. "," .. q(y) .. "," .. f3(h) .. "," .. tostring(inMap)
-    local zoneId, wx, wy, wz = safe("GetUnitWorldPosition", "player")
+    local zoneId, wx, wy, wz = GetUnitWorldPosition("player")
     parts[#parts + 1] = "w=" .. tostring(wx) .. "," .. tostring(wy) .. "," .. tostring(wz)
     for i, tag in ipairs(group_tags()) do
-        local gx, gy, _, gin = safe("GetMapPlayerPosition", tag)
-        parts[#parts + 1] = string.format("g%d=%s:%s,%s,%s", i, tostring(clean(safe("GetUnitName", tag))), q(gx), q(gy), tostring(gin))
+        local gx, gy, _, gin = GetMapPlayerPosition(tag)
+        parts[#parts + 1] = string.format("g%d=%s:%s,%s,%s", i, tostring(clean(GetUnitName(tag))), q(gx), q(gy), tostring(gin))
     end
     for i, o in ipairs(objectives()) do
-        local pinType, px, py, cont = safe("GetObjectivePinInfo", o.keepId, o.objectiveId, o.ctx)
+        local pinType, px, py, cont = GetObjectivePinInfo(o.keepId, o.objectiveId, o.ctx)
         parts[#parts + 1] = string.format("o%d=%s:%s,%s,%s", i, tostring(pinType), q(px), q(py), tostring(cont))
     end
     d.samples[#d.samples + 1] = table.concat(parts, " ")
@@ -200,7 +192,7 @@ function Geo.event(kind, detail)
     if not d or not d.on or #d.events >= MAX_EVENTS then return end
     local A = BGMeter.zenimax.api
     local now = (type(A.now_ms) == "function") and A.now_ms() or 0
-    local x, y = safe("GetMapPlayerPosition", "player")
+    local x, y = GetMapPlayerPosition("player")
     d.events[#d.events + 1] = string.format("t=%d %s p=%s,%s %s", now, kind, q(x), q(y), tostring(detail or ""))
 end
 
@@ -210,7 +202,7 @@ function Geo.start(reason)
     local d = sv()
     if not d or not d.on or running then return end
     running = true
-    local res = safe("SetMapToPlayerLocation")
+    local res = SetMapToPlayerLocation()
     Geo.event("start", string.format("reason=%s setMap=%s", tostring(reason), tostring(res)))
     for _, l in ipairs(Geo.probe_lines("auto:" .. tostring(reason))) do d.probes[#d.probes + 1] = l end
     BGMeter.zenimax.events.register_update(SAMPLE_NAME, SAMPLE_MS, sample_now)
@@ -288,7 +280,7 @@ end
 
 function Geo.on_activated()
     if not Geo.enabled() then return end
-    if safe("IsActiveWorldBattleground") then
+    if IsActiveWorldBattleground() then
         Geo.start("activated")
     else
         Geo.stop("left")
@@ -297,8 +289,8 @@ end
 
 function Geo.on_map_changed()
     if not running then return end
-    Geo.event("mapchanged", string.format("mapId=%s matches=%s wm=%s", tostring(safe("GetCurrentMapId")),
-        tostring(safe("DoesCurrentMapMatchMapForPlayerLocation")), tostring(safe("ZO_WorldMap_IsWorldMapShowing"))))
+    Geo.event("mapchanged", string.format("mapId=%s matches=%s wm=%s", tostring(GetCurrentMapId()),
+        tostring(DoesCurrentMapMatchMapForPlayerLocation()), tostring(ZO_WorldMap_IsWorldMapShowing())))
 end
 
 function Geo.init()
@@ -308,9 +300,7 @@ function Geo.init()
     E.register("BGMeterGeoState", C.EVENT_BATTLEGROUND_STATE_CHANGED, Geo.on_bg_state)
     E.register("BGMeterGeoAct", C.EVENT_PLAYER_ACTIVATED, Geo.on_activated)
     E.register("BGMeterGeoKill", C.EVENT_BATTLEGROUND_KILL, Geo.on_kill)
-    if CALLBACK_MANAGER and type(CALLBACK_MANAGER.RegisterCallback) == "function" then
-        pcall(function() CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", Geo.on_map_changed) end)
-    end
+    CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", Geo.on_map_changed)
     Geo.on_activated()
 end
 

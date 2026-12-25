@@ -373,7 +373,7 @@ local function FinishApply(abortReason)
     }
 
     local message =
-        tostring(runtime.setupName) ..
+        tostring(RMS.LocalizeRaidName(runtime.setupName)) ..
         " - " ..
         tostring(correct) ..
         "/" ..
@@ -628,6 +628,52 @@ end
 -- KATEGORIE STARTEN
 -- ========================================
 
+local WAIT_NAMESPACE = EVENT_NAMESPACE .. "CPWait"
+local pending
+local function ClearPending()
+    pending = nil
+    RMS.isWaitingChampion = false
+    EVENT_MANAGER:UnregisterForUpdate(WAIT_NAMESPACE)
+end
+
+local function QueueSetup(index, setup)
+    local page = RMS.GetCurrentRaidPage()
+    pending = {index=index, setup=setup, raid=RMS.GetSelectedRaid(), pageId=page and page.id}
+    RMS.isWaitingChampion = true
+    local lastSeconds
+    EVENT_MANAGER:UnregisterForUpdate(WAIT_NAMESPACE)
+    local function Tick()
+        local request = pending
+        if not request then return end
+        local currentPage = RMS.GetCurrentRaidPage()
+        if RMS.GetSelectedRaid() ~= request.raid or (currentPage and currentPage.id) ~= request.pageId
+            or RMS.GetSetup(request.index) ~= request.setup then
+            ClearPending()
+            ShowChat("Wartender Setup-Wechsel verworfen: Auswahl verändert.", false)
+            return
+        end
+        local seconds = math.ceil(RMS.GetSetupChampionWait(request.setup) / 1000)
+        if seconds > 0 then
+            if seconds ~= lastSeconds then
+                local message = request.setup.name .. " - CP-Wechselsperre: Noch " .. seconds .. " Sekunden."
+                RMS.ShowStatus(message, true)
+                if not lastSeconds or seconds % 5 == 0 or seconds <= 3 then ShowChat(message, true) end
+                lastSeconds = seconds
+            end
+            return
+        end
+        if IsUnitInCombat("player") or IsUnitDead("player") or RMS.ApplyCompleteRuntime.busy or IsModuleBusy() then return end
+        ClearPending()
+        local runtime = RMS.ApplyCompleteRuntime
+        runtime.busy = true
+        RMS.isApplyingComplete = true
+        runtime.position = runtime.position - 1
+        local ok, err = pcall(StartNextCategory)
+        if not ok then FinishApply(tostring(err)) end
+    end
+    EVENT_MANAGER:RegisterForUpdate(WAIT_NAMESPACE, 250, Tick)
+end
+
 StartNextCategory = function()
 
     local runtime =
@@ -662,6 +708,15 @@ StartNextCategory = function()
 
         return
 
+    end
+
+    if category.key == "champion" and type(RMS.GetSetupChampionWait) == "function"
+        and RMS.GetSetupChampionWait(runtime.setup) > 0 then
+        runtime.currentCategory = nil
+        runtime.busy = false
+        RMS.isApplyingComplete = false
+        QueueSetup(runtime.setupIndex, runtime.setup)
+            return
     end
 
     runtime.currentCategory = category
@@ -710,7 +765,7 @@ StartNextCategory = function()
 
     RMS.ShowStatus(
 
-        runtime.setupName ..
+        RMS.LocalizeRaidName(runtime.setupName) ..
         " - " ..
         category.name ..
         " wird angewendet ...",
@@ -934,6 +989,16 @@ function RMS.ApplyCompleteSetup(index)
 
     end
 
+    ClearPending()
+    -- CP last: other categories are applied before any cooldown wait.
+    for i, category in ipairs(categories) do
+        if category.key == "champion" then
+            table.remove(categories, i)
+            categories[#categories + 1] = category
+            break
+        end
+    end
+
     runtime.busy = true
     runtime.runStartedAt = GetFrameTimeMilliseconds()
 
@@ -948,6 +1013,7 @@ function RMS.ApplyCompleteSetup(index)
         RMS.GetSelectedRaid()
 
     runtime.setup = setup
+    if RMS.ActiveHUD then RMS.ActiveHUD.Track(setup, runtime.raidName, RMS.GetCurrentRaidPage()) end
 
     runtime.categories = categories
 
@@ -1034,6 +1100,7 @@ local function OnApplyCompleteAddonLoaded(_, addonName)
 
         function()
 
+            ClearPending()
             if RMS.ApplyCompleteRuntime.busy then
 
                 FinishApply(

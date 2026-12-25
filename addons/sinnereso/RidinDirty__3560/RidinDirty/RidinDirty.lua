@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.23",
+	version = "2026.12.24",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -235,15 +235,15 @@ end
 ------ CONTROLS & ANIMATIONS
 ---------------------------------------------
 -- Ouroboros Hourglass Animation --
-local HourGlass = WINDOW_MANAGER:CreateTopLevelWindow("RD_HourGlass")
---HourGlass = WINDOW_MANAGER:CreateControl("RD_HourGlass", GuiRoot, CT_CONTROL)
+local HourGlass = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_HourGlass")
+--HourGlass = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HourGlass", GuiRoot, CT_CONTROL)
 HourGlass:SetAnchor(CENTER, GuiRoot, TOP, 0, 300)
 --HourGlass:SetParent(GuiRoot)
 HourGlass:SetDimensions(64,64)
-HourGlass.image = WINDOW_MANAGER:CreateControl("RD_HourGlassImage", HourGlass, CT_TEXTURE)
+HourGlass.image = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HourGlassImage", HourGlass, CT_TEXTURE)
 HourGlass.image:SetAnchorFill(HourGlass)
 HourGlass.image:SetTexture("/esoui/art/miscellaneous/wait_icon.dds")
-HourGlass.label = WINDOW_MANAGER:CreateControl("RD_HourGlassLabel", HourGlass, CT_LABEL)
+HourGlass.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HourGlassLabel", HourGlass, CT_LABEL)
 HourGlass.label:SetAnchor(BOTTOM, HourGlass, TOP, 0, 0)
 HourGlass.label:SetColor(CREAM_DEF:UnpackRGBA())
 HourGlass.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -257,11 +257,11 @@ local hourglassFrag = ZO_SimpleSceneFragment:New(HourGlass)
 HourGlass:SetHidden(true)
 
 -- Combat Indicator --
-local InCombat = WINDOW_MANAGER:CreateTopLevelWindow("RD_InCombat")
---InCombat = WINDOW_MANAGER:CreateControl("RD_InCombat", GuiRoot, CT_CONTROL)
+local InCombat = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_InCombat")
+--InCombat = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_InCombat", GuiRoot, CT_CONTROL)
 InCombat:SetAnchor(CENTER, GuiRoot, CENTER)
 InCombat:SetDimensions(32,32)
-InCombat.image = WINDOW_MANAGER:CreateControl("RD_InCombatImage", InCombat, CT_TEXTURE)
+InCombat.image = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_InCombatImage", InCombat, CT_TEXTURE)
 InCombat.image:SetAnchorFill(InCombat)
 InCombat.image:SetTexture("/esoui/art/mainmenu/menubar_map_up.dds")
 InCombat.image:SetTransformRotationZ(math.rad(45))
@@ -271,11 +271,11 @@ local combatFrag = ZO_SimpleSceneFragment:New(InCombat)
 InCombat:SetHidden(true)
 
 -- Taunt Timer Indicator --
-local TauntCounter = WINDOW_MANAGER:CreateTopLevelWindow("RD_TauntCounter")
---TauntCounter = WINDOW_MANAGER:CreateControl("RD_TauntCounter", GuiRoot, CT_CONTROL)
+local TauntCounter = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_TauntCounter")
+--TauntCounter = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_TauntCounter", GuiRoot, CT_CONTROL)
 TauntCounter:SetAnchor(CENTER, GuiRoot, CENTER)
 TauntCounter:SetDimensions(32,32)
-TauntCounter.label = WINDOW_MANAGER:CreateControl("RD_TauntCounterLabel", TauntCounter, CT_LABEL)
+TauntCounter.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_TauntCounterLabel", TauntCounter, CT_LABEL)
 TauntCounter.label:SetAnchor(CENTER, TauntCounter, CENTER, 0, 0)
 TauntCounter.label:SetColor(CREAM_DEF:UnpackRGBA())
 TauntCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -287,10 +287,10 @@ local tauntFrag = ZO_SimpleSceneFragment:New(TauntCounter)
 TauntCounter:SetHidden(true)
 
 -- DPS Meter Indicator --
-local DPSMeter = WINDOW_MANAGER:CreateTopLevelWindow("RD_DPSMeter")
+local DPSMeter = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_DPSMeter")
 DPSMeter:SetAnchor(LEFT, GuiRoot, CENTER, 50, -4)
 DPSMeter:SetDimensions(128,20)
-DPSMeter.label = WINDOW_MANAGER:CreateControl("RD_DPSLabel", DPSMeter, CT_LABEL)
+DPSMeter.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_DPSLabel", DPSMeter, CT_LABEL)
 DPSMeter.label:SetAnchorFill(DPSMeter)
 DPSMeter.label:SetFont("ZoFontWinH3")
 DPSMeter.label:SetText("")
@@ -306,12 +306,12 @@ DPSMeter:SetHidden(true)
 -- end)
 
 -- Trader Listing Count Indicator --
---TraderListingCounter = WINDOW_MANAGER:CreateTopLevelWindow("TraderListingCounter")
-local TraderListingCounter = WINDOW_MANAGER:CreateControl("RD_TraderListingCounter", ZO_TradingHouse, CT_CONTROL)
+--TraderListingCounter = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_TraderListingCounter")
+local TraderListingCounter = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_TraderListingCounter", ZO_TradingHouse, CT_CONTROL)
 TraderListingCounter:SetAnchor(BOTTOM, ZO_TradingHouse, TOP, 0, 10)
 TraderListingCounter:SetParent(ZO_TradingHouse)
 TraderListingCounter:SetDimensions(64,64)
-TraderListingCounter.label = WINDOW_MANAGER:CreateControl("RD_TraderListingCounterLabel", TraderListingCounter, CT_LABEL)
+TraderListingCounter.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_TraderListingCounterLabel", TraderListingCounter, CT_LABEL)
 TraderListingCounter.label:SetAnchor(CENTER, TraderListingCounter, CENTER, 0, 0)
 TraderListingCounter.label:SetColor(WHITE_DEF:UnpackRGBA())
 TraderListingCounter.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -323,12 +323,12 @@ local traderListingFrag = ZO_SimpleSceneFragment:New(TraderListingCounter)
 TraderListingCounter:SetHidden(true)
 
 -- Trader Sales Total Indicator --
---TraderSalesTotal = WINDOW_MANAGER:CreateTopLevelWindow("TraderSalesTotal")
-local TraderSalesTotal = WINDOW_MANAGER:CreateControl("RD_TraderSalesTotal", ZO_TradingHouse, CT_CONTROL)
+--TraderSalesTotal = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_TraderSalesTotal")
+local TraderSalesTotal = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_TraderSalesTotal", ZO_TradingHouse, CT_CONTROL)
 TraderSalesTotal:SetAnchor(TOP, TraderListingCounter, BOTTOM, 0, -20)
 TraderSalesTotal:SetParent(ZO_TradingHouse)
 TraderSalesTotal:SetDimensions(64,64)
-TraderSalesTotal.label = WINDOW_MANAGER:CreateControl("RD_TraderSalesTotalLabel", TraderSalesTotal, CT_LABEL)
+TraderSalesTotal.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_TraderSalesTotalLabel", TraderSalesTotal, CT_LABEL)
 TraderSalesTotal.label:SetAnchor(CENTER, TraderSalesTotal, CENTER, 0, 0)
 TraderSalesTotal.label:SetColor(WHITE_DEF:UnpackRGBA())
 TraderSalesTotal.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
@@ -341,8 +341,8 @@ TraderSalesTotal:SetHidden(true)
 TraderSalesTotal:SetAlpha(0)
 
 -- ArmoryUnlock Button --
---ArmoryLock = WINDOW_MANAGER:CreateTopLevelWindow("ArmoryLock")
-local ArmoryLock = WINDOW_MANAGER:CreateControl("RD_ArmoryLock", ZO_Armory_Keyboard_TopLevelTitleSectionHeader, CT_BUTTON)
+--ArmoryLock = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_ArmoryLock")
+local ArmoryLock = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_ArmoryLock", ZO_Armory_Keyboard_TopLevelTitleSectionHeader, CT_BUTTON)
 ArmoryLock:SetDimensions(32, 32)
 ArmoryLock:SetAnchor(LEFT, ZO_Armory_Keyboard_TopLevelTitleSectionHeader, RIGHT, 10, 0)
 --ArmoryLock:SetNormalTexture("/esoui/art/buttons/btn_normal.dds")
@@ -371,7 +371,7 @@ ArmoryLock:SetAlpha(0)
 -- Furnishing Crafting Search Box --
 --local filters = PROVISIONER.provisioningFiltersControl
 --local menuDivider = PROVISIONER.control:GetNamedChild("MenuBarDivider")
-local CraftSearch = CreateControlFromVirtual("RD_CraftSearch", PROVISIONER.provisioningFiltersControl, "ZO_InventorySearchTemplate")
+local CraftSearch = CreateControlFromVirtual(ADDON_NAME .. "_CraftSearch", PROVISIONER.provisioningFiltersControl, "ZO_InventorySearchTemplate")
 CraftSearch:SetAnchor(TOPLEFT, PROVISIONER.control:GetNamedChild("MenuBarDivider"), BOTTOMLEFT, 20, -48)
 CraftSearch:SetWidth(160)
 local CraftSearchBox = CraftSearch:GetNamedChild("Box")
@@ -380,21 +380,21 @@ CraftSearchBox:SetHandler("OnEnter", function(self) self:LoseFocus() end)
 CraftSearch:SetHidden(true)
 
 -- Custom Withdraw Popup Window --
-local CustomWithdrawBox = WINDOW_MANAGER:CreateTopLevelWindow("RD_CustomWithdrawBox")
+local CustomWithdrawBox = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_CustomWithdrawBox")
 CustomWithdrawBox:SetDimensions(128, 60)
 CustomWithdrawBox:SetClampedToScreen(true)
 CustomWithdrawBox:SetDrawTier(DT_HIGH)
-CustomWithdrawBox.label = WINDOW_MANAGER:CreateControl("RD_CustomWithdrawBoxlabel", CustomWithdrawBox, CT_LABEL)
+CustomWithdrawBox.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_CustomWithdrawBoxlabel", CustomWithdrawBox, CT_LABEL)
 CustomWithdrawBox.label:SetFont("ZoFontGameLarge")
 --CustomWithdrawBox.label:SetText(LTBROWN_DEF:Colorize(zo_strformat("- WITHDRAW -")))
 --CustomWithdrawBox.label:SetColor(LTBROWN_DEF:UnpackRGBA())
 CustomWithdrawBox.label:SetAnchor(TOP, CustomWithdrawBox, TOP, 0, 6)
-CustomWithdrawBox.BG = WINDOW_MANAGER:CreateControl("RD_CustomWithdrawBoxBG", CustomWithdrawBox, CT_BACKDROP)
+CustomWithdrawBox.BG = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_CustomWithdrawBoxBG", CustomWithdrawBox, CT_BACKDROP)
 CustomWithdrawBox.BG:SetAnchorFill(CustomWithdrawBox)
 CustomWithdrawBox.BG:SetCenterColor(0,0,0,1)
 CustomWithdrawBox.BG:SetEdgeColor(LTBROWN_DEF:UnpackRGBA())
 CustomWithdrawBox.BG:SetEdgeTexture(nil,2,2,4)
-CustomWithdrawBox.editbox = WINDOW_MANAGER:CreateControlFromVirtual("RD_CustomWithdrawBoxEditBox", CustomWithdrawBox.BG, "ZO_DefaultEdit")
+CustomWithdrawBox.editbox = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_CustomWithdrawBoxEditBox", CustomWithdrawBox.BG, "ZO_DefaultEdit")
 CustomWithdrawBox.editbox:ClearAnchors()
 CustomWithdrawBox.editbox:SetAnchor(BOTTOM, CustomWithdrawBox, BOTTOM, 0, -8)
 CustomWithdrawBox.editbox:SetTextType(TEXT_TYPE_NUMERIC_UNSIGNED_INT)
@@ -420,7 +420,7 @@ end)
 CustomWithdrawBox.editbox:SetHandler("OnFocusLost", function()
 	CustomWithdrawBox:SetHidden(true)
 end)
-CustomWithdrawBox.editboxBG = WINDOW_MANAGER:CreateControl("RD_CustomWithdrawBoxEditBoxBG", CustomWithdrawBox.editbox, CT_BACKDROP)
+CustomWithdrawBox.editboxBG = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_CustomWithdrawBoxEditBoxBG", CustomWithdrawBox.editbox, CT_BACKDROP)
 CustomWithdrawBox.editboxBG:SetAnchorFill(CustomWithdrawBox.editbox)
 CustomWithdrawBox.editboxBG:SetCenterColor(0.1, 0.1, 0.1, 1)
 CustomWithdrawBox.editboxBG:SetEdgeColor(0, 0, 0, 0)
@@ -774,7 +774,7 @@ function Travel()--> pre-declared local
 							end
 						else
 							if IsMounted() then CallSecureProtected("ToggleMount") end
-							df(RD_LOGO .. "Traveling to your " .. GetCollectibleName(GetCollectibleIdForHouse(houseId)) .. " in " .. zoneName)
+							df(RD_LOGO .. "Traveling outside " .. GetCollectibleName(GetCollectibleIdForHouse(houseId)) .. " in " .. zoneName)
 							RequestJumpToHouse(houseId, true)
 							return
 						end
@@ -804,7 +804,7 @@ local function CheckBankMemory()
 	for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
 		bankList[GetItemId(BAG_SUBSCRIBER_BANK, slotIndex)] = GetItemLink(BAG_SUBSCRIBER_BANK, slotIndex, LINK_STYLE_BRACKETS)
 	end
-	for i, v in pairs(RD.acctVars["Banked Memory"]) do
+	for i, v in pairs(RD.acctVars[GetWorldName() .. " Bank Memory"]) do
 		if i and i ~= "version" and not bankList[i] then
 			df(RD_LOGO .. LTRED_DEF:Colorize(zo_strformat("Missing: ")) .. tostring(v))
 		end
@@ -1688,12 +1688,12 @@ local function VetLog(eventCode, trackType, trackId, prevTierIndex, tierIndex, n
 	if trackType ~= REWARD_TRACK_TYPE_AVA_VETERANCY then return end
 	local rewardTrackId = GetRewardTrackIdFromReferenceTrackId(REWARD_TRACK_TYPE_AVA_VETERANCY, GetActiveReferenceTrackIdsForRewardTrackType(REWARD_TRACK_TYPE_AVA_VETERANCY))
 	local totalNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, tierIndex)
-	local vetGain = newProgress - RD.charVars.veterancyProgress
+	local vetGain = newProgress - RD.charVars.vetProg
 	if vetGain < 0 then
 		local totalPrevNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, prevTierIndex)
-		vetGain = newProgress + (totalPrevNeeded - RD.charVars.veterancyProgress)
+		vetGain = newProgress + (totalPrevNeeded - RD.charVars.vetProg)
 	end
-	RD.charVars.veterancyProgress = newProgress
+	RD.charVars.vetProg = newProgress
 	CollectAVPData(nil, nil, vetGain)
 end
 
@@ -1900,7 +1900,7 @@ local function CompanionRapport(eventCode, companionId, prevRapport, currRapport
 	df(RD_LOGO .. companionName .. " Rapport: " .. tostring(currRapport - prevRapport) .. " ( " .. currRapport .. " / " .. GetMaximumRapport() .. " )")
 end
 
-local function GetUnlockedAssistant()-->> TESTING
+local function GetUnlockedAssistant()--<< TESTING
 	for index = 1, GetTotalCollectiblesByCategoryType(8) do
 		local collectibleID = GetCollectibleIdFromType(8, index)
 		if IsCollectibleUnlocked(collectibleID) then
@@ -1914,7 +1914,7 @@ end
 --HasSuppressedCompanion()
 --HasBlockedCompanion()
 local ASSISTANT_ID
-local function CompanionReSummon()-->> TESTING
+local function CompanionReSummon()--<< TESTING
 	--if HasSuppressedCompanion() then df("SURPRESSED") end
 	--if HasBlockedCompanion() then df("BLOCKED") end
 	if not IsUnitDeadOrReincarnating("player") and not HasPendingCompanion() then
@@ -1929,7 +1929,7 @@ local function CompanionDeathState(eventCode, unitTag, isDead)
 	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
 		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", LTRED_DEF:Colorize(zo_strformat("WARNING! " .. companionName .. " DIED...")), nil, nil, nil, nil, nil, 5000, nil)
-		if ALPHA_LIST[USER_NAME] and not IsUnitDeadOrReincarnating("player") then-->> TESTING
+		if ALPHA_LIST[USER_NAME] and not IsUnitDeadOrReincarnating("player") then--<< TESTING
 			ASSISTANT_ID = GetUnlockedAssistant()
 			if ASSISTANT_ID then
 				--UseCollectible(ASSISTANT_ID)
@@ -1940,7 +1940,7 @@ local function CompanionDeathState(eventCode, unitTag, isDead)
 	end
 end
 --/script df(tostring(COMPANION_SUMMON_RESULT_SUMMON_REQUESTED))
-local function CompanionSummonResult(eventCode, summonResult, companionId)-->> TESTING
+local function CompanionSummonResult(eventCode, summonResult, companionId)--<< TESTING
 	--df("SUMMONING COMPANION - " .. tostring(summonResult) .. " - " .. tostring(companionId))
 	if summonResult == 4 or summonResult == 11 or IsUnitDeadOrReincarnating("player") then
 		EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_CompRevive")
@@ -2025,7 +2025,7 @@ end
 local function AutoQueue(eventCode, queueStatus)
 	if queueStatus ~= ACTIVITY_FINDER_STATUS_READY_CHECK then
 		return
-	elseif InPvpZone() then-- was IsActiveWorldBattleground() -->> TESTING
+	elseif InPvpZone() then-- was IsActiveWorldBattleground()--<< TESTING
 		return
 	elseif HasLFGReadyCheckNotification() then
 		AcceptLFGReadyCheckNotification()
@@ -2351,18 +2351,18 @@ local function SaveMenu(data)
 end
 
 local function SaveBankMemory()
-	ZO_ClearTable(RD.acctVars["Banked Memory"])
-	RD.bankedMemory["version"] = 1
+	ZO_ClearTable(RD.acctVars[GetWorldName() .. " Bank Memory"])
+	RD.bankMemory["version"] = 1
 	for slotIndex = 0, GetBagSize(BAG_BANK) - 1 do
 		itemId = GetItemId(BAG_BANK, slotIndex)
 		itemLink = GetItemLink(BAG_BANK, slotIndex, LINK_STYLE_BRACKETS)
-		if itemId ~= nil and itemId ~= 0 then RD.bankedMemory[itemId] = itemLink end
+		if itemId ~= nil and itemId ~= 0 then RD.bankMemory[itemId] = itemLink end
 	end
 	if IsESOPlusSubscriber() then
 		for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
 			itemId = GetItemId(BAG_SUBSCRIBER_BANK, slotIndex)
 			itemLink = GetItemLink(BAG_SUBSCRIBER_BANK, slotIndex, LINK_STYLE_BRACKETS)
-			if itemId ~= nil and itemId ~= 0 then RD.bankedMemory[itemId] = itemLink end
+			if itemId ~= nil and itemId ~= 0 then RD.bankMemory[itemId] = itemLink end
 		end
 	end
 	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Bank memory saved.")
@@ -2794,7 +2794,7 @@ local function InitializeSettingsPanel()
 		type = "dropdown",
 		name = "Channel Notifications",
 		tooltip = "Audio notification of whispers, group messages and yells",
-		choices = {"|ccc0000*DISABLED*|r", "Selection 1", "Selection 2", "Selection 3", "Selection 4", "Selection 5"},
+		choices = {"*DISABLED*", "Selection 1", "Selection 2", "Selection 3", "Selection 4", "Selection 5"},
 		choicesValues = {false, "Book_Acquired", "InventoryItem_ApplyCharge", "New_Mail", "New_NotificationTimed", "Ability_Companion_Ultimate_Ready_Sound"},
 		getFunc = function() return RD.acctVars.chatNotify end,
 		setFunc = function(value) ChatNotifyToggle(value) end,
@@ -2803,7 +2803,7 @@ local function InitializeSettingsPanel()
 		type = "dropdown",
 		name = "Nameplate Font Boost",
 		tooltip = "Increase nameplate font size from 20pt to 26, 32, 38 and 44pt",
-		choices = {"|ccc0000*DISABLED*|r", "Slightly Bigger", "Considerably Bigger", "Massively Bigger", "Hugemungusly Bigger"},
+		choices = {"*DISABLED*", "Slightly Bigger", "Considerably Bigger", "Massively Bigger", "Hugemungusly Bigger"},
 		choicesValues = {false, 26, 32, 38, 44},
 		getFunc = function() return RD.acctVars.fontBoost end,
 		setFunc = function(value) NamePlatesToggle(value) end,
@@ -2906,23 +2906,23 @@ local function InitializeSettingsPanel()
 	--end)
 
 	-- JunkMemory Settings Scroll Window --
-	--JunkMemoryWindow = WINDOW_MANAGER:CreateTopLevelWindow("JunkMemoryWindow")
-	JunkMemoryWindow = WINDOW_MANAGER:CreateControl("RD_JunkMemoryWindow", LAMAddonSettingsWindow, CT_CONTROL)-->> pre-declared local
+	--JunkMemoryWindow = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_JunkMemoryWindow")
+	JunkMemoryWindow = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_JunkMemoryWindow", LAMAddonSettingsWindow, CT_CONTROL)-->> pre-declared local
 	JunkMemoryWindow:SetAnchor(LEFT, LAMAddonSettingsWindow, RIGHT, 0, 0)
 	JunkMemoryWindow:SetParent(LAMAddonSettingsWindow)
 	JunkMemoryWindow:SetDimensions(350, 700)
-	JunkMemoryWindow.label = WINDOW_MANAGER:CreateControl("RD_JunkMemoryWindowLabel", JunkMemoryWindow, CT_LABEL)
+	JunkMemoryWindow.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_JunkMemoryWindowLabel", JunkMemoryWindow, CT_LABEL)
 	JunkMemoryWindow.label:SetAnchor(CENTER, JunkMemoryWindow, TOP, 0, 0)
 	JunkMemoryWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetFont("ZoFontWinH2")
 	JunkMemoryWindow.label:SetColor(CREAM_DEF:UnpackRGBA())
 	JunkMemoryWindow.label:SetText("JUNK MEMORY")
-	JunkMemoryWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual("RD_JunkMemoryWindowBG", JunkMemoryWindow, "ZO_DefaultBackdrop")
+	JunkMemoryWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_JunkMemoryWindowBG", JunkMemoryWindow, "ZO_DefaultBackdrop")
 	JunkMemoryWindow.BG:SetCenterColor(0, 0, 0, 0.9)
 	JunkMemoryWindow.BG:SetEdgeColor(0, 0, 0, 0)
 	JunkMemoryWindow.BG:SetAnchorFill(JunkMemoryWindow)
-	JunkMemoryWindow.list = WINDOW_MANAGER:CreateControlFromVirtual("RD_JunkMemoryWindowList", JunkMemoryWindow, "ZO_ScrollList")
+	JunkMemoryWindow.list = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_JunkMemoryWindowList", JunkMemoryWindow, "ZO_ScrollList")
 	local width, height = JunkMemoryWindow:GetDimensions()
 	JunkMemoryWindow.list:SetDimensions((width - 40), (height - 40))
 	JunkMemoryWindow.list:SetAnchor(CENTER, JunkMemoryWindow, CENTER)
@@ -3229,20 +3229,15 @@ end
 function RDTradeableItems(skipScan)--> pre-declared local
 	local bagId = BAG_BACKPACK
 	if not skipScan then
-		if IsUnitInDungeon("player") then
-			for slotIndex = 0, GetBagSize(bagId) do
-				local itemId = GetItemId(bagId, slotIndex)
-				local itemLink = GetItemLink(bagId, slotIndex, LINK_STYLE_BRACKETS)
-				local itemType, specialType = GetItemType(bagId, slotIndex)
+		for slotIndex = 0, GetBagSize(bagId) do
+			local itemId = GetItemId(bagId, slotIndex)
+			local itemLink = GetItemLink(bagId, slotIndex, LINK_STYLE_BRACKETS)
+			local itemType, specialType = GetItemType(bagId, slotIndex)
+			if IsUnitInDungeon("player") then
 				if IsItemBoPAndTradeable(bagId, slotIndex) and not IsKnowledgeUnknown(itemLink) and GetQualifiedPlayer(bagId, slotIndex) then
 					table.insert(TRD_LNK_TAB, itemLink)
 				end
-			end
-		else
-			for slotIndex = 0, GetBagSize(bagId) do
-				local itemId = GetItemId(bagId, slotIndex)
-				local itemLink = GetItemLink(bagId, slotIndex, LINK_STYLE_BRACKETS)
-				local itemType, specialType = GetItemType(bagId, slotIndex)
+			else
 				if IsItemBoPAndTradeable(bagId, slotIndex) and not IsKnowledgeUnknown(itemLink) and GetQualifiedPlayer(bagId, slotIndex) then
 					table.insert(TRD_LNK_TAB, itemLink)
 				elseif not IsItemBound(bagId, slotIndex) and not IsItemBoPAndTradeable(bagId, slotIndex) and IsItemLinkSetCollectionPiece(itemLink) and IsItemSetCollectionPieceUnlocked(itemId) then
@@ -3251,9 +3246,9 @@ function RDTradeableItems(skipScan)--> pre-declared local
 			end
 		end
 	end
-	local entries = math.min(4, #TRD_LNK_TAB)
+	local entries = math.min(5, #TRD_LNK_TAB)
 	if entries > 0 then
-		local links = table.concat(TRD_LNK_TAB, " - ", 1, entries)
+		local links = table.concat(TRD_LNK_TAB, "-", 1, entries)
 		for i = entries, 1, -1 do
 			table.remove(TRD_LNK_TAB, i)
 		end
@@ -3265,8 +3260,65 @@ function RDTradeableItems(skipScan)--> pre-declared local
 	end
 end
 
+local function RDLinkFurniture()--<< TESTING
+	local bagId = BAG_BACKPACK
+	for slotIndex = 0, GetBagSize(bagId) do
+		local itemId = GetItemId(bagId, slotIndex)
+		local itemLink = GetItemLink(bagId, slotIndex, LINK_STYLE_BRACKETS)
+		local itemType, specialType = GetItemType(bagId, slotIndex)
+		if itemType == ITEMTYPE_FURNISHING and not IsItemBound(bagId, slotIndex) and not IsItemFromCrownStore(bagId, slotIndex) then
+			table.insert(TRD_LNK_TAB, itemLink)
+		end
+	end
+	local entries = math.min(5, #TRD_LNK_TAB)
+	if entries > 0 then
+		TradeLinkWait()
+	else
+		df(RD_LOGO .. "*Linking complete*")
+		CHAT_SYSTEM.textEntry:GetEditControl():LoseFocus()
+	end
+end
+
+local function RDCleanHouse()--<< TESTING
+	if not IsOwnerOfCurrentHouse() then
+		df("You must be inside a house you own.")
+		return
+	end
+	local furnitureIds = {}
+	local id = GetNextPlacedHousingFurnitureId(nil)
+	while id do
+		table.insert(furnitureIds, id)
+		id = GetNextPlacedHousingFurnitureId(id)
+	end
+	if #furnitureIds == 0 then
+		df("No placed furniture found.")
+		return
+	end
+	if SetHousingEditorRetrieveDestination then
+		SetHousingEditorRetrieveDestination(HOUSING_EDITOR_RETRIEVE_DESTINATION_BACKPACK)
+	end
+	local index = 1
+	local function RemoveNext()
+		if index > #furnitureIds then
+			df("Finished picking up furniture.")
+			return
+		end
+		local currentId = furnitureIds[index]
+		index = index + 1
+		local itemLink, collectibleLink = GetPlacedFurnitureLink(currentId)
+		if itemLink ~= "" and GetNumBagFreeSlots(BAG_BACKPACK) == 0 then
+			df("Backpack is full! Stopped early.")
+			return
+		end
+		HousingEditorRequestRemoveFurniture(currentId)
+		zo_callLater(RemoveNext, 200)
+	end
+	RemoveNext()
+end
+
 local function InitializeSlashCommands()
 	SLASH_COMMANDS["/rdlink"] = function (option)
+		if not IsUnitGrouped("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You must be grouped to share links.")) return end
 		ZO_ClearTable(TRD_LNK_TAB)
 		RDTradeableItems()
 	end
@@ -3332,59 +3384,29 @@ local function InitializeSlashCommands()
 		end
 	end
 	if ALPHA_LIST[USER_NAME] then
-		SLASH_COMMANDS["/rdadmin"] = function (option)--<< ADMIN INVENTORY DATA
-			if option == "cleanhouse" then--<< ADMIN CLEANHOUSE
-				df(RD_LOGO .. LTBROWN_DEF:Colorize(zo_strformat("All items repaired for just testing ETC!")))
-				if not IsOwnerOfCurrentHouse() then
-					df("You must be inside a house you own.")
-					return
-				end
-				local furnitureIds = {}
-				local id = GetNextPlacedHousingFurnitureId(nil)
-				while id do
-					table.insert(furnitureIds, id)
-					id = GetNextPlacedHousingFurnitureId(id)
-				end
-				if #furnitureIds == 0 then
-					df("No placed furniture found.")
-					return
-				end
-				if SetHousingEditorRetrieveDestination then
-					SetHousingEditorRetrieveDestination(HOUSING_EDITOR_RETRIEVE_DESTINATION_BACKPACK)
-				end
-				local index = 1
-				local function RemoveNext()
-					if index > #furnitureIds then
-						df("Finished picking up furniture.")
-						return
-					end
-					local currentId = furnitureIds[index]
-					index = index + 1
-					local itemLink, collectibleLink = GetPlacedFurnitureLink(currentId)
-					if itemLink ~= "" and GetNumBagFreeSlots(BAG_BACKPACK) == 0 then
-						df("Backpack is full! Stopped early.")
-						return
-					end
-					HousingEditorRequestRemoveFurniture(currentId)
-					zo_callLater(RemoveNext, 200) -- 150ms delay between server calls
-				end
-				RemoveNext()
-			elseif option ~= "" then
-				local links = ("|H1:item:" .. option .. ":1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
-				StartChatInput(links, CHAT_CHANNEL_PARTY)
-			else
+		SLASH_COMMANDS["/rdadmin"] = function (option)--<< ADMIN STUFF
+			--df(RD_LOGO .. LTBROWN_DEF:Colorize(zo_strformat("Testing text colors and other goodies!")))
+			if option == "cleanhouse" then
+				RDCleanHouse()
+			elseif option == "linkhouse" then
+				if not IsUnitGrouped("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You must be grouped to share links.")) return end
+				ZO_ClearTable(TRD_LNK_TAB)
+				RDLinkFurniture()
+			elseif option == "baginfo" then
 				local bagId = BAG_BACKPACK
 				for slotIndex = 0, GetBagSize(bagId) do
 					local itemId = GetItemId(bagId, slotIndex)
 					local itemLink = GetItemLink(bagId, slotIndex, LINK_STYLE_BRACKETS)
 					local itemType, specialType = GetItemType(bagId, slotIndex)
-					--local containerCoId = GetItemLinkContainerCollectibleId(itemLink)
 					local itemNeeded = IsKnowledgeUnknown(itemLink)
 					if itemNeeded then itemLink = (itemNeeded .. itemLink) end
 					if itemLink ~= (nil or "") then
-						df(itemLink .. " - " .. itemId .. " - " .. itemType .. " - " .. specialType)-- .. " - " .. containerCoId)
+						df(itemLink .. " - " .. itemId .. " - " .. itemType .. " - " .. specialType)
 					end
 				end
+			elseif option ~= "" then
+				local links = ("|H1:item:" .. option .. ":1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h")
+				StartChatInput(links, CHAT_CHANNEL_PARTY)
 			end
 		end
 	end
@@ -3448,8 +3470,10 @@ local function AddOnLoaded(eventCode, addOnName)
 		craftingSearch = false,
 	}
 	local defCharVars = {
-		charClass = GetUnitClass("player"),
-		veterancyProgress = 0,
+		worldName = GetWorldName(),
+		origName = GetUnitName("player"),
+		origClass = GetUnitClass("player"),
+		vetProg = 0,
 	}
 	local defJunkVars = {
 	}
@@ -3458,10 +3482,12 @@ local function AddOnLoaded(eventCode, addOnName)
 	local defBankedVars = {
 	}
 	RD.acctVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, nil, defAcctVars )
-	RD.charVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetUnitName("player"), defCharVars )
+	RD.charVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetCurrentCharacterId(), defCharVars )
 	RD.junkMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Junk Memory", defJunkVars )
 	RD.addonMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Addon Memory", defAddonVars )
-	RD.bankedMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Banked Memory", defBankedVars )
+	RD.bankMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetWorldName() .. " Bank Memory", defBankedVars )
+	RD.acctVars[GetUnitName("player")] = nil
+	RD.acctVars["Banked Memory"] = nil
 	RD.acctVars.balanceDisplay = nil
 	RD.acctVars.withdrawAmount = nil
 	RD.acctVars.bankManager = nil

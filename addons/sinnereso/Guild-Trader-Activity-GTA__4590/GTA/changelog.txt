@@ -1,8 +1,5 @@
-2026.12.01
-- Fixed minor sorting issue by correcting the data table date format in player detail view.
-- Fixed minor unused variable left in data colection by mistake.
-- Added brackets to link to chat itemlinks.
-- Resized the scroll image so its approx 2/3 the size and is now a compatible resolution to be stretched to any dimention.
+2026.12.25
+- Final scroll image. I've had a hella time trying to tweak the brightness, color and shade of it so black text and item links are readable. This is the most legit I can do.
 
 ** POSSIBLE FUTURE OPTIONS **
 - fix name length issue

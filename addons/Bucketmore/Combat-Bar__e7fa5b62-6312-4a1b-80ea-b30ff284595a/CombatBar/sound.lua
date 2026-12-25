@@ -19,6 +19,7 @@ local INFO = {
     poisonCd = { "速く2回+1回", 4 },
     skillSoundName = { "1回", 4 },
     setSoundName = { "1回", 4 },
+    ultMax = { "1回", 4 },
     swapSoundFront = { "1回", 5 },
     swapSoundBack = { "1回", 5 },
 }

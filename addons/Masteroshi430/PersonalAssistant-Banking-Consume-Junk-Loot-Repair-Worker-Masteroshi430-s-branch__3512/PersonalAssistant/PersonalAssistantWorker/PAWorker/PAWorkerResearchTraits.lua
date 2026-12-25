@@ -14,12 +14,10 @@ end
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local function ReenableLWCExitCraftStation()
-	if PA.MenuFunctions.PAWorker.getAutoExitCraftingSetting() then
-		if WritCreater then
-			function WritCreater.IsOkayToExitCraftStation() 
-				return true
-			end
-		end
+	-- give Writ Crafter its own function back, whatever the current auto exit setting is
+	if PAW.originalLWCExit then
+		WritCreater.IsOkayToExitCraftStation = PAW.originalLWCExit
+		PAW.originalLWCExit = nil
 	end
 end
 

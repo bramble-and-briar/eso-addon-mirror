@@ -40,6 +40,7 @@ end
 
 local D = Drawer.new({
     key = "arenas",
+    art = true,
     index = 2,
     title = "Arenas",
     icon = "EsoUI/Art/Journal/journal_tabIcon_leaderboard_up.dds",

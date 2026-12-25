@@ -1,11 +1,33 @@
 # Änderungen
 
+## 0.6.0-beta (24.12.2026)
+
+- **Fischgründe:** Fing man an einem Fischgrund zweimal hintereinander denselben Fisch, galt der zweite Fang als
+  „erneut geöffnet“ und wurde nicht gezählt. Fischgründe sind jetzt von dieser Erkennung ausgenommen und zählen als
+  Rohstoff (Anzeige-Schwelle „Rohstoffe“) statt als Behälter. Gefangene Fische haben eine eigene Kategorie „Fisch“.
+- Ist **Votan's Fisherman** installiert und „Loot im HUD anzeigen“ dort eingeschaltet, blendet WhatDropsHere seine
+  Anzeige an Fischgründen aus, damit die Beute nicht doppelt erscheint. Erfasst werden Fischgründe weiterhin
+  (`/wdh`). Wer lieber die Statistik von WhatDropsHere sieht, schaltet die Option in Fisherman aus. Gilt für bereits
+  erfasste Fischgründe ab dem nächsten Fang.
+- **Fenster mit den Sets der Zone** auf dem HUD (Überschrift: Name der Zone): alle Sets, die in der aktuellen Zone droppen, mit dem Stand deiner
+  Set-Sammlung (z. B. „12/22“) und wie viele Teile du hier schon gefunden hast. Die vollständige Liste kommt aus
+  LibSets (optional); ohne LibSets stehen nur die selbst gefundenen Sets darin. Gewölbe, Städte usw. ohne eigene Sets
+  zeigen die Sets der übergeordneten Zone. Mit LibSets nach Art getrennt und im Menü einzeln schaltbar: Beute in der
+  offenen Welt (auch öffentliche Verliese), Antiquitäten (mythische Gegenstände), herstellbare Sets (Standard aus), Sets aus Verliesen und Arenen und Sets
+  aus Prüfungen – die beiden letzten nur im jeweiligen Verlies, in der Arena oder der Prüfung. Dort steht die Schwierigkeit in der Rubrik (z. B. „Prüfung (Veteran)“), und im normalen Modus fehlen die perfektionierten Sets, die nur im Veteranenmodus droppen. Verschiebbar mit dem Mauszeiger, im Kampf und in Menüs ausgeblendet.
+  Ein- und ausblenden mit `/wdh_sets`, per Tastenbelegung oder im Menü (je Charakter).
+- **Leuchtende Tinte** (Zutat fürs Schreiben) hat eine eigene Kategorie statt „Sonstiges“. Schon erfasste
+  Tinte bleibt bei „Sonstiges“.
+- Hinweise aus der automatischen ESOUI-Prüfung: lokale Referenz auf die globale Tabelle in allen Dateien,
+  Gold im Lootfenster ohne unnötige Existenzprüfung von `LOOT_SHARED`.
+
 ## 0.5.1-beta (05.12.2026)
 
 - **Handwerksaufträge:** Öffnete ein Addon (z. B. SimpleDailyCraft) die Belohnungspakete gleich nach der Abgabe, landete
   deren Inhalt bei der Lieferkiste („Schmiedelieferung“ usw.). Interaktionen, die einen Dialog öffnen, gelten jetzt
   nicht mehr als Beutequelle. Pakete, die ein Addon sofort leert, liefern im Lootfenster keinen Namen: Sie werden jetzt
   unter dem Namen des Behälters erfasst, der kurz vorher im Inventar benutzt wurde (wie von Hand geöffnete Pakete).
+  Danke an Hammerschaedel für die Meldung!
 - Unidentifizierte Fundberichte (seit Update 47) zählen zur Kategorie „Fundbericht“ statt zu „Sonstiges“. Die Kategorie
   hieß im deutschen Client bisher „Vermessungsbericht“. Schon erfasste unidentifizierte Fundberichte bleiben bei „Sonstiges“.
 

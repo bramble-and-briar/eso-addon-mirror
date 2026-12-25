@@ -1,3 +1,85 @@
+[2.3.2] — Stable Release — 2026-12-24
+-----------------------------------
+
+FIXED
+
+- Fixed the Send Chat, Refresh/Shuffle and Appearance settings icons in
+  custom themes. Their tint now switches to a high-contrast light or dark
+  color when the chosen theme color is too close to the button surface,
+  and the icons remain fully opaque.
+
+COMPATIBILITY
+
+- Manifest API target remains 101051 (ESO 12.1.7 Live API); release version
+  is 2.3.2 with AddOnVersion 23014.
+
+[2.3.1] — Stable Release — 2026-12-24
+-----------------------------------
+
+CHANGED
+
+- Consolidated missing, offline and dead assignment indicators under one
+  theme-controlled status color. For assigned players, the player name carries
+  the status color while role and position text retain their normal styling.
+- Renamed the Hall of Fabrication final mechanic's displayed label from
+  "Last Boss" to "Execute" without changing its internal mechanic key.
+- Improved edit-field keyboard focus handling across managed dialogs: keyboard
+  input is enabled while a field is focused and released when focus/window ends.
+- Standardized native enabled/disabled behavior and disabled-state appearance
+  across shared buttons and themed menus.
+- Improved custom-assignment export empty-state handling and Appearance preview
+  batching; preview work is performed in finite batches and pauses while hidden.
+- Assignment export text is selected when the export dialog opens, and import
+  fields receive keyboard input only while focused.
+
+COMPATIBILITY
+
+- Existing assignment and custom-design transfer paths remain separate; TPA /
+  TPCA4 assignment formats and TPD Appearance design format are unchanged.
+- The Hall of Fabrication display-label change retains the prior internal
+  mechanic key, preserving existing saved assignment lookup.
+- Manifest API target remains 101051 (ESO 12.1.7 Live API); release version is
+  2.3.1 with AddOnVersion 23013.
+
+[2.3.0] — Stable Release — 2026-12-23
+-----------------------------------
+
+ADDED
+
+- Added seven built-in designs: Tamriel Classic, Tamriel Ivory, Ebonheart Dawn,
+  Aldmeri Parchment, Daggerfall Dawn, Arcane Amethyst and Amethyst Dawn.
+- Added a custom Appearance editor with basic and advanced color controls,
+  undo/redo, save/discard and multi-design TPD import/export.
+- Added a custom-design organizer and Bin with selection, ordering, restore and
+  delete actions.
+- Added the role-aware Lucent Citadel `Xoryn(HM)` mechanic for two Healers and
+  eight DPS positions.
+
+CHANGED
+
+- Updated Kyne's Aegis `Line` to `Conga` (positions 1–5); added explicit
+  Sunspire `Tombs(D-D-D)` and `Tombs(H-H-D)` layouts; and renamed Lucent
+  Citadel `Knot(Tight Grip)` while migrating saved assignments from its old key.
+- Reworked the built-in Daggerfall Blue palette and expanded theme-specific
+  interface color overrides.
+- Replaced untyped status output with INFO, SUCCESS, WARNING and ERROR classes
+  and diagnostic IDs. Transfer errors now use clearer player-facing messages.
+- Refined custom-panel sizing and dropdown placement; updated the Cloudrest
+  Reefs labels and Dreadsail Reef chat-section headings.
+- Adjusted window opacity behavior: new profiles default to 95%, the slider
+  range is 30–100%, and window surfaces change independently of text and controls.
+
+COMPATIBILITY
+
+- Existing assignment and custom-design data remain supported; the renamed
+  Lucent Citadel mechanic migrates assignments from the previous key. A new
+  SavedVariables field stores custom designs moved to the Bin.
+- Existing assignment imports remain compatible with `TPA` and the `TPCA4`
+  alias using `BUNDLE;1` and `BUNDLE;2`. Appearance designs use the separate
+  `TPD` bundle format (version 1).
+- Manifest API target remains 101051 (the supplied ESO 12.1.7 Live API); the
+  add-on version is 2.3 / AddOnVersion 23005.
+
 [2.2.0] — Stable Release — 2026-12-22
 ----------------------------------
 

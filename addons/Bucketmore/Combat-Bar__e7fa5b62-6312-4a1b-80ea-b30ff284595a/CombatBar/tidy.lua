@@ -56,7 +56,9 @@ function CombatBar.TidyMenu(options)
     Group("位置とサイズ", "アクションバーのサイズと位置")
     Group("見た目", "一般", "UIカスタマイズ")
     Group("タイマーと数値", "タイマー表示", "終了間近の設定(共通)")
-    out[#out + 1] = subs["浮き出る通知"]
+    for _, key in ipairs({ "通知：基本", "通知：位置と見た目", "通知：スタックと音", "通知：プロック" }) do
+        out[#out + 1] = subs[key]
+    end
     out[#out + 1] = subs["錬金毒"]
     Group("警告音", "その他")
     for _, c in ipairs(tail) do out[#out + 1] = c end

@@ -1,51 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/code65536/Deconstruction-Junk-Marker__1388",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "code65536",
   "canonical_id": "esoui:1388",
   "category_id": "20",
-  "compatibility": [
-    {
-      "name": "Ascending Tide",
-      "version": "7.3.5"
-    },
-    {
-      "name": "Deadlands",
-      "version": "7.2.5"
-    },
-    {
-      "name": "Waking Flame",
-      "version": "7.1.5"
-    },
-    {
-      "name": "Blackwood",
-      "version": "7.0.5"
-    },
-    {
-      "name": "Flames of Ambition",
-      "version": "6.3.5"
-    },
-    {
-      "name": "Markarth",
-      "version": "6.2.5"
-    },
-    {
-      "name": "Stonethorn",
-      "version": "6.1.5"
-    },
-    {
-      "name": "Greymoor",
-      "version": "6.0.5"
-    }
-  ],
+  "compatibility": [],
   "content_id": "esoui:1388",
   "deleted": false,
   "directories": [
     "DeconJunkMarker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1388/",
-  "fingerprint": "671579742af24451742a6f1d57c177a9d92fedaa29f38ce8b541e79ae953deee",
+  "fingerprint": "3baf224c5e0f50394ad451eaeaf6364d9481c8c59df5505c2740e955db4feedf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw4518.png"
   ],
@@ -55,9 +23,9 @@
   "source_id": "1388",
   "source_url": "https://www.esoui.com/downloads/info1388-DeconstructionJunkMarker.html",
   "stats": {
-    "downloads": 27200,
-    "favorites": 71,
-    "monthly_downloads": 44
+    "downloads": 27315,
+    "favorites": 72,
+    "monthly_downloads": 25
   },
   "title": "Deconstruction Junk Marker",
   "updated_at": 1648611915000,

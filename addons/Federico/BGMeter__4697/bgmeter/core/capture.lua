@@ -35,11 +35,20 @@ local function presize(t, n)
     return t
 end
 
-local function safe(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b, c, d = pcall(fn, ...)
-    if not ok then return nil end
-    return a, b, c, d
+local MAX_ENTRIES = 32
+local entry_rec = presize({}, MAX_ENTRIES)
+local entry_n = 0
+local extra_type = {}
+
+local MAX_COUNTER_EVENTS = 4096
+local COUNTER_STRIDE = 3
+local counter_type = {}
+local counter_slow = {}
+local counter_objectives = true
+local counter_full = false
+
+local function step(name, fn, ...)
+    return BGMeter.zenimax.events.protect("capture." .. name, fn, ...)
 end
 
 local function team_list()
@@ -49,23 +58,21 @@ end
 
 local function current_round()
     local A = BGMeter.zenimax.api
-    return safe(A.get_bg_round_index) or 1
+    return A.get_bg_round_index() or 1
 end
 
 local function read_score(i, stype, round)
     if stype == nil then return 0 end
     local A = BGMeter.zenimax.api
-    local v = safe(A.get_entry_cumulative, i, stype, round)
-    if v == nil then v = safe(A.get_entry_score, i, stype, round) end
+    local v = A.get_entry_cumulative(i, stype, round)
+    if v == nil then v = A.get_entry_score(i, stype, round) end
     return (v or 0) + 0
 end
 
 local function clean_name(raw)
     if not raw or raw == "" then return nil end
-    if type(zo_strformat) == "function" then
-        local ok, f = pcall(zo_strformat, "<<1>>", raw)
-        if ok and f and f ~= "" then return f end
-    end
+    local f = zo_strformat("<<1>>", raw)
+    if f ~= "" then return f end
     return (raw:gsub("%^.*$", ""))
 end
 
@@ -73,11 +80,11 @@ local function count_entry_medals(i, round)
     local A = BGMeter.zenimax.api
     local count, last, ids, counts = 0, nil, {}, {}
 
-    safe(A.gen_cumulative_medals, i, round)
+    A.gen_cumulative_medals(i, round)
     for _ = 1, 64 do
-        local id = safe(A.get_next_cumulative_medal, last)
+        local id = A.get_next_cumulative_medal(last)
         if not id then break end
-        local n = safe(A.get_cumulative_medal_count, id) or 1
+        local n = A.get_cumulative_medal_count(id) or 1
         count = count + n
         ids[#ids + 1] = id
         counts[id] = n
@@ -87,9 +94,9 @@ local function count_entry_medals(i, round)
     if count == 0 then
         last = nil
         for _ = 1, 64 do
-            local id = safe(A.get_next_entry_medal, i, round, last)
+            local id = A.get_next_entry_medal(i, round, last)
             if not id then break end
-            local n = safe(A.get_entry_medal_count, i, id, round) or 1
+            local n = A.get_entry_medal_count(i, id, round) or 1
             count = count + n
             ids[#ids + 1] = id
             counts[id] = n
@@ -105,18 +112,18 @@ function Capture.read_battle(m)
     local C = BGMeter.zenimax.constants
     local Match = BGMeter.Match
     local round = current_round()
-    local n = safe(A.get_num_entries, round) or 0
+    local n = A.get_num_entries(round) or 0
 
     m.battle = {}
     for i = 1, n do
         local row = Match.new_row()
-        local charName, displayName, team, isLocal = safe(A.get_entry_info, i, round)
+        local charName, displayName, team, isLocal = A.get_entry_info(i, round)
         row.charName    = clean_name(charName)
         row.displayName = clean_name(displayName)
-        row.team        = team or safe(A.get_entry_team, i, round)
+        row.team        = team or A.get_entry_team(i, round)
         row.isLocal     = isLocal and true or false
-        row.classId     = safe(A.get_entry_class, i, round)
-        row.lives       = safe(A.get_entry_lives, i, round)
+        row.classId     = A.get_entry_class(i, round)
+        row.lives       = A.get_entry_lives(i, round)
         row.damage      = read_score(i, C.SCORE_TRACKER_TYPE_DAMAGE_DONE, round)
         row.healing     = read_score(i, C.SCORE_TRACKER_TYPE_HEALING_DONE, round)
         row.taken       = read_score(i, C.SCORE_TRACKER_TYPE_DAMAGE_TAKEN, round)
@@ -156,19 +163,19 @@ local function read_teams(m)
     for _, t in ipairs(order) do
         teams[#teams + 1] = {
             team      = t,
-            score     = safe(A.get_team_score, round, t) or 0,
-            roundsWon = safe(A.get_rounds_won, t) or 0,
+            score     = A.get_team_score(round, t) or 0,
+            roundsWon = A.get_rounds_won(t) or 0,
         }
     end
     m.teams = teams
-    m.numRounds = (m.bgId and safe(A.get_num_rounds, m.bgId)) or 1
+    m.numRounds = (m.bgId and A.get_num_rounds(m.bgId)) or 1
 end
 
 local function read_result(localTeam)
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
     if localTeam == nil then return nil end
-    local r = safe(A.get_result_for_team, localTeam)
+    local r = A.get_result_for_team(localTeam)
     if r == nil then return nil end
     return C.RESULT_LABEL[r]
 end
@@ -190,7 +197,7 @@ local function register_objective(keepId, objectiveId, ctx, name)
     local C = BGMeter.zenimax.constants
     local list = active.objectives.list
     idx = #list + 1
-    local desig = safe(A.get_objective_designation, keepId, objectiveId, ctx)
+    local desig = A.get_objective_designation(keepId, objectiveId, ctx)
     list[idx] = {
         keepId = keepId,
         objectiveId = objectiveId,
@@ -219,7 +226,7 @@ local function record_obj_event(idx, controlEvent, controlState, owner)
         obj_last[idx] = { st = controlState, own = owner }
     end
     local i = #ob.t + 1
-    ob.t[i]   = (safe(A.now_ms) or 0) - (active.startMs or 0)
+    ob.t[i]   = (A.now_ms() or 0) - (active.startMs or 0)
     ob.r[i]   = current_round()
     ob.o[i]   = idx
     ob.ev[i]  = controlEvent or -1
@@ -232,18 +239,18 @@ local function scan_objectives(reason)
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
     local Log = BGMeter.Log
-    local n = safe(A.get_num_objectives) or 0
+    local n = A.get_num_objectives() or 0
     for i = 1, n do
-        local keepId, objectiveId, ctx = safe(A.get_objective_ids, i)
+        local keepId, objectiveId, ctx = A.get_objective_ids(i)
         if keepId and objectiveId then
-            local isBg = safe(A.is_bg_objective, keepId, objectiveId, ctx)
-            local otype = safe(A.get_objective_type, keepId, objectiveId, ctx)
-            local name = safe(A.get_objective_info, keepId, objectiveId, ctx)
+            local isBg = A.is_bg_objective(keepId, objectiveId, ctx)
+            local otype = A.get_objective_type(keepId, objectiveId, ctx)
+            local name = A.get_objective_info(keepId, objectiveId, ctx)
             if isBg and otype == C.OBJECTIVE_CAPTURE_AREA then
                 local idx = register_objective(keepId, objectiveId, ctx, name)
                 if idx then
-                    local st = safe(A.get_objective_control_state, keepId, objectiveId, ctx)
-                    local owner = safe(A.get_capture_area_owner, keepId, objectiveId, ctx)
+                    local st = A.get_objective_control_state(keepId, objectiveId, ctx)
+                    local owner = A.get_capture_area_owner(keepId, objectiveId, ctx)
                     record_obj_event(idx, -1, st, owner)
                     Log.debug("scan: [%s] %s st=%s own=%s ids=%s:%s",
                         tostring(active.objectives.list[idx].letter), tostring(clean_name(name)),
@@ -276,7 +283,7 @@ end
 
 local function obj_elapsed()
     local A = BGMeter.zenimax.api
-    return (safe(A.now_ms) or 0) - ((active and active.startMs) or 0)
+    return (A.now_ms() or 0) - ((active and active.startMs) or 0)
 end
 
 local MAX_RELIC_EVENTS = 400
@@ -286,9 +293,9 @@ local function snap_caps()
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
     local round = current_round()
-    local n = safe(A.get_num_entries, round) or 0
+    local n = A.get_num_entries(round) or 0
     for i = 1, n do
-        local charName, disp = safe(A.get_entry_info, i, round)
+        local charName, disp = A.get_entry_info(i, round)
         local nm = clean_name(disp or charName)
         if nm then
             caps_snap[nm] = read_score(i, C.SCORE_TRACKER_TYPE_FLAG_CAPTURED, round)
@@ -300,10 +307,10 @@ local function scan_goal(rl, evIdx, team)
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
     local round = current_round()
-    local n = safe(A.get_num_entries, round) or 0
+    local n = A.get_num_entries(round) or 0
     local bestName, bestDelta = nil, 0
     for i = 1, n do
-        local charName, disp, eteam = safe(A.get_entry_info, i, round)
+        local charName, disp, eteam = A.get_entry_info(i, round)
         local nm = clean_name(disp or charName)
         if nm then
             local caps = read_score(i, C.SCORE_TRACKER_TYPE_FLAG_CAPTURED, round)
@@ -389,20 +396,81 @@ function Capture.on_murderball(_, keepId, objectiveId, ctx, name, controlEvent, 
         tostring(pinType), tostring(keepId), tostring(objectiveId))
 end
 
+local function new_player_rec(tl, team)
+    local S = BGMeter.Match.SERIES
+    local rec = { d = presize({}, MAX_SCORE_SAMPLES) }
+    for k = 1, #S do rec[S[k].raw] = presize({}, MAX_SCORE_SAMPLES) end
+    if team and team ~= 0 then rec.tm = team end
+    tl.np = (tl.np or 0) + 1
+    rec.id = tl.np
+    local lv = {}
+    for k = 1, #BGMeter.Match.COUNTERS do lv[k] = 0 end
+    rec.lv = lv
+    return rec
+end
+
 local function sample_players(tl, i, round)
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
-    local n = safe(A.get_num_entries, round) or 0
+    entry_n = 0
+    local n = A.get_num_entries(round) or 0
     if n <= 0 then return end
     tl.p = tl.p or {}
     for e = 1, n do
-        local charName, displayName, team = safe(A.get_entry_info, e, round)
+        local charName, displayName, team = A.get_entry_info(e, round)
         local nm = clean_name(displayName or charName)
+        local rec = nm and tl.p[nm]
         if nm then
-            local rec = tl.p[nm]
-            if not rec then rec = { d = presize({}, MAX_SCORE_SAMPLES) }; tl.p[nm] = rec end
+            if not rec then rec = new_player_rec(tl, team); tl.p[nm] = rec end
             rec.d[i] = read_score(e, C.SCORE_TRACKER_TYPE_DAMAGE_DONE, round)
+            if not rec.f then rec.f = i end
             if team and team ~= 0 then rec.tm = team end
+        end
+        entry_rec[e] = rec or false
+    end
+    entry_n = n
+end
+
+local function sample_extras(i, round)
+    local S = BGMeter.Match.SERIES
+    for e = 1, entry_n do
+        local rec = entry_rec[e]
+        if rec then
+            for k = 1, #S do
+                rec[S[k].raw][i] = read_score(e, extra_type[k], round)
+            end
+        end
+    end
+end
+
+local function sample_counters(tl, i, round, full)
+    local ev = tl.ev
+    if not ev then return end
+    local Match = BGMeter.Match
+    local nk = #Match.COUNTERS
+    local ids = Match.COUNTER_IDS
+    for e = 1, entry_n do
+        local rec = entry_rec[e]
+        local lv = rec and rec.lv
+        if lv and rec.id < ids then
+            local slow = counter_objectives and (full or (rec.id + i) % COUNTER_STRIDE == 0)
+            for k = 1, nk do
+                if slow or not counter_slow[k] then
+                    local v = read_score(e, counter_type[k], round)
+                    if v ~= lv[k] then
+                        if ev.n < MAX_COUNTER_EVENTS then
+                            local code = Match.counter_code(i, rec.id, k)
+                            local at = ev.n + 1
+                            ev.c[at] = code
+                            ev.v[at] = v
+                            ev.n = at
+                        else
+                            ev.over = ev.over + 1
+                        end
+                        lv[k] = v
+                    end
+                end
+            end
         end
     end
 end
@@ -414,19 +482,19 @@ end
 
 local function read_map()
     local A = BGMeter.zenimax.api
-    if safe(A.map_matches_player) == false then
-        if safe(A.world_map_showing) then return nil end
-        safe(A.set_map_to_player)
-        if safe(A.map_matches_player) == false then return nil end
+    if A.map_matches_player() == false then
+        if A.world_map_showing() then return nil end
+        A.set_map_to_player()
+        if A.map_matches_player() == false then return nil end
     end
-    local nx, ny = safe(A.get_map_num_tiles)
+    local nx, ny = A.get_map_num_tiles()
     nx, ny = tonumber(nx) or 0, tonumber(ny) or 0
     if nx <= 0 or ny <= 0 or nx * ny > 36 then return nil end
     local tex = {}
     for i = 1, nx * ny do
-        tex[i] = safe(A.get_map_tile_texture, i) or ""
+        tex[i] = A.get_map_tile_texture(i) or ""
     end
-    return { id = safe(A.get_current_map_id), name = clean_name(safe(A.get_map_name)), nx = nx, ny = ny, tex = tex }
+    return { id = A.get_current_map_id(), name = clean_name(A.get_map_name()), nx = nx, ny = ny, tex = tex }
 end
 
 local function pin_slot(tl, keepId, objectiveId, ctx)
@@ -436,7 +504,7 @@ local function pin_slot(tl, keepId, objectiveId, ctx)
     if #tl.pin >= MAX_PINS then return nil end
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
-    local name, otype = safe(A.get_objective_info, keepId, objectiveId, ctx)
+    local name, otype = A.get_objective_info(keepId, objectiveId, ctx)
     idx = #tl.pin + 1
     tl.pin[idx] = { keepId = keepId, objectiveId = objectiveId, name = clean_name(name),
                     kind = (otype == C.OBJECTIVE_CAPTURE_AREA) and "area" or "carry",
@@ -454,7 +522,7 @@ local function sample_positions()
     end
     local i = #tl.pt + 1
     if i > MAX_POS then return end
-    local now = (safe(A.now_ms) or 0) - (active.startMs or 0)
+    local now = (A.now_ms() or 0) - (active.startMs or 0)
     if i > 1 and tl.pt[i - 1] == now then return end
     Val.monotonic("pos", tl.pt[i - 1], now)
     tl.pt[i] = now
@@ -464,15 +532,15 @@ local function sample_positions()
         if not rec then rec = { x = presize({}, MAX_POS), y = presize({}, MAX_POS) }; tl.pos[name] = rec end
         rec.x[i], rec.y[i] = q(x), q(y)
     end
-    local px, py, _, pin = safe(A.get_map_player_position, "player")
+    local px, py, _, pin = A.get_map_player_position("player")
     put(active.localName, px, py, pin)
-    local n = safe(A.get_group_size) or 0
+    local n = A.get_group_size() or 0
     for g = 1, math.min(n, 8) do
-        local tag = safe(A.get_group_unit_tag, g)
-        if tag and safe(A.are_units_equal, tag, "player") ~= true then
-            local nm = clean_name(safe(A.get_unit_display_name, tag)) or clean_name(safe(A.get_unit_name, tag))
+        local tag = A.get_group_unit_tag(g)
+        if tag and A.are_units_equal(tag, "player") ~= true then
+            local nm = clean_name(A.get_unit_display_name(tag)) or clean_name(A.get_unit_name(tag))
             if nm and nm ~= active.localName then
-                local gx, gy, _, gin = safe(A.get_map_player_position, tag)
+                local gx, gy, _, gin = A.get_map_player_position(tag)
                 put(nm, gx, gy, gin)
             end
         end
@@ -480,13 +548,13 @@ local function sample_positions()
     for _, rec in pairs(tl.pos) do
         if rec.x[i] == nil then rec.x[i], rec.y[i] = 0, 0 end
     end
-    local nobj = safe(A.get_num_objectives) or 0
+    local nobj = A.get_num_objectives() or 0
     for o = 1, math.min(nobj, MAX_PINS) do
-        local keepId, objectiveId, ctx = safe(A.get_objective_ids, o)
-        if keepId and objectiveId and safe(A.is_bg_objective, keepId, objectiveId, ctx) then
+        local keepId, objectiveId, ctx = A.get_objective_ids(o)
+        if keepId and objectiveId and A.is_bg_objective(keepId, objectiveId, ctx) then
             local idx = pin_slot(tl, keepId, objectiveId, ctx)
             if idx then
-                local ty, ox, oy = safe(A.get_objective_pin_info, keepId, objectiveId, ctx)
+                local ty, ox, oy = A.get_objective_pin_info(keepId, objectiveId, ctx)
                 local pin = tl.pin[idx]
                 pin.x[i], pin.y[i], pin.ty[i] = q(ox) or 0, q(oy) or 0, ty or 0
             end
@@ -502,14 +570,14 @@ local function discover_roster()
     local A = BGMeter.zenimax.api
     local tl = active.timeline
     local round = current_round()
-    local n = safe(A.get_num_entries, round) or 0
+    local n = A.get_num_entries(round) or 0
     if n > 0 then
         tl.p = tl.p or {}
         for e = 1, n do
-            local charName, displayName, team = safe(A.get_entry_info, e, round)
+            local charName, displayName, team = A.get_entry_info(e, round)
             local nm = clean_name(displayName or charName)
             if nm and not tl.p[nm] then
-                tl.p[nm] = { d = presize({}, MAX_SCORE_SAMPLES), tm = (team and team ~= 0) and team or nil }
+                tl.p[nm] = new_player_rec(tl, team)
             end
         end
     end
@@ -519,11 +587,11 @@ local function discover_roster()
     if active.localName and not tl.pos[active.localName] then
         tl.pos[active.localName] = { x = presize({}, MAX_POS), y = presize({}, MAX_POS) }
     end
-    local g = safe(A.get_group_size) or 0
+    local g = A.get_group_size() or 0
     for i = 1, math.min(g, 8) do
-        local tag = safe(A.get_group_unit_tag, i)
-        if tag and safe(A.are_units_equal, tag, "player") ~= true then
-            local nm = clean_name(safe(A.get_unit_display_name, tag)) or clean_name(safe(A.get_unit_name, tag))
+        local tag = A.get_group_unit_tag(i)
+        if tag and A.are_units_equal(tag, "player") ~= true then
+            local nm = clean_name(A.get_unit_display_name(tag)) or clean_name(A.get_unit_name(tag))
             if nm and nm ~= active.localName and not tl.pos[nm] then
                 tl.pos[nm] = { x = presize({}, MAX_POS), y = presize({}, MAX_POS) }
             end
@@ -538,10 +606,10 @@ local function discover_pins()
     if not tl.pt then
         tl.pt, tl.pos, tl.pin, tl.pinIdx = presize({}, MAX_POS), {}, {}, {}
     end
-    local nobj = safe(A.get_num_objectives) or 0
+    local nobj = A.get_num_objectives() or 0
     for o = 1, math.min(nobj, MAX_PINS) do
-        local keepId, objectiveId, ctx = safe(A.get_objective_ids, o)
-        if keepId and objectiveId and safe(A.is_bg_objective, keepId, objectiveId, ctx) then
+        local keepId, objectiveId, ctx = A.get_objective_ids(o)
+        if keepId and objectiveId and A.is_bg_objective(keepId, objectiveId, ctx) then
             pin_slot(tl, keepId, objectiveId, ctx)
         end
     end
@@ -567,9 +635,9 @@ local function sample_me()
     if not tl.mt then tl.mt, tl.mx, tl.my = presize({}, MAX_ME), presize({}, MAX_ME), presize({}, MAX_ME) end
     local i = #tl.mt + 1
     if i > MAX_ME then return end
-    local now = (safe(A.now_ms) or 0) - (active.startMs or 0)
+    local now = (A.now_ms() or 0) - (active.startMs or 0)
     if i > 1 and tl.mt[i - 1] == now then return end
-    local px, py = safe(A.get_map_player_position, "player")
+    local px, py = A.get_map_player_position("player")
     local qx, qy = q(px), q(py)
     if not qx or not qy then return end
     Val.monotonic("me", tl.mt[i - 1], now)
@@ -579,11 +647,11 @@ end
 local function note_experience(tag, name)
     if not active or not active.exp then return end
     local A = BGMeter.zenimax.api
-    local nm = name or clean_name(safe(A.get_unit_display_name, tag)) or clean_name(safe(A.get_unit_name, tag))
+    local nm = name or clean_name(A.get_unit_display_name(tag)) or clean_name(A.get_unit_name(tag))
     if not nm then return end
-    local vet = safe(A.get_unit_veterancy_rank_of, tag)
-    local ava = safe(A.get_unit_ava_rank_of, tag)
-    local team = safe(A.get_unit_bg_team, tag)
+    local vet = A.get_unit_veterancy_rank_of(tag)
+    local ava = A.get_unit_ava_rank_of(tag)
+    local team = A.get_unit_bg_team(tag)
     local e = active.exp[nm]
     if not e then e = {}; active.exp[nm] = e end
     if type(vet) == "number" and vet > 0 then e.vet = vet end
@@ -595,17 +663,17 @@ local function scan_group_experience()
     if not active then return end
     local A = BGMeter.zenimax.api
     note_experience("player", active.localName)
-    local n = safe(A.get_group_size) or 0
+    local n = A.get_group_size() or 0
     for g = 1, math.min(n, 8) do
-        local tag = safe(A.get_group_unit_tag, g)
-        if tag and safe(A.are_units_equal, tag, "player") ~= true then note_experience(tag) end
+        local tag = A.get_group_unit_tag(g)
+        if tag and A.are_units_equal(tag, "player") ~= true then note_experience(tag) end
     end
 end
 
 function Capture.on_reticle_player()
     if not active then return end
     local A = BGMeter.zenimax.api
-    if safe(A.is_unit_player, "reticleover") ~= true then return end
+    if A.is_unit_player("reticleover") ~= true then return end
     note_experience("reticleover")
 end
 
@@ -634,29 +702,28 @@ local function sample_scores()
     end
     active.lastRound = round
     local i = #tl.t + 1
-    tl.t[i] = (safe(A.now_ms) or 0) - (active.startMs or 0)
+    tl.t[i] = (A.now_ms() or 0) - (active.startMs or 0)
     Val.monotonic("score", tl.t[i - 1], tl.t[i])
     tl.r[i] = round
     local teams = team_list()
-    tl.s1[i] = (teams[1] ~= nil and safe(A.get_team_score, round, teams[1])) or 0
-    tl.s2[i] = (teams[2] ~= nil and safe(A.get_team_score, round, teams[2])) or 0
-    tl.s3[i] = (teams[3] ~= nil and safe(A.get_team_score, round, teams[3])) or 0
+    tl.s1[i] = (teams[1] ~= nil and A.get_team_score(round, teams[1])) or 0
+    tl.s2[i] = (teams[2] ~= nil and A.get_team_score(round, teams[2])) or 0
+    tl.s3[i] = (teams[3] ~= nil and A.get_team_score(round, teams[3])) or 0
     if not tl.p_off then
-        local ok, err = pcall(sample_players, tl, i, round)
-        if not ok then
+        if not step("players", sample_players, tl, i, round) then
             tl.p_off = true
-            BGMeter.Log.debug("player sampling disabled for this match: %s", tostring(err))
+        else
+            if not tl.x_off and not step("extras", sample_extras, i, round) then tl.x_off = true end
+            if not tl.c_off and not step("counters", sample_counters, tl, i, round, counter_full) then tl.c_off = true end
         end
     end
+    counter_full = false
 end
 
 local function start_sampler()
     BGMeter.zenimax.events.register_update(SAMPLE_NAME, SAMPLE_MS, sample_scores)
-    BGMeter.zenimax.events.register_update(POS_NAME, POS_MS, function()
-        local ok, err = pcall(sample_positions)
-        if not ok then BGMeter.Log.debug("position sampling failed: %s", tostring(err)) end
-    end)
-    BGMeter.zenimax.events.register_update(ME_NAME, ME_MS, function() pcall(sample_me) end)
+    BGMeter.zenimax.events.register_update(POS_NAME, POS_MS, sample_positions)
+    BGMeter.zenimax.events.register_update(ME_NAME, ME_MS, sample_me)
 end
 
 local function stop_sampler()
@@ -685,14 +752,14 @@ function Capture.begin()
     local Vet = BGMeter.Veterancy
 
     active = Match.new()
-    active.startMs   = safe(A.now_ms) or 0
-    active.bgId      = safe(A.get_bg_id)
-    active.name      = clean_name(active.bgId and safe(A.get_bg_name, active.bgId) or nil)
-    active.gameType  = safe(A.get_bg_game_type)
-    active.localTeam = safe(A.get_local_team)
-    active.localName = clean_name(safe(A.get_display_name)) or clean_name(safe(A.get_char_name))
-    active.teamSize  = active.bgId and safe(A.get_bg_team_size, active.bgId) or nil
-    active.numTeams  = active.bgId and safe(A.get_bg_num_teams, active.bgId) or nil
+    active.startMs   = A.now_ms() or 0
+    active.bgId      = A.get_bg_id()
+    active.name      = clean_name(active.bgId and A.get_bg_name(active.bgId) or nil)
+    active.gameType  = A.get_bg_game_type()
+    active.localTeam = A.get_local_team()
+    active.localName = clean_name(A.get_display_name()) or clean_name(A.get_char_name())
+    active.teamSize  = active.bgId and A.get_bg_team_size(active.bgId) or nil
+    active.numTeams  = active.bgId and A.get_bg_num_teams(active.bgId) or nil
     if active.teamSize then active.competitive = (active.teamSize == 4) end
     active.timeline  = { t = presize({}, MAX_SCORE_SAMPLES), r = presize({}, MAX_SCORE_SAMPLES),
                          s1 = presize({}, MAX_SCORE_SAMPLES), s2 = presize({}, MAX_SCORE_SAMPLES), s3 = presize({}, MAX_SCORE_SAMPLES),
@@ -707,10 +774,21 @@ function Capture.begin()
     obj_last = {}
     relic_lookup = {}
     caps_snap = {}
+    for k = 1, #Match.SERIES do
+        extra_type[k] = BGMeter.zenimax.constants[Match.SERIES[k].counter]
+    end
+    for k = 1, #Match.COUNTERS do
+        counter_type[k] = BGMeter.zenimax.constants[Match.COUNTERS[k].counter]
+        counter_slow[k] = Match.COUNTERS[k].objective and true or false
+    end
+    local deathmatch = BGMeter.zenimax.constants.BATTLEGROUND_GAME_TYPE_DEATHMATCH
+    counter_objectives = not (deathmatch ~= nil and active.gameType == deathmatch)
+    counter_full = true
+    active.timeline.ev = { n = 0, over = 0, c = presize({}, MAX_COUNTER_EVENTS), v = presize({}, MAX_COUNTER_EVENTS) }
 
     baseline = {
-        ap  = safe(A.get_alliance_points) or 0,
-        cp  = safe(A.get_cp_earned) or 0,
+        ap  = A.get_alliance_points() or 0,
+        cp  = A.get_cp_earned() or 0,
         vet = Vet.snapshot(),
     }
     active.haul.vetStart = baseline.vet
@@ -718,22 +796,22 @@ function Capture.begin()
 
     active.map = read_map()
     start_sampler()
-    pcall(discover_roster)
-    pcall(discover_pins)
+    step("roster", discover_roster)
+    step("pins", discover_pins)
     sample_scores()
-    pcall(sample_positions)
-    pcall(sample_me)
-    pcall(scan_group_experience)
+    step("positions", sample_positions)
+    step("me", sample_me)
+    step("experience", scan_group_experience)
 
     local C = BGMeter.zenimax.constants
-    if safe(A.get_bg_state) == C.BATTLEGROUND_STATE_RUNNING then
+    if A.get_bg_state() == C.BATTLEGROUND_STATE_RUNNING then
         active.runMs = active.startMs
         open_run(active.startMs)
     end
     BGMeter.Log.debug("match begin: bg=%s id=%s gameType=%s rounds=%s localTeam=%s teamSize=%s competitive=%s ap0=%d",
         tostring(active.name), tostring(active.bgId),
         tostring(C.GAME_TYPE_LABEL[active.gameType] or active.gameType),
-        tostring(active.bgId and safe(A.get_num_rounds, active.bgId)),
+        tostring(active.bgId and A.get_num_rounds(active.bgId)),
         tostring(active.localTeam), tostring(active.teamSize), tostring(active.competitive), baseline.ap)
     scan_objectives("match begin")
 end
@@ -763,7 +841,7 @@ function Capture.on_reward_track(_, rewardTrackType, _trackId, prevTier, newTier
     end
 end
 
-function Capture.on_kill(_, killedChar, killedDisp, killedTeam, killerChar, killerDisp, killerTeam, killType)
+function Capture.on_kill(_, killedChar, killedDisp, killedTeam, killerChar, killerDisp, killerTeam, killType, abilityId)
     if not active or not active.killfeed then return end
     local A = BGMeter.zenimax.api
     local killer = clean_name(killerDisp or killerChar)
@@ -771,23 +849,24 @@ function Capture.on_kill(_, killedChar, killedDisp, killedTeam, killerChar, kill
     BGMeter.Log.debug("bg kill: %s (t%s) killed %s (t%s) type=%s",
         tostring(killer), tostring(killerTeam),
         tostring(killed), tostring(killedTeam), tostring(killType))
-    local myDisp = safe(A.get_display_name)
-    local myChar = safe(A.get_char_name)
+    local myDisp = A.get_display_name()
+    local myChar = A.get_char_name()
     local kind = nil
     if (killerDisp and killerDisp == myDisp) or (killerChar and killerChar == myChar) then
         kind = "kill"
     elseif (killedDisp and killedDisp == myDisp) or (killedChar and killedChar == myChar) then
         kind = "death"
     end
-    local t = (safe(A.now_ms) or 0) - (active.startMs or 0)
+    local t = (A.now_ms() or 0) - (active.startMs or 0)
     local entry = {
         t = t, kind = kind,
         kn = killer, dn = killed,
         kt = killerTeam, dt = killedTeam,
         ty = killType,
     }
+    if type(abilityId) == "number" and abilityId > 0 then entry.ab = abilityId end
     if kind then
-        local px, py = safe(A.get_map_player_position, "player")
+        local px, py = A.get_map_player_position("player")
         local qx, qy = q(px), q(py)
         if qx and qy then entry.x, entry.y = qx, qy end
     end
@@ -801,33 +880,35 @@ function Capture.finalize()
 
     stop_sampler()
     Prof.enter("cap:finalize.sample")
-    local ok, err = pcall(sample_scores)
-    if not ok then BGMeter.Log.debug("final sample failed: %s", tostring(err)) end
-    pcall(sample_positions)
-    pcall(sample_me)
+    counter_full = true
+    step("scores", sample_scores)
+    step("positions", sample_positions)
+    step("me", sample_me)
     Prof.exit("cap:finalize.sample")
     Val.roundtrip("finalize", active)
+    local ev = active.timeline and active.timeline.ev
+    local counter_events = ev and (ev.n + ev.over) or 0
     Prof.enter("cap:finalize.pack")
-    pcall(Match.pack_timeline, active)
+    step("pack", Match.pack_timeline, active)
     Prof.exit("cap:finalize.pack")
 
-    active.endMs = safe(A.now_ms) or active.startMs
+    active.endMs = A.now_ms() or active.startMs
     close_run(active.endMs)
     if active.runs and #active.runs == 0 then active.runs = nil end
     active.playedMs = math.max(0, active.endMs - (active.runMs or active.startMs))
-    active.capturedAt = safe(A.get_timestamp)
+    active.capturedAt = A.get_timestamp()
     active.result = read_result(active.localTeam)
 
     Prof.enter("cap:finalize.battle")
-    pcall(scan_group_experience)
+    step("experience", scan_group_experience)
     Capture.read_battle(active)
     read_teams(active)
     attach_experience(active)
     Prof.exit("cap:finalize.battle")
 
     if baseline then
-        local apNow = safe(A.get_alliance_points)
-        local cpNow = safe(A.get_cp_earned)
+        local apNow = A.get_alliance_points()
+        local cpNow = A.get_cp_earned()
         if apNow then active.haul.apGained = math.max(active.haul.apGained, apNow - baseline.ap) end
         if cpNow then active.haul.cpGained = math.max(active.haul.cpGained, cpNow - baseline.cp) end
     end
@@ -839,8 +920,12 @@ function Capture.finalize()
     if lr then active.haul.medals = lr.medals end
 
     Match.derive(active)
-    local balOk, bal = pcall(Match.balance, active)
+    local balOk, bal = step("balance", Match.balance, active)
     if balOk and bal then active.bal = bal.score end
+    Prof.enter("cap:finalize.presence")
+    local presOk, digest = step("presence", BGMeter.Presence.digest, active)
+    if presOk and digest then active.pz = digest end
+    Prof.exit("cap:finalize.presence")
 
     local tl = active.timeline
     Val.cap("score", #tl.t, MAX_SCORE_SAMPLES)
@@ -849,6 +934,7 @@ function Capture.finalize()
     Val.cap("objectives", #active.objectives.t, MAX_OBJ_EVENTS)
     Val.cap("relics", #active.relics.t, MAX_RELIC_EVENTS)
     Val.cap("kills", #active.killfeed, MAX_KILLS)
+    Val.cap("counters", counter_events, MAX_COUNTER_EVENTS)
     Val.finite("match", active)
 
     local finished = active
@@ -858,8 +944,8 @@ end
 
 function Capture.on_scoreboard()
     if not active then return end
-    pcall(discover_roster)
-    pcall(discover_pins)
+    step("roster", discover_roster)
+    step("pins", discover_pins)
 end
 
 function Capture.rescan(reason)
@@ -870,10 +956,10 @@ end
 function Capture.mark_running()
     if not active then return end
     local A = BGMeter.zenimax.api
-    local now = safe(A.now_ms) or active.startMs
+    local now = A.now_ms() or active.startMs
     open_run(now)
-    pcall(discover_roster)
-    pcall(discover_pins)
+    step("roster", discover_roster)
+    step("pins", discover_pins)
     if active.runMs then return end
     active.runMs = now
     BGMeter.Log.debug("gates open at %s", BGMeter.Format.duration(active.runMs - (active.startMs or 0)))
@@ -882,7 +968,7 @@ end
 function Capture.mark_paused()
     if not active then return end
     local A = BGMeter.zenimax.api
-    close_run(safe(A.now_ms) or active.startMs)
+    close_run(A.now_ms() or active.startMs)
 end
 
 function Capture.abort()
@@ -897,7 +983,7 @@ function Capture.is_active() return active ~= nil end
 function Capture.live()
     if not active then return nil end
     local A = BGMeter.zenimax.api
-    return active.name, (safe(A.now_ms) or 0) - (active.startMs or 0)
+    return active.name, (A.now_ms() or 0) - (active.startMs or 0)
 end
 
 function Capture.snapshot_now()
@@ -905,12 +991,12 @@ function Capture.snapshot_now()
     local Match = BGMeter.Match
     local Vet = BGMeter.Veterancy
     local m = Match.new()
-    m.bgId     = safe(A.get_bg_id)
-    m.name     = clean_name(m.bgId and safe(A.get_bg_name, m.bgId) or nil)
-    m.gameType = safe(A.get_bg_game_type)
-    m.localTeam = safe(A.get_local_team)
-    m.teamSize = m.bgId and safe(A.get_bg_team_size, m.bgId) or nil
-    m.numTeams = m.bgId and safe(A.get_bg_num_teams, m.bgId) or nil
+    m.bgId     = A.get_bg_id()
+    m.name     = clean_name(m.bgId and A.get_bg_name(m.bgId) or nil)
+    m.gameType = A.get_bg_game_type()
+    m.localTeam = A.get_local_team()
+    m.teamSize = m.bgId and A.get_bg_team_size(m.bgId) or nil
+    m.numTeams = m.bgId and A.get_bg_num_teams(m.bgId) or nil
     if m.teamSize then m.competitive = (m.teamSize == 4) end
     m.result   = read_result(m.localTeam)
     Capture.read_battle(m)

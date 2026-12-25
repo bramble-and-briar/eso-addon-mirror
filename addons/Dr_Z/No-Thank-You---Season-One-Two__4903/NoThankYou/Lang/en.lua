@@ -98,16 +98,16 @@ local strings = {
 	NOTYOU_MAIL =				"Remove \"Delete Mail\" dialog",
 	NOTYOU_MAIL_TOOLTIP =			"Remove confirmation dialog when deleting empty mail.",
 	
-	NOTYOU_FAST_TRAVEL_HEADER = "FAST TRAVEL",
-	NOTYOU_FAST_TRAVEL_WAYSHRINE = "Skip Confirmation When Using a Wayshrine",
-	NOTYOU_FAST_TRAVEL_WAYSHRINE_TOOLTIP = "Travel immediately when selecting a destination from a wayshrine.",
-	NOTYOU_FAST_TRAVEL_RECALL = "Skip Confirmation When Not Using a Wayshrine",
-	NOTYOU_FAST_TRAVEL_RECALL_TOOLTIP = "Travel immediately when selecting a destination away from a wayshrine. The normal gold cost still applies.",
-	NOTYOU_FAST_TRAVEL_HOUSE = "Travel to Owned House",
-	NOTYOU_FAST_TRAVEL_HOUSE_TOOLTIP = "Choose the normal Inside/Outside options, or travel directly inside or outside an owned house.",
-	NOTYOU_FAST_TRAVEL_HOUSE_NORMAL = "Normally",
-	NOTYOU_FAST_TRAVEL_HOUSE_INSIDE = "Inside only",
-	NOTYOU_FAST_TRAVEL_HOUSE_OUTSIDE = "Outside only",
+	NOTYOU_FAST_TRAVEL_HEADER =		"FAST TRAVEL",
+	NOTYOU_FAST_TRAVEL_WAYSHRINE =		"Skip Confirmation When Using a Wayshrine",
+	NOTYOU_FAST_TRAVEL_WAYSHRINE_TOOLTIP =	"Travel immediately when selecting a destination from a wayshrine.",
+	NOTYOU_FAST_TRAVEL_RECALL =		"Skip Confirmation When Not Using a Wayshrine",
+	NOTYOU_FAST_TRAVEL_RECALL_TOOLTIP =	"Travel immediately when selecting a destination away from a wayshrine. The normal gold cost still applies.",
+	NOTYOU_FAST_TRAVEL_HOUSE =		"Travel to Owned House",
+	NOTYOU_FAST_TRAVEL_HOUSE_TOOLTIP =	"Choose the normal Inside/Outside options, or travel directly inside or outside an owned house.",
+	NOTYOU_FAST_TRAVEL_HOUSE_NORMAL =	"Normally",
+	NOTYOU_FAST_TRAVEL_HOUSE_INSIDE =	"Inside only",
+	NOTYOU_FAST_TRAVEL_HOUSE_OUTSIDE =	"Outside only",
 
 	NOTYOU_FENCE_HEADER =			"Fence dialog",
 	NOTYOU_FENCE =				"Remove \"Can't buyback from fence\" dialog",
@@ -185,19 +185,12 @@ local strings = {
 	NOTYOU_GUILDLEAVE_BLOCK =		"Deactivation for:",
 	NOTYOU_GUILDLEAVE_BLOCK_TOOLTIP =	"Select how you want to handle the Guild Leave keybind:\n|cFFFFFFNo deactivation|r - no changes\n|cFFFFFFAll Guilds|r - Disabled for all guilds\n|cFFFFFFPer Guild|r - Select which guild should have this keybind disabled",
 	
+	NOTYOU_OWNED_HOUSES =			"Hide \"Owned Houses\"",
+	NOTYOU_OWNED_HOUSES_TOOLTIP =		"Hide owned house pins on Tamriel and zone maps, including your Primary House and owned Favorites.",
 	
+	NOTYOU_UNOWNED_HOUSES =			"Hide \"Unowned Houses\"",
+	NOTYOU_UNOWNED_HOUSES_TOOLTIP =		"Hide unowned house pins on Tamriel and zone maps, including unowned Favorites.",
 	
-	NOTYOU_OWNED_HOUSES = "Hide \"Owned Houses\"",
-	NOTYOU_OWNED_HOUSES_TOOLTIP = "Hide owned house pins on Tamriel and zone maps, including your Primary House and owned Favorites.",
-	
-	
-	NOTYOU_UNOWNED_HOUSES = "Hide \"Unowned Houses\"",
-	NOTYOU_UNOWNED_HOUSES_TOOLTIP = "Hide unowned house pins on Tamriel and zone maps, including unowned Favorites.",
-	
-	
-	
-	
-
 	NOTYOU_CAMERA_HEADER =			"Camera & Interaction",
 	NOTYOU_CAMERA_INTERRUPT =		"Don't interrupt interactions",
 	NOTYOU_CAMERA_INTERRUPT_TOOLTIP =	"Don't interrupt interactions (harvesting, fishing, ...) when you open map, inventory or other scenes.",
@@ -207,6 +200,8 @@ local strings = {
 	NOTYOU_CAMERA_ROTATE_STATS_TOOLTIP =	"Don't rotate game camera while showing status. If you turn this ON, you can't change outfit on status window by ESO feature.",
 	NOTYOU_CAMERA_ROTATE_INV =		"Don't rotate game camera while showing inventory",
 	NOTYOU_CAMERA_ROTATE_INV_TOOLTIP =	"Don't rotate game camera while showing inventory. If you turn this ON, you can't preview any item by ESO feature.",
+	NOTYOU_CAMERA_ROTATE_GAME_MENU =	"Don't rotate camera while in \"Main Game Menu\"",
+	NOTYOU_CAMERA_ROTATE_GAME_MENU_TOOLTIP = "Stop the camera rotating while in the main game menu.",
 	
 	NOTYOU_AUTOLOOTITEMS_HEADER =		"Auto-Loot Containers",
 	NOTYOU_AUTOLOOTITEMS =			"Auto-Loot Containers",

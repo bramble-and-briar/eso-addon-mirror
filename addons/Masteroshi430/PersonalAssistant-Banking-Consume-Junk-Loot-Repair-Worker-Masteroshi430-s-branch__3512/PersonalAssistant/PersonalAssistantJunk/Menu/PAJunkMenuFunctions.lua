@@ -121,6 +121,7 @@ end
 -- PAJunk   QuestProtection         ClockworkCity
 ---------------------------------
 local function isPAJunkClockworkCityMenuDisabled()
+    if isDisabled({"autoMarkAsJunkEnabled"}) then return true end
     return (isDisabledAll({"QuestProtection", "ClockworkCity", "excludeNibblesAndBits"}, {"QuestProtection", "ClockworkCity", "excludeMorselsAndPecks"})) and
             (isDisabledAll({"QuestProtection", "ClockworkCity", "excludeAMatterOfLeisure"}, {"QuestProtection", "ClockworkCity", "excludeAMatterOfRespect"}, {"QuestProtection", "ClockworkCity", "excludeAMatterOfTributes"}))
 end
@@ -144,11 +145,9 @@ end
 ---------------------------------
 local function isPAJunkThievesGuildMenuDisabled()
     if isDisabled({"autoMarkAsJunkEnabled"}) then return true end
-    if ((isDisabled({"Miscellaneous", "autoMarkTreasure"}) and getValue({"Stolen", "treasureAction"})) or isDisabledAll({"QuestProtection", "ThievesGuild", "excludeTheCovetousCountess"})) then
-        return true
-    end
-    -- if no 'true' returned so far, return false now
-    return false
+    -- disabled if treasures are not junked at all (neither regular nor stolen ones)
+    if isDisabled({"Miscellaneous", "autoMarkTreasure"}) and not getValue({"Stolen", "treasures"}) then return true end
+    return isDisabledAll({"QuestProtection", "ThievesGuild", "excludeTheCovetousCountess"})
 end
 
 --------------------------------------------------------------------------
@@ -404,7 +403,7 @@ local PAJunkMenuFunctions = {
     -- ----------------------------------------------------------------------------------
     -- KEYBINDINGS
     -- -----------------------------
-    isKeybindingsMenuDisabled = function() return isDisabledAll({"KeyBindings", "enableMarkUnmarkAsJunkKeybind"}, {"KeyBindings", "enableDestroyItemKeybind"}) end,
+    isKeybindingsMenuDisabled = function() return isDisabledAll({"KeyBindings", "enableMarkUnmarkAsJunkKeybind"}, {"KeyBindings", "enableMarkUnmarkAsPermJunkKeybind"}, {"KeyBindings", "enableDestroyItemKeybind"}) end,
 
     isKeybindingMarkUnmarkAsJunkDisabled = function() return isDisabled() end, -- currently always enabled
     getKeybindingMarkUnmarkAsJunkSetting = function() return getValue({"KeyBindings", "enableMarkUnmarkAsJunkKeybind"}) end,
@@ -465,7 +464,7 @@ local PAJunkMenuFunctions = {
     setAutoLaunderSetting = function(value) setValueAndRefreshEvents(value, {"autoLaunderEnabled"}) end,
 	isAutoLaunderMenuDisabled = function() return isDisabled({"autoLaunderEnabled"}) or isDisabledAll({"AutoLaunder", "autoLaunderLockPicks"}, {"AutoLaunder", "autoLaunderIngredients"}, 
 	{"AutoLaunder", "autoLaunderMaterials"}, {"AutoLaunder", "autoLaunderCraftingBoosters"}, {"AutoLaunder", "autoLaunderEnchantingRunes"}, {"AutoLaunder", "autoLaunderGlyphs"},
-	{"AutoLaunder", "autoLaunderFurnishing"}, {"AutoLaunder", "autoLaunderSoulGems"}, {"AutoLaunder", "autoLaunderTreasures"}, {"AutoLaunder", "autoLaunderRecipes"},
+	{"AutoLaunder", "autoLaunderFurnishing"}, {"AutoLaunder", "autoLaunderSoulGems"}, {"AutoLaunder", "autoLaunderTreasures"}, {"AutoLaunder", "autoLaunderTreasureMaps"}, {"AutoLaunder", "autoLaunderRecipes"},
 	{"AutoLaunder", "autoLaunderMotifs"}, {"AutoLaunder", "autoLaunderEdicts"}, {"AutoLaunder", "autoLaunderContainers"}, {"AutoLaunder", "autoLaunderRepairKits"}) end,
 
     isAutoLaunderLockPicksDisabled = function() return isDisabled({"autoLaunderEnabled"}) end,

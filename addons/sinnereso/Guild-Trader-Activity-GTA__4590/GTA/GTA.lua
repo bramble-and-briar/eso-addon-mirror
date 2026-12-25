@@ -1,7 +1,7 @@
 GuildTraderActivity = {
 	name = "GTA",
 	author = "@sinnereso",
-	version = "2026.12.01",
+	version = "2026.12.25",
 	svName = "GTAVars",
 	svVersion = 1,
 }
@@ -261,7 +261,7 @@ end
 ------------- MAIN VIEW WINDOW --
 ---------------------------------------------
 -- Trader Activity Scroll Window --
-local GTAMain = WINDOW_MANAGER:CreateTopLevelWindow("Guild Trader Activity")
+local GTAMain = WINDOW_MANAGER:CreateTopLevelWindow("Guild_Trader_Activity")
 GTAMain:SetAnchor(CENTER, GuiRoot, CENTER, 0, -120)
 GTAMain:SetDimensions(900, 600)--1024, 640
 local GTABackground = WINDOW_MANAGER:CreateControl("GTABg", GTAMain, CT_TEXTURE)
@@ -836,8 +836,7 @@ end
 
 local function postGuildListCallback(ctrl)
 	ctrl:SetHandler('OnMouseEnter', function(ctrl)
-		SELECTED_USER_DISPLAY_NAME = ctrl.dataEntry.data[2]
-		local userMemberIndex = GetGuildMemberIndexFromDisplayName(SELECTED_GUILD_ID, SELECTED_USER_DISPLAY_NAME)
+		local userMemberIndex = GetGuildMemberIndexFromDisplayName(SELECTED_GUILD_ID, ctrl.dataEntry.data[2])
 		local name, _, _, playerStatus = GetGuildMemberInfo(SELECTED_GUILD_ID, userMemberIndex)
 		if playerStatus ~= PLAYER_STATUS_OFFLINE then
 			ZO_Tooltips_ShowTextTooltip(ctrl, LEFT, "(|c339933ONLINE|r) ~ VIEW PLAYER DETAILS")
@@ -1323,7 +1322,7 @@ local function AddOnLoaded(eventCode, addOnName)
 		cacheTrim = false,
 	}
 	GTA.savedVars = ZO_SavedVars:NewAccountWide( GTA.svName, GTA.svVersion, nil, defAcctVars )
-	GTA.savedVars.showAll = nil--<< SAVE
+	--GTA.savedVars.showAll = nil--<< SAVE
 	GTA_SCENE:RegisterCallback("StateChange", OnSceneStateChanged)
 	EVENT_MANAGER:UnregisterForEvent("GTA", EVENT_ADD_ON_LOADED)
 end

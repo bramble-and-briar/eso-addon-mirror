@@ -1,0 +1,20 @@
+Samurai 3.0 - embedded in JH UI 1.0.69
+Original authors: Wheels, @kabs12, @Lord_Drad, @B7TxSpeed.
+Bundled LibUnits2: andy.s (original AddOnVersion 100).
+Original sources supplied by the user. No new license is asserted.
+
+Only the original manifest's runtime files and bundled LibUnits2 are included.
+Unlisted experiments (Blackrose, HRC, Lucent, todo, language files) were not
+loaded by Samurai 3.0 and are not activated in this port. All original
+manifest-loaded alert definitions, module options and debug commands remain.
+The original Lucent menu option is retained; the original manifest did not
+load its experimental alert module.
+
+Samurai is initialized via JH UI's existing player-activation gate; it uses
+its original character saved-variable namespace and private control/event
+names. Options are in JH UI's two Samurai sections; the central Move Frames
+editor supports the two notification positions. No standalone Samurai,
+LibUnits2 or extra mandatory dependency is needed. The target-health label
+remains enabled by default as in Samurai 3.0.
+
+Static Lua/XML checks and simulated events are not an ESO console runtime test.

@@ -112,7 +112,7 @@ local function leveled_pool(make, level)
     return BGMeter.Plot.pool.new(
         function()
             local ctl = make()
-            if ctl.SetDrawLevel then ctl:SetDrawLevel(level) end
+            ctl:SetDrawLevel(level)
             return ctl
         end,
         function(ctl) ctl:SetHidden(true); ctl:ClearAnchors() end)
@@ -284,20 +284,20 @@ local function build()
     c.hit_pool = BGMeter.Plot.pool.new(
         function()
             local h = BGMeter.zenimax.ui.create_control(nil, c.map, CT_CONTROL)
-            if h.SetDrawLevel then h:SetDrawLevel(LV.hit) end
+            h:SetDrawLevel(LV.hit)
             W.tip_dynamic(h)
             return h
         end,
         function(h) h:SetHidden(true); h:ClearAnchors(); W.tips[h] = nil end)
     c.mapBox = P.hairline_box(c.map, { K.COLOR.text_dim[1], K.COLOR.text_dim[2], K.COLOR.text_dim[3], K.ALPHA.chart_edge })
-    for _, edge in pairs(c.mapBox) do if edge.SetDrawLevel then edge:SetDrawLevel(LV.hit) end end
+    for _, edge in pairs(c.mapBox) do edge:SetDrawLevel(LV.hit) end
 
     c.empty = P.label(c.map, S.FONT.small, K.COLOR.text_dim)
     c.empty:SetAnchor(CENTER, c.map, CENTER, 0, 0)
     c.empty:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     c.empty:SetText("this match was recorded before 0.4.0\nthere is no position data to draw")
     c.empty:SetHidden(true)
-    if c.empty.SetDrawLevel then c.empty:SetDrawLevel(LV.hit) end
+    c.empty:SetDrawLevel(LV.hit)
 
     c.emblem = P.icon(c.head, TX.map.n)
     c.emblem:SetDimensions(24, 24)
@@ -390,7 +390,7 @@ local function build()
         cd.box:SetHandler("OnMouseEnter", function() if U.card_show then U.card_show(cd.box, LEFT, spec.tip) end end)
         cd.box:SetHandler("OnMouseExit", function() if U.card_hide then U.card_hide() end end)
         cd.box:SetHandler("OnMouseDown", function(_, button)
-            if MOUSE_BUTTON_INDEX_LEFT and button and button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+            if button and button ~= MOUSE_BUTTON_INDEX_LEFT then return end
             if U.card_hide then U.card_hide() end
             state.drag = cd
             drag_poll()
@@ -421,7 +421,7 @@ local function build()
     c.slider = BGMeter.zenimax.ui.create_from_virtual(nil, win, "ZO_Slider")
     c.slider:SetAnchor(BOTTOMLEFT, c.map, BOTTOMLEFT, 60, SCRUB_H - 2)
     c.slider:SetHeight(14)
-    if c.slider.SetMinMax then c.slider:SetMinMax(0, 1) end
+    c.slider:SetMinMax(0, 1)
     c.slider:SetHandler("OnValueChanged", function(_, v)
         if state.applying then return end
         M.set_time(v, false)
@@ -522,7 +522,7 @@ local function apply_tiles(m)
         if i <= total then
             if not tile then
                 tile = P.icon(c.map, "")
-                if tile.SetDrawLevel then tile:SetDrawLevel(LV.tile) end
+                tile:SetDrawLevel(LV.tile)
                 c.tiles[i] = tile
             end
             local col = (i - 1) % nx
@@ -566,7 +566,7 @@ local function polyline(pool, xs, ys, n, color, thick, alpha)
         ln:SetAnchor(TOPLEFT, c.map, TOPLEFT, xs[i - 1], ys[i - 1])
         ln:SetAnchor(TOPRIGHT, c.map, TOPLEFT, xs[i], ys[i])
         ln:SetColor(color[1], color[2], color[3], alpha)
-        if ln.SetThickness then ln:SetThickness(thick) end
+        ln:SetThickness(thick)
         ln:SetHidden(false)
     end
 end
@@ -665,7 +665,7 @@ local function team_show(idx, tc)
                     ln:SetAnchor(TOPLEFT, c.map, TOPLEFT, mem.xs[k], mem.ys[k])
                     ln:SetAnchor(TOPRIGHT, c.map, TOPLEFT, mem.xs[k + 1], mem.ys[k + 1])
                     ln:SetColor(tc[1], tc[2], tc[3], 0.45)
-                    if ln.SetThickness then ln:SetThickness(1) end
+                    ln:SetThickness(1)
                     mem.line[k] = ln
                 end
                 ln:SetHidden(false)
@@ -774,12 +774,12 @@ local function path_segment(k)
     if l then return l end
     local x0, y0, x1, y1 = PATH.xs[k], PATH.ys[k], PATH.xs[k + 1], PATH.ys[k + 1]
     l = c.line_pool:acquire()
-    if l.SetDrawLevel then l:SetDrawLevel(LV.path) end
+    l:SetDrawLevel(LV.path)
     l:ClearAnchors()
     l:SetAnchor(TOPLEFT, c.map, TOPLEFT, x0, y0)
     l:SetAnchor(TOPRIGHT, c.map, TOPLEFT, x1, y1)
     l:SetColor(K.COLOR.you[1], K.COLOR.you[2], K.COLOR.you[3], 1)
-    if l.SetThickness then l:SetThickness(3) end
+    l:SetThickness(3)
     PATH.line[k] = l
     return l
 end
@@ -1135,7 +1135,7 @@ function M.render()
     if state.t == nil then state.t = tspan end
     if state.t > tspan then state.t = tspan end
     state.applying = true
-    if c.slider.SetMinMax then c.slider:SetMinMax(0, tspan) end
+    c.slider:SetMinMax(0, tspan)
     c.slider:SetValue(state.t)
     state.applying = false
     local idx = BGMeter.Match.geo_index(geo, state.t)
@@ -1343,7 +1343,7 @@ local function mini_build(parent)
     mini.slots, mini.used, mini.next = {}, 0, 0
     mini.glow = P.rect(r, gold(0))
     mini.glow:SetAnchorFill(r)
-    if mini.glow.SetDrawLevel then mini.glow:SetDrawLevel(LV.hit) end
+    mini.glow:SetDrawLevel(LV.hit)
     fr:SetHandler("OnMouseEnter", function()
         P.set_rect_color(mini.glow, gold(0.14))
         P.set_rect_color(mini.frameBg, gold(0.14))
@@ -1372,7 +1372,7 @@ local function mini_tiles(m)
         if i <= total then
             if not tile then
                 tile = P.icon(mini.root, "")
-                if tile.SetDrawLevel then tile:SetDrawLevel(LV.tile) end
+                tile:SetDrawLevel(LV.tile)
                 mini.tiles[i] = tile
             end
             local col = (i - 1) % nx
@@ -1457,7 +1457,7 @@ local function mini_draw()
                 ln:SetAnchor(TOPLEFT, mini.root, TOPLEFT, xs[i - 1], ys[i - 1])
                 ln:SetAnchor(TOPRIGHT, mini.root, TOPLEFT, xs[i], ys[i])
                 ln:SetColor(K.COLOR.you[1], K.COLOR.you[2], K.COLOR.you[3], 0.9)
-                if ln.SetThickness then ln:SetThickness(2) end
+                ln:SetThickness(2)
                 ln:SetHidden(false)
             end
         end

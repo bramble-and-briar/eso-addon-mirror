@@ -84,6 +84,7 @@ local function _createPAIntegrationMenu()
             tooltip = GetString(SI_PA_MENU_INTEGRATION_CK_ENABLE_T),
             getFunc = PAIMenuFunctions.getCKIEnabled,
             setFunc = PAIMenuFunctions.setCKIEnabled,
+            disabled = PAIProfileManager.isNoProfileSelected,
             default = PAIMenuDefaults.CharacterKnowledge.enabled
         })
 

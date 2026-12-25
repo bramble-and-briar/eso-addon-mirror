@@ -127,7 +127,7 @@ local function card_build()
     local wm = BGMeter.zenimax.ui.wm
     local root = wm:CreateTopLevelWindow("BGMeterHoverCard")
     root:SetDrawTier(DT_HIGH)
-    if DL_OVERLAY then root:SetDrawLayer(DL_OVERLAY) end
+    root:SetDrawLayer(DL_OVERLAY)
     root:SetDrawLevel(5000)
     root:SetClampedToScreen(true)
     root:SetMouseEnabled(false)
@@ -143,7 +143,7 @@ local function card_build()
     text:SetAnchor(TOPLEFT, root, TOPLEFT, 14, 8)
     text:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     text:SetVerticalAlignment(TEXT_ALIGN_TOP)
-    if text.SetMaxLineCount then text:SetMaxLineCount(8) end
+    text:SetMaxLineCount(8)
     card = { root = root, text = text }
     return card
 end
@@ -155,9 +155,9 @@ function U.card_show(anchor, side, message)
     local c = card_build()
     c.text:SetWidth(CARD_MAX_W)
     c.text:SetText(message)
-    local tw = math.min(CARD_MAX_W, (c.text:GetTextWidth() or 0) + 2)
+    local tw = math.min(CARD_MAX_W, c.text:GetTextWidth() + 2)
     c.text:SetWidth(tw)
-    local th = c.text:GetTextHeight() or 14
+    local th = c.text:GetTextHeight()
     c.root:SetDimensions(tw + 28, th + 16)
     c.root:ClearAnchors()
     if side == TOP then c.root:SetAnchor(BOTTOM, anchor, TOP, 0, -6)
@@ -165,7 +165,7 @@ function U.card_show(anchor, side, message)
     elseif side == RIGHT then c.root:SetAnchor(LEFT, anchor, RIGHT, 6, 0)
     else c.root:SetAnchor(TOP, anchor, BOTTOM, 0, 6) end
     c.root:SetHidden(false)
-    if c.root.BringWindowToTop then c.root:BringWindowToTop() end
+    c.root:BringWindowToTop()
     U.card_last = message
 end
 
@@ -205,13 +205,13 @@ end
 local function mk_plate_button(parent, tx, size, onclick, tipText)
     local plate = P.icon(parent, P.BUTTON_SQ_TEX.up)
     plate:SetDimensions(size, size)
-    if plate.SetDrawLevel then plate:SetDrawLevel(1) end
+    plate:SetDrawLevel(1)
     local b = P.button(plate, tx.n, tx.p, tx.o)
     b._tex_normal = tx.n
     local gs = math.floor(size * 0.62 + 0.5)
     b:SetDimensions(gs, gs)
     b:SetAnchor(CENTER, plate, CENTER, 0, 0)
-    if b.SetDrawLevel then b:SetDrawLevel(2) end
+    b:SetDrawLevel(2)
     b:SetHandler("OnClicked", function() onclick() end)
     b:SetHandler("OnMouseEnter", function()
         plate:SetTexture(P.BUTTON_SQ_TEX.over)
@@ -265,10 +265,8 @@ end
 local function team_name(team)
     if team == nil then return "" end
     local A = BGMeter.zenimax.api
-    if type(A.get_team_name) == "function" then
-        local ok, name = pcall(A.get_team_name, team)
-        if ok and name and name ~= "" then return name end
-    end
+    local name = A.get_team_name(team)
+    if name and name ~= "" then return name end
     if team == C.BATTLEGROUND_TEAM_FIRE_DRAKES then return "Fire Drakes" end
     if team == C.BATTLEGROUND_TEAM_PIT_DAEMONS then return "Pit Daemons" end
     if team == C.BATTLEGROUND_TEAM_STORM_LORDS then return "Storm Lords" end
@@ -278,10 +276,8 @@ end
 local function team_icon(team)
     if team == nil then return nil end
     local A = BGMeter.zenimax.api
-    if type(A.get_team_icon) == "function" then
-        local ok, icon = pcall(A.get_team_icon, team)
-        if ok and icon and icon ~= "" then return icon end
-    end
+    local icon = A.get_team_icon(team)
+    if icon and icon ~= "" then return icon end
     return nil
 end
 
@@ -299,10 +295,8 @@ end
 
 local function clamp_line(lbl)
     if not lbl then return end
-    if lbl.SetMaxLineCount then lbl:SetMaxLineCount(1) end
-    if TEXT_WRAP_MODE_ELLIPSIS and lbl.SetWrapMode then
-        lbl:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    end
+    lbl:SetMaxLineCount(1)
+    lbl:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
 end
 
 local function inset_bar(parent)
@@ -458,8 +452,7 @@ local function apply_map_art(m)
     end
     check = function()
         if token ~= W.map_token then return end
-        local ok, loaded = pcall(function() return art:IsTextureLoaded() end)
-        if ok and loaded == false then
+        if art:IsTextureLoaded() == false then
             tries = tries + 1
             if tries < MAP_ART_CHECKS then
                 zo_callLater(check, MAP_ART_CHECK_MS)

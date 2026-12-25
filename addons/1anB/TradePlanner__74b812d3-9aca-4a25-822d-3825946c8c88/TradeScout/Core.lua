@@ -3,14 +3,14 @@ TradeScout = TradeScout or {}
 local TS = TradeScout
 
 TS.name = "TradeScout"
-TS.version = "0.5.0"
+TS.version = "0.7.1"
 TS.MAX_LINE = 1800       -- the console saves no string of 2,000 bytes or more
 TS.MAX_OUTBOX = 600      -- lines waiting to be sent
 TS.HISTORY_DAYS = 14
 
 TS.defaults = {
-    url = "", key = "", scanOnOpen = false, autoSend = true, askSales = true, tsc = false,
-    outbox = {}, sent = {}, sentSales = {}, days = {}, soldSent = {}, salesSince = {}, best = {}, maps = {}, spots = {},
+    url = "", key = "", scanOnOpen = false, autoSend = true, askSales = true, quiet = false, tsc = false,
+    outbox = {}, sent = {}, sentSales = {}, days = {}, soldSent = {}, salesSince = {}, best = {}, maps = {}, spots = {}, seen = {},
 }
 
 ---Run fn; a fault in it is shown and goes no further into the game's own code.
@@ -22,6 +22,41 @@ function TS.Guard(fn)
             pcall(TS.Show, "Error: " .. string.sub(TS.lastError, 1, 160))
         end
     end
+end
+
+-- Everything that asks the game's server for something goes through here. The game drops a player who sends too much
+-- (error 318, "message rate limit") and publishes no number, so this stays far under what a player does by hand:
+-- one request at a time across the whole add-on, a gap after each, and ten minutes of silence if the game warns.
+local GAP, HUSH, MINUTE = 1500, 600000, 60000
+local asks, lastAsk, hushed = {}, nil, nil
+TS.net = { all = 0, most = 0, warned = 0 }
+
+---Whether a request may go out now.
+function TS.MayAsk()
+    local now = GetGameTimeMilliseconds()
+    if TS.sv.quiet or hushed and now - hushed < HUSH then return false end
+    return not lastAsk or now - lastAsk >= GAP
+end
+
+function TS.Hushed() return TS.sv.quiet or hushed ~= nil and GetGameTimeMilliseconds() - hushed < HUSH end
+
+---Note that a request went out.
+function TS.Asked(what)
+    local now = GetGameTimeMilliseconds()
+    lastAsk = now
+    local kept = {}
+    for _, t in ipairs(asks) do if now - t < MINUTE then kept[#kept + 1] = t end end
+    kept[#kept + 1] = now
+    asks = kept
+    TS.net.all, TS.net.last, TS.net.most = TS.net.all + 1, what, math.max(TS.net.most, #asks)
+end
+
+---The game says too much is being sent, by whatever: stop all of ours.
+function TS.OnSpamWarning()
+    hushed = GetGameTimeMilliseconds()
+    TS.net.warned = TS.net.warned + 1
+    if TS.Scan.Running() then TS.Scan.Pause("The game warned about too many messages") end
+    TS.Say(string.format("The game warned about too many messages. Trade Scout is silent for ten minutes. It had sent %d requests since loading, at most %d in a minute, the last for %s.", TS.net.all, TS.net.most, tostring(TS.net.last)))
 end
 
 ---Text safe to put in a line of the wire format.

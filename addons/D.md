@@ -79,6 +79,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [DEPRECATED Sauhaufen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m00nyONE/DEPRECATED-Sauhaufen__3142) | m00nyONE | PC / Mac | 2.0.0 |
 | [DEPRECATED: Block Useless Combat Messages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/DEPRECATED-Block-Useless-Combat-Messages__3777) | code65536 | PC / Mac | 1.0.0 |
 | [DEPRECATED: Halls of Fabrication (Veteran) Status Panel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/DEPRECATED-Halls-of-Fabrication-Veteran-Status-Panel__1751) | code65536 | PC / Mac | 1.4.3 |
+| [DEPRECATED: Keybinding: Holiday Memento](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/DEPRECATED-Keybinding-Holiday-Memento__2310) | code65536 | PC / Mac | 2.0.0 |
 | [DEPRECATED: Lykeion's Endeavor Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Endeavor-Reminder__3514) | Lykeion | PC / Mac | 1.0.7 |
 | [DEPRECATED: Lykeion's Fabled Marker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Fabled-Marker__3766) | Lykeion | PC / Mac | 1.1.0 |
 | [DEPRECATED: Lykeion's Pillar of Nirn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lykeion/DEPRECATED-Lykeion-s-Pillar-of-Nirn__3453) | Lykeion | PC / Mac | 1.1.0 |
@@ -156,7 +157,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Dolgubon's Lazy Set Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Dolgubon-s-Lazy-Set-Crafter__1697) | Dolgubon | PC / Mac | 3.0.8.0 |
 | [Dolgubon's Lazy Set Crafter (XBPA ONLY)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Dolgubon-s-Lazy-Set-Crafter-XBPA-ONLY__e1b979e5-1c57-4da0-8980-5477f9d3b689) | Dolgubon | Console | — |
 | [Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Dolgubon-s-Lazy-Writ-Crafter__eeff2a8e-c911-4984-a07f-784c7155ddad) | Dolgubon | Console | — |
-| [Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Dolgubon-s-Lazy-Writ-Crafter__1346) | Dolgubon | PC / Mac | 4.0.5.8 |
+| [Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Dolgubon-s-Lazy-Writ-Crafter__1346) | Dolgubon | PC / Mac | 4.0.5.8.1 |
 | [DollyCam Zoom](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mezzamort/DollyCam-Zoom__796) | Mezzamort | PC / Mac | 1.2 |
 | [Dolmen runner 1.2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xDonny2/Dolmen-runner-1.2__b680d5f3-b8ab-4158-a513-d3f2a14921db) | xDonny2 | Console | — |
 | [Don't Care About Friends](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VisioTempus/Don-t-Care-About-Friends__4186) | VisioTempus | PC / Mac | 1.0.0 |

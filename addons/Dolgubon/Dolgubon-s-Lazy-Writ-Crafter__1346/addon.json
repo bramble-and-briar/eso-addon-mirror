@@ -18,7 +18,7 @@
     "DolgubonsLazyWritCreator"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1346/",
-  "fingerprint": "f6eabf371bb07d10460eeace5cea2d24095b6efdad2d0f2aeef2c1f51fb52d30",
+  "fingerprint": "415802a0d3d513dbe37b88c6fd113d95ac0817baa2fa279eabbd3b736b201cb1",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw6173.png",
     "https://cdn-eso.mmoui.com/preview/pvw6174.png",
@@ -30,11 +30,11 @@
   "source_id": "1346",
   "source_url": "https://www.esoui.com/downloads/info1346-DolgubonsLazyWritCrafter.html",
   "stats": {
-    "downloads": 9670988,
+    "downloads": 9678417,
     "favorites": 2216,
-    "monthly_downloads": 17163
+    "monthly_downloads": 23762
   },
   "title": "Dolgubon's Lazy Writ Crafter",
-  "updated_at": 1798012436000,
-  "version": "4.0.5.8"
+  "updated_at": 1798123264000,
+  "version": "4.0.5.8.1"
 }

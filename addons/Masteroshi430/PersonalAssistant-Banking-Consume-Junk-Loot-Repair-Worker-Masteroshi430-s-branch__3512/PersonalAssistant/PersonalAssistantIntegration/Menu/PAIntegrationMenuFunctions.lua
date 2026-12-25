@@ -57,9 +57,10 @@ end
 ---------------------------------
 local function isPAIntegrationFCOISLockedMenuDisabled()
     if isNoProfileSelected() then return true end
-    if not PA.Junk then return true end
-    if isDisabledAll({"FCOItemSaver", "Locked", "preventAutoSell"}, {"FCOItemSaver", "Locked", "preventMoving"}) then return true end
-    return false
+    -- each setting only counts when the module using it is running
+    local sellActive = PA.Junk and not isDisabled({"FCOItemSaver", "Locked", "preventAutoSell"})
+    local moveActive = PA.Banking and not isDisabled({"FCOItemSaver", "Locked", "preventMoving"})
+    return not (sellActive or moveActive)
 end
 
 --------------------------------------------------------------------------

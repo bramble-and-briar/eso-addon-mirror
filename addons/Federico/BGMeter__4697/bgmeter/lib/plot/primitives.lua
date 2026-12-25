@@ -27,10 +27,20 @@ function P.rect(parent, color, name)
     local c = ui().create_control(name or uniq("BGMeterRect"), parent, CT_TEXTURE)
     c:SetTexture(FILL)
     c:SetTextureCoords(0, 1, 0, 0.05)
-    if c.SetPixelRoundingEnabled then c:SetPixelRoundingEnabled(false) end
+    c:SetPixelRoundingEnabled(false)
     local col = color or { 1, 1, 1, 1 }
     c:SetColor(col[1], col[2], col[3], col[4] or 1)
     return c
+end
+
+function P.polygon(parent, name)
+    if not CT_POLYGON then return nil end
+    return ui().create_control(name or uniq("BGMeterPoly"), parent, CT_POLYGON)
+end
+
+function P.canvas(parent, name)
+    if not CT_CANVAS then return nil end
+    return ui().create_control(name or uniq("BGMeterCanvas"), parent, CT_CANVAS)
 end
 
 function P.set_rect_color(c, color)
@@ -63,25 +73,37 @@ function P.frame_thin(parent, name)
     return c
 end
 
-function P.hairline_box(parent, color)
+function P.pixel()
+    return 1 / BGMeter.zenimax.api.get_ui_scale()
+end
+
+function P.hairline(parent, color)
+    local c = P.rect(parent, color)
+    c:SetPixelRoundingEnabled(true)
+    return c
+end
+
+function P.hairline_box(parent, color, crisp)
     local box = {}
     local col = color or { 1, 1, 1, 0.16 }
-    local top = P.rect(parent, col)
+    local line = crisp and P.hairline or P.rect
+    local thick = crisp and P.pixel() or 1
+    local top = line(parent, col)
     top:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, 0)
     top:SetAnchor(TOPRIGHT, parent, TOPRIGHT, 0, 0)
-    top:SetHeight(1)
-    local bottom = P.rect(parent, col)
+    top:SetHeight(thick)
+    local bottom = line(parent, col)
     bottom:SetAnchor(BOTTOMLEFT, parent, BOTTOMLEFT, 0, 0)
     bottom:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, 0)
-    bottom:SetHeight(1)
-    local left = P.rect(parent, col)
+    bottom:SetHeight(thick)
+    local left = line(parent, col)
     left:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, 0)
     left:SetAnchor(BOTTOMLEFT, parent, BOTTOMLEFT, 0, 0)
-    left:SetWidth(1)
-    local right = P.rect(parent, col)
+    left:SetWidth(thick)
+    local right = line(parent, col)
     right:SetAnchor(TOPRIGHT, parent, TOPRIGHT, 0, 0)
     right:SetAnchor(BOTTOMRIGHT, parent, BOTTOMRIGHT, 0, 0)
-    right:SetWidth(1)
+    right:SetWidth(thick)
     box.top, box.bottom, box.left, box.right = top, bottom, left, right
     return box
 end
@@ -114,8 +136,8 @@ function P.gold_button(parent, label, name, square)
         b:SetMouseOverTexture(tex.over)
         b:SetPressedTexture(tex.down)
         b:SetDisabledTexture(tex.disabled)
-        if b.SetEndCapWidth then b:SetEndCapWidth(0) end
-        if b.SetMouseOverBlendMode then b:SetMouseOverBlendMode(TEX_BLEND_MODE_ALPHA or 0) end
+        b:SetEndCapWidth(0)
+        b:SetMouseOverBlendMode(TEX_BLEND_MODE_ALPHA)
     end
     P.button_text_color(b, true)
     return b
@@ -137,7 +159,7 @@ function P.button_text_color(b, lit)
 end
 
 function P.button_text_silver(b, font)
-    if font and b.SetFont then b:SetFont(font) end
+    if font then b:SetFont(font) end
     if not b.SetNormalFontColor then return end
     b:SetNormalFontColor(0.84, 0.82, 0.78, 1)
     b:SetMouseOverFontColor(1, 1, 1, 1)
@@ -152,12 +174,9 @@ function P.icon(parent, texturePath, name)
 end
 
 function P.line(parent, color, thickness)
-    local ok, c = pcall(function()
-        return ui().create_from_virtual(uniq("BGMeterLine"), parent, "BGMeterLineTemplate")
-    end)
-    if not ok or not c then return nil end
-    if c.SetPixelRoundingEnabled then c:SetPixelRoundingEnabled(false) end
-    if c.SetThickness then c:SetThickness(thickness or 2) end
+    local c = ui().create_from_virtual(uniq("BGMeterLine"), parent, "BGMeterLineTemplate")
+    c:SetPixelRoundingEnabled(false)
+    c:SetThickness(thickness or 2)
     local col = color or { 1, 1, 1, 1 }
     c:SetColor(col[1], col[2], col[3], col[4] or 1)
     return c

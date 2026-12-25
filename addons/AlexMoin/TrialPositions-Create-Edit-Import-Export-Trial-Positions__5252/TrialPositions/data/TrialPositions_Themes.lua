@@ -75,6 +75,62 @@ local THEME_SEEDS = {
             divider = {0.390, 0.455, 0.540, 0.54},
         },
     },
+    -- Tamriel Classic: based on the user's in-game Video/Settings screenshot.
+    -- Near-black surfaces, fine neutral olive-grey borders, clean white
+    -- typography and a restrained pale-sage selection tone. Match the same
+    -- surface opacity levels used by the other built-in dark themes.
+    tamrielClassic = {
+        background = {0.016, 0.020, 0.018, 0.96}, -- near-black #040503
+        accent = {0.749, 0.761, 0.643, 1},         -- ESO muted sage #BFC2A4
+        text = {0.957, 0.957, 0.941, 1},           -- clean warm white #F4F4EF
+        muted = {0.725, 0.725, 0.663, 1},          -- subdued grey-olive #B9B9A9
+        alert = {0.820, 0.455, 0.380, 1},          -- restrained ESO-style warning
+        headerColor = {0.024, 0.028, 0.026, 0.98}, -- dark header
+        paletteOverrides = {
+            backgroundEdge = {0.590, 0.600, 0.535, 0.95},
+            headerEdge = {0.590, 0.600, 0.535, 0.92},
+            row = {0.020, 0.024, 0.022, 0.90},
+            rowEdge = {0.360, 0.370, 0.330, 0.88},
+            activeMark = {0.749, 0.761, 0.643, 1},
+            activeText = {0.957, 0.957, 0.941, 1},
+            activeRow = {0.105, 0.110, 0.095, 0.97},
+            activeEdge = {0.590, 0.600, 0.535, 1.00},
+            hoverText = {0.980, 0.980, 0.965, 1},
+            hoverRow = {0.065, 0.070, 0.061, 0.96},
+            hoverEdge = {0.490, 0.500, 0.440, 0.96},
+            section = {0.950, 0.950, 0.930, 1},
+            divider = {0.560, 0.565, 0.500, 0.54},
+            zoneText = {0.749, 0.761, 0.690, 1},
+            playerText = {0.910, 0.910, 0.880, 1},
+            clearText = {0.820, 0.455, 0.380, 1},
+            missingText = {0.820, 0.455, 0.380, 1},
+        },
+    },
+    -- Tamriel Ivory: the light companion to Tamriel Classic. Warm limestone
+    -- and ivory surfaces use the same restrained sage/olive identity without
+    -- turning into a high-glare pure-white theme.
+    tamrielIvory = {
+        background = {0.9294, 0.9333, 0.8941, 1.0000}, -- #EDEEE4
+        accent = {0.4471, 0.4706, 0.3725, 1.0000},     -- #72785F
+        text = {0.1725, 0.1882, 0.1490, 1.0000},       -- #2C3026
+        muted = {0.3294, 0.3529, 0.2863, 1.0000},      -- #545A49
+        alert = {0.5922, 0.2902, 0.2431, 1.0000},      -- #974A3E
+        headerColor = {0.8902, 0.8980, 0.8510, 1.0000}, -- #E3E5D9
+        paletteOverrides = {
+            backgroundEdge = {0.6157, 0.6314, 0.5490, 0.96},
+            headerEdge = {0.6902, 0.7059, 0.6235, 0.92},
+            row = {0.9647, 0.9686, 0.9412, 1.0000},
+            rowEdge = {0.7725, 0.7882, 0.7137, 0.88},
+            activeRow = {0.8667, 0.8784, 0.8196, 1.0000},
+            activeEdge = {0.4941, 0.5294, 0.4078, 1.0000},
+            hoverRow = {0.9098, 0.9176, 0.8706, 1.0000},
+            hoverEdge = {0.5882, 0.6196, 0.5020, 0.96},
+            section = {0.2667, 0.2941, 0.2235, 1.0000},
+            divider = {0.6510, 0.6745, 0.5843, 0.62},
+            zoneText = {0.3294, 0.3529, 0.2863, 1.0000},
+            playerText = {0.3294, 0.3529, 0.2863, 1.0000},
+        },
+    },
     -- Pearl Dawn: cool off-white, dark slate text and desaturated steel-blue.
     light = {
         background = {0.945, 0.957, 0.973, 0.985},
@@ -136,7 +192,6 @@ local THEME_SEEDS = {
             clearHoverText = {0.500, 0.150, 0.280, 1},
             clearPressedText = {0.420, 0.120, 0.230, 1},
             missingText = {0.620, 0.200, 0.340, 1},
-            offlineText = {0.560, 0.170, 0.300, 1},
         },
     },
     -- Aldmeri Gold: charcoal-olive with antique gold, not bright yellow.
@@ -149,19 +204,193 @@ local THEME_SEEDS = {
     },
     -- Daggerfall Blue: deep navy with a calm sky-blue accent.
     covenantBlue = {
-        background = {0.055, 0.090, 0.145, 0.97},
-        accent = {0.40, 0.65, 0.82, 1},
-        text = {0.89, 0.93, 0.97, 1},
-        muted = {0.65, 0.73, 0.82, 1},
-        alert = {0.85, 0.47, 0.42, 1},
+        background = {0.0627, 0.1020, 0.1882, 1.0000},
+        accent = {0.4706, 0.8118, 0.9608, 1.0000},
+        text = {0.9333, 0.9686, 1.0000, 1.0000},
+        muted = {0.7060, 0.7809, 0.8584, 1.0000},
+        alert = {1.0000, 0.5896, 0.4918, 1.0000},
+        headerColor = {0.1056, 0.1765, 0.2694, 0.9900},
+        paletteOverrides = {
+            activeEdge = {0.3564, 0.6130, 0.7445, 1.0000},
+            activeMark = {0.4706, 0.8118, 0.9608, 1.0000},
+            activeRow = {0.1239, 0.2084, 0.3041, 0.9600},
+            activeText = {0.9333, 0.9686, 1.0000, 1.0000},
+            backgroundEdge = {0.3207, 0.3785, 0.4648, 0.9600},
+            clearHoverText = {1.0000, 0.6281, 0.5394, 1.0000},
+            clearPressedText = {1.0000, 0.6709, 0.5924, 1.0000},
+            divider = {0.3027, 0.3592, 0.4455, 0.5400},
+            footerDivider = {0.6627, 0.7451, 0.8314, 1.0000},
+            header = {0.1056, 0.1765, 0.2694, 0.9900},
+            headerEdge = {0.2297, 0.3925, 0.5044, 0.9200},
+            healText = {0.7333, 0.8034, 0.8754, 1.0000},
+            hoverEdge = {0.2585, 0.4427, 0.5591, 0.9600},
+            hoverRow = {0.0974, 0.1623, 0.2539, 0.9500},
+            hoverText = {0.9333, 0.9686, 1.0000, 1.0000},
+            missingText = {1.0000, 0.5896, 0.4918, 1.0000},
+            playerText = {0.7333, 0.8034, 0.8754, 1.0000},
+            row = {0.1330, 0.1693, 0.2491, 0.9100},
+            rowEdge = {0.2972, 0.3478, 0.4296, 0.8800},
+            section = {0.8940, 0.9553, 0.9967, 1.0000},
+            title = {0.9333, 0.9686, 1.0000, 1.0000},
+        },
     },
-    -- Ebonheart Red: volcanic burgundy with ember red and a warm, separate alert.
     pactRed = {
         background = {0.105, 0.067, 0.075, 0.97},
         accent = {0.79, 0.39, 0.38, 1},
         text = {0.95, 0.89, 0.87, 1},
         muted = {0.72, 0.61, 0.61, 1},
         alert = {0.85, 0.63, 0.39, 1},
+    },
+    -- Ebonheart Dawn: a light companion to Ebonheart Red. Warm ash-stone,
+    -- pale rose plaster and restrained Pact crimson create a related but
+    -- independently balanced light theme.
+    pactDawn = {
+        background = {0.9490, 0.9020, 0.8941, 1.0000}, -- #F2E6E4
+        accent = {0.6510, 0.2784, 0.3137, 1.0000},     -- #A64750
+        text = {0.2275, 0.1490, 0.1647, 1.0000},       -- #3A262A
+        muted = {0.4314, 0.2980, 0.3176, 1.0000},      -- #6E4C51
+        alert = {0.6196, 0.2471, 0.2275, 1.0000},      -- #9E3F3A
+        headerColor = {0.9216, 0.8549, 0.8471, 1.0000}, -- #EBDAD8
+        paletteOverrides = {
+            backgroundEdge = {0.7882, 0.6667, 0.6706, 0.96},
+            headerEdge = {0.8157, 0.6431, 0.6588, 0.92},
+            row = {0.9804, 0.9451, 0.9412, 1.0000},
+            rowEdge = {0.8353, 0.7137, 0.7176, 0.88},
+            activeRow = {0.9255, 0.8235, 0.8275, 1.0000},
+            activeEdge = {0.7176, 0.3961, 0.4314, 1.0000},
+            hoverRow = {0.9608, 0.8706, 0.8745, 1.0000},
+            hoverEdge = {0.7647, 0.4902, 0.5216, 0.96},
+            section = {0.3647, 0.2235, 0.2471, 1.0000},
+            divider = {0.8078, 0.6510, 0.6627, 0.62},
+            zoneText = {0.4314, 0.2980, 0.3176, 1.0000},
+            playerText = {0.4314, 0.2980, 0.3176, 1.0000},
+        },
+    },
+    -- Aldmeri Parchment: keep the warm parchment palette but align its name
+    -- with the Dominion family rather than the opposing Imperial faction.
+    imperialParchment = {
+        background = {0.9137, 0.8824, 0.8157, 1.0000},
+        accent = {0.5412, 0.2392, 0.1961, 1.0000},
+        text = {0.1882, 0.1647, 0.1451, 1.0000},
+        muted = {0.3040, 0.2716, 0.2396, 1.0000},
+        alert = {0.4858, 0.1758, 0.1490, 1.0000},
+        headerColor = {0.8970, 0.8534, 0.7878, 1.0000},
+        paletteOverrides = {
+            activeEdge = {0.6455, 0.4193, 0.3696, 1.0000},
+            activeMark = {0.5412, 0.2392, 0.1961, 1.0000},
+            activeRow = {0.8690, 0.8052, 0.7413, 1.0000},
+            activeText = {0.1882, 0.1647, 0.1451, 1.0000},
+            backgroundEdge = {0.6897, 0.6508, 0.5936, 0.9600},
+            clearHoverText = {0.4815, 0.1799, 0.1549, 1.0000},
+            clearPressedText = {0.4749, 0.1828, 0.1597, 1.0000},
+            divider = {0.6991, 0.6605, 0.6028, 0.6200},
+            footerDivider = {0.4471, 0.4000, 0.3529, 1.0000},
+            header = {0.8970, 0.8534, 0.7878, 1.0000},
+            headerEdge = {0.7760, 0.6446, 0.5866, 0.9200},
+            healText = {0.2924, 0.2609, 0.2302, 1.0000},
+            hoverEdge = {0.7349, 0.5736, 0.5183, 0.9600},
+            hoverRow = {0.8876, 0.8373, 0.7723, 1.0000},
+            hoverText = {0.1882, 0.1647, 0.1451, 1.0000},
+            missingText = {0.4858, 0.1758, 0.1490, 1.0000},
+            playerText = {0.2924, 0.2609, 0.2302, 1.0000},
+            row = {0.9586, 0.9435, 0.9115, 1.0000},
+            rowEdge = {0.7540, 0.7261, 0.6881, 0.8800},
+            section = {0.2182, 0.1710, 0.1494, 1.0000},
+            title = {0.1882, 0.1647, 0.1451, 1.0000},
+        },
+    },
+    -- Daggerfall Dawn; keep the historical key so existing SavedVariables remain valid.
+    glacialPearl = {
+        background = {0.8980, 0.9412, 0.9608, 1.0000},
+        accent = {0.3020, 0.5255, 0.6588, 1.0000},
+        text = {0.1137, 0.1882, 0.2353, 1.0000},
+        muted = {0.2470, 0.3272, 0.3777, 1.0000},
+        alert = {0.5515, 0.1952, 0.2293, 1.0000},
+        headerColor = {0.8712, 0.9225, 0.9472, 1.0000},
+        paletteOverrides = {
+            activeEdge = {0.4689, 0.6419, 0.7434, 1.0000},
+            activeMark = {0.3020, 0.5255, 0.6588, 1.0000},
+            activeRow = {0.8265, 0.8913, 0.9245, 1.0000},
+            activeText = {0.1137, 0.1882, 0.2353, 1.0000},
+            backgroundEdge = {0.6326, 0.7059, 0.7481, 0.9600},
+            clearHoverText = {0.5497, 0.2006, 0.2351, 1.0000},
+            clearPressedText = {0.5448, 0.2045, 0.2393, 1.0000},
+            divider = {0.6437, 0.7157, 0.7569, 0.6200},
+            footerDivider = {0.3451, 0.4510, 0.5176, 1.0000},
+            header = {0.8712, 0.9225, 0.9472, 1.0000},
+            headerEdge = {0.6777, 0.7875, 0.8491, 0.9200},
+            healText = {0.2337, 0.3133, 0.3635, 1.0000},
+            hoverEdge = {0.6119, 0.7416, 0.8158, 0.9600},
+            hoverRow = {0.8563, 0.9121, 0.9396, 1.0000},
+            hoverText = {0.1137, 0.1882, 0.2353, 1.0000},
+            missingText = {0.5515, 0.1952, 0.2293, 1.0000},
+            playerText = {0.2337, 0.3133, 0.3635, 1.0000},
+            row = {0.9511, 0.9718, 0.9812, 1.0000},
+            rowEdge = {0.7087, 0.7635, 0.7958, 0.8800},
+            section = {0.1297, 0.2169, 0.2713, 1.0000},
+            title = {0.1137, 0.1882, 0.2353, 1.0000},
+        },
+    },
+    arcaneAmethyst = {
+        background = {0.1255, 0.0824, 0.1765, 1.0000},
+        accent = {0.7137, 0.6039, 0.9098, 1.0000},
+        text = {0.9569, 0.9333, 1.0000, 1.0000},
+        muted = {0.7823, 0.7291, 0.8584, 1.0000},
+        alert = {1.0000, 0.5608, 0.6824, 1.0000},
+        headerColor = {0.1873, 0.1371, 0.2535, 0.9900},
+        paletteOverrides = {
+            activeEdge = {0.5490, 0.4579, 0.7045, 1.0000},
+            activeMark = {0.7137, 0.6039, 0.9098, 1.0000},
+            activeRow = {0.2137, 0.1606, 0.2865, 0.9600},
+            activeText = {0.9569, 0.9333, 1.0000, 1.0000},
+            backgroundEdge = {0.3936, 0.3437, 0.4581, 0.9600},
+            clearHoverText = {1.0000, 0.6179, 0.7236, 1.0000},
+            clearPressedText = {1.0000, 0.6618, 0.7554, 1.0000},
+            divider = {0.3749, 0.3255, 0.4384, 0.5400},
+            footerDivider = {0.7490, 0.6902, 0.8314, 1.0000},
+            header = {0.1873, 0.1371, 0.2535, 0.9900},
+            headerEdge = {0.3663, 0.2958, 0.4766, 0.9200},
+            healText = {0.8032, 0.7536, 0.8754, 1.0000},
+            hoverEdge = {0.4078, 0.3327, 0.5285, 0.9600},
+            hoverRow = {0.1755, 0.1267, 0.2388, 0.9500},
+            hoverText = {0.9569, 0.9333, 1.0000, 1.0000},
+            missingText = {1.0000, 0.5608, 0.6824, 1.0000},
+            playerText = {0.8032, 0.7536, 0.8754, 1.0000},
+            row = {0.1911, 0.1512, 0.2382, 0.9100},
+            rowEdge = {0.3640, 0.3183, 0.4221, 0.8800},
+            section = {0.9362, 0.9053, 0.9923, 1.0000},
+            title = {0.9569, 0.9333, 1.0000, 1.0000},
+        },
+    },
+    amethystDawn = {
+        background = {0.9412, 0.9255, 0.9686, 1.0000},
+        accent = {0.4275, 0.3059, 0.6078, 1.0000},
+        text = {0.1843, 0.1490, 0.2588, 1.0000},
+        muted = {0.3373, 0.2863, 0.4353, 1.0000},
+        alert = {0.5961, 0.2078, 0.3294, 1.0000},
+        headerColor = {0.9059, 0.8706, 0.9490, 1.0000},
+        paletteOverrides = {
+            activeEdge = {0.5843, 0.4745, 0.7333, 1.0000},
+            activeMark = {0.4275, 0.3059, 0.6078, 1.0000},
+            activeRow = {0.8667, 0.8314, 0.9216, 1.0000},
+            activeText = {0.1843, 0.1490, 0.2588, 1.0000},
+            backgroundEdge = {0.6941, 0.6431, 0.7686, 0.9600},
+            clearHoverText = {0.5373, 0.1725, 0.2941, 1.0000},
+            clearPressedText = {0.4784, 0.1451, 0.2667, 1.0000},
+            divider = {0.6902, 0.6314, 0.7686, 0.6200},
+            footerDivider = {0.3373, 0.2863, 0.4353, 1.0000},
+            header = {0.9059, 0.8706, 0.9490, 1.0000},
+            headerEdge = {0.6588, 0.5647, 0.7686, 0.9200},
+            healText = {0.3373, 0.2863, 0.4353, 1.0000},
+            hoverEdge = {0.6314, 0.5451, 0.7686, 0.9600},
+            hoverRow = {0.9137, 0.8863, 0.9490, 1.0000},
+            hoverText = {0.1843, 0.1490, 0.2588, 1.0000},
+            missingText = {0.5961, 0.2078, 0.3294, 1.0000},
+            playerText = {0.3373, 0.2863, 0.4353, 1.0000},
+            row = {0.9765, 0.9686, 0.9882, 1.0000},
+            rowEdge = {0.7373, 0.6863, 0.8118, 0.8800},
+            section = {0.2392, 0.1922, 0.3412, 1.0000},
+        },
     },
 }
 
@@ -209,12 +438,13 @@ local function getPaletteTextSurfaces(palette)
     }
 end
 
-local function ensureTextContrast(color, surfaces, isLight)
+local function ensureTextContrast(color, surfaces, isLight, minimumRatio)
+    minimumRatio = tonumber(minimumRatio) or 4.5
     if type(color) ~= "table" then return color end
     local opaqueColor = {clamp(color[1]), clamp(color[2]), clamp(color[3]), 1}
     local function passes(candidate)
         for _, surface in ipairs(surfaces) do
-            if contrastRatio(candidate, surface) < 4.5 then return false end
+            if contrastRatio(candidate, surface) < minimumRatio then return false end
         end
         return true
     end
@@ -231,6 +461,10 @@ local function ensureTextContrast(color, surfaces, isLight)
     return target
 end
 
+-- Semantic default for Locked labels. User-authored custom-theme values take
+-- precedence; Light themes derive a darker version of this same green.
+local LOCKED_TEXT_DEFAULT = {0x39 / 255, 0xD0 / 255, 0x01 / 255, 1}
+
 local function applyStatusTextContrast(palette)
     local surfaces = getPaletteTextSurfaces(palette)
     -- Use the same light/dark classification as buildPalette and the custom
@@ -240,9 +474,17 @@ local function applyStatusTextContrast(palette)
     local isLight = palette.typography == "light"
     for _, key in ipairs({
         "clearText", "clearHoverText", "clearPressedText",
-        "missingText", "offlineText",
+        "missingText",
     }) do
-        palette[key] = ensureTextContrast(palette[key], surfaces, isLight)
+        palette[key] = ensureTextContrast(palette[key], surfaces, isLight, 6.0)
+    end
+
+    -- Dark themes preserve the exact Locked color authored by the user. The
+    -- previous shared contrast pass could wash their chosen green toward white.
+    -- Light themes derive a quieter, hue-preserving green by moving the same
+    -- authored color toward black only as far as normal-text contrast requires.
+    if isLight then
+        palette.lockedText = ensureTextContrast(palette.lockedText, surfaces, true, 4.5)
     end
     return palette
 end
@@ -329,7 +571,11 @@ local function buildPalette(seed)
         clearHoverText = mixColor(alert, alertTarget, 0.13, 1),
         clearPressedText = mixColor(alert, alertTarget, 0.23, 1),
         missingText = alert,
-        offlineText = mixColor(alert, alertTarget, 0.055, 1),
+        -- A restrained, theme-derived lock marker; advanced mode can override it.
+        -- Keep the authored lock hue (including the user's green). The shared
+        -- contrast pass below only moves it toward the mode's neutral when needed:
+        -- dark themes retain their green; light themes get a darker readable green.
+        lockedText = {LOCKED_TEXT_DEFAULT[1], LOCKED_TEXT_DEFAULT[2], LOCKED_TEXT_DEFAULT[3], 1},
     }
 
     -- Preserve distinctive legacy component treatments where they are essential
@@ -337,6 +583,26 @@ local function buildPalette(seed)
     for key, color in pairs(seed.paletteOverrides or {}) do
         palette[key] = color
     end
+
+    -- Small labels and instructions are often rendered over translucent UI
+    -- panels. Move secondary typography modestly toward the primary text tone
+    -- so it stays legible without flattening each theme's color identity.
+    local secondaryText = mixColor(palette.zoneText or muted, text,
+        isLight and 0.14 or 0.16, 1)
+    local surfaces = getPaletteTextSurfaces(palette)
+    palette.zoneText = ensureTextContrast(secondaryText, surfaces, isLight, 6.0)
+    palette.playerText = ensureTextContrast(
+        mixColor(palette.playerText or secondaryText, text, isLight and 0.10 or 0.12, 1),
+        surfaces, isLight, 6.0)
+    palette.healText = palette.playerText
+    palette.section = ensureTextContrast(palette.section, surfaces, isLight, 6.0)
+
+    -- Editable fields use a slightly distinct inset surface and a visible
+    -- resting border. Focus switches the border to the theme accent.
+    palette.editBackground = mixColor(background, row, isLight and 0.66 or 0.76, 1)
+    palette.editFocusBackground = mixColor(palette.editBackground, accent, 0.10, 1)
+    palette.editBorder = mixColor(rowEdge, text, isLight and 0.22 or 0.28, 1)
+    palette.editFocusBorder = mixColor(accent, text, 0.28, 1)
     palette.editSelection = buildEditSelectionColor(background, accent, text)
     return applyStatusTextContrast(palette)
 end
@@ -355,7 +621,8 @@ function Themes:GetCustomThemeById(themeId)
     if not sv or type(sv.customThemes) ~= "table" or themeId == nil then return nil end
     local wantedId = tostring(themeId)
     for _, preset in ipairs(sv.customThemes) do
-        if preset and preset.id ~= nil and tostring(preset.id) == wantedId then
+        if type(preset) == "table" and preset.id ~= nil
+            and tostring(preset.id) == wantedId then
             return preset
         end
     end
@@ -371,6 +638,7 @@ end
 function Themes:GetBuiltInPalette(theme)
     return THEME_PALETTES[theme] or THEME_PALETTES.dark
 end
+
 
 local function copyColor(color)
     if type(color) ~= "table" then return color end
@@ -410,10 +678,71 @@ local function getPaletteFromColors(colors)
         + (background[3] or 0) * 0.0722
     palette.typography = luminance >= 0.52 and "light" or "dark"
     -- Recompute from the saved colors for every custom theme, regardless of
-    -- whether its background calls for light or dark typography.
+    -- whether its background calls for light or dark typography. Older copies
+    -- may contain either the raw text/accent default or that same default after
+    -- the previous 6:1 contrast pass. Recognize both generated forms, but keep
+    -- every genuinely user-selected color untouched.
+    local isLight = palette.typography == "light"
+    local surfaces = getPaletteTextSurfaces(palette)
+    local storedLocked = colors and colors.lockedText
+    local legacyLocked = mixColor(palette.text, palette.accent, 0.20, 1)
+    local legacyAdjusted = ensureTextContrast(legacyLocked, surfaces, isLight, 6.0)
+    local function matchesColor(first, second)
+        if type(first) ~= "table" or type(second) ~= "table" then return false end
+        for component = 1, 3 do
+            if math.abs((first[component] or 0) - (second[component] or 0)) >= 0.0001 then
+                return false
+            end
+        end
+        return true
+    end
+    local isLegacyDefault = matchesColor(storedLocked, legacyLocked)
+        or matchesColor(storedLocked, legacyAdjusted)
+    if type(storedLocked) ~= "table" or isLegacyDefault then
+        palette.lockedText = {
+            LOCKED_TEXT_DEFAULT[1], LOCKED_TEXT_DEFAULT[2], LOCKED_TEXT_DEFAULT[3], 1,
+        }
+    end
+    palette.zoneText = ensureTextContrast(
+        mixColor(palette.zoneText or palette.text, palette.text, isLight and 0.14 or 0.16, 1),
+        surfaces, isLight, 6.0)
+    palette.playerText = ensureTextContrast(
+        mixColor(palette.playerText or palette.zoneText, palette.text, isLight and 0.10 or 0.12, 1),
+        surfaces, isLight, 6.0)
+    palette.healText = palette.playerText
+    palette.section = ensureTextContrast(palette.section, surfaces, isLight, 6.0)
+    palette.editBackground = mixColor(palette.background, palette.row, isLight and 0.66 or 0.76, 1)
+    palette.editFocusBackground = mixColor(palette.editBackground, palette.accent, 0.10, 1)
+    palette.editBorder = mixColor(palette.rowEdge, palette.text, isLight and 0.22 or 0.28, 1)
+    palette.editFocusBorder = mixColor(palette.accent, palette.text, 0.28, 1)
     palette.editSelection = buildEditSelectionColor(
         palette.background, palette.accent, palette.text)
     return applyStatusTextContrast(palette)
+end
+
+-- Resolve a saved custom preset for its gallery thumbnail without changing the
+-- currently active theme. Cache each preset palette by its color-table identity:
+-- appearance refreshes and organizer scans can ask for the same palette many
+-- times, but palette derivation (contrast and surface calculations) is static
+-- until that preset's colors table is replaced or explicitly invalidated.
+local customThemePaletteCache = {}
+function Themes:GetCustomThemePalette(themeId, colorsOverride)
+    local colors = colorsOverride
+    if type(colors) ~= "table" then
+        local preset = self:GetCustomThemeById(themeId)
+        colors = preset and preset.colors
+    end
+    if type(colors) ~= "table" then return nil end
+
+    local key = tostring(themeId)
+    local cached = customThemePaletteCache[key]
+    if cached and cached.colors == colors then
+        return cached.palette
+    end
+
+    local palette = getPaletteFromColors(colors)
+    customThemePaletteCache[key] = {colors = colors, palette = palette}
+    return palette
 end
 
 local cachedCustomPaletteColors
@@ -422,6 +751,7 @@ local customPaletteCacheDirty = true
 
 function Themes:InvalidateCustomPaletteCache()
     customPaletteCacheDirty = true
+    customThemePaletteCache = {}
 end
 
 local function refreshCachedPalette(target, source)
@@ -468,6 +798,23 @@ function Themes:GetPalette()
     return self:GetBuiltInPalette(theme)
 end
 
+local THEMED_FONT_SPECS = {
+    BOLD_FONT = {
+        [11] = "$(BOLD_FONT)|11",
+        [12] = "$(BOLD_FONT)|12",
+        [13] = "$(BOLD_FONT)|13",
+        [14] = "$(BOLD_FONT)|14",
+        [15] = "$(BOLD_FONT)|15",
+    },
+    MEDIUM_FONT = {
+        [11] = "$(MEDIUM_FONT)|11",
+        [12] = "$(MEDIUM_FONT)|12",
+        [13] = "$(MEDIUM_FONT)|13",
+        [14] = "$(MEDIUM_FONT)|14",
+        [15] = "$(MEDIUM_FONT)|15",
+    },
+}
+
 function Themes:GetThemedFont(fontName, size)
     local palette = self:GetPalette()
     if palette.typography == "light" and fontName == "BOLD_FONT" then
@@ -475,6 +822,15 @@ function Themes:GetThemedFont(fontName, size)
         -- Resolve from palette brightness so copied/custom Light themes stay crisp.
         fontName = "MEDIUM_FONT"
     end
+
+    -- All font/size pairs used by TrialPositions UI are immutable constants.
+    -- Resolve them from a bounded table instead of allocating identical
+    -- formatted strings on every list refresh. Unusual external calls retain
+    -- the original formatting behavior without growing a runtime cache.
+    local bySize = THEMED_FONT_SPECS[fontName]
+    local fontSpec = bySize and bySize[size]
+    if fontSpec then return fontSpec end
+
     -- Deliberately omit ESO's soft-shadow font flags in every theme.
     return string.format("$(%s)|%d", fontName, size)
 end
@@ -534,9 +890,8 @@ function Themes:ApplyPrimaryTextColor(colors, red, green, blue, alpha)
     colors.hoverText = primary
 end
 
--- A single alert color controls destructive actions and player status warnings.
--- Hover/pressed variants are derived subtly; the two player alerts stay legible
--- and visually related instead of drifting into unrelated reds/pinks.
+-- A single alert color controls destructive actions and the shared Missing /
+-- offline / dead player signal. Status markers always derive from missingText.
 function Themes:ApplyAlertColor(colors, red, green, blue, alpha)
     if type(colors) ~= "table" then return end
     local alert = {clamp(red), clamp(green), clamp(blue), alpha == nil and 1 or clamp(alpha)}
@@ -546,7 +901,6 @@ function Themes:ApplyAlertColor(colors, red, green, blue, alpha)
     colors.clearHoverText = mixColor(alert, target, 0.14, 1)
     colors.clearPressedText = mixColor(alert, target, 0.24, 1)
     colors.missingText = {alert[1], alert[2], alert[3], 1}
-    colors.offlineText = mixColor(alert, target, 0.08, 1)
 end
 
 function Themes:ApplySurfaceColor(colors, red, green, blue)

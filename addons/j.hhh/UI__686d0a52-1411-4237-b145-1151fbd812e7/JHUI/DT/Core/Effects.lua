@@ -117,9 +117,6 @@ local function FillEntry(e, abilityId, name, icon, beginTime, endTime, stacks, e
     return e
 end
 
-local function MakeEntry(abilityId, name, icon, beginTime, endTime, stacks, effectType, mine, abilityType)
-    return FillEntry(nil, abilityId, name, icon, beginTime, endTime, stacks, effectType, mine, abilityType)
-end
 
 ------------------------------------------------------------------------------
 -- Tagged scans

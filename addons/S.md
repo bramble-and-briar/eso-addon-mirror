@@ -98,6 +98,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ShardVolley Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Matt_Eweroun/ShardVolley-Alert__4866) | Matt_Eweroun | PC / Mac | 1.0 |
 | [ShareWaypoint](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deepwater/ShareWaypoint__5192) | Deepwater | PC / Mac | 0.6.2 |
 | [Sheath Weapon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kelnoreem/Sheath-Weapon__901) | Kelnoreem | PC / Mac | 3.24 |
+| [sheathe timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Stabyoulous/sheathe-timer__08351567-4f9c-4c31-b737-46cea7c712bf) | Stabyoulous | Console | — |
 | [ShibUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shibui/ShibUI__4171) | Shibui | PC / Mac | 1.10.48 |
 | [Shields](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Shields__2621) | MrPikPik | PC / Mac | 2.2.2 |
 | [Shifty's Craft Cost Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/shiftyshifter/Shifty-s-Craft-Cost-Calculator__4731) | shiftyshifter | PC / Mac | 1.1.0 |

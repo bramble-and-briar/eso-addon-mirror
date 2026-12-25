@@ -1,0 +1,9 @@
+## Title: Corpse Loot Emote
+## APIVersion: 101051
+## Version: 1.8.5
+## AddOnVersion: 10805
+
+## SavedVariables: CorpseLootEmoteSaved
+
+PetCameraBindings.lua
+CorpseLootEmote.lua

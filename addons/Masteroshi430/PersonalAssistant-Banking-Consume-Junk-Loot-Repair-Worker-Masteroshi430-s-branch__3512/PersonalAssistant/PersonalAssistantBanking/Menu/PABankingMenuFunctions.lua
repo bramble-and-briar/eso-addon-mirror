@@ -462,6 +462,10 @@ local function setPABankingAdvancedItemTypeMoveAllSettings(value)
         PAB.SavedVars.Advanced.LearnableItemTypes[itemType].Known = value
         PAB.SavedVars.Advanced.LearnableItemTypes[itemType].Unknown = value
     end
+    for specializedItemType, _ in pairs(PAB.SavedVars.Advanced.LearnableSpecializedItemTypes) do
+        PAB.SavedVars.Advanced.LearnableSpecializedItemTypes[specializedItemType].Known = value
+        PAB.SavedVars.Advanced.LearnableSpecializedItemTypes[specializedItemType].Unknown = value
+    end
     for itemId, _ in pairs(PAB.SavedVars.Advanced.UnknownWrits) do
         PAB.SavedVars.Advanced.UnknownWrits[itemId] = value
     end
@@ -494,6 +498,7 @@ local function setPABankingAdvancedItemTypeMoveAllSettings(value)
     for itemTraitType, _ in pairs(PAB.SavedVars.Advanced.ItemTraitTypes) do
         PAB.SavedVars.Advanced.ItemTraitTypes[itemTraitType] = value
     end
+    setValueAndRefreshEvents(value, {"Advanced", "UnopenedTreasureMap"})
     PERSONALASSISTANT_PAB_ADVANCED_GLOBAL_MOVE_MODE:UpdateValue()
     -- TODO: chat-message do inform user?
 end
@@ -719,7 +724,7 @@ local PABankingMenuFunctions = {
     -- -----------------------------
     getAdvancedItemsEnabledSetting = function() return getValue({"Advanced", "advancedItemsEnabled"}) end,
     setAdvancedItemsEnabledSetting = function(value) setValueAndRefreshEvents(value, {"Advanced", "advancedItemsEnabled"}) end,
-    isAdvancedItemsDisabled = function() return isNoProfileSelected() end,
+    isAdvancedItemsDisabled = function() return isDisabled({"Advanced", "advancedItemsEnabled"}) end,
 
     getAdvancedLearnableItemTypeMoveSetting = getPABankingAdvancedLearnableItemTypeMoveSetting,
     setAdvancedLearnableItemTypeMoveSetting = setPABankingAdvancedLearnableItemTypeMoveSetting,
@@ -772,12 +777,12 @@ local PABankingMenuFunctions = {
     isGlyphsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllItemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.REGULAR.GLYPHS) end,
     isLiquidsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllItemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.REGULAR.LIQUIDS) end,
     isFoodDrinksTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllItemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.REGULAR.FOOD_DRINKS) end,
-    isTrophiesTreasureMapsTransactionMenuDisabled = function() return (isAdvancedItemsDisabledOrAllSpecializedtemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.SPECIALIZED.TROPHIES.TREASURE_MAPS) and isAdvancedItemsDisabledOrAllSpecializedtemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.SPECIALIZED.TROPHIES.TRIBUTE_CLUES)) end,
+    isTrophiesTreasureMapsTransactionMenuDisabled = function() return (isAdvancedItemsDisabledOrAllSpecializedtemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.SPECIALIZED.TROPHIES.TREASURE_MAPS) and isAdvancedItemsDisabledOrAllSpecializedtemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.SPECIALIZED.TROPHIES.TRIBUTE_CLUES) and (getValue({"Advanced", "UnopenedTreasureMap"}) or PAC.MOVE.IGNORE) == PAC.MOVE.IGNORE) end,
     isTrophiesFragmentsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllSpecializedtemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.SPECIALIZED.TROPHIES.FRAGMENTS) end,
     isTrophiesSurveyReportsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllSpecializedTropySurveyReportsMoveModeIgnore() end,
     isIntricateItemsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllItemTraitTypesMoveModeIgnore(PAC.BANKING_ADVANCED.TRAIT.INTRICATE) end,
     isOrnateItemsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllItemTraitTypesMoveModeIgnore(PAC.BANKING_ADVANCED.TRAIT.ORNATE) end,
-    isFurnishingItemsTransactionMenuDisabled = function() return isAdvancedItemsDisabledOrAllItemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.REGULAR.FURNISHINGS) and isDisabled({"Advanced", "FurnitureVaultDump"}) end, -- hereherehere
+    isFurnishingItemsTransactionMenuDisabled = function() return isDisabled({"Advanced", "advancedItemsEnabled"}) or (isAdvancedItemsDisabledOrAllItemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.REGULAR.FURNISHINGS) and isDisabled({"Advanced", "FurnitureVaultDump"})) end,
     isScribingItemsTransactionMenuDisabled = function() return isAdvancedLearnableSpecializedItemsDisabledOrAllLearnableItemTypesMoveModeIgnore(PAC.BANKING_ADVANCED.LEARNABLE.SCRIBING) end,
 
     -- ----------------------------------------------------------------------------------

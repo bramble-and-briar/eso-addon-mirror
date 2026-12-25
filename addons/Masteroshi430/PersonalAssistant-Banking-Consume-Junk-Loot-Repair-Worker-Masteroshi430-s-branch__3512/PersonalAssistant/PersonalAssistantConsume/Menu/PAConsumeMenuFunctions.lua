@@ -64,7 +64,7 @@ local PAConsumeMenuFunctions = {
     -- -----------------------------------------------------------------------------------
     -- SILENT MODE
     -- -----------------------------
-    isSilentModeDisabled = function() return isDisabledAll({"autoConsumeEnabled"}, {"autoConsumePoisonEnabled"}) and isDisabledAllCharacter({"isAutoEatFood"}, {"isAutoConsumeEXP"})  end,
+    isSilentModeDisabled = function() return isDisabledAll({"autoConsumePotionEnabled"}, {"autoConsumePoisonEnabled"}) and isDisabledAllCharacter({"isAutoEatFood"}, {"isAutoConsumeEXP"})  end,
     getSilentModeSetting = function() return getValue({"silentMode"}) end,
     setSilentModeSetting = function(value) setValue(value, {"silentMode"}) end,
 

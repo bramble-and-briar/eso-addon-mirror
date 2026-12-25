@@ -80,7 +80,7 @@ local craftingHouses =
         {displayName = "@code65536", houseId = 47, greeting = "Welcome to CCA (Code's Crafting Abode)", subheading = "Stations straight ahead", chatMessage = ""},
         {displayName = "@Ek1", houseId = 66, greeting = "Welcome to Ek1's house!", subheading = "Stations right here!", chatMessage = ""},
     },
-    ["PTS Megaserver"] =
+    ["PTS"] =
     {
         {displayName = "@code65536", houseId = 47, greeting = "Welcome to CCA (Code's Crafting Abode)", subheading = "Stations straight ahead", chatMessage = ""},
     }

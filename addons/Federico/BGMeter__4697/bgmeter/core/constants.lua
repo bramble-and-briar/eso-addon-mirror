@@ -7,7 +7,7 @@ local K = {}
 K.ADDON_NAME = "bgmeter"
 K.TITLE      = "BGmeter"
 K.LOGO       = "bgmeter/assets/launcher.dds"
-K.VERSION    = "1.0.0"
+K.VERSION    = "1.1.0"
 K.SAVED_VARS = "BGMeterSavedVars"
 K.SLASH      = "/bgmeter"
 
@@ -37,6 +37,61 @@ K.COLOR = {
         pit    = { 0.45, 0.82, 0.35, 1.0 },
         storm  = { 0.62, 0.46, 0.92, 1.0 },
     },
+    class = {
+        [1]   = { 0.86, 0.42, 0.16 },
+        [2]   = { 0.31, 0.56, 0.92 },
+        [3]   = { 0.80, 0.19, 0.25 },
+        [4]   = { 0.20, 0.76, 0.70 },
+        [5]   = { 0.60, 0.42, 0.86 },
+        [6]   = { 0.95, 0.82, 0.30 },
+        [117] = { 0.38, 0.66, 0.32 },
+    },
+    class_unknown = { 0.55, 0.55, 0.58 },
+}
+
+K.PRESENCE = {
+    half_life_s = 45,
+    half_life_large_s = 90,
+    large_bands = 11,
+    variables   = { "damage", "kills", "assists", "healing", "taken", "objective" },
+    exponent    = 2,
+    contrast    = 2,
+    objective   = {
+        flag = { { "caps", "carried" }, { "carrierKills" }, { "carrierDmg" }, { "carrierHeal" } },
+        area = { { "defPts", "caps" }, { "capKillAtt" }, { "capKillDef" }, { "defHeal" } },
+    },
+    objective_rule = 2,
+    columns     = { 324, 243, 162, 122, 97, 81 },
+    budget      = 4096,
+    line_budget = 500,
+    tone_step   = 0.30,
+}
+
+K.SORT_ICON = {
+    art       = "bgmeter/assets/sort/",
+    glow      = { 0.345, 0.784, 0.329 },
+    glow_over = 0.85,
+    glow_down = 1.0,
+    rest      = 0.76,
+    lit       = 1.0,
+    pressed   = 0.67,
+    sink      = 1,
+    fade_in_ms  = 110,
+    fade_out_ms = 180,
+}
+
+K.SWITCH = {
+    w        = 50,
+    h        = 22,
+    gap      = 6,
+    rim      = 0.17,
+    knob     = 0.9075,
+    disc     = 0.80,
+    light    = { 0.345, 0.784, 0.329 },
+    off      = 0.72,
+    shade    = 0.45,
+    knob_off = 0.80,
+    ms       = 140,
 }
 
 K.TEAM_ART = {
@@ -96,6 +151,8 @@ K.ALPHA = {
     row_mvp      = 0.16,
     row_you      = 0.07,
     ribbon_fill    = 0.50,
+    presence_fill  = 0.68,
+    presence_rule  = 0.22,
     ribbon_neutral = 0.14,
 }
 

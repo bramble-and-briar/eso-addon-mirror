@@ -1,0 +1,12 @@
+## Title: GoA UA Patch for AwesomeGuildStore
+## Description: Український інтерфейс і пошук українськими назвами для AwesomeGuildStore.
+## Author: GoA (Guards of Amber)
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## DependsOn: AwesomeGuildStore LibGetText LibTextFilter
+## OptionalDependsOn: ESO_UA_GoA LibDebugLogger LibAddonMenu-2.0
+
+Strings.lua
+Patch.lua
+Search.lua

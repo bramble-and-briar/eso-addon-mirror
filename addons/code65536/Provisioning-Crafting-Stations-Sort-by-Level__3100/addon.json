@@ -1,23 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/code65536/Provisioning-Crafting-Stations-Sort-by-Level__3100",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "code65536",
   "canonical_id": "esoui:3100",
   "category_id": "40",
-  "compatibility": [
-    {
-      "name": "Blackwood",
-      "version": "7.0.5"
-    }
-  ],
+  "compatibility": [],
   "content_id": "esoui:3100",
   "deleted": false,
   "directories": [
     "ProvisioningStationSortByLevel"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3100/",
-  "fingerprint": "8ba009cdfeb5dba7f4d8d419fbd700c1230ec55f282fbb680361594937b5427c",
+  "fingerprint": "2e37094eba2b2e554af96dc9eb96001384c51211282d8524c4d42e64bb2c2a14",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -25,9 +21,9 @@
   "source_id": "3100",
   "source_url": "https://www.esoui.com/downloads/info3100-ProvisioningCraftingStationsSortbyLevel.html",
   "stats": {
-    "downloads": 6347,
+    "downloads": 6746,
     "favorites": 15,
-    "monthly_downloads": 51
+    "monthly_downloads": 214
   },
   "title": "Provisioning Crafting Stations: Sort by Level",
   "updated_at": 1623120448000,

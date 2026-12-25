@@ -4,16 +4,20 @@ local TS = TradeScout
 
 local HELP = {
     "/scout  what is waiting and how the last scan went",
+    "/scout results  the pages of the last scan again",
+    "/scout audit  what the last scan saw of each item, to check by hand",
     "/scout link <address> <key>  your home server",
     "/scout test  see whether this console can reach your server",
     "/scout send  open the browser and send what is waiting",
     "/scout resend  send again what may not have arrived",
     "/scout allsales  send your guilds' sales again from the start",
     "/scout maps  read every trader's spot from the game's maps, once",
+    "/scout look  show what the game says about the trader you aim at, for 20 seconds",
     "/scout finder  ask the guild finder which guilds have a trader",
     "/scout tsc on|off  keep the TSC average and range shown for a listing you stop on",
     "/scout items  choose what to scan",
     "/scout add <item>   /scout remove <item>   /scout list",
+    "/scout quiet on|off  stop everything that asks the game for something",
     "/scout autoscan on|off   /scout autosend on|off   /scout sales on|off",
 }
 
@@ -28,6 +32,8 @@ Commands[""] = function()
     if s and s.unknown and s.unknown ~= "" then TS.Say("The game knows no item named: " .. s.unknown) end
     TS.Say(string.format("%d guild sales held. Asked for more %d times since loading.", TS.Sales.Held(), TS.Sales.asked))
     TS.Say(string.format("%d traders noted with their guild since loading. %d looked at without a name.", TS.Spots.noted, TS.Spots.blank))
+    if TS.Spots.last then TS.Say("Last trader looked at: " .. TS.Spots.last) end
+    TS.Say(string.format("Asked the game's server %d times since loading, at most %d in one minute. Its warnings: %d.%s", TS.net.all, TS.net.most, TS.net.warned, TS.sv.quiet and " Quiet is on." or ""))
     if TS.lastError then TS.Say("Last error: " .. TS.lastError) end
 end
 Commands.help = function() for _, line in ipairs(HELP) do TS.Say(line) end end
@@ -44,9 +50,12 @@ Commands.allsales = function()
     TS.Send.Start()
 end
 Commands.test = function() TS.Send.Test() end
+Commands.results = function() zo_callLater(TS.Guard(TS.Results.Again), 300) end
+Commands.audit = function() TS.Scan.Audit() end
 Commands.scan = function() TS.Scan.Start() end
 Commands.stop = function() TS.Scan.Pause("Stopped") end
 Commands.maps = function() TS.Spots.All() end
+Commands.look = function() TS.Spots.Raw() end
 Commands.finder = function() zo_callLater(TS.Guard(TS.Finder.Start), 500) end
 Commands.tsc = function(rest)
     if rest ~= "on" and rest ~= "off" then return TS.Say("Use on or off.") end
@@ -75,6 +84,7 @@ local function Switch(field, label)
         TS.Say(label .. " is " .. rest)
     end
 end
+Commands.quiet = Switch("quiet", "Quiet: no scans, no sales, no reading of traders. It")
 Commands.autoscan = Switch("scanOnOpen", "Scanning when you open a trader")
 Commands.sales = Switch("askSales", "Asking for guild sales")
 Commands.autosend = Switch("autoSend", "Sending after a scan")
@@ -94,10 +104,12 @@ EVENT_MANAGER:RegisterForEvent(TS.name, EVENT_ADD_ON_LOADED, function(_, addon)
         for i, name in ipairs(TS.DefaultItems) do items[i] = name end
         TS.sv.items = items
     end
+    TS.Results.Prune(GetTimeStamp())
     TS.Scan.Register()
     TS.Button.Register()
     TS.Sales.Start()
     TS.Spots.Register()
     TS.Tsc.Register()
+    EVENT_MANAGER:RegisterForEvent(TS.name .. "Spam", EVENT_SPAM_WARNING, TS.Guard(TS.OnSpamWarning))
     SLASH_COMMANDS["/scout"] = TS.Guard(TS.Command)
 end)

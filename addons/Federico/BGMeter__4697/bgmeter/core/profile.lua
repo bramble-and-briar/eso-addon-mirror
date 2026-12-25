@@ -41,6 +41,10 @@ function Profile.objective_fields(key)
     return Profile.OBJ_FIELDS[OBJ_KIND[key] or ""]
 end
 
+function Profile.objective_kind(key)
+    return OBJ_KIND[key]
+end
+
 local function rank_of(values, n, i)
     local mine, below = values[i], 0
     for j = 1, n do

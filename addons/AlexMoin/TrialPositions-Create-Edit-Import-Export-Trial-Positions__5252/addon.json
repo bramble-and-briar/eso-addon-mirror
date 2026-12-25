@@ -18,17 +18,18 @@
     "TrialPositions"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5252/",
-  "fingerprint": "c4b46595761e05b84084ad0f73c7058115f6f24752f29c38b23bae1583b6a2c5",
+  "fingerprint": "8995379b7356a22b35e3d67bceec4cf1bdb3aca4054cfb900f7857bf5f9434c9",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19524.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19523.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19517.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19518.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19519.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19520.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19521.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19522.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19512.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19724.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19748.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19725.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19726.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19727.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19728.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19729.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19730.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19732.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19733.png"
   ],
   "platform": "pc",
   "published": true,
@@ -36,11 +37,11 @@
   "source_id": "5252",
   "source_url": "https://www.esoui.com/downloads/info5252-TrialPositionsCreateEditImportExportTrialPositions.html",
   "stats": {
-    "downloads": 75,
+    "downloads": 96,
     "favorites": 2,
-    "monthly_downloads": 74
+    "monthly_downloads": 92
   },
   "title": "TrialPositions \u2013 Create, Edit, Import & Export Trial Positions",
-  "updated_at": 1797944870000,
-  "version": "2.2"
+  "updated_at": 1798111447000,
+  "version": "2.3.2"
 }

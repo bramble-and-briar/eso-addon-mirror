@@ -1,0 +1,11 @@
+{
+  "files": [
+    {
+      "bytes": 102139781,
+      "download_url": "https://www.esoui.com/downloads/dl4702/",
+      "path": "gamedata/lang/ua.lang",
+      "reason": "exceeds the mirror's 95 MiB per-file Git limit",
+      "sha256": "051b6a5f3312f50085da89ed41364d35f1d6f7d1e92e7cdc86597ae6270d2d0a"
+    }
+  ]
+}

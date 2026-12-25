@@ -6,6 +6,7 @@ local Presentation = {}
 local pending_show = false
 
 function Presentation.on_player_activated()
+    BGMeter.Standing.on_outside()
     if not pending_show then return end
     pending_show = false
     if BGMeter.UI and BGMeter.UI.window then

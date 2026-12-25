@@ -5,13 +5,6 @@ local Acquisition = {}
 
 local PREFIX = "BGMeter_"
 
-local function safe(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, a = pcall(fn, ...)
-    if not ok then return nil end
-    return a
-end
-
 local function is_live_state(state)
     local C = BGMeter.zenimax.constants
     return state == C.BATTLEGROUND_STATE_STARTING
@@ -48,8 +41,8 @@ end
 local function on_player_activated()
     local A = BGMeter.zenimax.api
     local Capture = BGMeter.Capture
-    if safe(A.is_active_bg) then
-        local st = safe(A.get_bg_state)
+    if A.is_active_bg() then
+        local st = A.get_bg_state()
         if not Capture.is_active() and is_live_state(st) then
             Capture.begin()
         end

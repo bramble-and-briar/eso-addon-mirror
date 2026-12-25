@@ -253,7 +253,7 @@ ZO_InventorySlot_SetUpdateCallback(slotActionHook)
 -- should block most user attempts
 -- SecurePostHook(ZO_InventorySlotActions, "AddSlotAction" , slotActionHook)
 -- in case an addon calls use item directly
-SecurePostHook("CalLSecureProtected", secureProtectedHook)
+SecurePostHook("CallSecureProtected", secureProtectedHook)
 
 local function gamepadInventoryHook(inventoryInfo, slotActions)
 	if not IsInGamepadPreferredMode() and not ZO_IsConsoleOrGameCoreUI() then

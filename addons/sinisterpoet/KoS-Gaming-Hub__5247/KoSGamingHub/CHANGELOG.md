@@ -1,5 +1,41 @@
 # Changelog
 
+## v1.2.12
+- **Matched KoS Support Console Gold (`#E9B824`)**:
+  - Updated `KOS_COLORS.gold` (`{ 0.914, 0.722, 0.141, 1.00 }`), the manifest title, and all inline gold hex tags from pale lemon `#F5DC6B` to warm amber gold `#E9B824` so borders, headers, active tabs, and highlights match **KoS Support Console** side-by-side in ESO (keeping KoS red `#A80303`, which already renders identically on both windows).
+- **Version Metadata**: Updated manifest to `1.2.12` / `AddOnVersion 10212`.
+
+## v1.2.11
+- **Official Brand Palette Update (`#A80303` Red & `#F5DC6B` Gold)**:
+  - Standardized `KOS_COLORS.crimson` (`#A80303`), `KOS_COLORS.gold` (`#F5DC6B`), the manifest title, the compact map bar shield icon, chat prefix, and all inline red/gold hex color tags across `KoSGamingHub.lua` and `KoSGamingHub.txt`.
+- **Auto-Only Public SP Tracker & Native ESO Checkmark Icon**:
+  - Removed clickable `[ ]` / `[x]` checkboxes and dead `TogglePublicDungeonDone` code so Public SP completion is strictly driven by ESO's character-specific Group Event achievements and live skill point gains inside the dungeon (zero accidental misclicks).
+  - Replaced ASCII `[x]` / `[ ]` boxes with ESO's native Cadwell checkmark texture (`/esoui/art/cadwell/check.dds`, tinted muted sage `#5BB988`) for completed dungeons and a subtle hollow bronze marker for remaining dungeons; dimmed the **Port** button on completed rows.
+  - Added a one-time `migratedV1211` migration to clear any old manual checkmarks so every character immediately reflects its real in-game state.
+- **Full Audit & Version Metadata**: Verified all `|c` color strings are valid 6-digit hex codes, zero flagged Baertram API/global checks remain, and updated manifest to `1.2.11` / `AddOnVersion 10211`.
+
+## v1.2.10
+- **Public SP Quality-of-Life Trio (Zero Clutter)**:
+  - **Remember Last Sub-View Per Character:** Saves whether each character last viewed **Pledges** or **Public SP** (`pledgesSubViewByChar`), reopening directly where you left off while defaulting new characters to **Pledges**.
+  - **Account-Wide Alt SP Summary Tooltip:** Hovering the **`X/36 done · Y left`** counter shows a compact list of your characters sorted by most Skill Points remaining (completed characters turn sage green).
+  - **One-Click `Port Next` Button:** Added a compact **Port Next** button to the **Public SP** header row that previews the next remaining dungeon on hover and ports to the first remaining dungeon with an unlocked wayshrine (or an online guildmate/friend fallback if none are unlocked).
+  - Compacted header labels (`X/36 done · Y left`, `Show: Left`) so every control sits cleanly inside the `540px` card width.
+- **Version Metadata**: Updated manifest to `1.2.10` / `AddOnVersion 10210`.
+
+## v1.2.9
+- **Public SP Auto-Tracking & Done vs. Remaining View**:
+  - Added automatic per-character Public Dungeon Group Event scanning using ESO's achievement API filtered strictly to `ACHIEVEMENT_PERSISTENCE_CHARACTER` (so account-wide Update 33+ achievements never falsely mark alts done), zero guessed numeric IDs, and live refresh on `EVENT_ACHIEVEMENT_UPDATED` and manual **Refresh**.
+  - Updated the **Public SP** header to display **`X / 36 done · Y remaining`** alongside a slim antique-gold progress bar (turns sage green at `36 / 36`).
+  - Renamed the filter toggle from `Show: Undone` to `Show: Remaining` and sorted **remaining dungeons first** with completed entries dimmed at the bottom.
+  - Added row hover tooltips showing whether each completion was auto-detected from a character achievement or checked off manually, and appended `pd=X/36(auto=N)` to `/kos debug`.
+- **ESOUI / Baertram Static Review Cleanups**:
+  - Removed all 6 flagged unnecessary `or` fallbacks on documented API calls (`GetTimeStamp`, `GetJournalQuestNumSteps`, `GetJournalQuestNumConditions`, `GetUnitName("player")`).
+  - Removed all 3 flagged unnecessary existence checks on documented ESO globals (`DUNGEON_FINDER_KEYBOARD`, `ZO_WorldMap`) plus matching redundant guards on `GROUP_MENU_KEYBOARD`, `BATTLEGROUND_FINDER_KEYBOARD`, `ZO_WorldMapInfo`, `GetCurrentCharacterId`, `GetJournalQuestStepInfo`, `GetGroupUnitTagByIndex`, `FastTravelToNode`, and `RequestJumpToHouse` / `JumpToHouse` / `HOUSING_EDITOR_STATE`.
+  - Kept `type(GetGuestCampaignId) == "function"` pending in-game confirmation on API `101051`/`101052` and kept `rawget(_G, "BMU")` for the optional BeamMeUp add-on.
+- **Hex Color Tag Fix**:
+  - Fixed the 5-digit hex color code `|cD98B8` on **The Impresario**, **Nenulaure**, and **Philius Dormier** vendor badges to valid 6-digit `|cDD98B8`.
+- **Version Metadata**: Updated manifest to `1.2.9` / `AddOnVersion 10209`.
+
 ## v1.2.8
 - **All-Tab Polish Pass (Pledges, Group Tools, Guild Halls, Zone Ports, Vendors)**:
   - Unified the visual language around matte charcoal, antique gold `#D8BC73`, warm parchment `#EAE4D8`, muted sage `#5BB988`, and crimson `#C94E42`; section headings now use antique gold, secondary actions use a quieter muted style, and unavailable buttons dim instead of looking clickable.

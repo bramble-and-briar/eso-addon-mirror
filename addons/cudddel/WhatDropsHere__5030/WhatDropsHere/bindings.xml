@@ -1,0 +1,9 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="What Drops Here?">
+            <Action name="WHATDROPSHERE_TOGGLE_ZONE_SETS">
+                <Down>WhatDropsHere.ToggleZoneSets()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

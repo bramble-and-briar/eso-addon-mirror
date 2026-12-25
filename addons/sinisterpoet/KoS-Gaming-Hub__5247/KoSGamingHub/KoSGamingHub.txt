@@ -1,7 +1,7 @@
-## Title: |cC94E42KoS|r |cD8BC73Gaming Hub|r
+## Title: |cA80303KoS|r |cE9B824Gaming Hub|r
 ## Author: @sinisterpoet & Kill On Sight Gaming
-## Version: 1.2.8
-## AddOnVersion: 10208
+## Version: 1.2.12
+## AddOnVersion: 10212
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: BeamMeUp
 ## Description: Guild halls & utility houses, online zone teleporter, specialty vendors, group tools, and daily Undaunted pledges for Kill On Sight Gaming (KoS).

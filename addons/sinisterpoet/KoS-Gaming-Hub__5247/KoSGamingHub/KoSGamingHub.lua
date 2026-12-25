@@ -1,5 +1,5 @@
 local ADDON_NAME = "KoSGamingHub"
-local ADDON_VERSION = "1.2.8"
+local ADDON_VERSION = "1.2.12"
 
 local KOS_LOGO_DDS_PATH = "KoSGamingHub/Textures/kos_logo.dds"
 
@@ -72,6 +72,8 @@ local DEFAULTS = {
     bgQueueName = nil,
     publicDungeonDone = {},
     publicDungeonFilter = "all",
+    publicDungeonSummaryByChar = {},
+    pledgesSubViewByChar = {},
     completedPledgesByChar = {},
     lastPortTarget = nil,
     uiScale = 1.0,
@@ -83,10 +85,10 @@ local KOS_COLORS = {
     cardBG     = { 0.088, 0.086, 0.098, 0.84 },
     border     = { 0.435, 0.388, 0.278, 0.72 }, -- #6F6347 muted bronze
     borderSoft = { 0.435, 0.388, 0.278, 0.50 },
-    gold       = { 0.847, 0.737, 0.451, 1.00 }, -- #D8BC73 antique gold
+    gold       = { 0.914, 0.722, 0.141, 1.00 }, -- #E9B824 KoS gold
     text       = { 0.918, 0.894, 0.847, 1.00 }, -- #EAE4D8 warm parchment
     muted      = { 0.639, 0.608, 0.545, 1.00 }, -- #A39B8B
-    crimson    = { 0.788, 0.306, 0.259, 0.90 }, -- #C94E42
+    crimson    = { 0.659, 0.012, 0.012, 0.95 }, -- #A80303 KoS red
     rowSelect  = { 0.231, 0.196, 0.129, 1.00 }, -- #3B3221
     rowHover   = { 0.290, 0.245, 0.160, 1.00 },
     dropdownBG = { 0.067, 0.067, 0.075, 1.00 }, -- 100% opaque
@@ -140,7 +142,7 @@ local GUILD_HOUSES = {
         houseId = 114,
         desc = "Dueling, Basic Crafting Stations, Hangout & Event Spot",
         category = "Guild Hall",
-        badge = "|cD8BC73[Guild Hall]|r",
+        badge = "|cE9B824[Guild Hall]|r",
     },
     {
         name = "Ssyzyil's Crafting Hall",
@@ -164,7 +166,7 @@ local GUILD_HOUSES = {
         houseId = 29,
         desc = "Aetherian Well, Trial Dummy, Armory & Banker (Clean Parse)",
         category = "Parse",
-        badge = "|cC94E42[Parse]|r",
+        badge = "|cA80303[Parse]|r",
     },
     {
         name = "SneakySnacks' Mundus House",
@@ -208,7 +210,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "The Hollow City (Cicero's) / Belkarth Festival Grounds",
         schedule = "Fri 8:00 PM ET – Mon 8:00 AM ET (Weekend Only)",
         shortSchedule = "Fri–Mon Weekend",
-        badge = "|cD8BC73[Luxury]|r",
+        badge = "|cE9B824[Luxury]|r",
         category = "Weekend",
     },
     {
@@ -218,7 +220,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Alliance Base Gates (Western Elsweyr / Northern High Rock / Southern Morrowind)",
         schedule = "Fri 8:00 PM ET – Mon 8:00 AM ET (Weekend Only)",
         shortSchedule = "Fri–Mon Weekend",
-        badge = "|cD8BC73[The Golden]|r",
+        badge = "|cE9B824[The Golden]|r",
         category = "Weekend",
     },
     {
@@ -254,7 +256,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Daggerfall / Davon's Watch / Vulkhel Guard Event Tent",
         schedule = "During Active In-Game Events Only",
         shortSchedule = "Events Only",
-        badge = "|cD98B8[Event]|r",
+        badge = "|cDD98B8[Event]|r",
         category = "Event",
     },
     {
@@ -265,7 +267,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Belkarth Festival Grounds (Event Tickets)",
         schedule = "During Active In-Game Events Only",
         shortSchedule = "Events Only",
-        badge = "|cD98B8[Indrik]|r",
+        badge = "|cDD98B8[Indrik]|r",
         category = "Event",
     },
     {
@@ -277,7 +279,7 @@ local SPECIALTY_VENDORS = {
         subLocation = "Daggerfall / Davon's Watch / Vulkhel Guard Event Tent",
         schedule = "During Active In-Game Events Only",
         shortSchedule = "Events Only",
-        badge = "|cD98B8[Event]|r",
+        badge = "|cDD98B8[Event]|r",
         category = "Event",
     },
     {
@@ -473,7 +475,7 @@ local TAMRIEL_ZONES = {
 }
 
 local function ChatMsg(text)
-    d("|cFF0000[KoS Hub]|r " .. tostring(text))
+    d("|cA80303[KoS Hub]|r " .. tostring(text))
 end
 
 function KoS:ConfigureLogoSlot(texControl, badgeLabel)
@@ -753,7 +755,7 @@ function KoS:ToggleFavoriteTarget(target)
             self.sv.favoriteZones[target.zoneName:lower()] = nil
         end
         nowPinned = false
-        ChatMsg(string.format("Unpinned player |cFFD700%s|r from favorites.", target.displayName))
+        ChatMsg(string.format("Unpinned player |cE9B824%s|r from favorites.", target.displayName))
     else
         self.sv.favoritePlayers[atKey] = true
         if lowerKey ~= atKey then self.sv.favoritePlayers[lowerKey] = nil end
@@ -916,16 +918,8 @@ local function IsCurrentPlayerHouseOwner(ownerName)
 end
 
 local function PortToOwnHouse(houseInfo)
-    if RequestJumpToHouse and houseInfo and houseInfo.houseId then
+    if houseInfo and houseInfo.houseId then
         RequestJumpToHouse(houseInfo.houseId)
-        return true
-    end
-    if JumpToHouse and houseInfo and houseInfo.houseId then
-        JumpToHouse(houseInfo.houseId)
-        return true
-    end
-    if HOUSING_EDITOR_STATE and HOUSING_EDITOR_STATE.JumpToHouse and houseInfo and houseInfo.houseId then
-        HOUSING_EDITOR_STATE:JumpToHouse(houseInfo.houseId)
         return true
     end
     return false
@@ -942,7 +936,7 @@ function KoS:PortToHouse(houseInfo)
     if not houseInfo then return end
 
     if IsCurrentPlayerHouseOwner(houseInfo.owner) then
-        ChatMsg(string.format("Traveling to your own house: |cFFD700%s|r...", houseInfo.name))
+        ChatMsg(string.format("Traveling to your own house: |cE9B824%s|r...", houseInfo.name))
         if not PortToOwnHouse(houseInfo) then
             JumpToSpecificHouse(houseInfo.owner, houseInfo.houseId)
         end
@@ -950,7 +944,7 @@ function KoS:PortToHouse(houseInfo)
         return
     end
 
-    ChatMsg(string.format("Jumping to |cFFD700%s|r (%s)...", houseInfo.name, houseInfo.owner))
+    ChatMsg(string.format("Jumping to |cE9B824%s|r (%s)...", houseInfo.name, houseInfo.owner))
     JumpToSpecificHouse(houseInfo.owner, houseInfo.houseId)
     self:CloseWindowAfterTeleport()
 end
@@ -1081,18 +1075,18 @@ function KoS:PortToPlayer(target)
             nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(target.zoneName)
         end
         if nodeIndex then
-            ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance) — porting to closest wayshrine: |cFFD700%s|r...", target.displayName, target.zoneName, shrineName or "Wayshrine"))
+            ChatMsg(string.format("|cE9B824%s|r is in |c00FFAA%s|r (ungrouped instance) — porting to closest wayshrine: |cE9B824%s|r...", target.displayName, target.zoneName, shrineName or "Wayshrine"))
             self:ShowClickFeedback(nil, "Wayshrine: " .. (shrineName or "Closest"))
             FastTravelToNode(nodeIndex)
             self:CloseWindowAfterTeleport()
             return
         end
-        ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance), and no matching zone wayshrine is unlocked yet.", target.displayName, target.zoneName))
+        ChatMsg(string.format("|cE9B824%s|r is in |c00FFAA%s|r (ungrouped instance), and no matching zone wayshrine is unlocked yet.", target.displayName, target.zoneName))
         return
     end
 
     if isGroupedWith and target.displayName then
-        ChatMsg(string.format("Jumping to group member |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
+        ChatMsg(string.format("Jumping to group member |cE9B824%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
         self:ShowClickFeedback(nil, "Group Port: " .. target.displayName)
         JumpToGroupMember(target.displayName)
         self:CloseWindowAfterTeleport()
@@ -1100,14 +1094,14 @@ function KoS:PortToPlayer(target)
     end
 
     if target.source == "Friend" then
-        ChatMsg(string.format("Jumping to friend |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
+        ChatMsg(string.format("Jumping to friend |cE9B824%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
         self:ShowClickFeedback(nil, "Friend Port: " .. target.zoneName)
         JumpToFriend(target.displayName)
         self:CloseWindowAfterTeleport()
         return
     end
 
-    ChatMsg(string.format("Jumping to |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
+    ChatMsg(string.format("Jumping to |cE9B824%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
     self:ShowClickFeedback(nil, "Porting: " .. target.zoneName)
     JumpToGuildMember(target.displayName)
     self:CloseWindowAfterTeleport()
@@ -1268,7 +1262,7 @@ function KoS:QueueImperialCityCampaign()
     local chosenName = bestCampaignName or fallbackCampaignName or "Imperial City"
     if chosenId then
         QueueForCampaign(chosenId, false)
-        ChatMsg(string.format("Queuing for |cFFD700%s|r (Imperial City)...", chosenName))
+        ChatMsg(string.format("Queuing for |cE9B824%s|r (Imperial City)...", chosenName))
         return true
     end
 
@@ -1282,7 +1276,7 @@ function KoS:QueueCyrodiilCampaign()
     if homeId > 0 then
         local cName = GetCampaignName(homeId)
         QueueForCampaign(homeId, false)
-        ChatMsg(string.format("Queuing for Home Campaign: |cFFD700%s|r (Cyrodiil)...", cName))
+        ChatMsg(string.format("Queuing for Home Campaign: |cE9B824%s|r (Cyrodiil)...", cName))
         return true
     end
 
@@ -1291,7 +1285,7 @@ function KoS:QueueCyrodiilCampaign()
         if guestId and guestId > 0 then
             local cName = GetCampaignName(guestId)
             QueueForCampaign(guestId, false)
-            ChatMsg(string.format("Queuing for Guest Campaign: |cFFD700%s|r (Cyrodiil)...", cName))
+            ChatMsg(string.format("Queuing for Guest Campaign: |cE9B824%s|r (Cyrodiil)...", cName))
             return true
         end
     end
@@ -1333,7 +1327,7 @@ function KoS:QueueCyrodiilCampaign()
     local chosenName = bestCampaignName or fallbackCampaignName or "Cyrodiil"
     if chosenId then
         QueueForCampaign(chosenId, false)
-        ChatMsg(string.format("Queuing for |cFFD700%s|r (Cyrodiil)...", chosenName))
+        ChatMsg(string.format("Queuing for |cE9B824%s|r (Cyrodiil)...", chosenName))
         return true
     end
 
@@ -1405,7 +1399,7 @@ function KoS:PortToVendor(vendorInfo)
         nodeIndex, shrineName, targetZone = self:ResolveVendorWayshrine(vendorInfo)
     end
     if nodeIndex then
-        ChatMsg(string.format("Porting directly to |cFFD700%s|r for |c00FFAA%s|r...", shrineName or "Closest Wayshrine", vendorInfo.name))
+        ChatMsg(string.format("Porting directly to |cE9B824%s|r for |c00FFAA%s|r...", shrineName or "Closest Wayshrine", vendorInfo.name))
         FastTravelToNode(nodeIndex)
         self:CloseWindowAfterTeleport()
         return true
@@ -1423,12 +1417,12 @@ function KoS:PortToVendor(vendorInfo)
         end
     end
     if target then
-        ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r — porting to |c00FFAA%s|r via |cFFD700%s|r (%s)...", vendorInfo.name, searchZone, target.displayName, target.source))
+        ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r — porting to |c00FFAA%s|r via |cE9B824%s|r (%s)...", vendorInfo.name, searchZone, target.displayName, target.source))
         self:PortToPlayer(target)
         return true
     end
 
-    ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r and no online player in |c00FFAA%s|r. Opening |cFFD700Zone Ports|r...", vendorInfo.name, searchZone))
+    ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r and no online player in |c00FFAA%s|r. Opening |cE9B824Zone Ports|r...", vendorInfo.name, searchZone))
     self:SelectTab("zoneports")
     if self.panels.zoneports and self.panels.zoneports.searchBox then
         self.panels.zoneports.searchBox:SetText(searchZone)
@@ -1542,7 +1536,7 @@ function KoS:RefreshVendors(forceRefresh)
                 end
                 if target then
                     readyCount = readyCount + 1
-                    row.statusLabel:SetText(string.format("|cD8BC73Player Port:|r %s (%s)%s", target.displayName, fallbackZone, schedTag))
+                    row.statusLabel:SetText(string.format("|cE9B824Player Port:|r %s (%s)%s", target.displayName, fallbackZone, schedTag))
                     SetVendorRowIcon(row, "player", true)
                 else
                     row.statusLabel:SetText(string.format("|cA39B8BShrine locked (%s)|r%s", fallbackZone, schedTag))
@@ -1582,7 +1576,7 @@ function KoS:GetGroupSnapshot()
 
     if isGrouped and groupSize > 0 then
         for i = 1, groupSize do
-            local unitTag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(i) or ("group" .. i)
+            local unitTag = GetGroupUnitTagByIndex(i)
             local charName = GetUnitName(unitTag)
             local displayName = GetUnitDisplayName(unitTag)
             local zoneName = GetUnitZone(unitTag)
@@ -1644,7 +1638,7 @@ function KoS:StartReadyCheck()
         return
     end
     BeginGroupReadyCheck()
-    ChatMsg("Started |cFFD700Ready Check|r for your group.")
+    ChatMsg("Started |cE9B824Ready Check|r for your group.")
 end
 
 function KoS:DisbandOrLeaveGroup()
@@ -1678,7 +1672,7 @@ function KoS:RegroupAtLeader()
     local leaderTarget = (leaderDisplay ~= "" and leaderDisplay) or GetUnitName(leaderTag)
     if leaderTarget ~= "" then
         JumpToGroupMember(leaderTarget)
-        ChatMsg(string.format("Traveling to group leader |cFFD700%s|r...", leaderTarget))
+        ChatMsg(string.format("Traveling to group leader |cE9B824%s|r...", leaderTarget))
         self:CloseWindowAfterTeleport()
     else
         ChatMsg("Could not travel directly to group leader.")
@@ -1688,7 +1682,7 @@ end
 function KoS:PromoteMember(member)
     if not member or not member.unitTag or member.isSelf then return end
     GroupPromote(member.unitTag)
-    ChatMsg(string.format("Promoted |cFFD700%s|r to group leader.", member.displayName ~= "" and member.displayName or member.charName))
+    ChatMsg(string.format("Promoted |cE9B824%s|r to group leader.", member.displayName ~= "" and member.displayName or member.charName))
 end
 
 function KoS:KickMember(member)
@@ -1699,11 +1693,11 @@ function KoS:KickMember(member)
     end
     local label = member.displayName ~= "" and member.displayName or member.charName
     local confirmKey = "kick:" .. ((label and label ~= "") and label:lower() or member.unitTag)
-    if not self:RequestTwoClickConfirm(confirmKey, string.format("Click |cFF6666Kick|r again within 5s to remove |cFFD700%s|r.", label)) then
+    if not self:RequestTwoClickConfirm(confirmKey, string.format("Click |cFF6666Kick|r again within 5s to remove |cE9B824%s|r.", label)) then
         return
     end
     GroupKick(member.unitTag)
-    ChatMsg(string.format("Removed |cFFD700%s|r from the group.", label))
+    ChatMsg(string.format("Removed |cE9B824%s|r from the group.", label))
 end
 
 function KoS:PortToGroupMember(member)
@@ -1711,7 +1705,7 @@ function KoS:PortToGroupMember(member)
     local targetName = (member.displayName and member.displayName ~= "" and member.displayName) or member.charName
     if targetName and targetName ~= "" then
         JumpToGroupMember(targetName)
-        ChatMsg(string.format("Traveling to |cFFD700%s|r in |c00FFAA%s|r...", targetName, member.zoneName))
+        ChatMsg(string.format("Traveling to |cE9B824%s|r in |c00FFAA%s|r...", targetName, member.zoneName))
         self:CloseWindowAfterTeleport()
     end
 end
@@ -1817,7 +1811,7 @@ function KoS:SetMapMode(mode)
     if SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap") then
         self:ApplyCurrentMapState()
     end
-    ChatMsg("Map mode set to |cD8BC73" .. MAP_MODE_LABELS[mode] .. "|r.")
+    ChatMsg("Map mode set to |cE9B824" .. MAP_MODE_LABELS[mode] .. "|r.")
 end
 
 function KoS:ToggleAutoOpenWithMap(explicitMode)
@@ -1867,21 +1861,12 @@ local PLEDGE_RESET_OFFSET_SEC = 21600
 local SECONDS_PER_DAY = 86400
 
 local function GetDailyPledgeResetDayKey()
-    if type(GetTimeStamp) ~= "function" then
-        return 0
-    end
-    local ts = GetTimeStamp() or 0
+    local ts = GetTimeStamp()
     return math.floor((ts - PLEDGE_RESET_OFFSET_SEC) / SECONDS_PER_DAY)
 end
 
 local function GetSecondsUntilDailyPledgeReset()
-    if type(GetTimeStamp) ~= "function" then
-        return nil
-    end
     local ts = GetTimeStamp()
-    if type(ts) ~= "number" then
-        return nil
-    end
     local elapsed = (ts - PLEDGE_RESET_OFFSET_SEC) % SECONDS_PER_DAY
     local remaining = SECONDS_PER_DAY - elapsed
     if remaining <= 0 then
@@ -1908,19 +1893,11 @@ local function FormatPledgeResetCountdown()
 end
 
 local function GetPledgeCharacterKey()
-    if type(GetCurrentCharacterId) == "function" then
-        local charId = GetCurrentCharacterId()
-        if type(charId) == "string" and charId ~= "" then
-            return charId
-        end
+    local charId = GetCurrentCharacterId()
+    if charId ~= "" then
+        return charId
     end
-    if type(GetUnitName) == "function" then
-        local unitName = GetUnitName("player")
-        if type(unitName) == "string" and unitName ~= "" then
-            return unitName:lower()
-        end
-    end
-    return "default"
+    return GetUnitName("player"):lower()
 end
 
 function KoS:GetCompletedPledgesToday()
@@ -2022,7 +1999,7 @@ local function IsTurnInOrCompletedStep(questIndex, completedFlag, stepText, over
         return true
     end
 
-    local stepCount = GetJournalQuestNumSteps(questIndex) or 0
+    local stepCount = GetJournalQuestNumSteps(questIndex)
     if stepCount <= 0 then
         return HasTurnInObjectiveText(stepText, isPledge)
     end
@@ -2030,16 +2007,14 @@ local function IsTurnInOrCompletedStep(questIndex, completedFlag, stepText, over
     -- Inspect the active (latest revealed) step only so earlier finished steps or narrative prose
     -- mentioning an Undaunted quest giver cannot falsely flag an in-progress quest as turn-in ready.
     local activeStepIndex = stepCount
-    if type(GetJournalQuestStepInfo) == "function" then
-        local _, _, _, sOverrideText = GetJournalQuestStepInfo(questIndex, activeStepIndex)
-        if HasTurnInObjectiveText(sOverrideText, isPledge) then
-            return true
-        end
+    local _, _, _, sOverrideText = GetJournalQuestStepInfo(questIndex, activeStepIndex)
+    if HasTurnInObjectiveText(sOverrideText, isPledge) then
+        return true
     end
 
     local visibleNonFail = 0
     local visibleComplete = 0
-    local condCount = GetJournalQuestNumConditions(questIndex, activeStepIndex) or 0
+    local condCount = GetJournalQuestNumConditions(questIndex, activeStepIndex)
     for c = 1, condCount do
         local condText, curVal, maxVal, isFail, isComplete, _, isVisible = GetJournalQuestConditionInfo(questIndex, activeStepIndex, c)
         if condText and condText ~= "" and isVisible ~= false then
@@ -2070,10 +2045,10 @@ function KoS:GetDailyPledgesSnapshot()
     for q = 1, numQuests do
         local questName, _, activeStepText, _, activeStepOverrideText, completed = GetJournalQuestInfo(q)
         if IsPledgeQuestName(questName) then
-            local stepCount = GetJournalQuestNumSteps(q) or 0
+            local stepCount = GetJournalQuestNumSteps(q)
             local conditions = {}
             for s = 1, stepCount do
-                local condCount = GetJournalQuestNumConditions(q, s) or 0
+                local condCount = GetJournalQuestNumConditions(q, s)
                 for c = 1, condCount do
                     local condText, curVal, maxVal, _, _, _, isVisible = GetJournalQuestConditionInfo(q, s, c)
                     if condText and condText ~= "" and isVisible ~= false then
@@ -2144,14 +2119,14 @@ end
 
 function KoS:PortToUndauntedEnclave()
     local shrineName, zoneName = GetAllianceClosestWayshrine("writs")
-    if shrineName and self.FindFastTravelNodeByName and FastTravelToNode then
+    if shrineName and self.FindFastTravelNodeByName then
         local nodeIndex, actualName = self:FindFastTravelNodeByName(shrineName, true)
         if not nodeIndex then
             self:GetFastTravelNodesCache(true)
             nodeIndex, actualName = self:FindFastTravelNodeByName(shrineName, true)
         end
         if nodeIndex then
-            ChatMsg(string.format("Porting to Undaunted Enclave via |cFFD700%s|r (%s)...", actualName or shrineName, zoneName or "Capital"))
+            ChatMsg(string.format("Porting to Undaunted Enclave via |cE9B824%s|r (%s)...", actualName or shrineName, zoneName or "Capital"))
             FastTravelToNode(nodeIndex)
             self:CloseWindowAfterTeleport()
             return true
@@ -2161,13 +2136,13 @@ function KoS:PortToUndauntedEnclave()
     if zoneName and self.FindOnlineTargetForZone then
         local target = self:FindOnlineTargetForZone(zoneName)
         if target then
-            ChatMsg(string.format("Enclave wayshrine locked—porting to |c00FFAA%s|r via |cFFD700%s|r...", zoneName, target.displayName))
+            ChatMsg(string.format("Enclave wayshrine locked—porting to |c00FFAA%s|r via |cE9B824%s|r...", zoneName, target.displayName))
             self:PortToPlayer(target)
             return true
         end
     end
 
-    ChatMsg("Opening |cFFD700Zone Ports|r so you can travel to an Undaunted Enclave city.")
+    ChatMsg("Opening |cE9B824Zone Ports|r so you can travel to an Undaunted Enclave city.")
     self:SelectTab("zoneports")
     if self.panels.zoneports and self.panels.zoneports.searchBox then
         self.panels.zoneports.searchBox:SetText(zoneName or "Mournhold")
@@ -2289,7 +2264,7 @@ function KoS:ToggleQueueDifficulty()
         self.sv.queueDifficulty = nextDiff
     end
     self:SyncQueueButtons()
-    ChatMsg(string.format("Dungeon queue mode set to |cFFD700%s|r.", nextDiff == "vet" and "Veteran" or "Normal"))
+    ChatMsg(string.format("Dungeon queue mode set to |cE9B824%s|r.", nextDiff == "vet" and "Veteran" or "Normal"))
 end
 
 function KoS:IsRandomDailyRewardAvailable(activityType)
@@ -2903,8 +2878,10 @@ function KoS:PrintQueueDiagnostics()
         end
         bgSummary = table.concat(bgParts, "; ")
     end
+    local _, pdDoneCount, pdTotalCount = self:GetFilteredPublicDungeons()
+    local pdAutoCount = self.publicDungeonAutoCount or 0
     ChatMsg(string.format(
-        "|cFFD700Queue Diag:|r mode=%s, searching=%s, status=%s, role=%s, sets=%d, dungeons=%d, selected=%d, random=%s, sp=%s, bg=[%s]",
+        "|cE9B824Queue Diag:|r mode=%s, searching=%s, status=%s, role=%s, sets=%d, dungeons=%d, selected=%d, random=%s, sp=%s, pd=%d/%d(auto=%d), bg=[%s]",
         modeText,
         tostring(searching),
         tostring(status),
@@ -2914,6 +2891,9 @@ function KoS:PrintQueueDiagnostics()
         #selectedNames,
         rInfo,
         spSummary,
+        pdDoneCount,
+        pdTotalCount,
+        pdAutoCount,
         bgSummary
     ))
 end
@@ -3092,7 +3072,7 @@ function KoS:PopulateBattlegroundDropdownMenu()
             local isLocked = entry.location:IsLocked()
             local isSelected = selected and entry.location:GetId() == selected.location:GetId() and entry.entryType == selected.entryType
             local shortName = FormatShortBattlegroundName(entry.name)
-            local prefix = isSelected and "|cD8BC73> |r" or "   "
+            local prefix = isSelected and "|cE9B824> |r" or "   "
             local suffix = isLocked and " |c6E6A60(Locked)|r" or ""
 
             opt.bgName = isLocked and nil or entry.name
@@ -3222,18 +3202,109 @@ function KoS:QueueSelectedBattleground()
     return false
 end
 
-function KoS:GetPublicDungeonCharKey()
-    local charId = GetCurrentCharacterId()
-    if charId and charId ~= "" then
-        return tostring(charId)
-    end
-    return tostring(GetUnitName("player") or "Character")
+local PUBLIC_DUNGEON_ACH_ALIASES = {
+    bad_mans_hallows = { "bad mans" },
+    lost_city_na_totambu = { "na totambu" },
+    sanguines_demesne = { "sanguines" },
+}
+
+local function NormalizeAchText(text)
+    local s = text:lower()
+    s = s:gsub("'", "")
+    s = s:gsub("[^%w]+", " ")
+    s = s:gsub("^the%s+", "")
+    s = s:gsub("^%s+", ""):gsub("%s+$", "")
+    return s
 end
 
-function KoS:IsPublicDungeonDone(dungeonId)
-    if not self.sv or not self.sv.publicDungeonDone then return false end
-    local charTable = self.sv.publicDungeonDone[self:GetPublicDungeonCharKey()]
-    return charTable and charTable[dungeonId] == true or false
+local function DoesAchievementMatchPublicDungeon(achTextPadded, pd)
+    local pdNorm = NormalizeAchText(pd.name)
+    if pdNorm ~= "" and achTextPadded:find(" " .. pdNorm .. " ", 1, true) then
+        return true
+    end
+    local aliases = PUBLIC_DUNGEON_ACH_ALIASES[pd.id]
+    if aliases then
+        for _, alias in ipairs(aliases) do
+            if achTextPadded:find(" " .. alias .. " ", 1, true) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+function KoS:GetPublicDungeonCharKey()
+    local charId = GetCurrentCharacterId()
+    if charId ~= "" then
+        return charId
+    end
+    return GetUnitName("player")
+end
+
+function KoS:ScanPublicDungeonGroupEvents(force)
+    local charKey = self:GetPublicDungeonCharKey()
+    self.autoPublicDungeonDone = self.autoPublicDungeonDone or {}
+    if not force and not self.publicDungeonScanDirty and self.autoPublicDungeonDone[charKey] then
+        return self.autoPublicDungeonDone[charKey]
+    end
+
+    local found = {}
+    local matchedCount = 0
+
+    local function CheckAchievement(achId)
+        if achId == 0 then return end
+        if GetAchievementPersistenceLevel(achId) ~= ACHIEVEMENT_PERSISTENCE_CHARACTER then
+            return
+        end
+        local achName, achDesc, _, _, completed = GetAchievementInfo(achId)
+        if not completed then return end
+        local lowerName = achName:lower()
+        if not (lowerName:find("group event", 1, true) or lowerName:find("group challenge", 1, true)) then
+            return
+        end
+        local achTextPadded = " " .. NormalizeAchText(achName .. " " .. achDesc) .. " "
+        for _, pd in ipairs(PUBLIC_DUNGEONS) do
+            if not found[pd.id] and DoesAchievementMatchPublicDungeon(achTextPadded, pd) then
+                found[pd.id] = true
+                matchedCount = matchedCount + 1
+                break
+            end
+        end
+    end
+
+    local numCategories = GetNumAchievementCategories()
+    for catIdx = 1, numCategories do
+        local _, numSubCats, numTopAchs = GetAchievementCategoryInfo(catIdx)
+        for achIdx = 1, numTopAchs do
+            CheckAchievement(GetAchievementId(catIdx, nil, achIdx))
+        end
+        for subIdx = 1, numSubCats do
+            local _, numSubAchs = GetAchievementSubCategoryInfo(catIdx, subIdx)
+            for achIdx = 1, numSubAchs do
+                CheckAchievement(GetAchievementId(catIdx, subIdx, achIdx))
+            end
+        end
+    end
+
+    self.autoPublicDungeonDone[charKey] = found
+    self.publicDungeonAutoCount = matchedCount
+    self.publicDungeonScanDirty = false
+    return found
+end
+
+function KoS:IsPublicDungeonDone(dungeonId, autoMap)
+    local charKey = self:GetPublicDungeonCharKey()
+    local resolvedAuto = autoMap or (self.autoPublicDungeonDone and self.autoPublicDungeonDone[charKey])
+    if resolvedAuto and resolvedAuto[dungeonId] == true then
+        return true, "auto"
+    end
+    if self.sv and self.sv.publicDungeonDone then
+        local charTable = self.sv.publicDungeonDone[charKey]
+        if charTable and charTable[dungeonId] == true then
+            return true, "skillpoint"
+        end
+    end
+    return false, nil
 end
 
 function KoS:SetPublicDungeonDone(dungeonId, isDone, silent)
@@ -3251,23 +3322,30 @@ function KoS:SetPublicDungeonDone(dungeonId, isDone, silent)
     end
 end
 
-function KoS:TogglePublicDungeonDone(dungeonId)
-    local nextState = not self:IsPublicDungeonDone(dungeonId)
-    self:SetPublicDungeonDone(dungeonId, nextState, false)
-end
-
-function KoS:GetFilteredPublicDungeons()
+function KoS:GetFilteredPublicDungeons(forceScan)
+    local autoMap = self:ScanPublicDungeonGroupEvents(forceScan)
     local filter = (self.sv and self.sv.publicDungeonFilter) or "all"
-    local filtered = {}
+    local remaining = {}
+    local completed = {}
     local doneCount = 0
     for _, pd in ipairs(PUBLIC_DUNGEONS) do
-        local isDone = self:IsPublicDungeonDone(pd.id)
+        local isDone, source = self:IsPublicDungeonDone(pd.id, autoMap)
         if isDone then
             doneCount = doneCount + 1
+            if filter == "all" then
+                table.insert(completed, { data = pd, done = true, source = source })
+            end
+        else
+            table.insert(remaining, { data = pd, done = false, source = nil })
         end
-        if filter == "all" or not isDone then
-            table.insert(filtered, { data = pd, done = isDone })
-        end
+    end
+    -- Always list remaining dungeons first, with completed entries dimmed at the bottom
+    local filtered = {}
+    for _, entry in ipairs(remaining) do
+        table.insert(filtered, entry)
+    end
+    for _, entry in ipairs(completed) do
+        table.insert(filtered, entry)
     end
     return filtered, doneCount, #PUBLIC_DUNGEONS
 end
@@ -3295,7 +3373,7 @@ function KoS:PortToPublicDungeon(pd)
         end
     end
     if nodeIndex then
-        ChatMsg(string.format("Porting to |cFFD700%s|r for |c00FFAA%s|r (%s)...", shrineName or "Wayshrine", pd.name, pd.zone))
+        ChatMsg(string.format("Porting to |cE9B824%s|r for |c00FFAA%s|r (%s)...", shrineName or "Wayshrine", pd.name, pd.zone))
         FastTravelToNode(nodeIndex)
         self:CloseWindowAfterTeleport()
         return true
@@ -3308,7 +3386,7 @@ function KoS:PortToPublicDungeon(pd)
         searchZone = pd.fallbackZone
     end
     if target then
-        ChatMsg(string.format("No unlocked wayshrine in |cFFD700%s|r — porting via |c00FFAA%s|r (%s) for |cFFD700%s|r...", searchZone, target.displayName, target.source, pd.name))
+        ChatMsg(string.format("No unlocked wayshrine in |cE9B824%s|r — porting via |c00FFAA%s|r (%s) for |cE9B824%s|r...", searchZone, target.displayName, target.source, pd.name))
         self:PortToPlayer(target)
         return true
     end
@@ -3397,8 +3475,8 @@ function KoS:ApplyPledgesLayout()
     end
     if panel.activeHeader then
         panel.activeHeader:SetText(isPublic
-            and "|cD8BC73PUBLIC DUNGEON SKILL POINTS|r"
-            or "|cD8BC73ACTIVE PLEDGE QUESTS|r")
+            and "|cE9B824PUBLIC DUNGEON SKILL POINTS|r"
+            or "|cE9B824ACTIVE PLEDGE QUESTS|r")
     end
     if panel.subPledgesBtn then
         StyleActionButton(panel.subPledgesBtn, not isPublic, isPublic)
@@ -3417,6 +3495,10 @@ end
 function KoS:SetPledgesSubView(subView)
     self:CloseBattlegroundDropdown()
     self.pledgesSubView = (subView == "publicsp") and "publicsp" or "pledges"
+    if self.sv then
+        self.sv.pledgesSubViewByChar = self.sv.pledgesSubViewByChar or {}
+        self.sv.pledgesSubViewByChar[self:GetPublicDungeonCharKey()] = self.pledgesSubView
+    end
     self:ApplyPledgesLayout()
 
     if self.pledgesSubView == "publicsp" then
@@ -3482,7 +3564,7 @@ function KoS:RefreshDailyGiverTracker(snap)
             end
 
             local tipLines = {
-                string.format("|cD8BC73%s|r — %s", info.giver, info.focus),
+                string.format("|cE9B824%s|r — %s", info.giver, info.focus),
                 info.location,
                 "",
                 tipStatus,
@@ -3498,22 +3580,148 @@ function KoS:RefreshDailyGiverTracker(snap)
     self:RefreshPledgeResetLabel(allClaimed)
 end
 
-function KoS:RefreshPublicDungeons()
+function KoS:PortToNextRemainingPublicDungeon()
+    local filtered = self:GetFilteredPublicDungeons()
+    local remaining = {}
+    for _, entry in ipairs(filtered) do
+        if not entry.done then
+            table.insert(remaining, entry.data)
+        end
+    end
+    if #remaining == 0 then
+        ChatMsg("All public dungeon Skill Points are already complete on this character!")
+        return false
+    end
+
+    self:GetFastTravelNodesCache(true)
+    for _, pd in ipairs(remaining) do
+        local nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(pd.zone)
+        if not nodeIndex and pd.fallbackZone then
+            nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(pd.fallbackZone)
+        end
+        if nodeIndex then
+            ChatMsg(string.format("Porting to |cE9B824%s|r for next remaining: |c00FFAA%s|r (%s)...", shrineName, pd.name, pd.zone))
+            FastTravelToNode(nodeIndex)
+            self:CloseWindowAfterTeleport()
+            return true
+        end
+    end
+
+    for _, pd in ipairs(remaining) do
+        local target = self:FindOnlineTargetForZone(pd.zone)
+        local searchZone = pd.zone
+        if not target and pd.fallbackZone then
+            target = self:FindOnlineTargetForZone(pd.fallbackZone)
+            searchZone = pd.fallbackZone
+        end
+        if target then
+            ChatMsg(string.format("No unlocked wayshrine for remaining dungeons — porting via |c00FFAA%s|r (%s) for |cE9B824%s|r...", target.displayName, searchZone, pd.name))
+            self:PortToPlayer(target)
+            return true
+        end
+    end
+
+    ChatMsg("|cFFAA66No unlocked wayshrine or online guildmate found for remaining public dungeons.|r")
+    return false
+end
+
+function KoS:BuildPublicDungeonAltSummaryTooltip(currentCharKey, doneCount, totalCount)
+    local rows = {}
+    local summaryMap = (self.sv and self.sv.publicDungeonSummaryByChar) or {}
+    for charKey, rec in pairs(summaryMap) do
+        if type(rec) == "table" and type(rec.done) == "number" and type(rec.total) == "number" then
+            table.insert(rows, {
+                charKey = charKey,
+                name = (type(rec.name) == "string" and rec.name ~= "") and rec.name or "Character",
+                done = rec.done,
+                total = rec.total,
+                left = math.max(0, rec.total - rec.done),
+                isCurrent = (charKey == currentCharKey),
+            })
+        end
+    end
+    table.sort(rows, function(a, b)
+        if a.isCurrent ~= b.isCurrent then return a.isCurrent end
+        if a.left ~= b.left then return a.left > b.left end
+        return a.name:lower() < b.name:lower()
+    end)
+
+    local lines = {
+        "|cE9B824Public Dungeon SP — Characters|r",
+        string.format("This character: |c5BB988%d / %d|r done  ·  |cE9B824%d|r left", doneCount, totalCount, math.max(0, totalCount - doneCount)),
+    }
+    if #rows > 1 then
+        table.insert(lines, "")
+        for _, r in ipairs(rows) do
+            if not r.isCurrent then
+                local statusColor = (r.left == 0) and "|c5BB988" or "|cEAE4D8"
+                table.insert(lines, string.format("%s%s|r  —  %d/%d  (%d left)", statusColor, r.name, r.done, r.total, r.left))
+            end
+        end
+    else
+        table.insert(lines, "")
+        table.insert(lines, "|cA39B8BLog in on alts and open Public SP to track them here.|r")
+    end
+    return table.concat(lines, "\n")
+end
+
+function KoS:RefreshPublicDungeons(forceScan)
     local panel = self.panels.pledges
     if not panel or not panel.publicFrame then return end
 
-    local filtered, doneCount, totalCount = self:GetFilteredPublicDungeons()
+    local filtered, doneCount, totalCount = self:GetFilteredPublicDungeons(forceScan)
+    local remainingCount = math.max(0, totalCount - doneCount)
+    local charKey = self:GetPublicDungeonCharKey()
+
+    if self.sv then
+        self.sv.publicDungeonSummaryByChar = self.sv.publicDungeonSummaryByChar or {}
+        self.sv.publicDungeonSummaryByChar[charKey] = {
+            name = GetUnitName("player"),
+            done = doneCount,
+            total = totalCount,
+        }
+    end
+
+    local nextRemaining = nil
+    for _, entry in ipairs(filtered) do
+        if not entry.done then
+            nextRemaining = entry.data
+            break
+        end
+    end
+
     local perPage = 9
     local totalPages = math.max(1, math.ceil(#filtered / perPage))
     if self.publicDungeonPage > totalPages then self.publicDungeonPage = totalPages end
     if self.publicDungeonPage < 1 then self.publicDungeonPage = 1 end
 
     if panel.pdProgressLabel then
-        panel.pdProgressLabel:SetText(string.format("This character: |c5BB988%d / %d|r SP done", doneCount, totalCount))
+        panel.pdProgressLabel:SetText(string.format("|c5BB988%d/%d|r done  ·  |cE9B824%d|r left", doneCount, totalCount, remainingCount))
+        panel.pdProgressLabel.altTooltip = self:BuildPublicDungeonAltSummaryTooltip(charKey, doneCount, totalCount)
+    end
+    if panel.pdPortNextBtn then
+        SetActionEnabled(panel.pdPortNextBtn, nextRemaining ~= nil)
+        panel.pdPortNextBtn.nextTooltip = nextRemaining
+            and string.format("|cE9B824Port Next Remaining|r\n%s · %s\n\nPorts to the closest unlocked wayshrine (or online guildmate/friend).", nextRemaining.name, nextRemaining.zone)
+            or "|c5BB988All 36 public dungeon Skill Points complete on this character.|r"
+    end
+    if panel.pdProgressFill then
+        if doneCount <= 0 or totalCount <= 0 then
+            panel.pdProgressFill:SetHidden(true)
+        else
+            local ratio = math.min(1, doneCount / totalCount)
+            panel.pdProgressFill:SetWidth(math.max(4, math.floor((534 * ratio) + 0.5)))
+            if doneCount >= totalCount then
+                panel.pdProgressFill:SetColor(0.357, 0.725, 0.533, 0.95)
+            else
+                panel.pdProgressFill:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95)
+            end
+            panel.pdProgressFill:SetHidden(false)
+        end
     end
     if panel.pdFilterBtn then
         local filter = (self.sv and self.sv.publicDungeonFilter) or "all"
-        panel.pdFilterBtn:SetText(filter == "all" and "Show: All" or "Show: Undone")
+        panel.pdFilterBtn:SetText(filter == "all" and "Show: All" or "Show: Left")
     end
     if panel.pdPageLabel then
         panel.pdPageLabel:SetText(string.format("%d/%d", self.publicDungeonPage, totalPages))
@@ -3534,15 +3742,26 @@ function KoS:RefreshPublicDungeons()
                 local pd = entry.data
                 row.dungeonData = pd
                 if entry.done then
-                    row.checkBtn:SetText("|c5BB988[x]|r")
+                    row.checkIcon:SetHidden(false)
+                    row.todoMarker:SetHidden(true)
                     row.nameLabel:SetText(string.format("|c8C8C94%s|r  |c6F6F76· %s|r", pd.name, pd.zone))
+                    StyleActionButton(row.portBtn, false, true)
+                    if entry.source == "auto" then
+                        row.statusTooltip = string.format("|c5BB988%s|r\nZone: %s\n\nAuto-tracked from this character's Group Event achievement.", pd.name, pd.zone)
+                    else
+                        row.statusTooltip = string.format("|c5BB988%s|r\nZone: %s\n\nAuto-tracked from a Skill Point earned inside this dungeon.", pd.name, pd.zone)
+                    end
                 else
-                    row.checkBtn:SetText("|c888888[ ]|r")
-                    row.nameLabel:SetText(string.format("|cD8BC73%s|r  |c9A9AA4· %s|r", pd.name, pd.zone))
+                    row.checkIcon:SetHidden(true)
+                    row.todoMarker:SetHidden(false)
+                    row.nameLabel:SetText(string.format("|cE9B824%s|r  |c9A9AA4· %s|r", pd.name, pd.zone))
+                    StyleActionButton(row.portBtn, false, false)
+                    row.statusTooltip = string.format("|cE9B824%s|r\nZone: %s\n\nSkill Point remaining on this character.\nUpdates automatically when you complete the Group Event.", pd.name, pd.zone)
                 end
                 row:SetHidden(false)
             else
                 row.dungeonData = nil
+                row.statusTooltip = nil
                 row:SetHidden(true)
             end
         end
@@ -3582,7 +3801,7 @@ function KoS:SyncQueueButtons(snap)
 
     if panel.diffToggleBtn then
         if isVet then
-            panel.diffToggleBtn:SetText("|cD8BC73Veteran|r")
+            panel.diffToggleBtn:SetText("|cE9B824Veteran|r")
         else
             panel.diffToggleBtn:SetText("|cEAE4D8Normal|r")
         end
@@ -3611,7 +3830,7 @@ function KoS:SyncQueueButtons(snap)
     if panel.randomDailyBtn then
         local modeShort = isVet and "V" or "N"
         if rewardAvailable then
-            panel.randomDailyBtn:SetText(string.format("|cD8BC73Random (%s)|r", modeShort))
+            panel.randomDailyBtn:SetText(string.format("|cE9B824Random (%s)|r", modeShort))
         else
             panel.randomDailyBtn:SetText(string.format("|cA39B8BRandom (%s)|r", modeShort))
         end
@@ -3625,7 +3844,7 @@ function KoS:SyncQueueButtons(snap)
         local bgReward = bgEntry and IsActivityEligibleForDailyReward(bgEntry.activityType) or false
         if panel.queueBgBtn then
             if bgReward then
-                panel.queueBgBtn:SetText("|cD8BC73Queue BG|r")
+                panel.queueBgBtn:SetText("|cE9B824Queue BG|r")
             else
                 panel.queueBgBtn:SetText("|cA39B8BQueue BG|r")
             end
@@ -3635,7 +3854,7 @@ function KoS:SyncQueueButtons(snap)
                 local shortName = FormatShortBattlegroundName(bgEntry.name)
                 local lockTag = bgEntry.location:IsLocked() and "  |cA39B8B(Locked)|r" or ""
                 local dailyTag = bgReward and "|c5BB988Daily: Unclaimed|r" or "|cA39B8BDaily: Claimed|r"
-                panel.pvpSummaryLabel:SetText("Selected: |cD8BC73" .. shortName .. "|r" .. lockTag .. "  •  " .. dailyTag)
+                panel.pvpSummaryLabel:SetText("Selected: |cE9B824" .. shortName .. "|r" .. lockTag .. "  •  " .. dailyTag)
             else
                 panel.pvpSummaryLabel:SetText("|cA39B8BLoading battlegrounds...|r")
             end
@@ -3707,12 +3926,12 @@ function KoS:RefreshQueueStatus()
         end
     end
 
-    local suffix = label and (" — |cD8BC73" .. label .. "|r") or ""
-    local statusText = "Queue: |cD8BC73Searching...|r" .. suffix
+    local suffix = label and (" — |cE9B824" .. label .. "|r") or ""
+    local statusText = "Queue: |cE9B824Searching...|r" .. suffix
     if status == ACTIVITY_FINDER_STATUS_READY_CHECK then
         statusText = "Queue: |c5BB988Ready Check!|r" .. suffix
     elseif status == ACTIVITY_FINDER_STATUS_FORMING_GROUP then
-        statusText = "Queue: |cD8BC73Forming Group...|r" .. suffix
+        statusText = "Queue: |cE9B824Forming Group...|r" .. suffix
     end
 
     panel.queueStatusLabel:SetText(statusText)
@@ -3726,31 +3945,28 @@ function KoS:OpenActivityFinderPledges()
         kind = fbKind
     end
 
-    if kind == "bg" and GROUP_MENU_KEYBOARD and BATTLEGROUND_FINDER_KEYBOARD then
-        SCENE_MANAGER:Show("groupMenuKeyboard")
+    SCENE_MANAGER:Show("groupMenuKeyboard")
+    if kind == "bg" then
         GROUP_MENU_KEYBOARD:ShowCategory(BATTLEGROUND_FINDER_KEYBOARD:GetFragment())
-        ChatMsg("Opening |cFFD700Battlegrounds Finder|r.")
+        ChatMsg("Opening |cE9B824Battlegrounds Finder|r.")
         return
     end
 
-    SCENE_MANAGER:Show("groupMenuKeyboard")
-    if GROUP_MENU_KEYBOARD and DUNGEON_FINDER_KEYBOARD then
-        GROUP_MENU_KEYBOARD:ShowCategory(DUNGEON_FINDER_KEYBOARD:GetFragment())
-        if kind == "specific" then
-            local combo = DUNGEON_FINDER_KEYBOARD.filterComboBox
-            if combo and combo.SetSelectedItemByEval then
-                combo:SetSelectedItemByEval(function(item)
-                    local itemName = item and item.name
-                    return type(itemName) == "string" and itemName:lower():find("specific", 1, true) ~= nil
-                end)
-            end
+    GROUP_MENU_KEYBOARD:ShowCategory(DUNGEON_FINDER_KEYBOARD:GetFragment())
+    if kind == "specific" then
+        local combo = DUNGEON_FINDER_KEYBOARD.filterComboBox
+        if combo and combo.SetSelectedItemByEval then
+            combo:SetSelectedItemByEval(function(item)
+                local itemName = item and item.name
+                return type(itemName) == "string" and itemName:lower():find("specific", 1, true) ~= nil
+            end)
         end
     end
 
     if kind == "specific" then
-        ChatMsg("Opening |cFFD700Dungeon Finder (Specific)|r.")
+        ChatMsg("Opening |cE9B824Dungeon Finder (Specific)|r.")
     else
-        ChatMsg("Opening |cFFD700Activity Finder|r.")
+        ChatMsg("Opening |cE9B824Activity Finder|r.")
     end
 end
 
@@ -3776,7 +3992,7 @@ function KoS:RenderZonePortRows(targets)
                 row.targetData = data
                 row.favBtn.targetData = data
                 local tags = ""
-                if data.isFavorite then tags = tags .. "|cFFE066*|r" end
+                if data.isFavorite then tags = tags .. "|cE9B824*|r" end
                 if data.isInstance then tags = tags .. "|cFF8E6E[Inst]|r " end
                 if data.matchedHint then
                     local hintColor = (data.matchedHint.kind == "Quest") and "|cA6C8FF" or "|cFFB86B"
@@ -3784,7 +4000,7 @@ function KoS:RenderZonePortRows(targets)
                 end
                 local zoneText = tags .. data.zoneName
                 local nameText = string.format("%s |c888888(%s)|r", data.displayName, data.source)
-                local favText = data.isFavorite and "|cFFE066Unpin|r" or "Pin"
+                local favText = data.isFavorite and "|cE9B824Unpin|r" or "Pin"
                 if row.lastZoneText ~= zoneText then
                     row.zoneLabel:SetText(zoneText)
                     row.lastZoneText = zoneText
@@ -3849,7 +4065,7 @@ function KoS:RefreshZonePorts(forceRefresh)
 
     local curDisplay = self:GetCurrentZoneInfo()
     if panel.currentZoneLabel then
-        panel.currentZoneLabel:SetText(string.format("Current Zone: |cD8BC73%s|r", curDisplay))
+        panel.currentZoneLabel:SetText(string.format("Current Zone: |cE9B824%s|r", curDisplay))
     end
 
     local filterText = ""
@@ -3893,9 +4109,9 @@ function KoS:RefreshGroupTools()
         if not snap.isGrouped then
             panel.statusLabel:SetText("|cA39B8BNot in a group|r")
         else
-            local leaderText = snap.playerIsLeader and "|cD8BC73You are Leader|r" or "|cA39B8BIn Group|r"
+            local leaderText = snap.playerIsLeader and "|cE9B824You are Leader|r" or "|cA39B8BIn Group|r"
             panel.statusLabel:SetText(string.format(
-                "%s  |  |cD8BC73%d|r members  |  |cA6C8FFT:%d|r |c5BB988H:%d|r |cFF8E6ED:%d|r",
+                "%s  |  |cE9B824%d|r members  |  |cA6C8FFT:%d|r |c5BB988H:%d|r |cFF8E6ED:%d|r",
                 leaderText, snap.groupSize, snap.tankCount, snap.healCount, snap.dpsCount
             ))
         end
@@ -3942,7 +4158,7 @@ function KoS:RefreshGroupTools()
             if m then
                 row.memberData = m
                 local labelName = m.displayName ~= "" and string.format("%s (%s)", m.charName, m.displayName) or m.charName
-                local crown = m.isLeader and "|cD8BC73[Lead]|r " or ""
+                local crown = m.isLeader and "|cE9B824[Lead]|r " or ""
                 local statusColor = m.online and "|cEFEFEF" or "|c777777"
                 row.nameLabel:SetText(string.format("%s%s%s%s|r", crown, m.roleBadge .. " ", statusColor, labelName))
                 row.zoneLabel:SetText(m.online and m.zoneName or "Offline")
@@ -3985,7 +4201,7 @@ function KoS:RefreshPledges()
     local displayRows = {}
     for _, p in ipairs(snap.pledges) do
         local isReady = (p.isTurnInReady == true)
-        local statusTag = isReady and "|c5BB988[Turn In Ready]|r " or "|cD8BC73[Active]|r "
+        local statusTag = isReady and "|c5BB988[Turn In Ready]|r " or "|cE9B824[Active]|r "
         local tipSuffix = isReady and "\n\nReady to turn in at the Undaunted Enclave (excluded from Queue Pledges)." or ""
         table.insert(displayRows, {
             title = statusTag .. p.name,
@@ -4142,7 +4358,7 @@ function KoS:CreateChatButton()
         bg:SetCenterColor(0.22, 0.06, 0.06, 0.95)
         bg:SetEdgeColor(1.0, 0.84, 0.15, 1.0)
         InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -4)
-        SetTooltipText(InformationTooltip, "|cC94E42KoS|r |cD8BC73Gaming Hub|r\nClick to open Guild Hub\nRight-click to toggle drag lock")
+        SetTooltipText(InformationTooltip, "|cA80303KoS|r |cE9B824Gaming Hub|r\nClick to open Guild Hub\nRight-click to toggle drag lock")
     end)
 
     btn:SetHandler("OnMouseExit", function()
@@ -4190,7 +4406,7 @@ function KoS:BuildGuildHallsPanel(win, contentAnchor)
     local houseHeader = wm:CreateControl("KoSGamingHubHouseHeader", houseCard, CT_LABEL)
     houseHeader:SetFont("ZoFontWinH4")
     houseHeader:SetAnchor(TOPLEFT, houseCard, TOPLEFT, 12, 10)
-    houseHeader:SetText("|cD8BC73GUILD HALLS & UTILITY HOUSES|r")
+    houseHeader:SetText("|cE9B824GUILD HALLS & UTILITY HOUSES|r")
 
     for idx, house in ipairs(GUILD_HOUSES) do
         local rowY = 38 + (idx - 1) * 50
@@ -4238,7 +4454,7 @@ function KoS:BuildGuildHallsPanel(win, contentAnchor)
         cueLabel:SetColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 0.85)
         cueLabel:SetText("Port  >")
 
-        local tooltipText = string.format("|cD8BC73%s|r\n%s  •  %s\n\n|cA39B8BClick to port to this house.|r",
+        local tooltipText = string.format("|cE9B824%s|r\n%s  •  %s\n\n|cA39B8BClick to port to this house.|r",
             house.name or "", house.owner or "", house.desc or "")
 
         local function SetHouseRowHover(isHover)
@@ -4279,7 +4495,7 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
     local zoneHeader = wm:CreateControl("KoSGamingHubZoneHeader", zoneCard, CT_LABEL)
     zoneHeader:SetFont("ZoFontWinH4")
     zoneHeader:SetAnchor(TOPLEFT, zoneCard, TOPLEFT, 12, 8)
-    zoneHeader:SetText("|cD8BC73ONLINE ZONE TELEPORTER|r")
+    zoneHeader:SetText("|cE9B824ONLINE ZONE TELEPORTER|r")
 
     local currentZoneLabel = wm:CreateControl("KoSCurrentZoneLabel", zoneCard, CT_LABEL)
     currentZoneLabel:SetFont("ZoFontGameSmall")
@@ -4317,7 +4533,7 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
         local last = self.sv and self.sv.lastPortTarget
         if last and last.zoneName then
             InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
-            SetTooltipText(InformationTooltip, string.format("|cD8BC73Re-Port|r\nReturn to |cEAE4D8%s|r.", tostring(last.zoneName)))
+            SetTooltipText(InformationTooltip, string.format("|cE9B824Re-Port|r\nReturn to |cEAE4D8%s|r.", tostring(last.zoneName)))
         end
     end)
     lastPortBtn:SetHandler("OnMouseExit", function()
@@ -4507,7 +4723,7 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
     local header = wm:CreateControl("KoSGroupHeader", cmdCard, CT_LABEL)
     header:SetFont("ZoFontWinH4")
     header:SetAnchor(TOPLEFT, cmdCard, TOPLEFT, 12, 8)
-    header:SetText("|cD8BC73GROUP COMMANDS & ROLE SELECTION|r")
+    header:SetText("|cE9B824GROUP COMMANDS & ROLE SELECTION|r")
 
     local statusLabel = wm:CreateControl("KoSGroupStatusLabel", cmdCard, CT_LABEL)
     statusLabel:SetFont("ZoFontGame")
@@ -4585,7 +4801,7 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
     local rosterHeader = wm:CreateControl("KoSRosterHeader", rosterCard, CT_LABEL)
     rosterHeader:SetFont("ZoFontWinH4")
     rosterHeader:SetAnchor(TOPLEFT, rosterCard, TOPLEFT, 12, 8)
-    rosterHeader:SetText("|cD8BC73GROUP ROSTER (CLICK A MEMBER TO PORT)|r")
+    rosterHeader:SetText("|cE9B824GROUP ROSTER (CLICK A MEMBER TO PORT)|r")
 
     local grpNextBtn = wm:CreateControlFromVirtual("KoSGroupNextBtn", rosterCard, "ZO_DefaultButton")
     grpNextBtn:SetDimensions(50, 20)
@@ -4724,7 +4940,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     header:SetDimensions(360, 22)
     header:SetAnchor(TOPLEFT, trackerCard, TOPLEFT, 12, 8)
     header:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    header:SetText("|cD8BC73DAILY UNDAUNTED PLEDGES & QUEUE|r")
+    header:SetText("|cE9B824DAILY UNDAUNTED PLEDGES & QUEUE|r")
 
     local resetLabel = wm:CreateControl("KoSPledgeResetLabel", trackerCard, CT_LABEL)
     resetLabel:SetFont("ZoFontGameSmall")
@@ -4833,7 +5049,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     randomDailyBtn:SetDrawLevel(5)
     randomDailyBtn:SetMouseEnabled(true)
     randomDailyBtn:SetHitInsets(0, 0, 0, 0)
-    randomDailyBtn:SetText("|cD8BC73Random (N)|r")
+    randomDailyBtn:SetText("|cE9B824Random (N)|r")
     StyleActionButton(randomDailyBtn, false)
     randomDailyBtn:SetHandler("OnClicked", function() self:QueueRandomDailyDungeon() end)
 
@@ -4867,7 +5083,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     StyleActionButton(refreshPledgeBtn, false, true)
     refreshPledgeBtn:SetHandler("OnClicked", function()
         if self.pledgesSubView == "publicsp" then
-            self:RefreshPublicDungeons()
+            self:RefreshPublicDungeons(true)
         else
             self:RefreshPledges()
         end
@@ -4898,12 +5114,12 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     queueStatusLabel:SetAnchor(LEFT, queueStatusBar, LEFT, 2, 0)
     queueStatusLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     queueStatusLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    queueStatusLabel:SetText("Queue: |cD8BC73Searching...|r")
+    queueStatusLabel:SetText("Queue: |cE9B824Searching...|r")
 
     local cancelQueueBtn = wm:CreateControlFromVirtual("KoSCancelQueueBtn", queueStatusBar, "ZO_DefaultButton")
     cancelQueueBtn:SetDimensions(80, 22)
     cancelQueueBtn:SetAnchor(RIGHT, queueStatusBar, RIGHT, 0, 0)
-    cancelQueueBtn:SetText("|cC94E42Cancel|r")
+    cancelQueueBtn:SetText("|cA80303Cancel|r")
     cancelQueueBtn:SetHandler("OnClicked", function() self:CancelDungeonQueue() end)
 
     -- Header row with clean segmented toggle: Pledges | Public SP
@@ -4912,7 +5128,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     activeHeader:SetDimensions(348, 22)
     activeHeader:SetAnchor(TOPLEFT, queueStatusBar, BOTTOMLEFT, 0, 4)
     activeHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    activeHeader:SetText("|cD8BC73ACTIVE PLEDGE QUESTS|r")
+    activeHeader:SetText("|cE9B824ACTIVE PLEDGE QUESTS|r")
 
     local subPledgesBtn = wm:CreateControlFromVirtual("KoSSubPledgesBtn", trackerCard, "ZO_DefaultButton")
     subPledgesBtn:SetDimensions(82, 22)
@@ -4995,15 +5211,49 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
 
     local pdProgressLabel = wm:CreateControl("KoSPdProgressLabel", publicFrame, CT_LABEL)
     pdProgressLabel:SetFont("ZoFontGameSmall")
-    pdProgressLabel:SetDimensions(224, 22)
+    pdProgressLabel:SetDimensions(188, 22)
     pdProgressLabel:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 2, 0)
     pdProgressLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     pdProgressLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    pdProgressLabel:SetText("This character: 0 / 36 SP done")
+    pdProgressLabel:SetMouseEnabled(true)
+    pdProgressLabel:SetText("0/36 done  ·  36 left")
+    pdProgressLabel:SetHandler("OnMouseEnter", function(ctrl)
+        if ctrl.altTooltip then
+            InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+            SetTooltipText(InformationTooltip, ctrl.altTooltip)
+        end
+    end)
+    pdProgressLabel:SetHandler("OnMouseExit", function()
+        ClearTooltip(InformationTooltip)
+    end)
+
+    local pdPortNextBtn = wm:CreateControlFromVirtual("KoSPdPortNextBtn", publicFrame, "ZO_DefaultButton")
+    pdPortNextBtn:SetDimensions(76, 22)
+    pdPortNextBtn:SetAnchor(LEFT, pdProgressLabel, RIGHT, 4, 0)
+    pdPortNextBtn:SetDrawLayer(DL_CONTROLS)
+    pdPortNextBtn:SetDrawLevel(5)
+    pdPortNextBtn:SetMouseEnabled(true)
+    pdPortNextBtn:SetHitInsets(0, 0, 0, 0)
+    pdPortNextBtn:SetText("Port Next")
+    StyleActionButton(pdPortNextBtn, true)
+    pdPortNextBtn:SetHandler("OnClicked", function(btnCtrl)
+        if self:PortToNextRemainingPublicDungeon() then
+            self:ShowClickFeedback(btnCtrl, "Porting...")
+        end
+    end)
+    pdPortNextBtn:SetHandler("OnMouseEnter", function(ctrl)
+        if ctrl.nextTooltip then
+            InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+            SetTooltipText(InformationTooltip, ctrl.nextTooltip)
+        end
+    end)
+    pdPortNextBtn:SetHandler("OnMouseExit", function()
+        ClearTooltip(InformationTooltip)
+    end)
 
     local pdFilterBtn = wm:CreateControlFromVirtual("KoSPdFilterBtn", publicFrame, "ZO_DefaultButton")
-    pdFilterBtn:SetDimensions(112, 22)
-    pdFilterBtn:SetAnchor(LEFT, pdProgressLabel, RIGHT, 6, 0)
+    pdFilterBtn:SetDimensions(102, 22)
+    pdFilterBtn:SetAnchor(LEFT, pdPortNextBtn, RIGHT, 4, 0)
     pdFilterBtn:SetDrawLayer(DL_CONTROLS)
     pdFilterBtn:SetDrawLevel(5)
     pdFilterBtn:SetMouseEnabled(true)
@@ -5013,8 +5263,8 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     pdFilterBtn:SetHandler("OnClicked", function() self:TogglePublicDungeonFilter() end)
 
     local pdPrevBtn = wm:CreateControlFromVirtual("KoSPdPrevBtn", publicFrame, "ZO_DefaultButton")
-    pdPrevBtn:SetDimensions(64, 22)
-    pdPrevBtn:SetAnchor(LEFT, pdFilterBtn, RIGHT, 6, 0)
+    pdPrevBtn:SetDimensions(56, 22)
+    pdPrevBtn:SetAnchor(LEFT, pdFilterBtn, RIGHT, 4, 0)
     pdPrevBtn:SetDrawLayer(DL_CONTROLS)
     pdPrevBtn:SetDrawLevel(5)
     pdPrevBtn:SetMouseEnabled(true)
@@ -5030,14 +5280,14 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
 
     local pdPageLabel = wm:CreateControl("KoSPdPageLabel", publicFrame, CT_LABEL)
     pdPageLabel:SetFont("ZoFontGameSmall")
-    pdPageLabel:SetDimensions(44, 22)
+    pdPageLabel:SetDimensions(34, 22)
     pdPageLabel:SetAnchor(LEFT, pdPrevBtn, RIGHT, 4, 0)
     pdPageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     pdPageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     pdPageLabel:SetText("1/4")
 
     local pdNextBtn = wm:CreateControlFromVirtual("KoSPdNextBtn", publicFrame, "ZO_DefaultButton")
-    pdNextBtn:SetDimensions(64, 22)
+    pdNextBtn:SetDimensions(56, 22)
     pdNextBtn:SetAnchor(LEFT, pdPageLabel, RIGHT, 4, 0)
     pdNextBtn:SetDrawLayer(DL_CONTROLS)
     pdNextBtn:SetDrawLevel(5)
@@ -5050,35 +5300,62 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         self:RefreshPublicDungeons()
     end)
 
+    local pdProgressTrack = wm:CreateControl("KoSPdProgressTrack", publicFrame, CT_BACKDROP)
+    pdProgressTrack:SetDimensions(536, 5)
+    pdProgressTrack:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 2, 24)
+    pdProgressTrack:SetCenterColor(0.08, 0.08, 0.09, 0.95)
+    pdProgressTrack:SetEdgeColor(0.435, 0.388, 0.278, 0.45)
+    pdProgressTrack:SetEdgeTexture("", 1, 1, 1, 0)
+
+    local pdProgressFill = wm:CreateControl("KoSPdProgressFill", pdProgressTrack, CT_TEXTURE)
+    pdProgressFill:SetDimensions(4, 3)
+    pdProgressFill:SetAnchor(LEFT, pdProgressTrack, LEFT, 1, 0)
+    pdProgressFill:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95)
+    pdProgressFill:SetHidden(true)
+
     for i = 1, 9 do
         local row = wm:CreateControl("KoSPdRow" .. i, publicFrame, CT_CONTROL)
-        row:SetDimensions(540, 26)
-        row:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 0, 28 + (i - 1) * 28)
-
-        local checkBtn = wm:CreateControlFromVirtual("KoSPdCheckBtn" .. i, row, "ZO_DefaultButton")
-        checkBtn:SetDimensions(38, 24)
-        checkBtn:SetAnchor(LEFT, row, LEFT, 0, 0)
-        checkBtn:SetDrawLayer(DL_CONTROLS)
-        checkBtn:SetDrawLevel(5)
-        checkBtn:SetMouseEnabled(true)
-        checkBtn:SetHitInsets(0, 0, 0, 0)
-        checkBtn:SetText("|c888888[ ]|r")
-        checkBtn:SetHandler("OnClicked", function()
-            if row.dungeonData then
-                self:TogglePublicDungeonDone(row.dungeonData.id)
+        row:SetDimensions(540, 25)
+        row:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 0, 33 + (i - 1) * 27)
+        row:SetMouseEnabled(true)
+        row:SetHandler("OnMouseEnter", function(ctrl)
+            if ctrl.statusTooltip then
+                InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+                SetTooltipText(InformationTooltip, ctrl.statusTooltip)
             end
         end)
+        row:SetHandler("OnMouseExit", function()
+            ClearTooltip(InformationTooltip)
+        end)
+
+        local statusSlot = wm:CreateControl("KoSPdStatusSlot" .. i, row, CT_CONTROL)
+        statusSlot:SetDimensions(28, 23)
+        statusSlot:SetAnchor(LEFT, row, LEFT, 2, 0)
+
+        local checkIcon = wm:CreateControl("KoSPdCheckIcon" .. i, statusSlot, CT_TEXTURE)
+        checkIcon:SetDimensions(18, 18)
+        checkIcon:SetAnchor(CENTER, statusSlot, CENTER, 0, 0)
+        checkIcon:SetTexture("/esoui/art/cadwell/check.dds")
+        checkIcon:SetColor(0.357, 0.725, 0.533, 1)
+        checkIcon:SetHidden(true)
+
+        local todoMarker = wm:CreateControl("KoSPdTodoMarker" .. i, statusSlot, CT_BACKDROP)
+        todoMarker:SetDimensions(10, 10)
+        todoMarker:SetAnchor(CENTER, statusSlot, CENTER, 0, 0)
+        todoMarker:SetCenterColor(0, 0, 0, 0)
+        todoMarker:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.75)
+        todoMarker:SetEdgeTexture("", 1, 1, 1, 0)
 
         local nameLabel = wm:CreateControl("KoSPdNameLabel" .. i, row, CT_LABEL)
         nameLabel:SetFont("ZoFontGameSmall")
-        nameLabel:SetDimensions(404, 24)
-        nameLabel:SetAnchor(LEFT, checkBtn, RIGHT, 8, 0)
+        nameLabel:SetDimensions(414, 23)
+        nameLabel:SetAnchor(LEFT, statusSlot, RIGHT, 6, 0)
         nameLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         nameLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         nameLabel:SetText("")
 
         local portBtn = wm:CreateControlFromVirtual("KoSPdPortBtn" .. i, row, "ZO_DefaultButton")
-        portBtn:SetDimensions(82, 24)
+        portBtn:SetDimensions(82, 23)
         portBtn:SetAnchor(RIGHT, row, RIGHT, 0, 0)
         portBtn:SetDrawLayer(DL_CONTROLS)
         portBtn:SetDrawLevel(5)
@@ -5096,7 +5373,8 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
             end
         end)
 
-        row.checkBtn = checkBtn
+        row.checkIcon = checkIcon
+        row.todoMarker = todoMarker
         row.nameLabel = nameLabel
         row.portBtn = portBtn
         row:SetHidden(true)
@@ -5106,9 +5384,9 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     local pdEmptyLabel = wm:CreateControl("KoSPdEmptyLabel", publicFrame, CT_LABEL)
     pdEmptyLabel:SetFont("ZoFontGameSmall")
     pdEmptyLabel:SetDimensions(528, 40)
-    pdEmptyLabel:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 4, 34)
+    pdEmptyLabel:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 4, 42)
     pdEmptyLabel:SetColor(0.76, 0.76, 0.80, 1)
-    pdEmptyLabel:SetText("All public dungeon Skill Points are checked off on this character!")
+    pdEmptyLabel:SetText("All public dungeon Skill Points are complete on this character!")
     pdEmptyLabel:SetHidden(true)
 
     -- Single-line Enclave Givers footer (cities + full details in tooltip)
@@ -5121,9 +5399,9 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     giversLabel:SetAnchor(LEFT, giversCard, LEFT, 12, 0)
     giversLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     giversLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    giversLabel:SetText("|cD8BC73Enclave Givers:|r  Maj al-Ragath  •  Glirion the Redbeard  •  Urgarlag Chief-bane")
+    giversLabel:SetText("|cE9B824Enclave Givers:|r  Maj al-Ragath  •  Glirion the Redbeard  •  Urgarlag Chief-bane")
 
-    local giversTooltip = "|cD8BC73Undaunted Enclave Cities|r\nMournhold (Deshaan)  •  Wayrest (Stormhaven)  •  Elden Root (Grahtwood)\n\n|cA39B8BUse Port to Enclave to travel to your alliance's Enclave.|r"
+    local giversTooltip = "|cE9B824Undaunted Enclave Cities|r\nMournhold (Deshaan)  •  Wayrest (Stormhaven)  •  Elden Root (Grahtwood)\n\n|cA39B8BUse Port to Enclave to travel to your alliance's Enclave.|r"
     giversCard:SetHandler("OnMouseEnter", function(ctrl)
         InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
         SetTooltipText(InformationTooltip, giversTooltip)
@@ -5140,7 +5418,7 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     pvpHeader:SetDimensions(190, 22)
     pvpHeader:SetAnchor(TOPLEFT, pvpCard, TOPLEFT, 12, 6)
     pvpHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    pvpHeader:SetText("|cD8BC73PVP BATTLEGROUNDS|r")
+    pvpHeader:SetText("|cE9B824PVP BATTLEGROUNDS|r")
 
     local pvpToggleBtn = wm:CreateControlFromVirtual("KoSBattlegroundToggleBtn", pvpCard, "ZO_DefaultButton")
     pvpToggleBtn:SetDimensions(72, 22)
@@ -5299,6 +5577,8 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
         pledgeList = pledgeList,
         publicFrame = publicFrame,
         pdProgressLabel = pdProgressLabel,
+        pdProgressFill = pdProgressFill,
+        pdPortNextBtn = pdPortNextBtn,
         pdFilterBtn = pdFilterBtn,
         pdPrevBtn = pdPrevBtn,
         pdPageLabel = pdPageLabel,
@@ -5333,7 +5613,7 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
     local header = wm:CreateControl("KoSVendorsHeader", card, CT_LABEL)
     header:SetFont("ZoFontWinH4")
     header:SetAnchor(TOPLEFT, card, TOPLEFT, 12, 9)
-    header:SetText("|cD8BC73SPECIALTY VENDORS|r")
+    header:SetText("|cE9B824SPECIALTY VENDORS|r")
 
     local summaryLabel = wm:CreateControl("KoSVendorsSummary", card, CT_LABEL)
     summaryLabel:SetFont("ZoFontGameSmall")
@@ -5372,7 +5652,7 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
         titleLabel:SetDimensions(482, 15)
         titleLabel:SetAnchor(TOPLEFT, row, TOPLEFT, 10, 3)
         titleLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-        titleLabel:SetText(string.format("%s |cD8BC73%s|r — |cA39B8B%s|r", vendor.badge, vendor.shortName or vendor.name, vendor.zoneName or ""))
+        titleLabel:SetText(string.format("%s |cE9B824%s|r — |cA39B8B%s|r", vendor.badge, vendor.shortName or vendor.name, vendor.zoneName or ""))
 
         local statusLabel = wm:CreateControl("KoSVendorStatus" .. idx, row, CT_LABEL)
         statusLabel:SetFont("ZoFontGameSmall")
@@ -5417,7 +5697,7 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
         local hoverRowEdge = { KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.68 }
 
         row.tooltipBase = string.format(
-            "|cD8BC73%s|r\n%s  |cA39B8B%s|r\n%s\n%s",
+            "|cE9B824%s|r\n%s  |cA39B8B%s|r\n%s\n%s",
             vendor.name, vendor.badge, vendor.zoneName or "", vendor.subLocation or "", vendor.schedule or ""
         )
 
@@ -5425,7 +5705,7 @@ function KoS:BuildVendorsPanel(win, contentAnchor)
             local lines = { row.tooltipBase }
             if row.actionTooltip and row.actionTooltip ~= "" then
                 table.insert(lines, "")
-                table.insert(lines, "|cD8BC73" .. row.actionTooltip .. "|r")
+                table.insert(lines, "|cE9B824" .. row.actionTooltip .. "|r")
             end
             InitializeTooltip(InformationTooltip, anchorCtrl, TOP, 0, -4)
             SetTooltipText(InformationTooltip, table.concat(lines, "\n"))
@@ -5545,7 +5825,7 @@ function KoS:CycleHubScale()
     end
     self:ApplyHubScale(nextScale)
     local pct = math.floor((nextScale * 100) + 0.5)
-    ChatMsg(string.format("KoS Gaming Hub size set to |cFFD700%d%%|r (base 100%% is fixed minimum).", pct))
+    ChatMsg(string.format("KoS Gaming Hub size set to |cE9B824%d%%|r (base 100%% is fixed minimum).", pct))
 end
 
 function KoS:CreateUI()
@@ -5612,7 +5892,7 @@ function KoS:CreateUI()
     local title = wm:CreateControl("KoSGamingHubTitle", win, CT_LABEL)
     title:SetFont("ZoFontWinH2")
     title:SetAnchor(LEFT, headerCrestBadge, RIGHT, 10, -8)
-    title:SetText("|cC94E42KoS|r |cEAE4D8Gaming Hub|r |cA39B8Bv" .. ADDON_VERSION .. "|r")
+    title:SetText("|cA80303KoS|r |cEAE4D8Gaming Hub|r |cA39B8Bv" .. ADDON_VERSION .. "|r")
 
     local subtitle = wm:CreateControl("KoSGamingHubSubtitle", win, CT_LABEL)
     subtitle:SetFont("ZoFontGameSmall")
@@ -5691,7 +5971,7 @@ function KoS:SyncMapBarSelection()
     for key, btn in pairs(self.mapBarButtons) do
         local isSelected = (activeKey ~= nil and key == activeKey)
         if isSelected then
-            btn:SetNormalFontColor(0.949, 0.875, 0.690, 1) -- #F2DFB0
+            btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
         else
             btn:SetNormalFontColor(0.831, 0.800, 0.737, 1) -- #D4CCBC
         end
@@ -5753,7 +6033,7 @@ function KoS:CreateMapBar()
     shieldIcon:SetDimensions(16, 16)
     shieldIcon:SetAnchor(LEFT, brandBtn, LEFT, 0, 0)
     shieldIcon:SetTexture("/esoui/art/lfg/gamepad/lfg_roleicon_tank.dds")
-    shieldIcon:SetColor(0.788, 0.306, 0.259, 1) -- #C94E42 muted crimson
+    shieldIcon:SetColor(KOS_COLORS.crimson[1], KOS_COLORS.crimson[2], KOS_COLORS.crimson[3], 1) -- #A80303 KoS red
     local shieldW = shieldIcon:GetTextureFileDimensions()
     local hasShield = (type(shieldW) == "number" and shieldW > 0)
     if not hasShield then
@@ -5780,17 +6060,17 @@ function KoS:CreateMapBar()
     brandBtn:SetHandler("OnMouseEnter", function()
         brandLabel:SetColor(1, 1, 1, 1)
         if hasShield then
-            shieldIcon:SetColor(0.875, 0.427, 0.380, 1)
+            shieldIcon:SetColor(0.840, 0.160, 0.160, 1)
         end
     end)
     brandBtn:SetHandler("OnMouseExit", function()
         brandLabel:SetColor(0.918, 0.894, 0.847, 1)
         if hasShield then
-            shieldIcon:SetColor(0.788, 0.306, 0.259, 1)
+            shieldIcon:SetColor(KOS_COLORS.crimson[1], KOS_COLORS.crimson[2], KOS_COLORS.crimson[3], 1)
         end
     end)
     brandBtn:SetHandler("OnClicked", function()
-        local mapOpen = SCENE_MANAGER and (SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap"))
+        local mapOpen = SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap")
         if mapOpen and self:GetMapMode() == "compact_bar" then
             local win = self.ui.window
             if not win then return end
@@ -5821,7 +6101,7 @@ function KoS:CreateMapBar()
     chevronIcon:SetTexture("/esoui/art/buttons/scrollbox_downarrow_up.dds")
     chevronIcon:SetColor(0.784, 0.741, 0.655, 1) -- #C8BDA7
     chevronBtn:SetHandler("OnMouseEnter", function()
-        chevronIcon:SetColor(0.949, 0.875, 0.690, 1) -- #F2DFB0
+        chevronIcon:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
     end)
     chevronBtn:SetHandler("OnMouseExit", function()
         chevronIcon:SetColor(0.784, 0.741, 0.655, 1)
@@ -5875,8 +6155,8 @@ function KoS:CreateMapBar()
         b:SetFont("ZoFontGame")
         b:SetText(item.label)
         b:SetNormalFontColor(0.831, 0.800, 0.737, 1)    -- #D4CCBC
-        b:SetMouseOverFontColor(0.949, 0.875, 0.690, 1) -- #F2DFB0
-        b:SetPressedFontColor(0.949, 0.875, 0.690, 1)
+        b:SetMouseOverFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+        b:SetPressedFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
 
         local activeBG = wm:CreateControl("KoSMapBarBtnBG_" .. item.key, b, CT_BACKDROP)
         activeBG:SetAnchorFill(b)
@@ -5983,19 +6263,17 @@ function KoS:PositionMapBar()
 
     local fallbackW = 400
     bar:SetWidth(fallbackW)
-    if ZO_WorldMap then
-        local mapL = ZO_WorldMap:GetLeft()
-        local mapT = ZO_WorldMap:GetTop()
-        if mapL and mapT then
-            local centerX = (mapL < fallbackW + 20)
-                and (mapL + 12 + (fallbackW * 0.5))
-                or (mapL - 10 - (fallbackW * 0.5))
-            local ox = math.floor((centerX - gx) + 0.5)
-            local oy = math.floor(((mapT + (barH * 0.5)) - gy) + 0.5)
-            bar:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
-            self.isDockedUnderBMU = false
-            return
-        end
+    local mapL = ZO_WorldMap:GetLeft()
+    local mapT = ZO_WorldMap:GetTop()
+    if mapL and mapT then
+        local centerX = (mapL < fallbackW + 20)
+            and (mapL + 12 + (fallbackW * 0.5))
+            or (mapL - 10 - (fallbackW * 0.5))
+        local ox = math.floor((centerX - gx) + 0.5)
+        local oy = math.floor(((mapT + (barH * 0.5)) - gy) + 0.5)
+        bar:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+        self.isDockedUnderBMU = false
+        return
     end
     bar:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 16, 48)
     self.isDockedUnderBMU = false
@@ -6033,7 +6311,7 @@ function KoS:PositionExpandedWindowForMap()
     local halfW = (winW * scale) * 0.5
     local halfH = (winH * scale) * 0.5
 
-    if mode == "right_dock" and ZO_WorldMapInfo then
+    if mode == "right_dock" then
         local right = ZO_WorldMapInfo:GetRight()
         local top = ZO_WorldMapInfo:GetTop()
         if right and top then
@@ -6044,15 +6322,13 @@ function KoS:PositionExpandedWindowForMap()
         end
     end
 
-    if ZO_WorldMap then
-        local left = ZO_WorldMap:GetLeft()
-        local top = ZO_WorldMap:GetTop()
-        if left and top then
-            local ox = math.floor(((left + 12 + halfW) - gx) + 0.5)
-            local oy = math.floor(((top + 12 + halfH) - gy) + 0.5)
-            win:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
-            return
-        end
+    local left = ZO_WorldMap:GetLeft()
+    local top = ZO_WorldMap:GetTop()
+    if left and top then
+        local ox = math.floor(((left + 12 + halfW) - gx) + 0.5)
+        local oy = math.floor(((top + 12 + halfH) - gy) + 0.5)
+        win:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+        return
     end
 
     self:RestoreStandaloneWindowPosition()
@@ -6183,7 +6459,7 @@ function KoS:ToggleWindow(fromKeybind)
         self:SelectTab(self.activeTab or self.sv.activeTab or "guildhalls")
         self.ui.window:SetHidden(false)
         if fromKeybind then
-            ChatMsg("Opened |cD8BC73KoS Gaming Hub|r.")
+            ChatMsg("Opened |cE9B824KoS Gaming Hub|r.")
         end
     else
         self.openedWithMap = false
@@ -6234,6 +6510,17 @@ local function OnAddonLoaded(event, addonName)
         KoS.sv.favoritePlayers = normalizedPlayers
         KoS.sv.favoriteZones = {}
         KoS.sv.favoritesMigratedV109 = true
+    end
+    if not KoS.sv.migratedV1211 then
+        KoS.sv.publicDungeonDone = {}
+        KoS.sv.publicDungeonSummaryByChar = {}
+        KoS.sv.migratedV1211 = true
+    end
+    if KoS.sv.pledgesSubViewByChar then
+        local savedSubView = KoS.sv.pledgesSubViewByChar[KoS:GetPublicDungeonCharKey()]
+        if savedSubView == "publicsp" or savedSubView == "pledges" then
+            KoS.pledgesSubView = savedSubView
+        end
     end
     KoS:GetCompletedPledgesToday()
     KoS:CreateUI()
@@ -6324,6 +6611,15 @@ local function OnAddonLoaded(event, addonName)
         KoS:HandleSkillPointsChangedForPublicDungeon(pointsBefore, pointsNow, partialBefore, partialNow)
     end)
 
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_AchievementUpdated", EVENT_ACHIEVEMENT_UPDATED, function(_, achievementId)
+        if GetAchievementPersistenceLevel(achievementId) == ACHIEVEMENT_PERSISTENCE_CHARACTER then
+            KoS.publicDungeonScanDirty = true
+            if KoS.ui.window and not KoS.ui.window:IsHidden() and KoS.activeTab == "pledges" and KoS.pledgesSubView == "publicsp" then
+                KoS:RefreshPublicDungeons(true)
+            end
+        end
+    end)
+
     SLASH_COMMANDS["/kos"] = function(args)
         local raw = tostring(args or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
         if raw == "debug" then
@@ -6375,21 +6671,21 @@ local function OnAddonLoaded(event, addonName)
             if num < 1.0 then num = 1.0 end
             KoS:ApplyHubScale(num)
             local pct = math.floor(((KoS.sv and KoS.sv.uiScale) or 1.0) * 100 + 0.5)
-            ChatMsg(string.format("KoS Gaming Hub size set to |cD8BC73%d%%|r (base 100%% is fixed minimum).", pct))
+            ChatMsg(string.format("KoS Gaming Hub size set to |cE9B824%d%%|r (base 100%% is fixed minimum).", pct))
         else
             ChatMsg("|cFFAA66Usage:|r /kossize [100|115|130] (or no argument to cycle).")
         end
     end
 
     SLASH_COMMANDS["/koshelp"] = function()
-        ChatMsg("|cD8BC73Kill On Sight Gaming (KoS) Hub Commands:|r")
-        ChatMsg("|cD8BC73/kos|r or |cD8BC73/kosgaming|r — Toggle the KoS Gaming Hub window.")
-        ChatMsg("|cD8BC73/kos debug|r — Print live Activity Finder & dungeon SP queue diagnostics.")
-        ChatMsg("|cD8BC73/kosmap [bar|right|full|off]|r — Cycle or set map mode (default: compact bar).")
-        ChatMsg("|cD8BC73/kosresetpos|r — Reset hub window and map bar positions to defaults.")
-        ChatMsg("|cD8BC73/kosresetbtn|r — Reset the KoS chat launcher button above chat.")
-        ChatMsg("|cD8BC73/kossize [100|115|130]|r — Cycle or set larger hub size (100% base is fixed minimum).")
-        ChatMsg("|cD8BC73/koshelp|r — Show this command summary.")
+        ChatMsg("|cE9B824Kill On Sight Gaming (KoS) Hub Commands:|r")
+        ChatMsg("|cE9B824/kos|r or |cE9B824/kosgaming|r — Toggle the KoS Gaming Hub window.")
+        ChatMsg("|cE9B824/kos debug|r — Print live Activity Finder & dungeon SP queue diagnostics.")
+        ChatMsg("|cE9B824/kosmap [bar|right|full|off]|r — Cycle or set map mode (default: compact bar).")
+        ChatMsg("|cE9B824/kosresetpos|r — Reset hub window and map bar positions to defaults.")
+        ChatMsg("|cE9B824/kosresetbtn|r — Reset the KoS chat launcher button above chat.")
+        ChatMsg("|cE9B824/kossize [100|115|130]|r — Cycle or set larger hub size (100% base is fixed minimum).")
+        ChatMsg("|cE9B824/koshelp|r — Show this command summary.")
     end
 
     ChatMsg("Loaded v" .. ADDON_VERSION .. " — Compact map bar enabled (/kosmap to change, /koshelp for commands).")

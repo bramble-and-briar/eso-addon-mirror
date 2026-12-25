@@ -1,4 +1,6 @@
-2026.12.23
-- FIX for teleport to house error if house doesn't exist. Minor oversight in the re-write and slipped my mind to handle a house not existing, theres like so many!
+2026.12.24
+- Added full addon name to control names internally to make them super duper unique for baertram =p
+- Switched bank memory some small character data to server specific.
+- This will only affect your first pvp veterancy gain and you will need to re-save you bank inventory states on each server.
 ** POSSIBLE FUTURE OPTIONS **
 - none

@@ -573,7 +573,7 @@ local function _createPAJArmorSubMenu()
         getFunc = PAJMenuFunctions.getArmorAutoMarkOrnateSetting,
         setFunc = PAJMenuFunctions.setArmorAutoMarkOrnateSetting,
         disabled = PAJMenuFunctions.isArmorAutoMarkOrnateDisabled,
-        default = PAJMenuDefaults.Weapons.autoMarkOrnate,
+        default = PAJMenuDefaults.Armor.autoMarkOrnate,
     })
 	
     PAJArmorSubMenu:insert({
@@ -647,7 +647,7 @@ local function _createPAJJewelrySubMenu()
         getFunc = PAJMenuFunctions.getJewelryAutoMarkOrnateSetting,
         setFunc = PAJMenuFunctions.setJewelryAutoMarkOrnateSetting,
         disabled = PAJMenuFunctions.isJewelryAutoMarkOrnateDisabled,
-        default = PAJMenuDefaults.Weapons.autoMarkOrnate,
+        default = PAJMenuDefaults.Jewelry.autoMarkOrnate,
     })
 	
     PAJJewelrySubMenu:insert({
@@ -1216,7 +1216,7 @@ local function _createPAJKeybindingsSubMenu()
         getFunc = PAJMenuFunctions.getKeybindingMarkUnmarkAsPermJunkSetting,
         setFunc = PAJMenuFunctions.setKeybindingMarkUnmarkAsPermJunkSetting,
         disabled = PAJMenuFunctions.isKeybindingMarkUnmarkAsPermJunkDisabled,
-        default = PAJMenuDefaults.KeyBindings.showMarkUnmarkAsJunkKeybind,
+        default = PAJMenuDefaults.KeyBindings.enableMarkUnmarkAsPermJunkKeybind,
     })
 
     PAJKeybindingsSubMenu:insert({

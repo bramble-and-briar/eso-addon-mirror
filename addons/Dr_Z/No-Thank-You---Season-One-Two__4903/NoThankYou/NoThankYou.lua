@@ -25,9 +25,9 @@ http://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
 ]]
 
 local ADDON_NAME = "NoThankYou"
-local ADDON_VERSION = "12.2.0"
+local ADDON_VERSION = "12.2.2"
 local ADDON_AUTHOR = "|cEFEBBEGarkin|r, Ayantir, Vostorn, |c8794C5SlippyCheeze|r, Uta, ZaiZah,FusRoDah, Dr_Z"
-local ADDON_WEBSITE = "http://www.esoui.com/downloads/info865-Nothankyou.html"
+local ADDON_WEBSITE = "https://www.esoui.com/downloads/info4903-NoThankYou.html"
 local SV
 local defaults = {
 	hideTamrielWayhsrines = 0,
@@ -57,6 +57,7 @@ local defaults = {
 	noCameraSpin = false,
 	noCameraSpinStats = false,
 	noCameraSpinInv = false,
+	noCameraSpinGameMenu = false,
 	fastTravelDialog = false,
 	recallDialog = false,
 	ownedHouseTravel = 0,
@@ -127,14 +128,9 @@ local function HookAvAMessages()
 		EVENT_KEEP_GATE_STATE_CHANGED,
 		EVENT_CORONATE_EMPEROR_NOTIFICATION,
 		EVENT_DEPOSE_EMPEROR_NOTIFICATION,
-		EVENT_IMPERIAL_CITY_ACCESS_GAINED_NOTIFICATION,
-		EVENT_IMPERIAL_CITY_ACCESS_LOST_NOTIFICATION,
 	}
 	local function HookAvAEventHandler(event)
 		local original = handlers[event]
-		if type(original) ~= "function" then
-			return
-		end
 		handlers[event] = function(...)
 			if IsPlayerInAvAWorld() then
 				return original(...)
@@ -171,9 +167,6 @@ local function HookGroupZoneMessages()
 	}
 	local function HookGroupZoneEventHandler(event)
 		local original = handlers[event]
-		if type(original) ~= "function" then
-			return
-		end
 		handlers[event] = function(title, description, ...)
 			for index, stringValue in pairs(groupValues) do
 				if title == stringValue or description == stringValue then
@@ -231,9 +224,6 @@ end
 
 local function NoLootWindowOnItems()
     local lootSystem = SYSTEMS:GetObject("loot")
-    if not lootSystem then
-        return
-    end
 	-- When LOOT_SETTING_AUTO_LOOT is on, the C++ LootAll() is called, all is handled by C++ side, and EVENT_CLOSE_LOOT is sent.
 	-- All we can do is to use the LootAll() Lua function
 	local function LootAllItems()
@@ -341,10 +331,6 @@ end
 
 local function NoUniversalStones()
 
-	if not ZO_SmithingTopLevelCreationPanelStyleListUniversalStyleItem then
-		return
-	end
-
 	local function DisableUniversalCheckbox(_, craftSkill)
 		if craftSkill == CRAFTING_TYPE_BLACKSMITHING
 		or craftSkill == CRAFTING_TYPE_CLOTHIER
@@ -378,10 +364,6 @@ local function GetGuildIndexFromId(guildId)
 end
 
 local function NoGuildLeave()
-    if not GUILD_HOME or not GUILD_HOME.keybindStripDescriptor or not GUILD_HOME.keybindStripDescriptor[1] then
-        return
-    end
-
     local leaveGuildKeybind = GUILD_HOME.keybindStripDescriptor[1]
 
     if SV.noGuildLeave == 1 then
@@ -448,7 +430,7 @@ local function GuildRosterAlertsHook()
 	ZO_PreHook(guildRosterManager, "OnGuildMemberRemoved", OnGuildMemberRemoved_Hook)
 end
 
---raid notifications
+-- raid notifications
 local function HookRaidNotifications()
 	local function BuildNotificationList_Hook(self)
 		ZO_ClearNumericallyIndexedTable(self.list)
@@ -580,7 +562,7 @@ end
 
 --Reticle Hook
 local function HookReticleTake()
-	local function DisableReticleTake_Hook(interactionPossible)
+	local function DisableReticleTake_Hook(self, interactionPossible)
 		if interactionPossible then
 			if SV.reticleTake or SV.emptyInteractions then
 				local action, interactableName, interactionBlocked, _, additionalInteractInfo = GetGameCameraInteractableActionInfo()
@@ -728,17 +710,12 @@ end
 local function DontShowLoreDiscoveries()
 	local handlers = ZO_CenterScreenAnnounce_GetEventHandlers()
 	local loreEvents = {
-		EVENT_LORE_BOOK_ALREADY_KNOWN,
-		EVENT_LORE_BOOK_LEARNED,
 		EVENT_LORE_BOOK_LEARNED_SKILL_EXPERIENCE,
 		EVENT_LORE_COLLECTION_COMPLETED,
 		EVENT_LORE_COLLECTION_COMPLETED_SKILL_EXPERIENCE,
 	}
 	local function HookLoreLibraryEventHandler(event)
 		local original = handlers[event]
-		if type(original) ~= "function" then
-			return
-		end
 		handlers[event] = function(...)
 			if SV.dontShowLoreDiscoveries == 1 then
 				local messageParams = original(...)
@@ -765,9 +742,6 @@ local function DontShowSkillProgression()
 	}
 	local function HookSkillProgressionEventHandler(event)
 		local original = handlers[event]
-		if type(original) ~= "function" then
-			return
-		end
 		handlers[event] = function(progressionIndex, ...)
 			local _, _, _, atMorph = GetAbilityProgressionXPInfo(progressionIndex)
 			if not atMorph then
@@ -791,6 +765,23 @@ local function DontShowSkillProgression()
 	end
 end
 
+-- Stop Camera from Spinning in Game Menu Selections.
+local function StopGameMenuCamera()
+	if SV.noCameraSpin and SV.noCameraSpinGameMenu and GAME_MENU_SCENE:IsShowing() then
+		SetFrameLocalPlayerInGameCamera(false)
+	end
+end
+
+-- Reset Camera when leaving Game Menu.
+local function HookGameMenuCamera()
+	SecurePostHook(ZO_KeyboardOptions, "ShowPanel", StopGameMenuCamera)
+	GAME_MENU_SCENE:RegisterCallback("StateChange", function(_, newState)
+		if newState == SCENE_HIDING and SV.noCameraSpin and SV.noCameraSpinGameMenu then
+			SetFrameLocalPlayerInGameCamera(false)
+		end
+	end)
+end
+
 local scenes = {}
 local function DontRotateGameCamera(doOverrideNoCameraSpin)
 	doOverrideNoCameraSpin = doOverrideNoCameraSpin or false
@@ -808,7 +799,7 @@ local function DontRotateGameCamera(doOverrideNoCameraSpin)
 	}
 	local blacklistedScenes = {
 		market = true, 
-		gameMenuInGame = true,
+		gameMenuInGame = false,
 		VeterancySceneKeyboard = true,
 		TamrielTomesSceneKeyboard = true,
 		TamrielTomesPurchaseSceneKeyboard = true,
@@ -838,6 +829,7 @@ local function DontRotateGameCamera(doOverrideNoCameraSpin)
 			if SV.noCameraSpin then
 				blacklistedScenes["stats"]     = not SV.noCameraSpinStats
 				blacklistedScenes["inventory"] = not SV.noCameraSpinInv
+				blacklistedScenes["gameMenuInGame"] = not SV.noCameraSpinGameMenu
 			end
 			for name, scene in pairs(SCENE_MANAGER.scenes) do
 				if not blacklistedScenes[name] then
@@ -859,6 +851,7 @@ local function DontRotateGameCamera(doOverrideNoCameraSpin)
 	end
 	local doDisableFragments = doOverrideNoCameraSpin or SV.noCameraSpin
 	ChangeScenesBehavior(doDisableFragments)
+	StopGameMenuCamera()
 end
 
 local chatState = {
@@ -1019,9 +1012,6 @@ end
 
 local function HookMarketAnnouncement()
     local marketAnnouncementScene = SCENE_MANAGER.scenes.marketAnnouncement
-    if not marketAnnouncementScene then
-        return
-    end
     local function SetState_Hook(self, state, ...)
         if state == SCENE_SHOWN then
             if SV.marketAnnouncement then
@@ -1034,13 +1024,10 @@ local function HookMarketAnnouncement()
 end
 
 local function DoDisableChatAutoComplete()
-    if not SlashCommandAutoComplete then
-        return
-    end
     local function GetAutoCompletionResults_Hook()
         return SV.disableChatAutoComplete
     end
-    ZO_PreHook(SlashCommandAutoComplete, "GetAutoCompletionResults", GetAutoCompletionResults_Hook)
+    ZO_PreHook(ZO_SlashCommandAutoComplete, "GetAutoCompletionResults", GetAutoCompletionResults_Hook)
 end
 
 local function OnPlayerActivated_DisableChatAutoComplete()
@@ -1054,9 +1041,6 @@ end
 
 local function HookAcceptOfferedQuest(fromLAM)
 	local original = INTERACTION.eventCallbacks[EVENT_QUEST_OFFERED]
-	if type(original) ~= "function" then
-		return
-	end
 	local masterWritReceived
 	local function OnQuestOffered(...)
 		if masterWritReceived then
@@ -1103,7 +1087,6 @@ local function HookBindAlerts()
 end
 
 local function NoPortToLeader()	
-	local INTERACT_TYPE_TRAVEL_TO_LEADER = 19
 	local cannotJump = {
 		[181] = true, -- Cyrodiil
 		[584] = true, -- Imperial City
@@ -1120,7 +1103,7 @@ local function NoPortToLeader()
 	    ZO_Dialogs_ReleaseAllDialogsOfName("PTP_TIMED_RESPONSE_PROMPT")
 	end
 	SecurePostHook(PLAYER_TO_PLAYER, 'AddPromptToIncomingQueue', function(self, incomingType) 
-		if incomingType == INTERACT_TYPE_TRAVEL_TO_LEADER then
+		if incomingType == ZO_INTERACT_TYPE.TRAVEL_TO_LEADER then
 			if SV.noPortOnLeader == 1 then
 				local groupLeaderUnitTag = GetGroupLeaderUnitTag()
 				local groupLeaderZoneIndex = GetUnitZoneIndex(groupLeaderUnitTag)
@@ -1391,7 +1374,6 @@ local function BuildSettingsMenu()
 			getFunc = function() return SV.repair end,
 			setFunc = function(value) SV.repair = value end,
 			default = defaults.repair,
-			disabled = function() return ZO_GamepadStoreManager == nil end,
 		},
 		---[[ AlertText throttling ]]---
 		{
@@ -1432,7 +1414,6 @@ local function BuildSettingsMenu()
 			getFunc = function() return SV.marketAnnouncement end,
 			setFunc = function(value) SV.marketAnnouncement = value end,
 			default = defaults.marketAnnouncement,
-			disabled = function() return SCENE_MANAGER.scenes.marketAnnouncement == nil end,
 		},
 		---[[ Confirmation dialog when deleting empty mails ]]---
 		{
@@ -1660,6 +1641,18 @@ local function BuildSettingsMenu()
 				DontRotateGameCamera()
 			end,
 			default = defaults.noCameraSpinInv,
+			disabled = function() return SV.noCameraSpin == false end,
+		},
+		{
+			type = "checkbox",
+			name = GetString(NOTYOU_CAMERA_ROTATE_GAME_MENU),
+			tooltip = GetString(NOTYOU_CAMERA_ROTATE_GAME_MENU_TOOLTIP),
+			getFunc = function() return SV.noCameraSpinGameMenu end,
+			setFunc = function(value)
+				SV.noCameraSpinGameMenu = value
+				DontRotateGameCamera()
+			end,
+			default = defaults.noCameraSpinGameMenu,
 			disabled = function() return SV.noCameraSpin == false end,
 		},
 		---[[ Lore Library ]]---
@@ -2016,7 +2009,7 @@ local function BuildSettingsMenu()
 	)
 	local panel = LibAddonMenu2:RegisterAddonPanel("NOTY_Panel", panelData)
 	LibAddonMenu2:RegisterOptionControls("NOTY_Panel", optionsData)
-	--add logo
+	-- add logo
 	panel.logo = WINDOW_MANAGER:CreateControl(nil, panel, CT_TEXTURE)
 	panel.logo:SetAnchor(TOP, panel, TOP, -5, 15)
 	panel.logo:SetDimensions(420, 60)
@@ -2027,6 +2020,14 @@ local function BuildSettingsMenu()
 	panel.container:ClearAnchors()
 	panel.container:SetAnchor(TOPLEFT, panel.info, BOTTOMLEFT, 0, 10)
 	panel.container:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -3, -3)
+	-- added darker background
+	local background = WINDOW_MANAGER:CreateControl("$(parent)Background", panel, CT_TEXTURE)
+	background:SetAnchor(TOPLEFT, panel, TOPLEFT, -10, -5)
+	background:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, 0, 0)
+	background:SetColor(0, 0, 0, 0.8)
+	background:SetDrawLayer(DL_BACKGROUND)
+	background:SetDrawLevel(0)
+	background:SetMouseEnabled(false)
 end
 
 function NTY_ToggleRotateGameCamera()
@@ -2068,6 +2069,7 @@ local function OnAddonLoaded(event, name)
 		HookGuildInvitesNotifications()
 		HandleLuaErrorEvent()
 		DontInterruptHarvesting()
+		HookGameMenuCamera()
 		DontRotateGameCamera()
 		HookFastTravelDialogs()
 		HookFenceDialog()
@@ -2092,9 +2094,7 @@ local function OnAddonLoaded(event, name)
 		HookGuildNewApplicationsNotifications()
 		BuildSettingsMenu()
 		--rebuild notifications list
-		if NOTIFICATIONS and NOTIFICATIONS.RefreshNotificationList then
-		    NOTIFICATIONS:RefreshNotificationList()
-		end
+		NOTIFICATIONS:RefreshNotificationList()
 	end
 end
 

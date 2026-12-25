@@ -387,7 +387,7 @@ function K.OnEffectChanged(_, changeType, effectSlot, effectName, unitTag, begin
     local instanceKey = tostring(unitTag or "none") .. ":" .. tostring(unitId or 0) .. ":" .. tostring(abilityId or lowerName)
 
     -- v3.2.12 Observed member-level debuffs (reuses existing unit & pet filter guard)
-    if isGroupUnit and effectType == EFFECT_TYPE_DEBUFF and K.RecordMemberDebuffEffect then
+    if isGroupUnit and effectType == BUFF_EFFECT_TYPE_DEBUFF and K.RecordMemberDebuffEffect then
         local mKey = K.CanonicalGroupUnitKey(unitTag, unitName)
         if mKey then
             local mName = K.GetUnitDisplayLabel(unitTag, unitName)

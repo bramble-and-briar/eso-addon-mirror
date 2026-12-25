@@ -6,6 +6,7 @@ local PACOMenuChoices = PA.MenuChoices.choices.PAConsume
 local PACOMenuChoicesValues = PA.MenuChoices.choicesValues.PAConsume
 local PACOProfileManager = PA.ProfileManager.PAConsume
 local PACOMenuDefaults = PA.MenuDefaults.PAConsume
+local PACOCharacterDefaults = PA.MenuDefaults.PAConsumeCharacter
 local PACOMenuFunctions = PA.MenuFunctions.PAConsume
 local PAHF = PA.HelperFunctions
 local PASavedVars = PA.SavedVars
@@ -137,7 +138,10 @@ local function _createPAConsumeMenu()
          getFunc = function() return not PASavedVars.ConsumeCharacter.isAutoEatFood end,
          setFunc = function(value) PA.Consume.SetIsAutoEating(not value)  end, --PASavedVars.ConsumeCharacter.isAutoEatFood = not value 
          width = "full",
-         disabled =  (not PASavedVars.ConsumeCharacter.foodLink) or not (PASavedVars.ConsumeCharacter.foodLink ~= ""),		 
+         disabled = function()
+             local link = PASavedVars.ConsumeCharacter.foodLink
+             return not link or link == ""
+         end,		 
     })	
 	
 
@@ -150,7 +154,7 @@ local function _createPAConsumeMenu()
         width = "full",
         getFunc = function() return PASavedVars.ConsumeCharacter.foodBufferSeconds end,
         setFunc = function(value) PA.Consume.SetFoodBufferSeconds(value) end,
-        default = PACOMenuDefaults.foodBufferSeconds,
+        default = PACOCharacterDefaults.foodBufferSeconds,
         reference = "PERSONALASSISTANT_PACO_FOOD_BUFFER",
     })
 
@@ -186,7 +190,10 @@ local function _createPAConsumeMenu()
          getFunc = function() return not PASavedVars.ConsumeCharacter.isAutoConsumeEXP end,
          setFunc = function(value) PA.Consume.SetIsAutoConsumingEXP(not value) end, -- PASavedVars.ConsumeCharacter.isAutoConsumeEXP = not value
          width = "full",
-         disabled =  (not PASavedVars.ConsumeCharacter.EXPLink) or not (PASavedVars.ConsumeCharacter.EXPLink ~= ""),		 
+         disabled = function()
+             local link = PASavedVars.ConsumeCharacter.EXPLink
+             return not link or link == ""
+         end,		 
     })
 	
 
@@ -199,8 +206,11 @@ local function _createPAConsumeMenu()
         textType = TEXT_TYPE_NUMERIC,
         width = "full",
         getFunc = function() return  math.abs(PASavedVars.ConsumeCharacter.EXPBufferSeconds) end,
-        setFunc = function(value) value = 0-value PA.Consume.SetEXPBufferSeconds(value) end,
-        default = PACOMenuDefaults.foodBufferSeconds,
+        setFunc = function(value)
+            local seconds = tonumber(value)
+            if seconds then PA.Consume.SetEXPBufferSeconds(0 - seconds) end -- ignore an empty box
+        end,
+        default = math.abs(PACOCharacterDefaults.EXPBufferSeconds),
         reference = "PERSONALASSISTANT_PACO_EXP_BUFFER",
     })
 

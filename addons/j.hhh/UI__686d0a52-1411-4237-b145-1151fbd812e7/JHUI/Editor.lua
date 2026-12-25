@@ -6,9 +6,6 @@ BUI.FrameEditor = BUI.FrameEditor or {}
 local Editor = BUI.FrameEditor
 local STEP = 8
 local FRAME_NAMES = {}
-local ANNOUNCEMENT_FRAMES = {
-    {name='ZO_CenterScreenAnnounce', label='Basegame Announcements'},
-}
 local REQUESTED_DEFAULT_FRAMES = {
     'ZO_SynergyTopLevelContainer',
     'ZO_PlayerToPlayerAreaPromptContainer',
@@ -269,13 +266,6 @@ local function cleanup()
     Editor.dirty={}
     Editor.frames={}
     Editor.index=nil
-    local obt=OffBalanceTracker
-    if obt and Editor.obtPreviewActive then
-        obt.isMenuPreview=false
-        if obt.UpdateVisibility then obt.UpdateVisibility() end
-        if obt.UpdateVisuals then obt.UpdateVisuals(0,0,false) end
-        Editor.obtPreviewActive=false
-    end
     local saved=0
     for control,entry in pairs(dirty) do
         if entry.saveName=='MyUI_ChatWindow' then
@@ -295,16 +285,8 @@ local function cleanup()
             if JHUI_JoGroup and JHUI_JoGroup.SaveLoc then JHUI_JoGroup.SaveLoc(); saved=saved+1 end
         elseif entry.saveName=='JHUI_Untaunted' then
             if BUI.Untaunted and BUI.Untaunted.SaveLoc then BUI.Untaunted.SaveLoc(); saved=saved+1 end
-        elseif entry.saveName=='MyUI_OffBalanceTracker' then
-            local obt=OffBalanceTracker
-            if obt and obt.SV then
-                local left,top=control:GetLeft(),control:GetTop()
-                if left and top then
-                    obt.SV.offsetX=left
-                    obt.SV.offsetY=top
-                    saved=saved+1
-                end
-            end
+        elseif entry.saveName=='JHUI_SimpleOffBalance' then
+            if BUI.SimpleOffBalance then BUI.SimpleOffBalance.SaveLoc(); saved=saved+1 end
         elseif entry.saveName=='MyUI_TrackerCombined' then
             local x,y=control:GetCenter()
             local gx,gy=GuiRoot:GetCenter()
@@ -317,7 +299,10 @@ local function cleanup()
             if ok then saved=saved+1 else log('SaveAnchor: '..tostring(err)) end
         end
     end
-
+    if Editor.obtPreviewActive and BUI.SimpleOffBalance then
+        BUI.SimpleOffBalance.SetPreview(false)
+        Editor.obtPreviewActive=false
+    end
 end
 function Editor:Close()
     if self.closing then return end
@@ -414,14 +399,11 @@ function Editor:Open()
     end
     -- Off Balance Tracker: show a temporary preview, so it remains selectable
     -- outside combat; restore its normal visibility on editor close.
-    local obt=OffBalanceTracker
-    if obt and obt.PARENT and obt.SV and obt.SV.enableAddon then
-        obt.isMenuPreview=true
+    local obt=BUI.SimpleOffBalance
+    if obt and obt.GetControl() then
+        obt.SetPreview(true)
         self.obtPreviewActive=true
-        obt.uptimePercentage=100
-        if obt.UpdateVisibility then obt.UpdateVisibility() end
-        if obt.UpdateVisuals then obt.UpdateVisuals(1,4900,true) end
-        include(obt.PARENT,'MyUI_OffBalanceTracker',nil,'Off Balance Tracker')
+        include(obt.GetControl(),'JHUI_SimpleOffBalance',nil,'Simple Off Balance Tracker')
     end
     local jo=JHUI_JoGroup
     if jo and jo.savedVars and jo.container then
@@ -459,6 +441,13 @@ function Editor:Open()
     if BUI.DefaultFrames then
         for name,desc in pairs(BUI.DefaultFrames) do
             local control=rawget(_G,name)
+            if control and (name=='JHUI_Samurai_NOTI_1' or name=='JHUI_Samurai_TIMED_ALERT') and not hasGeometry(control) then
+                local sam=JHUI_Samurai
+                if sam and sam.savedVars then
+                    local timed=name=='JHUI_Samurai_TIMED_ALERT'
+                    control=getPreviewControl(name, timed and sam.savedVars.timedOffsetX or sam.savedVars.activeOffsetX, timed and sam.savedVars.timedOffsetY or sam.savedVars.activeOffsetY)
+                end
+            end
             if name~='ZO_AlertTextNotification' and not TRACKER_NAMES[name] and not (BUI.Vars and BUI.Vars.MyUI_AlternativeActive and (name=='ZO_PlayerAttributeHealth' or name=='ZO_PlayerAttributeMagicka' or name=='ZO_PlayerAttributeStamina')) and control and not ((name=='ZO_LootHistoryControl_Keyboard' and BUI.GamepadMode) or (name=='ZO_LootHistoryControl_Gamepad' and not BUI.GamepadMode)) then
                 include(control, name, SPECIAL_ANCHOR_POINTS[name], desc)
             end

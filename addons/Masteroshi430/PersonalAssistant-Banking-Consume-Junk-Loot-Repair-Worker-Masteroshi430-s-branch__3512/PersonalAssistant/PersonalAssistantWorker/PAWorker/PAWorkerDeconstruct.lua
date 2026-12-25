@@ -9,12 +9,10 @@ local PASavedVars = PA.SavedVars
 -- ---------------------------------------------------------------------------------------------------------------------
 
 local function ReenableLWCExitCraftStation()
-	if PA.MenuFunctions.PAWorker.getAutoExitCraftingSetting() then
-		if WritCreater then
-			function WritCreater.IsOkayToExitCraftStation() 
-				return true
-			end
-		end
+	-- give Writ Crafter its own function back, whatever the current auto exit setting is
+	if PAW.originalLWCExit then
+		WritCreater.IsOkayToExitCraftStation = PAW.originalLWCExit
+		PAW.originalLWCExit = nil
 	end
 end
 
@@ -126,7 +124,13 @@ local function CanDeconstructItem(bagId, slotIndex)
 	
 	-- FCOItemSaver support
 	if not IsInGamepadPreferredMode() and FCOIS then -- Gamepad mode ist VERBOTEN mit FCOIS (not supported and causes UI errors)
-		if FCOIS.IsDeconstructionLocked(bagId, slotIndex, nil) then -- protected, don't deconstruct 
+		local isDeconLocked
+		if PAW.currentCraftingStation == "Enchanting" then
+			isDeconLocked = FCOIS.IsEnchantingExtractionLocked(bagId, slotIndex)
+		else
+			isDeconLocked = FCOIS.IsDeconstructionLocked(bagId, slotIndex, false)
+		end
+		if isDeconLocked then -- protected, don't deconstruct 
 			return false
 		end
 		
@@ -444,10 +448,9 @@ local function StartCraftingInterraction(craftSkill, sameStation, craftMode, aut
 	    return 
 		
 	elseif PA.MenuFunctions.PAWorker.getAutoExitCraftingSetting() then
-		if WritCreater then
-			function WritCreater.IsOkayToExitCraftStation() -- cancels LWC auto exit station
-				  return false
-			end
+		if WritCreater and WritCreater.IsOkayToExitCraftStation and not PAW.originalLWCExit then
+			PAW.originalLWCExit = WritCreater.IsOkayToExitCraftStation -- saved once, restored on exit
+			WritCreater.IsOkayToExitCraftStation = function() return false end -- cancels LWC auto exit station
 		end
 	end
 

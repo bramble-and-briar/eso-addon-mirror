@@ -1,7 +1,6 @@
 MyUIMover.Register(function()
 local BUI=MyUIMover
 local GAMEPAD_TARGET_WIDTH = 330
-local TARGET_WIDTH_CHECK_NAME = "MyUIMover_GamepadTargetWidth"
 local savedTargetWidth = nil
 local savedTargetInnerWidths = {}
 

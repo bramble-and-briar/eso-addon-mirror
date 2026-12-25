@@ -80,7 +80,7 @@ local D = Drawer.new({
         r.name:SetAnchor(LEFT, r.container, LEFT, 10, 0)
         r.name:SetAnchor(RIGHT, r.container, RIGHT, -70, 0)
         r.count:SetDimensions(64, Drawer.row_h())
-        if r.count.SetFont then r.count:SetFont(S.FONT.small) end
+        r.count:SetFont(S.FONT.small)
         U.clamp_line(r.count)
     end,
     row_fill = function(self, r, e)

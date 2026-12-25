@@ -31,7 +31,8 @@
 --                     "pickpocket:" for pickpocketing
 --   SV.lang          = client language of the last login (GetCVar("language.2"))
 --   SV.contributorId = random ID for sharing data later (no relation to the @account)
---   source = { name, kind, lang, loots, gold, targetType, last, type, lock, collective, digs, sets = {}, items = {}, cats = {} }
+--   source = { name, kind, lang, loots, gold, targetType, last, type, lock, fishing, collective, digs, sets = {}, items = {}, cats = {} }
+--     fishing    = true for fishing holes (since 0.6.0, set on the next catch)
 --     lock       = lock quality of a locked container (1 simple ... 4 master, SI_LOCKQUALITY<n>)
 --     lang       = client language of the name (since 0.5.0; missing in older sources)
 --     collective = collective record (stolen loose items of the zone, key LOOSE_THEFT_KEY)
@@ -63,7 +64,7 @@ local LOCK_VALID_MS      = 60000 -- ms after "Unlock" in which the loot window s
 -- -----------------------------------------------------------------------------
 -- WhatDropsHere is the addon's only global variable (created in lang/en.lua)
 local WDH = WhatDropsHere
-WDH.VERSION = "0.5.1-beta"  -- same as "## Version" in the manifest
+WDH.VERSION = "0.6.0-beta"  -- same as "## Version" in the manifest
 local CAT = WDH.Categories
 local WDH_STRINGS, WDH_SLOT_NAMES, WDH_CAT_NAMES = WDH.L, WDH.SLOT_NAMES, WDH.CAT_NAMES
 
@@ -88,6 +89,15 @@ local DEFAULT_DISPLAY = {
     showOther     = ITEM_DISPLAY_QUALITY_NORMAL,  -- critters, loose items, other
     showTheft     = ITEM_DISPLAY_QUALITY_NORMAL,  -- theft from someone else's property
     showExcavation = ITEM_DISPLAY_QUALITY_NORMAL, -- dig sites (bonus loot)
+    -- window with the sets of the current zone (WDH_ZoneSets.lua)
+    zoneSets      = true,
+    zoneSetsOverland = true,                      -- groups in the window: dropped in the open world
+    zoneSetsAntiquity = true,                     -- mythic items from antiquities
+    zoneSetsCrafted  = false,                     -- crafted at stations in the zone
+    zoneSetsDungeon  = true,                      -- dungeons and arenas (only inside)
+    zoneSetsTrial    = true,                      -- trials (only inside)
+    zoneSetsX     = 40,                           -- position (left, top) on the screen
+    zoneSetsY     = 300,
 }
 
 -- All thresholds per type (for /wdh_show)
@@ -325,6 +335,11 @@ local function FindRecord(zoneId, key)
     return zone and zone[key]
 end
 
+-- All records of a zone ({ [key] = rec }) or nil
+local function ZoneRecords(zoneId)
+    return SV.zones[zoneId]
+end
+
 -- -----------------------------------------------------------------------------
 -- Source type (only for the display filters, everything is always recorded)
 -- -----------------------------------------------------------------------------
@@ -340,10 +355,17 @@ local function IsRecentInteraction(name)
     return WDH_Interact.name == name and Now() - WDH_Interact.at <= TYPE_VALID_MS
 end
 
+-- Loot from a fishing hole ("Fish", then "Reel In" on the same hole)
+local function IsFishing(name)
+    return IsRecentInteraction(name) and WDH_Interact.itype == INTERACTION_FISH
+end
+
 local function DetermineSourceType(name, kind)
     if kind == "dig" then return "excavation" end
     local recent = IsRecentInteraction(name)
-    if recent and WDH_Interact.itype == INTERACTION_HARVEST then return "resource" end
+    if recent and (WDH_Interact.itype == INTERACTION_HARVEST or WDH_Interact.itype == INTERACTION_FISH) then
+        return "resource"
+    end
     if kind == "pickpocket" then return "other" end
     if kind == "theft" then return "theft" end
     -- With loot windows the corpse is still the camera target (the game uses this for the loot sound too)
@@ -399,6 +421,7 @@ local function NewSession(name, targetType, kind, isOwned)
         kind       = kind,
         fromWindow = fromWindow,
         sourceType = sourceType,
+        fishing    = IsFishing(name),
         zoneId     = zoneId,
         targetType = targetType,
         aoe        = aoe,
@@ -445,16 +468,11 @@ local function AddLead(session, antiquityId)
     AddNonItem(session, "lead:" .. antiquityId, 1, GetAntiquityQuality(antiquityId), "LEAD")
 end
 
--- Gold in the loot window, own and stolen together.
--- Same source as Much Smarter AutoLoot (LOOT_SHARED), GetLootCurrency only as fallback.
+-- Gold in the loot window, own and stolen together (same source as Much Smarter AutoLoot)
 local function ReadLootGold()
-    if LOOT_SHARED and LOOT_SHARED.GetLootCurrencyInformation then
-        local info = LOOT_SHARED:GetLootCurrencyInformation()[CURT_MONEY]
-        if not info then return 0 end
-        return (info.currencyAmount or 0) + (info.stolenCurrencyAmount or 0)
-    end
-    local unowned, owned = GetLootCurrency(CURT_MONEY)
-    return (unowned or 0) + (owned or 0)
+    local info = LOOT_SHARED:GetLootCurrencyInformation()[CURT_MONEY]
+    if not info then return 0 end
+    return (info.currencyAmount or 0) + (info.stolenCurrencyAmount or 0)
 end
 
 -- What the loot window offers right now: { [itemLink or "n:<name>"] = count }
@@ -545,7 +563,9 @@ local function CommitSession(session)
     -- Remember the leftovers, so that reopening the same source is detected (loot windows only)
     if session.fromWindow then
         WDH_Last.lootKey  = session.key
-        WDH_Last.lootLeft = session.left and next(session.left) and session.left or nil
+        -- A fishing hole stays and gives the same fish again and again: never a reopen.
+        -- (session.left is the last list read; after auto-loot it still holds the fish.)
+        WDH_Last.lootLeft = not session.fishing and session.left and next(session.left) and session.left or nil
         local _, x, y, z  = GetUnitRawWorldPosition("player")
         WDH_Last.lootPos  = { x, y, z }
         WDH_Last.lootAt   = Now()
@@ -560,6 +580,7 @@ local function CommitSession(session)
     local rec = GetRecord(session.zoneId, session.key, session.name, session.kind)
     if session.collective then rec.collective = true end
     rec.lock       = session.lock
+    if session.fishing then rec.fishing = true end
     rec.loots      = rec.loots + 1
     rec.gold       = rec.gold + session.gold
     rec.targetType = session.targetType
@@ -597,6 +618,7 @@ local function CommitSession(session)
 
     -- Rebuild the crosshair display on the next frame
     if WDH.Hud then WDH.Hud:Invalidate() end
+    if WDH.ZoneSets then WDH.ZoneSets:Invalidate() end
 end
 
 -- Assign a lead that arrives after the loot window closed
@@ -725,7 +747,7 @@ local function OnLootUpdated()
             WDH_Session.lines[#WDH_Session.lines + 1] = WDH_STRINGS.DEBUG_LATE
         end
         -- Possibly the same source as last time: do not count leftovers again (see ReadLootList)
-        if IsReopenCandidate(WDH_Session.key) then
+        if not WDH_Session.fishing and IsReopenCandidate(WDH_Session.key) then
             WDH_Session.prevLeft = WDH_Last.lootLeft
         end
     end
@@ -811,12 +833,16 @@ end
 local function OnInteractionStart()
     local action, name, _, isOwned, addInfo, ctxInfo = GetGameCameraInteractableActionInfo()
     if not name or name == "" then return end
-    WDH_Interact.name    = zo_strformat("<<C:1>>", name)
+    name = zo_strformat("<<C:1>>", name)
+    -- "Reel In" is a new interaction with the same hole: it stays a fishing interaction
+    -- (GetInteractionType() may already have moved on to the loot window)
+    local reelIn = WDH_Interact.itype == INTERACTION_FISH and WDH_Interact.name == name
+    WDH_Interact.name    = name
     WDH_Interact.action  = action
     WDH_Interact.at      = Now()
     WDH_Interact.monster = IsGameCameraInteractableUnitMonster()
     WDH_Interact.owned   = isOwned == true
-    WDH_Interact.itype   = nil
+    WDH_Interact.itype   = reelIn and INTERACTION_FISH or nil
     WDH_Interact.lock    = addInfo == ADDITIONAL_INTERACT_INFO_LOCKED and ctxInfo or nil
     EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_InteractType")
     EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_InteractType", INTERACT_POLL_MS, PollInteractionType)
@@ -1024,9 +1050,11 @@ end
 -- -----------------------------------------------------------------------------
 
 WDH.CurrentZoneId  = CurrentZoneId
+WDH.ZoneName       = ZoneName
 WDH.MakeKey        = MakeKey
 WDH.RecordKey      = RecordKey
 WDH.FindRecord     = FindRecord
+WDH.ZoneRecords    = ZoneRecords
 WDH.ItemName       = ItemName
 WDH.SetName        = SetName
 WDH.CatName        = CatName
@@ -1065,6 +1093,7 @@ function WDH.CopySettingsFrom(charId)
     if not source or charId == WDH.charId then return false end
     SV.chars[WDH.charId].settings = CopyDisplay(source.settings)
     if WDH.Hud then WDH.Hud:Invalidate() end
+    if WDH.ZoneSets then WDH.ZoneSets:ApplySettings() end
     return true
 end
 
@@ -1164,6 +1193,7 @@ function WDH:ResetData()
     WDH_Last.zoneId, WDH_Last.key = nil, nil
     WDH_Last.lootKey, WDH_Last.lootLeft = nil, nil
     WDH.Hud:Invalidate()
+    WDH.ZoneSets:Invalidate()
     d(WDH_STRINGS.RESET_DONE)
 end
 
@@ -1217,6 +1247,11 @@ local function RegisterSlashCommands()
     SLASH_COMMANDS["/wdh_hud"] = function()
         WDH.Settings().hud = not WDH.Settings().hud
         d(WDH.Settings().hud and WDH_STRINGS.HUD_ON or WDH_STRINGS.HUD_OFF)
+    end
+
+    SLASH_COMMANDS["/wdh_sets"] = function()
+        WDH.ToggleZoneSets()
+        d(WDH.Settings().zoneSets and WDH_STRINGS.SETS_ON or WDH_STRINGS.SETS_OFF)
     end
 
     SLASH_COMMANDS["/wdh_units"] = function()
@@ -1471,6 +1506,7 @@ EVENT_MANAGER:RegisterForEvent(
         RegisterLootTracking()
         RegisterSlashCommands()
         WDH.Hud:Init()
+        WDH.ZoneSets:Init()
         WDH.Menu:Init()
     end
 )

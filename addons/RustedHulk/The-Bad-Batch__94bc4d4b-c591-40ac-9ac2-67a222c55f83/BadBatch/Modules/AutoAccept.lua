@@ -19,6 +19,23 @@
       GUESS: that ConfirmCampaignEntry is allowed for add-ons on console (other
       console add-ons do this). The call is wrapped in pcall; if the console
       blocks it, Status says so and the game's own prompt stays up.
+
+    1.7.3 (RustedHulk's ask) adds two more chores, each on its own page:
+      * Weapon charge: when an equipped weapon's enchant charge drops below the
+        chosen level, charge it with a filled soul gem from your bag, the same
+        call as the game's charge screen (soulgemitemcharger.lua):
+        ChargeItemWithSoulGem(itemBag, itemSlot, gemBag, gemSlot). Checked
+        when a worn item's charge changes (EVENT_INVENTORY_SINGLE_SLOT_UPDATE on
+        BAG_WORN) and every 10 s as a backup. Crown soul gems are left alone
+        unless "Use Crown soul gems" is on.
+      * Gear repair: when you open a merchant who repairs (EVENT_OPEN_STORE +
+        CanStoreRepair), call RepairAll() if your most worn piece is under the
+        chosen level and you can pay GetRepairAllCost(). Same call as the
+        game's Repair All button (ingamedialogs.lua).
+      GUESS: both calls are allowed for add-ons on console. Both are pcall'd;
+      a refusal shows on the page's "For bug reports" line.
+      Memory rule (addon-memory.md): the event handlers and the 10 s check
+      make no tables, closures or new strings unless they actually charge.
 ]]
 
 local ADDON_NAME = "BadBatch_AutoAccept"
@@ -28,7 +45,7 @@ local AA = AutoAccept
 
 AA.name        = ADDON_NAME
 AA.displayName = "Auto Accept"
-AA.version     = "1.7.2"
+AA.version     = "1.7.6"
 
 local SV_VERSION = 1
 
@@ -45,6 +62,28 @@ AA.defaults = {
     combat    = false,  -- wait until out of combat
     notice    = true,   -- show "JOINING ..." on screen
     accepted  = 0,      -- how many times we accepted (Info)
+    -- 1.7.3
+    charge      = true,  -- auto charge weapons
+    chargeAt    = 10,    -- charge when a weapon is below this % (0 = only when empty)
+    chargeCrown = false, -- also use Crown soul gems
+    repair      = true,  -- auto repair at merchants
+    repairAt    = 100,   -- repair when the most worn piece is below this %
+    charged     = 0,     -- counts for bug reports
+    repaired    = 0,
+}
+
+local CHARGE_CHOICES = {
+    { name = "When empty",  data = 0 },
+    { name = "Below 10%",   data = 10 },
+    { name = "Below 25%",   data = 25 },
+    { name = "Below 50%",   data = 50 },
+}
+
+local REPAIR_CHOICES = {
+    { name = "Any wear",   data = 100 },
+    { name = "Below 75%",  data = 75 },
+    { name = "Below 50%",  data = 50 },
+    { name = "Below 25%",  data = 25 },
 }
 
 local DELAY_CHOICES = {
@@ -371,6 +410,145 @@ function AA:Preview()
 end
 
 ---------------------------------------------------------------------------
+-- Weapon charge (1.7.3)
+---------------------------------------------------------------------------
+
+local WEAPON_SLOTS = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
+local CHARGE_RETRY_S = 5   -- don't try the same weapon again sooner than this
+AA.chargeTried = {}        -- slot -> last try time (numbers only, reused)
+
+local function NeedsCharge(slot, below)
+    if not (IsItemChargeable and IsItemChargeable(BAG_WORN, slot)) then return false end
+    local charges, maxCharges = GetChargeInfoForItem(BAG_WORN, slot)
+    if not maxCharges or maxCharges <= 0 then return false end
+    if below <= 0 then return charges <= 0 end
+    return charges * 100 < maxCharges * below
+end
+
+-- Best filled gem in the backpack: a normal one first, Crown ones only if allowed.
+local function FindGem(allowCrown)
+    local crownSlot
+    local size = GetBagSize(BAG_BACKPACK)
+    for slot = 0, size - 1 do
+        if IsItemSoulGem(SOUL_GEM_TYPE_FILLED, BAG_BACKPACK, slot) then
+            local crown = IsItemFromCrownStore and IsItemFromCrownStore(BAG_BACKPACK, slot)
+            if not crown then return slot end
+            if allowCrown and not crownSlot then crownSlot = slot end
+        end
+    end
+    return crownSlot
+end
+
+function AA:ChargeActive()
+    return self:Active() and self.sv.charge
+end
+
+function AA:ConfirmCharge()
+    local slot = self.watchSlot
+    if not slot then return end
+    local now = GetChargeInfoForItem(BAG_WORN, slot)
+    if now and now > self.watchBefore then
+        self.watchSlot = nil
+        self.sv.charged = (tonumber(self.sv.charged) or 0) + 1
+        local name = zo_strformat("<<1>>", GetItemName(BAG_WORN, slot))
+        self.chargeStatus = "Charged " .. name
+        self:ShowNotice("WEAPON CHARGED", name, 2)
+    end
+end
+
+function AA:CheckCharge()
+    self:ConfirmCharge()
+    if not self:ChargeActive() then return end
+    if IsUnitDead("player") then return end
+    local below = tonumber(self.sv.chargeAt) or 10
+    local now = GetFrameTimeSeconds()
+    for i = 1, #WEAPON_SLOTS do
+        local slot = WEAPON_SLOTS[i]
+        if NeedsCharge(slot, below) and now - (self.chargeTried[slot] or -99) >= CHARGE_RETRY_S then
+            self.chargeTried[slot] = now
+            local gem = FindGem(self.sv.chargeCrown)
+            if not gem then
+                if not self.noGemWarned then
+                    self.noGemWarned = true
+                    self.chargeStatus = "No filled soul gems"
+                    self:ShowNotice("NO SOUL GEMS", "Bad Batch can't charge your weapon", 3, { bad = true })
+                end
+                return
+            end
+            self.noGemWarned = false
+            local before = GetChargeInfoForItem(BAG_WORN, slot)
+            local ok, err = pcall(ChargeItemWithSoulGem, BAG_WORN, slot, BAG_BACKPACK, gem)
+            if ok then
+                -- The server may still refuse, so only say "charged" once the charge goes up.
+                self.watchSlot, self.watchBefore = slot, before or 0
+                self.chargeStatus = "Asked to charge, waiting"
+            else
+                self.chargeStatus = "Blocked: " .. tostring(err or "?")
+            end
+            return -- one weapon per check; the next check does the next one
+        end
+    end
+end
+
+function AA:OnWornSlotUpdate(slot, updateReason)
+    if updateReason ~= INVENTORY_UPDATE_REASON_ITEM_CHARGE and updateReason ~= INVENTORY_UPDATE_REASON_DEFAULT then return end
+    if slot ~= EQUIP_SLOT_MAIN_HAND and slot ~= EQUIP_SLOT_OFF_HAND and slot ~= EQUIP_SLOT_BACKUP_MAIN and slot ~= EQUIP_SLOT_BACKUP_OFF then return end
+    self:CheckCharge()
+end
+
+function AA:ChargeText()
+    local parts = ""
+    for i = 1, #WEAPON_SLOTS do
+        local slot = WEAPON_SLOTS[i]
+        if IsItemChargeable and IsItemChargeable(BAG_WORN, slot) then
+            local c, m = GetChargeInfoForItem(BAG_WORN, slot)
+            if m and m > 0 then
+                parts = parts .. (parts == "" and "" or ", ") .. math.floor(c * 100 / m + 0.5) .. "%"
+            end
+        end
+    end
+    return parts == "" and "No enchanted weapons" or parts
+end
+
+---------------------------------------------------------------------------
+-- Gear repair (1.7.3)
+---------------------------------------------------------------------------
+
+local function LowestCondition()
+    local low = 100
+    for slot = 0, GetBagSize(BAG_WORN) - 1 do
+        if DoesItemHaveDurability(BAG_WORN, slot) then
+            local c = GetItemCondition(BAG_WORN, slot)
+            if c and c < low then low = c end
+        end
+    end
+    return low
+end
+
+function AA:OnOpenStore()
+    if not (self:Active() and self.sv.repair) then return end
+    if not (CanStoreRepair and CanStoreRepair()) then return end
+    local cost = GetRepairAllCost()
+    if not cost or cost <= 0 then return end
+    local at = tonumber(self.sv.repairAt) or 100
+    if at < 100 and LowestCondition() >= at then return end
+    if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
+        self.repairStatus = "Not enough gold (" .. cost .. ")"
+        self:ShowNotice("CAN'T REPAIR", "Not enough gold", 3, { bad = true })
+        return
+    end
+    local ok, err = pcall(RepairAll)
+    if ok then
+        self.sv.repaired = (tonumber(self.sv.repaired) or 0) + 1
+        local gold = ZO_CommaDelimitNumber and ZO_CommaDelimitNumber(cost) or tostring(cost)
+        self.repairStatus = "Repaired for " .. gold .. " gold"
+        self:ShowNotice("GEAR REPAIRED", gold .. " gold", 3)
+    else
+        self.repairStatus = "Blocked: " .. tostring(err or "?")
+    end
+end
+
+---------------------------------------------------------------------------
 -- Bad Batch menu
 ---------------------------------------------------------------------------
 
@@ -385,14 +563,14 @@ function AA:RegisterBadBatchMenu()
         name = "Auto Accept",
         order = 25,
         isOn = function() return sv.enabled end,
-        description = "Accepts the Campaign Ready pop-up for you when your queue pops.",
+        description = "Accepts the Campaign Ready pop-up for you, charges your weapons and repairs your gear.",
         pages = {
             {
-                name = "Auto Accept",
+                name = "Queue",
                 description = "Queue as normal. When the Campaign Ready pop-up shows, Bad Batch presses Accept for you.",
                 options = {
                     { type = "toggle", label = "Enabled", default = def.enabled,
-                      tooltip = "On: Bad Batch accepts the Campaign Ready pop-up for the areas you turn on below. Off: you accept it yourself.",
+                      tooltip = "Turns all of Auto Accept on or off: the queue pop-up, weapon charge and gear repair.",
                       get = function() return sv.enabled end,
                       set = function(v) sv.enabled = v; Refresh() end },
                     { type = "toggle", label = "Cyrodiil", default = def.cyrodiil,
@@ -432,6 +610,51 @@ function AA:RegisterBadBatchMenu()
                     { type = "info", label = "Error", diag = true, value = function() return self.lastError or "None" end },
                 },
             },
+            {
+                name = "Weapon charge",
+                description = "Charges your weapon enchants with a filled soul gem from your bag. Front and back bar.",
+                options = {
+                    { type = "toggle", label = "Auto charge", default = def.charge,
+                      tooltip = "On: when a weapon's charge drops below the level you pick, Bad Batch uses a filled soul gem on it.",
+                      get = function() return sv.charge end,
+                      set = function(v) sv.charge = v; Refresh(); self:CheckCharge() end,
+                      disabled = Off },
+                    { type = "choice", label = "Charge when", default = def.chargeAt,
+                      tooltip = "How low the charge gets before a gem is used. When empty saves gems; higher keeps the enchant always working.",
+                      choices = CHARGE_CHOICES,
+                      get = function() return sv.chargeAt end,
+                      set = function(v) sv.chargeAt = v; Refresh(); self:CheckCharge() end,
+                      disabled = function() return Off() or not sv.charge end },
+                    { type = "toggle", label = "Use Crown soul gems", default = def.chargeCrown,
+                      tooltip = "On: when you have no normal filled soul gems left, Crown soul gems are used too.",
+                      get = function() return sv.chargeCrown end,
+                      set = function(v) sv.chargeCrown = v; Refresh() end,
+                      disabled = function() return Off() or not sv.charge end },
+                    { type = "info", label = "Weapon charge", diag = true, value = function() return self:ChargeText() end },
+                    { type = "info", label = "Last", diag = true, value = function() return self.chargeStatus or "None yet" end },
+                    { type = "info", label = "Charged so far", diag = true, value = function() return tostring(tonumber(sv.charged) or 0) end },
+                },
+            },
+            {
+                name = "Repair",
+                description = "Repairs all your worn gear when you talk to a merchant who repairs.",
+                options = {
+                    { type = "toggle", label = "Auto repair", default = def.repair,
+                      tooltip = "On: when you open a merchant who can repair, Bad Batch presses Repair All for you if you can pay.",
+                      get = function() return sv.repair end,
+                      set = function(v) sv.repair = v; Refresh() end,
+                      disabled = Off },
+                    { type = "choice", label = "Repair when", default = def.repairAt,
+                      tooltip = "Any wear repairs every visit. A lower level waits until your most worn piece drops below it.",
+                      choices = REPAIR_CHOICES,
+                      get = function() return sv.repairAt end,
+                      set = function(v) sv.repairAt = v; Refresh() end,
+                      disabled = function() return Off() or not sv.repair end },
+                    { type = "info", label = "Gear condition", diag = true, value = function() return LowestCondition() .. "% lowest piece" end },
+                    { type = "info", label = "Last", diag = true, value = function() return self.repairStatus or "None yet" end },
+                    { type = "info", label = "Repaired so far", diag = true, value = function() return tostring(tonumber(sv.repaired) or 0) end },
+                },
+            },
         },
     })
 end
@@ -445,6 +668,9 @@ function AA:Initialize()
     local okDelay = false
     for _, c in ipairs(DELAY_CHOICES) do if c.data == self.sv.delay then okDelay = true end end
     if not okDelay then self.sv.delay = self.defaults.delay end
+    local function Valid(list, v) for _, c in ipairs(list) do if c.data == v then return true end end return false end
+    if not Valid(CHARGE_CHOICES, self.sv.chargeAt) then self.sv.chargeAt = self.defaults.chargeAt end
+    if not Valid(REPAIR_CHOICES, self.sv.repairAt) then self.sv.repairAt = self.defaults.repairAt end
 
     self:CreateNotice()
     self:RegisterBadBatchMenu()
@@ -457,6 +683,19 @@ function AA:Initialize()
     end)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Activated", EVENT_PLAYER_ACTIVATED, function()
         self:ScanQueue()
+        self:CheckCharge()
+    end)
+
+    -- Weapon charge: worn slot changes + a 10 s backup check.
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, _, slot, _, _, updateReason)
+        self:OnWornSlotUpdate(slot, updateReason)
+    end)
+    EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_ChargeCheck", 10000, function() self:CheckCharge() end)
+
+    -- Gear repair: when a merchant opens.
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Store", EVENT_OPEN_STORE, function()
+        self:OnOpenStore()
     end)
 
     if BadBatch and BadBatch.OnEnabledChanged then

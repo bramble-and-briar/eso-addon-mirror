@@ -1,0 +1,23 @@
+## Title: Auto Decorator
+## Author: Auto Decorator
+## Version: 3.3.2
+## AddOnVersion: 332
+## APIVersion: 101051 101052
+## SavedVariables: AutoDecorator_SV
+## Description: Mark the corners of a room in your house, choose a style like kitchen, library or tavern, and it furnishes the room with what you own. With undo.
+
+AutoDecorator.lua
+AutoDecorator_Catalog.lua
+AutoDecorator_Styles.lua
+AutoDecorator_Layout.lua
+AutoDecorator_Planner.lua
+AutoDecorator_Groups.lua
+AutoDecorator_Halls.lua
+AutoDecorator_Tops.lua
+AutoDecorator_Dressing.lua
+AutoDecorator_Shelves.lua
+AutoDecorator_Score.lua
+AutoDecorator_Stock.lua
+AutoDecorator_Queue.lua
+AutoDecorator_UI.lua
+Bindings.xml

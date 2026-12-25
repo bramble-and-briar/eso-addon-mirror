@@ -59,6 +59,7 @@ local function ensureThemedMenuRow(self, index)
     row = {}
     row.button = wm:CreateControl(nil, self.themedMenu, CT_BUTTON)
     row.button:SetMouseEnabled(true)
+    row.button:SetClickSound("Click")
 
     row.bg = wm:CreateControl(nil, row.button, CT_BACKDROP)
     row.bg:SetAnchorFill(row.button)
@@ -82,7 +83,7 @@ local function ensureThemedMenuRow(self, index)
 
     row.button:SetHandler("OnMouseEnter", function(control)
         local entry = control.entry
-        if not entry or entry.disabled or entry.separator then return end
+        if not entry or entry.disabled or entry.separator or not entry.callback then return end
         local palette = control.palette or UI:GetPalette()
         control.rowBg:SetCenterColor(unpack(palette.hoverRow))
         control.rowBg:SetEdgeColor(unpack(palette.hoverEdge))
@@ -128,9 +129,7 @@ local function ensureThemedMenu(self)
     menu:SetMovable(false)
     menu:SetMouseEnabled(true)
     menu:SetClampedToScreen(true)
-    if menu.SetDrawTier and DT_MEDIUM then menu:SetDrawTier(DT_MEDIUM) end
-    if menu.SetDrawLayer and DL_OVERLAY then menu:SetDrawLayer(DL_OVERLAY) end
-    if menu.SetDrawLevel then menu:SetDrawLevel(9300) end
+    self:ConfigurePopupWindow(menu, 100)
 
     local bg = WINDOW_MANAGER:CreateControl(nil, menu, CT_BACKDROP)
     bg:SetAnchorFill(menu)
@@ -175,6 +174,10 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
     local palette = self:GetPalette()
     local menuEntries = entries or {}
     local width = tonumber(options.width) or THEMED_MENU_WIDTH
+    local rootWidth = (GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
+    local menuScale = math.max(0.01, self:GetMenuScalePercent() / 100)
+    local margin = 4
+    width = math.min(width, math.max(80, (rootWidth - (margin * 2)) / menuScale))
     local rowLayouts = {}
     local height = THEMED_MENU_PADDING * 2
     for index, entry in ipairs(menuEntries) do
@@ -187,7 +190,7 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
         height = height + rowHeight + 1
     end
     height = height - 1
-    self:SetBackdropPalette(menu.bg, palette.background, palette.backgroundEdge)
+    self:SetWindowSurfaceOpacity(menu.bg, palette.background, palette.backgroundEdge)
     menu:SetDimensions(width, height)
 
     local y = THEMED_MENU_PADDING
@@ -212,8 +215,18 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
         row.label:SetHidden(isSeparator)
         row.divider:SetHidden(not isSeparator)
         row.bg:SetHidden(isSeparator)
-        button:SetMouseEnabled(not isDisabled and entry.callback ~= nil)
-        button:SetAlpha(entry.disabled and 0.82 or 1)
+        local canActivate = not isDisabled and type(entry.callback) == "function"
+        if UI.SetButtonEnabled then
+            -- Headers/separators are non-actionable layout rows, not disabled
+            -- actions; preserve their normal label opacity while blocking input.
+            local shouldDim = entry.disabled == true
+                or (not isHeader and not isSeparator and type(entry.callback) ~= "function")
+            UI:SetButtonEnabled(button, canActivate, shouldDim)
+        else
+            button:SetEnabled(canActivate)
+            button:SetMouseEnabled(canActivate)
+            button:SetAlpha(entry.disabled and 0.42 or 1)
+        end
 
         if isSeparator then
             -- A fine divider line carries theme colors without a hard-coded fill.
@@ -236,7 +249,6 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
 
     local rootLeft = (GuiRoot.GetLeft and GuiRoot:GetLeft()) or 0
     local rootTop = (GuiRoot.GetTop and GuiRoot:GetTop()) or 0
-    local rootWidth = (GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
     local rootHeight = (GuiRoot.GetHeight and GuiRoot:GetHeight()) or 1080
     local anchor = anchorControl or GuiRoot
     local anchorLeft = anchor.GetLeft and anchor:GetLeft() or (rootLeft + 20)
@@ -287,6 +299,7 @@ local function ensurePlayerAssignmentMenuRow(self, index)
     row = {}
     row.button = wm:CreateControl(nil, menu, CT_BUTTON)
     row.button:SetMouseEnabled(true)
+    row.button:SetClickSound("Click")
 
     row.bg = wm:CreateControl(nil, row.button, CT_BACKDROP)
     row.bg:SetAnchorFill(row.button)
@@ -346,9 +359,7 @@ local function ensurePlayerAssignmentMenu(self)
     menu:SetMovable(false)
     menu:SetMouseEnabled(true)
     menu:SetClampedToScreen(true)
-    if menu.SetDrawTier and DT_MEDIUM then menu:SetDrawTier(DT_MEDIUM) end
-    if menu.SetDrawLayer and DL_OVERLAY then menu:SetDrawLayer(DL_OVERLAY) end
-    if menu.SetDrawLevel then menu:SetDrawLevel(9200) end
+    self:ConfigurePopupWindow(menu, 100)
 
     local bg = wm:CreateControl(nil, menu, CT_BACKDROP)
     bg:SetAnchorFill(menu)
@@ -406,8 +417,8 @@ function UI:ShowPlayerAssignmentDropdown(anchorControl, title, entries)
         visibleEntries = {{label = "No eligible players", disabled = true}}
     end
 
-    self:SetBackdropPalette(menu.bg, palette.background, palette.backgroundEdge)
-    self:SetBackdropPalette(menu.header, palette.header, palette.headerEdge)
+    self:SetWindowSurfaceOpacity(menu.bg, palette.background, palette.backgroundEdge)
+    self:SetWindowSurfaceOpacity(menu.header, palette.header, palette.headerEdge)
     menu.title:SetText(title or "Assign player")
     menu.title:SetColor(unpack(palette.title))
 
@@ -434,7 +445,13 @@ function UI:ShowPlayerAssignmentDropdown(anchorControl, title, entries)
         local rowTextColor = entry.disabled and palette.section
             or (entry.tone and getThemedMenuToneColor(palette, entry.tone) or palette.text)
         row.label:SetColor(unpack(rowTextColor))
-        button:SetAlpha(entry.disabled and 0.8 or 1)
+        if UI.SetButtonEnabled then
+            UI:SetButtonEnabled(button, not entry.disabled)
+        else
+            button:SetEnabled(not entry.disabled)
+            button:SetMouseEnabled(not entry.disabled)
+            button:SetAlpha(entry.disabled and 0.42 or 1)
+        end
         button:SetHidden(false)
     end
     for index = #visibleEntries + 1, #self.playerAssignmentMenuRows do
@@ -476,7 +493,7 @@ end
 -- The footer trial selector uses a dedicated HUD-fragment overlay so its entire
 -- surface (background, rows, type and hover/selected states) follows the same
 -- palette as the main HUD, including user-created Custom presets.
-local TRIAL_DROPDOWN_WIDTH = 250
+local TRIAL_DROPDOWN_WIDTH = 304
 local TRIAL_DROPDOWN_ROW_HEIGHT = 27
 local TRIAL_DROPDOWN_ROW_GAP = 1
 local TRIAL_DROPDOWN_PADDING = 7
@@ -542,9 +559,7 @@ function UI:EnsureTrialDropdown()
     dropdown:SetMovable(false)
     dropdown:SetMouseEnabled(true)
     dropdown:SetClampedToScreen(true)
-    if dropdown.SetDrawTier and DT_MEDIUM then dropdown:SetDrawTier(DT_MEDIUM) end
-    if dropdown.SetDrawLayer and DL_OVERLAY then dropdown:SetDrawLayer(DL_OVERLAY) end
-    if dropdown.SetDrawLevel then dropdown:SetDrawLevel(9100) end
+    self:ConfigurePopupWindow(dropdown, 100)
     self.trialDropdown = dropdown
     self:RegisterScalableMenu(dropdown)
     self:RegisterTrialDropdownFragment()
@@ -645,8 +660,16 @@ function UI:ShowTrialDropdown(anchorControl)
     local p = self:GetPalette()
     local rowStep = TRIAL_DROPDOWN_ROW_HEIGHT + TRIAL_DROPDOWN_ROW_GAP
     local popupHeight = (#trials * rowStep) - TRIAL_DROPDOWN_ROW_GAP + (TRIAL_DROPDOWN_PADDING * 2)
-    self:SetBackdropPalette(self.trialDropdownBg, p.background, p.backgroundEdge)
-    dropdown:SetDimensions(TRIAL_DROPDOWN_WIDTH, popupHeight)
+    local panelWidth = tonumber(self.adaptivePanelWidth)
+        or (self.window and self.window.GetWidth and self.window:GetWidth())
+        or (TRIAL_DROPDOWN_WIDTH + 16)
+    local panelInset = tonumber(self.PANEL_SIDE_INSET) or 8
+    local rootWidth = GuiRoot and GuiRoot.GetWidth and GuiRoot:GetWidth() or 1920
+    if type(rootWidth) ~= "number" or rootWidth <= 0 then rootWidth = 1920 end
+    local dropdownWidth = math.max(200, panelWidth - (panelInset * 2))
+    dropdownWidth = math.min(dropdownWidth, math.max(80, rootWidth - (panelInset * 2)))
+    self:SetWindowSurfaceOpacity(self.trialDropdownBg, p.background, p.backgroundEdge)
+    dropdown:SetDimensions(dropdownWidth, popupHeight)
 
     for index, trial in ipairs(trials) do
         local row = self:EnsureTrialDropdownRow(index)
@@ -660,7 +683,7 @@ function UI:ShowTrialDropdown(anchorControl)
             TOPLEFT, dropdown, TOPLEFT, TRIAL_DROPDOWN_PADDING,
             TRIAL_DROPDOWN_PADDING + ((index - 1) * rowStep)
         )
-        row.button:SetDimensions(TRIAL_DROPDOWN_WIDTH - (TRIAL_DROPDOWN_PADDING * 2), TRIAL_DROPDOWN_ROW_HEIGHT)
+        row.button:SetDimensions(dropdownWidth - (TRIAL_DROPDOWN_PADDING * 2), TRIAL_DROPDOWN_ROW_HEIGHT)
         row.label:SetText(trial.name)
         row.marker:SetFont(getThemedFont("BOLD_FONT", 13))
         row.label:SetFont(getThemedFont("BOLD_FONT", 15))
@@ -676,16 +699,23 @@ function UI:ShowTrialDropdown(anchorControl)
     -- the screen. It opens upward if there is not enough room below the footer.
     dropdown:ClearAnchors()
     local screenHeight = GuiRoot and GuiRoot.GetHeight and GuiRoot:GetHeight() or 0
+    local screenLeft = GuiRoot and GuiRoot.GetLeft and GuiRoot:GetLeft() or 0
+    local screenRight = screenLeft + rootWidth
+    local anchorLeft = anchorControl.GetLeft and anchorControl:GetLeft() or screenLeft + 8
+    local anchorWidth = anchorControl.GetWidth and anchorControl:GetWidth() or dropdownWidth
+    local desiredLeft = anchorLeft + ((anchorWidth - dropdownWidth) / 2)
+    desiredLeft = math.max(screenLeft + panelInset, math.min(desiredLeft, screenRight - dropdownWidth - panelInset))
+    local horizontalOffset = desiredLeft - anchorLeft
     local selectorBottom = anchorControl.GetBottom and anchorControl:GetBottom() or nil
     local scaledPopupHeight = popupHeight * (self:GetMenuScalePercent() / 100)
     if screenHeight > 0 and selectorBottom and selectorBottom + scaledPopupHeight + 4 > screenHeight then
-        dropdown:SetAnchor(BOTTOMLEFT, anchorControl, TOPLEFT, 0, -3)
+        dropdown:SetAnchor(BOTTOMLEFT, anchorControl, TOPLEFT, horizontalOffset, -3)
     else
-        dropdown:SetAnchor(TOPLEFT, anchorControl, BOTTOMLEFT, 0, 3)
+        dropdown:SetAnchor(TOPLEFT, anchorControl, BOTTOMLEFT, horizontalOffset, 3)
     end
 
     dropdown:SetAlpha(self:GetWindowRootAlpha())
-    if not self:CanShowTransientPopup(self.window) then return end
+    if not self:CanShowTransientPopup(self.window, true) then return end
     self.trialDropdownOpen = true
     dropdown:SetHidden(false)
     if dropdown.BringToTop then dropdown:BringToTop() end

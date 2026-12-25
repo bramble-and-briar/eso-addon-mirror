@@ -13,6 +13,7 @@ A.get_timestamp = GetTimeStamp
 A.get_display_name = GetDisplayName
 A.get_char_name = function() return GetUnitName("player") end
 A.get_ui_mouse = GetUIMousePosition
+A.get_ui_scale = GetUIGlobalScale
 
 A.get_bg_id          = GetCurrentBattlegroundId
 A.get_bg_state       = GetCurrentBattlegroundState
@@ -125,6 +126,7 @@ A.get_zone_name          = function() return GetUnitZone("player") end
 
 A.query_bg_leaderboard      = QueryBattlegroundLeaderboardData
 A.get_bg_leaderboard_local  = GetBattlegroundLeaderboardLocalPlayerInfo
+A.get_bg_leaderboard_schedule = GetBattlegroundLeaderboardsSchedule
 A.get_player_mmr            = GetPlayerMMRByType
 A.does_bg_impact_mmr        = DoesCurrentBattlegroundImpactMMR
 

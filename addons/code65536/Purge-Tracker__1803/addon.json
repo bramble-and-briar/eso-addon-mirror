@@ -1,23 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/code65536/Purge-Tracker__1803",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "code65536",
   "canonical_id": "esoui:1803",
   "category_id": "22",
-  "compatibility": [
-    {
-      "name": "Markarth",
-      "version": "6.2.5"
-    }
-  ],
+  "compatibility": [],
   "content_id": "esoui:1803",
   "deleted": false,
   "directories": [
     "PurgeTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1803/",
-  "fingerprint": "f88857c68722b6c2726366ff80e3a882a0f17cf2671c0a570590b9bd805f7243",
+  "fingerprint": "6ce1334ffb42e873afd73d8f737642e8679c5dc7af94a3afa8f9fab6cbcfa2df",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw6115.png"
   ],
@@ -27,9 +23,9 @@
   "source_id": "1803",
   "source_url": "https://www.esoui.com/downloads/info1803-PurgeTracker.html",
   "stats": {
-    "downloads": 101698,
-    "favorites": 96,
-    "monthly_downloads": 186
+    "downloads": 102563,
+    "favorites": 95,
+    "monthly_downloads": 100
   },
   "title": "Purge Tracker",
   "updated_at": 1604584694000,

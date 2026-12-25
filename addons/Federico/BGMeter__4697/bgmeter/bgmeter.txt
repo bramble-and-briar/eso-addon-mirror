@@ -1,8 +1,8 @@
 ## Title: BGmeter
 ## Description: Post-battle Battleground analytics -- full scoreboard (every player's dmg/heal/K/D/A/medals) plus your AP/XP/veterancy haul, with match history.
 ## Author: Federico Vergelli
-## Version: 1.0.0
-## AddOnVersion: 23
+## Version: 1.1.0
+## AddOnVersion: 24
 ## APIVersion: 101051 101050
 ## SavedVariables: BGMeterSavedVars
 
@@ -43,6 +43,7 @@ core/standing.lua
 core/awards.lua
 core/records.lua
 core/profile.lua
+core/presence.lua
 core/session.lua
 core/ava.lua
 core/mock.lua
@@ -61,9 +62,11 @@ ui/templates.xml
 ui/export.lua
 ui/grid.lua
 ui/win_core.lua
+ui/switch.lua
 ui/win_header.lua
 ui/win_battle.lua
 ui/win_chart.lua
+ui/win_presence.lua
 ui/win_haul.lua
 ui/win_shell.lua
 ui/timechart.lua

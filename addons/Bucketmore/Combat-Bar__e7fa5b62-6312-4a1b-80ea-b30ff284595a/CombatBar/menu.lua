@@ -2930,6 +2930,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
                 end,
                 width = "full",
             })
+        CombatBar.barToggleOption = optionsTable[#optionsTable]
         tableIndex = tableIndex + 1
 
         -- ===========[	UI Presets	]===================
@@ -5936,7 +5937,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
 
     local options = BuildOptions()
     table.insert(options, 1, { type = "description", text = "バージョン " .. CombatBar.GetVersion(), width = "full" })
-    table.insert(options, CombatBar.GetReadyMenu())
+    for _, m in ipairs(CombatBar.GetReadyMenus()) do table.insert(options, m) end
     table.insert(options, CombatBar.GetPoisonMenu())
     options = CombatBar.TidyMenu(options)
     LAM:RegisterOptionControls(name, options)

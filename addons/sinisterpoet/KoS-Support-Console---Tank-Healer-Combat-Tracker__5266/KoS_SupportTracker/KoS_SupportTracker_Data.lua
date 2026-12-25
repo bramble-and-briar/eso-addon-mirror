@@ -2,7 +2,7 @@ KoS_SupportTracker = KoS_SupportTracker or {}
 local K = KoS_SupportTracker
 
 K.ADDON_NAME = "KoS_SupportTracker"
-K.VERSION = "4.0.4"
+K.VERSION = "4.0.5"
 K.MAX_SAVED_FIGHTS = 50
 K.MAX_TIMELINE_BUCKETS = 360
 K.MAX_SAVED_INCOMING_ABILITIES = 28
@@ -65,6 +65,8 @@ K.DEFAULTS = {
     locked = false,
     offsetX = 390,
     offsetY = 20,
+    summaryOffsetX = 390,
+    summaryOffsetY = 152,
     hudScale = 1.0,
     detailScale = 1.0,
     autoPhaseSplit = false,

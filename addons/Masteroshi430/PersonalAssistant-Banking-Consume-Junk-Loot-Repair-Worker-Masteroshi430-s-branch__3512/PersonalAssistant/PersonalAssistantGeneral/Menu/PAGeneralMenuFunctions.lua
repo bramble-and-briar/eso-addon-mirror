@@ -39,7 +39,7 @@ PAMF.PAGeneral = {
     getWelcomeMessageSetting = function() return getValue({"welcomeMessage"}) end,
     setWelcomeMessageSetting = function(value) setValue(value, {"welcomeMessage"}) end,
 
-    isTeleportToPrimaryHouseDisabled = function() return not CanLeaveCurrentLocationViaTeleport() end,
+    isTeleportToPrimaryHouseDisabled = function() return GetHousingPrimaryHouse() == 0 or not CanLeaveCurrentLocationViaTeleport() end,
     teleportToPrimaryHouse = doPAGeneralTeleportToPrimaryHouse,
 
     getJumpOutsideSetting = function() return getValue({"jumpOutside"}) end,

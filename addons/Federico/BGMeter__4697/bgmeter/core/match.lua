@@ -385,6 +385,115 @@ end
 
 local CHUNK = 1500
 
+Match.SERIES = {
+    { stat = "healing", raw = "dh", packed = "sh", counter = "SCORE_TRACKER_TYPE_HEALING_DONE" },
+    { stat = "taken",   raw = "dt", packed = "st", counter = "SCORE_TRACKER_TYPE_DAMAGE_TAKEN" },
+    { stat = "assists", raw = "da", packed = "sa", counter = "SCORE_TRACKER_TYPE_ASSISTS" },
+    { stat = "points",  raw = "dp", packed = "sp", counter = "SCORE_TRACKER_TYPE_SCORE" },
+}
+
+Match.COUNTERS = {
+    { stat = "kills",        key = "k",  counter = "SCORE_TRACKER_TYPE_KILL" },
+    { stat = "deaths",       key = "x",  counter = "SCORE_TRACKER_TYPE_DEATH" },
+    { stat = "killStreak",   key = "ks", counter = "SCORE_TRACKER_TYPE_KILL_STREAK" },
+    { stat = "caps",         key = "c",  counter = "SCORE_TRACKER_TYPE_FLAG_CAPTURED",           objective = true },
+    { stat = "defPts",       key = "f",  counter = "SCORE_TRACKER_TYPE_CAPTURE_DEFENSE_POINTS",  objective = true },
+    { stat = "carried",      key = "ct", counter = "SCORE_TRACKER_TYPE_FLAG_CARRIED_TIME",       objective = true },
+    { stat = "carrierKills", key = "ck", counter = "SCORE_TRACKER_TYPE_KILLED_FLAG_CARRIER",     objective = true },
+    { stat = "capKillAtt",   key = "ka", counter = "SCORE_TRACKER_TYPE_CAPTURE_KILLED_ATTACKER", objective = true },
+    { stat = "capKillDef",   key = "kd", counter = "SCORE_TRACKER_TYPE_CAPTURE_KILLED_DEFENDER", objective = true },
+    { stat = "carrierDmg",   key = "cd", counter = "SCORE_TRACKER_TYPE_DAMAGED_FLAG_CARRIER",    objective = true },
+    { stat = "carrierHeal",  key = "ch", counter = "SCORE_TRACKER_TYPE_HEALED_FLAG_CARRIER",     objective = true },
+    { stat = "defHeal",      key = "hd", counter = "SCORE_TRACKER_TYPE_HEALING_DEFENDERS",       objective = true },
+}
+Match.COUNTER_IDS = 256
+Match.COUNTER_KEYS = 16
+
+function Match.counter_code(i, id, k)
+    return (i * Match.COUNTER_IDS + id) * Match.COUNTER_KEYS + k
+end
+
+function Match.counter_lists(ev)
+    local idx, val = {}, {}
+    if type(ev) ~= "table" then return idx, val end
+    local keys, ids = Match.COUNTER_KEYS, Match.COUNTER_IDS
+    for e = 1, ev.n or 0 do
+        local code = ev.c[e]
+        local k = code % keys
+        local rest = math.floor(code / keys)
+        local slot = (rest % ids) * keys + k
+        local li = idx[slot]
+        if not li then
+            li = {}
+            idx[slot], val[slot] = li, {}
+        end
+        li[#li + 1] = math.floor(rest / ids)
+        val[slot][#li] = ev.v[e]
+    end
+    return idx, val
+end
+
+function Match.pack_sparse(idx, val, n)
+    local parts, pi, pv = {}, 0, 0
+    for e = 1, n do
+        local v = math.floor((val[e] or 0) + 0.5)
+        parts[e * 2 - 1] = tostring(math.floor(idx[e] - pi + 0.5))
+        parts[e * 2] = tostring(v - pv)
+        pi, pv = idx[e], v
+    end
+    local s = table.concat(parts, ",")
+    if #s <= CHUNK then return s end
+    local chunks = {}
+    for i = 1, #s, CHUNK do chunks[#chunks + 1] = s:sub(i, i + CHUNK - 1) end
+    return chunks
+end
+
+function Match.unpack_sparse(packed, n)
+    local s = type(packed) == "string" and packed or table.concat(packed or {})
+    local out, at, v, i = {}, 1, 0, 0
+    local index = true
+    for tok in (s .. ","):gmatch("([^,]*),") do
+        local d = tonumber(tok) or 0
+        if index then
+            i = i + d
+            local stop = i - 1
+            if stop > n then stop = n end
+            for k = at, stop do out[k] = v end
+            if i > at then at = i end
+        else
+            v = v + d
+        end
+        index = not index
+    end
+    for k = at, n do out[k] = v end
+    return out
+end
+
+function Match.sparse_events(packed)
+    local s = type(packed) == "string" and packed or table.concat(packed or {})
+    local idx, val, n, i, v = {}, {}, 0, 0, 0
+    local index = true
+    for tok in (s .. ","):gmatch("([^,]*),") do
+        local d = tonumber(tok) or 0
+        if index then
+            i = i + d
+        else
+            v = v + d
+            n = n + 1
+            idx[n], val[n] = i, v
+        end
+        index = not index
+    end
+    return idx, val, n
+end
+
+function Match.counter_def(stat)
+    for k = 1, #Match.COUNTERS do
+        if Match.COUNTERS[k].stat == stat then return Match.COUNTERS[k] end
+    end
+    return nil
+end
+
 function Match.pack_series(arr, n)
     local parts, prev = {}, 0
     for i = 1, n do
@@ -415,19 +524,77 @@ function Match.unpack_series(chunks, n)
     return out
 end
 
+local function series_moved(arr, n)
+    for i = 1, n do
+        if (arr[i] or 0) ~= 0 then return true end
+    end
+    return false
+end
+
+function Match.series_of(rec, stat, n)
+    if not rec then return nil end
+    if stat == "damage" then
+        if rec.d then return rec.d end
+        return rec.s and Match.unpack_series(rec.s, n) or nil
+    end
+    for k = 1, #Match.SERIES do
+        local def = Match.SERIES[k]
+        if def.stat == stat then
+            if rec[def.raw] then return rec[def.raw] end
+            return rec[def.packed] and Match.unpack_series(rec[def.packed], n) or nil
+        end
+    end
+    for k = 1, #Match.COUNTERS do
+        local def = Match.COUNTERS[k]
+        if def.stat == stat then
+            local packed = rec.q and rec.q[def.key]
+            return packed and Match.unpack_sparse(packed, n) or nil
+        end
+    end
+    return nil
+end
+
 function Match.pack_timeline(m)
     local tl = m and m.timeline
     if not tl then return 0 end
     local packed = 0
     if tl.p and tl.t then
         local n = #tl.t
+        if type(tl.ev) == "table" then
+            local by_id = {}
+            for _, rec in pairs(tl.p) do
+                if rec.id then by_id[rec.id] = rec end
+            end
+            local idx, val = Match.counter_lists(tl.ev)
+            for slot, li in pairs(idx) do
+                local k = slot % Match.COUNTER_KEYS
+                local rec = by_id[math.floor(slot / Match.COUNTER_KEYS)]
+                local def = Match.COUNTERS[k]
+                if rec and def then
+                    rec.q = rec.q or {}
+                    rec.q[def.key] = Match.pack_sparse(li, val[slot], #li)
+                end
+            end
+            if (tl.ev.over or 0) > 0 then tl.qcut = tl.ev.over end
+            tl.ev = nil
+        end
+        tl.np = nil
         for _, rec in pairs(tl.p) do
+            rec.id, rec.lv = nil, nil
             if type(rec.d) == "table" then
                 rec.s = Match.pack_series(rec.d, n)
                 rec.d = nil
                 packed = packed + 1
             end
             rec.h = nil
+            for k = 1, #Match.SERIES do
+                local def = Match.SERIES[k]
+                local raw = rec[def.raw]
+                if type(raw) == "table" then
+                    if series_moved(raw, n) then rec[def.packed] = Match.pack_series(raw, n) end
+                    rec[def.raw] = nil
+                end
+            end
         end
     end
     if tl.pt and tl.pos then
@@ -1342,6 +1509,21 @@ function Match.in_play(m, t)
         if t >= (r.a or 0) and (r.b == nil or t <= r.b) then return true end
     end
     return false
+end
+
+function Match.pauses(m, span)
+    local runs = m and m.runs
+    if not runs or #runs == 0 or not span or span <= 0 then return nil end
+    local out, at = {}, 0
+    for _, r in ipairs(runs) do
+        local a = math.min(r.a or 0, span)
+        if a > at then out[#out + 1] = { a = at, b = a } end
+        local b = math.min(r.b or span, span)
+        if b > at then at = b end
+    end
+    if at < span then out[#out + 1] = { a = at, b = span } end
+    if #out == 0 then return nil end
+    return out
 end
 
 function Match.surrender(m, geo)

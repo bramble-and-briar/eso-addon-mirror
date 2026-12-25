@@ -2,14 +2,273 @@
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
 
-function TP.msg(text)
-    d(string.format("[TP] %s", tostring(text)))
+-- Stable diagnostic identities are project-owned. Message class, wording and
+-- colour are presentation metadata and never form part of the identifier.
+local DIAGNOSTIC_REGISTRY = {
+    ["TP-ASSIGN-001"] = {
+        class = "WARNING",
+        title = "Assignment no longer available",
+        message = "The change was not made. Refresh the assignment and try again.",
+        area = "ASSIGN",
+        status = "active",
+    },
+    ["TP-ASSIGN-002"] = {
+        class = "WARNING",
+        title = "Position is locked",
+        message = "You cannot change a locked position. Unlock it and try again.",
+        area = "ASSIGN",
+        status = "active",
+    },
+    ["TP-ASSIGN-003"] = {
+        class = "WARNING",
+        title = "Role does not match",
+        message = "This player cannot be moved to that position. Use Assign/Replace to move them anyway.",
+        area = "ASSIGN",
+        status = "active",
+    },
+    ["TP-ASSIGN-004"] = {
+        class = "ERROR",
+        title = "Role-based assignment failed",
+        message = "TrialPositions could not assign players to this mechanic. Refresh the assignment and try again. If the problem continues, send the error code at the end of this message to the add-on author.",
+        area = "ASSIGN",
+        status = "active",
+    },
+    ["TP-GROUP-001"] = {
+        class = "WARNING",
+        title = "Player not found",
+        message = "The selected player is not in your group. Select a current group member and try again.",
+        area = "GROUP",
+        status = "active",
+    },
+    ["TP-GROUP-002"] = {
+        class = "WARNING",
+        title = "Player left the group",
+        message = "The assignment was not changed. Refresh your group and try again.",
+        area = "GROUP",
+        status = "active",
+    },
+    ["TP-CUSTOM-001"] = {
+        class = "ERROR",
+        title = "Custom assignment editor unavailable",
+        message = "TrialPositions could not open the editor. Close and reopen it. If the problem continues, reload the user interface and report the error code at the end of this message.",
+        area = "CUSTOM",
+        status = "active",
+    },
+    ["TP-CUSTOM-002"] = {
+        class = "ERROR",
+        title = "Export list unavailable",
+        message = "TrialPositions could not open the list. Close and reopen it. If the problem continues, reload the user interface and report the error code at the end of this message.",
+        area = "CUSTOM",
+        status = "active",
+    },
+    ["TP-CUSTOM-003"] = {
+        class = "ERROR",
+        title = "Bin unavailable",
+        message = "The Bin could not be opened. Close and reopen it. If the problem continues, reload the user interface and report the error code at the end of this message.",
+        area = "CUSTOM",
+        status = "active",
+    },
+    ["TP-CUSTOM-004"] = {
+        class = "ERROR",
+        title = "Organize list unavailable",
+        message = "TrialPositions could not open the list. Close and reopen it. If the problem continues, reload the user interface and report the error code at the end of this message.",
+        area = "CUSTOM",
+        status = "active",
+    },
+    ["TP-CUSTOM-005"] = {
+        class = "WARNING",
+        title = "Custom assignment no longer available",
+        message = "It was not moved to the Bin. Refresh the list and try again.",
+        area = "CUSTOM",
+        status = "active",
+    },
+    ["TP-TRANSFER-001"] = {
+        class = "WARNING",
+        title = "Export code is invalid",
+        message = "Nothing was imported. Copy the full code again and try again.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-TRANSFER-002"] = {
+        class = "WARNING",
+        title = "Export version is not supported",
+        message = "This version of TrialPositions cannot read this format. Update TrialPositions, then try again.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-TRANSFER-003"] = {
+        class = "WARNING",
+        title = "Group type is not supported",
+        message = "Nothing was imported. Use an export from a Trial or Non-Trials group and try again.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-TRANSFER-004"] = {
+        class = "WARNING",
+        title = "Legacy transfer limit warning (retired)",
+        message = "This diagnostic identifier is retained for historical reference and must not be used by new notifications.",
+        area = "TRANSFER",
+        status = "retired",
+    },
+    ["TP-TRANSFER-005"] = {
+        class = "ERROR",
+        title = "Export could not be created",
+        message = "TrialPositions could not process the assignment data. Check the assignments and try again. If the problem continues, report the error code at the end of this message.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-TRANSFER-006"] = {
+        class = "WARNING",
+        title = "Destination group unavailable",
+        message = "This trial or group is not available in your installed version. Update TrialPositions or use an export for a supported group.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-TRANSFER-007"] = {
+        class = "WARNING",
+        title = "Import limit exceeded",
+        message = "This export code is too large or contains too many assignments to import. Nothing was imported. Ask for a smaller export code and try again.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-TRANSFER-008"] = {
+        class = "WARNING",
+        title = "Export limit exceeded",
+        message = "TrialPositions could not create one export code for these assignments. Select fewer assignments and export again.",
+        area = "TRANSFER",
+        status = "active",
+    },
+    ["TP-DATA-001"] = {
+        class = "ERROR",
+        title = "Built-in role is invalid",
+        message = "One of TrialPositions' built-in assignments contains a role the add-on does not recognize. Reload the user interface. If the problem continues, report the error code at the end of this message.",
+        area = "DATA",
+        status = "active",
+    },
+    ["TP-DATA-002"] = {
+        class = "ERROR",
+        title = "Built-in role order is invalid",
+        message = "One of TrialPositions' built-in assignments has an invalid role order. Reload the user interface. If the problem continues, report the error code at the end of this message.",
+        area = "DATA",
+        status = "active",
+    },
+    ["TP-DATA-003"] = {
+        class = "ERROR",
+        title = "Saved assignment data unavailable",
+        message = "Some saved custom assignment data could not be read, so this action was not completed. Do not delete your saved data. Reload the user interface and report the error code at the end of this message if the problem continues.",
+        area = "DATA",
+        status = "active",
+    },
+    ["TP-THEME-001"] = {
+        class = "WARNING",
+        title = "Theme edit is still active",
+        message = "Finish the current theme edit with Save or Discard before starting another theme change.",
+        area = "THEME",
+        status = "active",
+    },
+    ["TP-THEME-002"] = {
+        class = "ERROR",
+        title = "Appearance interface unavailable",
+        message = "TrialPositions could not initialize an Appearance window. The incomplete window was discarded; reopen Appearance to retry. If the problem continues, report the error code at the end of this message.",
+        area = "THEME",
+        status = "active",
+    },
+    ["TP-UI-001"] = {
+        class = "ERROR",
+        title = "Feedback form unavailable",
+        message = "TrialPositions could not prepare the form. You can still send feedback manually to @AlexMoin. Include the error code at the end of this message.",
+        area = "UI",
+        status = "active",
+    },
+}
+
+local MESSAGE_CLASSES = {
+    -- User-approved, high-contrast status colors. Only the short class label
+    -- is colored; the message body keeps ESO's normal chat color.
+    INFO = "4A76F0",    -- Clear royal blue, distinct from whisper cyan.
+    SUCCESS = "39D001", -- Vivid green from the supplied reference swatch.
+    WARNING = "FF6326", -- Vivid Flame Orange, selected as a generic UI color.
+    ERROR = "D98282",   -- Muted rose.
+}
+
+for diagnosticId, definition in pairs(DIAGNOSTIC_REGISTRY) do
+    local area = diagnosticId:match("^TP%-([A-Z]+)%-[0-9][0-9][0-9]$")
+    assert(area and area == definition.area,
+        "Invalid TrialPositions diagnostic identifier/area: " .. tostring(diagnosticId))
+    assert(MESSAGE_CLASSES[definition.class],
+        "Invalid TrialPositions diagnostic class: " .. tostring(diagnosticId))
+    assert(type(definition.title) == "string" and definition.title ~= "",
+        "Missing TrialPositions diagnostic title: " .. tostring(diagnosticId))
+    assert(type(definition.message) == "string" and definition.message ~= "",
+        "Missing TrialPositions diagnostic message: " .. tostring(diagnosticId))
+    assert(definition.status == "active" or definition.status == "retired",
+        "Invalid TrialPositions diagnostic status: " .. tostring(diagnosticId))
+end
+
+local function sanitizeNotificationText(value)
+    local text = tostring(value or "")
+    -- ESO uses | to introduce chat markup. Status text must never allow a
+    -- dynamic player/theme/mechanic name to inject colour or link markup.
+    text = text:gsub("[%c|]", " "):gsub("%s+", " ")
+    return (text:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function emitNotification(class, message, diagnosticId, diagnosticTitle)
+    local colour = MESSAGE_CLASSES[class]
+    assert(colour, "Unknown TrialPositions notification class: " .. tostring(class))
+    assert(type(d) == "function", "ESO chat output function d is unavailable")
+
+    local body = sanitizeNotificationText(message)
+    if diagnosticTitle then
+        local title = sanitizeNotificationText(diagnosticTitle)
+        assert(title ~= "", "TrialPositions diagnostic title must not be empty")
+        body = title .. ": " .. body
+    end
+    assert(body ~= "", "TrialPositions notification text must not be empty")
+    local suffix = diagnosticId and (" (" .. diagnosticId .. ")") or ""
+    -- Keep the add-on prefix, message body and diagnostic ID in ESO's normal
+    -- chat colour. Colour only the short category label, then reset immediately.
+    d(string.format("[TP] |c%s[%s]|r %s%s", colour, class, body, suffix))
+    return true
+end
+
+local function getDiagnostic(diagnosticId, expectedClass)
+    local definition = DIAGNOSTIC_REGISTRY[diagnosticId]
+    assert(definition, "Unregistered TrialPositions diagnostic identifier: " .. tostring(diagnosticId))
+    assert(definition.status == "active",
+        "Retired TrialPositions diagnostic identifier cannot be emitted: " .. tostring(diagnosticId))
+    assert(definition.class == expectedClass,
+        "TrialPositions diagnostic class mismatch for " .. tostring(diagnosticId))
+    return definition
+end
+
+function TP.NotifyInfo(message)
+    return emitNotification("INFO", message)
+end
+
+function TP.NotifySuccess(message)
+    return emitNotification("SUCCESS", message)
+end
+
+-- Pass nil as the first argument for ordinary validation prompts that do not
+-- need a support identifier. Coded warnings use a stable registry entry.
+function TP.NotifyWarning(diagnosticId, message)
+    if diagnosticId == nil then
+        return emitNotification("WARNING", message)
+    end
+    local definition = getDiagnostic(diagnosticId, "WARNING")
+    return emitNotification("WARNING", definition.message, diagnosticId, definition.title)
+end
+
+function TP.NotifyError(diagnosticId)
+    local definition = getDiagnostic(diagnosticId, "ERROR")
+    return emitNotification("ERROR", definition.message, diagnosticId, definition.title)
 end
 
 -- Shared explanation for intentional role protection during drag-and-drop.
 -- Explicit right-click Assign/Replace actions remain role-agnostic by design.
 function TP.NotifyDragRoleProtection()
-    TP.msg("ROLE_PROTECTED: Drag requires a matching role. Use Assign/Replace to override.")
+    return TP.NotifyWarning("TP-ASSIGN-003")
 end
 
 -- Shared input sanitizer used by custom assignments and theme settings.
@@ -70,7 +329,7 @@ end
 -- Keep every assignment announcement in one compact, readable format.
 -- Chat output intentionally includes only player names and positions; role
 -- details remain visible in the add-on UI. Optional section metadata is kept
--- inline, e.g. "Positions: Dome: @Player -> Exit.R; Interrupt: @Player -> Exit.L".
+-- inline, e.g. "Positions: DOME: @Player -> Exit.R; INTERRUPT: @Player -> Exit.L".
 function TP.FormatPositions(assignments)
     if type(assignments) ~= "table" then return "Positions:" end
 
@@ -297,23 +556,49 @@ function TP.IsGroupMemberDead(unitTag)
     return IsUnitDead(unitTag) == true
 end
 
+-- Inline status colors are applied only to the account name and its status
+-- markers. Position, role and other row text keep the normal player-text color.
+local function colorAssignmentText(text, color)
+    text = tostring(text or "")
+    if type(color) ~= "table" then return text end
+
+    local function toHex(value)
+        value = tonumber(value) or 0
+        value = math.max(0, math.min(1, value))
+        return string.format("%02X", math.floor(value * 255 + 0.5))
+    end
+
+    local hex = toHex(color[1]) .. toHex(color[2]) .. toHex(color[3])
+    return "|c" .. hex .. text .. "|r"
+end
+
 -- Keep transient status text and its semantic colors identical for built-in
 -- and custom assignment rows. Callers pass state, never preformatted markup.
-function TP.FormatAssignmentStatusText(baseText, isDead, isLocked)
+function TP.FormatAssignmentStatusText(baseText, isOffline, isDead, isLocked, signalColor, lockedColor)
     local text = tostring(baseText or "")
-    if isDead then text = text .. " (dead)" end
-    if isLocked then text = text .. " |c88FF88(locked)|r" end
+    if isOffline then text = text .. " " .. colorAssignmentText("(offline)", signalColor) end
+    if isDead then text = text .. " " .. colorAssignmentText("(dead)", signalColor) end
+    if isLocked then
+        local color = type(lockedColor) == "table" and lockedColor or {0.62, 0.68, 0.76, 1}
+        text = text .. " " .. colorAssignmentText("(locked)", color)
+    end
     return text
 end
 
--- Resolve the base color for every assignment row in one place. Both built-in
--- and custom renderers pass the same semantic state and receive the same theme
--- color, preventing subtle style drift between the two UI paths.
+-- Missing, offline and dead all use the same signal color. The independent
+-- legacy offlineText SavedVariables value is deliberately ignored, so changing
+-- the Missing player override updates every affected assignment immediately.
+function TP.GetAssignmentSignalColor(palette)
+    if type(palette) ~= "table" then return {1, 1, 1, 1} end
+    return palette.missingText or palette.text or {1, 1, 1, 1}
+end
+
+-- Row text stays neutral; only the account name and status markers use the
+-- signal color returned above. The extra arguments remain accepted for callers
+-- from older integrations but no longer tint the complete row.
 function TP.GetAssignmentLabelColor(palette, playerName, isOffline)
     if type(palette) ~= "table" then return {1, 1, 1, 1} end
-    if playerName == "@Missing" then return palette.missingText or palette.text end
-    if isOffline then return palette.offlineText or palette.playerText or palette.text end
-    return palette.playerText or palette.text
+    return palette.playerText or palette.text or {1, 1, 1, 1}
 end
 
 local groupSnapshot
@@ -405,8 +690,8 @@ function TP.SetGroupMemberRoleOverride(unitTag, roleId)
 
     local playerDisplayName = TP.NormalizeName(GetDisplayName())
     if unitTag == "player" or name == playerDisplayName then
-        -- The local preferred-role callback is a second authoritative source.
-        -- The group event can update immediately; the callback then confirms it.
+        -- The documented group-role event is authoritative for the local
+        -- player's in-group role and updates the same preferred-role state.
         return TP.SetPreferredPlayerRole(roleId)
     end
 
@@ -708,16 +993,16 @@ function TP.GetRoleLabelForRoleId(roleId)
 end
 
 -- Assignment labels grow with their content before ellipsis is used. The main
--- panel may expand to at most twice its normal width (280 -> 560 UI units).
--- At that limit, long text is ellipsized without opening an ESO hover tooltip.
+-- panel keeps a compact 280-unit baseline and grows only as long labels require.
+-- The maximum is 480 UI units; at that limit, long text is safely ellipsized.
 local ASSIGNMENT_ROW_BASE_WIDTH = 232
-local ASSIGNMENT_ROW_MAX_WIDTH = 512
+local ASSIGNMENT_ROW_MAX_WIDTH = 432
 
 function TP.GetAdaptivePanelDimensions(requiredLabelWidth)
     requiredLabelWidth = tonumber(requiredLabelWidth) or ASSIGNMENT_ROW_BASE_WIDTH
-    local panelWidth = math.max(280, math.min(560, math.ceil(requiredLabelWidth + 48)))
-    local contentWidth = panelWidth - 20
-    local rowLabelWidth = math.max(ASSIGNMENT_ROW_BASE_WIDTH, contentWidth - 28)
+    local panelWidth = math.max(280, math.min(480, math.ceil(requiredLabelWidth + 48)))
+    local contentWidth = panelWidth - 16
+    local rowLabelWidth = math.max(ASSIGNMENT_ROW_BASE_WIDTH, contentWidth - 24)
     return panelWidth, contentWidth, rowLabelWidth
 end
 
@@ -769,19 +1054,29 @@ end
 -- the required role of the destination slot remains after the position.
 -- Built-in mechanics default unconfigured slots to DD. Custom assignments may
 -- explicitly require Any, which remains distinct from DD in the slot label.
-function TP.FormatPositionAssignmentLabel(playerName, positionName, actualRoleLabel, requiredRoleLabel)
+function TP.FormatPositionAssignmentLabel(playerName, positionName, actualRoleLabel, requiredRoleLabel, signalColor)
     playerName = tostring(playerName or "@Missing")
+    local isMissing = playerName == "@Missing"
     positionName = tostring(positionName or "?")
     requiredRoleLabel = tostring(requiredRoleLabel or "DD")
     if requiredRoleLabel == "" then requiredRoleLabel = "DD" end
 
-    if playerName ~= "@Missing" then
-        local roleLabel = actualRoleLabel and tostring(actualRoleLabel) ~= ""
-            and tostring(actualRoleLabel) or "Role unknown"
-        return string.format("%s [%s] -> %s [%s slot]",
-            playerName, roleLabel, positionName, requiredRoleLabel)
+    if isMissing then
+        -- A genuinely unassigned slot is missing in its entirety: color the
+        -- account placeholder, arrow, destination and required-slot suffix.
+        local fullLine = string.format("%s -> %s [%s slot]",
+            playerName, positionName, requiredRoleLabel)
+        return colorAssignmentText(fullLine, signalColor)
     end
-    return string.format("%s -> %s [%s slot]", playerName, positionName, requiredRoleLabel)
+
+    -- An assigned player who is offline/dead is a different state: only the
+    -- account name is signaled here. FormatAssignmentStatusText colors the
+    -- matching (offline)/(dead) marker; role and destination stay neutral.
+    local roleLabel = actualRoleLabel and tostring(actualRoleLabel) ~= ""
+        and tostring(actualRoleLabel) or "Role unknown"
+    playerName = colorAssignmentText(playerName, signalColor)
+    return string.format("%s [%s] -> %s [%s slot]",
+        playerName, roleLabel, positionName, requiredRoleLabel)
 end
 
 function TP.IsUnitDPS(unitTag)

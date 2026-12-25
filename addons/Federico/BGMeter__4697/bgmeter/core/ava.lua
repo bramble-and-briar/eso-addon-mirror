@@ -4,13 +4,6 @@ local BGMeter = BGMeter
 
 local Ava = {}
 
-local function safe(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b, c, d = pcall(fn, ...)
-    if not ok then return nil end
-    return a, b, c, d
-end
-
 Ava.SOURCES = {
     { key = "kills",   label = "Kills",        color = { 0.89, 0.26, 0.20, 1 } },
     { key = "offense", label = "Keep offense", color = { 0.95, 0.80, 0.35, 1 } },
@@ -43,7 +36,7 @@ end
 local function blank_session()
     return {
         active   = false,
-        startMs  = safe(BGMeter.zenimax.api.now_ms) or 0,
+        startMs  = BGMeter.zenimax.api.now_ms() or 0,
         ap       = 0,
         xp       = 0,
         gains    = 0,
@@ -59,8 +52,8 @@ Ava.probe = false
 
 function Ava.in_ava()
     local A = BGMeter.zenimax.api
-    local v = safe(A.is_player_in_ava_world)
-    if v == nil then v = safe(A.is_in_ava_zone) end
+    local v = A.is_player_in_ava_world()
+    if v == nil then v = A.is_in_ava_zone() end
     return v and true or false
 end
 
@@ -68,8 +61,8 @@ function Ava.begin_session()
     local A = BGMeter.zenimax.api
     local s = blank_session()
     s.active   = true
-    s.startMs  = safe(A.now_ms) or 0
-    s.zone     = safe(A.get_zone_name)
+    s.startMs  = A.now_ms() or 0
+    s.zone     = A.get_zone_name()
     s.vetStart = BGMeter.Veterancy and BGMeter.Veterancy.snapshot() or nil
     Ava.session = s
     BGMeter.Log.debug("ava session begin: zone=%s", tostring(s.zone))
@@ -125,7 +118,7 @@ end
 
 function Ava.ap_per_hour()
     local s = Ava.session
-    local nowMs = safe(BGMeter.zenimax.api.now_ms) or s.startMs
+    local nowMs = BGMeter.zenimax.api.now_ms() or s.startMs
     local hours = (nowMs - s.startMs) / 3600000
     if hours <= 0.0001 then return 0 end
     return s.ap / hours

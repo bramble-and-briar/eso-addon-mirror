@@ -1,0 +1,14 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="JHUI_SimpleOBIndicator" hidden="true" alpha="1">
+            <Dimensions x="50" y="25" />
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" />
+            <Controls>
+                <Label name="$(parent)Label" font="ZoFontGamepad18" color="FFFFFF" wrapMode="TRUNCATE"
+                       verticalAlignment="CENTER" horizontalAlignment="CENTER" text="0">
+                    <AnchorFill />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

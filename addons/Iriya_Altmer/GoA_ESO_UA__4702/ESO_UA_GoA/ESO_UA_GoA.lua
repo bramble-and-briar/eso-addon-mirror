@@ -1,7 +1,7 @@
 ESO_UA_GoA = {}
 local ESO_UA_GoA = ESO_UA_GoA
 ESO_UA_GoA.name  = "ESO_UA_GoA"
-ESO_UA_GoA.version = "1.48.54"
+ESO_UA_GoA.version = "1.48.55.1"
 ESO_UA_GoA.langString = nil
 ESO_UA_GoA.positionning = false
 ESO_UA_GoA.Flags = { "en", "ua" }

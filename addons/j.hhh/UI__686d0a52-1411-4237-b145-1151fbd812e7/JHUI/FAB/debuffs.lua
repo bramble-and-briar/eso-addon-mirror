@@ -2,8 +2,6 @@
 local FancyActionBar = FancyActionBar
 
 local EM = GetEventManager()
-local WM = GetWindowManager()
-local SM = SCENE_MANAGER
 local GROUND_EFFECT = ABILITY_TYPE_AREAEFFECT
 local NAME = FancyActionBar.GetName()
 local SV = ...

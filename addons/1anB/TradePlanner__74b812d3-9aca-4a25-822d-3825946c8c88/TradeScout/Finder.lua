@@ -6,7 +6,7 @@ local Finder = {}
 TS.Finder = Finder
 
 local NAME = "TradeScoutFinder"
-local TICK, ANSWER, BETWEEN, IN_ALL = 500, 30000, 3000, 600000
+local TICK, ANSWER, BETWEEN, IN_ALL = 500, 30000, 5000, 600000
 local KINDS = { "TRADING", "SOCIAL", "GROUP_PVE", "PVP", "QUESTING", "CRAFTING", "ROLEPLAYING" }
 local run = nil
 
@@ -70,13 +70,14 @@ local function Step()
         run.id, run.mute = nil, run.mute + 1
         if run.mute == 2 then return End("The guild finder is not answering.") end
     end
-    if now < run.next or GuildFinderIsSearchOnCooldown() then return end
+    if now < run.next or GuildFinderIsSearchOnCooldown() or not TS.MayAsk() then return end
     run.at = run.at + 1
     local kind = KINDS[run.at]
     if not kind then return End("Done.") end
     SetGuildFinderHasTradersSearchFilter(true)
     SetGuildFinderChampionPointsFilterValues(0, ZO_GuildFinder_Manager.GetMaxCPAllowedForInput())
     SetGuildFinderFocusSearchFilter(_G["GUILD_FOCUS_ATTRIBUTE_VALUE_" .. kind])
+    TS.Asked("the guild finder")
     run.id, run.asked = GuildFinderRequestSearch(), now
     if not run.id then
         run.at, run.next, run.refused = run.at - 1, now + ANSWER, run.refused + 1

@@ -26,7 +26,7 @@ end
 
 ---Ask for a little more history of one guild.
 function Sales.Ask()
-    if not TS.sv.askSales then return end
+    if not TS.sv.askSales or not TS.MayAsk() or TS.Scan.Running() then return end
     local count, now = GetNumGuilds(), GetTimeStamp()
     for _ = 1, count do
         turn = turn % count + 1
@@ -50,6 +50,7 @@ function Sales.Ask()
                 else
                     local DONT_QUEUE = false
                     local state = RequestMoreGuildHistoryEvents(ask.id, DONT_QUEUE)
+                    TS.Asked("guild sales")
                     if state == GUILD_HISTORY_DATA_READY_STATE_INVALID_REQUEST then
                         DestroyGuildHistoryRequest(ask.id)
                         asks[guildId], rest[guildId] = nil, now + REST

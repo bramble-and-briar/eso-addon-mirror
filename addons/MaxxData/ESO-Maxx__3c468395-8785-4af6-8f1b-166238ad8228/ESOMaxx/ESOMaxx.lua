@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "0.24.0-poc"
+local VERSION = "0.26.0-poc"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
@@ -25,6 +25,7 @@ local settings
 local updateWaypoint
 local updateLoreReader
 local updateLighting
+local updateAntiquities
 local waypointAttempted = false
 
 local function EffectEnabled()
@@ -632,6 +633,7 @@ local function SettingsChanged(newSettings)
 	SyncZoomReadout()
 	if updateLoreReader then updateLoreReader(settings) end
 	if updateLighting then updateLighting(settings) end
+	if updateAntiquities then updateAntiquities(settings) end
 end
 
 local function Initialize()
@@ -662,10 +664,12 @@ local function Initialize()
 	RequireFunction(_G, "ESOMaxxInitializeWaypoint", "global")
 	RequireFunction(_G, "ESOMaxxInitializeLoreReader", "global")
 	RequireFunction(ESOMaxxLighting, "Initialize", "ESOMaxxLighting")
+	RequireFunction(ESOMaxxAntiquities, "Initialize", "ESOMaxxAntiquities")
 	local refreshLightingTime
 	settings, refreshLightingTime = ESOMaxxInitializeSettings(SettingsChanged, VERSION)
 	updateLoreReader = ESOMaxxInitializeLoreReader()
 	updateLighting = ESOMaxxLighting.Initialize(settings, refreshLightingTime)
+	updateAntiquities = ESOMaxxAntiquities.Initialize(settings)
 
 	-- Hooks stay inert until all registrations succeed; no method-replacement fallback.
 	SecurePostHook(ZO_MapPin, "SetLocation", function(pin)

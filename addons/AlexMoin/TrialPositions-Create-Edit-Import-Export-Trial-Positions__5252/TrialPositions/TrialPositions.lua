@@ -5,13 +5,13 @@ local TP = TrialPositions
 -- Single source for the runtime release identity. The canonical SemVer value
 -- determines the shorter project display label and the feedback build channel.
 -- Keep the manifest's ## Version and ## AddOnVersion mapped to this release.
-local RELEASE_VERSION = "2.2.0"
+local RELEASE_VERSION = "2.3.2"
 local DISPLAY_VERSION = RELEASE_VERSION:gsub("^(%d+%.%d+)%.0(%-.*)$", "%1%2")
 DISPLAY_VERSION = DISPLAY_VERSION:gsub("^(%d+%.%d+)%.0$", "%1")
 local BUILD_CHANNEL = "Stable"
 if RELEASE_VERSION:match("%-beta%.%d+$") then
     BUILD_CHANNEL = "Private Beta"
-elseif RELEASE_VERSION:match("%-rc%.%d+$") then
+elseif RELEASE_VERSION:match("%-rc%.") then
     BUILD_CHANNEL = "Release Candidate"
 end
 
@@ -181,15 +181,6 @@ local function onGroupUnitLifecycle(eventCode, unitTag)
     triggerGroupRefresh()
 end
 
-local function onPlayerPreferredRoleChanged()
-    -- ZOS fires this after UpdateSelectedLFGRole has committed the local role.
-    -- Refresh only when the effective local role actually changed; a matching
-    -- group-role event may already have populated the same value and scheduled
-    -- the shared refresh.
-    local changed = TP.SetPreferredPlayerRole(GetSelectedLFGRole())
-    if changed and isGroupRefreshPanelActive() then triggerGroupRefresh() end
-end
-
 local function onGroupConnectionChanged(eventCode, unitTag, isOnline)
     -- Connection state affects which unassigned, role-confirmed players should
     -- fill vacancies. The ordinary refresh retains every valid current
@@ -232,7 +223,6 @@ local GROUP_EVENT_REGISTRATIONS = {
         filterValue = "player"},
 }
 local registeredGroupEvents = {}
-local preferredRoleCallbackSource = nil
 local groupRuntimeActive = false
 local groupRuntimeTargetKey = nil
 local groupRefreshScheduled = false
@@ -246,29 +236,6 @@ local function cancelPendingGroupRefresh()
     groupRefreshGeneration = groupRefreshGeneration + 1
     EVENT_MANAGER:UnregisterForUpdate(GROUP_REFRESH_UPDATE_ID)
     groupRefreshScheduled = false
-end
-
--- PREFERRED_ROLES is an ESOUI-internal callback object, not a supported
--- add-on API. Use it only as an optional bridge for immediate local-role updates.
--- The selected role is also read through the supported game API on activation.
-local function updatePreferredRoleCallback(panelActive)
-    local manager = PREFERRED_ROLES
-    if panelActive then
-        if preferredRoleCallbackSource == manager then return end
-        if preferredRoleCallbackSource then
-            preferredRoleCallbackSource:UnregisterCallback("LFGRoleChanged", onPlayerPreferredRoleChanged)
-            preferredRoleCallbackSource = nil
-        end
-        if type(manager) == "table"
-            and type(manager.RegisterCallback) == "function"
-            and type(manager.UnregisterCallback) == "function" then
-            manager:RegisterCallback("LFGRoleChanged", onPlayerPreferredRoleChanged)
-            preferredRoleCallbackSource = manager
-        end
-    elseif preferredRoleCallbackSource then
-        preferredRoleCallbackSource:UnregisterCallback("LFGRoleChanged", onPlayerPreferredRoleChanged)
-        preferredRoleCallbackSource = nil
-    end
 end
 
 updateGroupEventSubscriptions = function()
@@ -310,8 +277,6 @@ updateGroupEventSubscriptions = function()
             registeredGroupEvents[registration.id] = nil
         end
     end
-
-    updatePreferredRoleCallback(panelActive)
 
     if targetChanged and panelActive then
         -- A newly selected assignment gets one fresh snapshot. Re-rendering
@@ -375,16 +340,14 @@ scheduleGroupRefresh = function()
     groupRefreshScheduled = true
     local scheduledGeneration = groupRefreshGeneration
     EVENT_MANAGER:RegisterForUpdate(GROUP_REFRESH_UPDATE_ID, 150, function()
-        -- Ignore callbacks from a previous activation if ESO had already queued
-        -- one while the panel was being hidden or its target was changing.
-        if scheduledGeneration ~= groupRefreshGeneration then return end
-        -- Make the scheduled callback one-shot; this is never a polling loop.
-        EVENT_MANAGER:UnregisterForUpdate(GROUP_REFRESH_UPDATE_ID)
+        -- The documented doOnce flag makes this a finite debounce, never a poll.
+        -- Ignore callbacks from a previous activation if ESO queued one while
+        -- the panel was being hidden or its target was changing.
         groupRefreshScheduled = false
-
+        if scheduledGeneration ~= groupRefreshGeneration then return end
         if not isGroupRefreshPanelActive() then return end
         refreshGroupAssignments()
-    end)
+    end, true)
 end
 
 onGroupChanged = function()
@@ -458,7 +421,7 @@ local function onAddonLoaded(event, addonName)
         version = 1,
         savedAssignments = {},
         theme = "dark",
-        windowOpacity = 90,
+        windowOpacity = 95,
         customThemes = {},
         selectedCustomTheme = nil,
         nextCustomThemeId = 1,
@@ -485,6 +448,7 @@ local function onAddonLoaded(event, addonName)
     -- Remove obsolete assignment metadata from older saved profiles.
     TP.SV.freeAssignments = nil
     if type(TP.SV.customThemes) ~= "table" then TP.SV.customThemes = {} end
+    if type(TP.SV.customThemeTrash) ~= "table" then TP.SV.customThemeTrash = {} end
     TP.SV.nextCustomThemeId = math.max(1, tonumber(TP.SV.nextCustomThemeId) or 1)
     if type(TP.SV.pendingCustomThemeName) ~= "string" then TP.SV.pendingCustomThemeName = "" end
     -- Migrate the former built-in "pink" key to its renamed Pink-dark theme.
@@ -492,7 +456,10 @@ local function onAddonLoaded(event, addonName)
     if TP.SV.theme ~= "dark" and TP.SV.theme ~= "light" and TP.SV.theme ~= "pinkDark"
         and TP.SV.theme ~= "pinkLight" and TP.SV.theme ~= "dominionYellow"
         and TP.SV.theme ~= "covenantBlue" and TP.SV.theme ~= "pactRed"
-        and TP.SV.theme ~= "custom" then
+        and TP.SV.theme ~= "tamrielClassic" and TP.SV.theme ~= "imperialParchment"
+        and TP.SV.theme ~= "tamrielIvory" and TP.SV.theme ~= "pactDawn"
+        and TP.SV.theme ~= "glacialPearl" and TP.SV.theme ~= "arcaneAmethyst"
+        and TP.SV.theme ~= "amethystDawn" and TP.SV.theme ~= "custom" then
         TP.SV.theme = "dark"
     end
     if TP.SV.theme == "custom" then
@@ -505,7 +472,10 @@ local function onAddonLoaded(event, addonName)
         end
         if not selectedExists then TP.SV.theme = "dark" end
     end
-    TP.SV.windowOpacity = math.max(10, math.min(100, math.floor((tonumber(TP.SV.windowOpacity) or 90) + 0.5)))
+    -- Do not migrate or normalize an existing SavedVariables opacity value.
+    -- The 95% default applies only when ZO_SavedVars creates a new profile;
+    -- existing user choices (including 90%) remain untouched until changed
+    -- explicitly with the Appearance slider.
 
     -- Retire the old manual scaling preferences. The UI now uses a fixed 100%
     -- scale for the main panel and every menu; remove obsolete saved values so
@@ -564,8 +534,8 @@ local function onAddonLoaded(event, addonName)
     registerKeybinds()
     registerSlashCommands()
 
-    -- Initialize the local role before the first panel activation. The
-    -- PREFERRED_ROLES callback is subscribed only for a visible selected assignment.
+    -- Initialize the local role before the first panel activation. Group-role
+    -- changes are tracked only while a relevant assignment is visible.
     TP.SetPreferredPlayerRole(GetSelectedLFGRole())
 
     -- Keep only this lightweight lifecycle event active at all times. It tracks

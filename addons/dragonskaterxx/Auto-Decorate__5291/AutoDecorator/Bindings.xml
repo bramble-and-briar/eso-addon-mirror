@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Auto Decorator">
+            <Action name="AUTODECORATOR_TOGGLE">
+                <Down>AutoDecorator.ToggleWindow()</Down>
+            </Action>
+            <Action name="AUTODECORATOR_MARK_CORNER">
+                <Down>AutoDecorator.MarkCorner()</Down>
+            </Action>
+            <Action name="AUTODECORATOR_KEEP_CLEAR">
+                <Down>AutoDecorator.MarkClear()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

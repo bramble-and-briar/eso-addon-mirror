@@ -3,6 +3,7 @@
 
 -- Only global of the addon (shared by all lua files): WhatDropsHere
 WhatDropsHere = {}
+local WDH = WhatDropsHere
 
 local WDH_STRINGS = {
     -- General
@@ -80,6 +81,22 @@ local WDH_STRINGS = {
     HUD_OFF             = "|c88FF88[WDH]|r Crosshair display OFF.",
     HUD_UNITS_ON        = "|c88FF88[WDH]|r Display for living targets ON.",
     HUD_UNITS_OFF       = "|c88FF88[WDH]|r Display for living targets OFF.",
+    SETS_ON             = "|c88FF88[WDH]|r Zone sets window ON.",
+    SETS_OFF            = "|c88FF88[WDH]|r Zone sets window OFF.",
+
+    -- Zone sets window
+    SETS_SUBTITLE       = "Sets",                -- after the zone name
+    SETS_SEEN           = "%dx found",           -- %d = set pieces you got in this zone
+    SETS_MORE           = "+%d more",
+    SETS_NONE           = "No sets known for this zone yet.",
+    SETS_NO_LIBSETS     = "Only sets you found here. All sets of the zone with LibSets.",
+    SETS_GROUP_OVERLAND = "Drops",
+    SETS_GROUP_ANTIQUITY = "Antiquities",
+    SETS_GROUP_CRAFTED  = "Crafted",
+    SETS_GROUP_DUNGEON  = "Dungeon",
+    SETS_GROUP_TRIAL    = "Trial",
+    SETS_NORMAL         = "Normal",              -- difficulty after the dungeon/trial heading
+    SETS_VETERAN        = "Veteran",
 
     -- Reset
     RESET_CONFIRM       = "yes",
@@ -113,6 +130,22 @@ WDH_STRINGS.MENU_TYPES_INFO       = "Per source type: from which quality entries
 WDH_STRINGS.MENU_ENEMIES          = "Enemies"
 WDH_STRINGS.MENU_ENEMIES_TT       = "Corpses of enemies, animals and NPCs."
 WDH_STRINGS.MENU_UNITS            = "   also living enemies"
+WDH_STRINGS.MENU_SETS_HEADER      = "Sets of the zone"
+WDH_STRINGS.MENU_SETS             = "Show window"
+WDH_STRINGS.MENU_SETS_TT          = "Window on the HUD with the sets that drop in the current zone (all of them with LibSets), " ..
+                                    "how many pieces of each you have collected and how many you found here. " ..
+                                    "Move it with the mouse cursor. Hidden in combat. Also /wdh_sets or a keybind."
+WDH_STRINGS.MENU_SETS_OVERLAND    = "Drops in the open world"
+WDH_STRINGS.MENU_SETS_OVERLAND_TT = "Sets from enemies, bosses, delves, public dungeons and chests of the zone " ..
+                                    "(also Cyrodiil, Imperial City, battlegrounds)."
+WDH_STRINGS.MENU_SETS_ANTIQUITY   = "Antiquities"
+WDH_STRINGS.MENU_SETS_ANTIQUITY_TT = "Mythic items of the zone: single-piece sets you excavate and assemble from fragments."
+WDH_STRINGS.MENU_SETS_CRAFTED     = "Crafted sets"
+WDH_STRINGS.MENU_SETS_CRAFTED_TT  = "Sets that can be crafted at the set stations of the zone. They never drop."
+WDH_STRINGS.MENU_SETS_DUNGEON     = "Dungeon sets"
+WDH_STRINGS.MENU_SETS_DUNGEON_TT  = "Sets of dungeons and arenas, including monster sets. Only shown inside the dungeon or arena."
+WDH_STRINGS.MENU_SETS_TRIAL       = "Trial sets"
+WDH_STRINGS.MENU_SETS_TRIAL_TT    = "Sets of trials. Only shown inside the trial."
 WDH_STRINGS.MENU_UNITS_TT         = "Shows the statistics as soon as you target a living enemy (outside of combat). Only clear assignments, no group loot."
 WDH_STRINGS.MENU_CONTAINERS       = "Chests and containers"
 WDH_STRINGS.MENU_CONTAINERS_TT    = "Chests, sacks, barrels, crates, backpacks and other containers with a loot window."
@@ -180,6 +213,7 @@ local WDH_CAT_NAMES = {
     COLLECTIBLE     = "Collectible",
     TREASURE_MAP    = "Treasure map",
     SURVEY          = "Survey report",
+    SCRIBING_INK    = "Luminous ink",
     TROPHY          = "Trophy",
     CONTAINER       = "Container",
     MAT_SMITH       = "Blacksmithing material",
@@ -194,6 +228,7 @@ local WDH_CAT_NAMES = {
     REAGENT         = "Reagent",
     SOLVENT         = "Solvent",
     INGREDIENT      = "Ingredient",
+    FISH            = "Fish",
     RUNE_ASPECT     = "Aspect rune",
     RUNE_ESSENCE    = "Essence rune",
     RUNE_POTENCY    = "Potency rune",
@@ -208,6 +243,9 @@ local WDH_CAT_NAMES = {
     MISC            = "Other",
 }
 
-WhatDropsHere.L          = WDH_STRINGS
-WhatDropsHere.SLOT_NAMES = WDH_SLOT_NAMES
-WhatDropsHere.CAT_NAMES  = WDH_CAT_NAMES
+WDH.L          = WDH_STRINGS
+WDH.SLOT_NAMES = WDH_SLOT_NAMES
+WDH.CAT_NAMES  = WDH_CAT_NAMES
+
+-- Keybind (bindings.xml)
+ZO_CreateStringId("SI_BINDING_NAME_WHATDROPSHERE_TOGGLE_ZONE_SETS", "Show/hide zone sets")

@@ -1,0 +1,7 @@
+## Title: LT Transmute Counter
+## Description: Displays your current Transmute Crystal count and cap at Transmute and Deconstruction stations.
+## Author:Lousy Tourist
+## Version: 26.12.24
+## APIVersion: 101050 101051
+
+LT_TransmuteCounter.lua

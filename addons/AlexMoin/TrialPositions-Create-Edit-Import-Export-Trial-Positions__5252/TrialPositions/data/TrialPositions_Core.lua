@@ -25,13 +25,24 @@ local function ensureAssignments(zoneId, mechKey, mechPositions)
     if type(TP.savedAssignments) ~= "table" then TP.savedAssignments = {} end
     if type(TP.savedAssignments[zoneId]) ~= "table" then TP.savedAssignments[zoneId] = {} end
 
-    local mechObjects = TP.savedAssignments[zoneId][mechKey]
-    if type(mechObjects) ~= "table" then mechObjects = {} end
-
     -- SavedVariables may contain old or partially corrupted rows. Normalize
     -- every slot before assignment code indexes into it. Chat-section metadata
     -- is derived from the canonical mechanic definition, never trusted from SV.
     local mechanicDefinition = TP.GetMechanicDefinition(zoneId, mechKey)
+    local mechObjects = TP.savedAssignments[zoneId][mechKey]
+    if type(mechObjects) ~= "table" then
+        -- A built-in mechanic-key rename must not discard the existing saved row.
+        local legacyKey = mechanicDefinition and mechanicDefinition.legacyKey
+        local legacyObjects = type(legacyKey) == "string"
+            and TP.savedAssignments[zoneId][legacyKey] or nil
+        if type(legacyObjects) == "table" then
+            mechObjects = legacyObjects
+            TP.savedAssignments[zoneId][mechKey] = mechObjects
+            TP.savedAssignments[zoneId][legacyKey] = nil
+        else
+            mechObjects = {}
+        end
+    end
     local function getChatMetadata(slotIndex, displayPosition)
         for _, section in ipairs((mechanicDefinition and mechanicDefinition.chatSections) or {}) do
             if slotIndex >= (tonumber(section.first) or 1)
@@ -140,7 +151,7 @@ local function getRoleAssignmentData(zoneId, mechKey)
     for roleName, slotIndexes in pairs(definition.roleSlots or {}) do
         local roleId = ROLE_ID_BY_NAME[roleName]
         if not roleId then
-            TP.msg("Unknown role name in assignment data: " .. tostring(roleName))
+            TP.NotifyError("TP-DATA-001")
             return nil
         end
 
@@ -153,7 +164,7 @@ local function getRoleAssignmentData(zoneId, mechKey)
     for _, roleName in ipairs(definition.roleOrder or {}) do
         local roleId = ROLE_ID_BY_NAME[roleName]
         if not roleId or not roleSlots[roleId] then
-            TP.msg("Invalid role order in assignment data for " .. tostring(mechKey))
+            TP.NotifyError("TP-DATA-002")
             return nil
         end
         roleOrder[#roleOrder + 1] = roleId
@@ -293,7 +304,7 @@ end
 function TP.ApplyManualAssignmentSwap(assignments, positionIndex, normalizedName)
     local target = assignments[positionIndex]
     if type(target) ~= "table" then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return nil
     end
 
@@ -313,12 +324,12 @@ function TP.ApplyManualAssignmentSwap(assignments, positionIndex, normalizedName
     -- A player lock protects every occupied copy of that player's assignment.
     -- Explicit unlock is required before any duplicate can be moved or removed.
     if target.locked == true then
-        TP.msg("TARGET_LOCKED: Unlock the destination player first.")
+        TP.NotifyWarning("TP-ASSIGN-002")
         return nil
     end
     for _, index in ipairs(matchingIndices) do
         if index ~= positionIndex and assignments[index].locked == true then
-            TP.msg("LOCKED_ASSIGNMENT: Unlock this player before moving them.")
+            TP.NotifyWarning("TP-ASSIGN-002")
             return nil
         end
     end
@@ -610,13 +621,13 @@ function TP.OverrideKnotAssignment(mechKey, positionIndex, playerName, silent)
     if not definition or not roleSlots or type(positionIndex) ~= "number" or positionIndex < 1
         or positionIndex ~= math.floor(positionIndex)
         or positionIndex > #(TP.GetMechanicPositions(KNOT_ZONE_ID, mechKey) or {}) or not playerName then
-        TP.msg("ASSIGNMENT_CHANGED: Refresh the lineup and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     local normalizedName = TP.NormalizeName(playerName)
     local unitTag = TP.GetUnitTagByName(normalizedName)
     if not normalizedName or not unitTag then
-        TP.msg("PLAYER_NOT_IN_GROUP: This player is no longer in your group.")
+        TP.NotifyWarning("TP-GROUP-001")
         return false
     end
     local assignments = ensureKnotAssignments(mechKey)
@@ -627,7 +638,7 @@ function TP.OverrideKnotAssignment(mechKey, positionIndex, playerName, silent)
 
     saveKnotAssignments(mechKey, assignments)
     if displacedPlayerWillBeUnassigned then
-        TP.msg("The replaced player is now unassigned because no empty position was available.")
+        TP.NotifyWarning(nil, "The replaced player is now unassigned because no empty position was available. Add a position or assign them manually.")
     end
     TP.lastMechanicShown = mechKey
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
@@ -646,18 +657,18 @@ function TP.SetKnotPositionLocked(mechKey, positionIndex, locked)
         return false
     end
     if positionIndex < 1 or positionIndex ~= math.floor(positionIndex) or positionIndex > #positions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if not hasAssignedPlayer(getStoredAssignmentRow(KNOT_ZONE_ID, mechKey, positionIndex)) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
     local assignments = ensureKnotAssignments(mechKey)
     local assignment = assignments and assignments[positionIndex]
     if not assignment or not TP.SetAssignmentLockState(assignment, locked) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     saveKnotAssignments(mechKey, assignments)
@@ -674,11 +685,11 @@ function TP.ClearKnotAssignments(mechKey)
     if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
     TP.lastMechanicShown = nil
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
-    TP.msg(mechKey .. " assignments cleared. Click the mechanic to assign again.")
+    TP.NotifySuccess(mechKey .. " assignments cleared. Select the mechanic again to assign players.")
 end
 
 -- =========================================================
--- vHoF LAST BOSS
+-- vHoF EXECUTE
 -- Orange 1/2: Healers; Red 1/2: Tanks; N/W/E/S: two DPS each.
 -- =========================================================
 
@@ -742,14 +753,14 @@ function TP.OverrideHoFAssignment(positionIndex, playerName, silent)
     local expectedRole = slotRole and slotRole[positionIndex]
     if not expectedRole or type(positionIndex) ~= "number"
         or positionIndex ~= math.floor(positionIndex) or not playerName then
-        TP.msg("ASSIGNMENT_CHANGED: Refresh the lineup and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
     local normalizedName = TP.NormalizeName(playerName)
     local unitTag = TP.GetUnitTagByName(normalizedName)
     if not normalizedName or not unitTag then
-        TP.msg("PLAYER_NOT_IN_GROUP: This player is no longer in your group.")
+        TP.NotifyWarning("TP-GROUP-001")
         return false
     end
     local assignments = ensureHoFAssignments()
@@ -760,7 +771,7 @@ function TP.OverrideHoFAssignment(positionIndex, playerName, silent)
 
     saveHoFAssignments(assignments)
     if displacedPlayerWillBeUnassigned then
-        TP.msg("The replaced player is now unassigned because no empty position was available.")
+        TP.NotifyWarning(nil, "The replaced player is now unassigned because no empty position was available. Add a position or assign them manually.")
     end
     TP.lastMechanicShown = HOF_MECH_KEY
     if TP.UI and TP.UI.PopulateMechanicList then
@@ -776,18 +787,18 @@ function TP.SetHoFPositionLocked(positionIndex, locked)
         return false
     end
     if positionIndex < 1 or positionIndex ~= math.floor(positionIndex) or positionIndex > #positions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if not hasAssignedPlayer(getStoredAssignmentRow(HOF_ZONE_ID, HOF_MECH_KEY, positionIndex)) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
     local assignments = ensureHoFAssignments()
     local assignment = assignments and assignments[positionIndex]
     if not assignment or not TP.SetAssignmentLockState(assignment, locked) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     saveHoFAssignments(assignments)
@@ -807,7 +818,7 @@ function TP.ClearHoFAssignments()
     if TP.UI and TP.UI.PopulateMechanicList then
         TP.UI:PopulateMechanicList()
     end
-    TP.msg("HoF Last Boss assignments cleared. Click Last Boss to assign again.")
+    TP.NotifySuccess("HoF Execute assignments cleared. Select Execute again to assign players.")
 end
 
 function TP.AssignToPositions(zoneId, mechKey, mechPositions)
@@ -877,7 +888,7 @@ function TP.AssignToPositions(zoneId, mechKey, mechPositions)
     end
 
     if duplicateFound then
-        TP.msg("Duplicate saved assignments were repaired automatically.")
+        TP.NotifySuccess("TrialPositions found and fixed duplicate saved assignments automatically.")
     end
 
     TP.savedAssignments[zoneId] = TP.savedAssignments[zoneId] or {}
@@ -999,7 +1010,7 @@ function TP.ShuffleAllAssignments(zoneId, mechKey, mechPositions, keepOverrides,
     end
 
     if duplicateLockFound then
-        TP.msg("Duplicate saved shuffle assignments were repaired automatically.")
+        TP.NotifySuccess("TrialPositions found and fixed duplicate saved assignments automatically.")
     end
 
     TP.savedAssignments[zoneId] = TP.savedAssignments[zoneId] or {}
@@ -1059,29 +1070,29 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
         and positionIndex == math.floor(positionIndex)
 
     if not zoneId or not mechKey or not validIndex or type(playerName) ~= "string" then
-        TP.msg("INVALID_ASSIGNMENT: The assignment request is invalid.")
+        TP.NotifyWarning(nil, "This assignment request is no longer valid. Refresh the assignment and try again.")
         return false
     end
 
     local trialData = TP.GetTrialData(zoneId)
     local mechanicPositions = TP.GetMechanicPositions(zoneId, mechKey)
     if not trialData or type(mechanicPositions) ~= "table" then
-        TP.msg("ASSIGNMENT_CHANGED: This mechanic is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if positionIndex > #mechanicPositions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
     local selectedPlayer = TP.NormalizeName(playerName)
     if type(selectedPlayer) ~= "string" or selectedPlayer == "" then
-        TP.msg("INVALID_PLAYER: Select a valid group member.")
+        TP.NotifyWarning(nil, "Select a current group member and try again.")
         return false
     end
     local selectedUnitTag = TP.GetUnitTagByName(selectedPlayer)
     if not selectedUnitTag then
-        TP.msg("PLAYER_NOT_IN_GROUP: This player is no longer in your group.")
+        TP.NotifyWarning("TP-GROUP-001")
         return false
     end
 
@@ -1117,14 +1128,14 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
     -- Assign/Replace. Drag-and-drop adds role validation below.
     local targetRow = type(storedRows) == "table" and storedRows[positionIndex] or nil
     if targetRow and targetRow.locked == true then
-        TP.msg("TARGET_LOCKED: Unlock the destination player first.")
+        TP.NotifyWarning("TP-ASSIGN-002")
         return false
     end
     local sourceIndex = existingSlotByPlayer[selectedPlayer]
     if sourceIndex and sourceIndex ~= positionIndex then
         local sourceRow = type(storedRows) == "table" and storedRows[sourceIndex] or nil
         if sourceRow and sourceRow.locked == true then
-            TP.msg("LOCKED_ASSIGNMENT: Unlock this player before moving them.")
+            TP.NotifyWarning("TP-ASSIGN-002")
             return false
         end
     end
@@ -1220,7 +1231,7 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
         TP.UI:PopulateMechanicList()
     end
     if displacedPlayerWillBeUnassigned then
-        TP.msg(displacedPlayer .. " is now unassigned because no empty position was available.")
+        TP.NotifyWarning(nil, displacedPlayer .. " is now unassigned because no empty position was available. Add a position or assign them manually.")
     end
     if not silent then TP.PrintCurrentAssignments(zoneId, mechKey) end
     return true
@@ -1234,12 +1245,12 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
         or sourceIndex < 1 or targetIndex < 1
         or sourceIndex ~= math.floor(sourceIndex) or targetIndex ~= math.floor(targetIndex)
         or sourceIndex == targetIndex then
-        TP.msg("ASSIGNMENT_CHANGED: Refresh the lineup and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     local positions = TP.GetMechanicPositions(zoneId, mechKey)
     if not positions or sourceIndex > #positions or targetIndex > #positions then
-        TP.msg("ASSIGNMENT_CHANGED: Refresh the lineup and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
@@ -1256,15 +1267,15 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
     local target = assignments and assignments[targetIndex]
     if not source or not target or source.name ~= playerName
         or not playerName or playerName == "@Missing" then
-        TP.msg("ASSIGNMENT_CHANGED: Refresh the lineup and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if source.locked then
-        TP.msg("LOCKED_ASSIGNMENT: Unlock this player before moving them.")
+        TP.NotifyWarning("TP-ASSIGN-002")
         return false
     end
     if target.locked then
-        TP.msg("TARGET_LOCKED: Unlock the destination player first.")
+        TP.NotifyWarning("TP-ASSIGN-002")
         return false
     end
 
@@ -1272,7 +1283,7 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
     local sourceMember = snapshot.byName[playerName]
     local targetRole = TP.GetRequiredRoleForPosition(zoneId, mechKey, targetIndex)
     if not sourceMember then
-        TP.msg("PLAYER_NOT_IN_GROUP: The dragged player left the group. Move cancelled.")
+        TP.NotifyWarning("TP-GROUP-002")
         return false
     elseif sourceMember.roleId ~= targetRole then
         TP.NotifyDragRoleProtection()
@@ -1282,7 +1293,7 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
         local targetMember = snapshot.byName[target.name]
         local sourceRole = TP.GetRequiredRoleForPosition(zoneId, mechKey, sourceIndex)
         if not targetMember then
-            TP.msg("PLAYER_NOT_IN_GROUP: The target player left the group. Move cancelled.")
+            TP.NotifyWarning("TP-GROUP-002")
             return false
         elseif targetMember.roleId ~= sourceRole then
             TP.NotifyDragRoleProtection()
@@ -1324,7 +1335,7 @@ function TP.ClearAssignmentRow(assignment)
         return false
     end
     if assignment.locked == true then
-        TP.msg("LOCKED_ASSIGNMENT: Unlock this player before removing them.")
+        TP.NotifyWarning("TP-ASSIGN-002")
         return false
     end
 
@@ -1341,7 +1352,7 @@ function TP.SetAssignmentLocked(zoneId, mechKey, positionIndex, locked)
     if type(locked) ~= "boolean" or not positions or type(positionIndex) ~= "number"
         or positionIndex < 1 or positionIndex ~= math.floor(positionIndex)
         or positionIndex > #positions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
@@ -1353,7 +1364,7 @@ function TP.SetAssignmentLocked(zoneId, mechKey, positionIndex, locked)
     end
 
     if not hasAssignedPlayer(getStoredAssignmentRow(zoneId, mechKey, positionIndex)) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     local assignments = ensureAssignments(zoneId, mechKey, positions)
@@ -1373,11 +1384,11 @@ function TP.ClearBuiltInAssignment(zoneId, mechKey, positionIndex)
     if not positions or type(positionIndex) ~= "number"
         or positionIndex < 1 or positionIndex ~= math.floor(positionIndex)
         or positionIndex > #positions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if not hasAssignedPlayer(getStoredAssignmentRow(zoneId, mechKey, positionIndex)) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
@@ -1453,14 +1464,14 @@ function TP.AssignSpecificMechanic(zoneId, mechName, silent)
     end
     if TP.GetMechanicAssignment(zoneId, mechName) then
         local assignments = TP.AssignRoleAssignedMechanic(zoneId, mechName, silent)
-        if not assignments then TP.msg("Could not assign role-based mechanic.") end
+        if not assignments then TP.NotifyError("TP-ASSIGN-004") end
         return
     end
 
     local trialData = TP.GetTrialData(zoneId)
     local mechPositions = TP.GetMechanicPositions(zoneId, mechName)
     if not trialData or not mechPositions then
-        TP.msg("Invalid mechanic selection.")
+        TP.NotifyWarning(nil, "This mechanic is no longer available. Refresh the list and try again.")
         return
     end
 
@@ -1480,28 +1491,28 @@ end
 function TP.ForceAssignPlayerToPosition(zoneId, mechKey, positionIndex, playerName)
     if not zoneId or not mechKey or type(positionIndex) ~= "number"
         or positionIndex < 1 or positionIndex ~= math.floor(positionIndex) or not playerName then
-        TP.msg("INVALID_ASSIGNMENT: The assignment request is invalid.")
+        TP.NotifyWarning(nil, "This assignment request is no longer valid. Refresh the assignment and try again.")
         return
     end
 
     local trialData = TP.GetTrialData(zoneId)
     local mechPositions = TP.GetMechanicPositions(zoneId, mechKey)
     if not trialData or not mechPositions then
-        TP.msg("ASSIGNMENT_CHANGED: This mechanic is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return
     end
     if positionIndex > #mechPositions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return
     end
 
     local normalizedName = TP.NormalizeName(playerName)
     if not normalizedName or normalizedName == "" then
-        TP.msg("INVALID_PLAYER: Select a valid group member.")
+        TP.NotifyWarning(nil, "Select a current group member and try again.")
         return
     end
     if not TP.GetUnitTagByName(normalizedName) then
-        TP.msg("PLAYER_NOT_IN_GROUP: This player is no longer in your group.")
+        TP.NotifyWarning("TP-GROUP-001")
         return
     end
 
@@ -1509,14 +1520,14 @@ function TP.ForceAssignPlayerToPosition(zoneId, mechKey, positionIndex, playerNa
     local mechObjects = ensureAssignments(zoneId, mechKey, mechPositions)
     local target = mechObjects[positionIndex]
     if target.locked then
-        TP.msg("TARGET_LOCKED: Unlock the destination player first.")
+        TP.NotifyWarning("TP-ASSIGN-002")
         return false
     end
     -- Validate every existing copy before mutating so a locked source can never
     -- be silently cleared by this force-assignment path.
     for index, assignment in ipairs(mechObjects) do
         if index ~= positionIndex and assignment.name == normalizedName and assignment.locked then
-            TP.msg("LOCKED_ASSIGNMENT: Unlock this player before moving them.")
+            TP.NotifyWarning("TP-ASSIGN-002")
             return false
         end
     end
@@ -1537,8 +1548,8 @@ function TP.ForceAssignPlayerToPosition(zoneId, mechKey, positionIndex, playerNa
     TP.savedAssignments[zoneId][mechKey] = mechObjects
     if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
 
-    local message = TP.FormatPositions({{name = normalizedName, position = mechPositions[positionIndex]}})
-    TP.msg(message .. " (" .. mechKey .. ")")
+    TP.NotifySuccess(string.format("%s was assigned to position %s in %s.",
+        normalizedName, tostring(mechPositions[positionIndex]), tostring(mechKey)))
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
     return true
 end

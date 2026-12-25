@@ -100,10 +100,10 @@ function Diag.probe_anchors(count)
         ln:SetAnchor(TOPRIGHT, map, TOPLEFT, i + 10, i + 3)
     end)
     bench("SetColor", function(ln) ln:SetColor(1, 0.9, 0.5, 1) end)
-    bench("SetThickness", function(ln) if ln.SetThickness then ln:SetThickness(3) end end)
+    bench("SetThickness", function(ln) ln:SetThickness(3) end)
     bench("SetHidden(false)", function(ln) ln:SetHidden(false) end)
     bench("SetHidden(true)", function(ln) ln:SetHidden(true) end)
-    bench("SetDrawLevel", function(ln) if ln.SetDrawLevel then ln:SetDrawLevel(4) end end)
+    bench("SetDrawLevel", function(ln) ln:SetDrawLevel(4) end)
     for i = 1, count do pool:release(keys[i]) end
     table.insert(L, 1, string.format("--- anchor probe  ·  %d map line controls ---", count))
     for _, l in ipairs(L) do BGMeter.Log.say(l) end

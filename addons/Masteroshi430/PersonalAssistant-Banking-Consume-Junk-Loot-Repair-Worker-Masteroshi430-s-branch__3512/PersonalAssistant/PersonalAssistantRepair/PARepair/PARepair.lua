@@ -328,7 +328,8 @@ end
 
 -- ---------------------------------------------------------------------------------------------------------------------
 
-local function OnShopOpen()
+local function _onShopOpenInternal(retryCount)
+    retryCount = retryCount or 0
     PAR.debugln("PARepair.OnShopOpen")
     local PARepairSavedVars = PAR.SavedVars
 	
@@ -340,17 +341,18 @@ local function OnShopOpen()
 		end
 	end
 	
+	local canProUpKeepBeSlotted
 	if not ProUpkeep then
-		local canProUpKeepBeSlotted = true
+		canProUpKeepBeSlotted = true
 		if GetNumPointsSpentOnChampionSkill(1) < RequiredPoints(1) then
 			canProUpKeepBeSlotted = nil
 		end
 	end
 	
-	if not ProUpkeep and canProUpKeepBeSlotted then
+	if not ProUpkeep and canProUpKeepBeSlotted and retryCount < 3 then
 	   -- We wait 1 second for Jack Of All Trades to slot Professional Upkeep
 	   if JackOfAllTrades and JackOfAllTrades.savedVariables and JackOfAllTrades.savedVariables.enable and JackOfAllTrades.savedVariables.enable.professionalUpkeep and IsCPEnabledInCampaign() then	
-		  zo_callLater(function() OnShopOpen() end, 1000) 
+		  zo_callLater(function() _onShopOpenInternal(retryCount + 1) end, 1000) 
 		  return
 	   end	
 	end 
@@ -423,6 +425,18 @@ local function OnShopOpen()
 		end
     end
 	PARepairSavedVars.LastOnShopOpen = GetTimeStamp()
+end
+
+-- ignore a second shop-open event arriving within 500ms of the previous one
+local _lastShopOpenMs
+local function OnShopOpen()
+    local now = GetGameTimeMilliseconds()
+    if _lastShopOpenMs and (now - _lastShopOpenMs) < 500 then
+        PAR.debugln("PARepair.OnShopOpen ignored (double trigger)")
+        return
+    end
+    _lastShopOpenMs = now
+    _onShopOpenInternal()
 end
 
 -- Export

@@ -9,7 +9,8 @@ local DEF = {
     lead = 2, size = 32, x = 0, y = -120, dir = "上", distance = 80, duration = 1.5,
     buffColor = { 1, 1, 0.2 }, stackColor = { 0.8, 0.4, 1 },
     ultColor = { 1, 0.8, 0 }, potionColor = { 0.3, 1, 0.3 },
-    procColor = { 0.3, 0.9, 1 },
+    procColor = { 0.3, 0.9, 1 }, debuffColor = { 1, 0.3, 0.3 }, maxSound = false,
+    procEnd = false, procendColor = { 0.6, 0.6, 0.6 },
 }
 local RDEF = { grim = 5, merciless = 5, relentless = 4, bound = 4, skillSound = false, set = true, setSound = false }
 local KINDS = {
@@ -28,7 +29,8 @@ local armed, shown, soundOn = {}, {}, {}
 local potionEnd, previewNext, previewStep = 0, 0, 0
 local seenStacks = {} -- このログイン中に自分に付いたスタック効果(登録候補)
 
--- プロック登録の候補は SV.seen に保存する(新しい順・最大60件)
+-- プロック候補はバフ=SV.seen / デバフ=SV.seenDebuff に保存する(新しい順・各最大60件)
+local lastNotice = {} -- かけ直し通知の連発防止(3秒)
 local present = nil -- 前回の走査で付いていた効果名(nil=初回)
 
 local function Now() return GetGameTimeSeconds() end
@@ -100,36 +102,35 @@ local function Sound(key, on, enabled, name, soundKey)
     soundOn[key] = on
 end
 
--- 一度でも付いたバフをプロック登録の候補に残す。lengthは効果秒数(0=常時)
-local function Remember(name, length)
-    local list = SV.seen
+-- 一度でも付いた効果をプロック登録の候補に残す。lengthは効果秒数(0=常時)
+local function Remember(list, name, length, id)
     for i = #list, 1, -1 do
         if list[i].name == name then
             length = math.max(length, list[i].len)
             table.remove(list, i)
         end
     end
-    table.insert(list, 1, { name = name, len = length })
+    table.insert(list, 1, { name = name, len = length, id = id })
     list[61] = nil
 end
 
 local function CheckStacks(visible, keepList)
     local current, now_on = {}, {}
+    local now = Now()
     local stacks, custom, gStacks, gName = {}, {}, 0, nil
     for i = 1, GetNumBuffs("player") do
         local name, started, ending, _, count, _, _, effectType, _, _, id = GetUnitBuffInfo("player", i)
         local clean = name and Clean(name) or ""
-        if clean ~= "" and effectType ~= BUFF_EFFECT_TYPE_DEBUFF then
+        if clean ~= "" then
+            local debuff = effectType == BUFF_EFFECT_TYPE_DEBUFF
             local length = math.max(0, zo_floor((ending or 0) - (started or 0) + 0.5))
-            -- 同じ名前でも、常時効果と時間付きの効果は別々に見る
-            local key = (length > 0 and "T" or "P") .. clean
-            if not current[key] then
-                current[key] = true
-                if not present or not present[key] then
-                    Remember(clean, length)
-                    -- 通知は付いた瞬間だけ(起動時から付いている効果は出さない)
-                    if present and visible and SV.procs[clean] then now_on[clean] = true end
-                end
+            -- バフとデバフ、常時効果と時間付きの効果は別々に見る
+            local key = (debuff and "D" or "B") .. (length > 0 and "T" or "P") .. clean
+            local seenNow = current[key]
+            local begin = math.max(started or 0, seenNow and seenNow.begin or 0)
+            current[key] = { begin = begin, name = clean, debuff = debuff }
+            if not (present and present[key]) and not seenNow then
+                Remember(debuff and SV.seenDebuff or SV.seen, clean, length, id)
             end
         end
         if (count or 0) > 0 and not BUFF_KIND[id] and not kindOf[id] then seenStacks[id] = Clean(name) end
@@ -140,8 +141,34 @@ local function CheckStacks(visible, keepList)
             gStacks, gName = count, Clean(name)
         end
     end
+    -- 通知は付いた瞬間(起動時から付いている効果は出さない)。かけ直しは選んだ効果だけ
+    if present then
+        for key, e in pairs(current) do
+            local reg = (e.debuff and SV.debuffProcs or SV.procs)[e.name]
+            local old = present[key]
+            local fresh = reg and not old
+            local again = reg and old and type(reg) == "table" and reg.again
+                and e.begin > old.begin + 0.1 and now - (lastNotice[key] or 0) >= 3
+            if visible and (fresh or again) then
+                lastNotice[key] = now
+                now_on[e.debuff and "debuff" or "proc"] = now_on[e.debuff and "debuff" or "proc"] or {}
+                now_on[e.debuff and "debuff" or "proc"][e.name] = true
+            end
+        end
+    end
+    if present and SV.procEnd and visible and not IsUnitDead("player") then
+        local alive, ended = {}, {}
+        for _, e in pairs(current) do alive[(e.debuff and "D" or "B") .. e.name] = true end
+        for _, e in pairs(present) do
+            local id = (e.debuff and "D" or "B") .. e.name
+            if (e.debuff and SV.debuffProcs or SV.procs)[e.name] and not alive[id] then ended[id] = e.name end
+        end
+        for _, name in pairs(ended) do Pop("procend", name .. " 終了") end
+    end
     present = current
-    for name in pairs(now_on) do Pop("proc", name) end
+    for kind, names in pairs(now_on) do
+        for name in pairs(names) do Pop(kind, name .. " 発動") end
+    end
     local slotted = {}
     for _, bar in ipairs(BARS) do
         for slot = 3, 7 do
@@ -191,7 +218,10 @@ local function CheckUlt(visible, keepList)
         end
     end
     local on = full and slotted and visible and SV.ult
-    if on and not armed.ultMax then Pop("ult", "アルティメット MAX") end
+    if on and not armed.ultMax then
+        Pop("ult", "アルティメット MAX")
+        if SV.maxSound then CombatBar.PlayResourceWarning(SV.maxSoundName, "ultMax") end
+    end
     armed.ultMax = on
 end
 
@@ -243,7 +273,7 @@ local function Preview(now)
     if now < previewNext then return end
     previewNext = now + SV.duration / 2
     local samples = { { "buff", "バフ切れ" }, { "stack", "スタック" }, { "ult", "ウルト" }, { "potion", "ポーション" },
-        { "proc", "プロック" }, { "ult", "アルティメット MAX" } }
+        { "proc", "プロック" }, { "ult", "アルティメット MAX" }, { "debuff", "受けたデバフ" } }
     previewStep = previewStep % #samples + 1
     Pop(samples[previewStep][1], samples[previewStep][2])
 end
@@ -283,10 +313,13 @@ local function Init(sv)
     SV.custom = SV.custom or {}
     SV.procs = SV.procs or {}
     SV.seen = SV.seen or {}
+    SV.seenDebuff = SV.seenDebuff or {}
+    SV.debuffProcs = SV.debuffProcs or {}
     for i = 1, 10 do if SV.slot[i] == nil then SV.slot[i] = true end end
     local sounds = CombatBar.GetWarnSoundNames()
     RS.skillSoundName = RS.skillSoundName or sounds[1]
     RS.setSoundName = RS.setSoundName or sounds[1]
+    SV.maxSoundName = SV.maxSoundName or sounds[1]
 
     win = WM:CreateTopLevelWindow(NAME)
     win:SetDimensions(10, 10)
@@ -383,56 +416,95 @@ local function StackControls()
     }
 end
 
-local pickProc, regProc = nil, nil
-local pickProcNames = {} -- 表示名 → 効果名
+local pickProc, pickDebuff, regProc = nil, nil, nil
+local pickIds1, pickIds2, regKeys = {}, {}, {} -- 表示名 → 効果
 
-local function ProcPickList()
-    local list = {}
-    for k in pairs(pickProcNames) do pickProcNames[k] = nil end
-    for _, v in ipairs(SV.seen) do
-        if not SV.procs[v.name] then
+local function PickFrom(list, registered, map)
+    local out = {}
+    for k in pairs(map) do map[k] = nil end
+    for _, v in ipairs(list) do
+        if not registered[v.name] then
             local label = v.name .. (v.len > 0 and ("（" .. v.len .. "秒）") or "（常時）")
-            pickProcNames[label] = v.name
-            list[#list + 1] = label
+            if v.id then label = label .. " " .. v.id end
+            map[label] = v.name
+            out[#out + 1] = label
         end
     end
-    if #list == 0 then list[1] = "なし" end
-    return list
+    if #out == 0 then out[1] = "なし" end
+    return out
 end
+local function BuffPicks() return PickFrom(SV.seen, SV.procs, pickIds1) end
+local function DebuffPicks() return PickFrom(SV.seenDebuff, SV.debuffProcs, pickIds2) end
 
 local function ProcRegList()
-    local list = {}
-    for name in pairs(SV.procs) do list[#list + 1] = name end
-    table.sort(list)
-    if #list == 0 then list[1] = "なし" end
-    return list
+    local out = {}
+    for k in pairs(regKeys) do regKeys[k] = nil end
+    for _, set in ipairs({ { SV.procs, "（バフ）" }, { SV.debuffProcs, "（デバフ）" } }) do
+        for name in pairs(set[1]) do
+            local label = name .. set[2]
+            regKeys[label] = { set[1], name }
+            out[#out + 1] = label
+        end
+    end
+    table.sort(out)
+    if #out == 0 then out[1] = "なし" end
+    return out
 end
 
 local function RefreshProcLists()
-    local p, r = WM:GetControlByName("CombatBarFloatProcPick"), WM:GetControlByName("CombatBarFloatProcReg")
-    if p then p:UpdateChoices(ProcPickList()) end
-    if r then r:UpdateChoices(ProcRegList()) end
+    for control, fn in pairs({ CombatBarFloatProcPick = BuffPicks, CombatBarFloatDebuffPick = DebuffPicks,
+        CombatBarFloatProcReg = ProcRegList }) do
+        local c = WM:GetControlByName(control)
+        if c then c:UpdateChoices(fn()) end
+    end
+end
+
+local function Register(set, name)
+    if name then
+        set[name] = { again = false }
+        RefreshProcLists()
+    end
 end
 
 local function ProcControls()
     return {
-        { type = "description", title = "[ プロックの登録 ]",
-          text = "一度でも自分に付いたバフが、新しい順に候補に出ます(最大60件・保存されます)。付いたあと「一覧を更新」を押してください。" },
-        { type = "button", name = "一覧を更新", func = RefreshProcLists },
-        { type = "dropdown", name = "候補", choices = ProcPickList(), reference = "CombatBarFloatProcPick", scrollable = 15,
+        { type = "button", name = "画面を再読み込み（一覧に反映）", func = function() ReloadUI("ingame") end },
+        { type = "description", text = "効果を発動させたあと、再読み込みすると候補に出ます(バフ・デバフ各60件)。\n候補を選んで「追加」を押し、もう一度再読み込みすると「登録済み」に反映されます。追加した通知は、再読み込みしなくても有効です。\n削除の一覧反映と、追加した効果のかけ直し設定にも再読み込みが必要です。" },
+        { type = "checkbox", name = "効果が切れたら「終了」も通知",
+          getFunc = function() return SV.procEnd end, setFunc = function(v) SV.procEnd = v end },
+        { type = "divider" },
+        { type = "dropdown", name = "バフの候補", choices = BuffPicks(), reference = "CombatBarFloatProcPick", scrollable = 15,
           getFunc = function() return pickProc end, setFunc = function(v) pickProc = v end },
-        { type = "button", name = "追加", func = function()
-              if pickProc and pickProc ~= "なし" then
-                  SV.procs[pickProcNames[pickProc] or pickProc] = true
-                  pickProc = nil
-                  RefreshProcLists()
-              end
+        { type = "button", name = "バフを追加", func = function()
+              local name = pickIds1[pickProc]
+              pickProc = nil
+              Register(SV.procs, name)
           end },
+        { type = "dropdown", name = "デバフの候補", choices = DebuffPicks(), reference = "CombatBarFloatDebuffPick", scrollable = 15,
+          getFunc = function() return pickDebuff end, setFunc = function(v) pickDebuff = v end },
+        { type = "button", name = "デバフを追加", func = function()
+              local name = pickIds2[pickDebuff]
+              pickDebuff = nil
+              Register(SV.debuffProcs, name)
+          end },
+        { type = "divider" },
         { type = "dropdown", name = "登録済み", choices = ProcRegList(), reference = "CombatBarFloatProcReg", scrollable = 15,
           getFunc = function() return regProc end, setFunc = function(v) regProc = v end },
+        { type = "checkbox", name = "かけ直しでも通知(登録済みで選んだ効果)",
+          tooltip = "効果が残ったまま発動し直した時も出します(3秒以内の連続は出しません)。",
+          getFunc = function()
+              local r = regKeys[regProc]
+              local v = r and r[1][r[2]]
+              return type(v) == "table" and v.again or false
+          end,
+          setFunc = function(on)
+              local r = regKeys[regProc]
+              if r and r[1][r[2]] then r[1][r[2]] = { again = on } end
+          end },
         { type = "button", name = "選んだ効果を削除", func = function()
-              if regProc then
-                  SV.procs[regProc] = nil
+              local r = regKeys[regProc]
+              if r then
+                  r[1][r[2]] = nil
                   regProc = nil
                   RefreshProcLists()
               end
@@ -457,11 +529,11 @@ local function ResetFloat()
     Apply()
 end
 
-function CombatBar.GetReadyMenu()
+function CombatBar.GetReadyMenus()
     local sounds = CombatBar.GetWarnSoundNames()
-    local c = {
-        { type = "description", text = "バフが切れる前、スタックやウルトが溜まった時、ポーションが使える時、登録したプロックが付いた時に、文字が浮き上がって知らせます。" },
-        { type = "description", text = "「アクションバーの表示切替」でバーを出すと、実際の位置に見本が出ます。" },
+    local function Add(list, more) for _, v in ipairs(more) do list[#list + 1] = v end end
+
+    local basic = {
         Opt(SV, "checkbox", "バフ切れ前", "buff"),
         Opt(SV, "checkbox", "スタックが溜まった時", "stack"),
         Opt(SV, "checkbox", "ウルトが溜まった時", "ult"),
@@ -470,6 +542,18 @@ function CombatBar.GetReadyMenu()
         Opt(SV, "checkbox", "使うまで小さく残す(スタック・ウルト)", "keep"),
         Slider(SV, "切れる何秒前に出すか", "lead", 1, 5),
         { type = "divider" },
+        { type = "description", text = "バフ切れ通知を出す枠" },
+    }
+    for i = 1, 10 do basic[#basic + 1] = Opt(SV.slot, "checkbox", SlotName(i), i) end
+
+    local look = {}
+    if CombatBar.barToggleOption then
+        local toggle = {}
+        for k, v in pairs(CombatBar.barToggleOption) do toggle[k] = v end
+        toggle.tooltip = "バーを出すと、実際の位置に見本が出ます。この設定画面を開いている間のみ有効です。"
+        look[1] = toggle
+    end
+    Add(look, {
         Slider(SV, "横位置(画面中央基準)", "x", -900, 900, 5),
         Slider(SV, "縦位置(画面中央基準)", "y", -500, 500, 5),
         Slider(SV, "文字の大きさ", "size", 16, 72),
@@ -481,14 +565,13 @@ function CombatBar.GetReadyMenu()
         Color("ウルトの色", "ultColor"),
         Color("ポーションの色", "potionColor"),
         Color("プロックの色", "procColor"),
+        Color("受けたデバフの色", "debuffColor"),
+        Color("終了の色", "procendColor"),
         { type = "divider" },
-        { type = "description", text = "バフ切れ通知を出す枠" },
-    }
-    for i = 1, 10 do
-        c[#c + 1] = Opt(SV.slot, "checkbox", SlotName(i), i)
-    end
-    local rest = {
-        { type = "divider" },
+        { type = "button", name = "通知の位置・色などを初期値に戻す", func = ResetFloat },
+    })
+
+    local stack = {
         Slider(RS, "暗殺者の集中の必要数", "grim", 1, 10),
         Slider(RS, "無慈悲な決意の必要数", "merciless", 1, 10),
         Slider(RS, "容赦なき集中の必要数", "relentless", 1, 10),
@@ -503,14 +586,23 @@ function CombatBar.GetReadyMenu()
         Opt(RS, "dropdown", "音", "setSoundName", { choices = sounds }),
         CombatBar.RhythmOption("setSoundName"),
         { type = "button", name = "音を試聴", func = function() CombatBar.PlayResourceWarning(RS.setSoundName, "setSoundName") end },
+        { type = "divider" },
+        Opt(SV, "checkbox", "アルティメットMAXで音を鳴らす", "maxSound"),
+        Opt(SV, "dropdown", "MAXの音", "maxSoundName", { choices = sounds }),
+        CombatBar.RhythmOption("ultMax"),
+        { type = "button", name = "音を試聴", func = function() CombatBar.PlayResourceWarning(SV.maxSoundName, "ultMax") end },
     }
-    for _, v in ipairs(rest) do c[#c + 1] = v end
-    for _, v in ipairs(StackControls()) do c[#c + 1] = v end
-    c[#c + 1] = { type = "divider" }
-    for _, v in ipairs(ProcControls()) do c[#c + 1] = v end
-    c[#c + 1] = { type = "divider" }
-    c[#c + 1] = { type = "button", name = "通知の位置・色などを初期値に戻す", func = ResetFloat }
-    return { type = "submenu", name = "浮き出る通知", controls = c }
+    Add(stack, StackControls())
+
+    local function Sub(name, tooltip, controls)
+        return { type = "submenu", name = name, tooltip = tooltip, controls = controls }
+    end
+    return {
+        Sub("通知：基本", "バフが切れる前、スタックやウルトが溜まった時、ポーションが使える時に、文字が浮き上がって知らせます。", basic),
+        Sub("通知：位置と見た目", "浮き出る文字の位置・大きさ・動き・色を設定します。", look),
+        Sub("通知：スタックと音", "スタックの必要数と通知音を設定します。", stack),
+        Sub("通知：プロック", "登録したバフ・デバフが付いた時に知らせます。", ProcControls()),
+    }
 end
 
 local build = CombatBar.BuildMenu

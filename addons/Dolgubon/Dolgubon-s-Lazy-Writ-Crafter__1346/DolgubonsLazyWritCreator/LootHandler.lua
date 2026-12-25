@@ -401,7 +401,6 @@ end
 local scanBagForUnopenedContainers
 
 local lootClosedTime
-local slotUpdateHandler
 -- _G[savedVariablesName][GetWorldName()][GetDisplayName()][characterName]
 SLASH_COMMANDS['/transmuteboxtotal'] = function() -- I dunno if people use this? probably no need to bother translate unless you want to
 	local sum = 0
@@ -429,7 +428,7 @@ local function shouldOpenContainer(bag, slot)
 	if FindFirstEmptySlotInBag(BAG_BACKPACK) == nil then return false end
 
 	local itemName = GetItemName(bag, slot)
-	if WritCreater.boxNames[itemName] and WritCreater.boxNames[itemName][1] == 0 and not WritCreater:GetSettings().lootJubileeBoxes then return false end
+	if WritCreater.boxNames[itemName] and WritCreater.boxNames[itemName][2] == 0 and not WritCreater:GetSettings().lootJubileeBoxes then return false end
 
 	if containerHasTransmute[slot] then return false end
 
@@ -455,7 +454,6 @@ function WritCreater.countContainers()
 	for i = 1, GetBagSize(BAG_BACKPACK) do
 		if isContainerOpenable(BAG_BACKPACK, i) then
 			if not WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)] then
-				d(GetItemName(BAG_BACKPACK, i))
 			elseif WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)][2]>0 or WritCreater:GetSettings().lootJubileeBoxes then
 				count = count + 1
 			end
@@ -709,7 +707,6 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 	local link = GetItemLink(bag, slot)
 	if isNew then
 		if not bag or not slot then return end
-
 		if WritCreater:GetSettings().lootContainerOnReceipt and shouldOpenContainer(bag, slot) then
 			attemptOpenContainer(bag, slot)
 			-- if not autoLoot then return end
@@ -750,9 +747,8 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 				end
 				if action == 1 then
 					-- do nothing
-
-					-- d("Do nothing")
 				elseif action == 2 then
+					-- Deposit
 					d(zo_strformat(WritCreater.strings['lootingDeposit'], link))
 					table.insert(pendingItemActions, {link, 2, bag, slot, changeAmount})
 					local id64 = GetItemUniqueId(bag, slot)
@@ -771,14 +767,17 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 						["changeAmount"] = changeAmount,
 					}
 				elseif action == 3 then
+					-- Mark junk
 					SetItemIsJunk(bag, slot, true)
 					WritCreater.savedVarsAccountWide.junkedItems[Id64ToString(GetItemUniqueId(bag, slot))] = true
 					d(zo_strformat(WritCreater.strings['lootingMarkJunk'], link))
 					WritCreater.savedVars.hasJunk = true
 				elseif action == 4 then
+					-- Destroy
 					 DestroyItem(bag , slot)
 					 d(zo_strformat(WritCreater.strings['lootingDestroyItem'], link))
 				elseif action == 5 then
+					-- Decon
 					local id64 = GetItemUniqueId(bag, slot)
 					local id64String = Id64ToString(id64)
 					WritCreater.savedVars.deconstructList[id64String] = 
@@ -805,7 +804,7 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 	end
 end
 
-function scanBagForUnopenedContainers( ... )
+function scanBagForUnopenedContainers(  )
 	if not FindFirstEmptySlotInBag(BAG_BACKPACK) then return end
 	for i = 0, GetBagSize(BAG_BACKPACK) do 
 		if shouldOpenContainer(BAG_BACKPACK, i) then

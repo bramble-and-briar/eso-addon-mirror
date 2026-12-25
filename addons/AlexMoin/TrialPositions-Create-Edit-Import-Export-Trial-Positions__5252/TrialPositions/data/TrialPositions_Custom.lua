@@ -25,6 +25,11 @@ local function normalizeRequiredRole(role)
 end
 local MISSING = "@Missing"
 
+local function formatCount(count, singular, plural)
+    local value = math.max(0, math.floor(tonumber(count) or 0))
+    return tostring(value) .. " " .. (value == 1 and singular or (plural or (singular .. "s")))
+end
+
 -- Keep every auxiliary window on one predictable frame and content grid.
 -- The list/editor scroll areas end above the shared bottom action row.
 local CHILD_WINDOW_WIDTH = 640
@@ -422,8 +427,9 @@ end
 -- Move a complete custom assignment into the persistent 20-item Bin.
 -- Both the definition and its saved player/position state are snapshotted.
 function TP.DeleteCustomAssignmentToTrash(trialKey, mechanicId)
-    if not ensureTables() or type(trialKey) ~= "string" or type(mechanicId) ~= "string" then
-        return false, "Invalid custom assignment."
+    if not ensureTables() then return false, "SAVED_DATA_NOT_READY" end
+    if type(trialKey) ~= "string" or type(mechanicId) ~= "string" then
+        return false, "INVALID_CUSTOM_ASSIGNMENT"
     end
 
     local mechanics = TP.GetCustomMechanics(trialKey)
@@ -435,7 +441,7 @@ function TP.DeleteCustomAssignmentToTrash(trialKey, mechanicId)
         end
     end
     if not foundIndex or not mechanic then
-        return false, "The custom assignment could not be found."
+        return false, "CUSTOM_ASSIGNMENT_NOT_FOUND"
     end
 
     local savedAssignments = TP.SV.customAssignments[trialKey]
@@ -492,24 +498,24 @@ local function makeRestoredTitleUnique(trialKey, title)
 end
 
 local function restoreCustomAssignmentFromTrash(index, deferNormalization)
-    if not ensureTables() then return false, "Saved data is not ready." end
+    if not ensureTables() then return false, "SAVED_DATA_NOT_READY" end
     index = tonumber(index)
     if not index or index < 1 or index > #TP.SV.customAssignmentTrash or index % 1 ~= 0 then
-        return false, "That Bin entry no longer exists."
+        return false, "TRASH_ENTRY_NOT_FOUND"
     end
 
     local entry = TP.SV.customAssignmentTrash[index]
     if type(entry) ~= "table" or type(entry.trialKey) ~= "string"
         or type(entry.mechanic) ~= "table" then
-        return false, "That Bin entry is damaged and cannot be restored."
+        return false, "TRASH_ENTRY_DAMAGED"
     end
     if not TP.GetCustomTrialName(entry.trialKey) then
-        return false, "The original trial is no longer available. The Bin entry was kept."
+        return false, "TRASH_SOURCE_UNAVAILABLE"
     end
 
     local mechanic = copyTable(entry.mechanic)
     if type(mechanic.positions) ~= "table" or #mechanic.positions == 0 then
-        return false, "The saved assignment has no valid positions. The Bin entry was kept."
+        return false, "TRASH_INVALID_POSITIONS"
     end
 
     if type(mechanic.id) ~= "string" or mechanic.id == "" or customMechanicIdExists(mechanic.id) then
@@ -544,10 +550,10 @@ function TP.RestoreCustomAssignmentFromTrash(index)
 end
 
 function TP.DeleteCustomAssignmentTrashEntry(index)
-    if not ensureTables() then return false end
+    if not ensureTables() then return false, "SAVED_DATA_NOT_READY" end
     index = tonumber(index)
     if not index or index < 1 or index > #TP.SV.customAssignmentTrash or index % 1 ~= 0 then
-        return false
+        return false, "TRASH_ENTRY_NOT_FOUND"
     end
     table.remove(TP.SV.customAssignmentTrash, index)
     return true
@@ -762,13 +768,13 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
     local mechanic = findMechanic(trialKey, mechanicId)
     local definition = mechanic and mechanic.positions[positionIndex]
     if not definition then
-        TP.msg("ASSIGNMENT_CHANGED: This position no longer exists. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
     local normalizedName = TP.NormalizeName(playerName)
     if type(normalizedName) ~= "string" or normalizedName == "" then
-        TP.msg("INVALID_PLAYER: Select a valid group member.")
+        TP.NotifyWarning(nil, "Select a current group member and try again.")
         return false
     end
 
@@ -778,7 +784,7 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
     local snapshot = TP.GetGroupSnapshot()
     local candidate = snapshot.byName[normalizedName]
     if not candidate then
-        TP.msg("PLAYER_NOT_IN_GROUP: This player is no longer in your group.")
+        TP.NotifyWarning("TP-GROUP-001")
         return false
     end
 
@@ -786,7 +792,7 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
     local working = copyTable(assignments)
     local targetAssignment = working[positionIndex]
     if not targetAssignment then
-        TP.msg("ASSIGNMENT_CHANGED: This position no longer exists. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
 
@@ -806,16 +812,16 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
             end
         end
         if not sourceIndex or sourceIndex == positionIndex then
-            TP.msg("ASSIGNMENT_CHANGED: The dragged player is no longer assigned here. Refresh and try again.")
+            TP.NotifyWarning("TP-ASSIGN-001")
             return false
         end
 
         local sourceAssignment = working[sourceIndex]
         if sourceAssignment.locked then
-            TP.msg("LOCKED_ASSIGNMENT: Unlock this player before moving them.")
+            TP.NotifyWarning("TP-ASSIGN-002")
             return false
         elseif targetAssignment.locked then
-            TP.msg("TARGET_LOCKED: Unlock the destination player first.")
+            TP.NotifyWarning("TP-ASSIGN-002")
             return false
         end
 
@@ -823,7 +829,7 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
         if displacedName ~= MISSING then
             local displacedPlayer = snapshot.byName[displacedName]
             if not displacedPlayer then
-                TP.msg("PLAYER_NOT_IN_GROUP: The target player left the group. Move cancelled.")
+                TP.NotifyWarning("TP-GROUP-002")
                 return false
             end
             if not roleMatches(mechanic.positions[sourceIndex].role, displacedPlayer.role) then
@@ -864,7 +870,7 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
             if member then assignment.assignedRole = member.role end
         end
         if displacedPlayerWillBeUnassigned then
-            TP.msg(displacedName .. " is now unassigned because no empty position was available.")
+            TP.NotifyWarning(nil, displacedName .. " is now unassigned because no empty position was available. Add a position or assign them manually.")
         end
     end
 
@@ -893,16 +899,16 @@ end
 function TP.ClearCustomAssignment(trialKey, mechanicId, positionIndex)
     local mechanic = findMechanic(trialKey, mechanicId)
     if not mechanic or type(mechanic.positions) ~= "table" then
-        TP.msg("ASSIGNMENT_CHANGED: This assignment no longer exists. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if type(positionIndex) ~= "number" or positionIndex < 1
         or positionIndex ~= math.floor(positionIndex) or positionIndex > #mechanic.positions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if not hasStoredCustomAssignment(trialKey, mechanicId, positionIndex) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     local assignments = ensureAssignmentTable(trialKey, mechanic)
@@ -916,22 +922,22 @@ end
 function TP.SetCustomAssignmentLock(trialKey, mechanicId, positionIndex, locked)
     local mechanic = findMechanic(trialKey, mechanicId)
     if not mechanic or type(mechanic.positions) ~= "table" then
-        TP.msg("ASSIGNMENT_CHANGED: This assignment no longer exists. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if type(locked) ~= "boolean" or type(positionIndex) ~= "number" or positionIndex < 1
         or positionIndex ~= math.floor(positionIndex) or positionIndex > #mechanic.positions then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer available. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if not hasStoredCustomAssignment(trialKey, mechanicId, positionIndex) then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     local assignments = ensureAssignmentTable(trialKey, mechanic)
     local assignment = assignments[positionIndex]
     if not assignment or assignment.name == MISSING then
-        TP.msg("ASSIGNMENT_CHANGED: This position is no longer assigned. Refresh and try again.")
+        TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
     if not TP.SetAssignmentLockState(assignment, locked) then return false end
@@ -960,12 +966,6 @@ local function createLabel(parent, text, x, y, width, height, font, color, align
     return label
 end
 
-local function applyEditSelectionColor(edit, palette)
-    if palette and palette.editSelection then
-        edit:SetSelectionColor(unpack(palette.editSelection))
-    end
-end
-
 local function releaseWindowEditFocus(window)
     if TP.UI and TP.UI.ReleaseChildWindowFocus then
         return TP.UI:ReleaseChildWindowFocus(window)
@@ -973,9 +973,9 @@ local function releaseWindowEditFocus(window)
     return false
 end
 
--- Import, export, organize, bin and editor windows are children of the main
--- TrialPositions HUD panel. They share its visibility and mouse-mode lifecycle
--- instead of participating in ESO's independent top-level window count.
+-- Import, export, organize, bin and editor dialogs are independent top-level
+-- windows so their full screen-space bounds remain mouse-interactive. UI owns
+-- their visibility, focus and camera-UI lifecycle alongside the main panel.
 local function showChildWindow(window)
     TP.UI:ShowChildWindow(window)
 end
@@ -996,8 +996,8 @@ local function createEditBox(parent, text, x, y, width, height, maxChars, poolUI
         or WINDOW_MANAGER:CreateControl(nil, parent, CT_BACKDROP)
     backdrop:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
     backdrop:SetDimensions(width, height)
-    backdrop:SetCenterColor(unpack(palette and palette.row or {0.12, 0.13, 0.16, 1}))
-    backdrop:SetEdgeColor(unpack(palette and palette.rowEdge or {0.35, 0.37, 0.4, 1}))
+    backdrop:SetCenterColor(unpack(palette and (palette.editBackground or palette.row) or {0.12, 0.13, 0.16, 1}))
+    backdrop:SetEdgeColor(unpack(palette and (palette.editBorder or palette.rowEdge) or {0.45, 0.48, 0.54, 1}))
     backdrop:SetEdgeTexture(nil, 1, 1, 1)
     local edit = poolUI and poolUI:AcquireListControl(parent, CT_EDITBOX, editPoolKey)
         or WINDOW_MANAGER:CreateControl(nil, parent, CT_EDITBOX)
@@ -1011,10 +1011,11 @@ local function createEditBox(parent, text, x, y, width, height, maxChars, poolUI
     edit:SetText(text or "")
     edit:SetMaxInputChars(maxChars or 100)
     edit:SetMouseEnabled(true)
-    edit:SetKeyboardEnabled(true)
+    edit.tpKeyboardAllowed = true
+    edit:SetKeyboardEnabled(false)
     edit:SetEditEnabled(true)
     edit:SetColor(unpack(palette and palette.text or {0.94, 0.95, 0.98, 1}))
-    applyEditSelectionColor(edit, palette)
+    if TP.UI and TP.UI.StyleEditableField then TP.UI:StyleEditableField(edit, backdrop, palette, true) end
     edit:SetHandler("OnMouseDown", function(control)
         if control.TakeFocus then control:TakeFocus() end
     end)
@@ -1023,13 +1024,47 @@ local function createEditBox(parent, text, x, y, width, height, maxChars, poolUI
     return edit
 end
 
+local function setCustomButtonEnabled(button, enabled, palette)
+    if not button then return false end
+    local isEnabled = enabled == true
+    button.tpDisabled = not isEnabled
+    -- All button families share the same native enabled/input state and Stable
+    -- disabled alpha. The custom backdrop/label colors below remain theme-aware.
+    if TP.UI and TP.UI.SetButtonEnabled then
+        TP.UI:SetButtonEnabled(button, isEnabled)
+    else
+        button:SetEnabled(isEnabled)
+        button:SetMouseEnabled(isEnabled)
+        button:SetAlpha(isEnabled and 1 or 0.42)
+    end
+    palette = palette or (TP.UI and TP.UI.GetPalette and TP.UI:GetPalette())
+    if palette then
+        if button.bg then
+            button.bg:SetCenterColor(unpack(palette.row))
+            button.bg:SetEdgeColor(unpack(palette.rowEdge))
+        end
+        if button.label then
+            button.label:SetColor(unpack(isEnabled and palette.text or (palette.zoneText or palette.section)))
+        end
+    end
+    return true
+end
+
 local function createButton(parent, text, x, y, width, height, callback, poolUI, poolKey)
     local button = poolUI and poolUI:AcquireListControl(parent, CT_BUTTON, poolKey)
         or WINDOW_MANAGER:CreateControl(nil, parent, CT_BUTTON)
     button:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
     button:SetDimensions(width, height)
     if width and width >= 240 then button.tpPanelWidthMode = "full" end
-    button:SetMouseEnabled(true)
+    button.tpDisabled = false
+    -- Reset pooled controls to the shared active baseline before reuse.
+    if TP.UI and TP.UI.SetButtonEnabled then
+        TP.UI:SetButtonEnabled(button, true)
+    else
+        button:SetEnabled(true)
+        button:SetMouseEnabled(true)
+        button:SetAlpha(1)
+    end
     local palette = TP.UI and TP.UI:GetPalette() or nil
     local bg = button.bg
     if not bg then
@@ -1058,6 +1093,7 @@ local function createButton(parent, text, x, y, width, height, callback, poolUI,
     -- This shared hover treatment covers Create, Import, Export and editor/dialog
     -- actions, instead of leaving these controls visually inert.
     button:SetHandler("OnMouseEnter", function(control)
+        if control.tpDisabled then return end
         local currentPalette = TP.UI and TP.UI.GetPalette and TP.UI:GetPalette()
         if not currentPalette then return end
         control.bg:SetCenterColor(unpack(currentPalette.hoverRow or currentPalette.row))
@@ -1067,12 +1103,12 @@ local function createButton(parent, text, x, y, width, height, callback, poolUI,
     button:SetHandler("OnMouseExit", function(control)
         local currentPalette = TP.UI and TP.UI.GetPalette and TP.UI:GetPalette()
         if not currentPalette then return end
-        control.bg:SetCenterColor(unpack(currentPalette.row))
-        control.bg:SetEdgeColor(unpack(currentPalette.rowEdge))
-        control.label:SetColor(unpack(currentPalette.text))
+        setCustomButtonEnabled(control, not control.tpDisabled, currentPalette)
     end)
-    button:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
-        if mouseButton == MOUSE_BUTTON_INDEX_LEFT and upInside and callback then callback() end
+    button:SetHandler("OnMouseUp", function(control, mouseButton, upInside)
+        if mouseButton == MOUSE_BUTTON_INDEX_LEFT and upInside and not control.tpDisabled and callback then
+            callback()
+        end
     end)
     return button
 end
@@ -1139,8 +1175,9 @@ local function applySavedWindowOpacity(window)
     if TP.UI and TP.UI.ApplyAuxiliaryWindowOpacity then
         TP.UI:ApplyAuxiliaryWindowOpacity(window)
     elseif window and window.SetAlpha then
-        local opacity = TP.SV and tonumber(TP.SV.windowOpacity) or 90
-        window:SetAlpha(math.max(10, math.min(100, opacity)) / 100)
+        local opacity = TP.UI and TP.UI.GetWindowOpacityValue
+            and TP.UI:GetWindowOpacityValue() or 95
+        window:SetAlpha(opacity / 100)
     end
 end
 
@@ -1189,11 +1226,7 @@ end
 
 local function refreshButtonBasePalette(button, palette)
     if not button or not palette then return end
-    if button.bg then
-        button.bg:SetCenterColor(unpack(palette.row))
-        button.bg:SetEdgeColor(unpack(palette.rowEdge))
-    end
-    if button.label then button.label:SetColor(unpack(palette.text)) end
+    setCustomButtonEnabled(button, not button.tpDisabled, palette)
 end
 
 local function ensureDialogScrollContainer(window, controlName, x, y, width, height)
@@ -1320,9 +1353,9 @@ local function ensureAssignmentTrialMenu(editor)
     dropdown:SetMovable(false)
     dropdown:SetMouseEnabled(true)
     dropdown:SetClampedToScreen(true)
-    if dropdown.SetDrawTier and DT_MEDIUM then dropdown:SetDrawTier(DT_MEDIUM) end
-    if dropdown.SetDrawLayer and DL_OVERLAY then dropdown:SetDrawLayer(DL_OVERLAY) end
-    if dropdown.SetDrawLevel then dropdown:SetDrawLevel(9101) end
+    -- Use the shared high-tier popup layer: the editor itself is DT_MEDIUM,
+    -- so the list must render above it regardless of parent draw-level changes.
+    TP.UI:ConfigurePopupWindow(dropdown, 100)
 
     local bg = WINDOW_MANAGER:CreateControl(nil, dropdown, CT_BACKDROP)
     bg:SetAnchorFill(dropdown)
@@ -1422,12 +1455,18 @@ local function showAssignmentTrialMenu(anchor, editor)
     if #groups == 0 then return end
 
     local palette = ui:GetPalette()
-    local width = anchor.GetWidth and anchor:GetWidth() or 444
+    local rootLeft = (GuiRoot.GetLeft and GuiRoot:GetLeft()) or 0
+    local rootTop = (GuiRoot.GetTop and GuiRoot:GetTop()) or 0
+    local rootWidth = (GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
+    local rootHeight = (GuiRoot.GetHeight and GuiRoot:GetHeight()) or 1080
+    local screenMargin = 4
+    local requestedWidth = anchor.GetWidth and anchor:GetWidth() or 444
+    local width = math.min(requestedWidth, math.max(80, rootWidth - screenMargin * 2))
     local padding, rowHeight, rowGap = 6, 25, 1
     local rowStep = rowHeight + rowGap
     local popupHeight = (#groups * rowStep) - rowGap + (padding * 2)
     if ui.SetBackdropPalette then
-        ui:SetBackdropPalette(dropdown.bg, palette.background, palette.backgroundEdge)
+        ui:SetWindowSurfaceOpacity(dropdown.bg, palette.background, palette.backgroundEdge)
     else
         dropdown.bg:SetCenterColor(unpack(palette.background))
         dropdown.bg:SetEdgeColor(unpack(palette.backgroundEdge))
@@ -1455,20 +1494,27 @@ local function showAssignmentTrialMenu(anchor, editor)
     end
 
     dropdown:ClearAnchors()
-    local screenHeight = GuiRoot and GuiRoot.GetHeight and GuiRoot:GetHeight() or 0
-    local anchorBottom = anchor.GetBottom and anchor:GetBottom() or nil
-    local menuScale = ui.GetMenuScalePercent and (ui:GetMenuScalePercent() / 100) or 1
-    if screenHeight > 0 and anchorBottom and anchorBottom + (popupHeight * menuScale) + 4 > screenHeight then
-        dropdown:SetAnchor(BOTTOMLEFT, anchor, TOPLEFT, 0, -3)
-    else
-        dropdown:SetAnchor(TOPLEFT, anchor, BOTTOMLEFT, 0, 3)
+    local anchorLeft = anchor.GetLeft and anchor:GetLeft() or rootLeft + screenMargin
+    local anchorRight = anchor.GetRight and anchor:GetRight() or (anchorLeft + width)
+    local anchorTop = anchor.GetTop and anchor:GetTop() or rootTop + 100
+    local anchorBottom = anchor.GetBottom and anchor:GetBottom() or (anchorTop + 24)
+    local x = anchorLeft
+    if x + width > rootLeft + rootWidth - screenMargin then
+        x = rootLeft + rootWidth - width - screenMargin
     end
+    x = math.max(rootLeft + screenMargin, math.min(x, rootLeft + rootWidth - width - screenMargin))
+    local y = anchorBottom + 3
+    if y + popupHeight > rootTop + rootHeight - screenMargin then
+        y = anchorTop - popupHeight - 3
+    end
+    y = math.max(rootTop + screenMargin, math.min(y, rootTop + rootHeight - popupHeight - screenMargin))
+    dropdown:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x - rootLeft, y - rootTop)
 
     if ui.GetWindowRootAlpha then
         dropdown:SetAlpha(ui:GetWindowRootAlpha())
     else
-        local opacity = TP.SV and tonumber(TP.SV.windowOpacity) or 90
-        dropdown:SetAlpha(math.max(10, math.min(100, opacity)) / 100)
+        local opacity = ui.GetWindowOpacityValue and ui:GetWindowOpacityValue() or 95
+        dropdown:SetAlpha(opacity / 100)
     end
     if not ui:CanShowTransientPopup(editor) then return end
     editor.trialMenuOpen = true
@@ -1554,7 +1600,7 @@ local function openMechanicEditor(trialKey, mechanic)
         CHILD_WINDOW_EDITOR_LIST_TOP, CHILD_WINDOW_CONTENT_WIDTH, CHILD_WINDOW_EDITOR_LIST_HEIGHT)
     if not scrollOk then
         hideChildWindow(editor)
-        TP.msg("The custom assignment editor could not be initialized: " .. tostring(scrollError))
+        TP.NotifyError("TP-CUSTOM-001")
         return
     end
     showChildWindow(editor)
@@ -1567,7 +1613,7 @@ local function openMechanicEditor(trialKey, mechanic)
     if not initialTrialKey or not TP.GetCustomTrialName(initialTrialKey)
         or not splitTrialKey(initialTrialKey) then
         hideChildWindow(editor)
-        TP.msg("Select a valid group before adding a custom assignment.")
+        TP.NotifyWarning(nil, "Select a supported group before adding a custom assignment.")
         return
     end
 
@@ -1582,7 +1628,7 @@ local function openMechanicEditor(trialKey, mechanic)
         "ZoFontGameSmall", palette.section, nil, UI, "editorTrialLabel"))
     editor.trialButton = createButton(editor, selectedTrialLabel .. "  v", 18, 70, CHILD_WINDOW_CONTENT_WIDTH, 28, function()
         if editor.mechanicId then
-            TP.msg("The group is fixed while editing an existing assignment.")
+            TP.NotifyWarning(nil, "The group cannot be changed while editing an existing custom assignment.")
             return
         end
         showAssignmentTrialMenu(editor.trialButton, editor)
@@ -1647,9 +1693,9 @@ local function openMechanicEditor(trialKey, mechanic)
                     local roleSlots = includeRoleSlots
                         and source.assignment and source.assignment.roleSlots or nil
                     local copied = getTemplatePositions(source.positions, roleSlots)
-                    if #copied == 0 then TP.msg("This template has no positions.") return end
+                    if #copied == 0 then TP.NotifyWarning(nil, "This template has no positions to copy.") return end
                     if #copied > 12 then
-                        TP.msg("This template has more than 12 positions and cannot be copied.")
+                        TP.NotifyWarning(nil, "This template has more than 12 positions and cannot be copied. Use a smaller template.")
                         return
                     end
                     editor.positionValues = copied
@@ -1674,7 +1720,7 @@ local function openMechanicEditor(trialKey, mechanic)
         end
 
         if #entries == 0 then
-            TP.msg("No saved templates are available for this group.")
+            TP.NotifyInfo("There are no saved templates for this group yet.")
             return
         end
         UI:ShowThemedMenu(anchor, entries, {width = 260, parentWindow = editor})
@@ -1752,17 +1798,15 @@ local function openMechanicEditor(trialKey, mechanic)
                     editor.positionValues[positionIndex + 1], editor.positionValues[positionIndex]
                 rebuildRows(true)
             end, UI, "editorPositionDownButton")
-            if upButton.SetEnabled then upButton:SetEnabled(positionIndex > 1) end
-            if downButton.SetEnabled then downButton:SetEnabled(positionIndex < #editor.positionValues) end
+            setCustomButtonEnabled(upButton, positionIndex > 1, palette)
+            setCustomButtonEnabled(downButton, positionIndex < #editor.positionValues, palette)
             local removeButton = createButton(editor.scrollChild, "×", 568, y, 32, 26, function()
-                if #editor.positionValues <= 1 then
-                    TP.msg("A custom assignment needs at least one position.")
-                    return
-                end
+                if #editor.positionValues <= 1 then return end
                 syncPositionValues()
                 table.remove(editor.positionValues, positionIndex)
                 rebuildRows(true)
             end, UI, "editorPositionRemoveButton")
+            setCustomButtonEnabled(removeButton, #editor.positionValues > 1, palette)
             local scrollAnchorKey = "editor-position:" .. tostring(rowPosition)
             numberLabel.tpScrollAnchorKey = scrollAnchorKey
             numberLabel.tpScrollAnchorY = y
@@ -1778,6 +1822,9 @@ local function openMechanicEditor(trialKey, mechanic)
             table.insert(editor.controls, downButton)
             table.insert(editor.controls, removeButton)
         end
+        if editor.addButton then
+            setCustomButtonEnabled(editor.addButton, #editor.positionValues < 12, palette)
+        end
         editor.contentHeight = math.max(CHILD_WINDOW_EDITOR_LIST_HEIGHT, startY + #editor.positionValues * 31 + 8)
         editor.scrollChild:SetDimensions(CHILD_WINDOW_CONTENT_WIDTH, editor.contentHeight)
         ZO_Scroll_UpdateScrollBar(editor.scrollViewport, true)
@@ -1790,30 +1837,28 @@ local function openMechanicEditor(trialKey, mechanic)
     editor.rebuildRows = rebuildRows
 
     editor.addButton = createButton(editor, "+ Add Position", 18, CHILD_WINDOW_FOOTER_Y, 160, CHILD_WINDOW_FOOTER_HEIGHT, function()
-        if #editor.positionValues >= 12 then
-            TP.msg("An assignment supports up to 12 player positions.")
-            return
-        end
+        if #editor.positionValues >= 12 then return end
         table.insert(editor.positionValues, {name = "", role = "dps"})
         rebuildRows()
     end, UI, "editorAddButton")
+    setCustomButtonEnabled(editor.addButton, #editor.positionValues < 12, palette)
     editor.saveButton = createButton(editor, "Save", 450, CHILD_WINDOW_FOOTER_Y, 82, CHILD_WINDOW_FOOTER_HEIGHT, function()
         local title = TP.TrimText(editor.titleEdit:GetText(), 64)
-        if title == "" then TP.msg("Enter a name for this custom assignment.") return end
+        if title == "" then TP.NotifyWarning(nil, "Enter a name for this custom assignment first.") return end
         if not TP.GetCustomTrialName(editor.trialKey) then
-            TP.msg("Select a valid group for this custom assignment.")
+            TP.NotifyWarning(nil, "Select a supported group for this custom assignment.")
             return
         end
         local positions = {}
         for _, row in ipairs(editor.rows) do
             local name = TP.TrimText(row.edit:GetText(), 48)
-            if name == "" then TP.msg("Every position needs a name.") return end
+            if name == "" then TP.NotifyWarning(nil, "Enter a name for every position before saving.") return end
             local originalIndex = #positions + 1
             local source = editor.positionValues[originalIndex]
             local role = normalizeRequiredRole(source and source.role)
             table.insert(positions, {name = name, role = role})
         end
-        if #positions == 0 then TP.msg("Add at least one position.") return end
+        if #positions == 0 then TP.NotifyWarning(nil, "Add at least one position before saving this assignment.") return end
 
         local targetTrialKey = editor.trialKey
         local mechanics = TP.GetCustomMechanics(targetTrialKey)
@@ -1925,33 +1970,50 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
         "ZoFontGameSmall", palette.section, nil, TP.UI, "transferSizeLabel")
     table.insert(transfer.controls, sizeLabel)
 
+    local editBackdrop = TP.UI:AcquireListControl(transfer, CT_BACKDROP, "transferEditBackdrop")
+    editBackdrop:SetAnchor(TOPLEFT, transfer, TOPLEFT, CHILD_WINDOW_MARGIN, CHILD_WINDOW_TRANSFER_EDIT_TOP)
+    editBackdrop:SetDimensions(CHILD_WINDOW_CONTENT_WIDTH, CHILD_WINDOW_TRANSFER_EDIT_HEIGHT)
+    editBackdrop:SetEdgeTexture(nil, 1, 1, 1)
+    table.insert(transfer.controls, editBackdrop)
+
     local edit = TP.UI:AcquireListControl(transfer, CT_EDITBOX, "transferEditBox")
     edit:SetHandler("OnTextChanged", nil)
-    edit:SetAnchor(TOPLEFT, transfer, TOPLEFT, CHILD_WINDOW_MARGIN, CHILD_WINDOW_TRANSFER_EDIT_TOP)
-    edit:SetDimensions(CHILD_WINDOW_CONTENT_WIDTH, CHILD_WINDOW_TRANSFER_EDIT_HEIGHT)
+    edit:SetAnchor(TOPLEFT, transfer, TOPLEFT, CHILD_WINDOW_MARGIN + 5, CHILD_WINDOW_TRANSFER_EDIT_TOP + 4)
+    edit:SetDimensions(CHILD_WINDOW_CONTENT_WIDTH - 10, CHILD_WINDOW_TRANSFER_EDIT_HEIGHT - 8)
     edit:SetFont(customPlainFont("ZoFontGame"))
     -- Keep one sentinel character above the accepted maximum. If ESO truncates
     -- a larger paste at this field boundary, the importer can report the
-    -- specific ESO_LIMIT_EXCEEDED error instead of a missing checksum.
+    -- specific import-size warning instead of a missing-checksum warning.
     edit:SetMaxInputChars(mode == "import" and limits.importEditMaxChars or limits.maxChars)
     edit:SetMultiLine(true)
     if edit.SetNewLineEnabled then edit:SetNewLineEnabled(true) end
     edit:SetMouseEnabled(true)
-    edit:SetKeyboardEnabled(true)
+    edit.tpKeyboardAllowed = true
+    edit:SetKeyboardEnabled(false)
     edit:SetEditEnabled(true)
     if edit.SetCopyEnabled then edit:SetCopyEnabled(true) end
     edit:SetColor(unpack(palette.text))
-    applyEditSelectionColor(edit, palette)
+    if TP.UI.StyleEditableField then TP.UI:StyleEditableField(edit, editBackdrop, palette, true) end
     edit:SetText(exportText or "")
+    local importMatchingButton
     local function updateTransferSizeLabel()
-        local currentLength = #(edit:GetText() or "")
+        local currentText = edit:GetText() or ""
+        local currentLength = #currentText
         local overLimit = currentLength > limits.maxChars
         local modeLabel = mode == "export" and "Export size" or "Import size"
         local status = modeLabel .. ": " .. tostring(currentLength) .. " / "
             .. formatTransferNumber(limits.maxChars) .. " characters"
-        if overLimit then status = status .. " · ESO_LIMIT_EXCEEDED (input may be truncated)" end
+        if overLimit then
+            status = status .. (mode == "import"
+                and " · This code is too large to import"
+                or " · This export is too large")
+        end
         sizeLabel:SetText(status)
         sizeLabel:SetColor(unpack(overLimit and (palette.activeText or palette.section) or palette.section))
+        if importMatchingButton then
+            local hasInput = #TP.TrimText(currentText, limits.maxChars) > 0
+            setCustomButtonEnabled(importMatchingButton, hasInput and not overLimit, palette)
+        end
     end
     if mode == "import" then
         edit:SetHandler("OnTextChanged", updateTransferSizeLabel)
@@ -2002,19 +2064,21 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
             end
         end
 
-        local importMatchingButton = createButton(transfer, "Import", 442, CHILD_WINDOW_FOOTER_Y, 92, CHILD_WINDOW_FOOTER_HEIGHT, function()
+        importMatchingButton = createButton(transfer, "Import", 442, CHILD_WINDOW_FOOTER_Y, 92, CHILD_WINDOW_FOOTER_HEIGHT, function()
             local ok, result, destinationTrialKey, destinationTrialName, trialCount = TP.ImportCustomMechanics(edit:GetText())
             if not ok then
-                TP.msg(result)
+                TP.NotifyTransferIssue(result)
                 return
             end
             focusImportedTrial(destinationTrialKey)
             hideChildWindow(transfer)
             TP.UI:PopulateMechanicList()
             if (tonumber(trialCount) or 1) > 1 then
-                TP.msg(tostring(result) .. " custom assignment(s) imported into " .. tostring(trialCount) .. " groups.")
+                TP.NotifySuccess(formatCount(result, "custom assignment", "custom assignments")
+                    .. " imported into " .. formatCount(trialCount, "group", "groups") .. ".")
             else
-                TP.msg(tostring(result) .. " custom assignment(s) imported into " .. tostring(destinationTrialName) .. ".")
+                TP.NotifySuccess(formatCount(result, "custom assignment", "custom assignments")
+                    .. " imported into " .. tostring(destinationTrialName) .. ".")
             end
         end, TP.UI, "transferImportButton")
         local cancelButton = createButton(transfer, "Cancel", 544, CHILD_WINDOW_FOOTER_Y, 78, CHILD_WINDOW_FOOTER_HEIGHT, function()
@@ -2022,6 +2086,7 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
         end, TP.UI, "transferCancelButton")
         table.insert(transfer.controls, importMatchingButton)
         table.insert(transfer.controls, cancelButton)
+        updateTransferSizeLabel()
     end
 
     -- Keep the import field focused from the moment the window opens. Its
@@ -2134,31 +2199,6 @@ local function addAssignmentTabs(UI)
     if UI.activeTab == "nonTrials" or UI.activeTab == nil then
         UI.activeTab = "builtIn"
     end
-    if UI.customTabButtons then
-        local buttons = UI.customTabButtons
-        local hasCurrentTabs = #buttons == 2
-            and buttons[1] and buttons[2]
-            and buttons[1].tab == "builtIn" and buttons[2].tab == "custom"
-        if hasCurrentTabs then
-            -- Update retained controls as well as newly created ones on reload.
-            buttons[1].tpWidthWeight = 2
-            buttons[2].tpWidthWeight = 1
-            if buttons[1].text then
-                buttons[1].text:SetText("YOUR ASSIGNMENTS")
-            end
-            UI:LayoutWeightedPanelRow(UI.window, buttons, { 2, 1 }, 260, 10, 40)
-            return
-        end
-        -- Hide obsolete three-tab controls if the Lua UI object survived an
-        -- add-on code reload; recreate only the current two-tab layout.
-        for _, button in ipairs(buttons) do
-            if button and button.SetHidden then button:SetHidden(true) end
-        end
-    end
-    UI.customTabButtons = {}
-    local contentViewport = UI.scrollViewport or UI.container
-    contentViewport:ClearAnchors()
-    contentViewport:SetAnchor(TOPLEFT, UI.window, TOPLEFT, 10, 66)
 
     local function applyTabAppearance(button, hovered)
         local palette = UI:GetPalette()
@@ -2177,10 +2217,96 @@ local function addAssignmentTabs(UI)
         button.text:SetFont(customThemedFont("BOLD_FONT", 12))
     end
 
+    local function ensureAppearanceButton()
+        if UI.appearanceButton then return UI.appearanceButton end
+        local button = WINDOW_MANAGER:CreateControl(nil, UI.window, CT_BUTTON)
+        button:SetDimensions(26, 24)
+        button:SetMouseEnabled(true)
+        if button.SetClickSound then button:SetClickSound("Click") end
+        button:SetHidden(true)
+        local bg = WINDOW_MANAGER:CreateControl(nil, button, CT_BACKDROP)
+        bg:SetAnchorFill(button)
+        bg:SetEdgeTexture(nil, 1, 1, 1)
+        bg:SetDrawLevel(7)
+        local icon = WINDOW_MANAGER:CreateControl(nil, button, CT_TEXTURE)
+        icon:SetDimensions(19, 19)
+        icon:SetAnchor(CENTER, button, CENTER, 0, 0)
+        icon:SetTexture("TrialPositions/data/textures/appearance_settings.dds")
+        icon:SetDrawLevel(8)
+        icon:SetMouseEnabled(false)
+        if icon.SetAlpha then icon:SetAlpha(1) end
+        button.bg, button.icon = bg, icon
+        button:SetHandler("OnMouseEnter", function(control)
+            local palette = UI:GetPalette()
+            control.bg:SetCenterColor(unpack(palette.hoverRow))
+            control.bg:SetEdgeColor(unpack(palette.hoverEdge))
+            control.icon:SetColor(UI:GetReadableIconColor(
+                palette.hoverRow, palette.hoverText or palette.text))
+            if control.icon.SetAlpha then control.icon:SetAlpha(1) end
+        end)
+        button:SetHandler("OnMouseExit", function(control)
+            local palette = UI:GetPalette()
+            control.bg:SetCenterColor(unpack(palette.row))
+            control.bg:SetEdgeColor(unpack(palette.rowEdge))
+            control.icon:SetColor(UI:GetReadableIconColor(palette.row, palette.text))
+            if control.icon.SetAlpha then control.icon:SetAlpha(1) end
+        end)
+        button:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
+            if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT or not upInside then return end
+            local appearance = TP.AppearanceWindow
+            if appearance and not appearance:IsHidden() then
+                if TP.UI and TP.UI.HideChildWindow then
+                    TP.UI:HideChildWindow(appearance)
+                else
+                    appearance:SetHidden(true)
+                end
+                return
+            end
+            if TP.OpenSettings then TP.OpenSettings() end
+        end)
+        UI.appearanceButton = button
+        return button
+    end
+
+    local function layoutTabs()
+        local panelWidth = UI.window.GetWidth and UI.window:GetWidth() or 280
+        local panelInset = tonumber(UI.PANEL_SIDE_INSET) or 8
+        UI:LayoutWeightedPanelRow(UI.window, UI.customTabButtons or {},
+            { 2, 1 }, math.max(120, panelWidth - (panelInset * 2)), panelInset, 40)
+        local button = ensureAppearanceButton()
+        button:ClearAnchors()
+        button:SetAnchor(BOTTOMRIGHT, UI.window, BOTTOMRIGHT, -panelInset, -5)
+        button:SetDimensions(30, 28)
+        button:SetDrawLevel(6)
+    end
+
+    if UI.customTabButtons then
+        local buttons = UI.customTabButtons
+        local hasCurrentTabs = #buttons == 2
+            and buttons[1] and buttons[2]
+            and buttons[1].tab == "builtIn" and buttons[2].tab == "custom"
+        if hasCurrentTabs then
+            buttons[1].tpWidthWeight = 2
+            buttons[2].tpWidthWeight = 1
+            if buttons[1].text then buttons[1].text:SetText("YOUR ASSIGNMENTS") end
+            layoutTabs()
+            return
+        end
+        for _, button in ipairs(buttons) do
+            if button and button.SetHidden then button:SetHidden(true) end
+        end
+    end
+
+    UI.customTabButtons = {}
+    local panelInset = tonumber(UI.PANEL_SIDE_INSET) or 8
+    local contentViewport = UI.scrollViewport or UI.container
+    contentViewport:ClearAnchors()
+    contentViewport:SetAnchor(TOPLEFT, UI.window, TOPLEFT, panelInset, 66)
+
     local function addTab(label, tab)
         local button = WINDOW_MANAGER:CreateControl(nil, UI.window, CT_BUTTON)
-        button:SetDimensions(1, 24)
-        button:SetAnchor(TOPLEFT, UI.window, TOPLEFT, 10, 40)
+        button:SetDimensions(1, 26)
+        button:SetAnchor(TOPLEFT, UI.window, TOPLEFT, panelInset, 40)
         button:SetMouseEnabled(true)
         if button.SetClickSound then button:SetClickSound("Click") end
         local bg = WINDOW_MANAGER:CreateControl(nil, button, CT_BACKDROP)
@@ -2193,38 +2319,45 @@ local function addAssignmentTabs(UI)
         text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         text:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         button.bg, button.text, button.tab = bg, text, tab
-        button.tpWidthWeight = tab == "builtIn" and 2 or 1
-        button:SetHandler("OnMouseEnter", function(self)
-            applyTabAppearance(self, true)
-        end)
-        button:SetHandler("OnMouseExit", function(self)
-            applyTabAppearance(self, false)
-        end)
+        button.tpWidthWeight = 1
+        button:SetHandler("OnMouseEnter", function(self) applyTabAppearance(self, true) end)
+        button:SetHandler("OnMouseExit", function(self) applyTabAppearance(self, false) end)
         button:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
             if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT or not upInside then return end
             if UI.activeTab == tab then return end
-
-            if UI.activeTab == "builtIn" then
-                UI:SaveMyAssignmentsScrollPosition()
+            if UI.activeTab == "builtIn" then UI:SaveMyAssignmentsScrollPosition() end
+            if UI.OnMainTabChanged then
+                UI:OnMainTabChanged()
+            elseif UI.HideTransientPopups then
+                UI:HideTransientPopups()
             end
-            if UI.CloseCustomAssignmentChildWindows then
-                UI:CloseCustomAssignmentChildWindows()
-            end
-
             UI.activeTab = tab
             UI:ResetMainListScrollPosition()
             UI:PopulateMechanicList()
+            if UI.UpdateCustomTabAppearance then UI:UpdateCustomTabAppearance() end
         end)
         table.insert(UI.customTabButtons, button)
     end
 
     addTab("YOUR ASSIGNMENTS", "builtIn")
-    addTab("CREATE NEW", "custom")
-    UI:LayoutWeightedPanelRow(UI.window, UI.customTabButtons, { 2, 1 }, 260, 10, 40)
+    addTab("MANAGE", "custom")
+    layoutTabs()
 
     function UI:UpdateCustomTabAppearance()
         for _, button in ipairs(self.customTabButtons or {}) do
             applyTabAppearance(button, false)
+        end
+        local isManageTab = self.activeTab == "custom"
+        if self.versionLabel then self.versionLabel:SetHidden(not isManageTab) end
+        if self.feedbackButton then self.feedbackButton:SetHidden(not isManageTab) end
+        local button = self.appearanceButton
+        if button then
+            local palette = self:GetPalette()
+            button.bg:SetCenterColor(unpack(palette.row))
+            button.bg:SetEdgeColor(unpack(palette.rowEdge))
+            button.icon:SetColor(UI:GetReadableIconColor(palette.row, palette.text))
+            if button.icon.SetAlpha then button.icon:SetAlpha(1) end
+            button:SetHidden(not isManageTab)
         end
     end
     UI:UpdateCustomTabAppearance()
@@ -2239,6 +2372,7 @@ local function installTabOpacity(UI)
         for _, button in ipairs(self.customTabButtons or {}) do
             button:SetAlpha(alpha)
         end
+        if self.appearanceButton then self.appearanceButton:SetAlpha(alpha) end
     end
     UI.customOpacityWrapperInstalled = true
     UI:ApplyOpacity()
@@ -2381,11 +2515,14 @@ local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotI
     local actualRoleName = actualRole and TP.GetRoleLabel(actualRole) or nil
     local isOffline = unitTag and not IsUnitOnline(unitTag)
     local isDead = unitTag and TP.IsGroupMemberDead(unitTag) or false
+    local isSignalPlayer = assignedName == MISSING or isOffline or isDead
+    local signalColor = isSignalPlayer and TP.GetAssignmentSignalColor(palette) or nil
     local assignmentBaseText = TP.FormatPositionAssignmentLabel(
-        assignedName, positionName, actualRoleName, requiredRoleName)
-    if isOffline then assignmentBaseText = assignmentBaseText .. " (offline)" end
+        assignedName, positionName, actualRoleName, requiredRoleName, signalColor)
     local isLocked = assignment.locked == true and assignedName ~= MISSING
-    local display = TP.FormatAssignmentStatusText(assignmentBaseText, isDead, isLocked)
+    local display = TP.FormatAssignmentStatusText(
+        assignmentBaseText, isOffline, isDead, isLocked, signalColor,
+        palette and palette.lockedText)
 
     local labelPoolKey = poolKeyOverride
         or (largeText and "customAssignmentPositionLabel" or "customOrganizerPositionLabel")
@@ -2394,6 +2531,10 @@ local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotI
     label.tpAssignmentPlayerName = assignedName ~= MISSING and assignedName or nil
     label.tpAssignmentUnitTag = assignedName ~= MISSING and unitTag or nil
     label.tpAssignmentBaseText = assignmentBaseText
+    label.tpAssignmentPositionName = positionName
+    label.tpAssignmentActualRoleLabel = actualRoleName
+    label.tpAssignmentRequiredRoleLabel = requiredRoleName
+    label.tpAssignmentIsOffline = isOffline == true
     label.tpAssignmentIsLocked = isLocked
     label.tpAssignmentIsDead = isDead == true
     label.tpScrollAnchorKey = "custom-position:" .. tostring(trialKey)
@@ -2488,7 +2629,7 @@ local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotI
             if currentUnitTag then
                 TP.StartWhisperAssignment(assignedName, positionName)
             else
-                TP.msg(string.format("Whisper not sent: %s is not currently in your group.", assignedName))
+                TP.NotifyWarning("TP-GROUP-002")
             end
         end
         end)
@@ -2737,10 +2878,6 @@ local function showExportTrialMenu(anchor)
     end
 
     local entries = getExportableAssignments()
-    if #entries == 0 then
-        TP.msg("There are no custom assignments to export yet.")
-        return
-    end
 
     local picker = TP.CustomExportPicker
     if not picker then
@@ -2758,7 +2895,7 @@ local function showExportTrialMenu(anchor)
         CHILD_WINDOW_CONTENT_WIDTH, CHILD_WINDOW_LIST_HEIGHT)
     if not scrollOk then
         hideChildWindow(picker)
-        TP.msg("The Export list could not be opened: " .. tostring(scrollError))
+        TP.NotifyError("TP-CUSTOM-002")
         return
     end
 
@@ -2778,8 +2915,10 @@ local function showExportTrialMenu(anchor)
     TP.UI:BeginListControlReuse()
 
     local palette = TP.UI:GetPalette()
-    local instruction = createLabel(picker,
-        "Use the left checkboxes to select assignments. Click a row to preview its exported positions and roles.",
+    local instructionText = #entries > 0
+        and "Use the left checkboxes to select assignments. Click a row to preview its exported positions and roles."
+        or "Create or import a custom assignment first. It will appear here when available."
+    local instruction = createLabel(picker, instructionText,
         CHILD_WINDOW_MARGIN, 44, CHILD_WINDOW_CONTENT_WIDTH, 24, "ZoFontGameSmall", palette.text, nil, TP.UI, "exportPickerInstruction")
     table.insert(picker.controls, instruction)
 
@@ -2821,10 +2960,14 @@ local function showExportTrialMenu(anchor)
         end
         selectionLabel:SetText(tostring(countSelected()) .. " selected  ·  "
             .. tostring(#picker.entries) .. " available")
+        local count = countSelected()
         if picker.exportSelectedButton then
-            picker.exportSelectedButton:SetEnabled(countSelected() > 0)
+            setCustomButtonEnabled(picker.exportSelectedButton, count > 0, palette)
         end
-        if picker.clearButton then picker.clearButton:SetEnabled(countSelected() > 0) end
+        if picker.clearButton then setCustomButtonEnabled(picker.clearButton, count > 0, palette) end
+        if picker.selectAllButton then
+            setCustomButtonEnabled(picker.selectAllButton, #picker.entries > count, palette)
+        end
     end
 
     local function captureScrollState()
@@ -2850,70 +2993,82 @@ local function showExportTrialMenu(anchor)
         TP.UI:BeginListControlReuse()
 
         local y = 0
-        local trialCounts = {}
-        for _, entry in ipairs(picker.entries) do
-            trialCounts[entry.trialKey] = (trialCounts[entry.trialKey] or 0) + 1
-        end
-        local previousTrialKey
-        for _, entry in ipairs(picker.entries) do
-            local entryRef = entry
-            local entryKey = entryRef.selectionKey
-            local trialKey = entryRef.trialKey
-            if trialKey ~= previousTrialKey then
-                if previousTrialKey then y = y + 8 end
-                previousTrialKey = trialKey
-                local heading = createLabel(picker.scrollChild,
-                    tostring(entryRef.trialName or "Unknown trial") .. "  ·  "
-                        .. tostring(trialCounts[trialKey] or 0),
-                    2, y, 600, 20, "ZoFontGameSmall", palette.section, nil,
-                    TP.UI, "exportPickerTrialHeading")
-                heading.tpScrollAnchorKey = "export-trial:" .. tostring(trialKey)
-                heading.tpScrollAnchorY = y
-                heading.tpScrollAnchorHeight = 20
-                table.insert(picker.rowControls, heading)
-                y = y + 24
+        if #picker.entries == 0 then
+            local empty = createLabel(picker.scrollChild,
+                "No custom assignments to export yet. Create one or import an assignment first.",
+                12, 12, CHILD_WINDOW_CONTENT_WIDTH - 24, 36, "ZoFontGameSmall", palette.text, nil,
+                TP.UI, "exportPickerEmptyState")
+            empty.tpScrollAnchorKey = "export-empty"
+            empty.tpScrollAnchorY = 12
+            empty.tpScrollAnchorHeight = 36
+            table.insert(picker.rowControls, empty)
+            y = 58
+        else
+            local trialCounts = {}
+            for _, entry in ipairs(picker.entries) do
+                trialCounts[entry.trialKey] = (trialCounts[entry.trialKey] or 0) + 1
             end
+            local previousTrialKey
+            for _, entry in ipairs(picker.entries) do
+                local entryRef = entry
+                local entryKey = entryRef.selectionKey
+                local trialKey = entryRef.trialKey
+                if trialKey ~= previousTrialKey then
+                    if previousTrialKey then y = y + 8 end
+                    previousTrialKey = trialKey
+                    local heading = createLabel(picker.scrollChild,
+                        tostring(entryRef.trialName or "Unknown trial") .. "  ·  "
+                            .. tostring(trialCounts[trialKey] or 0),
+                        2, y, 600, 20, "ZoFontGameSmall", palette.section, nil,
+                        TP.UI, "exportPickerTrialHeading")
+                    heading.tpScrollAnchorKey = "export-trial:" .. tostring(trialKey)
+                    heading.tpScrollAnchorY = y
+                    heading.tpScrollAnchorHeight = 20
+                    table.insert(picker.rowControls, heading)
+                    y = y + 24
+                end
 
-            local expanded = picker.expandedEntryKey == entryKey
-            local selected = picker.selected[entryKey] == true
+                local expanded = picker.expandedEntryKey == entryKey
+                local selected = picker.selected[entryKey] == true
 
-            local checkButton = createButton(picker.scrollChild, selected and "[x]" or "[ ]",
-                0, y, 30, 28, function()
-                    picker.selected[entryKey] = not picker.selected[entryKey]
-                    updateSelectionUI(entryKey)
-                end, TP.UI, "exportPickerSelectRow")
-            picker.checkboxControls[entryKey] = checkButton
-            checkButton.tpScrollAnchorKey = "export-check:" .. entryKey
-            checkButton.tpScrollAnchorY = y
-            checkButton.tpScrollAnchorHeight = 28
-            table.insert(picker.rowControls, checkButton)
+                local checkButton = createButton(picker.scrollChild, selected and "[x]" or "[ ]",
+                    0, y, 30, 28, function()
+                        picker.selected[entryKey] = not picker.selected[entryKey]
+                        updateSelectionUI(entryKey)
+                    end, TP.UI, "exportPickerSelectRow")
+                picker.checkboxControls[entryKey] = checkButton
+                checkButton.tpScrollAnchorKey = "export-check:" .. entryKey
+                checkButton.tpScrollAnchorY = y
+                checkButton.tpScrollAnchorHeight = 28
+                table.insert(picker.rowControls, checkButton)
 
-            local row
-            row = createRow(picker.scrollChild,
-                "•  " .. tostring(entryRef.mechanic.title or "Untitled"),
-                y, palette, expanded, 568, function(control, mouseButton)
-                    if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
-                    local state = captureScrollState()
-                    if expanded then
-                        picker.expandedEntryKey = nil
-                    else
-                        picker.expandedEntryKey = entryKey
-                    end
-                    renderRows(state)
-                end, TP.UI, "exportPickerRow", 36)
-            row.tpScrollAnchorKey = "export-row:" .. entryKey
-            row.tpScrollAnchorY = y
-            row.tpScrollAnchorHeight = 28
-            table.insert(picker.rowControls, row)
-            y = y + 31
+                local row
+                row = createRow(picker.scrollChild,
+                    "•  " .. tostring(entryRef.mechanic.title or "Untitled"),
+                    y, palette, expanded, 568, function(control, mouseButton)
+                        if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
+                        local state = captureScrollState()
+                        if expanded then
+                            picker.expandedEntryKey = nil
+                        else
+                            picker.expandedEntryKey = entryKey
+                        end
+                        renderRows(state)
+                    end, TP.UI, "exportPickerRow", 36)
+                row.tpScrollAnchorKey = "export-row:" .. entryKey
+                row.tpScrollAnchorY = y
+                row.tpScrollAnchorHeight = 28
+                table.insert(picker.rowControls, row)
+                y = y + 31
 
-            if expanded then
-                -- Export contains only the reusable template (position names and
-                -- required roles), never the currently assigned player names.
-                y = appendExportAssignmentPreview(
-                    picker.scrollChild, entryRef, "export:" .. entryKey, y, palette, picker.rowControls)
+                if expanded then
+                    -- Export contains only the reusable template (position names and
+                    -- required roles), never the currently assigned player names.
+                    y = appendExportAssignmentPreview(
+                        picker.scrollChild, entryRef, "export:" .. entryKey, y, palette, picker.rowControls)
+                end
+                y = y + 3
             end
-            y = y + 3
         end
 
         picker.contentHeight = math.max(CHILD_WINDOW_LIST_HEIGHT, y + 4)
@@ -2933,6 +3088,7 @@ local function showExportTrialMenu(anchor)
         picker.selected = {}
         updateSelectionUI()
     end, TP.UI, "exportPickerSelectAllButton", "exportPickerClearButton")
+    picker.selectAllButton = selectAll
     picker.clearButton = clearSelection
     local exportSelected = createButton(picker, "Export selected", 426, CHILD_WINDOW_FOOTER_Y, 110, CHILD_WINDOW_FOOTER_HEIGHT, function()
         local selectedItems = {}
@@ -2940,12 +3096,12 @@ local function showExportTrialMenu(anchor)
             if picker.selected[entry.selectionKey] then table.insert(selectedItems, entry) end
         end
         if #selectedItems == 0 then
-            TP.msg("Select at least one custom assignment to export.")
+            TP.NotifyWarning(nil, "Select at least one custom assignment to export.")
             return
         end
         local code, exportError = TP.ExportSelectedCustomMechanics(selectedItems)
         if not code then
-            TP.msg(exportError or "The selected assignments could not be exported.")
+            TP.NotifyTransferIssue(exportError or "EXPORT_INTERNAL")
             return
         end
         openTransferWindow("export", code, nil)
@@ -2988,7 +3144,7 @@ local function showCustomAssignmentBin()
         CHILD_WINDOW_CONTENT_WIDTH, CHILD_WINDOW_LIST_HEIGHT)
     if not scrollOk then
         hideChildWindow(bin)
-        TP.msg("The Bin could not be opened: " .. tostring(scrollError))
+        TP.NotifyError("TP-CUSTOM-003")
         return
     end
 
@@ -3052,10 +3208,10 @@ local function showCustomAssignmentBin()
         local trash = getTrash()
         local count = countSelected()
         status:SetText(tostring(count) .. " selected  ·  " .. tostring(#trash) .. " in Bin")
-        if bin.selectAllButton then bin.selectAllButton:SetEnabled(#trash > 0) end
-        if bin.clearButton then bin.clearButton:SetEnabled(count > 0) end
-        if bin.restoreSelectedButton then bin.restoreSelectedButton:SetEnabled(count > 0) end
-        if bin.deleteSelectedButton then bin.deleteSelectedButton:SetEnabled(count > 0) end
+        if bin.selectAllButton then setCustomButtonEnabled(bin.selectAllButton, #trash > count, palette) end
+        if bin.clearButton then setCustomButtonEnabled(bin.clearButton, count > 0, palette) end
+        if bin.restoreSelectedButton then setCustomButtonEnabled(bin.restoreSelectedButton, count > 0, palette) end
+        if bin.deleteSelectedButton then setCustomButtonEnabled(bin.deleteSelectedButton, count > 0, palette) end
         if not bin.deleteSelectedArmed and bin.deleteSelectedButton and bin.deleteSelectedButton.label then
             bin.deleteSelectedButton.label:SetText("Delete selected")
         end
@@ -3209,11 +3365,11 @@ local function showCustomAssignmentBin()
     local restoreSelected = createButton(bin, "Restore selected", 276, CHILD_WINDOW_FOOTER_Y, 126, CHILD_WINDOW_FOOTER_HEIGHT, function()
         local selectedCount = countSelected()
         if selectedCount == 0 then
-            TP.msg("Select at least one Bin entry to restore.")
+            TP.NotifyWarning(nil, "Select at least one Bin entry to restore.")
             return
         end
         local state = captureScrollState()
-        local restored, failed = 0, 0
+        local restored, failed, savedDataError = 0, 0, false
         -- Process newest to oldest, matching Restore All's established ordering.
         -- Successful entries are removed at the current index, so the next row
         -- naturally shifts into the same index.
@@ -3221,11 +3377,15 @@ local function showCustomAssignmentBin()
         while index <= #getTrash() do
             local entryRef = getTrash()[index]
             if bin.selected[entryRef] then
-                local ok, result = TP.RestoreCustomAssignmentFromTrash(index)
+                local ok, reason = TP.RestoreCustomAssignmentFromTrash(index)
                 if ok then
                     restored = restored + 1
                 else
                     failed = failed + 1
+                    if reason == "SAVED_DATA_NOT_READY" or reason == "TRASH_ENTRY_DAMAGED"
+                        or reason == "TRASH_INVALID_POSITIONS" then
+                        savedDataError = true
+                    end
                     index = index + 1
                 end
             else
@@ -3238,8 +3398,23 @@ local function showCustomAssignmentBin()
         if restored > 0 and TP.UI and TP.UI.PopulateMechanicList then
             TP.UI:PopulateMechanicList()
         end
-        TP.msg(tostring(restored) .. " assignment(s) restored."
-            .. (failed > 0 and (" " .. tostring(failed) .. " could not be restored and remain in the Bin.") or ""))
+        if savedDataError then
+            TP.NotifyError("TP-DATA-003")
+            if restored > 0 then
+                local restoredVerb = restored == 1 and " was" or " were"
+                TP.NotifyInfo(formatCount(restored, "assignment", "assignments") .. restoredVerb
+                    .. " restored. Other entries remain in the Bin.")
+            end
+        elseif failed > 0 then
+            local restoredVerb = restored == 1 and " was" or " were"
+            TP.NotifyWarning(nil, formatCount(restored, "assignment", "assignments") .. restoredVerb
+                .. " restored. " .. tostring(failed) .. " could not be restored and remain in the Bin. "
+                .. "If the original group is missing, recreate it and try again.")
+        elseif restored > 0 then
+            TP.NotifySuccess(formatCount(restored, "assignment", "assignments") .. " restored from the Bin.")
+        else
+            TP.NotifyWarning(nil, "No assignments could be restored. The Bin entries were kept.")
+        end
         renderRows(state)
     end, TP.UI, "binRestoreSelectedButton")
     bin.restoreSelectedButton = restoreSelected
@@ -3248,7 +3423,7 @@ local function showCustomAssignmentBin()
     deleteSelected = createButton(bin, "Delete selected", 412, CHILD_WINDOW_FOOTER_Y, 122, CHILD_WINDOW_FOOTER_HEIGHT, function()
         local selectedCount = countSelected()
         if selectedCount == 0 then
-            TP.msg("Select at least one Bin entry to delete.")
+            TP.NotifyWarning(nil, "Select at least one Bin entry to delete.")
             return
         end
         if not bin.deleteSelectedArmed then
@@ -3257,19 +3432,45 @@ local function showCustomAssignmentBin()
             return
         end
         local state = captureScrollState()
-        local deleted = 0
+        local deleted, failed, savedDataError = 0, 0, false
         -- Delete from the bottom upward so remaining array indices stay valid.
         local trash = getTrash()
         for index = #trash, 1, -1 do
             local entryRef = trash[index]
-            if bin.selected[entryRef] and TP.DeleteCustomAssignmentTrashEntry(index) then
-                deleted = deleted + 1
+            if bin.selected[entryRef] then
+                local ok, reason = TP.DeleteCustomAssignmentTrashEntry(index)
+                if ok then
+                    deleted = deleted + 1
+                else
+                    failed = failed + 1
+                    if reason == "SAVED_DATA_NOT_READY" then savedDataError = true end
+                end
             end
         end
         bin.selected = {}
         bin.expandedEntry = nil
         disarmDelete()
-        TP.msg(tostring(deleted) .. " assignment(s) permanently deleted from the Bin.")
+        if savedDataError then
+            TP.NotifyError("TP-DATA-003")
+            if deleted > 0 then
+                local deletedVerb = deleted == 1 and " was" or " were"
+                local summary = formatCount(deleted, "assignment", "assignments") .. deletedVerb
+                    .. " permanently deleted from the Bin."
+                if failed > 0 then
+                    summary = summary .. " Other entries could not be deleted and remain in the Bin."
+                end
+                TP.NotifyInfo(summary)
+            end
+        elseif failed > 0 then
+            local deletedVerb = deleted == 1 and " was" or " were"
+            TP.NotifyWarning(nil, formatCount(deleted, "assignment", "assignments") .. deletedVerb
+                .. " permanently deleted. " .. tostring(failed) .. " could not be deleted and remain in the Bin. "
+                .. "Refresh the Bin and try again.")
+        elseif deleted > 0 then
+            TP.NotifySuccess(formatCount(deleted, "assignment", "assignments") .. " permanently deleted from the Bin.")
+        else
+            TP.NotifyWarning(nil, "No Bin entries could be deleted. Refresh the Bin and try again.")
+        end
         renderRows(state)
     end, TP.UI, "binDeleteSelectedButton")
     bin.deleteSelectedButton = deleteSelected
@@ -3314,7 +3515,7 @@ local function showCustomAssignmentManager()
         manager, "TrialPositionsCustomManagerScrollViewport", CHILD_WINDOW_MARGIN, CHILD_WINDOW_LIST_TOP,
         CHILD_WINDOW_CONTENT_WIDTH, CHILD_WINDOW_LIST_HEIGHT)
     if not scrollOk then
-        TP.msg("The Organize list could not be initialized: " .. tostring(scrollError))
+        TP.NotifyError("TP-CUSTOM-004")
         return
     end
 
@@ -3391,9 +3592,9 @@ local function showCustomAssignmentManager()
         end
         manager.selectionLabel:SetText(tostring(count) .. " selected for deletion  ·  "
             .. tostring(#manager.entries) .. " total")
-        manager.selectAllButton:SetEnabled(#manager.entries > 0)
-        manager.clearButton:SetEnabled(count > 0)
-        manager.deleteButton:SetEnabled(count > 0)
+        setCustomButtonEnabled(manager.selectAllButton, #manager.entries > count)
+        setCustomButtonEnabled(manager.clearButton, count > 0)
+        setCustomButtonEnabled(manager.deleteButton, count > 0)
         if not manager.deleteArmed then
             manager.deleteButton.label:SetText("Move selected to Bin")
         end
@@ -3443,7 +3644,7 @@ local function showCustomAssignmentManager()
         local selectedCount = countSelected()
         if selectedCount == 0 then
             disarmDelete()
-            TP.msg("Select at least one custom assignment to move to the Bin.")
+            TP.NotifyWarning(nil, "Select at least one custom assignment to move to the Bin.")
             return
         end
         if not manager.deleteArmed then
@@ -3458,21 +3659,47 @@ local function showCustomAssignmentManager()
                 table.insert(selectedEntries, entry)
             end
         end
-        local moved, failed = 0, 0
+        local moved, failed, savedDataError = 0, 0, false
         -- Delete in reverse display order because each removal is inserted at
         -- the front of the newest-first Bin. Its visible order stays predictable.
         for index = #selectedEntries, 1, -1 do
             local entry = selectedEntries[index]
-            local ok = TP.DeleteCustomAssignmentToTrash(entry.trialKey, entry.mechanic.id)
-            if ok then moved = moved + 1 else failed = failed + 1 end
+            local ok, reason = TP.DeleteCustomAssignmentToTrash(entry.trialKey, entry.mechanic.id)
+            if ok then
+                moved = moved + 1
+            else
+                failed = failed + 1
+                if reason == "SAVED_DATA_NOT_READY" then savedDataError = true end
+            end
         end
         manager.selected = {}
         manager.expandedEntryKey = nil
         disarmDelete()
         refreshEntries(scrollState)
         if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
-        TP.msg(tostring(moved) .. " custom assignment(s) moved to the Bin. The Bin keeps only the 20 most recent; older entries are discarded."
-            .. (failed > 0 and (" " .. tostring(failed) .. " could not be moved.") or ""))
+        local retentionMessage = " The Bin keeps only the 20 most recent entries; older entries are discarded."
+        if savedDataError then
+            TP.NotifyError("TP-DATA-003")
+            if moved > 0 then
+                local movedVerb = moved == 1 and " was" or " were"
+                local summary = formatCount(moved, "custom assignment", "custom assignments") .. movedVerb
+                    .. " moved to the Bin."
+                if failed > 0 then
+                    summary = summary .. " Other assignments could not be moved."
+                end
+                TP.NotifyInfo(summary .. retentionMessage)
+            end
+        elseif failed > 0 then
+            local movedVerb = moved == 1 and " was" or " were"
+            TP.NotifyWarning(nil, formatCount(moved, "custom assignment", "custom assignments") .. movedVerb
+                .. " moved to the Bin. " .. tostring(failed) .. " could not be moved. "
+                .. "Refresh the list and try again." .. retentionMessage)
+        elseif moved > 0 then
+            TP.NotifySuccess(formatCount(moved, "custom assignment", "custom assignments")
+                .. " moved to the Bin." .. retentionMessage)
+        else
+            TP.NotifyWarning(nil, "No custom assignments could be moved to the Bin. Refresh the list and try again.")
+        end
     end
 
     renderList = function(scrollState)
@@ -3544,14 +3771,21 @@ local function showCustomAssignmentManager()
                                         if code then
                                             openTransferWindow("export", code, rowTrialKey)
                                         else
-                                            TP.msg(exportError or "This assignment could not be exported.")
+                                            TP.NotifyTransferIssue(exportError or "EXPORT_INTERNAL")
                                         end
                                     end},
                                     {separator = true},
                                     {label = "Delete custom assignment", tone = "danger", callback = function()
                                         local state = captureScrollState()
-                                        local ok, err = TP.DeleteCustomAssignmentToTrash(rowTrialKey, mechanicId)
-                                        if not ok then TP.msg(err or "The assignment could not be moved to the Bin.") return end
+                                        local ok, reason = TP.DeleteCustomAssignmentToTrash(rowTrialKey, mechanicId)
+                                        if not ok then
+                                            if reason == "SAVED_DATA_NOT_READY" then
+                                                TP.NotifyError("TP-DATA-003")
+                                            else
+                                                TP.NotifyWarning("TP-CUSTOM-005")
+                                            end
+                                            return
+                                        end
                                         manager.selected[entryKey] = nil
                                         if manager.expandedEntryKey == entryKey then manager.expandedEntryKey = nil end
                                         refreshEntries(state)
@@ -3568,8 +3802,7 @@ local function showCustomAssignmentManager()
                     local upButton = createButton(manager.scrollChild, "↑", 488, y, 36, 28,
                         function() moveEntry({trialKey = rowTrialKey, mechanic = mechanicRef}, "up") end,
                         TP.UI, "customOrganizerMoveUp")
-                    upButton:SetEnabled(rowIndex > 1)
-                    upButton:SetAlpha(rowIndex > 1 and 1 or 0.35)
+                    setCustomButtonEnabled(upButton, rowIndex > 1, palette)
                     upButton.tpScrollAnchorKey = "organize-up:" .. entryKey
                     upButton.tpScrollAnchorY = y
                     upButton.tpScrollAnchorHeight = 28
@@ -3578,8 +3811,7 @@ local function showCustomAssignmentManager()
                     local downButton = createButton(manager.scrollChild, "↓", 530, y, 36, 28,
                         function() moveEntry({trialKey = rowTrialKey, mechanic = mechanicRef}, "down") end,
                         TP.UI, "customOrganizerMoveDown")
-                    downButton:SetEnabled(rowIndex < #mechanics)
-                    downButton:SetAlpha(rowIndex < #mechanics and 1 or 0.35)
+                    setCustomButtonEnabled(downButton, rowIndex < #mechanics, palette)
                     downButton.tpScrollAnchorKey = "organize-down:" .. entryKey
                     downButton.tpScrollAnchorY = y
                     downButton.tpScrollAnchorHeight = 28
@@ -3670,20 +3902,16 @@ local function populateCustomMechanicList(UI)
     local layout = CREATE_PANEL_LAYOUT
     local y = 0
 
-    local divider = UI:AcquireListControl(UI.container, CT_TEXTURE, "customCreateTopDivider")
-    divider:SetDimensions(260, 1)
-    divider.tpPanelWidthMode = "divider"
-    divider:SetColor(unpack(palette.divider))
-    divider:SetAnchor(TOP, UI.container, TOP, 0, y)
-    divider:SetTexture("EsoUI/Art/Miscellaneous/horizontalDivider.dds")
-    table.insert(UI.buttons, divider)
+    -- Match the Assignments tab: keep the same top inset, but do not draw
+    -- the extra horizontal rule above the MANAGE heading. The outer panel
+    -- frame already provides the necessary separation.
     y = y + layout.topInset
 
     local heading = UI:AcquireListControl(UI.container, CT_LABEL, "customCreateHeading")
     heading:SetAnchor(TOPLEFT, UI.container, TOPLEFT, 0, y)
     heading:SetDimensions(150, layout.headingHeight)
     heading:SetFont(customPlainFont("ZoFontGame"))
-    heading:SetText("CREATE NEW")
+    heading:SetText("MANAGE")
     heading:SetColor(unpack(palette.section))
     table.insert(UI.buttons, heading)
     y = y + layout.headingHeight + layout.headingGap
@@ -3719,7 +3947,7 @@ local function populateCustomMechanicList(UI)
     UI.panelGridRows = {
         {
             controls = { createAssignmentButton, organizeButton },
-            weights = { 2, 1 },
+            weights = { 1, 1 },
             y = createRowY,
         },
         {
@@ -3731,7 +3959,7 @@ local function populateCustomMechanicList(UI)
 
     y = actionRowY + layout.buttonHeight + layout.bottomPadding
     UI.contentHeight = y
-    UI.container:SetDimensions(260, UI.contentHeight)
+    UI.container:SetDimensions(304, UI.contentHeight)
     UI.window:SetDimensions(280, y + 84)
     UI:ApplyAdaptivePanelWidth()
     UI.lastRenderedListView = "customCreate"
@@ -3780,7 +4008,7 @@ local function installUI()
                 self, selectedKey, startY, isNonTrials, isNonTrials)
             local extraHeight = math.max(0, finalY - startY + 10)
             if extraHeight > 0 then
-                self.container:SetDimensions(260, self.container:GetHeight() + extraHeight)
+                self.container:SetDimensions(304, self.container:GetHeight() + extraHeight)
                 self.window:SetDimensions(280, self.window:GetHeight() + extraHeight)
             end
             self.contentHeight = self.container:GetHeight()

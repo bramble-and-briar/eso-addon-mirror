@@ -1336,7 +1336,7 @@ end
 function K.DetectEncounterContext()
     local zoneName = (GetUnitZone and GetUnitZone("player")) or ""
     if zoneName == "" and GetPlayerActiveSubzoneName then
-        zoneName = GetPlayerActiveSubzoneName() or ""
+        zoneName = GetPlayerActiveSubzoneName()
     end
     if zoneName == "" then
         zoneName = "Tamriel"
@@ -1937,7 +1937,7 @@ function K.IsSkillSlottedOnPlayerBars(skillName)
             for slot = 3, 8 do
                 local abilityId = GetSlotBoundId(slot, bar)
                 if Num(abilityId, 0) > 0 then
-                    local nm = string.lower(tostring(GetAbilityName(abilityId) or ""))
+                    local nm = string.lower(GetAbilityName(abilityId))
                     if nm ~= "" and (nm == target or string.find(nm, target, 1, true)) then
                         return true
                     end
@@ -1953,7 +1953,7 @@ function K.FormatPeerHornUltText(ultValue, ultCost, hornReady, recentCast)
     local val = math.max(0, Num(ultValue, 0))
     local pct = math.min(100, math.floor((val / cost) * 100 + 0.5))
     if recentCast then
-        return "|cD8BC73CAST!|r"
+        return "|cE0B229CAST!|r"
     elseif hornReady or val >= cost then
         return "|c5BB988HORN READY|r"
     end
@@ -1985,7 +1985,7 @@ function K.SeedInitialGroupBuffs(enc)
         if exists then
             local uName = (GetUnitName and GetUnitName(tag)) or ""
             K.RegisterObservedGroupUnit(enc, tag, uName)
-            local nBuffs = GetNumBuffs(tag) or 0
+            local nBuffs = GetNumBuffs(tag)
             for bi = 1, math.min(40, nBuffs) do
                 local buffName = GetUnitBuffInfo(tag, bi)
                 if type(buffName) == "string" and buffName ~= "" then
@@ -3383,7 +3383,7 @@ function K.SyncRoleFromESO(explicitRole, announce, forceSync)
         if K.UpdateLiveHUD then K.UpdateLiveHUD() end
         if K.UpdateDetailWindow then K.UpdateDetailWindow() end
         if announce and type(d) == "function" then
-            d("|cD8BC73[KoS]|r Synced role from ESO UI: " .. ((mapped == "tank") and "|cD95A52Tank|r" or "|cD8BC73Healer|r") .. ".")
+            d("|cE0B229[KoS]|r Synced role from ESO UI: " .. ((mapped == "tank") and "|cE05252Tank|r" or "|cE0B229Healer|r") .. ".")
         end
     end
     return changed
@@ -4204,7 +4204,7 @@ function K.ToggleBossOnlyMode(announce)
     if K.UpdateFightBrowser then K.UpdateFightBrowser() end
     if K.UpdateLiveHUD then K.UpdateLiveHUD() end
     if announce then
-        d("|cD8BC73[KoS]|r Boss-Only Fight Filter is now " .. (K.savedVars.bossOnlyFilter and "|c5BB988ON (trash pulls hidden)|r." or "|cE0B229OFF (all fights shown)|r."))
+        d("|cE0B229[KoS]|r Boss-Only Fight Filter is now " .. (K.savedVars.bossOnlyFilter and "|c5BB988ON (trash pulls hidden)|r." or "|cE0B229OFF (all fights shown)|r."))
     end
 end
 

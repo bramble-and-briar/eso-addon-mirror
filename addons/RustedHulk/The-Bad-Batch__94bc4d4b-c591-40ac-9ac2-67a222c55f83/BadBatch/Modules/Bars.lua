@@ -41,7 +41,7 @@ local BR = Bars
 
 BR.name        = ADDON_NAME
 BR.displayName = "Bars"
-BR.version     = "1.7.2"
+BR.version     = "1.7.6"
 
 local SV_VERSION = 1
 local TEX_ICON   = "BadBatch/textures/bb_bars.dds"

@@ -27,6 +27,8 @@ M.DefaultFrames={
 M.DefaultFrames.JHUI_PenetrationTracker="Penetration"
 M.DefaultFrames.JHUI_CriticalDamageTracker="Critical Damage"
 M.DefaultFrames.ZO_LootHistoryControl_Gamepad="Loot History"
+M.DefaultFrames.JHUI_Samurai_NOTI_1="Samurai Notifications"
+M.DefaultFrames.JHUI_Samurai_TIMED_ALERT="Samurai Timers"
 local trackerNames={"ZO_FocusedQuestTrackerPanel","ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud","ZO_EndDunHUDTrackerContainer"}
 local function applyPosition(c,a)
     if not c or type(a)~="table" or not a[3] or not a[4] then return end

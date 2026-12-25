@@ -63,7 +63,7 @@ local function registerMenu()
     if lam and lam.RegisterAddonPanel and lam.RegisterOptionControls then
         lam:RegisterAddonPanel(NAME.."Options", {
             type="panel", name="JH UI", displayName="JH UI",
-            author="Satuve, j.hhh", version="1.0.68", registerForRefresh=true,
+            author="Satuve, j.hhh", version="1.0.72", registerForRefresh=true,
             registerForDefaults=true,
         })
         local options = {{
@@ -72,9 +72,6 @@ local function registerMenu()
             setFunc=selectStyle, default="Custom",
         }, {type="button", name="Move Frames", tooltip="UI-Editor öffnen", func=function() if MyUIMover.StartMoveFramesFromChat then MyUIMover.StartMoveFramesFromChat() end end}}
         for _,option in ipairs(MyUIMover.extraOptions) do options[#options+1]=option end
-        if OffBalanceTracker and OffBalanceTracker.SV and OffBalanceTracker.CreateSettings then
-            options[#options+1]={type="submenu",name="Off Balance Tracker",controls=OffBalanceTracker.CreateSettings()}
-        end
         if MyUI_GetBossBarOptions then options[#options+1]={type="submenu",name="Alternative Boss Bar",controls=MyUI_GetBossBarOptions()} end
         lam:RegisterOptionControls(NAME.."Options",options)
     end

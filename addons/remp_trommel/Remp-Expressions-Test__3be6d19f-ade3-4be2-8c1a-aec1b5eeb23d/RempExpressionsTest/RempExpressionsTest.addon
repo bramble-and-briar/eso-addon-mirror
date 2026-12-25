@@ -1,0 +1,10 @@
+## Title: Remp Expressions Test
+## Description: Exposes unlocked gamepad emotes as LibRadialMenu entries. Does not modify base-game slots or run actions automatically.
+## Author: Remp
+## Version: 0.3.0
+## AddOnVersion: 3
+## APIVersion: 101050 101051
+## DependsOn: LibRadialMenu
+## SavedVariables: RempExpressionsTestSettings
+
+RempExpressionsTest.lua

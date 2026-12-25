@@ -12,15 +12,24 @@ local function isFCOISLoadedProperly()
     end
 end
 
-local function _isItemFCOISSellLocked(bagId, slotIndex)
-    local isMarkedAsLocked = FCOIS.IsMarked(bagId, slotIndex, FCOIS_CON_ICON_LOCK)
-    local isVendorSellLocked = FCOIS.IsVendorSellLocked(bagId, slotIndex)
-    return isMarkedAsLocked or isVendorSellLocked
+-- per-panel protection checks (FCOIS API), no FCOIS.IsMarked for protection
+-- stolen items are sold at fences, everything else at vendors
+local function _isItemFCOISSellLocked(bagId, slotIndex, mustBeStolen)
+    if mustBeStolen then
+        return FCOIS.IsFenceSellLocked(bagId, slotIndex)
+    end
+    return FCOIS.IsVendorSellLocked(bagId, slotIndex)
 end
 
-local function isItemFCOISMoveLocked(bagId, slotIndex)
-    local isMarkedAsLocked = FCOIS.IsMarked(bagId, slotIndex, FCOIS_CON_ICON_LOCK)
-    return isMarkedAsLocked
+-- items in the backpack get deposited, items in a bank bag get withdrawn (isDeposit can override the guess)
+local function isItemFCOISMoveLocked(bagId, slotIndex, isDeposit)
+    if isDeposit == nil then
+        isDeposit = (bagId == BAG_BACKPACK)
+    end
+    if isDeposit then
+        return FCOIS.IsPlayerBankDepositLocked(bagId, slotIndex)
+    end
+    return FCOIS.IsPlayerBankWithdrawLocked(bagId, slotIndex)
 end
 
 local function _hasItemPassedStolenCheck(mustBeStolen, bagId, slotIndex)
@@ -60,7 +69,7 @@ local function _getDynamicSellJunkIncludingFCOISComparator(mustBeStolen)
 
         if isFCOISLoadedProperly() then
             -- if FCOIS is running, check if the item is sell-locked (and locked prevents auto-sell)
-            if _isItemFCOISSellLocked(bagId, slotIndex) and lockedPreventsAutoSell then return false end
+            if _isItemFCOISSellLocked(bagId, slotIndex, mustBeStolen) and lockedPreventsAutoSell then return false end
 
             -- if FCOIS is running and item is NOT locked (or it is ignored), check if it is marked for selling
             local isMarkedForSelling = FCOIS.IsMarked(bagId, slotIndex, FCOIS_CON_ICON_SELL)
@@ -86,7 +95,7 @@ local function _getDynamicSellFCOISComparator(mustBeStolen)
 
         if isFCOISLoadedProperly() then
             -- if FCOIS is running, check if the item is sell-locked (and locked prevents auto-sell)
-            if _isItemFCOISSellLocked(bagId, slotIndex) and lockedPreventsAutoSell then return false end
+            if _isItemFCOISSellLocked(bagId, slotIndex, mustBeStolen) and lockedPreventsAutoSell then return false end
 
             -- if FCOIS is running and item is NOT locked (or it is ignored), check if it is marked for selling
             local isMarkedForSelling = FCOIS.IsMarked(bagId, slotIndex, FCOIS_CON_ICON_SELL)

@@ -18,7 +18,7 @@
     "RobusMatrixschrank"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5262/",
-  "fingerprint": "2c98dc39d9b487ace4e1713b5d1fe6e4e13bc034a9ee55c43582be676355e23c",
+  "fingerprint": "becb3170d7fd060663ded14402406190fc8bb06c15b893d8549b9bbb2f848274",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19532.png",
     "https://cdn-eso.mmoui.com/preview/pvw19533.png",
@@ -36,11 +36,11 @@
   "source_id": "5262",
   "source_url": "https://www.esoui.com/downloads/info5262-RobusMatrixschrank.html",
   "stats": {
-    "downloads": 10,
+    "downloads": 24,
     "favorites": 0,
-    "monthly_downloads": 7
+    "monthly_downloads": 23
   },
   "title": "Robus\u00b4Matrixschrank",
-  "updated_at": 1797797365000,
-  "version": "0.0.5"
+  "updated_at": 1798117554000,
+  "version": "0.0.6"
 }

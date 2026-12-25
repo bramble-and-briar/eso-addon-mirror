@@ -18,20 +18,6 @@ local TICKER = "BGMeterQueueTick"
 local q = nil
 local host = nil
 
-local function safe(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b = pcall(fn, ...)
-    if not ok then return nil end
-    return a, b
-end
-
-local function safe_m(obj, method, ...)
-    if not obj or type(obj[method]) ~= "function" then return nil end
-    local ok, a = pcall(obj[method], obj, ...)
-    if not ok then return nil end
-    return a
-end
-
 local function clean(s)
     if not s or s == "" then return nil end
     return (tostring(s):gsub("%^.*$", ""))
@@ -40,7 +26,7 @@ end
 local function push_set(id, name)
     local A = BGMeter.zenimax.api
     if not id then return end
-    name = clean(name) or clean(safe(A.lfg_set_info, id)) or ("Set " .. id)
+    name = clean(name) or clean(A.lfg_set_info(id)) or ("Set " .. id)
     q.sets[#q.sets + 1] = { id = id, name = name }
 end
 
@@ -48,13 +34,11 @@ local function collect_from_manager(types)
     local mgr = ZO_ACTIVITY_FINDER_ROOT_MANAGER
     if not mgr or type(mgr.GetLocationsData) ~= "function" then return false end
     for _, act in ipairs(types) do
-        local ok, locations = pcall(mgr.GetLocationsData, mgr, act)
-        if ok and type(locations) == "table" and #locations > 0 then
+        local locations = mgr:GetLocationsData(act)
+        if type(locations) == "table" and #locations > 0 then
             for _, loc in ipairs(locations) do
-                if safe_m(loc, "IsSetEntryType")
-                    and not safe_m(loc, "IsLocked")
-                    and not safe_m(loc, "IsDisabled") then
-                    push_set(safe_m(loc, "GetId"), safe_m(loc, "GetRawName"))
+                if loc:IsSetEntryType() and not loc:IsLocked() and not loc:IsDisabled() then
+                    push_set(loc:GetId(), loc:GetRawName())
                 end
             end
             if #q.sets > 0 then
@@ -77,13 +61,13 @@ function Q.populate()
     local types = { C.LFG_ACTIVITY_BG_CHAMPION, C.LFG_ACTIVITY_BG_NON_CHAMPION, C.LFG_ACTIVITY_BG_LOW_LEVEL }
     if not collect_from_manager(types) then
         for _, act in ipairs(types) do
-            local n = safe(A.lfg_num_sets, act) or 0
+            local n = A.lfg_num_sets(act) or 0
             BGMeter.Log.debug("queue sets: activity=%s count=%s", tostring(act), tostring(n))
             if n > 0 then
                 q.act = act
                 for i = 1, n do
-                    local id = safe(A.lfg_set_id, act, i)
-                    if id and not safe(A.lfg_set_disabled, id) then
+                    local id = A.lfg_set_id(act, i)
+                    if id and not A.lfg_set_disabled(id) then
                         push_set(id, nil)
                     end
                 end
@@ -115,29 +99,27 @@ local function is_bg_activity(activityId)
         end
     end
     if not activityId or activityId <= 0 then return false end
-    return bg_types[safe(A.lfg_activity_type, activityId)] == true
+    return bg_types[A.lfg_activity_type(activityId)] == true
 end
 
 local function bg_searching()
     local A = BGMeter.zenimax.api
-    if not safe(A.lfg_searching) then return false end
-    local n = safe(A.lfg_num_requests)
-    if not n or type(A.lfg_request_ids) ~= "function" then return true end
+    if not A.lfg_searching() then return false end
+    local n = A.lfg_num_requests()
+    if not n then return true end
     for i = 1, n do
-        local ok, aid, sid = pcall(A.lfg_request_ids, i)
-        if ok then
-            if sid and sid ~= 0 and (safe(A.lfg_set_activity_count, sid) or 0) > 0 then
-                aid = safe(A.lfg_set_activity_id, sid, 1)
-            end
-            if is_bg_activity(aid) then return true end
+        local aid, sid = A.lfg_request_ids(i)
+        if sid and sid ~= 0 and (A.lfg_set_activity_count(sid) or 0) > 0 then
+            aid = A.lfg_set_activity_id(sid, 1)
         end
+        if is_bg_activity(aid) then return true end
     end
     return false
 end
 
 local function in_lfg_dungeon()
     local A = BGMeter.zenimax.api
-    local curId = safe(A.lfg_current_activity) or 0
+    local curId = A.lfg_current_activity() or 0
     return curId > 0 and not is_bg_activity(curId)
 end
 
@@ -165,7 +147,7 @@ function Q.update()
     if not q then return end
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
-    local anySearch = safe(A.lfg_searching) and true or false
+    local anySearch = A.lfg_searching() and true or false
     local searching = anySearch and bg_searching()
     local capturing = BGMeter.Capture and BGMeter.Capture.is_active and BGMeter.Capture.is_active() or false
     local inDungeon = in_lfg_dungeon()
@@ -188,8 +170,8 @@ function Q.update()
         S.color(q.status, K.COLOR.text_dim)
     elseif searching then
         q.btn:SetText("Cancel")
-        local startMs, etaMs = safe(A.lfg_times)
-        local now = safe(A.now_ms) or 0
+        local startMs, etaMs = A.lfg_times()
+        local now = A.now_ms() or 0
         local txt = compact and "..." or "in queue"
         if startMs and startMs > 0 and now > startMs then
             if compact then
@@ -206,7 +188,7 @@ function Q.update()
     else
         q.btn:SetText("Queue")
         local cd = C.LFG_COOLDOWN_BATTLEGROUND_DESERTED_QUEUE
-            and safe(A.lfg_cooldown, C.LFG_COOLDOWN_BATTLEGROUND_DESERTED_QUEUE) or 0
+            and A.lfg_cooldown(C.LFG_COOLDOWN_BATTLEGROUND_DESERTED_QUEUE) or 0
         if cd and cd > 0 then
             set_text(q.status, (compact and "" or "deserter  ") .. F.duration(cd * 1000))
             S.color(q.status, K.COLOR.accent)
@@ -221,9 +203,9 @@ function Q.click()
     if not q then return end
     local A = BGMeter.zenimax.api
     local C = BGMeter.zenimax.constants
-    if safe(A.lfg_searching) then
+    if A.lfg_searching() then
         if bg_searching() then
-            safe(A.lfg_cancel)
+            A.lfg_cancel()
             Sound.play("nav")
             BGMeter.Log.debug("battleground queue cancelled")
             Q.update()
@@ -238,9 +220,9 @@ function Q.click()
     if not s then
         flash = "no queue entries available"
     else
-        safe(A.lfg_clear_search)
-        safe(A.lfg_add_set, s.id)
-        local res = safe(A.lfg_start)
+        A.lfg_clear_search()
+        A.lfg_add_set(s.id)
+        local res = A.lfg_start()
         Sound.play("nav")
         if C.ACTIVITY_QUEUE_RESULT_SUCCESS and res and res ~= C.ACTIVITY_QUEUE_RESULT_SUCCESS then
             flash = "queue rejected (" .. tostring(res) .. ")"
@@ -268,14 +250,11 @@ function Q.build(pw, opts)
     end
     if q.combo then
         local g = K.COLOR.gold
-        if q.combo.SetFont then q.combo:SetFont("ZoFontGameBold") end
+        q.combo:SetFont("ZoFontGameBold")
         if q.combo.SetSelectedColor then q.combo:SetSelectedColor(g[1], g[2], g[3], 1) end
         if q.combo.SetHighlightedColor then q.combo:SetHighlightedColor(1, 0.94, 0.66, 1) end
     end
-    if type(ZO_ComboBox_ObjectFromContainer) == "function" then
-        local ok, obj = pcall(ZO_ComboBox_ObjectFromContainer, qc)
-        if ok then q.combo = obj end
-    end
+    q.combo = ZO_ComboBox_ObjectFromContainer(qc)
     if q.combo and q.combo.SetSortsItems then
         q.combo:SetSortsItems(false)
     end

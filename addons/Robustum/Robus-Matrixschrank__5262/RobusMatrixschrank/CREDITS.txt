@@ -10,3 +10,6 @@ https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html
 
 DE: Vielen Dank an Baertram für die Hinweise beim ESOUI-Review. ESO-Spielinhalte, Symbole und Sounds gehören ihren jeweiligen Rechteinhabern.
 EN: Thanks to Baertram for the ESOUI review feedback. ESO game content, icons and sounds belong to their respective rights holders.
+
+DE: Wizard’s Wardrobe diente als Inspiration für das Setup-Management.
+EN: Wizard’s Wardrobe served as inspiration for setup management.

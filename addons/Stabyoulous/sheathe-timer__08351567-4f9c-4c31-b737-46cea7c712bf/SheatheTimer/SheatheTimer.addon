@@ -1,0 +1,7 @@
+## Title: Sheathe Timer
+## APIVersion: 101051
+## Version: 1.0.1
+## AddOnVersion: 10001
+## SavedVariables: SheatheTimerSaved
+
+SheatheTimer.lua

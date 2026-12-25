@@ -247,7 +247,7 @@ local function getCombinedItemTypeSpecializedComparator(combinedLists, excludeJu
                           end
                       end
                   else -- Default Behavior
-                      local known = IsScribingScriptKnown(itemLink)
+                      local known = IsScribingGrimoireKnown(itemLink)
                       if known == expectedIsKnown then return true end
                   end
              elseif itemType == ITEMTYPE_CRAFTED_ABILITY_SCRIPT and specializedItemType == SPECIALIZED_ITEMTYPE_CRAFTED_ABILITY_SCRIPT_PRIMARY then

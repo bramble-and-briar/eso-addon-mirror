@@ -1,8 +1,8 @@
 ## Title: JH UI
-## Description: Combat reticle, HUD editor, boss bar, JoGroup, Untaunted, stat trackers and utility modules
+## Description: Combat reticle, HUD editor, boss bar, JoGroup, Untaunted, stat trackers, Simple Off Balance, Samurai and utility modules
 ## Author: Satuve, j.hhh
-## Version: 1.0.68
-## SavedVariables: MyUIReticleVars MyUIMoverVars OffBalanceTrackerVariables AltBossBarSavedVariables AutoClaimTomePointsSavedVariables BASV JHUIAttributeVars JHUIDialogVars JHUIJoGroupVars JHUIUntauntedVars
+## Version: 1.0.72
+## SavedVariables: MyUIReticleVars MyUIMoverVars JHUISimpleOBVars AltBossBarSavedVariables AutoClaimTomePointsSavedVariables BASV JHUIAttributeVars JHUIDialogVars JHUIJoGroupVars JHUIUntauntedVars SamuraiSavedVars
 ## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts FCOItemSaver
 ## APIVersion: 101050 101051
 
@@ -30,11 +30,8 @@ ChatLayout.lua
 NPCInteraction.lua
 TargetWidth.lua
 Values.lua
-OBT_Global.lua
-OBT_Menu.lua
-OBT_Display.lua
-OBT_Functions.lua
-OBT_Initialize.lua
+SimpleOffBalance/SimpleOffBalance.xml
+SimpleOffBalance/SimpleOffBalance.lua
 JoGroup/lang/en.lua
 JoGroup/lang/ru.lua
 JoGroup/lang/fr.lua
@@ -80,5 +77,25 @@ FAB/config.lua
 FAB/debuffs.lua
 FAB/menu.lua
 FAB/ui.xml
+Samurai/libs/LibUnits2/LibUnits2.lua
+Samurai/Samurai.lua
+Samurai/src/NotificationObj.lua
+Samurai/src/InstanceObj.lua
+Samurai/src/SamuraiMenu.lua
+Samurai/modules/PotionUtils.lua
+Samurai/modules/TargetHealth.lua
+Samurai/UI/SamuraiUI.xml
+Samurai/UI/SamuraiUI.lua
+Samurai/instances/general.lua
+Samurai/instances/kynes.lua
+Samurai/instances/cloudrest.lua
+Samurai/instances/sunspire.lua
+Samurai/instances/maw.lua
+Samurai/instances/asylum.lua
+Samurai/instances/hof.lua
+Samurai/instances/dreadsail.lua
+Samurai/instances/sanitysedge.lua
+Samurai/instances/sanity.lua
+Samurai/testHarness.lua
 Initialize.lua
 JHUI.lua

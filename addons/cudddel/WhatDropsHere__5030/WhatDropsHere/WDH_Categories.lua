@@ -8,8 +8,9 @@
 --   DETAIL_Q -> by name from the "Show names from" quality up, otherwise as category
 --   COUNT    -> always as category (category x quality)
 
-WhatDropsHere.Categories = {}
-local CAT = WhatDropsHere.Categories
+local WDH = WhatDropsHere
+WDH.Categories = {}
+local CAT = WDH.Categories
 
 local SET      = "SET"
 local DETAIL   = "DETAIL"
@@ -62,6 +63,7 @@ add(ITEMTYPE_FURNISHING,                   "FURNISHING",     DETAIL)
 add(ITEMTYPE_RACIAL_STYLE_MOTIF,           "MOTIF",          DETAIL)
 add(ITEMTYPE_COLLECTIBLE,                  "COLLECTIBLE",    DETAIL)
 add(ITEMTYPE_TROPHY,                       "TROPHY",         DETAIL)
+add(ITEMTYPE_SCRIBING_INK,                 "SCRIBING_INK",   DETAIL)  -- Luminous Ink (scribing)
 
 -- By name from the threshold up
 add(ITEMTYPE_RECIPE,                       "RECIPE",         DETAIL_Q)
@@ -96,6 +98,7 @@ add(ITEMTYPE_REAGENT,                      "REAGENT",        DETAIL_Q)
 add(ITEMTYPE_POTION_BASE,                  "SOLVENT",        DETAIL_Q)
 add(ITEMTYPE_POISON_BASE,                  "SOLVENT",        DETAIL_Q)
 add(ITEMTYPE_INGREDIENT,                   "INGREDIENT",     DETAIL_Q)
+add(ITEMTYPE_FISH,                         "FISH",           DETAIL_Q)  -- caught fish (filleted into Perfect Roe ...)
 add(ITEMTYPE_ENCHANTING_RUNE_ASPECT,       "RUNE_ASPECT",    DETAIL_Q)
 add(ITEMTYPE_ENCHANTING_RUNE_ESSENCE,      "RUNE_ESSENCE",   DETAIL_Q)
 add(ITEMTYPE_ENCHANTING_RUNE_POTENCY,      "RUNE_POTENCY",   DETAIL_Q)

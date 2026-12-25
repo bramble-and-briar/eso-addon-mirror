@@ -17,10 +17,10 @@ RMS.AutomationSettings = {
     buttonSpacing = 10,
 
     textureOn =
-        "RobusMatrixschrank/Textures/PowerOn.dds",
+        "RobusMatrixschrank/Textures/CrystalAutomationOn.dds",
 
     textureOff =
-        "RobusMatrixschrank/Textures/PowerOff.dds",
+        "RobusMatrixschrank/Textures/CrystalAutomationOff.dds",
 
     raidEntryDelay = 1500,
     raidEntrySetupIndex = 1,
@@ -319,151 +319,135 @@ end
 -- AUTOMATISCHES RAID SETUP ANWENDEN
 -- ========================================
 
-local function ApplyRaidEntrySetup(
-    activationId,
-    expectedZoneId,
-    expectedRaidKey,
-    expectedPage,
-    expectedSetup
-)
-
-    local runtime = RMS.AutomationRuntime
-
-    if runtime.activationId ~= activationId then
-        return false
-    end
-
-    if not CanAutomaticallyApply() then
-        return false
-    end
-
-    local raid = DetectRaid()
-
-    if not raid
-        or raid.zoneId ~= expectedZoneId
-        or raid.storageKey ~= expectedRaidKey then
-
-        return false
-
-    end
-
-    if RMS.GetSelectedRaid() ~= expectedRaidKey then
-        return false
-    end
-
-    local page = RMS.GetCurrentRaidPage()
-
-    if not page or page ~= expectedPage then
-        return false
-    end
-
-    local index =
-        RMS.AutomationSettings.raidEntrySetupIndex
-
-    local setup = RMS.GetSetup(index)
-
-    if not setup
-        or setup ~= expectedSetup
-        or not HasSetupData(setup) then
-
-        return false
-
-    end
-
-    if type(RMS.ApplyCompleteSetup) ~= "function" then
-
-        runtime.lastError =
-            "Gesamtanwendung fehlt."
-
-        return false
-
-    end
-
-    local success, result = pcall(
-        RMS.ApplyCompleteSetup,
-        index
-    )
-
-    if not success then
-
-        runtime.lastError = tostring(result)
-
-        return false
-
-    end
-
-    if result ~= true then
-
-        runtime.lastError =
-            "Automatische Anwendung nicht gestartet."
-
-        return false
-
-    end
-
-    runtime.lastError = nil
-
-    return true
-
+local bossAliases = {
+    [638] = {["Lightning Storm Atronach"] = "Gewitteratronach", ["Foundation Stone Atronach"] = "Grundsteinatronach", ["The Mage"] = "Die Magierin"},
+    [639] = {["Possessed Mantikora"] = "Besessener Mantikor", ["Stonebreaker"] = "Steinbrecher", ["The Serpent"] = "Die Schlange"},
+    [636] = {["The Warrior"] = "Der Krieger"},
+    [725] = {["Zhaj'hassa the Forgotten"] = "Zhaj'hassa der Vergessene", ["Twins"] = "Zwillinge", ["Vashai"] = "Zwillinge", ["S’kinrai"] = "Zwillinge", ["S'kinrai"] = "Zwillinge"},
+    [975] = {["Hunter-Killer Negatrix"] = "Abfänger Negatrix", ["Pinnacle Factotum"] = "Perfektioniertes Faktotum", ["Archcustodian"] = "Erzaufseher", ["Reactor"] = "Reaktor", ["Assembly General"] = "Montagegeneral", ["Abfänger Positrox"] = "Abfänger Negatrix", ["Hunter-Killer Positrox"] = "Abfänger Negatrix"},
+    [1000] = {["Saint Olms the Just"] = "Heiliger Olms der Gerechte", ["Saint Felms the Bold"] = "Heiliger Felms der Tapfere", ["Saint Llothis the Pious"] = "Heiliger Llothis der Fromme"},
+    [1051] = {["Shade of Galenwe"] = "Schatten von Galenwe", ["Shade of Relequen"] = "Schatten von Relequen", ["Shade of Siroria"] = "Schatten von Siroria"},
+    [1121] = {},
+    [1196] = {["Yandir the Butcher"] = "Yandir der Ausweider", ["Captain Vrol"] = "Kapitän Vrol", ["Lord Falgravn"] = "Fürst Falgravn"},
+    [1263] = {["Flame-Herald Bahsei"] = "Flammenheroldin Bahsei", ["Basks-In-Snakes"] = "Sonnt-in-Schlangen", ["Ash Titan"] = "Aschtitan"},
+    [1344] = {["Reef Guardian"] = "Riffwächter", ["Tideborn Taleria"] = "Gezeitengeborene Taleria", ["Sail Ripper"] = "Segelreißerin", ["Bow Breaker"] = "Bogenbrecher", ["Turlassil"] = "Lylanar"},
+    [1427] = {["Spiral Descender"] = "Gewundender Herablasser", ["Exarchanic Yaseyla"] = "Exarchanikerin Yaseyla", ["Archwizard Twelvane"] = "Erzzaubermeisterin Twelvane", ["Ansuul the Tormentor"] = "Ansuul die Quälende"},
+    [1478] = {["Zilyesset"] = "Count Ryelaz and Zilyesset", ["Count Ryelaz"] = "Count Ryelaz and Zilyesset", ["Graf Ryelaz"] = "Count Ryelaz and Zilyesset"},
+    [1548] = {},
+}
+local function NormalizeBoss(name)
+    return tostring(name or ""):gsub("%^%a+", ""):gsub("’", "'"):gsub("^%s+", ""):gsub("%s+$", ""):lower()
 end
 
--- ========================================
--- RAID EINTRITT VORBEREITEN
--- ========================================
-
-local function ScheduleRaidEntrySetup()
-
+local function ResolveEncounter(raid, page)
     local runtime = RMS.AutomationRuntime
-
-    runtime.activationId =
-        runtime.activationId + 1
-
-    runtime.lastError = nil
-
-    local activationId = runtime.activationId
-
-    -- Retry only readiness checks, never a started setup application.
-    local function TryEntry(attempt)
-        if runtime.activationId ~= activationId or not runtime.playerActive then return end
-        local function Retry()
-            if attempt < 30 then
-                zo_callLater(function() TryEntry(attempt + 1) end, 1000)
-            end
+    local function Canonical(name)
+        name = NormalizeBoss(name)
+        for alias, target in pairs(bossAliases[raid.zoneId] or {}) do
+            if name == NormalizeBoss(alias) then return NormalizeBoss(target) end
         end
-        local success, errorMessage = pcall(function()
-            local raid = DetectRaid()
-            if not raid then
-                runtime.lastZoneId = nil
-                -- Zone information may not yet be available after activation.
-                if RMS.IsAutomationEnabled() then Retry() end
-                return
-            end
-            if runtime.lastZoneId == raid.zoneId then return end
-            if not RMS.IsAutomationEnabled() then return end
-            if not CanAutomaticallyApply() then Retry(); return end
-            if RMS.GetSelectedRaid() ~= raid.storageKey then
-                -- The integration's activation handler may have run while busy.
-                if type(RMS.AutoSelectCurrentRaid) == "function" then
-                    RMS.AutoSelectCurrentRaid()
+        return name
+    end
+    local function Match(name)
+        local n = Canonical(name)
+        if n == "" or n == "trash" then return nil end
+        for index, setup in ipairs(page.setups or {}) do
+            local protected = page.protectedSetupNames and page.protectedSetupNames[index]
+            for _, value in ipairs({setup.name or "", protected or ""}) do
+                local v = Canonical(value)
+                if v == n or (v ~= "" and v ~= "trash" and
+                    (n:sub(1, #v + 1) == v .. " " or n:sub(-#v - 1) == " " .. v)) then
+                    return index
                 end
-                if RMS.GetSelectedRaid() ~= raid.storageKey then Retry(); return end
             end
-            local page = RMS.GetCurrentRaidPage()
-            if not page then Retry(); return end
-            local index = RMS.AutomationSettings.raidEntrySetupIndex
-            local setup = RMS.GetSetup(index)
-            if not HasSetupData(setup) then return end
-            if ApplyRaidEntrySetup(activationId, raid.zoneId, raid.storageKey, page, setup) then
-                runtime.lastZoneId = raid.zoneId
-            end
-        end)
-        if not success then
-            runtime.lastError = tostring(errorMessage)
-            if type(d) == "function" then d("[Robus Matrixschrank] Automatik: " .. runtime.lastError) end
         end
     end
-    zo_callLater(function() TryEntry(0) end, RMS.AutomationSettings.raidEntryDelay)
+    local alive, dead, unknown = {}, {}, false
+    for i = 1, (MAX_BOSSES or 6) do
+        local tag = "boss" .. i
+        if DoesUnitExist(tag) then
+            local index = Match(GetUnitName(tag))
+            if IsUnitDead(tag) then
+                if index then dead[index] = true end
+            elseif index then alive[index] = true
+            else unknown = true end
+        end
+    end
+    local current = runtime.activeBoss
+    if current and alive[current] then return current, false end
+    for index in pairs(alive) do
+        runtime.activeBoss = index; runtime.bossDefeated = false
+        return index, false
+    end
+    if current and dead[current] and not unknown then runtime.bossDefeated = true end
+    if DoesUnitExist("reticleover") then
+        local index = Match(GetUnitName("reticleover"))
+        if index and not IsUnitDead("reticleover") then
+            runtime.activeBoss = index; runtime.bossDefeated = false
+            return index, false
+        end
+    end
+    if unknown then return nil, false end
+    if current and not runtime.bossDefeated then return current, false end
+    for index, setup in ipairs(page.setups or {}) do
+        local protected = page.protectedSetupNames and page.protectedSetupNames[index]
+        local name = NormalizeBoss(setup.name)
+        if NormalizeBoss(protected) == "trash" or name == "trash" or name:match("^trash%s*%d+$") then
+            return index, true
+        end
+    end
+    return nil, true
+end
 
+local function CheckRaidEncounter()
+    local runtime = RMS.AutomationRuntime
+    if not runtime.playerActive or not RMS.IsAutomationEnabled() then return end
+    local raid = DetectRaid()
+    if not raid then runtime.lastZoneId = nil; runtime.lastEncounter = nil; runtime.candidate = nil; runtime.activeBoss = nil; runtime.bossDefeated = false; return end
+    if runtime.lastZoneId ~= raid.zoneId then
+        runtime.lastZoneId = raid.zoneId; runtime.lastEncounter = nil; runtime.candidate = nil; runtime.activeBoss = nil; runtime.bossDefeated = false; runtime.pageId = nil
+    end
+    if RMS.GetSelectedRaid() ~= raid.storageKey then
+        if not CanAutomaticallyApply() then return end
+        if type(RMS.AutoSelectCurrentRaid) == "function" then RMS.AutoSelectCurrentRaid() end
+        if RMS.GetSelectedRaid() ~= raid.storageKey then return end
+    end
+    local page = RMS.GetCurrentRaidPage()
+    if not page then return end
+    if runtime.pageId ~= page.id then
+        runtime.pageId = page.id; runtime.activeBoss = nil; runtime.bossDefeated = false; runtime.candidate = nil
+    end
+    -- Observe even during combat or CP/application locks; only applying is gated.
+    local index, trash = ResolveEncounter(raid, page)
+    if not index then runtime.candidate = nil; return end
+    local setup = RMS.GetSetup(index)
+    if not HasSetupData(setup) then runtime.candidate = nil; return end
+    local key = tostring(raid.zoneId) .. ":" .. tostring(page.id) .. ":" .. tostring(index)
+    if runtime.lastEncounter == key then runtime.candidate = nil; return end
+    if not CanAutomaticallyApply() then return end
+    local now = GetFrameTimeMilliseconds()
+    if runtime.candidate ~= key then runtime.candidate = key; runtime.candidateSince = now; return end
+    if now - runtime.candidateSince < (trash and 1000 or 500) then return end
+    local success, result = pcall(RMS.ApplyCompleteSetup, index)
+    if success and result == true then
+        runtime.lastEncounter = key; runtime.candidate = nil; runtime.lastError = nil
+        if trash then runtime.activeBoss = nil; runtime.bossDefeated = false end
+    else
+        runtime.lastError = success and "Automatische Anwendung nicht gestartet." or tostring(result)
+        runtime.candidateSince = now + 2000
+    end
+end
+
+local function SafeEncounterCheck()
+    local ok, err = pcall(CheckRaidEncounter)
+    if not ok then RMS.AutomationRuntime.lastError = tostring(err) end
+end
+
+local function ScheduleRaidEntrySetup()
+    local runtime = RMS.AutomationRuntime
+    runtime.lastEncounter = nil; runtime.candidate = nil
+    EVENT_MANAGER:UnregisterForUpdate("RMS_RaidEncounter")
+    EVENT_MANAGER:RegisterForUpdate("RMS_RaidEncounter", 500, SafeEncounterCheck)
 end
 
 -- ========================================
@@ -872,6 +856,21 @@ local function OnAutomationAddonLoaded(_, addonName)
         end
     )
 
+    EVENT_MANAGER:RegisterForEvent("RMS_RaidBossChanged", EVENT_BOSSES_CHANGED, SafeEncounterCheck)
+    EVENT_MANAGER:RegisterForEvent("RMS_RaidCombatChanged", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+        SafeEncounterCheck()
+    end)
+
+    if EVENT_POWER_UPDATE and REGISTER_FILTER_UNIT_TAG and POWERTYPE_HEALTH and REGISTER_FILTER_POWER_TYPE then
+        for i = 1, (MAX_BOSSES or 6) do
+            local namespace = "RMS_RaidBossHealth" .. i
+            EVENT_MANAGER:RegisterForEvent(namespace, EVENT_POWER_UPDATE, function(_, _, _, _, value)
+                if value == 0 then SafeEncounterCheck() end
+            end)
+            EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "boss" .. i, REGISTER_FILTER_POWER_TYPE, POWERTYPE_HEALTH)
+        end
+    end
+
     -- ========================================
     -- CHARAKTER DEAKTIVIERT
     -- ========================================
@@ -884,8 +883,11 @@ local function OnAutomationAddonLoaded(_, addonName)
             local runtime = RMS.AutomationRuntime
 
             runtime.playerActive = false
+            EVENT_MANAGER:UnregisterForUpdate("RMS_RaidEncounter")
+            runtime.lastEncounter = nil; runtime.candidate = nil
             -- A new activation is a new entry, including travel back into the same raid.
             runtime.lastZoneId = nil
+            runtime.activeBoss = nil; runtime.bossDefeated = false
 
             runtime.activationId =
                 runtime.activationId + 1

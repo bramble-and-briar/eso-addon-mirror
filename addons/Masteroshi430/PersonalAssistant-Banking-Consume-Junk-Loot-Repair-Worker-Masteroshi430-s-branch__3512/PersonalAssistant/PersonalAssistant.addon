@@ -5,8 +5,8 @@
 
 ## Title: |cFFD700P|rersonal|cFFD700A|rssistant
 ## Description: Contains core functions, must be enabled to use any other PersonalAssistant Add-On.
-## Version: 2026.12.16
-## AddOnVersion: 20261216
+## Version: 2026.12.25
+## AddOnVersion: 20261225
 ## Author: Klingo, |c3CB371@Masteroshi430|r
 ## APIVersion: 101052 
 ## SavedVariables: PersonalAssistant_SavedVariables

@@ -8,6 +8,10 @@
   "category_id": "24",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,7 +22,7 @@
     "FasterTravel"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1089/",
-  "fingerprint": "c041fd5d34354ee3824e57548e7925fab2ce633f8aa7dba5ea4d29f77f76299a",
+  "fingerprint": "a9ac39ff10e7dd233493dc521f3838d10e1f837d4f7e2a60b28f75192a0bcf2f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw3717.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw3596.jpg",
@@ -33,11 +37,11 @@
   "source_id": "1089",
   "source_url": "https://www.esoui.com/downloads/info1089-FasterTravelWayshrinesmenuTeleporter.html",
   "stats": {
-    "downloads": 375798,
+    "downloads": 378140,
     "favorites": 262,
-    "monthly_downloads": 764
+    "monthly_downloads": 622
   },
   "title": "Faster Travel (Wayshrines menu & Teleporter)",
-  "updated_at": 1782164042000,
-  "version": "3.3.3"
+  "updated_at": 1798233030000,
+  "version": "3.4.0"
 }

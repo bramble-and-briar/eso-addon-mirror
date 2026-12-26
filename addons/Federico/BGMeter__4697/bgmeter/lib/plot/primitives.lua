@@ -173,6 +173,87 @@ function P.icon(parent, texturePath, name)
     return c
 end
 
+P.SCROLL_ART = "bgmeter/assets/scroll/"
+
+function P.lit_button(parent, art, size, on_click, on_hover, art_size)
+    local TI = BGMeter.Constants.SORT_ICON
+    local box = art_size or size
+    local root = ui().create_control(uniq("BGMeterLitButton"), parent, CT_CONTROL)
+    root:SetDimensions(size, size)
+    root:SetMouseEnabled(true)
+    local glow = P.icon(root, art .. "_glow.dds")
+    glow:SetDimensions(box, box)
+    glow:SetAnchor(CENTER, root, CENTER, 0, 0)
+    local icon = P.icon(root, art .. ".dds")
+    icon:SetDimensions(box, box)
+    icon:SetDrawLevel(1)
+    local function paint(state)
+        root.state = state
+        local lit = state ~= "rest"
+        local shade = ((state == "down") and TI.pressed or (lit and TI.lit or TI.rest)) * (root.dim or 1)
+        icon:SetColor(shade, shade, shade, 1)
+        icon:ClearAnchors()
+        icon:SetAnchor(CENTER, root, CENTER, 0, (state == "down") and TI.sink or 0)
+        local g = root.glow_color or TI.glow
+        glow:SetColor(g[1], g[2], g[3], (state == "down") and TI.glow_down or (lit and TI.glow_over or 0))
+    end
+    paint("rest")
+    root:SetHandler("OnMouseEnter", function()
+        paint("over")
+        if on_hover then on_hover(root, true) end
+    end)
+    root:SetHandler("OnMouseExit", function()
+        paint("rest")
+        if on_hover then on_hover(root, false) end
+    end)
+    root:SetHandler("OnMouseDown", function()
+        if on_click then paint("down") end
+    end)
+    root:SetHandler("OnMouseUp", function(_, button, upInside)
+        paint(upInside and "over" or "rest")
+        if on_click and upInside and button == MOUSE_BUTTON_INDEX_LEFT then on_click() end
+    end)
+    root:SetHandler("OnEffectivelyHidden", function() paint("rest") end)
+    root.icon, root.glow, root._tex_normal, root.paint = icon, glow, art .. ".dds", paint
+    return root
+end
+
+function P.lit_button_art(root, art)
+    root.icon:SetTexture(art .. ".dds")
+    root.glow:SetTexture(art .. "_glow.dds")
+    root._tex_normal = art .. ".dds"
+end
+
+function P.scroll_arrow(parent, dir, size, on_click)
+    return P.lit_button(parent, P.SCROLL_ART .. dir, size, on_click)
+end
+
+function P.scroll_track(track)
+    local bg = P.icon(track, P.SCROLL_ART .. "track.dds")
+    bg:SetAnchorFill(track)
+    return bg
+end
+
+function P.scroll_thumb_state(t, state)
+    local TI = BGMeter.Constants.SORT_ICON
+    local shade = (state == "rest") and TI.rest or TI.lit
+    t.tex:SetColor(shade, shade, shade, 1)
+    local g = TI.glow
+    t.glow:SetColor(g[1], g[2], g[3], (state == "drag") and TI.glow_down or ((state == "over") and TI.glow_over or 0))
+end
+
+function P.scroll_thumb(thumb)
+    local glow = P.icon(thumb, P.SCROLL_ART .. "thumb_glow.dds")
+    glow:SetAnchor(TOPLEFT, thumb, TOPLEFT, -4, -4)
+    glow:SetAnchor(BOTTOMRIGHT, thumb, BOTTOMRIGHT, 4, 4)
+    local tex = P.icon(thumb, P.SCROLL_ART .. "thumb.dds")
+    tex:SetAnchorFill(thumb)
+    tex:SetDrawLevel(1)
+    local t = { tex = tex, glow = glow }
+    P.scroll_thumb_state(t, "rest")
+    return t
+end
+
 function P.line(parent, color, thickness)
     local c = ui().create_from_virtual(uniq("BGMeterLine"), parent, "BGMeterLineTemplate")
     c:SetPixelRoundingEnabled(false)

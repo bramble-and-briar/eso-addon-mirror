@@ -22,16 +22,18 @@ function Window:Build()
     self.selectAll = Button("FurysCharacterTracker_TextSelect", parent, GetString(SI_LIBFURY_W_SELECT_ALL), 150,
                             GetString(SI_LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS), function() self:Select() end)
     self.selectAll:SetAnchor(RIGHT, parent, RIGHT, 0, 0)
-    self.save = Button("FurysCharacterTracker_TextSave", parent, GetString(SI_FURYSCHARACTERTRACKER_SAVE_NOTE), 150, GetString(SI_FURYSCHARACTERTRACKER_SAVES_THE_NOTE_AND_CLOSES_THIS), function() self:SaveNote() end)
+    self.save = Button("FurysCharacterTracker_TextSave", parent, GetString(SI_FURYSCHARACTERTRACKER_SAVE_NOTE), 150,
+        GetString(SI_FURYSCHARACTERTRACKER_SAVES_THE_NOTE_AND_CLOSES_THIS), function() self:SaveNote() end)
     self.save:SetAnchor(RIGHT, parent, RIGHT, 0, 0)
-    self.clear = Button("FurysCharacterTracker_TextClear", parent, GetString(SI_FURYSCHARACTERTRACKER_CLEAR_NOTE), 150, GetString(SI_FURYSCHARACTERTRACKER_REMOVES_THIS_CHARACTER_S_NOTE), function()
+    self.clear = Button("FurysCharacterTracker_TextClear", parent, GetString(SI_FURYSCHARACTERTRACKER_CLEAR_NOTE), 150,
+        GetString(SI_FURYSCHARACTERTRACKER_REMOVES_THIS_CHARACTER_S_NOTE), function()
         Box():SetText("")
         self:SaveNote()
     end)
     self.clear:SetAnchor(RIGHT, self.save, LEFT, -8, 0)
 end
 
--- 1.9.28: LibFury keeps one order for every Fury window, so the pop-up is in front of them all.
+-- LibFury keeps one order for every Fury window, so the pop-up is in front of them all.
 local function ShowOnTop(control)
     if control:IsHidden() then SCENE_MANAGER:ShowTopLevel(control) end
     CT.Theme.OnTop(control)
@@ -58,14 +60,16 @@ end
 
 -- `text` to copy, with `note` as the line above it.
 function Window:ShowCopy(text, note)
-    self:Open(GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), note or GetString(SI_FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN_2), text, MAX_COPY_CHARS, false)
+    self:Open(GetString(SI_LIBFURY_W_COPY_FOR_DISCORD), note or GetString(SI_FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN_2), text,
+        MAX_COPY_CHARS, false)
     Box():SelectAll()
 end
 
 function Window:ShowNote(id)
     local e = CT.Roster:Entry(id)
     if not e then return end
-    self:Open(string.format(GetString(SI_FURYSCHARACTERTRACKER_NOTE_FOR_NAME), e.name), string.format(GetString(SI_FURYSCHARACTERTRACKER_ANYTHING_YOU_WANT_TO_REMEMBER_ABOUT), MAX_NOTE_CHARS),
+    self:Open(string.format(GetString(SI_FURYSCHARACTERTRACKER_NOTE_FOR_NAME), e.name),
+        string.format(GetString(SI_FURYSCHARACTERTRACKER_ANYTHING_YOU_WANT_TO_REMEMBER_ABOUT), MAX_NOTE_CHARS),
               e.m.note or "", MAX_NOTE_CHARS, true)
     self.noteFor = id
 end

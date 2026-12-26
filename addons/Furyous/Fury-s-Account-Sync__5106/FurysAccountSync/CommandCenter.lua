@@ -7,10 +7,16 @@ if not FurysCommandCenter then return end
 local CC = FurysCommandCenter
 local ADDON = AS.Theme.MENU_NAME
 
-------------------------------------------------------------------------------
 -- D4a: accounts out of sync. On the main: the other accounts where no character has copied the
 -- latest snapshot. On another account: this character, when it hasn't copied it yet.
-------------------------------------------------------------------------------
+local function CopiedSince(rec, time)
+    local current = false
+    for _, copiedAt in pairs(rec.chars or {}) do
+        if copiedAt >= time then current = true end
+    end
+    return current
+end
+
 local function Behind()
     local sv = AS.SV()
     local snap = sv.snapshot
@@ -18,14 +24,9 @@ local function Behind()
     if not (sv.main and snap) then return list end
     if AS.IsMain() then
         for account, rec in pairs(sv.accounts) do
-            -- 1.0.14: hidden accounts are left out in Stealth mode (LibFury)
-            if account ~= sv.main and type(rec) == "table" and not AS.Theme.HiddenAccount(account) then
-                local current = false
-                for _, copiedAt in pairs(rec.chars or {}) do
-                    if copiedAt >= snap.time then current = true end
-                end
-                if not current then list[#list + 1] = account end
-            end
+            -- Hidden accounts are left out in Stealth mode (LibFury)
+            local mine = account ~= sv.main and type(rec) == "table" and not AS.Theme.HiddenAccount(account)
+            if mine and not CopiedSince(rec, snap.time) then list[#list + 1] = account end
         end
         table.sort(list)
     elseif AS.CopiedHere() < snap.time then
@@ -57,11 +58,16 @@ CC:RegisterTile({
     end,
     tip = function()
         local sv = AS.SV()
-        if not (sv.main and sv.snapshot) then return GetString(SI_FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T) end
+        if not (sv.main and sv.snapshot) then
+            return GetString(SI_FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T)
+        end
         local list = Behind()
         if AS.IsMain() then
-            if #list == 0 then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER), AS.When(sv.snapshot.time)) end
-            local lines = { zo_strformat(GetString(SI_FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED), AS.When(sv.snapshot.time)) }
+            if #list == 0 then
+                return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER), AS.When(sv.snapshot.time))
+            end
+            local lines = { zo_strformat(GetString(SI_FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED),
+                AS.When(sv.snapshot.time)) }
             for _, account in ipairs(list) do lines[#lines + 1] = account end
             lines[#lines + 1] = GetString(SI_FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME)
             return table.concat(lines, "\n")
@@ -72,9 +78,7 @@ CC:RegisterTile({
     open = function() AS.OpenWindow() end,
 })
 
-------------------------------------------------------------------------------
 -- D4b: when the last snapshot and the last copy here were, and whether a copy is waiting
-------------------------------------------------------------------------------
 CC:RegisterTile({
     id = "FurysAccountSync.lastSync",
     addon = ADDON,
@@ -85,9 +89,12 @@ CC:RegisterTile({
     line = function()
         local sv = AS.SV()
         if not sv.snapshot then return GetString(SI_FURYSACCOUNTSYNC_NO_SNAPSHOT_YET) end
-        if AS.IsMain() then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME), AS.When(sv.snapshot.time)) end
+        if AS.IsMain() then
+            return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME), AS.When(sv.snapshot.time))
+        end
         local copied = AS.CopiedHere()
-        local id = copied < sv.snapshot.time and SI_FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING or SI_FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE
+        local id = copied < sv.snapshot.time and SI_FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING
+            or SI_FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE
         return zo_strformat(GetString(id), AS.When(sv.snapshot.time), AS.When(copied))
     end,
     tip = GetString(SI_FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A),

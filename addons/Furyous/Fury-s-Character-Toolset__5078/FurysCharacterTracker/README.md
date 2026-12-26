@@ -32,26 +32,22 @@ That's all. From now on the board updates itself while you play.
 
 ## The Start here guide
 
-Start here is a short tour that walks you through the addon one step at a time. Each step has one idea and a few lines to read. Some steps have real switches and buttons, so you can try things as you go. What you set in the guide is really set.
+Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 6 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the board.
-- You can go **Back**, **Next** or **Skip** at any time.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing turns on by itself. Some switches are tagged **(suggested)** as a good first try, but each one stays off until you click it.
-- The last step lists what is on and what is off.
+- The last step shows what is on and what is off.
 - Want it again? Click **Start here** in the board's title bar, or type `/fct start`.
 
-The ten steps:
+The 6 steps:
 
-1. **Welcome**: what the addon does.
-2. **Open the board**: `/fct`, the button, or a key.
-3. **Fill the board**: log in on each character once.
-4. **What is left to do today?**: the Daily tab, with a button that opens it.
-5. **How to read the board**: what the colors mean.
-6. **Find and sort**: the Search box, sorting, and a character's details.
-7. **Make it yours**: notes, your own row order, and your picks on the Roles & gear tab.
-8. **Let it tell you**: the two alerts, the summary at login, opening the board at login, and how many chat lines you get.
-9. **Extras**: research timers, the brag card, and where to find the rest.
-10. **You're all set**: what is on and what is off, with buttons to the board, the settings and the one-page guide.
+1. **Welcome to Fury's Character Toolset**: All your characters on one board. See who has writs to do and whose research is done.
+2. **Open it and fill it**: The board is the window with all your characters on it.
+3. **What is left to do today?**: The Daily tab answers that. Each row is one character.
+4. **Read it, sort it, make it yours**: Colors tell you what is done. A click or two finds what you need.
+5. **Let it tell you**: The addon can write a chat line when something is ready.
+6. **You're set**: Good work. Here is what you turned on.
 
 ## How to open the board
 
@@ -201,3 +197,7 @@ With [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) inst
 - [Fury's Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 
 All free on ESOUI and in Minion.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

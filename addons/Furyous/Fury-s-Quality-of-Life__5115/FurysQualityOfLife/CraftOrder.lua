@@ -1,26 +1,6 @@
--- Fury's Quality of Life - Crafting order (2026.12.22.04, Albert's ask)
--- Reads the one-line order code that the Fury's Crafting Discord bot posts and puts each piece in
--- Dolgubon's Lazy Set Crafter's queue. Paste the Discord message into the box, press Add.
---
--- The code: LSC1;@name;CP160;quality;style;tip|piece|piece...
---   w1-w3 = slot,weapon,set,trait,enchant[,quality,style]   weapon 1 axe ... 7 dagger, 8 bow,
---           9 inferno, 10 ice, 11 lightning, 12 resto, 13 shield
---   a0-a6 = slot,weight,set,trait,enchant[,quality,style]   head, shoulders, chest, hands, waist,
---           legs, feet; weight 1 light, 2 medium, 3 heavy
---   j0-j2 = slot,set,trait,enchant[,quality]                necklace, ring, ring
--- set = game set id (= LibLazyCrafting set index), trait = ITEM_TRAIT_TYPE, enchant = the enchant
--- id of LibLazyCrafting's glyph list, quality 1-5, style = game style id (0 = crafter's choice).
--- A piece's own quality/style win over the header's. Level "CP160" or a plain level ("50").
---
--- How: LibLazyCrafting makes the item link of each piece (getItemLinkFromParticulars), and Lazy
--- Set Crafter's own addByItemLinkToQueue reads it, as its mail import does. Neither addon is
--- required: without them the window says what is missing. Nothing is built or registered until
--- the window opens (only the slash command and the key exist before).
---
--- Accepted orders (2026.12.23.09, Albert's ask): Add also keeps the order in the window's second
--- tab, so a crafter can take several at once. Each order shows how many of its pieces are done
--- (found in the backpack or already mailed). Right-click: mail it (the pieces are attached, the
--- crafter presses Send), mail it with the tip as COD, mark it done, queue it again, remove it.
+-- Fury's Quality of Life - Crafting order. Reads the one-line order code that the Fury's Crafting
+-- Discord bot posts and puts each piece in Dolgubon's Lazy Set Crafter's queue. Paste the Discord
+-- message into the box, press Add. The code: LSC1;@name;CP160;quality;style;tip|piece|piece...
 
 local QOL = FurysQualityOfLife
 
@@ -87,9 +67,9 @@ local function MakeLink(station, pattern, isCP, level, style, trait, set, qualit
         station, set, quality, potency, essence, aspect)
 end
 
--- One piece of the code -> { link } or { problem }.
--- 2026.12.22.06 (Q220): gear is made at level 1, at every even level from 4 to 50, and at CP10
--- to CP160 in tens. Any other level in a hand-edited order gave a Lua error in the link builder.
+-- One piece of the code -> { link } or { problem }. Gear is made at level 1, at every even level from
+-- 4 to 50, and at CP10 to CP160 in tens. Any other level in a hand-edited order gave a Lua error in
+-- the link builder.
 local function LevelOK(order)
     local level = order.level
     if level ~= zo_floor(level) then return false end
@@ -157,7 +137,7 @@ end
 local function Read(text)
     pieces, who, orderName, orderLevel, orderTip = {}, "", "", "", 0
     text = string.gsub(text or "", "||", "|")   -- a game text box may double each pipe
-    -- the whole line: an @name may hold a space (2026.12.22.05, Albert's "@TESTING ONLY" test)
+    -- the whole line: an @name may hold a space
     local code = string.match(text, "LSC1;[^\r\n]+")
     if not code then return nil end
     code = zo_strtrim(code)
@@ -176,7 +156,7 @@ local function Read(text)
     orderLevel = order.isCP and ("CP" .. order.level) or tostring(order.level)
     orderTip = zo_max(0, zo_floor(tonumber(head[6]) or 0))
     who = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CRAFT_FOR), orderName, orderLevel,
-        ZO_CommaDelimitNumber(orderTip))
+        LibFury.Num(orderTip))
     if not Ready() then return true end
     for i = 2, #parts do
         if parts[i] ~= "" then pieces[#pieces + 1] = ReadPiece(parts[i], order) end
@@ -227,10 +207,8 @@ local function Refresh()
     win.add:SetEnabled(n > 0)
 end
 
-------------------------------------------------------------------------------
 -- Accepted orders: the saved list
 --   sv.craftOrders = { { name, level, tip, time, links = { ... }, sent = { [n] = true }, mails, done } }
-------------------------------------------------------------------------------
 local function Orders()
     local sv = QOL.SV()
     if not sv.craftOrders then sv.craftOrders = {} end
@@ -253,7 +231,9 @@ local function SamePiece(want, have)
     if GetItemLinkItemId(want) ~= GetItemLinkItemId(have) then return false end
     if GetItemLinkFunctionalQuality(want) ~= GetItemLinkFunctionalQuality(have) then return false end
     if GetItemLinkRequiredLevel(want) ~= GetItemLinkRequiredLevel(have) then return false end
-    if GetItemLinkRequiredChampionPoints(want) ~= GetItemLinkRequiredChampionPoints(have) then return false end
+    if GetItemLinkRequiredChampionPoints(want) ~= GetItemLinkRequiredChampionPoints(have) then
+        return false
+    end
     local style = GetItemLinkItemStyle(want)
     if style ~= 0 and style ~= GetItemLinkItemStyle(have)
         and GetItemLinkFilterTypeInfo(want) ~= ITEMFILTERTYPE_JEWELRY then return false end
@@ -348,10 +328,11 @@ local function Add()
     Accept(links)
 end
 
-------------------------------------------------------------------------------
 -- Mailing an order
-------------------------------------------------------------------------------
-local mailing   -- the mail that waits for Send: { order, items = { { piece, id } } }
+-- the mail that waits for Send: { order, items = { { piece, id } }, subject, body }
+local mailing
+-- where an attached piece can be when it was not mailed after all
+local MY_BAGS = { BAG_BACKPACK, BAG_WORN, BAG_BANK, BAG_SUBSCRIBER_BANK }
 
 local FillMail
 
@@ -367,17 +348,19 @@ local function StopWaiting()
     EVENT_MANAGER:UnregisterForEvent(NAME .. "Mail", EVENT_MAIL_SEND_SUCCESS)
 end
 
--- After a mail went out: the attached pieces that left the backpack are the ones that were mailed.
+-- After a mail went out: the attached pieces you no longer have are the ones that were mailed.
 -- (The crafter may have taken some off again, or sent another mail first.)
 local function AfterSend()
     if not mailing then return end
-    local order, inBag, gone = mailing.order, {}, 0
-    for slot in ZO_IterateBagSlots(BAG_BACKPACK) do
-        local id = GetItemUniqueId(BAG_BACKPACK, slot)
-        if id then inBag[Id64ToString(id)] = true end
+    local order, mine, gone = mailing.order, {}, 0
+    for _, bag in ipairs(MY_BAGS) do
+        for slot in ZO_IterateBagSlots(bag) do
+            local id = GetItemUniqueId(bag, slot)
+            if id then mine[Id64ToString(id)] = true end
+        end
     end
     for _, item in ipairs(mailing.items) do
-        if not inBag[item.id] then
+        if not mine[item.id] then
             order.sent[item.piece] = true
             gone = gone + 1
         end
@@ -412,11 +395,9 @@ function FillMail(order, asCOD)
     for i, link in ipairs(order.links) do
         if not order.sent[i] then
             local slot = mine[i]
-            local attached = false
-            if slot and #items < MAIL_MAX_ATTACHED_ITEMS then
-                attached = QueueItemAttachment(BAG_BACKPACK, slot, #items + 1) == MAIL_ATTACHMENT_RESULT_SUCCESS
-                if not attached then refused = refused + 1 end
-            end
+            local tried = slot and #items < MAIL_MAX_ATTACHED_ITEMS
+            local attached = tried and QueueItemAttachment(BAG_BACKPACK, slot, #items + 1) == MAIL_ATTACHMENT_RESULT_SUCCESS
+            if tried and not attached then refused = refused + 1 end
             if attached then
                 items[#items + 1] = { piece = i, id = Id64ToString(GetItemUniqueId(BAG_BACKPACK, slot)) }
                 lines[#lines + 1] = #items .. ". " .. PieceWords(link)
@@ -457,6 +438,9 @@ function FillMail(order, asCOD)
     MAIL_SEND.to:SetText(order.name)
     MAIL_SEND.subject:SetText(Subject(order))
     MAIL_SEND.body:SetText(body)
+    if mailing then
+        mailing.subject, mailing.body = MAIL_SEND.subject:GetText(), MAIL_SEND.body:GetText()
+    end
     if asCOD and #items > 0 then
         MAIL_SEND:SetCoDMode()
         QueueCOD(order.tip)
@@ -468,8 +452,10 @@ local function OpenMail(order, asCOD)
         MAIL_SEND:ComposeMailTo(order.name)
         SCENE_MANAGER:CallWhen("mailSend", SCENE_SHOWN, function() FillMail(order, asCOD) end)
     end
-    -- a mail the player was writing is only replaced when they say so
-    if not mailing and (MAIL_SEND.subject:GetText() ~= "" or MAIL_SEND.body:GetText() ~= "") then
+    -- a mail the player was writing, or one of ours they changed, is only replaced when they say so
+    local subject, body = MAIL_SEND.subject:GetText(), MAIL_SEND.body:GetText()
+    local ours = mailing and subject == mailing.subject and body == mailing.body
+    if not ours and (subject ~= "" or body ~= "") then
         QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER),
             GetString(SI_FURYSQUALITYOFLIFE_CRAFT_MAIL_REPLACE),
             GetString(SI_FURYSQUALITYOFLIFE_CRAFT_MAIL_REPLACE_YES), Go)
@@ -503,9 +489,7 @@ local function PieceList(name, page, font)
     return label
 end
 
-------------------------------------------------------------------------------
 -- The Accepted orders tab
-------------------------------------------------------------------------------
 local ROW_H = 28
 local COLUMNS = {
     { key = "name", width = 210, text = SI_FURYSQUALITYOFLIFE_CRAFT_COL_FOR },
@@ -532,7 +516,7 @@ local function RowData(order, mine)
         status, color = SI_FURYSQUALITYOFLIFE_CRAFT_MAKING, T.WARN
     end
     return { order = order, mine = mine, made = sent + inBag, color = color, cells = {
-        name = order.name, level = order.level, tip = ZO_CommaDelimitNumber(order.tip), time = T.Date(order.time),
+        name = order.name, level = order.level, tip = LibFury.Num(order.tip), time = T.Date(order.time),
         made = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CRAFT_N_OF_N), sent + inBag, total),
         status = GetString(status) } }
 end
@@ -579,8 +563,8 @@ local function Pick(order)
     ZO_Scroll_ResetToTop(win.pieces.scroll)
 end
 
--- Marks an order done. Pieces that are neither mailed nor in the backpack are named first
--- (Albert's ask), with a word when one is in the bank.
+-- Marks an order done. Pieces that are neither mailed nor in the backpack are named first,
+--  with a word when one is in the bank.
 local function MarkDone(order)
     local function Close()
         order.done = true
@@ -732,7 +716,9 @@ function ShowOrders()
     for _, order in ipairs(Orders()) do
         local row = RowData(order, shares[order])
         if order == win.picked then picked = row end
-        if sv.craftView == "all" or (sv.craftView == "done") == (order.done == true) then list[#list + 1] = row end
+        if sv.craftView == "all" or (sv.craftView == "done") == (order.done == true) then
+            list[#list + 1] = row
+        end
     end
     list = T.SearchRows(list, win.search:GetSearch(), SearchWords)
     list = T.SortRows(list, function(row) return SortValue(row, sv.craftSort) end, sv.craftDown)
@@ -746,7 +732,11 @@ end
 
 local function SortBy(key)
     local sv = QOL.SV()
-    if sv.craftSort == key then sv.craftDown = not sv.craftDown else sv.craftSort, sv.craftDown = key, false end
+    if sv.craftSort == key then
+        sv.craftDown = not sv.craftDown
+    else
+        sv.craftSort, sv.craftDown = key, false
+    end
     ShowOrders()
 end
 
@@ -761,14 +751,13 @@ local function MakeOrdersPage(page)
     local x = 6
     for _, column in ipairs(COLUMNS) do
         local key = column.key
-        local head = WINDOW_MANAGER:CreateControl(NAME .. "Head" .. key, page, CT_BUTTON)
+        local head = LibFury.Make(NAME .. "Head" .. key, page, "Button", { OnClicked = function() SortBy(key) end })
         head:SetFont(T.Font(T.FONT_SMALL))
         head:SetNormalFontColor(T.SUB:UnpackRGBA())
         head:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
         head:SetDimensions(column.width - 6, 24)
         head:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
         head:SetAnchor(TOPLEFT, page, TOPLEFT, x, 40)
-        head:SetHandler("OnClicked", function() SortBy(key) end)
         T.Tip(head, GetString(SI_FURYSQUALITYOFLIFE_CRAFT_SORT_TIP))
         win.heads[key] = head
         x = x + column.width
@@ -788,9 +777,7 @@ local function MakeOrdersPage(page)
     win.pieces.scroll:SetAnchor(BOTTOMRIGHT, page, BOTTOMRIGHT, 0, 0)
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 local function ShowTab(key)
     for name, tab in pairs(win.tabs) do
         QOL.Theme.TabActive(tab.button, name == key)
@@ -814,10 +801,13 @@ local function MakeTabs(top)
     win.tabs = {}
     local last
     for _, key in ipairs({ "new", "orders" }) do
-        local button = T.Tab(NAME .. "Tab" .. key, bar)
+        local button = T.Tab(NAME .. "Tab" .. key, bar, { OnClicked = function() ShowTab(key) end })
         button:SetHeight(32)
-        if last then button:SetAnchor(LEFT, last, RIGHT, 4, 0) else button:SetAnchor(LEFT, bar, LEFT, 0, 0) end
-        button:SetHandler("OnClicked", function() ShowTab(key) end)
+        if last then
+            button:SetAnchor(LEFT, last, RIGHT, 4, 0)
+        else
+            button:SetAnchor(LEFT, bar, LEFT, 0, 0)
+        end
         last = button
         local control = WINDOW_MANAGER:CreateControl(NAME .. "Page" .. key, top, CT_CONTROL)
         control:SetAnchor(TOPLEFT, top, TOPLEFT, 16, 98)
@@ -891,7 +881,7 @@ local function Make()
     T.CloseTip(close)
     T.Window(top)
     T.SetTitle(top, GetString(SI_FURYSQUALITYOFLIFE_CRAFT_ORDER), QOL.version)
-    if T.NotMain then T.NotMain(top) end
+    T.NotMain(top)
     T.TitleIcons(top, close)
 
     MakeTabs(top)

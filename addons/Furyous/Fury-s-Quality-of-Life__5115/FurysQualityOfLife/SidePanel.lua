@@ -1,24 +1,15 @@
--- Fury's Quality of Life - side panel (2026.12.12.01, one Assistant and one Companion button 2026.12.12.02,
--- load fix 2026.12.12.03, Tools button 2026.12.14.04, Emotes button 2026.12.14.05, buttons A to Z 2026.12.14.08)
+-- Fury's Quality of Life - side panel (one Assistant and one Companion button, load fix, Tools button, Emotes button, buttons A to Z).
 -- Idea from Bandits User Interface by secretrob and Hoft (credited on the ESOUI page and in the
 -- README). Our own code.
---
--- 2026.12.19.10: a seventh, House lights, between Emotes and Role, only in a house where you may
--- change the lights. 2026.12.22.08: an eighth, QoL Features (a menu of this addon's windows).
--- A small upright bar of six buttons on the game screen, A to Z: Assistant (a menu of the kinds
--- you own: banker, merchant, ragpicker, armorer, smuggler), Companion (a menu of the companions you
--- own), Difficulty (normal or veteran; click to switch, when you are allowed to), Emotes (your
--- favorite emotes), Role (your group finder role; click to pick another) and Tools (a menu of the
--- tools you own from Collections > Tools).
--- The buttons work with the mouse cursor out (the game's "show cursor" key, or any menu key).
--- Nothing runs while it is off.
+-- A seventh, House lights, between Emotes and Role, only in a house where you may
+-- change the lights. An eighth, QoL Features (a menu of this addon's windows).
 
 local QOL = FurysQualityOfLife
 
 local NAME = QOL.name .. "SidePanel"
 local PREFIX = "FurysQualityOfLife_SidePanel"
 
-local SIZE = 31                  -- 2026.12.12.06: 30% smaller (was 44, gap 6, pad 7)
+local SIZE = 31                  -- 30% smaller (was 44, gap 6, pad 7)
 local GAP = 4
 local PAD = 5
 local DIM = 0.35
@@ -32,14 +23,13 @@ local function Bold(text)
     return "|c" .. QOL.Theme.HEX.BLUE .. text .. "|r"
 end
 
-------------------------------------------------------------------------------
 -- Buttons
-------------------------------------------------------------------------------
-local function MakeButton(index, onClick, tip)
+-- With a parent the button belongs to a little menu: the menu places it, and it is not one of the bar's own.
+local function MakeButton(index, onClick, tip, parent)
     local T = QOL.Theme
     local name = PREFIX .. "Button" .. index
-    local button = WINDOW_MANAGER:CreateControl(name, piece.body, CT_BUTTON)
-    button:SetDimensions(SIZE, SIZE)   -- placed by Layout (2026.12.19.10: a button can be hidden)
+    local button = WINDOW_MANAGER:CreateControl(name, parent or piece.body, CT_BUTTON)
+    button:SetDimensions(SIZE, SIZE)   -- placed by Layout (a button can be hidden)
     local frame = T.Rect(name .. "Frame", button, T.EDGE, DL_BACKGROUND, 1)
     frame:SetAnchorFill(button)
     local back = T.Rect(name .. "Back", button, T.PANEL, DL_BACKGROUND, 2)
@@ -62,17 +52,15 @@ local function MakeButton(index, onClick, tip)
         if piece.Moving() then return end
         onClick(entry, self)
     end)
+    if parent then return entry end
     piece.DragFrom(button)
     buttons[#buttons + 1] = entry
     return entry
 end
 
--- Assistant and Companion buttons (2026.12.12.02): the icon of the one you have out; click for a
--- menu of every one you own (read from the game's collections, so new ones show up by
--- themselves). Pick one to summon it; picking the one that is out sends it away. The game says
--- why when one can't be summoned where you are.
--- After a pick, put the cursor away and go back to the game (as the game's own summon does).
--- Not while Move my windows is on: that keeps the cursor for dragging.
+-- Assistant and Companion buttons: the icon of the one you have out; click for a menu of every one you
+-- own (read from the game's collections, so new ones show up by themselves). Pick one to summon it;
+-- picking the one that is out sends it away.
 local function BackToGame()
     if QOL.IsMoving and QOL.IsMoving() then return end
     QOL.Theme.BackToGame()
@@ -101,7 +89,11 @@ local function Picker(categoryType, title, noneIcon, noneText)
     end
     function picker.Paint(entry)
         local out = picker.Out()
-        if out ~= 0 then entry.icon:SetTexture(GetCollectibleIcon(out)) else entry.icon:SetTexture(noneIcon) end   -- .17.07
+        if out ~= 0 then
+            entry.icon:SetTexture(GetCollectibleIcon(out))
+        else
+            entry.icon:SetTexture(noneIcon)
+        end
         entry.control:SetAlpha(#picker.Owned() > 0 and 1 or DIM)
     end
     function picker.Tip()
@@ -123,7 +115,9 @@ local function Picker(categoryType, title, noneIcon, noneText)
         ClearMenu()
         for _, item in ipairs(list) do
             local label = zo_iconTextFormat(GetCollectibleIcon(item.id), 24, 24, item.name)
-            if item.id == out then label = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NAME_SEND_AWAY), label) end
+            if item.id == out then
+                label = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NAME_SEND_AWAY), label)
+            end
             AddMenuItem(label, function() UseCollectible(item.id, PLAYER); BackToGame() end)
         end
         ShowMenu(control)
@@ -131,11 +125,10 @@ local function Picker(categoryType, title, noneIcon, noneText)
     return picker
 end
 
--- Assistant button: the menu lists the KINDS you own (banker, merchant, ...). Picking a kind
--- summons your assistant of that kind (the one picked in the settings, else the first you own);
--- picking the kind that is out sends it away. An assistant the game added after these lists
--- were made still shows, under its own name.
-QOL.ASSISTANTS = {   -- A to Z (2026.12.12.07)
+-- Assistant button: the menu lists the KINDS you own (banker, merchant, ...). Picking a kind summons
+-- your assistant of that kind (the one picked in the settings, else the first you own); picking the
+-- kind that is out sends it away.
+QOL.ASSISTANTS = {   -- A to Z
     { key = "armorer",   title = GetString(SI_FURYSQUALITYOFLIFE_ARMORER),   ids = { 9745, 10618, 11876, 13518 } },
     { key = "banker",    title = GetString(SI_FURYSQUALITYOFLIFE_BANKER),    ids = { 267, 6376, 8994, 9743, 11097, 12413 } },
     { key = "merchant",  title = GetString(SI_FURYSQUALITYOFLIFE_MERCHANT),  ids = { 301, 6378, 8995, 9744, 11059, 12414 } },
@@ -152,7 +145,8 @@ local function OwnedOfKind(kind)
     return nil
 end
 
-local ASSISTANT = Picker(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GetString(SI_FURYSQUALITYOFLIFE_ASSISTANT), "/esoui/art/icons/mapkey/mapkey_bank.dds",
+local ASSISTANT = Picker(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GetString(SI_FURYSQUALITYOFLIFE_ASSISTANT),
+    "/esoui/art/icons/mapkey/mapkey_bank.dds",
     GetString(SI_FURYSQUALITYOFLIFE_YOU_DON_T_OWN_AN_ASSISTANT))
 
 -- The menu: one line per kind you own, then any owned assistant that is in none of the kinds.
@@ -173,7 +167,9 @@ function ASSISTANT.Click(_, control)
     ClearMenu()
     for _, line in ipairs(lines) do
         local label = zo_iconTextFormat(GetCollectibleIcon(line.id), 24, 24, line.name)
-        if line.id == out then label = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NAME_SEND_AWAY), label) end
+        if line.id == out then
+            label = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NAME_SEND_AWAY), label)
+        end
         AddMenuItem(label, function() UseCollectible(line.id, PLAYER); BackToGame() end)
     end
     ShowMenu(control)
@@ -184,16 +180,15 @@ function ASSISTANT.Tip()
     return assistantTip() .. GetString(SI_FURYSQUALITYOFLIFE_WHICH_BANKER_MERCHANT_AND_SO_ON)
 end
 
--- 2026.12.14.03: the journal's companion icon (two figures) when none is out; the old one was the
--- companion window's Character tab icon, a bag.
-local COMPANION = Picker(COLLECTIBLE_CATEGORY_TYPE_COMPANION, GetString(SI_COLLECTIBLECATEGORYTYPE27), "EsoUI/Art/Journal/journal_Quest_Companion.dds",
+-- The journal's companion icon (two figures) when none is out; the old one was the companion window's
+-- Character tab icon, a bag.
+local COMPANION = Picker(COLLECTIBLE_CATEGORY_TYPE_COMPANION, GetString(SI_COLLECTIBLECATEGORYTYPE27),
+    "EsoUI/Art/Journal/journal_Quest_Companion.dds",
     GetString(SI_FURYSQUALITYOFLIFE_YOU_DON_T_HAVE_A_COMPANION))
 
--- Tools button (2026.12.14.04): the tools you own from the game's Collections > Tools page
--- (Antiquarian's Eye and the like), A to Z with their own pictures. Pick one to use it; the game
--- says why when one can't be used (cooldown, wrong place). Tools is a page of the collections
--- book, not a collectible type, so the page is found through the Antiquarian's Eye, which is
--- always on it (the page exists whether you own the Eye or not). New tools show up by themselves.
+-- Tools button: the tools you own from the game's Collections > Tools page (Antiquarian's Eye and the
+-- like), A to Z with their own pictures. Pick one to use it; the game says why when one can't be used
+-- (cooldown, wrong place).
 local TOOLS_FALLBACK_ICON = "EsoUI/Art/Inventory/inventory_tabIcon_tool_up.dds"
 
 local function ToolsPage()
@@ -222,7 +217,9 @@ end
 
 local function ToolsTip()
     local text = Bold(GetString(SI_HOTBARCATEGORY14))
-    if #OwnedTools() == 0 then return text .. GetString(SI_FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_NONE_YET) end
+    if #OwnedTools() == 0 then
+        return text .. GetString(SI_FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_NONE_YET)
+    end
     return text .. GetString(SI_FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_CLICK_TO_PICK)
 end
 
@@ -240,12 +237,11 @@ local function ClickTools(_, control)
     ShowMenu(control)
 end
 
--- QoL Features button (2026.12.22.08, Albert Q225/Q226): one menu of Quality of Life's own windows,
--- A to Z, so nobody needs to know a slash command. A window shows only while its feature is on.
--- The combat log line says whether the log is on now; picking it switches it. The tip also has
--- today's and tomorrow's Undaunted pledges.
+-- QoL Features button: one menu of Quality of Life's own windows, A to Z, so nobody needs to know a
+-- slash command. A window shows only while its feature is on. The combat log line says whether the log
+-- is on now; picking it switches it.
 local FEATURES_ICON = "FurysQualityOfLife/Art/Icon.dds"
-local EDITOR_ICON = "EsoUI/Art/Housing/Keyboard/furniture_tabIcon_place_up.dds"   -- 2026.12.22.11
+local EDITOR_ICON = "EsoUI/Art/Housing/Keyboard/furniture_tabIcon_place_up.dds"
 
 local function FeatureLines()
     local sv = QOL.SV()
@@ -292,11 +288,9 @@ local function ClickFeatures(_, control)
     ShowMenu(control)
 end
 
--- Emotes button (2026.12.14.05): there are far too many emotes for one menu, so the menu holds
--- only your favorites, A to Z, then "All emotes..." which opens the game's own Emotes window
--- (Help > Emotes, every emote by category). Right-click an emote there for "Add to side panel
--- favorites" (or "Remove ..."). Right-click a favorite in our menu to take it off.
--- Favorites are saved by emote id (sv.emoteFavs), one list for all characters.
+-- Emotes button: there are far too many emotes for one menu, so the menu holds only your favorites, A
+-- to Z, then "All emotes..." which opens the game's own Emotes window (Help > Emotes, every emote by
+-- category).
 local EMOTES_ICON = "EsoUI/Art/Help/help_tabIcon_emotes_down.dds"
 local emotesControl            -- the button, to know when the open menu is ours
 local emoteMenuLines = {}      -- menu line -> emote id, for right-click
@@ -375,7 +369,9 @@ local function HookEmotes()
     emoteHooked = true
     -- Our menu: right-click a favorite takes it off, then the menu opens again so you see it go.
     SecurePostHook(_G, "ZO_Menu_ClickItem", function(control, button)
-        if button ~= MOUSE_BUTTON_INDEX_RIGHT or not emotesControl or ZO_Menu.owner ~= emotesControl then return end
+        if button ~= MOUSE_BUTTON_INDEX_RIGHT or not emotesControl or ZO_Menu.owner ~= emotesControl then
+            return
+        end
         local emoteId = emoteMenuLines[control.menuIndex]
         if not emoteId then return end
         Favs()[emoteId] = nil
@@ -386,15 +382,112 @@ local function HookEmotes()
         if button ~= MOUSE_BUTTON_INDEX_RIGHT or not upInside or not QOL.SV().panelOn then return end
         local data = control and control.data
         if not (data and data.emoteId) then return end
-        local label = Favs()[data.emoteId] and (GetString(SI_FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES)) or GetString(SI_FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES)
+        local label = Favs()[data.emoteId] and (GetString(SI_FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES))
+            or GetString(SI_FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES)
         AddMenuItem(label, function() ToggleFav(data.emoteId) end)
         ShowMenu(control)
     end)
 end
 
--- House lights (2026.12.19.10, Albert's ask): only in a house where you may change the lights.
--- A light switch: lever up and bright when every light is on, lever down and dim when any is off.
--- Click: all on, or all off when they already are (HouseLights.lua does the work).
+-- Housefly: only in a house where you may move furnishings. The first ride's own picture,
+-- bright while you fly. Click: a little menu beside the button with start or stop, climb and sink
+-- (each a toggle: click on, click off). Fly.lua does the work.
+local FLY_COLLECTIBLE = 4664
+local FLY_UP_ICON = "EsoUI/Art/Buttons/scrollbox_upArrow_up.dds"
+local FLY_DOWN_ICON = "EsoUI/Art/Buttons/scrollbox_downArrow_up.dds"
+local FLY_MENU_BUTTONS = 3
+local FLY_MENU_FIRST = 11        -- button numbers 11 to 13
+local flyMenu
+
+local function PaintFly(entry)
+    local T = QOL.Theme
+    entry.icon:SetTexture(GetCollectibleIcon(FLY_COLLECTIBLE))
+    entry.icon:SetColor((QOL.IsFlying() and T.TEXT or T.MUTED):UnpackRGBA())
+end
+
+local function FlyTip()
+    return Bold(GetString(SI_FURYSQUALITYOFLIFE_FLY)) .. "\n" .. GetString(SI_FURYSQUALITYOFLIFE_FLY_MENU_TIP)
+end
+
+local function FlyToggleTip()
+    if QOL.IsFlying() then return GetString(SI_FURYSQUALITYOFLIFE_FLY_CLICK_STOP) end
+    return GetString(SI_FURYSQUALITYOFLIFE_FLY_CLICK_START)
+end
+
+local function ClickFlyToggle()
+    QOL.Theme.HideTip()
+    QOL.ToggleFly()
+end
+
+-- Climb and sink are toggles: a click turns one on, the next click turns it off.
+local function FlyArrowButton(index, icon, tipId, toggle)
+    local function Click()
+        toggle()
+        QOL.RefreshSidePanel()
+    end
+    local entry = MakeButton(index, Click, function() return GetString(tipId) end, flyMenu.box)
+    entry.icon:SetTexture(icon)
+    return entry
+end
+
+local function MakeFlyMenu()
+    local T = QOL.Theme
+    local box = WINDOW_MANAGER:CreateControl(PREFIX .. "FlyMenu", piece.body, CT_CONTROL)
+    box:SetDimensions(FLY_MENU_BUTTONS * SIZE + (FLY_MENU_BUTTONS - 1) * GAP + 2 * PAD, SIZE + 2 * PAD)
+    box:SetMouseEnabled(true)
+    box:SetHidden(true)
+    local back = T.Rect(PREFIX .. "FlyMenuBack", box, T.PANEL, DL_BACKGROUND, 0)
+    back:SetAnchorFill(box)
+    flyMenu = { box = box }
+    flyMenu.toggle = MakeButton(FLY_MENU_FIRST, ClickFlyToggle, FlyToggleTip, box)
+    flyMenu.up = FlyArrowButton(FLY_MENU_FIRST + 1, FLY_UP_ICON, SI_FURYSQUALITYOFLIFE_FLY_UP_TIP, QOL.FlyUpToggle)
+    flyMenu.down = FlyArrowButton(FLY_MENU_FIRST + 2, FLY_DOWN_ICON, SI_FURYSQUALITYOFLIFE_FLY_DOWN_TIP, QOL.FlyDownToggle)
+    for i, entry in ipairs({ flyMenu.toggle, flyMenu.up, flyMenu.down }) do
+        entry.control:SetAnchor(LEFT, box, LEFT, PAD + (i - 1) * (SIZE + GAP), 0)
+    end
+end
+
+-- Beside the Fly button, on the side that has room.
+local function PlaceFlyMenu()
+    local box = flyMenu.box
+    box:ClearAnchors()
+    if flyMenu.owner:GetLeft() < box:GetWidth() + PAD + GAP then
+        box:SetAnchor(LEFT, flyMenu.owner, RIGHT, PAD + GAP, 0)
+    else
+        box:SetAnchor(RIGHT, flyMenu.owner, LEFT, -(PAD + GAP), 0)
+    end
+end
+
+-- Start or stop is bright while you fly; climb and sink are dim until you do, and the one that is
+-- on is violet. The menu goes with its button (leaving the house hides both).
+local function PaintFlyMenu()
+    if not flyMenu or flyMenu.box:IsHidden() then return end
+    if flyMenu.owner:IsHidden() then
+        flyMenu.box:SetHidden(true)
+        return
+    end
+    PlaceFlyMenu()
+    PaintFly(flyMenu.toggle)
+    local alpha = QOL.IsFlying() and 1 or DIM
+    local T = QOL.Theme
+    local going = QOL.FlyGoing()
+    flyMenu.up.control:SetAlpha(alpha)
+    flyMenu.down.control:SetAlpha(alpha)
+    flyMenu.up.icon:SetColor((going == "up" and T.VIOLET or T.TEXT):UnpackRGBA())
+    flyMenu.down.icon:SetColor((going == "down" and T.VIOLET or T.TEXT):UnpackRGBA())
+end
+
+local function ClickFly(entry)
+    QOL.Theme.HideTip()
+    if not flyMenu then MakeFlyMenu() end
+    flyMenu.owner = entry.control
+    flyMenu.box:SetHidden(not flyMenu.box:IsHidden())
+    PaintFlyMenu()
+end
+
+-- House lights: only in a house where you may change the lights. A light switch: lever up and bright
+-- when every light is on, lever down and dim when any is off. Click: all on, or all off when they
+-- already are (HouseLights.lua does the work).
 local SWITCH_ON = "FurysQualityOfLife/Art/LightSwitchOn.dds"
 local SWITCH_OFF = "FurysQualityOfLife/Art/LightSwitchOff.dds"
 
@@ -416,7 +509,8 @@ end
 
 local function HouseTip()
     local all, on, total = AllOn()
-    local text = Bold(GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS)) .. "\n" .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_N_OF_N_ON), on, total)
+    local text = Bold(GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS)) .. "\n"
+        .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_N_OF_N_ON), on, total)
     if total == 0 then return text end
     if all then return text .. "\n" .. GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_OFF) end
     return text .. "\n" .. GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_CLICK_ALL_ON)
@@ -438,8 +532,11 @@ local function PaintRole(entry)
 end
 
 local function RoleTip()
-    local text = Bold(GetString(SI_FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2)) .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NOW_ROLE_CLICK_TO_PICK_ANOTHER), GetString("SI_LFGROLE", GetSelectedLFGRole()))
-    if not CanUpdateSelectedLFGRole() then text = text .. GetString(SI_FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT) end
+    local text = Bold(GetString(SI_FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2))
+        .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NOW_ROLE_CLICK_TO_PICK_ANOTHER), GetString("SI_LFGROLE", GetSelectedLFGRole()))
+    if not CanUpdateSelectedLFGRole() then
+        text = text .. GetString(SI_FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT)
+    end
     return text
 end
 
@@ -476,7 +573,8 @@ end
 local function DifficultyTip()
     local now = IsVeteran() and (GetString(SI_DUNGEONDIFFICULTY2)) or GetString(SI_DUNGEONDIFFICULTY1)
     local other = IsVeteran() and (GetString(SI_DUNGEONDIFFICULTY1)) or GetString(SI_DUNGEONDIFFICULTY2)
-    local text = Bold(GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY)) .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NOW_DIFFICULTY_CLICK_FOR_OTHER), now, other)
+    local text = Bold(GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY))
+        .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NOW_DIFFICULTY_CLICK_FOR_OTHER), now, other)
     if not CanUnitGainChampionPoints("player") then
         text = text .. GetString(SI_FURYSQUALITYOFLIFE_VETERAN_NEEDS_LEVEL_50)
     elseif not CanPlayerChangeGroupDifficulty() then
@@ -492,10 +590,8 @@ local function ClickDifficulty(entry)
     BackToGame()
 end
 
-------------------------------------------------------------------------------
 -- The panel
-------------------------------------------------------------------------------
--- 2026.12.19.10: the shown buttons stack from the top with no gaps; the bar fits them.
+-- The shown buttons stack from the top with no gaps; the bar fits them.
 local function Layout()
     local shown = 0
     for _, entry in ipairs(buttons) do
@@ -515,6 +611,7 @@ local function PaintAll()
     for _, entry in ipairs(buttons) do
         if not entry.control:IsHidden() then entry.paint(entry) end
     end
+    PaintFlyMenu()
 end
 
 -- Many lights change at once during a run: paint once they settle.
@@ -533,22 +630,26 @@ local function Make()
     assistant.paint = ASSISTANT.Paint
     local companion = MakeButton(2, COMPANION.Click, COMPANION.Tip)
     companion.paint = COMPANION.Paint
-    -- 2026.12.14.08: buttons A to Z (Assistant, Companion, Difficulty, Emotes, Role, Tools)
+    -- Buttons A to Z (Assistant, Companion, Difficulty, Emotes, Role, Tools)
     local difficulty = MakeButton(3, ClickDifficulty, DifficultyTip)
     difficulty.paint = PaintDifficulty
     local emotes = MakeButton(4, ClickEmotes, EmotesTip)
     emotes.paint = PaintEmotes
     emotesControl = emotes.control
-    -- 2026.12.22.11: House editor, only in a house you own while the feature is on (A to Z: before House lights)
-    local editor = MakeButton(9, function() if QOL.ToggleHouseEditor then QOL.ToggleHouseEditor() end end,
+    -- House editor, only in a house you own while the feature is on (A to Z: before House lights)
+    local editor = MakeButton(9, function() QOL.ToggleHouseEditor() end,
         function() return Bold(GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE)) .. GetString(SI_FURYSQUALITYOFLIFE_HE_PANEL_TIP) end)
     editor.paint = function(entry) entry.icon:SetTexture(EDITOR_ICON) end
     editor.shown = function() return QOL.HouseEditorButtonShown ~= nil and QOL.HouseEditorButtonShown() end
-    -- 2026.12.19.10: House lights, only in a house where you may change the lights
+    -- House lights, only in a house where you may change the lights
     local house = MakeButton(5, ClickHouse, HouseTip)
     house.paint = PaintHouse
     house.shown = QOL.CanChangeHouseLights
-    -- 2026.12.22.08: QoL Features, between House lights and Role (A to Z)
+    -- Housefly (A to Z: after House lights), only in a house where you may move furnishings
+    local flying = MakeButton(10, ClickFly, FlyTip)
+    flying.paint = PaintFly
+    flying.shown = QOL.HE.CanEdit
+    -- QoL Features, between House lights and Role (A to Z)
     local features = MakeButton(6, ClickFeatures, FeaturesTip)
     features.paint = PaintFeatures
     local role = MakeButton(7, ClickRole, RoleTip)
@@ -561,8 +662,8 @@ local function Make()
     back:SetAlpha(0.6)
 end
 
--- 2026.12.12.08: no event fires when you change your role outside a group, so the call that
--- changes it is watched (once, the first time this turns on; it does nothing while off).
+-- No event fires when you change your role outside a group, so the call that changes it is watched
+-- (once, the first time this turns on; it does nothing while off).
 local roleHooked = false
 
 local function Listen(on)
@@ -585,7 +686,7 @@ local function Listen(on)
         E:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, PaintAll)
         E:RegisterForEvent(NAME, EVENT_ACTIVE_COMPANION_STATE_CHANGED, PaintAll)
         ZO_ACTIVITY_FINDER_ROOT_MANAGER:RegisterCallback("OnActivityFinderStatusUpdate", PaintAll)
-        -- 2026.12.19.10: House lights
+        -- House lights
         E:RegisterForEvent(NAME, EVENT_HOUSING_FURNITURE_STATE_CHANGED, PaintSoon)
         E:RegisterForEvent(NAME, EVENT_HOUSING_FURNITURE_PLACED, PaintSoon)
         E:RegisterForEvent(NAME, EVENT_HOUSING_FURNITURE_REMOVED, PaintSoon)
@@ -621,9 +722,9 @@ function QOL.InitSidePanel()
     if QOL.SV().panelOn then QOL.RefreshSidePanel() end
 end
 
--- The settings' "which one" lists (2026.12.12.05): only the ones you own. The lists are shared
--- tables, filled again each time the settings open (the game only knows what you own after login).
--- With one or none of a kind, its list is greyed out: there is nothing to choose.
+-- The settings' "which one" lists: only the ones you own. The lists are shared tables, filled again
+-- each time the settings open (the game only knows what you own after login). With one or none of a
+-- kind, its list is greyed out: there is nothing to choose.
 QOL.assistantChoices = {}
 for _, kind in ipairs(QOL.ASSISTANTS) do
     QOL.assistantChoices[kind.key] = { names = { GetString(SI_FURYSQUALITYOFLIFE_FIRST_ONE_I_OWN) }, values = { 0 } }

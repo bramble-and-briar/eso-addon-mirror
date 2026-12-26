@@ -1,12 +1,7 @@
--- Fury's Quality of Life - stack tracker
--- Idea from the Stack Tracker of Combat Metronome by Darianopolis and barny (credited in the
--- settings, README and ESOUI page). Our own code.
---
--- One small row per class stack you turned on: a square box per stack that lights up with the
--- skill's icon, filling in from the bottom as the stack comes in, framed gold when all are full.
--- A row shows while its skill is slotted on either bar (or while you have stacks). Optional:
--- the time left as a number and as a bar, a warning (red, pulsing, a sound) when it is about to
--- run out, and a pulse or a sound when the stacks are full. Movable and sizable.
+-- Fury's Quality of Life - stack tracker. Idea from the Stack Tracker of Combat Metronome by
+-- Darianopolis and barny (credited in the settings, README and ESOUI page). Our own code. One small
+-- row per class stack you turned on: a square box per stack that lights up with the skill's icon,
+-- filling in from the bottom as the stack comes in, framed gold when all are full.
 
 local QOL = FurysQualityOfLife
 
@@ -65,9 +60,7 @@ local function Paint(control, color)
     control:SetColor(color:UnpackRGBA())
 end
 
-------------------------------------------------------------------------------
 -- Drawing
-------------------------------------------------------------------------------
 
 -- A square box: a frame, a dark inside, and the skill's icon that fills it in from the bottom
 -- when the stack is there (a faint copy shows while it is empty).
@@ -132,7 +125,7 @@ local function MakeRow(t)
     row.holder:SetDimensions(MOST * (SIZE + GAP), SIZE)
     row.holder:SetAnchor(TOPLEFT, row.control, TOPLEFT, 0, 0)
     row.boxes = {}
-    -- 2026.12.23.06: only as many boxes as this tracker can ever show (it made five for each)
+    -- Only as many boxes as this tracker can ever show (it made five for each)
     for n = 1, t.most do row.boxes[n] = MakeBox(name .. "Box" .. n, row.holder, (n - 1) * (SIZE + GAP)) end
     row.timer = WINDOW_MANAGER:CreateControl(name .. "Timer", row.control, CT_LABEL)
     row.timer:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|thick-outline"))
@@ -163,13 +156,12 @@ local function Make()
     win:SetDimensions(MOST * (SIZE + GAP) + TIMER_W, SIZE)
     win:SetClampedToScreen(true)
     win:SetHandler("OnMoveStop", OnMoveStop)
-    -- 2026.12.23.06 (full review B11): a row is made the first time it has something to show
-    -- (Layout). All six class rows were made at login, about 188 controls, though a character
-    -- shows one.
+    -- A row is made the first time it has something to show (Layout). All six class rows were made at
+    -- login, about 188 controls, though a character shows one.
     for _, t in ipairs(TRACKERS) do
         t.count, t.ending, t.shown = 0, 0, 0
     end
-    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
+    -- While it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
     local moveBox = WINDOW_MANAGER:CreateControl(PREFIX .. "MoveBox", win, CT_CONTROL)
     moveBox:SetAnchor(TOPLEFT, win, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 4, 4)
@@ -181,9 +173,7 @@ local function Make()
     HUD_UI_SCENE:AddFragment(fragment)
 end
 
-------------------------------------------------------------------------------
 -- What is slotted, and what shows
-------------------------------------------------------------------------------
 
 -- The most stacks for the slotted morph, or 0 when none of its skills is slotted.
 local function Slotted(t)
@@ -191,12 +181,11 @@ local function Slotted(t)
     for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         for index = FIRST, FIRST + 4 do
             local abilityId = QOL.SlotAbility(index, bar)
-            if t.abilities then
-                if t.abilities[abilityId] then
-                    most = t.abilities[abilityId]
-                    t.slottedIcon = GetAbilityIcon(abilityId)
-                end
-            elseif QOL.MentionsCrux(abilityId) then
+            local own = t.abilities and t.abilities[abilityId]
+            if own then
+                most = own
+                t.slottedIcon = GetAbilityIcon(abilityId)
+            elseif not t.abilities and QOL.MentionsCrux(abilityId) then
                 most = t.most
             end
         end
@@ -211,7 +200,26 @@ end
 
 local function Seconds(left)
     if left >= 10 then return string.format("%d", zo_floor(left)) end
-    return string.format("%.1f", left)
+    return QOL.Theme.Fmt("%.1f", left)
+end
+
+-- A tracker's boxes: how many show, which are full, and which start filling now.
+local function DrawBoxes(row, t, most, count, color, iconFile)
+    for n = 1, #row.boxes do
+        local d = row.boxes[n]
+        d.control:SetHidden(n > most)
+        SetIcon(d, iconFile)
+        PaintBox(d, color, n <= count)
+        if n <= count and n > t.shown then
+            row.filling[n] = GetFrameTimeMilliseconds()
+            SetLevel(d, 0)
+        elseif n > count then
+            row.filling[n] = nil
+            SetLevel(d, 0)
+        elseif not row.filling[n] then
+            SetLevel(d, 1)
+        end
+    end
 end
 
 local function Layout()
@@ -253,21 +261,7 @@ local function Layout()
             if count >= most then color = T.GOLD end
             local iconFile = t.icon
             if t.abilities and t.slottedIcon and t.key ~= "FI" then iconFile = t.slottedIcon end
-            for n = 1, #row.boxes do
-                local d = row.boxes[n]
-                d.control:SetHidden(n > most)
-                SetIcon(d, iconFile)
-                PaintBox(d, color, n <= count)
-                if n <= count and n > t.shown then
-                    row.filling[n] = GetFrameTimeMilliseconds()
-                    SetLevel(d, 0)
-                elseif n > count then
-                    row.filling[n] = nil
-                    SetLevel(d, 0)
-                elseif not row.filling[n] then
-                    SetLevel(d, 1)
-                end
-            end
+            DrawBoxes(row, t, most, count, color, iconFile)
             row.holder:SetAlpha(1)
             t.shown = count
         end
@@ -276,7 +270,7 @@ local function Layout()
     return any
 end
 
--- 1.0.10: what the pass below last sent to a row, so a row that looks the same sends nothing.
+-- What the pass below last sent to a row, so a row that looks the same sends nothing.
 local function Seen(row)
     local seen = row.seen
     if not seen then
@@ -305,72 +299,81 @@ local function AlphaOnce(seen, key, control, alpha)
 end
 
 -- Fills, timers and pulses, while anything shows.
+-- One shown tracker, 30 times a second: boxes filling, the time bar, the seconds and the pulse.
+local function TickRow(t, row, sv, nowMs, now, wave)
+    local T = QOL.Theme
+    local seen = Seen(row)
+    for n = 1, #row.boxes do
+        local start = row.filling[n]
+        if start then
+            local level = (nowMs - start) / FILL_MS
+            if level >= 1 then
+                level = 1
+                row.filling[n] = nil
+            end
+            SetLevel(row.boxes[n], level)
+        end
+    end
+    local left = t.ending - now
+    local timed = t.count > 0 and t.ending > 0 and left > 0
+    local warning = timed and sv.stackWarn and left <= sv.stackWarnSec
+    if sv.stackBar and timed and t.length and t.length > 0 then
+        local share = zo_min(1, left / t.length)
+        local barWidth = zo_max(1, zo_round(row.width * share))
+        if seen.barWidth ~= barWidth then
+            seen.barWidth = barWidth
+            row.bar:SetWidth(barWidth)
+        end
+        if warning then
+            PaintOnce(seen, "barColor", row.bar, T.BAD)
+        else
+            PaintOnce(seen, "barColor", row.bar, T[t.color])
+        end
+        HideOnce(seen, "trackHidden", row.track, false)
+        HideOnce(seen, "barHidden", row.bar, false)
+    else
+        HideOnce(seen, "trackHidden", row.track, true)
+        HideOnce(seen, "barHidden", row.bar, true)
+    end
+    if sv.stackTimer and timed then
+        -- the number is written again only when the figure on screen changes
+        local step = left >= 10 and zo_floor(left) or -zo_floor(left * 10 + 0.5) - 1
+        if seen.step ~= step then
+            seen.step = step
+            row.timer:SetText(Seconds(left))
+        end
+        if warning then
+            PaintOnce(seen, "timerColor", row.timer, T.BAD)
+            AlphaOnce(seen, "timerAlpha", row.timer, wave)
+        else
+            PaintOnce(seen, "timerColor", row.timer, T.TEXT)
+            AlphaOnce(seen, "timerAlpha", row.timer, 1)
+        end
+        HideOnce(seen, "timerHidden", row.timer, false)
+    else
+        HideOnce(seen, "timerHidden", row.timer, true)
+    end
+    if warning and not t.warned then
+        t.warned = true
+        if sv.stackWarnSound then PlayKey(sv.stackSound) end
+    end
+    -- a pulse while full, or while about to run out
+    if (sv.stackFullPulse and t.count >= (row.most or t.most)) or warning then
+        AlphaOnce(seen, "holderAlpha", row.holder, wave)
+    else
+        AlphaOnce(seen, "holderAlpha", row.holder, 1)
+    end
+end
+
 local function Tick()
     local sv = QOL.SV()
-    local T = QOL.Theme
     local nowMs = GetFrameTimeMilliseconds()
     local now = GetFrameTimeSeconds()
     local wave = 0.6 + 0.4 * math.cos(nowMs / 120)
     for _, t in ipairs(TRACKERS) do
         local row = t.row
         if row and not row.control:IsHidden() then
-            local seen = Seen(row)
-            for n = 1, #row.boxes do
-                local start = row.filling[n]
-                if start then
-                    local level = (nowMs - start) / FILL_MS
-                    if level >= 1 then
-                        level = 1
-                        row.filling[n] = nil
-                    end
-                    SetLevel(row.boxes[n], level)
-                end
-            end
-            local left = t.ending - now
-            local timed = t.count > 0 and t.ending > 0 and left > 0
-            local warning = timed and sv.stackWarn and left <= sv.stackWarnSec
-            if sv.stackBar and timed and t.length and t.length > 0 then
-                local share = zo_min(1, left / t.length)
-                local barWidth = zo_max(1, zo_round(row.width * share))
-                if seen.barWidth ~= barWidth then
-                    seen.barWidth = barWidth
-                    row.bar:SetWidth(barWidth)
-                end
-                if warning then PaintOnce(seen, "barColor", row.bar, T.BAD) else PaintOnce(seen, "barColor", row.bar, T[t.color]) end
-                HideOnce(seen, "trackHidden", row.track, false)
-                HideOnce(seen, "barHidden", row.bar, false)
-            else
-                HideOnce(seen, "trackHidden", row.track, true)
-                HideOnce(seen, "barHidden", row.bar, true)
-            end
-            if sv.stackTimer and timed then
-                -- the number is written again only when the figure on screen changes
-                local step = left >= 10 and zo_floor(left) or -zo_floor(left * 10 + 0.5) - 1
-                if seen.step ~= step then
-                    seen.step = step
-                    row.timer:SetText(Seconds(left))
-                end
-                if warning then
-                    PaintOnce(seen, "timerColor", row.timer, T.BAD)
-                    AlphaOnce(seen, "timerAlpha", row.timer, wave)
-                else
-                    PaintOnce(seen, "timerColor", row.timer, T.TEXT)
-                    AlphaOnce(seen, "timerAlpha", row.timer, 1)
-                end
-                HideOnce(seen, "timerHidden", row.timer, false)
-            else
-                HideOnce(seen, "timerHidden", row.timer, true)
-            end
-            if warning and not t.warned then
-                t.warned = true
-                if sv.stackWarnSound then PlayKey(sv.stackSound) end
-            end
-            -- a pulse while full, or while about to run out
-            if (sv.stackFullPulse and t.count >= (row.most or t.most)) or warning then
-                AlphaOnce(seen, "holderAlpha", row.holder, wave)
-            else
-                AlphaOnce(seen, "holderAlpha", row.holder, 1)
-            end
+            TickRow(t, row, sv, nowMs, now, wave)
         end
     end
 end
@@ -385,10 +388,10 @@ local function Refresh()
         if win then
             win:SetHidden(true)
             win:SetMouseEnabled(false)
-            -- the game screen shows the window again by itself: with every tracker off no row may be left on it
-            for _, t in ipairs(TRACKERS) do
-                if t.row and t.row.control then t.row.control:SetHidden(true) end
-            end
+        end
+        -- the game screen shows the window again by itself: with every tracker off no row may be left on it
+        for _, t in ipairs(win and TRACKERS or {}) do
+            if t.row and t.row.control then t.row.control:SetHidden(true) end
         end
         if running then
             EVENT_MANAGER:UnregisterForUpdate(NAME)
@@ -414,9 +417,7 @@ local function Refresh()
     end
 end
 
-------------------------------------------------------------------------------
 -- Keeping count
-------------------------------------------------------------------------------
 
 local function Count(t, buffId, stacks)
     if t.single then return 1 end
@@ -448,12 +449,10 @@ local function Scan()
             if t.buffs[abilityId] then
                 t.count = Count(t, abilityId, stacks)
                 t.buffMost = t.buffs[abilityId]
-                if ending > started then
-                    t.ending = ending
-                    t.length = ending - started
-                else
-                    t.ending = 0
-                end
+                -- an effect with no end time keeps the length it had
+                local timed = ending > started
+                t.ending = timed and ending or 0
+                t.length = timed and ending - started or t.length
             end
         end
     end

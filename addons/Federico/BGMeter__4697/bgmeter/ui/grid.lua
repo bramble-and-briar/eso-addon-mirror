@@ -80,10 +80,6 @@ function Grid:is_shown(key)
     return self.shown[key] == true
 end
 
-function Grid:first_shown()
-    return self.order[1]
-end
-
 function Grid:apply_header(headers, parent)
     for _, c in ipairs(self.columns) do
         local lbl = headers[c.key]

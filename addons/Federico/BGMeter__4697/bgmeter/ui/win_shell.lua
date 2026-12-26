@@ -5,7 +5,7 @@ local U = BGMeter.UI._win
 local W = U.W
 local SEC = U.SEC
 local TX = U.TX
-local set_text, mk_button, team_name, team_icon = U.set_text, U.mk_button, U.team_name, U.team_icon
+local set_text, team_name, team_icon = U.set_text, U.team_name, U.team_icon
 local layout_chips = U.layout_chips
 local flag_col_spec, caps_count = U.flag_col_spec, U.caps_count
 local build_header, build_battle, build_haul = U.build_header, U.build_battle, U.build_haul
@@ -54,7 +54,6 @@ local SETTINGS_SECTIONS = {
           states = HISTORY_STATES, labels = HISTORY_LABELS },
     } },
     { title = "RESULT WINDOW", rows = {
-        { kind = "toggle", key = "group_by_team",  label = "Group players by team" },
         { kind = "toggle", key = "show_taken",     label = "Damage taken column" },
         { kind = "toggle", key = "icon_headers",   label = "Icon column headers" },
         { kind = "toggle", key = "show_haul",      label = "Haul panel" },
@@ -122,10 +121,11 @@ local function build_settings()
     title:SetText(K.TITLE .. "  ·  Settings")
     title:SetAnchor(LEFT, emblem, RIGHT, 8, 0)
 
-    s.close = U.mk_plate_button(win, TX.close, 22, function() W.toggle_settings() end, "Close")
+    s.close = U.mk_plate_button(win, TX.close, 22, function() W.toggle_settings() end)
     s.close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -14, 15)
 
     s.rows = {}
+    s.switches = {}
     local y = 48
     for _, sec in ipairs(SETTINGS_SECTIONS) do
         local head = P.label(win, S.FONT.small, K.COLOR.gold)
@@ -173,32 +173,31 @@ local function build_settings()
                     show(v)
                     W._apply_visuals()
                 end)
-            else
+            elseif kind == "cycle" then
                 local btn = text_button(win, "")
                 btn:SetDimensions(84, ROW_H - 4)
                 btn:SetAnchor(TOPRIGHT, win, TOPRIGHT, -PADX, y)
-                if kind == "cycle" then
-                    local states = t.states or AUTO_OPEN_STATES
-                    local labels = t.labels or AUTO_OPEN_LABELS
-                    paint = function() btn:SetText(labels[Prefs.get(key)] or "?") end
-                    btn:SetHandler("OnClicked", function()
-                        local cur = Prefs.get(key)
-                        local idx = 1
-                        for i, v in ipairs(states) do if v == cur then idx = i break end end
-                        Prefs.set(key, states[(idx % #states) + 1])
-                        paint(); on_pref_changed(key)
-                    end)
-                else
-                    paint = function()
-                        local on = Prefs.get(key) and true or false
-                        btn:SetText(on and "ON" or "OFF")
-                        P.button_text_color(btn, on)
-                    end
-                    btn:SetHandler("OnClicked", function()
-                        Prefs.toggle(key)
-                        paint(); on_pref_changed(key)
-                    end)
-                end
+                local states = t.states or AUTO_OPEN_STATES
+                local labels = t.labels or AUTO_OPEN_LABELS
+                paint = function() btn:SetText(labels[Prefs.get(key)] or "?") end
+                btn:SetHandler("OnClicked", function()
+                    local cur = Prefs.get(key)
+                    local idx = 1
+                    for i, v in ipairs(states) do if v == cur then idx = i break end end
+                    Prefs.set(key, states[(idx % #states) + 1])
+                    paint(); on_pref_changed(key)
+                end)
+            else
+                local Switch = BGMeter.UI.switch
+                local sw
+                sw = Switch.new(win, "", "", function(on)
+                    Prefs.set(key, on)
+                    Switch.set(sw, on, true)
+                    on_pref_changed(key)
+                end)
+                sw.c:SetAnchor(TOPRIGHT, win, TOPRIGHT, -(PADX - K.SWITCH.gap), y + (ROW_H - 2 - sw.h) / 2)
+                paint = function() Switch.set(sw, Prefs.get(key) and true or false, false) end
+                s.switches[key] = sw
             end
             s.rows[key] = paint
             y = y + ROW_H
@@ -489,6 +488,11 @@ end
 function W.sort_by(key)
     if Prefs.get("sort_key") == key then Prefs.set("sort_desc", not Prefs.get("sort_desc"))
     else Prefs.set("sort_key", key); Prefs.set("sort_desc", true) end
+    Sound.play("nav"); W.render(false)
+end
+
+function W.group_by_team(on)
+    Prefs.set("group_by_team", on and true or false)
     Sound.play("nav"); W.render(false)
 end
 

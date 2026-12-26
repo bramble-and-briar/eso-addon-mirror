@@ -1,0 +1,15 @@
+## Title: Souls Dialog
+## Author: Souls Dialog
+## Description: Talk to NPCs like in Dark Souls: subtitles that follow the voice, its choice panel, merchant menu and interact prompt, and a free camera.
+## Version: 1.6.1
+## AddOnVersion: 161
+## APIVersion: 101051
+## SavedVariables: SoulsDialog_SavedVariables
+## OptionalDependsOn: LibAddonMenu-2.0
+
+Bindings.xml
+Lines.lua
+Voice.lua
+Look.lua
+SoulsDialog.lua
+Settings.lua

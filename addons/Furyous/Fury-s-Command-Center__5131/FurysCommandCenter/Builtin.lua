@@ -1,10 +1,6 @@
--- Built-in tiles (1.0.8): things worth knowing that need no other addon. They sit on the
--- Command Center's own card and all start turned off: pick the ones you want in Settings >
--- Addons > Fury's Command Center. Each reads the game directly, for the character you are on, and is cheap to count.
---
--- A built-in tile that another Fury addon already covers is left out while that addon is
--- installed (bag space: Inventory Toolset; riding and skill points: Character Toolset), so the
--- same thing never shows twice.
+-- Built-in tiles: things worth knowing that need no other addon. They sit on the Command Center's own
+-- card and all start turned off: pick the ones you want in Settings > Addons > Fury's Command Center.
+-- Each reads the game directly, for the character you are on, and is cheap to count.
 
 local CC = FurysCommandCenter
 local NAME = CC.title
@@ -23,9 +19,7 @@ local function OpenScene(name)
     return function() MAIN_MENU_KEYBOARD:ShowScene(name) end
 end
 
-------------------------------------------------------------------------------
 -- What each tile reads
-------------------------------------------------------------------------------
 local function BagFree()
     return GetNumBagFreeSlots(BAG_BACKPACK), GetBagSize(BAG_BACKPACK)
 end
@@ -45,19 +39,17 @@ local function NeedRepair()
     return list
 end
 
--- 1.0.11: the same two answers as plain numbers, for the tile's count and line (asked every few
--- seconds). The lists with names above and below are only built for the hover text.
--- How many worn pieces need repair, and the lowest condition among them.
+-- The same two answers as plain numbers, for the tile's count and line (asked every few seconds). The
+-- lists with names above and below are only built for the hover text. How many worn pieces need
+-- repair, and the lowest condition among them.
 local function RepairCount()
     local n, lowest = 0, 100
     for i = 1, #WORN_ARMOR do
         local slot = WORN_ARMOR[i]
-        if DoesItemHaveDurability(BAG_WORN, slot) then
-            local condition = GetItemCondition(BAG_WORN, slot)
-            if condition <= LOW_REPAIR then
-                n = n + 1
-                if condition < lowest then lowest = condition end
-            end
+        local condition = DoesItemHaveDurability(BAG_WORN, slot) and GetItemCondition(BAG_WORN, slot)
+        if condition and condition <= LOW_REPAIR then
+            n = n + 1
+            if condition < lowest then lowest = condition end
         end
     end
     return n, lowest
@@ -89,11 +81,9 @@ local function LowCharge()
     for _, slot in ipairs(WEAPONS) do
         if IsItemChargeable(BAG_WORN, slot) then
             local charges, most = GetChargeInfoForItem(BAG_WORN, slot)
-            if most and most > 0 then
-                local percent = math.floor(charges * 100 / most)
-                if percent <= LOW_CHARGE then
-                    list[#list + 1] = { name = zo_strformat("<<1>>", GetItemName(BAG_WORN, slot)), percent = percent }
-                end
+            local percent = most and most > 0 and math.floor(charges * 100 / most)
+            if percent and percent <= LOW_CHARGE then
+                list[#list + 1] = { name = zo_strformat("<<1>>", GetItemName(BAG_WORN, slot)), percent = percent }
             end
         end
     end
@@ -107,8 +97,8 @@ local function RidingReady()
     return GetTimeUntilCanBeTrained() == 0
 end
 
--- 2026.12.21.02 (Albert, B2): currencies with a cap. Past the cap new ones are lost, so the tile
--- lights at NEAR_CAP of what you can hold (red at the cap). Event tickets became trade bars.
+-- Currencies with a cap. Past the cap new ones are lost, so the tile lights at NEAR_CAP of what you
+-- can hold (red at the cap). Event tickets became trade bars.
 local CAPPED = { CURT_TRANSMUTE_CRYSTALS, CURT_TRADE_BARS }
 local NEAR_CAP = 0.9
 
@@ -120,7 +110,8 @@ local function NearCap()
         local most = GetMaxPossibleCurrency(currency, where)
         local have = GetCurrencyAmount(currency, where)
         if most > 0 and have >= most * NEAR_CAP then
-            list[#list + 1] = { name = zo_strformat("<<C:1>>", GetCurrencyName(currency, false, false)), have = have, most = most, full = have >= most }
+            list[#list + 1] = { name = zo_strformat("<<C:1>>", GetCurrencyName(currency, false, false)), have = have, most = most,
+                full = have >= most }
         end
     end
     return list
@@ -130,9 +121,7 @@ local function CapLine(item)
     return zo_strformat(GetString(SI_FURYSCOMMANDCENTER_CAP_LINE), item.name, LibFury.Num(item.have), LibFury.Num(item.most))
 end
 
-------------------------------------------------------------------------------
 -- The tiles
-------------------------------------------------------------------------------
 local function Tiles()
     local list = {}
 
@@ -168,11 +157,15 @@ local function Tiles()
         line = function()
             local n = RepairCount()
             if n == 0 then return GetString(SI_FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR) end
-            return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS), GetString(SI_FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS)), n, LOW_REPAIR)
+            return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS),
+                    GetString(SI_FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS)),
+                n, LOW_REPAIR)
         end,
         tip = function()
             local worn = NeedRepair()
-            if #worn == 0 then return string.format(GetString(SI_FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS), LOW_REPAIR) end
+            if #worn == 0 then
+                return string.format(GetString(SI_FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS), LOW_REPAIR)
+            end
             local lines = { GetString(SI_FURYSCOMMANDCENTER_NEEDS_REPAIR) }
             for _, item in ipairs(worn) do lines[#lines + 1] = string.format("%s: %d%%", item.name, item.condition) end
             return table.concat(lines, "\n")
@@ -191,11 +184,15 @@ local function Tiles()
         line = function()
             local n = ChargeCount()
             if n == 0 then return GetString(SI_FURYSCOMMANDCENTER_WEAPONS_CHARGED) end
-            return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS), GetString(SI_FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS)), n, LOW_CHARGE)
+            return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS),
+                    GetString(SI_FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS)),
+                n, LOW_CHARGE)
         end,
         tip = function()
             local low = LowCharge()
-            if #low == 0 then return string.format(GetString(SI_FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS), LOW_CHARGE) end
+            if #low == 0 then
+                return string.format(GetString(SI_FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS), LOW_CHARGE)
+            end
             local lines = { GetString(SI_FURYSCOMMANDCENTER_CHARGE_LOW) }
             for _, item in ipairs(low) do lines[#lines + 1] = string.format("%s: %d%%", item.name, item.percent) end
             lines[#lines + 1] = GetString(SI_FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM)
@@ -211,7 +208,8 @@ local function Tiles()
         line = function()
             local n = GetNumUnreadMail()
             if n == 0 then return GetString(SI_FURYSCOMMANDCENTER_NO_UNREAD_MAIL) end
-            return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MAIL), GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MAILS)), n)
+            return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MAIL), GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MAILS)),
+                n)
         end,
         tip = GetString(SI_FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET),
         open = OpenScene("mailInbox"),
@@ -235,7 +233,8 @@ local function Tiles()
             return table.concat(parts, "; ")
         end,
         tip = function()
-            return zo_strformat(GetString(SI_FURYSCOMMANDCENTER_CAP_TIP), GetCurrencyName(CAPPED[1], false, true), GetCurrencyName(CAPPED[2], false, true))
+            return zo_strformat(GetString(SI_FURYSCOMMANDCENTER_CAP_TIP), GetCurrencyName(CAPPED[1], false, true),
+                GetCurrencyName(CAPPED[2], false, true))
         end,
         open = OpenScene("inventory"),
     }
@@ -245,7 +244,8 @@ local function Tiles()
             id = "FurysCommandCenter.riding", name = GetString(SI_FURYSCOMMANDCENTER_RIDING_LESSON_READY), order = 60,
             glyph = "EsoUI/Art/Collections/Random_AnyMount.dds",
             count = function() return RidingReady() and 1 or 0, "warn" end,
-            line = function() return RidingReady() and (GetString(SI_FURYSCOMMANDCENTER_RIDING_LESSON_READY)) or GetString(SI_FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET) end,
+            line = function() return RidingReady() and (GetString(SI_FURYSCOMMANDCENTER_RIDING_LESSON_READY))
+                or GetString(SI_FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET) end,
             tip = GetString(SI_FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT),
         }
         list[#list + 1] = {
@@ -255,7 +255,9 @@ local function Tiles()
             line = function()
                 local n = GetAvailableSkillPoints()
                 if n == 0 then return GetString(SI_FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT) end
-                return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND), GetString(SI_FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND)), n)
+                return string.format(Plural(n, GetString(SI_FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND),
+                        GetString(SI_FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND)),
+                    n)
             end,
             tip = GetString(SI_FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T),
             open = OpenScene("skills"),
@@ -271,8 +273,8 @@ function CC.RegisterBuiltin()
     CC:RegisterAddon({
         name = NAME, glyph = CC.Theme.GLYPH, builtin = true,
         about = GetString(SI_FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO),
-        -- 1.0.27: "open" is the Command Center window (the Bridge), as every other addon's open is
-        -- its window; the settings stay behind the gear and right-click
+        -- "open" is the Command Center window (the Bridge), as every other addon's open is its window;
+        -- the settings stay behind the gear and right-click
         open = function() CC.OpenView("bridge") end,
         settings = function() CC.OpenSettings() end,
     })

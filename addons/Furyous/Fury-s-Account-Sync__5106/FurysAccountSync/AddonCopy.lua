@@ -1,4 +1,4 @@
--- Fury's Account Sync - addon settings and the base game's window layout
+-- Fury's Account Sync - addon settings and the base game's window layout.
 -- An addon's saved data is one file per PC with a section for every account, and the game loads the
 -- whole file. So while you're logged in on one account, the main account's settings for every
 -- running addon are already in memory. Copying them is a table copy. A UI reload afterwards makes
@@ -7,7 +7,7 @@
 local AS = FurysAccountSync
 
 local WIDE = "$AccountWide"
-local UNDO_DAYS = 7    -- 2026.12.22.03 (Albert): a week, was a month; undo copies were 3.8 MB of his saved file
+local UNDO_DAYS = 7    -- a week, was a month; undo copies were 3.8 MB of his saved file
 
 -- The parts of the base game's per-character saved data that hold where its windows sit.
 local LAYOUT_PARTS = {
@@ -19,12 +19,13 @@ local LAYOUT_PARTS = {
     { key = "ZO_HUDManager",         name = GetString(SI_FURYSACCOUNTSYNC_HUD_POSITIONS), wide = true },
 }
 
-local function Copy(value, depth)
+-- A deep copy that stops 60 tables down (the game's copy has no such stop).
+local function CopyCapped(value, depth)
     if type(value) ~= "table" then return value end
     depth = depth or 0
     local out = {}
     if depth > 60 then return out end
-    for k, v in pairs(value) do out[k] = Copy(v, depth + 1) end
+    for k, v in pairs(value) do out[k] = CopyCapped(v, depth + 1) end
     return out
 end
 
@@ -42,12 +43,8 @@ local function Same(a, b, depth)
     return true
 end
 
-------------------------------------------------------------------------------
--- Kept parts as a tree (2026.12.19.04)
-------------------------------------------------------------------------------
--- keep is nil (nothing kept), or a table where keep[k] == true keeps part k as each account has it
--- and keep[k] == { ... } keeps some of the parts inside k. keep["*"] stands for every key at that
--- step. The flat lists of earlier versions ({ log = true }) are trees one step deep.
+-- Kept parts as a tree keep is nil (nothing kept), or a table where keep[k] == true keeps part k as
+-- each account has it and keep[k] == { ... } keeps some of the parts inside k.
 local function SubKeep(keep, k)
     if type(keep) ~= "table" then return nil end
     local own, any = keep[k], keep["*"]
@@ -89,19 +86,16 @@ local function Merge(main, mine, keep, depth)
     depth = depth or 0
     if keep == nil then
         if main == nil then return nil end
-        return Copy(main, depth)
+        return CopyCapped(main, depth)
     end
     local out = {}
-    if type(main) == "table" then
-        for k, v in pairs(main) do
-            local sub = SubKeep(keep, k)
-            if sub ~= true then
-                if type(sub) == "table" and type(v) == "table" and depth < 60 then
-                    out[k] = Merge(v, type(mine) == "table" and mine[k] or nil, sub, depth + 1) or {}
-                else
-                    out[k] = Copy(v, depth + 1)
-                end
-            end
+    for k, v in pairs(type(main) == "table" and main or {}) do
+        local sub = SubKeep(keep, k)
+        local deeper = type(sub) == "table" and type(v) == "table" and depth < 60
+        if sub ~= true and deeper then
+            out[k] = Merge(v, type(mine) == "table" and mine[k] or nil, sub, depth + 1) or {}
+        elseif sub ~= true then
+            out[k] = CopyCapped(v, depth + 1)
         end
     end
     if type(mine) == "table" then
@@ -118,15 +112,9 @@ local function Merge(main, mine, keep, depth)
     return out
 end
 
-------------------------------------------------------------------------------
--- What was copied already (1.0.1)
-------------------------------------------------------------------------------
--- Some addons change their own settings a little every time they load: HarvestMap turns its pin
--- colors into color objects and works out pin sizes, and the game moves the chat window to fit
--- the screen. Right after a copy those parts no longer match the main's, although nothing on the
--- main changed. Before 1.0.1 that showed as "1 part differs" again and again, and every Apply
--- copied the same thing and asked for another UI reload. Now a fingerprint of what was copied is
--- kept per account: a part is listed again only when the main's own settings changed since.
+-- What was copied already: some addons change their own settings each time they load, so right after a
+-- copy they no longer match the main's. A fingerprint of what was copied is kept per account, and a
+-- part is listed again only when the main's own settings changed since.
 local function Fingerprint(value, keep)
     local parts = {}
     local function walk(v, depth, kept)
@@ -224,12 +212,8 @@ local function WideOf(profile, account)
     return wide
 end
 
-------------------------------------------------------------------------------
 -- HarvestMap
-------------------------------------------------------------------------------
--- HarvestMap doesn't use the usual layout. Its settings sit in Harvest_SavedVars.account under the
--- account name without the "@", and it only uses them when its own "account-wide settings" option
--- is on. Otherwise every character has its own, and there is nothing to copy for the account.
+-- HarvestMap doesn't use the usual layout.
 local function IsHarvest(name)
     local rule = AS.Rule(name)
     return type(rule) == "table" and rule.layout == "harvest"
@@ -253,11 +237,28 @@ local function HarvestNodes(name, main, me)
     return accounts, mainNode, myNode
 end
 
-------------------------------------------------------------------------------
 -- Addon settings
-------------------------------------------------------------------------------
 -- Every listed addon that is running here and whose settings differ from the main's:
 -- { name = saved variable, profile = profile key, parts = how many parts differ, added = no settings here yet }
+local function HarvestPlan(list, name, keep, main, me)
+    local _, mainNode, myNode = HarvestNodes(name, main, me)
+    if not mainNode then return end
+    local parts = DiffParts(mainNode, myNode, keep)
+    if parts > 0 and not AlreadyCopied(AddonKey(name, "account"), mainNode, keep) then
+        list[#list + 1] = { name = name, profile = "account", parts = parts, added = (myNode == nil) }
+    end
+end
+
+local function ProfilePlan(list, name, profileKey, profile, keep, main, me)
+    local mainWide = type(profile) == "table" and WideOf(profile, main)
+    if not mainWide then return end
+    local myWide = WideOf(profile, me)
+    local parts = DiffParts(mainWide, myWide, keep)
+    if parts > 0 and not AlreadyCopied(AddonKey(name, profileKey), mainWide, keep) then
+        list[#list + 1] = { name = name, profile = profileKey, parts = parts, added = (myWide == nil) }
+    end
+end
+
 function AS.AddonPlan()
     local list = {}
     local main, me = AS.SV().main, GetDisplayName()
@@ -267,25 +268,10 @@ function AS.AddonPlan()
         copied = copied and AS.IsPicked(name)
         local root = copied and _G[name]
         if copied and IsHarvest(name) then
-            local _, mainNode, myNode = HarvestNodes(name, main, me)
-            if mainNode then
-                local parts = DiffParts(mainNode, myNode, keep)
-                if parts > 0 and not AlreadyCopied(AddonKey(name, "account"), mainNode, keep) then
-                    list[#list + 1] = { name = name, profile = "account", parts = parts, added = (myNode == nil) }
-                end
-            end
+            HarvestPlan(list, name, keep, main, me)
         elseif type(root) == "table" then
             for profileKey, profile in pairs(root) do
-                if type(profile) == "table" then
-                    local mainWide = WideOf(profile, main)
-                    if mainWide then
-                        local myWide = WideOf(profile, me)
-                        local parts = DiffParts(mainWide, myWide, keep)
-                        if parts > 0 and not AlreadyCopied(AddonKey(name, profileKey), mainWide, keep) then
-                            list[#list + 1] = { name = name, profile = profileKey, parts = parts, added = (myWide == nil) }
-                        end
-                    end
-                end
+                ProfilePlan(list, name, profileKey, profile, keep, main, me)
             end
         end
     end
@@ -296,10 +282,9 @@ function AS.AddonPlan()
     return list
 end
 
--- The record of what copying replaced on this account: for each addon, the settings the account
--- had before the FIRST copy. Later copies don't overwrite that, so undo goes back to the account's
--- own settings and not just to the previous copy. Filled by the two copy functions below and stored
--- with AS.KeepUndo.
+-- The record of what copying replaced on this account: for each addon, the settings the account had
+-- before the FIRST copy. Later copies don't overwrite that, so undo goes back to the account's own
+-- settings and not just to the previous copy.
 function AS.UndoRecord()
     local undo = AS.SV().undo[GetDisplayName()]
     if type(undo) ~= "table" then
@@ -316,6 +301,19 @@ end
 
 -- Copies the main's settings for everything in the list. What this account had goes into the undo
 -- record. Returns how many were copied.
+-- Returns 1 when the main's HarvestMap data was copied to this account, else 0.
+local function CopyHarvest(e, undo, known, main, me)
+    local accounts, mainNode, myNode = HarvestNodes(e.name, main, me)
+    if not mainNode then return 0 end
+    -- a new table: the running addon keeps writing to the old one until the reload
+    accounts[BareName(me)] = CopyCapped(mainNode)
+    RememberCopy(AddonKey(e.name, e.profile), mainNode, {})
+    if not known then
+        undo.items[#undo.items + 1] = { name = e.name, profile = e.profile, old = myNode or false, harvest = true }
+    end
+    return 1
+end
+
 function AS.CopyAddons(list, undo)
     local sv = AS.SV()
     local main, me = sv.main, GetDisplayName()
@@ -327,16 +325,7 @@ function AS.CopyAddons(list, undo)
         local profile = type(root) == "table" and root[e.profile]
         local mainWide = not IsHarvest(e.name) and type(profile) == "table" and WideOf(profile, main)
         if IsHarvest(e.name) then
-            local accounts, mainNode, myNode = HarvestNodes(e.name, main, me)
-            if mainNode then
-                -- a new table, for the same reason as below
-                accounts[BareName(me)] = Copy(mainNode)
-                RememberCopy(AddonKey(e.name, e.profile), mainNode, {})
-                if not have[e.name .. "/" .. tostring(e.profile)] then
-                    undo.items[#undo.items + 1] = { name = e.name, profile = e.profile, old = myNode or false, harvest = true }
-                end
-                copied = copied + 1
-            end
+            copied = copied + CopyHarvest(e, undo, have[e.name .. "/" .. tostring(e.profile)], main, me)
         elseif mainWide then
             local _, keep = AS.CopyRule(e.name)
             local mine = profile[me]
@@ -367,9 +356,7 @@ function AS.CopyAddons(list, undo)
     return copied
 end
 
-------------------------------------------------------------------------------
 -- Base game window layout (kept per character in the game's own saved data)
-------------------------------------------------------------------------------
 local function CharacterNode(account, character)
     local root = ZO_Ingame_SavedVariables
     if type(root) ~= "table" then return nil end
@@ -420,7 +407,7 @@ function AS.CopyLayout(list, undo)
                 undo.layouts[undoKey] = old
             end
             if old[part.key] == nil then old[part.key] = to[part.key] or false end
-            to[part.key] = Copy(from[part.key])
+            to[part.key] = CopyCapped(from[part.key])
             RememberCopy(LayoutKey(part), from[part.key])
             n = n + 1
         end
@@ -428,12 +415,9 @@ function AS.CopyLayout(list, undo)
     return n
 end
 
-------------------------------------------------------------------------------
--- The main account's other characters (2026.12.12.01): they take the main character's chat window,
--- frame rate and ping meter and quest tracker. HUD positions are kept once per account, so they are
--- the same on every character here already.
-------------------------------------------------------------------------------
--- The main character's layout parts that differ on the character you're on: { key, name }.
+-- The main account's other characters: they take the main character's chat window, frame rate and ping
+-- meter and quest tracker. HUD positions are kept once per account, so they are the same on every
+-- character here already.
 function AS.MainLayoutPlan()
     local list = {}
     local mainName = AS.MainCharName()
@@ -459,7 +443,7 @@ function AS.CopyMainLayout(list)
     local n = 0
     for _, part in ipairs(list) do
         if type(from[part.key]) == "table" then
-            to[part.key] = Copy(from[part.key])
+            to[part.key] = CopyCapped(from[part.key])
             RememberCopy(LayoutKey(part), from[part.key])
             n = n + 1
         end
@@ -484,29 +468,27 @@ function AS.SeedCopies()
     local main = sv.main
     for _, e in ipairs(AS.AddonPlan()) do
         local key = AddonKey(e.name, e.profile)
-        if had[key] then
+        if had[key] and IsHarvest(e.name) then
+            local _, mainNode = HarvestNodes(e.name, main, GetDisplayName())
+            if mainNode then RememberCopy(key, mainNode, {}) end
+        elseif had[key] then
             local _, keep = AS.CopyRule(e.name)
-            if IsHarvest(e.name) then
-                local _, mainNode = HarvestNodes(e.name, main, GetDisplayName())
-                if mainNode then RememberCopy(key, mainNode, {}) end
-            else
-                local root = _G[e.name]
-                local profile = type(root) == "table" and root[e.profile]
-                local mainWide = type(profile) == "table" and WideOf(profile, main)
-                if mainWide then RememberCopy(key, mainWide, keep) end
-            end
+            local root = _G[e.name]
+            local profile = type(root) == "table" and root[e.profile]
+            local mainWide = type(profile) == "table" and WideOf(profile, main)
+            if mainWide then RememberCopy(key, mainWide, keep) end
         end
     end
     for _, part in ipairs(AS.LayoutPlan()) do
         local from, _, undoKey = LayoutNodes(part)
         local old = undo.layouts and undo.layouts[undoKey]
-        if from and type(old) == "table" and old[part.key] ~= nil then RememberCopy(LayoutKey(part), from[part.key]) end
+        if from and type(old) == "table" and old[part.key] ~= nil then
+            RememberCopy(LayoutKey(part), from[part.key])
+        end
     end
 end
 
-------------------------------------------------------------------------------
 -- Undo
-------------------------------------------------------------------------------
 function AS.UndoInfo()
     return AS.SV().undo[GetDisplayName()]
 end
@@ -517,7 +499,11 @@ local function RestoreItem(item, me)
     if item.harvest then
         local accounts = type(root) == "table" and root.account
         if type(accounts) ~= "table" then return false end
-        if type(item.old) == "table" then accounts[BareName(me)] = item.old else accounts[BareName(me)] = nil end
+        if type(item.old) == "table" then
+            accounts[BareName(me)] = item.old
+        else
+            accounts[BareName(me)] = nil
+        end
         return true
     end
     local profile = type(root) == "table" and root[item.profile]
@@ -598,7 +584,7 @@ function AS.UndoAddons()
         local to = CharacterNode(me, character)
         if to then
             for key, old in pairs(parts) do
-                if old == false then to[key] = nil else to[key] = old end
+                to[key] = old ~= false and old or nil
                 n = n + 1
             end
         end
@@ -612,13 +598,8 @@ function AS.UndoAddons()
     return n
 end
 
--- 2026.12.22.03 (Albert): pChat keeps each character's chat window in chatConfSync, by character
--- id. Copies before this version took the main's list to every account (it is kept per account
--- now, Rules.lua), so every account held every character's chat window: about 6 MB of his saved
--- file, loaded at each login. At each login this drops the characters that aren't on this
--- account. pChat never reads them here. "lastChar" (what pChat gives a new character) stays.
--- Only when pChat's settings are ticked for copying, and only once the game lists this account's
--- characters, the one you are on included.
+-- pChat keeps each character's chat window by character id. At each login this drops the characters
+-- that aren't on this account (pChat never reads them here), which keeps the saved file small.
 function AS.TrimPChatLayouts()
     if not (AS.SV().pick or {}).PCHAT_OPTS then return end
     local root = rawget(_G, "PCHAT_OPTS")

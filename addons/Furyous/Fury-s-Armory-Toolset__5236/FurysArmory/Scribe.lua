@@ -1,11 +1,4 @@
--- Fury's Armory Toolset: scribing at an altar (2026.12.19.14).
---   Albert: "if the build calls for a different scribe skill than you have, give them the option
---   ... ensure a warning pop-up gets their click to confirm before making the new scribed skill".
---   Modeled on Caro's Skill Point Saver (Irniben): the game only scribes while you stand at a
---   scribing altar, so when you open one, the variation you loaded last is checked. Its scribed
---   skills on the bars whose scripts differ from yours are offered in one confirm pop-up with
---   the ink cost; nothing is scribed without that click. They are scribed one at a time, each
---   after the game says the last one is done; the first failure stops it with the game's reason.
+-- Fury's Armory Toolset: scribing at an altar.
 local A = FurysArmory
 
 local function T() return A.Theme end
@@ -18,6 +11,27 @@ local function InkName() return Clean(GetItemLinkName(InkLink())) end
 
 -- The scribed skills on snapshot s's bars whose saved scripts differ from yours:
 -- { { craftedId, a, b, c, name, scripts, cost, why } } (why = nil when it can be scribed).
+-- What one scribed skill needs to carry the wanted scripts: its cost, or why it can't be scribed.
+local function NeedFor(skill, want)
+    local craftedId = skill:GetCraftedAbilityId()
+    local a, b, c = want:match("(%d+):(%d+):(%d+)")
+    a, b, c = tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0
+    local e = { craftedId = craftedId, a = a, b = b, c = c, scripts = want,
+                name = Clean(GetCraftedAbilityDisplayName(craftedId)), cost = 0 }
+    local locked = not IsCraftedAbilityUnlocked(craftedId)
+    for _, id in ipairs({ a, b, c }) do
+        if id ~= 0 and not IsCraftedAbilityScriptUnlocked(id) then locked = true end
+    end
+    if locked then
+        e.why = GetString(SI_FURYSARMORY_SCRIBE_WHY_LOCKED)
+    elseif not IsScribableScriptCombinationForCraftedAbility(craftedId, a, b, c) then
+        e.why = GetString(SI_FURYSARMORY_SCRIBE_WHY_COMBO)
+    else
+        e.cost = GetCostToScribeScripts(craftedId, a, b, c)
+    end
+    return e
+end
+
 function A.ScribeNeeds(s)
     local out = {}
     if not s or not s.scripts then return out end
@@ -26,25 +40,7 @@ function A.ScribeNeeds(s)
         if slotted[key] and live[key] ~= want then
             local l, i = key:match("(%d+):(%d+)")
             local skill = A.SkillData(tonumber(l), tonumber(i))
-            if skill and skill:IsCraftedAbility() then
-                local craftedId = skill:GetCraftedAbilityId()
-                local a, b, c = want:match("(%d+):(%d+):(%d+)")
-                a, b, c = tonumber(a) or 0, tonumber(b) or 0, tonumber(c) or 0
-                local e = { craftedId = craftedId, a = a, b = b, c = c, scripts = want,
-                            name = Clean(GetCraftedAbilityDisplayName(craftedId)), cost = 0 }
-                local locked = not IsCraftedAbilityUnlocked(craftedId)
-                for _, id in ipairs({ a, b, c }) do
-                    if id ~= 0 and not IsCraftedAbilityScriptUnlocked(id) then locked = true end
-                end
-                if locked then
-                    e.why = GetString(SI_FURYSARMORY_SCRIBE_WHY_LOCKED)
-                elseif not IsScribableScriptCombinationForCraftedAbility(craftedId, a, b, c) then
-                    e.why = GetString(SI_FURYSARMORY_SCRIBE_WHY_COMBO)
-                else
-                    e.cost = GetCostToScribeScripts(craftedId, a, b, c)
-                end
-                out[#out + 1] = e
-            end
+            if skill and skill:IsCraftedAbility() then out[#out + 1] = NeedFor(skill, want) end
         end
     end
     table.sort(out, function(x, y) return x.name < y.name end)
@@ -74,7 +70,7 @@ local function Next()
         Stop()
         A.Msg(GetString(SI_FURYSARMORY_SCRIBE_ALL_DONE))
         A.RefreshPicked()
-        A.RefreshChecklist(true)   -- 2026.12.19.26: the Scribing step ticks
+        A.RefreshChecklist(true)   -- the Scribing step ticks
         return
     end
     A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_GO), e.name, A.ScriptText(e.scripts)))
@@ -94,8 +90,8 @@ local function Start(list)
     Next()
 end
 
--- At a scribing altar: offer to scribe what the variation you loaded last needs.
--- (2026.12.19.26: also called by the load checklist when you are at the altar already.)
+-- At a scribing altar: offer to scribe what the variation you loaded last needs. (also called by the
+-- load checklist when you are at the altar already.)
 function A.ScribeOffer()
     if queue or not IsScribingEnabled() then return end
     local var = A.Var(A.Char().current)
@@ -116,11 +112,14 @@ function A.ScribeOffer()
     for _, line in ipairs(cant) do lines[#lines + 1] = line end
     local have = InkHave()
     if #can == 0 then
-        T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_NONE), var.name) .. "\n\n" .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
+        T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_NONE), var.name) .. "\n\n"
+            .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
         return
     end
     if cost > have then
-        T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE), zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_NO_INK), var.name, cost, InkName(), have) .. "\n\n" .. table.concat(lines, "\n"), GetString(SI_OK), function() end)
+        T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE),
+            zo_strformat(GetString(SI_FURYSARMORY_SCRIBE_NO_INK), var.name, cost, InkName(), have) .. "\n\n" .. table.concat(lines, "\n"),
+            GetString(SI_OK), function() end)
         return
     end
     T().Confirm(GetString(SI_FURYSARMORY_SCRIBE_TITLE),

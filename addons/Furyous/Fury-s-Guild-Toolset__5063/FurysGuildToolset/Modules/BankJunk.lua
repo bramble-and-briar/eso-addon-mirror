@@ -1,20 +1,5 @@
--- Guild bank junk (2026.12.18.03, Albert): right-click an item in a guild bank and mark it as
--- guild bank junk. A button on the key strip at the guild bank then takes every marked stack out
--- and gets rid of it:
---   1. it can be deconstructed: it waits in your bag, and a "Deconstruct guild bank junk" button
---      shows at the next crafting station (or deconstruction assistant) that can take it,
---   2. else it can be sold to a merchant: it is marked as junk in your bag, so it sells with your
---      other junk,
---   3. else it is destroyed.
---
--- A mark is for the item, not one stack: every stack just like it is junk, now and when someone
--- puts more of it in later. Right-click it again to unmark it.
---
--- Items you carry are never touched: only what came out of the bank is split off, marked or
--- destroyed. Each stack taken out shows in guild history as a withdrawal by you.
---
--- Off means off: while the feature is off nothing is registered (the right-click line stays
--- hidden: LibCustomMenu can't take a menu back once it is added).
+-- Guild bank junk: mark an item in a guild bank as junk, and one button takes every marked stack out
+-- and deconstructs, sells or destroys it. Items you carry are never touched.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -31,7 +16,7 @@ local MAX_TRIES = 5
 local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
 local FREE_SLOTS = 2
 
--- What a mark is kept under (2026.12.19.06): the item's name, so every item called the same is junk.
+-- What a mark is kept under: the item's name, so every item called the same is junk.
 function Junk.Key(link)
     return zo_strformat("<<1>>", GetItemLinkName(link))
 end
@@ -43,16 +28,16 @@ end
 
 
 Junk.defaults = {
-    enabled = false,   -- every feature starts turned off on a new install (Albert's rule)
-    marks = {},        -- [item name] = true: items marked as guild bank junk (2026.12.19.06: by name)
+    enabled = false,   -- every feature starts turned off on a new install
+    marks = {},        -- [item name] = true: items marked as guild bank junk (by name)
     decon = {},        -- [unique id string] = true: taken out, waiting for a crafting station
 }
 
 function Junk:Initialize(sv)
     self.sv = sv
     sv.marks = sv.marks or {}
-    -- 2026.12.19.06 (Albert): a mark is for every item with the same name (every writ, every
-    -- trait and weight), not one exact item. Marks saved as links become names.
+    -- A mark is for every item with the same name (every writ, every trait and weight), not one exact
+    -- item. Marks saved as links become names.
     local old = {}
     for key in pairs(sv.marks) do
         if key:find("|H", 1, true) then old[#old + 1] = key end
@@ -92,20 +77,22 @@ function Junk:Listen()
     end
 end
 
-------------------------------------------------------------------------------
 -- Marking: the right-click menu on a guild bank item
-------------------------------------------------------------------------------
 
 function Junk:OnMenu(inventorySlot)
-    if not self.sv.enabled or ZO_InventorySlot_GetType(inventorySlot) ~= SLOT_TYPE_GUILD_BANK_ITEM then return end
+    if not self.sv.enabled or ZO_InventorySlot_GetType(inventorySlot) ~= SLOT_TYPE_GUILD_BANK_ITEM then
+        return
+    end
     local bag, slot = ZO_Inventory_GetBagAndIndex(inventorySlot)
     if bag ~= BAG_GUILDBANK then return end
     local link = GetItemLink(bag, slot)
     if link == "" or not self:Allowed(GetSelectedGuildBankId()) then return end
     if self.sv.marks[Junk.Key(link)] then
-        AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK), function() self:SetMark(link, false) end, MENU_ADD_OPTION_LABEL)
+        AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_UNMARK_GUILD_BANK_JUNK), function() self:SetMark(link, false) end,
+            MENU_ADD_OPTION_LABEL)
     else
-        AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK), function() self:SetMark(link, true) end, MENU_ADD_OPTION_LABEL)
+        AddCustomMenuItem(GetString(SI_FURYSGUILDTOOLSET_MARK_AS_GUILD_BANK_JUNK), function() self:SetMark(link, true) end,
+            MENU_ADD_OPTION_LABEL)
     end
 end
 
@@ -125,9 +112,7 @@ function Junk:NumMarks()
     return n
 end
 
-------------------------------------------------------------------------------
 -- Guild bank open / close
-------------------------------------------------------------------------------
 
 function Junk:OnOpen()
     self.list, self.allowed = nil, nil
@@ -137,7 +122,9 @@ function Junk:OnOpen()
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED, function() self:ScanSoon() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR, function() self:OnBusy() end)
     if not self.keys then self:BuildKeys() end
-    if not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:AddKeybindButtonGroup(self.keys) end
+    if not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
+        KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
+    end
 end
 
 function Junk:OnClose()
@@ -148,7 +135,9 @@ function Junk:OnClose()
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_ITEM_ADDED)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_GUILD_BANK_TRANSFER_ERROR)
     EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
-    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keys) end
+    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keys)
+    end
     self.list = nil
 end
 
@@ -164,7 +153,9 @@ function Junk:ScanSoon()
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Scan", SCAN_DELAY_MS, function()
         EVENT_MANAGER:UnregisterForUpdate(NAME .. "Scan")
         if IsGuildBankOpen() and not self.run then
-            if self.keys and not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:AddKeybindButtonGroup(self.keys) end
+            if self.keys and not KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
+                KEYBIND_STRIP:AddKeybindButtonGroup(self.keys)
+            end
             self:Scan()
             self:UpdateKeys()
         end
@@ -194,9 +185,7 @@ function Junk:Scan()
     end
 end
 
-------------------------------------------------------------------------------
 -- The button on the game's key strip at the guild bank
-------------------------------------------------------------------------------
 
 function Junk:BuildKeys()
     self.keys = {
@@ -214,13 +203,17 @@ end
 function Junk:KeyText()
     local run = self.run
     if run then
-        return run.stopping and (GetString(SI_FURYSGUILDTOOLSET_STOPPING)) or string.format(GetString(SI_FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF), math.max(run.index, 1), #run.list)
+        return run.stopping and (GetString(SI_FURYSGUILDTOOLSET_STOPPING))
+            or string.format(GetString(SI_FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF), math.max(run.index, 1), #run.list)
     end
-    return string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK), Plural(self.list and #self.list or 0, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK),
+        Plural(self.list and #self.list or 0, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
 end
 
 function Junk:UpdateKeys()
-    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keys) end
+    if self.keys and KEYBIND_STRIP:HasKeybindButtonGroup(self.keys) then
+        KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keys)
+    end
 end
 
 -- The key strip and Bindings.xml can both pass on one key press: only the first counts.
@@ -260,42 +253,58 @@ end
 
 function Junk:Ask()
     if GT.Restack and GT.Restack.run then
-        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING), "warn", 2500, GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK))
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_A_RESTACK_IS_RUNNING), "warn", 2500,
+            GetString(SI_FURYSGUILDTOOLSET_CLEAR_THE_JUNK_ONCE_THE_RESTACK))
         return
     end
     if GetNumBagFreeSlots(BAG_BACKPACK) < FREE_SLOTS then
-        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500, string.format(GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
+        GT.Theme.Alert(GetString(SI_FURYSGUILDTOOLSET_MAKE_ROOM_IN_YOUR_BAG), "warn", 2500,
+            string.format(GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_NEEDS_FREE_BAG_SLOTS), FREE_SLOTS))
         return
     end
     local list, guildId = self.list, self.guildId
-    -- 2026.12.21.02 (Albert): always asks first; the "Ask before starting" switch is gone.
+    -- Always asks first; the "Ask before starting" switch is gone.
     local count, doomed = { decon = 0, junk = 0, destroy = 0 }, {}
     for _, entry in ipairs(list) do
         local fate = Fate(BAG_GUILDBANK, entry.slot)
         count[fate] = count[fate] + 1
-        if fate == "destroy" and #doomed < 6 then doomed[#doomed + 1] = string.format("%d x %s", entry.count, Name(entry.link)) end
+        if fate == "destroy" and #doomed < 6 then
+            doomed[#doomed + 1] = string.format("%d x %s", entry.count, Name(entry.link))
+        end
     end
     if count.destroy > #doomed then doomed[#doomed + 1] = GetString(SI_FURYSGUILDTOOLSET_AND_MORE_3) end
     local lines = {}
-    if count.decon > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR), Plural(count.decon, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if count.junk > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG), Plural(count.junk, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if count.destroy > 0 then lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD), Plural(count.destroy, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(doomed, ", ")) end
+    if count.decon > 0 then
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR),
+            Plural(count.decon, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
+    end
+    if count.junk > 0 then
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG),
+            Plural(count.junk, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
+    end
+    if count.destroy > 0 then
+        lines[#lines + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD),
+            Plural(count.destroy, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(doomed, ", "))
+    end
     local body = string.format(GetString(SI_FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF),
         Plural(#list, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(lines, "\n"))
-    GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD), U.GuildName(guildId)), body, GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK), function()
-        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
+    GT.Theme.Confirm(string.format(GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD), U.GuildName(guildId)), body,
+        GetString(SI_FURYSGUILDTOOLSET_CLEAR_JUNK), function()
+        if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then
+            self:Start(list, guildId)
+        end
     end)
 end
 
-------------------------------------------------------------------------------
 -- Your bag and craft bag
-------------------------------------------------------------------------------
 
 -- Your bag's stacks of this item: { [slot] = count }
 local function BagSlots(id)
     local out = {}
     for _, data in pairs(SHARED_INVENTORY:GenerateFullSlotData(nil, BAG_BACKPACK)) do
-        if data.itemInstanceId == id then out[data.slotIndex] = GetSlotStackSize(BAG_BACKPACK, data.slotIndex) end
+        if data.itemInstanceId == id then
+            out[data.slotIndex] = GetSlotStackSize(BAG_BACKPACK, data.slotIndex)
+        end
     end
     return out
 end
@@ -324,12 +333,7 @@ local function Move(fromBag, fromSlot, toBag, toSlot, count)
     end
 end
 
-------------------------------------------------------------------------------
--- Running a clear-out: one stack at a time
-------------------------------------------------------------------------------
--- run = { list, guildId, index, entry, own, before (bag slots before), phase ("take", "split",
---         "act"), slot (the bag slot that holds just what came out), waiting, check, since,
---         tries, decon, junk, destroyed, left }
+-- Running a clear-out: one stack at a time. The fields of `run` are listed in docs/CODE-NOTES.md.
 
 function Junk:Start(list, guildId)
     self.run = { list = list, guildId = guildId, index = 0, decon = 0, junk = 0, destroyed = 0, left = {} }
@@ -427,7 +431,9 @@ function Junk:Step()
         local empty = FindFirstEmptySlotInBag(BAG_BACKPACK)
         local fromBag, fromSlot, best
         for slot, count in pairs(BagSlots(entry.id)) do
-            if count >= entry.count and (not best or count < best) then fromBag, fromSlot, best = BAG_BACKPACK, slot, count end
+            if count >= entry.count and (not best or count < best) then
+                fromBag, fromSlot, best = BAG_BACKPACK, slot, count
+            end
         end
         if not fromSlot then
             local craftCount, craftSlot = CraftStack(entry.link, entry.id)
@@ -483,9 +489,18 @@ end
 
 function Junk:Summary(run)
     local parts = {}
-    if run.decon > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING), Plural(run.decon, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if run.junk > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL), Plural(run.junk, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
-    if run.destroyed > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DESTROYED), Plural(run.destroyed, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if run.decon > 0 then
+        parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING),
+            Plural(run.decon, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
+    end
+    if run.junk > 0 then
+        parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL),
+            Plural(run.junk, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
+    end
+    if run.destroyed > 0 then
+        parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_DESTROYED),
+            Plural(run.destroyed, SI_FURYSGUILDTOOLSET_N_STACK_ONE, SI_FURYSGUILDTOOLSET_N_STACKS_MANY))
+    end
     if #parts == 0 then return GetString(SI_FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT) end
     return table.concat(parts, ", ") .. "."
 end
@@ -510,7 +525,8 @@ function Junk:Finish()
     else
         U.Print(GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED_OUT_OF), where, self:Summary(run))
     end
-    GT.Theme.Alert(run.reason and (GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED)) or GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED), "good", 3000, self:Summary(run))
+    GT.Theme.Alert(run.reason and (GetString(SI_FURYSGUILDTOOLSET_CLEARING_JUNK_STOPPED))
+        or GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK_CLEARED), "good", 3000, self:Summary(run))
 end
 
 -- Ends at once (bank closed, another guild picked, the game didn't answer). Anything from the
@@ -530,9 +546,7 @@ function Junk:Abort(reason)
     end, 1500)
 end
 
-------------------------------------------------------------------------------
 -- Deconstructing at a crafting station (or a deconstruction assistant)
-------------------------------------------------------------------------------
 
 function Junk:OnStation(skill, mode)
     if not next(self.sv.decon) then return end
@@ -545,7 +559,9 @@ end
 function Junk:OnStationEnd()
     self.station = nil
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_CRAFT_COMPLETED)
-    if self.deconKeys and KEYBIND_STRIP:HasKeybindButtonGroup(self.deconKeys) then KEYBIND_STRIP:RemoveKeybindButtonGroup(self.deconKeys) end
+    if self.deconKeys and KEYBIND_STRIP:HasKeybindButtonGroup(self.deconKeys) then
+        KEYBIND_STRIP:RemoveKeybindButtonGroup(self.deconKeys)
+    end
 end
 
 -- The guild junk in your bag this station can deconstruct; drops marks of items no longer in your bag.
@@ -574,7 +590,8 @@ function Junk:StationRefresh()
         self.deconKeys = {
             alignment = KEYBIND_STRIP_ALIGN_LEFT,
             {
-                name = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK), self.deconList and #self.deconList or 0) end,
+                name = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK), self.deconList
+                    and #self.deconList or 0) end,
                 keybind = "FURYGMT_DECONJUNK",
                 callback = function() Junk.KeyDecon() end,
                 visible = function() return self.deconList ~= nil and #self.deconList > 0 end,
@@ -582,7 +599,9 @@ function Junk:StationRefresh()
         }
     end
     if #self.deconList > 0 then
-        if not KEYBIND_STRIP:HasKeybindButtonGroup(self.deconKeys) then KEYBIND_STRIP:AddKeybindButtonGroup(self.deconKeys) end
+        if not KEYBIND_STRIP:HasKeybindButtonGroup(self.deconKeys) then
+            KEYBIND_STRIP:AddKeybindButtonGroup(self.deconKeys)
+        end
         KEYBIND_STRIP:UpdateKeybindButtonGroup(self.deconKeys)
     elseif KEYBIND_STRIP:HasKeybindButtonGroup(self.deconKeys) then
         KEYBIND_STRIP:RemoveKeybindButtonGroup(self.deconKeys)
@@ -601,7 +620,9 @@ function Junk.KeyDecon()
         PrepareDeconstructMessage()
         local items, pieces = 0, 0
         for _, item in ipairs(self:DeconList()) do
-            if items >= MAX_ITEM_SLOTS_PER_DECONSTRUCTION or pieces + item.count > MAX_ITERATIONS_PER_DECONSTRUCTION then break end
+            if items >= MAX_ITEM_SLOTS_PER_DECONSTRUCTION or pieces + item.count > MAX_ITERATIONS_PER_DECONSTRUCTION then
+                break
+            end
             if AddItemToDeconstructMessage(BAG_BACKPACK, item.slot, item.count) then
                 items, pieces = items + 1, pieces + item.count
             end
@@ -609,12 +630,12 @@ function Junk.KeyDecon()
         if items > 0 then SendDeconstructMessage() end
     end
     GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2),
-        string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(SI_LIBFURY_W_DECONSTRUCT), Go)
+        string.format(GetString(SI_FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD),
+                Plural(#list, SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)),
+            GetString(SI_LIBFURY_W_DECONSTRUCT), Go)
 end
 
-------------------------------------------------------------------------------
 -- Settings
-------------------------------------------------------------------------------
 
 function Junk:BuildSettings(options)
     local sv, d = self.sv, self.defaults
@@ -625,14 +646,19 @@ function Junk:BuildSettings(options)
           tooltip = GetString(SI_FURYSGUILDTOOLSET_ADDS_MARK_AS_GUILD_BANK_JUNK),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; self:Listen() end, default = d.enabled },
         { type = "button", name = GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL),
-          tooltip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD), Plural(self:NumMarks(), SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)) end,
+          tooltip = function() return string.format(GetString(SI_FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD),
+              Plural(self:NumMarks(), SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)) end,
           func = function()
-              GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK), string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL), Plural(self:NumMarks(), SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL), function()
+              GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK),
+                  string.format(GetString(SI_FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL),
+                      Plural(self:NumMarks(), SI_FURYSGUILDTOOLSET_N_ITEM_ONE, SI_FURYSGUILDTOOLSET_N_ITEMS_MANY)),
+                  GetString(SI_FURYSGUILDTOOLSET_UNMARK_ALL), function()
                   ZO_ClearTable(sv.marks)
                   if IsGuildBankOpen() and not self.run then self:Scan(); self:UpdateKeys() end
               end)
           end,
           disabled = function() return not sv.enabled end },
     }
-    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK), state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(SI_FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
+        state = function() return sv.enabled end, controls = controls }
 end

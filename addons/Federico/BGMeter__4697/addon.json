@@ -26,7 +26,7 @@
     "bgmeter"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4697/",
-  "fingerprint": "b70a3641b0573884144d5db115e4f1fe78eaac9c8d6b909e4bbd86dff82abe1c",
+  "fingerprint": "5b9fb2fd92d84498285ec63fe57f4079e8a8a98635f6f0e6016f0b7170551893",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16658.png",
     "https://cdn-eso.mmoui.com/preview/pvw18274.png",
@@ -38,11 +38,11 @@
   "source_id": "4697",
   "source_url": "https://www.esoui.com/downloads/info4697-BGMeter.html",
   "stats": {
-    "downloads": 1290,
+    "downloads": 1314,
     "favorites": 3,
-    "monthly_downloads": 82
+    "monthly_downloads": 106
   },
   "title": "BGMeter",
-  "updated_at": 1798156329000,
-  "version": "1.1.0"
+  "updated_at": 1798236726000,
+  "version": "1.2.0"
 }

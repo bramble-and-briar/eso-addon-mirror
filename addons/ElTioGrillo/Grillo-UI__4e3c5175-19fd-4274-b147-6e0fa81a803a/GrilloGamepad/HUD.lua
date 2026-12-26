@@ -961,12 +961,72 @@ local function RefreshUltimateGlow(slot, ready)
     end
 end
 
+-- Read-only observations of the standard rings. Never infer readiness from a swap.
+local potionState={}
+local ultimateStates={}
+local function resetCircle(slot)
+    runtime.CircleLoop(slot,nil)
+end
+local function resetNotices(keepPotion)
+    if not keepPotion then
+        if potionState.index then potionState={} end
+        resetCircle(quickslot)
+    end
+    if next(ultimateStates) then ultimateStates={} end
+    for _,row in ipairs(rows) do resetCircle(row.slots[6]) end
+end
+local function potionNotice(index,category,remaining,cooling,quantity,texture)
+    local s=potionState
+    local now=GetFrameTimeMilliseconds()
+    if index~=s.index or texture~=s.texture or not quantity or quantity<=0 then
+        resetCircle(quickslot)
+        s={index=index,texture=texture}
+        potionState=s
+    end
+    if not quantity or quantity<=0 then return end
+    if cooling then
+        if s.start then resetCircle(quickslot) s.start=nil end
+        s.deadline=now+remaining
+    elseif s.deadline and now>=s.deadline then
+        s.deadline=nil
+        local link=GetSlotItemLink(index,category)
+        if link and link~="" and GetItemLinkItemType(link)==ITEMTYPE_POTION then
+            s.start=now
+            runtime.CircleLoop(quickslot,now)
+        end
+    end
+    if s.start and now-s.start>=runtime.CircleLifetime then s.start=nil end
+end
+local function ultimateNotice(slot,category,actionSlot,power,cost)
+    local id=GetSlotBoundId(actionSlot,category)
+    local s=ultimateStates[category]
+    local now=GetFrameTimeMilliseconds()
+    if not id or id<=0 or not cost or cost<=0 or slot.frame:IsHidden() then
+        ultimateStates[category]=nil
+        resetCircle(slot)
+        return
+    end
+    if not s or s.id~=id then
+        s={id=id}
+        ultimateStates[category]=s
+    end
+    local ready=power>=cost
+    if not ready or (s.power and power<s.power) then
+        s.start=nil
+    elseif s.ready==false and s.power<cost and power>s.power then
+        s.start=now
+    end
+    s.power,s.ready,s.slot=power,ready,slot
+    if s.start and now-s.start>=runtime.CircleLifetime then s.start=nil end
+    runtime.CircleLoop(slot,s.start)
+end
+
 local function RefreshQuickslot()
     local index = GetCurrentQuickslot()
     local category = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
     local used = index and index > 0 and IsSlotUsed(index, category)
     SetHidden(quickslot.frame, not used)
-    if not used then return end
+    if not used then if potionState.index then potionState={} resetCircle(quickslot) end return end
 
     local texture = GetSlotTexture(index, category)
     SetIcon(quickslot, texture)
@@ -975,6 +1035,7 @@ local function RefreshQuickslot()
     SetRing(quickslot, cooling and 1 - remaining / duration or 1, cooling and duration or nil)
     SetHudText(quickslot.label, cooling and FormatTime(remaining / 1000) or "")
     local quantity = GetSlotItemCount(index, category)
+    potionNotice(index,category,remaining,cooling,quantity,texture)
     SetHudText(quickslot.quantity, quantity and tostring(quantity) or "")
 end
 
@@ -1051,7 +1112,7 @@ local function Refresh()
     RefreshBarMode()
     local active = GetActiveHotbarCategory()
     local weaponBar = IsWeaponBar(active)
-    if not UpdateHotbarVisibility(not IsUnitDead("player") and (weaponBar or HasTemporarySlots(active))) then return end
+    if not UpdateHotbarVisibility(not IsUnitDead("player") and (weaponBar or HasTemporarySlots(active))) then resetNotices() return end
 
     RefreshQuickslot()
     RefreshCompanionUltimate()
@@ -1072,6 +1133,7 @@ local function Refresh()
         RefreshUltimateGlow(rows[2].slots[6], false)
     end
 
+    if not weaponBar then resetNotices(true) end
     local rowCount = weaponBar and #categories or 1
     for rowIndex = 1, rowCount do
         local category = weaponBar and categories[rowIndex] or active
@@ -1099,6 +1161,7 @@ local function Refresh()
                 SetHidden(slot.ring, not used)
             end
 
+            if not used then ultimateStates[category]=nil resetCircle(slot) end
             if not used and slot.readyGlow then RefreshUltimateGlow(slot,false) end
             if used then
                 SetIcon(slot, texture)
@@ -1123,6 +1186,7 @@ local function Refresh()
                         slot.ultimateReady = ready
                     end
                     SetRing(slot, cost > 0 and power / cost or 0)
+                    if weaponBar then ultimateNotice(slot,category,actionSlot,power,cost) end
                 end
             end
         end
@@ -1335,6 +1399,25 @@ function GrilloGamepadHUD.Initialize()
     local fragment = ZO_SimpleSceneFragment:New(panel)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
+    local function cancelUsed(_,index)
+        if index==(ACTION_BAR_ULTIMATE_SLOT_INDEX or 7)+1 then
+            local cat=GetActiveHotbarCategory()
+            local s=ultimateStates[cat]
+            if s then s.start=nil end
+            if s and s.slot then resetCircle(s.slot) end
+        end
+    end
+    EVENT_MANAGER:RegisterForEvent(name.."CircleCast",EVENT_ACTION_SLOT_ABILITY_USED,cancelUsed)
+    EVENT_MANAGER:RegisterForEvent(name.."CircleCooldown",EVENT_ACTION_UPDATE_COOLDOWNS,function()
+        local s=potionState
+        if not s.start then return end
+        local left,duration,global=GetSlotCooldownInfo(s.index,HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+        if left and left>0 and duration>0 and not global then
+            resetCircle(quickslot)
+            s.start=nil
+            s.deadline=GetFrameTimeMilliseconds()+left
+        end
+    end)
     local function requestRings() runtime.Request("rings") end
     panel:SetHandler("OnEffectivelyShown",requestRings)
     EVENT_MANAGER:RegisterForEvent(name,EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,requestRings)
@@ -1345,6 +1428,7 @@ function GrilloGamepadHUD.Initialize()
             animating=true
         end
     end,function()
+        resetNotices()
         stopRings()
         for slot in pairs(movingRings) do movingRings[slot]=nil slot.ringTarget=nil end
         for _,row in ipairs(rows) do

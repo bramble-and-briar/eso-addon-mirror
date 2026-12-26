@@ -1,10 +1,10 @@
-TAMRIEL CHRONICLE SYNC  |  0.3.0  |  Deutsche Testfassung
-Stand 23.12.2026  ·  ESO-API 101051  ·  3.068 Quest-IDs  ·  Setdaten aus ESO
+TAMRIEL CHRONICLE SYNC  |  0.5.0  |  Deutsche Testfassung
+Stand 25.12.2026  ·  ESO-API 101051  ·  3.068 Quest-IDs  ·  Setdaten aus ESO
 
 ZWECK
 
-Übertrage dein Stickerbuch für den aktuellen Server und die bestätigten
-Questabschlüsse des jeweiligen Charakters getrennt per QR-Code.
+Übertrage deinen Charakterbogen, das Stickerbuch für den aktuellen Server
+und die bestätigten Questabschlüsse getrennt per QR-Code.
 Du startest jede Abfrage selbst. Keine weiteren Add-ons erforderlich.
 
 Das Add-on liest nur im Spiel. Es erstellt keine SavedVariables, enthält
@@ -12,6 +12,86 @@ keinen Webzugang und schickt keine Nachrichten an andere Spieler.
 Du überträgst die Daten selbst per QR-Code. Beim Öffnen liest das Add-on
 den aktuellen Stand neu ein.
 Während eines Kampfes, beim Schließen und beim Gebietswechsel endet der Test.
+
+CHARAKTERBOGEN   ·   WAFFENVERGLEICH
+
+  1. Wähle den gewünschten Charakter aus. Bleibe außerhalb eines Kampfes,
+     warte kurzzeitige Effekte ab und verwende die normale Waffenleiste.
+     Gib /tcsync char in den Chat ein und bleibe zunächst auf dieser Leiste.
+  2. Warte auf „Vorne gemessen“ oder „Hinten gemessen“. Wechsle dann
+     einmal die Waffen und warte gut eine Sekunde. Die Messung funktioniert
+     in beiden Richtungen. Bei Erfolg öffnet sich die QR-Ansicht.
+     Das Add-on wartet höchstens etwa eine Minute. Abbruch mit /tcsync aus.
+     Ändert sich der ausgelesene Build, starte neu. Bei nur einer verfügbaren
+     Leiste nimmt /tcsync char1 nur deren Werte auf. Die andere bleibt leer.
+  3. Wähle in „Meine Chronik“ das passende Profil. Öffne PS5-Import und
+     „Charakter“. Scanne alle Seiten dieses Durchlaufs, einschließlich der
+     ersten Seite. Wechsle mit R2 und L2 zwischen den Codes. „Ansicht“
+     ändert die Größe. „Erster Code“ springt zum Anfang. Für eine neue
+     Messung schließe die Ansicht und starte den Befehl erneut.
+  4. Prüfe in der Vorschau Waffen, Setnamen, Eigenschaften, Fertigkeiten,
+     CP-Sterne und Werte. Δ ist der Wert hinten abzüglich des Werts vorne.
+     Vergleiche unter „Werte“ Bufffood und Mundus mit den aktiven Effekten
+     in ESO. Die Restzeit gilt für den Scan. Kontrolliere die Zuordnung.
+     Erst die Bestätigung ersetzt den letzten Bogen dieses Charakters.
+     Quests und Stickerbuch bleiben unberührt.
+
+BUFFFOOD UND MUNDUS
+
+Die Messung übernimmt die Gesamtwerte mit angewendeten Boni direkt aus
+dem Spiel. Die Chronik zeigt erkannte Speisen, Getränke und Mundussteine
+zusätzlich an. Sie addiert die Boni kein zweites Mal. ESO kann mehreren
+Rezepten denselben Effekt zuordnen. In diesem Fall erscheint der Effektname.
+Unbekannte Effekt-IDs können fehlen. „Kein Bufffood erkannt“ schließt eine
+aktive Mahlzeit deshalb nicht aus. Ein Fragezeichen bei der Anzahl im
+Add-on bedeutet, dass die Abfrage nicht verfügbar war.
+
+Lass deine Mahlzeit aktiv. Wechsle nach der ersten Messung die Waffe.
+Wenn ein erkannter Effekt ausläuft oder ein anderer Mundusstein aktiv wird,
+starte die Messung neu. Die Restzeit im Bogen ist eine Momentaufnahme.
+Die Beschreibungen stammen aus den aktiven Effekten, sofern ESO sie liefert.
+
+PASSIVE FÄHIGKEITEN UND KLASSENMEISTERSCHAFT
+
+Unter „Skills“ im Charakterbogen findest du drei Ansichten.
+
+  Aktiv           Deine beiden Fertigkeitsleisten.
+  Passiv          Erlernte Ränge und Maximalränge aus aktiven, entdeckten
+                  Fertigkeitslinien. Suche nach Namen, Linie oder Kategorie.
+                  „Offene Ränge“ zeigt auch nicht erlernte Fähigkeiten.
+                  Voraussetzungen und verfügbare Punkte separat prüfen.
+  Meisterschaft   Gewählte Klassenmeisterschaften, ihre Beschreibungen,
+                  falls ESO diese liefert, und weitere Optionen.
+
+Gemeldet wird der bestätigte Stand des Charakters. Übernimm Änderungen an
+der Skillung im Spiel vor dem Export. Die Passivanzahl zählt erlernte
+Fähigkeiten jeweils einmal, auch wenn sie mehrere Ränge haben. Gewählte
+Klassenmeisterschaften werden getrennt gezählt. Championpunkte, aktive
+Fähigkeiten und Gefährten gehören zu keiner dieser beiden Zahlen.
+Eine erlernte Passive kann eine bestimmte Waffe oder Situation voraussetzen.
+Es werden keine zusätzlichen Boni auf die Messwerte aufgeschlagen.
+
+Ändert sich die Auswahl zwischen den Waffenmessungen, startet die
+Übertragung erst nach einer neuen Messung. Bei „Teil“ oder fehlender
+Abfrage prüfe das Fertigkeitenmenü und wiederhole den Scan. Einen
+unvollständigen Stand musst du nicht übernehmen. Bereits gespeicherte
+ältere Bögen bleiben bis zur Bestätigung lesbar. Für Passiva und
+Klassenmeisterschaften ist ein neuer Scan mit Version 0.5.0 nötig.
+
+Für bekannte deutsche Namen und IDs gibt es eine feste Kurzschreibweise.
+Erst wenn der Name und die ID übereinstimmen, wird der kurze Code genutzt.
+Andere Bezeichnungen werden ausgeschrieben. Die Zahl der QR-Seiten hängt
+vom Charakter ab. Jeder Durchlauf ist eigenständig.
+
+TCH3 enthält Messzeit, API-Version, Stufe, Klasse, Volk, Attribute,
+Ausrüstung einschließlich belegter Giftplätze, Fertigkeitsplätze, CP,
+Werte, erkannte Bufffood- und Munduseffekte, Passiva und Meisterschaften.
+TCH2 enthält keine Passiva oder Meisterschaften. In TCH1 fehlen zusätzlich
+die Angaben zu Bufffood und Mundus. Keines der Formate enthält
+Charakter- oder Kontonamen. Codes und Fotos können
+deinen Build verraten. Veröffentliche sie nur, wenn du ihn teilen willst.
+Die Version erfasst weder Kampfprotokolle noch DPS. Sie ändert keine
+Ausrüstung, Fertigkeiten oder CP und wechselt die Waffe nicht selbst.
 
 SETGEGENSTÄNDE   ·   STICKERBUCH
 
@@ -116,9 +196,11 @@ BEFEHLE
   /tcsync qr             QR-Code für den aktuellen Charakter (Ansicht A)
   /tcsync qr2            QR-Code mittig anzeigen (Ansicht B)
   R2 oder L2             Beim Questexport zwischen A und B wechseln
+  /tcsync char           Charakterbogen mit gemessenem Waffenwechsel
+  /tcsync char1          Nur die Werte der gerade aktiven Leiste messen
   /tcsync sets           QR-Export des Stickerbuchs auf diesem Server
   /tcsync sets2          Stickerbuch mit großer Anzeige öffnen
-  R2 oder L2             Beim Setexport vor- und zurückblättern
+  R2 oder L2             Beim Set- und Charakterexport blättern
   Ansicht                Beim Setexport die Größe wechseln
   /tcsync                Abgleich mit sechs Beispielen
   /tcsync 1799           Eine Stadt in Schwarz
@@ -157,10 +239,26 @@ IDs zum Ablesen oder für einen Screenshot. Die Anzeige erzeugt keine Datei.
 Die Textausgabe zeigt die Stichprobe und die Summen.
 
 Der Questexport wurde mit Version 0.2.1 auf PS5 erfolgreich genutzt.
-Der neue Setexport in Version 0.3.0 wurde mit simulierten Spielständen
-geprüft. Der Test auf einer PS5 steht noch aus.
+Der Setexport in Version 0.3.0 wurde ebenfalls auf der PS5 getestet.
+Ausrüstung und aktive Fertigkeiten wurden mit 0.4.0 auf PS5 geprüft.
+Bufffood und Mundus wurden mit Version 0.4.1 auf PS5 geprüft.
+Passiva und Klassenmeisterschaften in 0.5.0 wurden mit simulierten
+Spieldaten geprüft. Der erste Test auf der PS5 steht noch aus.
 
 QUELLEN
+
+Fertigkeitsabfragen gemäß ESO-UI, API-Version 101051.
+Namens- und ID-Abgleich für die Kurzschreibweise mit deutschen Spieldaten
+aus LibMultilingualName und dem Tamriel-Almanach. Keine Installation nötig.
+https://github.com/esoui/esoui/blob/live/esoui/ingame/skills/playerskillsdata.lua
+https://www.esoui.com/downloads/info2666-LibMultilingualName.html
+https://www.elderscrollsportal.de/almanach/Online:Fertigkeiten
+
+Effekt-IDs für Speisen und Getränke wurden mit öffentlich dokumentierten
+ESO-Daten abgeglichen. Die Erweiterung benötigt keine externe Bibliothek.
+https://www.esoui.com/forums/archive/index.php/t-6313.html
+https://github.com/Solinur/LibCombat/blob/master/LibCombat/LibCombat.lua
+https://www.esoui.com/downloads/fileinfo.php?id=3170&page=23&so=oldest
 
 Encoder.lua basiert auf luaqrcode von Patrick Gundlach und Mitwirkenden
 in der ESO-Portierung von LibQRCode 1.0.8. BSD-3-Clause, vollständige

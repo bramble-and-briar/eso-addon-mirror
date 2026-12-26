@@ -1,0 +1,11 @@
+## Title: GoA UA Patch for Archive Helper
+## Description: Український інтерфейс для Archive Helper і розпізнавання ворогів, оголошень та досягнень з українським перекладом гри.
+## Author: GoA (Guards of Amber)
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## DependsOn: ArchiveHelper
+## OptionalDependsOn: ESO_UA_GoA LibDebugLogger LibAddonMenu-2.0
+
+Strings.lua
+Patch.lua

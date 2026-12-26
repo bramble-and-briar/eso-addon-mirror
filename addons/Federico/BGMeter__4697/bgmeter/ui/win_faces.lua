@@ -19,7 +19,7 @@ end
 local D = Drawer.new({
     key = "faces",
     art = true,
-    index = 3,
+    index = 4,
     title = "Familiar faces",
     icon = "EsoUI/Art/Help/help_tabIcon_emotes_up.dds",
     icon_down = "EsoUI/Art/Help/help_tabIcon_emotes_down.dds",

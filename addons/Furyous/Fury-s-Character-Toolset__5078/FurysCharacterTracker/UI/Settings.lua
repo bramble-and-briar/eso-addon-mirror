@@ -22,10 +22,11 @@ end
 local function Checkbox(switch)
     local function Get() return CT.Pages.SwitchOn(switch) end
     local function Set(value) CT.SetSwitch(switch, value) end
-    return { type = "checkbox", name = switch.label, tooltip = string.format(GetString(SI_FURYSCHARACTERTRACKER_TURNED_ON_ABOUT), switch.about), getFunc = Get, setFunc = Set }
+    return { type = "checkbox", name = switch.label,
+        tooltip = string.format(GetString(SI_FURYSCHARACTERTRACKER_TURNED_ON_ABOUT), switch.about), getFunc = Get, setFunc = Set }
 end
 
--- Tabs to track and Characters to track (2026.12.11.03) ------------------------------------------
+-- Tabs to track and Characters to track
 -- What each tab reads, for the checkbox tips (Data/Views.lua `reads` is the list the code uses).
 local READS = {
     overview = GetString(SI_FURYSCHARACTERTRACKER_NOTHING_OF_ITS_OWN_A_COLUMN),
@@ -69,11 +70,14 @@ end
 
 local function TabOptions()
     local list = {
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_TABS_TO_TRACK), tip = GetString(SI_FURYSCHARACTERTRACKER_PICK_THE_TABS_YOU_USE_A) },
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_TABS_TO_TRACK),
+            tip = GetString(SI_FURYSCHARACTERTRACKER_PICK_THE_TABS_YOU_USE_A) },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_EACH_TAB_READS_ITS_OWN_PART_OF_YOUR) },
-        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_ON), width = "half", tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_TAB_ON_THE_BOARD_AND), func = function() SetAllTabs(true) end },
-        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_OFF), width = "half", tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_TAB_OFF_SO_YOU_CAN),
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_ON), width = "half",
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_TAB_ON_THE_BOARD_AND), func = function() SetAllTabs(true) end },
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_OFF), width = "half",
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_TAB_OFF_SO_YOU_CAN),
           func = function() SetAllTabs(false) end },
     }
     for _, view in ipairs(CT.VIEWS) do
@@ -115,16 +119,22 @@ end
 
 local function CharacterOptions()
     local list = {
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS_TO_TRACK), tip = GetString(SI_FURYSCHARACTERTRACKER_PICK_THE_CHARACTERS_ON_THE_BOARD) },
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS_TO_TRACK),
+            tip = GetString(SI_FURYSCHARACTERTRACKER_PICK_THE_CHARACTERS_ON_THE_BOARD) },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_THAT_PLAYS) },
-        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_ON), width = "half", tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_ON), func = function() SetAllCharacters(true) end },
-        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_OFF), width = "half", tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_OFF),
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_ON), width = "half",
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_ON),
+            func = function() SetAllCharacters(true) end },
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_TURN_ALL_OFF), width = "half",
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_OFF),
           func = function() SetAllCharacters(false) end },
     }
     local current = GetCurrentCharacterId()
     for _, account in ipairs(AccountRosters()) do
-        list[#list + 1] = { type = "header", name = account.home and string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_THIS_ACCOUNT), CT.ViewLabel(account.entry)) or CT.ViewLabel(account.entry), sub = true }
+        list[#list + 1] = { type = "header", name = account.home
+            and string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_THIS_ACCOUNT), CT.ViewLabel(account.entry))
+            or CT.ViewLabel(account.entry), sub = true }
         for _, info in ipairs(account.characters) do
             local data = account.data
             local here = (account.home and info.id == current) and (GetString(SI_FURYSCHARACTERTRACKER_YOU_ARE_ON_THIS_CHARACTER_NOW)) or ""
@@ -150,8 +160,8 @@ local function OnPanelClosed(panel)
         GetString(SI_LIBFURY_THEME_RELOAD_NOW), function() ReloadUI("ingame") end)
 end
 
--- 1.9.6: every feature sits in its own box that opens and closes. 1.9.10: the shared file does
--- it (LibFury, T.Boxes) and sorts the boxes A to Z.
+-- Every feature sits in its own box that opens and closes. The shared file does it (LibFury, T.Boxes)
+-- and sorts the boxes A to Z.
 local function Boxes(options)
     return CT.Theme.Boxes(options)
 end
@@ -173,10 +183,12 @@ function Settings:Build()
         { type = "button", name = GetString(SI_LIBFURY_START_HERE), width = "half",
           tooltip = GetString(SI_FURYSCHARACTERTRACKER_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() CT.Walkthrough:Show() end },
-        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_OPEN_THE_BOARD), width = "half", tooltip = GetString(SI_FURYSCHARACTERTRACKER_OPENS_THE_CHARACTER_BOARD_ALSO_FCT),
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_OPEN_THE_BOARD), width = "half",
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_OPENS_THE_CHARACTER_BOARD_ALSO_FCT),
           func = function() CT.Window:Show() end },
-        -- 1.9.27: "on" while at least one of its switches is on.
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_ALERTS_WHILE_YOU_PLAY), tip = GetString(SI_FURYSCHARACTERTRACKER_CHAT_LINES_WHEN_RESEARCH_FINISHES_OR),
+        -- "on" while at least one of its switches is on.
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_ALERTS_WHILE_YOU_PLAY),
+            tip = GetString(SI_FURYSCHARACTERTRACKER_CHAT_LINES_WHEN_RESEARCH_FINISHES_OR),
           state = function()
               for _, switch in ipairs(CT.TEXT.SWITCHES) do
                   if switch.field ~= "openAtLogin" and CT.Pages.SwitchOn(switch) then return true end
@@ -186,11 +198,16 @@ function Settings:Build()
     }
     local boardSwitches = {}
     for _, switch in ipairs(CT.TEXT.SWITCHES) do
-        if switch.field == "openAtLogin" then boardSwitches[#boardSwitches + 1] = Checkbox(switch) else options[#options + 1] = Checkbox(switch) end
+        if switch.field == "openAtLogin" then
+            boardSwitches[#boardSwitches + 1] = Checkbox(switch)
+        else
+            options[#options + 1] = Checkbox(switch)
+        end
     end
-    options[#options + 1] = CT.Theme.ChatLines("alerts", GetString(SI_FURYSCHARACTERTRACKER_THE_RESEARCH_AND_RIDING_LINES_WHILE))   -- 2026.12.11
+    options[#options + 1] = CT.Theme.ChatLines("alerts", GetString(SI_FURYSCHARACTERTRACKER_THE_RESEARCH_AND_RIDING_LINES_WHILE))
     local rest = {
-        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_BOARD), tip = GetString(SI_FURYSCHARACTERTRACKER_OPENING_THE_BOARD_AT_LOGIN_AND) },
+        { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_BOARD),
+            tip = GetString(SI_FURYSCHARACTERTRACKER_OPENING_THE_BOARD_AT_LOGIN_AND) },
         boardSwitches[1],
         { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_RESET_WINDOW_POSITIONS), width = "half",
           tooltip = GetString(SI_FURYSCHARACTERTRACKER_MOVES_EVERY_WINDOW_OF_THE_ADDON),
@@ -198,7 +215,8 @@ function Settings:Build()
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_KEY_BINDINGS_FOR_THE_BOARD_THE) },
 
-        { type = "header", name = GetString(SI_LIBFURY_W_WINDOWS_TOOLS), tip = GetString(SI_FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXPORT) },
+        { type = "header", name = GetString(SI_LIBFURY_W_WINDOWS_TOOLS),
+            tip = GetString(SI_FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXPORT) },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXCEL_EXPORT_RUN) },
         { type = "button", name = GetString(SI_LIBFURY_W_GET_THE_WINDOWS_TOOLS),
@@ -208,7 +226,8 @@ function Settings:Build()
         { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_WINDOWS), sub = true },
         { type = "description",
           text = GetString(SI_FURYSCHARACTERTRACKER_NEEDS_THE_WINDOWS_TOOLS_THE_EASY_WAY) },
-        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_NOW), tooltip = GetString(SI_FURYSCHARACTERTRACKER_SAVES_THE_BOARD_FOR_THE_WINDOWS),
+        { type = "button", name = GetString(SI_FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_NOW),
+            tooltip = GetString(SI_FURYSCHARACTERTRACKER_SAVES_THE_BOARD_FOR_THE_WINDOWS),
           func = function() CT.ConfirmExport() end },
 
         { type = "header", name = GetString(SI_FURYSCHARACTERTRACKER_OFFLINE_VIEWER_WINDOWS), sub = true },
@@ -218,20 +237,21 @@ function Settings:Build()
     for _, option in ipairs(rest) do options[#options + 1] = option end
     for _, option in ipairs(TabOptions()) do options[#options + 1] = option end
     for _, option in ipairs(CharacterOptions()) do options[#options + 1] = option end
-    -- 1.9.27: with Fury's Command Center installed, a box that says where this addon's tiles are set.
+    -- With Fury's Command Center installed, a box that says where this addon's tiles are set.
     if FurysCommandCenter then
-        options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_W_COMMAND_CENTER_TILES), tip = GetString(SI_FURYSCHARACTERTRACKER_THIS_ADDON_S_TILES_ON_THE) }
+        options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_W_COMMAND_CENTER_TILES),
+            tip = GetString(SI_FURYSCHARACTERTRACKER_THIS_ADDON_S_TILES_ON_THE) }
         options[#options + 1] = { type = "description",
             text = GetString(SI_FURYSCHARACTERTRACKER_THIS_ADDON_S_TILES_ON_THE_2) }
     end
-    for _, o in ipairs(CT.Theme.ChatOptions()) do options[#options + 1] = o end   -- 2026.12.11: Chat messages
-    for _, o in ipairs(CT.Theme.ThemeOptions()) do options[#options + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
-    options = Boxes(options)   -- 1.9.6: each feature in its own box
-    CT.Theme.MoreOptions(options)   -- 1.5.7: the other Fury addons, at the very end (open)
+    for _, o in ipairs(CT.Theme.ChatOptions()) do options[#options + 1] = o end   -- Chat messages
+    for _, o in ipairs(CT.Theme.ThemeOptions()) do options[#options + 1] = o end   -- Theme (Fury's theme / ESO theme)
+    options = Boxes(options)   -- each feature in its own box
+    CT.Theme.MoreOptions(options)   -- the other Fury addons, at the very end (open)
     self.panel = LAM:RegisterAddonPanel("FurysCharacterTracker_Settings", panel)
     LAM:RegisterOptionControls("FurysCharacterTracker_Settings", options)
     CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", OnPanelClosed)
-    CT.Theme.StylePanel(self.panel)   -- 1.9.10: glyph and Prose Antique title
+    CT.Theme.StylePanel(self.panel)   -- glyph and Prose Antique title
 end
 
 function Settings:Open()

@@ -7,6 +7,7 @@
             <OnMouseExit>FurysInventoryLedger.BrowserRowExit(self)</OnMouseExit>
             <OnMouseUp>FurysInventoryLedger.BrowserRowClick(self, button, upInside)</OnMouseUp>
             <OnMouseDoubleClick>FurysInventoryLedger.BrowserRowDoubleClick(self, button)</OnMouseDoubleClick>
+            <OnMouseWheel>FurysInventoryLedger.BrowserWheel(delta)</OnMouseWheel>
             <Controls>
                 <Texture name="$(parent)Icon">
                     <Dimensions x="36" y="36" />
@@ -61,7 +62,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-6" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /fledger settings)")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SETTINGS))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -114,7 +115,7 @@
                     <Dimensions x="80" y="26" />
                     <Anchor point="TOPRIGHT" offsetX="-16" offsetY="180" />
                     <OnClicked>FurysInventoryLedger.ClearBrowserFilters()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Takes every filter off, the Find box too.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_CLEAR_FILTERS))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
                 <Label name="$(parent)Showing" font="$(ANTIQUE_FONT)|15|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" mouseEnabled="true">
@@ -131,7 +132,7 @@
                     <Controls>
                         <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="60">
                             <OnTextChanged>FurysInventoryLedger.OnBrowserFind(self)</OnTextChanged>
-                            <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Type part of an item or set name. Every account read so far is searched.")</OnMouseEnter>
+                            <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_FIND))</OnMouseEnter>
                             <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                         </EditBox>
                     </Controls>
@@ -149,14 +150,14 @@
                     <Dimensions x="300" y="24" />
                     <Anchor point="TOPLEFT" offsetX="64" offsetY="252" />
                     <OnClicked>FurysInventoryLedger.SortBrowser("name")</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Sort by name. Click again to turn the order around.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SORT_NAME))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)SortCount" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" horizontalAlignment="RIGHT">
                     <Dimensions x="140" y="24" />
                     <Anchor point="TOPRIGHT" offsetX="-30" offsetY="252" />
                     <OnClicked>FurysInventoryLedger.SortBrowser("count")</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Sort by how many you own. Click again to turn the order around.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SORT_COUNT))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -165,7 +166,7 @@
                     <Dimensions x="110" y="24" />
                     <Anchor point="TOPRIGHT" offsetX="-30" offsetY="252" />
                     <OnClicked>FurysInventoryLedger.SortBrowser("worth")</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Sort by market value, most first. Click again to turn the order around.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SORT_WORTH))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 

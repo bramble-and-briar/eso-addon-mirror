@@ -1,10 +1,5 @@
--- Streams guild history to modules through LibHistoire 2.x.
---
--- Why LibHistoire: since Update 41 the game only keeps guild history the server has sent
--- on request, in chunks, with gaps. LibHistoire keeps a gap-free "managed range" per
--- guild and category, saves it between sessions and requests missing data in the
--- background. We only remember the last eventId we processed per guild/category, so each
--- login resumes exactly where the previous session stopped.
+-- Streams guild history to modules through LibHistoire 2.x. Why LibHistoire: since Update 41 the game
+-- only keeps guild history the server has sent on request, in chunks, with gaps.
 
 local GT = FurysGuildToolset
 local History = {}
@@ -13,17 +8,15 @@ GT.History = History
 local RETRY_MS = 60 * 1000           -- LibHistoire has no cache yet for some guild: try again later
 local MAX_RETRIES = 10               -- after this many tries, keep trying but only every SLOW_RETRY_MS
 local SLOW_RETRY_MS = 5 * 60 * 1000
-local RESTART_MS = 5 * 1000          -- 1.34.47: wait before restarting a reader LibHistoire stopped
+local RESTART_MS = 5 * 1000          -- wait before restarting a reader LibHistoire stopped
 
 History.pending = {}      -- [stream] = number of guild processors still replaying backlog
 History.caughtUp = {}     -- [stream] = true once every started reader for it is live
 History.live = {}         -- ["guildId:stream"] = true once that reader has replayed its backlog
-History.readers = {}      -- 1.34.47: ["guildId:stream"] = { counted =, gone =, restarts =, stats = } per reader, kept across restarts
+History.readers = {}      -- ["guildId:stream"] = { counted =, gone =, restarts =, stats = } per reader, kept across restarts
 
--- A "stream" is one category read by one reader. Most modules share the main reader, whose
--- stream is just the category number. A module with its own historyReader (the Trader week
--- totals) gets its own processors and its own saved position, so it can read the whole
--- look-back period on first use without replaying old events to the other modules.
+-- A "stream" is one category read by one reader. Most modules share the main reader, whose stream is
+-- just the category number.
 local MAIN_READER = "main"
 local function StreamKey(reader, category)
     if reader == MAIN_READER then return category end
@@ -50,25 +43,8 @@ end
 
 History.CopyEventInfo = CopyEventInfo   -- also used by Modules/HistoryTab.lua
 
--- Gap check (2026.12.09.01; rebuilt 2026.12.10.02, Albert C1-C4) ------------------------------
--- A LibHistoire reset can leave a stretch of history its readers never get. The game itself
--- still has it in its own saved guild history (no server requests), so the History log
--- (Modules/EventLog.lua) and the raffle (Modules/Raffle.lua) read that and add what they lack.
--- C1: each module remembers, per guild and category, how far it has checked (GT.sv.gapChecked).
---     After the first full read, a check only reads what is new since then (plus an hour).
--- C2: the reading is done in small steps, never all at once. 2026.12.13.20: the steps are run
---     by a LibAsync task, which does as many in a frame as this computer has time for (before:
---     200 events every 50 ms on every computer).
--- C3: it waits while you are in combat or on a loading screen.
--- C4: one shared pass: each event is read once and handed to every module that wants it.
---
--- A module that takes part calls GT.History:GapStart(module) once its readers have caught up,
--- and has these methods:
---   module.gapId                       short name for its saved place ("log", "raffle")
---   module:GapWants(guildId, category) oldest timestamp it wants from that guild and category, or nil
---   module:GapSkip(guildId, category, eventId)  true: already has it, don't read it
---   module:GapHandle(guildId, category, info)   returns true when it added the event
---   module:GapDone(added)              once per pass, after every guild and category, when it added any
+-- Gap check
+-- A LibHistoire reset can leave a stretch of history its readers never get.
 
 local GAP_CHECK_MS = 10 * 60 * 1000   -- a new pass every ten minutes
 local GAP_FIRST_MS = 3000             -- the first pass, a few seconds after the first module is ready
@@ -92,26 +68,25 @@ end
 -- Builds the jobs of one pass: one per guild and category that any module wants.
 local function GapQueue()
     local now, saved, byKey, jobs = GetTimeStamp(), GapSaved(), {}, {}
+    local function Add(user, guildId, category)
+        local wants = user:GapWants(guildId, category)
+        if not wants then return end
+        local checked = saved[GapKey(user, guildId, category)]
+        local from = checked and math.max(wants, checked - GAP_OVERLAP_S) or wants
+        if from >= now then return end
+        local jk = guildId .. ":" .. category
+        local job = byKey[jk]
+        if not job then
+            job = { guildId = guildId, category = category, started = now, newest = now, from = from, users = {} }
+            byKey[jk] = job
+            jobs[#jobs + 1] = job
+        end
+        job.from = math.min(job.from, from)
+        job.users[#job.users + 1] = { user = user, from = from }
+    end
     for _, user in ipairs(gap.users) do
         for _, guildId in ipairs(GT.Util.GetGuildIds()) do
-            for _, category in ipairs(user.gapCategories) do
-                local wants = user:GapWants(guildId, category)
-                if wants then
-                    local checked = saved[GapKey(user, guildId, category)]
-                    local from = checked and math.max(wants, checked - GAP_OVERLAP_S) or wants
-                    if from < now then
-                        local jk = guildId .. ":" .. category
-                        local job = byKey[jk]
-                        if not job then
-                            job = { guildId = guildId, category = category, started = now, newest = now, from = from, users = {} }
-                            byKey[jk] = job
-                            jobs[#jobs + 1] = job
-                        end
-                        job.from = math.min(job.from, from)
-                        job.users[#job.users + 1] = { user = user, from = from }
-                    end
-                end
-            end
+            for _, category in ipairs(user.gapCategories) do Add(user, guildId, category) end
         end
     end
     return jobs
@@ -122,14 +97,13 @@ local function GapEvent(job, categoryData, index, ts)
     local g, c = job.guildId, job.category
     local eventId, event
     for _, u in ipairs(job.users) do
-        if ts >= u.from then
-            eventId = eventId or GetGuildHistoryEventId(g, c, index)
-            if not u.user:GapSkip(g, c, eventId) then
-                event = event or categoryData:GetEvent(index)
-                local info = CopyEventInfo(event)
-                if not info.isRedacted and u.user:GapHandle(g, c, info) then
-                    gap.added[u.user] = (gap.added[u.user] or 0) + 1
-                end
+        local due = ts >= u.from
+        if due then eventId = eventId or GetGuildHistoryEventId(g, c, index) end
+        if due and not u.user:GapSkip(g, c, eventId) then
+            event = event or categoryData:GetEvent(index)
+            local info = CopyEventInfo(event)
+            if not info.isRedacted and u.user:GapHandle(g, c, info) then
+                gap.added[u.user] = (gap.added[u.user] or 0) + 1
             end
         end
     end
@@ -150,10 +124,9 @@ local function GapFinishPass()
     gap.added = nil
 end
 
--- One step: up to GAP_BUDGET events of the first job, newest first. A step always ends between
--- two timestamps, and the next one starts just below, so new events coming in (which change the
--- index numbers) never make it skip or repeat any.
--- Returns true while there is more to read (LibAsync then calls it again).
+-- One step: up to GAP_BUDGET events of the first job, newest first. A step always ends between two
+-- timestamps, and the next one starts just below, so new events coming in (which change the index
+-- numbers) never make it skip or repeat any.
 local function GapRead()
     local job = gap.jobs and gap.jobs[1]
     if not job then GapFinishPass() return false end
@@ -194,7 +167,7 @@ local function GapPass()
     -- The last pass is still going. (gap.busy still set here means a step stopped on an error,
     -- which LibAsync has shown: that pass is dropped and a new one starts.)
     if gap.jobs and not gap.busy then return end
-    -- 2026.12.23.05 (full review C8): not in a fight; the next check (10 minutes) looks again.
+    -- Not in a fight; the next check (10 minutes) looks again.
     if IsUnitInCombat("player") then return end
     gap.busy = false
     local jobs = GapQueue()
@@ -221,17 +194,15 @@ local function CollectStreams()
     local wanted, subscribers = {}, {}
     for _, id in ipairs(GT.moduleOrder) do
         local module = GT.modules[id]
-        if module.GetHistoryCategories then
-            local reader = module.historyReader or MAIN_READER
-            for _, category in ipairs(module:GetHistoryCategories() or {}) do
-                local stream = StreamKey(reader, category)
-                if not subscribers[stream] then
-                    subscribers[stream] = {}
-                    -- readAll: on first use, read everything LibHistoire has saved, not just the look-back period.
-                    wanted[#wanted + 1] = { reader = reader, category = category, stream = stream, readAll = module.historyReadAll }
-                end
-                table.insert(subscribers[stream], module)
+        local reader = module.historyReader or MAIN_READER
+        for _, category in ipairs(module.GetHistoryCategories and module:GetHistoryCategories() or {}) do
+            local stream = StreamKey(reader, category)
+            if not subscribers[stream] then
+                subscribers[stream] = {}
+                -- readAll: on first use, read everything LibHistoire has saved, not just the look-back period.
+                wanted[#wanted + 1] = { reader = reader, category = category, stream = stream, readAll = module.historyReadAll }
             end
+            table.insert(subscribers[stream], module)
         end
     end
     return wanted, subscribers
@@ -246,20 +217,15 @@ function History:FinishStream(stream, category)
     if self.backfill then self:MaybeFinishBackfill() end
 end
 
--- One-time backfill (0.4.21). LibHistoire can add older history to its saved range after
--- our reader has already moved past that point (for example a guild whose history it was
--- still collecting on first run). Those events never reached the History log, so they
--- could never alert. The fix reads the look-back period again from LibHistoire's saved
--- history (no server requests), lets the History log add what it was missing, and then
--- rebuilds bank alerts and hoppers from the log, keeping what you already did with them.
--- If the game closes before it finishes, it simply runs again at the next login.
+-- One-time backfill. LibHistoire can add older history to its saved range after our reader has already
+-- moved past that point (for example a guild whose history it was still collecting on first run).
 local BACKFILL_VERSION = 1
 
 function History:PrepareBackfill()
     local sv = GT.sv
     if (sv.historyBackfill or 0) >= BACKFILL_VERSION then return end
-    -- 1.34.47: a check that didn't finish last session (a guild never caught up) carries on
-    -- from where it got, instead of starting the look-back period over at every login.
+    -- A check that didn't finish last session (a guild never caught up) carries on from where it got,
+    -- instead of starting the look-back period over at every login.
     if sv.historyBackfillOld then
         self.backfill = true
         self.oldCursors = sv.historyBackfillOld
@@ -269,8 +235,8 @@ function History:PrepareBackfill()
         for key, eventId in pairs(sv.historyCursor) do
             if not self:IsOtherReaderKey(key) then old[key] = eventId end
         end
-        -- 1.34.47: nothing read before (a new install) means nothing can have been missed:
-        -- no check, no "History check done" line, no Rescan.
+        -- Nothing read before (a new install) means nothing can have been missed: no check, no
+        -- "History check done" line, no Rescan.
         if next(old) == nil then
             sv.historyBackfill = BACKFILL_VERSION
             return
@@ -301,7 +267,9 @@ function History:MaybeFinishBackfill()
     GT.sv.historyBackfillOld = nil
     local log = GT:GetModule("log")
     local added = #log.entries - (self.logCountBefore or #log.entries)
-    GT.Util.Print(GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT or SI_FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS), added)
+    GT.Util.Print(GetString(added == 1 and SI_FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT
+            or SI_FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS),
+        added)
     GT:Rescan()
 end
 
@@ -314,9 +282,9 @@ function History:IsCaughtUp(category, guildId, reader)
     return self.caughtUp[stream] == true
 end
 
--- 1.34.47 (Albert, S4b): history is read only in the guilds ticked under "Guilds to get
--- alerts from", so LibHistoire has less to download. A module can ask for one more guild with
--- module:WantsHistoryGuild(guildId) (a raffle that takes deposits in an unticked guild's bank).
+-- History is read only in the guilds ticked under "Guilds to get alerts from", so LibHistoire has less
+-- to download. A module can ask for one more guild with module:WantsHistoryGuild(guildId) (a raffle
+-- that takes deposits in an unticked guild's bank).
 function History:WantsGuild(guildId, def)
     if GT:IsAlertGuild(guildId) then return true end
     for _, module in ipairs(self.subscribers[def.stream] or {}) do
@@ -343,7 +311,7 @@ function History:CheckGuilds()
 end
 
 -- One reader = one guild and one stream. Its state lives in History.readers so a reader that
--- LibHistoire stops (1.34.47) can be started again without counting it twice.
+-- LibHistoire stops can be started again without counting it twice.
 function History:Reader(guildId, stream)
     local readerKey = guildId .. ":" .. stream
     local reader = self.readers[readerKey]
@@ -379,8 +347,8 @@ function History:StartProcessor(lib, guildId, def)
         return false
     end
 
-    -- 2026.12.13.10: a reader can keep its places somewhere else (the Trader week's are shared
-    -- by all your accounts, with the totals they belong to).
+    -- A reader can keep its places somewhere else (the Trader week's are shared by all your accounts,
+    -- with the totals they belong to).
     local cursors = GT.readerCursors and GT.readerCursors[def.reader] or GT.sv.historyCursor
     -- The main reader keeps LibHistoire's key; other readers prefix it with their name.
     local key = processor:GetKey()
@@ -401,7 +369,8 @@ function History:StartProcessor(lib, guildId, def)
 
     local stats = reader.stats
     if not stats then
-        stats = { guildId = guildId, category = category, reader = def.reader, received = 0, oldest = nil, newest = nil, live = false, started = false, restarts = 0 }
+        stats = { guildId = guildId, category = category, reader = def.reader, received = 0, oldest = nil, newest = nil, live = false,
+            started = false, restarts = 0 }
         reader.stats = stats
         self.stats = self.stats or {}
         table.insert(self.stats, stats)
@@ -413,8 +382,8 @@ function History:StartProcessor(lib, guildId, def)
         stats.received = stats.received + 1
         stats.oldest = math.min(stats.oldest or info.timestampS, info.timestampS)
         stats.newest = math.max(stats.newest or info.timestampS, info.timestampS)
-        -- 2026.12.09.01: an event already in the History log (the gap check found it in the game's
-        -- own history first) is not counted again by Bank alerts or hoppers; their rebuild has it.
+        -- An event already in the History log (the gap check found it in the game's own history first)
+        -- is not counted again by Bank alerts or hoppers; their rebuild has it.
         local replayed = (oldCursor and info.eventId <= oldCursor) or GT.EventLog:Has(guildId, category, info.eventId)
         for _, module in ipairs(subs) do
             if not (replayed and module.rebuildsFromLog) then
@@ -436,10 +405,8 @@ function History:StartProcessor(lib, guildId, def)
         self.live[readerKey] = true
         self:ReaderDone(reader, def)
     end)
-    -- 1.34.47: LibHistoire stops every reader of a category when it resets that category
-    -- (its saved range was lost). Without this the reader stayed dead until the next reload.
-    -- The new reader starts after the last event this one handled, so nothing is skipped
-    -- and nothing is handled twice.
+    -- LibHistoire stops every reader of a category when it resets that category (its saved range was
+    -- lost). Without this the reader stayed dead until the next reload.
     processor:SetOnStopCallback(function(reason)
         reader.running = false
         reader.processor = nil
@@ -478,7 +445,7 @@ function History:ReaderDone(reader, def)
     if self.pending[def.stream] <= 0 then self:FinishStream(def.stream, def.category) end
 end
 
--- 1.34.47: a guild joined while playing gets its readers without a reload.
+-- A guild joined while playing gets its readers without a reload.
 function History:OnGuildJoined(lib, guildId)
     for _, def in ipairs(self.streams) do
         local reader = self:Reader(guildId, def.stream)
@@ -540,7 +507,7 @@ function History:Start()
     end)
 end
 
--- /gt status ----------------------------------------------------------------
+-- /gt status
 
 local CATEGORY_NAME = {}
 local function CategoryName(category)
@@ -569,17 +536,25 @@ function History:PrintStatus()
         return
     end
     U.Print(GetString(SI_FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE))
+    local byGuild = {}
+    for _, stats in ipairs(self.stats) do
+        local key = stats.guildId or 0
+        byGuild[key] = byGuild[key] or {}
+        table.insert(byGuild[key], stats)
+    end
     for _, guildId in ipairs(U.GetGuildIds()) do
         local parts = {}
-        for _, stats in ipairs(self.stats) do
-            if stats.guildId == guildId then
-                local range = stats.oldest and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
-                local label = CategoryName(stats.category)
-                if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end
-                parts[#parts + 1] = string.format("%s %d%s%s%s", label, stats.received, range,
-                    stats.live and "" or GetString(SI_FURYSGUILDTOOLSET_STILL_LOADING),
-                    (stats.restarts or 0) > 0 and string.format(GetString(SI_FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
-            end
+        for _, stats in ipairs(byGuild[guildId] or {}) do
+            local range = stats.oldest
+                and string.format(GetString(SI_FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest),
+                    os.date("%m-%d %H:%M", stats.newest))
+                or ""
+            local label = CategoryName(stats.category)
+            if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end
+            parts[#parts + 1] = string.format("%s %d%s%s%s", label, stats.received, range,
+                stats.live and "" or GetString(SI_FURYSGUILDTOOLSET_STILL_LOADING),
+                (stats.restarts or 0) > 0
+                    and string.format(GetString(SI_FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
         end
         U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or GetString(SI_FURYSGUILDTOOLSET_NOT_TICKED),
             #parts > 0 and table.concat(parts, ", ")

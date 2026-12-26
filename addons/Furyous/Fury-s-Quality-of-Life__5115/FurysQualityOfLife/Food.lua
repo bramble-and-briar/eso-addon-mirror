@@ -1,23 +1,7 @@
--- Fury's Quality of Life - food: eat again before the food buff runs out, and reminders to eat
--- when you arrive somewhere without one.
--- Idea for the auto eat from Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin
--- (credited on the ESOUI page and README). Our own code.
---
--- 2026.12.11.02: Auto eat never picks a food for you. It follows your food buff: when the buff
--- gets low (or has run out), it eats the food that gives that same buff, a food it saw you eat.
--- Eat a different food and it follows the new buff. With no buff it knows of, it reminds you to
--- eat (3 times at most after each load screen) instead of guessing. "Instances only" forgets the
--- buff when you leave the dungeon or trial, so each run starts fresh.
---
--- Which buffs count as food: LibFoodDrinkBuff (a required library since 1.0.40) knows nearly every
--- food and drink. A food the addon saw you eat counts too.
---
--- Experience drinks and buffs (Psijic, Aetherial and Mythic Aetherial Ambrosia, experience
--- scrolls, event experience buffs) are never food. A food is only learned from really eating it
--- (one left the bag while you were not at a merchant, bank, mailbox or the like).
---
--- Eating uses the game's UseItem, which addons may only call outside combat. So it never eats
--- in combat, while dead, or more than once every 5 seconds; after a fight it eats at once.
+-- Fury's Quality of Life - food: eat again before the food buff runs out, and reminders to eat when
+-- you arrive somewhere without one. Idea for the auto eat from Wizard's Wardrobe by STUDLETON,
+-- ownedbynico and JN_Slevin (credited on the ESOUI page and README). Our own code. Auto eat never
+-- picks a food for you.
 
 local QOL = FurysQualityOfLife
 
@@ -35,10 +19,8 @@ local gained                   -- { abilityId, at }: a long buff just started
 local triedAt = 0              -- when we last called UseItem
 local said = {}                -- chat lines already said in this zone
 
--- Buffs that raise experience gained. They last as long as a food buff and some come from a
--- drink (the Ambrosias), but they are not food. The numbers are the game's ability ids for:
--- Psijic Ambrosia, experience scroll, anniversary cake, the three Crown experience scrolls,
--- Mythic Aetherial Ambrosia, Aetherial Ambrosia, and the Jester's Festival experience pie.
+-- Buffs that raise experience gained. They last as long as a food buff and some come from a drink (the
+-- Ambrosias), but they are not food.
 local XP_BUFFS = {
     [64210] = true, [66776] = true, [77123] = true,
     [85501] = true, [85502] = true, [85503] = true,
@@ -113,9 +95,7 @@ local function WhereOk()
     return QOL.SV().foodWhere == "always" or QOL.InInstance()
 end
 
-------------------------------------------------------------------------------
 -- Learning which food gives which buff
-------------------------------------------------------------------------------
 local function Match()
     if not eaten or not gained then return end
     if math.abs(eaten.at - gained.at) > MATCH_MS then return end
@@ -144,8 +124,8 @@ end
 
 local function OnSlotUpdate(_, _, slot, _, _, _, stackChange)
     local before = foodSlots[slot]
-    -- 1.0.9: only really eating counts: exactly one left the bag, and not while at a merchant,
-    -- bank, mailbox, trade or any other such window (selling or storing food is not eating).
+    -- Only really eating counts: exactly one left the bag, and not while at a merchant, bank, mailbox,
+    -- trade or any other such window (selling or storing food is not eating).
     if before and stackChange == -1 and GetInteractionType() == INTERACTION_NONE then
         eaten = { id = before.id, link = before.link, at = GetGameTimeMilliseconds() }
         Match()
@@ -161,9 +141,7 @@ local function OnEffect(_, changeType, _, _, _, beginTime, endTime, _, _, _, _, 
     Match()
 end
 
-------------------------------------------------------------------------------
 -- Which buff to keep up
-------------------------------------------------------------------------------
 -- Per character, saved so a reload keeps it: the food buff auto eat keeps up, and (with
 -- "Instances only") the dungeon or trial it was in, so leaving forgets it.
 local function Keep()
@@ -196,18 +174,18 @@ local function ForgetOnLeave()
     end
 end
 
-------------------------------------------------------------------------------
 -- Eating
-------------------------------------------------------------------------------
 local function FindInBag(itemId)
     for slot, food in pairs(foodSlots) do
-        if food.id == itemId and IsItemUsable(BAG_BACKPACK, slot) then return slot end
+        -- the slot is read again: the list can be a moment old
+        local same = food.id == itemId and GetItemId(BAG_BACKPACK, slot) == itemId
+        if same and IsItemUsable(BAG_BACKPACK, slot) then return slot end
     end
     return nil
 end
 
--- 1.0.16: an ability name fit for chat. Crown foods carry the game's internal names, such as
--- "_CRWN Food: HSM, Meal": drop the underscore, spell out CRWN and the H/S/M letters.
+-- An ability name fit for chat. Crown foods carry the game's internal names, such as "_CRWN Food: HSM,
+-- Meal": drop the underscore, spell out CRWN and the H/S/M letters.
 local STAT_WORDS = { H = GetString(SI_ATTRIBUTES1), S = GetString(SI_ATTRIBUTES3), M = GetString(SI_ATTRIBUTES2) }
 
 local function StatList(letters)
@@ -251,16 +229,15 @@ local function Tick()
     end
     local slot = FindInBag(itemId)
     if not slot then
-        SayOnce("out" .. itemId, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG), sv.foodLinks[itemId] or NiceName(abilityId)))
+        SayOnce("out" .. itemId,
+            zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG), sv.foodLinks[itemId] or NiceName(abilityId)))
         return
     end
     triedAt = now
     CallSecureProtected("UseItem", BAG_BACKPACK, slot)
 end
 
-------------------------------------------------------------------------------
 -- Reminders to eat
-------------------------------------------------------------------------------
 function QOL.NoFoodAlert()
     QOL.Alert(GetString(SI_FURYSQUALITYOFLIFE_NO_FOOD_BUFF), QOL.SV().foodWarnSound, 1000, "warn")
 end
@@ -288,7 +265,8 @@ function QOL.FoodDebug()
         local keep = Keep()
         if keep then
             local itemId = sv.foodLearned[keep.buff]
-            QOL.Msg("Auto eat keeps up: " .. NiceName(keep.buff) .. " with " .. (itemId and (sv.foodLinks[itemId] or itemId) or "a food it hasn't seen you eat") ..
+            QOL.Msg("Auto eat keeps up: " .. NiceName(keep.buff) .. " with "
+                .. (itemId and (sv.foodLinks[itemId] or itemId) or "a food it hasn't seen you eat") ..
                 (sv.foodWhere == "instance" and ", until you leave this place." or ", until you eat something else."))
         else
             QOL.Msg("Auto eat keeps up: nothing yet. Eat a food and it keeps that one going.")
@@ -318,10 +296,8 @@ function QOL.FoodDebug()
     end
 end
 
--- After each load screen, without a food buff: a reminder, then again every few minutes (you
--- pick how often), 3 at most, until you eat. Never in a fight or while dead: then it waits.
--- The No food warning gives them in dungeons, trials and the like, with a flash and sound;
--- Auto eat gives them wherever it eats, as a chat line.
+-- After each load screen, without a food buff: a reminder, then again every few minutes (you pick how
+-- often), 3 at most, until you eat. Never in a fight or while dead: then it waits.
 local warnedAt = 0
 local remindLeft = 0
 
@@ -345,7 +321,8 @@ local function Remind()
     remindLeft = remindLeft - 1
     warnedAt = GetGameTimeMilliseconds()
     if warn then QOL.NoFoodAlert() end
-    QOL.Msg(GetString(eat and SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE or SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK), "food", "imp")
+    QOL.Msg(GetString(eat and SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE or SI_FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK),
+        "food", "imp")
     return true
 end
 
@@ -372,9 +349,7 @@ local function OnActivated()
     zo_callLater(CheckArrival, 4000)
 end
 
-------------------------------------------------------------------------------
 -- Switching on and off
-------------------------------------------------------------------------------
 function QOL.RefreshFood()
     local sv = QOL.SV()
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
@@ -400,7 +375,7 @@ function QOL.InitFood()
     sv.foodLearned = sv.foodLearned or {}
     sv.foodLinks = sv.foodLinks or {}
     sv.foodKeep = sv.foodKeep or {}
-    sv.foodLast = nil   -- 2026.12.11.02: "the food this character ate last" is no longer used
+    sv.foodLast = nil   -- "the food this character ate last" is no longer used
     -- forget anything an earlier version learned from an experience buff or drink
     for abilityId, itemId in pairs(sv.foodLearned) do
         local link = sv.foodLinks[itemId]

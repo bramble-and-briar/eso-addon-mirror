@@ -1,0 +1,45 @@
+<GuiXml>
+    <Controls>
+        <!-- Controls for L.Make: the mouse handlers come with the template and call what the addon put
+             in control.furyOwn, so a list of rows or tabs needs no SetHandler call per control. -->
+        <Button name="LibFuryOnButton" virtual="true">
+            <OnClicked>LibFury.Own(self, "OnClicked", button)</OnClicked>
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+        </Button>
+        <Button name="LibFuryOnDefaultButton" inherits="ZO_DefaultButton" virtual="true">
+            <OnClicked>LibFury.Own(self, "OnClicked", button)</OnClicked>
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnEffectivelyShown>LibFury.Own(self, "OnEffectivelyShown")</OnEffectivelyShown>
+            <OnEffectivelyHidden>LibFury.Own(self, "OnEffectivelyHidden")</OnEffectivelyHidden>
+        </Button>
+        <Label name="LibFuryOnLabel" virtual="true">
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
+        </Label>
+        <Texture name="LibFuryOnTexture" virtual="true">
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
+        </Texture>
+        <Control name="LibFuryOnControl" virtual="true">
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
+        </Control>
+        <Label name="LibFuryOnWheelLabel" virtual="true">
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
+            <OnMouseWheel>LibFury.Own(self, "OnMouseWheel", delta)</OnMouseWheel>
+        </Label>
+        <Control name="LibFuryOnWheelControl" virtual="true">
+            <OnMouseEnter>LibFury.Own(self, "OnMouseEnter")</OnMouseEnter>
+            <OnMouseExit>LibFury.Own(self, "OnMouseExit")</OnMouseExit>
+            <OnMouseUp>LibFury.Own(self, "OnMouseUp", button, upInside)</OnMouseUp>
+            <OnMouseWheel>LibFury.Own(self, "OnMouseWheel", delta)</OnMouseWheel>
+        </Control>
+    </Controls>
+</GuiXml>

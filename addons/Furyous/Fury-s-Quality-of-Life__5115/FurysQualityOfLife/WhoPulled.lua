@@ -1,23 +1,7 @@
--- Fury's Quality of Life - who pulled
--- Idea and method from Who Pulled by @Duesentrieb (credited on the ESOUI page). Our own code.
---
--- 2026.12.11.09: rebuilt on the original Who Pulled's method, after ours spammed "Pulled by you"
--- while a trial group was still gathering (our combat-event listeners fired on pre-buffs).
---
--- How it works, in group dungeons, trials and arenas:
---  1. Only one thing starts it: you going into combat (EVENT_PLAYER_COMBAT_STATE). No fight, no line.
---  2. It then waits for the first damage report through LibGroupCombatStats (optional library;
---     most trial players run an addon that shares through it). A group member's report names them.
---     Your own report never crosses the network, so it is held back by the learned gap between
---     the two kinds of report before it may name you.
---  3. The wait is learned: it starts at GROUP_MS + SELF_MS and moves a little toward each measured
---     report time, kept in saved settings. Nothing in time: "couldn't tell who".
---  4. The first answer wins. Its callbacks are registered at the combat start and removed at the
---     answer, so nothing runs between fights.
---  5. Once you have been out of combat for the length of the wait, it is ready for the next pull
---     (a short drop out of combat between packs is not a new pull).
--- Switches: only boss fights, skip it when a tank pulled, hide "couldn't tell". The answer is
--- whoever's report arrived first (about every two seconds), so it is close, not a referee.
+-- Fury's Quality of Life - who pulled. Idea and method from Who Pulled by @Duesentrieb (credited on
+-- the ESOUI page). Our own code. Rebuilt on the original Who Pulled's method, after ours spammed
+-- "Pulled by you" while a trial group was still gathering (our combat-event listeners fired on
+-- pre-buffs).
 
 local QOL = FurysQualityOfLife
 
@@ -88,7 +72,9 @@ local function SharePending()
     local line = pendingShare
     pendingShare = nil
     if not line or not QOL.SV().pullShare then return end
-    if not IsUnitGrouped("player") or IsUnitInCombat("player") or CHAT_SYSTEM:IsTextEntryOpen() then return end
+    if not IsUnitGrouped("player") or IsUnitInCombat("player") or CHAT_SYSTEM:IsTextEntryOpen() then
+        return
+    end
     QOL.Theme.ChatThenGame(line, CHAT_CHANNEL_PARTY)
 end
 
@@ -116,7 +102,7 @@ local function Answer(tag)
     if boss then line = line .. " on " .. boss end
     QOL.Msg(line .. ".", "whopulled", "imp")
     if sv.pullFlash then QOL.Alert(line, "NONE", 1800) end
-    -- 1.0.10: kept until the fight is over, so the chat box never opens mid-fight
+    -- Kept until the fight is over, so the chat box never opens mid-fight
     pendingShare = (sv.pullShare and tag) and line or nil
 end
 

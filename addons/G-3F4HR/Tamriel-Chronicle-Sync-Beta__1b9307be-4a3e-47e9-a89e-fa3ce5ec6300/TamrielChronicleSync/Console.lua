@@ -5,6 +5,7 @@ local TICK, SCENE = NAME .. "Tick", "tamrielChronicleSync"
 local pane, scene, keys, scan, selected
 local PAINT, useLarge = NAME .. "Paint", false
 local sticker=false
+local hero
 local mode, page, quiet, registered, command = 1, 1, false, false, "/tcsync"
 local views = { "Stichprobe", "Bestätigte Abschlüsse", "Prüffälle", "Alle regulären IDs", "Bestätigte IDs", "QR-Export" }
 local gold = {0.95, 0.79, 0.47}
@@ -139,7 +140,7 @@ local function renderFail()
     stopDrawing()
     pane.qr:SetHidden(false)
     pane.warning:SetText("Darstellung nicht verfügbar")
-    pane.reason:SetText(sticker and "Mit Ansicht die Größe wechseln." or "R2 wechselt die Ansicht. Ersatzweise „Bestätigte IDs“ nutzen.")
+    pane.reason:SetText((sticker or hero) and "Mit Ansicht die Größe wechseln." or "R2 wechselt die Ansicht. Ersatzweise „Bestätigte IDs“ nutzen.")
 end
 
 local function safePaint(fn)
@@ -150,7 +151,25 @@ end
 
 local function showQR()
     local payload,err,caption
-    if sticker then
+    if hero then
+        local position="Code "..page.." von "..#hero.codes
+        pane.qtext0:SetText("CHARAKTER ÜBERTRAGEN")
+        pane.qcount:SetText(position)
+        local p=hero.passives
+        local counts=p.status==0 and "Passivabfrage nicht verfügbar" or
+            ("Passiv "..p.learned.."   ·   Meisterschaften "..p.chosen..(p.status==1 and "  (Teil)" or ""))
+        pane.qtext1:SetText(counts)
+        pane.qtext2:SetText("PS5-Import   ·   Charakter")
+        pane.qtext3:SetText("3   Alle Codes mit R2 durchblättern")
+        pane.qtext4:SetText("L2 zurück   ·   Ansicht wechselt Größe")
+        pane.qtext5:SetText(hero.both and "Beide Waffenleisten gemessen" or "Nur die aktive Leiste gemessen")
+        local effects=hero.effects
+        local countFood=effects.flags%2==1 and tostring(#effects.food) or "?"
+        local countStones=effects.flags>=2 and tostring(#effects.stones) or "?"
+        pane.qtext6:SetText("TCS "..T.version.."   ·   Bufffood "..countFood.."   ·   Mundus "..countStones)
+        caption=position.."    ·    Charakter    ·    R2 weiter    ·    Ansicht für A"
+        payload=hero.codes[page]
+    elseif sticker then
         local count=scan.codes and #scan.codes or 0
         local position=count>0 and ("Code "..page.." von "..count) or "Kein Code"
         pane.qtext0:SetText("SETTEILE ÜBERTRAGEN")
@@ -365,7 +384,9 @@ local function cancel()
     end
 end
 local function close()
+    T.CancelCapture()
     cancel()
+    hero=nil
     if scene and scene:IsShowing() then SCENE_MANAGER:HideCurrentScene() end
 end
 local function blocked()
@@ -374,6 +395,7 @@ end
 local function start()
     if blocked() then close() return end
     cancel()
+    if hero then scan=hero page=1 draw() return end
     scan = sticker and T.NewBook() or T.NewScan()
     local advance = sticker and T.StepBook or T.Step
     if sticker then page=1 end
@@ -398,7 +420,7 @@ local function start()
 end
 local function move(delta)
     if not scan or not scan.done then return end
-    if sticker then
+    if sticker or hero then
         if scan.codes and #scan.codes>1 then
             page=(page-1+delta)%#scan.codes+1
             draw()
@@ -415,7 +437,7 @@ local function move(delta)
 end
 local function cycle()
     if not scan or not scan.done then return end
-    if sticker then
+    if sticker or hero then
         useLarge=not useLarge
         draw()
         return
@@ -435,7 +457,7 @@ local function initScene()
         { name = "Ansicht", keybind = "UI_SHORTCUT_PRIMARY", callback = cycle },
         { name = "Zurückblättern", keybind = "UI_SHORTCUT_LEFT_TRIGGER", callback = function() move(-1) end },
         { name = "Weiter", keybind = "UI_SHORTCUT_RIGHT_TRIGGER", callback = function() move(1) end },
-        { name = "Neu prüfen", keybind = "UI_SHORTCUT_SECONDARY", callback = start },
+        { name = function() return hero and "Erster Code" or "Neu prüfen" end, keybind = "UI_SHORTCUT_SECONDARY", callback = start },
     }
     scene:RegisterCallback("StateChange", function(_,state)
         if state == SCENE_SHOWING then
@@ -464,11 +486,13 @@ local function available()
         GuiRoot and WINDOW_MANAGER
 end
 local function run(text)
+    T.CancelCapture()
     text = (text or ""):lower():match("^%s*(.-)%s*$")
     if text == "aus" then close() return end
     if text == "hilfe" or text == "?" then
         chat(command .. "  ·  Stichprobe und Abgleich mit der Chronik")
         chat(command .. " qr  ·  QR-Export, R2 oder " .. command .. " qr2 für Ansicht B")
+        chat(command .. " char  ·  Charakter, einmal Waffen wechseln. char1 für nur eine Leiste")
         chat(command .. " sets  ·  Stickerbuch, R2 weiter, L2 zurück")
         chat(command .. " 1799 4887  ·  Bis zu sechs reguläre IDs")
         chat(command .. " kurz 1799  ·  Textausgabe im lokalen Chat")
@@ -476,6 +500,17 @@ local function run(text)
         return
     end
     if blocked() then chat("Bitte erst nach dem Kampf prüfen.") return end
+    if text=="char" or text=="char1" then
+        if not available() then chat("QR-Export benötigt den Gamepad-Modus.") return end
+        close()
+        T.StartCapture(text=="char1",function(data)
+            if blocked() then return end
+            hero,sticker,useLarge,quiet,mode,page=data,false,false,false,6,1
+            if not scene then initScene() end
+            SCENE_MANAGER:Show(SCENE)
+        end,chat)
+        return
+    end
     local book=text=="sets" or text=="sets2"
     local big=text=="qr2" or text=="sets2"
     local wantQR=text=="qr" or big or book
@@ -486,6 +521,7 @@ local function run(text)
     if not ids then chat(err) return end
     quiet = isText or not available()
     if wantQR and quiet then chat("QR-Export benötigt den Gamepad-Modus.") return end
+    hero=nil
     sticker=book
     useLarge=big
     selected,mode,page = ids,wantQR and 6 or 1,1

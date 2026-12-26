@@ -193,6 +193,10 @@ end
 -- One stationary border per physical icon, shared by both weapon bars.
 local atlasBySlot={}
 local function conceal(t)
+    if t.circular then
+        t.image:SetHidden(true)
+        return
+    end
     local entry=atlasBySlot[t.slot]
     if entry and entry.owner==t then
         runtime.GoldFrame(t.slot,0)
@@ -293,7 +297,28 @@ local function atlas(slot)
 end
 
 local NOTICE_MS=2000
+local function loopFrame(entry,c,elapsed)
+    local frame=math.floor(elapsed*128/1000)%128
+    if frame~=entry.frame then
+        local u=(frame%16)*.0625
+        local v=math.floor(frame/16)*.125
+        c:SetTextureCoords(u,u+.0625,v,v+.125)
+        entry.frame=frame
+    end
+end
 local function beam(t,elapsed,fade)
+    if t.circular then
+        local image=t.image
+        if t.slot:IsHidden() or t.parent:IsHidden() then hideGlow(t) return end
+        if not t.loaded then
+            if not image:IsTextureLoaded() then return end
+            t.loaded=true
+        end
+        loopFrame(t,image,elapsed)
+        image:SetAlpha(fade)
+        image:SetHidden(false)
+        return
+    end
     local slot=t.slot
     local w,h=slot:GetWidth(),slot:GetHeight()
     if w<=0 or h<=0 or slot:IsHidden() then conceal(t) return end
@@ -316,13 +341,7 @@ local function beam(t,elapsed,fade)
         c:SetDimensions(w*128/102,h*128/102)
         entry.w,entry.h=w,h
     end
-    local frame=math.floor(elapsed*128/1000)%128
-    if frame~=entry.frame then
-        local u=(frame%16)*.0625
-        local v=math.floor(frame/16)*.125
-        c:SetTextureCoords(u,u+.0625,v,v+.125)
-        entry.frame=frame
-    end
+    loopFrame(entry,c,elapsed)
     local tint=saved.beamColor
     local intensity=0.90*fade
     if entry.tint~=tint or entry.intensity~=intensity then
@@ -385,6 +404,35 @@ local function animate(t,now)
         EVENT_MANAGER:RegisterForUpdate(ticker,16,tick)
     end
 end
+-- One overlay per physical ring. Start time belongs to the logical weapon bar.
+function runtime.CircleLoop(slot,start)
+    local t=slot.circleLoop
+    if not start and not t then return end
+    local now=GetFrameTimeMilliseconds()
+    if not start or not runtime.visible or now>=start+NOTICE_MS then
+        if t and t.start then t.start=nil hideGlow(t) runtime.StopIdle() end
+        return
+    end
+    if not t then
+        local c=wm:CreateControl(nil,slot.ring,CT_TEXTURE)
+        c:SetHidden(true)
+        c:SetMouseEnabled(false)
+        c:SetDrawLayer(DL_OVERLAY)
+        c:SetDrawLevel(6)
+        c:SetTexture("GrilloGamepad/textures/circleloop.dds")
+        c:SetAnchor(CENTER,slot.ring,CENTER)
+        -- The existing ring spans radii 33..43 in an 88 px cell.
+        local size=slot.arcSize*128/102
+        c:SetDimensions(size,size)
+        t={circular=true,slot=slot.ring,parent=slot.frame,image=c}
+        slot.circleLoop=t
+    end
+    if t.start==start and running[t] then return end
+    t.start,t.finish=start,start+NOTICE_MS
+    animate(t,now)
+end
+runtime.CircleLifetime=NOTICE_MS
+
 -- A cooldown belongs to a set, not to a position in the equipment list.
 local notices={}
 function runtime.SetLight(tile,mode,setId,deadline,available)

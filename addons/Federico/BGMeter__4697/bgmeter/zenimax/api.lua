@@ -14,6 +14,9 @@ A.get_display_name = GetDisplayName
 A.get_char_name = function() return GetUnitName("player") end
 A.get_ui_mouse = GetUIMousePosition
 A.get_ui_scale = GetUIGlobalScale
+A.get_world_name = GetWorldName
+A.date_string = GetDateStringFromTimestamp
+A.start_chat = StartChatInput
 
 A.get_bg_id          = GetCurrentBattlegroundId
 A.get_bg_state       = GetCurrentBattlegroundState
@@ -26,7 +29,6 @@ A.get_bg_num_teams   = GetBattlegroundNumTeams
 A.get_local_team     = function() return GetUnitBattlegroundTeam("player") end
 A.get_result_for_team = GetBattlegroundResultForTeam
 A.get_num_rounds     = GetBattlegroundNumRounds
-A.get_round_result   = GetCurrentBattlegroundRoundResult
 A.get_rounds_won     = GetCurrentBattlegroundRoundsWonByTeam
 A.get_team_score     = GetCurrentBattlegroundScore
 A.get_team_icon      = function(team)
@@ -56,7 +58,6 @@ A.get_entry_cumulative     = GetBattlegroundCumulativeScoreForScoreboardEntryByT
 
 A.get_next_entry_medal     = GetNextScoreboardEntryMedalId
 A.get_entry_medal_count    = GetScoreboardEntryNumEarnedMedalsById
-A.get_medal_info           = GetMedalInfo
 A.gen_cumulative_medals    = GenerateCumulativeMedalInfoForScoreboardEntry
 A.get_next_cumulative_medal = GetNextBattlegroundCumulativeMedalId
 A.get_cumulative_medal_count = GetBattlegroundCumulativeNumEarnedMedalsById
@@ -64,6 +65,15 @@ A.get_cumulative_medal_count = GetBattlegroundCumulativeNumEarnedMedalsById
 A.get_currency       = GetCurrencyAmount
 A.get_currency_icon  = GetCurrencyKeyboardIcon
 A.get_currency_name  = GetCurrencyName
+
+A.quest_valid      = IsValidQuestIndex
+A.quest_type       = GetJournalQuestType
+A.quest_repeat     = GetJournalQuestRepeatType
+A.quest_name       = GetJournalQuestName
+A.quest_ready      = GetJournalQuestIsComplete
+A.quest_steps      = GetJournalQuestNumSteps
+A.quest_conditions = GetJournalQuestNumConditions
+A.quest_condition  = GetJournalQuestConditionInfo
 
 local JERALL_GLOBALS = { "CURT_JERALL_MARKS", "CURT_JERALL_PASS_MARKS", "CURT_JERALL_MARK", "CURT_VENGEANCE_MARKS" }
 local jerall_type = nil

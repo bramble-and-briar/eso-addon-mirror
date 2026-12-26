@@ -1,12 +1,4 @@
--- Fury's Armory Toolset: the side window at the bank (2026.12.15.42, Albert: "I want a side window for
--- armory with storage so I can pick while in the bank window ... open the bank, choose anything
--- they want in the Fury's Armory Toolset interface in one place").
---   2026.12.22.03 (Albert: "I would like this in QoL ... I don't want people to have to get the
---   whole armory addon just for this feature", picked "Move it into LibFury"): the window, the
---   gear sets and groups, Take out and Store now live in LibFury (LibFury.Gear), so Fury's Quality
---   of Life shows the same window and the same list. This addon shows it too, with its variations
---   as a third list (Load), its own Wear (the full Gear step with Gear storage) and the Full
---   window button. The names below are the ones the rest of this addon has always called.
+-- Fury's Armory Toolset: the side window at the bank.
 local A = FurysArmory
 local G = LibFury.Gear
 
@@ -63,12 +55,26 @@ local function MoveSwitches()
     if o.bagSide == nil and sv.sideBag == true then o.bagSide = true end
 end
 
+-- Once: the place, size and list pick of the side window, kept by this addon before the window moved
+-- to LibFury. What you set in the new window since then wins.
+local function MovePlace()
+    local sv = A.SV()
+    if sv.sidePlaceMoved then return end
+    sv.sidePlaceMoved = true
+    local o = G.Opts()
+    o.spot = o.spot or sv.sideSpot
+    o.bagSpot = o.bagSpot or sv.sideBagSpot
+    o.size = o.size or sv.sideSize
+    o.show = o.show or sv.sideShow
+end
+
 local function AddHost()
     if added then return end
     added = true
     G.Store(A.SV())   -- the sets and groups kept here before move to LibFury once; this copy stays
     G.SeedChests(A.Storage().chests)
     MoveSwitches()
+    MovePlace()
     G:AddHost({
         name = "Fury's Armory Toolset",
         T = A.Theme,

@@ -1,19 +1,17 @@
 -- shared
 -- Daily and weekly things outside crafting: the once-a-day reward of the dungeon finder,
 -- battlegrounds and Tales of Tribute, trial quests handed in, and the account's Challenges.
---   c.rewardAt = { dungeon =, battleground =, tribute = }   when each daily reward can be earned again
---                                                           (0 = it is waiting now)
---   c.trials = { "when;quest name", ... }                   trial quests handed in, newest last
---   account.challenges = { daily = "done;total;resets at", weekly = "..." }
 local CT = FurysCharacterTracker
 local U = CT.Util
 
 local REWARDS = {
     { id = "dungeon", title = GetString(SI_FURYSCHARACTERTRACKER_DUNGEON), what = GetString(SI_FURYSCHARACTERTRACKER_RANDOM_DUNGEON),
       bonus = GetString(SI_FURYSCHARACTERTRACKER_THE_FIRST_RANDOM_DUNGEON_OF_THE) },
-    { id = "battleground", title = GetString(SI_FURYSCHARACTERTRACKER_BATTLEGROUND_2), what = GetString(SI_FURYSCHARACTERTRACKER_BATTLEGROUND),
+    { id = "battleground", title = GetString(SI_FURYSCHARACTERTRACKER_BATTLEGROUND_2),
+        what = GetString(SI_FURYSCHARACTERTRACKER_BATTLEGROUND),
       bonus = GetString(SI_FURYSCHARACTERTRACKER_THE_FIRST_BATTLEGROUND_OF_THE_DAY) },
-    { id = "tribute", title = GetString(SI_FURYSCHARACTERTRACKER_TRIBUTE), what = GetString(SI_FURYSCHARACTERTRACKER_TALES_OF_TRIBUTE_MATCH) },
+    { id = "tribute", title = GetString(SI_FURYSCHARACTERTRACKER_TRIBUTE),
+        what = GetString(SI_FURYSCHARACTERTRACKER_TALES_OF_TRIBUTE_MATCH) },
 }
 local TRIAL_DAYS = 7
 local TRIALS_KEPT = 20
@@ -37,7 +35,7 @@ local function RecentTrials(c, now)
     return list
 end
 
--- 2026.12.19.01: "daily" and "weekly" are keys of the saved data; these are the words for the screen.
+-- "daily" and "weekly" are keys of the saved data; these are the words for the screen.
 local KIND_TEXT = { daily = SI_FURYSCHARACTERTRACKER_KIND_DAILY, weekly = SI_FURYSCHARACTERTRACKER_KIND_WEEKLY }
 
 -- The account's Challenges as text for the Daily tab's top line, or nil when never read.
@@ -50,9 +48,11 @@ local function ChallengeText(data, now)
         local done, total, resetAt = tonumber(p[1]), tonumber(p[2]), tonumber(p[3]) or 0
         if total and total > 0 then
             if resetAt > 0 and resetAt <= now then
-                parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_CHALLENGES_HAVE_RESET_SINCE_THE_LAST_READ), GetString(KIND_TEXT[kind]))
+                parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_CHALLENGES_HAVE_RESET_SINCE_THE_LAST_READ),
+                    GetString(KIND_TEXT[kind]))
             else
-                parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_CHALLENGES_OF_DONE), GetString(KIND_TEXT[kind]), done, total)
+                parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_CHALLENGES_OF_DONE), GetString(KIND_TEXT[kind]), done,
+                    total)
             end
         end
     end
@@ -65,19 +65,22 @@ local function RewardColumn(def)
              head = string.format(GetString(SI_FURYSCHARACTERTRACKER_TODAY_S_REWARD_FOR_A_FROM),
                                   def.what, def.bonus and ("\n" .. def.bonus) or ""),
              value = function(e) return RewardIn(e.c, def.id) or -1 end,
-             display = function(v) return v < 0 and "-" or (v == 0 and (GetString(SI_FURYSCHARACTERTRACKER_READY_2)) or GetString(SI_FURYSCHARACTERTRACKER_DONE)) end,
+             display = function(v) return v < 0 and "-"
+                 or (v == 0 and (GetString(SI_FURYSCHARACTERTRACKER_READY_2)) or GetString(SI_FURYSCHARACTERTRACKER_DONE)) end,
              dim = function(v) return v < 0 end, gold = function(v) return v > 0 end,
              tip = function(e)
                  local left = RewardIn(e.c, def.id)
                  if not left then return GetString(SI_FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3) end
                  if left == 0 then
-                     return string.format(GetString(def.bonus and SI_FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_WITH_XP_BONUS or SI_FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_NAME), def.what)
+                     return string.format(GetString(def.bonus and SI_FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_WITH_XP_BONUS
+                             or SI_FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_NAME),
+                         def.what)
                  end
                  return string.format(GetString(SI_FURYSCHARACTERTRACKER_DAILY_REWARD_EARNED_THE_NEXT_ONE), def.what, U.Duration(left))
              end }
 end
 
--- Game only ---------------------------------------------------------------------------------
+-- Game only
 
 local function Read(c, account)
     local now = GetTimeStamp()
@@ -92,9 +95,9 @@ local function Read(c, account)
         local count = { [TIMED_ACTIVITY_TYPE_DAILY] = { 0, 0 }, [TIMED_ACTIVITY_TYPE_WEEKLY] = { 0, 0 } }
         for index = 1, GetNumTimedActivities() do
             local tally = count[GetTimedActivityType(index)]
-            if tally then
-                tally[2] = tally[2] + 1
-                if GetTimedActivityProgress(index) >= GetTimedActivityMaxProgress(index) then tally[1] = tally[1] + 1 end
+            if tally then tally[2] = tally[2] + 1 end
+            if tally and GetTimedActivityProgress(index) >= GetTimedActivityMaxProgress(index) then
+                tally[1] = tally[1] + 1
             end
         end
         local daily, weekly = count[TIMED_ACTIVITY_TYPE_DAILY], count[TIMED_ACTIVITY_TYPE_WEEKLY]
@@ -142,12 +145,17 @@ CT.Track({
         for _, def in ipairs(REWARDS) do
             local left = RewardIn(e.c, def.id, now)
             if left then
-                items[#items + 1] = { string.format(GetString(def.bonus and SI_FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD_AND_XP_BONUS or SI_FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD), def.what),
-                                      left == 0 and (GetString(SI_FURYSCHARACTERTRACKER_READY_2)) or GetString(SI_FURYSCHARACTERTRACKER_DONE), done = left > 0 }
+                items[#items + 1] = { string.format(GetString(def.bonus and SI_FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD_AND_XP_BONUS
+                        or SI_FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD),
+                    def.what),
+                                      left == 0 and (GetString(SI_FURYSCHARACTERTRACKER_READY_2))
+                                          or GetString(SI_FURYSCHARACTERTRACKER_DONE), done = left > 0 }
             end
         end
         local trials = #RecentTrials(e.c, now)
-        if trials > 0 then items[#items + 1] = { GetString(SI_FURYSCHARACTERTRACKER_TRIAL_QUESTS_LAST_7_DAYS), U.Whole(trials) } end
+        if trials > 0 then
+            items[#items + 1] = { GetString(SI_FURYSCHARACTERTRACKER_TRIAL_QUESTS_LAST_7_DAYS), U.Whole(trials) }
+        end
         if #items == 0 then return nil end
         return { { id = "daily", title = GetString(SI_FURYSCHARACTERTRACKER_DAILY), items = items } }
     end,

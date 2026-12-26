@@ -30,26 +30,23 @@ That's it. To have later changes follow by themselves, click **At login** on tha
 
 ## The Start here guide
 
-Start here is a short tour that walks you through the addon one step at a time, in the order you do things. Each step has one subject and a few lines to read. Most steps have real switches and buttons, so you can try things as you go. What you set in the guide is really set.
+Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the `/fas` window.
-- You can go **Back**, **Next** or **Skip** at any time.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing changes on any account until you say so there. The automatic snapshot is tagged **(suggested)** as a good first try; it stays off until you click it. Only the safe things to copy are ticked to begin with: the game settings pages, keybinds and chat look.
-- The last step tells you what to do next on the account you're on, and lists what is ticked to copy and what is not.
+- The last step shows what is on and what is off.
 - Want it again? Click **Start here** in the window's title bar, or type `/fas start`.
 
-The 10 steps:
+The 7 steps:
 
-1. **Welcome.** The whole idea in three lines: a main account, a snapshot, your other accounts copy it.
-2. **Pick your main account.** One button: **Make this account the main**.
-3. **Take a snapshot.** A **Take snapshot** button, and **Take a snapshot automatically** (suggested).
-4. **What to copy: the safe ones.** The game's Settings pages, keybinds and chat look. No reload, no addon touched.
-5. **What to copy: the careful ones.** Addon settings and window spots. Both start unticked and end with a reload. It shows how many addons are ticked and has **Tick starter set only**.
-6. **Your other accounts.** What happens at login there: Off, Ask me or Automatically.
-7. **Look, then copy.** Open the window, read what would change, press **Apply to this character**.
-8. **Same setup on all your characters (optional).** The three switches that make your main account's other characters follow your main character.
-9. **If something goes wrong.** **Undo addon copies** and **Make a report line**, right there as buttons.
-10. **You're all set.** What to do next, what is ticked and what is not.
+1. **Welcome to Fury's Account Sync**: More than one account on this PC? Set up one the way you like it. The others copy it.
+2. **Pick your main and take a snapshot**: The main account is the one the others should look like.
+3. **What to copy**: Tick what your other accounts copy from the main. These are the safe ones.
+4. **The two careful ones**: These two can do more, so they start unticked. Each one ends with a reload, and a pop-up asks first.
+5. **Copy it on another account**: Log in on another account. Look at what would change. Then copy.
+6. **If something goes wrong**: Don't panic. You can get things back.
+7. **You're set**: Good work. Here is where you stand.
 
 ## How it works
 
@@ -188,3 +185,7 @@ With [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) inst
 - [Fury's Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 
 All free on ESOUI and in Minion.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

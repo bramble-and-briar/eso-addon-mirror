@@ -16,6 +16,7 @@ local DEFAULTS = {
     autoBind = false,
     ignoreEquipped = false,
     showHere = true,
+    showFarm = true,
     archiveClasses = "mine",
     traderSearchMode = "exact",
     traderSticker = false,
@@ -501,6 +502,11 @@ function SH.BuildPanelText()
         local title = SH.Workshop.PanelTitle()
         if title then table.insert(lines, 1, colour(GREEN, title)) end
     end
+    if SH.Farm then
+        local farmLines = SH.Farm.PanelLines()
+        if #farmLines > 0 and #lines > 0 then lines[#lines + 1] = "" end
+        for _, line in ipairs(farmLines) do lines[#lines + 1] = line end
+    end
     if SH.Training then
         local kitLines = SH.Training.PanelLines()
         if #kitLines > 0 and #lines > 0 then lines[#lines + 1] = "" end
@@ -798,6 +804,10 @@ local function createSettings()
     local allRows = {}
     local function addRows(rows)
         for _, row in ipairs(rows) do allRows[#allRows + 1] = row end
+    end
+    if SH.Farm then
+        addRows(SH.Farm.SettingsRows(LHAS, redraw,
+            check("Show picked sets on the panel", "Lists the sets you've picked, how many pieces your Sticker Book has, and where each one drops.", "showFarm")))
     end
     if SH.Workshop then
         addRows(SH.Workshop.SettingsRows(LHAS, redraw, {

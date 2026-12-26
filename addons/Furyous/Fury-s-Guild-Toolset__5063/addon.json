@@ -22,7 +22,7 @@
     "FurysGuildToolset"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5063/",
-  "fingerprint": "67315770be0ec80d5ec10da60dfb943c4da9696c934b660513a6dc4d4cdd36a1",
+  "fingerprint": "9753cbceb552056964db2d01c5e1b6c6d82ba9ec79927030d84d453a6f7aef37",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19630.png",
     "https://cdn-eso.mmoui.com/preview/pvw19634.png",
@@ -38,11 +38,11 @@
   "source_id": "5063",
   "source_url": "https://www.esoui.com/downloads/info5063-FurysGuildToolset.html",
   "stats": {
-    "downloads": 464,
+    "downloads": 492,
     "favorites": 3,
-    "monthly_downloads": 403
+    "monthly_downloads": 420
   },
   "title": "Fury's Guild Toolset",
-  "updated_at": 1798074425000,
-  "version": "2026.12.23.09"
+  "updated_at": 1798249870000,
+  "version": "2026.12.25.04"
 }

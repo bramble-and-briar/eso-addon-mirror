@@ -11,6 +11,7 @@ local DEF = {
     ultColor = { 1, 0.8, 0 }, potionColor = { 0.3, 1, 0.3 },
     procColor = { 0.3, 0.9, 1 }, debuffColor = { 1, 0.3, 0.3 }, maxSound = false,
     procEnd = false, procendColor = { 0.6, 0.6, 0.6 },
+    lx = -350, ly = 0, ldir = "左", rx = 350, ry = 0, rdir = "右", dealtColor = { 1, 0.55, 0.1 },
 }
 local RDEF = { grim = 5, merciless = 5, relentless = 4, bound = 4, skillSound = false, set = true, setSound = false }
 local KINDS = {
@@ -21,10 +22,15 @@ local BUFF_KIND = { [122585] = "grim", [122586] = "merciless", [122587] = "relen
 local kindOf = {}
 for k, ids in pairs(KINDS) do for _, id in ipairs(ids) do kindOf[id] = k end end
 local DIRS = { ["上"] = { 0, -1 }, ["下"] = { 0, 1 }, ["左"] = { -1, 0 }, ["右"] = { 1, 0 } }
+-- 上=今やる / 左=自分に起きた / 右=敵に与えた
+local ZONES = { { id = "top", x = "x", y = "y", dir = "dir" }, { id = "left", x = "lx", y = "ly", dir = "ldir" },
+    { id = "right", x = "rx", y = "ry", dir = "rdir" } }
+local ZONE_OF = { proc = "left", debuff = "left", procend = "left", dealt = "right" }
+local lastHit = {} -- 敵に与えたダメージ名 → 最後に当たった時刻
 local BARS = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
 
 local win, keepLabel
-local pool, running = {}, false
+local pools, running = { top = {}, left = {}, right = {} }, false
 local armed, shown, soundOn = {}, {}, {}
 local potionEnd, previewNext, previewStep = 0, 0, 0
 local seenStacks = {} -- このログイン中に自分に付いたスタック効果(登録候補)
@@ -45,21 +51,23 @@ end
 local function Draw()
     local now, alive = Now(), false
     local hud, preview = Scene()
-    local d = DIRS[SV.dir] or DIRS["上"]
-    for row, p in ipairs(pool) do
-        local t = p.start and (now - p.start) / SV.duration
-        if t and t < 1 and (hud or preview) then
-            alive = true
-            p.label:SetFont(Font(SV.size))
-            p.label:SetColor(unpack(SV[p.kind .. "Color"]))
-            p.label:ClearAnchors()
-            p.label:SetAnchor(CENTER, win, CENTER, d[1] * SV.distance * t,
-                d[2] * SV.distance * t + (row - 1) * (SV.size + 6))
-            p.label:SetAlpha(t < 0.7 and 1 or (1 - t) / 0.3)
-            p.label:SetHidden(false)
-        else
-            p.start = nil
-            p.label:SetHidden(true)
+    for _, z in ipairs(ZONES) do
+        local d = DIRS[SV[z.dir]] or DIRS["上"]
+        for row, p in ipairs(pools[z.id]) do
+            local t = p.start and (now - p.start) / SV.duration
+            if t and t < 1 and (hud or preview) then
+                alive = true
+                p.label:SetFont(Font(SV.size))
+                p.label:SetColor(unpack(SV[p.kind .. "Color"]))
+                p.label:ClearAnchors()
+                p.label:SetAnchor(CENTER, GuiRoot, CENTER, SV[z.x] + d[1] * SV.distance * t,
+                    SV[z.y] + d[2] * SV.distance * t + (row - 1) * (SV.size + 6))
+                p.label:SetAlpha(t < 0.7 and 1 or (1 - t) / 0.3)
+                p.label:SetHidden(false)
+            else
+                p.start = nil
+                p.label:SetHidden(true)
+            end
         end
     end
     if not alive and running then
@@ -70,6 +78,7 @@ end
 
 -- 同じ通知は出し直し。空きが無ければ一番古いものを使う
 local function Pop(kind, text)
+    local pool = pools[ZONE_OF[kind] or "top"]
     local target, oldest
     for _, p in ipairs(pool) do
         if p.start and p.kind == kind and p.text == text then target = p break end
@@ -112,6 +121,22 @@ local function Remember(list, name, length, id)
     end
     table.insert(list, 1, { name = name, len = length, id = id })
     list[61] = nil
+end
+
+-- 自分が敵に与えたダメージ。3秒以上途切れてから当たった時を「発動」とする
+local function OnDealt(_, result, isError, abilityName, _, _, _, _, _, targetType, _, _, _, _, _, _, abilityId)
+    if isError or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    local name = Clean(abilityName)
+    if name == "" then name = Clean(GetAbilityName(abilityId)) end
+    if name == "" then return end
+    local now = Now()
+    local last = lastHit[name]
+    lastHit[name] = now
+    if last and now - last < 3 then return end
+    Remember(SV.seenDealt, name, 0, abilityId)
+    if SV.dealtProcs[name] and not IsUnitDead("player") and (not SV.combatOnly or IsUnitInCombat("player")) then
+        Pop("dealt", name .. " 発動")
+    end
 end
 
 local function CheckStacks(visible, keepList)
@@ -272,10 +297,16 @@ end
 local function Preview(now)
     if now < previewNext then return end
     previewNext = now + SV.duration / 2
-    local samples = { { "buff", "バフ切れ" }, { "stack", "スタック" }, { "ult", "ウルト" }, { "potion", "ポーション" },
-        { "proc", "プロック" }, { "ult", "アルティメット MAX" }, { "debuff", "受けたデバフ" } }
-    previewStep = previewStep % #samples + 1
-    Pop(samples[previewStep][1], samples[previewStep][2])
+    local samples = {
+        { { "buff", "上：バフ切れ" }, { "stack", "上：スタック" }, { "ult", "上：ウルト" }, { "potion", "上：ポーション" } },
+        { { "proc", "左：自分の発動" }, { "debuff", "左：受けたデバフ" }, { "procend", "左：終了" } },
+        { { "dealt", "右：敵に与えた" } },
+    }
+    previewStep = previewStep + 1
+    for _, list in ipairs(samples) do
+        local s = list[(previewStep - 1) % #list + 1]
+        Pop(s[1], s[2])
+    end
 end
 
 local function Tick()
@@ -315,6 +346,8 @@ local function Init(sv)
     SV.seen = SV.seen or {}
     SV.seenDebuff = SV.seenDebuff or {}
     SV.debuffProcs = SV.debuffProcs or {}
+    SV.seenDealt = SV.seenDealt or {}
+    SV.dealtProcs = SV.dealtProcs or {}
     for i = 1, 10 do if SV.slot[i] == nil then SV.slot[i] = true end end
     local sounds = CombatBar.GetWarnSoundNames()
     RS.skillSoundName = RS.skillSoundName or sounds[1]
@@ -324,15 +357,24 @@ local function Init(sv)
     win = WM:CreateTopLevelWindow(NAME)
     win:SetDimensions(10, 10)
     win:SetDrawTier(DT_HIGH)
-    for i = 1, 5 do
-        local label = WM:CreateControl(NAME .. i, win, CT_LABEL)
-        label:SetHidden(true)
-        pool[i] = { label = label }
+    for _, z in ipairs(ZONES) do
+        for i = 1, 5 do
+            local label = WM:CreateControl(NAME .. z.id .. i, win, CT_LABEL)
+            label:SetHidden(true)
+            pools[z.id][i] = { label = label }
+        end
     end
     keepLabel = WM:CreateControl(NAME .. "Keep", win, CT_LABEL)
     keepLabel:SetHidden(true)
     Apply()
     EM:RegisterForUpdate(NAME, 100, Tick)
+    for i, result in ipairs({ ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_DOT_TICK,
+        ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DAMAGE_SHIELDED }) do
+        local key = NAME .. "Dealt" .. i
+        EM:RegisterForEvent(key, EVENT_COMBAT_EVENT, OnDealt)
+        EM:AddFilterForEvent(key, EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+            REGISTER_FILTER_COMBAT_RESULT, result)
+    end
 end
 
 local function Opt(t, kind, name, key, extra)
@@ -417,6 +459,7 @@ local function StackControls()
 end
 
 local pickProc, pickDebuff, regProc = nil, nil, nil
+local pickDealt, pickIds3 = nil, {}
 local pickIds1, pickIds2, regKeys = {}, {}, {} -- 表示名 → 効果
 
 local function PickFrom(list, registered, map)
@@ -436,10 +479,24 @@ end
 local function BuffPicks() return PickFrom(SV.seen, SV.procs, pickIds1) end
 local function DebuffPicks() return PickFrom(SV.seenDebuff, SV.debuffProcs, pickIds2) end
 
+local function DealtPicks()
+    local out = {}
+    for k in pairs(pickIds3) do pickIds3[k] = nil end
+    for _, v in ipairs(SV.seenDealt) do
+        if not SV.dealtProcs[v.name] then
+            local label = v.name .. (v.id and (" " .. v.id) or "")
+            pickIds3[label] = v.name
+            out[#out + 1] = label
+        end
+    end
+    if #out == 0 then out[1] = "なし" end
+    return out
+end
+
 local function ProcRegList()
     local out = {}
     for k in pairs(regKeys) do regKeys[k] = nil end
-    for _, set in ipairs({ { SV.procs, "（バフ）" }, { SV.debuffProcs, "（デバフ）" } }) do
+    for _, set in ipairs({ { SV.procs, "（バフ）" }, { SV.debuffProcs, "（デバフ）" }, { SV.dealtProcs, "（敵）" } }) do
         for name in pairs(set[1]) do
             local label = name .. set[2]
             regKeys[label] = { set[1], name }
@@ -453,7 +510,7 @@ end
 
 local function RefreshProcLists()
     for control, fn in pairs({ CombatBarFloatProcPick = BuffPicks, CombatBarFloatDebuffPick = DebuffPicks,
-        CombatBarFloatProcReg = ProcRegList }) do
+        CombatBarFloatProcReg = ProcRegList, CombatBarFloatDealtPick = DealtPicks }) do
         local c = WM:GetControlByName(control)
         if c then c:UpdateChoices(fn()) end
     end
@@ -469,7 +526,7 @@ end
 local function ProcControls()
     return {
         { type = "button", name = "画面を再読み込み（一覧に反映）", func = function() ReloadUI("ingame") end },
-        { type = "description", text = "効果を発動させたあと、再読み込みすると候補に出ます(バフ・デバフ各60件)。\n候補を選んで「追加」を押し、もう一度再読み込みすると「登録済み」に反映されます。追加した通知は、再読み込みしなくても有効です。\n削除の一覧反映と、追加した効果のかけ直し設定にも再読み込みが必要です。" },
+        { type = "description", text = "効果を発動させたあと、再読み込みすると候補に出ます(バフ・デバフ・敵に与えた攻撃、各60件)。敵に与えた攻撃には通常の攻撃も混ざります。\n候補を選んで「追加」を押し、もう一度再読み込みすると「登録済み」に反映されます。追加した通知は、再読み込みしなくても有効です。\n削除の一覧反映と、追加した効果のかけ直し設定にも再読み込みが必要です。" },
         { type = "checkbox", name = "効果が切れたら「終了」も通知",
           getFunc = function() return SV.procEnd end, setFunc = function(v) SV.procEnd = v end },
         { type = "divider" },
@@ -487,6 +544,13 @@ local function ProcControls()
               pickDebuff = nil
               Register(SV.debuffProcs, name)
           end },
+        { type = "dropdown", name = "敵に与えた攻撃の候補", choices = DealtPicks(), reference = "CombatBarFloatDealtPick", scrollable = 15,
+          getFunc = function() return pickDealt end, setFunc = function(v) pickDealt = v end },
+        { type = "button", name = "敵への効果を追加", func = function()
+              local name = pickIds3[pickDealt]
+              pickDealt = nil
+              Register(SV.dealtProcs, name)
+          end },
         { type = "divider" },
         { type = "dropdown", name = "登録済み", choices = ProcRegList(), reference = "CombatBarFloatProcReg", scrollable = 15,
           getFunc = function() return regProc end, setFunc = function(v) regProc = v end },
@@ -499,7 +563,7 @@ local function ProcControls()
           end,
           setFunc = function(on)
               local r = regKeys[regProc]
-              if r and r[1][r[2]] then r[1][r[2]] = { again = on } end
+              if r and r[1] ~= SV.dealtProcs and r[1][r[2]] then r[1][r[2]] = { again = on } end
           end },
         { type = "button", name = "選んだ効果を削除", func = function()
               local r = regKeys[regProc]
@@ -546,6 +610,12 @@ function CombatBar.GetReadyMenus()
     }
     for i = 1, 10 do basic[#basic + 1] = Opt(SV.slot, "checkbox", SlotName(i), i) end
 
+    basic[#basic + 1] = { type = "divider" }
+    basic[#basic + 1] = { type = "description", title = "[ 更新履歴 ]", text =
+        "v3.7.4：通知を上・左・右に分割、敵に与えた攻撃の発動通知\n" ..
+        "v3.7.3：再読み込みボタン、「発動／終了」表示\n" ..
+        "v3.7.2：デバフのプロック登録、通知設定を4分割、ウルトMAX音" }
+
     local look = {}
     if CombatBar.barToggleOption then
         local toggle = {}
@@ -554,10 +624,16 @@ function CombatBar.GetReadyMenus()
         look[1] = toggle
     end
     Add(look, {
-        Slider(SV, "横位置(画面中央基準)", "x", -900, 900, 5),
-        Slider(SV, "縦位置(画面中央基準)", "y", -500, 500, 5),
+        Slider(SV, "上：横位置", "x", -900, 900, 5),
+        Slider(SV, "上：縦位置", "y", -500, 500, 5),
         Slider(SV, "文字の大きさ", "size", 16, 72),
-        Opt(SV, "dropdown", "浮く方向", "dir", { choices = { "上", "下", "左", "右" } }),
+        Opt(SV, "dropdown", "上：浮く方向", "dir", { choices = { "上", "下", "左", "右" } }),
+        Slider(SV, "左：横位置", "lx", -900, 900, 5),
+        Slider(SV, "左：縦位置", "ly", -500, 500, 5),
+        Opt(SV, "dropdown", "左：浮く方向", "ldir", { choices = { "上", "下", "左", "右" } }),
+        Slider(SV, "右：横位置", "rx", -900, 900, 5),
+        Slider(SV, "右：縦位置", "ry", -500, 500, 5),
+        Opt(SV, "dropdown", "右：浮く方向", "rdir", { choices = { "上", "下", "左", "右" } }),
         Slider(SV, "動く距離", "distance", 0, 300, 10),
         Opt(SV, "slider", "表示秒数", "duration", { min = 0.5, max = 3, step = 0.1, decimals = 1 }),
         Color("バフ切れの色", "buffColor"),
@@ -567,6 +643,7 @@ function CombatBar.GetReadyMenus()
         Color("プロックの色", "procColor"),
         Color("受けたデバフの色", "debuffColor"),
         Color("終了の色", "procendColor"),
+        Color("敵に与えた通知の色", "dealtColor"),
         { type = "divider" },
         { type = "button", name = "通知の位置・色などを初期値に戻す", func = ResetFloat },
     })

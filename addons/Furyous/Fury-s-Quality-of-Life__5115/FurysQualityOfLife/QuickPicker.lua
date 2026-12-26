@@ -1,13 +1,7 @@
--- Fury's Quality of Life - Quickslot picker (2026.12.14.10)
--- Idea from Kyzderp's Derps by Kyzeragon (quickslot keys) in the look Albert liked from Bandits
--- User Interface by secretrob and Hoft ("little stacked boxes of everything you had on your wheel
--- and you could click on the box you wanted"); both credited on the ESOUI page only. Our own code.
---
--- Small boxes on the game screen, one for each slot of your quickslot wheel, with the item's icon
--- and count. The current quickslot has a violet frame. Click a box to make it your quickslot. It
--- only PICKS the slot (the game's own SetCurrentQuickslot); you still use it with your own key, so
--- it never uses an item for you. Clicking needs the mouse cursor, like the side panel.
--- Off means off: nothing is made or registered until the switch is on.
+-- Fury's Quality of Life - Quickslot picker. Idea from Kyzderp's Derps by Kyzeragon (quickslot keys)
+-- in the look of Bandits User Interface by secretrob and Hoft (little stacked boxes of everything on
+-- your wheel, click the box you want); both credited on the
+-- ESOUI page only. Our own code.
 
 local QOL = FurysQualityOfLife
 
@@ -37,9 +31,7 @@ local function WantedHere()
     return place == "logDungeons" or place == "logTrials" or place == "logArenas"
 end
 
-------------------------------------------------------------------------------
 -- The boxes
-------------------------------------------------------------------------------
 local function MakeBox(slot)
     local T = QOL.Theme
     local name = PREFIX .. "Box" .. slot
@@ -64,7 +56,9 @@ local function MakeBox(slot)
         local tip = "|c" .. QOL.Theme.HEX.BLUE .. zo_strformat("<<1>>", GetSlotName(slot, WHEEL)) .. "|r"
         local n = nil
         if GetSlotType(slot, WHEEL) == ACTION_TYPE_ITEM then n = GetSlotItemCount(slot, WHEEL) end
-        if n then tip = tip .. "\n" .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_IN_YOUR_BAG), LibFury.Num(n)) end
+        if n then
+            tip = tip .. "\n" .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_IN_YOUR_BAG), LibFury.Num(n))
+        end
         tip = tip .. GetString(SI_FURYSQUALITYOFLIFE_CLICK_TO_MAKE_IT_YOUR_QUICKSLOT)
         T.ShowTip(self, tip)
     end)
@@ -140,9 +134,7 @@ local function Paint()
     if across then piece.win:SetDimensions(long, short) else piece.win:SetDimensions(short, long) end
 end
 
-------------------------------------------------------------------------------
 -- Events (only while it is on)
-------------------------------------------------------------------------------
 local function Later()
     EVENT_MANAGER:UnregisterForUpdate(NAME .. "Later")
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Later", 200, function()

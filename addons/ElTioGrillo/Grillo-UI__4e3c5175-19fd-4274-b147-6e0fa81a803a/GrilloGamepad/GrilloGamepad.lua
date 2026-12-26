@@ -446,7 +446,7 @@ local function settingsMenu()
     local id=addon.."Panel"
     menu:RegisterAddonPanel(id,{
         type="panel", name="Grillo UI", displayName="Grillo UI", author="@ElTioGrillo",
-        version="0.7.5", registerForRefresh=true, registerForDefaults=true,
+        version="0.8.0", registerForRefresh=true, registerForDefaults=true,
     })
     local function option(key,title,lo,hi,reload)
         return {

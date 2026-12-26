@@ -50,7 +50,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HarvestRoute for HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/generic/HarvestRoute-for-HarvestMap__3356) | generic | PC / Mac | 1.1.0 |
 | [HavocCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocCombat__5282) | Havoc0808 | PC / Mac | 0.2.6 |
 | [HavocHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocHUD__5274) | Havoc0808 | PC / Mac | 0.2.1 |
-| [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.1 |
+| [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.2 |
 | [HavocKillZaeler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocKillZaeler__5279) | Havoc0808 | PC / Mac | 0.1.2 |
 | [HavocMinimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocMinimap__5276) | Havoc0808 | PC / Mac | 0.1.19 |
 | [HavocQuest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocQuest__5277) | Havoc0808 | PC / Mac | 0.1.8 |
@@ -76,6 +76,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hedning Quotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Hedning-Quotes__2622) | Parietic | PC / Mac | 1.0.1 |
 | [HeistMute](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DavidJCobb/HeistMute__2438) | DavidJCobb | PC / Mac | 3 |
 | [Helix Rotations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Helix-Rotations__3181) | helixanon | PC / Mac | v0.6.1 |
+| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.6.2 |
 | [Hello Tamriel - Travel Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Travel-Tools__4229) | Dharan-Empire | PC / Mac | 1.0 |
 | [Hello Tamriel! - Chat Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Chat-Assistant__4180) | Dharan-Empire | PC / Mac | 5.0 |
 | [Hello, goodbye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Hello-goodbye__80a0dbcb-9e84-4f98-8d1d-d2fd78129f82) | murphyx | Console | — |

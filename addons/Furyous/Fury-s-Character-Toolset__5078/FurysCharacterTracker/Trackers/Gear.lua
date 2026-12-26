@@ -6,8 +6,12 @@ local CT = FurysCharacterTracker
 local U = CT.Util
 
 -- Slot names in board order (the reader below lists the game's slots in the same order).
-local SLOTS = { GetString(SI_FURYSCHARACTERTRACKER_HEAD), GetString(SI_FURYSCHARACTERTRACKER_SHOULDERS), GetString(SI_FURYSCHARACTERTRACKER_CHEST), GetString(SI_FURYSCHARACTERTRACKER_HANDS), GetString(SI_FURYSCHARACTERTRACKER_WAIST), GetString(SI_FURYSCHARACTERTRACKER_LEGS), GetString(SI_FURYSCHARACTERTRACKER_FEET), GetString(SI_FURYSCHARACTERTRACKER_NECKLACE), GetString(SI_FURYSCHARACTERTRACKER_RING), GetString(SI_FURYSCHARACTERTRACKER_RING),
-                GetString(SI_FURYSCHARACTERTRACKER_MAIN_HAND), GetString(SI_FURYSCHARACTERTRACKER_OFF_HAND), GetString(SI_LIBFURY_W_BACK_BAR), GetString(SI_FURYSCHARACTERTRACKER_BACK_BAR_OFF_HAND) }
+local SLOTS = { GetString(SI_FURYSCHARACTERTRACKER_HEAD), GetString(SI_FURYSCHARACTERTRACKER_SHOULDERS),
+    GetString(SI_FURYSCHARACTERTRACKER_CHEST), GetString(SI_FURYSCHARACTERTRACKER_HANDS), GetString(SI_FURYSCHARACTERTRACKER_WAIST),
+    GetString(SI_FURYSCHARACTERTRACKER_LEGS), GetString(SI_FURYSCHARACTERTRACKER_FEET), GetString(SI_FURYSCHARACTERTRACKER_NECKLACE),
+    GetString(SI_FURYSCHARACTERTRACKER_RING), GetString(SI_FURYSCHARACTERTRACKER_RING),
+                GetString(SI_FURYSCHARACTERTRACKER_MAIN_HAND), GetString(SI_FURYSCHARACTERTRACKER_OFF_HAND),
+                    GetString(SI_LIBFURY_W_BACK_BAR), GetString(SI_FURYSCHARACTERTRACKER_BACK_BAR_OFF_HAND) }
 -- The game's item quality colors.
 local QUALITY_COLOR = { [0] = "8A86B0", [1] = "ECEAF8", [2] = "2DC50E", [3] = "3A92FF", [4] = "A02EF7", [5] = "EECA2A", [6] = "FF8200" }
 
@@ -68,8 +72,11 @@ CT.Track({
                 local hasSet, setName, _, normal, _, _, perfected = GetItemLinkSetInfo(link, true)
                 local traitType = GetItemLinkTraitInfo(link)
                 local trait = traitType ~= ITEM_TRAIT_TYPE_NONE and U.Plain(GetString("SI_ITEMTRAITTYPE", traitType)) or ""
-                gear[#gear + 1] = table.concat({ index, U.Clean(U.Plain(GetItemLinkName(link))), GetItemLinkDisplayQuality(link), U.Clean(trait),
-                                                 hasSet and U.Clean(U.Plain(setName)) or "", hasSet and ((normal or 0) + (perfected or 0)) or 0 }, "|")
+                gear[#gear + 1] = table.concat({ index, U.Clean(U.Plain(GetItemLinkName(link))), GetItemLinkDisplayQuality(link),
+                    U.Clean(trait),
+                                                 hasSet and U.Clean(U.Plain(setName)) or "", hasSet and ((normal or 0) + (perfected or 0))
+                                                         or 0 },
+                                                     "|")
             end
         end
         c.gear = gear
@@ -77,9 +84,10 @@ CT.Track({
     start = function(queue)
         EVENT_MANAGER:RegisterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, queue)
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
-        -- 1.9.9: only real changes (a piece put on, taken off or swapped), not the durability and
-        -- weapon charge ticks that come in all through a fight.
-        EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+        -- Only real changes (a piece put on, taken off or swapped), not the durability and weapon
+        -- charge ticks that come in all through a fight.
+        EVENT_MANAGER:AddFilterForEvent(CT.name .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON,
+            INVENTORY_UPDATE_REASON_DEFAULT)
     end,
     columns = {
         { key = "wearing", title = GetString(SI_FURYSCHARACTERTRACKER_WEARING_2), width = 370, align = "left",

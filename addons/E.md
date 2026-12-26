@@ -54,6 +54,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Endeavor Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lari/Endeavor-Tracker__3154) | Lari | PC / Mac | 2.3.1 |
 | [Endless Archive Port](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Endless-Archive-Port__3746) | kawamonkey | PC / Mac | 1.0 |
 | [Enemy Taunt Icons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Enemy-Taunt-Icons__5238) | dragonskaterxx | PC / Mac | 0.7.4 |
+| [EnemyAttackChat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Melancholy/EnemyAttackChat__30d07693-5e4b-4f11-86d5-fb2ec432135b) | Melancholy | Console | — |
 | [English POI and Keep Names](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/English-POI-and-Keep-Names__499) | Garkin | PC / Mac | 8.0.1b |
 | [English Tooltips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Crunatus/English-Tooltips__2678) | Crunatus | PC / Mac | 1.7.1 |
 | [Enhanced Bounties](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cirridyn/Enhanced-Bounties__3096) | Cirridyn | PC / Mac | 1.3.2 |

@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.23.11|r
+## Title: |cA08CFFFury's Quality of Life|r |c8A86B0v2026.12.25.06|r
 ## Description: Comforts: select all, fishing, queue alert, gear lock, dungeons, combat log, @names, callouts, who pulled, both bars, stacks, armory, binding, auto eat, repair, charge, pop-ups, leads, chats, frames, bars, side panel, auto invite, house lights + editor, scorecard, gear sets. All off.
 ## Author: Furyous
-## Version: 2026.12.23.11
-## AddOnVersion: 2026122311
+## Version: 2026.12.25.06
+## AddOnVersion: 2026122506
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysQualityOfLife_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122307 LibFoodDrinkBuff>=19
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122505 LibFoodDrinkBuff>=19
 ## OptionalDependsOn: FurysCommandCenter LibGroupCombatStats LibCustomMenu
 
 lang/strings.lua
@@ -38,8 +38,19 @@ Pets.lua
 Automation.lua
 HouseLights.lua
 HouseEditor.lua
+HouseEditorLinks.lua
+Fly.lua
 HouseEditorMarks.lua
+HouseEditorParts.lua
+HouseEditorNudge.lua
+HouseEditorItem.lua
+HouseEditorGroup.lua
+HouseEditorLayout.lua
+HouseEditorHelpers.lua
+HouseEditorBackups.lua
+HouseEditorCopies.lua
 HouseEditorWindow.lua
+HouseEditorKeys.lua
 Reminders.lua
 Stickerbook.lua
 CloudrestSwap.lua
@@ -49,6 +60,10 @@ GearSets.lua
 ChatWindows.xml
 ChatWindows.lua
 LootHistory.lua
+GroupFinderListings.lua
+GroupFinderRows.lua
+GroupFinderWindow.lua
+GroupFinderTools.lua
 GroupFinder.lua
 HudPiece.lua
 GroupFrames.lua
@@ -66,6 +81,13 @@ Rapport.lua
 Tome.lua
 GearCheck.lua
 QuickPicker.lua
+SettingsParts.lua
+SettingsCombat.lua
+SettingsGear.lua
+SettingsGroups.lua
+SettingsPopups.lua
+SettingsUpkeep.lua
+SettingsWorld.lua
 Settings.lua
 Walkthrough.lua
 CommandCenter.lua

@@ -1,12 +1,11 @@
--- Auto invite (2026.12.13.10, Albert): invite by code, in a small window of its own.
--- The work and the panel are LibFury's (LibFury.Invite), the same one Fury's Guild Toolset shows
--- on its Auto invite tab: one setting and one listener for both. This file adds the window, the
--- on/off switch in the settings, /fautoinvite, the key and the chat lines. Off on a new install:
--- nothing is built until you open the window.
+-- Auto invite: invite by code, in a small window of its own. The work and the panel are LibFury's
+-- (LibFury.Invite), the same one Fury's Guild Toolset shows on its Auto invite tab: one setting and
+-- one listener for both. This file adds the window, the on/off switch in the settings, /fautoinvite,
+-- the key and the chat lines. Off on a new install: nothing is built until you open the window.
 local QOL = FurysQualityOfLife
 local Invite = LibFury.Invite
 local SCENE = "FurysQualityOfLifeAutoInvite"
-local WIDTH, HEIGHT = 600, 750   -- 2026.12.13.13: taller for the Code ad row; .18.03 its button row
+local WIDTH, HEIGHT = 600, 750   -- taller for the Code ad row; .18.03 its button row
 
 local win, panel
 local built = false
@@ -36,8 +35,8 @@ local function Build()
     T.Window(win)
     T.SetTitle(win, GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE), QOL.version)
     T.CloseTip(win:GetNamedChild("Close"))
-    if T.NotMain then T.NotMain(win) end   -- 2026.12.21.10: a side window, not a main window (One window at a time)
-    T.TitleIcons(win, win:GetNamedChild("Close"))   -- 2026.12.21.08 (one-product review, A2): the other Fury addons' icons in the title bar, like every Fury window
+    T.NotMain(win)   -- a side window, not a main window (One window at a time)
+    T.TitleIcons(win, win:GetNamedChild("Close"))   -- the other Fury addons' icons in the title bar, like every Fury window
     panel = Invite:Panel(T, win, "FurysQualityOfLifeAutoInvitePanel", { buttons = true })
     panel.root:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 62)
     panel.root:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -16)
@@ -90,7 +89,11 @@ local function Slash(args)
     if cmd == "on" then
         if not Invite:IsOn() then Invite:TurnOn() end
     elseif cmd == "off" then
-        if Invite:IsOn() then Invite:TurnOff() else QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF)) end
+        if Invite:IsOn() then
+            Invite:TurnOff()
+        else
+            QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF))
+        end
     else
         QOL.ToggleAutoInvite()
     end

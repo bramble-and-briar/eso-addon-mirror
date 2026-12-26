@@ -3,21 +3,21 @@
 -- Archive (solo and duo), the battleground leaderboard, and the Cyrodiil campaign reward tier.
 -- Since Update 48 a leaderboard holds one entry per ACCOUNT (its best score) and 500 places, so the
 -- score and place are saved for the account, and each character only keeps whether it ran it.
--- Everything is saved with the moment its week ends, so it empties by itself at the turnover:
---   account.weekly = { trial = "ends at;score;place;state;credited;name", arena =,
---                      archiveSolo =, archiveDuo =, battleground = }       place 0 = not on the leaderboard
---   c.weekly = { the same texts as read on this character: only state is used (0 = not started,
---                1 = started, 2 = completed), and cyrodiil = "ends at;tier;progress;needed;0;campaign" }
 local CT = FurysCharacterTracker
 local U = CT.Util
 
 -- `named`: the game picks a different one each week, and the column title is its name.
 local BOARDS = {
-    { id = "trial", title = GetString(SI_FURYSCHARACTERTRACKER_WEEKLY_TRIAL), width = 190, what = GetString(SI_FURYSCHARACTERTRACKER_THE_WEEKLY_TRIAL_A_TRIAL_OR), named = true },
-    { id = "arena", title = GetString(SI_FURYSCHARACTERTRACKER_WEEKLY_ARENA), width = 190, what = GetString(SI_FURYSCHARACTERTRACKER_THE_WEEKLY_ARENA_CHALLENGE), named = true },
-    { id = "archiveSolo", title = GetString(SI_FURYSCHARACTERTRACKER_ARCHIVE_SOLO), width = 150, what = GetString(SI_FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_SOLO) },
-    { id = "archiveDuo", title = GetString(SI_FURYSCHARACTERTRACKER_ARCHIVE_DUO), width = 150, what = GetString(SI_FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_DUO) },
-    { id = "battleground", title = GetString(SI_FURYSCHARACTERTRACKER_BATTLEGROUNDS), width = 150, what = GetString(SI_FURYSCHARACTERTRACKER_THE_BATTLEGROUND_LEADERBOARD), noRun = true },
+    { id = "trial", title = GetString(SI_FURYSCHARACTERTRACKER_WEEKLY_TRIAL), width = 190,
+        what = GetString(SI_FURYSCHARACTERTRACKER_THE_WEEKLY_TRIAL_A_TRIAL_OR), named = true },
+    { id = "arena", title = GetString(SI_FURYSCHARACTERTRACKER_WEEKLY_ARENA), width = 190,
+        what = GetString(SI_FURYSCHARACTERTRACKER_THE_WEEKLY_ARENA_CHALLENGE), named = true },
+    { id = "archiveSolo", title = GetString(SI_FURYSCHARACTERTRACKER_ARCHIVE_SOLO), width = 150,
+        what = GetString(SI_FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_SOLO) },
+    { id = "archiveDuo", title = GetString(SI_FURYSCHARACTERTRACKER_ARCHIVE_DUO), width = 150,
+        what = GetString(SI_FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_DUO) },
+    { id = "battleground", title = GetString(SI_FURYSCHARACTERTRACKER_BATTLEGROUNDS), width = 150,
+        what = GetString(SI_FURYSCHARACTERTRACKER_THE_BATTLEGROUND_LEADERBOARD), noRun = true },
 }
 local STARTED, COMPLETED = 1, 2
 -- The leaderboard rewards are mailed to the accounts on the final standings, and a leaderboard
@@ -56,7 +56,8 @@ end
 -- "187,654  #42" for the account, or "-".
 local function ScoreText(board)
     if not board or board.over or board.score == 0 then return "-" end
-    return board.place > 0 and (U.Comma(board.score) .. "  #" .. board.place) or string.format(GetString(SI_FURYSCHARACTERTRACKER_SCORE_NO_PLACE), U.Comma(board.score))
+    return board.place > 0 and (U.Comma(board.score) .. "  #" .. board.place)
+        or string.format(GetString(SI_FURYSCHARACTERTRACKER_SCORE_NO_PLACE), U.Comma(board.score))
 end
 
 local function StateText(board, def)
@@ -77,20 +78,27 @@ local function BoardTip(c, def)
         elseif mine.over then
             lines[#lines + 1] = GetString(SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_READ_SINCE_THE)
         else
-            lines[#lines + 1] = GetString(mine.state == COMPLETED and SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_COMPLETED_IT_THIS_WEEK or (mine.state == STARTED and SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_STARTED_IT_THIS_WEEK_NOT or SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_RUN_THIS_WEEK))
+            lines[#lines + 1] = GetString(mine.state == COMPLETED and SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_COMPLETED_IT_THIS_WEEK
+                or (mine.state == STARTED and SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_STARTED_IT_THIS_WEEK_NOT
+                    or SI_FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_RUN_THIS_WEEK))
         end
     end
     if not live or live.score == 0 then
         lines[#lines + 1] = GetString(SI_FURYSCHARACTERTRACKER_THIS_ACCOUNT_NO_SCORE_THIS_WEEK)
     else
-        lines[#lines + 1] = live.place > 0 and string.format(GetString(SI_FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_PLACE), U.Comma(live.score), live.place) or string.format(GetString(SI_FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_NO_PLACE), U.Comma(live.score))
+        lines[#lines + 1] = live.place > 0
+            and string.format(GetString(SI_FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_PLACE), U.Comma(live.score), live.place)
+            or string.format(GetString(SI_FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_NO_PLACE), U.Comma(live.score))
         if NeedsBetterRun(live) then
             lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_THE_LEADERBOARD_REWARDS_GO_TO_THE), REWARD_PLACES)
         else
             lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_INSIDE_THE_TOP_WHERE_THE_LEADERBOARD), REWARD_PLACES)
         end
     end
-    if live then lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_TIME), U.Duration(live.endsAt - GetTimeStamp())) end
+    if live then
+        lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_TIME),
+            U.Duration(live.endsAt - GetTimeStamp()))
+    end
     lines[#lines + 1] = GetString(SI_FURYSCHARACTERTRACKER_A_LEADERBOARD_KEEPS_ONE_ENTRY_PER)
     return table.concat(lines, "\n")
 end
@@ -128,11 +136,14 @@ function CT.WeeklySummary(now)
     if not soonest then return GetString(SI_FURYSCHARACTERTRACKER_NOTHING_READ_FOR_THIS_WEEK_YET) end
     parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_SUMMARY_THE_WEEK_ENDS_IN_TIME), U.Duration(soonest - now))
     parts[#parts + 1] = GetString(SI_FURYSCHARACTERTRACKER_BOTTOM_ROW_THIS_ACCOUNT_S_BEST)
-    if #redo > 0 then parts[#parts + 1] = AMBER() .. string.format(GetString(SI_FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE_REWARDS), table.concat(redo, ", ")) .. "|r" end
+    if #redo > 0 then
+        parts[#parts + 1] = AMBER()
+            .. string.format(GetString(SI_FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE_REWARDS), table.concat(redo, ", ")) .. "|r"
+    end
     return table.concat(parts, "  ·  ")
 end
 
--- Game only ---------------------------------------------------------------------------------
+-- Game only
 
 -- The game only knows a leaderboard after it has been asked for (its own leaderboard window does
 -- the same when you open it): before that the name is empty and the score and place are 0.
@@ -184,14 +195,18 @@ local function Read(c, account)
         end
         boardType = GetNextBattlegroundLeaderboardType(boardType)
     end
-    if best then weekly.battleground = Pack(best.endsIn, best.score, best.place, false, false, false, best.name) end
+    if best then
+        weekly.battleground = Pack(best.endsIn, best.score, best.place, false, false, false, best.name)
+    end
     -- Cyrodiil: the reward tier earned in the home campaign.
     local campaignId = GetAssignedCampaignId()
     if campaignId ~= 0 then
         local endsIn = GetSecondsUntilCampaignEnd(campaignId)
         if endsIn > 0 then
             local tier, progress, needed = GetPlayerCampaignRewardTierInfo(campaignId)
-            weekly.cyrodiil = table.concat({ GetTimeStamp() + endsIn, tier, progress, needed, 0, U.Clean(U.Plain(GetCampaignName(campaignId))) }, ";")
+            weekly.cyrodiil = table.concat({ GetTimeStamp() + endsIn, tier, progress, needed, 0,
+                    U.Clean(U.Plain(GetCampaignName(campaignId))) },
+                ";")
         end
     end
     -- The scores and places belong to the account: the newest read is the one that counts.
@@ -237,7 +252,9 @@ local function Start(queue)
             local thisType = boardType
             if ShouldShowLeaderboardForBattlegroundLeaderboardType(thisType) then
                 steps[#steps + 1] = function()
-                    if QueryBattlegroundLeaderboardData(thisType) == LEADERBOARD_DATA_READY then Got("battleground") end
+                    if QueryBattlegroundLeaderboardData(thisType) == LEADERBOARD_DATA_READY then
+                        Got("battleground")
+                    end
                 end
             end
             boardType = GetNextBattlegroundLeaderboardType(boardType)
@@ -269,7 +286,7 @@ local function Start(queue)
     Ask()
 end
 
--- Columns -----------------------------------------------------------------------------------
+-- Columns
 
 local columns = {}
 for _, def in ipairs(BOARDS) do columns[#columns + 1] = BoardColumn(def) end
@@ -297,11 +314,15 @@ columns[#columns + 1] = {
         local campaign = Campaign(e.c)
         if not campaign then return GetString(SI_FURYSCHARACTERTRACKER_NO_HOME_CAMPAIGN_OR_NOT_READ) end
         if campaign.over then return GetString(SI_FURYSCHARACTERTRACKER_THE_CAMPAIGN_HAS_ENDED_SINCE_THIS) end
-        local lines = { string.format(GetString(SI_FURYSCHARACTERTRACKER_HOME_CAMPAIGN_NAME), campaign.name), campaign.tier > 0 and string.format(GetString(SI_FURYSCHARACTERTRACKER_REWARD_TIER_EARNED_N), campaign.tier) or GetString(SI_FURYSCHARACTERTRACKER_NO_REWARD_TIER_EARNED_YET) }
+        local lines = { string.format(GetString(SI_FURYSCHARACTERTRACKER_HOME_CAMPAIGN_NAME), campaign.name), campaign.tier > 0
+            and string.format(GetString(SI_FURYSCHARACTERTRACKER_REWARD_TIER_EARNED_N), campaign.tier)
+            or GetString(SI_FURYSCHARACTERTRACKER_NO_REWARD_TIER_EARNED_YET) }
         if campaign.needed > 0 then
-            lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_NEXT_TIER_OF_ALLIANCE_POINTS), U.Comma(campaign.progress), U.Comma(campaign.needed))
+            lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_NEXT_TIER_OF_ALLIANCE_POINTS), U.Comma(campaign.progress),
+                U.Comma(campaign.needed))
         end
-        lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN_TIME), U.Duration(campaign.endsAt - GetTimeStamp()))
+        lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN_TIME),
+            U.Duration(campaign.endsAt - GetTimeStamp()))
         return table.concat(lines, "\n")
     end }
 
@@ -324,7 +345,10 @@ CT.Track({
             end
         end
         local campaign = Campaign(e.c, now)
-        if campaign and not campaign.over and campaign.tier > 0 then items[#items + 1] = { string.format(GetString(SI_FURYSCHARACTERTRACKER_CYRODIIL_CAMPAIGN), campaign.name), string.format(GetString(SI_FURYSCHARACTERTRACKER_TIER_N), campaign.tier) } end
+        if campaign and not campaign.over and campaign.tier > 0 then
+            items[#items + 1] = { string.format(GetString(SI_FURYSCHARACTERTRACKER_CYRODIIL_CAMPAIGN), campaign.name),
+                string.format(GetString(SI_FURYSCHARACTERTRACKER_TIER_N), campaign.tier) }
+        end
         if #items == 0 then return nil end
         return { { id = "weekly", title = GetString(SI_LIBFURY_W_THIS_WEEK), items = items } }
     end,

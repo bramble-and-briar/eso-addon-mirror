@@ -1,0 +1,60 @@
+1.0.0 - Initial public release
+- Personal notes for individual items and stacks, including stolen goods and companion gear.
+- Edit, delete, copy notes on verified standard stack splits, and identify notes with a white marker and tooltip.
+- Note-aware keyboard Stack All and personal bank transfers, subject to the limits described in README.
+- Seven UI languages with English fallback. SavedVariables schema and existing individual notes retained.
+
+Historical private test builds
+------------------------------
+0.4.1 - Private test build
+- Keyboard Stack All can now combine one compatible pair per press when other stacks have different notes.
+
+0.4.0 - Private test build
+- Retire old shared defaults. Store notes per stack and copy the current text only on a verified split.
+- Protect keyboard Stack All from conflicting notes. Extend deposit handling to withdrawals.
+
+0.3.0 - Private test build
+- Prefer separate personal bank slots for stacks with different notes or with and without a note when using Deposit. Keep normal ESO deposit behavior if the bank has no free slots.
+
+0.2.8 - Private test build
+- Edit a note directly on either part of a split stack without changing the note on the other part.
+
+0.2.7 - Private test build
+- Remove a note from just the selected stack. Other stacks keep their notes. Re-adding a note to the detached stack is independent.
+- Recheck stack identity before saving or deleting.
+
+0.2.6 - Private test build
+- Restore keyboard focus on a direct left click inside the editor after clicking away.
+
+0.2.5 - Private test build
+- Disable automatic selection on focus. Let clicks in the shaded padding resume editing at the previous cursor position. Restore the caret when returning from the deletion prompt.
+
+0.2.4 - Private test build
+- Increase contrast between the note input and dialog background. Keep opacity and dimensions unchanged.
+
+0.2.3 - Private test build
+- Increase input background contrast slightly. Opacity remains at 85%.
+
+0.2.2 - Private test build
+- Lighten the note input background slightly without changing its opacity.
+
+0.2.1 - Private test build
+- Shorten the stack editor title to avoid overlapping the item name. Keep the shared deletion warning.
+
+0.2.0 - Private test build
+- Share notes across matching stacks, including single remaining units, split stacks and stolen goods.
+- Keep individual notes on equipment and distinguish potion and poison effects.
+- Explain the scope of stack edits and deletion in the dialog.
+
+0.1.2 - Private test build
+- Use TIN as the add-on directory and manifest name. Follow the one-time upgrade instructions in README.txt to retain old notes.
+
+0.1.1 - Private test build
+- Locate the marker relative to the installed add-on folder, including nested installations.
+- Keep the note marker clear of the slot's hover animation.
+
+0.1.0 - Private test build
+- Add, edit and remove personal item notes in supported desktop inventory lists.
+- Show a white pinned page and append note text to the item tooltip.
+- Separate account-wide notes by server and item ID.
+- Include English and Russian user interfaces.

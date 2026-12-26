@@ -12,7 +12,7 @@ local BUFF_DEFINITIONS = {
         [61709]={name="Major Heroism",order=9}, [61707]={name="Major Intellect",order=10},
         [61711]={name="Major Mending",order=11}, [61722]={name="Major Protection",order=12},
         [61694]={name="Major Resolve",order=13}, [61667]={name="Major Savagery",order=14},
-        [93109]={name="Major Slayer",order=15},
+        [93109]={name="Major Slayer",order=15}, [61713]={name="Major Vitality",order=16},
     },
     minor = {
         [76618]={name="Minor Aegis",order=1}, [61744]={name="Minor Berserk",order=2},

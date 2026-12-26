@@ -4,7 +4,7 @@ local BGMeter = BGMeter
 local U = BGMeter.UI._win
 local W = U.W
 local SEC = U.SEC
-local hexc, team_name, neutral_color, flag_pin, hit_proxy = U.hexc, U.team_name, U.neutral_color, U.flag_pin, U.hit_proxy
+local hexc, team_name, neutral_color, flag_pin = U.hexc, U.team_name, U.neutral_color, U.flag_pin
 
 local C = BGMeter.zenimax.constants
 local K = BGMeter.Constants
@@ -588,18 +588,6 @@ end
 
 local balance_color = U.balance_color
 
-local function soft(c)
-    local t = K.COLOR.text
-    return { c[1] * 0.55 + t[1] * 0.45, c[2] * 0.55 + t[2] * 0.45, c[3] * 0.55 + t[3] * 0.45 }
-end
-
-local function tint_glyph(icon, color, hidden)
-    icon:SetHidden(hidden)
-    if hidden then return end
-    local c = soft(color)
-    icon:SetColor(c[1], c[2], c[3], 1)
-end
-
 local function base_color(pct)
     if pct <= 0.10 then return K.COLOR.text_dim end
     if pct <= 0.25 then return K.COLOR.gold end
@@ -679,24 +667,25 @@ function SEC.balance(b, bal, sur, bal_h, bal_off, ex)
     local bc = balance_color(bal.score)
     b.balScore:SetText(tostring(bal.score))
     S.color(b.balScore, bc)
-    tint_glyph(b.balIcon, bc, false)
-    local decided = bal.leaderChanged and ("decided at " .. F.duration(bal.decidedMs)) or "lead never changed"
+    b.balIcon:SetHidden(false)
     local mx = math.floor(b.balScaleW * bal.score / 100 + 0.5)
     b.balMarkX = mx
     b.balMark:ClearAnchors()
     b.balMark:SetAnchor(CENTER, b.balScale, LEFT, mx, 0)
     b.balMark:SetHidden(false)
     local base = sur and sur.base
-    tint_glyph(b.balBaseIcon, base and base_color(base.pct) or K.COLOR.text_dim, base == nil)
+    b.balBaseIcon:SetHidden(base == nil)
+    if base then S.color(b.balBase, base_color(base.pct)) end
     b.balBase:SetHidden(base == nil)
     if base then b.balBase:SetText(string.format("%d%%", math.floor(base.pct * 100 + 0.5))) end
     local st = sur and sur.stopped
     local hasStop = st ~= nil and st.of > 0
-    tint_glyph(b.balStopIcon, hasStop and stop_color(st) or K.COLOR.text_dim, not hasStop)
+    b.balStopIcon:SetHidden(not hasStop)
+    if hasStop then S.color(b.balStop, stop_color(st)) end
     b.balStop:SetHidden(not hasStop)
     if hasStop then b.balStop:SetText(string.format("%d of %d", st.n, st.of)) end
     local A = BGMeter.zenimax.api
-    local vetIcon = U.TX.vet.n
+    local vetIcon = BGMeter.Icons.VETERANCY
     local avaIcon = ex and ex.mine and ex.mine.avaAvg and A.get_ava_rank_icon and A.get_ava_rank_icon(math.max(1, math.floor(ex.mine.avaAvg + 0.5))) or nil
     local free = b.bal:GetWidth() - b.balLeftW - 8
     local roomOne = free >= b.balAva.width + 6
@@ -1159,47 +1148,37 @@ function W._chart_hover_stop()
     if U.card_hide then U.card_hide() end
 end
 
-local function ensure_duel_icons(b)
-    if b.nemesisIcon then return end
-    b.nemesisIcon = P.icon(b.table, "EsoUI/Art/DeathRecap/deathRecap_killingBlow_icon.dds")
-    b.nemesisIcon:SetDimensions(18, 18)
-    b.nemesisIcon:SetAnchor(LEFT, b.headers.name, RIGHT, 12, -1)
-    S.color(b.nemesisIcon, K.COLOR.accent)
-    b.nemesisIcon:SetHidden(true)
-    b.nemesisHit = hit_proxy(b.nemesisIcon)
-    W.tip_static(b.nemesisHit, "")
+local DUEL_ART = "bgmeter/assets/report/duel"
+local DUEL_W, DUEL_H, DUEL_ART_SIZE, DUEL_EMPTY = 36, 26, 46, 0.55
 
-    b.preyIcon = P.icon(b.table, "EsoUI/Art/HUD/HUD_Countdown_Badge_Dueling.dds")
-    b.preyIcon:SetDimensions(18, 18)
-    b.preyIcon:SetAnchor(LEFT, b.nemesisIcon, RIGHT, 8, 0)
-    S.color(b.preyIcon, K.COLOR.gold)
-    b.preyIcon:SetHidden(true)
-    b.preyHit = hit_proxy(b.preyIcon)
-    W.tip_static(b.preyHit, "")
+local function ensure_duel(b)
+    if b.duel then return end
+    b.duel = P.lit_button(b.table, DUEL_ART, DUEL_H, nil, function(c, over)
+        if over then
+            if U.card_show then U.card_show(c, BOTTOM, c.tip) end
+        elseif U.card_hide then
+            U.card_hide()
+        end
+    end, DUEL_ART_SIZE)
+    b.duel:SetDimensions(DUEL_W, DUEL_H)
+    b.duel:SetAnchor(LEFT, b.groupSw.c, RIGHT, 10, 0)
 end
+
+local function times(n) return (n == 1) and "1 time" or (n .. " times") end
 
 function SEC.duels(m)
     local b = W.battle
-    ensure_duel_icons(b)
+    ensure_duel(b)
     local d = m and BGMeter.Match.duels(m)
-    if d and d.nemesis then
-        b.nemesisIcon:SetHidden(false)
-        b.nemesisHit:SetHidden(false)
-        W.tips[b.nemesisHit] = string.format("Nemesis: %s\nKilled you %d time%s this match",
-            d.nemesis.name, d.nemesis.count, d.nemesis.count == 1 and "" or "s")
+    local nem, prey = d and d.nemesis, d and d.prey
+    if nem or prey then
+        b.duel.tip = string.format("Nemesis: %s\nPrey: %s",
+            nem and string.format("%s  ·  killed you %s", nem.name, times(nem.count)) or "none",
+            prey and string.format("%s  ·  you killed them %s", prey.name, times(prey.count)) or "none")
+        b.duel.dim = 1
     else
-        b.nemesisIcon:SetHidden(true)
-        b.nemesisHit:SetHidden(true)
-        W.tips[b.nemesisHit] = nil
+        b.duel.tip = "No nemesis and no prey in this match"
+        b.duel.dim = DUEL_EMPTY
     end
-    if d and d.prey then
-        b.preyIcon:SetHidden(false)
-        b.preyHit:SetHidden(false)
-        W.tips[b.preyHit] = string.format("Prey: %s\nYou killed them %d time%s this match",
-            d.prey.name, d.prey.count, d.prey.count == 1 and "" or "s")
-    else
-        b.preyIcon:SetHidden(true)
-        b.preyHit:SetHidden(true)
-        W.tips[b.preyHit] = nil
-    end
+    b.duel.paint(b.duel.state)
 end

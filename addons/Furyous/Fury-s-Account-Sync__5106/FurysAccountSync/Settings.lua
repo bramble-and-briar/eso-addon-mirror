@@ -5,12 +5,14 @@ local AS = FurysAccountSync
 local panel
 
 local function ModeChoices()
-    return { GetString(SI_FURYSACCOUNTSYNC_OFF), GetString(SI_FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN), GetString(SI_FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN) }, { "off", "ask", "auto" }
+    return { GetString(SI_FURYSACCOUNTSYNC_OFF), GetString(SI_FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN),
+            GetString(SI_FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN) },
+        { "off", "ask", "auto" }
 end
 
--- Every feature sits in its own box that opens and closes. 1.0.5: done by the shared file
--- (LibFury, T.Boxes). 1.0.16: two groups. "In this order" holds the four numbered boxes you set up
--- in order; "Extras" holds the rest, A to Z.
+-- Every feature sits in its own box that opens and closes. Done by the shared file (LibFury, T.Boxes).
+-- Two groups. "In this order" holds the four numbered boxes you set up in order; "Extras" holds the
+-- rest, A to Z.
 local function Boxes(options)
     return AS.Theme.Boxes(options)
 end
@@ -49,11 +51,14 @@ function AS.InitSettings()
           end },
 
         { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_IN_THIS_ORDER), group = true },
-        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT), tip = GetString(SI_FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS) },
+        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT),
+            tip = GetString(SI_FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS) },
         { type = "description",
           text = function()
               if not sv.main then return GetString(SI_FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG) end
-              if AS.IsMain() then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN), AS.Theme.Account(sv.main)) end
+              if AS.IsMain() then
+                  return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN), AS.Theme.Account(sv.main))
+              end
               return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT), AS.Theme.Account(sv.main),
                      sv.snapshot and AS.When(sv.snapshot.time) or GetString(SI_FURYSACCOUNTSYNC_NONE_YET))
           end },
@@ -110,7 +115,8 @@ function AS.InitSettings()
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not AS.MainCharName() end,
           func = function() AS.CopyLayoutHere() end },
 
-        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N2_THIS_ACCOUNT), tip = GetString(SI_FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN) },
+        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N2_THIS_ACCOUNT),
+            tip = GetString(SI_FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN) },
         { type = "description",
           text = function()
               if not sv.main then return GetString(SI_FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT) end
@@ -127,7 +133,8 @@ function AS.InitSettings()
               AS.RefreshWindow()
           end },
 
-        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N3_WHAT_TO_COPY), tip = GetString(SI_FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK) },
+        { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_N3_WHAT_TO_COPY),
+            tip = GetString(SI_FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK) },
         { type = "description",
           text = GetString(SI_FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE) },
     }
@@ -195,7 +202,8 @@ function AS.InitSettings()
         controls = pickBoxes,
     }
     controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_EXTRAS), group = true }
-    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_UNDO_ADDON_COPIES), tip = GetString(SI_FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS) }
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_UNDO_ADDON_COPIES),
+        tip = GetString(SI_FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS) }
     controls[#controls + 1] = {
         type = "description",
         text = function()
@@ -217,7 +225,8 @@ function AS.InitSettings()
         disabled = function() return AS.UndoInfo() == nil end,
         func = function() AS.Undo() end,
     }
-    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2), tip = GetString(SI_FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN) }
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2),
+        tip = GetString(SI_FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN) }
     controls[#controls + 1] = {
         type = "description",
         text = function()
@@ -236,7 +245,9 @@ function AS.InitSettings()
             else
                 text = text .. GetString(SI_FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR)
             end
-            if #added > 0 then text = text .. GetString(SI_FURYSACCOUNTSYNC_ADDED_BY_YOU) .. table.concat(added, ", ") .. "|r" end
+            if #added > 0 then
+                text = text .. GetString(SI_FURYSACCOUNTSYNC_ADDED_BY_YOU) .. table.concat(added, ", ") .. "|r"
+            end
             return text
         end,
     }
@@ -247,7 +258,11 @@ function AS.InitSettings()
         setFunc = function(text)
             if zo_strtrim(text) == "" then return end
             local ok, why = AS.AddExtra(text)
-            if ok then AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON), zo_strtrim(text))) else AS.Msg(why) end
+            if ok then
+                AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON), zo_strtrim(text)))
+            else
+                AS.Msg(why)
+            end
             AS.RefreshWindow()
         end,
     }
@@ -255,10 +270,12 @@ function AS.InitSettings()
         type = "button", name = GetString(SI_FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED),
         tooltip = GetString(SI_FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY),
         disabled = function() return next(sv.extra) == nil end,
-        func = function() ZO_ClearTable(sv.extra); AS.Msg(GetString(SI_FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM)); AS.RefreshWindow() end,
+        func = function() ZO_ClearTable(sv.extra); AS.Msg(GetString(
+            SI_FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM)); AS.RefreshWindow() end,
     }
 
-    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_CHARACTER_BUILDS), tip = GetString(SI_FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS),
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_CHARACTER_BUILDS),
+        tip = GetString(SI_FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS),
         state = function() return AS.BuildsShown() end }
     controls[#controls + 1] = {
         type = "description",
@@ -304,13 +321,15 @@ function AS.InitSettings()
         setFunc = function(v) sv.buildParts.gear = v; AS.RefreshWindow() end,
     }
 
-    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG), tip = GetString(SI_FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO) }
+    controls[#controls + 1] = { type = "header", name = GetString(SI_FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG),
+        tip = GetString(SI_FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO) }
     controls[#controls + 1] = {
         type = "button", name = GetString(SI_FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE),
         tooltip = GetString(SI_FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE),
         func = function() AS.ShowReportBox() end,
     }
-    controls[#controls + 1] = { type = "header", name = GetString(SI_LIBFURY_W_WINDOWS_TOOLS), tip = GetString(SI_FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME) }
+    controls[#controls + 1] = { type = "header", name = GetString(SI_LIBFURY_W_WINDOWS_TOOLS),
+        tip = GetString(SI_FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME) }
     controls[#controls + 1] = {
         type = "description",
         text = GetString(SI_FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS),
@@ -321,12 +340,12 @@ function AS.InitSettings()
         func = function() RequestOpenUnsafeURL(AS.toolUrl) end,
     }
 
-    for _, o in ipairs(AS.Theme.ChatOptions()) do controls[#controls + 1] = o end   -- 2026.12.11: Chat messages
-    for _, o in ipairs(AS.Theme.ThemeOptions()) do controls[#controls + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
-    controls = Boxes(controls)   -- 1.0.2: each part in its own box
-    AS.Theme.MoreOptions(controls)   -- 0.5.3: the other Fury addons, at the very end (open)
+    for _, o in ipairs(AS.Theme.ChatOptions()) do controls[#controls + 1] = o end   -- Chat messages
+    for _, o in ipairs(AS.Theme.ThemeOptions()) do controls[#controls + 1] = o end   -- Theme (Fury's theme / ESO theme)
+    controls = Boxes(controls)   -- each part in its own box
+    AS.Theme.MoreOptions(controls)   -- the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysAccountSync_Settings", controls)
-    AS.Theme.StylePanel(panel)   -- 1.0.5: glyph and Prose Antique title
+    AS.Theme.StylePanel(panel)   -- glyph and Prose Antique title
 end
 
 function AS.OpenSettings()

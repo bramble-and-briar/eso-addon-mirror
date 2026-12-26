@@ -1,17 +1,4 @@
--- Fury's Armory Toolset: gear sets (2026.12.15.36, Albert: "for a LOT of trials we have to mix and match
--- sets with other players ... choose new sets to wear without having to create a whole new
--- variation").
---   2026.12.18.18 (Albert: "if you make a set it is always shared in a dropdown listed by alpha so
---   you can just assign it to a variation on any toon. I reuse a LOT of the same sets"):
---   Gear sets and groups are one list for every character on this PC. Gear storage finds each
---   character's own copy of a piece (the same item, trait, quality and enchant). A set is a name
---   plus the slots you ticked: Armor, Jewelry and Monster tick their slots for you, Custom is any
---   1 to 14 slots. Variations and groups stack sets (Set 1, Set 2...); a set can't take a slot an
---   earlier set has, and only one set may hold a mythic (the game allows one). The old set
---   locations and the automatic mythic rule are gone ("we can't do all the thinking for the user").
---   Wear puts the set's pieces on and touches nothing else. It runs the same Gear step as a load,
---   so Gear storage finds pieces in your bank and puts the replaced ones back.
---   Before anything moves, a set check counts the outfit you would end up in.
+-- Fury's Armory Toolset: gear sets. Gear sets and groups are one list for every character on this PC.
 local A = FurysArmory
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
@@ -25,7 +12,7 @@ A.SET_KINDS = {
 }
 local KIND_NAME = {}
 for _, k in ipairs(A.SET_KINDS) do KIND_NAME[k.id] = k.label end
-KIND_NAME.kit = GetString(SI_LIBFURY_GEAR_CARRY_KIT)   -- 2026.12.22.03: made in LibFury's editor
+KIND_NAME.kit = GetString(SI_LIBFURY_GEAR_CARRY_KIT)   -- made in LibFury's editor
 function A.KindName(kind) return KIND_NAME[kind] or GetString(SI_FURYSARMORY_CUSTOM) end
 A.LocName = A.KindName   -- older callers
 
@@ -36,16 +23,24 @@ A.SET_SLOTS = {
     EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
 }
 local SLOT_NAME = {
-    [EQUIP_SLOT_HEAD] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_HEAD)), [EQUIP_SLOT_SHOULDERS] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_SHOULDERS)), [EQUIP_SLOT_CHEST] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_CHEST)),
-    [EQUIP_SLOT_HAND] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_HAND)), [EQUIP_SLOT_WAIST] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_WAIST)), [EQUIP_SLOT_LEGS] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_LEGS)),
-    [EQUIP_SLOT_FEET] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_FEET)), [EQUIP_SLOT_NECK] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_NECK)), [EQUIP_SLOT_RING1] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_RING1)),
-    [EQUIP_SLOT_RING2] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_RING2)), [EQUIP_SLOT_MAIN_HAND] = GetString(SI_FURYSARMORY_FRONT_BAR_MAIN_HAND),
-    [EQUIP_SLOT_OFF_HAND] = GetString(SI_FURYSARMORY_FRONT_BAR_OFF_HAND), [EQUIP_SLOT_BACKUP_MAIN] = GetString(SI_FURYSARMORY_BACK_BAR_MAIN_HAND),
+    [EQUIP_SLOT_HEAD] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_HEAD)),
+        [EQUIP_SLOT_SHOULDERS] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_SHOULDERS)),
+        [EQUIP_SLOT_CHEST] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_CHEST)),
+    [EQUIP_SLOT_HAND] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_HAND)),
+        [EQUIP_SLOT_WAIST] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_WAIST)),
+        [EQUIP_SLOT_LEGS] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_LEGS)),
+    [EQUIP_SLOT_FEET] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_FEET)),
+        [EQUIP_SLOT_NECK] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_NECK)),
+        [EQUIP_SLOT_RING1] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_RING1)),
+    [EQUIP_SLOT_RING2] = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", EQUIP_SLOT_RING2)),
+        [EQUIP_SLOT_MAIN_HAND] = GetString(SI_FURYSARMORY_FRONT_BAR_MAIN_HAND),
+    [EQUIP_SLOT_OFF_HAND] = GetString(SI_FURYSARMORY_FRONT_BAR_OFF_HAND),
+        [EQUIP_SLOT_BACKUP_MAIN] = GetString(SI_FURYSARMORY_BACK_BAR_MAIN_HAND),
     [EQUIP_SLOT_BACKUP_OFF] = GetString(SI_FURYSARMORY_BACK_BAR_OFF_HAND),
 }
 function A.SlotName(e) return SLOT_NAME[e] or "?" end
 
--- The slots each preset ticks (Albert 2026-12-18). Jewelry may leave its back bar out.
+-- The slots each preset ticks. Jewelry may leave its back bar out.
 A.KIND_SLOTS = {
     armor   = { EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET },
     jewelry = { EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND,
@@ -80,16 +75,11 @@ function A.SetSlots(set)
     return out
 end
 
-------------------------------------------------------------------------------
--- One list for every character (2026.12.18.18)
---   sv.gearSets = { sets = { [id] = set }, nextSet, groups = { [id] = group }, nextGroup }
---   set   = { id, name, kind, slots, gear = { { e, u, link } }, tags, at }
---   group = { id, name, list = { set id, ... }, tags, at }
-------------------------------------------------------------------------------
+-- One list of gear sets for every character. The saved layout is in docs/CODE-NOTES.md.
 local OLD_ORDER = { "body", "jewelry", "monster", "back", "oneoff", "mythic" }
 
--- 2026.12.22.03: the list lives in LibFury now (LibFury.Gear), shared with Fury's Quality of Life.
--- sv.gearSets is copied there once and stays here, untouched, as a backup.
+-- The list lives in LibFury now (LibFury.Gear), shared with Fury's Quality of Life. sv.gearSets is
+-- copied there once and stays here, untouched, as a backup.
 local function Store()
     return LibFury.Gear.Store(A.SV())
 end
@@ -110,9 +100,9 @@ local function CopyTags(tags)
     return { dps = tags ~= nil and tags.dps == true, heal = tags ~= nil and tags.heal == true, tank = tags ~= nil and tags.tank == true }
 end
 
--- This character's own sets and groups (saved before 2026.12.18.18) move into the one list, once.
--- A set with the same name and slots as one already there is kept once. A preset's slots make it
--- that preset, anything else is Custom. The old lists stay under setsOld and groupsOld.
+-- This character's own sets and groups (saved before) move into the one list, once. A set with the
+-- same name and slots as one already there is kept once. A preset's slots make it that preset,
+-- anything else is Custom. The old lists stay under setsOld and groupsOld.
 local function MoveMine(g)
     local c = A.Char()
     if c.gearMoved then return end
@@ -132,7 +122,8 @@ local function MoveMine(g)
             local name = FreeName(names, set.name, c.who)
             local gear = {}
             for i, x in ipairs(set.gear or {}) do gear[i] = { e = x.e, u = x.u, link = x.link } end
-            g.sets[id] = { id = id, name = name, kind = A.KindOf(slots), slots = slots, gear = gear, at = set.at or os.time(), tags = CopyTags(set.tags) }
+            g.sets[id] = { id = id, name = name, kind = A.KindOf(slots), slots = slots, gear = gear, at = set.at or os.time(),
+                tags = CopyTags(set.tags) }
             names[zo_strlower(name)] = g.sets[id]
             remap[oldId] = id
             moved = moved + 1
@@ -195,9 +186,7 @@ function A.NewGroupId()
     return id
 end
 
-------------------------------------------------------------------------------
 -- Stacking sets (variations and groups): Set 1, Set 2... in order
-------------------------------------------------------------------------------
 function A.SetHasMythic(set)
     for _, g in ipairs(set.gear or {}) do
         if A.PieceInfo(g.link).mythic then return true end
@@ -207,6 +196,16 @@ end
 
 -- Why set id can't join the list, or nil when it can: a slot an earlier set has, or a second
 -- mythic. ("Feet is used by Ansuul's Torment.")
+-- The names of the slots another set shares with these.
+local function SharedSlots(mine, other)
+    local theirs, clash = {}, {}
+    for _, x in ipairs(A.SetSlots(other)) do theirs[x] = true end
+    for _, e in ipairs(A.SET_SLOTS) do
+        if mine[e] and theirs[e] then clash[#clash + 1] = A.SlotName(e) end
+    end
+    return clash
+end
+
 function A.StackProblem(list, id)
     local all = A.Sets()
     local set = all[id]
@@ -219,16 +218,10 @@ function A.StackProblem(list, id)
         local other = all[otherId]
         if otherId == id then return GetString(SI_FURYSARMORY_IT_IS_IN_THE_LIST_ALREADY) end
         if other then
-            local clash = {}
-            for _, e in ipairs(A.SET_SLOTS) do
-                if mine[e] then
-                    for _, x in ipairs(A.SetSlots(other)) do
-                        if x == e then clash[#clash + 1] = A.SlotName(e) end
-                    end
-                end
-            end
+            local clash = SharedSlots(mine, other)
             if #clash > 0 then
-                return zo_strformat(GetString(SI_FURYSARMORY_USED_BY), table.concat(clash, ", "), #clash == 1 and (GetString(SI_FURYSARMORY_IS)) or GetString(SI_FURYSARMORY_ARE), other.name)
+                return zo_strformat(GetString(SI_FURYSARMORY_USED_BY), table.concat(clash, ", "), #clash == 1
+                    and (GetString(SI_FURYSARMORY_IS)) or GetString(SI_FURYSARMORY_ARE), other.name)
             end
             if mythic and A.SetHasMythic(other) then
                 return zo_strformat(GetString(SI_FURYSARMORY_ONLY_ONE_MYTHIC_HOLDS_ONE_ALREADY), other.name)
@@ -252,7 +245,7 @@ function A.StackPieces(list)
     local all, bySlot = A.Sets(), {}
     for _, id in ipairs(list or {}) do
         local set = all[id]
-        -- 2026.12.22.03: a carry kit is never worn, so it never stacks
+        -- A carry kit is never worn, so it never stacks
         if set and not set.kit then
             for _, g in ipairs(set.gear or {}) do bySlot[g.e] = { e = g.e, u = g.u, link = g.link, set = set } end
         end
@@ -274,7 +267,9 @@ function A.OverlaySets(gear, list)
     for _, p in ipairs(pieces) do
         taken[p.e] = true
         if A.PieceInfo(p.link).mythic then setMythic = true end
-        if A.OFF_OF[p.e] and A.PieceInfo(p.link).et == EQUIP_TYPE_TWO_HAND then taken[A.OFF_OF[p.e]] = true end
+        if A.OFF_OF[p.e] and A.PieceInfo(p.link).et == EQUIP_TYPE_TWO_HAND then
+            taken[A.OFF_OF[p.e]] = true
+        end
     end
     local out = {}
     for _, g in ipairs(gear or {}) do
@@ -292,9 +287,7 @@ function A.VarSnap(var)
     return setmetatable({ gear = A.OverlaySets(var.snap.gear, var.sets) }, { __index = var.snap })
 end
 
-------------------------------------------------------------------------------
 -- Pieces
-------------------------------------------------------------------------------
 local FITS = {
     [EQUIP_TYPE_HEAD] = { EQUIP_SLOT_HEAD }, [EQUIP_TYPE_SHOULDERS] = { EQUIP_SLOT_SHOULDERS },
     [EQUIP_TYPE_CHEST] = { EQUIP_SLOT_CHEST }, [EQUIP_TYPE_HAND] = { EQUIP_SLOT_HAND },
@@ -323,12 +316,12 @@ function A.PieceInfo(link)
              quality = GetItemLinkFunctionalQuality(link), trait = "",
              mythic = GetItemLinkDisplayQuality(link) == ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE }
     if trait ~= ITEM_TRAIT_TYPE_NONE then info.trait = Clean(GetString("SI_ITEMTRAITTYPE", trait)) end
-    -- 2026.12.21.31 (Albert: "where do I see the enchantments on my gear?"): the enchant's name
+    -- The enchant's name
     local kind = A.EnchantKind(GetItemLinkFinalEnchantId(link))
     info.enchant = kind and Clean(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", kind)) or ""
     if hasSet then
-        -- 2026.12.23.02: the plain set's own name by set id, so both kinds are one set in every
-        -- game language (taking the English word "Perfected" off only worked on an English client)
+        -- The plain set's own name by set id, so both kinds are one set in every game language (taking
+        -- the English word "Perfected" off only worked on an English client)
         local plain = GetItemSetUnperfectedSetId(setId)
         if plain ~= 0 then setName = GetItemSetName(plain) end
         info.set = (Clean(setName):gsub("^Perfected ", ""))
@@ -346,7 +339,7 @@ function A.PieceFits(link, e)
     return false
 end
 
--- "Turning Tide Cuirass, Divines, Magicka" (2026.12.21.31: with the enchant)
+-- "Turning Tide Cuirass, Divines, Magicka" (with the enchant)
 function A.PieceText(link)
     local info = A.PieceInfo(link)
     local text = info.name
@@ -355,9 +348,10 @@ function A.PieceText(link)
     return text
 end
 
--- 2026.12.18.22 (Albert: "show when I mouse over it ... I don't know which is which"): each piece
--- of a set as "Chest: Slimecraw Jerkin (Medium), Divines", for the Gear sets tab's hover tip.
-local WEIGHT_WORD = { [ARMORTYPE_LIGHT] = GetString(SI_LIBFURY_W_LIGHT), [ARMORTYPE_MEDIUM] = GetString(SI_FURYSARMORY_MEDIUM), [ARMORTYPE_HEAVY] = GetString(SI_LIBFURY_W_HEAVY) }
+-- Each piece of a set as "Chest: Slimecraw Jerkin (Medium), Divines", for the Gear sets tab's hover
+-- tip.
+local WEIGHT_WORD = { [ARMORTYPE_LIGHT] = GetString(SI_LIBFURY_W_LIGHT), [ARMORTYPE_MEDIUM] = GetString(SI_FURYSARMORY_MEDIUM),
+    [ARMORTYPE_HEAVY] = GetString(SI_LIBFURY_W_HEAVY) }
 function A.SetPieceLines(set)
     local lines = {}
     for _, g in ipairs(set and set.gear or {}) do
@@ -392,26 +386,22 @@ function A.SetPool()
     return pool
 end
 
--- The pieces that can go in a slot, one line per kind of piece (copies count once, the nearest
--- copy named), A to Z. filter: part of a piece's or a set's name, lower case.
--- used (2026.12.15.40, Albert: "the item I picked for the front bar was on the list" of the back
--- bar): { [item id] = true }, the copies picked for the set's other slots. They are left out, so
--- a piece shows again only when you own another copy of it.
+-- The pieces that can go in a slot, one line per kind of piece (copies count once, the nearest copy
+-- named), A to Z. filter: part of a piece's or a set's name, lower case. used: { [item id] = true },
+-- the copies picked for the set's other slots.
 function A.PieceChoices(pool, e, filter, used)
     local best, out = {}, {}
     for _, it in ipairs(pool) do
-        if not (used and used[it.u]) and A.PieceFits(it.link, e) then
-            local info = A.PieceInfo(it.link)
-            local words = zo_strlower(info.name .. " " .. (info.set or "") .. " " .. info.trait)
-            if not filter or filter == "" or zo_plainstrfind(words, filter) then
-                local sig = A.ItemSig(it.link)
-                local have = best[sig]
-                if not have then
-                    best[sig] = it
-                    out[#out + 1] = sig
-                elseif RANK[it.kind] > RANK[have.kind] then
-                    best[sig] = it
-                end
+        local info = not (used and used[it.u]) and A.PieceFits(it.link, e) and A.PieceInfo(it.link)
+        local words = info and zo_strlower(info.name .. " " .. (info.set or "") .. " " .. info.trait)
+        if words and (not filter or filter == "" or zo_plainstrfind(words, filter)) then
+            local sig = A.ItemSig(it.link)
+            local have = best[sig]
+            if not have then
+                best[sig] = it
+                out[#out + 1] = sig
+            elseif RANK[it.kind] > RANK[have.kind] then
+                best[sig] = it
             end
         end
     end
@@ -425,8 +415,7 @@ function A.PieceChoices(pool, e, filter, used)
     return list
 end
 
--- 2026.12.15.53/.18.18 (Albert: "it should pick the slot based on the name I search for"): the
--- slots the pieces with that in their name fit, whether any was found, and whether every one of
+-- The slots the pieces with that in their name fit, whether any was found, and whether every one of
 -- them is a mythic.
 function A.PieceSlotsFor(pool, filter)
     local slots, any, allMythic = {}, false, true
@@ -446,23 +435,19 @@ end
 function A.SetPieceFor(pool, set, e, used)
     local pick
     for _, it in ipairs(pool) do
-        if not used[it.u] and A.PieceFits(it.link, e) then
-            local info = A.PieceInfo(it.link)
-            if info.set == set then
-                if not pick or RANK[it.kind] > RANK[pick.kind]
-                   or (RANK[it.kind] == RANK[pick.kind] and info.quality > A.PieceInfo(pick.link).quality) then
-                    pick = it
-                end
+        local info = not used[it.u] and A.PieceFits(it.link, e) and A.PieceInfo(it.link)
+        if info and info.set == set then
+            if not pick or RANK[it.kind] > RANK[pick.kind]
+               or (RANK[it.kind] == RANK[pick.kind] and info.quality > A.PieceInfo(pick.link).quality) then
+                pick = it
             end
         end
     end
     return pick
 end
 
-------------------------------------------------------------------------------
 -- The set check (the same rules as the gear check you know): body and jewelry always count, of
 -- the two bars the better one, a two-handed weapon counts twice.
-------------------------------------------------------------------------------
 local FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
 local BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
 
@@ -504,9 +489,7 @@ function A.SetFindings(outfit)
     return lines
 end
 
-------------------------------------------------------------------------------
 -- Wearing
-------------------------------------------------------------------------------
 local function WornOutfit()
     local outfit = {}
     for _, e in ipairs(A.SET_SLOTS) do
@@ -528,9 +511,9 @@ local function RestoreFor(e, outfit)
     for id, set in pairs(A.Sets()) do
         local piece, on = nil, 0
         for _, g in ipairs(set.gear or {}) do
-            if g.e == e then
-                if not A.PieceInfo(g.link).mythic then piece = g end
-            elseif SamePiece(outfit[g.e], g) then
+            if g.e == e and not A.PieceInfo(g.link).mythic then
+                piece = g
+            elseif g.e ~= e and SamePiece(outfit[g.e], g) then
                 on = on + 1
             end
         end
@@ -543,18 +526,16 @@ local function RestoreFor(e, outfit)
 end
 
 -- Puts the outfit's changes on: set check first, then the Gear step.
---   gear     the pieces to put on ({ e, u, link }), in order
---   outfit   what you would wear afterwards
---   notes    lines for chat
---   onGo()   runs once it is decided (not on Cancel)
 local function Go(name, gear, outfit, notes, onGo)
     local worn = WornOutfit()
     local list, mythics, back = {}, {}, {}
     for _, g in ipairs(gear) do
         if not SamePiece(worn[g.e], g) then
-            -- 2026.12.15.47: only a piece of a saved gear set or variation may go back into the bank;
-            -- anything else you had on stays in your bag
-            if worn[g.e] and A.InSaved(worn[g.e].u, worn[g.e].link) then back[worn[g.e].u] = worn[g.e].link end
+            -- Only a piece of a saved gear set or variation may go back into the bank; anything else
+            -- you had on stays in your bag
+            if worn[g.e] and A.InSaved(worn[g.e].u, worn[g.e].link) then
+                back[worn[g.e].u] = worn[g.e].link
+            end
             -- the game allows one mythic, so a mythic goes on last, after the old one came off
             if A.PieceInfo(g.link).mythic then mythics[#mythics + 1] = g else list[#list + 1] = g end
         end
@@ -597,19 +578,23 @@ local function Wear(name, pieces, onGo)
                 A.PieceInfo(outfit[oldAt].link).name, A.SlotName(oldAt)))
             return
         end
-        notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A), A.PieceInfo(outfit[oldAt].link).name, A.PieceInfo(restore.link).name)
+        notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_COMES_OFF_ONE_MYTHIC_AT_A), A.PieceInfo(outfit[oldAt].link).name,
+            A.PieceInfo(restore.link).name)
         outfit[oldAt] = { link = restore.link, u = restore.u }
         gear[#gear + 1] = restore
         oldAt = nil
     end
     for _, g in ipairs(pieces) do
         if not newMythic and g.e == oldAt then
-            notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS), A.SlotName(g.e), A.PieceInfo(g.link).name)
+            notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_YOUR_MYTHIC_STAYS_ON_SO_IS), A.SlotName(g.e),
+                A.PieceInfo(g.link).name)
         else
             outfit[g.e] = { link = g.link, u = g.u }
             gear[#gear + 1] = g
             -- a two-handed weapon empties the other hand
-            if OFF_OF[g.e] and A.PieceInfo(g.link).et == EQUIP_TYPE_TWO_HAND then outfit[OFF_OF[g.e]] = nil end
+            if OFF_OF[g.e] and A.PieceInfo(g.link).et == EQUIP_TYPE_TWO_HAND then
+                outfit[OFF_OF[g.e]] = nil
+            end
         end
     end
     Go(name, gear, outfit, notes, onGo)
@@ -619,7 +604,10 @@ function A.WearSet(id)
     local set = A.Sets()[id]
     if not set then return end
     if set.kit then A.Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_CARRIED_NOT_WORN), set.name)) return end
-    if #(set.gear or {}) == 0 then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND), tostring(set.name))) return end
+    if #(set.gear or {}) == 0 then
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_HAS_NO_PIECES_YET_PRESS_EDIT_AND), tostring(set.name)))
+        return
+    end
     Wear(set.name, set.gear, function() A.Char().wornSets[set.kind] = id end)
 end
 
@@ -688,7 +676,8 @@ function A.MythicOff()
             local piece = RestoreFor(e, outfit)
             local there = outfit[e] and A.PieceInfo(outfit[e].link)
             -- only where a bigger set's piece sits in a monster slot now
-            if piece and there and there.set and there.max >= 3 and not SamePiece(outfit[e], piece) and A.PieceInfo(piece.link).set ~= there.set then
+            if piece and there and there.set and there.max >= 3 and not SamePiece(outfit[e], piece)
+                    and A.PieceInfo(piece.link).set ~= there.set then
                 outfit[e] = { link = piece.link, u = piece.u }
                 gear[#gear + 1] = piece
                 notes[#notes + 1] = zo_strformat(GetString(SI_FURYSARMORY_GOES_BACK_ON_YOUR), A.PieceInfo(piece.link).name, A.SlotName(e))
@@ -698,9 +687,7 @@ function A.MythicOff()
     Go(zo_strformat(GetString(SI_FURYSARMORY_OFF_3), tostring(name)), gear, outfit, notes)
 end
 
-------------------------------------------------------------------------------
 -- For the page
-------------------------------------------------------------------------------
 -- Where a set's pieces are, in a few words, and whether all of it is on.
 -- items: what A.OwnedItems() gave (read once for the whole list).
 function A.SetWhere(set, items)
@@ -744,7 +731,8 @@ end
 
 -- The side panel's text for a set.
 function A.SetText(set)
-    local lines = { set.name, "", zo_strformat(GetString(SI_FURYSARMORY_TYPE_3), tostring(A.KindName(set.kind))), zo_strformat(GetString(SI_FURYSARMORY_TAGS_3), tostring(A.TagText(set))), "", GetString(SI_FURYSARMORY_PIECES_2) }
+    local lines = { set.name, "", zo_strformat(GetString(SI_FURYSARMORY_TYPE_3), tostring(A.KindName(set.kind))),
+        zo_strformat(GetString(SI_FURYSARMORY_TAGS_3), tostring(A.TagText(set))), "", GetString(SI_FURYSARMORY_PIECES_2) }
     local where = A.GearWhere({ gear = set.gear or {} })
     local have = {}
     for _, g in ipairs(set.gear or {}) do have[g.e] = g end
@@ -765,14 +753,8 @@ function A.SetText(set)
     return table.concat(lines, "\n")
 end
 
-------------------------------------------------------------------------------
--- Groups (2026.12.15.41, Albert: "Groups so I can group sets together for a one click option")
---   2026.12.18.18: a group is a name, tags and a list of gear sets (Set 1, Set 2...), stacked by
---   the same rules as a variation's sets. It points at the sets, it does not copy them: change a
---   set and every group that holds it follows.
-------------------------------------------------------------------------------
--- The pieces of a group's sets, and the sets of it that were deleted (their names are gone, so
--- the count only).
+-- Groups: a group is a name, tags and a list of gear sets. It points at the sets, it does not copy
+-- them. This returns the pieces of a group's sets, and how many of its sets were deleted.
 function A.GroupPieces(group)
     local live = A.LiveList(group.list)
     return A.StackPieces(live), #(group.list or {}) - #live
@@ -781,11 +763,18 @@ end
 function A.WearGroup(id)
     local group = A.Groups()[id]
     if not group then return end
-    if group.carry then A.Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_CARRIED_NOT_WORN), group.name)) return end
+    if group.carry then
+        A.Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_CARRIED_NOT_WORN), group.name))
+        return
+    end
     local pieces, gone = A.GroupPieces(group)
-    if #pieces == 0 then A.Msg(zo_strformat(GetString(SI_FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT), tostring(group.name))) return end
+    if #pieces == 0 then
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_HAS_NO_SETS_WITH_PIECES_PRESS_EDIT), tostring(group.name)))
+        return
+    end
     if gone > 0 then
-        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE), group.name, gone, gone == 1 and (GetString(SI_FURYSARMORY_WAS)) or GetString(SI_FURYSARMORY_WERE)))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_OF_ITS_SETS_DELETED_SO_THOSE), group.name, gone, gone == 1
+            and (GetString(SI_FURYSARMORY_WAS)) or GetString(SI_FURYSARMORY_WERE)))
     end
     local gear = {}
     for i, p in ipairs(pieces) do gear[i] = { e = p.e, u = p.u, link = p.link } end
@@ -801,10 +790,9 @@ function A.GroupWhere(group, items)
     return A.SetWhere({ gear = pieces }, items)
 end
 
--- The names of a group's sets, in the editor's order.
--- 2026.12.15.49: a short form of a set's name for a group's name. Several words: their first
--- letters ("Lucent Echoes" = LE, small words stay small: "Claw of Yolnahkriin" = CoY). One word:
--- its first six letters ("Tremorscale" = Tremor).
+-- The names of a group's sets, in the editor's order. A short form of a set's name for a group's name.
+-- Several words: their first letters ("Lucent Echoes" = LE, small words stay small: "Claw of
+-- Yolnahkriin" = CoY).
 local SMALL = { of = true, the = true, ["and"] = true, a = true, an = true, ["in"] = true, to = true }
 function A.Abbrev(name)
     local words = {}
@@ -856,38 +844,38 @@ function A.GroupSetNames(group)
     return names
 end
 
--- 2026.12.18.18 (Albert: "make the sets from the gear they are wearing, so the addon will find
--- the sets and make a set for each of them (if they don't already exist) and assign it to the
--- build"): the worn pieces, grouped by the game set they belong to (Perfected and plain count as
--- one, a mythic is a set of its own). A saved set with the same slots and the same pieces is used;
--- any other gets made, named after its game set. Pieces of no set are left out.
--- Gives the list of set ids (most pieces first), how many were made and how many were found.
--- 2026.12.18.20 (Albert: "assign the gear the role they are currently in"): the DPS, Heal or
--- Tank tag of the group finder role you have picked now, for sets and groups From what I wear makes.
+-- The worn pieces, grouped by the game set they belong to (Perfected and plain count as one, a mythic
+-- is a set of its own). A saved set with the same slots and the same pieces is used; any other gets
+-- made, named after its game set. Pieces of no set are left out.
 local ROLE_TAG = { [LFG_ROLE_DPS] = "dps", [LFG_ROLE_HEAL] = "heal", [LFG_ROLE_TANK] = "tank" }
 function A.RoleTags()
     local key = ROLE_TAG[GetSelectedLFGRole()]
     return key and { [key] = true } or {}
 end
 
--- 2026.12.18.21 (Albert: "Slimecraw Med Dev and Slimecraw Lgt Sturdy would solve this issue"):
--- From what I wear names a set by its set, armor weight and trait, so two copies of one set
--- in other weights or traits don't end up as "Slimecraw" and "Slimecraw custom".
-local WEIGHT_SHORT = { [ARMORTYPE_LIGHT] = GetString(SI_FURYSARMORY_LGT), [ARMORTYPE_MEDIUM] = GetString(SI_FURYSARMORY_MED), [ARMORTYPE_HEAVY] = GetString(SI_FURYSARMORY_HVY) }
--- 2026.12.19.33 (German review): looked up by trait type, so every language gets its short name
+-- From what I wear names a set by its set, armor weight and trait, so two copies of one set in other
+-- weights or traits don't end up as "Slimecraw" and "Slimecraw custom".
+local WEIGHT_SHORT = { [ARMORTYPE_LIGHT] = GetString(SI_FURYSARMORY_LGT), [ARMORTYPE_MEDIUM] = GetString(SI_FURYSARMORY_MED),
+    [ARMORTYPE_HEAVY] = GetString(SI_FURYSARMORY_HVY) }
+-- Looked up by trait type, so every language gets its short name
 local TRAIT_SHORT = {
-    [ITEM_TRAIT_TYPE_JEWELRY_BLOODTHIRSTY] = GetString(SI_FURYSARMORY_BLOOD), [ITEM_TRAIT_TYPE_WEAPON_CHARGED] = GetString(SI_FURYSARMORY_CHARGED),
+    [ITEM_TRAIT_TYPE_JEWELRY_BLOODTHIRSTY] = GetString(SI_FURYSARMORY_BLOOD),
+        [ITEM_TRAIT_TYPE_WEAPON_CHARGED] = GetString(SI_FURYSARMORY_CHARGED),
     [ITEM_TRAIT_TYPE_WEAPON_DECISIVE] = GetString(SI_FURYSARMORY_DEC), [ITEM_TRAIT_TYPE_WEAPON_DEFENDING] = GetString(SI_FURYSARMORY_DEF),
     [ITEM_TRAIT_TYPE_ARMOR_DIVINES] = GetString(SI_FURYSARMORY_DIV), [ITEM_TRAIT_TYPE_ARMOR_IMPENETRABLE] = GetString(SI_FURYSARMORY_IMPEN),
     [ITEM_TRAIT_TYPE_ARMOR_INFUSED] = GetString(SI_FURYSARMORY_INF), [ITEM_TRAIT_TYPE_WEAPON_INFUSED] = GetString(SI_FURYSARMORY_INF),
     [ITEM_TRAIT_TYPE_JEWELRY_INFUSED] = GetString(SI_FURYSARMORY_INF), [ITEM_TRAIT_TYPE_ARMOR_INTRICATE] = GetString(SI_FURYSARMORY_INTR),
-    [ITEM_TRAIT_TYPE_WEAPON_INTRICATE] = GetString(SI_FURYSARMORY_INTR), [ITEM_TRAIT_TYPE_JEWELRY_INTRICATE] = GetString(SI_FURYSARMORY_INTR),
-    [ITEM_TRAIT_TYPE_ARMOR_PROSPEROUS] = GetString(SI_FURYSARMORY_INVIG), [ITEM_TRAIT_TYPE_ARMOR_NIRNHONED] = GetString(SI_FURYSARMORY_NIRN),
+    [ITEM_TRAIT_TYPE_WEAPON_INTRICATE] = GetString(SI_FURYSARMORY_INTR),
+        [ITEM_TRAIT_TYPE_JEWELRY_INTRICATE] = GetString(SI_FURYSARMORY_INTR),
+    [ITEM_TRAIT_TYPE_ARMOR_PROSPEROUS] = GetString(SI_FURYSARMORY_INVIG),
+        [ITEM_TRAIT_TYPE_ARMOR_NIRNHONED] = GetString(SI_FURYSARMORY_NIRN),
     [ITEM_TRAIT_TYPE_WEAPON_NIRNHONED] = GetString(SI_FURYSARMORY_NIRN), [ITEM_TRAIT_TYPE_ARMOR_ORNATE] = GetString(SI_FURYSARMORY_ORN),
     [ITEM_TRAIT_TYPE_WEAPON_ORNATE] = GetString(SI_FURYSARMORY_ORN), [ITEM_TRAIT_TYPE_JEWELRY_ORNATE] = GetString(SI_FURYSARMORY_ORN),
     [ITEM_TRAIT_TYPE_WEAPON_POWERED] = GetString(SI_FURYSARMORY_POW), [ITEM_TRAIT_TYPE_WEAPON_PRECISE] = GetString(SI_FURYSARMORY_PREC),
-    [ITEM_TRAIT_TYPE_JEWELRY_PROTECTIVE] = GetString(SI_FURYSARMORY_PROT), [ITEM_TRAIT_TYPE_ARMOR_REINFORCED] = GetString(SI_FURYSARMORY_REINF),
-    [ITEM_TRAIT_TYPE_WEAPON_SHARPENED] = GetString(SI_FURYSARMORY_SHARP), [ITEM_TRAIT_TYPE_ARMOR_TRAINING] = GetString(SI_FURYSARMORY_TRAIN),
+    [ITEM_TRAIT_TYPE_JEWELRY_PROTECTIVE] = GetString(SI_FURYSARMORY_PROT),
+        [ITEM_TRAIT_TYPE_ARMOR_REINFORCED] = GetString(SI_FURYSARMORY_REINF),
+    [ITEM_TRAIT_TYPE_WEAPON_SHARPENED] = GetString(SI_FURYSARMORY_SHARP),
+        [ITEM_TRAIT_TYPE_ARMOR_TRAINING] = GetString(SI_FURYSARMORY_TRAIN),
     [ITEM_TRAIT_TYPE_WEAPON_TRAINING] = GetString(SI_FURYSARMORY_TRAIN), [ITEM_TRAIT_TYPE_ARMOR_WELL_FITTED] = GetString(SI_FURYSARMORY_WF),
 }
 local function Most(counts)
@@ -914,22 +902,31 @@ local function WornSetName(name, gear)
     return table.concat(parts, " ")
 end
 
+-- Whether a saved set holds exactly these worn pieces (the same item, or one that reads the same).
+local function SameGear(set, gear)
+    local mine = {}
+    for _, g in ipairs(set.gear) do mine[g.e] = g end
+    for _, g in ipairs(gear) do
+        local s = mine[g.e]
+        if not s or (s.u ~= g.u and A.ItemSig(s.link) ~= A.ItemSig(g.link)) then return false end
+    end
+    return true
+end
+
 function A.SetsFromWorn()
     local all = A.Sets()
     local bySet, order = {}, {}
     for _, e in ipairs(A.SET_SLOTS) do
         local link = GetItemLink(BAG_WORN, e)
-        if link ~= "" then
-            local name = A.PieceInfo(link).set
-            if name then
-                if not bySet[name] then
-                    bySet[name] = { name = name, slots = {}, gear = {} }
-                    order[#order + 1] = name
-                end
-                local b = bySet[name]
-                b.slots[#b.slots + 1] = e
-                b.gear[#b.gear + 1] = { e = e, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link }
-            end
+        local name = link ~= "" and A.PieceInfo(link).set
+        if name and not bySet[name] then
+            bySet[name] = { name = name, slots = {}, gear = {} }
+            order[#order + 1] = name
+        end
+        local b = name and bySet[name]
+        if b then
+            b.slots[#b.slots + 1] = e
+            b.gear[#b.gear + 1] = { e = e, u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link }
         end
     end
     table.sort(order, function(a, b)
@@ -943,15 +940,8 @@ function A.SetsFromWorn()
         local b = bySet[name]
         local key, have = SlotKey(b.slots), nil
         for id, set in pairs(all) do
-            if not have and SlotKey(A.SetSlots(set)) == key and #(set.gear or {}) == #b.gear then
-                local same = true
-                local mine = {}
-                for _, g in ipairs(set.gear) do mine[g.e] = g end
-                for _, g in ipairs(b.gear) do
-                    local s = mine[g.e]
-                    if not s or (s.u ~= g.u and A.ItemSig(s.link) ~= A.ItemSig(g.link)) then same = false end
-                end
-                if same then have = id end
+            if not have and SlotKey(A.SetSlots(set)) == key and #(set.gear or {}) == #b.gear and SameGear(set, b.gear) then
+                have = id
             end
         end
         if have then
@@ -974,9 +964,8 @@ function A.SetsFromWorn()
     return list, made, found
 end
 
--- 2026.12.18.19 (Albert: "a button to create sets from worn gear and make a group with all the
--- sets ... I don't want people to miss it"): the sets you have on, made where missing, as one
--- group. A group with the same sets in the same order is used again. Returns its id, or nil.
+-- The sets you have on, made where missing, as one group. A group with the same sets in the same order
+-- is used again. Returns its id, or nil.
 function A.GroupFromWorn()
     local list, made, found = A.SetsFromWorn()
     if #list == 0 then

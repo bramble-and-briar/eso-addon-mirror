@@ -1,10 +1,6 @@
--- Blacklisted by (2026.12.13.12, Albert): who put each person on a guild's blacklist, and when.
--- The game's blacklist only gives the name and the note. The guild history (Roster) says who
--- added them ("X added Y to the Blacklist"). This module reads that history through its own
--- reader ("blby"), the first time everything LibHistoire has saved, and keeps the newest add
--- or remove per guild and person for good (a few bytes each), so the name stays after the
--- History log has dropped the line. Anyone blacklisted before the saved history starts stays
--- unknown: nothing in the game can tell.
+-- Blacklisted by: who put each person on a guild's blacklist, and when. The game's blacklist only
+-- gives the name and the note. The guild history (Roster) says who added them ("X added Y to the
+-- Blacklist").
 
 local GT = FurysGuildToolset
 
@@ -20,12 +16,12 @@ function BlacklistBy:Initialize(sv)
     self.sv = sv
 end
 
--- 2026.12.13.15: the History log (Modules/EventLog.lua, last 90 days) already holds the recent
--- blacklistings, so those show at once, while the reader above still works through everything
--- LibHistoire has saved (that can take a few minutes the first time).
+-- The History log (Modules/EventLog.lua, last 90 days) already holds the recent blacklistings, so
+-- those show at once, while the reader above still works through everything LibHistoire has saved
+-- (that can take a few minutes the first time).
 function BlacklistBy:OnPlayerActivated()
     local log = GT.EventLog
-    -- 2026.12.22.13: once the History log has been read (it is read in pieces after the load).
+    -- Once the History log has been read (it is read in pieces after the load).
     log:WhenReady(function()
         for _, e in ipairs(log.entries) do
             if e.t == "bl_add" then

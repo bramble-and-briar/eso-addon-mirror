@@ -6,13 +6,12 @@ local Q = TT.Qualify
 
 local NAME = "FurysTankTools_QStats"
 local CAST_TO_TAUNT_MS = 2000    -- a taunt that lands this soon after a skill press came from that skill
-local LFDB = LibFoodDrinkBuff
 
 local T
 local st                          -- the stats being collected (nil when no test runs)
 local lastCast, lastCastAt        -- your last skill press (also before the clock starts)
 
-local function Plain(name) return TT.PlainName(name) end
+local Clean = LibFury.Text.Clean
 
 -- What you wear and slot (read once, when the clock starts)
 local BODY = {
@@ -26,10 +25,10 @@ local BARS = {
 
 local function ItemParts(link)
     local hasSet, setName = GetItemLinkSetInfo(link, false)
-    local set = hasSet and Plain(setName) or zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(link))
+    local set = hasSet and Clean(setName) or zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(link))
     local trait = GetString("SI_ITEMTRAITTYPE", GetItemLinkTraitInfo(link))
     local hasEnchant, header = GetItemLinkEnchantInfo(link)
-    local enchant = hasEnchant and string.gsub(Plain(header), " Enchantment$", "") or "-"
+    local enchant = hasEnchant and string.gsub(Clean(header), " Enchantment$", "") or "-"
     -- Armor weight too ("" for jewelry and weapons)
     local armor = GetItemLinkArmorType(link)
     local weight = ""
@@ -71,7 +70,7 @@ local function ReadGear()
 end
 
 local function SkillName(slot, bar)
-    local name = Plain(GetSlotName(slot, bar))
+    local name = Clean(GetSlotName(slot, bar))
     return name ~= "" and name or nil
 end
 
@@ -87,27 +86,14 @@ end
 
 -- Your 12 slotted champion stars, by tree, in the game's order.
 local function ReadStars()
-    local trees, byName = {}, {}
-    local first, last = GetAssignableChampionBarStartAndEndSlots()
-    for slot = first, last do
-        local id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION)
-        local discipline = GetRequiredChampionDisciplineIdForSlot(slot, HOTBAR_CATEGORY_CHAMPION)
-        local treeName = discipline and zo_strformat(SI_CHAMPION_CONSTELLATION_NAME_FORMAT, GetChampionDisciplineName(discipline)) or "?"
-        local tree = byName[treeName]
-        if not tree then
-            -- world = the Craft tree (riding, gathering): left out of the Discord post
-            tree = { name = treeName, stars = {}, world = discipline ~= nil
-                and GetChampionDisciplineType(discipline) == CHAMPION_DISCIPLINE_TYPE_WORLD }
-            byName[treeName] = tree
-            trees[#trees + 1] = tree
-        end
-        if id and id ~= 0 then
-            tree.stars[#tree.stars + 1] = zo_strformat(SI_CHAMPION_STAR_NAME, GetChampionSkillName(id))
-        else
-            tree.stars[#tree.stars + 1] = "-"
-        end
+    local list = {}
+    local _, trees = LibFury.Loadout.Stars()
+    for index, tree in ipairs(trees) do
+        -- world = the Craft tree (riding, gathering): left out of the Discord post
+        list[index] = { name = tree.name, stars = {}, world = tree.world }
+        for at, star in ipairs(tree.stars) do list[index].stars[at] = star.name or "-" end
     end
-    return trees
+    return list
 end
 
 local STONES = {
@@ -116,7 +102,6 @@ local STONES = {
     MUNDUS_STONE_THIEF, MUNDUS_STONE_TOWER, MUNDUS_STONE_WARRIOR,
 }
 
--- Mundus from the game's mundus buff indices (any language); food by LibFoodDrinkBuff.
 local function ReadSetup()
     local setup = {
         class = zo_strformat(SI_CLASS_NAME, GetUnitClass("player")),
@@ -129,11 +114,10 @@ local function ReadSetup()
     -- The game says which buffs are mundus boons, so this works in every language. The stone's own
     -- name ("The Lord") is shown when it is found in the boon's name.
     local mundus = {}
-    for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
-        local name = Plain(GetUnitBuffInfo("player", index))
+    for _, name in ipairs((LibFury.Loadout.Mundus())) do
         local low = zo_strlower(name)
         for _, stone in ipairs(STONES) do
-            local stoneName = Plain(GetString("SI_MUNDUSSTONE", stone))
+            local stoneName = Clean(GetString("SI_MUNDUSSTONE", stone))
             if stoneName ~= "" and zo_plainstrfind(low, zo_strlower(stoneName)) then
                 name = stoneName
                 break
@@ -142,8 +126,8 @@ local function ReadSetup()
         if name ~= "" then mundus[#mundus + 1] = name end
     end
     setup.mundus = #mundus > 0 and table.concat(mundus, ", ") or GetString(SI_FURYSTANKTOOLS_NONE)
-    local _, _, _, foodName = LFDB:GetFoodBuffInfos("player")
-    setup.food = (foodName and foodName ~= "") and foodName or GetString(SI_FURYSTANKTOOLS_NONE)
+    local _, foodName = LibFury.Ready.Food()
+    setup.food = foodName or GetString(SI_FURYSTANKTOOLS_NONE)
     local potion = GetSlotItemLink(GetCurrentQuickslot(), HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
     setup.potion = (potion and potion ~= "") and zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(potion))
         or GetString(SI_FURYSTANKTOOLS_NONE)
@@ -164,7 +148,7 @@ local POWERS = { POWERTYPE_STAMINA, POWERTYPE_MAGICKA, POWERTYPE_ULTIMATE }
 local POWER_FEEDS = { "stamina", "magicka", "ultimate" }   -- LibFury.Fight feeds, one per power above
 local STATS = { "health", "stamina", "magicka", "physical", "spell", "critResist", "block", "blockCost", "regen", "mitigation" }
 
-local function OnHitOnYou(_, result, isError, abilityName, _, _, _, _, _, _, hitValue)
+local function OnHitOnYou(result, isError, abilityName, _, _, _, _, _, _, hitValue)
     if isError or not st or hitValue <= 0 then return end
     if HEAL[result] then
         st.heal = st.heal + hitValue
@@ -177,14 +161,14 @@ local function OnHitOnYou(_, result, isError, abilityName, _, _, _, _, _, _, hit
             if result == ACTION_RESULT_BLOCKED_DAMAGE then st.blocked = st.blocked + 1 end
             if hitValue > st.biggest then
                 st.biggest = hitValue
-                st.biggestName = Plain(abilityName)
+                st.biggestName = Clean(abilityName)
                 st.biggestBlocked = result == ACTION_RESULT_BLOCKED_DAMAGE
             end
         end
     end
 end
 
-local function OnPower(_, unitTag, _, powerType, value)
+local function OnPower(unitTag, _, powerType, value)
     if not st or unitTag ~= "player" then return end
     local p = st.power[powerType]
     if not p then return end
@@ -196,12 +180,12 @@ local function OnPower(_, unitTag, _, powerType, value)
     p.last = value
 end
 
-local function OnStunned(_, isStunned)
+local function OnStunned(isStunned)
     if st and isStunned then st.stuns = st.stuns + 1 end
 end
 
-local function OnSlotUsed(_, slotNum)
-    if slotNum < 3 or slotNum > 8 then return end
+local function OnSlotUsed(slotNum)
+    if slotNum < LibFury.FIRST_SKILL_SLOT or slotNum > LibFury.ULT_SLOT then return end
     local name = SkillName(slotNum)
     if not name then return end
     lastCast, lastCastAt = name, GetFrameTimeMilliseconds()
@@ -212,7 +196,7 @@ end
 -- knows its skill.
 function Q.StatsArm()
     lastCast, lastCastAt = nil, nil
-    TT.Feed(NAME, "slotUsed", OnSlotUsed)
+    LibFury.Fight.On(NAME, "slotUsed", OnSlotUsed)
 end
 
 -- The clock started.
@@ -225,19 +209,9 @@ function Q.StatsBegin(now)
     }
     for _, key in ipairs(STATS) do st.sum[key], st.most[key] = 0, 0 end
     for _, powerType in ipairs(POWERS) do st.power[powerType] = { spent = 0, gained = 0 } end
-    TT.Feed(NAME .. "Hit", "hitOnPlayer", OnHitOnYou)
-    for _, feed in ipairs(POWER_FEEDS) do TT.Feed(NAME .. "Power", feed, OnPower) end
-    TT.Feed(NAME, "stunned", OnStunned)
-end
-
--- When your taunt on the boss began, or nil when it is down. A new start time is a new taunt.
-local function MyTauntStart(tag, taunt)
-    local latest
-    for index = 1, GetNumBuffs(tag) do
-        local _, started, _, _, _, _, _, _, _, _, abilityId, _, byMe = GetUnitBuffInfo(tag, index)
-        if byMe and taunt[abilityId] and (not latest or started > latest) then latest = started end
-    end
-    return latest
+    LibFury.Fight.On(NAME .. "Hit", "hitOnPlayer", OnHitOnYou)
+    for _, feed in ipairs(POWER_FEEDS) do LibFury.Fight.On(NAME .. "Power", feed, OnPower) end
+    LibFury.Fight.On(NAME, "stunned", OnStunned)
 end
 
 -- Every check (a tenth of a second): bar time and taunt time per skill.
@@ -251,8 +225,10 @@ function Q.StatsTick(now, tag, taunt)
     else
         st.barMs[1] = st.barMs[1] + dt
     end
-    local started = MyTauntStart(tag, taunt)
-    if not started then return end
+    -- your taunt on the boss: a new start time is a new taunt
+    local held = LibFury.Fight.Find(tag, taunt, true)
+    if not held then return end
+    local started = held.started
     if started ~= st.tauntStart then
         st.tauntStart = started
         st.taunts = st.taunts + 1
@@ -265,11 +241,11 @@ end
 -- Every half second: your stats.
 function Q.StatsSample()
     if not st then return end
-    local s = TT.ReadStats()
+    local s = LibFury.Roles.Defense.Read()
     local values = {
         health = s.health, stamina = s.stamina, magicka = s.magicka, physical = s.physical, spell = s.spell,
         critResist = s.critResist, block = s.block, blockCost = s.blockCost,
-        regen = GetPlayerStat(STAT_HEALTH_REGEN_COMBAT), mitigation = TT.Mitigation().physOpen * 100,
+        regen = GetPlayerStat(STAT_HEALTH_REGEN_COMBAT), mitigation = LibFury.Roles.Defense.Mitigation().physOpen * 100,
     }
     st.samples = st.samples + 1
     for _, key in ipairs(STATS) do
@@ -282,10 +258,10 @@ end
 function Q.StatsStop()
     st = nil
     lastCast, lastCastAt = nil, nil
-    TT.FeedOff(NAME, "slotUsed")
-    TT.FeedOff(NAME .. "Hit", "hitOnPlayer")
-    TT.FeedOff(NAME, "stunned")
-    for _, feed in ipairs(POWER_FEEDS) do TT.FeedOff(NAME .. "Power", feed) end
+    LibFury.Fight.Off(NAME, "slotUsed")
+    LibFury.Fight.Off(NAME .. "Hit", "hitOnPlayer")
+    LibFury.Fight.Off(NAME, "stunned")
+    for _, feed in ipairs(POWER_FEEDS) do LibFury.Fight.Off(NAME .. "Power", feed) end
 end
 
 -- At the pass: the numbers the card keeps (call before StatsStop).
@@ -420,26 +396,26 @@ local function DrawHeld(card, s, x, y)
     local secs = s.seconds
     -- The card's taunt uptime here too
     local taunt = (card.permille or 0) >= 1000 and "100%" or TT.Theme.Fmt("%.1f%%", (card.permille or 0) / 10)
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_TAUNT_UP), { taunt, "" }, { 80, 80 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_LINE_TAUNT), { taunt, "" }, { 80, 80 })
     -- All the taunt lines together here: uptime per taunt skill, then casts
     for _, t in ipairs(s.taunt) do
         y = Row(x, y, COLW, "  " .. t.name, { Pct(t.pct), "" }, { 80, 80 }, T.SUB)
     end
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_TAUNTS_CAST),
         { tostring(s.taunts), s.taunts > 0 and TT.Theme.Fmt(GetString(SI_FURYSTANKTOOLS_EVERY_S), secs / s.taunts) or "-" }, { 80, 100 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_DAMAGE_TAKEN), { Short(s.damage), Num(s.damage / secs) }, { 80, 80 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_HITS_BLOCKED),
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_LINE_TAKEN), { Short(s.damage), Num(s.damage / secs) }, { 80, 80 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_LINE_BLOCKED),
         { s.hits > 0 and Pct(s.blocked / s.hits) or "-", string.format("%d of %d", s.blocked, s.hits) }, { 80, 80 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_HEALING_IN), { Short(s.heal), Num(s.heal / secs) }, { 80, 80 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_SHIELDED), { Short(s.shield), Num(s.shield / secs) }, { 80, 80 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_LINE_HEALED), { Short(s.heal), Num(s.heal / secs) }, { 80, 80 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_SHIELDED), { Short(s.shield), Num(s.shield / secs) }, { 80, 80 })
     if s.biggest > 0 then
-        y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_BIGGEST_HIT),
+        y = Row(x, y, COLW, GetString(SI_LIBFURY_LINE_BIGGEST),
             { Num(s.biggest), s.biggestBlocked and (GetString(SI_FURYSTANKTOOLS_BLOCKED_2)) or GetString(SI_FURYSTANKTOOLS_NOT_BLOCKED) },
             { 80, 100 })
         y = Row(x, y, COLW, "  " .. (s.biggestName or ""), {}, {}, T.SUB)
     end
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_STUNNED), { tostring(s.stuns) }, { 80 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_DEATHS_2), { "0" }, { 80 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_DEATHS), { "0" }, { 80 })
     y = Head(x, y + 10, COLW, GetString(SI_LIBFURY_W_RESOURCES), GetString(SI_FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND))
     local names = { [POWERTYPE_STAMINA] = GetString(SI_ATTRIBUTES3), [POWERTYPE_MAGICKA] = GetString(SI_ATTRIBUTES2),
         [POWERTYPE_ULTIMATE] = GetString(SI_COMBATMECHANICFLAGS8) }
@@ -450,20 +426,20 @@ local function DrawHeld(card, s, x, y)
     return y
 end
 
-local CAP = TT.RESIST_CAP                 -- resistance for the 50% cap against PvE mobs (they have 100 penetration)
+local CAP = LibFury.Roles.Defense.RESIST_CAP                 -- resistance for the 50% cap against PvE mobs (they have 100 penetration)
 
 local function DrawDefense(s, x, y)
     y = Head(x, y, COLW, GetString(SI_FURYSTANKTOOLS_DEFENSE), GetString(SI_FURYSTANKTOOLS_IN_FIGHT_MOST))
     local a, m = s.avg, s.most
     local function Res(v) return v >= CAP and string.format(GetString(SI_FURYSTANKTOOLS_VALUE_CAP), Num(v)) or Num(v) end
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_MAX_HEALTH), { Num(a.health), Num(m.health) }, { 95, 75 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_MAX_HEALTH), { Num(a.health), Num(m.health) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_MAX_STAMINA), { Num(a.stamina), Num(m.stamina) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_MAX_MAGICKA), { Num(a.magicka), Num(m.magicka) }, { 95, 75 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_PHYSICAL_RESIST), { Res(a.physical), Num(m.physical) }, { 95, 75 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_SPELL_RESIST), { Res(a.spell), Num(m.spell) }, { 95, 75 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_PHYSICAL_RESIST), { Res(a.physical), Num(m.physical) }, { 95, 75 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_SPELL_RESIST), { Res(a.spell), Num(m.spell) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_CRITICAL_RESIST), { Num(a.critResist), Num(m.critResist) }, { 95, 75 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_BLOCK_MITIGATION), { Pct0(a.block), Pct0(m.block) }, { 95, 75 })
-    y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_BLOCK_COST), { Num(a.blockCost), Num(m.blockCost) }, { 95, 75 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_BLOCK_MITIGATION), { Pct0(a.block), Pct0(m.block) }, { 95, 75 })
+    y = Row(x, y, COLW, GetString(SI_LIBFURY_BLOCK_COST), { Num(a.blockCost), Num(m.blockCost) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_HEALTH_RECOVERY), { Num(a.regen), Num(m.regen) }, { 95, 75 })
     y = Row(x, y, COLW, GetString(SI_FURYSTANKTOOLS_HIT_STOPPED), { Pct0(a.mitigation), Pct0(m.mitigation) }, { 95, 75 })
     Text(x, y + 2, COLW, GetString(SI_FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP), T.MUTED, TEXT_ALIGN_LEFT, LibFury.FONT_14)
@@ -489,7 +465,7 @@ local function KeptColor(pct)
 end
 
 local function DrawKept(card, s, x, y)
-    y = Head(x, y, COLW, GetString(SI_FURYSTANKTOOLS_KEPT_UP_BY_YOU), GetString(SI_FURYSTANKTOOLS_UPTIME))
+    y = Head(x, y, COLW, GetString(SI_LIBFURY_KEPT_UP), GetString(SI_LIBFURY_TRK_H_UP))
     local anySet, shown = false, 0
     for _, e in ipairs(card.effects or {}) do
         shown = shown + 1
@@ -574,7 +550,7 @@ function Q.ShowStats(card, left, top)
     local s = card.stats
     local who = T.Account(card.account) .. (card.character and card.character ~= "" and ("  ·  " .. card.character) or "")
     Text(40, 70, W - 80, string.format(GetString(SI_FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD),
-        who, card.number, (Q.TierName(card.tier)), card.boss or "", Q.ClockText(card.lengthMs)), T.SUB, TEXT_ALIGN_CENTER)
+        who, card.number, LibFury.RoleTest.TIERS[card.tier], card.boss or "", LibFury.Clock(card.lengthMs)), T.SUB, TEXT_ALIGN_CENTER)
     local top1 = 104
     local yA = DrawHeld(card, s, COL[1], top1)
     local yB = DrawSetup(s, COL[2], DrawDefense(s, COL[2], top1))
@@ -646,14 +622,14 @@ local function Post(card, keepEffects, withStars)
     local u = s and s.setup
     local L = {}
     local function add(line) L[#L + 1] = line end
-    add(string.format(GetString(SI_FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD), zo_strupper(Q.TierName(card.tier))))
+    add(string.format(GetString(SI_FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD), zo_strupper(LibFury.RoleTest.TIERS[card.tier])))
     local who = string.format(GetString(SI_FURYSTANKTOOLS_CARD_NO_2), card.number, Md(card.account))
     if card.character and card.character ~= "" then who = who .. " · " .. Md(card.character) end
     if u then
         who = string.format(GetString(SI_FURYSTANKTOOLS_WHO_CLASS_RACE_CP), who, u.class, u.race, Num(u.cp))
     end
     add("-# " .. who)
-    add(string.format(GetString(SI_FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0), Md(card.boss), Q.ClockText(card.lengthMs)))
+    add(string.format(GetString(SI_FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0), Md(card.boss), LibFury.Clock(card.lengthMs)))
     local taunt = string.format(GetString(SI_FURYSTANKTOOLS_TAUNT_PCT), TauntText(card))
     if s then
         local skills = ""

@@ -287,6 +287,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Soul Beacon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Soul-Beacon__5251) | dragonskaterxx | PC / Mac | 1.6.0 |
 | [Soul Bombardment Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/goron_spice/Soul-Bombardment-Patch__c786f4ab-0ae9-4067-bfd7-5d9ec9b2705b) | goron_spice | Console | — |
 | [Soulgem, Parchment, Clippers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Philgo68/Soulgem-Parchment-Clippers__1904) | Philgo68 | PC / Mac | 1.0.2 |
+| [Souls Dialog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Souls-Dialog__5296) | dragonskaterxx | PC / Mac | 1.6.1 |
 | [Sous Chef - Provisioning Helper (Recipe helper/search)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wobin/Sous-Chef---Provisioning-Helper-Recipe-helper-search__163) | Wobin | PC / Mac | v2.31 |
 | [SousChef Fix For API 100018](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SirAndy/SousChef-Fix-For-API-100018__1637) | SirAndy | PC / Mac | 2.7 |
 | [SousChef Fix For API 100020](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SirAndy/SousChef-Fix-For-API-100020__1780) | SirAndy | PC / Mac | 2.8 |

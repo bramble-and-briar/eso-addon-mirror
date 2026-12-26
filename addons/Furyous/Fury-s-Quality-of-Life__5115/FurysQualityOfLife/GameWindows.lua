@@ -1,19 +1,7 @@
--- Fury's Quality of Life - the game's own windows in Move my windows (2026.12.12.28, .29)
--- 2026.12.12.29 (Albert: "I want everything that's possible to move with one screen"): every
--- window of the game's own Edit HUD (Esc menu, Beta) shows as a box here too, read from the
--- game's list (HUD_MANAGER). A drop saves through the game's own Edit HUD save, the same way its
--- editor does, so the two always agree. Right-click a box: back where the game had it. The
--- banner's "Game windows" button shows or hides all game boxes (saved: sv.moveGameHidden).
---
--- Albert: "there are system messages and death notices and such that all pop up on the bottom.
--- I want to move them too" ... "I only see them in trials". The game's Edit HUD (Esc menu) moves
--- most game windows, but not these three, so Move my windows shows a box for each:
---   prompts  ready checks, votes, group invites, "Revive @name" (ZO_PlayerToPlayerArea's prompts)
---   revive   the round revive bar while you are revived or revive someone
---   death    the panel with the soul gem and wayshrine buttons when you die
--- Drag a box and the game's window goes there. The place is saved against the screen's edge or
--- center the game uses for it, so it holds at any screen size. Nothing is changed (and no event
--- is listened to) until you move one; Reset places puts them back where the game had them.
+-- Fury's Quality of Life - the game's own windows in Move my windows. Every window of the game's own
+-- Edit HUD (Esc menu, Beta) shows as a box here too, read from the game's list (HUD_MANAGER). A drop
+-- saves through the game's own Edit HUD save, the same way its editor does, so the two always agree.
+-- Right-click a box: back where the game had it.
 
 local QOL = FurysQualityOfLife
 
@@ -133,11 +121,9 @@ local function MakeBox(win)
     return box
 end
 
-------------------------------------------------------------------------------
--- 2026.12.12.29: the game's Edit HUD windows. Same steps as the game's own editor
--- (hudeditor_keyboard.lua): the box sits on the window's Edit HUD outline at its main anchor
--- point; a drop hands the box's offset from that point of the screen to the game.
-------------------------------------------------------------------------------
+-- The game's Edit HUD windows. Same steps as the game's own editor (hudeditor_keyboard.lua): the box
+-- sits on the window's Edit HUD outline at its main anchor point; a drop hands the box's offset from
+-- that point of the screen to the game.
 local hudBoxes = {}    -- element -> box
 local hudCount = 0
 
@@ -176,8 +162,8 @@ local function MakeHudBox(element)
     return box
 end
 
--- 2026.12.12.31: each box is a fragment of the game screen with the cursor ("hudui"), like the
--- Fury windows, so it goes away with that screen whatever ends it (Esc left the game boxes up).
+-- Each box is a fragment of the game screen with the cursor ("hudui"), like the Fury windows, so it
+-- goes away with that screen whatever ends it (Esc left the game boxes up).
 local function ShowBox(box, on)
     box:SetMovable(on)
     box:SetMouseEnabled(on)
@@ -208,7 +194,8 @@ local function ShowGameBoxes()
         end
     end
     if on then
-        for _, element in HUD_MANAGER:KeyboardElementIterator({ ZO_HUDManager_Element.IsValid }) do
+        local Elements = IsInGamepadPreferredMode() and HUD_MANAGER.GamepadElementIterator or HUD_MANAGER.KeyboardElementIterator
+        for _, element in Elements(HUD_MANAGER, { ZO_HUDManager_Element.IsValid }) do
             local box = hudBoxes[element]
             if not box then
                 box = MakeHudBox(element)
@@ -229,7 +216,8 @@ function QOL.MoveGameWindows(on)
 end
 
 local function GameButtonText()
-    return QOL.SV().moveGameHidden and (GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN)) or GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN)
+    return QOL.SV().moveGameHidden and (GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN))
+        or GetString(SI_FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN)
 end
 
 -- the banner's switch, once at load

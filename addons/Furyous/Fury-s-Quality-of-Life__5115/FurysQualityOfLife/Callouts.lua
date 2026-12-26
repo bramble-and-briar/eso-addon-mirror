@@ -1,35 +1,7 @@
--- Fury's Quality of Life - chest and heavy sack callout
--- Idea from Lockpick Notifier by Rednas (credited in the README and on the ESOUI page), with
--- heavy sacks added. Our own code.
---
--- Addons can't send chat by themselves, so this only fills the group chat box: you press Enter
--- to send it, or Escape to drop it.
---   Chests: when you finish picking a chest's lock (opened, or the time ran out), the group chat
---           box opens with "Chest found (Advanced)". In group dungeons and trials, and with its
---           own switch also everywhere else while you are in a group. It waits for the
---           lockpicking screen to close, so typing never gets in the way of the pick.
---   Sacks:  when you loot a Heavy Sack while you are in a group, the box opens with
---           "Heavy sack here". Reads the English name, so it needs the game in English.
--- Never while you are already typing, and once per chest or sack.
--- 1.0.32 (Albert: "going off before [I loot it] screws up my running"): the sack callout used to
--- open the chat box the moment your crosshair touched a sack, so your running keys went into chat
--- before you even reached it. Now it waits until you actually loot the sack. Looking at a sack only
--- starts listening for loot, nothing else.
--- 1.0.33 (Albert: "I looted a heavy sack but no message"): 1.0.32 only counted loot that came in
--- within 1 second of the crosshair last showing the sack, and stopped listening 2 seconds after.
--- Searching a sack takes a moment and the crosshair goes blank meanwhile, so the loot came too
--- late. Now it keeps listening until the crosshair lands on something else (or 8 seconds pass),
--- and /qol sackdebug prints each step in chat.
--- 1.0.46 (Albert: "very delayed, 10 seconds or so after I looted it"): a sack looted in a fight
--- used to be called out when the fight ended, which in a dungeon could be many seconds later.
--- Albert's pick: a sack looted while you are in combat is never called out.
--- 1.0.18 (Albert: "it keeps calling out the same heavy sack every time I glance at one"): a sack
--- used to be remembered by the exact spot you stood on, and only for a minute, so one step or a
--- look away called it out again. Now every spot where a sack was called out is remembered until
--- the next loading screen, and a sack seen from within SACK_SAME_CM of one is the same sack.
--- 1.0.10: never during a fight either. The chat box opening mid-fight sent your next key presses
--- into chat instead of to your skills. A sack you look at in a fight is called out when the fight
--- is over, if your crosshair is still (or again) on it.
+-- Fury's Quality of Life - chest and heavy sack callout. Idea from Lockpick Notifier by Rednas
+-- (credited in the README and on the ESOUI page), with heavy sacks added. Our own code. Addons can't
+-- send chat by themselves, so this only fills the group chat box: you press Enter to send it, or
+-- Escape to drop it.
 
 local QOL = FurysQualityOfLife
 
@@ -50,15 +22,12 @@ local function CanFill()
     return IsUnitGrouped("player") and not CHAT_SYSTEM:IsTextEntryOpen()
 end
 
--- 2026.12.12.17 (Albert: the cursor stayed up after the callout): once you send or drop it,
--- the cursor goes away and you play on.
+-- Once you send or drop it, the cursor goes away and you play on.
 local function Fill(text)
     QOL.Theme.ChatThenGame(text, CHAT_CHANNEL_PARTY)
 end
 
-------------------------------------------------------------------------------
 -- Chests
-------------------------------------------------------------------------------
 local function QualityWord(quality)
     local word = GetString("SI_LOCKQUALITY", quality)
     if word == nil or word == "" then return "?" end
@@ -85,9 +54,7 @@ local function OnLockpickDone()
     end, 600)
 end
 
-------------------------------------------------------------------------------
 -- Heavy sacks
-------------------------------------------------------------------------------
 local function SackAlreadyCalled(x, y, z)
     for _, spot in ipairs(calledSacks) do
         local dx, dy, dz = x - spot.x, y - spot.y, z - spot.z
@@ -223,7 +190,6 @@ local function OnSackZoneChange()
     StopSackListen()
 end
 
-------------------------------------------------------------------------------
 QOL.CHEST_TEXT = "Chest found (%s)"
 QOL.SACK_TEXT = "Heavy sack here"
 

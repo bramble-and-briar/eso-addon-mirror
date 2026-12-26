@@ -16,7 +16,6 @@ Prof.span = function(_, fn, ...) return fn(...) end
 Prof.wrap = function(_, fn) return fn end
 Prof.report = function() return {}, 0 end
 Prof.lines = function() return { "[prof] off (release build)" } end
-Prof.budget_of = function() return nil end
 
 if not (K and K.dev_tools and K.dev_tools()) then return end
 
@@ -24,7 +23,6 @@ Prof.on = true
 
 local now = GetGameTimeMilliseconds
 local gcc = collectgarbage
-local math_floor = math.floor
 
 local BOUNDS = { 0, 1, 2, 4, 8, 16, 32, 64, 128, 256 }
 local NB = #BOUNDS
@@ -186,7 +184,6 @@ function Prof.wrap_method(tbl, key, prefix, namer)
     tbl._prof_wrapped[key] = true
 end
 
-function Prof.budget_of(name) return BUDGET[name] end
 
 function Prof.reset()
     for i = 1, nstages do

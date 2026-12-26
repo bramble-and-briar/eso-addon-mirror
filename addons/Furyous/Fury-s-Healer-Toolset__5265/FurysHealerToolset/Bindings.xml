@@ -4,11 +4,17 @@
             <Action name="FURYSHEALERTOOLSET_PAGE">
                 <Down>FurysHealerToolset.TogglePage()</Down>
             </Action>
+            <Action name="FURYSHEALERTOOLSET_GUIDE">
+                <Down>FurysHealerToolset.ToggleGuide()</Down>
+            </Action>
             <Action name="FURYSHEALERTOOLSET_MOVE">
                 <Down>FurysHealerToolset.ToggleMove()</Down>
             </Action>
             <Action name="FURYSHEALERTOOLSET_TEST">
                 <Down>FurysHealerToolset.ShowPage("test")</Down>
+            </Action>
+            <Action name="FURYSHEALERTOOLSET_CLOSE">
+                <Down>FurysHealerToolset.CloseBoxes()</Down>
             </Action>
         </Category>
     </Layer>

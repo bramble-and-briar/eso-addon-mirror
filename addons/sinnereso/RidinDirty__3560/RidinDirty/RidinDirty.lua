@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.24",
+	version = "2026.12.25",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -804,7 +804,7 @@ local function CheckBankMemory()
 	for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
 		bankList[GetItemId(BAG_SUBSCRIBER_BANK, slotIndex)] = GetItemLink(BAG_SUBSCRIBER_BANK, slotIndex, LINK_STYLE_BRACKETS)
 	end
-	for i, v in pairs(RD.acctVars[GetWorldName() .. " Bank Memory"]) do
+	for i, v in pairs(RD.worldVars["Bank Memory"]) do
 		if i and i ~= "version" and not bankList[i] then
 			df(RD_LOGO .. LTRED_DEF:Colorize(zo_strformat("Missing: ")) .. tostring(v))
 		end
@@ -1581,7 +1581,7 @@ local function OutputAVPData()
 		AVP_DATA.telvDiff > RD.acctVars.minimumAVT or AVP_DATA.telvDiff < -RD.acctVars.minimumAVT or
 			AVP_DATA.vetGain > RD.acctVars.minimumAVT
 	local fText = ""
-	local tickReason = "Gained: "
+	local tickReason = "Change: "
 	if dataReady and AVP_DATA.apGain ~= 0 then
 		if TICK_REASON and REASON_INFO and TICK_REASON == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD then
 			tickReason = (GetKeepName(REASON_INFO) .. " Capture: ")
@@ -1596,15 +1596,15 @@ local function OutputAVPData()
 	if dataReady and AVP_DATA.telvDiff ~= 0 then
 		if fText == "" then
 			if AVP_DATA.telvDiff > 0 then
-				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
+				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
 			else
-				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
+				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
 			end
 		else
 			if AVP_DATA.telvDiff > 0 then
-				fText = tostring(fText .. " " .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
+				fText = tostring(fText .. " " .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
 			else
-				fText = tostring(fText .. " " .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff) .. " [" .. ZO_LocalizeDecimalNumber(GetCarriedCurrencyAmount(CURT_TELVAR_STONES)) .. "]")))
+				fText = tostring(fText .. " " .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
 			end
 		end
 	end
@@ -1688,12 +1688,12 @@ local function VetLog(eventCode, trackType, trackId, prevTierIndex, tierIndex, n
 	if trackType ~= REWARD_TRACK_TYPE_AVA_VETERANCY then return end
 	local rewardTrackId = GetRewardTrackIdFromReferenceTrackId(REWARD_TRACK_TYPE_AVA_VETERANCY, GetActiveReferenceTrackIdsForRewardTrackType(REWARD_TRACK_TYPE_AVA_VETERANCY))
 	local totalNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, tierIndex)
-	local vetGain = newProgress - RD.charVars.vetProg
+	local vetGain = newProgress - RD.worldVars.vetProg
 	if vetGain < 0 then
 		local totalPrevNeeded = GetTotalProgressAtRewardTrackTier(rewardTrackId, prevTierIndex)
-		vetGain = newProgress + (totalPrevNeeded - RD.charVars.vetProg)
+		vetGain = newProgress + (totalPrevNeeded - RD.worldVars.vetProg)
 	end
-	RD.charVars.vetProg = newProgress
+	RD.worldVars.vetProg = newProgress
 	CollectAVPData(nil, nil, vetGain)
 end
 
@@ -2351,18 +2351,18 @@ local function SaveMenu(data)
 end
 
 local function SaveBankMemory()
-	ZO_ClearTable(RD.acctVars[GetWorldName() .. " Bank Memory"])
-	RD.bankMemory["version"] = 1
+	ZO_ClearTable(RD.worldVars["Bank Memory"])
+	RD.worldVars["Bank Memory"]["version"] = 1
 	for slotIndex = 0, GetBagSize(BAG_BANK) - 1 do
 		itemId = GetItemId(BAG_BANK, slotIndex)
 		itemLink = GetItemLink(BAG_BANK, slotIndex, LINK_STYLE_BRACKETS)
-		if itemId ~= nil and itemId ~= 0 then RD.bankMemory[itemId] = itemLink end
+		if itemId ~= nil and itemId ~= 0 then RD.worldVars["Bank Memory"][itemId] = itemLink end
 	end
 	if IsESOPlusSubscriber() then
 		for slotIndex = 0, GetBagSize(BAG_SUBSCRIBER_BANK) - 1 do
 			itemId = GetItemId(BAG_SUBSCRIBER_BANK, slotIndex)
 			itemLink = GetItemLink(BAG_SUBSCRIBER_BANK, slotIndex, LINK_STYLE_BRACKETS)
-			if itemId ~= nil and itemId ~= 0 then RD.bankMemory[itemId] = itemLink end
+			if itemId ~= nil and itemId ~= 0 then RD.worldVars["Bank Memory"][itemId] = itemLink end
 		end
 	end
 	ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", "Bank memory saved.")
@@ -3469,23 +3469,29 @@ local function AddOnLoaded(eventCode, addOnName)
 		combatReticle = false,
 		craftingSearch = false,
 	}
-	local defCharVars = {
-		worldName = GetWorldName(),
-		origName = GetUnitName("player"),
-		origClass = GetUnitClass("player"),
+	local defWorldVars = {
 		vetProg = 0,
+		["Bank Memory"] = {},
 	}
+	-- local defCharVars = {
+		-- worldName = GetWorldName(),
+		-- origName = GetUnitName("player"),
+		-- origClass = GetUnitClass("player"),
+	-- }
 	local defJunkVars = {
 	}
 	local defAddonVars = {
 	}
-	local defBankedVars = {
-	}
+	--local defBankVars = {
+	--}
 	RD.acctVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, nil, defAcctVars )
-	RD.charVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetCurrentCharacterId(), defCharVars )
+	RD.worldVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetWorldName(), defWorldVars )
+	--RD.charVars = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetCurrentCharacterId(), defCharVars )
 	RD.junkMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Junk Memory", defJunkVars )
 	RD.addonMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Addon Memory", defAddonVars )
-	RD.bankMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetWorldName() .. " Bank Memory", defBankedVars )
+	--RD.bankMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetWorldName() .. " Bank Memory", defBankedVars )
+	RD.acctVars[GetWorldName() .. " Bank Memory"] = nil
+	RD.acctVars[GetCurrentCharacterId()] = nil
 	RD.acctVars[GetUnitName("player")] = nil
 	RD.acctVars["Banked Memory"] = nil
 	RD.acctVars.balanceDisplay = nil

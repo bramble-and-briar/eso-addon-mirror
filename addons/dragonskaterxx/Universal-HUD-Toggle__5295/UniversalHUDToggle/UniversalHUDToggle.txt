@@ -1,0 +1,9 @@
+## Title: Universal HUD Toggle
+## Author: Codex
+## APIVersion: 101051 101052
+## Version: 1.0.0
+## AddOnVersion: 10000
+## Description: Hide or restore the game HUD and add-on windows together.
+
+UniversalHUDToggle.lua
+Bindings.xml

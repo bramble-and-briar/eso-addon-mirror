@@ -1,14 +1,7 @@
--- Fury's Quality of Life - House editor, marks in the world (2026.12.23.01)
--- A ring on the floor around every picked item with its number above it, a gold ring around the
--- item the Item tab works on, and dashed rings that show where a layout would put things before
--- anything moves. Own textures (Art/HERing, HEDash, HENumbers). Nothing is built until the first
--- mark is asked for, and the small timer that turns the numbers toward you runs only while a
--- number shows.
---
--- Game facts used: a texture control with Create3DRenderSpace() is drawn in the world;
--- Set3DRenderSpaceOrigin takes WorldPositionToGuiRender3DPosition(x, y, z) (world cm in, meters
--- out); Set3DLocalDimensions is its size in meters; a pitch of 90 degrees lays it flat. Labels
--- cannot be drawn in the world, which is why the numbers are a picture (1 to 64, 8 by 8).
+-- Fury's Quality of Life - House editor, marks in the world. A ring on the floor around every picked
+-- item with its number above it, a gold ring around the item the Item tab works on, and dashed rings
+-- that show where a layout would put things before anything moves. Own textures (Art/HERing, HEDash,
+-- HENumbers).
 
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
@@ -78,16 +71,6 @@ local function Tick(on)
     end
 end
 
--- The box of an item: middle x, bottom y, middle z, top y, widest side (cm).
-local function Box(id)
-    local x1, y1, z1, x2, y2, z2 = HousingEditorGetFurnitureWorldBounds(id)
-    if x2 - x1 < 1 and z2 - z1 < 1 then
-        local x, y, z = HousingEditorGetFurnitureWorldPosition(id)
-        return x, y, z, y + 100, 100
-    end
-    return (x1 + x2) / 2, y1, (z1 + z2) / 2, y2, math.max(x2 - x1, z2 - z1)
-end
-
 -- Draws everything again: call after the group, the Item tab's item or the preview changed, and
 -- after items moved.
 function M.Refresh()
@@ -97,7 +80,7 @@ function M.Refresh()
     HE.Clean()
     for i, id in ipairs(HE.group) do
         if i > MOST_RINGS then break end
-        local x, bottom, z, top, wide = Box(id)
+        local x, bottom, z, top, wide = HE.Box(id)
         Put("ring", x, bottom + 4, z, wide * 1.15 + 30, T.VIOLET)
         if i <= MOST then
             local badge = Put("badge", x, top + 45, z, 42)
@@ -107,7 +90,7 @@ function M.Refresh()
         any = true
     end
     if focus and HE.Placed(focus) and not HE.InGroup(focus) then
-        local x, bottom, z, _, wide = Box(focus)
+        local x, bottom, z, _, wide = HE.Box(focus)
         Put("ring", x, bottom + 4, z, wide * 1.15 + 30, T.WARN)
         any = true
     end
@@ -131,7 +114,7 @@ function M.Focus(id)
     M.Refresh()
 end
 
--- moves from HE.LayoutMoves or HE.LayoutBagMoves, or nil to take the preview away.
+-- moves from HE.LayoutMoves, HE.LayoutBagMoves or HE.CopySpots, or nil to take the preview away.
 function M.Preview(moves)
     preview = moves
     M.Refresh()

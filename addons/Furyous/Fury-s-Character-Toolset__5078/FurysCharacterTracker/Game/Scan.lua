@@ -1,10 +1,7 @@
 -- The reader. Reads the character you are logged in on, one tracked thing at a time (the files in
--- Trackers/). Everything is read once at login. After that each thing is read again only when one
--- of its own game events fires (a rank up reads skills, a recipe reads recipes...), a few seconds
--- later and never in combat.
--- 2026.12.13.02: those reads are done one tracked thing per step by a LibAsync task, which does
--- as many steps in a frame as this computer has time for (before: all of them in one frame).
--- /fct scan and the way out (logout, a loading screen) still read in one go.
+-- Trackers/). Everything is read once at login. After that each thing is read again only when one of
+-- its own game events fires (a rank up reads skills, a recipe reads recipes...), a few seconds later
+-- and never in combat.
 local CT = FurysCharacterTracker
 local U = CT.Util
 local Scan = {}
@@ -22,7 +19,7 @@ function Scan.Current()
     return CT.sv.characters[GetCurrentCharacterId()]
 end
 
--- Queue -------------------------------------------------------------------------------------
+-- Queue
 
 local waiting = {}        -- [part id] = true: parts to read at the next quiet moment
 local waitingAll = false
@@ -58,8 +55,8 @@ function Scan:FlushQueued()
 end
 
 function Scan:Start()
-    -- 2026.12.11.03: a character turned off in Settings > Characters to track is not read at all,
-    -- and a part no tab on the board needs (Settings > Tabs to track) registers nothing.
+    -- A character turned off in Settings > Characters to track is not read at all, and a part no tab
+    -- on the board needs (Settings > Tabs to track) registers nothing.
     if not CT.Roster:Tracked(GetCurrentCharacterId(), Scan.CurrentName()) then return end
     -- Wait a few seconds after login: the game builds its skill data at the same moment.
     self:Queue()
@@ -76,7 +73,7 @@ function Scan:Start()
     -- and the rows for the Excel export are written once here instead of after every read.
     EVENT_MANAGER:RegisterForEvent(CT.name, EVENT_PLAYER_DEACTIVATED, function()
         self:FinishNow()   -- a read in steps that is under way is finished before the rows are written
-        self:FlushQueued() -- 2026.12.21.05: and a read still waiting for its moment is done now (lost at logout before)
+        self:FlushQueued() -- and a read still waiting for its moment is done now (lost at logout before)
         CT.Roster:UpdatePlayed(GetCurrentCharacterId(), GetSecondsPlayed())
         CT.Roster:BuildExportRows()
     end)
@@ -161,11 +158,15 @@ end
 -- this character has, ready to paste into Data/Lines.lua. Run it on an English client.
 function Scan:PrintIds()
     local lineIds, questIds = {}, {}
-    for _, skillType in ipairs({ SKILL_TYPE_WEAPON, SKILL_TYPE_ARMOR, SKILL_TYPE_WORLD, SKILL_TYPE_GUILD, SKILL_TYPE_AVA, SKILL_TYPE_TRADESKILL }) do
+    for _,
+            skillType in ipairs({ SKILL_TYPE_WEAPON, SKILL_TYPE_ARMOR, SKILL_TYPE_WORLD, SKILL_TYPE_GUILD, SKILL_TYPE_AVA,
+                SKILL_TYPE_TRADESKILL }) do
         for lineIndex = 1, GetNumSkillLines(skillType) do
             local lineId = GetSkillLineId(skillType, lineIndex)
             local name = U.Plain(GetSkillLineNameById(lineId))
-            if CT.LINE_BY_NAME[name] then lineIds[#lineIds + 1] = string.format("[%d] = \"%s\"", lineId, name) end
+            if CT.LINE_BY_NAME[name] then
+                lineIds[#lineIds + 1] = string.format("[%d] = \"%s\"", lineId, name)
+            end
         end
     end
     local questId = GetNextCompletedQuestId()

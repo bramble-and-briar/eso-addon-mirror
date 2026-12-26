@@ -1,0 +1,10 @@
+## Title: Aggro Arrows
+## Author: FiNk3--F13--
+## Version: 0.1.9
+## AddOnVersion: 16
+## APIVersion: 101051 101052
+## Description: Gegnerpfeile mit einmaliger Marker-Konfiguration beim Laden
+## OptionalDependsOn: LibHarvensAddonSettings
+## SavedVariables: AggroArrowsSaved
+
+AggroArrows.lua

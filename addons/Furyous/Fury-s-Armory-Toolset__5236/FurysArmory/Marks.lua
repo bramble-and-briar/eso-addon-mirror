@@ -1,14 +1,10 @@
--- Fury's Armory Toolset: saved gear locks and marks (2026.12.15.55, Albert: "I want an autolock on
--- anything I put in a set and an icon on the item like the in game armory does").
+-- Fury's Armory Toolset: saved gear locks and marks.
 --   Lock: every piece saved in one of this character's gear sets or variations gets the game's
 --   own lock, so it can't be sold, taken apart or traded by mistake. Fury's Armory Toolset never takes a
 --   lock off again: that stays your call (right-click the item, Unlock).
---   Mark: the same pieces show the armory icon in your bag and bank lists, in Fury violet so it
---   can be told from the game's own armory mark.
---   Both are off until you turn them on.
 local A = FurysArmory
 
--- 2026.12.19: the mark follows the theme accent (Fury violet A08CFF, or the game's selected-text color)
+-- The mark follows the theme accent (Fury violet A08CFF, or the game's selected-text color)
 local saved, savedSigs, savedAt = {}, {}, -10
 
 -- { [item id] = true } for every piece in this character's gear sets and variations. Read again
@@ -24,8 +20,8 @@ local function Saved()
             if g.u then saved[g.u] = true end
         end
     end
-    -- 2026.12.18.18: gear sets are one list for all characters, so their pieces count by copy
-    -- (the same item, trait, quality and enchant) as well as by the piece that was saved
+    -- Gear sets are one list for all characters, so their pieces count by copy (the same item, trait,
+    -- quality and enchant) as well as by the piece that was saved
     savedSigs = {}
     for _, set in pairs(A.Sets()) do
         for _, g in ipairs(set.gear or {}) do
@@ -62,7 +58,8 @@ function A.LockSaved(quiet)
     for _, bag in ipairs(bags) do
         for slot = 0, GetBagSize(bag) - 1 do
             local uid = GetItemUniqueId(bag, slot)
-            if uid and (mine[Id64ToString(uid)] or IsSaved(bag, slot)) and not IsItemPlayerLocked(bag, slot) and CanItemBePlayerLocked(bag, slot) then
+            if uid and (mine[Id64ToString(uid)] or IsSaved(bag, slot)) and not IsItemPlayerLocked(bag, slot)
+                    and CanItemBePlayerLocked(bag, slot) then
                 todo[#todo + 1] = { bag = bag, slot = slot, u = Id64ToString(uid) }
             end
         end
@@ -78,15 +75,13 @@ function A.LockSaved(quiet)
         if uid and Id64ToString(uid) == t.u then SetItemIsPlayerLocked(t.bag, t.slot, true) end
     end, 120, function()
         locking = false
-        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS), #todo == 1 and (GetString(SI_FURYSARMORY_N1_PIECE)) or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_5), tostring(#todo)))))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOCKED_SAVED_IN_YOUR_GEAR_SETS), #todo == 1 and (GetString(SI_FURYSARMORY_N1_PIECE))
+            or (zo_strformat(GetString(SI_FURYSARMORY_PIECES_5), tostring(#todo)))))
     end)
 end
 
--- The mark in the game's own item lists (bag, bank, storage chests).
--- 2026.12.15.57 (Albert: "I am not seeing armory icon on the saved sets"): .55 added the icon to
--- the row's status icon. That one only starts drawing when it comes out of hiding, so on a row
--- that already showed an icon there (the lock) ours was never drawn; and other marks can sit on
--- that spot. Now the mark is a small texture of its own on the corner of the item's picture.
+-- The mark in the game's own item lists (bag, bank, storage chests). .55 added the icon to the row's
+-- status icon.
 local hooked = false
 local function AddMark(row, slotData)
     local mark = row.furysArmoryMark

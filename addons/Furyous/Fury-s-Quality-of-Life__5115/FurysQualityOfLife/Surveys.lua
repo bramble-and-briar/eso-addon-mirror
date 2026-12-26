@@ -1,19 +1,6 @@
--- Fury's Quality of Life - Survey maps (2026.12.08.20)
--- Moved here from Fury's Inventory Ledger (2026.12.08.17-.19) on Albert's word: "it needs to be in QoL".
--- Idea from Survey Zone List by bulton-fr (credited on the ESOUI page and in the README only).
--- Our own code, with every feature Survey Zone List has:
---   a small list of the zones you hold survey reports and treasure maps for (kinds, surveys, maps),
---   your own line format, sort, current zone first, surveys-only and maps-only filters,
---   shown with the world map too, lock in place, a key and /qol surveys,
---   at a survey spot: a node counter, what is left for the spot,
---   and an alert (on screen and/or a sound) on the first or the last node of your last survey there.
--- Plus a "where" note per zone. Bag only to begin with; the bank and your other characters are
--- switches of their own. The bank is read from the game; other characters are remembered by
--- Quality of Life itself, each time one of them is played with that switch on.
--- Off means off: nothing is made or registered until the switch is first turned on.
---
--- Zone names come from the item names, and survey nodes are told apart by the English names of
--- the game, like Survey Zone List: the list needs the game in English.
+-- Fury's Quality of Life - Survey maps. Moved here from Fury's Inventory Ledger. Idea from Survey Zone List by bulton-fr (credited on
+-- the ESOUI page and in the
+-- README only).
 
 local QOL = FurysQualityOfLife
 
@@ -21,7 +8,7 @@ local EVENT_NAME = QOL.name .. "Surveys"
 local REFRESH_NAME = QOL.name .. "SurveysRefresh"
 local MAX_NODES = 6
 local ROW_H = 24
-local MIN_WIDTH = 200     -- the window fits its longest line (2026.12.08.18, Albert: "a bit wide")
+local MIN_WIDTH = 200     -- the window fits its longest line
 local DEFAULT_FORMAT = "<<1>>: <<2>> - <<3>> / <<4>>"
 
 -- Survey nodes: what you do to them, and how their names start (English game names).
@@ -40,9 +27,7 @@ local elsewhere = {}     -- the bank and other characters: { link, qty, where, a
 local spot = { known = false, left = 0, zoneLeft = 0, nodes = 0 }
 local lastWasNode, nodeTouched, lastNodeLootMs = nil, false, 0
 
-------------------------------------------------------------------------------
 -- Reading survey reports and treasure maps
-------------------------------------------------------------------------------
 
 -- "survey" or "map" for a link, nil for anything else.
 local function Kind(link)
@@ -88,8 +73,8 @@ local function AddTo(zones, link, qty, where, altName)
     else z.alts[altName] = (z.alts[altName] or 0) + qty end
 end
 
--- 2026.12.23.07 (full review C5): the backpack slots that held a survey report or a treasure map
--- at the last read, so a change to any other slot needs no new read (see OnBagChanged).
+-- The backpack slots that held a survey report or a treasure map at the last read, so a change to any
+-- other slot needs no new read (see OnBagChanged).
 local mapSlots = {}
 
 local function ReadBag()
@@ -125,24 +110,20 @@ end
 
 local function ReadElsewhere()
     elsewhere = {}
-    if S.surveysBank then
-        for _, bag in ipairs({ BAG_BANK, BAG_SUBSCRIBER_BANK }) do
-            for slot = 0, GetBagSize(bag) - 1 do
-                local link = GetItemLink(bag, slot)
-                if link ~= "" and Kind(link) then
-                    local _, qty = GetItemInfo(bag, slot)
-                    elsewhere[#elsewhere + 1] = { link = link, qty = qty, where = "bank" }
-                end
+    for _, bag in ipairs(S.surveysBank and { BAG_BANK, BAG_SUBSCRIBER_BANK } or {}) do
+        for slot = 0, GetBagSize(bag) - 1 do
+            local link = GetItemLink(bag, slot)
+            if link ~= "" and Kind(link) then
+                local _, qty = GetItemInfo(bag, slot)
+                elsewhere[#elsewhere + 1] = { link = link, qty = qty, where = "bank" }
             end
         end
     end
     if S.surveysAlts and S.surveyChars then
         local me = MyKey()
         for key, char in pairs(S.surveyChars) do
-            if key ~= me then
-                for _, it in ipairs(char.items) do
-                    elsewhere[#elsewhere + 1] = { link = it.l, qty = it.q, where = "alt", alt = char.name }
-                end
+            for _, it in ipairs(key ~= me and char.items or {}) do
+                elsewhere[#elsewhere + 1] = { link = it.l, qty = it.q, where = "alt", alt = char.name }
             end
         end
     end
@@ -157,9 +138,7 @@ local function Zones()
     return zones
 end
 
-------------------------------------------------------------------------------
 -- The list
-------------------------------------------------------------------------------
 local function CurrentZoneKeys()
     local zoneId = GetZoneId(GetUnitZoneIndex("player"))
     return Key(zo_strformat("<<1>>", GetZoneNameById(zoneId))),
@@ -215,10 +194,13 @@ local function WhereText(z)
     for name in pairs(z.alts) do names[#names + 1] = name end
     table.sort(names)
     for i, name in ipairs(names) do
-        if i > 2 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_MORE), #names - 2) break end
+        if i > 2 then
+            parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_MORE), #names - 2)
+            break
+        end
         parts[#parts + 1] = name
     end
-    return "  |c8A86B0(" .. table.concat(parts, ", ") .. ")|r"
+    return "  " .. QOL.Theme.MUTED:Colorize("(" .. table.concat(parts, ", ") .. ")")
 end
 
 local function LineText(z)
@@ -292,9 +274,7 @@ local function RefreshSoon()
     EVENT_MANAGER:RegisterForUpdate(REFRESH_NAME, 250, Refresh)
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 local function OnMoved()
     local x, y = win:GetLeft(), win:GetTop()
     S.surveysX, S.surveysY = zo_round(x), zo_round(y)
@@ -310,7 +290,7 @@ local function Anchor()
 end
 
 local function ApplyMove()
-    Anchor()   -- 2026.12.12.09: also after Reset places
+    Anchor()   -- also after Reset places
     win:SetMovable(S.surveysMove)
     win:SetMouseEnabled(true)
     hud.Set(true, S.surveysMove)
@@ -347,7 +327,7 @@ local function Make()
     spotText = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "SpotText", spotRow, CT_LABEL)
     spotText:SetFont(QOL.Theme.Font(LibFury.FONT_17))
     T.Paint(spotText, T.TEXT)
-    spotText:SetAnchor(LEFT, spotRow, LEFT, 0, 0)   -- 2026.12.08.22: no red X in the list either (Albert)
+    spotText:SetAnchor(LEFT, spotRow, LEFT, 0, 0)   -- No red X in the list either
     spotRow:SetHidden(true)
     T.Tip(win, function()
         return S.surveysMove and (GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG))
@@ -374,9 +354,7 @@ local function ApplyScenes()
     end
 end
 
-------------------------------------------------------------------------------
 -- At a survey spot: the node icon, the counter and the alert
-------------------------------------------------------------------------------
 local function IsSurveyNode(action, name)
     if not NODE_ACTIONS[action] then return false end
     local lower = zo_strlower(name)
@@ -401,7 +379,8 @@ local pendingNode = false
 local function Alert(when)
     if S.surveysAlertWhen ~= when or not spot.known or spot.left > 0 then return end
     if S.surveysAlertScreen then
-        QOL.Theme.Alert(spot.zoneLeft == 0 and (GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE)) or GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
+        QOL.Theme.Alert(spot.zoneLeft == 0 and (GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE))
+            or GetString(SI_FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
     end
     if S.surveysAlertSound then PlaySound(SOUNDS[S.surveysSound] or SOUNDS.NEW_NOTIFICATION) end
 end
@@ -422,14 +401,13 @@ local function OnLoot(_, _, _, _, _, _, isSelf)
 end
 
 -- A survey report left the bag while you were out in the world (not at a bank, store or mail
--- screen): it was used at its spot.
+-- screen): it was used at its spot. The loot window of the node may be open already.
 local function InTheWorld()
-    return HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()
+    return HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing() or IsLooting()
 end
 
 local function OnBagChanged(_, _, slot)
-    -- 2026.12.23.07 (full review C5: the whole backpack was read again for every looted, crafted,
-    -- sold or mailed item). Only a slot that held a report or map, or holds one now, matters.
+    -- Only a slot that held a report or map, or holds one now, matters.
     if slot and not mapSlots[slot] then
         local link = GetItemLink(BAG_BACKPACK, slot)
         if link == "" or not Kind(link) then return end
@@ -460,6 +438,7 @@ local function OnBankClosed()
 end
 
 local function OnArrive()
+    spot.known, pendingNode = false, false   -- the spot was left behind
     ReadElsewhere()
     RefreshSoon()
 end
@@ -470,15 +449,16 @@ local function Listen(on)
     if on then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBagChanged)
         EVENT_MANAGER:AddFilterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
-        EVENT_MANAGER:AddFilterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+        EVENT_MANAGER:AddFilterForEvent(EVENT_NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON,
+            INVENTORY_UPDATE_REASON_DEFAULT)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CLIENT_INTERACT_RESULT, OnInteract)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_LOOT_RECEIVED, OnLoot)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_CLOSE_BANK, OnBankClosed)
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, OnArrive)
         if not reticleHooked then
             reticleHooked = true
-            -- 2026.12.23.07 (full review C5): the game's own hook. ZO_PostHook wrapped the reticle's
-            -- call and made a new table every frame for the rest of the session.
+            -- The game's own hook. ZO_PostHook wrapped the reticle's call and made a new table every
+            -- frame for the rest of the session.
             SecurePostHook(RETICLE, "TryHandlingInteraction", OnReticle)
         end
     else
@@ -490,9 +470,7 @@ local function Listen(on)
     end
 end
 
-------------------------------------------------------------------------------
 -- Switches, the key and /qol surveys
-------------------------------------------------------------------------------
 function QOL.RefreshSurveys()
     if S.surveys then
         Make()

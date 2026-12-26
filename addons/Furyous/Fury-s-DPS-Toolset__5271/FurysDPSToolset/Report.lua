@@ -1,19 +1,5 @@
--- Fury's DPS Toolset - reading a fight's record
--- The 6 play lines, the level, and "What to fix". It says what happened in plain words, never
--- which skill or gear to change.
---
--- The aims (Albert 2026-12-21: "let's start with those and adjust if needed"):
---   T1 light attacks   9 in 10 skills have a light attack before them (left out for a heavy attack build)
---   T2 time casting    90% (85% for Basic)
---   T3 kept up         every effect that lasts 8 seconds or longer is up 90% of the time
---   T4 finisher        started within 3 seconds of the enemy going under the finisher's line
---   T5 ultimate        never ready and unused for more than 10 seconds (ready = you have the cost
---                      of your most expensive slotted ultimate)
---   T6 resources       your main resource never at 2% or less
--- The level needs its damage AND its lines (Albert 2026-12-21: "I don't care if you carried 6
--- play lines if your DPS is crap"): Basic 80,000 DPS, the kill finished and time casting 85%;
--- Advanced 110,000 and 4 of the 6 lines; Expert 150,000 and all 6. A line that does not apply to
--- your bars (no finisher, nothing to keep up, no ultimate) is left out and never counts against you.
+-- Fury's DPS Toolset - reading a fight's record. The 6 play lines, the level, and "What to fix". It
+-- says what happened in plain words, never which skill or gear to change.
 
 local DT = FurysDPSToolset
 local R = {}
@@ -24,62 +10,25 @@ R.AIM = {
     weaveMs = 200, dps = { 80000, 110000, 150000 }, lines = 4,
 }
 local AIM = R.AIM
+DT.about.aims = AIM         -- the Rhythm box colors its lines by them
 local CRIT_CAP = 125
-local WORN = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS,
-    EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND,
-    EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
-R.WORN = WORN
-local FOOD_MIN, FOOD_MAX = 20 * 60, 3 * 60 * 60
 
 local function Pct(share) return DT.Pct(share) end
 local function Sec(ms) return DT.Sec(ms) end
 local function S1(ms) return DT.Theme.Fmt("%.1f", (ms or 0) / 1000) end
 
--- Your food or drink: its name and the seconds left, or nil.
-function R.Food()
-    -- 2026.12.23.02 (full review E6): LibFury's reader (2026.12.23.04 and later) leaves out
-    -- experience scrolls and drinks, which last as long as food but are not food.
-    if LibFury.Ready and LibFury.Ready.Food then
-        local left, name = LibFury.Ready.Food()
-        return name, left or 0
-    end
-    local now, best, bestLeft = GetFrameTimeSeconds(), nil, 0
-    for i = 1, GetNumBuffs("player") do
-        local name, started, ends, _, _, _, _, effectType = GetUnitBuffInfo("player", i)
-        local length = ends - started
-        if effectType == BUFF_EFFECT_TYPE_BUFF and length >= FOOD_MIN and length <= FOOD_MAX and ends - now > bestLeft then
-            best, bestLeft = zo_strformat(SI_ABILITY_NAME, name), ends - now
-        end
-    end
-    return best, bestLeft
-end
-
-function R.Mundus()
-    local list = {}
-    for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
-        list[#list + 1] = zo_strformat(SI_ABILITY_NAME, (GetUnitBuffInfo("player", index)))
-    end
-    return list
-end
-
 -- What you wore and ran, kept with the record for Sheet 1.
 function R.Snapshot()
-    local snap = { gear = {}, cp = {}, mundus = R.Mundus(), food = R.Food() }
-    for _, slot in ipairs(WORN) do
+    local snap = { gear = {}, cp = {}, mundus = LibFury.Loadout.Mundus(), food = select(2, LibFury.Ready.Food()) }
+    for _, slot in ipairs(LibFury.Loadout.WORN) do
         local link = GetItemLink(BAG_WORN, slot)
         if link ~= "" then snap.gear[#snap.gear + 1] = link end
     end
-    local first, last = GetAssignableChampionBarStartAndEndSlots()
-    for slot = first, last do
-        local id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION)
-        if id and id ~= 0 then snap.cp[#snap.cp + 1] = zo_strformat("<<1>>", GetChampionSkillName(id)) end
-    end
+    for _, star in ipairs(LibFury.Loadout.Stars()) do snap.cp[#snap.cp + 1] = star.name end
     return snap
 end
 
-------------------------------------------------------------------------------
 -- The 6 lines. Each: { key, ok = true, false or nil (does not apply), text }
-------------------------------------------------------------------------------
 function R.Lines(rec)
     local lines = {}
     local function Add(key, ok, text) lines[#lines + 1] = { key = key, ok = ok, text = text } end
@@ -133,15 +82,11 @@ function R.Level(rec, killed)
     return tier, ok, #lines, need, lines
 end
 
-------------------------------------------------------------------------------
--- What to fix: worst first. Each: { level = "bad", "warn" or "good", title, detail }
-------------------------------------------------------------------------------
-local ORDER = { bad = 1, warn = 2, good = 3 }
-
+-- What to fix, worst first.
 function R.Fixes(rec)
     local T = DT.Theme
     local fixes = {}
-    local function Add(level, title, detail) fixes[#fixes + 1] = { level = level, title = title, detail = detail, at = #fixes } end
+    local function Add(level, title, detail) fixes[#fixes + 1] = { level = level, title = title, detail = detail } end
     -- light attacks
     if not rec.heavyBuild and rec.casts > 0 then
         local detail = string.format(GetString(SI_FURYSDPSTOOLSET_FIX_LIGHT_DETAIL), rec.swapMisses, rec.misses, Sec(rec.weave))
@@ -150,7 +95,7 @@ function R.Fixes(rec)
         elseif rec.misses > 0 then
             Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_LIGHT), rec.misses, rec.casts), detail)
         else
-            Add("good", GetString(SI_FURYSDPSTOOLSET_FIX_LIGHT_GOOD), GetString(SI_FURYSDPSTOOLSET_NOTHING_TO_FIX))
+            Add("good", GetString(SI_FURYSDPSTOOLSET_FIX_LIGHT_GOOD), GetString(SI_LIBFURY_NOTHING_TO_FIX))
         end
     end
     -- time casting
@@ -160,7 +105,8 @@ function R.Fixes(rec)
     elseif rec.casting < AIM.casting then
         Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_CASTING), Pct(rec.casting), Pct(AIM.casting)), castDetail)
     else
-        Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_CASTING_GOOD), Pct(rec.casting)), GetString(SI_FURYSDPSTOOLSET_NOTHING_TO_FIX))
+        Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_CASTING_GOOD), Pct(rec.casting)),
+            GetString(SI_LIBFURY_NOTHING_TO_FIX))
     end
     -- the back bar is where the time goes
     local b1, b2 = rec.bars[1], rec.bars[2]
@@ -172,7 +118,8 @@ function R.Fixes(rec)
         end
         local w1, w2 = BarWeave(b1), BarWeave(b2)
         if w2 > AIM.weaveMs and w2 > w1 * 1.5 then
-            Add("warn", GetString(SI_FURYSDPSTOOLSET_FIX_BACK_BAR), string.format(GetString(SI_FURYSDPSTOOLSET_FIX_BACK_BAR_DETAIL), Sec(w2), Sec(w1)))
+            Add("warn", GetString(SI_FURYSDPSTOOLSET_FIX_BACK_BAR),
+                string.format(GetString(SI_FURYSDPSTOOLSET_FIX_BACK_BAR_DETAIL), Sec(w2), Sec(w1)))
         end
     end
     -- effects
@@ -182,7 +129,7 @@ function R.Fixes(rec)
             Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_NEVER_CAST), k.name),
                 string.format(GetString(SI_FURYSDPSTOOLSET_FIX_NEVER_CAST_DETAIL), zo_round(k.dur / 1000)))
         elseif k.pct < AIM.keep then
-            Add(k.pct < 0.75 and "bad" or "warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_DOWN), k.name, Pct(1 - k.pct)),
+            Add(k.pct < 0.75 and "bad" or "warn", string.format(GetString(SI_LIBFURY_FIX_DOWN), k.name, Pct(1 - k.pct)),
                 string.format(GetString(SI_FURYSDPSTOOLSET_FIX_DOWN_DETAIL), k.drops, S1(k.longDrop), zo_round(k.dur / 1000)))
         else
             kept = kept + 1
@@ -193,15 +140,18 @@ function R.Fixes(rec)
         end
     end
     if kept > 0 and kept == #rec.keep then
-        Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_KEEP_GOOD), kept, Pct(AIM.keep)), GetString(SI_FURYSDPSTOOLSET_NOTHING_TO_FIX))
+        Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_KEEP_GOOD), kept, Pct(AIM.keep)),
+            GetString(SI_LIBFURY_NOTHING_TO_FIX))
     end
     -- finisher
     local fin = rec.fin
     if fin and fin.reached then
         if not fin.delay then
-            Add("bad", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER_NEVER), fin.line), GetString(SI_FURYSDPSTOOLSET_FIX_FINISHER_DETAIL))
+            Add("bad", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER_NEVER), fin.line),
+                GetString(SI_FURYSDPSTOOLSET_FIX_FINISHER_DETAIL))
         elseif fin.delay > AIM.finMs then
-            Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER), S1(fin.delay), fin.line), GetString(SI_FURYSDPSTOOLSET_FIX_FINISHER_DETAIL))
+            Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER), S1(fin.delay), fin.line),
+                GetString(SI_FURYSDPSTOOLSET_FIX_FINISHER_DETAIL))
         else
             Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_FINISHER), S1(fin.delay), fin.line),
                 string.format(GetString(SI_FURYSDPSTOOLSET_FIX_FINISHER_GOOD), fin.casts))
@@ -213,21 +163,23 @@ function R.Fixes(rec)
         if rec.ult.long > AIM.ultMs then
             Add("warn", text, string.format(GetString(SI_FURYSDPSTOOLSET_FIX_ULTIMATE_DETAIL), rec.ult.cost))
         else
-            Add("good", text, GetString(SI_FURYSDPSTOOLSET_NOTHING_TO_FIX))
+            Add("good", text, GetString(SI_LIBFURY_NOTHING_TO_FIX))
         end
     end
     -- resources
     if rec.low <= AIM.dry then
-        Add("bad", GetString(SI_FURYSDPSTOOLSET_FIX_DRY), GetString(SI_FURYSDPSTOOLSET_FIX_DRY_DETAIL))
+        Add("bad", GetString(SI_LIBFURY_FIX_DRY), GetString(SI_LIBFURY_FIX_DRY_DETAIL))
     else
-        Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_RESOURCES), Pct(rec.low)), GetString(SI_FURYSDPSTOOLSET_NOTHING_TO_FIX))
+        Add("good", string.format(GetString(SI_FURYSDPSTOOLSET_LINE_RESOURCES), Pct(rec.low)), GetString(SI_LIBFURY_NOTHING_TO_FIX))
     end
     -- weapon enchants
     for _, e in ipairs(rec.ench or {}) do
         if e.poison then
-            Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_POISON), e.bar), string.format(GetString(SI_FURYSDPSTOOLSET_FIX_POISON_DETAIL), e.name))
+            Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_POISON), e.bar),
+                string.format(GetString(SI_FURYSDPSTOOLSET_FIX_POISON_DETAIL), e.name))
         elseif e.could >= 5 and e.n < e.could * 0.6 then
-            Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_ENCHANT), e.bar, e.n, e.could), GetString(SI_FURYSDPSTOOLSET_FIX_ENCHANT_DETAIL))
+            Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_ENCHANT), e.bar, e.n, e.could),
+                GetString(SI_FURYSDPSTOOLSET_FIX_ENCHANT_DETAIL))
         end
     end
     -- numbers past their cap
@@ -236,13 +188,10 @@ function R.Fixes(rec)
             GetString(SI_FURYSDPSTOOLSET_FIX_PEN_DETAIL))
     end
     if rec.critDamage and rec.critDamage.avg > CRIT_CAP + 2 then
-        Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_CRIT), zo_round(rec.critDamage.avg), CRIT_CAP), GetString(SI_FURYSDPSTOOLSET_FIX_CRIT_DETAIL))
+        Add("warn", string.format(GetString(SI_FURYSDPSTOOLSET_FIX_CRIT), zo_round(rec.critDamage.avg), CRIT_CAP),
+            GetString(SI_FURYSDPSTOOLSET_FIX_CRIT_DETAIL))
     end
-    table.sort(fixes, function(a, b)
-        if ORDER[a.level] ~= ORDER[b.level] then return ORDER[a.level] < ORDER[b.level] end
-        return a.at < b.at
-    end)
-    return fixes
+    return LibFury.Roles.SortFixes(fixes)
 end
 
 -- The fight's head line: who, where, how long, how much.
@@ -252,9 +201,7 @@ function R.Head(rec)
         string.format(GetString(SI_FURYSDPSTOOLSET_N_DPS), T.Num(zo_round(rec.dps))), T.DateTime(rec.time))
 end
 
-------------------------------------------------------------------------------
 -- Copy as text: tabs between columns, one line per row.
-------------------------------------------------------------------------------
 local function Row(...) return table.concat({ ... }, "\t") end
 
 function R.Text(rec)
@@ -262,12 +209,15 @@ function R.Text(rec)
     local out = { R.Head(rec), "" }
     local function Put(...) out[#out + 1] = Row(...) end
     Put(GetString(SI_FURYSDPSTOOLSET_COL_SKILL), "#", GetString(SI_FURYSDPSTOOLSET_COL_WEAVE), GetString(SI_FURYSDPSTOOLSET_COL_MISS),
-        GetString(SI_FURYSDPSTOOLSET_COL_TIME), GetString(SI_FURYSDPSTOOLSET_COL_LASTS))
+        GetString(SI_LIBFURY_TIME), GetString(SI_FURYSDPSTOOLSET_COL_LASTS))
     for i, bar in ipairs(rec.bars) do
         Put(string.format(GetString(SI_FURYSDPSTOOLSET_BAR_HEAD), i, Pct(bar.time), Pct(bar.dmg)))
-        if bar.la > 0 then Put(GetString(SI_FURYSDPSTOOLSET_LIGHT_ATTACK), bar.la, Sec(bar.wait), "", "", "") end
+        if bar.la > 0 then
+            Put(GetString(SI_FURYSDPSTOOLSET_LIGHT_ATTACK), bar.la, Sec(bar.wait), "", "", "")
+        end
         for _, row in ipairs(bar.rows) do
-            Put(row.name, row.n, Sec(row.weave), row.miss, row.time > 0 and S1(row.time) or "", row.dur > 0 and zo_round(row.dur / 1000) or "")
+            Put(row.name, row.n, Sec(row.weave), row.miss, row.time > 0 and S1(row.time) or "", row.dur > 0 and zo_round(row.dur / 1000)
+                or "")
         end
     end
     out[#out + 1] = ""
@@ -279,13 +229,14 @@ function R.Text(rec)
     for _, e in ipairs(rec.ench or {}) do
         Put(string.format(GetString(SI_FURYSDPSTOOLSET_ENCHANT_ROW), e.bar, e.name), e.n .. " / " .. e.could)
     end
+    for _, e in ipairs(rec.procs or {}) do Put(e.name, e.could and e.n .. " / " .. e.could or e.n) end
     out[#out + 1] = ""
     Put(GetString(SI_FURYSDPSTOOLSET_ACTIVE_TIME), DT.Clock(rec.ms))
-    Put(GetString(SI_FURYSDPSTOOLSET_DAMAGE), T.Num(rec.dmg))
+    Put(GetString(SI_LIBFURY_DAMAGE), T.Num(rec.dmg))
     Put("DPS", T.Num(zo_round(rec.dps)))
     out[#out + 1] = ""
-    Put(GetString(SI_FURYSDPSTOOLSET_COL_SKILL), GetString(SI_FURYSDPSTOOLSET_COL_SHARE), "DPS", GetString(SI_FURYSDPSTOOLSET_DAMAGE),
-        GetString(SI_FURYSDPSTOOLSET_COL_HITS), GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL))
+    Put(GetString(SI_FURYSDPSTOOLSET_COL_SKILL), GetString(SI_LIBFURY_SHARE), "DPS", GetString(SI_LIBFURY_DAMAGE),
+        GetString(SI_LIBFURY_HITS), GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL))
     for _, a in ipairs(rec.abil) do
         local name = a.name
         if a.rest then name = GetString(SI_FURYSDPSTOOLSET_EVERYTHING_ELSE) end
@@ -293,7 +244,7 @@ function R.Text(rec)
             T.Num(zo_round(a.dmg * 1000 / rec.ms)), T.Num(a.dmg), a.hits, Pct(a.hits > 0 and a.crits / a.hits or 0))
     end
     out[#out + 1] = ""
-    out[#out + 1] = GetString(SI_FURYSDPSTOOLSET_WHAT_TO_FIX)
+    out[#out + 1] = GetString(SI_LIBFURY_WHAT_TO_FIX)
     for _, fix in ipairs(R.Fixes(rec)) do
         if fix.level ~= "good" then out[#out + 1] = "- " .. fix.title .. " " .. fix.detail end
     end

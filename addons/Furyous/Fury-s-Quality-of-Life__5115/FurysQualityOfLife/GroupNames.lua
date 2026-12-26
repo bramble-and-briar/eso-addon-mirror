@@ -1,14 +1,6 @@
--- Fury's Quality of Life - @names in the group window and leaderboards
--- Idea from Group User ID by @Jarva and @Masteroshi430 (credited in the README and on the
--- ESOUI page). Our own code.
---
--- On PC the group window and the leaderboards show character names. With these switches on
--- they show @names instead, whatever the game's own name setting says, and hovering the name
--- shows the character name. Three switches: the group window, the leaderboards (trials,
--- arenas, Endless Archive, battlegrounds, Tales of Tribute, Cyrodiil), and the Alliance War
--- Emperor list.
--- Each one wraps the game's own row setup: the game fills the row first, then only the name
--- is swapped.
+-- Fury's Quality of Life - @names in the group window and leaderboards. Idea from Group User ID by
+-- @Jarva and @Masteroshi430 (credited in the README and on the ESOUI page). Our own code. On PC the
+-- group window and the leaderboards show character names.
 
 local QOL = FurysQualityOfLife
 

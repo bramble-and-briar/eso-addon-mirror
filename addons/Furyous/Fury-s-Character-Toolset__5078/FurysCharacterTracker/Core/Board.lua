@@ -2,27 +2,6 @@
 -- The board's rules, with no drawing in them: what each cell says and how it looks, the sort
 -- order, the totals row, the line above the columns. The game window (UI/Window.lua) and the
 -- offline viewer both draw what this file hands them, so they cannot disagree.
---
--- A column (made in Trackers/*.lua) is a table with:
---   key      unique name; a tab lists its columns by key (Data/Views.lua)
---   title    column title: text, or function() for a title that comes from saved data
---   width    in pixels
---   align    "left" or "center" (the default)
---   head     hover text of the title: what the column is (text or function())
---   value    function(e) -> number or text; also what the column sorts by
---   max      number or function(e): makes it a progress cell, violet when value >= max
---   display  function(value, e) -> the text shown instead of the plain value
---   dim      function(value, e) -> true to show the cell dim
---   gold     function(value, e) -> true to show the cell as maxed
---   warn     function(value, e) -> true to show the cell amber: it wants your attention
---   bar      false: no progress bar behind an in-progress value
---   tip      hover text of a cell: text or function(e)
---   foot     function(entries) -> the text of the bottom row for this column
---   sum      true: the totals row adds the column up (total = function(sum) -> text, optional)
---   pick     { field =, values = }: click for a dropdown of your own picks
---   note     true: click to edit the note
---   icon     function(e) -> texture drawn before the text (game only)
--- `e` is a board entry: { id =, name =, c = saved character, m = your picks }.
 local CT = FurysCharacterTracker
 local U = CT.Util
 local Board = {}
@@ -35,8 +14,8 @@ function CT.Prefs()
     return CT.sv or sessionPrefs
 end
 
--- The tabs on the board: the ones turned on in Settings > Tabs to track (2026.12.11.03). With every
--- tab off, Overview stays so the board is never empty.
+-- The tabs on the board: the ones turned on in Settings > Tabs to track. With every tab off, Overview
+-- stays so the board is never empty.
 function Board.Views()
     local list = {}
     for _, view in ipairs(CT.VIEWS) do
@@ -72,7 +51,13 @@ function Board.Cell(column, e)
     local max = Max(column, e)
     local isNumber = type(value) == "number"
     local text
-    if column.display then text = column.display(value, e) elseif isNumber then text = U.Whole(value) else text = tostring(value) end
+    if column.display then
+        text = column.display(value, e)
+    elseif isNumber then
+        text = U.Whole(value)
+    else
+        text = tostring(value)
+    end
     local maxed, dim, pct = false, false, nil
     if isNumber and max then
         if value >= max then
@@ -105,7 +90,7 @@ function Board.HeadTip(column)
     return (head or Board.Title(column)) .. "\n\n" .. CT.TEXT.SORT_TIP
 end
 
--- Sorting -------------------------------------------------------------------------------------
+-- Sorting
 -- Remembered per tab as { key = column key, desc = }. Nothing remembered = your own row order.
 
 local function SortValue(column)
@@ -136,7 +121,7 @@ function Board.ClickSort(view, column)
     end
 end
 
--- Rows --------------------------------------------------------------------------------------------
+-- Rows
 
 -- The characters on a tab, in order, and the ones on the account not read yet (those come last).
 function Board.Rows(view)
@@ -147,11 +132,22 @@ end
 
 -- Hover text of a row that has not been read yet.
 function Board.UnreadTip(info)
-    local who = info.level and string.format(GetString(SI_FURYSCHARACTERTRACKER_LEVEL), info.level, info.race or "", info.class or "", info.alliance or "") or GetString(SI_FURYSCHARACTERTRACKER_ON_THIS_ACCOUNT)
+    local who = info.level
+        and string.format(GetString(SI_FURYSCHARACTERTRACKER_LEVEL), info.level, info.race or "", info.class or "", info.alliance or "")
+        or GetString(SI_FURYSCHARACTERTRACKER_ON_THIS_ACCOUNT)
     return string.format("%s\n%s\n\n%s", info.name, who, CT.TEXT.UNREAD_TIP)
 end
 
 -- The bottom row: how many characters have each column maxed, or the sum for plain numbers.
+local function MaxedCount(column, entries)
+    local maxed = 0
+    for _, e in ipairs(entries) do
+        local value, max = column.value(e), Max(column, e)
+        if type(value) == "number" and max and value >= max then maxed = maxed + 1 end
+    end
+    return maxed
+end
+
 function Board.Totals(view, columns, entries)
     local totals = {}
     for i, column in ipairs(columns) do
@@ -165,12 +161,7 @@ function Board.Totals(view, columns, entries)
             for _, e in ipairs(entries) do sum = sum + (column.value(e) or 0) end
             text = column.total and column.total(sum) or U.Comma(sum)
         elseif column.max then
-            local maxed = 0
-            for _, e in ipairs(entries) do
-                local value, max = column.value(e), Max(column, e)
-                if type(value) == "number" and max and value >= max then maxed = maxed + 1 end
-            end
-            text = U.Of(maxed, #entries)
+            text = U.Of(MaxedCount(column, entries), #entries)
         end
         totals[i] = text
     end
@@ -194,13 +185,22 @@ function Board.Summary(view, entries, unread)
     local parts = { U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS)) }
     if not home and CT.view then
         local saved = (data.account or {}).lastScan
-        parts[#parts + 1] = saved and string.format(GetString(SI_FURYSCHARACTERTRACKER_AS_SAVED), CT.ViewLabel(), U.FormatDate(saved)) or string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_AS_SAVED_AT_ITS_LAST_LOGOUT), CT.ViewLabel())
+        parts[#parts + 1] = saved and string.format(GetString(SI_FURYSCHARACTERTRACKER_AS_SAVED), CT.ViewLabel(), U.FormatDate(saved))
+            or string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_AS_SAVED_AT_ITS_LAST_LOGOUT), CT.ViewLabel())
         if CT.live then parts[#parts + 1] = GetString(SI_FURYSCHARACTERTRACKER_LOG_IN_ON_THAT_ACCOUNT_TO) end
     end
-    if count == 0 and home then parts = { GetString(SI_FURYSCHARACTERTRACKER_NOTHING_READ_YET_THIS_CHARACTER_IS) } end
+    if count == 0 and home then
+        parts = { GetString(SI_FURYSCHARACTERTRACKER_NOTHING_READ_YET_THIS_CHARACTER_IS) }
+    end
     -- New columns of this version stay "-" until a character is read by it.
-    if old > 0 then parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION), old) end
-    if never > 0 then parts[#parts + 1] = string.format(GetString((home and old == 0) and SI_FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS_LOG_IN or SI_FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS), never) end
+    if old > 0 then
+        parts[#parts + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION), old)
+    end
+    if never > 0 then
+        parts[#parts + 1] = string.format(GetString((home and old == 0) and SI_FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS_LOG_IN
+                or SI_FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS),
+            never)
+    end
     if home and count > 0 and old == 0 and never == 0 then
         parts[#parts + 1] = GetString(SI_FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_THIS_ACCOUNT_IS)
         parts[#parts + 1] = GetString(SI_FURYSCHARACTERTRACKER_FCT_UNREAD_LISTS_THE_OUT_OF)
@@ -210,11 +210,14 @@ function Board.Summary(view, entries, unread)
         return CT.WalletSummary(data)
     elseif view.id == "daily" and CT.view then
         local now = GetTimeStamp()
-        summary = U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS)) .. string.format(GetString(SI_FURYSCHARACTERTRACKER_WRITS_RESET_AT_YOUR_TIME), U.Clock(CT.Daily.LastReset(CT.view.world, now) + 86400))
+        summary = U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS))
+            .. string.format(GetString(SI_FURYSCHARACTERTRACKER_WRITS_RESET_AT_YOUR_TIME),
+                U.Clock(CT.Daily.LastReset(CT.view.world, now) + 86400))
         local challenges = CT.ChallengeText(data, now)
         if challenges then summary = summary .. "  ·  " .. challenges end
     elseif view.id == "weekly" then
-        summary = U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS)) .. "  ·  " .. CT.WeeklySummary(GetTimeStamp())
+        summary = U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS)) .. "  ·  "
+            .. CT.WeeklySummary(GetTimeStamp())
     elseif view.id == "progress" and count > 0 then
         -- Until some character has a line from an earlier day, every cell is a dash: say why.
         local today, compared = CT.History.Day(GetTimeStamp()), false
@@ -223,7 +226,8 @@ function Board.Summary(view, entries, unread)
             if since and since < today then compared = true break end
         end
         if not compared then
-            summary = U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS)) .. GetString(SI_FURYSCHARACTERTRACKER_NOTHING_TO_COMPARE_YET_ONE_LINE)
+            summary = U.Count(count, GetString(SI_FURYSCHARACTERTRACKER_CHARACTER), GetString(SI_FURYSCHARACTERTRACKER_CHARACTERS))
+                .. GetString(SI_FURYSCHARACTERTRACKER_NOTHING_TO_COMPARE_YET_ONE_LINE)
         end
     end
     return summary, nil

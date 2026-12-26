@@ -1,13 +1,5 @@
--- Trader bidding (2026.12.17.11): your own list of traders to bid on, next to the bids the game
--- says are in, the guild's own bid history, and travel to any trader.
---
--- You pick the traders and the amounts. The addon never suggests a trader, an amount or an
--- order: it only shows what the game and your guild's own history say, and checks the plain
--- mechanics (a planned bid that isn't in yet, an amount that differs from your plan, two bids
--- at the same amount, a bid that isn't on your list, a bank that can't cover them).
---
--- The Trader tab shows it (views Bids and Bid history, Modules/TraderWeek.lua). Your lists sit
--- with the trader week totals, once for all your accounts on this megaserver.
+-- Trader bidding: your own list of traders to bid on, next to the bids the game says are in, the
+-- guild's own bid history, and travel to any trader. You pick the traders and the amounts.
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -29,7 +21,7 @@ TB.defaults = {
 
 local function TW() return GT.modules.trader end
 
--- Names -----------------------------------------------------------------------------------
+-- Names
 -- The game names a trader "Zulgozu in Daggerfall" in guild history and in the weekly bids list,
 -- and plain "Zulgozu" when you talk to it. The name alone is the key.
 function TB.Name(text)
@@ -105,7 +97,7 @@ function TB:ByZone()
     return zones, names
 end
 
--- Your lists --------------------------------------------------------------------------------
+-- Your lists
 -- plans[guildId] = { { n = trader name, a = planned amount or 0 }, ... } in your order.
 
 local function Plans()
@@ -184,7 +176,8 @@ function TB:AskAmount(guildId, text)
         ZO_Dialogs_RegisterCustomDialog(AMOUNT_DIALOG, {
             title = { text = "<<1>>" },
             mainText = { text = "<<1>>" },
-            editBox = { defaultText = GetString(SI_FURYSGUILDTOOLSET_TYPE_AN_AMOUNT), maxInputCharacters = 10, textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT },
+            editBox = { defaultText = GetString(SI_FURYSGUILDTOOLSET_TYPE_AN_AMOUNT), maxInputCharacters = 10,
+                textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT },
             buttons = {
                 { text = SI_DIALOG_CONFIRM, requiresTextInput = true, callback = AmountEntered },
                 { text = SI_DIALOG_CANCEL },
@@ -202,7 +195,7 @@ function TB:AskAmount(guildId, text)
     })
 end
 
--- The game's weekly bids list ------------------------------------------------------------------
+-- The game's weekly bids list
 
 TB.bids = {}      -- [guildId] = { list = { { name, key, a, who, at } }, at = when asked }
 TB.asked = {}     -- [guildId] = when last asked
@@ -229,15 +222,17 @@ local function ReadBids(guildId)
         end
     end
     TB.bids[guildId] = { list = list, at = now, deadline = TB:Deadline() }
-    -- 2026.12.17.13 (Albert): an empty list starts with the bids already in this week, highest
-    -- first, each planned at the amount that is in. From then on the list is yours to change.
+    -- An empty list starts with the bids already in this week, highest first, each planned at the
+    -- amount that is in. From then on the list is yours to change.
     local plan = TB:Plan(guildId)
     if #plan == 0 and #list > 0 then
         local sorted = {}
         for _, b in ipairs(list) do sorted[#sorted + 1] = b end
         table.sort(sorted, function(a, b) return a.a > b.a end)
         for _, b in ipairs(sorted) do plan[#plan + 1] = { n = b.name, a = b.a } end
-        U.Print(GetString(#sorted == 1 and SI_FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID or SI_FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS), U.GuildName(guildId), #sorted)
+        U.Print(GetString(#sorted == 1 and SI_FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID
+                or SI_FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS),
+            U.GuildName(guildId), #sorted)
     end
 end
 
@@ -294,9 +289,16 @@ function TB:IsAsking(guildId)
     return self.waiting[guildId] ~= nil
 end
 
--- Your list next to the game's bids -----------------------------------------------------------
+-- Your list next to the game's bids
 -- Rows: { name, key, rank (nil = not on your list), planned, placed, who, at, note, warn }.
 -- Returns rows and totals { planned, placedPlanned, inHold, missing, notes }.
+local function OtherIndex(same, i)
+    for _, j in ipairs(same) do
+        if j ~= i then return j end
+    end
+    return nil
+end
+
 function TB:Compare(guildId)
     local plan = self:Plan(guildId)
     local bids = self:GetBids(guildId) or {}
@@ -330,18 +332,15 @@ function TB:Compare(guildId)
             end
         else
             totals.missing = totals.missing + 1
-            row.note, row.state = p.a > 0 and (GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YET)) or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT), "wait"
+            row.note, row.state = p.a > 0 and (GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YET))
+                or GetString(SI_FURYSGUILDTOOLSET_NOT_IN_YET_NO_PLANNED_AMOUNT), "wait"
         end
         -- Two planned bids at the same amount: the game decides which one it opens first.
         local same = p.a > 0 and amounts[p.a]
-        if same and #same > 1 then
-            for _, j in ipairs(same) do
-                if j ~= i then
-                    row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AMOUNT_AS), j)
-                    row.state, row.sameNoted = "warn", true
-                    break
-                end
-            end
+        local other = same and #same > 1 and OtherIndex(same, i)
+        if other then
+            row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AMOUNT_AS), other)
+            row.state, row.sameNoted = "warn", true
         end
         rows[#rows + 1] = row
     end
@@ -357,7 +356,7 @@ function TB:Compare(guildId)
     for _, row in ipairs(rows) do
         if row.placed then
             local other = placedAt[row.placed]
-            -- 2026.12.21.08: a flag, not the English words of the note (they are translated).
+            -- A flag, not the English words of the note (they are translated).
             if other and not row.sameNoted then
                 row.note = row.note .. string.format(GetString(SI_FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
                 row.state = "warn"
@@ -374,7 +373,8 @@ end
 -- The line above the Bids list for one guild.
 function TB:StatusText(guildId)
     local deadline = self:Deadline()
-    local parts = { string.format(GetString(SI_FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), GT.Theme.OsDate("%a %b %d %H:%M", deadline),
+    local parts = { string.format(GetString(SI_FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId),
+        GT.Theme.OsDate("%a %b %d %H:%M", deadline),
         U.FormatDuration(deadline - GetTimeStamp())) }
     if not self.CanBid(guildId) then
         parts[#parts + 1] = GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)
@@ -386,16 +386,21 @@ function TB:StatusText(guildId)
     end
     local _, totals = self:Compare(guildId)
     if totals.planned > 0 then
-        parts[#parts + 1] = string.format(GetString(totals.planned == 1 and SI_FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN or SI_FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN), totals.placedPlanned, totals.planned)
+        parts[#parts + 1] = string.format(GetString(totals.planned == 1 and SI_FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN
+                or SI_FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN),
+            totals.placedPlanned, totals.planned)
     end
     local gold = TW().sv.bankGold[guildId]
     parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_BIDS_IN_HOLD), U.FormatGold(totals.inHold),
-        gold and string.format(GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST), U.FormatGold(gold.amount), U.FormatAgo(gold.ts)) or "")
+        gold and string.format(GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HAD_WHEN_YOU_LAST), U.FormatGold(gold.amount), U.FormatAgo(gold.ts))
+            or "")
     -- Every bid is held from the bank until the traders change, so the rest of your list has to fit too.
     if gold then
         local still = 0
         for _, row in ipairs((self:Compare(guildId))) do
-            if row.rank and row.planned > (row.placed or 0) then still = still + row.planned - (row.placed or 0) end
+            if row.rank and row.planned > (row.placed or 0) then
+                still = still + row.planned - (row.placed or 0)
+            end
         end
         if still > gold.amount then
             parts[#parts + 1] = string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_PLANNED_BIDS_STILL_TO_PLACE), U.FormatGold(still))
@@ -426,10 +431,8 @@ function TB:CheckNow(guildId)
     end, true)
 end
 
--- Travel to a trader ---------------------------------------------------------------------------
--- The game's own jumps, free ways first: from the wayshrine you stand at, to a group member,
--- guildmate or friend in the trader's zone, or to someone online elsewhere (from a wayshrine the
--- trip on is free). Wayshrine travel that costs gold asks first.
+-- Travel to a trader with the game's own jumps, free ways first. Wayshrine travel that costs gold
+-- asks first.
 
 local zoneIds
 
@@ -463,8 +466,8 @@ local function Wayshrine(zoneId, spot)
     want = (want:gsub(" outlaws refuge$", ""))
     want = (want:gsub("^%a+ of ", ""))
     want = (want:gsub(" wayshrine$", ""))
-    -- 2026.12.17.15: an exact name wins over one that only contains it (Grahtwood lists
-    -- "Elden Root Temple" before "Elden Root").
+    -- An exact name wins over one that only contains it (Grahtwood lists "Elden Root Temple" before
+    -- "Elden Root").
     local first, firstName, near, nearName
     for nodeIndex = 1, GetNumFastTravelNodes() do
         local known, name, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
@@ -473,7 +476,9 @@ local function Wayshrine(zoneId, spot)
             name = zo_strformat("<<1>>", name)
             local short = (zo_strlower(name):gsub(" wayshrine$", ""))
             if want ~= "" and short == want then return nodeIndex, name end
-            if not near and want ~= "" and (zo_plainstrfind(short, want) or zo_plainstrfind(want, short)) then near, nearName = nodeIndex, name end
+            if not near and want ~= "" and (zo_plainstrfind(short, want) or zo_plainstrfind(want, short)) then
+                near, nearName = nodeIndex, name
+            end
             if not first then first, firstName = nodeIndex, name end
         end
     end
@@ -489,13 +494,7 @@ local function AlreadyThere(nodeIndex, shrine, info)
     return true
 end
 
-local function TravelCost()
-    for nodeIndex = 1, GetNumFastTravelNodes() do
-        local known, _, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
-        if known and poiType == POI_TYPE_WAYSHRINE then return GetRecallCost(nodeIndex) end
-    end
-    return nil
-end
+local TravelCost = LibFury.TravelCost
 
 local function PaidPort(t)
     local nodeIndex, shrine = Wayshrine(t.zoneId, t.info.spot)
@@ -505,7 +504,8 @@ local function PaidPort(t)
     end
     if AlreadyThere(nodeIndex, shrine, t.info) then return end
     local cost = TravelCost()
-    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD), string.format(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2),
+    GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_TRAVEL_COSTS_GOLD),
+        string.format(GetString(SI_FURYSGUILDTOOLSET_NOBODY_YOU_CAN_JUMP_TO_FOR_2),
         t.info.zone, shrine, cost and U.FormatGold(cost) or "gold", t.info.name, t.info.spot), nil, function()
         TB:Traveling(t.info)
         FastTravelToNode(nodeIndex)
@@ -516,40 +516,7 @@ local function IsOpenZone(zoneId)
     return zoneId ~= nil and zoneId ~= 0 and GetParentZoneId(zoneId) == zoneId and CanJumpToPlayerInZone(zoneId)
 end
 
--- Everyone online you could jump to: group, then guildmates, then friends, each once.
-local function OnlinePeople()
-    local me, people, seen = GetDisplayName(), {}, {}
-    local function Add(kind, name, key, zoneId)
-        if key and key ~= "" and key ~= me and not seen[key] then
-            seen[key] = true
-            people[#people + 1] = { kind = kind, name = name, key = key, zoneId = zoneId }
-        end
-    end
-    for i = 1, GetGroupSize() do
-        local tag = GetGroupUnitTagByIndex(i)
-        if tag and IsUnitOnline(tag) and not AreUnitsEqual(tag, "player") then
-            Add("group", GetUnitName(tag), GetUnitDisplayName(tag), GetZoneId(GetUnitZoneIndex(tag)))
-        end
-    end
-    for g = 1, GetNumGuilds() do
-        local guildId = GetGuildId(g)
-        for i = 1, GetNumGuildMembers(guildId) do
-            local name, _, _, status = GetGuildMemberInfo(guildId, i)
-            if status ~= PLAYER_STATUS_OFFLINE then
-                local _, _, _, _, _, _, _, zoneId = GetGuildMemberCharacterInfo(guildId, i)
-                Add("guild", name, name, zoneId)
-            end
-        end
-    end
-    for i = 1, GetNumFriends() do
-        local name, _, status = GetFriendInfo(i)
-        if status ~= PLAYER_STATUS_OFFLINE then
-            local _, _, _, _, _, _, _, zoneId = GetFriendCharacterInfo(i)
-            Add("friend", name, name, zoneId)
-        end
-    end
-    return people
-end
+local OnlinePeople = LibFury.OnlinePeople
 
 local MAX_STONES = 3
 
@@ -586,7 +553,8 @@ local function JumpFailed(t, reason)
     StopListening()
     t.token = nil
     local way = t.ways[t.index]
-    U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key, (reason and reason ~= "") and reason or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
+    U.Print(GetString(SI_FURYSGUILDTOOLSET_COULDN_T_TRAVEL_TO), way.key, (reason and reason ~= "") and reason
+        or GetString(SI_FURYSGUILDTOOLSET_THE_TRAVEL_DIDN_T_START))
     if reason and reason ~= "" and reason == t.lastReason then
         trip = nil
         U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GAME_GAVE_THE_SAME_ANSWER))
@@ -642,7 +610,8 @@ end
 function TB:Port(text)
     local info = self:Info(text)
     if not info then
-        U.Print(GetString(SI_FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE), TB.Name(text) or GetString(SI_FURYSGUILDTOOLSET_THAT_TRADER))
+        U.Print(GetString(SI_FURYSGUILDTOOLSET_GUILD_TOOLSET_DOESN_T_KNOW_WHERE), TB.Name(text)
+            or GetString(SI_FURYSGUILDTOOLSET_THAT_TRADER))
         return
     end
     local zoneId = ZoneId(info.zone)
@@ -684,13 +653,15 @@ function TB:NextTrader(guildId)
                     U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_RAISE_FROM_TO_FOR), row.rank, row.name, self:Place(row.name),
                         U.FormatGold(row.placed), amount, U.GuildName(guildId))
                 else
-                    U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_FOR), row.rank, row.name, self:Place(row.name), amount, U.GuildName(guildId))
+                    U.Print(GetString(SI_FURYSGUILDTOOLSET_NEXT_FOR), row.rank, row.name, self:Place(row.name), amount,
+                        U.GuildName(guildId))
                 end
                 self:Port(row.name)
                 return
             end
         end
-        U.Print(#self:Plan(guildId) > 0 and (GetString(SI_FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS)) or GetString(SI_FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS),
+        U.Print(#self:Plan(guildId) > 0 and (GetString(SI_FURYSGUILDTOOLSET_EVERY_BID_ON_YOUR_LIST_IS))
+            or GetString(SI_FURYSGUILDTOOLSET_YOUR_LIST_IS_EMPTY_ADD_TRADERS),
             U.GuildName(guildId))
     end)
 end
@@ -714,7 +685,7 @@ function TB.KeyNext()
     TB:NextTrader(TB:KeyGuild())
 end
 
--- At the trader --------------------------------------------------------------------------------
+-- At the trader
 -- Where you arrived after a trip that Guild Toolset started, to measure the trader's wayshrine
 -- distance when you talk to it.
 
@@ -780,18 +751,16 @@ function TB:SayPlan(name)
                 end
                 U.Print(GetString(SI_FURYSGUILDTOOLSET_IS_ON_YOUR_LIST), name, i, U.GuildName(guildId),
                     entry.a > 0 and U.FormatGold(entry.a) or GetString(SI_FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET),
-                    placed and string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT), U.FormatGold(placed)) or GetString(SI_FURYSGUILDTOOLSET_NO_BID_IN_YET))
+                    placed and string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT), U.FormatGold(placed))
+                        or GetString(SI_FURYSGUILDTOOLSET_NO_BID_IN_YET))
             end)
         end
     end
 end
 
--- Puts your planned amount in the game's bid window when it picks a guild. It only fills the
--- box: you still press Bid. A hook can't be taken off again, so it is added the first time the
--- setting is on and checks the setting each time.
--- GT.bidFillTaken (2026.12.23.07): another addon that fills the same box can set this function.
--- While it answers true for a guild, this one leaves the box and its chat line alone, so two
--- plans never write over each other.
+-- Puts your planned amount in the game's bid window when it picks a guild. It only fills the box: you
+-- still press Bid. A hook can't be taken off again, so it is added the first time the setting is on
+-- and checks the setting each time.
 function TB:HookBidWindow()
     if self.bidHooked then return end
     self.bidHooked = true
@@ -806,7 +775,8 @@ function TB:HookBidWindow()
         if existing > 0 and amount <= existing then return end
         if existing == 0 and numBids >= GetMaxKioskBidsPerGuild() then return end
         if amount > bank + existing then
-            U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH), U.GuildName(guildId), U.FormatGold(bank), U.FormatGold(amount))
+            U.Print(GetString(SI_FURYSGUILDTOOLSET_THE_BANK_HAS_ONLY_NOT_ENOUGH), U.GuildName(guildId), U.FormatGold(bank),
+                U.FormatGold(amount))
             return
         end
         ZO_DefaultCurrencyInputField_SetCurrencyAmount(dialog.newBidInput, amount)
@@ -814,10 +784,8 @@ function TB:HookBidWindow()
     end)
 end
 
--- Bid reminder --------------------------------------------------------------------------------
--- At login and while you play: when bidding closes within 24 hours and a guild where you may
--- bid has planned bids not in yet, a small on-screen alert says so (once per window, and once
--- more in the last hour).
+-- Bid reminder: when bidding closes within 24 hours and planned bids are not in yet, a small alert
+-- says so (once per window, and once more in the last hour).
 
 TB.reminded = {}
 
@@ -833,7 +801,8 @@ function TB:RemindCheck()
                 local _, totals = self:Compare(guildId)
                 if totals.missing > 0 then
                     U.Alert(string.format(GetString(SI_FURYSGUILDTOOLSET_OF_YOUR_PLANNED_TRADER_BIDS_AREN), U.GuildName(guildId),
-                        totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())), { tab = "trader", level = "warn" }, "bids")
+                        totals.missing, totals.planned, U.FormatDuration(self:Deadline() - GetTimeStamp())),
+                            { tab = "trader", level = "warn" }, "bids")
                 end
             end, true)
         end
@@ -853,7 +822,7 @@ function TB:StopReminder()
     EVENT_MANAGER:UnregisterForUpdate(EVENTS .. "Remind")
 end
 
--- Module ---------------------------------------------------------------------------------------
+-- Module
 
 
 function TB:Initialize(sv)

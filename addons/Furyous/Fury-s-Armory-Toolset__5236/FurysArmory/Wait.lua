@@ -1,6 +1,5 @@
--- Fury's Armory Toolset: a "please wait" pop-up (2026.12.15.14, Albert: "people won't notice the chat and
--- try and do stuff"). It shows what the load is waiting on and why, counts down, and closes itself
--- just before the wait is over.
+-- Fury's Armory Toolset: a "please wait" pop-up. It shows what the load is waiting on and why, counts
+-- down, and closes itself just before the wait is over.
 local A = FurysArmory
 local UPDATE = A.name .. "Wait"
 local win, endsAt
@@ -41,15 +40,15 @@ function A.WaitHide()
     if win then win:SetHidden(true) end
 end
 
--- The last pop-up of a load (2026.12.15.15, Albert: "one last popup when the job is done"): what
--- was loaded and anything that couldn't be. Closes by itself after a few seconds, or on a click.
+-- The last pop-up of a load: what was loaded and anything that couldn't be. Closes by itself after a
+-- few seconds, or on a click.
 function A.DoneShow(title, text)
     A.WaitShow(title, text, 1000)
     doneMode = true
     win:GetNamedChild("Count"):SetHidden(true)
     local label = win:GetNamedChild("Text")
     win:SetHeight(zo_max(120, 70 + label:GetTextHeight()))
-    endsAt = GetGameTimeMilliseconds() + 3000   -- Albert: "auto close after 3 seconds or so"
+    endsAt = GetGameTimeMilliseconds() + 3000
     if not win.furyClick then
         win.furyClick = true
         win:SetHandler("OnMouseUp", function() A.WaitHide() end)

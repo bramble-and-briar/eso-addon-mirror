@@ -1,20 +1,6 @@
--- Fury's Quality of Life - Run Scorecard (2026.12.19.11, Albert's ask 2026-12-20, like DDO's
--- end-of-dungeon Experience Report). Our own code.
---
--- A run is your time in one instance (dungeon, trial, arena, Infinite Archive, any instance but a
--- house or a battleground). It ends when you leave, when a trial is complete, or when a Group
--- Finder activity is complete. Then a score card shows (or waits for /fqol lastrun):
---   - completion time, fight time, kills, deaths for each person (and where they died)
---   - damage and healing for each person with their share of the group, averaged over fight time
---   - a section for every boss fight (each wipe its own attempt) with damage per person, your
---     share of the boss's health and the deaths in it
---   - your own numbers, counted by QoL itself: damage done, biggest hit, critical hits, damage
---     taken and hits blocked, time dead, experience
--- Groupmates' damage and healing come from LibGroupCombatStats (optional): each player's own
--- meter shares one number about every 2 seconds, per fight. Players who don't share show
--- "not sharing", and the shares count only the players who share.
--- Off means off: nothing is registered until the switch is turned on, and inside an instance only.
--- The run in progress is kept in saved settings (runNow), so a reload carries on with it.
+-- Fury's Quality of Life - Run Scorecard. Our own code. A run is your time in one instance (dungeon,
+-- trial, arena, Infinite Archive, any instance but a house or a battleground). It ends when you leave,
+-- when a trial is complete, or when a Group Finder activity is complete.
 
 local QOL = FurysQualityOfLife
 
@@ -83,9 +69,7 @@ local function Person(key)
     return p
 end
 
-------------------------------------------------------------------------------
 -- Bosses
-------------------------------------------------------------------------------
 local function CheckBosses()
     if not fight then return end
     for i = 1, BOSS_TAGS do
@@ -143,9 +127,7 @@ local function AnyBossAlive()
     return false
 end
 
-------------------------------------------------------------------------------
 -- Your own numbers (combat events, only while a fight is on)
-------------------------------------------------------------------------------
 local function OnOutgoing(_, result, _, abilityName, _, _, _, _, targetName, targetType, hitValue)
     if not fight or hitValue <= 0 or FRIENDLY[targetType] then return end
     local me = run.me
@@ -168,9 +150,7 @@ local function OnIncoming(_, result, _, _, _, _, _, sourceType, _, _, hitValue)
     if result == ACTION_RESULT_BLOCKED_DAMAGE then me.blocked = me.blocked + 1 end
 end
 
-------------------------------------------------------------------------------
 -- Kills, deaths, experience (for the whole run)
-------------------------------------------------------------------------------
 local function KeyFromCharacter(name)
     local plain = zo_strformat(SI_UNIT_NAME, name)
     for i = 1, GetGroupSize() do
@@ -211,7 +191,10 @@ local function OnDeathState(_, unitTag, isDead)
     if not run then return end
     if IsGroupCompanionUnitTag(unitTag) then return end   -- a companion's death is no player death
     local grouped = IsUnitGrouped("player")
-    if grouped == (unitTag == "player") then return end   -- each death once: "player" alone, "groupN" in a group
+    -- each death once: "player" alone, "groupN" in a group
+    if grouped == (unitTag == "player") then
+        return
+    end
     local key = KeyOf(unitTag)
     local mine = key == MyKey()
     if isDead then
@@ -238,11 +221,11 @@ local function OnChampionPoint(_, delta)
     if run and delta > 0 then run.cp = run.cp + delta end
 end
 
-------------------------------------------------------------------------------
 -- Shared damage and healing (LibGroupCombatStats)
-------------------------------------------------------------------------------
 local function OnDps(unitTag, data)
-    if not fight or not unitTag or not data or data.dmgType == LibGroupCombatStats.DAMAGE_UNKNOWN then return end
+    if not fight or not unitTag or not data or data.dmgType == LibGroupCombatStats.DAMAGE_UNKNOWN then
+        return
+    end
     local key = KeyOf(unitTag)
     local entry = { dps = data.dps * 1000 }
     if data.dmgType == LibGroupCombatStats.DAMAGE_BOSS then entry.bossDps = data.dmg * 100 end
@@ -273,24 +256,25 @@ local function ListenShared(on)
     end
 end
 
-------------------------------------------------------------------------------
 -- Fights
-------------------------------------------------------------------------------
 local function ListenFight(on)
     if on == fightListening then return end
     fightListening = on
-    -- 2026.12.20.04: one registration per damage result, so the game filters by result
+    -- One registration per damage result, so the game filters by result
     -- (REGISTER_FILTER_COMBAT_RESULT) instead of our Lua looking at every combat event.
     local boss = NAME .. "BossHp"
     for result in pairs(DAMAGE) do
         local out, pet, inc = NAME .. "Out" .. result, NAME .. "Pet" .. result, NAME .. "In" .. result
         if on then
             EVENT_MANAGER:RegisterForEvent(out, EVENT_COMBAT_EVENT, OnOutgoing)
-            EVENT_MANAGER:AddFilterForEvent(out, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+            EVENT_MANAGER:AddFilterForEvent(out, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result,
+                REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
             EVENT_MANAGER:RegisterForEvent(pet, EVENT_COMBAT_EVENT, OnOutgoing)
-            EVENT_MANAGER:AddFilterForEvent(pet, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, REGISTER_FILTER_IS_ERROR, false)
+            EVENT_MANAGER:AddFilterForEvent(pet, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result,
+                REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, REGISTER_FILTER_IS_ERROR, false)
             EVENT_MANAGER:RegisterForEvent(inc, EVENT_COMBAT_EVENT, OnIncoming)
-            EVENT_MANAGER:AddFilterForEvent(inc, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+            EVENT_MANAGER:AddFilterForEvent(inc, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result,
+                REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
         else
             EVENT_MANAGER:UnregisterForEvent(out, EVENT_COMBAT_EVENT)
             EVENT_MANAGER:UnregisterForEvent(pet, EVENT_COMBAT_EVENT)
@@ -299,7 +283,8 @@ local function ListenFight(on)
     end
     if on then
         EVENT_MANAGER:RegisterForEvent(boss, EVENT_POWER_UPDATE, OnBossHealth)
-        EVENT_MANAGER:AddFilterForEvent(boss, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
+        EVENT_MANAGER:AddFilterForEvent(boss, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss", REGISTER_FILTER_POWER_TYPE,
+            COMBAT_MECHANIC_FLAGS_HEALTH)
     else
         EVENT_MANAGER:UnregisterForEvent(boss, EVENT_POWER_UPDATE)
     end
@@ -342,8 +327,8 @@ local function CloseFight()
     local name = table.concat(f.bossNames, " & ")
     local last = run.bosses[#run.bosses]
     if last and last.name == name and not last.killed and not last.wiped then
-        -- Albert: a boss fight doesn't stop until everyone is dead. Combat dropping (a pull from range,
-        -- a boss vanishing for a phase) or some deaths without a wipe: the same attempt goes on
+        -- a boss fight doesn't stop until everyone is dead. Combat dropping (a pull from range, a boss
+        -- vanishing for a phase) or some deaths without a wipe: the same attempt goes on
         last.pms = last.pms or {}
         for key in pairs(last.people) do last.pms[key] = last.pms[key] or last.ms end
         for key, entry in pairs(f.dps) do
@@ -373,7 +358,7 @@ local function CloseFight()
     end
     run.bosses[#run.bosses + 1] = {
         name = name, attempt = attempt, ms = ms, killed = killed, wiped = f.wiped, left = f.bossLow,
-        at = GetTimeStamp(),   -- 2026.12.21.09 (one-product review, C4): when it ended, to find the role toolsets' report of it
+        at = GetTimeStamp(),   -- when it ended, to find the role toolsets' report of it
         people = people, pms = pms, deaths = f.deaths, myBossDmg = f.myBossDmg, bossMax = f.bossMax,
         share = f.bossMax > 0 and zo_min(100, zo_round(f.myBossDmg * 100 / f.bossMax)) or nil,
     }
@@ -400,9 +385,7 @@ local function OnBossesChanged()
     if fight then CheckBosses() end
 end
 
-------------------------------------------------------------------------------
 -- Runs
-------------------------------------------------------------------------------
 local ShowRun
 
 local function ListenRun(on)
@@ -508,9 +491,7 @@ local function OnActivated()
     end
 end
 
-------------------------------------------------------------------------------
 -- The score card: rows of cells, shown with " · " between cells and copied with tabs
-------------------------------------------------------------------------------
 local function Hex(key) return "|c" .. QOL.Theme.HEX[key] end
 local function Paint(key, text) return Hex(key) .. text .. "|r" end
 
@@ -533,7 +514,9 @@ end
 
 local function RunTitle(r)
     local parts = {}
-    if r.diff and r.diff ~= DUNGEON_DIFFICULTY_NONE then parts[#parts + 1] = GetString("SI_DUNGEONDIFFICULTY", r.diff) end
+    if r.diff and r.diff ~= DUNGEON_DIFFICULTY_NONE then
+        parts[#parts + 1] = GetString("SI_DUNGEONDIFFICULTY", r.diff)
+    end
     parts[#parts + 1] = r.zone or ""
     return table.concat(parts, " ") .. " · " .. QOL.Theme.DateTime(r.started)
 end
@@ -622,7 +605,9 @@ local function Build(r)
     Add(left, { S_(SI_FURYSQUALITYOFLIFE_RUN_YOUR_NUMBERS) })
     Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_DAMAGE_DONE), QOL.Theme.Short(me.dmg)) }, "sub")
     if me.big > 0 then
-        Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT), QOL.Theme.Num(me.big), zo_strformat(SI_ABILITY_NAME, me.bigName)) }, "sub")
+        Add(left,
+            { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_BIGGEST_HIT), QOL.Theme.Num(me.big), zo_strformat(SI_ABILITY_NAME, me.bigName)) },
+            "sub")
     end
     if me.hits > 0 then
         Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_CRITS), Pct(me.crits * 100 / me.hits)) }, "sub")
@@ -630,7 +615,9 @@ local function Build(r)
     Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_TAKEN), QOL.Theme.Short(me.taken),
                 me.takenHits > 0 and Pct(me.blocked * 100 / me.takenHits) or Pct(0)) }, "sub")
     Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_TIME_DEAD), Clock(me.deadMs)) }, "sub")
-    if r.xp > 0 then Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_XP), QOL.Theme.Num(r.xp)) }, "sub") end
+    if r.xp > 0 then
+        Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_XP), QOL.Theme.Num(r.xp)) }, "sub")
+    end
     if r.cp > 0 then Add(left, { zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_CP), r.cp) }, "sub") end
 
     -- boss fights
@@ -638,18 +625,18 @@ local function Build(r)
     for _, b in ipairs(r.bosses) do
         local head = { b.name }
         local tries = 0
-        for _, other in ipairs(r.bosses) do
+        for _, other in ipairs(r.bosses) do   -- lean-ok: counts the tries at this boss, searches for nothing
             if other.name == b.name then tries = tries + 1 end
         end
         if tries > 1 then head[#head + 1] = zo_strformat(S_(SI_FURYSQUALITYOFLIFE_RUN_ATTEMPT), b.attempt) end
-        -- a wipe only when everyone was dead at once (Albert's rule). The kill message can be missed: a boss
-        -- that got to 0% without a wipe is shown as a kill. Only shown: b.killed stays as saved, so a boss
-        -- that vanishes for a phase still carries on as the same attempt.
+        -- a wipe only when everyone was dead at once. The kill message can be missed: a boss that got
+        -- to 0% without a wipe is shown as a kill. Only shown: b.killed stays as saved, so a boss that
+        -- vanishes for a phase still carries on as the same attempt.
         local killed = b.killed or (not b.wiped and b.left == 0)
         if b.wiped then head[#head + 1] = S_(SI_FURYSQUALITYOFLIFE_RUN_WIPE) end
         head[#head + 1] = Clock(b.ms)
         Add(right, head, "boss")
-        -- 2026.12.21.09 (C4): with Fury's Tank, Healer or DPS Toolset installed, a button to their report of this fight
+        -- With Fury's Tank, Healer or DPS Toolset installed, a button to their report of this fight
         if b.at and LibFury.Roles and LibFury.Roles.OpenFight
             and (rawget(_G, "FurysTankTools") or rawget(_G, "FurysHealerToolset") or rawget(_G, "FurysDPSToolset")) then
             right[#right + 1] = { cells = { S_(SI_FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT) }, kind = "link",
@@ -693,8 +680,12 @@ local function Strip(r)
         zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_FIGHT_TIME), Clock(r.fightMs)),
         zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_DEATHS), deaths),
     }
-    if members > 1 then cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_SHARING), shared, members) end
-    if r.score then cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_SCORE), QOL.Theme.Num(r.score)) end
+    if members > 1 then
+        cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_SHARING), shared, members)
+    end
+    if r.score then
+        cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_SCORE), QOL.Theme.Num(r.score))
+    end
     if r.vitalityMax and r.vitalityMax > 0 then
         cells[#cells + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_RUN_VITALITY), r.vitality or 0, r.vitalityMax)
     end
@@ -737,9 +728,7 @@ local function CopyText(r, left, right)
     return table.concat(out, "\n")
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 local function Label(name, parent, font, color)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(QOL.Theme.Font(font))
@@ -773,8 +762,8 @@ local function OpenReport(button)
     end
 end
 
--- 2026.12.23.08 (Albert): "Open this fight's report" is a button, so the boss column is pieces of text with
--- a button between them. Pieces and buttons are made when first needed and used again.
+-- "Open this fight's report" is a button, so the boss column is pieces of text with a button between
+-- them. Pieces and buttons are made when first needed and used again.
 local BUTTON_IN, BUTTON_GAP = 24, 4
 local function FillRight(rows)
     local T = QOL.Theme
@@ -803,7 +792,8 @@ local function FillRight(rows)
             EndPiece()
             local button = win.open[count]
             if not button then
-                button = T.Button(NAME .. "Open" .. count, child, row.cells[1], OpenReport, GetString(SI_FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT_TIP))
+                button = T.Button(NAME .. "Open" .. count, child, row.cells[1], OpenReport,
+                    GetString(SI_FURYSQUALITYOFLIFE_RUN_OPEN_FIGHT_TIP))
                 T.FitButton(button)
                 button:SetAnchor(TOPLEFT, win.right[count], BOTTOMLEFT, BUTTON_IN, BUTTON_GAP)
                 win.open[count] = button
@@ -843,7 +833,7 @@ local function Make()
     win = {}
     local top = WINDOW_MANAGER:CreateTopLevelWindow(NAME)
     win.top = top
-    -- Resizable (Albert 2026-12-20): drag any edge or corner; size and place are remembered.
+    -- Resizable: drag any edge or corner; size and place are remembered.
     top:SetDimensionConstraints(MIN_W, MIN_H, MAX_W, MAX_H)
     top:SetDimensions(S.runWinW or W, S.runWinH or H)
     if S.runWinX then
@@ -870,8 +860,8 @@ local function Make()
     T.CloseTip(close)
     T.Window(top)
     T.SetTitle(top, GetString(SI_FURYSQUALITYOFLIFE_RUN_SUMMARY_TITLE), QOL.version)
-    if T.NotMain then T.NotMain(top) end   -- 2026.12.21.10: a side window, not a main window (One window at a time)
-    T.TitleIcons(top, close)   -- 2026.12.21.08 (one-product review, A2): the other Fury addons' icons in the title bar, like every Fury window
+    T.NotMain(top)   -- a side window, not a main window (One window at a time)
+    T.TitleIcons(top, close)   -- the other Fury addons' icons in the title bar, like every Fury window
 
     win.drop = T.DropDown(NAME .. "Run", top)
     win.drop:SetAnchor(TOPLEFT, top, TOPLEFT, 16, 62)
@@ -967,9 +957,7 @@ ShowRun = function(index)
     SCENE_MANAGER:Show(SCENE)
 end
 
-------------------------------------------------------------------------------
 -- Commands, key, settings
-------------------------------------------------------------------------------
 function QOL.ToggleRunSummary()
     if not S.runSummary then
         QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_RUN_OFF))
@@ -1049,6 +1037,7 @@ function QOL.RunSummaryDebug()
     end
     local people, bosses = 0, #run.bosses
     for _ in pairs(run.people) do people = people + 1 end
-    QOL.Msg(string.format("Run Scorecard: %s, fight %d s, %d people with damage, %d boss fights, my damage %d, LibGroupCombatStats %s, in fight %s.",
+    QOL.Msg(string.format("Run Scorecard: %s, fight %d s, %d people with damage, %d boss fights, my damage %d, LibGroupCombatStats " ..
+        "%s, in fight %s.",
         run.zone, zo_floor(run.fightMs / 1000), people, bosses, run.me.dmg, tostring(lgcs ~= nil), tostring(fight ~= nil)))
 end

@@ -13,6 +13,15 @@
             </Controls>
         </Control>
 
+        <!-- One cell of a row. The handlers come with the template, so making the cells ahead of time
+             needs no SetHandler call per cell. -->
+        <Label name="FurysCharacterTracker_Cell" virtual="true" mouseEnabled="true"
+               verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+            <OnMouseEnter>FurysCharacterTracker.Window.CellEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysCharacterTracker.Window.CellExit(self)</OnMouseExit>
+            <OnMouseUp>FurysCharacterTracker.Window.CellUp(self, button, upInside)</OnMouseUp>
+        </Label>
+
         <TopLevelControl name="FurysCharacterTracker_Window" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
             <Dimensions x="1420" y="784" />
             <Anchor point="CENTER" />

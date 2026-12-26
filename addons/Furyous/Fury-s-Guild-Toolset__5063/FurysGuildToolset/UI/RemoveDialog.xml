@@ -33,7 +33,7 @@
                     <Dimensions x="580" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)ReasonLabel" relativePoint="BOTTOMLEFT" offsetY="4" />
                     <Controls>
-                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Type what they did">
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="SI_FURYSGUILDTOOLSET_TYPE_WHAT_THEY_DID">
                             <OnEnter>self:LoseFocus()</OnEnter>
                         </EditBox>
                     </Controls>

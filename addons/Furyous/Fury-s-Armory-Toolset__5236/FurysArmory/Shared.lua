@@ -1,12 +1,7 @@
--- Fury's Armory Toolset: builds shared with every character on this PC (2026.12.16.02, Albert's go on
--- the shared builds mockup, SB1-SB11).
+-- Fury's Armory Toolset: builds shared with every character on this PC.
 --   One build, no copies: sv.shared.vars holds them, outside any character, so every character on
 --   every account on this PC sees the same build. Their ids are text ("s3") so they never mix
 --   with a character's own variation ids (numbers). A.Var(id) finds either kind.
---   A shared build goes on whatever base you are on (snap.anyBase) and finds its gear by
---   description (snap.hubGear, the same as an ESO-Hub import), so each character uses its own
---   copies. Save new with a shared build picked makes a variation of it (var.parent), listed
---   under it: its own build from then on.
 local A = FurysArmory
 
 local function T() return A.Theme end
@@ -58,7 +53,7 @@ function A.ToShared(snap)
     snap.gear = {}
     if not snap.hubMundus and #(snap.mundus or {}) > 0 then snap.hubMundus = snap.mundus end
     snap.anyBase = true
-    snap.cpFill = true   -- 2026.12.16.05: another character may have fewer points: fill in order
+    snap.cpFill = true   -- another character may have fewer points: fill in order
     if snap.look then snap.look.outfit = nil end
     return snap
 end
@@ -92,8 +87,8 @@ function A.ShareVar(id, done)
         GetString(SI_FURYSARMORY_SHARE), function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), from = GetCurrentCharacterId(),   -- 2026.12.19.01: Unshare sends it back here
-                                   fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
+                                   who = GetUnitName("player"), from = GetCurrentCharacterId(),   -- Unshare sends it back here
+                                   fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- its gear sets come along
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
             A.Msg(zo_strformat(GetString(SI_FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS_NOW), tostring(var.name)))
@@ -101,13 +96,8 @@ function A.ShareVar(id, done)
         end)
 end
 
--- 2026.12.16.09 (Albert: "how do I stop sharing a build?"): Unshare moves a shared build into one
--- character's own list. It still loads on any base with gear found by description.
--- Variations saved under it stay shared and move up a level, as with Delete.
--- 2026.12.19.01 (Albert lost two Arcanist builds: unshared on his Nightblade, they landed there and
--- looked like clutter): it goes back to the character that shared or made it (var.from; older
--- builds: the character named in var.who), and the pop-up names that character. Only when that
--- character can't be found does it go to the one you are on.
+-- Unshare moves a shared build into one character's own list. It still loads on any base with gear
+-- found by description. Variations saved under it stay shared and move up a level, as with Delete.
 local function HomeOf(var)
     local chars = A.SV().chars or {}
     if var.from and chars[var.from] then return var.from end
@@ -133,8 +123,13 @@ function A.UnshareVar(id, done)
     local mine = home == GetCurrentCharacterId()
     local homeName = mine and Clean(GetUnitName("player")) or Clean(A.SV().chars[home].who or var.who or "?")
     local text = zo_strformat(GetString(SI_FURYSARMORY_MOVE_BACK_TO_S_OWN_LIST_YOUR), tostring(var.name), tostring(homeName))
-    if not mine then text = zo_strformat(GetString(SI_FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS), tostring(text), tostring(Clean(GetUnitName("player"))), tostring(homeName)) end
-    if #kids > 0 then text = zo_strformat(GetString(SI_FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP), tostring(text), table.concat(kids, ", ")) end
+    if not mine then
+        text = zo_strformat(GetString(SI_FURYSARMORY_YOU_ARE_ON_IT_LEAVES_THIS_CHARACTERS), tostring(text),
+            tostring(Clean(GetUnitName("player"))), tostring(homeName))
+    end
+    if #kids > 0 then
+        text = zo_strformat(GetString(SI_FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE_UP), tostring(text), table.concat(kids, ", "))
+    end
     T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_UNSHARE_3), tostring(var.name)), text, GetString(SI_FURYSARMORY_UNSHARE), function()
         local c = mine and A.Char() or A.SV().chars[home]
         A.Wake(c)
@@ -175,7 +170,8 @@ function A.SharedSaveNew(parentId, typed, done)
             if A.QuickOn() then snap.quick = A.QuickCapture() end
             local n = NewSharedId()
             A.Shared().vars[n] = { name = name, snap = A.ToShared(snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), from = GetCurrentCharacterId(), parent = tonumber(topId:sub(2)), bag = true }
+                                   who = GetUnitName("player"), from = GetCurrentCharacterId(), parent = tonumber(topId:sub(2)),
+                                       bag = true }
             A.Char().current = "s" .. n
             A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SAVED_UNDER), tostring(name), tostring(top.name)))
             if done then done("s" .. n) end
@@ -197,7 +193,11 @@ function A.SharedUpdate(id, done)
     if not var then return end
     local kids = Kids(id)
     local text = GetString(SI_FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER)
-    if #kids > 0 then text = text .. zo_strformat(GetString(SI_FURYSARMORY_ITS_STAY_AS_THEY_ARE), #kids == 1 and (GetString(SI_FURYSARMORY_VARIATION)) or (zo_strformat(GetString(SI_FURYSARMORY_VARIATIONS_4), tostring(#kids))), table.concat(kids, ", ")) end
+    if #kids > 0 then
+        text = text
+            .. zo_strformat(GetString(SI_FURYSARMORY_ITS_STAY_AS_THEY_ARE), #kids == 1 and (GetString(SI_FURYSARMORY_VARIATION))
+                or (zo_strformat(GetString(SI_FURYSARMORY_VARIATIONS_4), tostring(#kids))), table.concat(kids, ", "))
+    end
     T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_UPDATE_3), tostring(var.name)), text, GetString(SI_FURYSARMORY_UPDATE_2), function()
         local snap = A.Capture()
         if A.LookOn() then snap.look = A.LookCapture() else snap.look = var.snap.look end
@@ -217,7 +217,9 @@ function A.SharedDelete(id, done)
     if not var then return end
     local kids = Kids(id)
     local text = zo_strformat(GetString(SI_FURYSARMORY_DELETE_FOR_ALL_YOUR_CHARACTERS_THIS_CANT), tostring(var.name))
-    if #kids > 0 then text = zo_strformat(GetString(SI_FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A), tostring(text), table.concat(kids, ", ")) end
+    if #kids > 0 then
+        text = zo_strformat(GetString(SI_FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP_A), tostring(text), table.concat(kids, ", "))
+    end
     T().Confirm(GetString(SI_LIBFURY_W_DELETE), text, GetString(SI_LIBFURY_W_DELETE), function()
         local n = tonumber(id:sub(2))
         for _, other in pairs(A.Shared().vars) do
@@ -231,9 +233,6 @@ function A.SharedDelete(id, done)
 end
 
 -- SB5: before a shared build made on another class loads, what will and won't come along.
--- 2026.12.16.08: a build (shared or from ESO-Hub) with more lines of other classes than the game
--- allows opens the pick class lines pop-up instead (Lines.lua); the summary counts the lines that
--- really load (A.LineWant), and lines you can switch to count as usable (AH8).
 function A.SharedCheck(id, go)
     local var = A.Var(id)
     if not var then return end
@@ -245,21 +244,18 @@ function A.SharedCheck(id, go)
     if not s.anyBase or A.VarClass(var) == GetUnitClassId("player") then go() return end
     local lines = A.LineReport(s, A.LineWant(s))
     lines[#lines + 1] = ""
-    lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH), tostring(var.name), tostring(A.ClassName(GetUnitClassId("player"))), tostring(var.name))
+    lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS_WITH), tostring(var.name),
+        tostring(A.ClassName(GetUnitClassId("player"))), tostring(var.name))
     T().Confirm(zo_strformat(GetString(SI_FURYSARMORY_LOAD_4), tostring(var.name)),
-        zo_strformat(GetString(SI_FURYSARMORY_WAS_SAVED_ON_A_ON_THIS), var.name, A.ClassName(A.VarClass(var)), A.ClassName(GetUnitClassId("player"))) .. table.concat(lines, "\n"),
+        zo_strformat(GetString(SI_FURYSARMORY_WAS_SAVED_ON_A_ON_THIS), var.name, A.ClassName(A.VarClass(var)),
+                A.ClassName(GetUnitClassId("player")))
+            .. table.concat(lines, "\n"),
         GetString(SI_FURYSARMORY_LOAD), go)
 end
 
-------------------------------------------------------------------------------
--- 2026.12.17.22 (Albert: handle Account Sync's character builds "the same way we are doing QoL"):
--- the first time Fury's Armory Toolset is on with Account Sync's saved builds found, each one is brought
--- over as a shared build, once. Account Sync's copy is only read. Its builds section steps aside
--- while Fury's Armory Toolset is on. Account Sync kept only the bars, the champion bar, the quickslots and
--- the gear, so the imported builds are partial (like a build made from an armory slot: loading one
--- buys and slots the bar skills and leaves your other skills alone), go on any base, and keep the
--- attributes you have (snap.noAttr).
-------------------------------------------------------------------------------
+-- The first time Fury's Armory Toolset is on with Account Sync's saved builds found, each one is
+-- brought over as a shared build, once. Account Sync's copy is only read. Its builds section steps
+-- aside while Fury's Armory Toolset is on.
 local AS_TAG = GetString(SI_FURYSARMORY_ACCOUNT_SYNC)
 
 -- Account Sync's saved builds: { [name] = build }, or nil when it isn't on at this login or has none.
@@ -315,7 +311,9 @@ function A.SnapFromAs(b)
         snap.cp[#snap.cp + 1] = { s = slot, id = (b.cp and b.cp[slot]) or 0 }
     end
     for equipSlot, link in pairs(b.gear or {}) do
-        if type(link) == "string" and link ~= "" then snap.gear[#snap.gear + 1] = { e = equipSlot, u = "0", link = link } end
+        if type(link) == "string" and link ~= "" then
+            snap.gear[#snap.gear + 1] = { e = equipSlot, u = "0", link = link }
+        end
     end
     if b.quick and next(b.quick) then
         snap.quick = {}
@@ -368,7 +366,9 @@ end
 
 local function AsImported(count)
     T().Confirm(GetString(SI_FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC),
-        ((count == 1) and GetString(SI_FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW) or zo_strformat(GetString(SI_FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED), (zo_strformat(GetString(SI_FURYSARMORY_BUILDS_2), tostring(count))))),
+        ((count == 1) and GetString(SI_FURYSARMORY_1_BUILD_FROM_ACCOUNT_SYNC_IS_NOW)
+            or zo_strformat(GetString(SI_FURYSARMORY_FROM_ACCOUNT_SYNC_ARE_NOW_IN_SHARED),
+                (zo_strformat(GetString(SI_FURYSARMORY_BUILDS_2), tostring(count))))),
         GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
 end
 
@@ -384,10 +384,12 @@ end
 -- The settings button: asks first, since it replaces the builds brought over before.
 function A.ImportAs()
     if not AsBuilds() then
-        T().Confirm(GetString(SI_FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
+        T().Confirm(GetString(SI_FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC),
+            GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
         return
     end
-    T().Confirm(GetString(SI_FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER), GetString(SI_FURYSARMORY_IMPORT), function()
+    T().Confirm(GetString(SI_FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(SI_FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER),
+        GetString(SI_FURYSARMORY_IMPORT), function()
         local count = CopyAs()
         if count > 0 then AsImported(count) end
     end)

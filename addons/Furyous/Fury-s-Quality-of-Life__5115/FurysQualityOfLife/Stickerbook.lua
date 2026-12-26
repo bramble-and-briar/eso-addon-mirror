@@ -1,15 +1,6 @@
--- Fury's Quality of Life - Stickerbook queue (2026.12.08.18)
--- Idea from Dungeon Queue 4 Stickerbook by tim99, votan and Antisenil (credited in the
--- README and ESOUI page). Our own code.
---
--- A drop-down next to the filter of the Dungeon Finder's dungeon list. Tick one or more lists
--- (the game's own multi-pick drop-down) and the dungeons they cover get ticked; you press Join
--- yourself (Albert: "make the user press join").
--- Everything comes from the game itself, so new dungeons need no update:
---   sets      the Set Collection: each dungeon has its own category, named like the dungeon
---   quests    completed quests of the dungeon type, by the zone they were done in
---   pledges   today's Undaunted pledges, from the pledge calendar in Pledges.lua
--- Off means off: nothing is made or hooked until the switch is first turned on.
+-- Fury's Quality of Life - Stickerbook queue. Idea from Dungeon Queue 4 Stickerbook by tim99, votan
+-- and Antisenil (credited in the README and ESOUI page). Our own code. A drop-down next to the filter
+-- of the Dungeon Finder's dungeon list.
 
 local QOL = FurysQualityOfLife
 
@@ -20,9 +11,9 @@ local LABEL = GetString(SI_FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE)
 local box             -- the drop-down control, made the first time it is needed
 local hooked = false  -- the Dungeon Finder's filter hook is in place
 
--- Names to compare: lower case, without a "Dungeon: " style label (finished quests name their
--- place "Dungeon: Fungal Grotto I") and without a leading "the" ("The Banished Cells I" and
--- "Banished Cells I" are the same dungeon). 2026.12.08.16, from Albert's stickerdebug output.
+-- Names to compare: lower case, without a "Dungeon: " style label (finished quests name their place
+-- "Dungeon: Fungal Grotto I") and without a leading "the" ("The Banished Cells I" and "Banished Cells
+-- I" are the same dungeon). Seen in stickerdebug output.
 local function Key(text)
     local key = zo_strlower(zo_strformat("<<1>>", text or ""))
     key = string.gsub(key, "^[^:]+: ", "")
@@ -41,9 +32,19 @@ local function SetsFor(location, data)
     return data.sets[name] or data.sets[(string.gsub(name, " i+$", ""))]
 end
 
-------------------------------------------------------------------------------
 -- What each dungeon still has to give
-------------------------------------------------------------------------------
+
+-- One set's pieces you have not collected yet: monster helms and all other pieces, counted apart.
+local function CountMissing(entry, setId)
+    local monster = GetItemSetType(setId) == ITEM_SET_TYPE_MONSTER
+    for index = 1, GetNumItemSetCollectionPieces(setId) do
+        local pieceId = GetItemSetCollectionPieceInfo(setId, index)
+        local missing = not IsItemSetCollectionPieceUnlocked(pieceId)
+        local link = missing and monster and GetItemSetCollectionPieceItemLink(pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
+        if link and GetItemLinkEquipType(link) == EQUIP_TYPE_HEAD then entry.helms = entry.helms + 1 end
+        if missing and not monster then entry.normal = entry.normal + 1 end
+    end
+end
 
 -- Set Collection category name -> { normal = missing pieces of the dungeon's sets,
 -- helms = missing monster helms }. Read fresh each time a list is picked, so newly
@@ -61,44 +62,37 @@ local function SetsByCategory()
                 byName[name] = entry
             end
             entry.sets = entry.sets + 1
-            local monster = GetItemSetType(setId) == ITEM_SET_TYPE_MONSTER
-            for index = 1, GetNumItemSetCollectionPieces(setId) do
-                local pieceId = GetItemSetCollectionPieceInfo(setId, index)
-                if not IsItemSetCollectionPieceUnlocked(pieceId) then
-                    if monster then
-                        local link = GetItemSetCollectionPieceItemLink(pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
-                        if GetItemLinkEquipType(link) == EQUIP_TYPE_HEAD then
-                            entry.helms = entry.helms + 1
-                        end
-                    else
-                        entry.normal = entry.normal + 1
-                    end
-                end
-            end
+            CountMissing(entry, setId)
         end
         setId = GetNextItemSetCollectionId(setId)
     end
     return byName
 end
 
--- Dungeons with a completed dungeon quest (the quest that gives the skill point). A finished
--- quest reports the zone it was given in, which for most dungeons is the outside zone, plus a
--- point of interest: the dungeon itself. So a dungeon counts as done when its own zone id, or
--- its name, matches either one. 2026.12.08.13: 2026.12.08.11 matched by zone only, and that
--- ticked every dungeon (Albert's screenshot).
--- Dungeon quests the game files with no place, or under the wrong dungeon (English quest name
--- -> dungeon). Found from Albert's /qol stickerdebug output and the zones in his skill point
--- list. The two Solstice quests are matched by name only (foundry -> Black Gem Foundry).
--- A new dungeon whose quest shows "(Zone /)" in /qol stickerdebug goes here.
-local QUEST_PLACE = {
-    ["what was lost"] = "darkshade caverns ii",            -- filed under Darkshade Caverns I
-    ["victory through strife"] = "oathsworn pit",          -- The Reach
-    ["the forgotten vault"] = "bedlam veil",               -- Wrothgar
-    ["undying requiem"] = "exiled redoubt",                -- West Weald
-    ["upstart emperor"] = "lep seclusa",                   -- Hew's Bane
-    ["deadly armaments"] = "black gem foundry",            -- Solstice
-    ["unearthed and unexplored"] = "naj-caldeesh",         -- Solstice
+-- Dungeons with a completed dungeon quest (the quest that gives the skill point). A finished quest
+-- reports the zone it was given in, which for most dungeons is the outside zone, plus a point of
+-- interest: the dungeon itself. These report no dungeon or the wrong one: quest id = dungeon's zone id.
+local QUEST_ZONE = {
+    [4641] = 930,   -- What Was Lost: Darkshade Caverns II, filed under I
+    [7105] = 1470,  -- Victory Through Strife: Oathsworn Pit
+    [7155] = 1471,  -- The Forgotten Vault: Bedlam Veil
+    [7235] = 1496,  -- Undying Requiem: Exiled Redoubt
+    [7237] = 1497,  -- Upstart Emperor: Lep Seclusa
+    [7320] = 1551,  -- Unearthed and Unexplored: Naj-Caldeesh
+    [7323] = 1552,  -- Deadly Armaments: Black Gem Foundry
 }
+
+-- Marks the dungeon a finished quest belongs to, by its zone and by the names of its place.
+local function MarkQuest(done, questId, zoneIndex, objectiveName, poiName)
+    local dungeonZone = QUEST_ZONE[questId]
+    if dungeonZone then
+        done.zones[dungeonZone] = true
+        return
+    end
+    if zoneIndex then done.zones[GetZoneId(zoneIndex)] = true end
+    if objectiveName and objectiveName ~= "" then done.names[Key(objectiveName)] = true end
+    if poiName ~= "" then done.names[Key(poiName)] = true end
+end
 
 local function QuestsDone()
     local done = { zones = {}, names = {}, list = {} }
@@ -108,15 +102,10 @@ local function QuestsDone()
         if questType == QUEST_TYPE_DUNGEON then
             local zoneName, objectiveName, zoneIndex, poiIndex = GetCompletedQuestLocationInfo(questId)
             local poiName = ""
-            if zoneIndex then
-                done.zones[GetZoneId(zoneIndex)] = true
-                if poiIndex then poiName = GetPOIInfo(zoneIndex, poiIndex) end
-            end
-            if objectiveName and objectiveName ~= "" then done.names[Key(objectiveName)] = true end
-            if poiName ~= "" then done.names[Key(poiName)] = true end
-            local fixed = QUEST_PLACE[zo_strlower(zo_strformat("<<1>>", questName or ""))]
-            if fixed then done.names[fixed] = true end
-            done.list[#done.list + 1] = zo_strformat("<<1>> (<<2>> / <<3>>)", questName, zoneName or "", objectiveName ~= "" and objectiveName or poiName)
+            if zoneIndex and poiIndex then poiName = GetPOIInfo(zoneIndex, poiIndex) end
+            MarkQuest(done, questId, zoneIndex, objectiveName, poiName)
+            done.list[#done.list + 1] = questId .. " " .. zo_strformat("<<1>> (<<2>> / <<3>>)", questName, zoneName or "",
+                objectiveName ~= "" and objectiveName or poiName)
         end
         questId = GetNextCompletedQuestId(questId)
     end
@@ -126,9 +115,9 @@ local function QuestsDone()
     return done
 end
 
--- 2026.12.20.01: for the Group finder window's Stickerbook mark. Sets(): every Set Collection
--- category by name with its missing pieces; Missing(place, sets): the entry for a dungeon by its
--- name as the group finder shows it ("Fungal Grotto II" files under "Fungal Grotto").
+-- For the Group finder window's Stickerbook mark. Sets(): every Set Collection category by name with
+-- its missing pieces; Missing(place, sets): the entry for a dungeon by its name as the group finder
+-- shows it ("Fungal Grotto II" files under "Fungal Grotto").
 function QOL.StickerbookSets()
     return SetsByCategory()
 end
@@ -138,9 +127,7 @@ function QOL.StickerbookMissing(place, sets)
     return sets[name] or sets[(string.gsub(name, " i+$", ""))]
 end
 
-------------------------------------------------------------------------------
 -- The lists in the drop-down
-------------------------------------------------------------------------------
 local LISTS = {
     { name = GetString(SI_FURYSQUALITYOFLIFE_MISSING_SET_PIECES_NORMAL), activity = NORMAL,
       wants = function(location, data)
@@ -154,8 +141,8 @@ local LISTS = {
       end },
     { name = GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_NORMAL), activity = NORMAL,
       wants = function(location, data) return not data.quests.Has(location) end },
-    -- 2026.12.08.18: per character, like the normal list. Veteran "Conqueror" achievements were
-    -- tried in .14-.17, but achievements are shared by the whole account (Albert's pick).
+    -- Per character, like the normal list. Veteran "Conqueror" achievements were tried in .14-.17, but
+    -- achievements are shared by the whole account.
     { name = GetString(SI_FURYSQUALITYOFLIFE_DUNGEON_QUESTS_NOT_DONE_VETERAN), activity = VETERAN,
       wants = function(location, data) return not data.quests.Has(location) end },
     { name = GetString(SI_FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_NORMAL), activity = NORMAL,
@@ -166,8 +153,8 @@ local LISTS = {
 
 local function GatherData()
     local data = { sets = SetsByCategory(), quests = QuestsDone() }
-    -- Today's pledges come from the pledge calendar (Pledges.lua), not your quest journal,
-    -- so they show before you pick them up (2026.12.08.15).
+    -- Today's pledges come from the pledge calendar (Pledges.lua), not your quest journal, so they
+    -- show before you pick them up.
     data.HasPledge = QOL.IsTodaysPledge
     return data
 end
@@ -185,6 +172,14 @@ end
 
 -- Ticks every dungeon that any of the picked lists covers (normal and veteran lists can be
 -- mixed). No list picked = nothing ticked.
+-- True when one of the lists for this activity wants the dungeon.
+local function Wanted(lists, activity, location, data)
+    for _, list in ipairs(lists) do
+        if list.activity == activity and list.wants(location, data) then return true end
+    end
+    return false
+end
+
 local function Tick(lists)
     local manager = ZO_ACTIVITY_FINDER_ROOT_MANAGER
     if IsCurrentlySearchingForGroup() then
@@ -197,17 +192,12 @@ local function Tick(lists)
     end
     manager:ClearSelections()
     local count = 0
-    if #lists > 0 then
-        local data = GatherData()
-        for _, activity in ipairs({ NORMAL, VETERAN }) do
-            for _, location in ipairs(Dungeons(activity)) do
-                for _, list in ipairs(lists) do
-                    if list.activity == activity and list.wants(location, data) then
-                        manager:SetLocationSelected(location, true)
-                        count = count + 1
-                        break
-                    end
-                end
+    local data = #lists > 0 and GatherData()
+    for _, activity in ipairs(#lists > 0 and { NORMAL, VETERAN } or {}) do
+        for _, location in ipairs(Dungeons(activity)) do
+            if Wanted(lists, activity, location, data) then
+                manager:SetLocationSelected(location, true)
+                count = count + 1
             end
         end
     end
@@ -221,9 +211,7 @@ local function Tick(lists)
     end
 end
 
-------------------------------------------------------------------------------
 -- The drop-down in the Dungeon Finder
-------------------------------------------------------------------------------
 
 -- Only beside the list of dungeons ("Specific Dungeon"), not beside a single dungeon or a random.
 local function ShowsList()
@@ -295,6 +283,7 @@ function QOL.StickerbookDebug()
         QOL.Msg(zo_strformat("<<1>>: <<2>>, quest <<3>>, pledge <<4>>", location:GetRawName(), sets,
             data.quests.Has(location) and "done" or "not done", data.HasPledge(location) and "yes" or "no"))
     end
-    QOL.Msg(zo_strformat("Stickerbook queue: <<1>> finished dungeon <<1[quest/quests]>> (quest (zone / place)):", #data.quests.list))
+    QOL.Msg(zo_strformat("Stickerbook queue: <<1>> finished dungeon <<1[quest/quests]>> (id, quest (zone / place)):",
+        #data.quests.list))
     for _, line in ipairs(data.quests.list) do QOL.Msg(line) end
 end

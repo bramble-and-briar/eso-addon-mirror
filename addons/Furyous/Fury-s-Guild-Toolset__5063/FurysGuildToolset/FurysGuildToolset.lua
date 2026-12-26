@@ -6,21 +6,15 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.23.09"
+GT.version = "2026.12.25.04"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
 GT.modules = {}
 GT.moduleOrder = {}
 
--- A module is a table that may implement any of:
---   module.defaults                 table merged into saved variables under sv.modules[id]
---   module:Initialize(sv)           called on EVENT_ADD_ON_LOADED with the module's own saved table
---   module:OnPlayerActivated()      called once, the first time the player enters the world
---   module:GetHistoryCategories()   list of GUILD_HISTORY_EVENT_CATEGORY_* this module wants streamed
---   module:OnHistoryEvent(guildId, category, info, isLive)
---   module:OnHistoryCaughtUp(category)   every guild has delivered its backlog for this category
---   module:BuildSettings(options)   append LibAddonMenu controls to the options table
+-- A module is a table with optional hooks (defaults, Initialize, OnPlayerActivated, history and
+-- settings hooks). The full list is in docs/CODE-NOTES.md.
 function GT:RegisterModule(id, module)
     assert(not self.modules[id], "FurysGuildToolset module registered twice: " .. tostring(id))
     module.id = id
@@ -41,10 +35,8 @@ function GT:ForEachModule(methodName, ...)
     end
 end
 
--- The "Guilds to get alerts from" setting. 1.34.47: history is read and logged only for the
--- ticked guilds (Core/History.lua WantsGuild).
--- Installs from 1.3.0 on start with no guild ticked (alertGuildsOptIn); older installs keep
--- every guild ticked unless they unticked it (alertsDisabledGuilds).
+-- The "Guilds to get alerts from" setting. History is read and logged only for the ticked guilds
+-- (Core/History.lua WantsGuild).
 function GT:IsAlertGuild(guildId)
     if not self.sv then return true end
     if self.sv.alertGuildsOptIn then return self.sv.alertGuilds[guildId] == true end
@@ -64,7 +56,9 @@ function GT:FeatureOffText(on, what, perGuild)
     if perGuild and not self:AnyAlertGuild() then
         return GetString(SI_FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET)
     end
-    if not on then return string.format(GetString(SI_FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what) end
+    if not on then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what)
+    end
     return nil
 end
 
@@ -74,14 +68,15 @@ function GT:SetAlertGuild(guildId, on)
     else
         self.sv.alertsDisabledGuilds[guildId] = (not on) or nil
     end
-    if on then self.History:CheckGuilds() end   -- 1.34.47: a guild just ticked gets its history readers right away
+    if on then self.History:CheckGuilds() end   -- a guild just ticked gets its history readers right away
 end
 
--- 1.3.0: everything that can be turned off starts turned off on a new install (Albert). These
--- settings used to start on. An install from before 1.3.0 that never saved one of them gets
--- the old value (on) written in once, so nothing changes for people who already use the addon.
+-- Everything that can be turned off starts turned off on a new install. These settings used to start
+-- on. An install from before 1.3.0 that never saved one of them gets the old value (on) written in
+-- once, so nothing changes for people who already use the addon.
 local OLD_ON_DEFAULTS = {
-    bank = { "enabled", "goldEnabled", "openWindowOnLogin", "autoDemoteNote", "blacklistOnKick" },   -- goldEnabled: read once by BankWatch 1.32.3
+    bank = { "enabled", "goldEnabled", "openWindowOnLogin", "autoDemoteNote",
+        "blacklistOnKick" },   -- goldEnabled: read once by BankWatch 1.32.3
     auto = { "bigNotice", "alertWindow" },
     capacity = { "enabled" },
     log = { "enabled" },
@@ -112,19 +107,17 @@ local function SetUpDefaults(oldMissing)
     local sv = GT.sv
     if sv.defaultsOff ~= nil then return end
     if oldMissing then
-        sv.defaultsOff = false   -- installed before 1.3.0: keep what they had
+        sv.defaultsOff = false   -- installed before keep what they had
         for _, entry in ipairs(oldMissing) do sv.modules[entry[1]][entry[2]] = true end
     else
         sv.defaultsOff = true    -- new install: every feature starts turned off
         sv.alertGuildsOptIn = true
-        sv.walkthroughPending = true   -- 1.34.82: the Start here walkthrough opens with the window, once
+        sv.walkthroughPending = true   -- the Start here walkthrough opens with the window, once
     end
 end
 
--- Per-guild settings. A module lists the settings that can differ between guilds in
--- module.guildKeys; each guild keeps its own copy in module.sv.guilds[guildId]. A guild
--- starts from the module's own values (the settings everyone had before 0.4.25), and a
--- setting added in a later version is filled in the same way.
+-- Per-guild settings. A module lists the settings that can differ between guilds in module.guildKeys;
+-- each guild keeps its own copy in module.sv.guilds[guildId].
 function GT:GuildSettings(module, guildId)
     local sv = module.sv
     local g = sv.guilds[guildId]
@@ -181,7 +174,7 @@ local function BuildDefaults()
     return defaults
 end
 
--- 2026.12.13.13 (ESOUI review): EVENT_PLAYER_ACTIVATED is registered once this addon has loaded.
+-- EVENT_PLAYER_ACTIVATED is registered once this addon has loaded.
 local OnPlayerActivated
 
 local function OnAddOnLoaded(_, addonName)
@@ -199,8 +192,8 @@ local function OnAddOnLoaded(_, addonName)
         if module.Initialize then module:Initialize(GT.sv.modules[id]) end
     end
 
-    -- 1.34.47: the hole filler (1.34.7) is gone; guild history comes from LibHistoire only.
-    -- Drop its setting, its numbers and its log from the saved file.
+    -- The hole filler is gone; guild history comes from LibHistoire only. Drop its setting, its
+    -- numbers and its log from the saved file.
     for _, key in ipairs({ "holeFill", "holeLog", "holeFillStartMinutes", "holeFillMinGapHours", "holeFillLookBackDays",
         "holeFillPauseMinutes", "holeFillMaxPerSession", "holeFillStuckMinutes" }) do
         GT.sv[key] = nil
@@ -219,7 +212,7 @@ function OnPlayerActivated()
         GT.Theme.Welcome(GT.sv, "welcomeShown", GetString(SI_FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT))
     end
     GT:ForEachModule("OnPlayerActivated")
-    -- 2026.12.22.13: guild history is read once the History log is, so nothing is counted twice.
+    -- Guild history is read once the History log is, so nothing is counted twice.
     GT.EventLog:WhenReady(function() GT.History:Start() end)
 end
 
@@ -228,13 +221,13 @@ end
 -- the current settings flag.
 function GT:Rescan()
     local log = self:GetModule("log")
-    -- 2026.12.23.04 (full review A4): a rescan rebuilds from the History log. With the log
-    -- turned off it rebuilt from nothing (or from an old log) and wiped every bank alert.
+    -- A rescan rebuilds from the History log. With the log turned off it rebuilt from nothing (or from
+    -- an old log) and wiped every bank alert.
     if not (log and log.sv and log.sv.enabled) then
         GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_RESCAN_NEEDS_THE_HISTORY_LOG))
         return
     end
-    -- 2026.12.22.13: right after a login the History log may still be being read
+    -- Right after a login the History log may still be being read
     if log and not log.ready then
         log:WhenReady(function() GT:Rescan() end)
         return
@@ -243,15 +236,22 @@ function GT:Rescan()
     local bank, hoppers = self:GetModule("bank"), self:GetModule("hoppers")
     local bankCount = bank and bank.sv and bank:RebuildFromLog(entries) or 0
     local hopperCount = hoppers and hoppers.sv and hoppers:RebuildFromLog(entries) or 0
-    local rescanned = bankCount == 1 and (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
-        or (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
+    local rescanned = bankCount == 1
+        and (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER
+            or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
+        or (hopperCount == 1 and SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER
+            or SI_FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
     GT.Util.Print(GetString(rescanned), #entries, bankCount, hopperCount)
-    if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("watchlist") end
+    if bankCount > 0 then
+        GT.Report:Show("bank")
+    elseif hopperCount > 0 then
+        GT.Report:Show("watchlist")
+    end
     GT.Report:RefreshIfShown()
 end
 
--- Full reset: forgets the History log too and downloads/replays the look-back period.
--- Asks with a Confirm / Cancel pop-up first (1.31.0, Albert: nothing reloads without asking).
+-- Full reset: forgets the History log too and downloads/replays the look-back period. Asks with a
+-- Confirm / Cancel pop-up first.
 function GT:FullReset()
     GT.Actions.Confirm(GetString(SI_FURYSGUILDTOOLSET_FULL_RESET),
         GetString(SI_FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS),
@@ -266,9 +266,9 @@ function GT:DoFullReset()
     if modules.bank then modules.bank.cases = {}; modules.bank.ledger = {} end
     if modules.hoppers then modules.hoppers.records = {}; modules.hoppers.joins = {} end
     if modules.log then modules.log.packed = {}; modules.log.entries = nil; modules.log.oldLogSince = nil end
-    -- 1.34.47: the per-day numbers too, or the sales read again were counted twice.
-    -- 2026.12.13.10: the trader weeks and their reading places are kept once for all accounts.
-    -- Their places are read again from the look-back period; "details read" stays, as before.
+    -- The per-day numbers too, or the sales read again were counted twice. The trader weeks and their
+    -- reading places are kept once for all accounts. Their places are read again from the look-back
+    -- period; "details read" stays, as before.
     local shared = FuryGMT_SV[GetWorldName()]["$Shared"]
     if shared and shared.trader then
         shared.trader.weeks, shared.trader.days, shared.trader.cursors = {}, {}, {}
@@ -284,7 +284,7 @@ function GT.RegisterSlashCommands()
             GT.Raffle:Slash(raffleArgs)
             return
         end
-        -- 2026.12.07.01: /gt report @Name opens the Bank report (names keep their capitals).
+        -- /gt report @Name opens the Bank report (names keep their capitals).
         local reportArgs = zo_strtrim(arg or ""):match("^[Rr][Ee][Pp][Oo][Rr][Tt]%s*(.*)$")
         if reportArgs then
             GT.BankReport:Open(reportArgs)
@@ -296,11 +296,15 @@ function GT.RegisterSlashCommands()
         elseif arg == "start" or arg == "setup" then
             GT:GetModule("setup"):ShowWalkthrough()
         elseif arg == "crier" then
-            if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE)) end
+            if GT.Crier and GT.Crier.active then
+                GT.Crier.ToggleMenu()
+            else
+                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE))
+            end
         elseif arg == "blacklist" or arg == "hoppers" or arg == "badguys" or arg == "bad" then
-            GT.Report:Show("watchlist")   -- 2026.12.11.04: hoppers, watchlist and blacklists are the Bad Guys tab
+            GT.Report:Show("watchlist")   -- hoppers, watchlist and blacklists are the Bad Guys tab
         elseif arg == "space" then
-            GT.Report:Show("bank")   -- 2026.12.11.03: bank space is on the Bank tab now
+            GT.Report:Show("bank")   -- bank space is on the Bank tab now
         elseif arg == "bank" or arg == "watchlist" or arg == "members" or arg == "inactive" then
             GT.Report:Show(arg)
         elseif arg == "trader" or arg == "week" or arg == "weekly" then
@@ -308,7 +312,7 @@ function GT.RegisterSlashCommands()
         elseif arg == "recruit" then
             GT.Report:Show("recruit")
         elseif arg == "guild" or arg == "motd" or arg == "ranks" then
-            GT.Report:Show("guild")   -- 2026.12.17.05: the Guild tab
+            GT.Report:Show("guild")   -- the Guild tab
         elseif arg == "events" or arg == "event" then
             GT.Report:Show("events")
         elseif arg == "tour" then
@@ -333,13 +337,14 @@ function GT.RegisterSlashCommands()
             GT:FullReset()
         elseif arg == "guilds" then
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
-                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and (GetString(SI_FURYSGUILDTOOLSET_ON)) or GetString(SI_FURYSGUILDTOOLSET_OFF))
+                GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId)
+                    and (GetString(SI_FURYSGUILDTOOLSET_ON)) or GetString(SI_FURYSGUILDTOOLSET_OFF))
             end
             GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS))
         elseif arg == "settings" then
             GT.Settings:Open()
         elseif GT.Theme.SlashWord(arg) then
-            -- 2026.12.21.10 (one-product review, B2): the same words after every Fury command (LibFury): move, options
+            -- The same words after every Fury command (LibFury): move, options
         else
             GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
             GT.Util.Print(GetString(SI_FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
@@ -359,8 +364,8 @@ function GT.RegisterSlashCommands()
             GT.Theme.SlashHelp("/fgt", "move", "help")
         end
     end
-    -- 2026.12.08.01: /furygt is the addon's own command; /gt is only taken when it is free.
-    -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
+    -- /furygt is the addon's own command; /gt is only taken when it is free. F names for every slash
+    -- command. The f name is only set when no other addon has it; the old name keeps working.
     GT.Theme.Slash(Slash, "/furygt", "/fgt", "/gt")
 end
 

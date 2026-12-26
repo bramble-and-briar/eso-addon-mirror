@@ -10,7 +10,7 @@ local ADDON = TT.Theme.MENU_NAME
 
 local function Over()
     local list = {}
-    local physical, spell, margin = TT.ResistWaste()
+    local physical, spell, margin = LibFury.Roles.Defense.ResistWaste()
     if physical > margin then
         list[#list + 1] = string.format(GetString(SI_FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP), LibFury.Num(physical))
     end
@@ -46,24 +46,22 @@ LibFury.Ready:Tile(CC, ADDON)
 -- Two tank lines on the same tile, only while your group role is Tank. "No taunt": none of the taunt
 -- skills you used before is on your bars (says nothing until the taunt list has seen a taunt skill of
 -- yours land twice).
-local WEAPONS = { EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
-
 local function Tanking()
     return GetSelectedLFGRole() == LFG_ROLE_TANK
 end
 
 local function HasCrusher()
-    for _, slot in ipairs(WEAPONS) do
-        local link = GetItemLink(BAG_WORN, slot)
-        if link ~= "" and GetEnchantSearchCategoryType(GetItemLinkFinalEnchantId(link)) == ENCHANTMENT_SEARCH_CATEGORY_REDUCE_ARMOR then
-            return true
-        end
+    for _, weapon in ipairs(LibFury.Loadout.Weapons()) do
+        local kind = GetEnchantSearchCategoryType(GetItemLinkFinalEnchantId(weapon.link))
+        if kind == ENCHANTMENT_SEARCH_CATEGORY_REDUCE_ARMOR then return true end
     end
     return false
 end
 
 LibFury.Ready:Add("FurysTankTools.taunt", function()
-    if Tanking() and TT.TauntSlotted() == false then return GetString(SI_FURYSTANKTOOLS_READY_NO_TAUNT) end
+    if Tanking() and LibFury.Roles.Taunts.Slotted() == false then
+        return GetString(SI_FURYSTANKTOOLS_READY_NO_TAUNT)
+    end
 end)
 LibFury.Ready:Add("FurysTankTools.weapon", function()
     if Tanking() and not HasCrusher() then return GetString(SI_FURYSTANKTOOLS_READY_NO_CRUSHER) end

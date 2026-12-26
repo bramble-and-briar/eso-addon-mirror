@@ -1,5 +1,80 @@
 # Fury's DPS Toolset changelog
 
+## 2026.12.25.03
+- The title bar, new test cards and saved fights show the right version again. They said 2026.12.24.05.
+
+## 2026.12.25.02
+- **New Start here guide.** Seven short steps in plain words, about 2 minutes: where you play, the boxes that tell you when to act, the boxes for a quick look, your fights, the test, and a list of what you turned on. It was 14 steps long.
+- Every switch and button has a small line under it that says what it does. **See them and place them** shows your boxes right from the step where you turned them on, and brings you back to that step. So does the Fights tab, the test and My cards.
+- Tank, Healer and DPS Toolset now have the same seven steps.
+- **Heavy attack build** is on the second step.
+
+## 2026.12.25.01
+- **Fired by themselves** (Sheet 2 and Copy as text) now lists your sets and status effects too, not only weapon enchants. A set with a cooldown in its text also shows how often it could have fired.
+- The Poisoned status effect is no longer counted or marked as a weapon enchant.
+- **Finisher**: found in every game language, and a heal or shield for someone under half health is no longer taken for one. That line, the alert and the test go by the right skill now.
+- **Compare gear**: penetration past the enemy's armor no longer turns green.
+- Sheet 2 grows when its lists are long, so the last rows no longer slide under the buttons.
+- Size: the set and status effect counts are new.
+
+## 2026.12.24.05
+- Tidier code, nothing you see changes: long lines are wrapped.
+
+## 2026.12.24.04
+- **Every box works in every role.** DPS Toolset now has all 13 boxes of the role toolsets: the ones you know, plus Group buffs, Resources and horn, Meter, Taunt list, Target warning and Combat warning. Each box has its own list of lines (**Lines for Damage**), and it can show lines of the other roles, such as your healing or your block. New boxes are off until you turn them on. The boxes you use stay on with the lines you had, in the same place and size.
+- The bars in What you keep up and Rhythm are gone: the number itself is green at its aim and orange under it, as in the other roles.
+- **Fights tab**: turn parts of the report off, or add the parts of the other roles. Up to 50 fights stay for good with **Keep** (was 20). The last fight shows even when your settings don't keep it.
+- Running dry looks only at the bigger of your two pools.
+- The list of your cards works as in the other roles (`/fdps cards`).
+- An outline in your role's color around the boxes (All role toolsets or Places in the settings). Off until you turn it on.
+- Keys for the guide and for putting boxes away, as in Tank Toolset.
+- Needs one full game restart.
+
+## 2026.12.24.03
+- **Battle Box**, as in Tank and Healer Toolset: the fight you are in, with fight time, DPS and boss DPS. Each line has its own switch, as a column or a strip. Off until you turn it on.
+- **Your trackers**, as in Healer Toolset: pick effects from your last fight on the new **Trackers** tab (on you, on the group, on the enemy), and each gets a row in its own box with the seconds left. Up to 12. Their uptime shows on the Fights tab. Off until you turn it on.
+- **Same words in every role.** The box, tab, settings and test names now match Tank and Healer Toolset: Fights, Places, Set timers, Uptime, Where are you as a DPS? Nothing you set is lost.
+- **All role toolsets**: with two or more role toolsets installed, a first settings box sets things for all of them at once. Shared boxes have a list with Tank, Healer and DPS to tick.
+- **Same places in these roles**: the boxes that every role has can share their place and size.
+- **Reset places** now puts the boxes in the spot the same boxes have in Tank and Healer Toolset. Boxes you placed stay where they are.
+- With Tank or Healer Toolset installed too, the boxes now show only while you play damage, unless you turn off **Follow my group role**. If you turned that off yourself, it stays off.
+- `/fdps` a second time closes the window. `/fdps overview`, `setup`, `trackers` and `learn` open that tab. `/frole` opens the toolset of the role you have selected.
+- Size: the Battle Box and Your trackers are two new boxes, the trackers with their own tab.
+
+## 2026.12.24.02
+- The Qualification test and its cards now run on the code Tank, Healer and DPS Toolset share in LibFury. Your cards and codes stay valid. The buttons under a card are in the same order in all three.
+- A new enchant on a weapon is noticed right away. The finisher alert goes away when you no longer aim at an enemy.
+- **After a fight** is now a choice in every box that shows only in combat: hide right away, stay up 1 to 10 minutes, or stay until you close it. A box that stays up has a small X above it; `/fdps close` works too. A box with "Stay up after a fight" on is set to "Until I close it", so nothing changes until you change it.
+- The window, Start here and the settings page now run on the frame Tank, Healer and DPS Toolset share in LibFury. `/fdps guide` a second time closes the page again.
+- Every repeating check of the addon now runs on one game timer that Tank, Healer and DPS Toolset share, spread over frames, so several boxes no longer update in the same frame.
+
+## 2026.12.24.01
+- The test card and explain windows can be made taller and the copy text window resized by dragging an edge; the size is remembered.
+
+## 2026.12.23.12
+- Settings: Reset places now also sits next to Move my boxes at the top of the page.
+
+## 2026.12.23.11
+- Reset places now also sits next to Move my boxes (Overview tab), and asks before it puts the boxes back.
+
+## 2026.12.23.10
+- README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.09
+- Code tidy only: code this addon shared word for word with another Fury addon now lives once in LibFury. Needs LibFury 2026.12.23.11. Nothing changes in game.
+
+## 2026.12.23.08
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.07
+- Code tidy only: one helper renamed so no two helpers in a file share a name. Nothing changes in game.
+
+## 2026.12.23.06
+- Nothing changes in game. Seven functions that nested four to six levels deep were untangled, and the two checks that looked through each step's switch list now look the switch up directly.
+
+## 2026.12.23.05
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.04
 - The qualification test's verify-code maths, card trimming and clock text now come from LibFury, shared with the other role toolsets. Codes of old cards read as before (checked on 20,000 made-up cards). Needs LibFury 2026.12.23.07.
 

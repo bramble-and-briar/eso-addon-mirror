@@ -1,0 +1,14 @@
+## Title: Helix Rotations Remaster (Multiclass)
+## APIVersion: 101051 101050
+## Author: @magikyr remaster (Updated v2.6.2) original: helixanon
+## Version: 2.6.2
+## AddOnVersion: 262
+## Description: Ingame-konfigurierbarer Rotationshelfer mit Profilen, SkillDatabase.lua (ID-basiert), Localization.lua (DE/EN/FR/IT), StackData.lua-Regeldatenbank + Ingame-Overrides, Dual-Ulti-Overlay (BB/FB), Eichenseelenring-Sperre, Light-Attack-Erinnerung (Weaving), Krux- & Skill-Stack-Regeln pro Skill, Auto-Execute-HP- & Auto-Dauer-Erkennung, Waffen-Prio, Ressourcen- & Krallen-Sustain-Check, Opener, Werwolf & Vampir.
+## SavedVariables: HelixRotationsSavedVars
+## OptionalDependsOn: LibAddonMenu-2.0
+
+Localization.lua
+SkillDatabase.lua
+StackData.lua
+Rotations.lua
+Rotations.xml

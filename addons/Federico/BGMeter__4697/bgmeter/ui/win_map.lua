@@ -5,7 +5,7 @@ BGMeter.UI = BGMeter.UI or {}
 local U = BGMeter.UI._win
 local W = U.W
 local TX = U.TX
-local set_text, mk_button, team_name, hexc = U.set_text, U.mk_button, U.team_name, U.hexc
+local set_text, hexc = U.set_text, U.hexc
 
 local K = BGMeter.Constants
 local L = BGMeter.Constants.LAYOUT
@@ -310,7 +310,7 @@ local function build()
     c.sub:SetAnchor(LEFT, c.title, RIGHT, 10, 1)
     c.sub:SetAnchor(RIGHT, c.head, RIGHT, -40, 1)
     c.sub:SetHeight(16)
-    c.close = U.mk_plate_button(c.head, TX.close, 22, function() M.close() end, "Close")
+    c.close = U.mk_plate_button(c.head, TX.close, 22, function() M.close() end)
     c.close:SetAnchor(RIGHT, c.head, RIGHT, -8, 0)
 
     c.layersCard = card(win, 48, LAY_H, "LAYERS")
@@ -597,7 +597,7 @@ local function scaled(series, upto, smooth, sub)
         local x, y = series.x[i] or 0, series.y[i] or 0
         if x > 0 or y > 0 then m = m + 1; px[m], py[m] = x, y end
     end
-    local n = 0
+    local n
     if smooth and m >= 3 then
         local sx, sy, sn = BGMeter.Match.geo_spline(px, py, m, sub or 3, SCR.sx, SCR.sy)
         for i = 1, sn do xs[i], ys[i] = mx(sx[i]), mx(sy[i]) end
@@ -1118,7 +1118,7 @@ function M.render()
         path_reset()
         team_reset()
         c.empty:SetHidden(false)
-        set_text(c.sub, m and (m.name or "Battleground") or "")
+        set_text(c.sub, m and BGMeter.Match.title(m) or "")
         for _, l in ipairs(c.nowLines) do set_text(l, "") end
         state.nowM, state.nowIdx = nil, nil
         set_text(c.timeLabel, "")
@@ -1142,7 +1142,7 @@ function M.render()
     state.lastIdx = idx
     state.lastMeIdx = geo.me and BGMeter.Match.geo_index_of(geo.me.t, geo.me.n, state.t) or idx
     state.lastM = m
-    set_text(c.sub, string.format("%s  ·  %s", m.name or "Battleground", m.map and m.map.name or ""))
+    set_text(c.sub, string.format("%s  ·  %s", BGMeter.Match.title(m), m.map and m.map.name or ""))
     if hm ~= "off" and not keep_heat then
         Prof.enter("map:heat")
         draw_heat(geo, m, hm)
@@ -1348,7 +1348,6 @@ local function mini_build(parent)
         P.set_rect_color(mini.glow, gold(0.14))
         P.set_rect_color(mini.frameBg, gold(0.14))
         for _, edge in pairs(mini.box) do P.set_rect_color(edge, gold(0.9)) end
-        if U.card_show then U.card_show(fr, LEFT, "Open map") end
     end)
     fr:SetHandler("OnMouseExit", function()
         P.set_rect_color(mini.glow, gold(0))

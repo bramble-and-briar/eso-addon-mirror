@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026.12.25.03
+- The tips of the buttons, search boxes and sort headers in all three windows are now in your game's language. They were always in English.
+- The percentages on the summary use your language's decimal mark (12,5% in German).
+
+## 2026.12.25.02
+- New **Start here** guide: 6 steps in plain words instead of 10, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. Nothing was removed: what left the guide is still in the settings.
+
+## 2026.12.25.01
+- Less work after login: only the first part of the Summary is made ahead of time. The rest comes in small steps while the Summary opens.
+
+## 2026.12.24.03
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, crammed lines, small helpers the game already has).
+- Windows with many rows, headers or tabs get their mouse handlers from a template, so opening them makes fewer slow game calls.
+- Needs LibFury 2026.12.24.13.
+
+## 2026.12.24.02
+- The coin in the inventory window now follows the Account filter: tick accounts there and its pop-up adds up the currencies of those accounts only, and names them. With none ticked it still counts every account.
+- Every currency has the game's icon in front of its name, in the coin's pop-up and in the Summary's Currencies table.
+
+## 2026.12.23.07
+- Code tidy: three checks for functions that are always there removed. README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.06
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.05
+- Fix: an error in the item browser ("number expected for loop variables") after the 2026.12.23.04 code tidy. Two helpers shared one name.
+
+## 2026.12.23.04
+- Nothing changes in game. Thirteen functions that nested four to six levels deep were untangled so the code is easier to read.
+
+## 2026.12.23.03
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.02
 - The save on the way out of the game can no longer stop Log Out or Quit from working if it ever hits an error: it now runs after the game's own function instead of in front of it.
 

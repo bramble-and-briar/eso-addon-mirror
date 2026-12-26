@@ -1,5 +1,54 @@
 # Fury's Tank Toolset changelog
 
+## 2026.12.25.01
+- **New Start here guide.** Seven short steps in plain words, about 2 minutes: where you play, the boxes that tell you when to act, the boxes for a quick look, your fights, the test, and a list of what you turned on. It was 17 steps long.
+- Every switch and button has a small line under it that says what it does. **See them and place them** shows your boxes right from the step where you turned them on, and brings you back to that step. So does the Fights tab, the test and My cards.
+- Tank, Healer and DPS Toolset now have the same seven steps.
+- **Watch the intro video** is on the first and the last step.
+- Size: the texts of the new guide in 7 languages.
+
+## 2026.12.24.06
+- **What to fix** on the Fights tab also names the debuffs you put up yourself when they were up for less than 70% of the fight, as Healer and DPS Toolset do. Off Balance is left out, because the game does not let it stay up longer. Fights saved before this version don't know whose debuff it was.
+- Taunts: **Dropped** counts the same drops as the list under it. A short drop could be in the list while the count said 0.
+
+## 2026.12.24.05
+- **Every box works in every role.** Tank Toolset now has all 13 boxes of the role toolsets: the ones you know, plus Alerts, What you keep up, Group buffs, Resources and horn, and Rhythm. Each box has its own list of lines (**Lines for Tank**), and it can show lines of the other roles, such as your healing or your DPS. New boxes are off until you turn them on. The boxes you use stay on with the lines you had, in the same place and size.
+- **Same names in every role**: the crosshair warning is now **Target warning** and the Tank meter is **Meter**.
+- **The Timers box became two boxes**: Enemy debuffs and Set timers. The area taunt line moved to the Taunt list, the synergy line to What you keep up. If you had them on, they are on there.
+- **One window**: `/ftank` opens the same window as `/fheal` and `/fdps`: Overview, Setup check, Fights, Test, Trackers and Learn. Your numbers, the caps, effective health, block sustain, champion stars and Compare gear are on the Setup check.
+- **Fights tab**: What to fix comes first, then your numbers, enemy debuffs, taunts, the graph, hits on you, deaths, healers, resources, skills, stuns, your sets and group buffs. Turn parts off, or add the parts of the other roles. The fights you saved, your last boss fight and your last few fights are all still there. Up to 50 stay for good with **Keep**.
+- New switches as in the other roles: open the fight when it ends, and the encounter log in dungeons and trials.
+- The Tank test is a tab in the window. Start turns the encounter log on for you and asks you to leave combat first. Your cards and codes stay valid.
+- Compare gear is saved for each character. A resistance past the cap no longer counts as better.
+- Major and Minor Protection now count in every game language, and so do the Major and Minor buffs on your group. Before, that worked only in the English game.
+- An outline in your role's color around the boxes (All role toolsets or Places in the settings). Off until you turn it on.
+- Keys for the window, the guide, Move my boxes, the test, and putting boxes away are the same five in all three toolsets.
+- `/ftank debug`, `/ftank missdebug` and `/ftank pageinfo` are gone. They were for testing.
+- Needs one full game restart.
+
+## 2026.12.24.04
+- **Your trackers**, as in Healer Toolset: pick effects from your last fight on the new **Trackers** tab (on you, on the group, on the enemy), and each gets a row in its own box with the seconds left. Up to 12, each with its own options and a trigger skill if you want one. Their uptime shows on the Fights tab. Off until you turn it on.
+- **Same words in every role.** The box, tab, settings and test names now match Healer and DPS Toolset: Tank test (was Qualification test), Fights (was Tank page and fights), Places (was Place on screen), Enemy debuffs, What you kept up, Your numbers, Start the test. Nothing you set is lost.
+- **All role toolsets**: with two or more role toolsets installed, a first settings box sets things for all of them at once. Shared boxes have a list with Tank, Healer and DPS to tick.
+- **Same places in these roles**: the Battle Box, the Timers box and Your trackers can share their place and size with the other roles.
+- **Reset places** now puts the Battle Box, the Timers box and Your trackers in the spot the same boxes have in Healer and DPS Toolset, and the taunt list on the right. Boxes you placed stay where they are.
+- With Healer or DPS Toolset installed too, the boxes now show only while you play the tank, unless you turn off **Follow my group role**. If you turned that off yourself, it stays off.
+- `/frole` opens the toolset of the role you have selected. `/ftank` is always this one.
+- Settings: a **Where are you as a tank?** box. Learn: a growth path in three steps.
+- Size: Your trackers is a new box with its own tab.
+
+## 2026.12.24.03
+- The Qualification cards and their codes now run on the code Tank, Healer and DPS Toolset share in LibFury. Your cards and codes stay valid. The small box of a running test hides over the map, inventory and settings.
+- Your gear, bars and champion stars are read by LibFury, once for all three role toolsets. The fight details count a set the way the other lists do: body and jewelry plus the better bar.
+- LibFoodDrinkBuff is no longer needed. If no other addon of yours uses it, you can remove it.
+- Effects on you, the boss and your group are read by LibFury, one read for every part of the addon (less work in a fight).
+- Every part of the addon now uses the same fight: it starts when your combat starts (before, some parts started up to half a second later) and ends 3 seconds after you leave combat. A short break no longer splits a fight or cuts it short. Fights you kept before still open.
+- **After a fight** is now a choice in each box instead of one setting for the meter and the Battle Box together, and the Timers box has it too: hide right away, stay up 1 to 10 minutes, or stay until you close it. What you had picked is kept.
+- "Move my windows" is now called **Move my boxes**, as in Healer and DPS Toolset. **Reset places** sits next to it and asks before it puts the boxes back.
+- The window, Start here and the settings page now run on the frame Tank, Healer and DPS Toolset share in LibFury.
+- "This character only": a card you delete stays deleted. Before, it could come back from that character's older copy of the list.
+- Every repeating check of the addon now runs on one game timer that Tank, Healer and DPS Toolset share, spread over frames, so several boxes no longer update in the same frame.
+
 ## 2026.12.24.02
 - Fixed: a Qualification test card opens again and its Keep button works (a lost function stopped the card window from opening since 2026.12.23.05). One unused function removed.
 

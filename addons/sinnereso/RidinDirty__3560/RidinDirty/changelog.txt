@@ -1,6 +1,4 @@
-2026.12.24
-- Added full addon name to control names internally to make them super duper unique for baertram =p
-- Switched bank memory some small character data to server specific.
-- This will only affect your first pvp veterancy gain and you will need to re-save you bank inventory states on each server.
+2026.12.25
+- Changed "Gained:" to "Change:" for pvp gain output and removed the "[totalCarried]" output part for telvar since its alreadon on your screen anyway.
 ** POSSIBLE FUTURE OPTIONS **
 - none

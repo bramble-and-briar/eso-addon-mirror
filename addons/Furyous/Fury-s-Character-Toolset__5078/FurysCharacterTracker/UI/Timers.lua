@@ -36,19 +36,17 @@ function Timers:Build()
     ZO_ScrollList_AddDataType(self.list, ROW_TYPE, "FurysCharacterTracker_TimerRow", 26, SetupRow)
 
     local header = FurysCharacterTracker_TimersHeader
-    local titles = { { "Name", GetString(SI_FURYSCHARACTERTRACKER_CHARACTER_2) }, { "Craft", GetString(SI_FURYSCHARACTERTRACKER_CRAFT) }, { "Item", GetString(SI_LIBFURY_W_ITEM) }, { "Trait", GetString(SI_SMITHING_HEADER_TRAIT) }, { "Left", GetString(SI_FURYSCHARACTERTRACKER_TIME_LEFT) }, { "Ends", GetString(SI_FURYSCHARACTERTRACKER_FINISHES) } }
-    -- 2026.12.11.01 (list standard): every heading sorts (click again to turn it around, a third
-    -- click goes back to "needs you first"), and a search box sits in the title bar.
+    local titles = { { "Name", GetString(SI_FURYSCHARACTERTRACKER_CHARACTER_2) }, { "Craft", GetString(SI_FURYSCHARACTERTRACKER_CRAFT) },
+        { "Item", GetString(SI_LIBFURY_W_ITEM) }, { "Trait", GetString(SI_SMITHING_HEADER_TRAIT) },
+        { "Left", GetString(SI_FURYSCHARACTERTRACKER_TIME_LEFT) }, { "Ends", GetString(SI_FURYSCHARACTERTRACKER_FINISHES) } }
+    -- Every heading sorts (click again to turn it around, a third click goes back to "needs you
+    -- first"), and a search box sits in the title bar.
     self.heads = {}
     for _, title in ipairs(titles) do
         local label = header:GetNamedChild(title[1])
         label:SetFont(T.FONT_HEADER)
         Paint(label, title[2], T.RGB.BLUE)
-        label:SetMouseEnabled(true)
-        label:SetHandler("OnMouseUp", function(_, _, upInside)
-            if upInside then self:ClickSort(title[1]) end
-        end)
-        T.Tip(label, GetString(SI_FURYSCHARACTERTRACKER_CLICK_TO_SORT_BY_THIS_COLUMN_2))
+        label.furyKey = title[1]
         self.heads[title[1]] = { label = label, text = title[2] }
     end
     self.search = T.SearchBox("FurysCharacterTracker_TimersSearch", FurysCharacterTracker_Timers, 220, GetString(SI_LIBFURY_W_SEARCH),
@@ -68,6 +66,14 @@ function Timers.SavePosition()
 end
 
 local SORT_FIELD = { Name = "name", Craft = "craft", Item = "item", Trait = "trait" }
+
+function Timers.HeadEnter(label)
+    T.ShowTip(label, GetString(SI_FURYSCHARACTERTRACKER_CLICK_TO_SORT_BY_THIS_COLUMN_2))
+end
+
+function Timers.HeadExit()
+    T.HideTip()
+end
 
 function Timers:ClickSort(key)
     local sort = CT.sv.timersSort
@@ -109,7 +115,8 @@ function Timers:Refresh()
     ZO_ScrollList_Commit(self.list)
     FurysCharacterTracker_TimersSubtitle:SetText(CT.ViewLabel())
     local searching = self.search:GetSearch() ~= ""
-    FurysCharacterTracker_TimersSummary:SetText((searching and #rows == 0) and (GetString(SI_FURYSCHARACTERTRACKER_NOTHING_FITS_THE_SEARCH)) or CT.Pages.TimersSummary(rows))
+    FurysCharacterTracker_TimersSummary:SetText((searching and #rows == 0) and (GetString(SI_FURYSCHARACTERTRACKER_NOTHING_FITS_THE_SEARCH))
+        or CT.Pages.TimersSummary(rows))
     FurysCharacterTracker_TimersHeader:SetHidden(#rows == 0 and not searching)
 end
 
@@ -120,7 +127,11 @@ function Timers:Show()
     CT.Raise(FurysCharacterTracker_Timers)
     EVENT_MANAGER:RegisterForUpdate(CT.name .. "Timers", UPDATE_MS, function()
         -- Closed some other way (Esc)? Stop counting.
-        if FurysCharacterTracker_Timers:IsHidden() then EVENT_MANAGER:UnregisterForUpdate(CT.name .. "Timers") else self:Refresh() end
+        if FurysCharacterTracker_Timers:IsHidden() then
+            EVENT_MANAGER:UnregisterForUpdate(CT.name .. "Timers")
+        else
+            self:Refresh()
+        end
     end)
 end
 

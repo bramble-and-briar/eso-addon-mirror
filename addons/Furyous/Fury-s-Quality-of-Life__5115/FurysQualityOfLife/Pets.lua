@@ -1,13 +1,6 @@
--- Fury's Quality of Life - pets and companions away
--- In the places you pick (trials, group dungeons, arenas, the Endless Archive), your vanity pet
--- and your companion are put away when you ARRIVE. They come back out when you leave for anywhere
--- else. Pets wait for the end of a fight.
---
--- 1.0.56 (Albert: "If I summon a companion/pet after I am in a dungeon or trial, let it stay up,
--- I only want that checked when entering"): only on arrival. For 10 seconds after arriving, one
--- the game brings out by itself while loading is put away too; after that, what you summon
--- stays. Dismissing really dismisses, so a companion the game only hid in a full group can't
--- pop back out on its own. Only your own companion: addons can't touch other players'.
+-- Fury's Quality of Life - pets and companions away. In the places you pick (trials, group dungeons,
+-- arenas, the Endless Archive), your vanity pet and your companion are put away when you ARRIVE. They
+-- come back out when you leave for anywhere else. Pets wait for the end of a fight.
 
 local QOL = FurysQualityOfLife
 
@@ -97,37 +90,67 @@ local function PutAway(arrived)
             companionName = Name(companion)
         end
     end
-    Report(petName, companionName, SI_FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET, SI_FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION, SI_FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION)
+    Report(petName, companionName, SI_FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET, SI_FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION,
+        SI_FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION)
+end
+
+local CONFIRM_MS = 3000   -- one look after asking: did it come out, and is the other one still owed
+local tried = {}          -- per place: the game is asked once for each, so a refusal shows one alert at most
+local askedNow = false
+
+local function PetOut(id)
+    local active = GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_VANITY_PET, PLAYER)
+    return active ~= 0, active == id
+end
+
+local function CompanionOut()
+    return HasActiveCompanion() or HasPendingCompanion() or HasSuppressedCompanion(), true
+end
+
+local function Allowed(id)
+    return not IsCollectibleBlocked(id, PLAYER) and not IsCollectibleBlacklisted(id) and IsCollectibleUsable(id, PLAYER)
+end
+
+-- One saved pet or companion: forgotten only once one is really out (the game can say "usable" and
+-- still refuse, as in a house). Returns its name when ours came out. One ask per pass.
+local function Return(key, isOut)
+    local saved = Saved()
+    local id = saved[key]
+    if not id then return nil end
+    local out, same = isOut(id)
+    if out then
+        saved[key] = nil
+        return tried[key] and same and Name(id) or nil
+    end
+    if askedNow or tried[key] or not Allowed(id) then return nil end
+    UseCollectible(id, PLAYER)
+    tried[key] = true
+    askedNow = true
+    return nil
 end
 
 local function BringBack()
+    askedNow = false
+    local petName = Return("pet", PetOut)
+    local companionName = Return("companion", CompanionOut)
+    Report(petName, companionName, SI_FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET, SI_FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION,
+        SI_FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION)
+    if askedNow then Later(CONFIRM_MS) end
+end
+
+-- Something is still owed: you just left, or the last place would not let one come back out.
+local function Waiting()
     local saved = Saved()
-    local petName, companionName
-    if saved.pet then
-        if GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_VANITY_PET, PLAYER) ~= 0 then
-            saved.pet = nil   -- you already have a pet out
-        elseif IsCollectibleUsable(saved.pet, PLAYER) then
-            UseCollectible(saved.pet, PLAYER)
-            petName = Name(saved.pet)
-            saved.pet = nil
-        end                   -- else not allowed here (a house, Cyrodiil): try again next place
-    end
-    if saved.companion then
-        if HasActiveCompanion() or HasPendingCompanion() or HasSuppressedCompanion() then
-            saved.companion = nil
-        elseif IsCollectibleUsable(saved.companion, PLAYER) then
-            UseCollectible(saved.companion, PLAYER)
-            companionName = Name(saved.companion)
-            saved.companion = nil
-        end
-    end
-    Report(petName, companionName, SI_FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET, SI_FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION, SI_FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION)
+    return saved.inside or saved.pet ~= nil or saved.companion ~= nil
 end
 
 function QOL.CheckPets()
     local sv = QOL.SV()
     if not sv.petsAway and not sv.companionAway then return end
-    if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then return end   -- the fight's end checks again
+    -- the fight's end checks again
+    if IsUnitInCombat("player") or IsUnitDeadOrReincarnating("player") then
+        return
+    end
     local saved = Saved()
     if InChosenPlace() then
         if not saved.inside then              -- saved.inside survives a reload, so a reload isn't an arrival
@@ -139,7 +162,7 @@ function QOL.CheckPets()
         end
     else
         arrivedAt = nil
-        if saved.inside then BringBack() end   -- part of the switch: what was out on arrival comes back
+        if Waiting() then BringBack() end   -- part of the switch: what was out on arrival comes back
         saved.inside = nil
     end
 end
@@ -147,11 +170,12 @@ end
 -- Inside, only the arrival counts: a check is wanted while the arrival is still to be done
 -- (arrived during a fight) or within the first seconds after it.
 local function Wanted()
-    if not InChosenPlace() then return Saved().inside end
+    if not InChosenPlace() then return Waiting() end
     return not Saved().inside or (arrivedAt ~= nil and GetFrameTimeSeconds() - arrivedAt <= GRACE_S)
 end
 
 local function OnActivated()
+    tried = {}
     Later(2000)     -- let the game finish loading what you have out
 end
 

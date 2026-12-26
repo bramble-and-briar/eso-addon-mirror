@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="RotationsQueueControl" layer="4" clampedToScreen="true" movable="false" mouseEnabled="false" hidden="true">
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="150"/>
+            <Dimensions x="75" y="75"/>
+            <OnMoveStop>
+                if Rotations and Rotations.OnMoveStop then
+                    Rotations.OnMoveStop(self)
+                end
+            </OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Border" hidden="true">
+                    <AnchorFill/>
+                    <Edge edgeSize="2"/>
+                </Backdrop>
+                <Backdrop name="$(parent)ProcGlow" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="-4" offsetY="-4"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="4" offsetY="4"/>
+                    <Edge edgeSize="4"/>
+                </Backdrop>
+                <Texture name="$(parent)Alert">
+                    <AnchorFill/>
+                </Texture>
+                <Texture name="$(parent)BarSwap" textureFile="/esoui/art/treeicons/gamepad/progression_levelup_weaponswap.dds" alpha="0">
+                    <AnchorFill/>
+                </Texture>
+                <Label name="$(parent)Key" font="ZoFontWinH1" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                </Label>
+                <Label name="$(parent)Badge" font="ZoFontWinH5" horizontalAlignment="LEFT" verticalAlignment="TOP" hidden="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="3" offsetY="2"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="RotationsUltiControl" layer="4" clampedToScreen="true" movable="false" mouseEnabled="false" hidden="true">
+            <Anchor point="BOTTOM" relativeTo="RotationsQueueControl" relativePoint="TOP" offsetX="0" offsetY="-10"/>
+            <Dimensions x="58" y="58"/>
+            <Controls>
+                <Backdrop name="$(parent)Border" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="-3" offsetY="-3"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="3" offsetY="3"/>
+                    <Edge edgeSize="3"/>
+                </Backdrop>
+                <Texture name="$(parent)Alert">
+                    <AnchorFill/>
+                </Texture>
+                <Texture name="$(parent)BarSwap" textureFile="/esoui/art/treeicons/gamepad/progression_levelup_weaponswap.dds" alpha="0">
+                    <AnchorFill/>
+                </Texture>
+                <Label name="$(parent)Key" font="ZoFontWinH2" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                </Label>
+                <Label name="$(parent)BarLabel" font="ZoFontWinH5" horizontalAlignment="LEFT" verticalAlignment="TOP" hidden="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="3" offsetY="1"/>
+                </Label>
+                <Label name="$(parent)Info" font="ZoFontWinH5" horizontalAlignment="CENTER" verticalAlignment="BOTTOM" hidden="true">
+                    <Anchor point="BOTTOM" relativeTo="$(parent)" relativePoint="BOTTOM" offsetX="0" offsetY="-1"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="RotationsUltiControl2" layer="4" clampedToScreen="true" movable="false" mouseEnabled="false" hidden="true">
+            <Anchor point="BOTTOM" relativeTo="RotationsQueueControl" relativePoint="TOP" offsetX="33" offsetY="-10"/>
+            <Dimensions x="58" y="58"/>
+            <Controls>
+                <Backdrop name="$(parent)Border" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="-3" offsetY="-3"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="3" offsetY="3"/>
+                    <Edge edgeSize="3"/>
+                </Backdrop>
+                <Texture name="$(parent)Alert">
+                    <AnchorFill/>
+                </Texture>
+                <Texture name="$(parent)BarSwap" textureFile="/esoui/art/treeicons/gamepad/progression_levelup_weaponswap.dds" alpha="0">
+                    <AnchorFill/>
+                </Texture>
+                <Label name="$(parent)Key" font="ZoFontWinH2" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                </Label>
+                <Label name="$(parent)BarLabel" font="ZoFontWinH5" horizontalAlignment="LEFT" verticalAlignment="TOP" hidden="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="3" offsetY="1"/>
+                </Label>
+                <Label name="$(parent)Info" font="ZoFontWinH5" horizontalAlignment="CENTER" verticalAlignment="BOTTOM" hidden="true">
+                    <Anchor point="BOTTOM" relativeTo="$(parent)" relativePoint="BOTTOM" offsetX="0" offsetY="-1"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="RotationsLAControl" layer="4" clampedToScreen="true" movable="false" mouseEnabled="false" hidden="true">
+            <Anchor point="RIGHT" relativeTo="RotationsQueueControl" relativePoint="LEFT" offsetX="-8" offsetY="0"/>
+            <Dimensions x="46" y="46"/>
+            <Controls>
+                <Backdrop name="$(parent)Bg">
+                    <AnchorFill/>
+                    <Edge edgeSize="2"/>
+                </Backdrop>
+                <Texture name="$(parent)Icon" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="2" offsetY="2"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="-2" offsetY="-2"/>
+                </Texture>
+                <Backdrop name="$(parent)Border" hidden="true">
+                    <AnchorFill/>
+                    <Edge edgeSize="2"/>
+                </Backdrop>
+                <Label name="$(parent)Label" font="ZoFontWinH3" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="LA">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

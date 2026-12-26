@@ -85,6 +85,7 @@ function Acquisition.init()
         E.register(PREFIX .. "Ball", C.EVENT_MURDERBALL_STATE_CHANGED, Capture.on_murderball)
     end
     E.register(PREFIX .. "Board", C.EVENT_BATTLEGROUND_LEADERBOARD_DATA_RECEIVED, BGMeter.Standing.on_data)
+    BGMeter.Quests.init()
     local function on_claimed()
         if BGMeter.UI and BGMeter.UI.panel and BGMeter.UI.panel.mark_vet_dirty then BGMeter.UI.panel.mark_vet_dirty() end
         if BGMeter.UI and BGMeter.UI.menu then BGMeter.UI.menu.refresh_if_visible() end

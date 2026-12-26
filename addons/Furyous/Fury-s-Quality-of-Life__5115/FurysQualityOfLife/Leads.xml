@@ -40,6 +40,8 @@
         <!-- Column heading: click to sort -->
         <Button name="FurysQualityOfLifeLeadHead" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" virtual="true">
             <Dimensions y="24" />
+            <OnClicked>FurysQualityOfLife.SortLeads(self.furyKey)</OnClicked>
+            <OnMouseEnter>FurysQualityOfLife.LeadHeadEnter(self)</OnMouseEnter>
             <OnMouseExit>FurysQualityOfLife.LeadsHideTip()</OnMouseExit>
         </Button>
 

@@ -1,0 +1,47 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "magikyr",
+  "canonical_id": "esoui:5294",
+  "category_id": "19",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5294",
+  "deleted": false,
+  "directories": [
+    "Rotations"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5294/",
+  "fingerprint": "343b67042dbe2ea98ef647e22167cdcee439e3eb33bb9490074edfdb8182673a",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19785.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19786.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19787.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19788.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19789.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19790.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19791.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19792.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19793.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19795.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5294",
+  "source_url": "https://www.esoui.com/downloads/info5294-HelixRotationsRemasterMulticlass.html",
+  "stats": {
+    "downloads": 58,
+    "favorites": 0,
+    "monthly_downloads": 38
+  },
+  "title": "Helix Rotations Remaster (Multiclass)",
+  "updated_at": 1798229322000,
+  "version": "v2.6.2"
+}

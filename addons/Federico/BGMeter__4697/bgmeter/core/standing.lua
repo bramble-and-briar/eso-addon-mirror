@@ -7,8 +7,6 @@ local Standing = {}
 local pending = nil
 local deferred = nil
 local ANNOUNCE_DELAY_MS = 1500
-local PERIODS_KEEP = 120
-local PERIOD_GRAIN_S = 3600
 
 Standing.TIERS = {
     { max = 1,    word = "Champion!", col = { 1.00, 0.78, 0.38 }, glow = 0.90, sheen = true, art = "bgmeter/assets/trophies/cup_war.dds", recipe = "war", zoom = 1.30, snug = 1.12 },
@@ -87,10 +85,15 @@ end
 
 local function period_end()
     local A = BGMeter.zenimax.api
-    local left = A.get_bg_leaderboard_schedule(BGMeter.zenimax.constants.BATTLEGROUND_LEADERBOARD_TYPE_COMPETITIVE)
+    local left, next_start = A.get_bg_leaderboard_schedule(BGMeter.zenimax.constants.BATTLEGROUND_LEADERBOARD_TYPE_COMPETITIVE)
     local now = A.get_timestamp()
-    if not (left and left > 0 and now) then return nil end
-    return math.floor((now + left) / PERIOD_GRAIN_S + 0.5) * PERIOD_GRAIN_S, now
+    return BGMeter.Periods.key(now, left), now, BGMeter.Periods.reopens(now, left, next_start)
+end
+
+function Standing.schedule()
+    local A = BGMeter.zenimax.api
+    local left, next_start = A.get_bg_leaderboard_schedule(BGMeter.zenimax.constants.BATTLEGROUND_LEADERBOARD_TYPE_COMPETITIVE)
+    return BGMeter.Periods.state(left, next_start), left, next_start
 end
 
 local function settle(match, cur)
@@ -98,7 +101,7 @@ local function settle(match, cur)
     if type(st) ~= "table" or not st.base then return false end
     if cur.rank == 0 and cur.score == 0 then return false end
     local ends = period_end()
-    if st.e and ends and math.abs(ends - st.e) > PERIOD_GRAIN_S then return false end
+    if st.e and ends and not BGMeter.Periods.same(ends, st.e) then return false end
     if cur.score < st.prevScore then st.prevRank, st.prevScore = 0, 0 end
     st.rank, st.score, st.mmr = cur.rank, cur.score, cur.mmr
     st.rankDelta  = (st.prevRank > 0 and st.rank > 0) and (st.prevRank - st.rank) or 0
@@ -109,23 +112,15 @@ end
 
 local function note_period(cur)
     local sv = BGMeter.zenimax.savedvars.get()
-    if not sv or cur.rank <= 0 then return end
-    local ends, now = period_end()
+    if not sv then return end
+    local ends, now, reopens = period_end()
     if not ends then return end
     local list = sv.standingPeriods
     if type(list) ~= "table" then
         list = {}
         sv.standingPeriods = list
     end
-    local e = list[#list]
-    if not e or math.abs(e.e - ends) > PERIOD_GRAIN_S then
-        e = { e = ends, r = cur.rank, s = cur.score, t = now }
-        list[#list + 1] = e
-        while #list > PERIODS_KEEP do table.remove(list, 1) end
-    elseif cur.rank < e.r then
-        e.r, e.s, e.t = cur.rank, cur.score, now
-    end
-    e.l = cur.rank
+    BGMeter.Periods.note(list, ends, now, cur.rank, cur.score, reopens)
 end
 
 function Standing.periods()

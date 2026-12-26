@@ -1,5 +1,123 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.25.06
+After this update, close the game and start it again: /reloadui is not enough.
+- House editor, fixed: moving one item that has others linked to it (Snap, the arrow buttons, typed positions) could pile them all up on one spot. Every linked item now gets its own place, so the group keeps its shape.
+- House editor: Undo and Redo bring linked items back too, and a backup is saved before an item with others linked to it moves.
+- House editor: Snap takes everything linked to the item along, and touches the nearest item that is not part of it.
+- House editor: the window is a little wider, so the version number no longer runs under the close button.
+- Numbers in crafting orders and timers use your game language's marks.
+
+## 2026.12.25.05
+Nothing new to learn. After this update, close the game and start it again: /reloadui is not enough.
+- The three biggest files (settings page, House editor window, Group Finder window) are split into smaller ones, one part each, so problems are quicker to find and fix. Everything looks and works as before, and your settings stay.
+- Fury's Addon Checker (in-game part 2026.12.25.03, Windows helper 1.2.1): 16 new checks. They find two settings that save to the same place, a name used above the line that makes it, texts that are never translated or are cut in the middle of a letter, and files or functions that have grown too long, among others.
+- Fury's Addon Checker: the reason under a finding shows the real name instead of {1}, and a long count line no longer runs into the text next to it.
+
+## 2026.12.25.04
+- Stickerbook queue, "Dungeon quests not done": in German, French, Spanish, Russian, Japanese and Chinese, seven dungeons stayed on the list after their quest was done: Darkshade Caverns II, Oathsworn Pit, Bedlam Veil, Exiled Redoubt, Lep Seclusa, Naj-Caldeesh and Black Gem Foundry. They are found by quest number now.
+- Finishing the quest of Darkshade Caverns II no longer counts as done for Darkshade Caverns I.
+
+## 2026.12.25.03
+Bug fixes, nothing new to learn.
+- Gear sets at the bank has its own switch now. It shared one with "Sets short or over" in Gear check, so turning one off turned off both. You keep what you had; on a new install it starts turned off.
+- Stickerbook bind: the button binds only the pieces that were in your bag when it asked, also when your bag changes before you answer. Bind when looted leaves items from the mail alone in gamepad mode too.
+- Auto deconstruct: in gamepad mode only the items it asked about are taken, and an answer given after you left the station does nothing. Closing and reopening a station quickly no longer starts it twice. One item the game refuses no longer stops the rest.
+- Group Finder: a new search no longer changes the group under an open Apply question. Words to hide are found in colored titles, and words such as "+gold" or "150k+" work.
+- Crafting order: a piece you moved to the bank or put on no longer counts as mailed, and a mail you changed is not replaced without asking.
+- House editor: Snap stays put when the item already touches its neighbor. Linked furnishings end up where they belong. Lay out puts everything where the preview shows it, also for Scatter and random order. The number of moved items counts only what really moved.
+- Cloudrest bar swap: the bar locks after your first real swap, not when the game only locks or unlocks swapping.
+- Combat log: a log you started yourself is no longer turned off when you leave.
+- Skill bars: the quickslot no longer flashes a cooldown after every skill.
+- Survey maps: the spot line goes away when you travel, and a report used while the loot window is open counts.
+- Research and riding reminders and Gear check: what waits for a fight to end now also shows when you were dead at that moment, after you are back up. The pop-up works in gamepad mode.
+- Chat windows: very long lines are not saved. The game cut them in half, which could break colors and links.
+- Move my windows shows the gamepad's own boxes in gamepad mode.
+- Armory build names are cut between letters, so accents and other alphabets stay whole.
+- Food: the slot is checked again right before eating.
+- "points" under the ultimate and "Other" in Leads are translated now.
+
+## 2026.12.25.02
+- New **Start here** guide: 7 steps in plain words instead of 12, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. The first and the last step have a button for the intro video. Nothing was removed: what left the guide is still in the settings.
+- New, for addon authors: Fury's Addon Checker, a second addon in the same download (folder FurysQualityOfLifeChecker, with its own version). A small Windows helper reads an addon's files and lists what to fix, with the file, the line and the reason, in three levels: Must fix, Should fix and Tidy. `/fchecker` shows that list in game. In game it can also catch the errors addons throw, record which addon and which function uses the time, time each addon's load, and note freezes and how a session ended. Copy fix list gives it all as text for you or an AI assistant.
+- Nothing in it runs until you turn it on, and what is on turns off again by itself after 7 days. With every switch off it does no work while you play. Turn it off in the game's addon list when you don't need it; Quality of Life works without it.
+- It reads code, it does not run it: a clean list is no promise that an addon works or passes a review.
+- The game sees a new addon folder only after a full restart, not after a reload.
+
+## 2026.12.25.01
+- House editor, new tab "Other house": copy a group of furnishings, or everything in a house, to another house. Save it with a name, go to the other house, look at the Preview and press Place it. It goes in front of you, around you the way it stood when you saved it, or on the very same spots when it is the same kind of house.
+- The furnishings come out of your bags, bank, storage chests, Furniture Vault or Collections. A list shows what you have and what is missing before anything is placed. Undo puts it all back.
+- House editor, fixed: a restore could not bring back items you had picked up since the backup, because backups did not know what those items were. New backups do. Save a new one in houses you care about; older backups still move back everything that is still placed.
+- House editor: when the game refuses to place or move something, the line at the bottom now says why, such as a full house.
+- House lights: the Coil of Satakal is a gong, not a light. It is left alone now.
+
+## 2026.12.24.13
+- Skill bars: new switch "Lock skills on the bars". While it is on, the mouse can't drag, drop or remove skills on them. Off until you turn it on.
+
+## 2026.12.24.12
+- Skill bars take skills with the mouse, like the game's own bar. With the mouse cursor out, drag a skill off a slot or onto another one, on either bar, or right-click it to remove it. The game's Lock Action Bars setting stops dragging here too.
+
+## 2026.12.24.11
+- The new flying feature is named Housefly, in every language. Its settings box and side panel button now sit after House lights (A to Z).
+
+## 2026.12.24.10
+- Housefly: in the side panel menu, climb and sink are now toggles. Click one to turn it on, click again to turn it off. The keys still work while held.
+
+## 2026.12.24.09
+- Housefly: the side panel button now opens a small menu beside it with three buttons: start or stop, climb (hold) and sink (hold). The keys and /fqol fly work as before.
+
+## 2026.12.24.08
+- New: Housefly. One key puts a furnishing under your feet and keeps it there as you move, so you walk on air. Press again and it goes back where it came from. Works in your own houses and where you are a decorator.
+- It rides the Revolving Celestiodrome when you own it (straight from your Collections), else a High Elf Carpet or Rough Planks, Wide from the house, your bags or your bank.
+- Jump to take off. Hold the climb key and walk forward to go up, hold the sink key to go down. Three keys in Controls, `/fqol fly`, a button in the settings and one on the side panel in houses.
+- A ride left behind when you leave the house is put back the next time you are in that house.
+- New switch "Safe fall", in the Housefly box: in any house, a long fall (about 20 meters) moves you to the house's safe spot before you land. Off until you turn it on.
+
+## 2026.12.24.07
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, crammed lines, small helpers the game already has).
+- Windows with many rows, headers or tabs get their mouse handlers from a template, so opening them makes fewer slow game calls. The chat window scroll bars too.
+- Needs LibFury 2026.12.24.13.
+
+## 2026.12.24.06
+- House lights: a Dueling Mat that is not at the range you picked counts as off, on the side panel light switch and in its "N of M on". One click then turns everything on and puts the mat at your range.
+
+## 2026.12.24.05
+- House lights: pick the range your Dueling Mats go to when turned on (All Ranges, Close Range, Mid Range or Far Range), in the House lights settings. Turning the lights on also moves mats that are on at another range. All Ranges until you change it.
+
+## 2026.12.24.04
+- House lights: when 10 or fewer furnishings change, the chat line names them, for on and for off. With more than 10 it only says how many, as before.
+- House lights: the guide text and README said music boxes are left alone. They switch with the lights, and so does the Dueling Mat (Inactive when off). The texts say so now.
+
+## 2026.12.24.03
+- German, French, Spanish, Russian and Chinese: the "Type CONFIRM for me" texts now name the word your game really asks for. What gets typed was already right.
+
+## 2026.12.24.02
+- New switch "Type DESTROY for me", in the "Type CONFIRM for me" box: when you destroy a valuable item, or one saved in an Armory build, the word the game asks for is filled in, in your game's language. You still press the button yourself. Off until you turn it on.
+
+## 2026.12.24.01
+- Pets and companions away: after a trial or dungeon, a stop in a house lost your pet and companion for good. The game said they could be used there, refused, and the addon had already forgotten them. They are remembered now until they are really out, and the house is skipped without the "cannot be used here" alert.
+
+## 2026.12.23.18
+- House editor, Item tab: a Clear selected button. It unpicks the item; nothing moves and the group stays as it is.
+
+## 2026.12.23.17
+- Group frame companion owner and survey place notes take their color from the theme (same colors in Fury Night; they follow Plain ESO now).
+
+## 2026.12.23.16
+- Code tidy: nine checks for functions that are always there removed, two hand-written color codes made with the game's color object (same colors). README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.15
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.14
+- Pets and companions away: a pet or companion that could not come back out in the first place after a dungeon (a house, Cyrodiil) stayed away until after your next dungeon. It comes back now at the next place that allows it.
+
+## 2026.12.23.13
+- Code cleanup, no change in behaviour: 38 deeply nested functions and 3 search loops were flattened into small named helpers (action bars, Armory looks, auto deconstruct, charge and repair, chat windows, dungeon list, house editor, house lights, stack trackers, sticker book, surveys and more).
+
+## 2026.12.23.12
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.11
 - House editor, Item tab: the "No item picked" sentence was written in the title font, ran to a second line and sat on the X / Y / Z row. It is one line in the small text font now, and a long item name ends in "..." instead of wrapping.
 

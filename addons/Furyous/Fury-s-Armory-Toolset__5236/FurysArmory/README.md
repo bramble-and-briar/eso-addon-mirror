@@ -40,28 +40,24 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 
 ## The Start here guide
 
-Start here is a short tour, one step at a time. Each step explains one thing in a few lines, with its real switches and buttons right there. What you set in the guide is really set.
+Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens when you type `/farmory` while Fury's Armory Toolset is off.
-- You can go **Back**, **Next** or **Skip** at any time.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing turns on by itself. A switch marked **(suggested)** is one most players want. It still waits for your click.
-- The last step lists what is on and what is off.
+- The first and the last step have a button for the intro video.
+- The last step shows what is on and what is off.
 - Want it again? Fury's Armory Toolset settings > **Start here**, or type `/farmory start`.
 
-The 12 steps:
+The 7 steps:
 
-1. **Welcome**: turn Fury's Armory Toolset on.
-2. **Two words: base and variation**: what lives in the armory, and what Fury's Armory Toolset keeps.
-3. **Let it set up your bases**: the **Set up my bases** button, the plan for your number of armory slots, and **Travel to nUber Guild Hall** if you need an armory station.
-4. **Save your first build**: **Save new**, and the icon view of a build.
-5. **Load a build**: the checklist, **Skip**, **Undo**, **Update** and favorites.
-6. **When a build needs another base**: auto load the base at the armory, your armory assistant, and **Save as a new base**.
-7. **Keep gear in the bank**: the bank and storage chests, **Keep in: Bag or Bank**, your banker assistant and the side window at the inventory.
-8. **Gear sets**: **From what I wear**, **Wear** and groups.
-9. **Missing a piece?**: the **Missing gear list** and help at the transmute station.
-10. **Extras that travel with a build**: look, quickslots, role, and locks and marks on saved gear.
-11. **Share and import builds**: shared builds and ESO-Hub.
-12. **You're set**: what is on, what is off, and where to set a key.
+1. **Welcome to Fury's Armory Toolset**: The game's armory has only a few slots. This toolset lets you keep as many builds as you like.
+2. **Two new words**: A build has two parts. Learn these two words and the rest is easy.
+3. **Let it set up your bases**: One button does the hard part, one step at a time.
+4. **Save a build, load a build**: Save what you have on now. Load it again any time with one click.
+5. **Gear helpers**: These switches keep your saved gear safe and save you clicks.
+6. **More to explore**: Four extras for later. Each one is a click away.
+7. **You're set**: Good work. Here is what you turned on.
 
 ## Base and variation
 
@@ -326,3 +322,7 @@ All free on ESOUI and in Minion.
 
 PolyForm Noncommercial 1.0.0. Source: https://github.com/AlbertHoffpauir/FurysArmoryToolset
 <!-- /md-only -->
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

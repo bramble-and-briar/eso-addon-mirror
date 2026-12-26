@@ -7,11 +7,15 @@ local crouchIndex
 local dustOffIndex
 local wasSwimming = false
 local swimExitTime
-local fireSitIndex
+local fireSitEmotes = {}
+local fireWarmHandsIndex
 local fireTarget
 local cachedFireAction, cachedFireName, cachedFireMatch
 local fireLookSince
-local seatedAtFire = false
+local firePhase
+local firePhaseEndsAt
+local fireWarmDurationMs = 20000
+local fireSitDurationMs = 40000
 local fireWaitMs = 5000
 local firePinType = "CorpseLootEmoteCookingFire"
 local firePinId
@@ -19,16 +23,21 @@ local firePinMergeDistance = 0.002
 local firePinResult = "no fire recorded this session"
 local pendingProvisioningPin = false
 local idleUpdateName = addonName .. "CharacterIdle"
-local readinessCommands = {"rubhands", "preen", "stretch", "armscrossed", "handsonhips"}
+local readinessCommands = {"brushoff", "preen", "stretch", "armscrossed", "handsonhips"}
 local readinessSequence = {}
+local shiveringColdIndex
+local snowReadiness = false
+local contractGestureRevision = 0
 local readinessPosition = 1
 local lastReadinessEmote
 local readinessDue
-local readinessPoseEnd
 local readinessPoses = {}
-local readinessPoseHoldMs = 5000
+local readinessPoseHoldMs = 10000
 local needsFirstReadinessEmote = true
 local readinessIntervalMs = 15000
+local resourceCheckAt = 0
+local resourceEmoteDue = 0
+local breathlessPlayed = false
 local sneakStillSince
 local crouchStartedAt
 local settings
@@ -36,6 +45,7 @@ local dialogueCameraBefore
 local dialogueCameraRevision = 0
 local dialogueCameraUpdate = addonName .. "DialogueCamera"
 local dialogueEndPending = false
+local dialogueCameraInactiveSince
 local dialogueCameraAvailable = false
 local dialogueCameraReported = false
 local dialogueFreeAvailable = false
@@ -44,13 +54,14 @@ local dialogueFreeReported = false
 local dialogueGestures = {}
 local dialogueGesturePosition = 1
 local dialogueInputList
+local dialogueInputOriginal, dialogueInputWrapper
 local dialogueLastDpadDirection = 0
 local dialogueDpadPressCount = 0
 local dialogueInputMethods = {"GetXY", "GetX", "GetY"}
 local dialogueGestureRevision = 0
 local dialogueGestureHooked = false
 local dialogueGreetingIndex
-local dialogueGestureSession = false
+local dialogueGestureNpc
 local dialogueGestureUpdate = addonName .. "OccasionalDialogueGesture"
 local dialogueGestureDue
 local dialogueInactiveSince
@@ -69,10 +80,28 @@ local mode
 local revision = 0
 local pendingMode
 local lootSession = 0
+local corpseInteractionRevision = 0
+local recognisedLootReceipts = 0
+local openedLootKind
+local receivedLootKind
+local recentLootKind, recentLootClosedAt
+local lootEmoteStatus = "no loot event seen"
+local lastCorpsePrompt
+local lastCorpsePromptAt
+local corpsePromptWindowMs = 700
 local sheathCheckIntervalMs = 200
-local sheathCheckLimit = 12
+local sheathCheckLimit = 30
 local sheathRetryIntervalMs = 600
 local reportedSheatheFailure = false
+
+local function IsPvP()
+    if (type(IsPlayerInAvAWorld) == "function" and IsPlayerInAvAWorld())
+        or (type(IsActiveWorldBattleground) == "function" and IsActiveWorldBattleground()) then
+        return true
+    end
+    local duel = type(GetDuelInfo) == "function" and GetDuelInfo()
+    return duel and (duel == DUEL_STATE_COUNTDOWN or duel == DUEL_STATE_DUELING)
+end
 
 local function IsConversationActive()
     return type(GetInteractionType) == "function" and INTERACTION_CONVERSATION ~= nil
@@ -128,7 +157,18 @@ local function MaskDialogueListInput(original)
     end
 end
 
+local function UninstallDialogueDpadNavigation()
+    if dialogueInputList and dialogueInputList.UpdateDirectionalInput == dialogueInputWrapper then
+        dialogueInputList.UpdateDirectionalInput = dialogueInputOriginal
+    end
+    dialogueInputList, dialogueInputOriginal, dialogueInputWrapper = nil, nil, nil
+    dialogueLastDpadDirection = 0
+end
+
 local function InstallDialogueDpadNavigation()
+    if IsPvP() then
+        return false
+    end
     local list = GAMEPAD_INTERACTION and GAMEPAD_INTERACTION.itemList
     local input = DIRECTIONAL_INPUT
     if type(list) ~= "table" or type(list.UpdateDirectionalInput) ~= "function"
@@ -141,8 +181,10 @@ local function InstallDialogueDpadNavigation()
         return true
     end
 
+    UninstallDialogueDpadNavigation()
     local update = list.UpdateDirectionalInput
-    list.UpdateDirectionalInput = function(self, ...)
+    dialogueInputOriginal = rawget(list, "UpdateDirectionalInput")
+    dialogueInputWrapper = function(self, ...)
         if not settings.dialogueDpadDirect or not settings.dialogueCamera or not settings.dialogueFreeLook
             or not dialogueFreeApplied or not IsConversationActive() then
             return update(self, ...)
@@ -166,13 +208,14 @@ local function InstallDialogueDpadNavigation()
         end
         return result
     end
+    list.UpdateDirectionalInput = dialogueInputWrapper
     dialogueInputList = list
     return true
 end
 
-local function ReleaseDialogueFreeLook()
-    dialogueLastDpadDirection = 0
-    if dialogueFreeApplied and IsConversationActive() then
+local function ReleaseDialogueFreeLook(restoreDuringConversation)
+    UninstallDialogueDpadNavigation()
+    if restoreDuringConversation and dialogueFreeApplied and IsConversationActive() then
         pcall(SetGameCameraUIMode, true)
     end
     dialogueFreeApplied = false
@@ -229,11 +272,35 @@ local function ApplyDialogueDistance()
     end
 end
 
-local function RestoreDialogueCamera()
+local function ReturnToGameplayCamera()
+    if not dialogueFreeAvailable or type(GetInteractionType) ~= "function" or INTERACTION_NONE == nil
+        or GetInteractionType() ~= INTERACTION_NONE then
+        return
+    end
+
+    local currentDialogue = dialogueCameraRevision
+    zo_callLater(function()
+        if dialogueCameraRevision ~= currentDialogue or GetInteractionType() ~= INTERACTION_NONE then
+            return
+        end
+        -- Leave unrelated UI scenes in control of their own camera.
+        if SCENE_MANAGER and type(SCENE_MANAGER.GetCurrentScene) == "function" then
+            local scene = SCENE_MANAGER:GetCurrentScene()
+            if not scene or (scene:GetName() ~= "hud" and scene:GetName() ~= "hudui") then
+                return
+            end
+        end
+        pcall(SetGameCameraUIMode, false)
+    end, 150)
+end
+
+local function RestoreDialogueCamera(restoreDuringConversation, forceGameplayReset)
+    local usedFreeLook = dialogueFreeApplied
     dialogueCameraRevision = dialogueCameraRevision + 1
     dialogueEndPending = false
+    dialogueCameraInactiveSince = nil
     EVENT_MANAGER:UnregisterForUpdate(dialogueCameraUpdate)
-    ReleaseDialogueFreeLook()
+    ReleaseDialogueFreeLook(restoreDuringConversation)
     RestoreDialogueDistance()
     if dialogueCameraBefore ~= nil then
         local previous = dialogueCameraBefore
@@ -241,6 +308,9 @@ local function RestoreDialogueCamera()
         if not IsInteractionUsingInteractCamera() then
             pcall(SetInteractionUsingInteractCamera, previous)
         end
+    end
+    if usedFreeLook or forceGameplayReset then
+        ReturnToGameplayCamera()
     end
 end
 
@@ -262,10 +332,23 @@ local function DisableDialogueCloseup()
 end
 
 local function WatchDialogueCamera()
+    if IsPvP() then
+        RestoreDialogueCamera(true)
+        return
+    end
+    if not IsConversationActive() and type(GetInteractionType) == "function"
+        and INTERACTION_CONVERSATION ~= nil then
+        local now = GetFrameTimeMilliseconds()
+        dialogueCameraInactiveSince = dialogueCameraInactiveSince or now
+        if dialogueEndPending or now - dialogueCameraInactiveSince >= 350 then
+            RestoreDialogueCamera()
+        end
+        return
+    end
+
+    dialogueCameraInactiveSince = nil
     PollDialogueDpad()
-    if dialogueEndPending and not IsConversationActive() then
-        RestoreDialogueCamera()
-    elseif IsInteractionUsingInteractCamera() and DisableDialogueCloseup() then
+    if IsInteractionUsingInteractCamera() and DisableDialogueCloseup() then
         AllowDialogueFreeLook()
     elseif dialogueFreeApplied and type(IsGameCameraUIModeActive) == "function"
         and IsGameCameraUIModeActive() then
@@ -274,7 +357,7 @@ local function WatchDialogueCamera()
 end
 
 local function KeepDialogueCamera()
-    if not settings.dialogueCamera then
+    if not settings.dialogueCamera or IsPvP() then
         return
     end
     if dialogueCameraBefore == nil then
@@ -283,6 +366,7 @@ local function KeepDialogueCamera()
     end
 
     dialogueEndPending = false
+    dialogueCameraInactiveSince = nil
     dialogueCameraRevision = dialogueCameraRevision + 1
     local currentDialogue = dialogueCameraRevision
     if DisableDialogueCloseup() then
@@ -294,7 +378,7 @@ local function KeepDialogueCamera()
         -- Reapply after ESO finishes setting up the next conversation line.
         zo_callLater(function()
             if dialogueCameraRevision == currentDialogue and settings.dialogueCamera
-                and DisableDialogueCloseup() and IsConversationActive() then
+                and not IsPvP() and IsConversationActive() and DisableDialogueCloseup() then
                 AllowDialogueFreeLook()
             end
         end, 50)
@@ -311,7 +395,9 @@ local function EndDialogueCamera()
     zo_callLater(function()
         if dialogueCameraRevision == currentDialogue then
             dialogueEndPending = true
-            WatchDialogueCamera()
+            if not IsConversationActive() then
+                RestoreDialogueCamera()
+            end
         end
     end, 350)
 end
@@ -320,14 +406,41 @@ local function CanPlay()
     return not IsUnitInCombat("player") and not IsUnitDead("player") and not IsMounted()
 end
 
+local function IsGameplayScene()
+    local scene = SCENE_MANAGER and SCENE_MANAGER:GetCurrentScene()
+    if not scene then
+        return false
+    end
+    local name = scene:GetName()
+    return (name == "hud" or name == "hudui") and scene:GetState() == SCENE_SHOWN
+end
+
 local function TryPlayEmote(index)
     local ok, result = pcall(PlayEmoteByIndex, index)
     return ok and result ~= false
 end
 
+local function GetDialogueNpcName()
+    -- The interact tag follows the conversation partner even when free look moves the reticle.
+    local npcUnitType = 2
+    if type(GetUnitType) ~= "function" or type(GetUnitName) ~= "function"
+        or GetUnitType("interact") ~= npcUnitType then
+        return
+    end
+    local name = GetUnitName("interact")
+    if not name or name == "" then
+        return
+    end
+    local lowerName = name:lower()
+    if lowerName:find("marked for death", 1, true) or lowerName:match("%f[%a]board%f[%A]") then
+        return
+    end
+    return name
+end
+
 local function ResetDialogueGestureSession()
     dialogueGestureRevision = dialogueGestureRevision + 1
-    dialogueGestureSession = false
+    dialogueGestureNpc = nil
     dialogueLastBody, dialogueLastChoiceAt = nil, nil
     dialogueGestureDue, dialogueInactiveSince = nil, nil
     dialogueGreetingSent = false
@@ -339,7 +452,8 @@ local function DelayOccasionalDialogueGesture()
 end
 
 local function QueueDialogueGesture(greeting, requireConversation)
-    if not settings.dialogueGestures then
+    local npc = dialogueGestureNpc
+    if not settings.dialogueGestures or not npc or IsPvP() then
         return
     end
     local index = greeting and dialogueGreetingIndex or dialogueGestures[dialogueGesturePosition]
@@ -352,21 +466,25 @@ local function QueueDialogueGesture(greeting, requireConversation)
     local selected = dialogueGestureRevision
     zo_callLater(function()
         if selected ~= dialogueGestureRevision or not settings.dialogueGestures or not CanPlay()
-            or IsPlayerMoving() or IsLooting() or mode or pendingMode then
+            or IsPvP() or IsPlayerMoving() or IsLooting() or mode or pendingMode then
             return
         end
         local interaction = GetInteractionType()
-        if interaction == INTERACTION_CONVERSATION
-            or (not greeting and not requireConversation and interaction == INTERACTION_NONE) then
-            if TryPlayEmote(index) and not greeting then
-                dialogueGesturePosition = dialogueGesturePosition % #dialogueGestures + 1
+        if (interaction == INTERACTION_CONVERSATION and GetDialogueNpcName() == npc)
+            or (not greeting and not requireConversation and interaction == INTERACTION_NONE
+                and IsGameplayScene()) then
+            if TryPlayEmote(index) then
+                resourceEmoteDue = math.max(resourceEmoteDue, GetFrameTimeMilliseconds() + 6000)
+                if not greeting then
+                    dialogueGesturePosition = dialogueGesturePosition % #dialogueGestures + 1
+                end
             end
         end
     end, 180)
 end
 
 local function OnDialogueOptionSelected(optionIndex)
-    if not IsConversationActive() or type(optionIndex) ~= "number" or optionIndex < 1 then
+    if IsPvP() or not IsConversationActive() or type(optionIndex) ~= "number" or optionIndex < 1 then
         return false
     end
     if type(GetChatterOptionCount) == "function" and optionIndex > GetChatterOptionCount() then
@@ -376,12 +494,18 @@ local function OnDialogueOptionSelected(optionIndex)
     if settings.dialogueCamera and dialogueCameraAvailable then
         KeepDialogueCamera()
     end
-    dialogueLastChoiceAt = GetFrameTimeMilliseconds()
-    QueueDialogueGesture(false)
+    if dialogueGestureNpc and GetDialogueNpcName() == dialogueGestureNpc then
+        dialogueLastChoiceAt = GetFrameTimeMilliseconds()
+        QueueDialogueGesture(false)
+    end
     return false -- Let ESO handle the selected answer normally.
 end
 
 local function UpdateOccasionalDialogueGesture()
+    if IsPvP() then
+        ResetDialogueGestureSession()
+        return
+    end
     if not settings.dialogueGestures then
         EVENT_MANAGER:UnregisterForUpdate(dialogueGestureUpdate)
         return
@@ -396,31 +520,44 @@ local function UpdateOccasionalDialogueGesture()
         return
     end
     dialogueInactiveSince = nil
+    if GetDialogueNpcName() ~= dialogueGestureNpc then
+        ResetDialogueGestureSession()
+        return
+    end
     if dialogueGestureDue and now >= dialogueGestureDue then
         QueueDialogueGesture(false, true)
     end
 end
 
 local function StartOccasionalDialogueGestures()
-    if settings.dialogueGestures and #dialogueGestures > 0 then
+    if settings.dialogueGestures and #dialogueGestures > 0 and not IsPvP() then
         DelayOccasionalDialogueGesture()
         EVENT_MANAGER:UnregisterForUpdate(dialogueGestureUpdate)
         EVENT_MANAGER:RegisterForUpdate(dialogueGestureUpdate, 250, UpdateOccasionalDialogueGesture)
     end
 end
 
-local function BeginDialogueGestureSession()
-    if dialogueGestureSession then
+local function BeginDialogueGestureSession(npc)
+    if dialogueGestureNpc == npc then
         return
     end
-    dialogueGestureSession = true
-    dialogueLastBody, dialogueLastChoiceAt = nil, nil
-    dialogueGreetingSent = false
+    ResetDialogueGestureSession()
+    dialogueGestureNpc = npc
     StartOccasionalDialogueGestures()
 end
 
 local function OnDialogueLineChanged(_, body)
-    BeginDialogueGestureSession()
+    if IsPvP() then
+        return
+    end
+    local npc = GetDialogueNpcName()
+    if not npc then
+        if dialogueGestureNpc and IsConversationActive() then
+            ResetDialogueGestureSession()
+        end
+        return
+    end
+    BeginDialogueGestureSession(npc)
     if not dialogueGreetingSent then
         dialogueGreetingSent = true
         if not dialogueLastChoiceAt then
@@ -447,6 +584,46 @@ end
 
 local function Normalize(value)
     return (value or ""):lower():gsub("[^%w]", "")
+end
+
+local function OnContractAccepted(_, journalIndex, questName)
+    if IsPvP() then
+        return
+    end
+    local index = emotes.dealBreaker
+    if not index or type(questName) ~= "string" or not questName:lower():match("^contract:%s*%S") then
+        return
+    end
+
+    local _, background = GetJournalQuestInfo(journalIndex)
+    if questName:lower() ~= "contract: kvatch"
+        and not (background and background:lower():find("dark brotherhood", 1, true)) then
+        return
+    end
+    if type(GetEmoteCollectibleId) == "function" and type(IsCollectibleUnlocked) == "function" then
+        local collectibleId = GetEmoteCollectibleId(index)
+        if collectibleId and collectibleId > 0 and not IsCollectibleUnlocked(collectibleId) then
+            return
+        end
+    end
+
+    contractGestureRevision = contractGestureRevision + 1
+    local request = contractGestureRevision
+    local deadline = GetFrameTimeMilliseconds() + 8000
+    local function PlayAfterAcceptance()
+        local now = GetFrameTimeMilliseconds()
+        if request ~= contractGestureRevision or now > deadline or IsPvP() or not CanPlay() then
+            return
+        end
+        if not IsGameplayScene() or IsConversationActive() or IsLooting() or mode or pendingMode
+            or (type(IsPlayerMoving) == "function" and IsPlayerMoving()) then
+            zo_callLater(PlayAfterAcceptance, 200)
+        elseif GetJournalQuestInfo(journalIndex) == questName and TryPlayEmote(index) then
+            readinessDue = now + readinessIntervalMs
+            resourceEmoteDue = math.max(resourceEmoteDue, now + 6000)
+        end
+    end
+    zo_callLater(PlayAfterAcceptance, 200)
 end
 
 local function GetFirePrompt()
@@ -482,7 +659,7 @@ local function MapIsShowing()
 end
 
 local function SaveFirePin(keepCurrentMap)
-    if not firePinId or not settings.firePins then
+    if not firePinId or not settings.firePins or IsPvP() then
         return false
     end
 
@@ -538,6 +715,9 @@ local function RegisterFirePins()
     end
 
     ZO_WorldMap_AddCustomPin(firePinType, function(pinManager)
+        if IsPvP() then
+            return
+        end
         local pins = settings.fireLocations[tostring(GetCurrentMapId())]
         if firePinId and settings.firePins and pins then
             for _, pin in ipairs(pins) do
@@ -567,13 +747,44 @@ local function RegisterFirePins()
     end
 end
 
-local function UpdateFireIdle(now)
-    if seatedAtFire then
+local function ResetFireIdle()
+    fireTarget, fireLookSince, firePhase, firePhaseEndsAt = nil, nil, nil, nil
+end
+
+local function StartFirePhase(now, warming)
+    local index = warming and fireWarmHandsIndex or fireSitEmotes[math.random(#fireSitEmotes)]
+    if TryPlayEmote(index) then
+        firePhase = warming and "warming" or "sitting"
+        if fireWarmHandsIndex then
+            firePhaseEndsAt = now + (warming and fireWarmDurationMs or fireSitDurationMs)
+        else
+            firePhaseEndsAt = nil
+        end
         return true
     end
-    if not settings.fireSit or not fireSitIndex then
+
+    if warming then
+        -- A locked emote or a client that rejects playback can still use the sitting idle.
+        fireWarmHandsIndex = nil
+        return StartFirePhase(now, false)
+    end
+    settings.fireSit = false
+    ResetFireIdle()
+    d("Corpse Loot Emote: ESO blocked the fire sitting emote. Fire idle was turned off.")
+    return false
+end
+
+local function UpdateFireIdle(now)
+    if not settings.fireSit or #fireSitEmotes == 0 then
         return false
     end
+    if firePhase then
+        if firePhaseEndsAt and now >= firePhaseEndsAt then
+            return StartFirePhase(now, firePhase == "sitting")
+        end
+        return true
+    end
+
     local prompt = GetFirePrompt()
     if not prompt then
         fireTarget, fireLookSince = nil, nil
@@ -582,15 +793,12 @@ local function UpdateFireIdle(now)
     if prompt ~= fireTarget then
         fireTarget, fireLookSince = prompt, now
     elseif now - fireLookSince >= fireWaitMs then
-        if TryPlayEmote(fireSitIndex) then
-            seatedAtFire = true
-            SaveFirePin(true)
-        else
-            settings.fireSit = false
-            d("Corpse Loot Emote: ESO blocked /sitground6. Fire sit was turned off.")
+        if not StartFirePhase(now, fireWarmHandsIndex ~= nil) then
+            return false
         end
+        SaveFirePin(true)
     end
-    return settings.fireSit
+    return true
 end
 
 local function ShuffleReadiness()
@@ -606,15 +814,86 @@ local function ShuffleReadiness()
     readinessPosition = 1
 end
 
+local function RememberCorpsePrompt(now)
+    if not emotes.corpse or not DoesUnitExist("reticleover") then
+        return
+    end
+    if not IsUnitDead("reticleover") then
+        lastCorpsePrompt, lastCorpsePromptAt = nil, nil
+        return
+    end
+    local action, name = GetGameCameraInteractableActionInfo()
+    if not action or action == "" or not name or name == "" then
+        return
+    end
+    local target = zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
+    name = zo_strformat(SI_UNIT_NAME, name)
+    if target ~= name then
+        lastCorpsePrompt, lastCorpsePromptAt = nil, nil
+    else
+        lastCorpsePrompt, lastCorpsePromptAt = name, now
+    end
+end
+
+local function IsResourceLow(powerType)
+    local current, maximum, effectiveMaximum = GetUnitPower("player", powerType)
+    local capacity = effectiveMaximum and effectiveMaximum > 0 and effectiveMaximum or maximum
+    return capacity and capacity > 0 and current and current < capacity * 0.4
+end
+
+local function UpdateResourceEmotes(now)
+    if now < resourceCheckAt or not (emotes.breathless or emotes.headache) then
+        return false
+    end
+    resourceCheckAt = now + 1000
+    local lowStamina = emotes.breathless and IsResourceLow(COMBAT_MECHANIC_FLAGS_STAMINA)
+    if not lowStamina then
+        breathlessPlayed = false
+    end
+    if now < resourceEmoteDue then
+        return false
+    end
+
+    local index
+    if lowStamina and not breathlessPlayed then
+        index = emotes.breathless
+        resourceEmoteDue = now + 6000
+    elseif emotes.headache and IsResourceLow(COMBAT_MECHANIC_FLAGS_MAGICKA) then
+        index = emotes.headache
+        resourceEmoteDue = now + 12000
+    end
+    if index and TryPlayEmote(index) then
+        if index == emotes.breathless then
+            breathlessPlayed = true
+        end
+        readinessDue = now + readinessIntervalMs
+        return true
+    end
+    return false
+end
+
 local function UpdateCharacterIdle()
-    local now = GetFrameTimeMilliseconds()
     local swimming = type(IsUnitSwimming) == "function" and IsUnitSwimming("player")
-    if swimming then
+    if not IsGameplayScene() then
+        -- Discard pending emotes while the UI owns the preview.
+        readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
+        wasSwimming, swimExitTime = swimming, nil
+        needsFirstReadinessEmote = false
+        ResetFireIdle()
+        return
+    end
+
+    local now = GetFrameTimeMilliseconds()
+    local inPvP = IsPvP()
+    if not inPvP then
+        RememberCorpsePrompt(now)
+    end
+    if inPvP or swimming then
         swimExitTime = nil
     elseif wasSwimming and dustOffIndex then
         swimExitTime = now
     end
-    wasSwimming = swimming
+    wasSwimming = not inPvP and swimming
     if swimExitTime and now - swimExitTime > 5000 then
         swimExitTime = nil
     end
@@ -624,15 +903,19 @@ local function UpdateCharacterIdle()
     local conversation = IsConversationActive()
     local interacting = conversation or (type(GetInteractionType) == "function" and INTERACTION_NONE ~= nil
         and GetInteractionType() ~= INTERACTION_NONE)
-    if swimming or not CanPlay() or IsPlayerMoving() or mode or pendingMode or IsLooting() or interacting then
-        readinessDue, readinessPoseEnd, sneakStillSince, crouchStartedAt = nil, nil, nil, nil
-        fireTarget, fireLookSince, seatedAtFire = nil, nil, false
+    local canPlay = CanPlay()
+    if swimming or not canPlay or IsPlayerMoving() or mode or pendingMode or IsLooting() or interacting then
+        if not canPlay then
+            breathlessPlayed = false
+        end
+        readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
+        ResetFireIdle()
         return
     end
 
     if sneaking then
-        readinessDue, readinessPoseEnd = nil, nil
-        fireTarget, fireLookSince, seatedAtFire = nil, nil, false
+        readinessDue = nil
+        ResetFireIdle()
         if settings.sneakIdle and crouchIndex then
             sneakStillSince = sneakStillSince or now
             if not crouchStartedAt and now - sneakStillSince >= 500 then
@@ -652,16 +935,6 @@ local function UpdateCharacterIdle()
         d("Corpse Loot Emote: sneak ended just after /crouch. Sneak idle was turned off.")
     end
     sneakStillSince, crouchStartedAt = nil, nil
-    if readinessPoseEnd then
-        if now >= readinessPoseEnd or not settings.readiness then
-            readinessPoseEnd = nil
-            if TryPlayEmote(idleIndex) then
-                local neutralGap = readinessIntervalMs - readinessPoseHoldMs
-                readinessDue = math.max(readinessDue or 0, now + neutralGap)
-            end
-        end
-        return
-    end
     if swimExitTime and stealth == STEALTH_STATE_NONE then
         if now - swimExitTime >= 450 then
             swimExitTime = nil
@@ -671,35 +944,43 @@ local function UpdateCharacterIdle()
         end
         return
     end
-    if stealth == STEALTH_STATE_NONE and UpdateFireIdle(now) then
+    if not inPvP and stealth == STEALTH_STATE_NONE and UpdateFireIdle(now) then
         readinessDue = nil
         return
     end
-    local nextReadinessEmote = readinessSequence[readinessPosition]
-    if settings.readiness and nextReadinessEmote and nextReadinessEmote ~= lastReadinessEmote
+    if not inPvP and stealth == STEALTH_STATE_NONE and UpdateResourceEmotes(now) then
+        return
+    end
+    local nextReadinessEmote = snowReadiness and shiveringColdIndex or readinessSequence[readinessPosition]
+    if settings.readiness and nextReadinessEmote and (snowReadiness or nextReadinessEmote ~= lastReadinessEmote)
         and stealth == STEALTH_STATE_NONE then
         readinessDue = readinessDue or now + (needsFirstReadinessEmote and 1000 or readinessIntervalMs)
         if now >= readinessDue then
             if TryPlayEmote(nextReadinessEmote) then
                 needsFirstReadinessEmote = false
-                lastReadinessEmote = nextReadinessEmote
-                if readinessPoses[nextReadinessEmote] then
-                    readinessPoseEnd = now + readinessPoseHoldMs
+                if not snowReadiness then
+                    lastReadinessEmote = nextReadinessEmote
+                    if readinessPosition == #readinessSequence then
+                        ShuffleReadiness()
+                    else
+                        readinessPosition = readinessPosition + 1
+                    end
                 end
-                if readinessPosition == #readinessSequence then
-                    ShuffleReadiness()
-                else
-                    readinessPosition = readinessPosition + 1
-                end
+                readinessDue = now + (readinessPoses[nextReadinessEmote] and readinessPoseHoldMs
+                    or readinessIntervalMs)
+            elseif snowReadiness then
+                snowReadiness = false
                 readinessDue = now + readinessIntervalMs
+                d("Corpse Loot Emote: ESO blocked Shivering Cold. Normal readiness restored.")
             else
                 settings.readiness = false
                 d("Corpse Loot Emote: ESO blocked readiness emote playback.")
             end
         end
     end
-    if not settings.readiness and not settings.sneakIdle and not (settings.fireSit and fireSitIndex)
-        and not (dustOffIndex and type(IsUnitSwimming) == "function") then
+    if not settings.readiness and not settings.sneakIdle and not (settings.fireSit and #fireSitEmotes > 0)
+        and not (dustOffIndex and type(IsUnitSwimming) == "function") and not emotes.corpse
+        and not emotes.breathless and not emotes.headache then
         EVENT_MANAGER:UnregisterForUpdate(idleUpdateName)
     end
 end
@@ -712,9 +993,11 @@ local function RefreshCharacterIdle()
         or STEALTH_STATE_NONE == nil then
         return false
     end
-    if readinessPoseEnd or (settings.sneakIdle and crouchIndex) or (settings.readiness and #readinessSequence > 0)
-        or (settings.fireSit and fireSitIndex and type(GetGameCameraInteractableActionInfo) == "function")
-        or (dustOffIndex and type(IsUnitSwimming) == "function") then
+    if (settings.sneakIdle and crouchIndex)
+        or (settings.readiness and (snowReadiness or #readinessSequence > 0))
+        or (settings.fireSit and #fireSitEmotes > 0 and type(GetGameCameraInteractableActionInfo) == "function")
+        or (dustOffIndex and type(IsUnitSwimming) == "function") or emotes.corpse
+        or emotes.breathless or emotes.headache then
         EVENT_MANAGER:RegisterForUpdate(idleUpdateName, 150, UpdateCharacterIdle)
         return true
     end
@@ -724,7 +1007,7 @@ end
 local function StopEmote()
     revision = revision + 1
     pendingMode = nil
-    if mode and CanPlay() then
+    if mode and not IsPvP() and CanPlay() and (mode == "menu" or IsGameplayScene()) then
         pcall(PlayEmoteByIndex, idleIndex)
     end
     mode = nil
@@ -732,7 +1015,8 @@ local function StopEmote()
 end
 
 local function PlayInteractionEmote(nextMode, index, durationMs)
-    if not index or not idleIndex or not CanPlay() then
+    if not index or not idleIndex or IsPvP() or not CanPlay()
+        or (nextMode ~= "menu" and not IsGameplayScene()) then
         return
     end
     if activeIndex ~= index and not TryPlayEmote(index) then
@@ -754,13 +1038,14 @@ local function PlayInteractionEmote(nextMode, index, durationMs)
 end
 
 local function StartEmote(nextMode, index, durationMs)
-    if not index or not idleIndex or pendingMode or IsUnitDead("player") or IsMounted() then
+    if not index or not idleIndex or pendingMode or IsPvP() or IsUnitDead("player") or IsMounted() then
         return
     end
     if type(ArePlayerWeaponsSheathed) ~= "function" then
         return
     end
-    if CanPlay() and ArePlayerWeaponsSheathed() and (nextMode == "menu" or not IsLooting()) then
+    if CanPlay() and ArePlayerWeaponsSheathed()
+        and (nextMode == "menu" or (not IsLooting() and IsGameplayScene())) then
         PlayInteractionEmote(nextMode, index, durationMs)
         return
     end
@@ -778,13 +1063,13 @@ local function StartEmote(nextMode, index, durationMs)
         if revision ~= sheathRevision then
             return
         end
-        if IsUnitDead("player") or IsMounted() or (nextMode == "menu" and not IsLooting()) then
+        if IsPvP() or IsUnitDead("player") or IsMounted() or (nextMode == "menu" and not IsLooting()) then
             pendingMode = nil
             return
         end
 
         checks = checks + 1
-        if CanPlay() and (nextMode == "menu" or not IsLooting()) then
+        if CanPlay() and (nextMode == "menu" or (not IsLooting() and IsGameplayScene())) then
             if ArePlayerWeaponsSheathed() then
                 if stowedOnPreviousCheck then
                     pendingMode = nil
@@ -845,7 +1130,32 @@ local function FindEmotes()
     idleIndex = byCommand.idle
     crouchIndex = byCommand.crouch or byName.crouch
     dustOffIndex = byCommand.dustoff or byName.dustoff
-    fireSitIndex = byCommand.sitground6 or byName.sitground6
+    shiveringColdIndex = byName.shiveringcold or byCommand.colder
+    if not shiveringColdIndex then
+        snowReadiness = false
+    end
+    fireWarmHandsIndex = byCommand.warmhands or byName.warmhands
+    if fireWarmHandsIndex and type(GetEmoteCollectibleId) == "function"
+        and type(IsCollectibleUnlocked) == "function" then
+        local collectible = GetEmoteCollectibleId(fireWarmHandsIndex)
+        if collectible and collectible > 0 and not IsCollectibleUnlocked(collectible) then
+            fireWarmHandsIndex = nil
+        end
+    end
+    fireSitEmotes = {}
+    local addedSits = {}
+    for pose = 1, 6 do
+        local key = "sitground" .. pose
+        local alias = pose == 1 and "sit" or "sit" .. pose
+        local index = byCommand[key] or byName[key] or byCommand[alias]
+        if pose == 1 then
+            index = index or byCommand.sitground or byCommand.sit1 or byName.sitground
+        end
+        if index and not addedSits[index] then
+            addedSits[index] = true
+            fireSitEmotes[#fireSitEmotes + 1] = index
+        end
+    end
     readinessSequence = {}
     readinessPoses = {}
     local added = {}
@@ -855,7 +1165,7 @@ local function FindEmotes()
             index = index or byName.preening
         end
         local isPose = command == "armscrossed" or command == "handsonhips"
-        if index and not added[index] and (not isPose or idleIndex) then
+        if index and not added[index] then
             readinessSequence[#readinessSequence + 1] = index
             added[index] = true
             if isPose then
@@ -868,6 +1178,11 @@ local function FindEmotes()
     emotes.chest = byCommand.kneel
     emotes.eat = byCommand.eat
     emotes.drink = byCommand.drink
+    if type(GetUnitPower) == "function" then
+        emotes.breathless = COMBAT_MECHANIC_FLAGS_STAMINA and (byCommand.breathless or byName.breathless)
+        emotes.headache = COMBAT_MECHANIC_FLAGS_MAGICKA and (byCommand.headache or byName.headache)
+    end
+    emotes.dealBreaker = byName.dealbreaker or byCommand.dealbreaker
     for kind, command in pairs({corpse = settings.command, chest = settings.chest}) do
         local slash = Normalize(command)
         if slash ~= "" then
@@ -888,18 +1203,32 @@ local function IsCorpseTarget()
         return true
     end
 
-    if DoesUnitExist("reticleover") and IsUnitDead("reticleover") then
-        if name and name ~= "" then
-            return zo_strformat(SI_UNIT_NAME, name) == zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
-        end
-
-        -- Auto-loot can clear loot target info before the item event arrives.
-        local action, interactableName, blocked = GetGameCameraInteractableActionInfo()
-        return action and not blocked
-            and interactableName and interactableName ~= ""
-            and zo_strformat(SI_UNIT_NAME, interactableName) == zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
+    local action, promptName = GetGameCameraInteractableActionInfo()
+    local lootName = name and name ~= "" and name or promptName
+    if lootName and lootName ~= "" then
+        lootName = zo_strformat(SI_UNIT_NAME, lootName)
+    else
+        lootName = nil
     end
 
+    if DoesUnitExist("reticleover") then
+        local target = zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
+        if lootName and target == lootName then
+            return IsUnitDead("reticleover")
+        end
+    end
+    if INTERACT_TARGET_TYPE_CLIENT_CHARACTER and targetType == INTERACT_TARGET_TYPE_CLIENT_CHARACTER then
+        return true
+    end
+
+    -- Auto-loot can remove the dead unit tag before the receipt callback runs.
+    if lastCorpsePromptAt and GetFrameTimeMilliseconds() - lastCorpsePromptAt <= corpsePromptWindowMs then
+        if lootName then
+            return lootName == lastCorpsePrompt
+        end
+        return (not action or action == "") and not IsLooting()
+            and (targetType == nil or targetType == INTERACT_TARGET_TYPE_NONE)
+    end
     return false
 end
 
@@ -918,10 +1247,72 @@ local function GetLootKind()
 end
 
 local function OnLoot()
-    local kind = GetLootKind()
-    if kind and mode ~= "menu" then
+    if IsPvP() then
+        return
+    end
+    local kind = GetLootKind() or openedLootKind
+    if not kind and recentLootKind and GetFrameTimeMilliseconds() - recentLootClosedAt <= 350 then
+        local name = GetLootTargetInfo()
+        if not name or name == "" then
+            kind = recentLootKind
+        end
+    end
+    if not kind then
+        local name, targetType = GetLootTargetInfo()
+        local action, promptName = GetGameCameraInteractableActionInfo()
+        lootEmoteStatus = string.format("unrecognised source %s (target %s, prompt %s)",
+            name and name ~= "" and zo_strformat(SI_UNIT_NAME, name) or promptName or "?",
+            tostring(targetType), action or "?")
+        return
+    end
+    recognisedLootReceipts = recognisedLootReceipts + 1
+    if not emotes[kind] or not idleIndex then
+        lootEmoteStatus = kind .. " detected, but its emote or /idle is missing"
+        return
+    end
+    lootEmoteStatus = kind .. " loot received"
+    if IsLooting() or mode == "menu" or pendingMode == "menu" then
+        receivedLootKind = kind
+    end
+    if mode ~= "menu" and pendingMode ~= "menu" then
         StartEmote("timed", emotes[kind], autoLootDurationMs)
     end
+end
+
+local function OnCorpseInteraction(_, result, name)
+    if IsPvP() or result ~= CLIENT_INTERACT_RESULT_SUCCESS or not name or name == "" or not emotes.corpse then
+        return
+    end
+    local now = GetFrameTimeMilliseconds()
+    name = zo_strformat(SI_UNIT_NAME, name)
+    local currentDead = DoesUnitExist("reticleover") and IsUnitDead("reticleover")
+        and name == zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
+    local cachedDead = lastCorpsePrompt == name and lastCorpsePromptAt
+        and now - lastCorpsePromptAt <= corpsePromptWindowMs
+    if not currentDead and not cachedDead then
+        lootEmoteStatus = "interaction with " .. name .. " seen; no corpse match"
+        return
+    end
+
+    corpseInteractionRevision = corpseInteractionRevision + 1
+    local interaction = corpseInteractionRevision
+    local receipts = recognisedLootReceipts
+    lootEmoteStatus = "corpse interaction recognised for " .. name
+    zo_callLater(function()
+        if interaction ~= corpseInteractionRevision or receipts ~= recognisedLootReceipts
+            or IsPvP() or (openedLootKind and openedLootKind ~= "corpse") then
+            return
+        end
+        lootEmoteStatus = "corpse interaction used for " .. name .. " (no loot receipt)"
+        if IsLooting() then
+            openedLootKind = "corpse"
+            if mode ~= "menu" then
+                StartEmote("menu", emotes.corpse)
+            end
+        elseif mode ~= "menu" and pendingMode ~= "menu" then
+            StartEmote("timed", emotes.corpse, autoLootDurationMs)
+        end
+    end, 275)
 end
 
 local function ReadBoughtFood(slot, session)
@@ -987,7 +1378,7 @@ local function SameBoughtFood(item)
 end
 
 local function HandleTavernPurchase(item, sessionRevision)
-    if sessionRevision ~= tavernRevision or not settings.tavern then
+    if sessionRevision ~= tavernRevision or not settings.tavern or IsPvP() then
         return
     end
     if not CanPlay() or mode or pendingMode or IsLooting() or not SameBoughtFood(item) then
@@ -1008,7 +1399,7 @@ local function HandleTavernPurchase(item, sessionRevision)
     local mealRevision = revision
     zo_callLater(function()
         if mealRevision ~= revision or sessionRevision ~= tavernRevision or not settings.tavern
-            or not CanPlay() or IsLooting() or not SameBoughtFood(item) then
+            or IsPvP() or not CanPlay() or IsLooting() or not SameBoughtFood(item) then
             return
         end
         local ok, result
@@ -1027,7 +1418,7 @@ end
 local function OpenTavernStore()
     tavernRevision = tavernRevision + 1
     tavernSession = nil
-    if not settings.tavern then
+    if not settings.tavern or IsPvP() then
         return
     end
     tavernSession = {existing = {}, existingNames = {}, receipts = {}, receiptIds = {}, linkedKeys = {}}
@@ -1051,7 +1442,7 @@ local function CloseStoreAfterMealPurchase(session, receiptKey, receiptId)
     session.autoCloseRevision = (session.autoCloseRevision or 0) + 1
     local request = session.autoCloseRevision
     local function CheckPurchase(retry)
-        if tavernSession ~= session or not settings.tavern or request ~= session.autoCloseRevision
+        if tavernSession ~= session or not settings.tavern or request ~= session.autoCloseRevision or IsPvP()
             or (type(GetInteractionType) == "function" and INTERACTION_VENDOR
                 and GetInteractionType() ~= INTERACTION_VENDOR) then
             return
@@ -1097,6 +1488,9 @@ end
 local function CloseTavernStore()
     local session = tavernSession
     tavernSession = nil
+    if IsPvP() then
+        return
+    end
     if not session or not next(session.receipts) then
         if settings.tavern then
             tavernResult = "no qualifying merchant receipt recorded"
@@ -1106,7 +1500,7 @@ local function CloseTavernStore()
     tavernResult = "receipt recorded, checking backpack"
     local sessionRevision = tavernRevision
     local function CheckBackpack(retry)
-        if sessionRevision ~= tavernRevision or not settings.tavern then
+        if sessionRevision ~= tavernRevision or not settings.tavern or IsPvP() then
             return
         end
         local byName, queue = {}, {}
@@ -1185,7 +1579,7 @@ local function ConfigureTavern(input)
         tavernRevision = tavernRevision + 1
         d("Corpse Loot Emote: Alabaster Honey Rum removed from the tavern list.")
     elseif arg == "status" then
-        d(string.format("Tavern 1.8.5: %s, white items %s, rum %s. Last result: %s.",
+        d(string.format("Tavern 1.9.8: %s, white items %s, rum %s. Last result: %s.",
             settings.tavern and "on" or "off", settings.tavernWhite and "on" or "off",
             settings.tavernRum and "approved" or "not approved", tavernResult))
     elseif allow and tavernReview[allow] then
@@ -1216,11 +1610,35 @@ local function ReportReadiness()
         end
     end
     local activity = not CanPlay() and "combat, mounted or dead"
-        or (mode or pendingMode or IsLooting()) and "loot active" or "clear"
-    d(string.format("Readiness 1.8.5: loop %s (%d/%d), crouch %s (%s), moving %s, stealth %s, activity %s.",
+        or (mode or pendingMode or IsLooting()) and "loot active"
+        or not IsGameplayScene() and "paused in menu" or "clear"
+    d(string.format("Readiness 1.9.8: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
         settings.readiness and "on" or "off", #readinessSequence, #readinessCommands,
+        snowReadiness and "on" or shiveringColdIndex and "off" or "unavailable",
         settings.sneakIdle and "on" or "off", crouchIndex and "found" or "missing",
         moving, stealth, activity))
+end
+
+local function ResetAutomaticFeatures(restoreDuringConversation)
+    contractGestureRevision = contractGestureRevision + 1
+    ResetDialogueGestureSession()
+    RestoreDialogueCamera(restoreDuringConversation)
+    pendingProvisioningPin = false
+    tavernRevision = tavernRevision + 1
+    tavernSession = nil
+    wasSwimming, swimExitTime = false, nil
+    resourceCheckAt, resourceEmoteDue, breathlessPlayed = 0, 0, false
+    ResetFireIdle()
+    readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
+    lootSession = lootSession + 1
+    openedLootKind, receivedLootKind = nil, nil
+    recentLootKind, recentLootClosedAt = nil, nil
+    lastCorpsePrompt, lastCorpsePromptAt = nil, nil
+    corpseInteractionRevision = corpseInteractionRevision + 1
+    revision = revision + 1
+    mode = nil
+    activeIndex = nil
+    pendingMode = nil
 end
 
 EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loadedName)
@@ -1291,7 +1709,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
     RegisterFirePins()
     if firePinId and EVENT_CRAFTING_STATION_INTERACT and CRAFTING_TYPE_PROVISIONING then
         EVENT_MANAGER:RegisterForEvent(addonName, EVENT_CRAFTING_STATION_INTERACT, function(_, craftType)
-            if craftType == CRAFTING_TYPE_PROVISIONING then
+            if craftType == CRAFTING_TYPE_PROVISIONING and not IsPvP() then
                 pendingProvisioningPin = settings.firePins and not SaveFirePin()
                     and EVENT_END_CRAFTING_STATION_INTERACT ~= nil
             end
@@ -1306,8 +1724,15 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         end
     end
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_ACTIVATED, RefreshCharacterIdle)
+    if EVENT_QUEST_ADDED and type(GetJournalQuestInfo) == "function" then
+        EVENT_MANAGER:RegisterForEvent(addonName, EVENT_QUEST_ADDED, OnContractAccepted)
+    end
     if SLASH_COMMANDS then
         SLASH_COMMANDS["/dialoguedpad"] = function(input)
+            if IsPvP() then
+                d("Corpse Loot Emote: dialogue camera and controls are paused in PvP.")
+                return
+            end
             local arg = (input or ""):match("^%s*(.-)%s*$"):lower()
             local available = InstallDialogueDpadNavigation()
             if arg == "on" or arg == "off" then
@@ -1315,18 +1740,25 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 dialogueLastDpadDirection = 0
                 dialogueDpadPressCount = 0
             end
-            d(string.format("Dialogue navigation 1.8.5: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
+            d(string.format("Dialogue navigation 1.9.8: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
                 not available and "D-pad mode unavailable"
                     or settings.dialogueDpadDirect and "D-pad mode on" or "stick navigation on",
                 dialogueDpadPressCount))
         end
-        SLASH_COMMANDS["/petswap"] = CorpseLootEmote_ConfigurePetSwap
+        SLASH_COMMANDS["/petswap"] = function(input)
+            if IsPvP() then
+                d("Corpse Loot Emote: pet and camera binding changes are paused in PvP.")
+                return
+            end
+            CorpseLootEmote_ConfigurePetSwap(input)
+        end
         SLASH_COMMANDS["/dialoguegesture"] = function(input)
             local arg = (input or ""):match("^%s*(.-)%s*$"):lower()
             if arg == "on" or arg == "off" then
                 settings.dialogueGestures = arg == "on"
                 dialogueGestureRevision = dialogueGestureRevision + 1
-                if settings.dialogueGestures and IsConversationActive() then
+                if settings.dialogueGestures and IsConversationActive()
+                    and dialogueGestureNpc and GetDialogueNpcName() == dialogueGestureNpc then
                     StartOccasionalDialogueGestures()
                 else
                     EVENT_MANAGER:UnregisterForUpdate(dialogueGestureUpdate)
@@ -1338,6 +1770,10 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 EVENT_CONVERSATION_UPDATED and "available" or "unavailable"))
         end
         SLASH_COMMANDS["/dialoguecamera"] = function(input)
+            if IsPvP() then
+                d("Corpse Loot Emote: dialogue camera and controls are paused in PvP.")
+                return
+            end
             if not dialogueCameraAvailable then
                 d("Corpse Loot Emote: dialogue camera control is unavailable on this client.")
                 return
@@ -1346,10 +1782,14 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             if arg == "on" or arg == "off" then
                 settings.dialogueCamera = arg == "on"
                 if not settings.dialogueCamera then
-                    RestoreDialogueCamera()
+                    RestoreDialogueCamera(true)
                 elseif IsConversationActive() then
                     KeepDialogueCamera()
                 end
+            elseif arg == "reset" then
+                RestoreDialogueCamera(false, true)
+                d("Corpse Loot Emote: camera reset queued. Close chat to return to gameplay.")
+                return
             elseif arg == "zoom off" or arg:match("^zoom %d+$") then
                 local amount = arg == "zoom off" and 100 or tonumber(arg:match("%d+"))
                 if amount < 100 or amount > 200 then
@@ -1364,7 +1804,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             elseif arg == "free on" or arg == "free off" then
                 settings.dialogueFreeLook = arg == "free on"
                 if not settings.dialogueFreeLook then
-                    ReleaseDialogueFreeLook()
+                    ReleaseDialogueFreeLook(true)
                 elseif settings.dialogueCamera and IsConversationActive() then
                     KeepDialogueCamera()
                 end
@@ -1399,7 +1839,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 count = count + #pins
             end
             local mapPins = settings.fireLocations[tostring(GetCurrentMapId())] or {}
-            d(string.format("Fire pins 1.8.5: %s, %d on current map, %d total. Last: %s.",
+            d(string.format("Fire pins 1.9.8: %s, %d on current map, %d total. Last: %s.",
                 settings.firePins and "on" or "off", #mapPins, count, firePinResult))
         end
         SLASH_COMMANDS["/firesit"] = function(input)
@@ -1407,13 +1847,16 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             if arg == "on" or arg == "off" then
                 settings.fireSit = arg == "on"
                 if not settings.fireSit then
-                    seatedAtFire = false
+                    if firePhase and idleIndex and not IsPvP() and CanPlay() and not IsPlayerMoving() and IsGameplayScene() then
+                        TryPlayEmote(idleIndex)
+                    end
+                    ResetFireIdle()
                 end
                 RefreshCharacterIdle()
             end
-            d(string.format("Fire sit: %s. Sit Ground 6: %s. Fire prompt: %s.",
-                settings.fireSit and "on" or "off", fireSitIndex and "found" or "missing",
-                GetFirePrompt() or "none"))
+            d(string.format("Fire idle: %s. Warm Hands: %s. Ground sits: %d/6. Fire prompt: %s.",
+                settings.fireSit and "on" or "off", fireWarmHandsIndex and "available" or "unavailable",
+                #fireSitEmotes, GetFirePrompt() or "none"))
         end
         SLASH_COMMANDS["/tavern"] = ConfigureTavern
         SLASH_COMMANDS["/readiness"] = function(input)
@@ -1421,7 +1864,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             arg = arg and arg:lower()
             if arg == "on" then
                 needsFirstReadinessEmote = true
-                settings.readiness = #readinessSequence > 0
+                settings.readiness = snowReadiness or #readinessSequence > 0
                 settings.sneakIdle = crouchIndex ~= nil
                 if not RefreshCharacterIdle() then
                     settings.readiness, settings.sneakIdle = false, false
@@ -1432,12 +1875,32 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                     #readinessSequence, #readinessCommands, settings.sneakIdle and "on" or "unavailable"))
             elseif arg == "off" then
                 settings.readiness, settings.sneakIdle = false, false
+                snowReadiness = false
                 RefreshCharacterIdle()
                 d("Corpse Loot Emote: readiness and sneak idle disabled.")
+            elseif arg == "snow" or arg == "normal" then
+                if arg == "snow" and not shiveringColdIndex then
+                    d("Corpse Loot Emote: Shivering Cold is unavailable on this client.")
+                    return
+                end
+                snowReadiness = arg == "snow"
+                readinessDue = nil
+                if snowReadiness then
+                    local wasEnabled = settings.readiness
+                    settings.readiness = true
+                    if not RefreshCharacterIdle() then
+                        settings.readiness = wasEnabled
+                        snowReadiness = false
+                        d("Corpse Loot Emote: readiness is unavailable on this client.")
+                        return
+                    end
+                end
+                d(snowReadiness and "Corpse Loot Emote: readiness set to Shivering Cold."
+                    or "Corpse Loot Emote: readiness set to the normal rotation.")
             elseif arg == "test" or arg == "crouch" then
                 local index = arg == "crouch" and crouchIndex or nil
                 if arg == "test" then
-                    index = readinessSequence[1]
+                    index = snowReadiness and shiveringColdIndex or readinessSequence[1]
                 end
                 if not index then
                     d("Corpse Loot Emote: test emote missing from the client's emote list.")
@@ -1445,8 +1908,8 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 end
                 d("Corpse Loot Emote: close chat and stand still for the test.")
                 zo_callLater(function()
-                    if not CanPlay() or IsLooting() then
-                        d("Corpse Loot Emote: test needs you on foot and out of combat with loot closed.")
+                    if not CanPlay() or IsLooting() or not IsGameplayScene() then
+                        d("Corpse Loot Emote: test needs you on foot and out of combat with menus closed.")
                     elseif not TryPlayEmote(index) then
                         d("Corpse Loot Emote: ESO rejected the test emote.")
                     end
@@ -1454,7 +1917,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             elseif arg == "status" or arg == "" then
                 ReportReadiness()
             else
-                d("Corpse Loot Emote: use /readiness on, off, status, test, or crouch.")
+                d("Corpse Loot Emote: use /readiness on, off, snow, normal, status, test, or crouch.")
             end
         end
         SLASH_COMMANDS["/sneakidle"] = function(input)
@@ -1482,7 +1945,14 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             local kind = "corpse"
             local settingKey = "command"
             local override = first
-            if first == "door" or first == "hatch" or first == "trapdoor" then
+            if first == "status" then
+                d(string.format("Corpse Loot Emote 1.9.8: Tribute emote %s. Last loot: %s.",
+                    emotes.corpse and "found" or "missing", lootEmoteStatus))
+                if IsPvP() then
+                    d("Corpse Loot Emote: only readiness and sneak idle are available in PvP.")
+                end
+                return
+            elseif first == "door" or first == "hatch" or first == "trapdoor" then
                 d("Corpse Loot Emote: doors and hatches use ESO's built-in animations.")
                 return
             elseif first == "chest" then
@@ -1507,7 +1977,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
 
     if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
         EVENT_MANAGER:RegisterForEvent(addonName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag, slot)
-            if bag == BAG_BACKPACK then
+            if bag == BAG_BACKPACK and not IsPvP() then
                 tavernSlotChanges[slot] = (tavernSlotChanges[slot] or 0) + 1
             end
         end)
@@ -1517,7 +1987,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_BUY_RECEIPT, function(_, name, entryType, quantity, money,
         _, _, firstSpecialQuantity, _, _, secondSpecialQuantity)
         if tavernSession and entryType == STORE_ENTRY_TYPE_ITEM and quantity > 0 and money > 0
-            and (firstSpecialQuantity or 0) == 0 and (secondSpecialQuantity or 0) == 0 then
+            and (firstSpecialQuantity or 0) == 0 and (secondSpecialQuantity or 0) == 0 and not IsPvP() then
             local receiptName = name
             local receiptId
             if name:find("|H", 1, true) and type(GetItemLinkItemId) == "function" then
@@ -1556,14 +2026,30 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         end
     end)
 
+    if EVENT_CLIENT_INTERACT_RESULT and CLIENT_INTERACT_RESULT_SUCCESS ~= nil then
+        EVENT_MANAGER:RegisterForEvent(addonName, EVENT_CLIENT_INTERACT_RESULT, OnCorpseInteraction)
+    end
+    if EVENT_RETICLE_TARGET_CHANGED then
+        EVENT_MANAGER:RegisterForEvent(addonName, EVENT_RETICLE_TARGET_CHANGED, function()
+            if not IsPvP() then
+                RememberCorpsePrompt(GetFrameTimeMilliseconds())
+            end
+        end)
+    end
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_LOOT_UPDATED, function()
-        if not IsLooting() or not GetLootKind() then
+        if IsPvP() or not IsLooting() then
             return
         end
+        local kind = GetLootKind() or openedLootKind
+        if not kind then
+            return
+        end
+        openedLootKind = kind
+        recentLootKind, recentLootClosedAt = nil, nil
+        lootEmoteStatus = kind .. " loot window detected"
         local session = lootSession
         zo_callLater(function()
-            local kind = session == lootSession and IsLooting() and GetLootKind()
-            if kind and emotes[kind] and mode ~= "menu" then
+            if session == lootSession and not IsPvP() and IsLooting() and emotes[kind] and mode ~= "menu" then
                 if pendingMode == "timed" then
                     StopEmote()
                 end
@@ -1582,26 +2068,32 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         end
     end)
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_LOOT_CLOSED, function()
+        if IsPvP() then
+            return
+        end
         lootSession = lootSession + 1
-        if mode == "menu" or pendingMode == "menu" then
+        local didPlay = mode == "menu"
+        local kind = receivedLootKind
+        if not didPlay and not kind then
+            recentLootKind, recentLootClosedAt = openedLootKind, GetFrameTimeMilliseconds()
+        else
+            recentLootKind, recentLootClosedAt = nil, nil
+        end
+        openedLootKind, receivedLootKind = nil, nil
+        if didPlay or pendingMode == "menu" then
             StopEmote()
+        end
+        if kind and not didPlay then
+            StartEmote("timed", emotes[kind], autoLootDurationMs)
         end
     end)
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_DEACTIVATED, function()
-        ResetDialogueGestureSession()
-        RestoreDialogueCamera()
-        pendingProvisioningPin = false
-        tavernRevision = tavernRevision + 1
-        tavernSession = nil
+        ResetAutomaticFeatures()
         EVENT_MANAGER:UnregisterForUpdate(idleUpdateName)
-        wasSwimming, swimExitTime = false, nil
-        readinessPoseEnd = nil
-        fireTarget, fireLookSince, seatedAtFire = nil, nil, false
-        readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
-        lootSession = lootSession + 1
-        revision = revision + 1
-        mode = nil
-        activeIndex = nil
-        pendingMode = nil
     end)
+    if EVENT_DUEL_COUNTDOWN then
+        EVENT_MANAGER:RegisterForEvent(addonName, EVENT_DUEL_COUNTDOWN, function()
+            ResetAutomaticFeatures(true)
+        end)
+    end
 end)

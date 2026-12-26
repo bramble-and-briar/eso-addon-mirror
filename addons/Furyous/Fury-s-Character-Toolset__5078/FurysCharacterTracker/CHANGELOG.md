@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026.12.25.02
+- Short numbers in the millions use your language's decimal mark (1,2M in German).
+
+## 2026.12.25.01
+- New **Start here** guide: 6 steps in plain words instead of 10, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. Nothing was removed: what left the guide is still in the settings.
+
+## 2026.12.24.05
+- Windows tools: Turn On Auto Export now starts the helper from a scheduled task you can see in Task Scheduler ("Fury's Character Toolset Auto Export") instead of a hidden file in the Windows Startup folder. Turning it on or off also removes that old Startup file. If you use Auto Export, double-click Turn On Auto Export.cmd once to switch over. Nothing changes in game.
+
+## 2026.12.24.04
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, crammed lines, small helpers the game already has).
+- Windows with many rows, headers or tabs get their mouse handlers from a template, so opening them makes fewer slow game calls.
+- Needs LibFury 2026.12.24.13.
+
+## 2026.12.24.03
+- Code tidy only: functions nothing used any more are gone. Nothing changes in game.
+
+## 2026.12.24.02
+- The window can be resized by dragging an edge; the size is remembered.
+
+## 2026.12.24.01
+- Board cells come from one shared template that already has the hover and click handlers, so making the rows ahead of time after a load no longer sets three handlers per cell (840 calls on a full board). Nothing looks or works differently.
+
+## 2026.12.23.04
+- README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.03
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.02
+- Nothing changes in game. Nineteen functions that nested four to six levels deep were untangled, and the check of what each tab reads now looks it up directly.
+
+## 2026.12.23.01
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.22.01
 - Your characters now come from the one list every Fury addon shares (LibFury). Nothing looks different and your saved data is untouched.
 

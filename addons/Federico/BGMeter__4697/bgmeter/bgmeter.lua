@@ -504,6 +504,10 @@ local function on_slash(args)
         Log.say("perf counters reset")
     elseif args:find("^probe area") == 1 then
         BGMeter.UI.export.show_text(table.concat(BGMeter.UI._win.W.presence_probe(args:match("^probe area%s*(.*)$")), "\n"))
+    elseif args:find("^probe objectives") == 1 then
+        BGMeter.UI.export.show_text(table.concat(BGMeter.Match.objective_probe(BGMeter.History.get(BGMeter.UI._win.W.current_index)), "\n"))
+    elseif args:find("^probe quests") == 1 then
+        BGMeter.UI.export.show_text(table.concat(BGMeter.Quests.probe(), "\n"))
     elseif args:find("^probe model") == 1 then
         BGMeter.UI.export.show_text(table.concat(BGMeter.UI._win.W.model_probe(), "\n"))
     elseif args:find("^probe memory") == 1 then
@@ -524,6 +528,8 @@ local function on_slash(args)
         BGMeter.Standing.celebrate(tonumber(args:match("(%d+)")) or 87)
     elseif args == "trophy" then
         BGMeter.UI.menu.demo_trophy()
+    elseif args == "periods" then
+        Log.say(BGMeter.UI.periods.demo() and "standing history: made-up periods shown" or "standing history: real periods restored")
     elseif args == "tierup" then
         BGMeter.UI.tierup.demo()
     else

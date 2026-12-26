@@ -39,6 +39,13 @@
             </Controls>
         </Control>
 
+        <!-- A column heading: click sorts by it, hover says so. -->
+        <Label name="FurysCharacterTracker_TimerHead" wrapMode="ELLIPSIS" mouseEnabled="true" virtual="true">
+            <OnMouseEnter>FurysCharacterTracker.Timers.HeadEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysCharacterTracker.Timers.HeadExit()</OnMouseExit>
+            <OnMouseUp>if upInside then FurysCharacterTracker.Timers:ClickSort(self.furyKey) end</OnMouseUp>
+        </Label>
+
         <TopLevelControl name="FurysCharacterTracker_Timers" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
             <Dimensions x="1000" y="620" />
             <Anchor point="CENTER" />
@@ -63,8 +70,35 @@
                     <Dimensions x="960" y="20" />
                     <Anchor point="TOPLEFT" offsetX="20" offsetY="56" />
                 </Label>
-                <Control name="$(parent)Header" inherits="FurysCharacterTracker_TimerRow" mouseEnabled="false">
+                <Control name="$(parent)Header">
+                    <Dimensions x="948" y="26" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Summary" relativePoint="BOTTOMLEFT" offsetX="-2" offsetY="6" />
+                    <Controls>
+                        <Label name="$(parent)Name" inherits="FurysCharacterTracker_TimerHead" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
+                            <Dimensions x="200" y="26" />
+                            <Anchor point="LEFT" offsetX="6" />
+                        </Label>
+                        <Label name="$(parent)Craft" inherits="FurysCharacterTracker_TimerHead" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
+                            <Dimensions x="130" y="26" />
+                            <Anchor point="LEFT" offsetX="212" />
+                        </Label>
+                        <Label name="$(parent)Item" inherits="FurysCharacterTracker_TimerHead" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
+                            <Dimensions x="150" y="26" />
+                            <Anchor point="LEFT" offsetX="348" />
+                        </Label>
+                        <Label name="$(parent)Trait" inherits="FurysCharacterTracker_TimerHead" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
+                            <Dimensions x="130" y="26" />
+                            <Anchor point="LEFT" offsetX="504" />
+                        </Label>
+                        <Label name="$(parent)Left" inherits="FurysCharacterTracker_TimerHead" font="$(ANTIQUE_FONT)|18|soft-shadow-thick" horizontalAlignment="RIGHT">
+                            <Dimensions x="125" y="26" />
+                            <Anchor point="LEFT" offsetX="640" />
+                        </Label>
+                        <Label name="$(parent)Ends" inherits="FurysCharacterTracker_TimerHead" font="$(ANTIQUE_FONT)|18|soft-shadow-thin">
+                            <Dimensions x="165" y="26" />
+                            <Anchor point="LEFT" offsetX="781" />
+                        </Label>
+                    </Controls>
                 </Control>
                 <Texture name="$(parent)HeaderLine" color="4A3D99">
                     <Dimensions x="960" y="1" />

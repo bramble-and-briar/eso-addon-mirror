@@ -1,17 +1,7 @@
--- Fury's Quality of Life - group frames and group companions (2026.12.12.01)
+-- Fury's Quality of Life - group frames and group companions.
 -- Idea from Bandits User Interface by secretrob and Hoft (credited on the ESOUI page and in the
 -- README). Our own code.
---
--- Group frames: one row per group member, tanks first, then healers, then damage. Each row has
--- the role icon (in the role's color, so it never depends on color alone), the @name, CP or
--- level, and health in points and percent; the bar is filled in the role's color. Out of support range the
--- row fades; a dead member's bar turns black with a skull and "Dead", with an optional sound.
--- Up to 4 members: one column with two lines per row. 5 to 12 (trials): two columns of 6.
---
--- Group companions: every companion in your group (yours too), with its owner's @name beside
--- its name, level and health. Solo, your own companion. A downed companion's bar turns black.
---
--- Nothing runs while both are off: no events, no controls are made until one is turned on.
+-- Group frames: one row per group member, tanks first, then healers, then damage.
 
 local QOL = FurysQualityOfLife
 
@@ -22,8 +12,8 @@ local COMPANION_PREFIX = "FurysQualityOfLife_Companions"
 local SMALL_MAX = 4              -- up to this many: one column, two lines per row
 local PER_COLUMN = 6             -- trials: two columns of 6
 local SMALL_W, SMALL_H = 240, 40
--- 2026.12.12.20 (Albert: "things getting cut off in group frames"): every row has two lines now,
--- the name on top and CP, health points and percent under it, so nothing is cut or overlaps.
+-- Every row has two lines now, the name on top and CP, health points and percent under it, so nothing
+-- is cut or overlaps.
 local LARGE_W, LARGE_H = 240, 40
 local COMPANION_W, COMPANION_H = 240, 40
 local INFO_W = 140                       -- one-line rows: level, health points and percent
@@ -46,7 +36,7 @@ local ROLE_FILL = {
     [LFG_ROLE_HEAL] = { ZO_ColorDef:New("7FD8A8"), ZO_ColorDef:New("2F7F55") },
     [LFG_ROLE_DPS]  = { ZO_ColorDef:New("E89A6A"), ZO_ColorDef:New("8C4320") },
 }
-local NO_ROLE_FILL = { QOL.Theme.VIOLET, QOL.Theme.EDGE }   -- 2026.12.19.05: the theme's accent
+local NO_ROLE_FILL = { QOL.Theme.VIOLET, QOL.Theme.EDGE }   -- the theme's accent
 local COMPANION_FILL = { ZO_ColorDef:New("7FD8A8"), ZO_ColorDef:New("3F9A6C") }
 local BLACK = ZO_ColorDef:New("000000")
 
@@ -54,13 +44,7 @@ local groupPiece, companionPiece
 local memberRows, companionRows = {}, {}
 local rowOfTag = {}              -- unit tag -> the row showing it (members and companions)
 
--- 2026.12.12.27 (Albert: "the recipients of horn, so I know not to cast it"): a horn icon on
--- every member who has a horn buff right now.
--- 2026.12.13.17 (Albert picked A2): it looks for the horn buffs themselves. Before, any raised max
--- magicka or stamina lit it (sets, other buffs), so it showed with no horn up. Buff ids: War Horn
--- 38564, Sturdy Horn 40221, Aggressive Horn 40224 (cast 38563/40220/40223), the same ids
--- LibCombat and Hodor's Reflexes use.
--- Idea from Bandits User Interface's group buff icons (credited on the ESOUI page).
+-- A horn icon on every member who has a horn buff right now. It looks for the horn buffs themselves.
 local HORN_ICON = "esoui/art/icons/ability_ava_003_a.dds"
 local HORN = NAME .. "Horn"
 local HORN_BUFFS = { [38564] = true, [40221] = true, [40224] = true }
@@ -77,9 +61,7 @@ end
 local listening = false
 local gameGroupHidden, gameCompanionHidden = false, false
 
-------------------------------------------------------------------------------
 -- One row
-------------------------------------------------------------------------------
 local function Label(name, parent, size)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|" .. size .. "|soft-shadow-thick"))
@@ -99,11 +81,9 @@ local function MakeRow(name, parent, piece, withIcon)
     row.control = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
     piece.DragFrom(row.control)   -- drags only while unlocked
     row.withIcon = withIcon
-    -- 2026.12.12.21 (Albert: "more information when I hover over their names"): member rows
-    -- take the mouse for their tip; clicks still only drag while you move your windows.
+    -- Member rows take the mouse for their tip; clicks still only drag while you move your windows.
     if withIcon then QOL.Theme.Tip(row.control, function() return MemberTip(row) end) end
-    -- 2026.12.14.18 (Albert: "right clicking a name should give you the standard group member
-    -- options"): right-click opens the game's own group member menu (see MemberMenu).
+    -- Right-click opens the game's own group member menu (see MemberMenu).
     if withIcon then
         row.control:SetHandler("OnMouseUp", function(control, button, upInside)
             if button == MOUSE_BUTTON_INDEX_RIGHT and upInside and not piece.Moving() then
@@ -133,7 +113,7 @@ local function MakeRow(name, parent, piece, withIcon)
     row.skull:SetDimensions(18, 18)
     row.skull:SetDrawLevel(6)
     row.skull:SetHidden(true)
-    -- 2026.12.12.22 (Albert: "need a leader star"): the game's own leader star, top right.
+    -- The game's own leader star, top right.
     if withIcon then
         row.leader = WINDOW_MANAGER:CreateControl(name .. "Leader", row.bar, CT_TEXTURE)
         row.leader:SetTexture("EsoUI/Art/UnitFrames/groupIcon_leader.dds")
@@ -196,20 +176,27 @@ function MemberTip(row)
     if not tag then return GetString(SI_FURYSQUALITYOFLIFE_A_SAMPLE_ROW_SHOWN_WHILE_YOU) end
     local display = GetUnitDisplayName(tag)
     local character = zo_strformat("<<1>>", GetUnitName(tag))
-    local lines = { "|cFFFFFF" .. ((display and display ~= "") and display or character) .. "|r" }
-    if display and display ~= "" then lines[#lines + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE), character) end
+    local lines = { ZO_ColorDef:New("FFFFFF"):Colorize((display and display ~= "") and display or character) }
+    if display and display ~= "" then
+        lines[#lines + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE), character)
+    end
     local class = zo_strformat("<<1>>", GetUnitClass(tag))
     local role = GetString("SI_LFGROLE", GetGroupMemberSelectedRole(tag))
     lines[#lines + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CLASS_ROLE_LINE), class, role)
     local cp = GetUnitChampionPoints(tag)
-    lines[#lines + 1] = (cp and cp > 0) and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE), tostring(cp)) or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LEVEL_LINE), tostring(GetUnitLevel(tag)))
+    lines[#lines + 1] = (cp and cp > 0) and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE), tostring(cp))
+        or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LEVEL_LINE), tostring(GetUnitLevel(tag)))
     local current, max = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
     if max and max > 0 then
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_HEALTH_LINE), LibFury.Num(current or 0), LibFury.Num(max))
     end
     local zone = GetUnitZone(tag)
-    if zone and zone ~= "" then lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_ZONE) .. zo_strformat("<<1>>", zone) end
-    if IsUnitGrouped("player") and IsUnitGroupLeader(tag) then lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_GROUP_LEADER) end
+    if zone and zone ~= "" then
+        lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_ZONE) .. zo_strformat("<<1>>", zone)
+    end
+    if IsUnitGrouped("player") and IsUnitGroupLeader(tag) then
+        lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_GROUP_LEADER)
+    end
     if HasHorn(tag) then lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_HAS_HORN_RIGHT_NOW) end
     if row.offline then lines[#lines + 1] = GetString(SI_FURYSQUALITYOFLIFE_OFFLINE) end
     return table.concat(lines, "\n")
@@ -235,7 +222,8 @@ function MemberMenu(row, control)
         AddMenuItem(GetString(SI_GROUP_LIST_MENU_LEAVE_GROUP), function() ZO_Dialogs_ShowDialog("GROUP_LEAVE_DIALOG") end)
     elseif data.online then
         if IsChatSystemAvailableForCurrentPlatform() then
-            AddMenuItem(GetString(SI_SOCIAL_LIST_PANEL_WHISPER), function() StartChatInput("", CHAT_CHANNEL_WHISPER, data.characterName) end)
+            AddMenuItem(GetString(SI_SOCIAL_LIST_PANEL_WHISPER), function() StartChatInput("", CHAT_CHANNEL_WHISPER,
+                data.characterName) end)
         end
         AddMenuItem(GetString(SI_SOCIAL_MENU_VISIT_HOUSE), function() JumpToHouse(data.displayName) end)
         if not ZO_IsTributeLocked() then
@@ -244,7 +232,8 @@ function MemberMenu(row, control)
         AddMenuItem(GetString(SI_SOCIAL_MENU_JUMP_TO_PLAYER), function() JumpToGroupMember(data.characterName) end)
     end
     if not data.isPlayer and not IsFriend(data.displayName) and not IsIgnored(data.displayName) then
-        AddMenuItem(GetString(SI_SOCIAL_MENU_ADD_FRIEND), function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = data.displayName }) end)
+        AddMenuItem(GetString(SI_SOCIAL_MENU_ADD_FRIEND),
+            function() ZO_Dialogs_ShowDialog("REQUEST_FRIEND", { name = data.displayName }) end)
     end
     if IsGroupModificationAvailable() then
         local needsVote = DoesGroupModificationRequireVote()
@@ -275,8 +264,7 @@ local function LevelText(tag)
     return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LV_N), tostring(GetUnitLevel(tag)))
 end
 
--- 2026.12.12.19 (Albert: "I need to see the members health points"): health points, short:
--- 950, 32.5k, 1.2M.
+-- Health points, short: 950, 32.5k, 1.2M.
 local function Points(n)
     if n >= 1000000 then return (zo_round(n / 100000) / 10) .. "M" end
     if n >= 1000 then return (zo_round(n / 100) / 10) .. "k" end
@@ -291,7 +279,7 @@ end
 local function PaintHealth(row)
     local tag = row.tag
     if row.dead or row.offline then return end
-    -- 2026.12.12.23 (Albert): the number is their MAX health; the percent is how full it is.
+    -- The number is their MAX health; the percent is how full it is.
     local _, max = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
     local pct = Percent(tag)
     row.fill:SetWidth(zo_max(row.barW * pct, 0.01))
@@ -316,7 +304,7 @@ local function PaintRow(row)
     row.levelText = LevelText(tag)
     row.shownText = nil
     if row.isCompanion then
-        row.name:SetText(GetUnitName(tag) .. "  |cB4B0D8" .. (row.owner or "") .. "|r")
+        row.name:SetText(GetUnitName(tag) .. "  " .. QOL.Theme.SUB:Colorize(row.owner or ""))
     else
         local name = GetUnitDisplayName(tag)
         if not name or name == "" then name = GetUnitName(tag) end
@@ -355,9 +343,8 @@ local function PaintRow(row)
     PaintRange(row)
 end
 
--- 2026.12.12.12 (Albert: "when doing a move my windows mock up 12 players in the group and a few
--- companions"): while you move your windows, sample rows fill the frames like a full trial, so you
--- can place them at their real size. Nothing here reads the game; the rows take no events.
+-- While you move your windows, sample rows fill the frames like a full trial, so you can place them at
+-- their real size. Nothing here reads the game; the rows take no events.
 local SAMPLE_MEMBERS, SAMPLE_COMPANIONS = {}, {}
 do
     local roles = { { LFG_ROLE_TANK, "Tank", 2 }, { LFG_ROLE_HEAL, "Healer", 2 }, { LFG_ROLE_DPS, "Damage", 8 } }
@@ -366,20 +353,23 @@ do
         for n = 1, kind[3] do
             local k = #SAMPLE_MEMBERS + 1
             SAMPLE_MEMBERS[k] = { sample = true, role = kind[1], name = "@Sample" .. kind[2] .. n,
-                level = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CP_N), tostring(2400 - k * 37)), pct = health[k], dead = health[k] == 0, leader = k == 1, horn = k == 2 or k == 6,
+                level = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_CP_N), tostring(2400 - k * 37)), pct = health[k],
+                    dead = health[k] == 0,
+                    leader = k == 1, horn = k == 2 or k == 6,
                 max = kind[1] == LFG_ROLE_TANK and 46800 or kind[1] == LFG_ROLE_HEAL and 27400 or 23900 }
         end
     end
     local companions = { { "Bastian", "@SampleTank1", 0.9 }, { "Mirri", "@SampleDamage3", 0.6 }, { "Isobel", "@SampleHealer2", 1 } }
     for k, c in ipairs(companions) do
-        SAMPLE_COMPANIONS[k] = { sample = true, name = c[1], owner = c[2], level = GetString(SI_FURYSQUALITYOFLIFE_LV_20), pct = c[3], max = 15200 }
+        SAMPLE_COMPANIONS[k] = { sample = true, name = c[1], owner = c[2], level = GetString(SI_FURYSQUALITYOFLIFE_LV_20), pct = c[3],
+            max = 15200 }
     end
 end
 
 local function PaintSample(row, sample)
     row.dead, row.offline = sample.dead, false
     if row.isCompanion then
-        row.name:SetText(sample.name .. "  |cB4B0D8" .. sample.owner .. "|r")
+        row.name:SetText(sample.name .. "  " .. QOL.Theme.SUB:Colorize(sample.owner))
     else
         row.name:SetText(sample.name)
     end
@@ -409,9 +399,7 @@ local function PaintSample(row, sample)
     row.control:SetAlpha(1)
 end
 
-------------------------------------------------------------------------------
 -- Who is in the group, and where each row goes
-------------------------------------------------------------------------------
 local function Members()
     local list = {}
     local size = GetGroupSize()
@@ -459,7 +447,7 @@ local function LayoutGroup()
         QOL.Theme.Tip(groupPiece.win, GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP))
     end
     local list = Members()
-    -- solo: show yourself with "Show when solo" on (2026.12.12.04); while moving, a full trial of samples
+    -- solo: show yourself with "Show when solo" on; while moving, a full trial of samples
     if groupPiece.Moving() then
         list = SAMPLE_MEMBERS
     elseif #list == 0 and sv.groupAlways then
@@ -479,7 +467,7 @@ local function LayoutGroup()
         row.control:ClearAnchors()
         row.control:SetAnchor(TOPLEFT, groupPiece.body, TOPLEFT, column * (w + COL_GAP), line * (h + ROW_GAP))
         row.control:SetHidden(false)
-        row.control:SetMouseEnabled(true)   -- for the hover tip (2026.12.12.21)
+        row.control:SetMouseEnabled(true)   -- for the hover tip
         if member.sample then
             row.tag = nil
             PaintSample(row, member)
@@ -501,7 +489,8 @@ local function LayoutCompanions()
     local sv = QOL.SV()
     if not sv.groupCompanions then return end
     if not companionPiece then
-        companionPiece = QOL.HudPiece(COMPANION_PREFIX, { x = "companionX", y = "companionY", move = "companionMove" }, { TOPLEFT, TOPLEFT, 20, 560 })
+        companionPiece = QOL.HudPiece(COMPANION_PREFIX, { x = "companionX", y = "companionY", move = "companionMove" },
+            { TOPLEFT, TOPLEFT, 20, 560 })
         QOL.Theme.Tip(companionPiece.win, GetString(SI_FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP_2))
     end
     local list = Companions()
@@ -564,9 +553,7 @@ local function LayoutLater()
     end)
 end
 
-------------------------------------------------------------------------------
 -- Events (only while one of the two is on)
-------------------------------------------------------------------------------
 local function OnPower(_, tag, _, _, _, _)
     local row = rowOfTag[tag]
     if row and row.tag == tag then PaintHealth(row) end
@@ -603,14 +590,16 @@ local function OnUnitChanged(_, tag)
 end
 
 local function OnUnitCreatedOrDestroyed(_, tag)
-    if tag == "companion" or IsGroupCompanionUnitTag(tag) or ZO_Group_IsGroupUnitTag(tag) then LayoutLater() end
+    if tag == "companion" or IsGroupCompanionUnitTag(tag) or ZO_Group_IsGroupUnitTag(tag) then
+        LayoutLater()
+    end
 end
 
--- 2026.12.12.08: the game has no event when you change your own role while not in a group, so
--- the call that changes it is watched (once, the first time this turns on; it does nothing while off).
+-- The game has no event when you change your own role while not in a group, so the call that changes
+-- it is watched (once, the first time this turns on; it does nothing while off).
 local roleHooked = false
 
--- 2026.12.17.07: the unit events, each with the tags it is filtered to
+-- The unit events, each with the tags it is filtered to
 local UNIT_EVENTS = {
     { event = EVENT_GROUP_SUPPORT_RANGE_UPDATE,       suffix = "Range",   callback = OnRange,       tags = { "group" } },
     { event = EVENT_GROUP_MEMBER_CONNECTED_STATUS,    suffix = "Online",  callback = OnUnitChanged, tags = { "group" } },
@@ -648,17 +637,14 @@ local function Listen(on)
         E:AddFilterForEvent(NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
         E:RegisterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
         E:AddFilterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "companion")
-        -- 2026.12.17.07: unit-tag filters (Baertram checker); "player" and "companion" get their own
-        -- registrations where a solo row or a companion row can use the event
+        -- Unit-tag filters (Baertram checker); "player" and "companion" get their own registrations
+        -- where a solo row or a companion row can use the event
         for _, entry in ipairs(UNIT_EVENTS) do
             for _, tag in ipairs(entry.tags) do
                 local name = NAME .. entry.suffix .. tag
                 E:RegisterForEvent(name, entry.event, entry.callback)
-                if tag == "group" then
-                    E:AddFilterForEvent(name, entry.event, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
-                else
-                    E:AddFilterForEvent(name, entry.event, REGISTER_FILTER_UNIT_TAG, tag)
-                end
+                local filter = tag == "group" and REGISTER_FILTER_UNIT_TAG_PREFIX or REGISTER_FILTER_UNIT_TAG
+                E:AddFilterForEvent(name, entry.event, filter, tag)
             end
         end
         E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, LayoutLater)

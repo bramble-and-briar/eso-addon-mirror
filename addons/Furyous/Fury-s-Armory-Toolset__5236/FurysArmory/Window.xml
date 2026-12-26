@@ -63,8 +63,16 @@
 
         <Button name="FurysArmoryHead" font="$(ANTIQUE_FONT)|17|soft-shadow-thick" virtual="true">
             <Dimensions y="24" />
+            <OnClicked>FurysArmory.HeadClicked(self)</OnClicked>
+            <OnMouseEnter>FurysArmory.HeadEnter(self)</OnMouseEnter>
             <OnMouseExit>FurysArmory.HideTip()</OnMouseExit>
         </Button>
+
+        <!-- A label in a list that shows control.furyTip under the mouse (ESO-Hub window rows). -->
+        <Label name="FurysArmoryTipLabel" mouseEnabled="true" virtual="true">
+            <OnMouseEnter>FurysArmory.TipLabelEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysArmory.HideTip()</OnMouseExit>
+        </Label>
 
         <TopLevelControl name="FurysArmoryWindow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
             <Dimensions x="1010" y="640" />

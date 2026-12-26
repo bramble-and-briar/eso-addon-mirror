@@ -2,36 +2,76 @@ local addonName = "SheatheTimer"
 local sampleIntervalMs = 200
 local settings
 local drawnSince
+local attempted
+local sheathedSince
+local lastAttempt
 local wieldUnavailable
+
+local function IsPvPZone()
+    return (type(IsPlayerInAvAWorld) == "function" and IsPlayerInAvAWorld())
+        or (type(IsActiveWorldBattleground) == "function" and IsActiveWorldBattleground())
+end
+
+local function IsPvP()
+    if IsPvPZone() then
+        return true
+    end
+    local duel = type(GetDuelInfo) == "function" and GetDuelInfo()
+    return duel and (duel == DUEL_STATE_COUNTDOWN or duel == DUEL_STATE_DUELING)
+end
 
 local function ResetTimer()
     drawnSince = nil
 end
 
+local function ResetDrawnPeriod()
+    ResetTimer()
+    attempted, sheathedSince = nil, nil
+end
+
 local function CheckWeapons()
-    if IsUnitInCombat("player") or IsUnitDead("player") or IsMounted()
-        or ArePlayerWeaponsSheathed() then
+    if IsPvP() then
+        ResetDrawnPeriod()
+        return
+    end
+    if IsUnitInCombat("player") or IsUnitDead("player") or IsMounted() then
         ResetTimer()
+        sheathedSince = nil
         return
     end
 
     local now = GetFrameTimeMilliseconds()
+    if ArePlayerWeaponsSheathed() then
+        ResetTimer()
+        if attempted then
+            sheathedSince = sheathedSince or now
+            if now - sheathedSince >= 600 then
+                ResetDrawnPeriod()
+            end
+        end
+        return
+    end
+
+    sheathedSince = nil
+    if attempted then
+        return
+    end
     drawnSince = drawnSince or now
     if now - drawnSince >= settings.seconds * 1000 then
         ResetTimer()
-        local ok = pcall(TogglePlayerWield)
-        if not ok then
-            wieldUnavailable = true
-            EVENT_MANAGER:UnregisterForUpdate(addonName)
-            d("Sheathe Timer: ESO blocked automatic weapon sheathing on this client.")
+        attempted = true
+        lastAttempt = now
+        local ok, result = pcall(TogglePlayerWield)
+        if not ok or result == false then
+            d("Sheathe Timer: ESO rejected the last attempt. Waiting for a new draw or combat.")
         end
     end
 end
 
 local function UpdatePolling()
-    ResetTimer()
+    ResetDrawnPeriod()
     EVENT_MANAGER:UnregisterForUpdate(addonName)
-    if settings.enabled and not wieldUnavailable then
+    if settings.enabled and not wieldUnavailable and not IsPvPZone() then
         EVENT_MANAGER:RegisterForUpdate(addonName, sampleIntervalMs, CheckWeapons)
     end
 end
@@ -43,9 +83,14 @@ local function Configure(input)
     end
 
     input = (input or ""):match("^%s*(.-)%s*$"):lower()
-    if input == "" then
-        local state = settings.enabled and "on" or "off"
-        d(string.format("Sheathe Timer is %s (%d seconds). Use /sheathetimer 1-120, on, or off.", state, settings.seconds))
+    if input == "" or input == "status" then
+        local state = settings.enabled and (IsPvP() and "paused in PvP" or "on") or "off"
+        d(string.format("Sheathe Timer 1.0.3 is %s (%d seconds). Use /sheathetimer 1-120, on, or off.", state, settings.seconds))
+        if lastAttempt then
+            d(string.format("Sheathe Timer: last attempt %.1f seconds ago. %s.",
+                math.max(0, GetFrameTimeMilliseconds() - lastAttempt) / 1000,
+                attempted and "waiting for a new draw or combat" or "ready for the next draw"))
+        end
         return
     end
 
@@ -91,8 +136,13 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
     end
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_ACTIVATED, UpdatePolling)
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_DEACTIVATED, function()
-        ResetTimer()
+        ResetDrawnPeriod()
+        lastAttempt = nil
         EVENT_MANAGER:UnregisterForUpdate(addonName)
     end)
-    EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_COMBAT_STATE, ResetTimer)
+    EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+        if inCombat then
+            ResetDrawnPeriod()
+        end
+    end)
 end)

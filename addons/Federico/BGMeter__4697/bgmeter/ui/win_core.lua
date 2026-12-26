@@ -20,22 +20,16 @@ W.built = false
 W.current_index = 1
 W.on_hud = true
 
-local ICON_STAR  = "EsoUI/Art/Collections/favorite_starOnly.dds"
-local ICON_SORTUP = "EsoUI/Art/Miscellaneous/list_sortUp.dds"
-local ICON_SORTDN = "EsoUI/Art/Miscellaneous/list_sortDown.dds"
+local ICON_SORTUP = "bgmeter/assets/scroll/up.dds"
+local ICON_SORTDN = "bgmeter/assets/scroll/down.dds"
 
 local TX = {
-    close  = { n = "EsoUI/Art/Buttons/decline_up.dds",   p = "EsoUI/Art/Buttons/decline_down.dds",   o = "EsoUI/Art/Buttons/decline_over.dds" },
-    gear   = { n = "EsoUI/Art/MenuBar/menuBar_mainMenu_over.dds", p = "EsoUI/Art/MenuBar/menuBar_mainMenu_down.dds", o = "EsoUI/Art/MenuBar/menuBar_mainMenu_over.dds" },
-    prev   = { n = "EsoUI/Art/Buttons/large_leftArrow_up.dds",  p = "EsoUI/Art/Buttons/large_leftArrow_down.dds",  o = "EsoUI/Art/Buttons/large_leftArrow_over.dds" },
-    nextb  = { n = "EsoUI/Art/Buttons/large_rightArrow_up.dds", p = "EsoUI/Art/Buttons/large_rightArrow_down.dds", o = "EsoUI/Art/Buttons/large_rightArrow_over.dds" },
+    close  = { n = "bgmeter/assets/registry/delete.dds", p = "bgmeter/assets/registry/delete.dds", o = "bgmeter/assets/registry/delete.dds", own = true },
+    prev   = { n = "bgmeter/assets/registry/prev.dds", p = "bgmeter/assets/registry/prev.dds", o = "bgmeter/assets/registry/prev.dds", own = true },
+    nextb  = { n = "bgmeter/assets/registry/next.dds", p = "bgmeter/assets/registry/next.dds", o = "bgmeter/assets/registry/next.dds", own = true },
     satchel = { n = "EsoUI/Art/Help/help_tabIcon_itemAssistance_up.dds", p = "EsoUI/Art/Help/help_tabIcon_itemAssistance_down.dds", o = "EsoUI/Art/Help/help_tabIcon_itemAssistance_over.dds" },
-    vet    = { n = "EsoUI/Art/Campaign/campaign_tabIcon_veterancy_up.dds", p = "EsoUI/Art/Campaign/campaign_tabIcon_veterancy_down.dds", o = "EsoUI/Art/Campaign/campaign_tabIcon_veterancy_over.dds" },
-    board  = { n = "EsoUI/Art/Battlegrounds/battlegrounds_tabIcon_battlegrounds_up.dds", p = "EsoUI/Art/Battlegrounds/battlegrounds_tabIcon_battlegrounds_down.dds", o = "EsoUI/Art/Battlegrounds/battlegrounds_tabIcon_battlegrounds_over.dds" },
     about  = { n = "EsoUI/Art/Help/help_tabIcon_overview_up.dds", p = "EsoUI/Art/Help/help_tabIcon_overview_down.dds", o = "EsoUI/Art/Help/help_tabIcon_overview_over.dds" },
     saved  = { n = "EsoUI/Art/Inventory/inventory_tabIcon_container_up.dds", p = "EsoUI/Art/Inventory/inventory_tabIcon_container_down.dds", o = "EsoUI/Art/Inventory/inventory_tabIcon_container_over.dds" },
-    lock   = { n = "EsoUI/Art/Miscellaneous/locked_up.dds", p = "EsoUI/Art/Miscellaneous/locked_down.dds", o = "EsoUI/Art/Miscellaneous/locked_over.dds" },
-    unlock = { n = "EsoUI/Art/Miscellaneous/unlocked_up.dds", p = "EsoUI/Art/Miscellaneous/unlocked_down.dds", o = "EsoUI/Art/Miscellaneous/unlocked_over.dds" },
     map    = { n = "EsoUI/Art/MainMenu/menuBar_map_up.dds", p = "EsoUI/Art/MainMenu/menuBar_map_down.dds", o = "EsoUI/Art/MainMenu/menuBar_map_over.dds" },
 }
 
@@ -115,12 +109,9 @@ local MAP_ART_BY_ID = {
 
 local function set_text(label, text) if label then label:SetText(text or "") end end
 
-local function make_clickable(control, fn)
-    control:SetMouseEnabled(true)
-    control:SetHandler("OnMouseUp", function(_, _, upInside) if upInside then fn() end end)
-end
-
 local card = nil
+
+local CARD_EDGE = "bgmeter/assets/card_edge.dds"
 
 local function card_build()
     if card then return card end
@@ -132,21 +123,22 @@ local function card_build()
     root:SetClampedToScreen(true)
     root:SetMouseEnabled(false)
     root:SetHidden(true)
-    local bg = P.rect(root, { K.COLOR.bg[1], K.COLOR.bg[2], K.COLOR.bg[3], 0.96 })
-    bg:SetAnchorFill(root)
-    P.frame_thin(root):SetAnchorFill(root)
-    local strip = P.rect(root, K.COLOR.accent)
-    strip:SetAnchor(TOPLEFT, root, TOPLEFT, 4, 4)
-    strip:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 4, -4)
-    strip:SetWidth(2)
+    local frame = BGMeter.zenimax.ui.create_control(nil, root, CT_BACKDROP)
+    frame:SetAnchorFill(root)
+    frame:SetEdgeTexture(CARD_EDGE, 128, 16, 8)
+    frame:SetEdgeColor(1, 1, 1, 1)
+    frame:SetCenterColor(K.COLOR.bg[1], K.COLOR.bg[2], K.COLOR.bg[3], 0.96)
+    frame:SetInsets(3, 3, -3, -3)
     local text = P.label(root, S.FONT.small, K.COLOR.text)
-    text:SetAnchor(TOPLEFT, root, TOPLEFT, 14, 8)
+    text:SetAnchor(TOPLEFT, root, TOPLEFT, 13, 8)
     text:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     text:SetVerticalAlignment(TEXT_ALIGN_TOP)
     text:SetMaxLineCount(8)
-    card = { root = root, text = text }
+    card = { root = root, text = text, frame = frame }
     return card
 end
+
+function U.card_controls() return card end
 
 local CARD_MAX_W = 340
 
@@ -158,7 +150,7 @@ function U.card_show(anchor, side, message)
     local tw = math.min(CARD_MAX_W, c.text:GetTextWidth() + 2)
     c.text:SetWidth(tw)
     local th = c.text:GetTextHeight()
-    c.root:SetDimensions(tw + 28, th + 16)
+    c.root:SetDimensions(tw + 26, th + 16)
     c.root:ClearAnchors()
     if side == TOP then c.root:SetAnchor(BOTTOM, anchor, TOP, 0, -6)
     elseif side == LEFT then c.root:SetAnchor(RIGHT, anchor, LEFT, -6, 0)
@@ -190,52 +182,38 @@ function W.tip_dynamic(control)
 end
 function W.tip_static(control, text) W.tips[control] = text; W.tip_dynamic(control) end
 
-local function mk_button(parent, tx, size, onclick, tipText)
+local function mk_button(parent, tx, size, onclick)
     local b = P.button(parent, tx.n, tx.p, tx.o)
     b._tex_normal = tx.n
     b:SetDimensions(size, size)
     b:SetHandler("OnClicked", function() onclick() end)
-    if tipText then
-        b:SetHandler("OnMouseEnter", function() if U.card_show then U.card_show(b, BOTTOM, tipText) end end)
-        b:SetHandler("OnMouseExit", function() if U.card_hide then U.card_hide() end end)
-    end
     return b
 end
 
-local function mk_plate_button(parent, tx, size, onclick, tipText)
+local function mk_plate_button(parent, tx, size, onclick)
     local plate = P.icon(parent, P.BUTTON_SQ_TEX.up)
     plate:SetDimensions(size, size)
     plate:SetDrawLevel(1)
     local b = P.button(plate, tx.n, tx.p, tx.o)
     b._tex_normal = tx.n
-    local gs = math.floor(size * 0.62 + 0.5)
+    local gs = math.floor(size * (tx.own and 0.86 or 0.62) + 0.5)
     b:SetDimensions(gs, gs)
     b:SetAnchor(CENTER, plate, CENTER, 0, 0)
     b:SetDrawLevel(2)
     b:SetHandler("OnClicked", function() onclick() end)
-    b:SetHandler("OnMouseEnter", function()
-        plate:SetTexture(P.BUTTON_SQ_TEX.over)
-        if tipText and U.card_show then U.card_show(plate, BOTTOM, tipText) end
-    end)
-    b:SetHandler("OnMouseExit", function()
-        plate:SetTexture(P.BUTTON_SQ_TEX.up)
-        if U.card_hide then U.card_hide() end
-    end)
+    b:SetHandler("OnMouseEnter", function() plate:SetTexture(P.BUTTON_SQ_TEX.over) end)
+    b:SetHandler("OnMouseExit", function() plate:SetTexture(P.BUTTON_SQ_TEX.up) end)
     b:SetHandler("OnMouseDown", function() plate:SetTexture(P.BUTTON_SQ_TEX.down) end)
     b:SetHandler("OnMouseUp", function() plate:SetTexture(P.BUTTON_SQ_TEX.over) end)
     plate.btn = b
     return plate
 end
 
-local function mk_text_button(parent, label, w, h, onclick, tipText, silver)
+local function mk_text_button(parent, label, w, h, onclick, silver)
     local b = P.gold_button(parent, label)
     b:SetDimensions(w, h)
     if silver then P.button_text_silver(b, S.FONT.small) end
     b:SetHandler("OnClicked", function() onclick() end)
-    if tipText then
-        b:SetHandler("OnMouseEnter", function() if U.card_show then U.card_show(b, BOTTOM, tipText) end end)
-        b:SetHandler("OnMouseExit", function() if U.card_hide then U.card_hide() end end)
-    end
     return b
 end
 
@@ -473,11 +451,9 @@ local SEC = {}
 U.W = W
 U.SEC = SEC
 U.TX = TX
-U.ICON_STAR = ICON_STAR
 U.ICON_SORTUP = ICON_SORTUP
 U.ICON_SORTDN = ICON_SORTDN
 U.set_text = set_text
-U.make_clickable = make_clickable
 U.mk_button = mk_button
 U.mk_plate_button = mk_plate_button
 U.mk_text_button = mk_text_button

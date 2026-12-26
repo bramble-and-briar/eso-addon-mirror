@@ -1,26 +1,23 @@
--- 1.34.18 (Albert): a calendar date and time picker. ESO has no calendar control, so this is a
--- small window of our own: a month grid to click a day on, hour and minute buttons, AM / PM,
--- and a line saying exactly what you picked. All times are your local time, like the rest of
--- the raffle. The raffle uses it for when ticket sales start and end.
---
--- GT.DatePicker:Open(opts)
---   opts.title   window title
---   opts.what    "Sales end": the start of the line under the calendar
---   opts.value   the time shown when it opens (a timestamp; default now)
---   opts.min     days that end before this timestamp are greyed out (optional)
---   opts.check   function(ts) returning a reason text when ts can't be used (optional)
---   opts.okText  the button text (default "Set")
---   opts.okTip   the button's hover tip
---   opts.onPick  function(ts), called with the picked time
+-- A calendar date and time picker. ESO has no calendar control, so this is a small window of our own:
+-- a month grid to click a day on, hour and minute buttons, AM / PM, and a line saying exactly what you
+-- picked. All times are your local time, like the rest of the raffle. The raffle uses it for when
+-- ticket sales start and end.
 
 local GT = FurysGuildToolset
 local U = GT.Util
 local DP = {}
 GT.DatePicker = DP
 
-local MONTHS = { GetString(SI_FURYSGUILDTOOLSET_JANUARY), GetString(SI_FURYSGUILDTOOLSET_FEBRUARY), GetString(SI_FURYSGUILDTOOLSET_MARCH), GetString(SI_FURYSGUILDTOOLSET_APRIL), GetString(SI_FURYSGUILDTOOLSET_MAY), GetString(SI_FURYSGUILDTOOLSET_JUNE), GetString(SI_FURYSGUILDTOOLSET_JULY), GetString(SI_FURYSGUILDTOOLSET_AUGUST), GetString(SI_FURYSGUILDTOOLSET_SEPTEMBER), GetString(SI_FURYSGUILDTOOLSET_OCTOBER), GetString(SI_FURYSGUILDTOOLSET_NOVEMBER), GetString(SI_FURYSGUILDTOOLSET_DECEMBER) }
-local WEEKDAYS = { GetString(SI_FURYSGUILDTOOLSET_SU), GetString(SI_FURYSGUILDTOOLSET_MO), GetString(SI_FURYSGUILDTOOLSET_TU), GetString(SI_FURYSGUILDTOOLSET_WE), GetString(SI_FURYSGUILDTOOLSET_TH), GetString(SI_FURYSGUILDTOOLSET_FR), GetString(SI_FURYSGUILDTOOLSET_SA) }
-local WEEKDAY_NAMES = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY), GetString(SI_FURYSGUILDTOOLSET_TUESDAY), GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY), GetString(SI_FURYSGUILDTOOLSET_FRIDAY), GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
+local MONTHS = { GetString(SI_FURYSGUILDTOOLSET_JANUARY), GetString(SI_FURYSGUILDTOOLSET_FEBRUARY), GetString(SI_FURYSGUILDTOOLSET_MARCH),
+    GetString(SI_FURYSGUILDTOOLSET_APRIL), GetString(SI_FURYSGUILDTOOLSET_MAY), GetString(SI_FURYSGUILDTOOLSET_JUNE),
+    GetString(SI_FURYSGUILDTOOLSET_JULY), GetString(SI_FURYSGUILDTOOLSET_AUGUST), GetString(SI_FURYSGUILDTOOLSET_SEPTEMBER),
+    GetString(SI_FURYSGUILDTOOLSET_OCTOBER), GetString(SI_FURYSGUILDTOOLSET_NOVEMBER), GetString(SI_FURYSGUILDTOOLSET_DECEMBER) }
+local WEEKDAYS = { GetString(SI_FURYSGUILDTOOLSET_SU), GetString(SI_FURYSGUILDTOOLSET_MO), GetString(SI_FURYSGUILDTOOLSET_TU),
+    GetString(SI_FURYSGUILDTOOLSET_WE), GetString(SI_FURYSGUILDTOOLSET_TH), GetString(SI_FURYSGUILDTOOLSET_FR),
+    GetString(SI_FURYSGUILDTOOLSET_SA) }
+local WEEKDAY_NAMES = { GetString(SI_FURYSGUILDTOOLSET_SUNDAY), GetString(SI_FURYSGUILDTOOLSET_MONDAY),
+    GetString(SI_FURYSGUILDTOOLSET_TUESDAY), GetString(SI_FURYSGUILDTOOLSET_WEDNESDAY), GetString(SI_FURYSGUILDTOOLSET_THURSDAY),
+    GetString(SI_FURYSGUILDTOOLSET_FRIDAY), GetString(SI_FURYSGUILDTOOLSET_SATURDAY) }
 local DAYS_IN = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local CELL_W, CELL_H, GAP = 44, 32, 4
 local LEFT_X = 20
@@ -40,7 +37,7 @@ local function Weekday(y, m, d)
     return os.date("*t", os.time({ year = y, month = m, day = d, hour = 12 })).wday
 end
 
--- "Monday, December 1, 8:00 PM" (1.34.50: or 20:00, with the 24-hour clock picked in Fury's Command Center)
+-- "Monday, December 1, 8:00 PM" (with the 24-hour clock picked in Fury's Command Center)
 local function LongDate(ts)
     local text = GT.Theme.OsDate("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
     return text .. GT.Theme.Time(ts)
@@ -50,7 +47,7 @@ end
 local function Span(seconds)
     seconds = math.max(0, seconds)
     local d, h, m = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
-    -- 2026.12.19.11: the plural is its own text in each language (no English "s" added).
+    -- The plural is its own text in each language (no English "s" added).
     local function Part(n, one, many) return n == 1 and string.format("%d %s", n, GetString(one)) or string.format(GetString(many), n) end
     local function Day(n) return Part(n, SI_FURYSGUILDTOOLSET_DAY, SI_FURYSGUILDTOOLSET_SPAN_DAYS) end
     local function Hour(n) return Part(n, SI_FURYSGUILDTOOLSET_HOUR, SI_FURYSGUILDTOOLSET_SPAN_HOURS) end
@@ -108,9 +105,34 @@ function DP:Build()
     end
 
     -- Six weeks of day cells.
+    local function CellEnter(control)
+        if not control.day then return end
+        control.hover = true
+        self:PaintCell(control)
+        local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM],
+            control.day)
+        T.ShowTip(control,
+            string.format(GetString(control.usable and SI_FURYSGUILDTOOLSET_PICK_DATE
+                or SI_FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S),
+                when))
+    end
+    local function CellExit(control)
+        control.hover = false
+        self:PaintCell(control)
+        T.HideTip()
+    end
+    local function CellUp(control, button, upInside)
+        if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.day or not control.usable then
+            return
+        end
+        self.pickY, self.pickM, self.pickD = self.viewY, self.viewM, control.day
+        PlaySound(SOUNDS.DEFAULT_CLICK)
+        self:Refresh()
+    end
     self.cells = {}
     for i = 1, 42 do
-        local cell = WINDOW_MANAGER:CreateControl("$(parent)Day" .. i, win, CT_CONTROL)
+        local cell = LibFury.Make("$(parent)Day" .. i, win, "Control",
+            { OnMouseEnter = CellEnter, OnMouseExit = CellExit, OnMouseUp = CellUp })
         cell:SetDimensions(CELL_W, CELL_H)
         local col, row = (i - 1) % 7, math.floor((i - 1) / 7)
         cell:SetAnchor(TOPLEFT, win, TOPLEFT, LEFT_X + col * (CELL_W + GAP), 112 + row * (CELL_H + GAP))
@@ -125,24 +147,6 @@ function DP:Build()
         label:SetDrawLayer(DL_CONTROLS)
         label:SetDrawLevel(2)
         cell.bg, cell.label = bg, label
-        cell:SetHandler("OnMouseEnter", function(control)
-            if not control.day then return end
-            control.hover = true
-            self:PaintCell(control)
-            local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM], control.day)
-            T.ShowTip(control, string.format(GetString(control.usable and SI_FURYSGUILDTOOLSET_PICK_DATE or SI_FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S), when))
-        end)
-        cell:SetHandler("OnMouseExit", function(control)
-            control.hover = false
-            self:PaintCell(control)
-            T.HideTip()
-        end)
-        cell:SetHandler("OnMouseUp", function(control, button, upInside)
-            if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.day or not control.usable then return end
-            self.pickY, self.pickM, self.pickD = self.viewY, self.viewM, control.day
-            PlaySound(SOUNDS.DEFAULT_CLICK)
-            self:Refresh()
-        end)
         self.cells[i] = cell
     end
 
@@ -168,11 +172,14 @@ function DP:Build()
     hourUp:SetAnchor(LEFT, hour, RIGHT, 2, 0)
     local colon = Label("Colon", ":", LibFury.FONT_18_THICK, T.TEXT)
     colon:SetAnchor(LEFT, hourUp, RIGHT, 6, 0)
-    local minuteDown = Button("MinuteDown", "-", 30, string.format(GetString(SI_FURYSGUILDTOOLSET_MINUTES_EARLIER), MINUTE_STEP), function() self:ShiftMinute(-1) end)
+    local minuteDown = Button("MinuteDown", "-", 30, string.format(GetString(SI_FURYSGUILDTOOLSET_MINUTES_EARLIER), MINUTE_STEP),
+        function() self:ShiftMinute(-1) end)
     minuteDown:SetAnchor(LEFT, colon, RIGHT, 6, 0)
-    local minute = Value("Minute", string.format(GetString(SI_FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL), MINUTE_STEP), function(step) self:ShiftMinute(step) end)
+    local minute = Value("Minute", string.format(GetString(SI_FURYSGUILDTOOLSET_THE_MINUTES_IN_STEPS_OF_SCROLL), MINUTE_STEP),
+        function(step) self:ShiftMinute(step) end)
     minute:SetAnchor(LEFT, minuteDown, RIGHT, 2, 0)
-    local minuteUp = Button("MinuteUp", "+", 30, string.format(GetString(SI_FURYSGUILDTOOLSET_MINUTES_LATER), MINUTE_STEP), function() self:ShiftMinute(1) end)
+    local minuteUp = Button("MinuteUp", "+", 30, string.format(GetString(SI_FURYSGUILDTOOLSET_MINUTES_LATER), MINUTE_STEP),
+        function() self:ShiftMinute(1) end)
     minuteUp:SetAnchor(LEFT, minute, RIGHT, 2, 0)
     local ampm = Button("AmPm", "PM", 56, GetString(SI_FURYSGUILDTOOLSET_SWITCHES_BETWEEN_AM_AND_PM), function()
         self.hour = (self.hour + 12) % 24
@@ -190,7 +197,8 @@ function DP:Build()
     local ok = Button("Ok", GetString(SI_FURYSGUILDTOOLSET_SET), 170, "", function() self:Accept() end)
     ok:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, LEFT_X, -16)
     tip(ok, function() return self.opts and self.opts.okTip or GetString(SI_FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU) end)
-    local cancel = Button("Cancel", GetString(SI_CANCEL), 130, GetString(SI_FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES), function() self:Close() end)
+    local cancel = Button("Cancel", GetString(SI_CANCEL), 130, GetString(SI_FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES),
+        function() self:Close() end)
     cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -LEFT_X, -16)
     self.okButton = ok
     return win
@@ -243,7 +251,7 @@ function DP:Refresh()
         self:PaintCell(cell)
     end
 
-    -- 1.34.50: with the 24-hour clock the hour runs 0 to 23 and the AM / PM button is put away.
+    -- With the 24-hour clock the hour runs 0 to 23 and the AM / PM button is put away.
     local clock24 = T.Clock24()
     local h12 = self.hour % 12
     if h12 == 0 then h12 = 12 end
@@ -260,7 +268,8 @@ function DP:Refresh()
         T.Paint(self.summary, T.BAD)
     else
         local now = GetTimeStamp()
-        local when = ts >= now and string.format(GetString(SI_FURYSGUILDTOOLSET_IN_TIME), Span(ts - now)) or string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_AGO), Span(now - ts))
+        local when = ts >= now and string.format(GetString(SI_FURYSGUILDTOOLSET_IN_TIME), Span(ts - now))
+            or string.format(GetString(SI_FURYSGUILDTOOLSET_TIME_AGO), Span(now - ts))
         self.summary:SetText(string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_LOCAL_TIME), line, when))
         T.Paint(self.summary, T.TEXT)
     end
@@ -270,7 +279,11 @@ end
 function DP:ShiftMonth(step)
     local m = self.viewM + step
     local y = self.viewY
-    if m < 1 then m, y = 12, y - 1 elseif m > 12 then m, y = 1, y + 1 end
+    if m < 1 then
+        m, y = 12, y - 1
+    elseif m > 12 then
+        m, y = 1, y + 1
+    end
     self.viewY, self.viewM = y, m
     self:Refresh()
 end

@@ -1,55 +1,16 @@
 -- Fury's Quality of Life
 -- Small comforts for everyday play, each one a switch on the settings page. Every switch starts
 -- turned off, so the addon does nothing until you pick what you want.
---
--- Features so far:
---   SelectAll.lua  a Select all button on the deconstruct screens
---   Fishing.lua    a bite alert, the right bait for each fishing hole, bag warning, rare fish
---   Alerts.lua     the shared sound-and-flash alert, the queue alert and accepting the ready check
---   Locks.lua      lock or unlock everything the character is wearing
---   Dungeons.lua   Dungeon Finder in A to Z order, DLC dungeons in gold
---   CombatLog.lua  the game's combat log on in the places you pick, off when you leave
---   GroupNames.lua @names in the group window and leaderboards
---   Callouts.lua   chest and heavy sack callouts in the group chat box (you press Enter)
---   WhoPulled.lua  who pulled, in your own chat window
---   RunSummary.lua  score card at the end of a dungeon, trial or other instance
---   ActionBars.lua our own two-row action bar: both bars, both ultimates, timers
---   Crux.lua       the crux count on skills that use crux
---   Stacks.lua     stack tracker: crux, Bound Armaments, Molten Whip, Grim Focus, Flame Skull, Fetcher Infection
---   Armory.lua     your look saved and put back with each armory build
---   Bind.lua       bind set pieces for the Set Collection
---   GameSettings.lua  game settings the menus don't show
---   Food.lua       eat again before the food buff runs out; warning when you arrive without food
---   Repair.lua     repair your gear with repair kits
---   Charge.lua     charge your weapons with soul gems
---   Pets.lua       put your pet and companion away in trials and other group content
---   Reminders.lua  research and riding reminders for this character (1.0.54)
---   Automation.lua fewer pop-ups (mail, leave group, large group, travel to leader, wayshrine, locked items),
---                  friend chat lines, looting while sneaking, close books, Open all and Fillet all
---   Stickerbook.lua  Stickerbook queue: tick the dungeons with missing set pieces, quests or pledges (2026.12.08.11)
---   CloudrestSwap.lua  Cloudrest bar swap: one swap during Voltaic Overload, then locked (2026.12.08.11)
---   ChatWindows.lua  up to three extra windows, each a copy of one chat tab, with history (2026.12.11.05)
---   HudPiece.lua   one movable piece on the game screen, shared by the next three (2026.12.12.01)
---   GroupFrames.lua  group frames (tanks, healers, damage; trials in two columns) and group companions
---   ResourceBars.lua your health, magicka and stamina with numbers and percent, name, CP and progress
---   SidePanel.lua  side panel: assistant (by kind), companion, role, normal/veteran
---   2026.12.14.14, ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only):
---   QuestTracker.lua  hide the quest tracker in trials
---   Rapport.lua    a chat line when your companion's rapport changes
---   GearCheck.lua  gear check on arrival: empty slots, set pieces, mundus, armor weight for your role
---   QuickPicker.lua  a clickable box for each slot of the quickslot wheel
---   Tome.lua       claim Tome challenge points at once (2026.12.16.03)
---   (bonus containers opened as they land: Automation.lua)
 
 FurysQualityOfLife = {}
 local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.23.11"
+QOL.version = "2026.12.25.06"
 
--- 2026.12.19.05: a word put inside a sentence in lower case. German writes nouns with a
--- capital letter, so it stays as it is there.
+-- A word put inside a sentence in lower case. German writes nouns with a capital letter, so it stays
+-- as it is there.
 function QOL.Lower(text)
     if LibFury.LANG == "de" then return text end
     return zo_strlower(text)
@@ -75,10 +36,10 @@ local defaults = {
     takeCrafted = false,       -- gear made by a player
     takeArmory = false,        -- gear saved in an Armory build
     maxQuality = ITEM_FUNCTIONAL_QUALITY_ARCANE,   -- nothing better than this is picked up
-    -- 2026.12.13.01: jewelry and glyphs have their own best quality once set (maxQualityJewelry,
-    -- maxQualityGlyphs); until then they follow maxQuality
+    -- Jewelry and glyphs have their own best quality once set (maxQualityJewelry, maxQualityGlyphs);
+    -- until then they follow maxQuality
 
-    -- 2026.12.13.01: the screens the buttons show on (all ticked, as before)
+    -- The screens the buttons show on (all ticked, as before)
     atBlacksmith = true,
     atClothier = true,
     atWoodworking = true,
@@ -88,29 +49,29 @@ local defaults = {
     refineAll = false,         -- Refine all button on the Refine tab of the four smithing stations
     listSelected = false,      -- chat lines with a link of each item Select all put in the slot
 
-    -- 2026.12.13.04: auto refine at a smithing station the player opens, and its checks
+    -- Auto refine at a smithing station the player opens, and its checks
     autoRefine = false,
     refineNeedMeticulous = true,   -- only with Meticulous Disassembly maxed
     refineNeedExtraction = true,   -- only with the craft's extraction passive maxed
     refineNeedRoom = true,         -- not with under 5 free bag slots (unless ESO Plus)
     refineSkipGrains = false,      -- leave jewelry grains for the player
 
-    -- 2026.12.13.05: auto deconstruct at a deconstruct screen the player opens, and its checks
+    -- Auto deconstruct at a deconstruct screen the player opens, and its checks
     autoDecon = false,
     deconAsk = true,               -- a pop-up asks first
     autoDeconQuality = ITEM_FUNCTIONAL_QUALITY_MAGIC,   -- its own best quality, never above Select all's
     deconNeedMeticulous = true,
     deconNeedExtraction = true,
     deconNeedRoom = true,
-    deconSkipCrafted = true,       -- 2026.12.13.06: crafted gear stays out, whatever Select all takes
-    deconBank = false,             -- 2026.12.13.06: also deconstruct from the bank
+    deconSkipCrafted = true,       -- crafted gear stays out, whatever Select all takes
+    deconBank = false,             -- also deconstruct from the bank
 
-    -- 2026.12.13.01: more kinds Select all leaves out (off = picked up, as before)
+    -- More kinds Select all leaves out (off = picked up, as before)
     skipTradeable = false,     -- gear you can still trade with your group
     skipBound = false,         -- bound gear
     skipRetraited = false,     -- gear whose trait was changed
     skipReconstructed = false, -- gear made at a reconstruction station
-    -- 2026.12.17.01: keepTraits = { [key] = true } (Traits to keep; nil = none), took over
+    -- KeepTraits = { [key] = true } (Traits to keep; nil = none), took over
     -- skipIntricate and skipOrnate
 
     -- Fishing
@@ -132,7 +93,7 @@ local defaults = {
     -- Dungeon Finder
     dungeonSort = false,       -- A to Z order
     dungeonDlcGold = false,    -- DLC and chapter dungeons in gold
-    dungeonDaily = false,      -- 2026.12.08.15: "(daily)" after today's three pledges
+    dungeonDaily = false,      -- "(daily)" after today's three pledges
 
     -- Combat log: the places it turns the log on in
     logDungeons = false,
@@ -154,7 +115,7 @@ local defaults = {
     logStartedByUs = false,    -- the running log was started by this addon (so leaving turns it off)
 
     -- @names
-    -- 1.0.27 (Albert): these change the game's own menus, so they start turned off again like
+    -- These change the game's own menus, so they start turned off again like
     -- every other switch. A saved choice (on or off) stays as it is.
     groupNames = false,        -- group window
     boardNames = false,        -- leaderboards
@@ -171,13 +132,13 @@ local defaults = {
     pullCallout = false,
     pullFlash = false,
     pullShare = false,         -- also put it in the group chat box
-    pullBossOnly = false,      -- 2026.12.11.09: only fights with a boss
-    pullSkipTank = false,      -- 2026.12.11.09: say nothing when a tank pulled
-    pullHideUnknown = false,   -- 2026.12.11.09: say nothing when it couldn't tell
+    pullBossOnly = false,      -- only fights with a boss
+    pullSkipTank = false,      -- say nothing when a tank pulled
+    pullHideUnknown = false,   -- say nothing when it couldn't tell
     -- pullGroupMs / pullSelfMs: learned report times, written by WhoPulled.lua
 
-    -- 2026.12.19.11: Run summary (RunSummary.lua). runs (kept score cards, newest first) and
-    -- runNow (the run in progress) are made as they are needed.
+    -- Run summary (RunSummary.lua). runs (kept score cards, newest first) and runNow (the run in
+    -- progress) are made as they are needed.
     runSummary = false,
     runShow = "end",          -- "end": pop up when a run ends, "open": only when opened
     runKeep = 10,              -- runs kept
@@ -185,23 +146,24 @@ local defaults = {
     -- Both bars (our own two-row action bar)
     barWidget = false,
     barHideGame = false,       -- hide the game's own action bar
+    barLock = false,           -- the mouse can't move or remove skills on our bars
     barQuickslot = false,      -- the quickslot on the left
     barKeys = false,           -- key labels under the bottom row
     barUltPoints = false,      -- your ultimate points, once beside both ultimates
     barUltCost = false,        -- each ultimate's cost on it
-    barStyles = false,         -- 2026.12.14.06: the icon of the skill style you equipped
-    barToggles = false,        -- 2026.12.14.06: a gold frame on toggles that are on
-    barUltLoop = false,        -- 2026.12.14.07: the game's green loop on a ready ultimate
-    barTimerLook = "current",  -- 2026.12.14.06: Timer look (current, bright, big, corner)
+    barStyles = false,         -- the icon of the skill style you equipped
+    barToggles = false,        -- a gold frame on toggles that are on
+    barUltLoop = false,        -- the game's green loop on a ready ultimate
+    barTimerLook = "current",  -- Timer look (current, bright, big, corner)
     barScale = 100,
     barMove = false,
     barX = 0,
     barY = -110,
 
-    -- Group frames and group companions (2026.12.12.01)
+    -- Group frames and group companions
     groupFrames = false,
     groupHideGame = false,     -- hide the game's group frames while you are in a group
-    groupAlways = false,       -- 2026.12.12.04: show your own row when you are not in a group
+    groupAlways = false,       -- show your own row when you are not in a group
     groupFade = false,         -- fade members out of support range
     groupDeathSound = false,   -- a sound when a group member dies
     groupMove = false,
@@ -210,19 +172,24 @@ local defaults = {
     companionMove = false,
     -- groupX/groupY, companionX/companionY: saved places, none until moved
 
-    -- Resource bars (2026.12.12.01)
+    -- Resource bars
     resBars = false,
     resHideGame = false,       -- hide the game's health, magicka and stamina bars
     resMove = false,
     -- resX/resY: saved place, none until moved
 
-    -- House editor (2026.12.22.11, Albert's ask): HouseEditor.lua + HouseEditorWindow.lua
+    -- Housefly: Fly.lua. flyLeft = { house, key, home }: the ride to put back
+    safeFall = false,
+
+    -- House editor: HouseEditor.lua (the work) + HouseEditor*.lua (one file per tab)
     houseEditor = false,
+    houseMatRange = 0,   -- Dueling Mat state for "on": 0 all, 1 close, 2 mid, 3 far
     heWithEditor = true,       -- opens beside the game's housing editor (while the feature is on)
-    -- heBackups[house] = { auto = {...}, named = {...} }: packed backups; heLayout, heStep, heTurn,
+    -- heBackups[house] = { auto = {...}, named = {...} }: packed backups; heCopies: copies for other
+    -- houses, packed the same way; heLayout, heStep, heTurn,
     -- heNear, heTab, heX/heY, heHelperKinds: the window's choices
 
-    -- Side panel (2026.12.12.01)
+    -- Side panel
     panelOn = false,
     panelMove = false,
     -- panelX/panelY: saved place; panel_banker ... panel_smuggler: the assistant picked (0 = first one I own)
@@ -265,7 +232,7 @@ local defaults = {
 
     -- Stickerbook bind (was Bind for the Set Collection)
     bindOnLoot = false,        -- bind new pieces as they are looted
-    bindAtVendor = false,      -- 2026.12.08.06: look through the bag when a vendor opens
+    bindAtVendor = false,      -- look through the bag when a vendor opens
     bindTradeable = false,     -- also bind group loot that can still be traded
     bindQuality = ITEM_FUNCTIONAL_QUALITY_ARTIFACT,   -- nothing better than this is bound
 
@@ -275,7 +242,7 @@ local defaults = {
     foodMinutes = 5,           -- eat again with this many minutes left
     foodWarn = false,          -- pop-up and chat line when you arrive in an instance without food
     foodWarnSound = "NEW_NOTIFICATION",
-    foodWarnRepeat = 3,        -- 1.0.16: warn again every this many minutes until you eat (0 = once)
+    foodWarnRepeat = 3,        -- warn again every this many minutes until you eat (0 = once)
 
     -- Auto repair with repair kits
     repairKits = false,
@@ -285,7 +252,7 @@ local defaults = {
     repairBag = false,         -- also gear in the backpack (ordinary kits only)
     repairMerchant = false,    -- pay gold to repair everything at a merchant
 
-    -- Auto charge weapons with soul gems (1.0.42)
+    -- Auto charge weapons with soul gems
     chargeWeapons = false,
     chargeWhere = "instance",  -- "instance" or "always"
     chargeAt = 20,             -- charge a weapon at or below this charge (%)
@@ -303,7 +270,7 @@ local defaults = {
     repairWarn = false,        -- pop-up and chat line when gear needs a repair and there is no kit
     repairSound = "NEW_NOTIFICATION",
 
-    -- 1.0.52: ideas from Bandits User Interface ("Automation")
+    -- Ideas from Bandits User Interface ("Automation")
     mailNoAsk = false,         -- delete an empty mail without "Delete this mail?"
     leaveNoAsk = false,        -- leave a group without "Leave group?"
     leaveAskInstance = true,   -- ...but still ask inside dungeons, trials and battlegrounds
@@ -314,21 +281,22 @@ local defaults = {
     wayshrineNoAsk = false,    -- travel at once from a wayshrine
     wayshrineRecall = false,   -- ...and from the map anywhere (costs gold)
     lockedConfirm = false,     -- type CONFIRM for locked items
+    destroyConfirm = false,    -- type DESTROY for valuable items
     stolenSneak = false,       -- take stolen items too while hidden
     booksClose = false,        -- close books found in the world at once
-    motifBooksClose = false,   -- 2026.12.12.32: close the book page of a motif you learn
-    openAll = false,           -- Open all button on the inventory screen (Fillet all before 2026.12.12.11 too)
-    filletButton = false,      -- 2026.12.12.11: Fillet all button, its own switch in Fishing
+    motifBooksClose = false,   -- close the book page of a motif you learn
+    openAll = false,           -- Open all button on the inventory screen (Fillet all before too)
+    filletButton = false,      -- Fillet all button, its own switch in Fishing
     openAllSlots = 5,          -- stop at this many free bag slots
-    destroyWrits = false,      -- 2026.12.18.08: Destroy event writs button on the inventory screen
-    autoFillet = false,        -- 1.0.53: fillet each fish as it lands
-    researchRemind = false,    -- 1.0.54: empty research slots with traits left to learn
-    researchPopup = true,      -- 1.0.54: as a pop-up (unticked: a chat line)
-    ridingRemind = false,      -- 1.0.54: riding lesson ready
+    destroyWrits = false,      -- Destroy event writs button on the inventory screen
+    autoFillet = false,        -- fillet each fish as it lands
+    researchRemind = false,    -- empty research slots with traits left to learn
+    researchPopup = true,      -- as a pop-up (unticked: a chat line)
+    ridingRemind = false,      -- riding lesson ready
     ridingPopup = true,
-    stickerQueue = false,      -- 2026.12.08.11: Stickerbook queue drop-down in the Dungeon Finder
-    cloudrestSwap = false,     -- 2026.12.08.11: lock the bar swap after one swap during Voltaic Overload
-    -- 2026.12.08.20: Survey maps (Surveys.lua), moved here from Inventory Ledger
+    stickerQueue = false,      -- Stickerbook queue drop-down in the Dungeon Finder
+    cloudrestSwap = false,     -- lock the bar swap after one swap during Voltaic Overload
+    -- Survey maps (Surveys.lua), moved here from Inventory Ledger
     surveys = false, surveysShown = true, surveysMove = false, surveysWorldMap = false,
     surveysShowSurveys = true, surveysShowMaps = true, surveysHereFirst = true,
     surveysSortBy = "name", surveysThenBy = "surveys", surveysFormat = "<<1>>: <<2>> - <<3>> / <<4>>",
@@ -336,20 +304,20 @@ local defaults = {
     surveysCounter = true,
     surveysAlertWhen = "last", surveysAlertScreen = false, surveysAlertSound = false,
     surveysSound = "NEW_NOTIFICATION", surveysX = 0, surveysY = -200,
-    -- 2026.12.08.23: Leads window (Leads.lua); the window's own picks are remembered as you make them
-    -- 2026.12.13.10: Auto invite window (AutoInvite.lua; the settings themselves are LibFury's)
+    -- Leads window (Leads.lua); the window's own picks are remembered as you make them Auto invite
+    -- window (AutoInvite.lua; the settings themselves are LibFury's)
     autoInvite = false,
     leads = false, leadsShow = "find", leadsZone = "", leadsObvious = false, leadsLore = false, leadsOnce = false,
     leadsSort = "name", leadsSortUp = true,
-    -- 2026.12.11.05: Chat windows (ChatWindows.lua). Positions (chatWinSpots) and history
-    -- (chatHistory, per account and per tab) are made as they are needed.
+    -- Chat windows (ChatWindows.lua). Positions (chatWinSpots) and history (chatHistory, per account
+    -- and per tab) are made as they are needed.
     chatWindows = false,       -- the main switch
     chatWinTabs = { "", "", "" },   -- the chat tab each window copies ("" = none)
     chatWinFade = true,        -- fade like the game's chat when the mouse is away
     chatWinLock = false,       -- no moving or resizing
     chatWinHours = 3,          -- hours of history to keep (0 = none); 1,000 lines at most per tab
-    -- 2026.12.17.13: Loot history window (LootHistory.lua). Its place (lootHistSpot) and saved lines
-    -- (lootHistLog, per account) are made as they are needed.
+    -- Loot history window (LootHistory.lua). Its place (lootHistSpot) and saved lines (lootHistLog,
+    -- per account) are made as they are needed.
     lootHist = false,          -- the main switch
     lootHistMine = true,       -- items I get (bag, craft bag, quest items)
     lootHistMoney = true,      -- gold and other currencies
@@ -360,9 +328,9 @@ local defaults = {
     lootHistTime = true,       -- time on each line
     lootHistAlpha = 70,        -- background, percent
     lootHistLock = false,      -- no moving or resizing
-    -- 2026.12.20.01: Group finder window (GroupFinder.lua). Its place (gfSpot), category (gfCategory),
-    -- and lists (gfSkipCat, gfWatchList, gfHidden, gfBlacklist) are made as they are needed.
-    -- gfWordList / gfWhisperText stay nil until edited (nil = the text in your game's language).
+    -- Group finder window (GroupFinder*.lua). Its place (gfSpot), category (gfCategory), and lists
+    -- (gfSkipCat, gfWatchList, gfHidden, gfBlacklist) are made as they are needed. gfWordList /
+    -- gfWhisperText stay nil until edited (nil = the text in your game's language).
     gf = false,                -- the main switch
     gfShown = true,            -- the show/hide key
     gfVet = true,              -- Veteran (false = Normal) in Dungeons, Trials, Arenas
@@ -382,7 +350,7 @@ local defaults = {
     gfLock = false,            -- no moving
     gfRows = 15,               -- most rows shown
 
-    -- 2026.12.14.14: ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only)
+    -- Ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only)
     bonusOpen = false,         -- open bonus containers as they land (Containers box)
     bonusCrow = true, bonusMirri = true, bonusPelinal = true, bonusToxin = true,
     bonusGunny = true, bonusBounty = true, bonusParcel = true,   -- which ones (all ticked)
@@ -390,17 +358,18 @@ local defaults = {
     trackerDungeons = false,   -- ...and in group dungeons and arenas
     rapportLines = false,      -- a chat line when companion rapport changes
     rapportTotal = true,       -- ...with the new total and level
-    tomeClaim = false,         -- 2026.12.16.03: claim Tome challenge points at once
-    skipArmory = false,        -- 2026.12.17.04: Skip the first dialog, one switch per service
+    tomeClaim = false,         -- claim Tome challenge points at once
+    skipArmory = false,        -- Skip the first dialog, one switch per service
     skipBank = false, skipDecon = false, skipMerchant = false, skipStable = false,   -- .05: Deconstruct in, guild bank/store out
     skipFence = false, skipLaunder = false,   -- .06
     gearCheck = false,         -- gear check on arriving in a group dungeon, trial or arena
     gearOnQueue = true,        -- ...and when the queue pops (chat and a flash)
     gearEmpty = true,          -- what it checks: empty slots
     gearSets = true,           -- sets short or over
+    gearSetsBank = false,      -- gear sets at the bank (GearSets.lua)
     gearOneMonster = false,    -- one piece of a 2-piece set (monster) is fine
     gearMundus = true,         -- no mundus stone
-    gearWeight = false,        -- armor weight for my role (its own option, Albert 2026-12-14)
+    gearWeight = false,        -- armor weight for my role
     gearPopup = true,          -- as a pop-up (unticked: chat lines)
     quickPicker = false,       -- quickslot picker: a box for each slot of the wheel
     quickDirection = "down",   -- "down" (up and down) or "across" (side by side)
@@ -417,19 +386,14 @@ function QOL.SV()
     return sv
 end
 
--- 2026.12.11: feature and kind ("imp"/"minor") follow the Chat messages levels (LibFury); none = always.
+-- Feature and kind ("imp"/"minor") follow the Chat messages levels (LibFury); none = always.
 function QOL.Msg(text, feature, kind)
     QOL.Theme.Chat(text, feature, kind)
 end
 local Say = QOL.Msg
 
-------------------------------------------------------------------------------
--- The main window (1.0.22): Start here and the settings in one. Pick a feature on the left; on the
--- right, what it does comes first and its settings right under it. Each part of the guide below
--- names the box of the settings page it belongs with (box), and a title when a feature has more
--- than one part. "Overview" is the first entry of the menu. The window itself is T.SettingsWindow
--- in LibFury; its gear opens the game's settings page.
-------------------------------------------------------------------------------
+-- The main window: Start here and the settings in one. Pick a feature on the left; on the right, what
+-- it does comes first and its settings right under it.
 local START_INTRO = GetString(SI_FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING)
 
 local START_SECTIONS = {
@@ -582,7 +546,7 @@ local START_SECTIONS = {
           GetString(SI_FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND),
           GetString(SI_FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES),
       } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_GF_BOX),   -- 2026.12.20.01
+    { box = GetString(SI_FURYSQUALITYOFLIFE_GF_BOX),
       lines = {
           GetString(SI_FURYSQUALITYOFLIFE_GF_DESC),
           GetString(SI_FURYSQUALITYOFLIFE_GF_GUIDE_2),
@@ -605,6 +569,7 @@ local START_SECTIONS = {
           GetString(SI_FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK),
           GetString(SI_FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE),
           GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE),
+          GetString(SI_FURYSQUALITYOFLIFE_FLY_PANEL_GUIDE),
           GetString(SI_FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE),
           GetString(SI_FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU),
           GetString(SI_FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR),
@@ -717,6 +682,7 @@ local START_SECTIONS = {
     { box = GetString(SI_FURYSQUALITYOFLIFE_AUTO_CONFIRM),
       lines = {
           GetString(SI_FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT),
+          GetString(SI_FURYSQUALITYOFLIFE_FILLS_IN_DESTROY),
           GetString(SI_FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY),
       } },
     { box = GetString(SI_FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT),
@@ -724,7 +690,7 @@ local START_SECTIONS = {
           GetString(SI_FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH),
           GetString(SI_FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A),
       } },
-    { box = GetString(SI_FURYSQUALITYOFLIFE_LOOT_HISTORY),   -- 2026.12.22.02: it had no page
+    { box = GetString(SI_FURYSQUALITYOFLIFE_LOOT_HISTORY),   -- it had no page
       lines = {
           GetString(SI_FURYSQUALITYOFLIFE_FURYS_LOOT_HISTORY_A_SMALL_WINDOW_THAT),
           GetString(SI_FURYSQUALITYOFLIFE_LOOT_GUIDE_2),
@@ -759,6 +725,12 @@ local START_SECTIONS = {
       lines = {
           GetString(SI_FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2),
           GetString(SI_FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND),
+      } },
+    { box = GetString(SI_FURYSQUALITYOFLIFE_FLY),
+      lines = {
+          GetString(SI_FURYSQUALITYOFLIFE_FLY_DESC),
+          GetString(SI_FURYSQUALITYOFLIFE_FLY_HOW),
+          GetString(SI_FURYSQUALITYOFLIFE_SAFE_FALL_TIP),
       } },
     { box = GetString(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS),
       lines = {
@@ -832,12 +804,12 @@ function QOL.StartGuide()
     return about, overview
 end
 
--- /qol, the Start here key, Command Center and the sidebar all open the main window.
--- 1.0.48: the first time on a new install, the Start here walkthrough opens instead (Walkthrough.lua).
+-- /qol, the Start here key, Command Center and the sidebar all open the main window. The first time on
+-- a new install, the Start here walkthrough opens instead (Walkthrough.lua).
 function QOL.ShowStart()
     if sv.walkthroughPending then QOL.ShowWalkthrough() return end
-    QOL.FillChatTabChoices()   -- 2026.12.11.06: a chat tab made since login shows in the Chat windows lists
-    QOL.FillAssistantChoices() -- 2026.12.12.05: only the assistants you own
+    QOL.FillChatTabChoices()   -- a chat tab made since login shows in the Chat windows lists
+    QOL.FillAssistantChoices() -- only the assistants you own
     for _, fill in ipairs(QOL.gfListFills or {}) do fill() end   -- the Group finder lists as they are now
     QOL.settingsWindow:Show()
 end
@@ -854,12 +826,8 @@ function QOL.ToggleStart()
     QOL.settingsWindow:Toggle()
 end
 
-------------------------------------------------------------------------------
--- Slash commands
-------------------------------------------------------------------------------
--- 2026.12.22.02: the troubleshooting commands (binddebug, chargedebug, fishdebug, fooddebug,
--- lightsdebug, rundebug, sackdebug, stickerdebug, armorycheck, writcheck) still work but are
--- no longer listed here; the README has them.
+-- Slash commands. The troubleshooting commands still work but are not listed here; the README has
+-- them.
 local function Help()
     Say(zo_strformat(GetString(SI_LIBFURY_W_N_VN_COMMANDS), QOL.title, QOL.version))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN))
@@ -874,6 +842,7 @@ local function Help()
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT))
     Say(GetString(SI_FURYSQUALITYOFLIFE_HE_SLASH))
+    Say(GetString(SI_FURYSQUALITYOFLIFE_FLY_CMD))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW))
@@ -881,10 +850,10 @@ local function Help()
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE))
     Say(GetString(SI_FURYSQUALITYOFLIFE_RUN_HELP))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO))
-    Say(GetString(SI_FURYSQUALITYOFLIFE_GF_SLASH))   -- 2026.12.22.07: was missing from this list
+    Say(GetString(SI_FURYSQUALITYOFLIFE_GF_SLASH))   -- was missing from this list
     Say(GetString(SI_FURYSQUALITYOFLIFE_CRAFT_SLASH))
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW))
-    QOL.Theme.SlashHelp("/fqol", "move")   -- 2026.12.21.08 (one-product review, B2): the shared "move" line
+    QOL.Theme.SlashHelp("/fqol", "move")   -- the shared "move" line
     Say(GetString(SI_FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST))
 end
 
@@ -914,6 +883,8 @@ local function Slash(args)
         QOL.FilletAll()
     elseif cmd == "destroywrits" then
         QOL.DestroyEventWrits()
+    elseif cmd == "fly" then
+        QOL.ToggleFly()
     elseif cmd == "houseeditor" then
         QOL.ToggleHouseEditor()
     elseif cmd == "lights" then
@@ -964,46 +935,46 @@ local function Slash(args)
     elseif cmd == "fishdebug" then
         QOL.FishDebug()
     elseif QOL.Theme.SlashWord(cmd) then
-        -- 2026.12.21.08 (one-product review, B2): the same words after every Fury command (LibFury): config
+        -- The same words after every Fury command (LibFury): config
     else
         Help()
     end
 end
 
-------------------------------------------------------------------------------
 -- Start-up
-------------------------------------------------------------------------------
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(QOL.name, EVENT_PLAYER_ACTIVATED)
-    -- 1.0.48: on a new install the first /qol opens the Start here walkthrough.
+    -- On a new install the first /qol opens the Start here walkthrough.
     if QOL.Theme.Welcome(sv, "welcomed", GetString(SI_FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
         sv.walkthroughPending = true
     end
-    -- 2026.12.22.02: once, Armory style's settings and looks come back from Fury's Armory Toolset
+    -- Once, Armory style's settings and looks come back from Fury's Armory Toolset
     QOL.ArmoryBringBack()
 end
 
-QOL.defaults = defaults   -- 2026.12.12.09: Reset places reads the first places
+QOL.defaults = defaults   -- Reset places reads the first places
 
 local function OnAddOnLoaded(_, name)
     if name ~= QOL.name then return end
     EVENT_MANAGER:UnregisterForEvent(QOL.name, EVENT_ADD_ON_LOADED)
 
     sv = QOL.Theme.SavedVars("FurysQualityOfLife_SV")
-    -- 2026.12.12.11: Fillet all got its own switch; it starts the way the shared Open all switch was
+    -- Fillet all got its own switch; it starts the way the shared Open all switch was
     if sv.filletButton == nil then sv.filletButton = sv.openAll == true end
+    -- Gear sets at the bank shared the gear check's switch: whoever played with it keeps what they had
+    if sv.gearSetsBank == nil and sv.welcomed then sv.gearSetsBank = sv.gearSets ~= false end
     for key, value in pairs(defaults) do
         if sv[key] == nil then sv[key] = value end
     end
-    -- 2026.12.12.09: moving is one mode for all windows now (MoveMode.lua); nothing starts unlocked
+    -- Moving is one mode for all windows now (MoveMode.lua); nothing starts unlocked
     for _, key in ipairs(QOL.MOVE_KEYS) do sv[key] = false end
-    QOL.RegisterMover()   -- 2026.12.12.28: joins the shared Move my windows screen (LibFury)
-    QOL.StartGameWindows()   -- 2026.12.12.28: the game's prompts, revive bar, death panel where you put them
-    QOL.AddGameWindowsButton()   -- 2026.12.12.29: Game windows shown/hidden on the move banner
+    QOL.RegisterMover()   -- joins the shared Move my windows screen (LibFury)
+    QOL.StartGameWindows()   -- the game's prompts, revive bar, death panel where you put them
+    QOL.AddGameWindowsButton()   -- Game windows shown/hidden on the move banner
 
 
-    -- 2026.12.17.01: the Intricate gear and Ornate gear switches became Traits to keep; one that
-    -- was on starts ticked there
+    -- The Intricate gear and Ornate gear switches became Traits to keep; one that was on starts ticked
+    -- there
     local saved = QOL.SV()
     if saved.skipIntricate or saved.skipOrnate then
         local keep = saved.keepTraits or {}
@@ -1013,9 +984,9 @@ local function OnAddOnLoaded(_, name)
     end
     saved.skipIntricate, saved.skipOrnate = nil, nil
     QOL.InitSelectAll()
-    QOL.RefreshAutoRefine()   -- 2026.12.13.04
-    QOL.RefreshAutoDecon()    -- 2026.12.13.05
-    -- 2026.12.13.07: the writ wait is always on (Albert), so its two switches are gone
+    QOL.RefreshAutoRefine()
+    QOL.RefreshAutoDecon()
+    -- The writ wait is always on, so its two switches are gone
     QOL.SV().refineNoWrit, QOL.SV().deconNoWrit = nil, nil
     QOL.InitFishing()
     QOL.RefreshQueueAlert()
@@ -1026,7 +997,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitGroupNames()
     QOL.InitCallouts()
     QOL.InitWhoPulled()
-    QOL.InitRunSummary()   -- 2026.12.19.11
+    QOL.InitRunSummary()
     QOL.InitActionBars()
     QOL.InitCrux()
     QOL.InitStacks()
@@ -1042,27 +1013,28 @@ local function OnAddOnLoaded(_, name)
     QOL.InitCloudrestSwap()
     QOL.InitSurveys()
     QOL.InitChatWindows()
-    QOL.InitLootHistory()   -- 2026.12.17.13
-    QOL.InitGroupFinder()   -- 2026.12.20.01
+    QOL.InitLootHistory()
+    QOL.InitGroupFinder()
     QOL.InitGroupFrames()
     QOL.InitResourceBars()
     QOL.InitSidePanel()
-    -- 2026.12.13.11: a game that was only reloaded (not restarted) after the update has not read
-    -- AutoInvite.lua yet; skip it then instead of stopping here (settings below must still load).
-    QOL.InitAutoInvite()   -- 2026.12.13.10
-    QOL.InitCraftOrder()   -- 2026.12.22.04
-    -- 2026.12.22.11: a game only reloaded after the update has not read the new files yet
-    if QOL.InitHouseEditor then QOL.InitHouseEditor() end
-    QOL.InitGearSets()     -- 2026.12.22.09: LibFury.Gear (Albert)
-    -- 2026.12.14.14: ideas from Kyzderp's Derps
+    -- A game that was only reloaded (not restarted) after the update has not read AutoInvite.lua yet;
+    -- skip it then instead of stopping here (settings below must still load).
+    QOL.InitAutoInvite()
+    QOL.InitCraftOrder()
+    -- A game only reloaded after the update has not read the new files yet
+    QOL.InitHouseEditor()
+    QOL.InitFly()
+    QOL.InitGearSets()     -- LibFury.Gear
+    -- Ideas from Kyzderp's Derps
     QOL.InitQuestTracker()
     QOL.InitRapport()
     QOL.InitGearCheck()
     QOL.InitQuickPicker()
-    QOL.InitTome()   -- 2026.12.16.03
+    QOL.InitTome()
     QOL.InitSettings()
 
-    QOL.Theme.Slash(Slash, "/furyqol", "/fqol", "/qol")   -- 2026.12.08.01: /qol only when it is free
+    QOL.Theme.Slash(Slash, "/furyqol", "/fqol", "/qol")   -- /qol only when it is free
     EVENT_MANAGER:RegisterForEvent(QOL.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end
 

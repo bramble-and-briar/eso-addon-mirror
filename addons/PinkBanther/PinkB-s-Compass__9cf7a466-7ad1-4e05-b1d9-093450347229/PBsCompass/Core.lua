@@ -9,10 +9,17 @@
 -- THE GEOMETRY
 -- ---------------------------------------------------------------------------------------
 --
--- GetPlayerCameraHeading() is a bearing counted from north towards west (0 = north, pi/2 = west):
--- the world map turns the player's arrow by exactly that value, and a texture rotation is
--- counter-clockwise for a positive angle. World coordinates are centimetres, X east and Z south
--- (the world map's normalised y grows southwards and follows Z).
+-- GetPlayerCameraHeading() is a bearing counted from north towards west (0 = north, pi/2 = west);
+-- a texture rotation is counter-clockwise for a positive angle. World coordinates are centimetres,
+-- X east and Z south. MEASURED ON A PS5 (2026-11-21, by PBsPlayerMarkerExtension's compass bar, which
+-- learned this as its "convention 3" from group members under the reticle; PBsWayPoint 0.6.4 uses it
+-- too): the camera looks along (-sin h, -cos h) in the raw axes of GetUnitRawWorldPosition, so the
+-- bearing atan2(dx, dz) of the look direction is h + pi and the angle to the RIGHT of the camera of
+-- something at bearing b is (h + pi) - b. The formulas below are that, written with north as 0:
+-- atan2(-dx, -dz) is atan2(dx, dz) + pi, so rotation - atan2(-dx, -dz) = (h + pi) - atan2(dx, dz).
+-- (An earlier note in PB's memory feared this add-on had the housing editor's "bearing - heading"
+-- error; it has not, and tests/run.lua checks every direction against the look vector and against
+-- a transcription of the marker add-on's formula.)
 --
 --   bearing of an offset (dx east, dz south)  = atan2(-dx, -dz)       north 0, west pi/2
 --   angle on the screen, clockwise from up    = rotation - bearing

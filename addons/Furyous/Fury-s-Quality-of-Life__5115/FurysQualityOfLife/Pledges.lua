@@ -1,17 +1,13 @@
--- Fury's Quality of Life - today's Undaunted pledges (2026.12.08.15)
--- The game tells addons nothing about today's pledges until one is in your quest journal, so
--- this keeps the calendar itself. Each Pledge Master hands out their own dungeons in a fixed
--- order, one a day, the same for every player. The order comes from UESP's page
--- "Online:Undaunted Pledges" (https://en.uesp.net/wiki/Online:Undaunted_Pledges, CC BY-SA 2.5).
--- Idea for the "(daily)" tag from Bandits User Interface by secretrob and Hoft (credited).
---
--- WHEN A NEW DUNGEON COMES OUT: add it at its place in Urgarlag's list (as UESP shows it), then
--- set ANCHOR to a day you know and the three pledges of that day. Check: /qol pledges.
+-- Fury's Quality of Life - today's Undaunted pledges. The game tells addons nothing about today's
+-- pledges until one is in your quest journal, so this keeps the calendar itself. Each Pledge Master
+-- hands out their own dungeons in a fixed order, one a day, the same for every player. The order comes
+-- from UESP's page "Online:Undaunted Pledges" (https://en.uesp.net/wiki/Online:Undaunted_Pledges, CC
+-- BY-SA 2.5).
 
 local QOL = FurysQualityOfLife
 
--- 2026.12.22.02: the dungeons by zone id, not by English name, so the daily marks work in every
--- game language (the name is the game's own, for the zone id). Ids from LibZone's zone list.
+-- The dungeons by zone id, not by English name, so the daily marks work in every game language (the
+-- name is the game's own, for the zone id). Ids from LibZone's zone list.
 local MAJ = {
     936, 380, 934, 144,   -- Spindleclutch II, Banished Cells I, Fungal Grotto II, Spindleclutch I
     930, 126, 933, 283,   -- Darkshade Caverns II, Elden Hollow I, Wayrest Sewers II, Fungal Grotto I
@@ -37,8 +33,8 @@ local URGARLAG = {
 -- The same dungeon under a second zone id
 local ALSO = { [1592] = 1055, [1593] = 1052 }
 
--- A known pledge day: 2026-12-08 (day 20795 since 1970-01-01) gave Fungal Grotto II,
--- Crypt of Hearts II and The Dread Cellar (Albert's Dungeon Finder, matched by esotips).
+-- A known pledge day: 2026-12-08 (day 20795 since 1970-01-01) gave Fungal Grotto II, Crypt of Hearts
+-- II and The Dread Cellar.
 local ANCHOR = { day = 20795, maj = 3, glirion = 3, urgarlag = 22 }
 
 -- Pledges change at the daily reset: 10:00 UTC on the NA server, 03:00 UTC on EU.

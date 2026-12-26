@@ -16,9 +16,7 @@ local function Num(n) return LibFury.Num(n) end
 
 local function Settings() return FIL.GetSettings() end
 
-------------------------------------------------------------------------------
 -- D3a: bag and bank space low (on at install, the one kind of tile that is)
-------------------------------------------------------------------------------
 local function LowLimit() return Settings().ccLowSpace or LOW_SPACE end
 
 -- { { place, free } } for each place at or below the limit, and the free slots of both.
@@ -47,7 +45,9 @@ CC:RegisterTile({
     end,
     line = function()
         local low, bagFree, bankFree = Space()
-        if #low == 0 then return string.format(GetString(SI_FURYSINVENTORYLEDGER_SPACE_IS_FINE_BAG_FREE_BANK), bagFree, bankFree) end
+        if #low == 0 then
+            return string.format(GetString(SI_FURYSINVENTORYLEDGER_SPACE_IS_FINE_BAG_FREE_BANK), bagFree, bankFree)
+        end
         return string.format(GetString(SI_FURYSINVENTORYLEDGER_SPACE_LOW_BAG_FREE_BANK_FREE), bagFree, bankFree)
     end,
     tip = function()
@@ -56,16 +56,16 @@ CC:RegisterTile({
     open = function() FIL.OpenSummary() end,
 })
 
-------------------------------------------------------------------------------
 -- D3b: craft bag materials below the amounts on your watch list
-------------------------------------------------------------------------------
 -- The watch list, as typed in the settings: one "Name = amount" per line.
 local function WatchList()
     local list = {}
     for line in string.gmatch(Settings().ccWatch or "", "[^\r\n]+") do
         local name, amount = string.match(line, "^%s*(.-)%s*[=,:]%s*(%d+)%s*$")
         if not name then name, amount = string.match(line, "^%s*(.-)%s+(%d+)%s*$") end
-        if name and name ~= "" then list[#list + 1] = { name = name, key = zo_strlower(name), want = tonumber(amount) } end
+        if name and name ~= "" then
+            list[#list + 1] = { name = name, key = zo_strlower(name), want = tonumber(amount) }
+        end
     end
     return list
 end
@@ -111,9 +111,13 @@ CC:RegisterTile({
         local low, watched = LowMaterials()
         if watched == 0 then return GetString(SI_FURYSINVENTORYLEDGER_NO_MATERIALS_ON_YOUR_WATCH_LIST) end
         if #low == 0 then
-            return string.format(GetString(watched == 1 and SI_FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIAL_STOCKED or SI_FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIALS_STOCKED), watched)
+            return string.format(GetString(watched == 1 and SI_FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIAL_STOCKED
+                    or SI_FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIALS_STOCKED),
+                watched)
         end
-        return string.format(GetString(watched == 1 and SI_FURYSINVENTORYLEDGER_OF_WATCHED_MATERIAL_RUNNING_LOW or SI_FURYSINVENTORYLEDGER_OF_WATCHED_MATERIALS_RUNNING_LOW), #low, watched)
+        return string.format(GetString(watched == 1 and SI_FURYSINVENTORYLEDGER_OF_WATCHED_MATERIAL_RUNNING_LOW
+                or SI_FURYSINVENTORYLEDGER_OF_WATCHED_MATERIALS_RUNNING_LOW),
+            #low, watched)
     end,
     tip = function()
         local low, watched = LowMaterials()
@@ -121,7 +125,10 @@ CC:RegisterTile({
         if #low == 0 then return GetString(SI_FURYSINVENTORYLEDGER_EVERY_MATERIAL_ON_YOUR_WATCH_LIST) end
         local lines = { GetString(SI_FURYSINVENTORYLEDGER_BELOW_THE_AMOUNT_ON_YOUR_WATCH) }
         for i, row in ipairs(low) do
-            if i > 10 then lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE), #low - 10); break end
+            if i > 10 then
+                lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE), #low - 10)
+                break
+            end
             lines[#lines + 1] = string.format("%s: %s of %s", row[1], Num(row[2]), Num(row[3]))
         end
         return table.concat(lines, "\n")
@@ -129,9 +136,7 @@ CC:RegisterTile({
     open = function() FIL.OpenSettings() end,
 })
 
-------------------------------------------------------------------------------
 -- D3c: gold on all your characters and in the bank
-------------------------------------------------------------------------------
 local goldName
 local function GoldOf(acct)
     goldName = goldName or zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
@@ -153,11 +158,12 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Currency/currency_gold.dds",
     order = 30,
     count = function() return 0 end,
-    line = function() return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN_THE_BANK), FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount())))) end,
+    line = function() return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN_THE_BANK),
+        FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount())))) end,
     tip = function()
         local lines = { GetString(SI_FURYSINVENTORYLEDGER_GOLD_ON_EVERY_CHARACTER_OF_EACH) }
         local keys = {}
-        -- 1.8.20: in Stealth mode (LibFury) hidden accounts are left out and gold reads •••
+        -- In Stealth mode (LibFury) hidden accounts are left out and gold reads •••
         for key in pairs(FIL.GetAllAccounts()) do
             if not FIL.Theme.HiddenAccount(key) then keys[#keys + 1] = key end
         end
@@ -169,10 +175,8 @@ CC:RegisterTile({
     open = function() FIL.OpenSummary() end,
 })
 
-------------------------------------------------------------------------------
 -- D3d: guild store listings about to run out. The game only shows your listings at a guild
 -- trader, so they are written down each time you look at them there.
-------------------------------------------------------------------------------
 local function ReadListings()
     local guildId = GetSelectedTradingHouseGuildId()
     if not guildId or guildId == 0 then return end
@@ -243,30 +247,36 @@ CC:RegisterTile({
         local soon, ended, any = Listings()
         if not any then return GetString(SI_FURYSINVENTORYLEDGER_LISTINGS_NOT_READ_YET_LOOK_AT) end
         if #soon + #ended == 0 then return GetString(SI_FURYSINVENTORYLEDGER_NO_LISTINGS_ENDING_TODAY) end
-        return string.format(GetString(#soon == 1 and SI_FURYSINVENTORYLEDGER_LISTING_ENDING_TODAY_RAN_OUT or SI_FURYSINVENTORYLEDGER_LISTINGS_ENDING_TODAY_RAN_OUT), #soon, #ended)
+        return string.format(GetString(#soon == 1 and SI_FURYSINVENTORYLEDGER_LISTING_ENDING_TODAY_RAN_OUT
+                or SI_FURYSINVENTORYLEDGER_LISTINGS_ENDING_TODAY_RAN_OUT),
+            #soon, #ended)
     end,
     tip = function()
         local soon, ended, any = Listings()
         if not any then return GetString(SI_FURYSINVENTORYLEDGER_YOUR_GUILD_STORE_LISTINGS_WITH_LESS) end
         local now = GetTimeStamp()
         local lines = {}
-        for _, row in ipairs(soon) do lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_X_LEFT), row[1], row[2], row[3], Left(row[4] - now)) end
-        for _, row in ipairs(ended) do lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_X_RAN_OUT_UNLESS_IT_SOLD), row[1], row[2], row[3]) end
+        for _,
+                row in ipairs(soon) do lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_X_LEFT), row[1], row[2], row[3],
+                    Left(row[4] - now)) end
+        for _,
+                row in ipairs(ended) do lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_X_RAN_OUT_UNLESS_IT_SOLD),
+                    row[1], row[2], row[3]) end
         if #lines > 12 then
             local more = #lines - 12
             for i = #lines, 13, -1 do lines[i] = nil end
             lines[#lines + 1] = string.format(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE), more)
         end
         table.insert(lines, 1, GetString(SI_FURYSINVENTORYLEDGER_AS_OF_YOUR_LAST_LOOK_AT))
-        if #lines == 1 then lines[#lines + 1] = GetString(SI_FURYSINVENTORYLEDGER_NOTHING_ENDING_WITHIN_A_DAY) end
+        if #lines == 1 then
+            lines[#lines + 1] = GetString(SI_FURYSINVENTORYLEDGER_NOTHING_ENDING_WITHIN_A_DAY)
+        end
         return table.concat(lines, "\n")
     end,
 })
 
-------------------------------------------------------------------------------
--- 2026.12.21.08 (one-product review, C6): Coming up. Per guild, the next listing that runs out within a
--- week, as of your last look at your listings there. A click opens the Ledger.
-------------------------------------------------------------------------------
+-- Coming up. Per guild, the next listing that runs out within a week, as of your last look at your
+-- listings there. A click opens the Ledger.
 if CC.RegisterTimeline then
     local WEEK = 7 * DAY
     CC:RegisterTimeline({
@@ -278,15 +288,15 @@ if CC.RegisterTimeline then
             for _, guild in pairs(FIL.GetAccount().listings or {}) do
                 local first, count = nil, 0
                 for _, it in ipairs(guild.items) do
-                    if it.e > now and it.e - now <= WEEK then
-                        count = count + 1
-                        if not first or it.e < first.e then first = it end
-                    end
+                    local due = it.e > now and it.e - now <= WEEK
+                    if due then count = count + 1 end
+                    if due and (not first or it.e < first.e) then first = it end
                 end
                 if first then
                     items[#items + 1] = { at = first.e,
                         text = string.format(GetString(SI_FURYSINVENTORYLEDGER_LISTING_ENDS), first.n),
-                        sub = guild.name .. (count > 1 and (", " .. zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MORE), count - 1)) or ""),
+                        sub = guild.name .. (count > 1 and (", " .. zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_MORE), count - 1))
+                            or ""),
                         open = function() FIL.OpenSummary() end }
                 end
             end
@@ -295,11 +305,10 @@ if CC.RegisterTimeline then
     })
 end
 
-------------------------------------------------------------------------------
 -- The settings for these tiles, on this addon's settings page (only with the Command Center).
-------------------------------------------------------------------------------
 function FIL.CommandCenterOptions(options)
-    options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_W_COMMAND_CENTER_TILES), fixed = true, tip = GetString(SI_FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE) }
+    options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_W_COMMAND_CENTER_TILES), fixed = true,
+        tip = GetString(SI_FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE) }
     options[#options + 1] = { type = "description",
         text = GetString(SI_FURYSINVENTORYLEDGER_THIS_ADDON_S_TILES_ON_THE_2) }
     options[#options + 1] = { type = "slider", name = GetString(SI_FURYSINVENTORYLEDGER_SPACE_IS_LOW_AT_THIS_MANY),

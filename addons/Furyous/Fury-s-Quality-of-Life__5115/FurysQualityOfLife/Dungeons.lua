@@ -1,17 +1,12 @@
--- Fury's Quality of Life - Dungeon A to Z
--- Idea from DungeonOrder by KrykiZZ (credited in the README and on the ESOUI page). Our own code.
---
--- The game sorts the dungeon list of the group finder once, when the UI loads. With the switch
--- on, the normal and veteran dungeon lists are put in A to Z order by the game's own dungeon
--- names, so it works in every game language. Random dungeon entries stay at the top, as they
--- are now. With the switch off again, the game's own order comes back.
--- A second switch shows dungeons that come with a DLC or chapter in gold.
--- A third (2026.12.08.15) adds "(daily)" after today's three pledges (Pledges.lua).
+-- Fury's Quality of Life - Dungeon A to Z. Idea from DungeonOrder by KrykiZZ (credited in the README
+-- and on the ESOUI page). Our own code. The game sorts the dungeon list of the group finder once, when
+-- the UI loads. With the switch on, the normal and veteran dungeon lists are put in A to Z order by
+-- the game's own dungeon names, so it works in every game language.
 
 local QOL = FurysQualityOfLife
 
 local GOLD = "|c" .. QOL.Theme.HEX.GOLD
-local DAILY = "|c66B2FF"   -- light blue; the word "(daily)" carries it, not the color
+local DAILY = ZO_ColorDef:New("66B2FF")   -- light blue; the word "(daily)" carries it, not the color
 local ACTIVITY_TYPES = { LFG_ACTIVITY_DUNGEON, LFG_ACTIVITY_MASTER_DUNGEON }
 
 local gameOrder = {}     -- activityType -> the game's own list order, kept to put it back
@@ -40,22 +35,26 @@ local function IsDlc(location)
     return categoryType == COLLECTIBLE_CATEGORY_TYPE_DLC or categoryType == COLLECTIBLE_CATEGORY_TYPE_CHAPTER
 end
 
+-- One activity's list: the game's order is kept the first time, then the list is sorted A to Z
+-- or put back in the game's order.
+local function OrderList(activityType, list)
+    if not gameOrder[activityType] and #list > 0 then
+        gameOrder[activityType] = {}
+        for i, location in ipairs(list) do gameOrder[activityType][i] = location end
+    end
+    if QOL.SV().dungeonSort then
+        table.sort(list, AtoZ)
+    elseif gameOrder[activityType] then
+        for i, location in ipairs(gameOrder[activityType]) do list[i] = location end
+    end
+end
+
 local function ApplyOrder()
     local lists = Lists()
     if not lists then return end
     for _, activityType in ipairs(ACTIVITY_TYPES) do
         local list = lists[activityType]
-        if list then
-            if not gameOrder[activityType] and #list > 0 then
-                gameOrder[activityType] = {}
-                for i, location in ipairs(list) do gameOrder[activityType][i] = location end
-            end
-            if QOL.SV().dungeonSort then
-                table.sort(list, AtoZ)
-            elseif gameOrder[activityType] then
-                for i, location in ipairs(gameOrder[activityType]) do list[i] = location end
-            end
-        end
+        if list then OrderList(activityType, list) end
     end
 end
 
@@ -77,7 +76,7 @@ local function WrapRows()
             changed = true
         end
         if sv.dungeonDaily and data.GetZoneId and QOL.IsTodaysPledge(data) then
-            text = text .. " " .. DAILY .. GetString(SI_FURYSQUALITYOFLIFE_DAILY) .. "|r"
+            text = text .. " " .. DAILY:Colorize(GetString(SI_FURYSQUALITYOFLIFE_DAILY))
             changed = true
         end
         if changed then control.text:SetText(text) end

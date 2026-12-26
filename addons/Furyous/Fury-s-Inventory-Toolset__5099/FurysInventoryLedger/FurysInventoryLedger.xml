@@ -24,7 +24,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-10" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /fledger settings)")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SETTINGS))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -55,7 +55,7 @@
                     <Dimensions x="120" y="30" />
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.PrevPage()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Previous page of the list.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_PAGE_BACK))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -67,7 +67,7 @@
                     <Dimensions x="120" y="30" />
                     <Anchor point="LEFT" relativeTo="$(parent)PageLabel" relativePoint="RIGHT" offsetX="16" />
                     <OnClicked>FurysInventoryLedger.NextPage()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Next page of the list. Paste each page under the last one in Excel.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_PAGE_NEXT))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -75,14 +75,14 @@
                     <Dimensions x="160" y="30" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.SelectAll()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Selects all the text on this page. Then press Ctrl+C to copy it. With the Tab separator it is copied with tabs, without the | marks you see.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SELECT_ALL))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
                 <Button name="$(parent)Summary" inherits="ZO_DefaultButton" text="SI_FURYSINVENTORYLEDGER_SUMMARY">
                     <Dimensions x="140" y="30" />
                     <Anchor point="RIGHT" relativeTo="$(parent)SelectAll" relativePoint="LEFT" offsetX="-12" />
                     <OnClicked>FurysInventoryLedger.OpenSummary()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Back to the summary page (also /fledger).")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_BACK_TO_SUMMARY))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 

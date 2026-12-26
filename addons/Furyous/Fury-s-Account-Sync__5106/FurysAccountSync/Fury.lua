@@ -12,8 +12,8 @@ LibFury:New({
     settings = function() A.OpenSettings() end,
 })
 
--- 2026.12.19: the ESO theme for the controls made in XML. T.Window does the window backdrops; this gives
--- the other XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
+-- The ESO theme for the controls made in XML. T.Window does the window backdrops; this gives the other
+-- XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
 local XML_LOOK = {
     { "FurysAccountSync_StartHereTitle", LibFury.FONT_26_THICK, "TEXT" },
     { "FurysAccountSync_WindowTitle", LibFury.FONT_26_THICK, "TEXT" },
@@ -27,5 +27,5 @@ local XML_LOOK = {
 }
 local ROW_LOOK = {
 }
--- 2026.12.21: LibFury does the ESO-theme restyle of the XML controls listed above.
+-- LibFury does the ESO-theme restyle of the XML controls listed above.
 A.ThemeRow = A.Theme.ThemeXml("FurysAccountSync", XML_LOOK, ROW_LOOK)

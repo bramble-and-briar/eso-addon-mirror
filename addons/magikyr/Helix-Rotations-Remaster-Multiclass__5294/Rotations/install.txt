@@ -1,0 +1,300 @@
+====================================================================
+HELIX ROTATIONS v2.6.2 (Multiclass) - Installation & Bedienung
+====================================================================
+
+1. INSTALLATION & DATEI-ABLAGE
+--------------------------------------------------------------------
+1) Die Dateien im Ordner
+   Documents\Elder Scrolls Online\live\AddOns\Rotations\
+   wie folgt ablegen (bestehende ältere Dateien ersetzen; auf exakte
+   Groß-/Kleinschreibung von Rotations.txt und Rotations.lua achten):
+     - Rotations.txt
+     - Rotations.lua
+     - Rotations.xml
+     - Localization.lua
+     - SkillDatabase.lua
+     - StackData.lua
+   (Diese Datei INSTALLATION_UND_BEDIENUNG.txt dient nur als Dokumentation.)
+2) WICHTIG bei Minion: Nicht über Minion aktualisieren! Sonst
+   überschreibt Minion diese angepasste Version.
+3) Empfohlen: LibAddonMenu-2.0 (für das Ingame-Menü /hr).
+4) Im Spiel /reloadui oder neu einloggen. Alle bestehenden Profile,
+   Positionen und Skill-Einstellungen bleiben erhalten.
+
+2. CHANGELOG & NEUERUNGEN
+--------------------------------------------------------------------
+[v2.6.2]
+- Nachtklingen-Fokus-Fix (Grimmiger Fokus / Gnadenlose Entschlossenheit /
+  Unermüdlicher Fokus):
+  - Fokus-Skills werden bei neuen Profilen und beim Smart-Reset jetzt
+    automatisch als PROC (ab 4 Stacks) statt als normaler DoT eingestuft
+    und bleiben bei 0–3 Stacks gesperrt.
+  - Spektral-Pfeil-Proc-Icon greift nun einheitlich für alle 3 Morphs.
+
+[v2.6.1]
+- Rein ID-basierte SkillDatabase.lua & StackData.lua (Performance & Präzision):
+  - Alle veralteten String-Fallbacks (fallbackNames / matchNames) entfernt
+    und durch vollständige, weltweit einheitliche Basis- & Morph-IDs
+    (inkl. Arkanist, Waffen-, Gilden-, Vampir-, Werwolf- & Set-IDs wie
+    Eichenseelenring ID 654) ersetzt -> schneller O(1)-ID-Lookup ohne
+    Textsuche.
+- Erweiterte Standard-Regeln in StackData.lua:
+  - Alle 3 Nachtklingen-Fokus-Morphs (IDs 122585 / 122586 / 122587),
+    Zauberer Gebundene Waffen (ID 203447), Drachenritter Brodelnde Wut
+    (ID 122658) und Steinriese-Taumeln (ID 134336) direkt hinterlegt.
+- Neuer Diagnose-Befehl /hrdiag:
+  - Gibt Profil-, Eichenseelenring-, Krux- & StackData-Status sowie eine
+    kompakte Übersicht aller ausgerüsteten Skills inkl. IDs, Priorität,
+    Dauer, Kosten und aktiver Stack-/Krux-Regeln im Chat aus.
+
+[v2.6.0]
+- Zentrale SkillDatabase.lua (ersetzt priorityLists\default.lua)
+- Mehrsprachigkeit über Localization.lua (DE / EN / FR / IT)
+- Tooltip-ID-Modus über /hrskilldebug
+- Abgesicherter Update-Loop (SafeOnUpdate)
+
+3. INGAME-OVERRIDES MANUELL IN StackData.lua ÜBERNEHMEN
+--------------------------------------------------------------------
+Im Spiel angelegte Stack-Overrides und neue Regeln werden sofort in
+deinen SavedVariables gespeichert und wirken direkt. Wenn du sie
+dauerhaft (z. B. zur Weitergabe) in StackData.lua übernehmen willst:
+
+1) Im Spiel unter /hr -> "StackData.lua: Overrides & Export (Sync)"
+   deine Regel anlegen/testen und danach /reloadui ausführen (oder
+   ausloggen), damit ESO die SavedVariables auf die Festplatte schreibt.
+2) Öffne die SavedVariables-Datei mit einem Texteditor (z. B. Notepad++):
+   Documents\Elder Scrolls Online\live\SavedVariables\Rotations.lua
+3) Suche dort nach dem Abschnitt ["customStackRules"] (oder
+   ["pendingStackExport"]). Kopiere den gewünschten Regel-Block
+   (z. B. [122586] = { ... },) und füge ihn in deiner Addon-Datei
+   AddOns\Rotations\StackData.lua unter HelixStackDB.Rules = { ... } ein.
+4) Nach dem nächsten /reloadui erkennt das Addon automatisch, dass
+   StackData.lua nun identisch ist, und bereinigt das doppelte Override
+   selbstständig.
+
+4. KERNFUNKTIONEN
+--------------------------------------------------------------------
+- Rein ID-basierte SkillDatabase.lua + StackData.lua + SavedVars-Overrides
+- Krux-Stack-Regeln (Arkanist, ID 184220) & allgemeine Buff-/Debuff-
+  Stack-Regeln direkt pro Skill in /hr
+- Live-Menü & Profilverwaltung komplett ohne /reloadui
+- Eichenseelenring-Erkennung (ID 654; sperrt Bar-Wechsel, Opener &
+  Ulti-Overlay auf die aktive Leiste)
+- Light-Attack-Erinnerung / Weaving (Animation Canceling, links/rechts)
+- Dual-Ultimate-Overlay (Backbar BB links, Frontbar FB rechts)
+- Auto-Execute-HP- & Auto-Dauer-Erkennung aus Skill-Beschreibungen
+- Waffenskills allgemein vor Klassenskills (Tier-Prio)
+- Ressourcen-Check & DK-Krallen-Sustain-Schutz (Reserve / LOW / HA)
+- Opener-Sequenz (1-12), Built-in Procs, Werwolf & Vampir
+
+5. SLASH-BEFEHLE
+--------------------------------------------------------------------
+/hr           - Öffnet das Einstellungsmenü
+/hrlock       - Entsperrt / sperrt Skill-, LA- & Ulti-Icons zum Verschieben
+/hrtest       - Vorschau-Modus (zeigt Skill + LA + Dual-Ulti ohne Gegner)
+/hrscan       - Liest Front-, Back-, Werwolf-Leiste & Ringe sofort neu ein
+/hrreset      - Setzt die UI-Position wieder auf die Standardmitte zurück
+/hropener     - Zeigt die Opener-Reihenfolge (/hropener reset zum Zurücksetzen)
+/hrstacks     - Zeigt StackData.lua, Overrides, Export-Status & Live-Treffer
+/hrbuffs      - Listet aktive Buffs/Debuffs auf Spieler/Ziel inkl. IDs & Stacks
+/hrdiag       - Gibt Diagnose-Report zu Profil, Mechaniken & allen Skills aus
+/hrskilldebug - Schaltet Skill- & Gruppen-IDs in Tooltips temporär an/aus
+
+6. EIGENE SKILLS & BUFFS IN SkillDatabase.lua & StackData.lua PFLEGEN
+--------------------------------------------------------------------
+Kurzregel: Wann gehört ein Eintrag in welche Datei?
+  -> SkillDatabase.lua:
+     Für ALLGEMEINE Skill-Eigenschaften (Rolle DOT/SPAM/EXEC/HEALING,
+     Priorität, feste Dauer, HP-Drop-Grenze, Waffen-Tier, Skill-Familie
+     oder Set-Erkennung).
+  -> StackData.lua:
+     Für STAPEL- & BUFF-BEDINGUNGEN ("Ab >= X Stacks auslösen" oder
+     "Solange < X Stacks aufbauen" auf dir oder dem Ziel).
+     Tipp: Einträge für StackData.lua kannst du bequem im Spiel über
+     /hr -> "StackData.lua: Overrides & Export (Sync)" anlegen, live
+     testen und anschließend aus den SavedVariables übernehmen.
+
+A) So liest du Ability-IDs & Buff-IDs im Spiel aus:
+  1) Skill-ID (Ability-ID & Schriftlehre-ID):
+     - Im Chat /hrdiag eingeben -> listet alle ausgerüsteten Skills
+       inklusive Ability-ID ([12345]) und Schriftlehre-ID (C:...) auf.
+     - Alternativ /hrskilldebug eingeben und im Menü /hr mit der Maus
+       über das Skill-Icon fahren -> zeigt Ability-ID & Gruppe im Tooltip.
+  2) Buff- & Debuff-IDs inklusive aktueller Stacks:
+     - Im Kampf /hrbuffs im Chat eingeben (oder /hrbuffs player bzw.
+       /hrbuffs target).
+
+B) Vorlage für SkillDatabase.lua (unter HelixSkillDB.Groups):
+  mein_neuer_skill = {
+      ids        = { 12345, 12346 },   -- Basis- & Morph-ID(s) des Skills
+      craftedIds = {},                 -- Optional: Schriftlehre-ID(s)
+      buffIds    = { 67890 },          -- Optional: zugehörige Buff-ID(s)
+      family     = "family:mein_skill",-- Optional: teilt Timer über Morphs
+      type       = "DOT",              -- "DOT", "SPAM", "EXEC", "HEALING", "IGNORE"
+      priority   = 25,                 -- Kleiner = früher dran (1..99)
+      duration   = 20,                 -- Optional: feste Dauer in Sekunden
+      dropHp     = 0.10,               -- Optional: unter 10% Gegner-HP weglassen
+      weapon     = false,              -- true = zählt als Waffen-Skill (Tier 0)
+  },
+
+C) Vorlage für StackData.lua (unter HelixStackDB.Rules):
+  [67890] = {                          -- Buff-/Debuff-ID als Schlüssel
+      name       = "Mein Buff-Name",   -- Anzeigename im Menü & Chat
+      threshold  = 5,                  -- Gewünschte Stack-Anzahl (1..10)
+      operator   = ">=",               -- ">=" (ab X Stacks) oder "<" (unter X)
+      target     = "player",           -- "player" (du) oder "reticleover" (Ziel)
+      kind       = "BUFF",             -- "BUFF" (Standard) oder "CRUX"
+      only       = true,               -- true = Skill ohne erfüllte Regel sperren
+      skillIds   = { 12345, 12346 },   -- Zugeordnete Ability-ID(s) des Skills
+      matchNames = {},                 -- Optional (nur bei unbekannten IDs nötig)
+      note       = "Optionaler Kommentar",
+  },
+
+
+====================================================================
+HELIX ROTATIONS v2.6.2 (Multiclass) - Installation & User Guide (EN)
+====================================================================
+
+1. INSTALLATION & FILE STRUCTURE
+--------------------------------------------------------------------
+1) Place the files in your ESO AddOns folder:
+   Documents\Elder Scrolls Online\live\AddOns\Rotations\
+   (Replace existing older files; ensure exact case-sensitive filenames
+   for Rotations.txt and Rotations.lua):
+     - Rotations.txt
+     - Rotations.lua
+     - Rotations.xml
+     - Localization.lua
+     - SkillDatabase.lua
+     - StackData.lua
+   (This INSTALLATION_UND_BEDIENUNG.txt file is documentation only.)
+2) IMPORTANT for Minion users: Do NOT update this addon via Minion,
+   otherwise Minion will overwrite this custom version.
+3) Recommended: LibAddonMenu-2.0 (required for the ingame /hr menu).
+4) Type /reloadui in chat or relog. All existing profiles, icon
+   positions and per-skill settings will be preserved.
+
+2. CHANGELOG & WHAT'S NEW
+--------------------------------------------------------------------
+[v2.6.2]
+- Nightblade Focus Fix (Grim Focus / Merciless Resolve / Relentless Focus):
+  - Focus morphs now automatically default to PROC (at 4 stacks) instead
+    of a regular DoT in new profiles and on smart-reapply, staying
+    blocked at 0–3 stacks.
+  - Spectral Bow proc icon now triggers consistently across all 3 morphs.
+
+[v2.6.1]
+- Purely ID-based SkillDatabase.lua & StackData.lua (Performance & Accuracy):
+  - Removed all legacy string fallbacks (fallbackNames / matchNames) and
+    replaced them with complete, client-language-independent base & morph
+    IDs (including Arcanist, weapon, guild, vampire, werewolf & item set
+    IDs such as Oakensoul Ring ID 654) -> fast O(1) ID lookup without
+    string scanning.
+- Expanded Default Rules in StackData.lua:
+  - Added all 3 Nightblade Focus morphs (IDs 122585 / 122586 / 122587),
+    Sorcerer Bound Armaments (ID 203447), Dragonknight Seething Fury
+    (ID 122658) and Stone Giant Stagger (ID 134336).
+- New Diagnostic Command /hrdiag:
+  - Prints profile, Oakensoul, Crux & StackData status plus a compact
+    per-skill breakdown (IDs, priority, duration, cost, stack/Crux rules).
+
+[v2.6.0]
+- Unified SkillDatabase.lua (replaces priorityLists\default.lua)
+- Multi-language support via Localization.lua (DE / EN / FR / IT)
+- Tooltip ID debug mode via /hrskilldebug
+- Protected Update Loop (SafeOnUpdate)
+
+3. MANUALLY COPYING INGAME OVERRIDES INTO StackData.lua
+--------------------------------------------------------------------
+Stack overrides and custom rules created ingame are saved directly in
+your SavedVariables and take effect immediately. To permanently add
+them to StackData.lua (e.g. for sharing):
+
+1) Ingame, create/test your rule under /hr -> "StackData.lua: Overrides
+   & Export (Sync)" and run /reloadui (or log out) so ESO writes your
+   SavedVariables to disk.
+2) Open your SavedVariables file with a text editor (e.g. Notepad++):
+   Documents\Elder Scrolls Online\live\SavedVariables\Rotations.lua
+3) Locate the ["customStackRules"] (or ["pendingStackExport"]) table,
+   copy the desired rule entry (e.g. [122586] = { ... },) and paste it
+   into AddOns\Rotations\StackData.lua inside HelixStackDB.Rules = { ... }.
+4) On the next /reloadui, the addon detects that StackData.lua now
+   matches and automatically cleans up the duplicate override.
+
+4. CORE FEATURES
+--------------------------------------------------------------------
+- Purely ID-based SkillDatabase.lua + StackData.lua + SavedVars overrides
+- Arcanist Crux rules (ID 184220) & custom buff/debuff stack rules
+  configurable per skill in /hr
+- Live settings menu & profile management without /reloadui
+- Oakensoul Ring detection (ID 654; locks bar swap, opener & ulti overlay
+  to your active bar)
+- Light Attack Reminder / Weaving cue (left or right of main icon)
+- Dual-Ultimate Overlay (Backbar BB left, Frontbar FB right)
+- Auto Execute HP % & auto duration parsing from skill descriptions
+- Weapon skills prioritized ahead of class skills (Tier priority)
+- Resource check & DK Talons sustain protection (Reserve / LOW / HA)
+- Opener sequence (1-12), built-in procs, Werewolf & Vampire support
+
+5. SLASH COMMANDS
+--------------------------------------------------------------------
+/hr           - Opens the settings menu
+/hrlock       - Unlocks / locks skill, LA & ulti icons for dragging
+/hrtest       - Preview mode (shows skill + LA + dual ulti without target)
+/hrscan       - Rescans front, back, werewolf bars & equipped rings
+/hrreset      - Resets UI position back to center defaults
+/hropener     - Prints opener sequence (/hropener reset to clear)
+/hrstacks     - Shows StackData.lua, overrides, export queue & live status
+/hrbuffs      - Lists active buffs/debuffs on player/target with IDs & stacks
+/hrdiag       - Prints full diagnostic report of profile, mechanics & skills
+/hrskilldebug - Toggles skill & group IDs in tooltips on/off
+
+6. ADDING CUSTOM SKILLS & BUFFS TO SkillDatabase.lua & StackData.lua
+--------------------------------------------------------------------
+Quick rule: Which file should you edit?
+  -> SkillDatabase.lua:
+     For GENERAL skill behavior (role DOT/SPAM/EXEC/HEALING, priority,
+     fixed duration, HP drop threshold, weapon tier, skill family or
+     item set detection).
+  -> StackData.lua:
+     For STACK & BUFF CONDITIONS ("Trigger at >= X stacks" or "Build
+     while < X stacks" on player or target).
+     Tip: Rules for StackData.lua can be created ingame via /hr ->
+     "StackData.lua: Overrides & Export (Sync)", tested live and then
+     copied from your SavedVariables.
+
+A) How to find Ability IDs & Buff IDs ingame:
+  1) Skill ID (Ability ID & Scribing ID):
+     - Type /hrdiag in chat to list all slotted skills with their
+       Ability ID ([12345]) and Scribing ID (C:...).
+     - Alternatively type /hrskilldebug in chat and hover any skill icon
+       in /hr to display its Ability ID and SkillDB group in the tooltip.
+  2) Buff & Debuff IDs including current stacks:
+     - Type /hrbuffs in chat during combat (or /hrbuffs player /
+       /hrbuffs target).
+
+B) Template for SkillDatabase.lua (inside HelixSkillDB.Groups):
+  my_custom_skill = {
+      ids        = { 12345, 12346 },   -- Base & morph Ability ID(s)
+      craftedIds = {},                 -- Optional: Scribing ID(s)
+      buffIds    = { 67890 },          -- Optional: associated Buff ID(s)
+      family     = "family:my_skill",  -- Optional: shares timer across morphs
+      type       = "DOT",              -- "DOT", "SPAM", "EXEC", "HEALING", "IGNORE"
+      priority   = 25,                 -- Lower = higher priority (1..99)
+      duration   = 20,                 -- Optional: fixed duration in seconds
+      dropHp     = 0.10,               -- Optional: drop below 10% target HP
+      weapon     = false,              -- true = treated as weapon skill (Tier 0)
+  },
+
+C) Template for StackData.lua (inside HelixStackDB.Rules):
+  [67890] = {                          -- Buff/Debuff ID as table key
+      name       = "My Buff Name",     -- Display name in menu & chat
+      threshold  = 5,                  -- Target stack count (1..10)
+      operator   = ">=",               -- ">=" (at least X) or "<" (below X)
+      target     = "player",           -- "player" (self) or "reticleover" (target)
+      kind       = "BUFF",             -- "BUFF" (default) or "CRUX"
+      only       = true,               -- true = block skill unless met
+      skillIds   = { 12345, 12346 },   -- Linked Skill Ability ID(s)
+      matchNames = {},                 -- Optional (only needed for unknown IDs)
+      note       = "Optional note",
+  },

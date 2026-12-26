@@ -1,9 +1,8 @@
--- Fury's Quality of Life - Auto deconstruct (2026.12.13.05; bank and crafted gear 2026.12.13.06)
--- When the player opens a deconstruct screen (a smithing station, an enchanting table or a
--- deconstruction assistant) whose Select all tick is on, everything Select all would pick from
--- the backpack is deconstructed, a batch at a time within the game's limits, through the game's
--- own deconstruct call. By default a pop-up asks first. It has its own best quality (Fine to
--- start), never above Select all's. Auto refine, when it runs too, goes first.
+-- Fury's Quality of Life - Auto deconstruct (bank and crafted gear). When the player opens a
+-- deconstruct screen (a smithing station, an enchanting table or a deconstruction assistant) whose
+-- Select all tick is on, everything Select all would pick from the backpack is deconstructed, a batch
+-- at a time within the game's limits, through the game's own deconstruct call. By default a pop-up
+-- asks first.
 
 local QOL = FurysQualityOfLife
 
@@ -17,7 +16,8 @@ local SMITHING = {
 }
 
 
--- the screen open now: { craft = craft type or nil (assistant), assistant = bool }, nil when none
+-- the screen open now: { craft = craft type or nil (assistant) }, nil when none. A new table every
+-- visit, so a delayed step can tell whether its own visit is still on.
 local here = nil
 local waitingForRefine = false
 local run = nil   -- this visit's work: counts by quality, tried items, left out
@@ -26,13 +26,13 @@ local function Say(text, kind)
     QOL.Msg(text, "decon", kind)
 end
 
--- 2026.12.13.12 (Albert: say if it ran and, if not, why): every visit ends with a colored line.
+-- Every visit ends with a colored line.
 -- Green = ran, yellow = waiting, red = didn't run (important, so chat levels and pop-ups apply).
 local function Ran(text) Say("|c" .. QOL.Theme.HEX.GOOD .. text .. "|r", "minor") end
 local function Waiting(text) Say("|c" .. QOL.Theme.HEX.WARN .. text .. "|r", "minor") end
 local function DidNot(text) Say("|c" .. QOL.Theme.HEX.BAD .. text .. "|r", "imp") end
--- 2026.12.13.19 (Albert: Important = you need to act or something broke): red too, but informational
--- when it didn't run because of your own setting or choice (passive not maxed, Not now, you left)
+-- Red too, but informational when it didn't run because of your own setting or choice (passive not
+-- maxed, Not now, you left)
 local function Skipped(text) Say("|c" .. QOL.Theme.HEX.BAD .. text .. "|r", "minor") end
 local writWaitingDecon = false
 local refineOnWrit = false   -- auto refine, which goes first, was waiting for a writ
@@ -51,8 +51,8 @@ end
 local function BlockedBecause()
     local sv = QOL.SV()
     local C = QOL.CraftChecks
-    -- 2026.12.13.15: enchanting tables are checked too (Meticulous Disassembly, Runestone Extraction);
-    -- at the assistant each item is checked against its own craft in Collect
+    -- Enchanting tables are checked too (Meticulous Disassembly, Runestone Extraction); at the
+    -- assistant each item is checked against its own craft in Collect
     if sv.deconNeedMeticulous then
         local why = C.MeticulousShort()
         if why then return why end
@@ -63,7 +63,9 @@ local function BlockedBecause()
     end
     if sv.deconNeedRoom and not IsESOPlusSubscriber() then
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
-        if free < C.FREE_SLOTS then return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS), tostring(free)), true end
+        if free < C.FREE_SLOTS then
+            return zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS), tostring(free)), true
+        end
     end
     return nil
 end
@@ -74,38 +76,43 @@ local function KeyOf(bag, slot)
     return Id64ToString(id)
 end
 
--- 2026.12.13.06: the bags to look in; the bank (and ESO Plus bank) only with its switch on
+-- The bags to look in; the bank (and ESO Plus bank) only with its switch on
 local function Bags()
     if QOL.SV().deconBank then return { BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK } end
     return { BAG_BACKPACK }
 end
 
 -- Everything that would be deconstructed now; `left` counts what was left out.
+-- Why auto deconstruct leaves an item (nil when it takes it), and the item's quality.
+local function LeftBecause(bag, slot, skipCrafted, needExtraction)
+    local reason = QOL.LeftOutBecause(bag, slot)
+    -- Crafted gear stays out of auto deconstruct even when Select all takes it, so items
+    -- made for a writ are never deconstructed before they are handed in
+    if not reason and skipCrafted and IsItemLinkCrafted(GetItemLink(bag, slot)) then reason = "crafted" end
+    -- At the assistant, an item whose craft's extraction passive isn't maxed stays
+    if not reason and needExtraction and not here.craft then
+        local c = QOL.CraftChecks.CraftOfItem(bag, slot)
+        if c and not QOL.CraftChecks.ExtractionMaxed(c) then reason = "extraction" end
+    end
+    local quality = GetItemFunctionalQuality(bag, slot)
+    if not reason and quality > BestFor(QOL.ItemKind(bag, slot)) then reason = "quality" end
+    return reason, quality
+end
+
 local function Collect(left)
     local list = {}
     local skipCrafted = QOL.SV().deconSkipCrafted ~= false
     local needExtraction = QOL.SV().deconNeedExtraction ~= false
     for _, bag in ipairs(Bags()) do
         for slot = 0, GetBagSize(bag) - 1 do
-            if CanItemBeDeconstructed(bag, slot, here.craft)
+            local open = CanItemBeDeconstructed(bag, slot, here.craft)
                 and not (run and run.tried[KeyOf(bag, slot)])
-                and not (run and run.only and not run.only[KeyOf(bag, slot)]) then
-                local reason = QOL.LeftOutBecause(bag, slot)
-                -- 2026.12.13.06: crafted gear stays out of auto deconstruct even when Select all takes it,
-                -- so items made for a writ are never deconstructed before they are handed in
-                if not reason and skipCrafted and IsItemLinkCrafted(GetItemLink(bag, slot)) then reason = "crafted" end
-                -- 2026.12.13.15: at the assistant, an item whose craft's extraction passive isn't maxed stays
-                if not reason and needExtraction and not here.craft then
-                    local c = QOL.CraftChecks.CraftOfItem(bag, slot)
-                    if c and not QOL.CraftChecks.ExtractionMaxed(c) then reason = "extraction" end
-                end
-                local quality = GetItemFunctionalQuality(bag, slot)
-                if not reason and quality > BestFor(QOL.ItemKind(bag, slot)) then reason = "quality" end
-                if reason then
-                    if left then left[reason] = (left[reason] or 0) + 1 end
-                else
-                    list[#list + 1] = { bag = bag, slot = slot, quality = quality, key = KeyOf(bag, slot) }
-                end
+                and not (run and run.only and not run.only[KeyOf(bag, slot)])
+            local reason, quality
+            if open then reason, quality = LeftBecause(bag, slot, skipCrafted, needExtraction) end
+            if open and reason and left then left[reason] = (left[reason] or 0) + 1 end
+            if open and not reason then
+                list[#list + 1] = { bag = bag, slot = slot, quality = quality, key = KeyOf(bag, slot) }
             end
         end
     end
@@ -139,17 +146,22 @@ end
 local function Report()
     if not run then return end
     local kept = ""
-    if run.kept and run.kept > 0 then kept = " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED), tostring(run.kept)) end
+    if run.kept and run.kept > 0 then
+        kept = " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_KEPT_N_YOU_UNTICKED), tostring(run.kept))
+    end
     if run.done == 0 then
         if run.busySince and not run.stopped then
             Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU))
             return
         end
-        if not run.stopped then Ran(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED) .. kept .. LeftSuffix(run.left)) end
+        if not run.stopped then
+            Ran(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED) .. kept .. LeftSuffix(run.left))
+        end
         return
     end
     local total, split = CountText(run.counts)
-    Ran(CountLine(total, SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM, SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS, split) .. kept .. LeftSuffix(run.left))
+    Ran(CountLine(total, SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_1_ITEM, SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_N_ITEMS, split)
+        .. kept .. LeftSuffix(run.left))
 end
 
 local function Finish()
@@ -159,8 +171,7 @@ local function Finish()
     run = nil
 end
 
--- 2026.12.23.06 (full review A6): a batch the game refused. Its items are still in the bag, so
--- they come off the count again.
+-- A batch the game refused. Its items are still in the bag, so they come off the count again.
 local function UncountBatch()
     local sent = run and run.sent
     if not sent then return end
@@ -171,9 +182,9 @@ local function UncountBatch()
     end
 end
 
--- One batch: as much as the game takes in one go. Returns true when a batch was sent.
--- 2026.12.13.15: "busy" while crafting is still going (was false, which ended the run with
--- "nothing was deconstructed" right after a writ finished).
+-- One batch: as much as the game takes in one go. Returns true when a batch was sent. "busy" while
+-- crafting is still going (was false, which ended the run with "nothing was deconstructed" right after
+-- a writ finished).
 local function NextBatch()
     if not here or not run then return false end
     if QOL.CraftChecks.CraftBusy() then return "busy" end
@@ -187,7 +198,8 @@ local function NextBatch()
         elseif b == 1 then
             DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_ONLY_N_FREE), tostring(free)))
         else
-            DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE), tostring(b), tostring(free)))
+            DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE), tostring(b),
+                tostring(free)))
         end
         return false
     end
@@ -195,35 +207,34 @@ local function NextBatch()
     if #list == 0 then return false end
     local room = zo_min(MAX_ITEM_SLOTS_PER_DECONSTRUCTION, MAX_ITERATIONS_PER_DECONSTRUCTION)
     PrepareDeconstructMessage()
-    local any = false
     local sent = {}
-    for i = 1, zo_min(#list, room) do
-        local item = list[i]
-        -- an item the game refuses, or that is still there after its batch, is never tried again
+    for _, item in ipairs(list) do
+        if #sent == room then break end
+        local added = AddItemToDeconstructMessage(item.bag, item.slot, 1)
+        -- refused with others in the batch: the batch may be full, so it goes first in the next one
+        if not added and #sent > 0 then break end
+        -- an item refused on its own, or still there after its batch, is never tried again
         run.tried[item.key] = true
-        if AddItemToDeconstructMessage(item.bag, item.slot, 1) then
-            any = true
+        if added then
             run.done = run.done + 1
             run.counts[item.quality] = (run.counts[item.quality] or 0) + 1
             sent[#sent + 1] = item.quality
-        else
-            break
         end
     end
-    if any then
+    if #sent > 0 then
         run.sent = sent
-        -- 2026.12.23.06: the game says at once when it does not take the batch
+        -- The game says at once when it does not take the batch
         if not SendDeconstructMessage() then
             UncountBatch()
             return false
         end
         run.batches = (run.batches or 0) + 1
     end
-    return any
+    return #sent > 0
 end
 
--- 2026.12.13.15: one step at a time; a newer Schedule replaces an older one, so crafts from
--- other addons can't start a second chain. While crafting is busy it tries again every half second.
+-- One step at a time; a newer Schedule replaces an older one, so crafts from other addons can't start
+-- a second chain. While crafting is busy it tries again every half second.
 local tick = 0
 local Schedule
 local function Step()
@@ -245,7 +256,8 @@ local function Step()
             if b == 1 then
                 DidNot(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING))
             else
-                DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING), tostring(b)))
+                DidNot(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING),
+                    tostring(b)))
             end
         end
         Finish()
@@ -266,9 +278,9 @@ local function OnCraftCompleted()
     Schedule(300)
 end
 
--- 2026.12.23.06 (full review A6): the game refused the batch after it was sent. No "craft
--- completed" follows, so the run used to hang until the station closed, and the closing line
--- counted items that were never deconstructed. The run ends here with the right count.
+-- The game refused the batch after it was sent. No "craft completed" follows, so the run used to hang
+-- until the station closed, and the closing line counted items that were never deconstructed. The run
+-- ends here with the right count.
 local function OnCraftFailed()
     if not run or not run.sent then return end   -- not our batch (another craft at this station)
     UncountBatch()
@@ -276,8 +288,8 @@ local function OnCraftFailed()
     Finish()
 end
 
--- `approved`: the keys of the items ticked in the pop-up (2026.12.13.09); nothing else is touched.
--- nil when no pop-up was asked.
+-- `approved`: the keys of the items ticked in the pop-up; nothing else is touched. nil when no pop-up
+-- was asked.
 local function Go(approved, kept)
     if not here then return end
     run = { counts = {}, tried = {}, left = run and run.left or {}, done = 0, only = approved, kept = kept, batches = 0 }
@@ -286,11 +298,9 @@ local function Go(approved, kept)
     Step()
 end
 
-------------------------------------------------------------------------------
--- 2026.12.13.09 (Albert: "I can't figure out what these things are"): the pop-up names every item.
--- One row per item: tick, icon, name in its quality color, type and trait, set name. Hover a row
--- for the game's item tooltip. About 8 rows show at once; more scroll. Not now / Deconstruct N.
-------------------------------------------------------------------------------
+-- The pop-up names every item. One row per item: tick, icon, name in its quality color, type and
+-- trait, set name. Hover a row for the game's item tooltip. About 8 rows show at once; more scroll.
+-- Not now / Deconstruct N.
 local POP_W, POP_PAD, ROW_H, ROWS_SHOWN = 600, 20, 44, 8
 local pop = nil
 
@@ -429,7 +439,7 @@ local function BuildPop()
     local T = QOL.Theme
     local name = "FurysQualityOfLife_DeconPop"
     local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-    -- 2026.12.17.01: the game's pop-up layer (LibFury), not DT_HIGH, so game pop-ups show over it
+    -- The game's pop-up layer (LibFury), not DT_HIGH, so game pop-ups show over it
     win:SetDrawTier(T.POPUP_TIER)
     win:SetDrawLevel(T.POPUP_LEVEL)
     win:SetDrawLayer(DL_OVERLAY)
@@ -490,11 +500,17 @@ end
 local function Ask(list)
     if IsInGamepadPreferredMode() then
         -- the gamepad keeps the plain question (this window is for mouse and keyboard)
-        local counts = {}
-        for _, item in ipairs(list) do counts[item.quality] = (counts[item.quality] or 0) + 1 end
+        local counts, approved, visit = {}, {}, here
+        for _, item in ipairs(list) do
+            counts[item.quality] = (counts[item.quality] or 0) + 1
+            approved[item.key] = true
+        end
         local total, split = CountText(counts)
-        QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT), CountLine(total, SI_FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION, SI_FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION, split), GetString(SI_LIBFURY_W_DECONSTRUCT),
-            function() Go(nil) end, function()
+        QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT),
+            CountLine(total, SI_FURYSQUALITYOFLIFE_DECONSTRUCT_1_ITEM_QUESTION, SI_FURYSQUALITYOFLIFE_DECONSTRUCT_N_ITEMS_QUESTION, split),
+            GetString(SI_LIBFURY_W_DECONSTRUCT),
+            function() if here == visit then Go(approved, 0) end end, function()
+                if here ~= visit then return end   -- an answer after leaving is about no station
                 run = nil
                 Skipped(CountLine(total, SI_FURYSQUALITYOFLIFE_NOT_NOW_1_ITEM_KEPT, SI_FURYSQUALITYOFLIFE_NOT_NOW_N_ITEMS_KEPT))
             end, "danger")
@@ -512,7 +528,8 @@ local function Ask(list)
         row.icon:SetTexture((GetItemInfo(bag, slot)))
         row.label:SetText(zo_strformat("<<1>>", GetItemName(bag, slot)))
         row.label:SetColor(QualityColor(item.quality):UnpackRGBA())
-        row.sub:SetText(bag ~= BAG_BACKPACK and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_KIND_BANK), KindText(bag, slot)) or KindText(bag, slot))
+        row.sub:SetText(bag ~= BAG_BACKPACK and zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_KIND_BANK), KindText(bag, slot))
+            or KindText(bag, slot))
         local hasSet, setName = GetItemLinkSetInfo(link, false)
         if hasSet then
             row.set:SetText(zo_strformat("<<1>>", setName))
@@ -529,7 +546,8 @@ local function Ask(list)
     for i = #list + 1, #pop.rows do pop.rows[i].control:SetHidden(true) end
 
     local total, split = CountText(counts)
-    pop.summary:SetText(CountLine(total, SI_FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP, SI_FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP, split))
+    pop.summary:SetText(CountLine(total, SI_FURYSQUALITYOFLIFE_N1_ITEM_UNTICK_ANY_YOU_WANT_TO_KEEP,
+        SI_FURYSQUALITYOFLIFE_N_ITEMS_UNTICK_ANY_YOU_WANT_TO_KEEP, split))
     local listH = zo_min(#list, ROWS_SHOWN) * ROW_H
     pop.child:SetHeight(#list * ROW_H)
     pop.scroll:SetHeight(listH)
@@ -544,9 +562,9 @@ end
 local function Start()
     waitingForRefine = false
     if not here then return end
-    -- 2026.12.13.06: a writ for this station goes first; auto deconstruct starts once its items are made
-    -- (not at a deconstruction assistant, where nothing is crafted)
-    -- 2026.12.13.14: the checks come first, then the writ wait (only "craft this" steps count)
+    -- A writ for this station goes first; auto deconstruct starts once its items are made (not at a
+    -- deconstruction assistant, where nothing is crafted) The checks come first, then the writ wait
+    -- (only "craft this" steps count)
     local reason, room = BlockedBecause()
     if reason then
         writWaitingDecon = false
@@ -578,7 +596,9 @@ end
 
 -- auto refine calls this when it finishes
 function QOL.AutoDeconAfterRefine()
-    if waitingForRefine then zo_callLater(Start, 300) end
+    if not waitingForRefine then return end
+    local visit = here
+    zo_callLater(function() if here == visit then Start() end end, 300)
 end
 
 -- nil at a station with nothing to deconstruct (alchemy, cooking...), else whether it is ticked
@@ -599,11 +619,12 @@ local function OnStationOpened(_, craftType, _, craftMode)
         Skipped(GetString(SI_FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS))
         return
     end
-    here = { craft = (not assistant) and craftType or nil }
+    local visit = { craft = (not assistant) and craftType or nil }
+    here = visit
     run = nil
     -- after the station's own screens are up, and after auto refine has started
     zo_callLater(function()
-        if not here then return end
+        if here ~= visit then return end
         if QOL.AutoRefineBusy and QOL.AutoRefineBusy() then
             waitingForRefine = true
             refineOnWrit = QOL.AutoRefineWritWaiting()

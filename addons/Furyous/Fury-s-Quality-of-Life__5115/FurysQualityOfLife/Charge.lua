@@ -1,13 +1,7 @@
--- Fury's Quality of Life - auto charge weapons with soul gems
--- Idea from Auto Recharge (and repair) by XanDDemoX and Baertram (credited in the
--- README and ESOUI page). Our own code.
---
--- When an enchanted weapon you have on (front bar or back bar) drops to the charge you pick
--- (20% unless you change it), it is charged with a filled soul gem from your bag. Ordinary filled
--- soul gems go first, the smallest one that fills it; "Crown soul gems first" turns that around.
--- Nothing happens in combat or while dead: it waits until the fight is over or you are back on
--- your feet. When a weapon needs a charge and there is no filled soul gem, an optional warning
--- says so (once, until you have gems again or change zones).
+-- Fury's Quality of Life - auto charge weapons with soul gems. Idea from Auto Recharge (and repair) by
+-- XanDDemoX and Baertram (credited in the README and ESOUI page). Our own code. When an enchanted
+-- weapon you have on (front bar or back bar) drops to the charge you pick (20% unless you change it),
+-- it is charged with a filled soul gem from your bag.
 
 local QOL = FurysQualityOfLife
 
@@ -28,7 +22,9 @@ end
 -- Crown soul gems come from the Crown Store, crown crates and rewards. The name check is a
 -- fallback for the English game in case a reward gem is not marked as a Crown Store item.
 local function IsCrown(slot)
-    if IsItemFromCrownStore(BAG_BACKPACK, slot) or IsItemFromCrownCrate(BAG_BACKPACK, slot) then return true end
+    if IsItemFromCrownStore(BAG_BACKPACK, slot) or IsItemFromCrownCrate(BAG_BACKPACK, slot) then
+        return true
+    end
     return zo_strfind(zo_strlower(GetItemName(BAG_BACKPACK, slot)), "crown", 1, true) ~= nil
 end
 
@@ -62,15 +58,14 @@ local function ToCharge()
     local limit = QOL.SV().chargeAt
     local list, lowest = {}, 100
     for _, slot in ipairs(WEAPON_SLOTS) do
+        local charges, maxCharges = 0, 0
         if IsItemChargeable(BAG_WORN, slot) then
-            local charges, maxCharges = GetChargeInfoForItem(BAG_WORN, slot)
-            if maxCharges > 0 then
-                local percent = zo_floor(charges * 100 / maxCharges)
-                if percent <= limit then
-                    list[#list + 1] = slot
-                    if percent < lowest then lowest = percent end
-                end
-            end
+            charges, maxCharges = GetChargeInfoForItem(BAG_WORN, slot)
+        end
+        local percent = maxCharges > 0 and zo_floor(charges * 100 / maxCharges)
+        if percent and percent <= limit then
+            list[#list + 1] = slot
+            lowest = math.min(lowest, percent)
         end
     end
     return list, lowest
@@ -134,8 +129,12 @@ local function Run()
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
     if charged > 0 then
-        local ids = usedCrown == charged and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
-            or usedCrown > 0 and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
+        local ids = usedCrown == charged
+            and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS,
+                SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
+            or usedCrown > 0
+                and { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO,
+                    SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
             or { SI_FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, SI_FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS }
         local plainLeft, crownLeft = tostring(CountGems(plain)), tostring(CountGems(crown))
         if charged == 1 then

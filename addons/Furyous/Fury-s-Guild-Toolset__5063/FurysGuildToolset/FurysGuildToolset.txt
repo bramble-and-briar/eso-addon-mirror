@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2026.12.23.09|r
+## Title: |cA08CFFFury's Guild Toolset|r |c8A86B0v2026.12.25.04|r
 ## Description: Officer toolkit: bank theft and bank-space alerts, bank-hopper report, watchlist, automatic action log, member status and inactivity alerts, weekly trader sales, tax, bids, history log with export, recruiting, raffles, Discord sign-ups, weekly events mail, sesh calendar, Guild Crier.
 ## Author: Furyous
-## Version: 2026.12.23.09
-## AddOnVersion: 2026122309
+## Version: 2026.12.25.04
+## AddOnVersion: 2026122504
 ## APIVersion: 101051 101052
 ## SavedVariables: FuryGMT_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122307
+## DependsOn: LibAddonMenu-2.0>=43 LibHistoire>=1112 LibCustomMenu>=730 LibAsync>=30106 LibFury>=2026122505
 ## OptionalDependsOn: FurysCommandCenter
 
 lang/strings.lua

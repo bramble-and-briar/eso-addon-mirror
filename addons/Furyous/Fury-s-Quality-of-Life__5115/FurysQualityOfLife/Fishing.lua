@@ -1,16 +1,5 @@
--- Fury's Quality of Life - fishing
--- Four comforts, each with its own switch:
---   Bite alert   a sound and a flash on screen the moment a fish is on the line
---   Right bait   when you look at a fishing hole, the bait that fits its water is chosen, and
---                of the baits that fit, the one you have the most of
---   Bag warning  a line and a sound when the bag is nearly full at a bite
---   Rare fish    a callout when a rare fish lands in the bag
---
--- How the bite is seen: the game uses up one bait at the moment a fish bites. The bait can be
--- in the backpack or in the craft bag, so it is watched two ways: the count of the chosen bait
--- is read several times a second, and bag changes of a bait are listened for. Either one
--- dropping by one while the game world is on screen (no menu open) is the bite.
--- /qol fishdebug prints what both see while it is on, to check this in game.
+-- Fury's Quality of Life: fishing. Bite alert, right bait, bag warning and rare fish callout, each
+-- with its own switch. A bite is seen by the game using up one bait.
 
 local QOL = FurysQualityOfLife
 
@@ -19,13 +8,14 @@ local WATERS = {
     { id = "foul", name = GetString(SI_FURYSQUALITYOFLIFE_FOUL), holes = { "foul", "oily" }, baits = { "crawlers", "fish roe" } },
     { id = "river", name = GetString(SI_FURYSQUALITYOFLIFE_RIVER), holes = { "river" }, baits = { "insect parts", "shad" } },
     { id = "lake", name = GetString(SI_FURYSQUALITYOFLIFE_LAKE), holes = { "lake" }, baits = { "guts", "minnow" } },
-    { id = "salt", name = GetString(SI_FURYSQUALITYOFLIFE_SALT), holes = { "saltwater", "salt water", "ocean" }, baits = { "worms", "chub" } },
-    -- 2026.12.16: the New Life Festival holes in Shadowfen take any bait, so Simple Bait is used
-    -- to save the good bait; without it, the bait you have the most of.
+    { id = "salt", name = GetString(SI_FURYSQUALITYOFLIFE_SALT), holes = { "saltwater", "salt water", "ocean" },
+        baits = { "worms", "chub" } },
+    -- The New Life Festival holes in Shadowfen take any bait, so Simple Bait is used to save the good
+    -- bait; without it, the bait you have the most of.
     { id = "newlife", name = GetString(SI_FURYSQUALITYOFLIFE_NEW_LIFE), holes = { "new life" }, baits = {}, anyBait = true },
 }
 local ANY_WATER_BAIT = "simple bait"
--- 2026.12.16.02: a hole whose water is not known gets Simple Bait, which works in any water.
+-- A hole whose water is not known gets Simple Bait, which works in any water.
 local UNKNOWN_WATER = { id = "unknown", name = GetString(SI_FURYSQUALITYOFLIFE_UNKNOWN), holes = {}, baits = {} }
 
 local function Plain(text)
@@ -47,12 +37,9 @@ local function WaterOf(holeName)
     return nil
 end
 
-------------------------------------------------------------------------------
 -- Right bait
-------------------------------------------------------------------------------
 -- The bait to use for a water: of the baits that fit, the one with the most in the bag. With
 -- none of them, Simple Bait if there is any. Returns lure index, name, count, isSimple.
--- For a water that takes any bait: Simple Bait first, then the bait with the most in the bag.
 local function BestBait(water)
     local best, bestName, bestCount = nil, nil, 0
     local simple, simpleName, simpleCount = nil, nil, 0
@@ -87,10 +74,12 @@ local function ChooseBait(holeName)
     if not water then
         local index, name, count = BestBait(UNKNOWN_WATER)
         if not index then
-            TellOnce("hole:" .. holeName, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT), holeName))
+            TellOnce("hole:" .. holeName,
+                zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT), holeName))
         elseif GetFishingLure() ~= index then
             SetFishingLure(index)
-            QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO), holeName, name, tostring(count)), "fishing", "minor")
+            QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO), holeName, name, tostring(count)),
+                "fishing", "minor")
         end
         return
     end
@@ -100,11 +89,13 @@ local function ChooseBait(holeName)
         return
     end
     if isSimple then
-        TellOnce("simple:" .. water.id, zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT), QOL.Lower(water.name)))
+        TellOnce("simple:" .. water.id,
+            zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT), QOL.Lower(water.name)))
     end
     if GetFishingLure() ~= index then
         SetFishingLure(index)
-        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT), water.name, name, tostring(count)), "fishing", "minor")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT), water.name, name, tostring(count)), "fishing",
+            "minor")
     end
 end
 
@@ -117,8 +108,8 @@ local function AtFishingHole()
     return lastHole ~= nil and GetGameTimeMilliseconds() - lastHole <= FISHING_WINDOW
 end
 
--- 1.0.10: the bait count is only read while you are at a fishing hole (it used to be read ten
--- times a second all day). The crosshair watcher below starts it; it stops itself.
+-- The bait count is only read while you are at a fishing hole (it used to be read ten times a second
+-- all day). The crosshair watcher below starts it; it stops itself.
 local StartLureWatch
 
 -- Runs a few times a second while the switch is on. The bait is chosen once each time the
@@ -139,9 +130,7 @@ local function WatchCrosshair()
 end
 QOL.WatchCrosshair = WatchCrosshair
 
-------------------------------------------------------------------------------
 -- Bite alert
-------------------------------------------------------------------------------
 function QOL.FishAlert()
     QOL.Alert(GetString(SI_FURYSQUALITYOFLIFE_FISH_ON_THE_LINE), QOL.SV().fishSound)
 end
@@ -174,7 +163,8 @@ local function Bite()
             elseif free == 1 then
                 QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1), "fishing", "imp")
             else
-                QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT), tostring(free)), "fishing", "imp")
+                QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT), tostring(free)), "fishing",
+                    "imp")
             end
             PlaySound(SOUNDS.NEW_NOTIFICATION)
         end
@@ -197,12 +187,13 @@ local function OnSlotUpdate(_, bag, slot, isNew, _, reason, stackCountChange)
         RareFish(bag, slot)
     end
     if debugOn then
-        QOL.Msg("Bag change: bag " .. bag .. ", item type " .. itemType .. ", count " .. tostring(stackCountChange) .. ", reason " .. tostring(reason)
+        QOL.Msg("Bag change: bag " .. bag .. ", item type " .. itemType .. ", count " .. tostring(stackCountChange) .. ", reason "
+            .. tostring(reason)
             .. ", new " .. tostring(isNew) .. ", interaction " .. GetInteractionType() .. ", in world " .. tostring(inWorld))
     end
     if stackCountChange ~= -1 or not inWorld or not AtFishingHole() then return end
-    -- One bait gone. 0.5.5: an emptied backpack slot no longer counts, because a writ handed in
-    -- empties one too; the last bait of a stack is seen by WatchLure below.
+    -- One bait gone. An emptied backpack slot no longer counts, because a writ handed in empties one
+    -- too; the last bait of a stack is seen by WatchLure below.
     if itemType == ITEMTYPE_LURE then Bite() end
 end
 
@@ -230,7 +221,8 @@ local function WatchLure()
         if count ~= watchedCount then
             local inWorld, atHole = InWorld(), AtFishingHole()
             if debugOn then
-                QOL.Msg("Bait count: " .. watchedCount .. " to " .. count .. ", interaction " .. GetInteractionType() .. ", in world " .. tostring(inWorld)
+                QOL.Msg("Bait count: " .. watchedCount .. " to " .. count .. ", interaction " .. GetInteractionType() .. ", in world "
+                    .. tostring(inWorld)
                     .. ", at a fishing hole " .. tostring(atHole))
             end
             if count == watchedCount - 1 and inWorld and atHole then Bite() end
@@ -259,15 +251,14 @@ function QOL.FishDebug()
     debugOn = not debugOn
     QOL.RefreshFishing()
     if debugOn then
-        QOL.Msg("Fishing check is on: every change in your bags and in your bait count is printed here. Catch a fish, then type /fqol fishdebug again to turn it off.")
+        QOL.Msg("Fishing check is on: every change in your bags and in your bait count is printed here. Catch a fish, then type " ..
+            "/fqol fishdebug again to turn it off.")
     else
         QOL.Msg("Fishing check is off.")
     end
 end
 
-------------------------------------------------------------------------------
 -- Switches
-------------------------------------------------------------------------------
 local BITE_EVENT = QOL.name .. "FishBite"
 local BITE_BAGS = { [BITE_EVENT .. "Bag"] = BAG_BACKPACK, [BITE_EVENT .. "Craft"] = BAG_VIRTUAL }
 local BAIT_UPDATE = QOL.name .. "FishBait"

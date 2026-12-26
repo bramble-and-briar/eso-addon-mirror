@@ -45,9 +45,9 @@ local function build()
     hint:SetText("Select All, then Ctrl+C to copy")
     hint:SetAnchor(TOPLEFT, title, BOTTOMLEFT, 0, 4)
 
-    local closeX = P.button(win, "EsoUI/Art/Buttons/decline_up.dds",
-        "EsoUI/Art/Buttons/decline_down.dds", "EsoUI/Art/Buttons/decline_over.dds")
-    closeX:SetDimensions(20, 20)
+    local cross = "bgmeter/assets/registry/delete.dds"
+    local closeX = P.button(win, cross, cross, cross)
+    closeX:SetDimensions(24, 24)
     closeX:SetAnchor(TOPRIGHT, win, TOPRIGHT, -14, 14)
     closeX:SetHandler("OnClicked", function() E.hide() end)
 

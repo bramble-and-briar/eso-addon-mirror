@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Melancholy/EnemyAttackChat__30d07693-5e4b-4f11-86d5-fb2ec432135b",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Melancholy",
+  "canonical_id": "bethesda:30d07693-5e4b-4f11-86d5-fb2ec432135b",
+  "content_id": "30d07693-5e4b-4f11-86d5-fb2ec432135b",
+  "deleted": false,
+  "fingerprint": "3a27a97c7b1bc813103642dd0cb63f9c0691bdd315edcc458d0ce1b57ced85bc",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "30d07693-5e4b-4f11-86d5-fb2ec432135b",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/30d07693-5e4b-4f11-86d5-fb2ec432135b",
+  "title": "EnemyAttackChat"
+}

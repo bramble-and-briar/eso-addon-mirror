@@ -35,6 +35,11 @@ local loreEndingItems = {
 local defaults = {
 	enabled = true,
 	experimentalEnabled = false,
+	inWorldQuestEnabled = true,
+	inWorldQuestSize = 200,
+	inWorldQuestStyle = "Native",
+	inWorldQuestImage = markerImages[1],
+	inWorldQuestPulse = false,
 	antiquitiesEnabled = true,
 	lightingMemento = 341,
 	lightingScheduleEnabled = false,
@@ -143,6 +148,7 @@ local ranges = {
 	loreReaderBackgroundRed = { 0, 1 }, loreReaderBackgroundGreen = { 0, 1 }, loreReaderBackgroundBlue = { 0, 1 }, loreReaderBackgroundAlpha = { 0, 1 },
 	mapMagnifierMaximum = { 100, 500, 25 },
 	mapMagnifierInitial = { 100, 500, 25 },
+	inWorldQuestSize = { 100, 500, 25 },
 	mapMagnifierZoomOffsetX = { -820, 1000, 10 },
 	mapMagnifierZoomOffsetY = { -410, 500, 10 },
 	count = { 1, 12, 1 },
@@ -190,12 +196,14 @@ local function Validate(key, value)
 		Fail("invalid " .. key .. ": " .. tostring(value))
 	elseif key == "loreReaderFont" then
 		if value ~= "Sans" and value ~= "Serif" then Fail("invalid loreReaderFont: " .. tostring(value)) end
-	elseif key == "waypointMarker" or key == "questCompassMarker" or key == "positionPinFlareMarker" then
+	elseif key == "waypointMarker" or key == "questCompassMarker" or key == "positionPinFlareMarker" or key == "inWorldQuestImage" then
 		local images = key == "positionPinFlareMarker" and positionMarkerImages or markerImages
 		if type(value) ~= "string" or not MarkerIndex(value, images) then Fail("unsupported image: " .. tostring(value)) end
+	elseif key == "inWorldQuestStyle" then
+		if value ~= "Native" and value ~= "Custom" then Fail("invalid inWorldQuestStyle: " .. tostring(value)) end
 	elseif key == "questMotion" or key == "mapWaypointMotion" or key == "positionPinFlareMotion" then
 		if value ~= "Grow" and value ~= "Shrink" and value ~= "Static" and not (key == "positionPinFlareMotion" and value == "Traveling") then Fail("invalid " .. key .. ": " .. tostring(value)) end
-	elseif (key == "enabled" or key == "experimentalEnabled" or key == "antiquitiesEnabled" or key == "lightingScheduleEnabled" or key == "lightingResetAtBoundary" or key == "lightingShowClock" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "loreReaderInterrupt" or key == "loreReaderTutorial" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
+	elseif (key == "enabled" or key == "experimentalEnabled" or key == "inWorldQuestEnabled" or key == "inWorldQuestPulse" or key == "antiquitiesEnabled" or key == "lightingScheduleEnabled" or key == "lightingResetAtBoundary" or key == "lightingShowClock" or key == "loreReaderEnabled" or key == "loreReaderAutomatic" or key == "loreReaderAutoRead" or key == "loreReaderInterrupt" or key == "loreReaderTutorial" or key == "mapMagnifierEnabled" or key == "mapMagnifierInitialEnabled" or key == "mapMagnifierShowZoom" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
 		or key == "showPinType" or key == "showPinDesc" or key == "pinTextMigrated" or key == "debuggingEnabled" or key == "mapDiagnosticsEnabled"
 		or key == "flareSettingsMigrated" or key == "mapWaypointEnabled" or key == "waypointDistanceEnabled" or key == "questDistanceEnabled" or key == "showPinDetails" or key == "waypointWarnings" or key == "waypointColorMigrated" or key == "waypointUseImageColors" or key == "questCompassEnabled" or key == "questCompassUseImageColors" or key == "positionPinFlareEnabled" or key == "positionPinFlareDefaultMigrated") and type(value) ~= "boolean" then
 		Fail("invalid " .. key .. ": " .. tostring(value))
@@ -587,7 +595,7 @@ function ESOMaxxInitializeSettings(onChange, version)
 	panel:AddSetting({ type = lib.ST_SECTION, label = label, tooltip = label .. "\n\nVersion, experimental feature and diagnostic controls." })
 	panel:AddSetting({ type = lib.ST_LABEL, label = "Version: " .. version, canSelect = true,
 		tooltip = "Version: " .. version .. "\n\nInstalled ESO Maxx version." })
-	Add(lib.ST_CHECKBOX, "Experimental features", "Reserved for future experiments. No current feature requires this switch. Remembered account-wide. Default: Off.", "experimentalEnabled")
+	Add(lib.ST_CHECKBOX, "Experimental features", "Enable experiments, including In-World Quest Markers. Requires ESO Maxx. Remembered account-wide. Default: Off.", "experimentalEnabled")
 	Add(lib.ST_CHECKBOX, "Debugging", "Show Other / unknown antiquity filter choices. Turning off clears those choices with a message. Independent of Map diagnostics. Default: Off.", "debuggingEnabled")
 	Add(lib.ST_CHECKBOX, "Map diagnostics", "Show the six-line map and quest/compass information below the compass, refreshed once per second while visible. Independent of Debugging and Experimental features; requires ESO Maxx. No names or coordinates. Existing display preference is preserved. Default: Off.", "mapDiagnosticsEnabled")
 	Add(lib.ST_CHECKBOX, "Warning Messages", "Show direction and distance unavailable messages. Default: Off. Essential feature errors are always reported.", "waypointWarnings")
@@ -648,6 +656,16 @@ function ESOMaxxInitializeSettings(onChange, version)
 	AddTutorialSection()
 	panel:AddSetting({ type = lib.ST_SECTION, label = "Antiquities", tooltip = Description("Antiquities", "Controller-friendly filters for the antiquities journal.") })
 	Add(lib.ST_CHECKBOX, "Antiquities filters", "Use Maxx Filters in the Current Zone or All Leads journal. No selected qualities or types means all. Back applies changes. Requires ESO Maxx. Default: On.", "antiquitiesEnabled")
+	panel:AddSetting({ type = lib.ST_SECTION, label = "In-World Quest Markers", tooltip = Description("In-World Quest Markers", "Experimental settings for native floating quest objective indicators. Requires ESO Maxx and Experimental features.") })
+	Add(lib.ST_CHECKBOX, "In-world quest markers", "Enhance native floating quest objective markers. Requires ESO Maxx and Experimental features. Default: On.", "inWorldQuestEnabled")
+	Add(lib.ST_SLIDER, "In-world marker size", "Size relative to ESO's configured marker size. Default: 200%.", "inWorldQuestSize", { min = 100, max = 500, step = 25, format = "%.0f", unit = "%" })
+	local inWorldStyles = { { name = "Native" }, { name = "Custom" } }
+	panel:AddSetting({ type = lib.ST_DROPDOWN, label = "In-world marker style", tooltip = Description("In-world marker style", "Native keeps each original icon. Custom uses the chosen image for objectives while preserving the original transition icon. Default: Native."),
+		items = inWorldStyles, default = defaults.inWorldQuestStyle,
+		getFunction = function() for _, item in ipairs(inWorldStyles) do if item.name == saved.inWorldQuestStyle then return item end end end,
+		setFunction = function(_, name) Set("inWorldQuestStyle", name) end })
+	AddMarkerPicker("In-world marker image", "inWorldQuestImage")
+	Add(lib.ST_CHECKBOX, "In-world marker pulse", "Request ESO's native pulse for objective and transition markers. Off preserves their original pulse settings. Default: Off.", "inWorldQuestPulse")
 	AddLightingSection()
 	AddLoreSection()
 	AddMagnifierSection()

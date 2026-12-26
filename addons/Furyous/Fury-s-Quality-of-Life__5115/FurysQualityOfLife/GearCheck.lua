@@ -1,20 +1,7 @@
--- Fury's Quality of Life - Gear check (2026.12.14.10)
--- Idea from Kyzderp's Derps by Kyzeragon ("Anti-Spud"; credited on the ESOUI page only). Our own code.
---
--- When you arrive in a group dungeon, trial or arena (and, with its own tick, when the queue pops),
--- one small pop-up lists anything about your gear that looks wrong. Nothing wrong: nothing shows.
--- What it checks, each with its own tick:
---   empty gear slots (the back bar only once it is unlocked, and not with the Oakensoul Ring)
---   sets short (2 to 4 of 5, 1 of 2) or over (6 of 5), on the bar where the set does best;
---   with a mythic on, one set one piece short alone is normal and shows nothing
---   no mundus stone (asked from the game, every client language)
---   armor weight for your group finder role (Albert 2026-12-14, its own option, starts off):
---     tank: fewer than 4 of 7 armor pieces heavy; damage or healer: 4 or more heavy ("tank gear?");
---     otherwise, Stamina highest wants mostly medium, Magicka highest mostly light (4 of 7 or more)
--- Never in a fight: it waits for the end of it. One check per arrival: a reload inside doesn't
--- count as arriving. At a queue pop the game's ready check is on screen, so it says it in chat and
--- with a short flash instead of a pop-up.
--- Off means off: nothing is registered until the main switch is on.
+-- Fury's Quality of Life - Gear check. Idea from Kyzderp's Derps by Kyzeragon ("Anti-Spud"; credited
+-- on the ESOUI page only). Our own code. When you arrive in a group dungeon, trial or arena (and, with
+-- its own tick, when the queue pops), one small pop-up lists anything about your gear that looks
+-- wrong. Nothing wrong: nothing shows.
 
 local QOL = FurysQualityOfLife
 
@@ -38,9 +25,7 @@ local registered = false
 local pending = nil                  -- lines waiting for the end of a fight
 local pendingChat = false
 
-------------------------------------------------------------------------------
 -- What it finds
-------------------------------------------------------------------------------
 local function Link(slot)
     local link = GetItemLink(BAG_WORN, slot)
     if link == "" then return nil end
@@ -55,16 +40,16 @@ local function TwoHanded(slot)
     return GetItemEquipType(BAG_WORN, slot) == EQUIP_TYPE_TWO_HAND
 end
 
--- "Perfected Pillar of Nirn" counts with "Pillar of Nirn". 2026.12.21.05: by the game's set id, so it
--- works in every client language (it went by the English word "Perfected" before).
+-- "Perfected Pillar of Nirn" counts with "Pillar of Nirn". By the game's set id, so it works in every
+-- client language (it went by the English word "Perfected" before).
 local function SetKey(setId, setName)
     local base = GetItemSetUnperfectedSetId(setId)
     if base > 0 then return base, zo_strformat("<<1>>", GetItemSetName(base)) end
     return setId, zo_strformat("<<1>>", setName)
 end
 
--- 2026.12.21.05: by the ring's item id, so it works in every client language; the English name stays
--- as a second check.
+-- By the ring's item id, so it works in every client language; the English name stays as a second
+-- check.
 local OAKENSOUL_RING = 187658
 
 local function WearsOakensoul()
@@ -143,8 +128,8 @@ local function SetCounts(lines)
             found[#found + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT), name, best, max)
         end
     end
-    -- A mythic takes a slot, so one set one piece short is normal with it (Albert 2026-12-14).
-    -- Only that one: nothing shows. More than that: all show, with a note.
+    -- A mythic takes a slot, so one set one piece short is normal with it. Only that one: nothing
+    -- shows. More than that: all show, with a note.
     if mythic and oneShort == 1 and #found == 1 then return end
     table.sort(found)
     for _, line in ipairs(found) do lines[#lines + 1] = line end
@@ -179,7 +164,9 @@ local function ArmorWeight(lines)
         return
     end
     if heavy >= 4 then
-        lines[#lines + 1] = string.format(GetString(role == LFG_ROLE_HEAL and SI_FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER or SI_FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER), heavy)
+        lines[#lines + 1] = string.format(GetString(role == LFG_ROLE_HEAL and SI_FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER
+                or SI_FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER),
+            heavy)
         return
     end
     local _, maxMagicka = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
@@ -200,9 +187,7 @@ local function Findings()
     return lines
 end
 
-------------------------------------------------------------------------------
 -- Showing it
-------------------------------------------------------------------------------
 local function Dialog()
     if not ESO_Dialogs[DIALOG] then
         ZO_Dialogs_RegisterCustomDialog(DIALOG, {
@@ -223,13 +208,14 @@ local function Show(lines, chatOnly, quietWhenFine)
     if QOL.SV().gearPopup and not chatOnly then
         local text = #lines == 1 and lines[1] or ("- " .. table.concat(lines, "\n- "))
         ZO_Dialogs_ReleaseDialog(Dialog())
-        ZO_Dialogs_ShowDialog(Dialog(), nil, { mainTextParams = { text } })
+        ZO_Dialogs_ShowPlatformDialog(Dialog(), nil, { mainTextParams = { text } })
     else
         for _, line in ipairs(lines) do
             QOL.Msg(string.format(GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_LINE), line), "gearcheck", "imp")
         end
         if chatOnly then
-            QOL.Alert(#lines == 1 and (GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT)) or string.format(GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT), #lines), "NONE", 2500, "warn")
+            QOL.Alert(#lines == 1 and (GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT))
+                or string.format(GetString(SI_FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT), #lines), "NONE", 2500, "warn")
         end
     end
 end
@@ -237,6 +223,7 @@ end
 local function Flush()
     if IsUnitInCombat("player") or IsUnitDead("player") then return end
     EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE)
+    EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Alive", EVENT_PLAYER_ALIVE)
     if pending then
         local lines, chat = pending, pendingChat
         pending, pendingChat = nil, false
@@ -248,14 +235,13 @@ local function Check(chatOnly)
     pending, pendingChat = Findings(), chatOnly
     if IsUnitInCombat("player") or IsUnitDead("player") then
         EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE, Flush)
+        EVENT_MANAGER:RegisterForEvent(EVENT_NAME .. "Alive", EVENT_PLAYER_ALIVE, Flush)
         return
     end
     Flush()
 end
 
-------------------------------------------------------------------------------
 -- When
-------------------------------------------------------------------------------
 local function OnActivated()
     local sv = QOL.SV()
     local place = QOL.PlaceSwitch()
@@ -291,6 +277,7 @@ function QOL.RefreshGearCheck()
         EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED)
         EVENT_MANAGER:UnregisterForEvent(EVENT_NAME, EVENT_ACTIVITY_FINDER_STATUS_UPDATE)
         EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Combat", EVENT_PLAYER_COMBAT_STATE)
+        EVENT_MANAGER:UnregisterForEvent(EVENT_NAME .. "Alive", EVENT_PLAYER_ALIVE)
         EVENT_MANAGER:UnregisterForUpdate(EVENT_NAME .. "Arrive")
         pending = nil
     end
@@ -301,8 +288,8 @@ function QOL.GearCheckNow()
     Show(Findings(), false, false)
 end
 
--- 2026.12.20.01: the Group finder window, after you join a group you applied to: waits out a fight,
--- says nothing when all is fine.
+-- The Group finder window, after you join a group you applied to: waits out a fight, says nothing when
+-- all is fine.
 function QOL.GearCheckOnJoin()
     Check(false)
 end

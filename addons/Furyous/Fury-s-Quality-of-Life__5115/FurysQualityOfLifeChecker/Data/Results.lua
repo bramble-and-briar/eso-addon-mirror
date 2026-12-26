@@ -1,0 +1,1 @@
+-- Written by the Windows helper of Fury's Addon Checker when you press Check. Empty until then.

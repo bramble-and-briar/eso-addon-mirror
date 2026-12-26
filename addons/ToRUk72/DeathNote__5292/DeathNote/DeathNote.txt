@@ -1,0 +1,10 @@
+## Title: DeathNote
+## APIVersion: 101046
+## Description: Marks player @UserIDs with custom notes and alerts when they appear on the enemy team in Battlegrounds or Cyrodiil.
+## Version: 1.0
+## Author: @ToRUk72
+## SavedVariables: DeathNoteSV
+## DependsOn: LibAddonMenu-2.0
+## OptionalDependsOn: LibCustomMenu
+
+DeathNote.lua

@@ -53,14 +53,6 @@ function M.register(name, event_code, handler)
     end)
 end
 
-function M.unregister(name, event_code)
-    EM:UnregisterForEvent(name, event_code)
-end
-
-function M.add_filter(name, event_code, ...)
-    EM:AddFilterForEvent(name, event_code, ...)
-end
-
 function M.register_update(name, interval_ms, handler)
     EM:RegisterForUpdate(name, interval_ms, function(...)
         local ok, err = pcall(handler, ...)

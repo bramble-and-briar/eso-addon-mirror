@@ -63,10 +63,9 @@ end
 
 local function EmptyStars()
     if GetPlayerChampionPointsEarned() < STARS_FROM then return 0 end
-    local first, last = GetAssignableChampionBarStartAndEndSlots()
     local empty = 0
-    for slot = first, last do
-        if GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) == 0 then empty = empty + 1 end
+    for _, star in ipairs(L.Loadout.Stars()) do
+        if star.id == 0 then empty = empty + 1 end
     end
     return empty
 end

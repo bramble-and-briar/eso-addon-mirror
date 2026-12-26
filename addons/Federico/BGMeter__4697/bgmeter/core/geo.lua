@@ -75,7 +75,6 @@ local function objectives()
 end
 
 function Geo.probe_lines(reason)
-    local A = BGMeter.zenimax.api
     local L = {}
     local function add(fmt, ...)
         if select("#", ...) > 0 then L[#L + 1] = string.format(fmt, ...) else L[#L + 1] = fmt end
@@ -134,7 +133,7 @@ function Geo.probe_lines(reason)
     local tags = group_tags()
     add("group size=%s tags=%d", tostring(GetGroupSize()), #tags)
     for _, tag in ipairs(tags) do
-        local x, y, heading, inMap = GetMapPlayerPosition(tag)
+        local x, y, _, inMap = GetMapPlayerPosition(tag)
         local zoneId, wx, wy, wz = GetUnitWorldPosition(tag)
         add("  %s %s online=%s range=%s team=%s map=%s,%s inMap=%s world=%s,%s,%s (zone %s)",
             tag, tostring(clean(GetUnitName(tag))), tostring(IsUnitOnline(tag)), tostring(IsUnitInGroupSupportRange(tag)),
@@ -174,7 +173,7 @@ local function sample_now()
     parts[#parts + 1] = "wm=" .. tostring(ZO_WorldMap_IsWorldMapShowing())
     local x, y, h, inMap = GetMapPlayerPosition("player")
     parts[#parts + 1] = "p=" .. q(x) .. "," .. q(y) .. "," .. f3(h) .. "," .. tostring(inMap)
-    local zoneId, wx, wy, wz = GetUnitWorldPosition("player")
+    local _, wx, wy, wz = GetUnitWorldPosition("player")
     parts[#parts + 1] = "w=" .. tostring(wx) .. "," .. tostring(wy) .. "," .. tostring(wz)
     for i, tag in ipairs(group_tags()) do
         local gx, gy, _, gin = GetMapPlayerPosition(tag)

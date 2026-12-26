@@ -3,11 +3,6 @@
 -- intro quest before it can summon them. So a companion counts for a character when the intro
 -- quest is done on it, or when you have summoned that companion on it (which also covers characters
 -- that skip the quest after you have unlocked a companion on three others).
---   c.companions, c.companionsTotal   short names this character can summon, and how many exist
---   data.companionSeen[id][name]      companions summoned on that character
---   account.companions[name]          "level;rapport;top rapport;when": read while that companion is out
--- A companion's level and rapport are the same on every character, and the game only tells them
--- for the companion that is out, so they fill in as you play with each one.
 local CT = FurysCharacterTracker
 local U = CT.Util
 
@@ -24,7 +19,7 @@ local function WithLevel(name)
     return info and string.format(GetString(SI_FURYSCHARACTERTRACKER_LEVEL_4), name, info.level) or name
 end
 
--- Game only ---------------------------------------------------------------------------------
+-- Game only
 
 -- "Sharp-as-Night" -> "Sharp", "Azandar al-Cybiades" -> "Azandar": short names for the board.
 local function ShortName(name)
@@ -56,10 +51,8 @@ local function IntroQuestId(collectibleId, name)
     end
 end
 
--- Intro quests found by name instead of by ID. Walking every finished quest is slow, so it is done
--- at most once per login, and only when a companion you own is not accounted for by ID.
--- 1.9.9: the walk is shared with the writ tracker (CT.WalkQuests in Core/Util.lua), so the list is
--- gone through once per login, not once for each.
+-- Intro quests found by name instead of by ID. Walking every finished quest is slow, so it is done at
+-- most once per login, and only when a companion you own is not accounted for by ID.
 local doneByName = {}
 CT.OnQuestWalk(function(questId, questName)
     if not CT.INTRO_QUEST_IDS[questId] then
@@ -144,7 +137,8 @@ CT.Track({
     read = Read,
     start = Start,
     columns = {
-        { key = "companions", title = GetString(SI_FURYSCHARACTERTRACKER_COMPANIONS), width = 100, max = function(e) return e.c.companionsTotal or CT.COMPANION_TOTAL end,
+        { key = "companions", title = GetString(SI_FURYSCHARACTERTRACKER_COMPANIONS), width = 100,
+            max = function(e) return e.c.companionsTotal or CT.COMPANION_TOTAL end,
           head = GetString(SI_FURYSCHARACTERTRACKER_COMPANIONS_THIS_CHARACTER_CAN_SUMMON_EACH),
           value = function(e) return #(e.c.companions or {}) end,
           display = function(v, e) return U.Of(v, e.c.companionsTotal or CT.COMPANION_TOTAL) end,
@@ -157,7 +151,8 @@ CT.Track({
           end },
     },
     summary = function(e)
-        return { CT.Trackers.Progress(GetString(SI_FURYSCHARACTERTRACKER_COMPANIONS), #(e.c.companions or {}), e.c.companionsTotal or CT.COMPANION_TOTAL) }
+        return { CT.Trackers.Progress(GetString(SI_FURYSCHARACTERTRACKER_COMPANIONS), #(e.c.companions or {}), e.c.companionsTotal
+            or CT.COMPANION_TOTAL) }
     end,
     sections = function(e)
         local list = e.c.companions or {}
@@ -166,15 +161,21 @@ CT.Track({
         for _, name in ipairs(list) do
             local info = Level(name)
             if info then
-                items[#items + 1] = { name, string.format(GetString(SI_FURYSCHARACTERTRACKER_LEVEL_N), U.Whole(info.level)), done = info.level >= CT.COMPANION_LEVEL_MAX }
-                lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_OF_2), name, U.Comma(info.rapport), U.Comma(info.rapportMax))
+                items[#items + 1] = { name, string.format(GetString(SI_FURYSCHARACTERTRACKER_LEVEL_N), U.Whole(info.level)),
+                    done = info.level >= CT.COMPANION_LEVEL_MAX }
+                lines[#lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_OF_2), name, U.Comma(info.rapport),
+                    U.Comma(info.rapportMax))
             else
                 items[#items + 1] = { name, GetString(SI_FURYSCHARACTERTRACKER_UNLOCKED_2), dim = true }
             end
         end
         local section = { title = GetString(SI_FURYSCHARACTERTRACKER_COMPANIONS), items = items, lines = {} }
-        if #lines > 0 then section.lines[1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_RAPPORT_LIST), table.concat(lines, "  ·  ")) end
-        if #lines < #list then section.lines[#section.lines + 1] = GetString(SI_FURYSCHARACTERTRACKER_A_COMPANION_S_LEVEL_SHOWS_HERE) end
+        if #lines > 0 then
+            section.lines[1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_RAPPORT_LIST), table.concat(lines, "  ·  "))
+        end
+        if #lines < #list then
+            section.lines[#section.lines + 1] = GetString(SI_FURYSCHARACTERTRACKER_A_COMPANION_S_LEVEL_SHOWS_HERE)
+        end
         return { section }
     end,
     export = {

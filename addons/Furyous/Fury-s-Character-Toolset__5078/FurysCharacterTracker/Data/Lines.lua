@@ -2,8 +2,7 @@
 -- The skill lines on the board, grouped.
 -- name: the line's name as the game shows it (English client). max: its top rank.
 -- (Scribing is not here: it has no skill line. It is learned like recipes, so the board counts it.)
--- short: column title on the board. keepPeak: the game hides the line when you are cured,
--- so the board keeps the highest rank it has ever seen instead of dropping to nothing.
+-- short: column title on the board.
 local CT = FurysCharacterTracker
 
 CT.GROUPS = {

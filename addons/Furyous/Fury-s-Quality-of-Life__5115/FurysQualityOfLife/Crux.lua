@@ -1,4 +1,4 @@
--- Fury's Quality of Life - crux on skills
+-- Fury's Quality of Life - crux on skills.
 -- Idea from Fancy Action Bar+ (credited in the README and on the ESOUI page). Our own code.
 --
 -- The number of crux you have, bottom right on every slotted skill that uses crux, on the
@@ -68,10 +68,8 @@ function QOL.SlotAbility(index, bar)
     return GetSlotBoundId(index, bar)
 end
 
--- Puts the crux count on `label` when the skill uses crux and you have some. Used by our
--- Both bars too. Returns true when it shows.
--- 1.0.10: the label is only touched when the number on it changes (this is asked ten times a
--- second for every slot of the Both bars).
+-- Puts the crux count on `label` when the skill uses crux and you have some. Used by our Both bars
+-- too. Returns true when it shows.
 local shownOn = {}        -- label -> the count it shows, 0 when hidden
 
 function QOL.ShowCrux(label, abilityId)
@@ -159,8 +157,8 @@ function QOL.RefreshCrux()
         EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_PLAYER_ACTIVATED)
         registered = false
     end
-    -- 1.0.28: with the switch off, no buff scan at login; the game's buttons are only gone
-    -- through to take our numbers off them again.
+    -- With the switch off, no buff scan at login; the game's buttons are only gone through to take our
+    -- numbers off them again.
     if on then
         Scan()
     else

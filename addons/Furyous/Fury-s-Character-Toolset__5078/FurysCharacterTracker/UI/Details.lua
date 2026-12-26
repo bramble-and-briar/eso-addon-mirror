@@ -11,7 +11,7 @@ local TEXT = T.RGB.TEXT
 local MUTED = T.RGB.SUB
 local DIM = T.RGB.MUTED
 
--- 1.9.14: values 122 wide (was 100) for the wider digits of the header font.
+-- Values 122 wide (was 100) for the wider digits of the header font.
 local COLUMNS, COL_W, COL_GAP, KEY_W, VALUE_W, LINE_H = 3, 310, 20, 184, 122, 22
 local WIDTH = COLUMNS * COL_W + (COLUMNS - 1) * COL_GAP
 
@@ -36,13 +36,13 @@ end
 function Details:Put(index, text, font, rgb, x, y, width, align, wrap)
     local label = self.labels[index]
     if not label then
-        label = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_DetailsText" .. index, self.content, CT_LABEL)
+        label = LibFury.Make("FurysCharacterTracker_DetailsText" .. index, self.content, "Label")
         self.labels[index] = label
     end
     label:SetHidden(false)
     label:ClearAnchors()
     label:SetMouseEnabled(false)
-    label:SetHandler("OnMouseUp", nil)
+    label.furyOn.OnMouseUp = nil
     label:SetFont(CT.Theme.Font(font))
     label:SetColor(rgb[1], rgb[2], rgb[3], 1)
     label:SetWrapMode(wrap and TEXT_WRAP_MODE_TRUNCATE or TEXT_WRAP_MODE_ELLIPSIS)
@@ -96,7 +96,9 @@ function Details:Fill(title, subtitle, sections, keepScroll)
                                    click and T.RGB.BLUE or (line.gold and VIOLET or (line.bold and TEXT or MUTED)), 0, y, WIDTH, nil, true)
             if click then
                 label:SetMouseEnabled(true)
-                label:SetHandler("OnMouseUp", function(_, _, upInside) if upInside then click() end end)
+                label.furyOn.OnMouseUp = function(_, _, upInside)
+                    if upInside then click() end
+                end
             end
             -- A long line wraps: give the label the height its text needs.
             local height = math.max(LINE_H, label:GetTextHeight())
@@ -118,9 +120,9 @@ function Details:Show(id)
     self:Fill(title, subtitle, Pages.Details(e))
 end
 
--- The one-page guide, "How the board works" (last step of Start here, /fct guide). 1.9.26: the
--- Start here button opens the walkthrough (UI/Walkthrough.lua) instead. `keepScroll`: redraw after a switch was clicked, without jumping
--- back to the top.
+-- The one-page guide, "How the board works" (last step of Start here, /fct guide). The Start here
+-- button opens the walkthrough (UI/Walkthrough.lua) instead. `keepScroll`: redraw after a switch was
+-- clicked, without jumping back to the top.
 function Details:ShowStart(keepScroll)
     local title, subtitle = Pages.StartHeader()
     self:Fill(title, subtitle, Pages.Start(), keepScroll)

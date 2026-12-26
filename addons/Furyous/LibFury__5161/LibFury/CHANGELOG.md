@@ -1,5 +1,98 @@
 # LibFury changelog
 
+## 2026.12.25.05
+- For addon authors, `LibFury.Cut(text, size, tail)` shortens a text between two letters, never inside one (a Russian letter is 2 bytes, a Japanese one 3).
+
+## 2026.12.25.04
+- Start here guides: when you leave a window that a guide opened by going to your inventory, the map or another game screen, the guide stays closed. It used to pop up by itself the next time you closed that window.
+
+## 2026.12.25.03
+- **New Start here guides** for every Fury addon use these new parts: a row of dots that shows where you are (click one to go there), one big line that says what a step is for, and a small plain line under every switch and button.
+- A button that opens another window puts the guide away and brings it back on the same step when you are done.
+- The last step lists what is on and what is off. Skip now goes there.
+- Restart the game once after this update: there is a new picture file.
+- For addon authors: `dots`, `idea`, `hint` and `recap` for a walkthrough, `T.WalkAway`, `T.Guide` and `Walk.Guide` (docs/CODE-NOTES.md).
+- Size: the parts and texts of the guides, in 7 languages.
+
+## 2026.12.25.02
+- **Less work after login**: with more than one role toolset, only the boxes of the role you are in are made. The others are made when you switch to that role. Resize edges of a window, and the frame and corner of a box you move, are made the first time you need them. Nothing looks different.
+
+## 2026.12.25.01
+- **Finishers** are found in every game language. On a Russian and a French game some were missed (Killer's Blade, Reverse Slash). In every language, a heal or shield for someone under half health is no longer taken for a finisher.
+- **Compare gear**: penetration past an enemy's armor (18,200) no longer turns green. Only the part that does something counts for the color.
+- Set timers read a set's cooldown on a German, French, Spanish and Russian game too.
+- Japanese and Chinese: class passives are read sentence by sentence, as in the other languages.
+- For addon authors: new feed `statusGiven` (a status effect you put on an enemy), `Roles.Skills.SetFor(sk, name)` and `Roles.ENEMY_ARMOR`.
+- Size: two word lists and the set lookup are new.
+
+## 2026.12.24.15
+- Three colors in chat and the hidden-gold mark are now defined once instead of written by hand. Nothing looks different.
+
+## 2026.12.24.14
+- The search box on the settings pages works. Typing in it gave a Lua error (Options.lua:35) and nothing was filtered.
+
+## 2026.12.24.13
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, a few crammed lines, a home-made copy helper, three functions written inside tables).
+- The title bar icons and the role tabs get their click from a template, so opening a window makes fewer slow game calls. The hover tip checks whether its control went away ten times a second instead of every frame.
+- For addon authors: `LibFury.Make(name, parent, kind, own)` makes a control from a template whose mouse handlers call the functions in `control.furyOn` (no SetHandler call per control). `T.Tab` takes the same `own` table as a third argument. `LibFury.Text.Trimmed(value)` trims any value to a string.
+
+## 2026.12.24.12
+- The boxes of the role toolsets do about half the work in a fight. With all 13 boxes on in a group of 12, the work fell by 46% for a tank, 52% for a healer and 60% for a damage dealer (measured outside the game). Your bars and gear are read once a second in combat instead of with every redraw, and the game is only told what changed in a box. The boxes look and act the same.
+- Battle Box: Stamina and Magicka show how long they were low again. They showed "<<1>>, low <<2>>".
+- Opening a fight's report from another addon works again. It gave a Lua error.
+
+## 2026.12.24.11
+- **Search box on every Fury addon's settings page.** It sits under the title and looks through that page: names, tips and the choices in lists. Boxes that hold a match open and show only what fits. Emptying the box (or Esc) brings the whole page back, and boxes you had open stay open. The search box on the left is still the one for the list of addons.
+
+## 2026.12.24.10
+- Minor Magickasteal is counted and named right again. It showed as Minor Fortitude.
+
+## 2026.12.24.09
+- **Battle Box**: two new healer lines. **Shields you gave** is the damage per second your shields absorbed, on you and your group. **Healing and shields** adds that to the healing that landed. Turn them on in Lines for Healer.
+- For addon authors: new feeds `shieldGiven` (amount, skill id, player), `ownEffect` and `absorbed`.
+
+## 2026.12.24.08
+- On the game's settings page, a list with ticks stays open while you tick (roles, lines, parts of a fight). It closed after every pick, so you had to open it again for the next one.
+
+## 2026.12.24.07
+- **Each role keeps its own box settings.** In Tank, Healer and DPS Toolset, a change to a box in one toolset's settings also changed the same box in the other two: when it shows, its limits, sounds, layout and background. Now it stays in the role whose settings you are in.
+- On/off settings of a box (Only in combat, Only in boss fights and so on) have the same list of roles as **Show it in**, so you can still set them for every role from one page. With one role toolset installed they stay plain switches.
+- The outline and the dark background can be on in the roles you pick.
+- A closed list of roles names the roles, on the game's settings page too, instead of "3 Entries Selected".
+- **Defaults** on a settings page leaves the other roles alone. It reset some of their settings too.
+
+## 2026.12.24.06
+- **One HUD for Tank, Healer and DPS Toolset**: every box works in every role now. There are 13: Battle Box, Alerts, Target warning, Combat warning, What you keep up, Enemy debuffs, Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list and Your trackers. All of them live here once instead of in each toolset.
+- In the settings of a box, **Show it in** picks the roles it is on in, and **Lines for Tank / Healer / DPS** picks what it shows in each of them. A tank can have the healing lines, a healer the damage lines, a damage dealer the taunt list. Lines made for the role come first in its list.
+- With one role toolset installed, all 13 boxes and all their lines still work.
+- **Outline in the role's color**: a soft glow around your boxes, blue for Tank, green for Healer, red for DPS. Each color can be changed. Off until you turn it on.
+- **Fights tab**: each role can show the parts of the other roles too, such as the DPS sheets on a healer (Parts of a fight).
+- The Test tab, the card list and the card work the same way in all three toolsets.
+- What each part does (`/ftank guide`, `/fheal guide`, `/fdps guide`) lists every box with what it does.
+- Compare gear works for tanks here too: a resistance past the cap no longer counts as better.
+- Major and Minor buffs and debuffs are found in every game language. Protection was counted only in the English game.
+- Needs one full game restart (new files).
+- Size: the 13 boxes, the fight counter, the taunt tracker and the Fights tab moved here from the three role toolsets, which got smaller by more.
+
+## 2026.12.24.05
+- **/frole**: opens the toolset of the role you have selected (Tank, Healer or DPS). Every word of `/ftank`, `/fheal` and `/fdps` works after it: `/frole fights`, `/frole setup` and so on. `/ftank`, `/fheal` and `/fdps` always stay with their own toolset.
+- **Follow my group role** is now on by default: with two or more role toolsets installed, each one shows its boxes only while you play its role. Turn it off above a toolset's window or in its settings. If you turned it off yourself, it stays off.
+- **All role toolsets**: a new first box on the settings page of every role toolset. Each shared box and switch has a list there with Tank, Healer and DPS: tick the roles you want it in. The same lists replace the switches in the boxes further down. With one role toolset nothing changes.
+- **Same places in these roles**: boxes that show the same kind of thing (Battle Box, alerts, what you keep up, enemy debuffs, set timers, trackers) share one place and size in the roles you tick. Off by default.
+- **Reset places** (and a new install) puts the boxes that every role has in the same spot in all three toolsets, because only the boxes of your role show. Boxes you placed stay where they are.
+- New shared pieces for the role toolsets: trackers, the Battle Box, the window with its tabs, the Overview, the Setup check, Learn, and the settings boxes every role has. Each of them had its own copy. Shared names now live here once, so they read the same in all three.
+- More from Fury now lists Fury's DPS Toolset.
+- Settings window: a list with ticks can show the names you ticked instead of how many (`multiSelectNames`).
+- Needs one full game restart (new files).
+- Size: the trackers, the window, the Setup check and the settings boxes moved here from the three role toolsets, which got smaller by more.
+
+## 2026.12.24.04
+- New shared pieces for the role toolsets: LibFury.RoleTest (the Qualification test, its cards and their codes) and RoleBox.Bar / Lines / Show / TextWindow, which Tank, Healer and DPS Toolset each had a copy of. Nothing changes in game. Needs one full game restart (new file).
+- New shared pieces: LibFury.Text (names and texts without colors, icons or links) and LibFury.Fight.Target / BossNamed / BOSSES (the enemy to read: the first living boss, or else what you aim at).
+- New shared piece: LibFury.Loadout reads your bars, worn sets, enchants, champion stars and mundus once, and reads again only when they changed. The set timers box uses it.
+- New shared pieces in LibFury.Fight: the fightBreak feed, Record / Keep / Trim (what a kept fight starts with, and how many are kept) and Every (repeating checks of all toolsets on one game timer).
+- New shared piece: LibFury.Roles.Toolset, the frame of Tank, Healer and DPS Toolset (saved settings, role, when a box shows, moving the boxes, Start here, the settings page and the slash command), which each of them had its own version of.
+
 ## 2026.12.24.03
 - Fury-skinned buttons come from a template that carries their handlers, edge and fill: about 3 fewer SetHandler and 2 fewer CreateControl calls per button when a window is built. Buttons look and act the same.
 

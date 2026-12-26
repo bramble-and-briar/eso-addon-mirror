@@ -34,10 +34,7 @@ Lets you easily teleport (for free) to:
 - zones using players on your friends list, in your group or guild
 - players in any of your guilds
 (you land at the wayshrine closest to your friend/guildmate's position).
-Zones where you have survey or treasure maps are prefixed with green + or yellow *
-and suffixed with the number of treasure map (in yellow) and survey (in green) locations
-for maps you have in inventory (please note: locations, not maps, so if you have three surveys
-pointing to the same location, the number is 1, not 3).
+Zones where you have surveys, antiquity leads or treasure maps are prefixed with green +,  cyan >, or yellow * respectively (these colors are customizable via settings), and suffixed with the number of treasure, antiquity and survey  locations for maps/leads you have (please note: locations, not maps, so if you have three surveys pointing to the same location, the number is 1, not 3).
 
 SLASH COMMANDS
 /ft zoneName - attempts to teleport to a zone via a player (zoneName can be partial)
@@ -65,6 +62,14 @@ n > 2 - for debugging only
 /ft listlen - shows the max length of "Recent" list
 
 RECENT CHANGE LOG
+Version 3.3.4 (by SimonIllyan 2026-12-25)
+    - updated for API 101052
+	- applied patch from @montedono
+
+Version 3.3.3 (by SimonIllyan 2026-09-28)
+    - updated for API 101051
+    - updated dependencies
+
 Version 3.3.2 (by SimonIllyan 2026-06-23)
     - fixed off-by-one error in zone list caused by ZOS' renumbering maps
 

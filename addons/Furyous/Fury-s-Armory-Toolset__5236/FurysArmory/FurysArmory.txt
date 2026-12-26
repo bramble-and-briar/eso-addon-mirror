@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Armory Toolset|r |c8A86B0v2026.12.23.05|r
+## Title: |cA08CFFFury's Armory Toolset|r |c8A86B0v2026.12.25.02|r
 ## Description: More builds than the armory has slots: your armory keeps curse and mundus, Fury's Armory Toolset keeps the rest (skills, bars, attributes, gear, champion bar) as variations you load with one click.
 ## Author: Furyous
-## Version: 2026.12.23.05
-## AddOnVersion: 2026122305
+## Version: 2026.12.25.02
+## AddOnVersion: 2026122502
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysArmory_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122307
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122505
 ## OptionalDependsOn: FurysQualityOfLife FurysCommandCenter LibLazyCrafting LibCustomMenu
 
 lang/strings.lua

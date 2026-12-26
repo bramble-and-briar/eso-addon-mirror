@@ -50,6 +50,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Death Log](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/init3/Death-Log__2112) | init3 | PC / Mac | 1.2 |
 | [Death Report](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cool7/Death-Report__2002) | Cool7 | PC / Mac | 2.1 |
 | [Death Tally](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dacu/Death-Tally__1858) | Dacu | PC / Mac | 1.3.2 |
+| [DeathNote](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ToRUk72/DeathNote__5292) | ToRUk72 | PC / Mac | 1.0 |
 | [DeBluedIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/DeBluedIcons__5006) | DakJaniels | PC / Mac | 1 |
 | [DebuffMe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floliroy/DebuffMe__2260) | Floliroy | PC / Mac | 1.7 |
 | [DebuffMe - Stonethorn Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bitrock/DebuffMe---Stonethorn-Update__2777) | bitrock | PC / Mac | 1.7.1 |

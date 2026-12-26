@@ -1,18 +1,7 @@
--- Fury's Quality of Life - one movable piece on the game screen (2026.12.12.01)
--- Shared by Group frames, Group companions, Resource bars and the Side panel. Each piece is a
--- top-level window that only shows on the game screen (with or without the mouse cursor), never
--- in menus, with the shared "Unlocked: drag to move" frame from LibFury (T.Hud) while it may move.
---
--- local piece = QOL.HudPiece(name, keys, defaultAnchor)
---   keys           the saved field names: { x = "...", y = "...", move = "..." }
---   defaultAnchor  { point, relativePoint, offsetX, offsetY } against GuiRoot, used until moved
--- piece.Show(on)        adds or removes the piece from the game screen
--- piece.Place()         puts it where it was saved and applies the move switch
--- piece.DragFrom(c)     a drag that starts on child control c moves the whole piece (while unlocked)
--- The place is saved as the window's top left corner, in pixels from the screen's top left.
--- 2026.12.12.13: it was the center, so a window that grows or shrinks (group frames: 12 sample
--- rows while moving, 1 row solo) moved away from where you put it. An old center is turned into
--- the corner once, at the size the window has then.
+-- Fury's Quality of Life - one movable piece on the game screen. Shared by Group frames, Group
+-- companions, Resource bars and the Side panel. Each piece is a top-level window that only shows on
+-- the game screen (with or without the mouse cursor), never in menus, with the shared "Unlocked: drag
+-- to move" frame from LibFury (T.Hud) while it may move.
 
 local QOL = FurysQualityOfLife
 

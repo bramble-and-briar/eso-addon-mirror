@@ -334,7 +334,8 @@ local function BuildSide()
         "main")
     side.take = T().Button("LibFuryGearSideTake", win, GetString(SI_LIBFURY_GEAR_TAKE_OUT), TakePicked,
         GetString(SI_LIBFURY_GEAR_TAKE_OUT_TIP))
-    side.store = T().Button("LibFuryGearSideStore", win, GetString(SI_LIBFURY_GEAR_STORE), StorePicked, GetString(SI_LIBFURY_GEAR_STORE_TIP))
+    side.store = T().Button("LibFuryGearSideStore", win, GetString(SI_LIBFURY_GEAR_STORE), StorePicked,
+        GetString(SI_LIBFURY_GEAR_STORE_TIP))
     for _, b in ipairs({ side.wear, side.take, side.store }) do b:SetDimensions(126, 30) end
     side.wear:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
     side.take:SetAnchor(BOTTOM, win, BOTTOM, 0, -14)

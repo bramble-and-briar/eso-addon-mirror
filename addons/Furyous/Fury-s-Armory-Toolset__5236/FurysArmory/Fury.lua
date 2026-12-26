@@ -11,8 +11,8 @@ LibFury:New({
     settings = function() A.OpenSettings() end,
 })
 
--- 2026.12.19: the ESO theme for the controls made in XML. T.Window does the window backdrops; this gives
--- the other XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
+-- The ESO theme for the controls made in XML. T.Window does the window backdrops; this gives the other
+-- XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
 local XML_LOOK = {
     { "FurysArmoryChecklistTitle", LibFury.FONT_24_THICK, "TEXT" },
     { "FurysArmoryChecklistTarget", LibFury.FONT_16, "SUB" },
@@ -52,10 +52,9 @@ local ROW_LOOK = {
         { "Line", nil, "BLUE", 0.35 },
     },
 }
--- 2026.12.20.02 (Voracity: the small window's lists showed empty rows and gaps in the ESO theme):
--- the alpha comes from the lists above (the XML alpha of see-through textures; 1 for the rest),
--- not from control:GetColor(), which is not safe on a texture. An error there stopped the row's
--- setup before its text was set, so new rows stayed blank until they were reused.
+-- The alpha comes from the lists above (the XML alpha of see-through textures; 1 for the rest), not
+-- from control:GetColor(), which is not safe on a texture. An error there stopped the row's setup
+-- before its text was set, so new rows stayed blank until they were reused.
 local function Look(control, font, color, alpha)
     if not control then return end
     local T = A.Theme
@@ -65,5 +64,5 @@ local function Look(control, font, color, alpha)
         control:SetColor(r, g, b, alpha or 1)
     end
 end
--- 2026.12.21: LibFury does the ESO-theme restyle of the XML controls above, with this addon's own Look.
+-- LibFury does the ESO-theme restyle of the XML controls above, with this addon's own Look.
 A.ThemeRow = A.Theme.ThemeXml("FurysArmory", XML_LOOK, ROW_LOOK, Look)

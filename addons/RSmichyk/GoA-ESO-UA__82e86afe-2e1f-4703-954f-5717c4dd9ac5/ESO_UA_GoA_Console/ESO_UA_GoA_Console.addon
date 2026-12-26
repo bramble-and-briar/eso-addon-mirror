@@ -1,0 +1,9 @@
+## Title: ESO_UA_GoA
+## Author: GoA (Guards of Amber)
+## APIVersion: 101051 101052
+## Version: 1.1.0
+## AddOnVersion: 1010000
+## Description: Українська локалізація TESO для консолей від Guards of Amber, без тексту книжок. Переклад створено з допомогою ШІ (Claude) та перевірено людьми.
+## SavedVariables: ESO_UA_GoA_Console_SV
+
+ESO_UA_GoA_Console.lua

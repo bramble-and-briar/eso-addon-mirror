@@ -1,11 +1,7 @@
--- Fury's Guild Crier - settings panel (LibAddonMenu-2.0) and rotation reminder
---
--- Edits to text, channel and weight apply right away and update the menu.
--- Deleting and renaming change the layout of this panel, which LibAddonMenu can
--- only rebuild with a UI reload, so those reload, always after a Confirm / Cancel pop-up
--- (1.31.0, Albert: nothing reloads without asking). Adding does not (1.31.0, Albert):
--- a new message goes into the menu and rotation at once and shows on this panel
--- after the next /reloadui, so you can add several in a row.
+-- Fury's Guild Crier - settings panel (LibAddonMenu-2.0) and rotation reminder. Edits to text, channel
+-- and weight apply right away and update the menu. Deleting and renaming change the layout of this
+-- panel, which LibAddonMenu can only rebuild with a UI reload, so those reload, always after a Confirm
+-- / Cancel pop-up.
 
 local GT = FurysGuildToolset
 local GC = GT.Crier
@@ -35,9 +31,7 @@ local function IndexOf(msg)
 end
 
 local function Preview(text)
-    local t = text or ""
-    if #t > 45 then t = t:sub(1, 45) .. "..." end
-    return t
+    return LibFury.Cut(text or "", 45, "...")
 end
 
 local function LengthLabel(m)
@@ -48,7 +42,7 @@ local function LengthLabel(m)
     return string.format(GetString(SI_FURYSGUILDTOOLSET_CHARACTERS), len, GC.MAX_CHAT)
 end
 
--- ---------- rotation reminder ----------
+-- rotation reminder
 local TIMER_NAME = "FurysGuildToolset_CrierTimer"
 
 local function ChatBusy()
@@ -73,7 +67,10 @@ local function TryReminder()
         GC.Say(GetString(SI_FURYSGUILDTOOLSET_REMINDER_NEXT_ROTATION_MESSAGE_LOADED_INTO), "crier", "imp")
         GC.Post(true)
     else
-        if GT.Util.OnScreen("crier") then PlaySound(SOUNDS.NEW_NOTIFICATION); GT.Theme.Note(GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD), "info") end
+        if GT.Util.OnScreen("crier") then
+            PlaySound(SOUNDS.NEW_NOTIFICATION)
+            GT.Theme.Note(GetString(SI_FURYSGUILDTOOLSET_GUILD_CRIER_TIME_FOR_A_GUILD), "info")
+        end
         GC.Say(GetString(SI_FURYSGUILDTOOLSET_TIME_FOR_A_GUILD_MESSAGE_USE), "crier", "alert")
     end
 end
@@ -83,10 +80,8 @@ function GC.FireReminder()
     TryReminder()
 end
 
--- The time of the last reminder is saved (sv.timerLastAt, account-wide), so the
--- interval keeps counting through logouts, character switches and /reloadui.
--- A check every 15 seconds fires the reminder once the interval has passed since
--- the last one. If it came due while you were offline, it fires soon after login.
+-- The time of the last reminder is saved (sv.timerLastAt, account-wide), so the interval keeps
+-- counting through logouts, character switches and /reloadui.
 local CHECK_MS = 15000
 
 local function CheckReminder()
@@ -104,8 +99,8 @@ function GC.StartTimer()
         if not GC.sv.timerLastAt then GC.sv.timerLastAt = GetTimeStamp() end   -- first start: full interval
         EVENT_MANAGER:RegisterForUpdate(TIMER_NAME, CHECK_MS, CheckReminder)
     end
-    -- 1.34.67: the end of a fight matters only to a reminder held back during it, so the
-    -- fight listener runs only while the reminder timer is on.
+    -- The end of a fight matters only to a reminder held back during it, so the fight listener runs
+    -- only while the reminder timer is on.
     GC.WatchCombat(minutes > 0)
 end
 
@@ -116,10 +111,10 @@ local function OnCombatState(_, inCombat)
     end
 end
 
--- ---------- panel ----------
+-- panel
 local addForm = { newCat = "", chan = "guild", weight = 0, text = "" }
 local renameForm = {}
-local prefixForm = {}   -- section name -> the prefix typed for "Add to every message" (1.32.0)
+local prefixForm = {}   -- section name -> the prefix typed for "Add to every message"
 local quickAdd = {}
 local quickAddChan, quickAddWeight = {}, {}
 local panel
@@ -137,11 +132,7 @@ local function Added(where, textId)
     if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
 end
 
--- Character counters that count while you type (1.31.0, Albert: they only changed after you
--- clicked out of the box). LibAddonMenu builds the controls when the panel first opens; each
--- box gets a reference name, and once the controls exist its label is updated on every
--- keystroke. onText(text), when given, also keeps the typed text (used by the Add boxes, so
--- Add works without clicking out of the box first).
+-- Character counters that count while you type.
 local liveBoxes, liveBoxCount = {}, 0
 local function LiveRef(labelFor, onText)
     liveBoxCount = liveBoxCount + 1
@@ -285,8 +276,8 @@ local function SectionSubmenu(cat)
                 end)
         end,
     }
-    -- 1.32.0: one prefix for every message of the section, for example "PSA - ". Messages that
-    -- already start with it are left alone, so a second click changes nothing.
+    -- One prefix for every message of the section, for example "PSA - ". Messages that already start
+    -- with it are left alone, so a second click changes nothing.
     controls[#controls + 1] = {
         type = "editbox",
         name = GetString(SI_FURYSGUILDTOOLSET_PREFIX_FOR_EVERY_MESSAGE),
@@ -472,7 +463,8 @@ local function AddSubmenu(cats)
                         return
                     end
                     if #addForm.text > GC.MAX_CHAT then
-                        GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #addForm.text, GC.MAX_CHAT))
+                        GC.Say(string.format(GetString(SI_FURYSGUILDTOOLSET_THAT_MESSAGE_IS_CHARACTERS_CHAT_TAKES), #addForm.text,
+                            GC.MAX_CHAT))
                         return
                     end
                     local cat = addForm.newCat
@@ -495,18 +487,21 @@ end
 
 -- Adds messages from Messages.lua that aren't in the list yet (matched by text).
 -- With onlyCat, adds only that section, placed after the last message already in it.
+-- Where a new default goes: after the last message of its category, else at the end.
+local function InsertPos(list, onlyCat)
+    local pos = #list + 1
+    for i, x in ipairs(onlyCat and list or {}) do
+        if (x.cat or "Messages") == onlyCat then pos = i + 1 end
+    end
+    return pos
+end
+
 local function ImportDefaults(onlyCat)
     local have, list, added = {}, GC.Messages(), 0
     for _, m in ipairs(list) do have[m.text or ""] = true end
     for _, m in ipairs(GC.CopyDefaults()) do
         if not have[m.text or ""] and (not onlyCat or m.cat == onlyCat) then
-            local pos = #list + 1
-            if onlyCat then
-                for i, x in ipairs(list) do
-                    if (x.cat or "Messages") == onlyCat then pos = i + 1 end
-                end
-            end
-            table.insert(list, pos, m)
+            table.insert(list, InsertPos(list, onlyCat), m)
             have[m.text or ""] = true
             added = added + 1
         end
@@ -523,7 +518,8 @@ local function BuildOptions()
 
     -- General
     local gNames, gValues = GuildChoices()
-    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GENERAL), tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO) }
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_GENERAL),
+        tip = GetString(SI_FURYSGUILDTOOLSET_WHICH_GUILD_THE_MESSAGES_GO_TO) }
     o[#o + 1] = {
         type = "dropdown",
         name = GetString(SI_FURYSGUILDTOOLSET_POST_GUILD_MESSAGES_TO_2),
@@ -531,7 +527,7 @@ local function BuildOptions()
         choices = gNames,
         choicesValues = gValues,
         getFunc = function() return GC.sv.guild end,
-        setFunc = function(v) GC.sv.guild = v; if GC.RefreshHeader then GC.RefreshHeader() end end,
+        setFunc = function(v) GC.sv.guild = v; GC.RefreshHeader() end,
     }
     o[#o + 1] = {
         type = "checkbox",
@@ -555,7 +551,8 @@ local function BuildOptions()
     }
 
     -- Rotation
-    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER), tip = GetString(SI_FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_ROTATION_REMINDER),
+        tip = GetString(SI_FURYSGUILDTOOLSET_A_REMINDER_NOW_AND_THEN_TO) }
     o[#o + 1] = {
         type = "slider",
         name = GetString(SI_FURYSGUILDTOOLSET_REMIND_ME_EVERY_MINUTES),
@@ -579,11 +576,11 @@ local function BuildOptions()
         width = "half",
         func = function() GC.ResetRotation(); GC.Say(GetString(SI_FURYSGUILDTOOLSET_ROTATION_RESET)) end,
     }
-    o[#o + 1] = GT.Theme.ChatLines("crier", GetString(SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE))   -- 2026.12.11: Chat messages levels
+    o[#o + 1] = GT.Theme.ChatLines("crier", GetString(SI_FURYSGUILDTOOLSET_THE_REMINDER_S_CHAT_LINE))   -- Chat messages levels
 
     -- Messages
     local cats = GC.Categories()
-    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_MESSAGES) }   -- 1.34.32: stays a heading; each section below is a box
+    o[#o + 1] = { type = "header", name = GetString(SI_FURYSGUILDTOOLSET_MESSAGES) }   -- stays a heading; each section below is a box
     for _, cat in ipairs(cats) do
         o[#o + 1] = SectionSubmenu(cat)
     end
@@ -675,8 +672,8 @@ function GC.InitSettings()
             website = GT.website,
             registerForRefresh = true,
         })
-        -- 1.34.48: boxes are sorted A to Z, except the message sections: those keep the order
-        -- you gave them, which is the order of the Crier menu.
+        -- Boxes are sorted A to Z, except the message sections: those keep the order you gave them,
+        -- which is the order of the Crier menu.
         local options, inMessages = BuildOptions(), false
         for _, option in ipairs(options) do
             if option.type == "header" and option.name == GetString(SI_FURYSGUILDTOOLSET_MESSAGES) then
@@ -685,7 +682,7 @@ function GC.InitSettings()
                 option.fixed = true
             end
         end
-        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(options))   -- 1.34.32: in boxes
+        LAM:RegisterOptionControls("FurysGuildToolset_CrierPanel", GT.Settings:Boxes(options))   -- in boxes
         GT.Theme.StylePanel(panel)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", HookLiveBoxes)
     end

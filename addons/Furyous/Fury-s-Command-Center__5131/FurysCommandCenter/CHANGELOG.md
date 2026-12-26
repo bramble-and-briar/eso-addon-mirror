@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026.12.25.02
+- New **Start here** guide: 6 steps in plain words instead of 11, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. Nothing was removed: what left the guide is still in the settings.
+
+## 2026.12.25.01
+- Less work after login: the Addons and Inbox tabs are made the first time you open the window, no longer after every login.
+
+## 2026.12.24.02
+- Tidier code, nothing you see changes: long lines are wrapped and a crammed line is split.
+
+## 2026.12.24.01
+- Code tidy only: a function nothing used any more is gone. Nothing changes in game.
+
+## 2026.12.23.07
+- Code tidy: seventeen checks for functions that are always there removed. README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.06
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.05
+- Nothing changes in game. Nine functions that nested four or five levels deep were untangled so the code is easier to read.
+
+## 2026.12.23.04
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.03
 - The strip no longer counts every tile in one frame every 3 seconds and each time it comes back on screen. A pass starts every 3 seconds and counts three tiles each quarter second. A count you ask for (a click, a setting) is still done at once.
 

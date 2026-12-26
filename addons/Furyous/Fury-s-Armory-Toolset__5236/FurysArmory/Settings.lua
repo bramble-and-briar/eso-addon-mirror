@@ -23,7 +23,7 @@ function A.SetOn(on)
     end
 end
 
--- Start here opens the first-time guide (2026.12.15.27); its first step turns Fury's Armory Toolset on.
+-- Start here opens the first-time guide; its first step turns Fury's Armory Toolset on.
 function A.StartHere()
     A.ShowWalkthrough()
 end
@@ -65,7 +65,7 @@ function A.InitSettings()
         { type = "button", name = GetString(SI_FURYSARMORY_COPY_FIRST_BACKUP), width = "half",
           func = function() A.ShowCopy("first") end, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST) },
-        -- 2026.12.15.35: gear from the bank, off until you turn it on
+        -- Gear from the bank, off until you turn it on
         { type = "header", name = GetString(SI_FURYSARMORY_GEAR_STORAGE), state = function() return A.Storage().on == true end },
         { type = "description",
           text = GetString(SI_FURYSARMORY_WHEN_YOU_LOAD_A_VARIATION_AT) },
@@ -84,20 +84,20 @@ function A.InitSettings()
           setFunc = function(v) A.Storage().keepShared = v end,
           default = false, disabled = function() return not A.StorageOn() or A.Storage().putBack == false end,
           tooltip = GetString(SI_FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF) },
-        -- 2026.12.22.03: the side windows are LibFury's now (shared with Fury's Quality of Life), so
-        -- these switches are the same ones Quality of Life shows
+        -- The side windows are LibFury's now (shared with Fury's Quality of Life), so these switches
+        -- are the same ones Quality of Life shows
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_BANK),
           getFunc = function() return LibFury.Gear.Opts().side == true end,
           setFunc = function(v) LibFury.Gear.SetOpt("side", v) end,
           default = true, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_LIBFURY_GEAR_OPT_SIDE_TIP) },
-        -- 2026.12.15.50/.51: the same window next to the inventory, off until you turn it on; works without Gear storage
+        -- The same window next to the inventory, off until you turn it on; works without Gear storage
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_INVENTORY),
           getFunc = function() return LibFury.Gear.Opts().bagSide == true end,
           setFunc = function(v) LibFury.Gear.SetOpt("bagSide", v) end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_LIBFURY_GEAR_OPT_BAG_TIP) },
-        -- 2026.12.22.03 (Albert's Q229): right-click a piece to add it to a gear set or carry kit
+        -- Right-click a piece to add it to a gear set or carry kit
         { type = "checkbox", name = GetString(SI_LIBFURY_GEAR_OPT_MENU),
           getFunc = function() return LibFury.Gear.Opts().menu == true end,
           setFunc = function(v) LibFury.Gear.SetOpt("menu", v) end,
@@ -107,7 +107,7 @@ function A.InitSettings()
         { type = "description", text = GetString(SI_LIBFURY_GEAR_OPT_KEYS) },
         { type = "description",
           text = GetString(SI_FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES) },
-        -- 2026.12.15.59: the look with each variation, off until you turn it on
+        -- The look with each variation, off until you turn it on
         { type = "header", name = GetString(SI_LIBFURY_W_LOOK), state = function() return A.SV().look == true end },
         { type = "description",
           text = GetString(SI_FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP) },
@@ -116,7 +116,7 @@ function A.InitSettings()
           setFunc = function(v) A.SV().look = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS) },
-        -- 2026.12.15.59: the quickslot wheel with each variation, off until you turn it on
+        -- The quickslot wheel with each variation, off until you turn it on
         { type = "header", name = GetString(SI_FURYSARMORY_QUICKSLOTS_2), state = function() return A.SV().quick == true end },
         { type = "description",
           text = GetString(SI_FURYSARMORY_SAVE_NEW_AND_UPDATE_ALSO_KEEP_2) },
@@ -125,8 +125,9 @@ function A.InitSettings()
           setFunc = function(v) A.SV().quick = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR) },
-        -- 2026.12.15.55: locks and marks on saved gear, both off until you turn them on
-        { type = "header", name = GetString(SI_FURYSARMORY_SAVED_GEAR), state = function() return A.SV().lockSaved == true or A.SV().markSaved == true end },
+        -- Locks and marks on saved gear, both off until you turn them on
+        { type = "header", name = GetString(SI_FURYSARMORY_SAVED_GEAR),
+            state = function() return A.SV().lockSaved == true or A.SV().markSaved == true end },
         { type = "description",
           text = GetString(SI_FURYSARMORY_FOR_THE_PIECES_SAVED_IN_THIS) },
         { type = "checkbox", name = GetString(SI_FURYSARMORY_LOCK_SAVED_GEAR),
@@ -146,7 +147,7 @@ function A.InitSettings()
           end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET) },
-        -- 2026.12.17.02 (Albert): the armory loads the base a waiting load needs, off until turned on
+        -- The armory loads the base a waiting load needs, off until turned on
         { type = "header", name = GetString(SI_FURYSARMORY_AUTO_LOAD_THE_BASE), state = function() return A.SV().autoBase == true end },
         { type = "description",
           text = GetString(SI_FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_ITS) },
@@ -158,19 +159,19 @@ function A.InitSettings()
           end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_LOADS_ONLY_THE_ARMORY_BUILD_THE) },
-        -- 2026.12.17.08 (Albert): call the armory assistant when a load waits on the armory
+        -- Call the armory assistant when a load waits on the armory
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SUMMON_MY_ARMORY_ASSISTANT),
           getFunc = function() return A.SV().autoHelper == true end,
           setFunc = function(v) A.SV().autoHelper = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_WHEN_A_LOAD_WAITS_FOR_AN) },
-        -- 2026.12.19.03 (Albert): call the banker assistant when gear waits on the bank
+        -- Call the banker assistant when gear waits on the bank
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SUMMON_MY_BANKER_ASSISTANT),
           getFunc = function() return A.SV().autoBanker == true end,
           setFunc = function(v) A.SV().autoBanker = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR) },
-        -- 2026.12.21.10 (Albert): help at a transmute station, off until ticked
+        -- Help at a transmute station, off until ticked
         { type = "header", name = GetString(SI_FURYSARMORY_TM_SETTING_HEAD), state = function() return A.SV().transmute == true end },
         { type = "description", text = GetString(SI_FURYSARMORY_TM_SETTING_DESC) },
         { type = "checkbox", name = GetString(SI_FURYSARMORY_TM_SETTING_BOX),
@@ -181,7 +182,7 @@ function A.InitSettings()
           end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_TM_SETTING_TIP) },
-        -- 2026.12.17.22: Account Sync's character builds move here, the same way as Armory style
+        -- Account Sync's character builds move here, the same way as Armory style
         { type = "header", name = GetString(SI_FURYSARMORY_ACCOUNT_SYNC_BUILDS) },
         { type = "description",
           text = GetString(SI_FURYSARMORY_FURY_S_ACCOUNT_SYNC_USED_TO) },
@@ -190,15 +191,15 @@ function A.InitSettings()
           tooltip = GetString(SI_FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS) },
         { type = "description", text = function() return A.AsImportedText() end },
     }
-    for _, o in ipairs(A.Theme.ChatOptions()) do options[#options + 1] = o end   -- 2026.12.21.40 (one-product review, B4): Chat messages, like every Fury addon
-    for _, o in ipairs(A.Theme.ThemeOptions()) do options[#options + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
+    for _, o in ipairs(A.Theme.ChatOptions()) do options[#options + 1] = o end   -- Chat messages, like every Fury addon
+    for _, o in ipairs(A.Theme.ThemeOptions()) do options[#options + 1] = o end   -- Theme (Fury's theme / ESO theme)
     options = A.Theme.Boxes(options, true)
     A.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysArmory_Settings", options)
     A.Theme.StylePanel(panel)
 end
 
--- 2026.12.16.10: redraws the settings page (after an import from Quality of Life)
+-- Redraws the settings page (after an import from Quality of Life)
 function A.RefreshSettings()
     if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
 end

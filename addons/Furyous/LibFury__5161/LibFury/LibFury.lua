@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122403  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122505  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -44,6 +44,17 @@ end
 function L.Decimal(text)
     if NUM_DECIMAL == "." then return text end
     return (string.gsub(text, "%.", function() return NUM_DECIMAL end))
+end
+-- At most size letters of a text, then the tail ("...") when something was cut off. Never cuts inside a
+-- letter: a Cyrillic letter is 2 bytes and a Japanese one 3, and string.sub counts bytes.
+function L.Cut(text, size, tail)
+    if #text <= size then return text end
+    local letters = 0
+    for pos in string.gmatch(text, "()[^\128-\191]") do
+        letters = letters + 1
+        if letters > size then return string.sub(text, 1, pos - 1) .. (tail or "") end
+    end
+    return text
 end
 function L.English(text)
     if NUM_ENGLISH or type(text) ~= "string" then return text end
@@ -145,6 +156,40 @@ end
 function L.Btn.GetHandler(button, event, name)
     if name == nil and BTN_OWN[event] then return button.furyOwn[event] end
     return button.furyGameGet(button, event, name)
+end
+
+-- Controls made from the LibFuryOn templates (L.Make): their mouse handlers come with the template and call
+-- the functions in control.furyOn, so giving a control in a list its handlers is no game call.
+L.OWN_EVENTS = { OnClicked = true, OnMouseEnter = true, OnMouseExit = true, OnMouseUp = true, OnMouseWheel = true,
+    OnEffectivelyShown = true, OnEffectivelyHidden = true }
+
+function L.Own(control, event, ...)
+    local fn = control.furyOn[event]
+    if fn then return fn(control, ...) end
+end
+
+function L.OwnSetHandler(control, event, fn, name, ...)
+    if name == nil and L.OWN_EVENTS[event] then
+        control.furyOn[event] = fn
+        return
+    end
+    return control.furyGameSet(control, event, fn, name, ...)
+end
+
+function L.OwnGetHandler(control, event, name)
+    if name == nil and L.OWN_EVENTS[event] then return control.furyOn[event] end
+    return control.furyGameGet(control, event, name)
+end
+
+-- A new control from a LibFuryOn template. kind: "Button", "DefaultButton" (the game's button), "Label",
+-- "Texture" or "Control", with "Wheel" in front of Label or Control when the mouse wheel goes to it too.
+-- own: its handlers, { OnClicked = fn, ... }.
+function L.Make(name, parent, kind, own)
+    local control = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "LibFuryOn" .. kind)
+    control.furyOn = own or {}
+    control.furyGameSet, control.furyGameGet = control.SetHandler, control.GetHandler
+    control.SetHandler, control.GetHandler = L.OwnSetHandler, L.OwnGetHandler
+    return control
 end
 
 -- Action bar slots as the game counts them for GetSlotBoundId and friends: skills 3 to 7, the
@@ -1444,30 +1489,41 @@ function L:New(cfg)
         frame:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, GRIP_OUT, GRIP_OUT)
         frame:SetHidden(win:IsHidden())
         win.furyGripFrame = frame
-        win:SetHandler("OnEffectivelyShown", function() frame:SetHidden(false) end, "FuryGrip")
         win:SetHandler("OnEffectivelyHidden", function()
             if handle.grip then Stop() end
             frame:SetHidden(true)
         end, "FuryGrip")
 
-        for _, def in ipairs(GRIP_DEFS) do
-            local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
-            if (sx == 0 or useX) and (sy == 0 or useY) then
-                -- The template (Gear.xml) carries the four mouse handlers, so a grip needs no SetHandler.
-                local grip = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "FuryGrip" .. name, frame, "LibFuryGrip")
-                grip.furyHandle, grip.furySx, grip.furySy, grip.furyCursor = handle, sx, sy, cursor
-                -- Corners are squares; sides run between the corners.
-                local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
-                local x2 = sx == -1 and GRIP_IN or (sx == 1 and GRIP_OUT or -GRIP_IN)
-                local y1 = sy == -1 and -GRIP_OUT or (sy == 1 and -GRIP_IN or GRIP_IN)
-                local y2 = sy == -1 and GRIP_IN or (sy == 1 and GRIP_OUT or -GRIP_IN)
-                local a1 = (sy == 1 and "BOTTOM" or "TOP") .. (sx == 1 and "RIGHT" or "LEFT")
-                local a2 = (sy == -1 and "TOP" or "BOTTOM") .. (sx == -1 and "LEFT" or "RIGHT")
-                grip:SetAnchor(TOPLEFT, win, _G[a1], x1, y1)
-                grip:SetAnchor(BOTTOMRIGHT, win, _G[a2], x2, y2)
-            end
-        end
         handle.gripStart, handle.gripStop = Start, Stop
+
+        local function MakeGrip(def)
+            local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
+            if (sx ~= 0 and not useX) or (sy ~= 0 and not useY) then return end
+            -- The template (Gear.xml) carries the four mouse handlers, so a grip needs no SetHandler.
+            local grip = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "FuryGrip" .. name, frame, "LibFuryGrip")
+            grip.furyHandle, grip.furySx, grip.furySy, grip.furyCursor = handle, sx, sy, cursor
+            -- Corners are squares; sides run between the corners.
+            local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
+            local x2 = sx == -1 and GRIP_IN or (sx == 1 and GRIP_OUT or -GRIP_IN)
+            local y1 = sy == -1 and -GRIP_OUT or (sy == 1 and -GRIP_IN or GRIP_IN)
+            local y2 = sy == -1 and GRIP_IN or (sy == 1 and GRIP_OUT or -GRIP_IN)
+            local a1 = (sy == 1 and "BOTTOM" or "TOP") .. (sx == 1 and "RIGHT" or "LEFT")
+            local a2 = (sy == -1 and "TOP" or "BOTTOM") .. (sx == -1 and "LEFT" or "RIGHT")
+            grip:SetAnchor(TOPLEFT, win, _G[a1], x1, y1)
+            grip:SetAnchor(BOTTOMRIGHT, win, _G[a2], x2, y2)
+        end
+
+        -- The grips are made the first time the window shows.
+        local made = false
+        local function Shown()
+            if not made then
+                made = true
+                for _, def in ipairs(GRIP_DEFS) do MakeGrip(def) end
+            end
+            frame:SetHidden(false)
+        end
+        win:SetHandler("OnEffectivelyShown", Shown, "FuryGrip")
+        if not win:IsHidden() then Shown() end
         return handle
     end
 
@@ -1656,48 +1712,67 @@ function L:New(cfg)
     T.HUD_MOVE_TEXT = GetString(SI_LIBFURY_UNLOCKED_DRAG_TO_MOVE)
     T.FONT_HUD_TAG = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thick")
 
-    function T.Hud(name, box)
-        local hud = {}
-        local function Piece(key, color)
+    -- soft = no frame: the fill fades out at its left and right side, and the frame shows only while moving.
+    local HUD_SOFT = 9
+    function T.Hud(name, box, soft)
+        local hud, fills = {}, {}
+        local function Piece(key, color, list)
             local piece = T.Rect(name .. "FuryHud" .. key, box, color, DL_BACKGROUND, 0)
-            hud[#hud + 1] = piece
+            list[#list + 1] = piece
             return piece
         end
-        hud.top = Piece("Top", T.VIOLET)
-        hud.top:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
-        hud.top:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
-        hud.top:SetHeight(2)
-        hud.bottom = Piece("Bottom", T.EDGE)
-        hud.bottom:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
-        hud.bottom:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
-        hud.bottom:SetHeight(1)
-        hud.left = Piece("Left", T.EDGE)
-        hud.left:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 2)
-        hud.left:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, -1)
-        hud.left:SetWidth(1)
-        hud.right = Piece("Right", T.EDGE)
-        hud.right:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 2)
-        hud.right:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -1)
-        hud.right:SetWidth(1)
-        hud.fill = Piece("Fill", T.PANEL)
-        hud.fill:SetAnchor(TOPLEFT, box, TOPLEFT, 1, 2)
-        hud.fill:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -1, -1)
+        -- The edges and the word above. A soft box has them only while it is moved, so it makes them then.
+        local function MakeEdges()
+            hud.top = Piece("Top", T.VIOLET, hud)
+            hud.top:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
+            hud.top:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
+            hud.top:SetHeight(2)
+            hud.bottom = Piece("Bottom", T.EDGE, hud)
+            hud.bottom:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
+            hud.bottom:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
+            hud.bottom:SetHeight(1)
+            hud.left = Piece("Left", T.EDGE, hud)
+            hud.left:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 2)
+            hud.left:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, -1)
+            hud.left:SetWidth(1)
+            hud.right = Piece("Right", T.EDGE, hud)
+            hud.right:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 2)
+            hud.right:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -1)
+            hud.right:SetWidth(1)
+            hud.tag = WINDOW_MANAGER:CreateControl(name .. "FuryHudTag", box, CT_LABEL)
+            hud.tag:SetFont(T.FONT_HUD_TAG)
+            Paint(hud.tag, T.VIOLET)
+            hud.tag:SetText(T.HUD_MOVE_TEXT)
+            hud.tag:SetAnchor(BOTTOMLEFT, box, TOPLEFT, 0, -3)
+            hud.tag:SetHidden(true)
+        end
+        if not soft then MakeEdges() end
+        local inset = soft and HUD_SOFT or 1
+        hud.fill = Piece("Fill", T.PANEL, fills)
+        hud.fill:SetAnchor(TOPLEFT, box, TOPLEFT, inset, soft and 0 or 2)
+        hud.fill:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -inset, soft and 0 or -1)
         hud.fill:SetAlpha(T.HUD_ALPHA)
-        hud.tag = WINDOW_MANAGER:CreateControl(name .. "FuryHudTag", box, CT_LABEL)
-        hud.tag:SetFont(T.FONT_HUD_TAG)
-        Paint(hud.tag, T.VIOLET)
-        hud.tag:SetText(T.HUD_MOVE_TEXT)
-        hud.tag:SetAnchor(BOTTOMLEFT, box, TOPLEFT, 0, -3)
-        hud.tag:SetHidden(true)
+        if soft then
+            local west, east = Piece("West", T.PANEL, fills), Piece("East", T.PANEL, fills)
+            west:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
+            west:SetAnchor(BOTTOMRIGHT, box, BOTTOMLEFT, HUD_SOFT, 0)
+            east:SetAnchor(TOPLEFT, box, TOPRIGHT, -HUD_SOFT, 0)
+            east:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
+            Corners(west, T.PANEL, 0, T.HUD_ALPHA, 0, T.HUD_ALPHA)
+            Corners(east, T.PANEL, T.HUD_ALPHA, 0, T.HUD_ALPHA, 0)
+        end
 
         function hud.Set(back, moving)
             local shown = back == true or moving == true
-            for _, piece in ipairs(hud) do piece:SetHidden(not shown) end
+            for _, piece in ipairs(fills) do piece:SetHidden(not shown) end
+            hud.fill:SetAlpha(T.HUD_ALPHA)
+            if moving == true and not hud.tag then MakeEdges() end
+            if not hud.tag then return end
+            for _, piece in ipairs(hud) do piece:SetHidden(not (moving == true or back == true and not soft)) end
             local frame = (moving == true) and T.VIOLET or T.EDGE
             Paint(hud.bottom, frame)
             Paint(hud.left, frame)
             Paint(hud.right, frame)
-            hud.fill:SetAlpha(T.HUD_ALPHA)
             hud.tag:SetHidden(moving ~= true)
         end
         hud.Set(false, false)
@@ -1847,6 +1922,7 @@ function L:New(cfg)
     -- place of the game's. Shown above the control, or below it when there is no room. `text` is a
     -- text, or { title = "...", text = "..." } for a tip with a heading.
     local TIP_MAX, TIP_PAD = 340, 10
+    local TIP_WATCH_MS = 100
     local tip, tipOwner
 
     local function TipBox()
@@ -1883,7 +1959,11 @@ function L:New(cfg)
         tip = { win = win, title = title, body = body }
         -- A tip never outlives what it belongs to: when that control goes away (its window closed,
         -- the menu shut), the tip goes with it.
+        local watchAt = 0
         win:SetHandler("OnUpdate", function()
+            local now = GetFrameTimeMilliseconds()
+            if now < watchAt then return end
+            watchAt = now + TIP_WATCH_MS
             if tip.watch and tip.watch:IsHidden() then T.HideTip() end
         end)
         return tip
@@ -2017,8 +2097,9 @@ function L:New(cfg)
     -- call T.TabActive to mark the one you are on.
     T.FONT_TAB = T.Font(L.FONT_18_THICK)
 
-    function T.Tab(name, parent)
-        local tab = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
+    -- own: the tab's handlers ({ OnClicked = fn }), kept without a game call (L.Make).
+    function T.Tab(name, parent, own)
+        local tab = own and L.Make(name, parent, "Button", own) or WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
         tab:SetFont(T.FONT_TAB)
         tab:SetNormalFontColor(T.SUB:UnpackRGBA())
         tab:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
@@ -2164,9 +2245,7 @@ function L:New(cfg)
 
     local function PlainName(name)
         if type(name) == "function" then name = name() end
-        name = string.gsub(tostring(name or ""), "|c%x%x%x%x%x%x", "")
-        name = string.gsub(name, "|r", "")
-        return zo_strlower(name)
+        return zo_strlower(L.Text.Plain(name))
     end
 
     local function StateName(name, state)
@@ -2269,10 +2348,70 @@ function L:New(cfg)
         return button
     end
 
+    -- A list of ticks shows the names of the picks instead of how many there are.
+    local function NamePicks(option, text, drop)
+        function drop:RefreshSelectedItemText()
+            local picked, names = {}, {}
+            for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
+            for _, choice in ipairs(option.choices) do
+                if picked[choice] then names[#names + 1] = choice end
+            end
+            text:SetText(#names > 0 and table.concat(names, ", ") or option.multiSelectNoSelectionText)
+        end
+    end
+
+    -- A list of ticks already shows the saved picks.
+    local function ShowsSaved(option, drop)
+        local saved = {}
+        for _, value in ipairs(option.getFunc() or {}) do saved[value] = true end
+        for _, item in ipairs(drop:GetSelectedItemData()) do
+            local value = item.value or item.name
+            if not saved[value] then return false end
+            saved[value] = nil
+        end
+        return next(saved) == nil
+    end
+
+    -- LibAddonMenu sets every list again after each change, and the game closes an open list then: you had to open
+    -- it for every tick. Nothing is set again while it is right already.
+    local function KeepOpen(control)
+        local option, drop = control.data, control.dropdown
+        local Update, Enable = control.UpdateValue, drop.SetEnabled
+        local off = option.disabled
+        if type(off) == "function" then off = off() end
+        local enabled = not off
+        function control.UpdateValue(list, toDefault, value)
+            if not toDefault and value == nil and ShowsSaved(option, drop) then return end
+            Update(list, toDefault, value)
+        end
+        function drop.SetEnabled(list, on)
+            if on == enabled then return end
+            enabled = on
+            Enable(list, on)
+        end
+    end
+
+    -- The lists of ticks on LibAddonMenu's page. option.roleList: a list of the three roles is short enough to
+    -- show its names there too.
+    local function StyleLists(panel)
+        for _, control in ipairs(panel.controlsToRefresh or {}) do
+            local option, drop = control.data, control.dropdown
+            if option and option.multiSelect == true and drop then
+                KeepOpen(control)
+                if option.roleList and drop.m_selectedItemText then
+                    NamePicks(option, drop.m_selectedItemText, drop)
+                    drop:RefreshSelectedItemText()
+                end
+            end
+        end
+    end
+
     function T.StylePanel(panel)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
+            StyleLists(panel)
+            L.PageSearch(T, panel)
             -- The other Fury addons' settings, one click away, right of the title
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
             -- It sits on the Author / Version line under the title, which is short.
@@ -2327,10 +2466,12 @@ function L:New(cfg)
         { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
           about = GetString(SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE),
           url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
+        { global = "FurysDPSToolset", name = "Fury's DPS Toolset", short = "DPS Toolset",
+          about = GetString(SI_LIBFURY_FOR_DAMAGE_DEALERS),
+          url = "https://www.esoui.com/downloads/info5271-FurysDPSToolset.html" },
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = GetString(SI_LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
-        -- Healer Toolset has its ESOUI page
         { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
           about = GetString(SI_LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
           url = "https://www.esoui.com/downloads/info5265.html" },
@@ -2383,18 +2524,16 @@ function L:New(cfg)
         { "Fury's Armory Toolset", "Fury's DPS Toolset", SI_LIBFURY_BT_FA_PULL },
         { "Fury's DPS Toolset", "Fury's Guild Toolset", SI_LIBFURY_BT_GT_PULL },
     }
-    local NO_PAGE = { ["Fury's DPS Toolset"] = "FurysDPSToolset" }
     local HOST_NAME = "Fury's Command Center"
 
     function T.TogetherLines()
         local rows = {}
         local function Row(name, text)
-            local global = NO_PAGE[name]
+            local global
             for _, entry in ipairs(MORE) do
                 if entry.name == name then global = entry.global end
             end
             local on = global ~= nil and rawget(_G, global) ~= nil
-            if not on and NO_PAGE[name] then return end
             rows[#rows + 1] = { name = name, line = (on and "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
                 or "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t ") .. "|c" .. T.HEX.VIOLET .. name .. "|r  "
                 .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(SI_LIBFURY_BT_NONE) .. "|r")) }
@@ -2410,7 +2549,6 @@ function L:New(cfg)
             for _, entry in ipairs(MORE) do
                 if entry.name ~= HOST_NAME then Row(entry.name, SI_LIBFURY_BT_CC_ADDS) end
             end
-            for name in pairs(NO_PAGE) do Row(name, SI_LIBFURY_BT_CC_ADDS) end
         else
             Row(HOST_NAME, SI_LIBFURY_BT_CC_HAS)
         end
@@ -2487,6 +2625,13 @@ function L:New(cfg)
     local SW_W, SW_H, SW_MENU, SW_PAD, SW_ROW = 900, 660, 250, 18, 30
     local WK_W, WK_H = 760, 640   -- the walkthrough window
     local SW_WIDGET = 230   -- room on the right of a row for its check box, slider or list
+    local SW_CHECK = 76     -- the same for a check box alone, in a row with a hint under its name
+    local WALK_BACK_MS = 100
+    local WK_DOTS = 30      -- the height of the progress dots
+    local FONT_IDEA = T.Font("$(ANTIQUE_FONT)|21|soft-shadow-thin")
+    local FONT_HINT = T.Font(L.FONT_16)
+    local TEX_DOT = "LibFury/Art/Dot.dds"   -- left half: a dot; right half: its glow
+    local TICK, DASH = "|t16:16:EsoUI/Art/Cadwell/check.dds:inheritcolor|t ", "-  "
 
     local function Value(x)
         if type(x) == "function" then return x() end
@@ -2494,10 +2639,7 @@ function L:New(cfg)
         return x
     end
 
-    local function Plain(text)
-        text = string.gsub(tostring(text or ""), "|c%x%x%x%x%x%x", "")
-        return (string.gsub(text, "|r", ""))
-    end
+    local function Plain(text) return L.Text.Plain(text) end
 
     -- The words a search looks through, for one control and everything inside it.
     local function Words(option, out)
@@ -2511,6 +2653,8 @@ function L:New(cfg)
         for _, inner in ipairs(option.controls or {}) do Words(inner, out) end
         return out
     end
+
+    function T.OptionWords(option) return table.concat(Words(option, {}), "\n") end
 
     -- Splits the option list into menu entries: each box is one, and a plain heading starts one
     -- that runs up to the next box or heading. What comes before the first box is left out (the
@@ -2582,15 +2726,24 @@ function L:New(cfg)
         return Value(option.disabled) == true
     end
 
+    -- The addon's intro video: the last button of a guide's first and last step.
+    local function AddVideo(steps, url)
+        for _, step in ipairs({ steps[1], steps[#steps] }) do
+            step.controls[#step.controls + 1] = { type = "button", name = GetString(SI_LIBFURY_SH_VIDEO),
+                hint = SI_LIBFURY_SH_VIDEO_HINT, func = function() RequestOpenUnsafeURL(url) end }
+        end
+    end
+
     function T.SettingsWindow(options, opts)
         opts = opts or {}
         local walk = opts.steps ~= nil   -- a first-time walkthrough
         local sw = { pages = {}, rows = {} }
         if walk then
             sw.entries = {}
+            if opts.video and opts.video ~= "" then AddVideo(opts.steps, opts.video) end
             for index, step in ipairs(opts.steps) do
-                sw.entries[index] = { title = step.title, note = step.note, intro = step.intro,
-                                      controls = step.controls or {}, words = "" }
+                sw.entries[index] = { title = Value(step.title), note = Value(step.note), intro = step.intro,
+                                      idea = Value(step.idea), controls = step.controls or {}, words = "" }
             end
         else
             sw.entries = Entries(options, opts)
@@ -2645,15 +2798,21 @@ function L:New(cfg)
                 height = height + h
             end
 
-            local title = Label(page, T.FONT_SECTION, T.BLUE, width)
+            local title = Label(page, entry.idea and T.FONT_TITLE or T.FONT_SECTION, T.BLUE, width)
             title:SetText(entry.title)
             Place(title, title:GetTextHeight(), 0)
             local line = T.Rect(NewName(), page, T.VIOLET, DL_CONTROLS, 1)
             line:SetDimensions(width, 2)
             T.FadeRight(line, T.VIOLET)
             Place(line, 2, 6)
-            -- A walkthrough step's note (warning color) and its plain words.
-            if entry.note then
+            -- A walkthrough step's big idea, its note (warning color) and its plain words. In a step with
+            -- an idea the note is a quiet line at the bottom.
+            if entry.idea then
+                local idea = Label(page, FONT_IDEA, T.TEXT, width)
+                idea:SetText(entry.idea)
+                Place(idea, idea:GetTextHeight(), 10)
+            end
+            if entry.note and not entry.idea then
                 local note = Label(page, T.FONT_BODY, T.WARN, width)
                 note:SetText(entry.note)
                 Place(note, note:GetTextHeight(), 10)
@@ -2668,7 +2827,9 @@ function L:New(cfg)
             local function Row(option, widgetHeight)
                 local row = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
                 row:SetMouseEnabled(true)
-                local label = Label(row, T.FONT_BODY, T.TEXT, width - SW_WIDGET - 16)
+                local hint = walk and Value(option.hint)
+                local textWidth = width - (hint and option.type == "checkbox" and SW_CHECK or SW_WIDGET) - 16
+                local label = Label(row, T.FONT_BODY, T.TEXT, textWidth)
                 -- "suggested" after the name, in a walkthrough only. A word, not a color alone. Set
                 -- before the row is measured, so a name that wraps gets its full height.
                 if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function") then
@@ -2676,8 +2837,17 @@ function L:New(cfg)
                 else
                     label:SetText(Plain(Value(option.name)))
                 end
-                label:SetAnchor(LEFT, row, LEFT, 0, 0)
-                local h = zo_max(SW_ROW, label:GetTextHeight() + 8, widgetHeight or 0)
+                local textHeight = label:GetTextHeight()
+                if hint then
+                    label:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 4)
+                    local line = Label(row, FONT_HINT, T.SUB, textWidth)
+                    line:SetText(hint)
+                    line:SetAnchor(TOPLEFT, label, BOTTOMLEFT, 0, 0)
+                    textHeight = textHeight + line:GetTextHeight()
+                else
+                    label:SetAnchor(LEFT, row, LEFT, 0, 0)
+                end
+                local h = zo_max(SW_ROW, textHeight + 8, widgetHeight or 0)
                 row:SetDimensions(width, h)
                 local light = T.Rect(NewName(), row, T.VIOLET, DL_BACKGROUND, 2)
                 light:SetAnchor(TOPLEFT, row, TOPLEFT, -6, 0)
@@ -2771,6 +2941,9 @@ function L:New(cfg)
 
             -- A dropdown that keeps several picks (only added; single pick is unchanged)
             local function AddMultiDropdown(option, row, combo, drop)
+                if option.multiSelectNames then
+                    NamePicks(option, combo:GetNamedChild("SelectedItemText"), drop)
+                end
                 drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
                     option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
                 local function Save()
@@ -2782,26 +2955,17 @@ function L:New(cfg)
                 end
                 local choices = Value(option.choices) or {}
                 local values = Value(option.choicesValues) or choices
+                local heads = option.choicesHeads or {}   -- [i] = true: a heading in the list, not to be ticked
                 for i, choice in ipairs(choices) do
-                    local item = drop:CreateItemEntry(choice, Save)
+                    local item = drop:CreateItemEntry(heads[i] and "|c" .. T.HEX.BLUE .. choice .. "|r" or choice, Save, not heads[i])
                     item.value = values[i]
                     drop:AddItem(item, ZO_COMBOBOX_SUPRESS_UPDATE)
                 end
                 drop:UpdateItems()
                 local enabled   -- what SetEnabled was last given
                 local function Refresh()
-                    -- Leave the list alone when it already shows the saved picks, so an open list
-                    -- stays open while you tick (resetting it after each tick closed it)
-                    local saved, shown, same = {}, {}, true
-                    for _, v in ipairs(option.getFunc() or {}) do saved[v] = true end
-                    for _, item in ipairs(drop:GetSelectedItemData()) do
-                        shown[item.value] = true
-                        if not saved[item.value] then same = false end
-                    end
-                    for v in pairs(saved) do
-                        if not shown[v] then same = false end
-                    end
-                    if not same then
+                    -- Setting it again after each tick closed an open list.
+                    if not ShowsSaved(option, drop) then
                         -- SetSelectedItemByEval picks only the first match, so one call per saved
                         -- value (as LibAddonMenu does)
                         drop:ClearAllSelections()
@@ -2906,7 +3070,8 @@ function L:New(cfg)
 
             local half
             local function AddButton(option)
-                local isHalf = option.width == "half"
+                local hint = walk and Value(option.hint)
+                local isHalf = option.width == "half" and not hint
                 local bw = isHalf and (width - 12) / 2 or zo_min(width, 260)
                 local button = T.Button(NewName(), page, Plain(Value(option.name)), function()
                     option.func()
@@ -2919,6 +3084,11 @@ function L:New(cfg)
                 else
                     Place(button, 30, 8)
                     half = isHalf and button or nil
+                end
+                if hint then
+                    local line = Label(page, FONT_HINT, T.SUB, width)
+                    line:SetText(hint)
+                    Place(line, line:GetTextHeight(), 2)
                 end
                 page.refresh[#page.refresh + 1] = function() button:SetEnabled(not Off(option)) end
             end
@@ -2971,6 +3141,37 @@ function L:New(cfg)
                 if type(option.text) == "function" then page.refresh[#page.refresh + 1] = Fit end
             end
 
+            -- What is on and what is off, in two columns. option.rows() = { { label = , on = }, ... }, always
+            -- the same rows in the same order.
+            local function AddRecap(option)
+                local grid = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
+                grid:SetWidth(width)
+                local column = (width - 24) / 2
+                local cells, y, h = {}, 0, 0
+                for i, row in ipairs(option.rows()) do
+                    local left = i % 2 == 1
+                    if left then y, h = y + h, 0 end
+                    local mark = Label(grid, T.FONT_BODY, T.GOOD, 62)
+                    mark:SetAnchor(TOPLEFT, grid, TOPLEFT, left and 0 or column + 24, y)
+                    local label = Label(grid, T.FONT_BODY, T.TEXT, column - 66)
+                    label:SetText(Plain(Value(row.label)))
+                    label:SetAnchor(TOPLEFT, mark, TOPRIGHT, 4, 0)
+                    h = zo_max(h, label:GetTextHeight() + 4)
+                    cells[i] = { mark = mark, label = label }
+                end
+                grid:SetHeight(y + h)
+                Place(grid, y + h, 10)
+                local onText, offText = TICK .. GetString(SI_LIBFURY_SH_ON), DASH .. GetString(SI_LIBFURY_SH_OFF)
+                page.refresh[#page.refresh + 1] = function()
+                    for i, row in ipairs(option.rows()) do
+                        local cell = cells[i]
+                        cell.mark:SetText(row.on and onText or offText)
+                        Paint(cell.mark, row.on and T.GOOD or T.MUTED)
+                        Paint(cell.label, row.on and T.TEXT or T.SUB)
+                    end
+                end
+            end
+
             local function AddText(option)
                 if option.box then return AddBox(option, Value(option.box)) end
                 local heading = Value(option.title)
@@ -2981,7 +3182,7 @@ function L:New(cfg)
                 end
                 local text = Value(option.text)
                 if text and text ~= "" then
-                    local label = Label(page, T.FONT_BODY, T.SUB, width)
+                    local label = Label(page, T.FONT_BODY, T[option.color] or T.SUB, width)
                     label:SetText(text)
                     Place(label, label:GetTextHeight(), 6)
                     -- Words that change (a walkthrough's last step) are read again.
@@ -3035,6 +3236,7 @@ function L:New(cfg)
                 elseif kind == "dropdown" then AddDropdown(option)
                 elseif kind == "editbox" then AddEditbox(option)
                 elseif kind == "button" then AddButton(option)
+                elseif kind == "recap" then AddRecap(option)
                 elseif kind == "description" then AddText(option)
                 elseif kind == "header" then AddHeading(option)
                 elseif kind == "submenu" then
@@ -3056,6 +3258,11 @@ function L:New(cfg)
                 end
             end
             for _, option in ipairs(entry.controls) do Add(option) end
+            if entry.note and entry.idea then
+                local note = Label(page, FONT_HINT, T.SUB, width)
+                note:SetText(entry.note)
+                Place(note, note:GetTextHeight(), 16)
+            end
             page:SetHeight(height + 20)
             return page
         end
@@ -3142,7 +3349,23 @@ function L:New(cfg)
 
         local function MenuRow(entry, index)
             if entry.group then return GroupRow(entry, index) end
-            local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
+            local hover = false
+            local row
+            local function Entered()
+                hover = true
+                row.Refresh()
+            end
+            local function Left()
+                hover = false
+                row.Refresh()
+            end
+            local function Clicked(_, button, upInside)
+                if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+                PlaySound(SOUNDS.DEFAULT_CLICK)
+                Select(entry)
+            end
+            row = L.Make(name .. "Menu" .. index, menuChild, "Control",
+                { OnMouseEnter = Entered, OnMouseExit = Left, OnMouseUp = Clicked })
             row:SetMouseEnabled(true)
             local light = T.Rect(row:GetName() .. "Light", row, T.VIOLET, DL_BACKGROUND, 2)
             light:SetAnchorFill(row)
@@ -3160,7 +3383,6 @@ function L:New(cfg)
             local word = Label(row, T.FONT_SMALL, T.MUTED, 34)
             word:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
             word:SetAnchor(RIGHT, row, RIGHT, -8, 0)
-            local hover = false
             function row.Refresh()
                 local chosen = sw.selected == entry
                 light:SetHidden(not (chosen or hover))
@@ -3183,14 +3405,6 @@ function L:New(cfg)
                     Paint(word, on and T.GOOD or T.MUTED)
                 end
             end
-            row:SetHandler("OnMouseEnter", function() hover = true row.Refresh() end)
-            row:SetHandler("OnMouseExit", function() hover = false row.Refresh() end)
-            row:SetHandler("OnMouseUp", function(_, button, upInside)
-                if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
-                    PlaySound(SOUNDS.DEFAULT_CLICK)
-                    Select(entry)
-                end
-            end)
             row.entry = entry
             return row
         end
@@ -3236,19 +3450,62 @@ function L:New(cfg)
 
         -- the walkthrough
         local stepLabel, back, nextButton, skip
+        local dots = {}
+        -- Seen steps are violet, the one you are on is larger and blue, later ones are dim. On the last
+        -- step the seen ones turn green.
+        local function PaintDots()
+            local seen = sw.index == #dots and T.GOOD or T.VIOLET
+            for index, dot in ipairs(dots) do
+                local now, size = index == sw.index, 12
+                if now then size = 18 end
+                dot.mark:SetDimensions(size, size)
+                dot.glow:SetHidden(not now)
+                Paint(dot.mark, now and T.BLUE or (index <= sw.seen and seen or T.MUTED))
+                dot.mark:SetAlpha((now or index <= sw.seen) and 1 or 0.4)
+            end
+        end
         local function Finish()
             -- OnDone runs from the window's OnHide, so Esc and sw:Hide() count as closing too.
             if win then SCENE_MANAGER:HideTopLevel(win) end
         end
         local function GoTo(index)
             index = zo_clamp(index, 1, #sw.entries)
-            sw.index = index
+            sw.index, sw.seen = index, zo_max(sw.seen or 1, index)
             Select(sw.entries[index])
+            if opts.dots then PaintDots() end
             stepLabel:SetText(string.format(GetString(SI_LIBFURY_STEP_OF), index, #sw.entries))
             back:SetHidden(index == 1)
             skip:SetHidden(index == #sw.entries)
             nextButton:SetText(index == #sw.entries and (GetString(SI_DIALOG_CLOSE)) or GetString(SI_ANTIQUITY_DIGGING_FANFARE_NEXT))
         end
+        -- One dot for each step under the title bar, joined by a thin line. A click goes to that step.
+        local function DotTexture(dot, half, size, color)
+            local mark = WINDOW_MANAGER:CreateControl(NewName(), dot, CT_TEXTURE)
+            mark:SetTexture(TEX_DOT)
+            mark:SetTextureCoords(half, half + 0.5, 0, 1)
+            mark:SetDimensions(size, size)
+            mark:SetAnchor(CENTER, dot, CENTER, 0, 0)
+            Paint(mark, color)
+            return mark
+        end
+        local function MakeDot(index, title)
+            local dot = L.Make(name .. "Dot" .. index, win, "Button", { OnClicked = function() GoTo(index) end })
+            dot:SetDimensions(WK_DOTS, WK_DOTS)
+            dot:SetClickSound("Click")
+            dot.glow, dot.mark = DotTexture(dot, 0.5, 36, T.BLUE), DotTexture(dot, 0, 12, T.MUTED)
+            dot.mark:SetDrawLevel(3)
+            T.Tip(dot, string.format(GetString(SI_LIBFURY_SH_DOT_TIP), index, title))
+            if index == 1 then
+                dot:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD - 8, 48)
+            else
+                dot:SetAnchor(LEFT, dots[index - 1], RIGHT, 24, 0)
+                local join = T.Rect(NewName(), win, T.EDGE, DL_BACKGROUND, 2)
+                join:SetAnchor(LEFT, dots[index - 1], RIGHT, -4, 0)
+                join:SetDimensions(32, 2)
+            end
+            dots[index] = dot
+        end
+
         local function BuildWalk()
             win = WINDOW_MANAGER:CreateTopLevelWindow(name)
             win:SetDimensions(WK_W, WK_H)
@@ -3260,7 +3517,8 @@ function L:New(cfg)
             win:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
             win:SetHandler("OnHide", function()
                 T.HideTip()
-                if opts.onDone then opts.onDone() end
+                -- Put away by T.WalkAway it is not done: it comes back.
+                if opts.onDone and not sw.away then opts.onDone() end
             end)
             local bg = WINDOW_MANAGER:CreateControl(name .. "Bg", win, CT_BACKDROP)
             bg:SetAnchorFill(win)
@@ -3286,8 +3544,11 @@ function L:New(cfg)
                 GetString(SI_LIBFURY_THE_STEP_BEFORE))
             back:SetDimensions(110, 30)
             back:SetAnchor(RIGHT, nextButton, LEFT, -10, 0)
-            skip = T.Button(name .. "Skip", win, GetString(SI_LIBFURY_SKIP), Finish,
-                GetString(SI_LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED))
+            local function Skip()
+                if opts.dots then GoTo(#sw.entries) else Finish() end
+            end
+            skip = T.Button(name .. "Skip", win, GetString(SI_LIBFURY_SKIP), Skip,
+                GetString(opts.dots and SI_LIBFURY_SH_SKIP_TIP or SI_LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED))
             skip:SetDimensions(110, 30)
             skip:SetAnchor(RIGHT, back, LEFT, -10, 0)
             stepLabel = Label(win, T.FONT_BODY, T.MUTED, 160)
@@ -3298,8 +3559,13 @@ function L:New(cfg)
             split:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD - 42)
             split:SetHeight(1)
 
+            local top = 46 + 14
+            if opts.dots then
+                for index, entry in ipairs(sw.entries) do MakeDot(index, entry.title) end
+                top = 48 + WK_DOTS + 10
+            end
             body = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Body", win, "ZO_ScrollContainer")
-            body:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, 46 + 14)
+            body:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, top)
             body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD - 52)
             bodyChild = body:GetNamedChild("ScrollChild")
             sw.holder = WINDOW_MANAGER:CreateControl(name .. "Holder", win, CT_CONTROL)
@@ -3366,7 +3632,7 @@ function L:New(cfg)
             end
             -- The other Fury addons, one click each, in the title bar.
             L:NotMain(win)   -- a settings or Start here window is a helper window
-            if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
+            T.TitleIcons(win, gear or close, start)
 
             -- Left: the search box and the menu.
             local top = 46 + 14
@@ -3497,6 +3763,7 @@ function L:New(cfg)
             if walk then
                 -- The walkthrough opens on the step asked for (step 1 by default).
                 if not win then BuildWalk() end
+                sw.away = nil
                 SCENE_MANAGER:ShowTopLevel(win)
                 T.OnTop(win)   -- also when it was already open behind another window
                 GoTo(step or 1)
@@ -3552,6 +3819,96 @@ function L:New(cfg)
         end
 
         return sw
+    end
+
+    local function OnGameScreen()
+        local scene = SCENE_MANAGER:GetCurrentScene()
+        return scene == HUD_SCENE or scene == HUD_UI_SCENE
+    end
+
+    -- Puts a guide away, runs open(back) and brings the guide back on the same step: when back() is called,
+    -- or when `window` (a window, or a function that returns the one that is open) closes. Opening the guide by hand meanwhile
+    -- ends the wait.
+    function T.WalkAway(sw, open, window)
+        local step, away = sw.index, {}
+        sw.away = away
+        sw:Hide()
+        local function Back()
+            if sw.away == away then sw:Show(step) end
+        end
+        open(Back)
+        local Watch
+        -- Asked again when it closes: a list may have opened a card in a window of its own.
+        local function Closed()
+            local win = Value(window)
+            if not win:IsHidden() then return Watch(win) end
+            if OnGameScreen() then
+                Back()
+            elseif sw.away == away then
+                sw.away = nil   -- the player went to another screen: the guide stays closed
+            end
+        end
+        -- A moment later: the game is still closing the window when it tells us.
+        function Watch(win)
+            win:SetHandler("OnEffectivelyHidden", function() zo_callLater(Closed, WALK_BACK_MS) end, "FuryWalkAway")
+        end
+        if window then
+            Watch(Value(window))
+            zo_callLater(Closed, 3 * WALK_BACK_MS)   -- it did not open
+        end
+    end
+
+    -- What a Start here guide is made of. Every text may be a string, a string id or a function.
+    -- A guide with these parts sets opts.dots = true.
+    local Guide = {}
+    T.Guide = Guide
+
+    function Guide.Text(text, color) return { type = "description", text = text, color = color } end
+
+    -- The numbered lines "1. ...", "2. ...".
+    function Guide.List(...)
+        local lines = { ... }
+        for i, line in ipairs(lines) do lines[i] = string.format("%d. %s", i, Value(line)) end
+        return Guide.Text(table.concat(lines, "\n"), "TEXT")
+    end
+
+    -- The three kinds of note box: a new word, good to know, heads up.
+    local function Note(title, box, text) return { type = "description", title = title, box = box, text = text } end
+    function Guide.Word(text) return Note(SI_LIBFURY_SH_NEW_WORD, "accent", text) end
+    function Guide.Know(text) return Note(SI_LIBFURY_SH_GOOD_TO_KNOW, true, text) end
+    function Guide.Heads(text) return Note(SI_LIBFURY_SH_HEADS_UP, "warn", text) end
+
+    function Guide.Remember(...)
+        local list = Guide.List(...)
+        list.title = SI_LIBFURY_SH_REMEMBER
+        return list
+    end
+
+    -- The first step: "In this guide you will:" with the numbered list `will`, then the controls in `more`.
+    function Guide.Welcome(title, idea, will, more)
+        local controls = { Guide.Text(SI_LIBFURY_SH_YOU_WILL), Guide.List(unpack(will)) }
+        for _, control in ipairs(more or {}) do controls[#controls + 1] = control end
+        return { title = title, idea = idea, note = SI_LIBFURY_SH_WELCOME_NOTE, controls = controls }
+    end
+
+    -- The recap of the last step: every check box of these steps. A check box with recap = false stays out;
+    -- recap = a text is a shorter name for it.
+    function Guide.Recap(steps)
+        local options = {}
+        for _, step in ipairs(steps) do
+            for _, control in ipairs(step.controls) do
+                if control.type == "checkbox" and control.recap ~= false then
+                    options[#options + 1] = control
+                end
+            end
+        end
+        return { type = "recap", rows = function()
+            local rows = {}
+            for i, option in ipairs(options) do
+                rows[i] = { label = option.recap or option.name, on = option.getFunc() == true }
+            end
+            return rows
+        end }
     end
 
     -- The Lists part sits above the Command Center's early way out below, so the Command Center gets
@@ -3829,14 +4186,7 @@ function L:New(cfg)
         return back
     end
 
-    -- Text without color codes, icons and links (links become their plain names).
-    function T.PlainText(text)
-        text = tostring(text or "")
-        text = text:gsub("|H[^|]*|h(.-)|h", "%1")
-        text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|t[^|]*|t", "")
-        text = text:gsub("[\r\n\t]+", " ")
-        return zo_strtrim(text)
-    end
+    function T.PlainText(text) return L.Text.Bare(text) end
 
     -- Keeps the rows that hold what was typed. getText(row) gives a row's words; without it a
     -- row's text and cells are read.
@@ -4387,7 +4737,7 @@ end
 
 -- Stealth mode
 L.MASK = "•••"
-L.MASK_TEXT = "|c8A86B0•••|r"
+L.MASK_TEXT = ZO_ColorDef:New("8A86B0"):Colorize(L.MASK)
 L.HIDDEN = GetString(SI_LIBFURY_HIDDEN)
 
 local stealthHooks = {}   -- functions run with (on) each time Stealth mode is turned on or off
@@ -4956,17 +5306,16 @@ function L:JumpIcons(T, win, opts)
         for i = 1, count do
             local entry = others[i]
             local glyph = entry.glyph or "EsoUI/Art/MainMenu/menuBar_collections_up.dds"
-            local icon = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIcon" .. i, win, CT_BUTTON)
-            icon:SetNormalTexture(glyph)
-            icon:SetMouseOverTexture((string.gsub(glyph, "_up%.dds$", "_over.dds")))
-            icon:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
-            icon:SetHandler("OnClicked", function(_, button)
+            local icon = L.Make(win:GetName() .. "FuryIcon" .. i, win, "Button", { OnClicked = function(_, button)
                 if button == MOUSE_BUTTON_INDEX_RIGHT then
                     if entry.settings then entry.settings() end
                 else
                     entry.open()
                 end
-            end)
+            end })
+            icon:SetNormalTexture(glyph)
+            icon:SetMouseOverTexture((string.gsub(glyph, "_up%.dds$", "_over.dds")))
+            icon:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
             T.Tip(icon, entry.name .. "\n" .. GetString(SI_LIBFURY_JUMP_TIP))
             icon:SetDimensions(JUMP_ICON, JUMP_ICON)
             icon:SetDrawLayer(DL_CONTROLS)
@@ -5006,9 +5355,11 @@ end
 -- /fury without a host: lists the installed Fury addons; "/fury ledger" opens the one with
 -- that word in its name. Set once you are in the world, only with two or more Fury addons and
 -- only when no addon (the Command Center) took the command.
+local FURY_TAG_COLOR = ZO_ColorDef:New("A08CFF")   -- the [Fury] tag when no theme is set
 local function FurySay(text)
     local T = L.themes[1]
-    CHAT_ROUTER:AddSystemMessage((T and T.TAG or "|cA08CFF") .. "[Fury]|r " .. text)
+    local tag = T and T.TAG and (T.TAG .. "[Fury]|r") or FURY_TAG_COLOR:Colorize("[Fury]")
+    CHAT_ROUTER:AddSystemMessage(tag .. " " .. text)
 end
 
 local function FurySlash(text)
@@ -5345,12 +5696,13 @@ local CHECK_LINE = {
     failed = SI_LIBFURY_CHECK_NOT_LOADED, silent = SI_LIBFURY_CHECK_SILENT,
 }
 
+local CHECK_FAIL_COLOR = ZO_ColorDef:New("FF6A5A")   -- failed or silent rows in /fcheck
 local function CheckSlash()
     local rows, problems = L:Check()
     FurySay(GetString(SI_LIBFURY_CHECK_HEAD))
     for _, row in ipairs(rows) do
         local line = string.format(GetString(CHECK_LINE[row.state]), row.name, row.version)
-        if row.state == "failed" or row.state == "silent" then line = "|cFF6A5A" .. line .. "|r" end
+        if row.state == "failed" or row.state == "silent" then line = CHECK_FAIL_COLOR:Colorize(line) end
         FurySay("  " .. line)
         for _, note in ipairs(row.notes) do FurySay("      " .. note) end
     end

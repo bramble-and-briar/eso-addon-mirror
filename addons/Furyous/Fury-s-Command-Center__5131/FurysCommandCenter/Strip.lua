@@ -3,10 +3,6 @@
 -- A tile is also its addon's launcher: left-click opens the addon at what the tile counts,
 -- right-click opens the addon's settings, Shift+click gives a menu. Plain buttons work the same.
 -- Tiles show a number; a tile with nothing to show goes dim (or away, if the player asked).
--- Hidden in combat.
--- 1.0.11: nothing is counted while the strip is out of sight (in combat, in menus), and it is
--- counted the moment it comes back. A button's click and hover code is set once, when the button
--- is made, and its number is only redrawn when it changes.
 
 local CC = FurysCommandCenter
 local T = CC.Theme
@@ -31,7 +27,7 @@ local function OverTexture(glyph)
     return glyph
 end
 
--- 1.0.12: the Fury Night tip box (LibFury). Under a row of icons, beside a column.
+-- The Fury Night tip box (LibFury). Under a row of icons, beside a column.
 local function ShowTip(control, text)
     if CC.saved.across then
         T.ShowTipAt(control, text, TOP, control, BOTTOM, 0, 6)
@@ -44,10 +40,8 @@ local function HideTip()
     T.HideTip()
 end
 
-------------------------------------------------------------------------------
 -- Right-click menus
-------------------------------------------------------------------------------
--- 2026.12.12.01 (Albert: the cursor stayed up after a pick): after a pick on a strip menu the
+-- After a pick on a strip menu the
 -- cursor goes away and you play on, unless the pick opened a window or a menu screen.
 local function Item(label, fn)
     AddMenuItem(label, function(...)
@@ -59,32 +53,40 @@ end
 local function StripItems()
     Item("Fury's Command Center", function() CC.OpenView("addons") end)
     Item(GetString(SI_FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS), function() CC.OpenSettings() end)
-    Item(CC.saved.locked and (GetString(SI_FURYSCOMMANDCENTER_UNLOCK_THE_STRIP)) or GetString(SI_FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE), function()
+    Item(CC.saved.locked and (GetString(SI_FURYSCOMMANDCENTER_UNLOCK_THE_STRIP))
+        or GetString(SI_FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE),
+        function()
         CC.saved.locked = not CC.saved.locked
         CC.ApplyStrip()
     end)
-    Item(CC.saved.grouped and (GetString(SI_FURYSCOMMANDCENTER_ONE_ICON_PER_TILE)) or GetString(SI_FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON), function()
+    Item(CC.saved.grouped and (GetString(SI_FURYSCOMMANDCENTER_ONE_ICON_PER_TILE)) or GetString(SI_FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON),
+        function()
         CC.saved.grouped = not CC.saved.grouped
         CC.Rebuild()
     end)
-    Item(CC.saved.across and (GetString(SI_FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN)) or GetString(SI_FURYSCOMMANDCENTER_MAKE_IT_A_ROW), function()
+    Item(CC.saved.across and (GetString(SI_FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN)) or GetString(SI_FURYSCOMMANDCENTER_MAKE_IT_A_ROW),
+        function()
         CC.saved.across = not CC.saved.across
         CC.Rebuild()
     end)
     Item(GetString(SI_FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS), function() CC.SetStripShown(false) end)
-    -- 2026.12.21.02 (C1): the tiles hidden until they change come back from here
+    -- The tiles hidden until they change come back from here
     local hidden = CC.HiddenCount()
-    if hidden > 0 then Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES), hidden), CC.ShowHiddenTiles) end
+    if hidden > 0 then
+        Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_SHOW_HIDDEN_TILES), hidden), CC.ShowHiddenTiles)
+    end
 end
 
 local function AddonMenu(control, entry)
     ClearMenu()
     Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPEN_ADDON), entry.name), entry.open)
-    -- 1.0.28: the addon's own choices (entry.menu, e.g. a switch for the whole addon)
+    -- The addon's own choices (entry.menu, e.g. a switch for the whole addon)
     if entry.menu then
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
-    if entry.settings then Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings) end
+    if entry.settings then
+        Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings)
+    end
     Item(GetString(SI_FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP), function() CC.SetLauncherOn(entry, false) end)
     StripItems()
     ShowMenu(control)
@@ -101,9 +103,11 @@ local function TileMenu(control, tile)
     if entry and entry.menu and entry.menu ~= tile.menu then
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
-    if entry and entry.settings then Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings) end
-    -- 2026.12.21.02 (C1)
-    if (CC.CountOf(tile)) > 0 then Item(GetString(SI_FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES), function() CC.HideUntilChanged(tile) end) end
+    if entry and entry.settings then
+        Item(zo_strformat(GetString(SI_FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings)
+    end
+    if (CC.CountOf(tile)) > 0 then Item(GetString(SI_FURYSCOMMANDCENTER_HIDE_UNTIL_IT_CHANGES), function() CC.HideUntilChanged(
+        tile) end) end
     Item(GetString(SI_FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP), function() CC.SetTileOn(tile, false) end)
     StripItems()
     ShowMenu(control)
@@ -115,9 +119,7 @@ local function HomeMenu(control)
     ShowMenu(control)
 end
 
-------------------------------------------------------------------------------
 -- Buttons
-------------------------------------------------------------------------------
 -- Returns the button and whether it was just made (its click and hover code is set then, once).
 local function Button(key, glyph)
     local button = buttons[key]
@@ -134,7 +136,7 @@ local function Button(key, glyph)
     count:SetDrawLevel(2)
     count:SetFont(T.Font(LibFury.FONT_13))
     count:SetHidden(true)
-    -- 1.0.12: the number sits on a small dark badge, so it reads on any icon and any background.
+    -- The number sits on a small dark badge, so it reads on any icon and any background.
     local badge = T.Rect("$(parent)Badge", count, T.VOID, DL_OVERLAY, 1)
     badge:SetAnchor(TOPLEFT, count, TOPLEFT, -4, -1)
     badge:SetAnchor(BOTTOMRIGHT, count, BOTTOMRIGHT, 4, 1)
@@ -144,11 +146,9 @@ local function Button(key, glyph)
     return button, true
 end
 
--- 1.0.8: with the inbox on, the Command Center's own icon shows how many messages are unread,
--- and a left-click opens the Inbox tab while there are any.
--- 1.0.27: on the grouped strip the Command Center has this one icon only. It also counts the
--- Command Center's own lines that need you (bag, repair, weapon charge, mail), with the ring and
--- "!" when one is urgent, as the other addons' icons do.
+-- With the inbox on, the Command Center's own icon shows how many messages are unread, and a
+-- left-click opens the Inbox tab while there are any. On the grouped strip the Command Center has this
+-- one icon only.
 local function BuiltinEntry()
     if not CC.saved.grouped then return nil end
     return CC.addons[CC.title]
@@ -189,26 +189,27 @@ local function HomeButton()
         end
     end)
     button:SetHandler("OnMouseEnter", function(self)
-        local lines = { VIOLET .. GetString(SI_FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER), GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK), GetString(SI_FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE) }
-        -- 1.0.27: the Command Center's own lines that need you (grouped strip), in words
+        local lines = { VIOLET .. GetString(SI_FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER),
+            GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK),
+                GetString(SI_FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE) }
+        -- The Command Center's own lines that need you (grouped strip), in words
         local builtin = BuiltinEntry()
-        if builtin then
-            for _, line in ipairs(GroupLines(builtin)) do
-                if line.level ~= "good" then
-                    lines[#lines + 1] = CC.LEVEL[line.level].word .. ": " .. CC.TileLine(line.tile)
-                end
+        for _, line in ipairs(builtin and GroupLines(builtin) or {}) do
+            if line.level ~= "good" then
+                lines[#lines + 1] = CC.LEVEL[line.level].word .. ": " .. CC.TileLine(line.tile)
             end
         end
         local n = CC.UnreadCount()
         if n > 0 then
-            lines[#lines + 1] = string.format(n == 1 and GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX) or GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX), n)
-            local shown = 0
-            for _, item in ipairs(CC.InboxList()) do
-                if item.unread then
-                    shown = shown + 1
-                    if shown > 5 then lines[#lines + 1] = "..."; break end
-                    lines[#lines + 1] = item.text
-                end
+            lines[#lines + 1] = string.format(n == 1 and GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX)
+                or GetString(SI_FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX), n)
+        end
+        local shown = 0
+        for _, item in ipairs(n > 0 and CC.InboxList() or {}) do
+            if item.unread then
+                shown = shown + 1
+                if shown > 5 then lines[#lines + 1] = "..."; break end
+                lines[#lines + 1] = item.text
             end
         end
         ShowTip(self, table.concat(lines, "\n"))
@@ -221,10 +222,14 @@ end
 -- gives the menu, right-click opens the addon's settings (the menu when it has none), left-click
 -- opens.
 local function ClickHint(entry)
-    -- 1.0.28: an addon with its own menu choices gets the menu on right-click (settings are in it)
-    -- 1.0.29: shorter words
-    if entry and entry.menu then return GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2) end
-    if entry and entry.settings then return GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3) end
+    -- An addon with its own menu choices gets the menu on right-click (settings are in it) Shorter
+    -- words
+    if entry and entry.menu then
+        return GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2)
+    end
+    if entry and entry.settings then
+        return GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3)
+    end
     return GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2)
 end
 
@@ -250,11 +255,9 @@ local function AddonButton(entry)
     return button
 end
 
-------------------------------------------------------------------------------
--- 1.0.30: the Stealth mode button (LibFury), right after the Command Center's own icon, once you
--- tick "Stealth button on the strip". Left-click turns Stealth on or off. While it is on: a violet
--- ring and the word "on", so it never relies on color alone.
-------------------------------------------------------------------------------
+-- The Stealth mode button (LibFury), right after the Command Center's own icon, once you tick "Stealth
+-- button on the strip". Left-click turns Stealth on or off. While it is on: a violet ring and the word
+-- "on", so it never relies on color alone.
 local STEALTH_GLYPH = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds"
 
 local function PaintStealth(button)
@@ -270,7 +273,8 @@ end
 
 local function StealthTip(self)
     local on = LibFury:IsStealth()
-    ShowTip(self, VIOLET .. (on and (GetString(SI_FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON)) or GetString(SI_FURYSCOMMANDCENTER_STEALTH_MODE)) .. "|r\n" ..
+    ShowTip(self, VIOLET .. (on and (GetString(SI_FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON)) or GetString(SI_FURYSCOMMANDCENTER_STEALTH_MODE))
+        .. "|r\n" ..
         (on and (GetString(SI_FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR))
              or GetString(SI_FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS)) ..
         GetString(SI_FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S))
@@ -346,13 +350,8 @@ local function TileButton(tile)
     return button
 end
 
-------------------------------------------------------------------------------
--- 1.0.21: the grouped strip (Settings > Addons > Fury's Command Center > The strip > "One icon
--- per addon"; off until turned on). One icon per Fury addon with the number of its lines that
--- need you (the same lines as the Bridge's "Needs you", whether or not their tile is on the
--- strip). An addon with something urgent gets a ring and a "!", so it never depends on color.
--- Hovering an icon lists that addon's lines, each with its button.
-------------------------------------------------------------------------------
+-- The grouped strip (Settings > Addons > Fury's Command Center > The strip > "One icon per addon"; off
+-- until turned on).
 local BUILTIN_GLYPH = "EsoUI/Art/MainMenu/menuBar_character_up.dds"   -- the Command Center's own tiles: you
 
 -- How many of an addon's lines need you, and the most urgent level among them.
@@ -361,12 +360,10 @@ GroupCount = function(entry)
     local list = CC.CardTiles(entry)
     for i = 1, #list do
         local n, level = CC.CountOf(list[i])
-        if n > 0 then
-            level = CC.LEVEL[level] and level or "warn"
-            if level ~= "good" then
-                count = count + 1
-                if not worst or CC.LEVEL[level].rank > CC.LEVEL[worst].rank then worst = level end
-            end
+        level = CC.LEVEL[level] and level or "warn"
+        if n > 0 and level ~= "good" then
+            count = count + 1
+            if not worst or CC.LEVEL[level].rank > CC.LEVEL[worst].rank then worst = level end
         end
     end
     return count, worst
@@ -417,10 +414,8 @@ Ring = function(button, on)
     button.furyBang:SetHidden(not on)
 end
 
--- 2026.12.11.04 (Albert): a soft light that slowly fades in and out around an icon whose tile
--- asks for it (tile.glow, e.g. Guild Toolset anniversaries while someone on the list is online).
--- One small game animation, made the first time it's needed, and stopped whenever the tile
--- stops asking, the icon leaves the strip, or the strip goes out of sight.
+-- A soft light that slowly fades in and out around an icon whose tile asks for it (tile.glow, e.g.
+-- Guild Toolset anniversaries while someone on the list is online).
 local GLOW_MS = 1300
 local function Glow(button, on)
     local glow = button.furyGlow
@@ -431,7 +426,7 @@ local function Glow(button, on)
         glow:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
         glow:SetEdgeTexture("", 1, 1, 2, 0)
         glow:SetCenterColor(0, 0, 0, 0)
-        glow:SetEdgeColor(T.VIOLET:UnpackRGBA())   -- 2026.12.19.05: the theme's accent
+        glow:SetEdgeColor(T.VIOLET:UnpackRGBA())   -- the theme's accent
         local timeline = ANIMATION_MANAGER:CreateTimeline()
         local fade = timeline:InsertAnimation(ANIMATION_ALPHA, glow, 0)
         fade:SetAlphaValues(0.1, 0.9)
@@ -478,7 +473,7 @@ local function PaintGroup(button)
     Ring(button, worst == "bad")
 end
 
--- The hover list --------------------------------------------------------------
+-- The hover list
 local FLY_W, FLY_ROW, FLY_MOST = 440, 30, 8
 local fly, flyOwner
 local flyRows = {}
@@ -506,7 +501,9 @@ end
 local function FlyButtonEntered(self)
     local tile = self:GetParent().furyTile
     local tip = tile.action and tile.action.tip or CC.TileTip(tile)
-    T.ShowTipAt(self, (tip and tip ~= "") and tip or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_NAME), tile.name), LEFT, self, RIGHT, 8, 0)
+    T.ShowTipAt(self, (tip and tip ~= "") and tip or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_NAME), tile.name), LEFT, self,
+        RIGHT,
+        8, 0)
 end
 
 local function FlyRow(i)
@@ -571,7 +568,8 @@ local function FillFlyout(entry)
     local needs, worst = GroupCount(entry)
     fly.furyName:SetText(entry.name)
     if needs > 0 then
-        fly.furyState:SetText(needs == 1 and (GetString(SI_FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_N_NEED_YOU), tostring(needs)))
+        fly.furyState:SetText(needs == 1 and (GetString(SI_FURYSCOMMANDCENTER_N1_NEEDS_YOU))
+            or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_N_NEED_YOU), tostring(needs)))
         T.Paint(fly.furyState, LEVEL_COLOR[worst] or T.WARN)
     else
         fly.furyState:SetText(#CC.CardTiles(entry) > 0 and (GetString(SI_FURYSCOMMANDCENTER_ALL_CLEAR)) or "")
@@ -596,7 +594,9 @@ local function FillFlyout(entry)
         end
     end
     local hint = ClickHint(entry)
-    if #lines > shown then hint = zo_strformat(GetString(SI_FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW), tostring(#lines - shown), hint) end
+    if #lines > shown then
+        hint = zo_strformat(GetString(SI_FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW), tostring(#lines - shown), hint)
+    end
     fly.furyFoot:SetText(hint)
     fly:SetHeight(40 + shown * FLY_ROW + 10 + fly.furyFoot:GetTextHeight() + 8)
 end
@@ -615,7 +615,9 @@ local function ShowFlyout(button)
     fly:SetHidden(false)
     -- it stays while the cursor is on the icon or on the list (the small gap between them counts)
     EVENT_MANAGER:RegisterForUpdate("FurysCommandCenterFly", 150, function()
-        if not flyOwner or strip:IsHidden() or flyOwner:IsHidden() or not (Over(flyOwner, 8) or Over(fly, 8)) then HideFlyout() end
+        if not flyOwner or strip:IsHidden() or flyOwner:IsHidden() or not (Over(flyOwner, 8) or Over(fly, 8)) then
+            HideFlyout()
+        end
     end)
 end
 
@@ -639,7 +641,7 @@ local function GroupButton(entry)
     return button
 end
 
--- 1.0.21: the most urgent line of all, in words, at the end of a grouped row (a setting).
+-- The most urgent line of all, in words, at the end of a grouped row (a setting).
 local words
 
 local function TopWords()
@@ -658,9 +660,7 @@ local function PaintWords()
     end
 end
 
-------------------------------------------------------------------------------
 -- Counting: every few seconds while the strip shows, and at once on CC:Changed.
-------------------------------------------------------------------------------
 local Layout
 
 local function PaintTile(button)
@@ -684,12 +684,8 @@ local function PaintTile(button)
     return n > 0
 end
 
--- 2026.12.22.02 (Albert Q243 A2, the freeze at login): the strip's first counts are worked out one
--- icon per step after it is built, not all in the frame the world shows. While that runs, the
--- regular counting waits.
--- 2026.12.22.03: every layout counts in steps, not only the first. Each addon that registers a
--- tile when the world shows lays the strip out again, and those layouts counted every icon at
--- once (1.3 s in the frame the world shows). A newer layout ends the older run (run number).
+-- The strip's first counts are worked out one icon per step after it is built, not all in the frame
+-- the world shows. While that runs, the regular counting waits.
 local stepping = false
 local stepTask
 local stepRun = 0
@@ -709,14 +705,25 @@ local function PaintInSteps()
             PaintWords()
             return false
         end
-        if button.furyTile then PaintTile(button) elseif button.furyGroup then PaintGroup(button)
-        elseif button.furyStealth then PaintStealth(button) end
+        if button.furyTile then
+            PaintTile(button)
+        elseif button.furyGroup then
+            PaintGroup(button)
+        elseif button.furyStealth then
+            PaintStealth(button)
+        end
         return true
     end)
 end
 
 -- Counts the tiles on the strip. Returns true when a tile went from something to nothing (or
 -- back) while quiet tiles are hidden, so the strip has to be laid out again.
+-- A tile with no visible button on the strip (quiet tiles hide while they have nothing).
+local function OffStrip(tile)
+    local button = buttons[TileKey(tile.id)]
+    return not (button and not button:IsHidden())
+end
+
 local function CountAll(onlyId)
     if not strip or stepping then return end
     if buttons.home then PaintHome(buttons.home) end
@@ -734,10 +741,8 @@ local function CountAll(onlyId)
     if CC.saved.quiet and not CC.saved.grouped and not relayout then   -- one icon per addon has no tile buttons to bring back
         -- a hidden quiet tile may have something now
         for _, tile in ipairs(CC.TileList()) do
-            if CC.TileOn(tile) and (onlyId == nil or tile.id == onlyId) then
-                local button = buttons[TileKey(tile.id)]
-                if not (button and not button:IsHidden()) and CC.CountOf(tile) > 0 then relayout = true end
-            end
+            local mine = CC.TileOn(tile) and (onlyId == nil or tile.id == onlyId)
+            if mine and OffStrip(tile) and CC.CountOf(tile) > 0 then relayout = true end
         end
     end
     if relayout then Layout() end
@@ -750,19 +755,13 @@ end
 
 function CC.Recount(id)
     CountAll(id)
-    if CC.RefreshView then CC.RefreshView() end
+    CC.RefreshView()
 end
 
 local StopCounting
 
--- 1.0.23: the timer itself only runs while the strip or the window is on screen. Before, it
--- kept ticking every 3 seconds while both were hidden and only skipped the counting.
--- 2026.12.23.03 (full review X2-2, Albert: "Do it"): the regular count went through every tile
--- of every addon in one frame, every 3 seconds and each time the strip came back on screen (the
--- end of a fight, closing the map or a menu). It goes round in small steps now: a pass starts
--- every 3 seconds and counts PASS_STEP tiles each quarter second, so no frame carries them all
--- and a number is still only a few seconds old. A count somebody asks for (CC.Recount, a click,
--- a setting) is still done at once.
+-- The timer itself only runs while the strip or the window is on screen. Before, it kept ticking every
+-- 3 seconds while both were hidden and only skipped the counting.
 local PASS_TICK, PASS_STEP = 250, 3
 local pass            -- the pass under way: { list, i, hidden, relayout }
 local passAt = -100000  -- when the last pass started (frame time, ms)
@@ -801,12 +800,10 @@ local function PassStep()
         while done < PASS_STEP and h.i < #h.tiles do
             h.i = h.i + 1
             local tile = h.tiles[h.i]
-            if CC.TileOn(tile) then
-                local button = buttons[TileKey(tile.id)]
-                if not (button and not button:IsHidden()) then
-                    if CC.CountOf(tile) > 0 then pass.relayout = true end
-                    done = done + 1
-                end
+            if CC.TileOn(tile) and OffStrip(tile) then
+                local has = CC.CountOf(tile) > 0
+                pass.relayout = pass.relayout or has
+                done = done + 1
             end
         end
         if h.i < #h.tiles and not pass.relayout then return end
@@ -845,9 +842,7 @@ function CC.SyncCounting(stripShowing)
     if stripShowing or CC.ViewOpen() then StartCounting() else StopCounting() end
 end
 
-------------------------------------------------------------------------------
 -- Layout
-------------------------------------------------------------------------------
 Layout = function()
     if not strip then return end
     local size = CC.saved.big and BIG or SMALL
@@ -866,9 +861,11 @@ Layout = function()
     -- 1.0.21, grouped: one icon per addon that has tiles (or may have a plain button)
     for _, entry in ipairs(grouped and CC.AddonList() or {}) do
         local has = #CC.CardTiles(entry) > 0
-        -- 1.0.27: not the Command Center's own card: its lines count on the home icon instead,
-        -- so the Command Center has one icon on the strip, the first one
-        if not entry.builtin and (has or CC.LauncherOn(entry)) then shownList[#shownList + 1] = GroupButton(entry) end
+        -- Not the Command Center's own card: its lines count on the home icon instead, so the Command
+        -- Center has one icon on the strip, the first one
+        if not entry.builtin and (has or CC.LauncherOn(entry)) then
+            shownList[#shownList + 1] = GroupButton(entry)
+        end
     end
     -- each addon by name: its tiles on the strip, which are its way in, or else its plain button
     for _, entry in ipairs(grouped and {} or CC.AddonList()) do
@@ -880,7 +877,9 @@ Layout = function()
             end
         end
         -- (the Command Center's own card has the home icon already, so no plain button)
-        if not any and CC.LauncherOn(entry) and not entry.builtin then shownList[#shownList + 1] = AddonButton(entry) end
+        if not any and CC.LauncherOn(entry) and not entry.builtin then
+            shownList[#shownList + 1] = AddonButton(entry)
+        end
     end
     local hasTiles = #shownList >= firstTile
 
@@ -914,7 +913,7 @@ Layout = function()
     end
     divider:SetHidden(not (hasTiles and firstTile > 1))
 
-    -- 1.0.21: the top item in words, after the last icon of a grouped row
+    -- The top item in words, after the last icon of a grouped row
     local showWords = grouped and across and CC.saved.stripWords == true
     if showWords and not words then
         words = WINDOW_MANAGER:CreateControl("$(parent)Words", strip, CT_LABEL)
@@ -950,8 +949,8 @@ Layout = function()
     PaintHome(shownList[1])
 end
 
--- 2026.12.12.02: true while Move my windows (shared by all Fury addons, LibFury) is up: a locked
--- strip can be dragged then too, and locks again after.
+-- True while Move my windows (shared by all Fury addons, LibFury) is up: a locked strip can be dragged
+-- then too, and locks again after.
 local movingAll = false
 
 -- Puts the saved settings on the strip.
@@ -974,13 +973,13 @@ function CC.Rebuild()
     if not strip then return end
     Layout()
     CC.ApplyStrip()
-    if CC.RefreshView then CC.RefreshView() end
+    CC.RefreshView()
 end
 
 function CC.SetStripShown(on)
     CC.saved.shown = on
     CC.ApplyStrip()
-    if CC.RefreshView then CC.RefreshView() end
+    CC.RefreshView()
     if on then
         CC.Chat(GetString(SI_FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT))
     else
@@ -1026,15 +1025,15 @@ local function Build()
     divider = T.Rect("$(parent)Divider", strip, T.EDGE, DL_CONTROLS, 1)
 
     fragment = ZO_HUDFadeSceneFragment:New(strip)
-    -- 1.0.11: the numbers are brought up to date the moment the strip comes back into view
+    -- The numbers are brought up to date the moment the strip comes back into view
     fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then
-            -- 2026.12.23.03: in steps, not all in this frame (see StartPass)
+            -- In steps, not all in this frame (see StartPass)
             if CC.saved.shown and not stepping then StartPass() end
             CC.SyncCounting(true)
         elseif newState == SCENE_FRAGMENT_HIDDEN then
-            CC.SyncCounting(false)   -- 1.0.23: no timer while the strip is out of sight
-            StopGlows()   -- 2026.12.11.04: no glow while the strip is out of sight
+            CC.SyncCounting(false)   -- no timer while the strip is out of sight
+            StopGlows()   -- no glow while the strip is out of sight
         end
     end)
     HUD_UI_SCENE:AddFragment(fragment)
@@ -1053,10 +1052,8 @@ function CC.StartStrip()
     end)
 end
 
-------------------------------------------------------------------------------
 -- /fury demo: test tiles with made-up numbers, to try the strip before the Fury addons add their
 -- own. They are gone after a reload.
-------------------------------------------------------------------------------
 function CC.Demo()
     local name = GetString(SI_FURYSCOMMANDCENTER_TEST_TILES)
     if CC.addons[name] then

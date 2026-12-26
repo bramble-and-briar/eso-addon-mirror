@@ -5,13 +5,21 @@
 local ADDON_NAME = "MapOfManyRiches"
 local PIN_TYPE = "MOMR_Pin"
 local MapPins = MOMR.internal and MOMR.internal.mapPins
+local Markers = MOMR.internal.markers
 MOMR.pinType = PIN_TYPE
 
 MOMR.defaults = {
 	showTreasure = true,
 	showSurveys = true,
 	backpackOnly = true,
-	pinSize = 24
+	pinSize = 24,
+	enableMarkers = false,
+	verticalMarkers = false,
+	markerPins = false,
+	-- ESO color strings use ARGB order.
+	surveyColor = "9933ccff",
+	treasureColor = "99ff00dd",
+	counterColor = "99999999",
 }
 MOMR.variableVersion = 3
 
@@ -36,15 +44,10 @@ end
 -- keep track of the last zone we reported counts for
 local lastZoneMapId
 
--- cache for backpack lookups
-local lastBackpackMapId
-local cachedBackpackItems
-local backpackCacheValid = false
-
--- incremental backpack index of relevant itemIds
-local presentItemIds = {} -- [itemId] = true when present in backpack (any amount)
-local presentItemIdSlotCounts = {} -- [itemId] = number of slots containing this itemId (>0 stack)
-local slotRelevantItemId = {} -- [slotIndex] = itemId if this slot has a relevant itemId
+-- Share one backpack index between map pins, zone counts and world markers.
+local backpackCounts = {}
+local slotItems, slotCounts = {}, {}
+local playerInitialized = false
 
 -- track the last map we refreshed pins for
 local lastRefreshedMapId
@@ -108,92 +111,37 @@ local function PrintPlayerCoordinates()
 	end
 end
 
--- Build a lookup of itemIds that belong to the given mapId
-local function BuildMapItemLookup(mapId)
-	local treasure = MOMR.internal and MOMR.internal.treasure
-	local pins = treasure and treasure.GetMapIdData(mapId)
-	local lookup = {}
-	if pins then for _, pin in ipairs(pins) do if pin.itemId then lookup[pin.itemId] = pin.pinType or true end end end
-	return lookup
+local function UpdateBackpackSlot(slotIndex)
+	local previous, oldCount = slotItems[slotIndex], slotCounts[slotIndex]
+	local itemId = GetItemId(BAG_BACKPACK, slotIndex)
+	local count
+	if MOMR.internal.treasure.GetItemIdData(itemId) then
+		count = GetSlotStackSize(BAG_BACKPACK, slotIndex)
+	end
+	if not count or count <= 0 then itemId, count = nil, nil end
+	if itemId == previous and count == oldCount then return false end
+
+	if previous then
+		local remaining = backpackCounts[previous] - oldCount
+		backpackCounts[previous] = remaining > 0 and remaining or nil
+	end
+	if itemId then backpackCounts[itemId] = (backpackCounts[itemId] or 0) + count end
+	slotItems[slotIndex], slotCounts[slotIndex] = itemId, count
+	return true
 end
 
--- Initial scan to index relevant items in backpack once
 local function IndexBackpack()
-	dbg("IndexBackpack: Scanning backpack for relevant items")
-
-	-- reset state
-	dbg("IndexBackpack: reset states")
-	presentItemIds = {}
-	presentItemIdSlotCounts = {}
-	slotRelevantItemId = {}
-
-	dbg("IndexBackpack: GetBagSize")
-	local bagSize = GetBagSize(BAG_BACKPACK)
-	for slotIndex = 0, bagSize - 1 do
-		local itemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_DEFAULT)
-		if itemLink ~= "" then
-			local itemId = GetItemLinkItemId(itemLink)
-			local treasure = MOMR.internal and MOMR.internal.treasure
-			local data = treasure and treasure.GetItemIdData and treasure.GetItemIdData(itemId)
-			if data then
-				slotRelevantItemId[slotIndex] = itemId
-				presentItemIdSlotCounts[itemId] = (presentItemIdSlotCounts[itemId] or 0) + 1
-				presentItemIds[itemId] = true
-			end
-		end
-	end
-	backpackCacheValid = true
-end
-
-local function OnSingleSlotChanged(slotIndex)
-	dbg("OnSingleSlotChanged: slot " .. slotIndex)
-	-- update our incremental index for a single slot
-	local prev = slotRelevantItemId[slotIndex]
-	local itemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_DEFAULT)
-	local cur
-	if itemLink ~= "" then
-		local itemId = GetItemLinkItemId(itemLink)
-		local treasure = MOMR.internal and MOMR.internal.treasure
-		local data = treasure and treasure.GetItemIdData and treasure.GetItemIdData(itemId)
-		dbg("OnSingleSlotChanged: itemId " .. tostring(itemId or "nil") .. (data and " is relevant" or " not relevant"))
-		if data then cur = itemId end
-	end
-
-	if prev == cur then return end
-
-	if prev then
-		local c = (presentItemIdSlotCounts[prev] or 1) - 1
-		if c <= 0 then
-			presentItemIdSlotCounts[prev] = nil
-			presentItemIds[prev] = nil
-		else
-			presentItemIdSlotCounts[prev] = c
-		end
-		slotRelevantItemId[slotIndex] = nil
-	end
-
-	if cur then
-		slotRelevantItemId[slotIndex] = cur
-		presentItemIdSlotCounts[cur] = (presentItemIdSlotCounts[cur] or 0) + 1
-		presentItemIds[cur] = true
+	for id in pairs(backpackCounts) do backpackCounts[id] = nil end
+	slotItems, slotCounts = {}, {}
+	for slotIndex = 0, GetBagSize(BAG_BACKPACK) - 1 do
+		UpdateBackpackSlot(slotIndex)
 	end
 end
 
--- Count how many relevant items in the player's backpack belong to the given mapId
 local function CountItemsForMap(mapId)
-	local counts = {
-		treasure = 0,
-		survey = 0
-	}
-	local mapItems = BuildMapItemLookup(mapId)
-	local bagSize = GetBagSize(BAG_BACKPACK)
-	for slotIndex = 0, bagSize - 1 do
-		local itemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_DEFAULT)
-		if itemLink ~= "" then
-			local itemId = GetItemLinkItemId(itemLink)
-			local pinType = mapItems[itemId]
-			if pinType and counts[pinType] ~= nil then counts[pinType] = counts[pinType] + GetSlotStackSize(BAG_BACKPACK, slotIndex) end
-		end
+	local counts = { treasure = 0, survey = 0 }
+	for _, pin in ipairs(MOMR.internal.treasure.GetMapIdData(mapId) or {}) do
+		counts[pin.pinType] = counts[pin.pinType] + (backpackCounts[pin.itemId] or 0)
 	end
 	return counts
 end
@@ -360,7 +308,12 @@ local function InventorySlotActionHook(inventoryInfo, slotActions)
 end
 
 local function OnPlayerActivated()
-	dbg("OnPlayerActivated")
+	MOMR.Announcements:Init()
+	if playerInitialized then
+		Markers:SetPlayerActive(true)
+		return
+	end
+	playerInitialized = true
 
 	dbg("OnPlayerActivated: Hooking gamepad inventory slot action discovery")
 	SecurePostHook(_G, "ZO_InventorySlot_DiscoverSlotActionsFromActionList", InventorySlotActionHook)
@@ -385,9 +338,6 @@ local function OnPlayerActivated()
 	RegisterSceneHideRemoval("inventory") -- keyboard inventory scene
 	RegisterSceneHideRemoval("gamepad_inventory_root") -- gamepad inventory root scene
 
-	lastBackpackMapId = nil
-	cachedBackpackItems = nil
-
 	dbg("OnPlayerActivated: Indexing backpack")
 	IndexBackpack()
 	lastRefreshedMapId = nil
@@ -398,8 +348,7 @@ local function OnPlayerActivated()
 	dbg("OnPlayerActivated: Printing zone item counts")
 	PrintZoneItemCounts()
 
-	dbg("OnPlayerActivated: Unregistering PLAYER_ACTIVATED")
-	EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED)
+	Markers:SetPlayerActive(true)
 end
 
 --------------------------------------------------------------------
@@ -436,9 +385,10 @@ local function AddPins()
 	}
 
 	local sv = MOMR.savedVars
-	if sv.backpackOnly then
+	local backpackOnly = sv.backpackOnly and not Markers:PreviewPins()
+	if backpackOnly then
 		-- If nothing relevant is present at all, skip quickly without scanning the bag
-		if next(presentItemIds) == nil then
+		if next(backpackCounts) == nil then
 			dbg("No relevant items in backpack; skipping pin scan")
 			return
 		end
@@ -451,7 +401,7 @@ local function AddPins()
 			return true
 		elseif pType == MOMR_PIN_TYPE_SURVEYS and not sv.showSurveys then
 			return true
-		elseif sv.backpackOnly and pinData.itemId and not presentItemIds[pinData.itemId] then
+		elseif backpackOnly and pinData.itemId and not backpackCounts[pinData.itemId] then
 			return true
 		end
 		return false
@@ -504,7 +454,9 @@ local function InitializeAddon()
 	-- Load saved variables
 	MOMR.savedVars = ZO_SavedVars:NewAccountWide("MOMR_SavedVars", MOMR.variableVersion, nil, MOMR.defaults)
 
+	Markers:Initialize(backpackCounts)
 	if MOMR.CreateOptions then MOMR:CreateOptions() end
+	MOMR.Announcements:Init()
 
 	dbg("InitializeAddon: Get pin texture function")
 	local function GetPinTexture(pin)
@@ -519,6 +471,9 @@ local function InitializeAddon()
 			local tag = select(2, pin:GetPinTypeAndTag())
 			local text = tag.tooltip
 			if not text then return end
+			if Markers:ShowPin(tag.itemId) then
+				text = string.format("%dx %s", backpackCounts[tag.itemId] or 0, text)
+			end
 			if IsInGamepadPreferredMode() then
 				local InformationTooltip = ZO_MapLocationTooltip_Gamepad
 				local baseSection = InformationTooltip.tooltip
@@ -534,34 +489,41 @@ local function InitializeAddon()
 	local layout = {
 		level = 50,
 		size = MOMR.savedVars.pinSize,
-		texture = GetPinTexture
+		texture = GetPinTexture,
+		tint = function(pin)
+			local tag = select(2, pin:GetPinTypeAndTag())
+			return Markers:PinTint(tag.itemId, tag.pinType)
+		end,
 	}
 
 	dbg("InitializeAddon: Registering pin type")
 	MapPins:AddPinType(PIN_TYPE, AddPins, nil, layout, pinTooltipCreator)
 
 	dbg("InitializeAddon: Registering inventory events")
-	local function OnInventoryUpdate(_, bagId, slotIndex)
-		-- Update incremental index for the changed slot only
-		OnSingleSlotChanged(slotIndex)
-		backpackCacheValid = false
-		lastBackpackMapId = nil
-		cachedBackpackItems = nil
-		if not refreshPending then
-			refreshPending = true
-			zo_callLater(function()
-				refreshPending = false
-				MapPins:RefreshPins(PIN_TYPE)
-			end, 100)
-		end
+	local function QueueRefresh()
+		if refreshPending then return end
+		refreshPending = true
+		zo_callLater(function()
+			refreshPending = false
+			Markers:Refresh()
+			MapPins:RefreshPins(PIN_TYPE)
+		end, 100)
 	end
+	local function OnInventoryUpdate(_, bagId, slotIndex)
+		if bagId == BAG_BACKPACK and UpdateBackpackSlot(slotIndex) then QueueRefresh() end
+	end
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_INV", EVENT_INVENTORY_FULL_UPDATE, function()
+		if not playerInitialized then return end
+		IndexBackpack()
+		QueueRefresh()
+	end)
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_INV", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventoryUpdate)
 	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_INV", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 
 	CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", function()
 		local mapId = GetCurrentMapId()
 		dbg("OnWorldMapChanged: mapId " .. mapId)
-		if mapId ~= lastRefreshedMapId or not backpackCacheValid then
+		if mapId ~= lastRefreshedMapId then
 			dbg("OnWorldMapChanged: Refreshing pins " .. PIN_TYPE)
 			lastRefreshedMapId = mapId
 			MapPins:RefreshPins(PIN_TYPE)
@@ -570,6 +532,9 @@ local function InitializeAddon()
 
 	dbg("InitializeAddon: Registering PLAYER_ACTIVATED for gamepad inventory hook")
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
+	EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_DEACTIVATED, function()
+		Markers:SetPlayerActive(false)
+	end)
 
 	-- Defer initial pin creation to PLAYER_ACTIVATED and/or first OnWorldMapChanged callback
 end

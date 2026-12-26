@@ -1,16 +1,8 @@
--- Fury's Inventory Toolset - the inventory window (2026.12.08.04)
--- Every item you own on every account, in a window that sits beside the bag, the bank, the guild
--- bank and house storage, or opens on its own (/ledger window or a key you bind). Filters: account,
--- place, item type, slot, weight, quality and trait, each with several picks at once (any of the
--- picks in one filter, all of the filters together), plus the Find box.
---
--- Modeled on Inventory Insight by manavortex, AssemblerManiac and Sharlikran. Inventory Insight is
--- a perfect addon, only lacking the multi-account support Albert needed; this window was recreated
--- only for that support. All code here is our own.
---
--- It only reads the saved containers (FIL.EachContainer, FIL.Items) and never changes them. Off
--- means off: nothing here is built and no event or scene is touched until the window is first
--- opened or one of its "show beside" switches is turned on.
+-- Fury's Inventory Toolset - the inventory window. Every item you own on every account, in a window
+-- that sits beside the bag, the bank, the guild bank and house storage, or opens on its own (/ledger
+-- window or a key you bind). Filters: account, place, item type, slot, weight, quality and trait, each
+-- with several picks at once (any of the picks in one filter, all of the filters together), plus the
+-- Find box.
 
 local FIL = FurysInventoryLedger
 
@@ -30,32 +22,34 @@ local DOCK_SCENES = {
 }
 
 local built = false
-local open = false   -- 2026.12.08.06: true from the moment the window starts to show (the game unhides it a moment later)
+local open = false   -- true from the moment the window starts to show (the game unhides it a moment later)
 local win, list
 local fragment
-local drops = {}             -- filter name -> drop-down button (2026.12.11.01: LibFury drop-downs)
+local drops = {}             -- filter name -> drop-down button (LibFury drop-downs)
 local picks = {}             -- filter name -> 0 (everything) or { [value] = true }; remembered
 local choicesOf = {}         -- filter name -> { { id =, label = }, ... }, the "all" line first
 local PICKERS = {
-    Account = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_ACCOUNTS), width = 210, tip = GetString(SI_FURYSINVENTORYLEDGER_ACCOUNTS_NONE_TICKED_SHOWS_EVERY_ACCOUNT) },
-    Place = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_PLACES), tip = GetString(SI_FURYSINVENTORYLEDGER_PLACES_NONE_TICKED_SHOWS_EVERYWHERE) },
-    Slot = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_SLOT), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_WHERE_THE_GEAR_IS_WORN) },
+    Account = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_ACCOUNTS), width = 210,
+        tip = GetString(SI_FURYSINVENTORYLEDGER_ACCOUNTS_NONE_TICKED_SHOWS_EVERY_ACCOUNT) },
+    Place = { all = GetString(SI_FURYSINVENTORYLEDGER_ALL_PLACES),
+        tip = GetString(SI_FURYSINVENTORYLEDGER_PLACES_NONE_TICKED_SHOWS_EVERYWHERE) },
+    Slot = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_SLOT), width = 127,
+        tip = GetString(SI_FURYSINVENTORYLEDGER_WHERE_THE_GEAR_IS_WORN) },
     Weight = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_WEIGHT), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_ARMOR_WEIGHT) },
     Quality = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_QUALITY), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_QUALITY) },
-    Trait = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_TRAIT), width = 127, tip = GetString(SI_FURYSINVENTORYLEDGER_TRAIT_ONLY_TRAITS_YOU_OWN_ARE) },
+    Trait = { all = GetString(SI_FURYSINVENTORYLEDGER_ANY_TRAIT), width = 127,
+        tip = GetString(SI_FURYSINVENTORYLEDGER_TRAIT_ONLY_TRAITS_YOU_OWN_ARE) },
 }
 local typeButtons = {}       -- display category -> button
 local pickedTypes = {}       -- display category -> true; empty = every type
 local sortKey, sortUp = "name", true
 local entries, entriesRev    -- every item, grouped, built from the saved data
-local traitsSeen             -- trait name -> true, for the Trait picker (2026.12.08.13: by name)
+local traitsSeen             -- trait name -> true, for the Trait picker (by name)
 local accountsKey            -- the accounts the Account picker was filled with
 local traitsKey              -- the traits the Trait picker was filled with
 local listening = false
 
-------------------------------------------------------------------------------
 -- What each item is (cached per link)
-------------------------------------------------------------------------------
 -- The game's own inventory tabs, in the game's order. All first.
 local TYPES = {
     ITEM_TYPE_DISPLAY_CATEGORY_ALL,
@@ -80,6 +74,16 @@ local CHECK_ORDER = {
 
 local infoCache = {}
 
+local function LinkCategory(link)
+    if GetItemLinkActorCategory(link) == GAMEPLAY_ACTOR_CATEGORY_COMPANION then
+        return ITEM_TYPE_DISPLAY_CATEGORY_COMPANION
+    end
+    for _, cat in ipairs(CHECK_ORDER) do
+        if ZO_ItemFilterUtils.IsItemLinkFilterDataInItemTypeDisplayCategory(link, cat) then return cat end
+    end
+    return ITEM_TYPE_DISPLAY_CATEGORY_MISCELLANEOUS
+end
+
 local function ItemInfo(link)
     local info = infoCache[link]
     if info then return info end
@@ -100,22 +104,12 @@ local function ItemInfo(link)
         info.equip = GetItemLinkEquipType(link)
         info.armor = GetItemLinkArmorType(link)
         info.trait = GetItemLinkTraitInfo(link)
-        -- 2026.12.08.13: companion gear has its own trait numbers with the same names, so the
-        -- picker lists and matches traits by name (each name once)
+        -- Companion gear has its own trait numbers with the same names, so the picker lists and
+        -- matches traits by name (each name once)
         if info.trait and info.trait ~= ITEM_TRAIT_TYPE_NONE then
             info.traitName = GetString("SI_ITEMTRAITTYPE", info.trait)
         end
-        if GetItemLinkActorCategory(link) == GAMEPLAY_ACTOR_CATEGORY_COMPANION then
-            info.cat = ITEM_TYPE_DISPLAY_CATEGORY_COMPANION
-        else
-            info.cat = ITEM_TYPE_DISPLAY_CATEGORY_MISCELLANEOUS
-            for _, cat in ipairs(CHECK_ORDER) do
-                if ZO_ItemFilterUtils.IsItemLinkFilterDataInItemTypeDisplayCategory(link, cat) then
-                    info.cat = cat
-                    break
-                end
-            end
-        end
+        info.cat = LinkCategory(link)
         -- One row per item, kept apart only where it matters: gear by quality, trait and level.
         local id = GetItemLinkItemId(link)
         if info.equip ~= EQUIP_TYPE_INVALID then
@@ -131,18 +125,14 @@ local function ItemInfo(link)
     return info
 end
 
-------------------------------------------------------------------------------
 -- The data: every item on every account, one entry per item, with each place it sits in
-------------------------------------------------------------------------------
 local function ShortAccount(acctKey)
     return acctKey:match("^(%S+)") or acctKey
 end
 
--- 2026.12.12.01: the list is built one container at a time, so it can be made in small steps
--- after the window opens (see "Refreshing in steps" below) as well as all at once.
--- 2026.12.13.12: and a container one item at a time (AddOne), so a step is one item.
--- What a container adds to every one of its items: { kind, label, acct }. nil for a container
--- the window does not show.
+-- The list is built one container at a time, so it can be made in small steps after the window opens
+-- (see "Refreshing in steps" below) as well as all at once. And a container one item at a time
+-- (AddOne), so a step is one item.
 local function ContainerPlace(cont, acctKey)
     local kind = FIL.PlaceKind(cont)
     if not kind then return nil end
@@ -180,7 +170,7 @@ local function AddOne(b, place, it)
         entry.places[#entry.places + 1] = p
     end
     p.qty = p.qty + it.q
-    -- 2026.12.16.01: how many of them could be sold (market value): not bound, not stolen, not a guild bank's
+    -- How many of them could be sold (market value): not bound, not stolen, not a guild bank's
     if place.kind ~= "guildbank" and FIL.Price.Sellable(it) then p.sell = (p.sell or 0) + it.q end
     if info.traitName and info.traitName ~= "" then b.traits[info.traitName] = true end
 end
@@ -229,9 +219,7 @@ local function Entries()
     return entries
 end
 
-------------------------------------------------------------------------------
 -- Multi-select pickers (the game's own dropdown, with several picks)
-------------------------------------------------------------------------------
 local function Picked(name)
     local value = picks[name]
     if type(value) == "table" and next(value) then return value end
@@ -296,9 +284,9 @@ local function EnumChoices(prefix, values)
     return out
 end
 
--- Quality names with the color the game draws them in, in words, so color is never the only sign.
--- 2026.12.13.06: each quality's pick id is its number plus one. Gray (Worn) is number 0, the same
--- id as "Any quality", so it could not be unticked and always showed as picked.
+-- Quality names with the color the game draws them in, in words, so color is never the only sign. Each
+-- quality's pick id is its number plus one. Gray (Worn) is number 0, the same id as "Any quality", so
+-- it could not be unticked and always showed as picked.
 local QUALITY_ID = 1
 
 local QUALITY_WORD = {
@@ -318,7 +306,7 @@ local PLACE_CHOICES = {
     { name = GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT), value = "vault" },
     { name = GetString(SI_FURYSINVENTORYLEDGER_PLACED_IN_HOUSES), value = "placed" },
 }
-local GUILD_CHOICE = { name = GetString(SI_LIBFURY_W_GUILD_BANKS), value = "guildbank" }   -- 2026.12.08.14, with Read guild banks on
+local GUILD_CHOICE = { name = GetString(SI_LIBFURY_W_GUILD_BANKS), value = "guildbank" }   -- with Read guild banks on
 local placeWithGuild                                                  -- what the Place picker was filled with
 
 local function FillPlaces()
@@ -328,7 +316,7 @@ local function FillPlaces()
     local choices = {}
     for _, c in ipairs(PLACE_CHOICES) do choices[#choices + 1] = c end
     if on then choices[#choices + 1] = GUILD_CHOICE end
-    table.sort(choices, function(a, b) return a.name < b.name end)   -- 2026.12.11.01: A to Z
+    table.sort(choices, function(a, b) return a.name < b.name end)   -- A to Z
     Fill("Place", choices)
 end
 
@@ -343,9 +331,9 @@ local function FillAccounts()
     for acctKey in pairs(FIL.GetAllAccounts()) do
         if not FIL.Theme.HiddenAccount(acctKey) then keys[#keys + 1] = acctKey end
     end
-    -- 2026.12.08.12: A to Z by the @name alone, capitals or not, numbers in number order (2 before 10).
-    -- The game compares text ignoring spaces and brackets, so "@Furyous (NA Megaserver)" came after
-    -- "@Furyous02 (NA...)" when the server name was part of the compare. Same name: by server.
+    -- A to Z by the @name alone, capitals or not, numbers in number order (2 before 10). The game
+    -- compares text ignoring spaces and brackets, so "@Furyous (NA Megaserver)" came after "@Furyous02
+    -- (NA...)" when the server name was part of the compare. Same name: by server.
     local function SortKey(k)
         return (zo_strlower(ShortAccount(k)):gsub("%d+", function(d) return string.format("%08d", tonumber(d)) end))
     end
@@ -366,7 +354,7 @@ local function FillTraits()
     local choices, names = {}, {}
     for name in pairs(traitsSeen or {}) do choices[#choices + 1] = { name = name, value = name } end
     table.sort(choices, function(a, b) return a.name < b.name end)
-    -- 2026.12.08.16: refill only when the traits changed; refilling closed the open list after each pick
+    -- Refill only when the traits changed; refilling closed the open list after each pick
     for i, c in ipairs(choices) do names[i] = c.name end
     local joined = table.concat(names, "\1")
     if joined == traitsKey then return end
@@ -374,9 +362,7 @@ local function FillTraits()
     Fill("Trait", choices)
 end
 
-------------------------------------------------------------------------------
 -- Item type buttons: a click picks one type, Ctrl+click adds or takes away more
-------------------------------------------------------------------------------
 local function PaintTypes()
     local none = next(pickedTypes) == nil
     for cat, button in pairs(typeButtons) do
@@ -406,7 +392,7 @@ local function MakeTypeButtons()
     local prev
     for _, cat in ipairs(TYPES) do
         local icons = ZO_ItemFilterUtils.GetItemTypeDisplayCategoryFilterIcons(cat)
-        local b = WINDOW_MANAGER:CreateControl(holder:GetName() .. "Type" .. cat, holder, CT_BUTTON)
+        local b = LibFury.Make(holder:GetName() .. "Type" .. cat, holder, "Button", { OnClicked = function() OnTypeClicked(cat) end })
         b:SetDimensions(40, 40)
         if prev then b:SetAnchor(LEFT, prev, RIGHT, 4, 0) else b:SetAnchor(LEFT, holder, LEFT, 0, 0) end
         b:SetNormalTexture(icons.up)
@@ -419,7 +405,6 @@ local function MakeTypeButtons()
         light:SetAnchor(BOTTOMRIGHT, b, BOTTOMRIGHT, 2, 2)
         light:SetAlpha(0.35)
         b.light = light
-        b:SetHandler("OnClicked", function() OnTypeClicked(cat) end)
         local name = GetString("SI_ITEMTYPEDISPLAYCATEGORY", cat)
         T.Tip(b, cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL and (GetString(SI_LIBFURY_W_ALL_TYPES)) or
             { title = name, text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY_TYPE), name) })
@@ -433,9 +418,7 @@ local function MakeTypeButtons()
     hint:SetText(GetString(SI_FURYSINVENTORYLEDGER_CLICK_ONE_TYPE_CTRL_CLICK_ADD))
 end
 
-------------------------------------------------------------------------------
 -- The list
-------------------------------------------------------------------------------
 local function WhereText(places)
     local parts = {}
     for i, p in ipairs(places) do
@@ -454,11 +437,11 @@ local function SetupRow(row, data)
     local name = row:GetNamedChild("Name")
     name:SetText(info.name)
     name:SetColor(GetItemQualityColor(info.quality or ITEM_DISPLAY_QUALITY_NORMAL):UnpackRGBA())
-    -- 2026.12.08.21: the "where" text is made the first time a row is on screen, not for every item at open
+    -- The "where" text is made the first time a row is on screen, not for every item at open
     if not data.where then data.where = WhereText(data.places) end
     row:GetNamedChild("Where"):SetText(data.where)
     row:GetNamedChild("Count"):SetText(LibFury.Num(data.qty))
-    -- 2026.12.16.01: market value (blank when none of them can be sold: bound, stolen or a guild bank's)
+    -- Market value (blank when none of them can be sold: bound, stolen or a guild bank's)
     local worth = row:GetNamedChild("Worth")
     local T = FIL.Theme
     if data.worth == nil then
@@ -474,10 +457,8 @@ local function SetupRow(row, data)
     row.data = data
 end
 
-------------------------------------------------------------------------------
--- 2026.12.16.01: the Worth column and line (Inventory Toolset settings > Market value)
-------------------------------------------------------------------------------
-local rowControls = {}    -- the rows on screen, top to bottom (2026.12.16.02: declared above LayOutWorth, which uses it)
+-- The Worth column and line (Inventory Toolset settings > Market value)
+local rowControls = {}    -- the rows on screen, top to bottom (declared above LayOutWorth, which uses it)
 local worthLaidOut = false   -- the rows and headings are placed for the Worth column
 
 local function WorthWanted()
@@ -523,10 +504,7 @@ function FIL.BrowserWorthTip(label)
         text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_PRICE_SOURCE_ONLY_ITEMS_NOT_BOUND), P.HowText()) })
 end
 
--- 2026.12.13.11: the list no longer uses the game's scroll list. That one lays every item out in
--- one tall scrolling area (5,000 items made it about 250,000 pixels high) and slides it behind a
--- window. Here there is no scrolling area at all: only as many rows as fit the window exist,
--- they never move, and scrolling changes which items they show. (Thanks to Dack for the pointer.)
+-- The list no longer uses the game's scroll list.
 local BAR_W = 16
 local WHEEL_ROWS = 3
 local shown = {}          -- the items to show, filtered and sorted
@@ -551,7 +529,6 @@ local function PaintRows()
         row:SetAnchor(TOPLEFT, list, TOPLEFT, 0, (i - 1) * ROW_HEIGHT)
         row:SetAnchor(TOPRIGHT, list, TOPRIGHT, -BAR_W, (i - 1) * ROW_HEIGHT)
         row.highlight = WINDOW_MANAGER:CreateControlFromVirtual(row:GetName() .. "Highlight", row, "ZO_ThinListHighlight")
-        row:SetHandler("OnMouseWheel", function(_, delta) FIL.BrowserWheel(delta) end)
         rowControls[i] = row
         if worthLaidOut then LayOutRow(row, true) end
     end
@@ -657,15 +634,25 @@ local function ShowingText(f)
         local names = PickedNames(name)
         if #names > 0 then parts[#parts + 1] = table.concat(names, ", ") end
     end
-    if f.find then parts[#parts + 1] = f.setOnly and string.format(GetString(SI_FURYSINVENTORYLEDGER_SET_NAMED), f.find) or ("\"" .. f.find .. "\"") end
+    if f.find then
+        parts[#parts + 1] = f.setOnly and string.format(GetString(SI_FURYSINVENTORYLEDGER_SET_NAMED), f.find) or ("\"" .. f.find .. "\"")
+    end
     if #parts == 0 then return GetString(SI_FURYSINVENTORYLEDGER_SHOWING_EVERYTHING_YOU_OWN) end
     return string.format(GetString(SI_FURYSINVENTORYLEDGER_SHOWING_FILTERS), table.concat(parts, " \194\183 "))
+end
+
+-- Rows i to j share a name: the one with the most comes first.
+local function MostFirstInRun(rows, i, j)
+    local run = {}
+    for k = i, j do run[#run + 1] = rows[k] end
+    table.sort(run, function(a, b) return a.qty > b.qty end)
+    for k = i, j do rows[k] = run[k - i + 1] end
 end
 
 local function SortRows(rows)
     local up = sortUp
     if sortKey == "worth" then
-        -- 2026.12.16.01: most first; no price and nothing to sell at the end
+        -- Most first; no price and nothing to sell at the end
         local function W(row) return row.worth or -1 end
         table.sort(rows, function(a, b)
             local x, y = W(a), W(b)
@@ -684,8 +671,8 @@ local function SortRows(rows)
             return a.entry.info.lowName < b.entry.info.lowName
         end)
     else
-        -- 2026.12.12.01: the rows arrive in name order already (FinishBuild), so by name only
-        -- turns them around for Z to A and puts rows with the same name most first.
+        -- The rows arrive in name order already (FinishBuild), so by name only turns them around for Z
+        -- to A and puts rows with the same name most first.
         local n = #rows
         if not up then
             for i = 1, math.floor(n / 2) do rows[i], rows[n + 1 - i] = rows[n + 1 - i], rows[i] end
@@ -695,12 +682,7 @@ local function SortRows(rows)
             local j = i
             local low = rows[i].entry.info.lowName
             while j < n and rows[j + 1].entry.info.lowName == low do j = j + 1 end
-            if j > i then
-                local run = {}
-                for k = i, j do run[#run + 1] = rows[k] end
-                table.sort(run, function(a, b) return a.qty > b.qty end)
-                for k = i, j do rows[k] = run[k - i + 1] end
-            end
+            if j > i then MostFirstInRun(rows, i, j) end
             i = j + 1
         end
     end
@@ -709,30 +691,21 @@ end
 local function PaintSortHeads()
     local T = FIL.Theme
     local nameB, countB = win:GetNamedChild("SortName"), win:GetNamedChild("SortCount")
-    -- 2026.12.11.01: the arrow every Fury list uses (down = Z to A, or most first)
+    -- The arrow every Fury list uses (down = Z to A, or most first)
     nameB:SetText(T.HeadText(GetString(SI_ADDON_MANAGER_NAME), sortKey == "name", not sortUp))
     countB:SetText(T.HeadText(GetString(SI_LIBFURY_W_COUNT), sortKey == "count", sortUp))
     nameB:SetNormalFontColor((sortKey == "name" and T.VIOLET or T.BLUE):UnpackRGBA())
     countB:SetNormalFontColor((sortKey == "count" and T.VIOLET or T.BLUE):UnpackRGBA())
     nameB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     countB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
-    local worthB = win:GetNamedChild("SortWorth")   -- 2026.12.16.01
+    local worthB = win:GetNamedChild("SortWorth")
     worthB:SetText(T.HeadText(GetString(SI_FURYSINVENTORYLEDGER_WORTH), sortKey == "worth", sortUp))
     worthB:SetNormalFontColor((sortKey == "worth" and T.VIOLET or T.BLUE):UnpackRGBA())
     worthB:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
 end
 
-------------------------------------------------------------------------------
--- 2026.12.12.01: refreshing in steps. When the window opens beside the bag or a bank, or an
--- item moves while it shows, nothing is read or built in that same frame any more. A moment
--- later it works in small steps: first what changed since the last read, then the list of
--- everything, then the rows on screen. When nothing changed since the rows were last filled,
--- nothing is done at all. A click in the window (a filter, a sort, Find) still answers at once.
--- 2026.12.13.12: the steps run through LibAsync. A step is one item (it was about 250 items
--- every 30 milliseconds), and LibAsync runs as many each frame as this computer's frame time
--- has room for. Putting the list in name order is in steps as well (LibAsync's own sort); it
--- was one sort of the whole list in one frame.
-------------------------------------------------------------------------------
+-- Refreshing in steps. When the window opens beside the bag or a bank, or an item moves while it
+-- shows, nothing is read or built in that same frame any more.
 local browserTask = LibAsync:Create(FIL.name .. "BrowserSteps")
 local OPEN_DELAY_MS = 300     -- after the window shows, before the first step
 local WAIT_MS = 100           -- while the reader reads what changed: look again this much later
@@ -828,6 +801,42 @@ function FIL.QueueBrowserRefresh(delay)
     StartSteps(delay or OPEN_DELAY_MS)
 end
 
+-- The places of an entry that pass the account and place filters, and how many pieces they hold.
+local function ShownPlaces(entry, f)
+    local qty, places = 0, entry.places
+    if not (f.account or f.place) then
+        for _, p in ipairs(places) do qty = qty + p.qty end
+        return qty, places
+    end
+    places = {}
+    for _, p in ipairs(entry.places) do
+        if (not f.account or f.account[p.acct] or p.kind == "guildbank") and (not f.place or f.place[p.kind]) then
+            places[#places + 1] = p
+            qty = qty + p.qty
+        end
+    end
+    return qty, places
+end
+
+-- Market value of one row. tally adds up the total and the rows with no price, and notes a price still being read.
+local function PriceRow(row, tally)
+    local P = FIL.Price
+    local link = row.entry.link
+    for _, p in ipairs(row.places) do row.sell = row.sell + (p.sell or 0) end
+    if row.sell <= 0 then return end
+    local worth = P.Worth(link, row.sell)
+    if worth == nil then
+        P.Want(link)
+        tally.reading = true
+    elseif P.Get(link) == false then
+        row.worth = false
+        tally.noPrice = tally.noPrice + 1
+    else
+        row.worth = worth
+        tally.total = tally.total + worth
+    end
+end
+
 function FIL.RefreshBrowser()
     if not built or not open then return end
     StopSteps()   -- everything is done here and now
@@ -838,52 +847,26 @@ function FIL.RefreshBrowser()
     FillPlaces()
     local f = CurrentFilters()
     local rows, pieces = {}, 0
-    -- 2026.12.16.01: market value of each row, when it is on
+    -- Market value of each row, when it is on
     local P = FIL.Price
     local worthOn = WorthWanted()
     LayOutWorth(worthOn)
     if worthOn then P.Begin() end
-    local total, reading, noPrice = 0, false, 0
+    local tally = { total = 0, reading = false, noPrice = 0 }
     for _, entry in ipairs(all) do
-        if Matches(entry, f) then
-            local qty, places = 0, entry.places
-            if f.account or f.place then
-                places = {}
-                for _, p in ipairs(entry.places) do
-                    if (not f.account or f.account[p.acct] or p.kind == "guildbank") and (not f.place or f.place[p.kind]) then
-                        places[#places + 1] = p
-                        qty = qty + p.qty
-                    end
-                end
-            else
-                for _, p in ipairs(places) do qty = qty + p.qty end
-            end
-            if qty > 0 then
-                local row = { entry = entry, qty = qty, places = places, sell = 0 }
-                if worthOn then
-                    for _, p in ipairs(places) do row.sell = row.sell + (p.sell or 0) end
-                    if row.sell > 0 then
-                        local worth = P.Worth(entry.link, row.sell)
-                        if worth == nil then
-                            P.Want(entry.link)
-                            reading = true
-                        elseif P.Get(entry.link) == false then
-                            row.worth = false
-                            noPrice = noPrice + 1
-                        else
-                            row.worth = worth
-                            total = total + worth
-                        end
-                    end
-                end
-                rows[#rows + 1] = row
-                pieces = pieces + qty
-            end
+        local qty, places = 0, nil
+        if Matches(entry, f) then qty, places = ShownPlaces(entry, f) end
+        if qty > 0 then
+            local row = { entry = entry, qty = qty, places = places, sell = 0 }
+            if worthOn then PriceRow(row, tally) end
+            rows[#rows + 1] = row
+            pieces = pieces + qty
         end
     end
+    local total, reading, noPrice = tally.total, tally.reading, tally.noPrice
     SortRows(rows)
     shown = rows
-    PaintRows()   -- 2026.12.13.11: fixed rows, no scrolling area (see PaintRows)
+    PaintRows()   -- fixed rows, no scrolling area (see PaintRows)
     win:GetNamedChild("Showing"):SetText(ShowingText(f))
     if worthOn then
         local T = FIL.Theme
@@ -896,7 +879,8 @@ function FIL.RefreshBrowser()
         local old = P.OldText()
         if old then lines[#lines + 1] = T.WARN:Colorize(old) end
         if noPrice > 0 and not reading then
-            lines[#lines + 1] = T.WARN:Colorize(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_HAVE_NO_PRICE_AND_ARE), LibFury.Num(noPrice)))
+            lines[#lines + 1] = T.WARN:Colorize(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ITEMS_HAVE_NO_PRICE_AND_ARE),
+                LibFury.Num(noPrice)))
         end
         win:GetNamedChild("Worth"):SetText(table.concat(lines, "  "))
         if reading then
@@ -945,9 +929,7 @@ function FIL.ShowingTip(label)
     if label:WasTruncated() then FIL.Theme.ShowTip(label, label:GetText()) end
 end
 
-------------------------------------------------------------------------------
 -- Row mouse: hover shows the item, double-click links it, right-click has more
-------------------------------------------------------------------------------
 local function ChatLink(link)
     return (link:gsub("^|H0:", "|H1:"))
 end
@@ -995,29 +977,36 @@ function FIL.BrowserRowClick(row, button, upInside)
     ShowMenu(row)
 end
 
-------------------------------------------------------------------------------
--- Gold and bag space pop-ups
-------------------------------------------------------------------------------
--- 2026.12.08.09: every currency, all accounts together, then gold per account. Hover or click the coin.
+-- Gold and bag space pop-ups. Every currency of the accounts ticked in the Account filter (none ticked:
+-- all of them) together, then gold per account. Hover or click the coin.
 local CURRENCY_WALLETS = { ["Wallet"] = true, ["Bank Wallet"] = true, ["Account Wallet"] = true }
+
+-- "Currencies, all accounts", or the ticked accounts by name (a count when there are many).
+local TITLE_NAMES = 3
+local function GoldTitle()
+    local names = PickedNames("Account")
+    if #names == 0 then return GetString(SI_FURYSINVENTORYLEDGER_CURRENCIES_ALL_ACCOUNTS) end
+    local who = #names > TITLE_NAMES and string.format(GetString(SI_LIBFURY_PICKED), #names) or table.concat(names, ", ")
+    return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CURRENCIES_OF), who)
+end
 
 local function GoldTip()
     local T = FIL.Theme
     local gold = zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
     local perAccount, totals, names = {}, {}, {}
+    local accounts = Picked("Account")
     FIL.EachContainer(function(cont, acctKey)
-        if CURRENCY_WALLETS[cont.container] then
-            for _, it in ipairs(FIL.Items(cont)) do
-                if it.cur and it.n then
-                    if not totals[it.n] then totals[it.n] = 0; names[#names + 1] = it.n end
-                    totals[it.n] = totals[it.n] + it.q
-                    if it.n == gold then perAccount[acctKey] = (perAccount[acctKey] or 0) + it.q end
-                end
+        if accounts and not accounts[acctKey] then return end
+        for _, it in ipairs(CURRENCY_WALLETS[cont.container] and FIL.Items(cont) or {}) do
+            if it.cur and it.n then
+                if not totals[it.n] then totals[it.n] = 0; names[#names + 1] = it.n end
+                totals[it.n] = totals[it.n] + it.q
+                if it.n == gold then perAccount[acctKey] = (perAccount[acctKey] or 0) + it.q end
             end
         end
     end, true)
-    -- 2026.12.13.04: gold first, the rest A to Z. The old test said "gold comes before gold",
-    -- which the game's sort can refuse with an error.
+    -- Gold first, the rest A to Z. The old test said "gold comes before gold", which the game's sort
+    -- can refuse with an error.
     table.sort(names, function(a, b)
         if (a == gold) ~= (b == gold) then return a == gold end
         return a < b
@@ -1026,7 +1015,7 @@ local function GoldTip()
     for _, n in ipairs(names) do
         local amount = LibFury.Num(totals[n])
         if n == gold then amount = T.Secret(amount) end
-        lines[#lines + 1] = n .. ": " .. amount
+        lines[#lines + 1] = FIL.CurrencyIcon(n) .. n .. ": " .. amount
     end
     local keys = {}
     for k in pairs(perAccount) do keys[#keys + 1] = k end
@@ -1038,8 +1027,9 @@ local function GoldTip()
             lines[#lines + 1] = ShortAccount(k) .. ": " .. T.Secret(LibFury.Num(perAccount[k]))
         end
     end
-    return { title = GetString(SI_FURYSINVENTORYLEDGER_CURRENCIES_ALL_ACCOUNTS),
-             text = (#names > 0 and table.concat(lines, "\n") or GetString(SI_FURYSINVENTORYLEDGER_NO_CURRENCIES_READ_YET)) .. GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS_BANK_AND_ACCOUNT_WIDE_TOGETHER) }
+    return { title = GoldTitle(),
+             text = (#names > 0 and table.concat(lines, "\n") or GetString(SI_FURYSINVENTORYLEDGER_NO_CURRENCIES_READ_YET))
+                 .. GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS_BANK_AND_ACCOUNT_WIDE_TOGETHER) }
 end
 
 local SPACE_LINES = 12
@@ -1052,7 +1042,8 @@ local function SpaceTip()
             if cont.container == "Backpack" then
                 bags[#bags + 1] = { text = FIL.AccountPrefix(acctKey) .. cont.owner, free = free, size = cont.size }
             elseif cont.location == "Bank" then
-                banks[#banks + 1] = { text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ACCOUNT_BANK), ShortAccount(acctKey)), free = free, size = cont.size }
+                banks[#banks + 1] = { text = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_ACCOUNT_BANK), ShortAccount(acctKey)),
+                    free = free, size = cont.size }
             end
         end
     end, true)
@@ -1061,25 +1052,27 @@ local function SpaceTip()
     table.sort(banks, byFree)
     local lines = {}
     for i, b in ipairs(bags) do
-        if i > SPACE_LINES then lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_CHARACTERS), #bags - SPACE_LINES) break end
+        if i > SPACE_LINES then
+            lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_CHARACTERS), #bags - SPACE_LINES)
+            break
+        end
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_FREE_OF), b.text, b.free, b.size)
     end
     if #banks > 0 then lines[#lines + 1] = "" end
     for _, b in ipairs(banks) do
         lines[#lines + 1] = zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_FREE_OF), b.text, b.free, b.size)
     end
-    return { title = GetString(SI_FURYSINVENTORYLEDGER_BAG_SPACE_FULLEST_FIRST), text = #lines > 0 and table.concat(lines, "\n") or GetString(SI_FURYSINVENTORYLEDGER_NOTHING_READ_YET) }
+    return { title = GetString(SI_FURYSINVENTORYLEDGER_BAG_SPACE_FULLEST_FIRST), text = #lines > 0 and table.concat(lines, "\n")
+        or GetString(SI_FURYSINVENTORYLEDGER_NOTHING_READ_YET) }
 end
 
-------------------------------------------------------------------------------
 -- Where it sits: beside the game's bag panel, or on its own where you put it
-------------------------------------------------------------------------------
 local function IsAlone()
     return SCENE_MANAGER:IsShowing(FIL.BROWSER_SCENE)
 end
 
--- 2026.12.08.10: movable and resizable both beside the bag and on its own. Each keeps its own
--- place and size (SV.browserSpots.dock / .alone); until you move it, it sits beside the bag panel.
+-- Movable and resizable both beside the bag and on its own. Each keeps its own place and size
+-- (SV.browserSpots.dock / .alone); until you move it, it sits beside the bag panel.
 local WIDTH, HEIGHT, MIN_W, MIN_H = 560, 780, 560, 480
 
 local function Spots()
@@ -1128,7 +1121,7 @@ local function OnItemsChanged()
     EVENT_MANAGER:UnregisterForUpdate(FIL.name .. "BrowserRefresh")
     EVENT_MANAGER:RegisterForUpdate(FIL.name .. "BrowserRefresh", REFRESH_MS, function()
         EVENT_MANAGER:UnregisterForUpdate(FIL.name .. "BrowserRefresh")
-        FIL.QueueBrowserRefresh(0)   -- 2026.12.12.01: in steps, not all in one frame
+        FIL.QueueBrowserRefresh(0)   -- in steps, not all in one frame
     end)
 end
 
@@ -1138,16 +1131,15 @@ local function Listen(on)
     local name = FIL.name .. "Browser"
     if on then
         EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnItemsChanged)
-        EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+        EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON,
+            INVENTORY_UPDATE_REASON_DEFAULT)
     else
         EVENT_MANAGER:UnregisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
         EVENT_MANAGER:UnregisterForUpdate(FIL.name .. "BrowserRefresh")
     end
 end
 
-------------------------------------------------------------------------------
 -- Building it (the first time it is needed)
-------------------------------------------------------------------------------
 local function Build()
     if built then return end
     built = true
@@ -1160,7 +1152,7 @@ local function Build()
 
     MakeList()
 
-    -- 2026.12.11.01: the six pickers are Fury drop-downs (tick several), and stay as you left them.
+    -- The six pickers are Fury drop-downs (tick several), and stay as you left them.
     local settings = FIL.GetSettings()
     if type(settings.browserPicks) ~= "table" then settings.browserPicks = {} end
     picks = settings.browserPicks
@@ -1168,7 +1160,7 @@ local function Build()
         if picks[name] == nil then picks[name] = 0 end
         MakePicker(name)
     end
-    -- 2026.12.13.06: quality picks saved by earlier builds move to the new ids, once
+    -- Quality picks saved by earlier builds move to the new ids, once
     if not settings.qualityIds then
         if type(picks.Quality) == "table" then
             local moved = {}
@@ -1186,7 +1178,8 @@ local function Build()
     Fill("Weight", EnumChoices("SI_ARMORTYPE", { ARMORTYPE_LIGHT, ARMORTYPE_MEDIUM, ARMORTYPE_HEAVY }))
     local qualities = {}
     for q = ITEM_DISPLAY_QUALITY_TRASH, ITEM_DISPLAY_QUALITY_MYTHIC_OVERRIDE do
-        qualities[#qualities + 1] = { name = GetString("SI_ITEMDISPLAYQUALITY", q) .. " (" .. (QUALITY_WORD[q] or "") .. ")", value = q + QUALITY_ID }
+        qualities[#qualities + 1] = { name = GetString("SI_ITEMDISPLAYQUALITY", q) .. " (" .. (QUALITY_WORD[q] or "") .. ")",
+            value = q + QUALITY_ID }
     end
     Fill("Quality", qualities)
     T.Tip(win:GetNamedChild("Gold"), GoldTip)
@@ -1207,7 +1200,7 @@ local function Build()
             open = true
             Place()
             Listen(true)
-            -- 2026.12.12.01: nothing is read or built in the frame the bag or bank opens
+            -- Nothing is read or built in the frame the bag or bank opens
             FIL.QueueBrowserRefresh()
         elseif newState == SCENE_FRAGMENT_HIDDEN then
             open = false
@@ -1230,12 +1223,11 @@ function FIL.ApplyBrowserDock()
     Build()
     for _, d in ipairs(DOCK_SCENES) do
         local scene = SCENE_MANAGER:GetScene(d.scene)
-        if scene then
-            if dock[d.key] then
-                if not scene:HasFragment(fragment) then scene:AddFragment(fragment) end
-            elseif scene:HasFragment(fragment) then
-                scene:RemoveFragment(fragment)
-            end
+        local has = scene and scene:HasFragment(fragment)
+        if scene and dock[d.key] and not has then
+            scene:AddFragment(fragment)
+        elseif scene and not dock[d.key] and has then
+            scene:RemoveFragment(fragment)
         end
     end
 end
@@ -1260,7 +1252,7 @@ end
 -- 25 seconds after login, the list is made ahead when the window sits beside a game screen, so
 -- the first bag opening is quick.
 function FIL.WarmBrowser()
-    -- 2026.12.12.01: in steps too, and never in a fight
+    -- In steps too, and never in a fight
     if not built or job then return end
     job = { warm = true }
     StartSteps(0)

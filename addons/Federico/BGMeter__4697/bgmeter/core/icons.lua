@@ -9,16 +9,13 @@ function Icons.class(classId)
     return (ZO_GetClassIcon(classId))
 end
 
-Icons.ROLE = {
-    dps    = "EsoUI/Art/LFG/LFG_icon_dps.dds",
-    healer = "EsoUI/Art/LFG/LFG_icon_healer.dds",
-    tank   = "EsoUI/Art/LFG/LFG_icon_tank.dds",
-}
-
 Icons.XP  = "EsoUI/Art/Icons/Icon_Experience.dds"
-Icons.BALANCE  = "bgmeter/assets/balance.dds"
+Icons.BALANCE  = "bgmeter/assets/registry/balance.dds"
 Icons.CAMP     = "bgmeter/assets/camp.dds"
-Icons.SHEATHED = "bgmeter/assets/sheathed.dds"
+Icons.CAMP_BRONZE = "bgmeter/assets/report/camp.dds"
+Icons.ABSENT   = "bgmeter/assets/report/absent.dds"
+Icons.VETERANCY = "bgmeter/assets/report/vet.dds"
+Icons.QUEST    = "bgmeter/assets/quest.dds"
 Icons.CP  = "EsoUI/Art/Champion/champion_icon_32.dds"
 
 function Icons.ap()

@@ -1,4 +1,4 @@
--- Fury's Quality of Life - alerts
+-- Fury's Quality of Life - alerts.
 -- The shared alert: a sound and a short line of big text over a soft violet wash across the screen.
 -- Used by the fishing bite alert and the queue alert, plus the queue alert and auto-accept themselves.
 
@@ -15,17 +15,12 @@ QOL.ALERT_SOUNDS = {
 }
 
 -- Plays the sound (a key from ALERT_SOUNDS) and shows the text for `ms` milliseconds.
--- 1.0.19: drawn by the shared file (LibFury, T.Alert), so it looks the same in every Fury
--- addon. level colors the short line under the text: "info" (violet, the default), "good",
--- "warn" or "bad".
 function QOL.Alert(text, soundKey, ms, level)
     if soundKey ~= "NONE" then PlaySound(SOUNDS[soundKey]) end
     QOL.Theme.Alert(text, level, ms)
 end
 
-------------------------------------------------------------------------------
 -- Queue alert: the dungeon, battleground or group finder asks if you are ready.
-------------------------------------------------------------------------------
 local QUEUE_EVENT = QOL.name .. "Queue"
 local wasReady = false
 
@@ -47,11 +42,9 @@ function QOL.RefreshQueueAlert()
     end
 end
 
-------------------------------------------------------------------------------
 -- Accept the ready check: when a group finder queue pops, accept it after a short wait.
 -- The wait lets you decline it yourself first. It waits while you are in combat or the
 -- game's "decline?" dialog is open, and gives up as soon as the ready check is gone.
-------------------------------------------------------------------------------
 local ACCEPT_EVENT = QOL.name .. "QueueAccept"
 local acceptAt          -- game time (ms) to accept at; nil when nothing is waiting
 local combatSaid = false

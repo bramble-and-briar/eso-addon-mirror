@@ -13,6 +13,25 @@ local PIN_CAP = 10
 History.HEAVY_KEEP = HEAVY_KEEP
 History.PIN_CAP = PIN_CAP
 
+local LABEL_MAX = 32
+History.LABEL_MAX = LABEL_MAX
+
+local function clean_label(text)
+    local s = tostring(text or "")
+    s = s:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|t[^|]*|t", ""):gsub("|", "")
+    s = s:gsub("%c", " "):gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    if #s > LABEL_MAX then
+        local cut = LABEL_MAX
+        local nxt = s:byte(cut + 1)
+        while cut > 0 and nxt and nxt >= 128 and nxt < 192 do
+            cut = cut - 1
+            nxt = s:byte(cut + 1)
+        end
+        s = s:sub(1, cut):gsub(" $", "")
+    end
+    return s
+end
+
 local function strip_detail(m)
     m.timeline = nil
     m.killfeed = nil
@@ -115,6 +134,17 @@ function History.unpin(index)
     local m = History.get(index)
     if not m or not m.pinned then return false end
     m.pinned = nil
+    return true
+end
+
+function History.rename(index, text)
+    local m = History.get(index)
+    if not m then return false end
+    local label = clean_label(text)
+    if label == "" or label == m.name then label = nil end
+    if m.label == label then return false end
+    m.label = label
+    History._rev = History._rev + 1
     return true
 end
 

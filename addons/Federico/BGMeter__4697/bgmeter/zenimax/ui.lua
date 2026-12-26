@@ -23,10 +23,6 @@ function M.create_from_virtual(name, parent, template)
     return WM:CreateControlFromVirtual(auto_name(name), parent, template)
 end
 
-function M.get_control(name)
-    return WM:GetControlByName(name)
-end
-
 function M.new_pool(factory_fn, reset_fn)
     return ZO_ObjectPool:New(factory_fn, reset_fn)
 end

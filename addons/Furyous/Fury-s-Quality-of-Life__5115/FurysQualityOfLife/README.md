@@ -29,30 +29,26 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Guided setup: Start here
 
-You don't need to read this whole page to get going. Start here is a short tour with the real switches in it: what you set in the guide is really set.
+Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
-- It opens by itself the first time you type `/fqol`. **Back**, **Next** and **Skip** are at the bottom.
+- It opens by itself the first time you type `/fqol`.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing turns on by itself. A few switches are tagged **(suggested)** as a good first try; each one stays off until you click it.
-- Every step is one thing you want to do: a few switches, a button to try it, and a last line that says where the rest is.
-- Every step names the main window group its features are in, so the guide and the main window match.
+- The first and the last step have a button for the intro video.
+- The last step shows what is on and what is off.
 - Want it again? Click **Start here** in the main window's title bar, or type `/fqol start`.
 
-The 12 steps:
+The 7 steps:
 
-1. **Welcome.** How the guide works. If you already use the addon, it says how many features you have turned on.
-2. **Taking gear apart.** Select all (suggested), Refine all, Lock what I'm wearing (suggested). Three numbered lines show how to use Select all.
-3. **Bags and loot.** Open all, bonus containers, Fillet all, bind uncollected set pieces, type CONFIRM for me.
-4. **Finding a group.** Queue alert (suggested) with a **Try the queue alert** button, Dungeon A to Z (suggested), Stickerbook queue, Group finder window.
-5. **In a group.** @names (suggested), Gear check with a **Check now** button, pet and companion away, chest callout, Who pulled.
-6. **After the run: Run Scorecard.** Keep run scorecards with an **Open the last run** button, and the combat log in dungeons and trials.
-7. **Your own bars and frames.** Skill bars, resource bars, group frames, the stack row of your class (plus the Crux counter on an Arcanist), quickslot picker.
-8. **Put them where you want.** The **Move my windows** button: drag everything you turned on, and the game's own pop-ups (ready check, votes, revive bar, death panel). The guide comes back when you are done.
-9. **Staying fed and repaired.** No food warning (suggested) with a **Try the warning** button, auto eat, repair kits, repair at merchants, charge weapons, research and riding reminders.
-10. **Fewer clicks.** Wayshrine, empty mail, leave group and close books without the extra box; skip the greeting of bankers, merchants and stables.
-11. **Out in the world.** Fishing bite alert (suggested) with a **Try the alert** button, the right bait, Loot history, Side panel, Chat windows.
-12. **You're set.** A list of what is on and what is still off, with **Open the main window** and **Open settings**.
+1. **Welcome to Fury's Quality of Life**: Quality of Life is a box of small helpers. Each one saves you a click or a worry.
+2. **Tidy bags, quick crafting**: Less clicking when you take gear apart or open loot.
+3. **Ready for groups**: Helpers for dungeons, trials and the group finder.
+4. **Stay fed and repaired**: Never start a fight hungry or with broken gear.
+5. **Fewer pop-ups**: The game asks a lot of questions. These switches answer some for you.
+6. **Your own screen**: Add bars and windows of your own, then put them where you like.
+7. **You're set**: Good work. Here is what you turned on.
 
-The guide shows the switches most people want first, not every one. The last step counts the features that have an on/off switch: 48 of the 50 (House lights and Hidden game settings have none). Everything else is in the main window (`/fqol`).
+The guide shows the switches most people want first, not every one. Everything else is in the main window (`/fqol`).
 
 ### Headline comfort: Select all when you deconstruct
 A **Select all** button next to the big item slot puts every item of the list you are looking at into the slot with one click. It leaves your locked, set and researchable items alone, and it only selects: you still press Deconstruct yourself.  
@@ -265,7 +261,8 @@ At the end of a dungeon, trial, arena or other instance, a scorecard for the run
 - With their own switches, skills show the icon of the skill style you equipped, and a toggle that is on (like a banner or an aura) gets a thick gold frame with a glow and the game's animated gold swirl. A ready ultimate can also play the game's own green ready-ultimate animation. Timer look picks how the time left shows: Current, Bright, Big or Small corner.
 - In werewolf form (or with Volendrung, Lucent Citadel's wisp form or any other bar the game swaps in) that bar shows in the top row while it is up.
 - The bar you are not on is dimmed, ultimate included. Key labels, the quickslot and points with cost each have their own switch. Size it in the settings, move it with **Move my windows**, and hide the game's own action bar if you like.
-- It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first.
+- With the mouse cursor out, drag a skill off a slot or onto another, or right-click it to remove it. This works on both bars. **Lock skills on the bars** in the settings turns it off.
+- Your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first.
 
 ## Group frames
 
@@ -425,6 +422,7 @@ For Arcanists: the number of crux you have (1 to 3), bottom right on every slott
 *Starts turned off.*  
 
 - When you improve, retrait or enchant a locked item, the game makes you type CONFIRM. This types it in for you. You still press Accept yourself. Keyboard interface only.
+- **Type DESTROY for me:** Fills in the word when the game asks you to type it before a valuable item is destroyed. You still press the button. Destroyed items are gone for good.
 - If any other addons have this turned on, turn it off there so only one of them does it.
 
 ## Sneak auto loot
@@ -570,10 +568,24 @@ Turn on its switch first (main window > Leads). Until then, `/fqol leads` only s
 - At a survey spot: a node counter (of 6), how many reports for that spot are left, and an alert on your last one (on screen and/or a sound, on the first or the last node).
 - Needs the game in English.
 
+## Housefly
+
+*A key, a button and a command. Nothing runs until you press one. Safe fall has its own switch, off until you turn it on.*  
+Walk on air in a house. One press puts a furnishing under your feet and keeps it there as you move. Press again and it goes back where it came from. Works in your own houses and where you are a decorator.  
+
+- **What you ride:** the Revolving Celestiodrome when you own it. It comes straight from your Collections, so nothing has to be in your bags. Without it: a High Elf Carpet (Rustic, Fresh Rain or Pine Scented) or Rough Planks, Wide, the nearest one in the house, else one from your bags or bank. Where you are a decorator, one of them has to stand in the house already.
+- **Flying:** jump to take off, the ride comes up under you. Hold the climb key and walk forward to go up. Hold the sink key to go down.
+- **Stopping:** a ride that stood in the house goes back to its spot, one that was placed for the flight is picked up again. If you leave the house while flying, it is put back the next time you are in that house.
+- The start waits for the game to say the ride is placed before it flies.
+- The ride moves when the server answers. On a slow connection you can drop through it.
+- **Safe fall:** in any house, a long fall (about 20 meters) moves you to the house's safe spot before you land. Works with or without flying.
+- **Fly button on the side panel:** with the Side panel turned on, it shows in houses where you can move furnishings. Click it for a small menu: start or stop, climb and sink. Climb and sink are toggles: click on, click off.
+- `/fqol fly` starts and stops too.
+
 ## House editor
 
 *Starts turned off.*  
-Moves placed furniture exactly: one item by numbers or small nudges, a group of items together, a group (or furnishings straight from your bags) laid out in a pattern (floor, wall, room, row, stairs, circle and more), your assistants and storage set up in front of you, and backups that put the house back. Works in your own houses and where you are a decorator.  
+Moves placed furniture exactly: one item by numbers or small nudges, a group of items together, a group (or furnishings straight from your bags) laid out in a pattern (floor, wall, room, row, stairs, circle and more), your assistants and storage set up in front of you, backups that put the house back, and copies of a group or a whole house to place in another house. Works in your own houses and where you are a decorator.  
 
 - How do I: the first tab lists the common jobs, each with the few steps it takes and a button that goes there.
 - Keys in the game's housing editor (Controls > Keybindings > Housing Editor > Fury's Quality of Life): Pick what I look at, Snap, Undo, open/close the window, and nudge keys.
@@ -583,6 +595,7 @@ Moves placed furniture exactly: one item by numbers or small nudges, a group of 
 - Layout: Floor, Wall, Room, Row, Stairs, Circle, Spiral, Stack, Scatter, Arc, Bridge, Cube, Pyramid, Cone, Dome, Sphere. Use the items you picked, or place a kind of furnishing straight from your bags, bank, storage chests or Furniture Vault. Which item goes where: in the order you picked them, A to Z by name (good for mundus stones), or at random.
 - Helpers: One press sets up your assistants (banker, merchant, fence, armory and the rest), storage chests and coffers and the Furniture Vault in a horseshoe around you, facing you. They stay there. Stand where you want them and look toward the middle first.
 - Backups: A backup is where every item in this house stands. One is saved by itself before each group move, layout, setup or restore (at most one every 5 minutes; the last 3 are kept). Save your own with a name to keep it for good. Restore shows what will happen first, moves items back (also ones picked up and placed again since), and can take picked-up items out of your bags; items it cannot find are skipped and listed.
+- Other house: save the group, or everything in the house, as a copy with a name. In another house, pick the copy, look at the Preview and press Place it. It goes in front of you, around you the way it stood when you saved it, or on the very same spots when it is the same kind of house. The furnishings come out of your bags, bank, storage chests, Furniture Vault or Collections; a list shows what you have and what is missing. What was placed becomes the group, and Undo puts it all back. Placing works in houses you own.
 - Small window: only the nudges, Snap and Undo, so the house stays in view.
 - Opens beside the game's housing editor (a switch in the box), from `/fhouseeditor` or `/fqol houseeditor`, a key in Controls, and a side panel button in houses you own. Undo, Redo and Stop on every tab; Undo also takes back items you moved by hand. Every move is paced one item at a time.
 
@@ -591,9 +604,9 @@ Moves placed furniture exactly: one item by numbers or small nudges, a group of 
 *Two buttons and two keys. Nothing runs until you press one.*  
 One press turns on every light and other on/off furnishing in the house you are in: lamps, candles, braziers, lanterns and the like. The other turns them all off. Works in your own houses and where you are a decorator.  
 
-- Lights with several stages (like the Null Arca) go to their first lit stage, and back to off. A Dueling Mat goes to All Ranges when turned on and Inactive when turned off.
-- Furnishings with other kinds of states, like music boxes, colored banners, weather (Kynareth's Icon of Storm Control) or time of day (Sacred Hourglass of Alkosh), are left alone, so the house keeps its own look.
-- They change one at a time, so a big house takes a few seconds. A chat line says how many changed, and why any could not.
+- Lights with several stages (like the Null Arca) go to their first lit stage, and back to off. A Dueling Mat goes to Inactive when turned off, and when turned on to the range you pick in the settings (All, Close, Mid or Far; All Ranges until you change it). A mat at any other range counts as off on the light switch.
+- Music boxes switch too. Furnishings with other kinds of states, like colored banners, weather (Kynareth's Icon of Storm Control) or time of day (Sacred Hourglass of Alkosh), go to their first state.
+- They change one at a time, so a big house takes a few seconds. A chat line says how many changed, and why any could not. When 10 or fewer change, it names them.
 - **Light switch on the side panel:** with the Side panel turned on, a light switch button shows on it in houses where you can change the lights. Lever up and bright when every light is on, down and dim when some are off. Click it to turn them all on, or all off when they already are. Hover over it for how many are on.
 - `/fqol lights` and `/fqol lightsoff` do the same. `/fqol lightsdebug` lists each furnishing here that has states, with its state names (add part of a name to list only those, like `/fqol lightsdebug altar`).
 
@@ -604,7 +617,7 @@ A few of the game's own settings that its menus don't show: the frame rate limit
 ## Settings, commands and keys
 
 **Main window:** `/fqol` or its key. The features are listed on the left in six groups (Combat, Gear and bags, Groups and dungeons, Pop-ups and prompts, Upkeep, World and game), each marked On or Off; pick one and what it does comes first, with its settings right under it. A search box finds a feature by any word in its text, settings or tips. **Jump to**, under the search box, moves the list to a group, and **Back to top** on each group heading moves it back up. **Settings page:** the gear at the top right of the window, or `/fqol settings`, opens the same settings in Settings > Addons > Fury's Quality of Life. A change in one shows in the other. At the top of that page, **Jump to** links take you straight to a group, and each group heading has a **Back to top** link.  
-**Key:** Press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Quality of Life** there are keys for the main window, Select all, Lock what I'm wearing, Unlock what I'm wearing, Combat log on/off, Bind set pieces, Open all containers, Fillet all fish, Leave group, Turn on all house lights, Turn off all house lights, Open/close Run Scorecard, and the group finder keys (show or hide the window, next category, Normal or Veteran, repost your last listing). They start unbound.  
+**Key:** Press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Quality of Life** there are keys for the main window, Housefly (start or stop, climb, sink), Select all, Lock what I'm wearing, Unlock what I'm wearing, Combat log on/off, Bind set pieces, Open all containers, Fillet all fish, Leave group, Turn on all house lights, Turn off all house lights, Open/close Run Scorecard, and the group finder keys (show or hide the window, next category, Normal or Veteran, repost your last listing). They start unbound.  
 
 - `/fqol` open or close the main window
 - `/fqol start` the Start here guide (also the Start here button in the main window's title bar)
@@ -677,3 +690,7 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 ## License
 
 PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

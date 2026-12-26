@@ -29,6 +29,7 @@ function Chart.Short(n)
     n = n or 0
     local a = math.abs(n)
     if a >= 1000000 then
+        -- check-ok decimal-marks: LibFury.Decimal below puts the mark in
         local s = string.format("%.2f", n / 1000000):gsub("0+$", ""):gsub("%.$", "")
         -- The decimal mark of the game's language
         return LibFury.Decimal(s) .. "M"

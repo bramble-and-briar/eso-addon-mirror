@@ -2,16 +2,15 @@ local GT = FurysGuildToolset
 local U = {}
 GT.Util = U
 
--- 2026.12.19.11: a word put inside a sentence in lower case. German writes nouns with a
--- capital letter, so it stays as it is there.
+-- A word put inside a sentence in lower case. German writes nouns with a capital letter, so it stays
+-- as it is there.
 function U.Lower(text)
     if LibFury.LANG == "de" then return text end
     return zo_strlower(text)
 end
 
--- Shows a pop-up window (export/copy, confirm, text box, alert) in front of the Toolset
--- window (1.14.1). 1.34.85: LibFury keeps one order for every Fury window, so the pop-up is in
--- front of them all.
+-- Shows a pop-up window (export/copy, confirm, text box, alert) in front of the Toolset window.
+-- LibFury keeps one order for every Fury window, so the pop-up is in front of them all.
 function U.ShowOnTop(control)
     if control:IsHidden() then SCENE_MANAGER:ShowTopLevel(control) end
     GT.Theme.OnTop(control)
@@ -19,11 +18,11 @@ end
 
 function U.Print(fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
-    GT.Theme.Chat(text)   -- 1.31.3: the shared chat line (LibFury)
+    GT.Theme.Chat(text)   -- the shared chat line (LibFury)
 end
 
--- 2026.12.11: a line that follows the Chat messages levels (LibFury). feature: "bank", "auto",
--- "raffle"...; kind: "imp" (important) or "minor". U.Print lines (answers to what you did) always show.
+-- A line that follows the Chat messages levels (LibFury). feature: "bank", "auto", "raffle"...; kind:
+-- "imp" (important) or "minor". U.Print lines (answers to what you did) always show.
 function U.Tell(feature, kind, fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
     GT.Theme.Chat(text, feature, kind)
@@ -32,13 +31,9 @@ end
 -- Which feature an alert belongs to, by the report tab it points at.
 local ALERT_FEATURE = { bank = "bank", auto = "auto", raffle = "raffle", watchlist = "watch" }
 
--- inbox (1.34.37, optional): { tab =, level = } also leaves the line in Fury's Command Center's
--- inbox, when that is installed and its inbox is on (see U.Inbox).
--- 2026.12.11: an important line for the Chat messages levels ("alert": it is on screen already).
--- 2026.12.23.03 (Albert: a switch for everything that can pop up on screen): `kind` names the
--- notice in Guild Toolset settings > On-screen notes ("bank", "space", "auto", "watch", "raffle",
--- "bids", "returned", "crier"); left out, it is the inbox tab's feature. A notice with no kind
--- answers something you just did and always shows. Unticked = chat only.
+-- inbox (optional): { tab =, level = } also leaves the line in Fury's Command Center's inbox, when
+-- that is installed and its inbox is on (see U.Inbox). An important line for the Chat messages levels
+-- ("alert": it is on screen already).
 function U.OnScreen(kind)
     local off = GT.sv and GT.sv.notesOff
     return not (kind and off and off[kind])
@@ -51,9 +46,9 @@ function U.Alert(text, inbox, kind)
     if inbox then U.Inbox(text, inbox.level, inbox.tab) end
 end
 
--- 1.34.37: a line for Fury's Command Center's inbox (an optional addon; its inbox starts turned
--- off), for things that happened while you may not have been looking. A click on the line opens
--- this addon's window on `tab`. The "/gt ..." hints at the end of chat lines are left out.
+-- A line for Fury's Command Center's inbox (an optional addon; its inbox starts turned off), for
+-- things that happened while you may not have been looking. A click on the line opens this addon's
+-- window on `tab`. The "/gt ..." hints at the end of chat lines are left out.
 function U.Inbox(text, level, tab)
     local CC = FurysCommandCenter
     if not (CC and CC.Post) then return end
@@ -62,9 +57,9 @@ function U.Inbox(text, level, tab)
               open = function() GT.Report:Show(tab) end })
 end
 
--- "a, b\nc" -> { a = true, b = true, c = true }, lowercased and trimmed.
--- 1.27.0: the last few texts read are kept, so the "ignore these names and ranks" lists aren't
--- taken apart again for every bank event. Callers only read the result.
+-- "a, b\nc" -> { a = true, b = true, c = true }, lowercased and trimmed. The last few texts read are
+-- kept, so the "ignore these names and ranks" lists aren't taken apart again for every bank event.
+-- Callers only read the result.
 local parsedLists, parsedCount = {}, 0
 function U.ParseList(str)
     str = str or ""
@@ -93,9 +88,9 @@ function U.FormatDuration(seconds)
     if seconds < 3600 then
         return string.format("%dm", math.floor(seconds / 60))
     elseif seconds < 86400 * 2 then
-        return string.format("%.1fh", seconds / 3600)
+        return GT.Theme.Fmt("%.1fh", seconds / 3600)
     end
-    return string.format("%.1fd", seconds / 86400)
+    return GT.Theme.Fmt("%.1fd", seconds / 86400)
 end
 
 function U.FormatAgo(timestamp)
@@ -108,14 +103,14 @@ function U.FormatDate(timestamp)
     return os.date("%Y-%m-%d %H:%M", timestamp)
 end
 
--- 2026.12.23.09: a date and time inside a sentence or hover text is written in the same fixed
--- form as the lists (2026-12-23 20:05). Albert, Q284: that is the form he uses.
+-- A date and time inside a sentence or hover text is written in the same fixed form as the lists
+-- (2026-12-23 20:05).
 function U.ShownDate(timestamp)
     return U.FormatDate(timestamp)
 end
 
 function U.FormatGold(amount)
-    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- 1.34.78: Stealth mode (LibFury)
+    if LibFury:HidesGold() then return LibFury.MASK_TEXT end   -- Stealth mode (LibFury)
     return LibFury.Num(amount or 0) .. "g"
 end
 
@@ -158,9 +153,8 @@ function U.HasPermission(guildId, permission)
 end
 
 -- Shared exclusion check used by any module that has "ignore these people" settings.
--- settings.excludeNames: "@a, @b"   settings.excludeRanks: "Officer, Banker"
--- settings.ignoreRanks: { [rankId] = true } ticked on the rank checklist (2026.12.20.05). Before
--- that: settings.excludeTopRanks (rank indexes 1..N) + settings.excludeRanks (rank names).
+-- settings.excludeNames: "@a, @b"   settings.excludeRanks: "Officer, Banker" settings.ignoreRanks: {
+-- [rankId] = true } ticked on the rank checklist.
 function U.IsExcluded(guildId, displayName, settings)
     if displayName == GetDisplayName() then return true end
     local names = U.ParseList(settings.excludeNames)
@@ -180,11 +174,8 @@ function U.IsExcluded(guildId, displayName, settings)
     return false
 end
 
--- The key that says two item links are "the same item" for put back matching (1.34.73).
--- Stackable items (motifs, recipes, materials, potions...) carry level and other numbers in the
--- link that differ between stacks of the same thing; the game merges them anyway, so a deposit
--- of the merged stack has a different link than the withdrawals. For those, the item id is the
--- item. Gear doesn't stack, so it keeps the whole link (quality, level and trait matter there).
+-- The key that says two item links are "the same item" for put back matching. Stackable items (motifs,
+-- recipes, materials, potions...
 local itemKeys = {}
 function U.ItemKey(link)
     if not link or link == "" then return link end

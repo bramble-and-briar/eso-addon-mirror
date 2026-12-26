@@ -1,19 +1,7 @@
--- Fury's Quality of Life - auto repair with repair kits
--- Idea from Wizard's Wardrobe by STUDLETON, ownedbynico and JN_Slevin (credited in the
--- settings, README and ESOUI page). Our own code.
---
--- When a piece of gear you have on drops to the durability you pick (25% unless you change it),
--- it is repaired with a repair kit from your bag. A Crown Repair Kit (from the Crown Store)
--- repairs everything you have on at once; the ordinary kits (Petty to Grand) repair one piece
--- each. You choose whether Crown Repair Kits go first or only when the ordinary kits are gone.
--- Group repair kits are never used. Nothing happens in combat or while dead: it waits until the
--- fight is over or you are back on your feet. When gear needs a repair and there is no kit, an
--- optional warning says so (once, until you have kits again or change zones).
---
--- With "Gear in your bag too", damaged gear in your backpack (gear you took off) is repaired
--- with ordinary kits as well; a Crown Repair Kit only repairs what you have on.
--- With "Repair at merchants", talking to a merchant who repairs pays gold to repair everything,
--- worn and in your bag, at any durability, and a chat line says what it cost.
+-- Fury's Quality of Life - auto repair with repair kits. Idea from Wizard's Wardrobe by STUDLETON,
+-- ownedbynico and JN_Slevin (credited in the settings, README and ESOUI page). Our own code. When a
+-- piece of gear you have on drops to the durability you pick (25% unless you change it), it is
+-- repaired with a repair kit from your bag.
 
 local QOL = FurysQualityOfLife
 
@@ -55,12 +43,10 @@ end
 local function ToRepair(bag, list, lowest)
     local limit = QOL.SV().repairAt
     for slot = 0, GetBagSize(bag) - 1 do
-        if DoesItemHaveDurability(bag, slot) then
-            local condition = GetItemCondition(bag, slot)
-            if condition <= limit then
-                list[#list + 1] = { bag = bag, slot = slot }
-                if condition < lowest then lowest = condition end
-            end
+        local condition = DoesItemHaveDurability(bag, slot) and GetItemCondition(bag, slot)
+        if condition and condition <= limit then
+            list[#list + 1] = { bag = bag, slot = slot }
+            lowest = math.min(lowest, condition)
         end
     end
     return list, lowest
@@ -90,7 +76,8 @@ local function WarnOut(lowest, ordinary)
     warnedOut = true
     QOL.OutOfKitsAlert()
     if ordinary then
-        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS), tostring(lowest)), "repair", "imp")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS), tostring(lowest)), "repair",
+            "imp")
     else
         QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO_NO_REPAIR_KITS), tostring(lowest)), "repair", "imp")
     end
@@ -99,7 +86,8 @@ end
 local function UseCrown(crown, first)
     RepairItemWithRepairKit(BAG_WORN, first, BAG_BACKPACK, crown[1].slot)
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
-    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT), tostring(CountKits(crown) - 1)), "repair", "minor")
+    QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT), tostring(CountKits(crown) - 1)), "repair",
+        "minor")
 end
 
 local function Run()
@@ -137,11 +125,15 @@ local function Run()
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
     local parts = {}
     if repairedWorn == 1 then parts[#parts + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON)
-    elseif repairedWorn > 1 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON), tostring(repairedWorn)) end
+    elseif repairedWorn > 1 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON),
+            tostring(repairedWorn)) end
     if repairedBag == 1 then parts[#parts + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG)
-    elseif repairedBag > 1 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG), tostring(repairedBag)) end
+    elseif repairedBag > 1 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG),
+            tostring(repairedBag)) end
     if #parts > 0 then
-        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT), table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), tostring(CountKits(plain))), "repair", "minor")
+        QOL.Msg(zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT),
+                table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), tostring(CountKits(plain))),
+            "repair", "minor")
     end
     if repairedWorn < #worn then
         -- ran out of ordinary kits part way: a Crown Repair Kit does the rest of what you wear, else say so
@@ -155,9 +147,7 @@ local function Run()
     end
 end
 
-------------------------------------------------------------------------------
 -- Repair at merchants: pay gold to repair everything, worn and in the bag.
-------------------------------------------------------------------------------
 local function OnOpenStore()
     if not QOL.SV().repairMerchant or not CanStoreRepair() then return end
     local cost = GetRepairAllCost()

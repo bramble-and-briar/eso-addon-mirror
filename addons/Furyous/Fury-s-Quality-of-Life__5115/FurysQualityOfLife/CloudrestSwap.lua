@@ -1,16 +1,6 @@
--- Fury's Quality of Life - Cloudrest bar swap (2026.12.08.11)
--- Idea from AdvancedLockWeaponSwap by andy.s and Immortalized007 (credited in the
--- README and ESOUI page). Our own code.
---
--- In Cloudrest, Voltaic Overload punishes every bar swap while it lasts. When it lands you swap
--- once, to your less important bar; after that one swap, the bar swap is locked until Voltaic
--- Overload fades, so a second swap by habit can't happen.
---
--- How the lock works: the swap key asks whether the skills window is open; there it only flips
--- the bar being edited, and that flip asks ACTION_BAR_ASSIGNMENT_MANAGER:CanCycleHotbars().
--- While locked, both answer so the key does nothing. The skills window answer is only changed
--- for the few seconds of the lock and put back right after.
--- Off means off: events only inside Cloudrest with the switch on; the hook is made on first use.
+-- Fury's Quality of Life - Cloudrest bar swap. Idea from AdvancedLockWeaponSwap by andy.s and
+-- Immortalized007 (credited in the README and ESOUI page). Our own code. In Cloudrest, Voltaic
+-- Overload punishes every bar swap while it lasts.
 
 local QOL = FurysQualityOfLife
 
@@ -20,6 +10,7 @@ local VOLTAIC_OVERLOAD = 87346   -- the Voltaic Overload effect on you (same id 
 
 local overload = false   -- Voltaic Overload is on you
 local swapped = false    -- you swapped once since it landed
+local landedPair         -- the bar you were on when it landed
 local locked = false
 local hooked = false
 local gameIsShowing      -- the skills window's own IsShowing while we stand in for it
@@ -53,8 +44,9 @@ local function Unlock()
     ZO_WeaponSwap_SetExternallyLocked(SwapButton(), false)
 end
 
-local function OnSwap()
-    if overload and not swapped then
+-- The game also sends this when only the lock on swapping changes, with the bar you are already on.
+local function OnSwap(_, pair)
+    if overload and not swapped and pair ~= landedPair then
         swapped = true
         Lock()
     end
@@ -68,8 +60,11 @@ end
 
 local function OnOverload(_, changeType, _, _, _, _, endTime)
     if changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED then
+        if changeType == EFFECT_RESULT_GAINED or not overload then
+            swapped = false
+            landedPair = GetActiveWeaponPairInfo()
+        end
         overload = true
-        if changeType == EFFECT_RESULT_GAINED then swapped = false end
         -- safety net: unlock when its time is up, even if the fade never comes (death, reload)
         local ms = endTime and endTime > 0 and math.floor((endTime - GetFrameTimeSeconds()) * 1000) + 500 or 0
         EVENT_MANAGER:UnregisterForUpdate(EVENT_NAME)

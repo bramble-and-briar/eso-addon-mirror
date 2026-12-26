@@ -7,10 +7,14 @@ local partBoxes = {}
 
 -- What Load build puts on the character: one tickbox each, next to the Load build button.
 local PARTS = {
-    { key = "skills", text = GetString(SI_FURYSACCOUNTSYNC_SKILL_BARS),    x = 130, tip = GetString(SI_FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
-    { key = "cp",    text = GetString(SI_LIBFURY_W_CHAMPION_STARS), x = 260, tip = GetString(SI_FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
-    { key = "quick", text = GetString(SI_FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420, tip = GetString(SI_FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
-    { key = "gear",  text = GetString(SI_LIBFURY_W_GEAR),           x = 550, tip = GetString(SI_FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
+    { key = "skills", text = GetString(SI_FURYSACCOUNTSYNC_SKILL_BARS),    x = 130,
+        tip = GetString(SI_FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
+    { key = "cp",    text = GetString(SI_LIBFURY_W_CHAMPION_STARS), x = 260,
+        tip = GetString(SI_FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
+    { key = "quick", text = GetString(SI_FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420,
+        tip = GetString(SI_FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
+    { key = "gear",  text = GetString(SI_LIBFURY_W_GEAR),           x = 550,
+        tip = GetString(SI_FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
 }
 local chosenBuild
 local deleteArmed = false
@@ -19,9 +23,7 @@ local reportShown = false   -- the report line's box sits under the buttons unti
 local note        -- one-off line shown above the preview (e.g. "the main's setup changed")
 
 
-------------------------------------------------------------------------------
--- Start here (0.5.2): one page on how it works, the same window as every Fury addon.
-------------------------------------------------------------------------------
+-- Start here: one page on how it works, the same window as every Fury addon.
 local START = {
     { title = GetString(SI_FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT), lines = {
         GetString(SI_FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES),
@@ -44,7 +46,7 @@ local START = {
     } },
 }
 
--- 1.0.15: this page is now "How it works" (last step of Start here, /fas guide).
+-- This page is now "How it works" (last step of Start here, /fas guide).
 function AS.ShowStart()
     AS.Theme.StartPage(FurysAccountSync_StartHere,
         zo_strformat(GetString(SI_FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT), AS.title, AS.version), START)
@@ -52,18 +54,20 @@ function AS.ShowStart()
 end
 
 function AS.Tip(control, text)
-    AS.Theme.ShowTip(control, text)   -- 1.0.5: the Fury Night tip box
+    AS.Theme.ShowTip(control, text)   -- the Fury Night tip box
 end
 
 local function SetBodyText(text)
-    bodyText:SetText(AS.Theme.Scrub(text))   -- 1.0.14: hidden accounts read "Hidden" in Stealth mode
+    bodyText:SetText(AS.Theme.Scrub(text))   -- hidden accounts read "Hidden" in Stealth mode
     ZO_Scroll_ResetToTop(body)
 end
 
 local function StatusLine()
     local sv = AS.SV()
     local me = GetDisplayName()
-    if not sv.main then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET), me) end
+    if not sv.main then
+        return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET), me)
+    end
     if AS.IsMain() then return zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT), me) end
     local mode = AS.AccountRecord().mode
     local id = (mode == "auto" and SI_FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF)
@@ -103,33 +107,37 @@ local function SyncParts()
     end
 end
 
-local function MakePartBoxes(builds)
-    for index, part in ipairs(PARTS) do
-        local box = WINDOW_MANAGER:CreateControlFromVirtual("FurysAccountSync_WindowBuildsPart" .. index, builds, "ZO_CheckButton")
-        box:SetAnchor(TOPLEFT, builds, TOPLEFT, part.x, 138)
-        ZO_CheckButton_SetToggleFunction(box, function(_, checked)
-            AS.SV().buildParts[part.key] = checked
-        end)
-        box:SetHandler("OnMouseEnter", function(self) AS.Tip(self, part.tip) end)
-        box:SetHandler("OnMouseExit", AS.Theme.HideTip)
+function AS.PartEnter(control)
+    AS.Tip(control, control.furyPart.tip)
+end
 
-        -- the words next to the box tick it too
-        local label = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBuildsPartLabel" .. index, builds, CT_LABEL)
+-- The words next to a box tick it too.
+function AS.PartLabelClicked(label)
+    local key = label.furyPart.key
+    local parts = AS.SV().buildParts
+    parts[key] = not parts[key]
+    ZO_CheckButton_SetCheckState(partBoxes[key], parts[key])
+    PlaySound(SOUNDS.DEFAULT_CLICK)
+end
+
+local function PartToggled(box, checked)
+    AS.SV().buildParts[box.furyPart.key] = checked
+end
+
+local function MakePartBoxes(builds)
+    local prefix = builds:GetName() .. "Part"
+    for index, part in ipairs(PARTS) do
+        local box = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. index, builds, "FurysAccountSync_PartBox")
+        box.furyPart = part
+        box:SetAnchor(TOPLEFT, builds, TOPLEFT, part.x, 138)
+        ZO_CheckButton_SetToggleFunction(box, PartToggled)
+
+        local label = WINDOW_MANAGER:CreateControlFromVirtual(prefix .. "Label" .. index, builds, "FurysAccountSync_PartLabel")
+        label.furyPart = part
         label:SetFont(AS.Theme.Font(LibFury.FONT_18))
         label:SetColor(AS.Theme.TEXT:UnpackRGBA())
         label:SetText(part.text)
         label:SetAnchor(LEFT, box, RIGHT, 6, 0)
-        label:SetMouseEnabled(true)
-        label:SetHandler("OnMouseEnter", function(self) AS.Tip(self, part.tip) end)
-        label:SetHandler("OnMouseExit", AS.Theme.HideTip)
-        label:SetHandler("OnMouseUp", function(_, button, upInside)
-            if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
-                local parts = AS.SV().buildParts
-                parts[part.key] = not parts[part.key]
-                ZO_CheckButton_SetCheckState(box, parts[part.key])
-                PlaySound(SOUNDS.DEFAULT_CLICK)
-            end
-        end)
         partBoxes[part.key] = box
     end
 end
@@ -142,7 +150,8 @@ local function FirstRole()
     return "mode"
 end
 
-local MODE_TEXT = { off = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_OFF), ask = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME), auto = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC) }
+local MODE_TEXT = { off = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_OFF), ask = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME),
+    auto = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC) }
 local MODE_NEXT = { off = "ask", ask = "auto", auto = "off" }
 local MODE_SAID = {
     off  = GetString(SI_FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES),
@@ -252,8 +261,9 @@ function AS.OpenWindow(message)
     local rec = AS.AccountRecord()
     local report = rec.report
     rec.report = nil
+    if type(report) == "table" then report = table.concat(report, "\n") end
     Refresh(report)
-    AS.WalkthroughIfPending()   -- 1.0.15: Start here, the first time on a new install
+    AS.WalkthroughIfPending()   -- Start here, the first time on a new install
 end
 
 function AS.CloseWindow()
@@ -279,9 +289,7 @@ function AS.ToggleWindow()
     end
 end
 
-------------------------------------------------------------------------------
 -- Builds buttons
-------------------------------------------------------------------------------
 function AS.SaveBuildFromWindow()
     local edit = win:GetNamedChild("BuildsNameBgEdit")
     local button = win:GetNamedChild("BuildsSave")
@@ -361,12 +369,10 @@ function AS.DeleteBuildFromWindow()
     FillCombo()
 end
 
-------------------------------------------------------------------------------
 -- Setup
-------------------------------------------------------------------------------
 function AS.InitWindow()
     win = FurysAccountSync_Window
-    AS.Theme.OnStealth(function() AS.RefreshWindow() end)   -- 1.0.14: Stealth mode turned on or off
+    AS.Theme.OnStealth(function() AS.RefreshWindow() end)   -- Stealth mode turned on or off
     body = win:GetNamedChild("Body")
     local child = body:GetNamedChild("ScrollChild")
     bodyText = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBodyText", child, CT_LABEL)
@@ -384,9 +390,10 @@ function AS.InitWindow()
     scene:AddFragment(ZO_SimpleSceneFragment:New(win))
 
     AS.Theme.Window(win)
-    AS.Theme.SkinAll(win, { [win:GetNamedChild("Apply")] = "main" })   -- 1.0.5: Fury Night buttons and text boxes
-    -- 0.5.2: the same header as every Fury addon (LibFury): title and version, Start here
-    -- after them, the gear and close button at the right, each with a hover tip.
+    AS.Theme.KeepSize(win, { sides = "height" })   -- taller only: the rows have fixed widths
+    AS.Theme.SkinAll(win, { [win:GetNamedChild("Apply")] = "main" })   -- Fury Night buttons and text boxes
+    -- The same header as every Fury addon (LibFury): title and version, Start here after them, the
+    -- gear and close button at the right, each with a hover tip.
     AS.Theme.SetTitle(win, AS.title, AS.version)
     AS.Theme.StartButton(win, AS.ShowWalkthrough,
         GetString(SI_FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH))

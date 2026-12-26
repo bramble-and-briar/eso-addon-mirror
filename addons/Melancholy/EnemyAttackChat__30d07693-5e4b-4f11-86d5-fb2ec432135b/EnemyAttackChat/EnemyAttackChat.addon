@@ -1,0 +1,8 @@
+## Title: Enemy Attack Chat
+## Description: Displays enemy casts, debuffs on you, and enemy self-buffs in chat.
+## Author: Melancholy
+## APIVersion: 101051
+## Version: 1.0.0
+## AddOnVersion: 100
+
+EnemyAttackChat.lua

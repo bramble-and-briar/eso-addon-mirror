@@ -64,16 +64,6 @@ function F.duration(ms)
     return string.format("%d:%02d", m, s)
 end
 
-function F.countdown(seconds)
-    seconds = seconds or 0
-    local d = math.floor(seconds / 86400)
-    local h = math.floor((seconds % 86400) / 3600)
-    local m = math.floor((seconds % 3600) / 60)
-    if d > 0 then return string.format("%dd %dh", d, h) end
-    if h > 0 then return string.format("%dh %dm", h, m) end
-    return string.format("%dm", m)
-end
-
 function F.signed(n)
     return "+" .. F.commas(n or 0)
 end

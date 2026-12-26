@@ -166,6 +166,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TimeOClock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dovahkiin_663/TimeOClock__3611) | dovahkiin_663 | PC / Mac | 0.0.3 |
 | [Timer in Revive Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/Timer-in-Revive-Counter__845e13c0-5c9e-4d9b-94e1-a47d532e4b0c) | Shienar | Console | — |
 | [Timing Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soleya/Timing-Bars__2770) | Soleya | PC / Mac | 1.1.0.0 |
+| [TIN - Tiny Item Notes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TIN---Tiny-Item-Notes__5293) | alinayan | PC / Mac | 1.0.0 |
 | [Tinydog's Crafting Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tinydog/Tinydog-s-Crafting-Calculator__1240) | @tinydog | PC / Mac | 1.23.42 |
 | [Tinydog's Crafting Calculator 2.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wolfstar/Tinydog-s-Crafting-Calculator-2.0__3870) | wolfstar | PC / Mac | 1.23.1 |
 | [Tiradil's Guild Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlcholicVader/Tiradil-s-Guild-Assistant__4817) | AlcholicVader | PC / Mac | 1.5.2 |
@@ -175,6 +176,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TitleFlex - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/TitleFlex---Updated__4027) | wicked_prophet | PC / Mac | 1.9.1 |
 | [TME UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/TME-UI__f481dfac-4530-40b0-a73d-8f25cf55ac78) | m1lkst3ak | Console | — |
 | [TodoList](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blazeofmoon/TodoList__5051) | blazeofmoon | PC / Mac | 1.3.0 |
+| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.3.0 |
 | [Toggle FPS and Ping](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tnrsn/Toggle-FPS-and-Ping__3812) | Tnrsn | PC / Mac | 1.001 |
 | [ToggleGroupFrame (and Companion Unit Frame)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleGroupFrame-and-Companion-Unit-Frame__3698) | Saint-Ange | PC / Mac | 1.5.1 |
 | [ToggleQuestTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleQuestTracker__3809) | Saint-Ange | PC / Mac | 1.2.2 |
@@ -200,7 +202,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Tracker__32c238c5-9b75-4645-b717-70cf82c64f15) | Bucketmore | Console | — |
 | [Trade Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Necis/Trade-Skills__6062f2e4-8b5a-48e5-9327-cf8de18eb5e5) | Necis | Console | — |
 | [Trade Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Trade-Skills__4232) | Thurderan | PC / Mac | 8.1 |
-| [TradePlanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/1anB/TradePlanner__74b812d3-9aca-4a25-822d-3825946c8c88) | 1anB | Console | — |
+| [TradePlanner (V9)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/1anB/TradePlanner-V9__74b812d3-9aca-4a25-822d-3825946c8c88) | 1anB | Console | — |
 | [TradeQR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RereRongonui/TradeQR__46afefc4-e422-4c9f-a163-3b7ed6c11a84) | RereRongonui | Console | — |
 | [Trader Inquest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Trader-Inquest__076230ad-120d-4d3c-9186-28addeaad32c) | Scribe_Rob | Console | — |
 | [TraderFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wh0c4r35ab0utth15/TraderFilter__44df98e8-01a5-48d2-903d-41d3516f3289) | wh0c4r35ab0utth15 | Console | — |
@@ -234,7 +236,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Trial Completion Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Trial-Completion-Counter__3186) | MrPikPik | PC / Mac | 1.5 |
 | [Trial Finder Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Trial-Finder-Scanner__5241) | Cepheus74 | PC / Mac | 0.51.49 |
 | [Trial Recorder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Trial-Recorder__62be4a00-fcc8-465b-a269-616f2b5c1134) | BMGxSancho | Console | — |
-| [TrialPositions – Create, Edit, Import & Export Trial Positions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions__5252) | AlexMoin | PC / Mac | 2.3.2 |
+| [TrialPositions – Create, Edit, Import & Export Trial Positions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions__5252) | AlexMoin | PC / Mac | 2.4.0 |
 | [Trials & Arenas Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Trials-Arenas-Tracker__49b41fa8-a5b3-4249-ae8d-44d7381651f4) | Eldibabalo | Console | — |
 | [Trials Weekly Reset Tracker Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/simarsenault/Trials-Weekly-Reset-Tracker-Extended__1826) | simarsenault | PC / Mac | 1.9.0 |
 | [Tribute Improved Leaderboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Tribute-Improved-Leaderboard__3413) | andy.s | PC / Mac | 1.0 |

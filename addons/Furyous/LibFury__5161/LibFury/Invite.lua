@@ -396,14 +396,6 @@ local function InGroup()
     return group
 end
 
--- Chat text without the game's markup (icons, colors, links), for comparing.
-local function PlainChat(text)
-    text = tostring(text or "")
-    text = text:gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    text = text:gsub("|H[^|]*|h(.-)|h", "%1")
-    return zo_strtrim(text)
-end
-
 -- The CP someone shows in a guild you share, or nil when unknown.
 local function GuildCP(name, guildId)
     for i = 1, GetNumGuilds() do
@@ -422,7 +414,7 @@ end
 function I:OnMessage(channelType, text, from)
     if not run.on then return end
     local code = zo_strlower(zo_strtrim(self:Code()))
-    if code == "" or zo_strlower(PlainChat(text)) ~= code then return end
+    if code == "" or zo_strlower(LibFury.Text.Bare(text)) ~= code then return end
     if not from or from == "" or Low(from) == Low(GetDisplayName()) then return end
     local guildId
     local index = GUILD_CHANNELS[channelType]
@@ -658,7 +650,8 @@ function I:ShowGroupButton(show)
 end
 
 function I:HookGroupPage()
-    if self.groupHooked then return end  -- GROUP_LIST_FRAGMENT is the game's own, always there by player activated
+    -- GROUP_LIST_FRAGMENT is the game's own, always there by player activated
+    if self.groupHooked then return end
     self.groupHooked = true
     GROUP_LIST_FRAGMENT:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then
@@ -772,7 +765,8 @@ local function AdEditor(T)
     e.save = T.Button(name .. "Save", win, GetString(SI_SAVE), Save, GetString(SI_LIBFURY_SAVES_THIS_CODE_AD_ENTER), "main")
     e.save:SetDimensions(150, 30)
     e.save:SetAnchor(TOPRIGHT, e.default, BOTTOMRIGHT, 0, 16)
-    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close, GetString(SI_LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC))
+    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close,
+        GetString(SI_LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC))
     e.cancel:SetDimensions(120, 30)
     e.cancel:SetAnchor(RIGHT, e.save, LEFT, -10, 0)
     win:SetHeight(16 + 30 + 12 + ED_BOX_H + 6 + 30 + 16 + 30 + 16)

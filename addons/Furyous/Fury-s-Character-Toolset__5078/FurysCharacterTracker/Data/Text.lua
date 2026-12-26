@@ -7,7 +7,9 @@ local X = {}
 CT.TEXT = X
 
 -- Craft names for the offline viewer; in game the game's own names are used (see CT.CraftName).
-X.CRAFTS = { [1] = GetString(SI_FURYSCHARACTERTRACKER_BLACKSMITHING), [2] = GetString(SI_FURYSCHARACTERTRACKER_CLOTHING), [3] = GetString(SI_FURYSCHARACTERTRACKER_ENCHANTING), [4] = GetString(SI_FURYSCHARACTERTRACKER_ALCHEMY), [5] = GetString(SI_FURYSCHARACTERTRACKER_PROVISIONING),
+X.CRAFTS = { [1] = GetString(SI_FURYSCHARACTERTRACKER_BLACKSMITHING), [2] = GetString(SI_FURYSCHARACTERTRACKER_CLOTHING),
+    [3] = GetString(SI_FURYSCHARACTERTRACKER_ENCHANTING), [4] = GetString(SI_FURYSCHARACTERTRACKER_ALCHEMY),
+    [5] = GetString(SI_FURYSCHARACTERTRACKER_PROVISIONING),
              [6] = GetString(SI_FURYSCHARACTERTRACKER_WOODWORKING), [7] = GetString(SI_FURYSCHARACTERTRACKER_JEWELRY_CRAFTING) }
 
 X.LEGEND = GetString(SI_FURYSCHARACTERTRACKER_VIOLET_MAXED_BAR_HOW_FAR_ALONG)
@@ -91,8 +93,10 @@ X.START = {
         { GetString(SI_FURYSCHARACTERTRACKER_RESEARCH_TIMERS_BRAG_CARD_COPY_FOR),
           viewer = GetString(SI_FURYSCHARACTERTRACKER_RESEARCH_TIMERS_BRAG_CARD_COPY_FOR_2) },
         { GetString(SI_FURYSCHARACTERTRACKER_KEYS_FOR_THE_BOARD_AND_ITS), viewer = false },
-        -- 2026.12.21.06: in game the account picker is a drop-down under the board; in the offline viewer it is at the top right.
-        { GetString(SI_FURYSCHARACTERTRACKER_SH_ACCOUNTS_GAME), viewer = GetString(SI_FURYSCHARACTERTRACKER_OTHER_ACCOUNTS_ON_THIS_PC_THE) },
+        -- In game the account picker is a drop-down under the board; in the offline viewer it is at
+        -- the top right.
+        { GetString(SI_FURYSCHARACTERTRACKER_SH_ACCOUNTS_GAME),
+            viewer = GetString(SI_FURYSCHARACTERTRACKER_OTHER_ACCOUNTS_ON_THIS_PC_THE) },
         { GetString(SI_FURYSCHARACTERTRACKER_OFFLINE_VIEWER_AND_EXCEL_EXPORT_THE), url = true, viewer = false },
     } },
 }
@@ -101,8 +105,12 @@ X.START_VIEWER = GetString(SI_FURYSCHARACTERTRACKER_ALERTS_ARE_SWITCHED_IN_GAME_
 -- The switches of the Start here page and the settings page: saved field, label, what it does.
 -- `on` tells how the field reads when it was never set (existing users from before 1.5.0).
 X.SWITCHES = {
-    { field = "alertResearch", label = GetString(SI_FURYSCHARACTERTRACKER_RESEARCH_FINISHED), about = GetString(SI_FURYSCHARACTERTRACKER_A_CHAT_LINE_WHEN_RESEARCH_FINISHES), unsetIsOn = true, alerts = true },
-    { field = "alertRiding", label = GetString(SI_FURYSCHARACTERTRACKER_RIDING_LESSON_READY), about = GetString(SI_FURYSCHARACTERTRACKER_A_CHAT_LINE_WHEN_A_CHARACTER), unsetIsOn = true, alerts = true },
-    { field = "loginNotice", label = GetString(SI_FURYSCHARACTERTRACKER_SUMMARY_AT_LOGIN), about = GetString(SI_FURYSCHARACTERTRACKER_ONE_CHAT_LINE_NAMING_WHAT_FINISHED), unsetIsOn = true },
-    { field = "openAtLogin", label = GetString(SI_FURYSCHARACTERTRACKER_OPEN_THE_BOARD_AT_LOGIN), about = GetString(SI_FURYSCHARACTERTRACKER_THE_BOARD_IS_ON_SCREEN_EVERY), unsetIsOn = false },
+    { field = "alertResearch", label = GetString(SI_FURYSCHARACTERTRACKER_RESEARCH_FINISHED),
+        about = GetString(SI_FURYSCHARACTERTRACKER_A_CHAT_LINE_WHEN_RESEARCH_FINISHES), unsetIsOn = true, alerts = true },
+    { field = "alertRiding", label = GetString(SI_FURYSCHARACTERTRACKER_RIDING_LESSON_READY),
+        about = GetString(SI_FURYSCHARACTERTRACKER_A_CHAT_LINE_WHEN_A_CHARACTER), unsetIsOn = true, alerts = true },
+    { field = "loginNotice", label = GetString(SI_FURYSCHARACTERTRACKER_SUMMARY_AT_LOGIN),
+        about = GetString(SI_FURYSCHARACTERTRACKER_ONE_CHAT_LINE_NAMING_WHAT_FINISHED), unsetIsOn = true },
+    { field = "openAtLogin", label = GetString(SI_FURYSCHARACTERTRACKER_OPEN_THE_BOARD_AT_LOGIN),
+        about = GetString(SI_FURYSCHARACTERTRACKER_THE_BOARD_IS_ON_SCREEN_EVERY), unsetIsOn = false },
 }

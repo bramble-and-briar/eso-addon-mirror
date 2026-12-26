@@ -1,18 +1,5 @@
--- Fury's DPS Toolset - one recorder for the fight
--- Everything else asks here. It listens (through LibFury's shared fight reader) only while a part
--- that needs it is on, or a test runs. A fight starts when you enter combat and ends 3 seconds
--- after you leave it. Then it becomes a record (FI.Record) for the sheets, the saved fights and
--- the test. What the words mean, everywhere in this addon:
---   skill        a press of one of your 5 skills or your ultimate
---   weave        the dead time after a skill before your next skill started: the time between the
---                moment the skill let you act again (1 second after the press, or the end of a
---                longer cast or channel) and the next press. A pause of over 3 seconds is a break,
---                not a weave: it counts as lost time but not in the weaving average.
---   miss         a skill pressed with no light or heavy attack since the skill before it
---   Time         the average time between two presses of the same skill
---   kept up      an effect counts as up for its own length after each cast, from its first cast
---   early        a recast with more than 3 seconds of the effect left
---   active time  from your first hit to your last
+-- Fury's DPS Toolset - one recorder for the fight. Everything else asks here. It listens (through
+-- LibFury's shared fight reader) only while a part that needs it is on, or a test runs.
 
 local DT = FurysDPSToolset
 local FI = {}
@@ -23,11 +10,14 @@ local TICK = 200            -- ms between samples
 local SLOW_EVERY = 3        -- stats, buffs and debuffs are read every 3rd sample (600 ms)
 local BREAK_MS = 3000       -- a pause this long is a break, not a weave
 local EARLY_MS = 3000       -- a recast with more than this left is early
-local ENEMY_ARMOR = 18200   -- an instanced (dungeon and trial) enemy's resistance
+local ENEMY_ARMOR = LibFury.Roles.ENEMY_ARMOR
 local BREACH = { { 53881, 5948 }, { 61742, 2974 } }   -- Major and Minor Breach: an id that names it, armor taken off
 local MAX_ROWS = 8          -- skills listed per bar
 local MAX_ABILITIES = 11    -- damage by skill: this many, the rest as one line
 local MAX_BUFFS = 7
+local MAX_STATUS = 5        -- status effects listed under "Fired by themselves"
+local SET_SLACK_MS = 300    -- a set that fires this much before its cooldown is over still fired anew
+local HIT_GAP_MS, TICK_GAP_MS = 500, 2500   -- a set with no cooldown in its text fired anew after a pause this long
 local LONG_BUFF_S = 300     -- a buff longer than this (food, a long passive) is left out of the lists
 FI.ENEMY_ARMOR = ENEMY_ARMOR
 
@@ -35,32 +25,16 @@ local CRIT = { [ACTION_RESULT_CRITICAL_DAMAGE] = true, [ACTION_RESULT_DOT_TICK_C
 local DIRECT = { [ACTION_RESULT_DAMAGE] = true, [ACTION_RESULT_CRITICAL_DAMAGE] = true }
 local STATS = { STAT_POWER, STAT_SPELL_POWER, STAT_CRITICAL_STRIKE, STAT_SPELL_CRITICAL }
 local IS_CRIT_STAT = { [STAT_CRITICAL_STRIKE] = true, [STAT_SPELL_CRITICAL] = true }
-local POWERS = {
-    magicka = COMBAT_MECHANIC_FLAGS_MAGICKA, stamina = COMBAT_MECHANIC_FLAGS_STAMINA, ultimate = COMBAT_MECHANIC_FLAGS_ULTIMATE,
-}
 
 local listening = false
 local F             -- the fight now (nil out of a fight)
 local last          -- the last finished fight's record (not saved)
 local endListeners = {}
-local breachNames
+local breachNames, statusNames
 
 function FI.Current() return F end
 function FI.Last() return last end
 function FI.OnEnd(fn) endListeners[#endListeners + 1] = fn end
-
--- The enemy to read: the first living boss, or a hostile enemy under the crosshair.
-local BOSS_TAGS = {}
-for i = 1, BOSS_RANK_ITERATION_END do BOSS_TAGS[i] = "boss" .. i end
-function DT.TargetUnit()
-    for _, tag in ipairs(BOSS_TAGS) do
-        if DoesUnitExist(tag) and not IsUnitDead(tag) then return tag end
-    end
-    if DoesUnitExist("reticleover") and not IsUnitPlayer("reticleover") and IsUnitAttackable("reticleover") then
-        return "reticleover"
-    end
-    return nil
-end
 
 local function Share(tag, power)
     local current, max = GetUnitPower(tag, power)
@@ -68,18 +42,15 @@ local function Share(tag, power)
     return current / max, max
 end
 
-------------------------------------------------------------------------------
 -- A new fight
-------------------------------------------------------------------------------
 local function NewFight(startMs)
-    -- 2026.12.23.02 (full review C6: both bars and the enchants were read again in the frame of
-    -- every pull). The kept copy is read again only when bars or gear changed. A fight adds to
-    -- byAbility (a morph that swaps while it runs), so it gets its own copy of that list.
+    -- The kept copy is read again only when bars or gear changed. A fight adds to info (a morph
+    -- that swaps while it runs), so it gets its own copy of that list.
     local base = DT.Skills.Cached()
     local sk = {}
     for key, value in pairs(base) do sk[key] = value end
-    sk.byAbility = {}
-    for id, info in pairs(base.byAbility) do sk.byAbility[id] = info end
+    sk.info = {}
+    for id, info in pairs(base.info) do sk.info[id] = info end
     local _, magMax = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
     local _, stamMax = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_STAMINA)
     F = {
@@ -88,9 +59,9 @@ local function NewFight(startMs)
         lostMs = 0, weaveMs = 0, weaveN = 0, longGap = 0, breaks = 0,
         weaponSince = false, by = {}, la = {},
         ticks = 0, barTicks = {}, barDmg = {},
-        dmg = 0, normal = 0, crit = 0, blocked = 0, shielded = 0, hitsN = 0, hitsC = 0,
+        dmg = 0, bossSum = 0, normal = 0, crit = 0, blocked = 0, shielded = 0, hitsN = 0, hitsC = 0,
         series = {}, seriesN = 0,   -- damage per 2 seconds from your first hit, for the graph on Fights
-        abil = {}, targets = {}, enchN = {},
+        abil = {}, targets = {}, enchN = {}, setN = {}, statusN = {},
         keep = {}, early = 0,
         finCasts = 0, ultCasts = 0, ultLong = 0,
         main = magMax >= stamMax and COMBAT_MECHANIC_FLAGS_MAGICKA or COMBAT_MECHANIC_FLAGS_STAMINA,
@@ -98,14 +69,13 @@ local function NewFight(startMs)
         stat = {}, statDmg = 0, pen = { sum = 0, w = 0, max = 0, overW = 0, base = 0 },
         buffs = {}, debuffs = {}, slow = 0, tgtMax = 0,
     }
-    for _, info in ipairs(sk.rows) do
-        F.keep[info.name] = { name = info.name, dur = info.dur, icon = info.icon, up = 0, untilMs = 0, drops = 0, longDrop = 0, early = 0, n = 0 }
+    for _, info in ipairs(sk.timed) do
+        F.keep[info.name] = { name = info.name, dur = info.dur, icon = info.icon, up = 0, untilMs = 0, drops = 0, longDrop = 0, early = 0,
+            n = 0 }
     end
 end
 
-------------------------------------------------------------------------------
 -- Your presses
-------------------------------------------------------------------------------
 local function OnSlotUsed(slot)
     if not F then return end
     local now = GetFrameTimeMilliseconds()
@@ -128,18 +98,10 @@ local function OnSlotUsed(slot)
         return
     end
     if slot < LibFury.FIRST_SKILL_SLOT or slot > LibFury.ULT_SLOT then return end
-    local id = DT.Skills.SlotAbility(slot, bar)
+    local id = LibFury.Loadout.Slot(slot, bar)
     if not id or id == 0 then return end
     local sk = F.sk
-    local info = sk.byAbility[id]
-    if not info then
-        -- a skill that changed on the bar since the fight began (a morph that swaps while it runs)
-        info = { id = id, bar = bar, name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id)), dur = 0, busyMs = 1000,
-                 ult = slot == LibFury.ULT_SLOT }
-        local known = sk.byName[info.name]
-        if known then info = known end
-        sk.byAbility[id] = info
-    end
+    local info = DT.Skills.Info(sk, id, slot)
     -- the dead time since the skill before this one
     if F.readyAt then
         local gap = math.max(0, now - F.readyAt)
@@ -183,7 +145,7 @@ local function OnSlotUsed(slot)
                 F.early = F.early + 1
             elseif now > k.untilMs then
                 k.drops = k.drops + 1
-                if now - k.untilMs > k.longDrop then k.longDrop = now - k.untilMs end
+                k.longDrop = math.max(k.longDrop, now - k.untilMs)
             end
         else
             k.first = now
@@ -202,24 +164,85 @@ local function OnSlotUsed(slot)
     end
 end
 
-------------------------------------------------------------------------------
--- Your damage (and your pets')
-------------------------------------------------------------------------------
+-- What fires by itself: worn sets, status effects, weapon enchants
 local names = {}    -- raw ability name -> its formatted name
+local function NameOf(abilityName)
+    local name = names[abilityName]
+    if not name then
+        name = zo_strformat(SI_ABILITY_NAME, abilityName)
+        names[abilityName] = name
+    end
+    return name
+end
+
+local function IsStatus(name)
+    if not statusNames then
+        statusNames = {}
+        for id in pairs(LibFury.Fight.STATUS) do statusNames[NameOf(GetAbilityName(id))] = true end
+    end
+    return statusNames[name] == true
+end
+
+-- A status effect shares words with some enchants (Poisoned, Poisoned Weapon Enchantment): it is never one.
+local function EnchantOf(sk, name)
+    return not IsStatus(name) and DT.Skills.EnchantFor(sk, name) or nil
+end
+
+local function StatusOf(name)
+    local s = F.statusN[name]
+    if not s then
+        s = { given = 0, hits = 0 }
+        F.statusN[name] = s
+    end
+    return s
+end
+
+-- One firing can hit many times and many enemies: hits inside the set's cooldown belong to the same one.
+local function OnSetHit(set, direct, now)
+    local s = F.setN[set]
+    if not s then
+        s = { n = 0 }
+        F.setN[set] = s
+    end
+    local fresh
+    if set.every then
+        fresh = not s.firedAt or now - s.firedAt >= set.every * 1000 - SET_SLACK_MS
+    else
+        fresh = not s.hitAt or now - s.hitAt >= (direct and HIT_GAP_MS or TICK_GAP_MS)
+    end
+    s.hitAt = now
+    if fresh then s.n, s.firedAt = s.n + 1, now end
+end
+
+-- Your damage (and your pets')
 local targetNames = {}   -- raw target name -> its formatted name
 local SERIES_MS, SERIES_MAX = 2000, 900   -- the graph: 2 second stretches, 30 minutes at most
+
+local function OnBoss(targetName)
+    if not F.bosses then return false end
+    local target = targetNames[targetName]
+    if not target then
+        target = zo_strformat("<<1>>", targetName)
+        targetNames[targetName] = target
+    end
+    return F.bosses[target] == true
+end
+
+-- "Count only damage on bosses": in a boss fight, anything else is left out of every number.
+local function LeftOut(onBoss) return F.bosses and not onBoss and DT.SV().bossDmgOnly end
+
+local function OnStatus(_, isError, abilityName, _, _, _, _, targetName, targetType)
+    if isError or not F or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    if LeftOut(OnBoss(targetName)) then return end
+    local s = StatusOf(NameOf(abilityName))
+    s.given = s.given + 1
+end
+
 local function OnDamage(pet, result, isError, abilityName, _, _, _, _, targetName, targetType, hitValue)
     if isError or not F or hitValue <= 0 or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
-    -- 2026.12.21.07 "Count only damage on bosses": in a fight with a boss, a hit on anything
-    -- else is left out of every number. A fight with no boss counts everything.
-    if F.bossNames then
-        local target = targetNames[targetName]
-        if not target then
-            target = zo_strformat("<<1>>", targetName)
-            targetNames[targetName] = target
-        end
-        if not F.bossNames[target] then return end
-    end
+    local onBoss = OnBoss(targetName)
+    if LeftOut(onBoss) then return end
+    if onBoss then F.bossSum = F.bossSum + hitValue end
     local now = GetFrameTimeMilliseconds()
     F.firstHit = F.firstHit or now
     F.lastHit = now
@@ -246,20 +269,23 @@ local function OnDamage(pet, result, isError, abilityName, _, _, _, _, targetNam
     end
     F.barDmg[F.bar] = (F.barDmg[F.bar] or 0) + hitValue
     F.targets[targetName] = (F.targets[targetName] or 0) + hitValue
-    local name = names[abilityName]
-    if not name then
-        name = zo_strformat(SI_ABILITY_NAME, abilityName)
-        names[abilityName] = name
-    end
+    local name = NameOf(abilityName)
     if name == "" then name = "?" end
     local a = F.abil[name]
     if not a then
-        a = { dmg = 0, hits = 0, crits = 0, pet = pet, ench = DT.Skills.EnchantFor(F.sk, name) or false }
+        a = { dmg = 0, hits = 0, crits = 0, pet = pet, status = IsStatus(name), ench = EnchantOf(F.sk, name) or false }
+        a.set = not a.status and not a.ench and DT.Skills.SetFor(F.sk, name) or false
         F.abil[name] = a
     end
     a.dmg, a.hits = a.dmg + hitValue, a.hits + 1
     if crit then a.crits = a.crits + 1 end
-    if a.ench and DIRECT[result] then F.enchN[a.ench] = (F.enchN[a.ench] or 0) + 1 end
+    local direct = DIRECT[result] == true
+    if a.set then OnSetHit(a.set, direct, now) end
+    if a.ench and direct then F.enchN[a.ench] = (F.enchN[a.ench] or 0) + 1 end
+    if a.status and direct then
+        local s = StatusOf(name)
+        s.hits = s.hits + 1
+    end
 end
 
 local function OnPower(key, value)
@@ -272,9 +298,7 @@ local function OnPower(key, value)
     r.last = value
 end
 
-------------------------------------------------------------------------------
 -- Samples
-------------------------------------------------------------------------------
 local function CritDamage()
     local _, _, percent = GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE)
     return percent or 0
@@ -290,6 +314,13 @@ local function AddStat(key, value, weight)
     if value > s.max then s.max = value end
 end
 
+-- One sight of an effect: a tick per slow pass, and one more use when it started anew.
+local function EffectTick(b, e)
+    if b.at == F.slow then return end
+    b.at, b.ticks = F.slow, b.ticks + 1
+    if e.started ~= b.started then b.n, b.started = b.n + 1, e.started end
+end
+
 local function Effects(list, into, mineOnly)
     for _, e in ipairs(list) do
         if (not mineOnly or e.byMe) and e.ending > e.started and e.ending - e.started <= LONG_BUFF_S then
@@ -298,10 +329,7 @@ local function Effects(list, into, mineOnly)
                 b = { n = 0, ticks = 0, at = 0 }
                 into[e.name] = b
             end
-            if b.at ~= F.slow then
-                b.at, b.ticks = F.slow, b.ticks + 1
-                if e.started ~= b.started then b.n, b.started = b.n + 1, e.started end
-            end
+            EffectTick(b, e)
         end
     end
 end
@@ -344,15 +372,16 @@ local function Tick()
     local bar = GetActiveHotbarCategory()
     F.bar = bar
     F.barTicks[bar] = (F.barTicks[bar] or 0) + 1
-    if not F.boss and DoesUnitExist("boss1") then F.boss = true end
-    if F.boss and DT.SV().bossDmgOnly then
+    F.boss = F.boss or LibFury.Fight.BossName()
+    if F.boss then
         -- the bosses seen in this fight, by name (a boss that died stays on the list)
-        F.bossNames = F.bossNames or {}
-        for _, tag in ipairs(BOSS_TAGS) do
-            if DoesUnitExist(tag) then F.bossNames[zo_strformat("<<1>>", GetUnitName(tag))] = true end
+        F.bosses = F.bosses or {}
+        for _, tag in ipairs(LibFury.Fight.BOSSES) do
+            if DoesUnitExist(tag) then F.bosses[zo_strformat("<<1>>", GetUnitName(tag))] = true end
         end
     end
-    local target = DT.TargetUnit()
+    local target = LibFury.Fight.Target()
+    if not target then F.tgtShare = nil end
     if target then
         local share, max = Share(target, COMBAT_MECHANIC_FLAGS_HEALTH)
         F.tgtShare = share
@@ -369,8 +398,8 @@ local function Tick()
             F.readySince = nil
         end
     end
-    -- 2026.12.23.03: while you are dead the game reports an empty pool. That is not running dry:
-    -- the lowest value is not taken and the "running dry" alert stays away (mainShare = nil).
+    -- While you are dead the game reports an empty pool. That is not running dry: the lowest value is
+    -- not taken and the "running dry" alert stays away (mainShare = nil).
     if IsUnitDead("player") then
         F.mainShare = nil
     else
@@ -381,9 +410,7 @@ local function Tick()
     if F.ticks % SLOW_EVERY == 0 then Slow(target) end
 end
 
-------------------------------------------------------------------------------
 -- Live numbers for the boxes
-------------------------------------------------------------------------------
 -- Share of your skills with a weapon attack before them, skills a minute, share of time casting.
 function FI.Rhythm()
     if not F or F.casts == 0 then return nil end
@@ -393,9 +420,7 @@ function FI.Rhythm()
     return 1 - F.misses / F.casts, F.casts * 60000 / span, zo_clamp(1 - lost / span, 0, 1)
 end
 
-------------------------------------------------------------------------------
 -- The record of a finished fight: plain numbers only, small enough to save.
-------------------------------------------------------------------------------
 local function Avg(sum, n) return n > 0 and sum / n or 0 end
 
 local function BarRows(bar)
@@ -427,23 +452,58 @@ local function EffectRows(from, total)
     return rows
 end
 
+-- Times a worn set went off: by its damage, or else by its effect on you or the enemy.
+local function SetFired(set, could)
+    local hits = F.setN[set]
+    if hits then return hits.n end
+    local n = 0
+    for name in pairs(set.names) do
+        local b = F.buffs[name] or F.debuffs[name]
+        if b then n = math.max(n, b.n) end
+    end
+    return could and math.min(n, could) or n
+end
+
+-- "Fired by themselves": { name, n, could }, worn sets first. could is nil when there is no cooldown to count with.
+local function ProcRows(sk, ms, bars)
+    local rows, status = {}, {}
+    for _, set in ipairs(sk.procSets) do
+        local share = set.bar and bars[set.bar == "back" and 2 or 1].time or 1
+        local could = set.every and math.floor(ms * share / (set.every * 1000)) or nil
+        local n = SetFired(set, could)
+        if n > 0 then
+            rows[#rows + 1] = { name = set.name, n = n, could = could and math.max(could, n) }
+        end
+    end
+    for name, s in pairs(F.statusN) do
+        local n = math.max(s.given, s.hits)
+        if n > 0 then status[#status + 1] = { name = name, n = n } end
+    end
+    table.sort(status, function(a, b)
+        if a.n ~= b.n then return a.n > b.n end
+        return a.name < b.name
+    end)
+    for i = 1, math.min(#status, MAX_STATUS) do rows[#rows + 1] = status[i] end
+    return rows
+end
+
 function FI.Record(endMs)
     local sk = F.sk
     local first, lastHit = F.firstHit or F.startMs, F.lastHit or endMs
     local active = math.max(lastHit - first, 1)
-    local rec = {
-        time = os.time(), ms = active, combatMs = math.max(endMs - F.startMs, 1),
-        zone = zo_strformat("<<1>>", GetUnitZone("player")),
+    local rec = LibFury.Fight.Record({
+        time = os.time(), combatMs = math.max(endMs - F.startMs, 1),
         account = GetDisplayName(), character = zo_strformat("<<1>>", GetUnitName("player")),
-        dmg = F.dmg, dps = F.dmg * 1000 / active,
+        dmg = F.dmg, dps = F.dmg * 1000 / active, bossDps = F.bossSum * 1000 / active,
         normal = F.normal, crit = F.crit, blocked = F.blocked, shielded = F.shielded, hitsN = F.hitsN, hitsC = F.hitsC,
         casts = F.casts, lights = F.lights, heavies = F.heavies, misses = F.misses, swapMisses = F.swapMisses,
         weave = Avg(F.weaveMs, F.weaveN), longGap = F.longGap, breaks = F.breaks, lostMs = F.lostMs,
-        boss = F.boss or nil, bossDmg = F.bossNames and true or nil, heavyBuild = DT.SV().heavyBuild or nil, tgtMax = F.tgtMax, version = DT.version,
+        bossDmg = F.bosses and DT.SV().bossDmgOnly or nil, heavyBuild = DT.SV().heavyBuild or nil, tgtMax = F.tgtMax,
+        version = DT.version,
         setup = DT.Report.Snapshot(),
         series = F.series, seriesMs = SERIES_MS,
-        build = LibFury.Roles.Build(),
-    }
+        trk = DT.Trk.Report(),
+    }, active, LibFury.Text.Clean(GetUnitZone("player")), F.boss)
     local span = F.firstCast and math.max((F.readyAt or lastHit) - F.firstCast, 1000) or 0
     rec.casting = span > 0 and zo_clamp(1 - F.lostMs / span, 0, 1) or 0
     -- the enemy you hit the most
@@ -453,7 +513,7 @@ function FI.Record(endMs)
     end
     -- bars
     rec.bars = {}
-    for i, bar in ipairs(DT.Skills.BARS) do
+    for i, bar in ipairs(LibFury.Loadout.BARS) do
         local la = F.la[bar]
         rec.bars[i] = {
             time = F.ticks > 0 and (F.barTicks[bar] or 0) / F.ticks or 0,
@@ -464,7 +524,7 @@ function FI.Record(endMs)
     end
     -- what you kept up
     rec.keep = {}
-    for _, info in ipairs(sk.rows) do
+    for _, info in ipairs(sk.timed) do
         local k = F.keep[info.name]
         local row = { name = k.name, dur = k.dur, n = k.n, drops = k.drops, longDrop = k.longDrop, early = k.early, pct = 0 }
         if k.n > 0 then
@@ -524,41 +584,41 @@ function FI.Record(endMs)
     for _, e in ipairs(sk.enchants) do
         local barIndex = e.bar == HOTBAR_CATEGORY_BACKUP and 2 or 1
         local n = F.enchN[e] or 0
-        for _, b in ipairs(rec.buffs) do
-            if DT.Skills.EnchantFor(sk, b.name) == e then n = math.max(n, b.n) end
+        for _, b in ipairs(rec.buffs) do   -- lean-ok: takes the highest count of several effects, searches for nothing
+            if EnchantOf(sk, b.name) == e then n = math.max(n, b.n) end
         end
-        for _, b in ipairs(rec.debuffs) do
-            if DT.Skills.EnchantFor(sk, b.name) == e then n = math.max(n, b.n) end
+        for _, b in ipairs(rec.debuffs) do   -- lean-ok: as above
+            if EnchantOf(sk, b.name) == e then n = math.max(n, b.n) end
         end
         local could = math.floor(rec.ms * rec.bars[barIndex].time / e.cd)
         rec.ench[#rec.ench + 1] = { name = e.name, bar = barIndex, n = n, could = math.max(could, n), poison = e.poison or nil }
     end
+    rec.procs = ProcRows(sk, rec.ms, rec.bars)
     return rec
 end
 
-------------------------------------------------------------------------------
+local Loop = LibFury.Fight.Every(TICK, Tick)
+
 -- Listening: only while a part needs the fight.
-------------------------------------------------------------------------------
 local function OnFight(what, startMs, endMs)
     if what == "start" then
         NewFight(startMs)
-        EVENT_MANAGER:RegisterForUpdate(NAME, TICK, Tick)
-        DT.RefreshBoxes()
+        Loop(true)
     elseif F then
-        EVENT_MANAGER:UnregisterForUpdate(NAME)
+        Loop(false)
         local rec = F.casts > 0 and F.dmg > 0 and FI.Record(endMs) or nil
         F = nil
         if rec then
             last = rec
             for _, fn in ipairs(endListeners) do fn(rec) end
         end
-        DT.RefreshBoxes()
     end
 end
 
 local FEEDS = {
     fight = OnFight,
     slotUsed = OnSlotUsed,
+    statusGiven = OnStatus,
     playerDamage = function(...) OnDamage(false, ...) end,
     petDamage = function(...) OnDamage(true, ...) end,
     magicka = function(_, _, _, value) OnPower("magicka", value) end,
@@ -567,8 +627,7 @@ local FEEDS = {
 }
 
 function FI.Needed()
-    local sv = DT.SV()
-    return sv.rhythmOn or sv.keepOn or sv.alertsOn or sv.fightsOn or DT.Test.Running()
+    return DT.Fights.Needed() or DT.Test.Running()
 end
 
 function FI.Refresh()
@@ -579,7 +638,7 @@ function FI.Refresh()
         if need then LibFury.Fight.On(NAME, feed, fn) else LibFury.Fight.Off(NAME, feed) end
     end
     if not need then
-        EVENT_MANAGER:UnregisterForUpdate(NAME)
+        Loop(false)
         F = nil
     end
 end

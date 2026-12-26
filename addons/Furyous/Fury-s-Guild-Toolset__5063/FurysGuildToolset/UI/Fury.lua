@@ -12,8 +12,8 @@ LibFury:New({
     settings = function() A.Settings:Open() end,
 })
 
--- 2026.12.19: the ESO theme for the controls made in XML. T.Window does the window backdrops; this gives
--- the other XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
+-- The ESO theme for the controls made in XML. T.Window does the window backdrops; this gives the other
+-- XML labels, text boxes and lines the game font and colors (Fury's theme keeps the XML look).
 local XML_LOOK = {
     { "FurysGuildToolset_AutoAlertBar", nil, "BAD" },
     { "FurysGuildToolset_AutoAlertTitle", "$(ANTIQUE_FONT)|36|soft-shadow-thick", "ORANGE" },
@@ -60,19 +60,7 @@ local ROW_LOOK = {
         { "Stripe", nil, "STRIPE" },
         { "Selected", nil, "SELECT" },
         { "Highlight", nil, "HOVER" },
-        { "Col1", LibFury.FONT_18, nil },
-        { "Col2", LibFury.FONT_18, nil },
-        { "Col3", LibFury.FONT_18, nil },
-        { "Col4", LibFury.FONT_18, nil },
-        { "Col5", LibFury.FONT_18, nil },
-        { "Col6", LibFury.FONT_18, nil },
-        { "Col7", LibFury.FONT_18, nil },
-        { "Col8", LibFury.FONT_18, nil },
-        { "Col9", LibFury.FONT_18, nil },
-        { "Col10", LibFury.FONT_18, nil },
-        { "Col11", LibFury.FONT_18, nil },
-        { "Col12", LibFury.FONT_18, nil },
     },
 }
--- 2026.12.21: LibFury does the ESO-theme restyle of the XML controls listed above.
+-- LibFury does the ESO-theme restyle of the XML controls listed above.
 A.ThemeRow = A.Theme.ThemeXml("FurysGuildToolset", XML_LOOK, ROW_LOOK)

@@ -1,9 +1,8 @@
--- Fury's Quality of Life: where each antiquity lead drops (2026.12.08.26)
--- Source: UESP, "Online:<Zone> Antiquities" pages, the lead= field of each antiquity
--- (https://en.uesp.net/wiki/Online:Antiquities_by_Zone, Apocrypha added in 2026.12.08.28), read 2026-12-09. UESP text is licensed
--- CC BY-SA 2.5 (https://creativecommons.org/licenses/by-sa/2.5/); this list is an adaptation of it
--- and is shared under the same license, credited on the addon page. Texts live in lang/en.lua (LEADSRC ids).
--- MAINTENANCE: after a new DLC, read those pages again and add the new antiquity ids.
+-- Fury's Quality of Life: where each antiquity lead drops. Source: UESP, "Online:<Zone> Antiquities"
+-- pages, the lead= field of each antiquity (https://en.uesp.net/wiki/Online:Antiquities_by_Zone,
+-- Apocrypha added), read 2026-12-09. UESP text is licensed CC BY-SA 2.5
+-- (https://creativecommons.org/licenses/by-sa/2.5/); this list is an adaptation of it and is shared
+-- under the same license, credited on the addon page. Texts live in lang/en.lua (LEADSRC ids).
 local QOL = FurysQualityOfLife
 
 -- Built the first time the Leads window asks for it, so nothing is made while Leads is off.

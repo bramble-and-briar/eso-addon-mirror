@@ -1,5 +1,12 @@
 <GuiXml>
     <Controls>
+        <!-- One Summary cell. The hover handlers are part of the template, so making the 1,000 cells
+             ahead of time needs no SetHandler call per cell. A cut-short cell shows its full text. -->
+        <Label name="FurysInventoryLedgerSummaryCell" virtual="true" hidden="true" mouseEnabled="true"
+               verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+            <OnMouseEnter>FurysInventoryLedger.ShowCutText(self)</OnMouseEnter>
+            <OnMouseExit>FurysInventoryLedger.HideCutText()</OnMouseExit>
+        </Label>
         <TopLevelControl name="FurysInventoryLedgerSummary" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
             <Dimensions x="980" y="760" />
             <Anchor point="CENTER" />
@@ -24,7 +31,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-10" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysInventoryLedger.OpenSettings()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Settings (also /fledger settings)")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_SETTINGS))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -34,7 +41,7 @@
                     <Controls>
                         <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="60">
                             <OnTextChanged>FurysInventoryLedger.OnFindChanged(self)</OnTextChanged>
-                            <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Type part of an item or set name to see where it is, on every character and account. Clear the box to go back.")</OnMouseEnter>
+                            <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_FIND_WHERE))</OnMouseEnter>
                             <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                         </EditBox>
                     </Controls>
@@ -54,7 +61,7 @@
                     <Dimensions x="140" y="30" />
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.RefreshSummary()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Redraws the page with the latest numbers.")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_REFRESH))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -62,7 +69,7 @@
                     <Dimensions x="170" y="30" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.SummaryToCopy()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Opens the whole list as text you can select, copy and paste into Excel, Google Sheets or anywhere else (also /fledger copy).")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_COPY))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -70,7 +77,7 @@
                     <Dimensions x="250" y="30" />
                     <Anchor point="RIGHT" relativeTo="$(parent)Copy" relativePoint="LEFT" offsetX="-10" />
                     <OnClicked>FurysInventoryLedger.PrepareExport()</OnClicked>
-                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, "Builds the full list for ExportToExcel.cmd in the Windows tools. The game only writes it to your PC when the interface reloads or you log out, so it asks before it reloads (also /fledger export).")</OnMouseEnter>
+                    <OnMouseEnter>FurysInventoryLedger.Theme.ShowTip(self, GetString(SI_FURYSINVENTORYLEDGER_TIP_EXPORT))</OnMouseEnter>
                     <OnMouseExit>FurysInventoryLedger.Theme.HideTip()</OnMouseExit>
                 </Button>
             </Controls>

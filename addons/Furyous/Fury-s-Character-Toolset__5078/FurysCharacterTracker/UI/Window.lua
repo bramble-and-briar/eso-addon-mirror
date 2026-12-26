@@ -12,7 +12,7 @@ local ROW_HEIGHT = 28
 local MAX_CELLS = 16
 local GAP = 6
 local ROW_WIDTH = 1368   -- in the smallest window (1420 wide); RowWidth() is the width now
-local MIN_W, MIN_H = 1420, 784   -- 1.9.15: the old fixed size is the smallest
+local MIN_W, MIN_H = 1420, 784   -- the old fixed size is the smallest
 local function RowWidth()
     return FurysCharacterTracker_Window:GetWidth() - 52
 end
@@ -22,12 +22,11 @@ local LIVE_MS = 60000   -- tabs with timers redraw once a minute while the board
 local T = CT.Theme                    -- Fury Night colors and fonts (LibFury)
 local VIOLET = T.RGB.VIOLET
 local INK = T.RGB.VOID                -- text on a maxed tile
-local FONT_ON_TILE = LibFury.FONT_18_PLAIN   -- 1.9.17: no shadow on the light tile
+local FONT_ON_TILE = LibFury.FONT_18_PLAIN   -- no shadow on the light tile
 local TEXT = T.RGB.TEXT
 local DIM = T.RGB.MUTED
 local PICK = T.RGB.BLUE
 local HEAD = T.RGB.BLUE               -- column headers
-local SUB = T.RGB.SUB
 
 -- The game's own sort arrows, drawn inside the column title.
 local SORT_UP = " |t16:16:EsoUI/Art/Miscellaneous/list_sortUp.dds|t"
@@ -39,24 +38,22 @@ local function CurrentView()
     return Board.View()
 end
 
--- Hover text --------------------------------------------------------------------------
+-- Hover text
 
 -- Pinned to the mouse position on the screen, not to the cell: cells are reused and moved
 -- every time the board redraws, and a tooltip pinned to one could end up anchored in a loop.
 local function ShowTip(text)
     if not text or text == "" then return end
     local x, y = GetUIMousePosition()
-    T.ShowTipAt(nil, text, TOPLEFT, GuiRoot, TOPLEFT, x + 18, y + 18)   -- 1.9.10: the Fury Night tip box
+    T.ShowTipAt(nil, text, TOPLEFT, GuiRoot, TOPLEFT, x + 18, y + 18)   -- the Fury Night tip box
 end
 
 local function HideTip()
     T.HideTip()
 end
 
--- Gives a control a hover text: `tipFn` returns it when the mouse comes in. Other windows of the
--- addon use this too.
--- 1.9.22: the two handlers are made once and shared by every control (they used to be two new
--- functions per control).
+-- Gives a control a hover text: `tipFn` returns it when the mouse comes in. Other windows of the addon
+-- use this too.
 local function TipEnter(self)
     if self.furyRow then T.RowHover(self.furyRow, true) end
     if self.furyEnter then self.furyEnter(self) end
@@ -81,7 +78,7 @@ local function SetTip(control, tipFn)
 end
 Win.SetTip, Win.HideTip = SetTip, HideTip
 
--- Setup -------------------------------------------------------------------------------
+-- Setup
 
 local function Button(name, parent, text, width, tip, onClick)
     local button = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton"))
@@ -97,21 +94,20 @@ function Win:BuildTabs()
     self.tabs = {}
     local parent = FurysCharacterTracker_WindowViews
     for i, view in ipairs(CT.VIEWS) do
-        -- 2026.12.21.07 (one-product review, A4): the shared Fury tab (LibFury T.Tab), the same as
-        -- every other Fury window: a button, with the violet line under the tab you are on. It
-        -- was a label drawn here. tab.label is that button; its text control is tab.text.
-        local button = T.Tab("FurysCharacterTracker_WindowTab" .. i, parent)
+        -- The shared Fury tab (LibFury T.Tab), the same as every other Fury window: a button, with the
+        -- violet line under the tab you are on. It was a label drawn here. tab.label is that button;
+        -- its text control is tab.text.
+        local button = T.Tab("FurysCharacterTracker_WindowTab" .. i, parent, { OnClicked = function() self:Show(view.id) end })
         button:SetText(view.title)
         local tab = { view = view, label = button, text = button:GetLabelControl() }
         SetTip(button, function() return view.tip end)
-        button:SetHandler("OnClicked", function() self:Show(view.id) end)
         self.tabs[i] = tab
     end
     self:LayoutTabs()
 end
 
--- 2026.12.11.03: only the tabs turned on in Settings > Tabs to track sit in the row. Laid out again
--- only when that list changes.
+-- Only the tabs turned on in Settings > Tabs to track sit in the row. Laid out again only when that
+-- list changes.
 function Win:LayoutTabs()
     local shown, ids = {}, {}
     for _, view in ipairs(Board.Views()) do shown[view.id] = true ids[#ids + 1] = view.id end
@@ -119,12 +115,12 @@ function Win:LayoutTabs()
     if key == self.tabsKey then return end
     self.tabsKey = key
     local parent, x = FurysCharacterTracker_WindowViews, 0
-    -- 1.7.0: with many tabs the row can run out of room, so the space around each title
-    -- shrinks until every tab fits.
+    -- With many tabs the row can run out of room, so the space around each title shrinks until every
+    -- tab fits.
     local pad, textWidth = 22, 0
     local room = parent:GetWidth()
-    -- 2026.12.21.07: the shared tab font first; when the tabs you track don't fit with it, the
-    -- smaller font this row had before.
+    -- The shared tab font first; when the tabs you track don't fit with it, the smaller font this row
+    -- had before.
     for _, font in ipairs({ T.FONT_TAB, T.Font(LibFury.FONT_16) }) do
         textWidth = 0
         for _, tab in ipairs(self.tabs) do
@@ -169,9 +165,13 @@ function Win:Initialize()
     end)
 
     -- Column headers, made once and reused by every tab.
+    local function HeaderUp(control, _, upInside)
+        if upInside and control.furySortClick then control.furySortClick() end
+    end
     self.headers = {}
     for i = 1, MAX_CELLS do
-        local label = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowHeaderCol" .. i, FurysCharacterTracker_WindowHeader, CT_LABEL)
+        local label = LibFury.Make("FurysCharacterTracker_WindowHeaderCol" .. i, FurysCharacterTracker_WindowHeader, "Label",
+            { OnMouseUp = HeaderUp })
         label:SetFont(T.FONT_HEADER)
         label:SetColor(HEAD[1], HEAD[2], HEAD[3], 1)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -191,22 +191,23 @@ function Win:Initialize()
         export = function() CT.ConfirmExport() end,
         scan = function() CT.ReadNow() end,
     }
-    -- 2026.12.11.01 (list standard): the Account drop-down and the search box sit on the left,
-    -- the actions on the right with Copy for Discord and Export to Excel last (Win:LayoutFooter).
+    -- The Account drop-down and the search box sit on the left, the actions on the right with Copy for
+    -- Discord and Export to Excel last (Win:LayoutFooter).
     self.footer = {}
     for i, def in ipairs(X.FOOTER) do
-        local button = Button("FurysCharacterTracker_WindowFooter" .. i, FurysCharacterTracker_WindowFooter, def.label, 80, def.tip, actions[def.id])
+        local button = Button("FurysCharacterTracker_WindowFooter" .. i, FurysCharacterTracker_WindowFooter, def.label, 80, def.tip,
+            actions[def.id])
         self.footer[def.id] = button
     end
 
-    FurysCharacterTracker_WindowLegend:SetText(X.LEGEND)   -- 2026.12.19.04: the ESO theme words it in UI/Fury.lua
-    -- 1.5.6: the version sits in the title, and Start here right after it, as in every Fury addon.
+    FurysCharacterTracker_WindowLegend:SetText(X.LEGEND)   -- the ESO theme words it in UI/Fury.lua
+    -- The version sits in the title, and Start here right after it, as in every Fury addon.
     T.SetTitle(FurysCharacterTracker_Window, CT.displayName, CT.version)
     FurysCharacterTracker_WindowSubtitle:SetText("")
     SetTip(FurysCharacterTracker_WindowSummary, function() return self.summaryTip end)
 
-    -- Which account and megaserver you are looking at.
-    -- 2026.12.11.01: a standard drop-down (ticked pick), first on the left under the board.
+    -- Which account and megaserver you are looking at. A standard drop-down (ticked pick), first on
+    -- the left under the board.
     local picker = T.DropDown("FurysCharacterTracker_WindowAccount", FurysCharacterTracker_WindowFooter)
     self.accountButton = picker
     self.search = T.SearchBox("FurysCharacterTracker_WindowSearch", FurysCharacterTracker_WindowFooter, 190, X.SEARCH_HINT,
@@ -233,8 +234,8 @@ function Win:Initialize()
         self.control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, pos.x, pos.y)
     end
 
-    -- 1.9.15 (Albert, as in the Guild Toolset): drag any edge or corner to resize. Never smaller
-    -- than the old 1420 x 784, never bigger than the screen; the size is remembered.
+    -- Drag any edge or corner to resize. Never smaller than the old 1420 x 784, never bigger than the
+    -- screen; the size is remembered.
     self.resize = T.Resizable(FurysCharacterTracker_Window, {
         minW = MIN_W, minH = MIN_H,
         get = function() return CT.sv.windowSize end,
@@ -248,7 +249,7 @@ function Win:Initialize()
     self.resize:Fit()
 end
 
--- 1.9.15: the bars that were 1384 wide follow the window (18 px room each side).
+-- The bars that were 1384 wide follow the window (18 px room each side).
 function Win:ApplyWidth()
     local width = FurysCharacterTracker_Window:GetWidth() - 36
     for _, name in ipairs({ "Views", "ViewsLine", "Summary", "Header", "HeaderLine", "TotalsLine", "Totals", "Footer" }) do
@@ -260,7 +261,7 @@ function Win.SavePosition()
     CT.sv.window = { x = FurysCharacterTracker_Window:GetLeft(), y = FurysCharacterTracker_Window:GetTop() }
 end
 
--- Show / hide -------------------------------------------------------------------------
+-- Show / hide
 
 function Win:Toggle()
     if FurysCharacterTracker_Window:IsHidden() then self:Show() else self:Hide() end
@@ -268,13 +269,13 @@ end
 
 function Win:Show(viewId)
     if viewId then CT.sv.lastView = viewId end
-    CT.sv.boardOpened = true   -- 2026.12.11.08: the board is made ready after login from now on
+    CT.sv.boardOpened = true   -- the board is made ready after login from now on
     self:StopWarm()
     if FurysCharacterTracker_Window:IsHidden() and self.resize then self.resize:Fit() end
     SCENE_MANAGER:ShowTopLevel(FurysCharacterTracker_Window)
     CT.Raise(FurysCharacterTracker_Window)
     self:Refresh()
-    -- New install: the Start here walkthrough opens with the board, once (1.9.26).
+    -- New install: the Start here walkthrough opens with the board, once.
     if not CT.sv.startShown then
         CT.sv.startShown = true
         CT.Walkthrough:Show()
@@ -296,11 +297,11 @@ function Win:RefreshIfShown()
     end, 100)
 end
 
--- Cells -------------------------------------------------------------------------------
+-- Cells
 
--- 1.9.21: one click handler and one hover text for every cell, made once with the cell. They
--- read what the cell shows now (label.furyE, furyColumn, furyUnread), so a redraw no longer hands
--- every cell two new functions.
+-- One click handler and one hover text for every cell, made once with the cell. They read what the
+-- cell shows now (label.furyE, furyColumn, furyUnread), so a redraw no longer hands every cell two new
+-- functions.
 local RowMenu
 local function CellClick(label, button, upInside)
     if not upInside then return end
@@ -322,26 +323,24 @@ local function CellClick(label, button, upInside)
     end
 end
 
--- 1.9.21: a row makes only as many cells as the tab has columns (it used to make all 16, three
--- controls each, the first time the board opened). A tab with more columns adds the rest then.
+-- A row makes only as many cells as the tab has columns (it used to make all 16, three controls each,
+-- the first time the board opened). A tab with more columns adds the rest then.
 local function EnsureCells(row, count)
     row.cells = row.cells or {}
     count = zo_min(MAX_CELLS, count or MAX_CELLS)
     if #row.cells >= count then return end
     local base = row:GetName()
     for i = #row.cells + 1, count do
-        local label = WINDOW_MANAGER:CreateControl(base .. "Cell" .. i, row, CT_LABEL)
+        -- The template (Window.xml) carries the hover and click handlers, so a cell needs no SetHandler.
+        local label = WINDOW_MANAGER:CreateControlFromVirtual(base .. "Cell" .. i, row, "FurysCharacterTracker_Cell")
         label:SetDrawLayer(DL_TEXT)
         label:SetFont(CT.Theme.Font(LibFury.FONT_18))
-        label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-        label:SetMouseEnabled(true)
         row.cells[i] = { label = label, row = row, index = i }
     end
 end
 
--- 1.9.22: a cell's violet tile and progress bar are made the first time the cell needs one (most
--- cells never do). They used to be made for every cell, two thirds of the controls on first open.
+-- A cell's violet tile and progress bar are made the first time the cell needs one (most cells never
+-- do). They used to be made for every cell, two thirds of the controls on first open.
 local function CellRect(cell, kind)
     local rect = cell[kind]
     if rect then return rect end
@@ -349,8 +348,8 @@ local function CellRect(cell, kind)
     if kind == "tile" then
         -- Above the row's stripe (level 3) and hover highlight (level 5), under the cell text.
         rect = T.Rect(name, cell.row, T.VIOLET, DL_BACKGROUND, 8)
-        -- 2026.12.19.04: the ESO theme's accent is the game's white text color, so its tile is a
-        -- light grey (white, mostly see-through) that the text stays readable on.
+        -- The ESO theme's accent is the game's white text color, so its tile is a light grey (white,
+        -- mostly see-through) that the text stays readable on.
         rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], T.ESO and 0.32 or 0.9)
     else
         -- How far along an in-progress cell is: a faint bar from the left edge.
@@ -379,11 +378,24 @@ local function HookCell(cell)
     local label = cell.label
     if label.furyCellHooked then return end
     label.furyCellHooked = true
-    SetTip(label, function()
+    label.furyTipHooked = true
+    label.furyTip = function()
         if label.furyUnreadTip then return label.furyUnreadTip end
         if label.furyE and label.furyColumn then return Board.Tip(label.furyColumn, label.furyE) end
-    end)
-    label:SetHandler("OnMouseUp", CellClick)
+    end
+end
+
+-- Called by the cell template. A cell that was never hooked (the totals row) does nothing.
+function Win.CellEnter(label)
+    if label.furyCellHooked then TipEnter(label) end
+end
+
+function Win.CellExit(label)
+    if label.furyCellHooked then TipExit(label) end
+end
+
+function Win.CellUp(label, button, upInside)
+    if label.furyCellHooked then CellClick(label, button, upInside) end
 end
 
 -- Draws one cell from what Core/Board.lua says about it.
@@ -392,7 +404,11 @@ local function PaintCell(cell, column, e)
     local text = look.text
     local icon = column.icon and column.icon(e)
     if icon then text = U.Icon(icon, 20) .. " " .. text end
-    if look.maxed then CellRect(cell, "tile"):SetHidden(false) elseif cell.tile then cell.tile:SetHidden(true) end
+    if look.maxed then
+        CellRect(cell, "tile"):SetHidden(false)
+    elseif cell.tile then
+        cell.tile:SetHidden(true)
+    end
     if look.pct then
         local bar = CellRect(cell, "bar")
         bar:SetHidden(false)
@@ -401,15 +417,15 @@ local function PaintCell(cell, column, e)
         cell.bar:SetHidden(true)
     end
     cell.label:SetText(text)
-    -- 1.9.17 (Albert: numbers on the violet tiles looked blurry): dark text on a light tile gets no
-    -- shadow. The thick shadow drew a dark halo around dark letters, which read as a blur.
+    -- Dark text on a light tile gets no shadow. The thick shadow drew a dark halo around dark letters,
+    -- which read as a blur.
     cell.label:SetFont(CT.Theme.Font(look.maxed and FONT_ON_TILE or LibFury.FONT_18))
     local rgb = (look.maxed and INK) or (look.warn and T.RGB.WARN) or (look.pick and PICK) or (look.dim and DIM) or TEXT
     cell.label:SetColor(rgb[1], rgb[2], rgb[3], 1)
 end
 
 local function LayoutCells(row, columns)
-    row:SetWidth(RowWidth())   -- 1.9.15: rows follow the window
+    row:SetWidth(RowWidth())   -- rows follow the window
     local x = 6
     for i, cell in ipairs(row.cells) do
         local column = columns[i]
@@ -430,9 +446,9 @@ local function LayoutCells(row, columns)
     end
 end
 
--- Menus -------------------------------------------------------------------------------
+-- Menus
 
--- 2026.12.11.01: the pick has a ticked box in front of it (LibFury), not color and "<" alone.
+-- The pick has a ticked box in front of it (LibFury), not color and "<" alone.
 local Marked = T.Pick
 
 -- The accounts and megaservers for the Account drop-down (yours first, then A to Z), and the
@@ -440,23 +456,18 @@ local Marked = T.Pick
 local function AccountChoices()
     local choices, current = {}, 1
     for i, entry in ipairs(CT.Accounts()) do
-        choices[i] = { id = i, label = CT.ViewLabel(entry), text = entry == CT.home and string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_YOU), CT.ViewLabel(entry)) or CT.ViewLabel(entry), entry = entry }
+        choices[i] = { id = i, label = CT.ViewLabel(entry), text = entry == CT.home
+            and string.format(GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_YOU), CT.ViewLabel(entry)) or CT.ViewLabel(entry), entry = entry }
         if entry.world == CT.view.world and entry.account == CT.view.account then current = i end
     end
     return choices, current
 end
 
--- Dropdown of accounts and megaservers.
-function Win.PickAccount(owner)
-    local choices, current = AccountChoices()
-    T.ShowChoices(owner, choices, current, function(id) CT.SetView(choices[id].entry) end)
-end
-
 -- Filters left, actions right, Copy for Discord and Export to Excel last.
 function Win:LayoutFooter()
     local f = self.footer
-    -- 2026.12.11.02: every button as wide as its text (measured here, not when it was made), 8
-    -- between them, and the search box takes the room that is left (120 to 220 wide).
+    -- Every button as wide as its text (measured here, not when it was made), 8 between them, and the
+    -- search box takes the room that is left (120 to 220 wide).
     local GAP_X = 8
     local right = { f.timers, f.brag, f.scan, f.copy, f.export }
     local used = self.accountButton:GetWidth() + GAP_X
@@ -483,7 +494,8 @@ function Win.Pick(owner, id, field, values)
     local current = (CT.Data().manual[id] or {})[field] or ""
     ClearMenu()
     for _, value in ipairs(values) do
-        AddMenuItem(Marked(value == "" and (GetString(SI_FURYSCHARACTERTRACKER_NONE)) or CT.Roster.PickText(value), value == current), function()
+        AddMenuItem(Marked(value == "" and (GetString(SI_FURYSCHARACTERTRACKER_NONE)) or CT.Roster.PickText(value), value == current),
+            function()
             CT.Roster:SetManual(id, field, value)
             Win:Refresh()
         end)
@@ -501,12 +513,13 @@ end
 
 -- Right-click on a row. `e` is the board entry; for a character not read yet, `unread` is what
 -- the game says about it.
-RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
+RowMenu = function(e, unread)   -- declared above CellClick
     local name = e and e.name or unread.name
     ClearMenu()
     if e then
         AddMenuItem(string.format(GetString(SI_FURYSCHARACTERTRACKER_DETAILS_FOR_NAME), name), function() CT.Details:Show(e.id) end)
-        AddMenuItem(e.m.note and (GetString(SI_FURYSCHARACTERTRACKER_EDIT_THE_NOTE)) or GetString(SI_FURYSCHARACTERTRACKER_WRITE_A_NOTE), function() CT.TextWindow:ShowNote(e.id) end)
+        AddMenuItem(e.m.note and (GetString(SI_FURYSCHARACTERTRACKER_EDIT_THE_NOTE)) or GetString(SI_FURYSCHARACTERTRACKER_WRITE_A_NOTE),
+            function() CT.TextWindow:ShowNote(e.id) end)
         AddMenuItem(string.format(GetString(SI_FURYSCHARACTERTRACKER_COPY_NAME_FOR_DISCORD), name), function()
             local entry = CT.Roster:Entry(e.id)
             if entry then CT.TextWindow:ShowCopy(CT.Pages.DiscordCharacter(entry)) end
@@ -524,7 +537,7 @@ RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
     ShowMenu()
 end
 
--- Rows --------------------------------------------------------------------------------
+-- Rows
 
 -- A character the addon has not read yet: its name and class (the game knows those for every
 -- character), then one line across the row saying how to fill it in.
@@ -534,7 +547,13 @@ local function SetupUnreadRow(row, data, columns)
     for i, cell in ipairs(row.cells) do
         HideRects(cell)
         local text
-        if i == 1 then text = info.name elseif i == 2 then text = info.class or "" elseif i == 3 then text = X.UNREAD end
+        if i == 1 then
+            text = info.name
+        elseif i == 2 then
+            text = info.class or ""
+        elseif i == 3 then
+            text = X.UNREAD
+        end
         cell.label:SetHidden(text == nil)
         if text then
             if i == 3 then
@@ -590,12 +609,9 @@ function Win:SetupTotals(totals)
     end
 end
 
--- 2026.12.11.08 (release checks: the board's first open took 0.8 s, most of it making cells):
--- 30 s after login, with the board closed and out of combat, the rows that fit in the window
--- and their cells are made one row per frame, so the first open only fills them in. Only for
--- players who have opened the board before. Opening the board stops it at once.
--- 2026.12.13.02: the rows are made by a LibAsync task, one row per step, as many steps in a
--- frame as this computer has time for (before: one row per frame on every computer).
+-- 30 s after login, with the board closed and out of combat, the rows that fit in the window and their
+-- cells are made one row per frame, so the first open only fills them in. Only for players who have
+-- opened the board before. Opening the board stops it at once.
 local WARM = CT.name .. "Warm"
 local warmTask = LibAsync:Create(WARM)
 local warmKeys, warmPool
@@ -611,8 +627,7 @@ function Win:Warm()
     if self.warmed or not CT.sv.boardOpened or not self.control:IsHidden() then return end
     self.warmed = true
     local view = CurrentView()
-    -- 2026.12.21.04 (ESO Profiler: the first click on another tab took 0.34 s, making cells): the
-    -- rows get as many cells as the widest tab you track, not only the tab the board opens on.
+    -- The rows get as many cells as the widest tab you track, not only the tab the board opens on.
     local count = 3
     for _, other in ipairs(Board.Views()) do count = zo_max(count, #Board.Columns(other)) end
     local entries, unread = Board.Rows(view)
@@ -643,18 +658,9 @@ function Win:Warm()
     warmTask:Call(Step)
 end
 
--- Refresh -----------------------------------------------------------------------------
+-- Refresh
 
--- 1.9.14 (Albert: "numbers are wider" in the header font): the columns share out the row's
--- room by what they hold. Each column is measured (its widest cell, its heading with the sort
--- arrow); a number column too narrow for its text gets the row's unused room first, then
--- borrows from columns with room to spare, so the board keeps its width. Text columns (names)
--- may stay cut (Albert: "focus on numbers").
--- 1.9.15: in a window wider than the old one, the extra room is shared out over the columns
--- in proportion to their widths.
--- 2026.12.21.09 (Albert: "the maxed and other class just keep jumping outside the window"): a tab whose
--- columns add up to more than the row (the Class tab with the Armory build column) shares the
--- row's room out in proportion too, so the last columns never run past the edge.
+-- The columns share out the row's room by what they hold.
 local function SpreadColumns(columns)
     local total = 0
     for _, column in ipairs(columns) do total = total + column.width end
@@ -678,7 +684,7 @@ local function SpreadColumns(columns)
     return spread
 end
 
--- 2026.12.21.10: a tab may give a column its own width (view.widths = { [column key] = width }).
+-- A tab may give a column its own width (view.widths = { [column key] = width }).
 local function ViewWidths(columns, view)
     if not view.widths then return columns end
     local own = {}
@@ -719,7 +725,9 @@ local function FitColumns(columns, entries)
             local cell = Board.Cell(column, e)
             local font = cell.maxed and FONT_ON_TILE or LibFury.FONT_18
             local plain = tostring(cell.text or ""):gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-            if plain ~= "" and plain ~= "-" and (plain:find("%d") == nil or plain:find("%a%a") ~= nil) then grows[i] = false end
+            if plain ~= "" and plain ~= "-" and (plain:find("%d") == nil or plain:find("%a%a") ~= nil) then
+                grows[i] = false
+            end
             local width = Width(font, cell.text) + 14
             if width > need[i] then need[i] = width end
         end
@@ -740,7 +748,9 @@ local function FitColumns(columns, entries)
         local copy = {}
         for k, v in pairs(column) do copy[k] = v end
         if need[i] > column.width then
-            if grows[i] then copy.width = column.width + math.floor((need[i] - column.width) * math.min(short, spare) / short) end
+            if grows[i] then
+                copy.width = column.width + math.floor((need[i] - column.width) * math.min(short, spare) / short)
+            end
         elseif lend > 0 then
             copy.width = column.width - math.floor((column.width - need[i]) * borrow / lend)
         end
@@ -780,11 +790,10 @@ function Win:Refresh()
             label:SetDimensions(column.width - 8, 26)
             label:SetHorizontalAlignment(ALIGN[column.align] or TEXT_ALIGN_CENTER)
             label:SetText(Board.Title(column) .. arrow)
-            label:SetHandler("OnMouseUp", function(_, _, upInside)
-                if not upInside then return end
+            label.furySortClick = function()
                 Board.ClickSort(view, column)
                 self:Refresh()
-            end)
+            end
             SetTip(label, function() return Board.HeadTip(column) end)
             label:SetHidden(false)
             x = x + column.width + GAP
@@ -807,7 +816,8 @@ function Win:Refresh()
 
     self.footer.scan:SetHidden(not CT.IsHome())
     local choices, current = AccountChoices()
-    T.SetDrop(self.accountButton, { prefix = GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_2), choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
+    T.SetDrop(self.accountButton,
+        { prefix = GetString(SI_FURYSCHARACTERTRACKER_ACCOUNT_2), choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
         onPick = function(id) CT.SetView(choices[id].entry) end })
     self:LayoutFooter()
 

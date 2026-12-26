@@ -3,11 +3,6 @@
 --   c.writs[craft] = { state =, at = }   craft = the game's craft number; at = when it got that state
 --   c.writCrafts = "1,2,6"              the crafts this character is certified for (can take writs for)
 -- The daily reset is 10:00 UTC on NA and 03:00 UTC on EU (since Update 37).
---
--- Which craft a writ is for is found without reading its name, so it works on every game language:
--- the quest's own "craft this" steps say which craft they need. The quest's ID is remembered with
--- its craft (data.writQuestIds), because a writ that is ready to deliver has no such step left.
--- On an English client the quest's name comes first (1.8.5), because it is never wrong.
 local CT = FurysCharacterTracker
 local U = CT.Util
 local Daily = {}
@@ -27,7 +22,8 @@ local IS_WRIT_CRAFT = {}
 for _, def in ipairs(Daily.CRAFTS) do IS_WRIT_CRAFT[def.craft] = true end
 
 Daily.NONE, Daily.STARTED, Daily.DELIVER, Daily.DONE = 0, 1, 2, 3
-Daily.LABEL = { [0] = "-", [1] = GetString(SI_FURYSCHARACTERTRACKER_STARTED), [2] = GetString(SI_FURYSCHARACTERTRACKER_DELIVER), [3] = GetString(SI_FURYSCHARACTERTRACKER_DONE) }
+Daily.LABEL = { [0] = "-", [1] = GetString(SI_FURYSCHARACTERTRACKER_STARTED), [2] = GetString(SI_FURYSCHARACTERTRACKER_DELIVER),
+    [3] = GetString(SI_FURYSCHARACTERTRACKER_DONE) }
 
 -- When today's reset happened on a megaserver.
 function Daily.LastReset(world, now)
@@ -53,7 +49,11 @@ function Daily.Count(c, world, now)
     local done, inHand, deliver = 0, 0, 0
     for _, def in ipairs(Daily.CRAFTS) do
         local state = Daily.State(c, def.craft, world, now)
-        if state == Daily.DONE then done = done + 1 elseif state ~= Daily.NONE then inHand = inHand + 1 end
+        if state == Daily.DONE then
+            done = done + 1
+        elseif state ~= Daily.NONE then
+            inHand = inHand + 1
+        end
         if state == Daily.DELIVER then deliver = deliver + 1 end
     end
     return done, inHand, deliver
@@ -67,7 +67,7 @@ function Daily.Certified(c)
     return set
 end
 
--- Game only ---------------------------------------------------------------------------------
+-- Game only
 
 local function CraftFromName(questName, word)
     local name = zo_strlower(U.Plain(questName))
@@ -104,8 +104,8 @@ local function ReadWrit(journalIndex)
     local questId = GetJournalQuestId(journalIndex)
     local fromSteps = CraftFromSteps(journalIndex)
     if fromSteps then sv.writBySteps = true end
-    -- 1.8.5: on an English client the quest's name is the surest sign (the steps of an alchemy
-    -- writ can point at another craft), then the steps, then the quest's ID as learned before.
+    -- On an English client the quest's name is the surest sign (the steps of an alchemy writ can point
+    -- at another craft), then the steps, then the quest's ID as learned before.
     local craft = CraftFromName(GetJournalQuestName(journalIndex)) or fromSteps or sv.writQuestIds[questId]
     if not craft then return nil end
     sv.writQuestIds[questId] = craft
@@ -119,11 +119,9 @@ local function ReadWrit(journalIndex)
     return craft, state
 end
 
--- Which crafts this character is certified for. The game has no direct answer, so it is read from
--- the quests the character has finished: a crafting quest that is a known daily writ (by quest
--- ID, any language) or, on an English client, is named as a craft's certification or writ. Any
--- writ seen in the journal counts too. Walking every finished quest is slow: once per login.
--- 1.9.9: the walk is shared with the companion tracker (CT.WalkQuests in Core/Util.lua).
+-- Which crafts this character is certified for. The game has no direct answer, so it is read from the
+-- quests the character has finished: a crafting quest that is a known daily writ (by quest ID, any
+-- language) or, on an English client, is named as a craft's certification or writ.
 local certifiedByQuests = {}
 CT.OnQuestWalk(function(questId, name, questType)
     if questType == QUEST_TYPE_CRAFTING then
@@ -136,7 +134,9 @@ local function ReadCertified(c)
     local have = Daily.Certified(c) or {}
     local list = {}
     for _, def in ipairs(Daily.CRAFTS) do
-        if have[def.craft] or certifiedByQuests[def.craft] or (c.writs or {})[def.craft] then list[#list + 1] = def.craft end
+        if have[def.craft] or certifiedByQuests[def.craft] or (c.writs or {})[def.craft] then
+            list[#list + 1] = def.craft
+        end
     end
     c.writCrafts = table.concat(list, ",")
 end
@@ -155,8 +155,8 @@ local function Read(c)
             end
         end
     end
-    -- 1.8.5: a writ of today that was in the journal and is gone was handed in, even when the game's
-    -- "quest removed" event was missed (an abandoned writ is cleared by that event, below).
+    -- A writ of today that was in the journal and is gone was handed in, even when the game's "quest
+    -- removed" event was missed (an abandoned writ is cleared by that event, below).
     local today = Daily.LastReset(CT.home and CT.home.world)
     for craft, entry in pairs(previous or {}) do
         if not inJournal[craft] then
@@ -189,8 +189,8 @@ local function Start(queue, current)
         c.writs[craft] = isCompleted and { state = Daily.DONE, at = GetTimeStamp() } or nil
         queue(true)
     end)
-    -- 1.8.5: read the writs again whenever any quest is finished or removed, and once more on the
-    -- way out (logout, character switch, reload), so a hand-in is never missed.
+    -- Read the writs again whenever any quest is finished or removed, and once more on the way out
+    -- (logout, character switch, reload), so a hand-in is never missed.
     Register("Complete", EVENT_QUEST_COMPLETE, function() queue(true) end)
     EVENT_MANAGER:RegisterForEvent(CT.name .. "WritOut", EVENT_PLAYER_DEACTIVATED, function()
         local c = current()
@@ -198,13 +198,14 @@ local function Start(queue, current)
     end)
 end
 
--- Columns --------------------------------------------------------------------------------------
+-- Columns
 
 local columns = {}
 for _, def in ipairs(Daily.CRAFTS) do
     columns[#columns + 1] = {
         key = "writ." .. def.short, title = U.CraftShort(def.short), width = 74, max = Daily.DONE, bar = false,
-        head = function() return string.format(GetString(SI_FURYSCHARACTERTRACKER_CRAFT_WRIT_TODAY_NOT_TAKEN_STARTED_DELIVER), U.CraftName(def.craft)) end,
+        head = function() return string.format(GetString(SI_FURYSCHARACTERTRACKER_CRAFT_WRIT_TODAY_NOT_TAKEN_STARTED_DELIVER),
+            U.CraftName(def.craft)) end,
         value = function(e) return Daily.State(e.c, def.craft, CT.view.world) end,
         display = function(v) return Daily.LABEL[v] end,
         tip = function(e)
@@ -212,8 +213,13 @@ for _, def in ipairs(Daily.CRAFTS) do
             local entry, state = (e.c.writs or {})[def.craft], Daily.State(e.c, def.craft, world)
             local craft = U.CraftName(def.craft)
             local text = state == Daily.NONE and string.format(GetString(SI_FURYSCHARACTERTRACKER_CRAFT_WRIT_NOT_TAKEN_TODAY), craft)
-                or string.format(GetString(SI_FURYSCHARACTERTRACKER_WRIT_2), craft, ({ GetString(SI_FURYSCHARACTERTRACKER_STARTED_2), GetString(SI_FURYSCHARACTERTRACKER_READY_TO_DELIVER), GetString(SI_FURYSCHARACTERTRACKER_DONE_TODAY) })[state], U.DayTime(entry.at))
-            return text .. string.format(GetString(SI_FURYSCHARACTERTRACKER_WRITS_RESET_DAILY_AT_YOUR_TIME), U.Clock(Daily.LastReset(world) + 86400))
+                or string.format(GetString(SI_FURYSCHARACTERTRACKER_WRIT_2), craft,
+                    ({ GetString(SI_FURYSCHARACTERTRACKER_STARTED_2), GetString(SI_FURYSCHARACTERTRACKER_READY_TO_DELIVER),
+                        GetString(SI_FURYSCHARACTERTRACKER_DONE_TODAY) })[state],
+                    U.DayTime(entry.at))
+            return text
+                .. string.format(GetString(SI_FURYSCHARACTERTRACKER_WRITS_RESET_DAILY_AT_YOUR_TIME),
+                    U.Clock(Daily.LastReset(world) + 86400))
         end }
 end
 columns[#columns + 1] = {
@@ -233,7 +239,8 @@ CT.Track({
         local items = {}
         for _, def in ipairs(Daily.CRAFTS) do
             local state = Daily.State(e.c, def.craft, world, now)
-            items[#items + 1] = { string.format(GetString(SI_FURYSCHARACTERTRACKER_CRAFT_WRIT), U.CraftName(def.craft)), Daily.LABEL[state], done = state == Daily.DONE, dim = state == Daily.NONE }
+            items[#items + 1] = { string.format(GetString(SI_FURYSCHARACTERTRACKER_CRAFT_WRIT), U.CraftName(def.craft)), Daily.LABEL[state],
+                done = state == Daily.DONE, dim = state == Daily.NONE }
         end
         return { { title = GetString(SI_FURYSCHARACTERTRACKER_DAILY), id = "daily", items = items } }
     end,

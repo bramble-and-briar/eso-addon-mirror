@@ -1,4 +1,4 @@
--- Fury's Quality of Life - lock what I'm wearing
+-- Fury's Quality of Life - lock what I'm wearing.
 -- Puts the game's own lock on every piece of gear the character has equipped (both weapon
 -- bars included), or takes it off again. A locked item can't be deconstructed, sold, traded or
 -- destroyed until it is unlocked, and Select all never picks it up.
@@ -23,7 +23,8 @@ function QOL.LockWorn()
     if n == 0 then
         QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY))
     else
-        QOL.Msg(n == 1 and GetString(SI_FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING) or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
+        QOL.Msg(n == 1 and GetString(SI_FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING)
+            or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
     end
 end
 
@@ -32,17 +33,14 @@ function QOL.UnlockWorn()
     if n == 0 then
         QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED))
     else
-        QOL.Msg(n == 1 and GetString(SI_FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING) or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
+        QOL.Msg(n == 1 and GetString(SI_FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING)
+            or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
     end
 end
 
-------------------------------------------------------------------------------
--- The two buttons on the inventory screen, under the weapons of the "Equipped" panel on the
--- left (keyboard interface). Shown only while their switch is on.
--- 1.0.36: the buttons sit on a small window of their own, shown with the inventory screen. Up to
--- 1.0.35 they were children of the game's character window (ZO_Character), and with them there
--- the stats panel on the right didn't show and other addons' icons on the gear slots got stuck.
-------------------------------------------------------------------------------
+-- The two buttons on the inventory screen, under the weapons of the "Equipped" panel on the left
+-- (keyboard interface). Shown only while their switch is on. The buttons sit on a small window of
+-- their own, shown with the inventory screen.
 local holder, fragment, lockButton, unlockButton
 local INVENTORY_SCENE_NAME = "inventory"
 
@@ -51,7 +49,7 @@ local function MakeButton(name, text, onClick, tip)
     button:SetDimensions(172, 28)
     button:SetText(text)
     button:SetHandler("OnClicked", onClick)
-    QOL.Theme.SkinButton(button)   -- 1.0.17: the Fury Night button look
+    QOL.Theme.SkinButton(button)   -- the Fury Night button look
     QOL.Theme.Tip(button, tip)
     return button
 end
@@ -70,8 +68,8 @@ local function Build()
     fragment = ZO_SimpleSceneFragment:New(holder)
 end
 
--- 1.0.28: the two buttons are made the first time the switch is turned on, not at every login.
--- 1.0.36: switched off, they leave the inventory screen entirely (fragment taken off the scene).
+-- The two buttons are made the first time the switch is turned on, not at every login. Switched off,
+-- they leave the inventory screen entirely (fragment taken off the scene).
 local function Place()
     local on = QOL.SV().lockButtons
     if not holder then

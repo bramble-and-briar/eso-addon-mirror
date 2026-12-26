@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026.12.25.02
+- The tips of the window's buttons and the hints in its two text boxes are now in your game's language. They were always in English.
+
+## 2026.12.25.01
+- New **Start here** guide: 7 steps in plain words instead of 10, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step tells you what to do next on this account and what is ticked to copy. Nothing was removed: what left the guide is still in the settings.
+
+## 2026.12.24.02
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, crammed lines, small helpers the game already has).
+- The part boxes on the main tab get their mouse handlers from a template, so the window opens with fewer slow game calls.
+
+## 2026.12.24.01
+- The window can be resized by dragging an edge; the size is remembered.
+
+## 2026.12.23.06
+- The copy report kept across the reload is saved as lines, so a long report can no longer pass the game's limit for one saved string. README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.05
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.04
+- Nothing changes in game. Fifteen functions that nested four to seven levels deep were untangled so the code is easier to read; loading a build and planning a key copy are now made of small named steps.
+
+## 2026.12.23.03
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.02
 - Windows tool 0.2.15: a "Server: NA / EU" box at the top when this PC has saved files for both megaservers. Picking the other server opens the tool again on that server's folder. The addon itself is unchanged.
 

@@ -1,12 +1,5 @@
--- Fury's DPS Toolset - the two sheets of a fight
--- The two pages guilds ask for as proof of a parse, laid out the way players already read them:
---   Sheet 1  Skill timings: per bar, each skill's casts, weave, misses, time between casts and
---            how long its effect lasts; the totals; what you wore and ran
---   Sheet 2  Damage and stats: DPS, where the damage went, resources each second, your stats in
---            the fight and at their highest, what fired by itself, buffs and debuffs, damage by skill
--- Every heading has a ? that says in plain words what the number is and what good looks like,
--- and "Explain this sheet" lists the same notes with what this run says. Numbers that need work
--- are colored. One window; the two sheets are its two pages.
+-- Fury's DPS Toolset: the two sheets of a fight, the pages guilds ask for as proof of a parse (skill
+-- timings; damage and stats).
 
 local DT = FurysDPSToolset
 local SH = {}
@@ -15,6 +8,7 @@ DT.Sheets = SH
 local NAME = "FurysDPSToolset_Sheet"
 local W, H = 1040, 820
 local ROW = 20
+local BUTTONS_H = 56    -- the row of buttons under the numbers
 local HELP = " |t16:16:/esoui/art/miscellaneous/help_icon.dds|t"
 local WEAVE_WARN, WEAVE_BAD = 200, 300
 local MISS_WARN, MISS_BAD = 3, 8
@@ -28,9 +22,7 @@ local function Pct1(share) return DT.Theme.Fmt("%.1f%%", (share or 0) * 100) end
 local function Sec(ms) return DT.Sec(ms) end
 local function S1(ms) return DT.Theme.Fmt("%.1f", (ms or 0) / 1000) end
 
-------------------------------------------------------------------------------
 -- A panel: rows of cells in columns, titles, and wrapped lines, flowing down.
-------------------------------------------------------------------------------
 local function NewPanel(key, x, w)
     local T = DT.Theme
     local p = { n = 0, t = 0, y = 0, w = w, cells = {}, texts = {} }
@@ -123,18 +115,38 @@ local function NewPanel(key, x, w)
     return p
 end
 
-------------------------------------------------------------------------------
 -- Sheet 1: Skill timings
-------------------------------------------------------------------------------
 local function GearLine(link)
     local name = zo_strformat("<<C:1>>", GetItemLinkName(link))
     local color = GetItemQualityColor(GetItemLinkDisplayQuality(link))
     local parts = { color:Colorize(name) }
     local trait = GetItemLinkTraitInfo(link)
-    if trait and trait ~= ITEM_TRAIT_TYPE_NONE then parts[#parts + 1] = GetString("SI_ITEMTRAITTYPE", trait) end
+    if trait and trait ~= ITEM_TRAIT_TYPE_NONE then
+        parts[#parts + 1] = GetString("SI_ITEMTRAITTYPE", trait)
+    end
     local _, header = GetItemLinkEnchantInfo(link)
     if header and header ~= "" then parts[#parts + 1] = zo_strformat("<<1>>", header) end
     return table.concat(parts, " · ")
+end
+
+local function Level(value, bad, warn)
+    if value >= bad then return "bad" end
+    if value >= warn then return "warn" end
+    return nil
+end
+
+-- Which cells of a skill row are marked: weave (3), misses (4, not on a heavy attack build), time between casts (5).
+local function RowLooks(row, heavyBuild)
+    local looks = {}
+    looks[3] = Level(row.weave, WEAVE_BAD, WEAVE_WARN)
+    if not heavyBuild then looks[4] = Level(row.miss, MISS_BAD, MISS_WARN) end
+    local timed = row.dur > 0 and row.time > 0
+    if timed and row.time > row.dur * 1.08 then
+        looks[5] = "bad"
+    elseif timed and row.time < row.dur * 0.8 then
+        looks[5] = "warn"
+    end
+    return looks
 end
 
 local function FillOne()
@@ -143,27 +155,21 @@ local function FillOne()
     left.Reset(88)
     right.Reset(88)
     left.Cols({ { 250 }, { 40, true }, { 62, true }, { 50, true }, { 56, true }, { 56, true } })
-    left.Row({ GetString(SI_FURYSDPSTOOLSET_COL_SKILL), "#", GetString(SI_FURYSDPSTOOLSET_COL_WEAVE), GetString(SI_FURYSDPSTOOLSET_COL_MISS),
-        GetString(SI_FURYSDPSTOOLSET_COL_TIME), GetString(SI_FURYSDPSTOOLSET_COL_LASTS) }, nil,
+    left.Row({ GetString(SI_FURYSDPSTOOLSET_COL_SKILL), "#", GetString(SI_FURYSDPSTOOLSET_COL_WEAVE),
+        GetString(SI_FURYSDPSTOOLSET_COL_MISS),
+        GetString(SI_LIBFURY_TIME), GetString(SI_FURYSDPSTOOLSET_COL_LASTS) }, nil,
         { nil, GetString(SI_FURYSDPSTOOLSET_NOTE_COUNT), GetString(SI_FURYSDPSTOOLSET_NOTE_WEAVE), GetString(SI_FURYSDPSTOOLSET_NOTE_MISS),
           GetString(SI_FURYSDPSTOOLSET_NOTE_TIME), GetString(SI_FURYSDPSTOOLSET_NOTE_LASTS) }, true)
     for i, bar in ipairs(rec.bars) do
         if #bar.rows > 0 or bar.la > 0 then
-            left.Title(string.format(GetString(SI_FURYSDPSTOOLSET_BAR_HEAD), i, Pct1(bar.time), Pct1(bar.dmg)), GetString(SI_FURYSDPSTOOLSET_NOTE_BAR), T.VIOLET)
+            left.Title(string.format(GetString(SI_FURYSDPSTOOLSET_BAR_HEAD), i, Pct1(bar.time), Pct1(bar.dmg)),
+                GetString(SI_FURYSDPSTOOLSET_NOTE_BAR), T.VIOLET)
             if bar.la > 0 then
                 left.Row({ GetString(SI_FURYSDPSTOOLSET_LIGHT_ATTACK), bar.la, Sec(bar.wait) }, { [3] = "sub" })
             end
             for _, row in ipairs(bar.rows) do
-                local looks = {}
-                if row.weave >= WEAVE_BAD then looks[3] = "bad" elseif row.weave >= WEAVE_WARN then looks[3] = "warn" end
-                if not rec.heavyBuild then
-                    if row.miss >= MISS_BAD then looks[4] = "bad" elseif row.miss >= MISS_WARN then looks[4] = "warn" end
-                end
-                if row.dur > 0 and row.time > 0 then
-                    if row.time > row.dur * 1.08 then looks[5] = "bad" elseif row.time < row.dur * 0.8 then looks[5] = "warn" end
-                end
                 left.Row({ row.name, row.n, Sec(row.weave), row.miss, row.time > 0 and S1(row.time) or "·",
-                    row.dur > 0 and zo_round(row.dur / 1000) or "·" }, looks)
+                    row.dur > 0 and zo_round(row.dur / 1000) or "·" }, RowLooks(row, rec.heavyBuild))
             end
         end
     end
@@ -172,16 +178,20 @@ local function FillOne()
     right.Cols({ { 300 }, { 104, true } })
     right.Title(GetString(SI_FURYSDPSTOOLSET_TOTALS))
     right.Row({ GetString(SI_FURYSDPSTOOLSET_WEAVING_AVERAGE), Sec(rec.weave) .. " s" },
-        { [2] = rec.weave >= WEAVE_BAD and "bad" or (rec.weave >= WEAVE_WARN and "warn" or nil) }, { GetString(SI_FURYSDPSTOOLSET_NOTE_AVERAGE) })
+        { [2] = rec.weave >= WEAVE_BAD and "bad" or (rec.weave >= WEAVE_WARN and "warn" or nil) },
+            { GetString(SI_FURYSDPSTOOLSET_NOTE_AVERAGE) })
     right.Row({ GetString(SI_FURYSDPSTOOLSET_TIME_LOST), S1(rec.lostMs) .. " s" }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_LOST) })
-    right.Row({ GetString(SI_FURYSDPSTOOLSET_WEAPON_ATTACKS), rec.lights + rec.heavies }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_ATTACKS) })
+    right.Row({ GetString(SI_FURYSDPSTOOLSET_WEAPON_ATTACKS), rec.lights + rec.heavies }, nil,
+        { GetString(SI_FURYSDPSTOOLSET_NOTE_ATTACKS) })
     right.Row({ GetString(SI_FURYSDPSTOOLSET_SKILLS), rec.casts })
     if not rec.heavyBuild then
         right.Row({ GetString(SI_FURYSDPSTOOLSET_MISSES), rec.misses },
-            { [2] = rec.misses > rec.casts * 0.1 and "bad" or (rec.misses > 0 and "warn" or "good") }, { GetString(SI_FURYSDPSTOOLSET_NOTE_MISS) })
+            { [2] = rec.misses > rec.casts * 0.1 and "bad" or (rec.misses > 0 and "warn" or "good") },
+                { GetString(SI_FURYSDPSTOOLSET_NOTE_MISS) })
     end
     for _, e in ipairs(rec.ench or {}) do
-        right.Row({ string.format(GetString(SI_FURYSDPSTOOLSET_ENCHANT_ROW), e.bar, e.name), e.poison and "·" or (e.n .. " / " .. e.could) },
+        right.Row({ string.format(GetString(SI_FURYSDPSTOOLSET_ENCHANT_ROW), e.bar, e.name), e.poison and "·"
+            or (e.n .. " / " .. e.could) },
             { [2] = (e.poison or e.n < e.could * 0.6) and "warn" or nil }, { GetString(SI_FURYSDPSTOOLSET_NOTE_ENCHANT) })
     end
     local setup = rec.setup
@@ -201,9 +211,7 @@ local function FillOne()
     for _, key in ipairs({ "a", "b", "c", "wide" }) do panels[key].Hide() end
 end
 
-------------------------------------------------------------------------------
 -- Sheet 2: Damage and stats
-------------------------------------------------------------------------------
 local function FillTwo()
     local T = DT.Theme
     local a, b, c, wide = panels.a, panels.b, panels.c, panels.wide
@@ -215,17 +223,19 @@ local function FillTwo()
     a.Row({ "DPS" }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_DPS) }, true)
     a.Row({ GetString(SI_FURYSDPSTOOLSET_ACTIVE_TIME), DT.Clock(rec.ms) }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_ACTIVE) })
     a.Row({ GetString(SI_FURYSDPSTOOLSET_IN_COMBAT), DT.Clock(rec.combatMs) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_DAMAGE), T.Num(rec.dmg) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_NORMAL), T.Num(rec.normal) .. " · " .. Pct1(rec.normal / total) }, nil, { GetString(SI_FURYSDPSTOOLSET_NOTE_SPLIT) })
+    a.Row({ GetString(SI_LIBFURY_DAMAGE), T.Num(rec.dmg) })
+    a.Row({ GetString(SI_FURYSDPSTOOLSET_NORMAL), T.Num(rec.normal) .. " · " .. Pct1(rec.normal / total) }, nil,
+        { GetString(SI_FURYSDPSTOOLSET_NOTE_SPLIT) })
     a.Row({ GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL), T.Num(rec.crit) .. " · " .. Pct1(rec.crit / total) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_BLOCKED), T.Num(rec.blocked) })
-    a.Row({ GetString(SI_FURYSDPSTOOLSET_SHIELDED), T.Num(rec.shielded) })
+    a.Row({ GetString(SI_LIBFURY_BLOCKED), T.Num(rec.blocked) })
+    a.Row({ GetString(SI_LIBFURY_SHIELDED), T.Num(rec.shielded) })
     a.Row({ GetString(SI_FURYSDPSTOOLSET_HITS_SPLIT), rec.hitsN .. " / " .. rec.hitsC })
     a.Title(GetString(SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND), GetString(SI_FURYSDPSTOOLSET_NOTE_RESOURCES))
     a.Cols({ { 130 }, { 86, true }, { 86, true } })
-    a.Row({ "", GetString(SI_FURYSDPSTOOLSET_GAINED), GetString(SI_FURYSDPSTOOLSET_SPENT) }, nil, nil, true)
-    local RES = { { "magicka", GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA) }, { "stamina", GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) },
-        { "ultimate", GetString(SI_FURYSDPSTOOLSET_ULTIMATE) } }
+    a.Row({ "", GetString(SI_FURYSDPSTOOLSET_GAINED), GetString(SI_LIBFURY_SPENT) }, nil, nil, true)
+    local RES = { { "magicka", GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA) },
+        { "stamina", GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) },
+        { "ultimate", GetString(SI_LIBFURY_ULTIMATE) } }
     for _, r in ipairs(RES) do
         local v = rec.res[r[1]]
         if v then
@@ -236,7 +246,7 @@ local function FillTwo()
     end
     a.Done()
 
-    b.Title(GetString(SI_FURYSDPSTOOLSET_YOUR_STATS), GetString(SI_FURYSDPSTOOLSET_NOTE_STATS))
+    b.Title(GetString(SI_LIBFURY_YOUR_STATS), GetString(SI_FURYSDPSTOOLSET_NOTE_STATS))
     b.Cols({ { 150 }, { 80, true }, { 74, true } })
     b.Row({ "", GetString(SI_FURYSDPSTOOLSET_IN_THE_FIGHT), GetString(SI_FURYSDPSTOOLSET_HIGHEST) }, nil, nil, true)
     for _, s in ipairs(rec.stats) do
@@ -258,35 +268,38 @@ local function FillTwo()
         b.Row({ GetString(SI_FURYSDPSTOOLSET_OVER_ARMOR), T.Num(math.max(0, zo_round(rec.pen.avg - armor))), Pct(rec.pen.overShare) },
             { [2] = rec.pen.avg > armor + 1500 and "warn" or nil })
     end
-    if #(rec.ench or {}) > 0 then
-        b.Title(GetString(SI_FURYSDPSTOOLSET_FIRED), GetString(SI_FURYSDPSTOOLSET_NOTE_ENCHANT))
+    local enchants, procs = rec.ench or {}, rec.procs or {}
+    if #enchants + #procs > 0 then
+        b.Title(GetString(SI_FURYSDPSTOOLSET_FIRED), GetString(SI_FURYSDPSTOOLSET_NOTE_FIRED))
         b.Cols({ { 170 }, { 60, true }, { 74, true } })
         b.Row({ "", GetString(SI_FURYSDPSTOOLSET_FIRED_N), GetString(SI_FURYSDPSTOOLSET_COULD_HAVE) }, nil, nil, true)
-        for _, e in ipairs(rec.ench) do
+        for _, e in ipairs(enchants) do
             b.Row({ string.format(GetString(SI_FURYSDPSTOOLSET_ENCHANT_ROW), e.bar, e.name), e.n, e.poison and "·" or e.could },
                 { [2] = (e.poison or e.n < e.could * 0.6) and "warn" or nil })
         end
+        for _, e in ipairs(procs) do b.Row({ e.name, e.n, e.could or "·" }) end
     end
     b.Done()
 
-    c.Cols({ { 200 }, { 40, true }, { 56, true } })
+    c.Cols({ { 186 }, { 40, true }, { 70, true } })
     local function Effects(title, list, mine)
         if #list == 0 then return end
         c.Title(title, GetString(SI_FURYSDPSTOOLSET_NOTE_BUFFS))
-        c.Row({ "", "#", GetString(SI_FURYSDPSTOOLSET_UP) }, nil, nil, true)
+        c.Row({ "", "#", GetString(SI_LIBFURY_TRK_H_UP) }, nil, nil, true)
         for _, e in ipairs(list) do
             c.Row({ e.name, e.n, Pct(e.pct) }, { [3] = mine and (e.pct < 0.75 and "bad" or (e.pct < 0.9 and "warn" or nil)) or nil })
         end
     end
     Effects(GetString(SI_FURYSDPSTOOLSET_BUFFS_ON_YOU), rec.buffs, false)
-    Effects(GetString(SI_FURYSDPSTOOLSET_DEBUFFS_ON_ENEMY), rec.debuffs, false)
+    Effects(GetString(SI_LIBFURY_BOX_DEBUFFS), rec.debuffs, false)
     c.Done()
 
-    wide.Reset(88 + math.max(a.y, b.y, c.y) + 6)
+    wide.top = 88 + math.max(a.y, b.y, c.y) + 6
+    wide.Reset(wide.top)
     wide.Title(GetString(SI_FURYSDPSTOOLSET_DAMAGE_BY_SKILL), GetString(SI_FURYSDPSTOOLSET_NOTE_BY_SKILL))
     wide.Cols({ { 330 }, { 90, true }, { 120, true }, { 150, true }, { 90, true }, { 100, true } })
-    wide.Row({ GetString(SI_FURYSDPSTOOLSET_COL_SKILL), GetString(SI_FURYSDPSTOOLSET_COL_SHARE), "DPS", GetString(SI_FURYSDPSTOOLSET_DAMAGE),
-        GetString(SI_FURYSDPSTOOLSET_COL_HITS), GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL) }, nil, nil, true)
+    wide.Row({ GetString(SI_FURYSDPSTOOLSET_COL_SKILL), GetString(SI_LIBFURY_SHARE), "DPS", GetString(SI_LIBFURY_DAMAGE),
+        GetString(SI_LIBFURY_HITS), GetString(SI_FURYSDPSTOOLSET_COL_CRITICAL) }, nil, nil, true)
     for _, ab in ipairs(rec.abil) do
         local name = ab.name
         if ab.rest then name = GetString(SI_FURYSDPSTOOLSET_EVERYTHING_ELSE) end
@@ -300,34 +313,31 @@ local function FillTwo()
     panels.right.Hide()
 end
 
-------------------------------------------------------------------------------
 -- Explain this sheet
-------------------------------------------------------------------------------
 local NOTES = {
-    { { "#", SI_FURYSDPSTOOLSET_NOTE_COUNT }, { SI_FURYSDPSTOOLSET_COL_WEAVE, SI_FURYSDPSTOOLSET_NOTE_WEAVE }, { SI_FURYSDPSTOOLSET_COL_MISS, SI_FURYSDPSTOOLSET_NOTE_MISS },
-      { SI_FURYSDPSTOOLSET_COL_TIME, SI_FURYSDPSTOOLSET_NOTE_TIME }, { SI_FURYSDPSTOOLSET_COL_LASTS, SI_FURYSDPSTOOLSET_NOTE_LASTS },
-      { SI_FURYSDPSTOOLSET_NOTE_BAR_TITLE, SI_FURYSDPSTOOLSET_NOTE_BAR }, { SI_FURYSDPSTOOLSET_WEAVING_AVERAGE, SI_FURYSDPSTOOLSET_NOTE_AVERAGE },
-      { SI_FURYSDPSTOOLSET_TIME_LOST, SI_FURYSDPSTOOLSET_NOTE_LOST }, { SI_FURYSDPSTOOLSET_WEAPON_ATTACKS, SI_FURYSDPSTOOLSET_NOTE_ATTACKS },
+    { { "#", SI_FURYSDPSTOOLSET_NOTE_COUNT }, { SI_FURYSDPSTOOLSET_COL_WEAVE, SI_FURYSDPSTOOLSET_NOTE_WEAVE },
+        { SI_FURYSDPSTOOLSET_COL_MISS, SI_FURYSDPSTOOLSET_NOTE_MISS },
+      { SI_LIBFURY_TIME, SI_FURYSDPSTOOLSET_NOTE_TIME }, { SI_FURYSDPSTOOLSET_COL_LASTS, SI_FURYSDPSTOOLSET_NOTE_LASTS },
+      { SI_FURYSDPSTOOLSET_NOTE_BAR_TITLE, SI_FURYSDPSTOOLSET_NOTE_BAR },
+          { SI_FURYSDPSTOOLSET_WEAVING_AVERAGE, SI_FURYSDPSTOOLSET_NOTE_AVERAGE },
+      { SI_FURYSDPSTOOLSET_TIME_LOST, SI_FURYSDPSTOOLSET_NOTE_LOST },
+          { SI_FURYSDPSTOOLSET_WEAPON_ATTACKS, SI_FURYSDPSTOOLSET_NOTE_ATTACKS },
       { SI_FURYSDPSTOOLSET_FIRED, SI_FURYSDPSTOOLSET_NOTE_ENCHANT } },
-    { { "DPS", SI_FURYSDPSTOOLSET_NOTE_DPS }, { SI_FURYSDPSTOOLSET_ACTIVE_TIME, SI_FURYSDPSTOOLSET_NOTE_ACTIVE }, { SI_FURYSDPSTOOLSET_NORMAL, SI_FURYSDPSTOOLSET_NOTE_SPLIT },
-      { SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND, SI_FURYSDPSTOOLSET_NOTE_RESOURCES }, { SI_FURYSDPSTOOLSET_YOUR_STATS, SI_FURYSDPSTOOLSET_NOTE_STATS },
+    { { "DPS", SI_FURYSDPSTOOLSET_NOTE_DPS }, { SI_FURYSDPSTOOLSET_ACTIVE_TIME, SI_FURYSDPSTOOLSET_NOTE_ACTIVE },
+        { SI_FURYSDPSTOOLSET_NORMAL, SI_FURYSDPSTOOLSET_NOTE_SPLIT },
+      { SI_FURYSDPSTOOLSET_RESOURCES_EACH_SECOND, SI_FURYSDPSTOOLSET_NOTE_RESOURCES },
+          { SI_LIBFURY_YOUR_STATS, SI_FURYSDPSTOOLSET_NOTE_STATS },
       { SI_FURYSDPSTOOLSET_PENETRATION, SI_FURYSDPSTOOLSET_NOTE_PEN }, { SI_FURYSDPSTOOLSET_CRITICAL_DAMAGE, SI_FURYSDPSTOOLSET_NOTE_CRIT },
-      { SI_FURYSDPSTOOLSET_FIRED, SI_FURYSDPSTOOLSET_NOTE_ENCHANT }, { SI_FURYSDPSTOOLSET_BUFFS_ON_YOU, SI_FURYSDPSTOOLSET_NOTE_BUFFS },
+      { SI_FURYSDPSTOOLSET_FIRED, SI_FURYSDPSTOOLSET_NOTE_FIRED }, { SI_FURYSDPSTOOLSET_BUFFS_ON_YOU, SI_FURYSDPSTOOLSET_NOTE_BUFFS },
       { SI_FURYSDPSTOOLSET_DAMAGE_BY_SKILL, SI_FURYSDPSTOOLSET_NOTE_BY_SKILL } },
 }
-local FIX_LOOK = { bad = "bad", warn = "warn", good = "good" }
-
 -- "What this run says" as lines: the fixes, worst first.
-function SH.FixLines(L, record)
-    for _, fix in ipairs(DT.Report.Fixes(record)) do
-        L.Add(fix.title, FIX_LOOK[fix.level], 10)
-        L.Add(fix.detail, "sub", 2)
-    end
-end
+function SH.FixLines(L, record) LibFury.Roles.FixLines(L, DT.Report.Fixes(record)) end
 
 local function Explain()
     if not explainWin then
         explainWin = DT.NewWindow(NAME .. "Explain", 620, 720, GetString(SI_FURYSDPSTOOLSET_EXPLAIN), 20)
+        DT.Theme.KeepSize(explainWin, { sides = "height" })
     end
     local L = DT.Lines(explainWin)
     L.Add(GetString(SI_FURYSDPSTOOLSET_EXPLAIN_INTRO), "sub")
@@ -342,15 +352,14 @@ local function Explain()
     DT.ShowWindow(explainWin)
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 local function Fill()
-    local T = DT.Theme
     win.title:SetText(GetString(page == 1 and SI_FURYSDPSTOOLSET_SHEET_1 or SI_FURYSDPSTOOLSET_SHEET_2))
     win.head:SetText(DT.Report.Head(rec) .. (rec.code and (" · " .. rec.code) or ""))
     win.other:SetText(GetString(page == 1 and SI_FURYSDPSTOOLSET_SHEET_2_SHORT or SI_FURYSDPSTOOLSET_SHEET_1_SHORT))
     if page == 1 then FillOne() else FillTwo() end
+    local wide = panels.wide
+    win:SetHeight(page == 1 and H or math.max(H, wide.top + wide.y + BUTTONS_H))
 end
 
 local function Build()
@@ -367,7 +376,8 @@ local function Build()
     NewPanel("b", 364, 320)
     NewPanel("c", 708, 312)
     NewPanel("wide", 20, W - 40)
-    local explain = T.Button(NAME .. "Explain", win, GetString(SI_FURYSDPSTOOLSET_EXPLAIN), Explain, GetString(SI_FURYSDPSTOOLSET_EXPLAIN_TIP))
+    local explain = T.Button(NAME .. "Explain", win, GetString(SI_FURYSDPSTOOLSET_EXPLAIN), Explain,
+        GetString(SI_FURYSDPSTOOLSET_EXPLAIN_TIP))
     explain:SetDimensions(190, 30)
     explain:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 20, -16)
     win.other = T.Button(NAME .. "Other", win, "", function()
@@ -376,14 +386,14 @@ local function Build()
     end, GetString(SI_FURYSDPSTOOLSET_OTHER_SHEET_TIP))
     win.other:SetDimensions(120, 30)
     win.other:SetAnchor(LEFT, explain, RIGHT, 10, 0)
-    local copy = T.Button(NAME .. "Copy", win, GetString(SI_FURYSDPSTOOLSET_COPY_AS_TEXT), function()
-        DT.ShowText(GetString(SI_FURYSDPSTOOLSET_COPY_AS_TEXT), GetString(SI_FURYSDPSTOOLSET_COPY_HINT), DT.Report.Text(rec), true)
+    local copy = T.Button(NAME .. "Copy", win, GetString(SI_LIBFURY_COPY_AS_TEXT), function()
+        DT.ShowText(GetString(SI_LIBFURY_COPY_AS_TEXT), GetString(SI_LIBFURY_COPY_HINT), DT.Report.Text(rec), true)
     end, GetString(SI_FURYSDPSTOOLSET_COPY_AS_TEXT_TIP))
     copy:SetDimensions(150, 30)
     copy:SetAnchor(LEFT, win.other, RIGHT, 10, 0)
 end
 
-local noteOpen   -- 2026.12.23.01: notes the opening for the made-ahead rule (set below)
+local noteOpen   -- notes the opening for the made-ahead rule (set below)
 
 -- Show a record's sheet (1 or 2).
 function SH.Show(record, which)
@@ -396,6 +406,6 @@ function SH.Show(record, which)
 end
 
 -- The window is made ahead of time, once you stand idle after login. It stays hidden until opened.
--- 2026.12.23.01 (full review B1): made ahead only when this character opened it in the last 7
--- days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time). noteOpen() notes the opening.
+-- Made ahead only when this character opened it in the last 7 days (an older LibFury makes it ahead
+-- every time). noteOpen() notes the opening.
 noteOpen = LibFury.Prebuild({ function() if not win and DT.Fight.Needed() then Build() end end }, "FurysDPSToolset.sheets")

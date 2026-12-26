@@ -1,11 +1,8 @@
--- Fury's Quality of Life - Tome challenges (2026.12.16.03, fix .04)
+-- Fury's Quality of Life - Tome challenges (fix .04).
 -- Idea from Auto-Claim or Hide Tome Challenges by code65536 (credited on the ESOUI page only).
 -- Our own code.
---
 -- When a Tamriel Tomes challenge (weekly or seasonal) is done, its Tome Points are claimed at once,
--- so the "claim your reward" prompt doesn't sit on screen. It also claims anything left over when
--- you log in. One chat line says what was claimed. Off means off: nothing is registered while the
--- switch is off.
+-- so the "claim your reward" prompt doesn't sit on screen.
 
 local QOL = FurysQualityOfLife
 
@@ -37,7 +34,8 @@ local function Claim()
         if count == 1 then
             QOL.Msg(string.format(GetString(SI_FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE_POINTS), LibFury.Num(points)), "tome", "on")
         else
-            QOL.Msg(string.format(GetString(SI_FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS), count, LibFury.Num(points)), "tome", "on")
+            QOL.Msg(string.format(GetString(SI_FURYSQUALITYOFLIFE_CLAIMED_N_TOME_CHALLENGES_POINTS), count, LibFury.Num(points)), "tome",
+                "on")
         end
     elseif count == 1 then
         QOL.Msg(GetString(SI_FURYSQUALITYOFLIFE_CLAIMED_1_TOME_CHALLENGE), "tome", "on")
@@ -53,8 +51,8 @@ local function ClaimSoon()
     zo_callLater(function() Claim() end, 1000)
 end
 
--- 2026.12.16.04: the event's "complete" flag means "done and claimed" to the game, so it is false
--- at the moment a challenge is ready to claim. Compare the progress with the goal instead.
+-- The event's "complete" flag means "done and claimed" to the game, so it is false at the moment a
+-- challenge is ready to claim. Compare the progress with the goal instead.
 local function OnProgress(_, index, _, currentProgress)
     if currentProgress >= GetTimedActivityMaxProgress(index) then ClaimSoon() end
 end

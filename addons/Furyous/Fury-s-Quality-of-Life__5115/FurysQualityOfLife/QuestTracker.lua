@@ -1,9 +1,8 @@
--- Fury's Quality of Life - Quest tracker in trials (2026.12.14.10)
--- Idea from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only). Our own code.
---
--- The game's quest tracker (top right) is hidden while you are in a trial, and, with its own tick,
--- in group dungeons and arenas too. It comes back the moment you leave. It only hides it: your
--- tracked quest stays the same. Off means off: nothing is registered while the switch is off.
+-- Fury's Quality of Life - Quest tracker in trials. Idea from Kyzderp's Derps by Kyzeragon (credited
+-- on the ESOUI page only). Our own code. The game's quest tracker (top right) is hidden while you are
+-- in a trial, and, with its own tick, in group dungeons and arenas too. It comes back the moment you
+-- leave. It only hides it: your tracked quest stays the same. Off means off: nothing is registered
+-- while the switch is off.
 
 local QOL = FurysQualityOfLife
 

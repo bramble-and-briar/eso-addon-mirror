@@ -36,13 +36,6 @@ local function HasValue(list, value)
     return false
 end
 
-local function Copy(t)
-    if type(t) ~= "table" then return t end
-    local out = {}
-    for k, v in pairs(t) do out[k] = Copy(v) end
-    return out
-end
-
 -- seed: the table an addon kept its sets in before (Fury's Armory Toolset's gearSets). It is copied
 -- once, while LibFury has none of its own yet; the addon's copy stays as a backup.
 function G.Store(seed)
@@ -53,7 +46,7 @@ function G.Store(seed)
         g.seeded = true
         local old = seed.gearSets
         if old and old.sets and next(g.sets) == nil and next(g.groups) == nil then
-            g.sets, g.groups = Copy(old.sets), Copy(old.groups or {})
+            g.sets, g.groups = ZO_DeepTableCopy(old.sets), ZO_DeepTableCopy(old.groups or {})
             g.nextSet, g.nextGroup = old.nextSet or 1, old.nextGroup or 1
         end
     end
@@ -210,7 +203,9 @@ function G.SeedChests(old)
     local g = Saved()
     g.chests = g.chests or {}
     for account, bags in pairs(old) do
-        if g.chests[account] == nil then g.chests[account] = Copy(bags) end
+        if g.chests[account] == nil then
+            g.chests[account] = type(bags) == "table" and ZO_DeepTableCopy(bags) or bags
+        end
     end
 end
 

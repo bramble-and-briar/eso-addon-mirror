@@ -1,15 +1,11 @@
 -- The view (/fury): the Command Center's window, in three tabs. Its settings are on its page in
--- Settings > Addons (Settings.lua; 1.0.10: the old Settings tab is gone).
---   Bridge    (1.0.17, Bridge.lua) what needs you, most urgent first, and what is coming up.
---   Addons    a card per installed Fury addon: what it does, its tiles with their numbers,
---             Open and Settings. Then a card for each Fury addon you don't have yet, with a
---             button to its ESOUI page (this is where "More from Fury" lives now).
---   Inbox     (1.0.8) messages from Fury's addons, newest first, once the inbox is turned on.
+-- Settings > Addons (Settings.lua, the old Settings tab is gone).
+--   Bridge    (Bridge.lua) what needs you, most urgent first, and what is coming up.
 
 local CC = FurysCommandCenter
 local T = CC.Theme
 
-local WIDTH, HEIGHT = 900, 660   -- 1.0.17: the smallest size; the window can be dragged bigger
+local WIDTH, HEIGHT = 900, 660   -- the smallest size; the window can be dragged bigger
 local MARGIN, GAP = 20, 14
 local CARD_W = (WIDTH - 2 * MARGIN - GAP - 16) / 2   -- 16: the scroll bar
 local TILE_ROW = 26
@@ -40,9 +36,7 @@ local function SmallButton(name, parent, text, tip, onClick)
     return button
 end
 
-------------------------------------------------------------------------------
 -- Cards
-------------------------------------------------------------------------------
 -- The frame of a card: a darker panel with an indigo edge, the addon's icon and name.
 local function CardFrame(key, glyph)
     local index = 0
@@ -68,16 +62,15 @@ end
 
 -- A small text link at the bottom of a card ("Open", "Settings"): violet, white on hover.
 local function Link(name, parent, text, width, tip, onClick)
-    local link = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
+    local link = LibFury.Make(name, parent, "Button", { OnClicked = onClick })
     link:SetFont(T.Font(LibFury.FONT_14))
     link:SetNormalFontColor(T.VIOLET:UnpackRGBA())
     link:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     link:SetPressedFontColor(T.TEXT:UnpackRGBA())
     link:SetText(text)
-    -- 2026.12.19.03: as wide as its words need (longer in other languages), never narrower than before
+    -- As wide as its words need (longer in other languages), never narrower than before
     local need = link:GetLabelControl():GetStringWidth(text) / GetUIGlobalScale() + 6
     link:SetDimensions(math.max(width, need), 22)
-    link:SetHandler("OnClicked", onClick)
     T.Tip(link, tip)
     return link
 end
@@ -89,7 +82,7 @@ local function Needs(list)
     local busy, worst = 0, nil
     for i = 1, #list do
         local n, level = CC.CountOf(list[i])
-        level = RANK[level] and level or "warn"   -- 1.0.17: a level it doesn't know counts as "warn"
+        level = RANK[level] and level or "warn"   -- a level it doesn't know counts as "warn"
         if n > 0 and level ~= "good" then
             busy = busy + 1
             if not worst or RANK[level] > RANK[worst] then worst = level end
@@ -98,8 +91,8 @@ local function Needs(list)
     return busy, worst
 end
 
--- A status line's click and hover code, set once when the line is made. It reads the tile from
--- the line (1.0.11: before, both were made again for every line every 3 seconds).
+-- A status line's click and hover code, set once when the line is made. It reads the tile from the
+-- line (before, both were made again for every line every 3 seconds).
 local function RowClicked(self)
     SCENE_MANAGER:HideTopLevel(win)   -- out of the way of the screen the line opens
     CC.OpenTile(self.furyTile)
@@ -111,11 +104,13 @@ local function RowEntered(self)
     T.ShowTip(self, tile.name .. (tip and tip ~= "" and ("\n" .. tip) or "") .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
 end
 
+local ROW_OWN = { OnClicked = RowClicked, OnMouseEnter = RowEntered, OnMouseExit = T.HideTip }
+
 local function TileRow(card, i)
     local row = card.furyTiles[i]
     if row then return row end
     local rowName = card:GetName() .. "Tile" .. i
-    row = WINDOW_MANAGER:CreateControl(rowName, card, CT_BUTTON)
+    row = LibFury.Make(rowName, card, "Button", ROW_OWN)
     row:SetDimensions(CARD_W - 24, TILE_ROW)
     local icon = WINDOW_MANAGER:CreateControl("$(parent)Icon", row, CT_TEXTURE)
     icon:SetDimensions(22, 22)
@@ -129,9 +124,6 @@ local function TileRow(card, i)
     text:SetAnchor(RIGHT, count, LEFT, -8, 0)
     text:SetMaxLineCount(1)
     row.furyIcon, row.furyText, row.furyCount = icon, text, count
-    row:SetHandler("OnClicked", RowClicked)
-    row:SetHandler("OnMouseEnter", RowEntered)
-    row:SetHandler("OnMouseExit", T.HideTip)
     card.furyTiles[i] = row
     return row
 end
@@ -144,13 +136,14 @@ local function PaintCard(card, entry, list)
     if #list > 0 and busy == 0 then
         stateText = GetString(SI_FURYSCOMMANDCENTER_ALL_CLEAR)
     elseif #list > 0 then
-        stateText = busy == 1 and (GetString(SI_FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_N_NEED_YOU), tostring(busy))
+        stateText = busy == 1 and (GetString(SI_FURYSCOMMANDCENTER_N1_NEEDS_YOU))
+            or zo_strformat(GetString(SI_FURYSCOMMANDCENTER_N_NEED_YOU), tostring(busy))
         stateColor = LEVEL_COLOR[worst] or T.WARN
     end
     if card.furyStateText ~= stateText or card.furyStateColor ~= stateColor then
         card.furyStateText, card.furyStateColor = stateText, stateColor
         card.furyState:SetText(stateText)
-        -- 2026.12.19.03: a smaller size when the words would run into the addon's name (other languages)
+        -- A smaller size when the words would run into the addon's name (other languages)
         local nameW = card.furyName:GetStringWidth(card.furyName:GetText()) / GetUIGlobalScale()
         T.FitFont(card.furyState, T.FONT_HEADER, CARD_W - 12 - (10 + 36 + 8) - nameW - 14)
         T.Paint(card.furyState, stateColor)
@@ -199,10 +192,12 @@ local function AddonCard(entry, list)
         card.furyState:SetAnchor(TOPRIGHT, card, TOPRIGHT, -12, 18)
         card.furyNone = Label(name .. "None", card, T.FONT_BODY, T.MUTED,
             GetString(SI_FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON), CARD_W - 24)
-        card.furyOpen = Link(name .. "Open", card, GetString(SI_URL_DIALOG_OPEN), 48, zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_NAME), entry.name), function()
+        card.furyOpen = Link(name .. "Open", card, GetString(SI_URL_DIALOG_OPEN), 48,
+            zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_NAME), entry.name), function()
             entry.open()
         end)
-        card.furySettings = Link(name .. "Settings", card, GetString(SI_GAME_MENU_SETTINGS), 72, zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON), entry.name), function()
+        card.furySettings = Link(name .. "Settings", card, GetString(SI_GAME_MENU_SETTINGS), 72,
+            zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON), entry.name), function()
             if entry.settings then entry.settings() end
         end)
         card.furySettings:SetAnchor(LEFT, card.furyOpen, RIGHT, 16, 0)
@@ -248,7 +243,8 @@ local function MoreCard(more)
         card.furyName:SetAnchor(LEFT, card.furyIcon, RIGHT, 8, 0)
         card.furyAbout = Label(name .. "About", card, T.FONT_BODY, T.MUTED, "", CARD_W - 24)
         card.furyAbout:SetAnchor(TOPLEFT, card, TOPLEFT, 12, 50)
-        card.furyGet = SmallButton(name .. "Get", card, GetString(SI_FURYSCOMMANDCENTER_GET_IT), zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON), more.name), function()
+        card.furyGet = SmallButton(name .. "Get", card, GetString(SI_FURYSCOMMANDCENTER_GET_IT),
+            zo_strformat(GetString(SI_FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON), more.name), function()
             RequestOpenUnsafeURL(more.url)
         end)
     end
@@ -269,7 +265,7 @@ local function LayoutAddons()
         card.furyRows = nil   -- not on the tab (set again below for the cards that are)
     end
     local list = {}
-    -- A to Z by name, the same order as the strip (1.0.22: then the addons that asked to be last)
+    -- A to Z by name, the same order as the strip (then the addons that asked to be last)
     for _, entry in ipairs(CC.AddonTabList()) do
         -- the Command Center's own card shows only once you turned a built-in tile on
         local tileList = CC.CardTiles(entry)
@@ -323,15 +319,31 @@ local function LayoutAddons()
     help:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y + 4)
 end
 
-------------------------------------------------------------------------------
--- Inbox tab (1.0.8)
-------------------------------------------------------------------------------
+-- Inbox tab
 local INBOX_ROW = 28
+
+-- Click and hover are shared by all rows and read the row's message (row.furyItem).
+local function InboxClicked(self)
+    local item = self.furyItem
+    if not item then return end
+    SCENE_MANAGER:HideTopLevel(win)
+    CC.OpenMessage(item)
+end
+
+local function InboxEntered(self)
+    local item = self.furyItem
+    if not item then return end
+    local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(SI_FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
+    -- The tip reads "Hidden" in Stealth mode too, like the row
+    T.ShowTip(self, T.Scrub(item.addon .. "\n" .. item.text .. who) .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
+end
+
+local INBOX_OWN = { OnClicked = InboxClicked, OnMouseEnter = InboxEntered, OnMouseExit = T.HideTip }
 
 local function InboxRow(i, child)
     local row = inboxRows[i]
     if row then return row end
-    row = WINDOW_MANAGER:CreateControl("FurysCommandCenterInboxRow" .. i, child, CT_BUTTON)
+    row = LibFury.Make("FurysCommandCenterInboxRow" .. i, child, "Button", INBOX_OWN)
     row:SetDimensions(2 * CARD_W + GAP, INBOX_ROW)
     local stripe = T.Rect("$(parent)Stripe", row, T.STRIPE, DL_BACKGROUND, 0)
     stripe:SetAnchorFill(row)
@@ -347,22 +359,6 @@ local function InboxRow(i, child)
     text:SetAnchor(RIGHT, row, RIGHT, -110, 0)
     text:SetMaxLineCount(1)
     row.furyStripe, row.furyIcon, row.furyWhen, row.furyText = stripe, icon, when, text
-    -- 2026.12.21.04 (ESO Profiler): click and hover are set once and read the row's message
-    -- (row.furyItem); before, every layout gave every row two new handlers.
-    row:SetHandler("OnClicked", function(self)
-        local item = self.furyItem
-        if not item then return end
-        SCENE_MANAGER:HideTopLevel(win)
-        CC.OpenMessage(item)
-    end)
-    row:SetHandler("OnMouseEnter", function(self)
-        local item = self.furyItem
-        if not item then return end
-        local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(SI_FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
-        -- 2026.12.21.12: the tip reads "Hidden" in Stealth mode too, like the row
-        T.ShowTip(self, T.Scrub(item.addon .. "\n" .. item.text .. who) .. GetString(SI_FURYSCOMMANDCENTER_CLICK_TO_OPEN))
-    end)
-    row:SetHandler("OnMouseExit", T.HideTip)
     inboxRows[i] = row
     return row
 end
@@ -374,13 +370,17 @@ local function LayoutInbox()
     intro:ClearAnchors()
     intro:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     local markRead = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxRead")
-        or SmallButton("FurysCommandCenterInboxRead", child, GetString(SI_FURYSCOMMANDCENTER_MARK_ALL_READ), GetString(SI_FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE), function()
+        or SmallButton("FurysCommandCenterInboxRead", child, GetString(SI_FURYSCOMMANDCENTER_MARK_ALL_READ),
+            GetString(SI_FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE), function()
             CC.MarkAllRead()
             CC.RefreshView()
         end)
     local clear = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxClear")
-        or SmallButton("FurysCommandCenterInboxClear", child, GetString(SI_FURYSCOMMANDCENTER_CLEAR_ALL), GetString(SI_FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX), function()
-            T.Confirm(GetString(SI_FURYSCOMMANDCENTER_CLEAR_THE_INBOX), GetString(SI_FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX), GetString(SI_FURYSCOMMANDCENTER_CLEAR), function()
+        or SmallButton("FurysCommandCenterInboxClear", child, GetString(SI_FURYSCOMMANDCENTER_CLEAR_ALL),
+            GetString(SI_FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX), function()
+            T.Confirm(GetString(SI_FURYSCOMMANDCENTER_CLEAR_THE_INBOX),
+                GetString(SI_FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX),
+                GetString(SI_FURYSCOMMANDCENTER_CLEAR), function()
                 CC.ClearInbox()
                 CC.RefreshView()
             end)
@@ -388,8 +388,7 @@ local function LayoutInbox()
     markRead:SetWidth(140)
     clear:SetWidth(120)
 
-    -- 2026.12.11.01 (list standard): an Addon drop-down (tick several) and a search box on the
-    -- left, the two actions on the right.
+    -- An Addon drop-down (tick several) and a search box on the left, the two actions on the right.
     local list = CC.InboxList()
     local total = #list
     local choices, seen = { { id = "", label = GetString(SI_FURYSCOMMANDCENTER_ALL_ADDONS) } }, {}
@@ -406,14 +405,17 @@ local function LayoutInbox()
         bar:SetDimensions(2 * CARD_W + GAP, 30)
     end
     local drop = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxAddon") or T.DropDown("FurysCommandCenterInboxAddon", child)
-    T.SetDrop(drop, { prefix = GetString(SI_FURYSCOMMANDCENTER_ADDON), choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true, allId = "",
+    T.SetDrop(drop,
+        { prefix = GetString(SI_FURYSCOMMANDCENTER_ADDON), choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true,
+            allId = "",
         tip = GetString(SI_FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW),
         onPick = function(value)
             CC.saved.inboxAddon = value
             CC.RefreshView()
         end })
     local search = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxSearch")
-        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, GetString(SI_COLLECTIONS_BOOK_SEARCH_EDIT_DEFAULT), function() CC.RefreshView() end,
+        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, GetString(SI_COLLECTIONS_BOOK_SEARCH_EDIT_DEFAULT),
+            function() CC.RefreshView() end,
             GetString(SI_FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR))
     if total > 0 then
         local picked, shown = drop.furyDrop.value, {}
@@ -447,7 +449,7 @@ local function LayoutInbox()
         local entry = CC.addons[item.addon]
         row.furyIcon:SetTexture(entry and entry.glyph or FALLBACK_GLYPH)
         row.furyStripe:SetHidden(i % 2 == 1)
-        row.furyText:SetText(T.Scrub(item.text))   -- 1.0.30: hidden accounts read "Hidden"
+        row.furyText:SetText(T.Scrub(item.text))   -- hidden accounts read "Hidden"
         T.Paint(row.furyText, item.unread and (LEVEL_COLOR[item.level] or T.WARN) or T.SUB)
         row.furyWhen:SetText(CC.WhenText(item.at))
         T.Paint(row.furyWhen, T.MUTED)
@@ -464,9 +466,7 @@ local function InboxTabText()
     return n > 0 and string.format(GetString(SI_FURYSCOMMANDCENTER_INBOX), n) or GetString(SI_FURYSCOMMANDCENTER_INBOX_2)
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 local function ShowTab(which)
     if which ~= "addons" and which ~= "inbox" then which = "bridge" end
     current = which
@@ -479,7 +479,7 @@ local function ShowTab(which)
     if which == "inbox" then
         LayoutInbox()   -- unread lines show in color this time, then count as read
         for _, item in ipairs(CC.InboxList()) do item.unread = nil end
-        if CC.RepaintHome then CC.RepaintHome() end
+        CC.RepaintHome()
     elseif which == "addons" then
         LayoutAddons()
     else
@@ -518,7 +518,7 @@ local function Build()
     close:SetHandler("OnClicked", function() SCENE_MANAGER:HideTopLevel(win) end)
     T.CloseTip(close)
     T.Gear(win, close, CC.OpenSettings, GetString(SI_FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND))
-    -- 1.0.31: Start here, as in every Fury addon: the first-time walkthrough (Settings.lua).
+    -- Start here, as in every Fury addon: the first-time walkthrough (Settings.lua).
     T.StartButton(win, function() CC.ShowWalkthrough() end,
         GetString(SI_FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH))
 
@@ -551,7 +551,7 @@ local function Build()
     bodyBridge:SetAnchor(TOPLEFT, win, TOPLEFT, MARGIN, TOP)
     bodyBridge:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -MARGIN, -16)
 
-    -- 1.0.17: drag any edge to make the window bigger; the size is remembered.
+    -- Drag any edge to make the window bigger; the size is remembered.
     resize = T.Resizable(win, {
         minW = WIDTH, minH = HEIGHT,
         get = function() return CC.saved.viewSize end,
@@ -564,22 +564,16 @@ local function Build()
     })
     ZO_PostHookHandler(win, "OnEffectivelyHidden", function()
         CC.BridgeClosed()
-        CC.SyncCounting()   -- 1.0.23: the count timer stops when neither this window nor the strip shows
+        CC.SyncCounting()   -- the count timer stops when neither this window nor the strip shows
     end)
     ZO_PostHookHandler(win, "OnEffectivelyShown", function() CC.SyncCounting() end)
 
     SCENE_MANAGER:RegisterTopLevel(win, false)
 end
 
--- 2026.12.21.04 (ESO Profiler: the first open took about 0.2 s and each tab's first look as
--- much again): the window, the Bridge, the inbox rows and the addon cards are made ahead of
--- time, a step at a time, once you stand idle after login (LibFury.Prebuild). The window stays
--- hidden; opening it lays the tab out with what is new then.
--- 2026.12.23.01 (full review B1, B7): made ahead only when this character opened the window in
--- the last 7 days (LibFury 2026.12.23.03; an older LibFury makes it ahead every time). Two jobs
--- with one key: noteOpen() notes the opening and builds the window only; the tabs fill in as
--- before. Before the Bridge is laid out, every tile is counted once, one tile per step, so the
--- first (heaviest) counts no longer share one frame.
+-- The window and the Bridge are made ahead of time, a step at a time, once you stand idle after login
+-- (LibFury.Prebuild). The other two tabs follow the first time the window opens, so a login does not pay
+-- for them. Opening a tab lays it out with what is new then, and makes what is still missing.
 local INBOX_PREWARM = 30
 local noteOpen = LibFury.Prebuild({ function() if not win then Build() end end }, "FurysCommandCenter.view")
 local warmTile = 0
@@ -596,8 +590,9 @@ local prebuild = {
         CC.LayoutBridge(win:GetWidth() - 2 * MARGIN, win:GetHeight() - TOP - 16)
     end,
 }
+local otherTabs = {}
 for step = 1, INBOX_PREWARM / 10 do
-    prebuild[#prebuild + 1] = function()
+    otherTabs[#otherTabs + 1] = function()
         local child = bodyInbox:GetNamedChild("ScrollChild")
         for i = step * 10 - 9, zo_min(#CC.InboxList(), step * 10) do
             if not inboxRows[i] then InboxRow(i, child):SetHidden(true) end
@@ -607,7 +602,7 @@ end
 -- one addon card a step, made and filled now; LayoutAddons places them when the tab opens
 local looked = {}
 for _ = 1, 16 do
-    prebuild[#prebuild + 1] = function()
+    otherTabs[#otherTabs + 1] = function()
         for _, entry in ipairs(CC.AddonTabList()) do
             local key = "addon:" .. entry.name
             if not looked[key] then
@@ -625,6 +620,7 @@ LibFury.Prebuild(prebuild, "FurysCommandCenter.view")
 
 -- Opens the view on a tab ("bridge", "addons" or "inbox"; default: the one last shown). "settings" opens
 -- the settings page in Settings > Addons.
+local otherTabsAsked = false
 function CC.OpenView(which)
     if which == "settings" then
         CC.OpenSettings()
@@ -632,13 +628,17 @@ function CC.OpenView(which)
     end
     noteOpen()
     if not win then Build() end
+    if not otherTabsAsked then
+        otherTabsAsked = true
+        LibFury.Prebuild(otherTabs)
+    end
     if win:IsHidden() then
         CC.BridgeOpened()
         resize:Fit()
     end
     ShowTab(which or current)
     if win:IsHidden() then SCENE_MANAGER:ShowTopLevel(win) end
-    -- 1.0.31: Start here, the first time on a new install
+    -- Start here, the first time on a new install
     if CC.saved.walkthroughPending then zo_callLater(CC.ShowWalkthrough, 200) end
 end
 
@@ -664,10 +664,9 @@ function CC.ViewOpen()
     return win ~= nil and not win:IsHidden()
 end
 
--- The Addons tab's numbers again (every few seconds while the strip counts).
--- 1.0.11: only the numbers are gone over, and only what changed is redrawn. The whole tab is laid
--- out again only when a card would gain or lose a line. Before, every card was hidden, rebuilt
--- and placed again every 3 seconds while the window was open.
+-- The Addons tab's numbers again (every few seconds while the strip counts). Only the numbers are gone
+-- over, and only what changed is redrawn. The whole tab is laid out again only when a card would gain
+-- or lose a line.
 function CC.RefreshCards()
     if not (win and not win:IsHidden()) then return end
     if current == "bridge" then

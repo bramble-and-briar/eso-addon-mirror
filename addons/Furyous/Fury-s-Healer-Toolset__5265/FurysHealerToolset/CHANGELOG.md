@@ -1,5 +1,87 @@
 # Fury's Healer Toolset changelog
 
+## 2026.12.25.01
+- **New Start here guide.** Seven short steps in plain words, about 2 minutes: where you play, the boxes that tell you when to act, the boxes for a quick look, your fights, the test, and a list of what you turned on. It was 15 steps long.
+- Every switch and button has a small line under it that says what it does. **See them and place them** shows your boxes right from the step where you turned them on, and brings you back to that step. So does the Fights tab, the test and My cards.
+- Tank, Healer and DPS Toolset now have the same seven steps.
+
+## 2026.12.24.06
+- **Your shields**, a new part of the Fights tab: how often you cast each shield, how many players it reached, what it absorbed, and the three players it missed most, with how often they were out of your heal range. Turn it off under Parts of a fight.
+
+## 2026.12.24.05
+- **Your shields count.** The damage your shields absorb, on you and your group, was not counted anywhere. The report of a fight now shows it, and healing and shields together. **Healing done** itself is still only the healing that landed.
+- The Battle Box has the same two numbers as lines: **Shields you gave** and **Healing and shields** (Battle Box in the settings, Lines for Healer).
+
+## 2026.12.24.04
+- **Every box works in every role.** Healer Toolset now has all 13 boxes of the role toolsets: the ones you know, plus Meter, Rhythm, Taunt list, Target warning and Combat warning. Each box has its own list of lines (**Lines for Healer**), and it can show lines of the other roles, such as your DPS or how long your taunt lasts. New boxes are off until you turn them on. The boxes you use stay on with the lines you had, in the same place and size.
+- Two lines moved to where the other roles have them: **An effect is off** and **Potion ready** are Alerts now, and **Time casting** is a line of the Rhythm box. If you had them on, they are on there.
+- **An effect is off** stays up for 30 seconds, or until you cast it again.
+- **Fights tab**: Name, Post, Keep and Delete for each fight, as in the other roles. Turn parts of the report off, or add the parts of the other roles, such as the DPS sheets. The last fight shows even when your settings don't keep it.
+- The overheal part of a fight lists only the sets that gave something.
+- The Healer test: Start turns the encounter log on for you. The list of your cards works as in the other roles (`/fheal cards`).
+- An outline in your role's color around the boxes (All role toolsets or Places in the settings). Off until you turn it on.
+- Keys for the guide and for putting boxes away, as in Tank Toolset.
+- `/fheal debug` is gone. It was for testing.
+- Needs one full game restart.
+
+## 2026.12.24.03
+- **Live numbers** is now called **Battle Box**, the same name in every role. Your settings for it are kept.
+- **Same words in every role.** The box, tab, settings and test names now match Tank and DPS Toolset: Fights (was Fight summary), Alerts, Where are you as a healer?, Healer test. Nothing you set is lost.
+- **All role toolsets**: with two or more role toolsets installed, a first settings box sets things for all of them at once. Shared boxes have a list with Tank, Healer and DPS to tick.
+- **Same places in these roles**: the boxes that every role has can share their place and size.
+- With Tank or DPS Toolset installed too, the boxes now show only while you play the healer, unless you turn off **Follow my group role**. If you turned that off yourself, it stays off.
+- Your trackers run on the code all three roles share now. Your list is kept, and **Copy from** takes over the list of another role.
+- `/fheal` a second time closes the window. `/fheal overview`, `setup`, `trackers` and `learn` open that tab. `/frole` opens the toolset of the role you have selected.
+
+## 2026.12.24.02
+- The Qualification test and its cards now run on the code Tank, Healer and DPS Toolset share in LibFury. Your cards and codes stay valid. The buttons under a card are in the same order in all three.
+- With no boss, the toolset reads any enemy you aim at that you can attack, as DPS Toolset does. Before, the enemy had to be hostile already.
+- The food line on the Setup tab no longer takes an experience scroll or drink for food. A new enchant on a weapon is noticed right away.
+- **After a fight** is now a choice in every box that shows only in combat: hide right away, stay up 1 to 10 minutes, or stay until you close it. A box that stays up has a small X above it; `/fheal close` works too. A box with "Stay up after a fight" on is set to "Until I close it", so nothing changes until you change it.
+- A box that stays up no longer blinks away for 3 seconds after your first fight. Boxes appear and hide right as a fight starts and ends.
+- The window, Start here and the settings page now run on the frame Tank, Healer and DPS Toolset share in LibFury. `/fheal guide` a second time closes the page again.
+- Every repeating check of the addon now runs on one game timer that Tank, Healer and DPS Toolset share, spread over frames, so several boxes no longer update in the same frame.
+
+## 2026.12.24.01
+- The test card window can be made taller and the copy text window resized by dragging an edge; the size is remembered.
+
+## 2026.12.23.15
+- **Live numbers**: a new small box with your healing as the fight goes: fight time, healing per second, the same with overheal, and the overheal share. Each line has its own switch, as a column or a strip (Healer Toolset settings > Live numbers).
+- Your trackers: a trigger can also be an effect of yours from your last fight, on the enemy or on you, so a tracker can follow what sets off a passive.
+- Your trackers: with no enemy to read, a tracker on the enemy now shows "-". It read your own effects instead, showed a red x and counted that time as down.
+
+## 2026.12.23.14
+- Settings: Reset places now also sits next to Move my boxes at the top of the page.
+
+## 2026.12.23.13
+- Reset places now also sits next to Move my boxes (Overview and Trackers tabs), and asks before it puts the boxes back.
+
+## 2026.12.23.12
+- The first places of the boxes on the right leave room for long lists, so a full What you keep up box no longer covers Your trackers. Boxes you already have stay where they are; Reset places uses the new spots.
+- Your trackers: the "No trackers yet" line is shown in full.
+
+## 2026.12.23.11
+- README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
+## 2026.12.23.10
+- Your trackers: each tracker can have a trigger, the skill you use to bring the effect up. Its icon and seconds left show next to the effect. Pick it on the Trackers tab.
+- Your trackers: a new Narrow column layout with only icons and numbers (Healer Toolset settings > Your trackers > Look).
+- Move my boxes: drag a box's corner to size it. The Size sliders still work.
+- The boxes start at the sides instead of around the middle of the screen. Boxes you already have stay where they are; Reset places uses the new spots.
+- Thanks to the healer whose feedback this came from.
+
+## 2026.12.23.09
+- Code tidy only: code this addon shared word for word with another Fury addon now lives once in LibFury. Needs LibFury 2026.12.23.11. Nothing changes in game.
+
+## 2026.12.23.08
+- Code tidy only: long lines wrapped and crammed lines opened up. Line breaks only; the compiled code is the same. Nothing changes in game.
+
+## 2026.12.23.07
+- Code cleanup, no change in behaviour: 20 deeply nested functions and 3 search loops were flattened into small named helpers (alerts, buff grid, keep-up box, trackers, fight facts, setup check, skill and set reading).
+
+## 2026.12.23.06
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.05
 - The qualification test's verify-code maths, card trimming and clock text now come from LibFury, shared with the other role toolsets. Codes of old cards read as before (checked on 20,000 made-up cards). Needs LibFury 2026.12.23.07.
 

@@ -1,0 +1,10 @@
+## Title: TIN - Tiny Item Notes
+## Author: alinayan
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101051
+## Description: Personal notes for individual items and matching stacks, including stolen goods, in your backpack and personal bank. Keeps different notes separate during personal bank transfers when space allows.
+## DependsOn: LibCustomMenu>=730
+## SavedVariables: AlinayanTinyItemNotesSavedVariables
+
+TIN.lua

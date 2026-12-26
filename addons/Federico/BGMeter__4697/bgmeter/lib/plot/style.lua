@@ -19,10 +19,6 @@ function S.color(control, rgba)
     control:SetColor(rgba[1], rgba[2], rgba[3], rgba[4] or 1)
 end
 
-function S.named(key)
-    return BGMeter.Constants.COLOR[key]
-end
-
 function S.team_color(team)
     local C = BGMeter.zenimax.constants
     local COL = BGMeter.Constants.COLOR.team

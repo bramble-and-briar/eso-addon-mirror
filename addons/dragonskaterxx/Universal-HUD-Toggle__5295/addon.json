@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dragonskaterxx/Universal-HUD-Toggle__5295",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dragonskaterxx",
+  "canonical_id": "esoui:5295",
+  "category_id": "17",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5295",
+  "deleted": false,
+  "directories": [
+    "UniversalHUDToggle"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5295/",
+  "fingerprint": "dae670de1c8e08814c0969dd04ee9655a4c8a161c2071def6512ff1974cc471e",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5295",
+  "source_url": "https://www.esoui.com/downloads/info5295-UniversalHUDToggle.html",
+  "stats": {
+    "downloads": 7,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Universal HUD Toggle",
+  "updated_at": 1798229474000,
+  "version": "1.0"
+}

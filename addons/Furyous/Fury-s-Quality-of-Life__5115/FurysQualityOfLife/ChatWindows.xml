@@ -1,9 +1,12 @@
 <GuiXml>
     <Controls>
-        <!-- Fury's Quality of Life - chat window scroll bar (2026.12.14.02).
-             The same bar the game's main chat uses (sharedchatsystem.xml): same art and sizes.
-             ChatWindows.lua makes one per window and hooks up the clicks. -->
+        <!-- The chat window scroll bar: the same bar the game's main chat uses (sharedchatsystem.xml), same
+             art and sizes. ChatWindows.lua makes one per window; the handlers find it by self.furyWin. -->
         <Slider name="FurysQualityOfLife_ChatWinScrollbar" mouseEnabled="true" virtual="true">
+            <OnValueChanged>FurysQualityOfLife.ChatBarMoved(self, value, eventReason)</OnValueChanged>
+            <OnMouseWheel>FurysQualityOfLife.ChatBarWheel(self, delta, ctrl, shift)</OnMouseWheel>
+            <OnMouseEnter>FurysQualityOfLife.ChatBarHover(self, true)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLife.ChatBarHover(self, false)</OnMouseExit>
             <Dimensions x="8" y="32"/>
             <ThumbTexture textureFile="EsoUI/Art/ChatWindow/chat_thumb.dds" disabledTextureFile="EsoUI/Art/ChatWindow/chat_thumb_disabled.dds" thumbWidth="8" thumbHeight="22" bottom="0.6875"/>
             <BackgroundMiddle textureFile="EsoUI/Art/ChatWindow/chat_scrollbar_track.dds"/>
@@ -13,14 +16,23 @@
                 <Button name="$(parent)ScrollUp" inherits="ZO_ScrollUpButton">
                     <Anchor point="BOTTOM" relativePoint="TOP" offsetX="-1"/>
                     <Textures normal="EsoUI/Art/ChatWindow/chat_scrollbar_upArrow_up.dds" pressed="EsoUI/Art/ChatWindow/chat_scrollbar_upArrow_down.dds" mouseOver="EsoUI/Art/ChatWindow/chat_scrollbar_upArrow_over.dds" disabled="EsoUI/Art/ChatWindow/chat_scrollbar_upArrow_disabled.dds"/>
+                    <OnMouseDown>FurysQualityOfLife.ChatBarStep(self:GetParent(), -1)</OnMouseDown>
+                    <OnMouseEnter>FurysQualityOfLife.ChatBarHover(self:GetParent(), true)</OnMouseEnter>
+                    <OnMouseExit>FurysQualityOfLife.ChatBarHover(self:GetParent(), false)</OnMouseExit>
                 </Button>
                 <Button name="$(parent)ScrollDown" inherits="ZO_ScrollDownButton">
                     <Anchor point="TOP" relativePoint="BOTTOM" offsetX="-1"/>
                     <Textures normal="EsoUI/Art/ChatWindow/chat_scrollbar_downArrow_up.dds" pressed="EsoUI/Art/ChatWindow/chat_scrollbar_downArrow_down.dds" mouseOver="EsoUI/Art/ChatWindow/chat_scrollbar_downArrow_over.dds" disabled="EsoUI/Art/ChatWindow/chat_scrollbar_downArrow_disabled.dds"/>
+                    <OnMouseDown>FurysQualityOfLife.ChatBarStep(self:GetParent(), 1)</OnMouseDown>
+                    <OnMouseEnter>FurysQualityOfLife.ChatBarHover(self:GetParent(), true)</OnMouseEnter>
+                    <OnMouseExit>FurysQualityOfLife.ChatBarHover(self:GetParent(), false)</OnMouseExit>
                 </Button>
                 <Button name="$(parent)ScrollEnd" inherits="ZO_ScrollEndButton">
                     <Dimensions x="16" y="16"/>
                     <Anchor point="TOP" relativeTo="$(parent)ScrollDown" relativePoint="BOTTOM"/>
+                    <OnMouseDown>FurysQualityOfLife.ChatBarEnd(self:GetParent())</OnMouseDown>
+                    <OnMouseEnter>FurysQualityOfLife.ChatBarHover(self:GetParent(), true)</OnMouseEnter>
+                    <OnMouseExit>FurysQualityOfLife.ChatBarHover(self:GetParent(), false)</OnMouseExit>
                 </Button>
             </Controls>
         </Slider>

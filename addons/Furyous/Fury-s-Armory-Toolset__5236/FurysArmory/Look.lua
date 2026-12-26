@@ -1,14 +1,7 @@
--- Fury's Armory Toolset: your look with each variation (2026.12.15.59, Albert: "it should also be saving
--- skill styles and more ... QoL only applies to the base, it won't save skill styles for skills
--- that aren't there and the base has none of them. Fix it").
+-- Fury's Armory Toolset: your look with each variation.
 --   Saved with a variation (Save new, Update): the skill style on every skill it has bought,
 --   your outfit, your title, and what you have out of costume, hat, hair, skin, polymorph,
 --   markings, adornments, personality, mount (and random mount) and non-combat pet.
---   Loading the variation puts them back at the end, one at a time: each waits until the game
---   confirms it. Nothing is changed in a fight or while you talk to someone (a banker, the
---   armory); it carries on once you step away. A pet or mount the game won't take where you are
---   is skipped. Off until you turn it on.
---   The way of putting things back is the one Quality of Life's armory style uses, tested there.
 local A = FurysArmory
 
 local STEP = A.name .. "LookStep"
@@ -17,9 +10,12 @@ local PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
 local WAIT_MS, GAP_MS = 3000, 250
 
 local KIND_NAMES = {
-    { "COSTUME", GetString(SI_FURYSARMORY_KIND_COSTUME) }, { "HAT", GetString(SI_FURYSARMORY_KIND_HAT) }, { "HAIR", GetString(SI_FURYSARMORY_KIND_HAIR) }, { "SKIN", GetString(SI_FURYSARMORY_KIND_SKIN) },
-    { "POLYMORPH", GetString(SI_FURYSARMORY_KIND_POLYMORPH) }, { "HEAD_MARKING", GetString(SI_LIBFURY_W_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(SI_LIBFURY_W_BODY_MARKINGS) },
-    { "FACIAL_HAIR_HORNS", GetString(SI_LIBFURY_W_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(SI_FURYSARMORY_MAJOR_ADORNMENT) },
+    { "COSTUME", GetString(SI_FURYSARMORY_KIND_COSTUME) }, { "HAT", GetString(SI_FURYSARMORY_KIND_HAT) },
+        { "HAIR", GetString(SI_FURYSARMORY_KIND_HAIR) }, { "SKIN", GetString(SI_FURYSARMORY_KIND_SKIN) },
+    { "POLYMORPH", GetString(SI_FURYSARMORY_KIND_POLYMORPH) }, { "HEAD_MARKING", GetString(SI_LIBFURY_W_HEAD_MARKINGS) },
+        { "BODY_MARKING", GetString(SI_LIBFURY_W_BODY_MARKINGS) },
+    { "FACIAL_HAIR_HORNS", GetString(SI_LIBFURY_W_FACIAL_HAIR_OR_HORNS) },
+        { "FACIAL_ACCESSORY", GetString(SI_FURYSARMORY_MAJOR_ADORNMENT) },
     { "PIERCING_JEWELRY", GetString(SI_FURYSARMORY_MINOR_ADORNMENT) }, { "PERSONALITY", GetString(SI_FURYSARMORY_KIND_PERSONALITY) },
     { "MOUNT", GetString(SI_FURYSARMORY_KIND_MOUNT) }, { "VANITY_PET", GetString(SI_FURYSARMORY_KIND_PET) },
 }
@@ -51,10 +47,18 @@ local function ActiveHidden(kindType)
     return 0
 end
 
-------------------------------------------------------------------------------
 -- Saving
-------------------------------------------------------------------------------
 -- { c = { [kind] = id }, random, outfit (0 = none), title (by name), styles = { [progressionId] = id (0 = none) } }
+-- Every bought active skill of a line that has styles (scribed skills have no progression, so none).
+local function NoteStyles(look, line)
+    for _, skill in line:SkillIterator() do
+        local pid = skill:IsPurchased() and not skill:IsPassive() and skill.GetProgressionId and skill:GetProgressionId()
+        if pid and pid ~= 0 and GetNumProgressionSkillAbilityFxOverrides(pid) > 0 then
+            look.styles[pid] = GetActiveProgressionSkillAbilityFxOverrideCollectibleId(pid)
+        end
+    end
+end
+
 function A.LookCapture()
     local look = { c = {}, random = GetRandomMountType(PLAYER), outfit = GetEquippedOutfitIndex(PLAYER) or 0,
                    title = TitleName(), styles = {} }
@@ -67,17 +71,7 @@ function A.LookCapture()
     end
     -- every skill bought that has styles, on the bars or not
     for _, typeData in SKILLS_DATA_MANAGER:SkillTypeIterator() do
-        for _, line in typeData:SkillLineIterator() do
-            for _, skill in line:SkillIterator() do
-                if skill:IsPurchased() and not skill:IsPassive() then
-                    -- scribed skills have no progression (and no styles)
-                    local pid = skill.GetProgressionId and skill:GetProgressionId()
-                    if pid and pid ~= 0 and GetNumProgressionSkillAbilityFxOverrides(pid) > 0 then
-                        look.styles[pid] = GetActiveProgressionSkillAbilityFxOverrideCollectibleId(pid)
-                    end
-                end
-            end
-        end
+        for _, line in typeData:SkillLineIterator() do NoteStyles(look, line) end
     end
     return look
 end
@@ -98,8 +92,12 @@ end
 function A.LookText(look)
     if not look then return GetString(SI_FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY) end
     local parts = {}
-    if (look.outfit or 0) > 0 then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_OUTFIT_4), tostring(look.outfit)) end
-    if look.title and look.title ~= "" then parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_TITLE_3), tostring(look.title)) end
+    if (look.outfit or 0) > 0 then
+        parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_OUTFIT_4), tostring(look.outfit))
+    end
+    if look.title and look.title ~= "" then
+        parts[#parts + 1] = zo_strformat(GetString(SI_FURYSARMORY_TITLE_3), tostring(look.title))
+    end
     for _, kind in ipairs(KINDS) do
         local id = (look.c or {})[kind.type]
         if id and id ~= 0 then parts[#parts + 1] = kind.words .. " " .. Name(id) end
@@ -108,22 +106,26 @@ function A.LookText(look)
     for _, id in pairs(look.styles or {}) do
         if id ~= 0 then k = k + 1 end
     end
-    if k > 0 then parts[#parts + 1] = ((k == 1) and zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLE_6), tostring(k)) or zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLES_3), tostring(k))) end
-    return zo_strformat(GetString(SI_FURYSARMORY_LOOK_3), tostring((#parts > 0 and table.concat(parts, ", ") or GetString(SI_FURYSARMORY_NOTHING_OUT))))
+    if k > 0 then
+        parts[#parts + 1] = ((k == 1) and zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLE_6), tostring(k))
+            or zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLES_3), tostring(k)))
+    end
+    return zo_strformat(GetString(SI_FURYSARMORY_LOOK_3),
+        tostring((#parts > 0 and table.concat(parts, ", ") or GetString(SI_FURYSARMORY_NOTHING_OUT))))
 end
 
-------------------------------------------------------------------------------
 -- Putting it back
-------------------------------------------------------------------------------
 local queue, current, putBack, wantRandom, lastDid, forName = {}, nil, 0, nil, nil, nil
 local NextStep
 
--- 2026.12.20.05 (Albert: the banker call failed every first try): true while the look is still
--- going back on, so the banker call waits its turn (the game refuses a second collectible then)
+-- True while the look is still going back on, so the banker call waits its turn (the game refuses a
+-- second collectible then)
 function A.LookBusy() return current ~= nil or #queue > 0 end
 
 local function IsDone(step)
-    if step.style then return (GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style)) == step.id end
+    if step.style then
+        return (GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style)) == step.id
+    end
     if step.id ~= 0 and IsCollectibleActive(step.id, PLAYER) then return true end
     return (GetActiveCollectibleByType(step.type, PLAYER)) == step.id
 end
@@ -162,7 +164,8 @@ local function Finish()
     if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
-        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_FOR_PUT_BACK), forName or GetString(SI_FURYSARMORY_THIS_VARIATION), putBack == 1 and (GetString(SI_FURYSARMORY_N1_THING)) or (zo_strformat(GetString(SI_FURYSARMORY_THINGS_2), tostring(putBack)))))
+        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_FOR_PUT_BACK), forName or GetString(SI_FURYSARMORY_THIS_VARIATION), putBack == 1
+            and (GetString(SI_FURYSARMORY_N1_THING)) or (zo_strformat(GetString(SI_FURYSARMORY_THINGS_2), tostring(putBack)))))
     end
     putBack = 0
     EVENT_MANAGER:UnregisterForUpdate(WATCH)
@@ -223,7 +226,8 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = ((step.style) and zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLE_5), tostring(Name(step.id))) or zo_strformat(GetString(SI_FURYSARMORY_TEXT), tostring(Name(step.id))))
+        lastDid = ((step.style) and zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLE_5), tostring(Name(step.id)))
+            or zo_strformat(GetString(SI_FURYSARMORY_TEXT), tostring(Name(step.id))))
         data:Use(PLAYER)
     end
     current = step
@@ -235,6 +239,16 @@ local function OnCollectibleUpdated()
 end
 
 -- Puts a saved look back (after a variation loaded). name = the variation, for the chat line.
+local function PickTitle(title)
+    if title == "" then
+        SelectTitle(nil)
+        return
+    end
+    for i = 1, GetNumTitles() do
+        if GetTitle(i) == title then SelectTitle(i) break end
+    end
+end
+
 function A.LookPut(look, name)
     if not look or not A.LookOn() then return end
     forName = name
@@ -255,13 +269,7 @@ function A.LookPut(look, name)
         putBack = putBack + 1
     end
     if look.title ~= nil and TitleName() ~= look.title then
-        if look.title == "" then
-            SelectTitle(nil)
-        else
-            for i = 1, GetNumTitles() do
-                if GetTitle(i) == look.title then SelectTitle(i) break end
-            end
-        end
+        PickTitle(look.title)
         putBack = putBack + 1
     end
     StopWatch()
@@ -272,16 +280,9 @@ function A.LookPut(look, name)
     Later(GAP_MS)
 end
 
-------------------------------------------------------------------------------
--- 2026.12.22.02 (Albert: "taking the feature out of armory entirely"): Armory style lives in
+-- Armory style lives in
 -- Fury's Quality of Life again and this addon has no copy of it. What stays here:
---   FurysArmory_SV.style: the settings and armory looks from the days this addon ran it
---     (2026.12.16 to 2026.12.22). Never changed again. Quality of Life copies it back once.
---   A.MoveLooks: each character's armory looks go onto its variations the first time it logs in
---     (2026.12.16.14). Characters that haven't logged in since still get that, from the kept data.
---   A.StyleGone: one pop-up for people who used the armory screen extras here and don't have
---     Quality of Life.
-------------------------------------------------------------------------------
+--   FurysArmory_SV.style: the settings and armory looks from the days this addon ran it.
 function A.StyleSV()
     local sv = A.SV()
     sv.style = sv.style or {}
@@ -301,7 +302,8 @@ function A.StyleGone()
     if FurysQualityOfLife ~= nil then return false end   -- its own pop-up says what came back
     local st = A.StyleSV()
     if not (st.armoryLoaded or st.armoryLock or st.armorySort or st.armoryNames) then return false end
-    A.Theme.Confirm(GetString(SI_LIBFURY_W_ARMORY_STYLE), GetString(SI_FURYSARMORY_STYLE_GONE), GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
+    A.Theme.Confirm(GetString(SI_LIBFURY_W_ARMORY_STYLE), GetString(SI_FURYSARMORY_STYLE_GONE), GetString(SI_FURYSARMORY_GOT_IT),
+        function() end, nil, "info")
     return true
 end
 
@@ -368,24 +370,26 @@ function A.MoveLooks(quiet)
     for _, var in pairs(A.Shared().vars) do vars[#vars + 1] = var end
     local moved, roles = 0, 0
     for _, var in ipairs(vars) do
-        if var.snap and not var.snap.look then
-            local slot = SlotFor(var, armory)
-            local old = slot and store[slot]
-            if old then
-                var.snap.look = VarLook(old, var.snap, slot)
-                moved = moved + 1
-                if var.snap.role == nil and old.role and old.role ~= LFG_ROLE_INVALID then
-                    var.snap.role = old.role
-                    roles = roles + 1
-                end
+        local slot = var.snap and not var.snap.look and SlotFor(var, armory)
+        local old = slot and store[slot]
+        if old then
+            var.snap.look = VarLook(old, var.snap, slot)
+            moved = moved + 1
+            if var.snap.role == nil and old.role and old.role ~= LFG_ROLE_INVALID then
+                var.snap.role = old.role
+                roles = roles + 1
             end
         end
     end
     if moved == 0 then return nil end
     A.RefreshWindow()
-    local text = ((moved == 1) and zo_strformat(GetString(SI_FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1), moved) or zo_strformat(GetString(SI_FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2), moved))
-    if roles > 0 then text = text .. zo_strformat(GetString(SI_FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE), roles) end
+    local text = ((moved == 1) and zo_strformat(GetString(SI_FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1), moved)
+        or zo_strformat(GetString(SI_FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2), moved))
+    if roles > 0 then
+        text = text .. zo_strformat(GetString(SI_FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE), roles)
+    end
     if quiet then return text end
-    A.Theme.Confirm(GetString(SI_FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS), text, GetString(SI_FURYSARMORY_GOT_IT), function() end, nil, "info")
+    A.Theme.Confirm(GetString(SI_FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS), text, GetString(SI_FURYSARMORY_GOT_IT), function() end, nil,
+        "info")
     return text
 end

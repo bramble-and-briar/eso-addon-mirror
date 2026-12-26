@@ -1,26 +1,16 @@
--- Removed members (2026.12.20.03, Albert: "track the guild rank of people removed from guild. We
--- remove inactive accounts and sometimes they come back and I would like to know their rank so I
--- can restore it").
---
+-- Removed members.
 -- How the old rank is known:
 --   * lastRank: the rank of every current member, saved at login and kept up to date by the
 --     roster events. When someone leaves or is kicked (seen live, or found missing at the next
 --     login), their saved rank is kept in `removed`.
---   * Roster history (LibHistoire and the History tab log): joins, promotions and demotions carry
---     the rank, so people who left before this existed still get their last rank when the history
---     we have shows it.
--- The game gives rank ids that stay the same when a rank is renamed or moved; the name at the
--- time is kept too, for a rank that was deleted since.
--- Nothing changes on its own: "Give back old rank" asks first (Albert's report-only rule).
 
 local GT = FurysGuildToolset
 local U = GT.Util
 local A = GT.Actions
 local Members = GT:GetModule("members")
 
--- 2026.12.20.04 (Albert: "something to draw attention that the person who just joined is a
--- returning member"): for this many days after they rejoin, their name is gold with the game's
--- returning player icon on the Members tab, and on the Recruiting tab's Applications view.
+-- For this many days after they rejoin, their name is gold with the game's returning player icon on
+-- the Members tab, and on the Recruiting tab's Applications view.
 local RETURN_DAYS = 14
 local RETURN_ICON = "|t18:18:EsoUI/Art/DailyLoginRewards/Keyboard/returningplayerrewards_up.dds|t"
 local RETURN_COLOR = "D4AF37"
@@ -64,9 +54,9 @@ function Members:GetRemoved(guildId, name)
     return nil
 end
 
--- 2026.12.21.08: Forget old rank (or a rank set after they came back) keeps a small note of the
--- departure that was forgotten. The History tab log is read again at every load, and without the
--- note that departure came back after /reloadui. A later departure is remembered as usual.
+-- Forget old rank (or a rank set after they came back) keeps a small note of the departure that was
+-- forgotten. The History tab log is read again at every load, and without the note that departure came
+-- back after /reloadui. A later departure is remembered as usual.
 function Members:ForgetRemoved(guildId, name)
     local list = self.sv.removed[guildId]
     local rec = list and list[name]
@@ -141,7 +131,9 @@ end
 -- invited), or who rejoined in the last RETURN_DAYS days.
 function Members:FormerName(guildId, name, text)
     local rec = self:GetRemoved(guildId, name)
-    if not rec or (U.IsMember(guildId, name) and not self:Returning(guildId, name)) then return text or name end
+    if not rec or (U.IsMember(guildId, name) and not self:Returning(guildId, name)) then
+        return text or name
+    end
     return RETURN_ICON .. " |c" .. RETURN_COLOR .. (text or name) .. "|r"
 end
 
@@ -149,7 +141,8 @@ end
 function Members:ReturningLine(guildId, name)
     local rec = self:GetRemoved(guildId, name)
     if not rec then return nil end
-    return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT), self:OldRankName(guildId, rec), FormatDay(rec.left))
+    return string.format(GetString(SI_FURYSGUILDTOOLSET_RETURNING_MEMBER_RANK_BEFORE_THEY_LEFT), self:OldRankName(guildId, rec),
+        FormatDay(rec.left))
 end
 
 -- Members tab rows and the at-login check read the roster; this keeps the saved ranks current.
@@ -163,6 +156,30 @@ function Members:SnapshotRanks(guildId)
     self.sv.lastRankAt[guildId] = GetTimeStamp()
 end
 
+-- Who left and who came back since the saved roster. Returns false when the roster looks half-loaded.
+local function CompareSnap(self, guildId, snap, count)
+    local gone, saved = {}, 0
+    for name in pairs(snap) do
+        saved = saved + 1
+        if not U.IsMember(guildId, name) then gone[#gone + 1] = name end
+    end
+    -- A half-loaded roster must not look like a mass kick.
+    local ok = not (#gone > 10 and #gone > saved / 2)
+    if ok then
+        for _, name in ipairs(gone) do self:RememberLive(guildId, name, self.sv.lastRankAt[guildId]) end
+        local back = {}
+        for i = 1, count do
+            local name = GetGuildMemberInfo(guildId, i)
+            if snap[name] == nil and self:GetRemoved(guildId, name) then
+                self:NoteRejoin(guildId, name, GetTimeStamp())
+                back[#back + 1] = name
+            end
+        end
+        self:TellReturning(guildId, back)
+    end
+    return ok
+end
+
 -- At login: who left while you were away (in the saved ranks, not in the roster now) and who came
 -- back (in the roster now, not in the saved ranks, with an old rank kept).
 function Members:CheckRemovedAtLogin()
@@ -170,41 +187,19 @@ function Members:CheckRemovedAtLogin()
         local count = GetNumGuildMembers(guildId)
         local snap = self.sv.lastRank[guildId]
         if count > 0 then
-            local ok = true
-            if snap then
-                local gone, saved = {}, 0
-                for name in pairs(snap) do
-                    saved = saved + 1
-                    if not U.IsMember(guildId, name) then gone[#gone + 1] = name end
-                end
-                -- A half-loaded roster must not look like a mass kick.
-                ok = not (#gone > 10 and #gone > saved / 2)
-                if ok then
-                    for _, name in ipairs(gone) do self:RememberLive(guildId, name, self.sv.lastRankAt[guildId]) end
-                    local back = {}
-                    for i = 1, count do
-                        local name = GetGuildMemberInfo(guildId, i)
-                        if snap[name] == nil and self:GetRemoved(guildId, name) then
-                            self:NoteRejoin(guildId, name, GetTimeStamp())
-                            back[#back + 1] = name
-                        end
-                    end
-                    self:TellReturning(guildId, back)
-                end
-            end
+            local ok = not snap or CompareSnap(self, guildId, snap, count)
             if ok then self:SnapshotRanks(guildId) end
         end
     end
     -- Guilds you are no longer in: their saved ranks go (the removed list stays, in case you rejoin).
     for guildId in pairs(self.sv.lastRank) do
-        if not U.IsPlayerInGuild(guildId) then self.sv.lastRank[guildId], self.sv.lastRankAt[guildId] = nil, nil end
+        if not U.IsPlayerInGuild(guildId) then
+            self.sv.lastRank[guildId], self.sv.lastRankAt[guildId] = nil, nil
+        end
     end
 end
 
 -- "@name is back in Guild. Their rank before they left: Officer (left 2026-11-03)."
--- 2026.12.20.04: on screen (and in the chat and Command Center's inbox), for every returning
--- member; the "give it back" hint only when the old rank is above the one they have now and
--- you may promote in that guild.
 function Members:TellReturning(guildId, names)
     if not self.sv.returnAlert or #names == 0 then return end
     for _, name in ipairs(names) do
@@ -213,8 +208,10 @@ function Members:TellReturning(guildId, names)
         local now = U.GetMemberRank(guildId, name)
         local mine = U.GetMemberRank(guildId, GetDisplayName())
         local canRestore = old and now and mine and old < now and old > mine and U.HasPermission(guildId, GUILD_PERMISSION_PROMOTE)
-        U.Alert(string.format(GetString(canRestore and SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT or SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
-            name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" }, "returned")
+        U.Alert(string.format(GetString(canRestore and SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT
+            or SI_FURYSGUILDTOOLSET_IS_BACK_IN_RANK_BEFORE_THEY_LEFT_2),
+            name, U.GuildName(guildId), self:OldRankName(guildId, rec), FormatDay(rec.left)), { tab = "members", level = "warn" },
+                "returned")
     end
 end
 
@@ -261,16 +258,13 @@ function Members:GetRemovedList(searchText, allGuilds)
     local list = {}
     local search = zo_strlower(searchText or "")
     for _, guildId in ipairs(U.GetGuildIds()) do
-        if allGuilds or self:GuildShown(guildId) then
-            for name, rec in pairs(self.sv.removed[guildId] or {}) do
-                if not rec.forgot and not U.IsMember(guildId, name) then
-                    local m = { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99,
-                        rankName = self:OldRankName(guildId, rec) }
-                    if (allGuilds or self:RankMatches(self.sv.filter, m)) and (search == "" or zo_strlower(name):find(search, 1, true)
-                        or zo_strlower(m.rankName):find(search, 1, true) or zo_strlower(rec.by or ""):find(search, 1, true)) then
-                        list[#list + 1] = m
-                    end
-                end
+        for name, rec in pairs((allGuilds or self:GuildShown(guildId)) and self.sv.removed[guildId] or {}) do
+            local m = not rec.forgot and not U.IsMember(guildId, name)
+                and { guildId = guildId, name = name, rec = rec, rankIndex = self:OldRankIndex(guildId, rec) or 99,
+                    rankName = self:OldRankName(guildId, rec) }
+            if m and (allGuilds or self:RankMatches(self.sv.filter, m)) and (search == "" or zo_strlower(name):find(search, 1, true)
+                or zo_strlower(m.rankName):find(search, 1, true) or zo_strlower(rec.by or ""):find(search, 1, true)) then
+                list[#list + 1] = m
             end
         end
     end
@@ -282,7 +276,9 @@ function Members:GetRemovedList(searchText, allGuilds)
 end
 
 local function HowTheyLeft(rec)
-    if rec.by and rec.by ~= "" then return string.format(GetString(SI_FURYSGUILDTOOLSET_KICKED_BY), rec.by) end
+    if rec.by and rec.by ~= "" then
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_KICKED_BY), rec.by)
+    end
     if rec.histLeft then return GetString(SI_FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN) end
     return ""
 end
@@ -296,7 +292,9 @@ function Members:RemovedColumns(showGuild)
         { title = GetString(SI_FURYSGUILDTOOLSET_LEFT_2), width = 110 },
         { title = GetString(SI_FURYSGUILDTOOLSET_HOW_THEY_LEFT), width = 220 },
     }
-    if showGuild then columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 160 } end
+    if showGuild then
+        columns[#columns + 1] = { title = GetString(SI_FURYSGUILDTOOLSET_GUILD_2), width = 160 }
+    end
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
     columns[#columns + 1] = { title = "", width = math.max(40, 1140 - used) }

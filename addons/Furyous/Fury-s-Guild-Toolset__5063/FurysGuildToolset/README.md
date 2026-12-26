@@ -35,28 +35,24 @@ FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   
 
 ### Guided setup: Start here
 
-You don't need to read this whole page to get going. Start here is a short tour, one step at a time. Each step is about one job, in a few short lines, with its real switches and buttons right there. What you set in the guide is really set.
+Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 7 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the report window.
-- You can go **Back**, **Next** or **Skip** at any time.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing turns on by itself. Some switches are tagged **(suggested)** as a good first setup for an officer, but each one stays off until you click it.
-- Rest your mouse on a switch to see what it does.
+- The first and the last step have a button for the intro video.
+- The last step shows what is on and what is off.
 - Want it again? Click **Start here** next to the window title, or type `/fgt start`.
 
-The 12 steps:
+The 7 steps:
 
-1. **Welcome.** What the addon does, and how the report window works: right-click a row, rest your mouse for a tip, Export / copy. Button: Open the report window.
-2. **Pick your guilds.** Tick the guilds you look after. Alerts only come from these.
-3. **Catch bank theft.** Bank alerts and the History log, then one guild's limits: how many stacks in one day is too many. A guild starts with a demote flag at 50 stacks and no warning.
-4. **Keep the bank tidy.** Bank space, Guild bank restack and Guild bank junk.
-5. **Who went quiet.** Inactivity alerts for one guild, and the days offline for officers, members and recruits.
-6. **Who comes and goes.** Bank hoppers, Member anniversaries, and where to find people who left (Members tab, Show, Removed).
-7. **Each guild has its own rules.** The Guild rules page: one box for each guild with parts 1 to 10, Copy rules from, and where auto-demote is.
-8. **Your guild trader.** Trader and sales, the View lists, and your own bid list (View: Bids).
-9. **Recruiting.** Zone ads with the zone tour, and the Applications log.
-10. **Events and raffles.** Events from Discord sign-ups, the Raffle, and a Rehearse draw show button that plays the draw with pretend winners.
-11. **Always on, no switch needed.** The Guild tab, the Communications tab and the Bank report.
-12. **You're set.** What is on, what is off and what waits for a reload, with a **Reload to apply** button (it asks first).
+1. **Welcome to Fury's Guild Toolset**: Running a guild is a lot of work. Guild Toolset watches your guilds, so you don't have to.
+2. **Pick your guilds**: Tick the guilds you help run. Alerts come only from the guilds you tick.
+3. **Guard the guild bank**: See who takes too much from the bank, and who joins only to empty it.
+4. **Know your members**: Find members who went quiet. Cheer for the ones who stay.
+5. **Grow your guild**: Three helpers for a busy guild. Turn on only the ones you use.
+6. **Handy extras**: Small helpers that save time. Take them or leave them.
+7. **You're set**: Good work. Here is what you turned on.
 
 Nothing happens unless you switch it on. Auto-demote is the only thing that changes ranks.
 
@@ -313,7 +309,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Turn it on**
 
-- Turn on **History log and export > Keep a history log** (main settings page). Roster, bank item and bank gold events are kept 90 days to start with (up to 20,000).
+- Turn on **History log and export > Keep a history log** (main settings page). Roster, bank item and bank gold events are kept 90 days to start with (up to 40,000).
 
 **Use it**
 
@@ -647,3 +643,7 @@ All free here on ESOUI and in Minion.
 
 Bug reports and ideas are welcome in the comments.  
 Source code: [GitHub](https://github.com/AlbertHoffpauir/FurysGuildToolset)
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

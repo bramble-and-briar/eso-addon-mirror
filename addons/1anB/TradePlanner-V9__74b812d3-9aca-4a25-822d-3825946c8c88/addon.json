@@ -1,16 +1,16 @@
 {
-  "archive_path": "addons/1anB/TradePlanner__74b812d3-9aca-4a25-822d-3825946c8c88",
+  "archive_path": "addons/1anB/TradePlanner-V9__74b812d3-9aca-4a25-822d-3825946c8c88",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
   "archived": true,
   "author": "1anB",
   "canonical_id": "bethesda:74b812d3-9aca-4a25-822d-3825946c8c88",
   "content_id": "74b812d3-9aca-4a25-822d-3825946c8c88",
   "deleted": false,
-  "fingerprint": "eb5439ed57243e2bc70d9c5c42dc039728de59faa6ea5c6133233b1ffce0a4a4",
+  "fingerprint": "45103b319480f72ea6b500fb1f590942f7f7f448911ad124e1cf12492ef2db12",
   "platform": "console",
   "published": true,
   "source": "bethesda",
   "source_id": "74b812d3-9aca-4a25-822d-3825946c8c88",
   "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/74b812d3-9aca-4a25-822d-3825946c8c88",
-  "title": "TradePlanner"
+  "title": "TradePlanner (V9)"
 }

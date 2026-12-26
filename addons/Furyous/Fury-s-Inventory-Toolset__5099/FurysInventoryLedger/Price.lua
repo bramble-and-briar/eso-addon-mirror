@@ -1,22 +1,14 @@
--- Fury's Inventory Toolset - market value (2026.12.16.01)
--- What your items would sell for to other players, for the Summary and the inventory window.
--- Prices come from a price addon the player already has: with LibPrice, from Tamriel Trade
--- Centre, Master Merchant or Arkadius' Trade Tools (the one picked in settings); without
--- LibPrice, from Tamriel Trade Centre on its own. Tamriel Trade Centre gives its sale average,
--- or its suggested price for an item with no recent sales. The other two give their average
--- sale price. Only unbound items that are not stolen count, and guild bank items never do.
---
--- Off means off: nothing here looks up a price until Market value is turned on and the Summary
--- or the inventory window asks. Prices are looked up one item per step through LibAsync, only
--- when it is calm (FIL.Calm: no fight, no crafting station, no item change in the last two
--- seconds), and kept for the session. Nothing new is saved except the day's total.
+-- Fury's Inventory Toolset - market value. What your items would sell for to other players, for the
+-- Summary and the inventory window. Prices come from a price addon the player already has: with
+-- LibPrice, from Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools (the one picked in
+-- settings); without LibPrice, from Tamriel Trade Centre on its own.
 
 local FIL = FurysInventoryLedger
 
 local P = {}
 FIL.Price = P
 
-local OLD_AFTER_S  = 2 * 86400   -- Albert: "more than a couple days old" says so
+local OLD_AFTER_S  = 2 * 86400   -- a price older than this says so
 local NOT_CALM_MS  = 1000        -- not calm, or the price addon not ready yet: look again this much later
 
 -- The sources, in the order the settings list them. `name` is what the player reads.
@@ -28,9 +20,7 @@ local SOURCES = {
 local NAMES = {}
 for _, s in ipairs(SOURCES) do NAMES[s.key] = s.name end
 
-------------------------------------------------------------------------------
 -- Which sources this player has
-------------------------------------------------------------------------------
 -- All three are optional add-ons (OptionalDependsOn), so each one is looked for.
 local function Has(key)
     if key == "ttc" then return TamrielTradeCentrePrice ~= nil end
@@ -86,19 +76,18 @@ function P.HowText()
     if key == "ttc" then
         return GetString(SI_FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_SALE_AVERAGE_OR)
     end
-    if key then return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_SOURCE_AVERAGE_SALE_PRICE), P.SourceName()) end
+    if key then
+        return zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_SOURCE_AVERAGE_SALE_PRICE), P.SourceName())
+    end
     return ""
 end
 
 -- Shown when Market value is on but no price addon is there.
 P.NEED_TEXT = GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE_NEEDS_TAMRIEL_TRADE_CENTRE)
 
-------------------------------------------------------------------------------
 -- How old the prices are
-------------------------------------------------------------------------------
 -- Only Tamriel Trade Centre prices come from a download. Master Merchant and Arkadius' Trade
 -- Tools count your guilds' sales as they happen, so they are never "out of date" here.
--- Answers the age in seconds, or nil.
 function P.Age()
     if P.Source() ~= "ttc" then return nil end
     local prices = TamrielTradeCentrePrice.PriceTable
@@ -124,18 +113,14 @@ function P.OldText()
         P.AgeDays())
 end
 
-------------------------------------------------------------------------------
 -- What counts
-------------------------------------------------------------------------------
 -- A saved stack that can be sold to other players: an item (not a currency, not furniture
 -- known by name only), not bound, not stolen.
 function P.Sellable(it)
     return it.l ~= nil and not it.cur and not it.b and not it.s
 end
 
-------------------------------------------------------------------------------
 -- Prices, kept for the session
-------------------------------------------------------------------------------
 local cache = {}          -- link -> gold each (number), or false when the source has no price
 local cacheSource         -- the source the cache was filled from
 local queue, queued, at = {}, {}, 1
@@ -164,7 +149,7 @@ local function LookUp(key, link)
     if not data then return false end
     local gold
     if key == "ttc" then
-        gold = data.SaleAvg or data.SuggestedPrice   -- Albert: the sale average first
+        gold = data.SaleAvg or data.SuggestedPrice   -- the sale average first
     else
         gold = data.avgPrice
     end
@@ -172,8 +157,8 @@ local function LookUp(key, link)
     return gold
 end
 
--- The price of one item: gold each, false (no price), or nil (not looked up yet: call Want).
--- 2026.12.16.03: call P.Begin once before a round of Get/Want/Worth (it was checked on every item).
+-- The price of one item: gold each, false (no price), or nil (not looked up yet: call Want). Call
+-- P.Begin once before a round of Get/Want/Worth (it was checked on every item).
 function P.Get(link)
     return cache[link]
 end

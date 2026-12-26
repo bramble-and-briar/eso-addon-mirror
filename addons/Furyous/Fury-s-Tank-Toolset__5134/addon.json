@@ -22,7 +22,7 @@
     "FurysTankTools"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5134/",
-  "fingerprint": "36e05252fea93ab487177df1cee1ea345e9c6fe18673f19f081ebd56ec9096aa",
+  "fingerprint": "9458f9adc6d3b98cb7893e01af650bce7bf5683c6568b70e99e581efc59845e8",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19658.png",
     "https://cdn-eso.mmoui.com/preview/pvw19657.png",
@@ -39,11 +39,11 @@
   "source_id": "5134",
   "source_url": "https://www.esoui.com/downloads/info5134-FurysTankToolset.html",
   "stats": {
-    "downloads": 621,
+    "downloads": 665,
     "favorites": 3,
-    "monthly_downloads": 591
+    "monthly_downloads": 647
   },
   "title": "Fury's Tank Toolset",
-  "updated_at": 1798106098000,
-  "version": "2026.12.24.02"
+  "updated_at": 1798243675000,
+  "version": "2026.12.25.01"
 }

@@ -1,4 +1,4 @@
--- Fury's Inventory Toolset - find, split stacks, sets and the tooltip line
+-- Fury's Inventory Toolset - find, split stacks, sets and the tooltip line.
 -- Everything here reads the saved containers through FIL.Items and never changes them.
 
 local FIL = FurysInventoryLedger
@@ -8,7 +8,7 @@ local WALLETS = { ["Wallet"] = true, ["Bank Wallet"] = true, ["Account Wallet"] 
 -- The saved place names stay in English in the saved data and the exports (they are keys);
 -- this gives the player's language for the screen. Names it doesn't know (houses, coffers) pass through.
 local PLACE_IDS = {
-    -- 2026.12.20: the game's own words where it has them (SI_...)
+    -- The game's own words where it has them (SI_...)
     ["Character"] = SI_CURRENCYLOCATION0, ["Companion"] = SI_COMPANION_MENU_ROOT_TITLE,
     ["Bank"] = SI_BAG2, ["Craft Bag"] = SI_GAMEPAD_INVENTORY_CRAFT_BAG_HEADER,
     ["House Storage"] = SI_HOUSINGFURNITURELOCATIONFILTER8, ["Furniture Vault"] = SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT,
@@ -23,21 +23,25 @@ end
 -- Short name for the place a container is: "Bank", "Vexating", "Vexating (worn)", a coffer or house name.
 local function PlaceLabel(cont)
     if cont.owner == FIL.ACCOUNT_OWNER then
-        if cont.location == "Guild Bank" then return string.format(GetString(SI_FURYSINVENTORYLEDGER_GUILD_BANK_NAMED), cont.container) end
+        if cont.location == "Guild Bank" then
+            return string.format(GetString(SI_FURYSINVENTORYLEDGER_GUILD_BANK_NAMED), cont.container)
+        end
         if cont.location == "Placed in House" then
-            -- 2026.12.08.08: the game's own house name only; the saved "Nickname (House)" is too long to read
+            -- The game's own house name only; the saved "Nickname (House)" is too long to read
             return string.format(GetString(SI_FURYSINVENTORYLEDGER_HOUSE_PLACED), cont.container:match("%(([^()]+)%)$") or cont.container)
         end
         return FIL.PlaceText(cont.container)
     end
     if cont.container == "Backpack" or cont.container == "Wallet" then return cont.owner end
-    if cont.container == "Equipped" then return string.format(GetString(SI_FURYSINVENTORYLEDGER_CHARACTER_WORN), cont.owner) end
+    if cont.container == "Equipped" then
+        return string.format(GetString(SI_FURYSINVENTORYLEDGER_CHARACTER_WORN), cont.owner)
+    end
     return cont.owner .. ": " .. cont.container
 end
 FIL.PlaceLabel = PlaceLabel
 
--- 2026.12.08.04: what kind of place a container is, for the inventory window's Place filter and the
--- tooltip's one-line-per-place option. nil for wallets (currencies, never items).
+-- What kind of place a container is, for the inventory window's Place filter and the tooltip's
+-- one-line-per-place option. nil for wallets (currencies, never items).
 local function PlaceKind(cont)
     local loc, name = cont.location, cont.container
     if WALLETS[name] then return nil end
@@ -54,20 +58,22 @@ end
 FIL.PlaceKind = PlaceKind
 
 -- Calls fn(cont, accountKey) for every saved container; this account only unless allAccounts.
--- 2026.12.08.14: withGuild adds the guild banks read on each account (only the inventory window asks).
+-- WithGuild adds the guild banks read on each account (only the inventory window asks).
+local function AccountContainers(a, acctKey, fn, withGuild)
+    for _, ch in pairs(a.chars) do
+        for _, cont in pairs(ch.containers) do fn(cont, acctKey) end
+    end
+    for _, cont in pairs(a.shared) do fn(cont, acctKey) end
+    for _, cont in pairs(withGuild and a.guild or {}) do fn(cont, acctKey) end
+end
+
 local function EachContainer(fn, allAccounts, withGuild)
-    -- 1.8.1: changes are only noted while you play; read them now, before anything is shown.
+    -- Changes are only noted while you play; read them now, before anything is shown.
     if FIL.HasPending() then FIL.FlushPending() end
     for acctKey, a in pairs(FIL.GetAllAccounts()) do
-        -- 1.8.20: hidden accounts are left out in Stealth mode (LibFury)
+        -- Hidden accounts are left out in Stealth mode (LibFury)
         if (allAccounts or acctKey == FIL.accountKey) and not FIL.Theme.HiddenAccount(acctKey) then
-            for _, ch in pairs(a.chars) do
-                for _, cont in pairs(ch.containers) do fn(cont, acctKey) end
-            end
-            for _, cont in pairs(a.shared) do fn(cont, acctKey) end
-            if withGuild then
-                for _, cont in pairs(a.guild or {}) do fn(cont, acctKey) end
-            end
+            AccountContainers(a, acctKey, fn, withGuild)
         end
     end
 end
@@ -114,10 +120,9 @@ local function PlacesText(entry, maxPlaces)
 end
 FIL.PlacesText = PlacesText
 
--- 2026.12.21.07 (one-product review, C1): where copies of items are, for another Fury addon (Fury's
--- Armory Toolset asks for a build's missing pieces). ids = { [item id] = true }; the answer is
--- { [item id] = "Name, Chest" } with up to two places on this account. This character's own bag,
--- worn gear and the bank are left out: the asker has just looked there. Kept for 10 seconds.
+-- Where copies of items are, for another Fury addon (Fury's Armory Toolset asks for a build's missing
+-- pieces). ids = { [item id] = true }; the answer is { [item id] = "Name, Chest" } with up to two
+-- places on this account.
 local whereCache, whereAt = {}, 0
 function FIL.WhereIds(ids)
     local now = GetGameTimeMilliseconds()
@@ -167,14 +172,12 @@ local function ByQtyThenName(a, b)
     return a.name < b.name
 end
 
-------------------------------------------------------------------------------
 -- Find: every item or currency whose name, or set name, holds the words. All accounts.
-------------------------------------------------------------------------------
 function FIL.Find(text)
     local needle = zo_strlower(zo_strtrim(text or ""))
     local found, list = {}, {}
     if needle == "" then return list end
-    -- 1.8.21: in Stealth mode (LibFury) with gold hidden, Find leaves gold out
+    -- In Stealth mode (LibFury) with gold hidden, Find leaves gold out
     local hideGold = LibFury:HidesGold() and zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
     EachContainer(function(cont, acctKey)
         local label
@@ -232,9 +235,7 @@ function FIL.FindToChat(text)
     end
 end
 
-------------------------------------------------------------------------------
 -- Split stacks: the same stackable item sitting in two or more places on this account.
-------------------------------------------------------------------------------
 function FIL.SplitStacks()
     local found, list = {}, {}
     EachContainer(function(cont)
@@ -263,9 +264,7 @@ function FIL.SplitStacks()
     return list
 end
 
-------------------------------------------------------------------------------
 -- Sets: how many pieces of each set this account owns, and who holds them.
-------------------------------------------------------------------------------
 function FIL.Sets()
     local found, list = {}, {}
     EachContainer(function(cont)
@@ -287,20 +286,14 @@ function FIL.Sets()
     return list
 end
 
-------------------------------------------------------------------------------
--- Tooltip line (a setting, starts turned off): "You own 412: Bank 200, Craft Bag 212".
-------------------------------------------------------------------------------
--- 2026.12.13.01: no index of everything any more. Each saved container gets a small list of its
--- own (item ID -> how many), made once and kept for as long as that container is; a tooltip asks
--- every container for the one item it shows. Before, the first tooltip after any change to a
--- bag, the wallet or a guild bank read the bags again and rebuilt one index of every item on
--- every account, all inside that tooltip.
+-- Tooltip line (a setting, starts turned off): "You own 412: Bank 200, Craft Bag 212". No index of
+-- everything any more.
 local function ItemIdOf(link)
     return link and link:match("^|H%d:item:(%d+)")
 end
 
--- 2026.12.13.12: a plain table kept in FurysInventoryLedger.lua (it was a weak table here); a
--- container's list is dropped there when the container is replaced.
+-- A plain table kept in FurysInventoryLedger.lua (it was a weak table here); a container's list is
+-- dropped there when the container is replaced.
 local idLists = FIL.idLists   -- container -> { [item ID] = quantity }
 
 local function IdList(cont)
@@ -320,15 +313,7 @@ end
 local function EachStored(fn)
     local withGuild = FIL.GuildBanksOn()
     for acctKey, a in pairs(FIL.GetAllAccounts()) do
-        if not FIL.Theme.HiddenAccount(acctKey) then
-            for _, ch in pairs(a.chars) do
-                for _, cont in pairs(ch.containers) do fn(cont, acctKey) end
-            end
-            for _, cont in pairs(a.shared) do fn(cont, acctKey) end
-            if withGuild then
-                for _, cont in pairs(a.guild or {}) do fn(cont, acctKey) end
-            end
-        end
+        if not FIL.Theme.HiddenAccount(acctKey) then AccountContainers(a, acctKey, fn, withGuild) end
     end
 end
 
@@ -343,8 +328,8 @@ local function OwnedEntry(id)
             entry = entry or NewEntry("", "")
             local kind = PlaceKind(cont)
             if kind == "guildbank" then
-                -- 2026.12.08.15: guild banks (with Read guild banks on) get their own line, no
-                -- @name, and stay out of "You own"
+                -- Guild banks (with Read guild banks on) get their own line, no @name, and stay out of
+                -- "You own"
                 AddPlace(entry, PlaceLabel(cont), qty, kind, nil)
                 entry.qty = entry.qty - qty
             else
@@ -356,11 +341,9 @@ local function OwnedEntry(id)
 end
 FIL.OwnedEntry = OwnedEntry
 
--- 2026.12.08.22: made ahead after login (FurysInventoryLedger.lua, after the Summary's rows), a
--- little each frame and never in combat, so the first item tooltip doesn't pay for all of it.
--- 2026.12.13.01: what is made ahead is each container's own small list.
--- 2026.12.13.12: through LibAsync, one container per step (it was two a frame on a timer of
--- its own, which kept running if a step failed).
+-- Made ahead after login (FurysInventoryLedger.lua, after the Summary's rows), a little each frame and
+-- never in combat, so the first item tooltip doesn't pay for all of it. What is made ahead is each
+-- container's own small list.
 local warmOwnedTask = LibAsync:Create("FurysInventoryLedgerWarmOwned")
 local WARM_COMBAT_WAIT_MS = 1000
 function FIL.WarmOwned()
@@ -405,9 +388,12 @@ local function AddOwnedLine(tooltip, link)
     local r, g, b = FIL.Theme.VIOLET:UnpackRGB()
     if not FIL.GetSettings().tooltipLines then
         if entry.qty > 0 then
-            tooltip:AddLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_YOU_OWN), LibFury.Num(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
+            tooltip:AddLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_YOU_OWN), LibFury.Num(entry.qty), PlacesText(entry, 6)),
+                TIP_FONT,
+                r, g, b)
         else
-            tooltip:AddLine(string.format(GetString(SI_FURYSINVENTORYLEDGER_IN_GUILD_BANKS_PLACES), PlacesText(entry, 6)), TIP_FONT, r, g, b)
+            tooltip:AddLine(string.format(GetString(SI_FURYSINVENTORYLEDGER_IN_GUILD_BANKS_PLACES), PlacesText(entry, 6)), TIP_FONT, r,
+                g, b)
         end
         return
     end
@@ -423,7 +409,9 @@ local function AddOwnedLine(tooltip, link)
     tooltip:AddLine(head, TIP_FONT, r, g, b)
     for i, p in ipairs(entry.places) do
         if i > TIP_MAX_PLACES then
-            tooltip:AddLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_PLACES), #entry.places - TIP_MAX_PLACES), TIP_FONT, r, g, b)
+            tooltip:AddLine(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_AND_MORE_PLACES), #entry.places - TIP_MAX_PLACES), TIP_FONT,
+                r, g,
+                b)
             break
         end
         local icon = KIND_ICON[p.kind]
@@ -433,8 +421,8 @@ local function AddOwnedLine(tooltip, link)
     end
 end
 
--- 1.8.15: hooked the first time the tooltip line is turned on, not at every login. A hook
--- can't be taken off again, so after that AddOwnedLine checks the switch first.
+-- Hooked the first time the tooltip line is turned on, not at every login. A hook can't be taken off
+-- again, so after that AddOwnedLine checks the switch first.
 local hooked = false
 function FIL.HookTooltips()
     if hooked or not FIL.TooltipWanted() then return end
@@ -443,7 +431,8 @@ function FIL.HookTooltips()
     ZO_PostHook(ItemTooltip, "SetWornItem", function(tooltip, slot, bagId) AddOwnedLine(tooltip, GetItemLink(bagId or BAG_WORN, slot)) end)
     ZO_PostHook(ItemTooltip, "SetLootItem", function(tooltip, lootId) AddOwnedLine(tooltip, GetLootItemLink(lootId)) end)
     ZO_PostHook(ItemTooltip, "SetStoreItem", function(tooltip, index) AddOwnedLine(tooltip, GetStoreItemLink(index)) end)
-    ZO_PostHook(ItemTooltip, "SetTradingHouseItem", function(tooltip, index) AddOwnedLine(tooltip, GetTradingHouseSearchResultItemLink(index)) end)
+    ZO_PostHook(ItemTooltip, "SetTradingHouseItem",
+        function(tooltip, index) AddOwnedLine(tooltip, GetTradingHouseSearchResultItemLink(index)) end)
     ZO_PostHook(ItemTooltip, "SetLink", function(tooltip, link) AddOwnedLine(tooltip, link) end)
     ZO_PostHook(PopupTooltip, "SetLink", function(tooltip, link) AddOwnedLine(tooltip, link) end)
 end

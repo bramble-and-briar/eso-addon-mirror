@@ -1,13 +1,8 @@
--- Fury's Quality of Life - Loot history (2026.12.17.13; .14: hover UI error fix)
--- Albert 2026-12-18: "a scrolling list like a chat channel with a limited buffer say 200 lines, with
--- much smaller font" + "the ability to suppress the game's loot history window".
--- A small window that lists what you get, like a chat tab: newest at the bottom, mouse wheel scrolls
--- back, item names are links (hover for the tooltip). It lists the same things the game's own loot
--- list does: new items in your bag or craft bag, quest items, gold and other currencies. Group
--- members' loot is a separate switch. The lines are kept (per account) through reloads and logouts.
--- Hiding the game's own list is the game's own setting (Settings > Gameplay > Items > Loot History),
--- switched from our box so it stays in one place; nothing of the game's is hooked.
--- Off means off: nothing is made or registered until the switch is first turned on.
+-- Fury's Quality of Life - Loot history (.14: hover UI error fix). A small window that lists what you
+-- get, like a chat tab: newest at the bottom, mouse wheel scrolls back, item names are links (hover
+-- for the tooltip). It lists the same things the game's own loot list does: new items in your bag or
+-- craft bag, quest items, gold and other currencies. Group members' loot is a separate switch. The
+-- lines are kept (per account) through reloads and logouts.
 
 local QOL = FurysQualityOfLife
 
@@ -23,9 +18,7 @@ local win                       -- { top, bg, title, clear, buffer, scroll, ... 
 local listening = false
 local fragment, inWorld = nil, false
 
-------------------------------------------------------------------------------
 -- Saved lines, per account: { n = count, [1..n] = text }
-------------------------------------------------------------------------------
 local function Log()
     S.lootHistLog = S.lootHistLog or {}
     local account = GetDisplayName()
@@ -37,7 +30,7 @@ local function Log()
     return log
 end
 
-local function Trim(log)
+local function KeepNewestLines(log)
     local drop = log.n - S.lootHistLines
     if drop <= 0 then return end
     for i = 1, log.n - drop do log[i] = log[i + drop] end
@@ -45,9 +38,7 @@ local function Trim(log)
     log.n = log.n - drop
 end
 
-------------------------------------------------------------------------------
 -- Scroll bar (the game's chat bar, from ChatWindows.xml; the bottom is the top value)
-------------------------------------------------------------------------------
 local function ButtonState(button, disabled)
     if disabled then return BSTATE_DISABLED, true end
     local state = button:GetState()
@@ -90,13 +81,15 @@ end
 -- Mouse wheel: one line, Shift a page, Ctrl all the way.
 local function OnWheel(_, delta, ctrl, _, shift)
     local buffer = win.buffer
-    if shift then delta = delta * buffer:GetNumVisibleLines() elseif ctrl then delta = delta * buffer:GetNumHistoryLines() end
+    if shift then
+        delta = delta * buffer:GetNumVisibleLines()
+    elseif ctrl then
+        delta = delta * buffer:GetNumHistoryLines()
+    end
     SetScroll(win.scroll:GetValue() - delta)
 end
 
-------------------------------------------------------------------------------
 -- The window
-------------------------------------------------------------------------------
 local function Spot()
     local spot = S.lootHistSpot
     if not spot then
@@ -120,7 +113,8 @@ local function Place()
 end
 
 local function AskClear()
-    QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(SI_FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S), GetString(SI_LIBFURY_W_CLEAR), function()
+    QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(SI_FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S),
+        GetString(SI_LIBFURY_W_CLEAR), function()
         win.buffer:Clear()
         local log = Log()
         for i = 1, log.n do log[i] = nil end
@@ -205,8 +199,8 @@ local function Make()
     buffer:SetAnchor(TOPLEFT, top, TOPLEFT, 12, 28)
     buffer:SetAnchor(BOTTOMRIGHT, top, BOTTOMRIGHT, -26, -8)   -- room for the scroll bar
     buffer:SetHandler("OnMouseWheel", OnWheel)
-    -- 2026.12.17.14: the game's template calls ZO_ChatSystem_OnMouseEnter on its great-grandparent (a chat
-    -- window); ours has none, so hovering the text gave a UI error. Our window needs no hover handler.
+    -- The game's template calls ZO_ChatSystem_OnMouseEnter on its great-grandparent (a chat window);
+    -- ours has none, so hovering the text gave a UI error. Our window needs no hover handler.
     buffer:SetHandler("OnMouseEnter", nil)
     win.buffer = buffer
 
@@ -234,14 +228,14 @@ local function Fill()
     win.buffer:Clear()
     win.buffer:SetMaxHistoryLines(S.lootHistLines)
     local log = Log()
-    Trim(log)
+    KeepNewestLines(log)
     for i = 1, log.n do win.buffer:AddMessage(log[i]) end
     SyncScroll()
 end
 
 local function ApplyLook()
     win.top:SetResizeHandleSize(S.lootHistLock and 0 or 8)
-    local r, g, b = QOL.Theme.PANEL:UnpackRGB()   -- 2026.12.19.05: the theme's panel color
+    local r, g, b = QOL.Theme.PANEL:UnpackRGB()   -- the theme's panel color
     win.bg:SetCenterColor(r, g, b, S.lootHistAlpha / 100)
     win.bg:SetEdgeColor(r, g, b, S.lootHistAlpha / 100)
     win.buffer:SetFont(QOL.Theme.Font(string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thin", S.lootHistFont)))
@@ -263,9 +257,7 @@ local function Show(on)
     if not world then win.top:SetHidden(not on) end
 end
 
-------------------------------------------------------------------------------
 -- New lines
-------------------------------------------------------------------------------
 local function Add(text)
     if S.lootHistTime then
         text = string.format("|c%s%s|r %s", MUTED, (ZO_FormatClockTime()), text)
@@ -273,7 +265,7 @@ local function Add(text)
     local log = Log()
     log.n = log.n + 1
     log[log.n] = text
-    if log.n > S.lootHistLines + TRIM_SLACK then Trim(log) end
+    if log.n > S.lootHistLines + TRIM_SLACK then KeepNewestLines(log) end
     win.buffer:AddMessage(text)
     SyncScroll()
 end
@@ -348,9 +340,7 @@ local function Listen()
     listening = on
 end
 
-------------------------------------------------------------------------------
 -- Switches and buttons
-------------------------------------------------------------------------------
 function QOL.RefreshLootHistory()
     if not S.lootHist and not win then return end   -- never turned on: nothing made
     if S.lootHist then

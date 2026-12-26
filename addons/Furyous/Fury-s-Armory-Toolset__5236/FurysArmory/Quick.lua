@@ -1,10 +1,7 @@
--- Fury's Armory Toolset: the quickslot wheel with each variation (2026.12.15.59, Albert: "quick slots
--- too, tanks have much different quick slots than DPS but they might use the same base").
+-- Fury's Armory Toolset: the quickslot wheel with each variation.
 --   Save new and Update keep what sits in each quickslot (potions, food, mementos, anything the
 --   wheel holds). Loading the variation puts the same things back in the same slots: an item is
 --   taken from your bag (the same kind of item; the exact one first), anything else by its id.
---   A slot saved empty is emptied. Changing a quickslot is a protected call: it runs out of a
---   fight only, one slot at a time. Off until you turn it on.
 local A = FurysArmory
 
 local CAT = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
@@ -56,7 +53,8 @@ function A.QuickText(quick)
         local q = quick[i]
         if q and q.t ~= ACTION_TYPE_NOTHING then names[#names + 1] = q.n or "?" end
     end
-    return zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_3), tostring((#names > 0 and table.concat(names, ", ") or GetString(SI_FURYSARMORY_ALL_EMPTY))))
+    return zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_3),
+        tostring((#names > 0 and table.concat(names, ", ") or GetString(SI_FURYSARMORY_ALL_EMPTY))))
 end
 
 -- The bag slot of an item to put in a quickslot: the exact saved one (same link) first, then any
@@ -104,8 +102,11 @@ function A.QuickPut(quick, name)
         end
     end, GAP_MS, function()
         running = false
-        local text = zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_FOR_SET), name or GetString(SI_FURYSARMORY_THIS_VARIATION), done == 1 and (GetString(SI_FURYSARMORY_N1_SLOT)) or (zo_strformat(GetString(SI_FURYSARMORY_SLOTS_4), tostring(done))))
-        if #missing > 0 then text = zo_strformat(GetString(SI_FURYSARMORY_NOT_IN_YOUR_BAG_4), tostring(text), table.concat(missing, ", ")) end
+        local text = zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_FOR_SET), name or GetString(SI_FURYSARMORY_THIS_VARIATION), done == 1
+            and (GetString(SI_FURYSARMORY_N1_SLOT)) or (zo_strformat(GetString(SI_FURYSARMORY_SLOTS_4), tostring(done))))
+        if #missing > 0 then
+            text = zo_strformat(GetString(SI_FURYSARMORY_NOT_IN_YOUR_BAG_4), tostring(text), table.concat(missing, ", "))
+        end
         A.Msg(text)
     end)
 end

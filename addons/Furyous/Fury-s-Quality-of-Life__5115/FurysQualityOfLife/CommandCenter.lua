@@ -1,10 +1,5 @@
--- This addon's tile in Fury's Command Center (an optional addon): one light for anything in
--- this addon that needs you. It looks only at the features you turned on:
---   queue alert on:           a group finder queue is waiting for you to accept
---   fishing alert or bait on: no bait left in your bag
---   lock buttons on:          something you are wearing is not locked
--- A second tile, "Combat log on", lights while the game's combat log records.
--- The Command Center counts it every few seconds. Without it installed, nothing here runs.
+-- This addon's tile in Fury's Command Center (an optional addon): one light for anything in this addon
+-- that needs you.
 local QOL = FurysQualityOfLife
 if not FurysCommandCenter then return end
 local CC = FurysCommandCenter
@@ -41,7 +36,9 @@ local function Needs()
     if sv.lockButtons then
         local n = UnlockedWorn()
         if n == 1 then list[#list + 1] = GetString(SI_FURYSQUALITYOFLIFE_N1_WORN_ITEM_IS_NOT_LOCKED)
-        elseif n > 1 then list[#list + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED), n) end
+        elseif n > 1 then
+            list[#list + 1] = string.format(GetString(SI_FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED), n)
+        end
     end
     return list, level
 end
@@ -62,8 +59,8 @@ CC:RegisterTile({
         return table.concat(list, "; ")
     end,
     tip = GetString(SI_FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS),
-    -- 2026.12.21.02 (Albert, C5): the window that fits what lights it: a ready queue opens the
-    -- Group menu, no bait or unlocked gear the inventory (your bait and your worn gear are there)
+    -- The window that fits what lights it: a ready queue opens the Group menu, no bait or unlocked
+    -- gear the inventory (your bait and your worn gear are there)
     open = function()
         local sv = QOL.SV()
         if sv.queueAlert and GetActivityFinderStatus() == ACTIVITY_FINDER_STATUS_READY_CHECK then
@@ -87,14 +84,16 @@ CC:RegisterTile({
         return 0
     end,
     line = function()
-        if IsEncounterLogEnabled() then return GetString(SI_FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING) end
+        if IsEncounterLogEnabled() then
+            return GetString(SI_FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING)
+        end
         return GetString(SI_FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF)
     end,
     tip = GetString(SI_FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT),
     open = function() QOL.OpenSettings() end,
 })
 
--- 2026.12.20.05: groups in the Group finder window for a watched place that still need your role.
+-- Groups in the Group finder window for a watched place that still need your role.
 CC:RegisterTile({
     id = "FurysQualityOfLife.groupFinder",
     addon = ADDON,
@@ -111,10 +110,10 @@ CC:RegisterTile({
         return table.concat(lines, "; ")
     end,
     tip = GetString(SI_FURYSQUALITYOFLIFE_GF_CC_TIP),
-    -- 2026.12.21.02 (Albert, C5): the Group menu, where the Group Finder is
+    -- The Group menu, where the Group Finder is
     open = function() MAIN_MENU_KEYBOARD:ShowScene("groupMenuKeyboard") end,
 })
 
--- 2026.12.13.10: the Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever
--- Fury addon that shows Auto invite asks first (this one or Fury's Guild Toolset).
+-- The Auto invite tile (ON / FULL / OFF). LibFury registers it once, for whichever Fury addon that
+-- shows Auto invite asks first (this one or Fury's Guild Toolset).
 LibFury.Invite:Tile(CC, ADDON)

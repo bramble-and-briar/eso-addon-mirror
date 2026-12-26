@@ -27,23 +27,7 @@ local GROWTH = {
     start = SI_FURYSHEALERTOOLSET_GROW_START, dungeon = SI_FURYSHEALERTOOLSET_GROW_DUNGEON, trial = SI_FURYSHEALERTOOLSET_GROW_TRIAL,
 }
 
-function LE.Fill(L)
-    L.Add(GetString(SI_FURYSHEALERTOOLSET_LEARN_INTRO), "sub", 0)
-    -- The goals healing guides agree on (outcomes only; where they disagree the addon takes no side).
-    L.Add(GetString(SI_FURYSHEALERTOOLSET_GOALS_TITLE), "title")
-    L.Add(GetString(SI_FURYSHEALERTOOLSET_GOALS_INTRO), "sub")
-    for _, goal in ipairs(GOALS) do L.Add(GetString(goal), nil, 4) end
-    L.Add(GetString(SI_FURYSHEALERTOOLSET_GROW_TITLE), "title")
-    local current = HT.SV().step
-    for _, step in ipairs(HT.STEPS) do
-        local here = step.key == current
-        L.Add(step.name .. (here and ("  " .. GetString(SI_FURYSHEALERTOOLSET_GROW_YOU_ARE_HERE)) or ""), here and "good" or nil, 10)
-        L.Add(GetString(GROWTH[step.key]), "sub", 2)
-    end
-    if not current then L.Add(GetString(SI_FURYSHEALERTOOLSET_PAGE_NO_STEP), "sub") end
-    L.Add(GetString(SI_FURYSHEALERTOOLSET_WHY_TITLE), "title")
-    for _, card in ipairs(CARDS) do
-        L.Add(GetString(card[1]), "good", 10)
-        L.Add(GetString(card[2]), nil, 2)
-    end
+function LE.Fill(lines)
+    HT.Check.Learn(lines, { title = SI_FURYSHEALERTOOLSET_GOALS_TITLE, intro = SI_FURYSHEALERTOOLSET_GOALS_INTRO, goals = GOALS,
+        growth = GROWTH, why = CARDS })
 end

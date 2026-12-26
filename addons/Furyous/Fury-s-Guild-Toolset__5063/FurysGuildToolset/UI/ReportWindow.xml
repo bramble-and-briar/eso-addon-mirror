@@ -61,36 +61,11 @@
                 <Texture name="$(parent)Highlight" color="211D46" layer="BACKGROUND" level="5" hidden="true">
                     <AnchorFill />
                 </Texture>
-                <Label name="$(parent)Col1" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col2" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col3" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col4" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col5" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col6" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col7" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col8" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col9" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col10" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col11" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Label name="$(parent)Col12" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
-                <Button name="$(parent)Action4" inherits="ZO_DefaultButton" hidden="true">
-                    <Dimensions x="84" y="26" />
-                    <Anchor point="RIGHT" offsetX="-4" />
-                </Button>
-                <Button name="$(parent)Action3" inherits="ZO_DefaultButton" hidden="true">
-                    <Dimensions x="84" y="26" />
-                    <Anchor point="RIGHT" relativeTo="$(parent)Action4" relativePoint="LEFT" offsetX="-2" />
-                </Button>
-                <Button name="$(parent)Action2" inherits="ZO_DefaultButton" hidden="true">
-                    <Dimensions x="84" y="26" />
-                    <Anchor point="RIGHT" relativeTo="$(parent)Action3" relativePoint="LEFT" offsetX="-2" />
-                </Button>
-                <Button name="$(parent)Action1" inherits="ZO_DefaultButton" hidden="true">
-                    <Dimensions x="84" y="26" />
-                    <Anchor point="RIGHT" relativeTo="$(parent)Action2" relativePoint="LEFT" offsetX="-2" />
-                </Button>
             </Controls>
         </Control>
+
+        <!-- One cell of a column row. A row gets a cell the first time a list needs that column. -->
+        <Label name="FurysGuildToolset_ReportCell" virtual="true" wrapMode="ELLIPSIS" verticalAlignment="CENTER" />
 
         <TopLevelControl name="FurysGuildToolset_Report" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
             <Dimensions x="1200" y="600" />
@@ -132,7 +107,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Settings" relativePoint="LEFT" offsetX="-12" />
                     <Edge edgeSize="2" />
                     <Controls>
-                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="Search names or items">
+                        <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Box" inherits="ZO_DefaultEditForBackdrop" defaultText="SI_FURYSGUILDTOOLSET_SEARCH_NAMES_OR_ITEMS">
                             <Anchor point="TOPLEFT" offsetX="8" offsetY="5" />
                             <Anchor point="BOTTOMRIGHT" offsetX="-30" offsetY="-4" />
                             <OnTextChanged>FurysGuildToolset.Report.OnSearchChanged(self)</OnTextChanged>

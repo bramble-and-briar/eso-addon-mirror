@@ -3,7 +3,7 @@ local BGMeter = BGMeter
 
 local U = BGMeter.UI._win
 local W = U.W
-local set_text, mk_button = U.set_text, U.mk_button
+local set_text = U.set_text
 local TX = U.TX
 
 local K = BGMeter.Constants
@@ -28,6 +28,8 @@ local MENU_ART_ALPHA = 0.30
 local MENU_W = 490
 local MENU_H = 496
 local ROW_H = 28
+local ROW_ART = "bgmeter/assets/registry/"
+local ROW_BTN, ROW_BTN_ART, UNPINNED_DIM = 16, 22, 0.62
 local HEAD_H = 46
 local PANEL_H = 128
 local QUEUE_H = 36
@@ -49,6 +51,7 @@ local on_hud = true
 local reopen_after_report = false
 local drag = { on = false, y0 = 0, off0 = 0 }
 local armed_index = nil
+local rename = nil
 local DISARM_MS = 3000
 
 local function clean(s)
@@ -144,19 +147,19 @@ local function make_row(i)
     U.clamp_line(r.name)
 
     r.kda = P.label(r.container, S.FONT.small, K.COLOR.text_dim)
-    r.kda:SetAnchor(RIGHT, r.container, RIGHT, -172, 0)
+    r.kda:SetAnchor(RIGHT, r.container, RIGHT, -191, 0)
     r.kda:SetDimensions(60, ROW_H)
     r.kda:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     U.clamp_line(r.kda)
 
     r.mode = P.label(r.container, S.FONT.small, K.COLOR.text_dim)
-    r.mode:SetAnchor(RIGHT, r.container, RIGHT, -106, 0)
+    r.mode:SetAnchor(RIGHT, r.container, RIGHT, -125, 0)
     r.mode:SetDimensions(62, ROW_H)
     r.mode:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     U.clamp_line(r.mode)
 
     r.ago = P.label(r.container, S.FONT.small, K.COLOR.text_dim)
-    r.ago:SetAnchor(RIGHT, r.container, RIGHT, -44, 0)
+    r.ago:SetAnchor(RIGHT, r.container, RIGHT, -63, 0)
     r.ago:SetDimensions(56, ROW_H)
     r.ago:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     U.clamp_line(r.ago)
@@ -166,30 +169,36 @@ local function make_row(i)
     r.delArm:SetAnchor(RIGHT, r.container, RIGHT, -3, 0)
     r.delArm:SetHidden(true)
 
-    r.del = mk_button(r.container, TX.close, 14, function()
-        M.request_delete(r.index)
-    end, "Delete this match\nClick twice")
-    r.del:SetAnchor(RIGHT, r.container, RIGHT, -6, 0)
-
-    r.lock = mk_button(r.container, TX.unlock, 14, function() M.toggle_pin(r.index) end)
-    r.lock:SetAnchor(RIGHT, r.container, RIGHT, -24, 0)
-    r.lock:SetHandler("OnMouseEnter", function(b)
-        if r.lockTip and U.card_show then U.card_show(b, BOTTOM, r.lockTip) end
-    end)
-    r.lock:SetHandler("OnMouseExit", function()
-        if U.card_hide then U.card_hide() end
-    end)
-
-    r.container:SetHandler("OnMouseEnter", function()
-        r.highlight:SetHidden(false)
-        if r.tip and U.card_show then
-            U.card_show(r.container, BOTTOM, r.tip)
+    r.del = P.lit_button(r.container, ROW_ART .. "delete", ROW_BTN, function() M.request_delete(r.index) end, function(b, over)
+        if over then
+            if U.card_show then U.card_show(b, BOTTOM, "Delete this match\nClick twice") end
+        elseif U.card_hide then
+            U.card_hide()
         end
-    end)
-    r.container:SetHandler("OnMouseExit", function()
-        r.highlight:SetHidden(true)
-        if U.card_hide then U.card_hide() end
-    end)
+    end, ROW_BTN_ART)
+    r.del.glow_color = K.COLOR.accent
+    r.del:SetAnchor(RIGHT, r.container, RIGHT, -5, 0)
+
+    r.lock = P.lit_button(r.container, ROW_ART .. "unlock", ROW_BTN, function() M.toggle_pin(r.index) end, function(b, over)
+        if over then
+            if r.lockTip and U.card_show then U.card_show(b, BOTTOM, r.lockTip) end
+        elseif U.card_hide then
+            U.card_hide()
+        end
+    end, ROW_BTN_ART)
+    r.lock:SetAnchor(RIGHT, r.container, RIGHT, -24, 0)
+
+    r.ren = P.lit_button(r.container, ROW_ART .. "rename", ROW_BTN, function() M.begin_rename(r.index) end, function(b, over)
+        if over then
+            if U.card_show then U.card_show(b, BOTTOM, "Rename this match\nEnter keeps the name, Escape leaves it") end
+        elseif U.card_hide then
+            U.card_hide()
+        end
+    end, ROW_BTN_ART)
+    r.ren:SetAnchor(RIGHT, r.container, RIGHT, -43, 0)
+
+    r.container:SetHandler("OnMouseEnter", function() r.highlight:SetHidden(false) end)
+    r.container:SetHandler("OnMouseExit", function() r.highlight:SetHidden(true) end)
     r.container:SetHandler("OnMouseUp", function(_, _, upInside)
         if upInside and r.index then
             Sound.play("match")
@@ -338,10 +347,10 @@ local function build()
     panel.title:SetText(K.TITLE .. "  ·  Registry")
     panel.title:SetAnchor(LEFT, panel.logo, RIGHT, 2, 8)
 
-    panel.close = U.mk_plate_button(pw, TX.close, 24, function() M.hide_menu() end, "Close")
+    panel.close = U.mk_plate_button(pw, TX.close, 24, function() M.hide_menu() end)
     panel.close:SetAnchor(TOPRIGHT, pw, TOPRIGHT, -14, 15)
 
-    panel.gear = U.mk_text_button(pw, "Settings", 68, 24, function() W.toggle_settings() end, "Open the settings", true)
+    panel.gear = U.mk_text_button(pw, "Settings", 68, 24, function() W.toggle_settings() end, true)
     panel.gear:SetAnchor(RIGHT, panel.close, LEFT, -8, 0)
 
     panel.stats = Panel.build(pw, {
@@ -367,17 +376,12 @@ local function build()
     P.frame_thin(panel.inset):SetAnchorFill(panel.inset)
 
     panel.scroll = {}
-    local ac = K.COLOR.accent
-    local up = P.button(panel.inset, "EsoUI/Art/Buttons/scrollbox_upArrow_up.dds", "EsoUI/Art/Buttons/scrollbox_upArrow_down.dds", "EsoUI/Art/Buttons/scrollbox_upArrow_over.dds")
-    up:SetDimensions(ARROW, ARROW)
+    local up = P.scroll_arrow(panel.inset, "up", ARROW, function() M.scroll_to(offset - 1) end)
     up:SetAnchor(TOPRIGHT, panel.inset, TOPRIGHT, 0, 4)
-    up:SetHandler("OnClicked", function() M.scroll_to(offset - 1) end)
     up:SetHidden(true)
     panel.scroll.up = up
-    local down = P.button(panel.inset, "EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", "EsoUI/Art/Buttons/scrollbox_downArrow_down.dds", "EsoUI/Art/Buttons/scrollbox_downArrow_over.dds")
-    down:SetDimensions(ARROW, ARROW)
+    local down = P.scroll_arrow(panel.inset, "down", ARROW, function() M.scroll_to(offset + 1) end)
     down:SetAnchor(BOTTOMRIGHT, panel.inset, BOTTOMRIGHT, 0, -4)
-    down:SetHandler("OnClicked", function() M.scroll_to(offset + 1) end)
     down:SetHidden(true)
     panel.scroll.down = down
     local track = BGMeter.zenimax.ui.create_control(nil, panel.inset, CT_CONTROL)
@@ -391,18 +395,16 @@ local function build()
         if upInside then M.on_track_click() end
     end)
     panel.scroll.track = track
-    panel.scroll.trackBg = P.rect(track, { ac[1], ac[2], ac[3], 0.12 })
-    panel.scroll.trackBg:SetAnchorFill(track)
+    panel.scroll.trackBg = P.scroll_track(track)
     local thumb = BGMeter.zenimax.ui.create_control(nil, track, CT_CONTROL)
     thumb:SetAnchor(TOPLEFT, track, TOPLEFT, 0, 0)
     thumb:SetWidth(SCROLL_W)
     thumb:SetMouseEnabled(true)
-    local thumbTex = P.rect(thumb, { ac[1], ac[2], ac[3], 0.55 })
-    thumbTex:SetAnchorFill(thumb)
+    local thumbTex = P.scroll_thumb(thumb)
     thumb:SetHandler("OnMouseDown", function() M.on_thumb_down() end)
     thumb:SetHandler("OnMouseUp", function() M.on_thumb_up() end)
-    thumb:SetHandler("OnMouseEnter", function() if not drag.on then P.set_rect_color(thumbTex, { ac[1], ac[2], ac[3], 0.85 }) end end)
-    thumb:SetHandler("OnMouseExit", function() if not drag.on then P.set_rect_color(thumbTex, { ac[1], ac[2], ac[3], 0.55 }) end end)
+    thumb:SetHandler("OnMouseEnter", function() if not drag.on then P.scroll_thumb_state(thumbTex, "over") end end)
+    thumb:SetHandler("OnMouseExit", function() if not drag.on then P.scroll_thumb_state(thumbTex, "rest") end end)
     panel.scroll.thumb = thumb
     panel.scroll.thumbTex = thumbTex
 
@@ -479,6 +481,7 @@ function M.scroll_to(want)
     if want == offset then return end
     offset = want
     M.disarm_delete()
+    M.cancel_rename()
     M.refresh()
 end
 
@@ -506,8 +509,7 @@ end
 function M.on_thumb_down()
     local _, my = BGMeter.zenimax.api.get_ui_mouse()
     drag.on, drag.y0, drag.off0 = true, my or 0, offset
-    local ac = K.COLOR.accent
-    P.set_rect_color(panel.scroll.thumbTex, { ac[1], ac[2], ac[3], 0.95 })
+    P.scroll_thumb_state(panel.scroll.thumbTex, "drag")
     panel.win:SetHandler("OnUpdate", drag_update)
 end
 
@@ -515,8 +517,7 @@ function M.on_thumb_up()
     if not drag.on then return end
     drag.on = false
     panel.win:SetHandler("OnUpdate", nil)
-    local ac = K.COLOR.accent
-    P.set_rect_color(panel.scroll.thumbTex, { ac[1], ac[2], ac[3], 0.55 })
+    P.scroll_thumb_state(panel.scroll.thumbTex, "rest")
 end
 
 function M.scroll_controls() return panel and panel.scroll end
@@ -566,30 +567,21 @@ function M.refresh()
         r.container:SetHidden(false)
         r.highlight:SetHidden(true)
         r.delArm:SetHidden(armed_index ~= idx)
-        r.name:SetWidth(math.max(72, roww - 250))
+        r.name:SetWidth(math.max(72, roww - 269))
+        r.name:SetHidden(rename ~= nil and rename.index == idx)
         local pinned = m.pinned and true or false
-        if r.m ~= m or r._pinned ~= pinned then
-            local tx = pinned and TX.lock or TX.unlock
-            r.lock:SetNormalTexture(tx.n)
-            r.lock:SetPressedTexture(tx.p)
-            r.lock:SetMouseOverTexture(tx.o)
-            r.lock._tex_normal = tx.n
-            r.lock:SetAlpha(pinned and 1 or 0.55)
+        if r.m ~= m or r._pinned ~= pinned or r._label ~= m.label then
+            r._label = m.label
+            P.lit_button_art(r.lock, ROW_ART .. (pinned and "lock" or "unlock"))
+            r.lock.dim = pinned and 1 or UNPINNED_DIM
+            r.lock.paint(r.lock.state)
             r.lockTip = pinned and "Saved: never pruned\nClick to release it"
                 or string.format("Save this match\nKept outside the %d cap, charts and all", BGMeter.History.PIN_CAP)
             P.set_rect_color(r.pip, result_color(m.result))
-            set_text(r.name, m.name or "Battleground")
+            set_text(r.name, BGMeter.Match.title(m))
             set_text(r.mode, mode_tag(m))
             local lr = BGMeter.Match.local_row(m)
             set_text(r.kda, lr and string.format("|c%s%d|r/%d/%d", U.hexc(K.COLOR.you), lr.kills or 0, lr.deaths or 0, lr.assists or 0) or "")
-            local score = m.result or ""
-            if m.teams and #m.teams >= 2 then
-                score = string.format("%s  %d - %d", m.result or "", m.teams[1].score or 0, m.teams[2].score or 0)
-            end
-            r.tip = string.format("%s\n%s%s", clean(m.name) or "Battleground", score,
-                lr and string.format("\nyou  %d/%d/%d  ·  %s dmg  ·  %s heal",
-                    lr.kills or 0, lr.deaths or 0, lr.assists or 0,
-                    F.abbrev(lr.damage or 0), F.abbrev(lr.healing or 0)) or "")
             r.m, r._pinned = m, pinned
         end
         S.color(r.name, (BGMeter.UI.window.current() == idx and not BGMeter.UI.window.is_hidden()) and K.COLOR.you or K.COLOR.text)
@@ -647,6 +639,56 @@ function M.request_delete(index)
 end
 
 function M.armed_index() return armed_index end
+
+function M.cancel_rename()
+    if not rename or rename.bg:IsHidden() then return end
+    rename.index = nil
+    rename.bg:SetHidden(true)
+    for _, r in ipairs(rows) do r.name:SetHidden(false) end
+    rename.edit:LoseFocus()
+end
+
+function M.commit_rename()
+    if not rename or not rename.index then return end
+    local changed = BGMeter.History.rename(rename.index, rename.edit:GetText())
+    M.cancel_rename()
+    if changed then
+        Sound.play("pb")
+        M.refresh()
+    end
+end
+
+function M.begin_rename(index)
+    local m = BGMeter.History.get(index)
+    if not (m and built) then return end
+    local row
+    for _, r in ipairs(rows) do
+        if r.index == index and not r.container:IsHidden() then row = r end
+    end
+    if not row then return end
+    if not rename then
+        local bg = BGMeter.zenimax.ui.create_from_virtual(nil, panel.inset, "ZO_EditBackdrop")
+        bg:SetDrawTier(DT_HIGH)
+        local edit = BGMeter.zenimax.ui.create_from_virtual(nil, bg, "ZO_DefaultEditForBackdrop")
+        edit:SetMaxInputChars(BGMeter.History.LABEL_MAX)
+        edit:SetHandler("OnEnter", function() M.commit_rename() end)
+        edit:SetHandler("OnEscape", function() M.cancel_rename() end)
+        edit:SetHandler("OnFocusLost", function() M.cancel_rename() end)
+        rename = { bg = bg, edit = edit }
+    end
+    M.disarm_delete()
+    rename.index = index
+    rename.bg:ClearAnchors()
+    rename.bg:SetAnchor(LEFT, row.container, LEFT, 10, 0)
+    rename.bg:SetDimensions(row.name:GetWidth() + 8, ROW_H - 4)
+    rename.edit:SetText(BGMeter.Match.title(m))
+    row.name:SetHidden(true)
+    rename.bg:SetHidden(false)
+    rename.edit:TakeFocus()
+    rename.edit:SelectAll()
+end
+
+function M.rename_box() return rename end
 
 function M.toggle_pin(index)
     local H = BGMeter.History
@@ -753,6 +795,7 @@ function M.hide_menu(silent)
     if not built then return end
     local was_visible = not panel.win:IsHidden()
     M.disarm_delete()
+    M.cancel_rename()
     Drawer.blur_all()
     panel.win:SetHidden(true)
     if not silent and was_visible then Sound.play("close") end

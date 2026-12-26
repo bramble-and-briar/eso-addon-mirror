@@ -1,0 +1,112 @@
+<Bindings>
+    <!-- These follow the player's own keys, so there is nothing to bind. -->
+    <!-- While a talk is on screen. These take the place of the game's "Conversation" keys, which never let a key through. -->
+    <Layer name="SoulsDialog">
+        <Category>
+            <Action name="SOULSDIALOG_CONFIRM" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_PRIMARY">
+                <Down>SoulsDialog.Confirm() return true</Down>
+                <Up>return true</Up>
+            </Action>
+            <Action name="SOULSDIALOG_CURSOR" hideAction="true" rebindable="false" inheritsBindFrom="TOGGLE_HUD_UI">
+                <Down>return SoulsDialog.ToggleCursor()</Down>
+            </Action>
+            <Action name="SOULSDIALOG_LEAVE" hideAction="true" rebindable="false" inheritsBindFrom="UI_SHORTCUT_NEGATIVE">
+                <Down>INTERACT_WINDOW:SelectLastChatterOption() return true</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_1" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_1">
+                <Down>return SoulsDialog.NumberKey(1)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_2" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_2">
+                <Down>return SoulsDialog.NumberKey(2)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_3" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_3">
+                <Down>return SoulsDialog.NumberKey(3)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_4" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_4">
+                <Down>return SoulsDialog.NumberKey(4)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_5" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_5">
+                <Down>return SoulsDialog.NumberKey(5)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_6" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_6">
+                <Down>return SoulsDialog.NumberKey(6)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_7" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_7">
+                <Down>return SoulsDialog.NumberKey(7)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_8" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_8">
+                <Down>return SoulsDialog.NumberKey(8)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_9" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_9">
+                <Down>return SoulsDialog.NumberKey(9)</Down>
+            </Action>
+            <Action name="SOULSDIALOG_OPTION_10" hideAction="true" rebindable="false" inheritsBindFrom="CONVERSATION_OPTION_10">
+                <Down>return SoulsDialog.NumberKey(10)</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <!-- Above it: notes that the walk key was pressed and passes it on, in case it is one of the number keys too. -->
+    <Layer name="SoulsDialogWalkToggle">
+        <Category>
+            <Action name="SOULSDIALOG_WALK_TOGGLE" hideAction="true" rebindable="false" inheritsBindFrom="TOGGLE_WALK">
+                <Down>return SoulsDialog.WalkToggleKey()</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <!-- While the mouse turns the camera: a click goes on, and neither button may swing or block. -->
+    <Layer name="SoulsDialogMouse">
+        <Category>
+            <Action name="SOULSDIALOG_CLICK" hideAction="true" rebindable="false" inheritsBindFrom="LEFT_MOUSE_IN_WORLD">
+                <Down>SoulsDialog.Confirm() return true</Down>
+                <Up>return true</Up>
+            </Action>
+            <Action name="SOULSDIALOG_ATTACK" hideAction="true" rebindable="false" inheritsBindFrom="SPECIAL_MOVE_ATTACK">
+                <Down>SoulsDialog.Confirm() return true</Down>
+                <Up>return true</Up>
+            </Action>
+            <Action name="SOULSDIALOG_RIGHT_CLICK" hideAction="true" rebindable="false" inheritsBindFrom="RIGHT_MOUSE_IN_WORLD">
+                <Down>return true</Down>
+                <Up>return true</Up>
+            </Action>
+            <Action name="SOULSDIALOG_BLOCK" hideAction="true" rebindable="false" inheritsBindFrom="SPECIAL_MOVE_BLOCK">
+                <Down>return true</Down>
+                <Up>return true</Up>
+            </Action>
+        </Category>
+    </Layer>
+    <!-- For a moment after a talk closed by itself: a late press must not start it again, or hit the NPC. -->
+    <Layer name="SoulsDialogLateKey">
+        <Category>
+            <Action name="SOULSDIALOG_LATE_INTERACT" hideAction="true" rebindable="false" inheritsBindFrom="GAME_CAMERA_INTERACT">
+                <Down>return true</Down>
+                <Up>return true</Up>
+            </Action>
+            <Action name="SOULSDIALOG_LATE_ATTACK" hideAction="true" rebindable="false" inheritsBindFrom="SPECIAL_MOVE_ATTACK">
+                <Down>return true</Down>
+                <Up>return true</Up>
+            </Action>
+        </Category>
+    </Layer>
+    <!-- While the choices are up: the mouse wheel. -->
+    <Layer name="SoulsDialogChoices">
+        <Category>
+            <Action name="SOULSDIALOG_WHEEL_UP" hideAction="true" rebindable="false" inheritsBindFrom="CAMERA_ZOOM_IN">
+                <Down>SoulsDialog.MoveSelection(-1) return true</Down>
+            </Action>
+            <Action name="SOULSDIALOG_WHEEL_DOWN" hideAction="true" rebindable="false" inheritsBindFrom="CAMERA_ZOOM_OUT">
+                <Down>SoulsDialog.MoveSelection(1) return true</Down>
+            </Action>
+        </Category>
+    </Layer>
+    <!-- The same with the movement keys, for those who turned that on. -->
+    <Layer name="SoulsDialogWalkKeys">
+        <Category>
+            <Action name="SOULSDIALOG_UP" hideAction="true" rebindable="false" inheritsBindFrom="MOVE_FORWARD">
+                <Down>SoulsDialog.MoveSelection(-1) return true</Down>
+            </Action>
+            <Action name="SOULSDIALOG_DOWN" hideAction="true" rebindable="false" inheritsBindFrom="MOVE_BACKWARD">
+                <Down>SoulsDialog.MoveSelection(1) return true</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

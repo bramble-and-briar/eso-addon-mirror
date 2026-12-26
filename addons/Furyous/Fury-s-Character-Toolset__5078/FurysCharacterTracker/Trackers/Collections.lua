@@ -40,14 +40,18 @@ CT.Track({
         local categoryType = COLLECTIBLE_CATEGORY_TYPE_OUTFIT_STYLE
         for index = 1, GetTotalCollectiblesByCategoryType(categoryType) do
             stylesTotal = stylesTotal + 1
-            if IsCollectibleUnlocked(GetCollectibleIdFromType(categoryType, index)) then styles = styles + 1 end
+            if IsCollectibleUnlocked(GetCollectibleIdFromType(categoryType, index)) then
+                styles = styles + 1
+            end
         end
         account.outfitStyles, account.outfitStylesTotal = styles, stylesTotal
     end,
     -- Collectibles change for many reasons (a pet summoned, a hat hidden): only outfit styles matter here.
     start = function(queue)
         EVENT_MANAGER:RegisterForEvent(CT.name .. "OutfitStyle", EVENT_COLLECTIBLE_UPDATED, function(_, collectibleId)
-            if GetCollectibleCategoryType(collectibleId) == COLLECTIBLE_CATEGORY_TYPE_OUTFIT_STYLE then queue() end
+            if GetCollectibleCategoryType(collectibleId) == COLLECTIBLE_CATEGORY_TYPE_OUTFIT_STYLE then
+                queue()
+            end
         end)
         EVENT_MANAGER:RegisterForEvent(CT.name .. "OutfitStyles", EVENT_COLLECTIBLES_UNLOCK_STATE_CHANGED, queue)
     end,

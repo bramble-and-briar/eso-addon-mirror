@@ -14,7 +14,7 @@ local function read_track()
     local refIdx = A.get_ref_track_index(ttype, refId)
     if not refIdx then return nil end
 
-    local _trackId, currentRank, progressToNext, endTime = A.get_info_for_reward_track(ttype, refIdx)
+    local _, currentRank, progressToNext, endTime = A.get_info_for_reward_track(ttype, refIdx)
     if not currentRank then return nil end
 
     local rewardTrackId = A.get_reward_track_id_from_ref(ttype, refId)

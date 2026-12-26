@@ -113,6 +113,10 @@ function Match.column_max(m, key)
     return max
 end
 
+function Match.title(m)
+    return (m and (m.label or m.name)) or "Battleground"
+end
+
 function Match.played_ms(m)
     if m.playedMs and m.playedMs > 0 then return m.playedMs end
     return m.durationMs or 0
@@ -136,7 +140,7 @@ function Match.flag_lanes(m, tspan)
     if not ob or not ob.t or #ob.t == 0 or not ob.list or #ob.list == 0 then return nil end
     local CZ = BGMeter.zenimax.constants
     local packed = #ob.list > 4
-    local episodes, cur_ep, seen = {}, {}, {}
+    local episodes, cur_ep = {}, {}
 
     local function close_seg(ep, t1)
         if ep.cur ~= nil and t1 > ep.t0 then
@@ -165,7 +169,6 @@ function Match.flag_lanes(m, tspan)
                        segs = {}, ticks = {}, cur = 0, t0 = t, w0 = t, w1 = nil }
                 episodes[#episodes + 1] = ep
                 cur_ep[li] = ep
-                seen[li] = true
             end
             if ep and evl == "initial" then
                 if own ~= ep.cur then
@@ -242,6 +245,74 @@ function Match.flag_lanes(m, tspan)
     end
     for _, lane in ipairs(lanes) do lane.w1 = nil; lane.li = nil end
     return lanes
+end
+
+local OBJ_EVENTS = { "NONE", "CAPTURED", "RECAPTURED", "UNDER_ATTACK", "ASSAULTED", "LOST", "FULLY_HELD", "AREA_NEUTRAL",
+    "AREA_INFLUENCE_CHANGED", "DEACTIVATED", "DEACTIVATE_PENDING", "HIDDEN", "FLAG_TAKEN", "FLAG_DROPPED", "FLAG_RETURNED",
+    "FLAG_RETURNED_BY_TIMER", "FLAG_SPAWNED" }
+local OBJ_STATES = { "UNKNOWN", "AREA_INACTIVE", "AREA_NO_CONTROL", "AREA_BELOW_CONTROL_THRESHOLD", "AREA_ABOVE_CONTROL_THRESHOLD",
+    "AREA_MAX_CONTROL", "FLAG_AT_BASE", "FLAG_AT_ENEMY_BASE", "FLAG_DROPPED", "FLAG_HELD", "POINT_CONTROLLED", "POINT_TRANSITIONING" }
+
+function Match.objective_probe(m, tspan)
+    local CZ = BGMeter.zenimax.constants
+    local out = { "--- objective probe: the game's codes, then the match on screen ---" }
+    local function codes(prefix, names)
+        local parts = {}
+        for _, n in ipairs(names) do parts[#parts + 1] = n .. "=" .. tostring(_G[prefix .. n]) end
+        return table.concat(parts, " ")
+    end
+    out[#out + 1] = "events: " .. codes("OBJECTIVE_CONTROL_EVENT_", OBJ_EVENTS)
+    out[#out + 1] = "states: " .. codes("OBJECTIVE_CONTROL_STATE_", OBJ_STATES)
+    local ob = m and m.objectives
+    if not (ob and ob.t and #ob.t > 0 and ob.list and #ob.list > 0) then
+        out[#out + 1] = "no objective events in the match on screen"
+        return out
+    end
+    tspan = tspan or (m.timeline and m.timeline.t and m.timeline.t[#m.timeline.t]) or m.durationMs or 1
+    out[#out + 1] = string.format("%s  ·  %d objectives  ·  %d events  ·  span %d s", tostring(m.name), #ob.list, #ob.t, math.floor(tspan / 1000))
+    local alive, holder, toucher, since = {}, {}, {}, {}
+    local held, taking, empty, covered = {}, 0, 0, 0
+    local function close(li, t)
+        if not alive[li] then return end
+        local d = math.max(0, t - since[li])
+        if holder[li] ~= 0 then held[holder[li]] = (held[holder[li]] or 0) + d
+        elseif toucher[li] ~= 0 then taking = taking + d
+        else empty = empty + d end
+        covered = covered + d
+        since[li] = t
+    end
+    local seen = {}
+    for i = 1, #ob.t do
+        local li, t, own = ob.o[i], math.min(math.max(ob.t[i] or 0, 0), tspan), ob.own[i] or 0
+        local evl = CZ.OBJ_EVENT_LABEL[ob.ev[i]] or (ob.ev[i] == -1 and "initial") or tostring(ob.ev[i])
+        local stl = CZ.OBJ_STATE_LABEL[ob.st[i]] or tostring(ob.st[i])
+        seen[li] = seen[li] or {}
+        if evl ~= "influence" then seen[li][#seen[li] + 1] = string.format("%d:%s/%s/%d", math.floor(t / 1000), evl, stl, own) end
+        if evl == "deactivated" or evl == "hidden" or ob.st[i] == CZ.OBJ_STATE_INACTIVE then
+            close(li, t)
+            alive[li] = nil
+        else
+            if not alive[li] then alive[li], holder[li], toucher[li], since[li] = true, 0, 0, t end
+            close(li, t)
+            toucher[li] = own
+            if evl == "captured" or evl == "recaptured" or evl == "initial" then holder[li] = own
+            elseif evl == "neutral" then holder[li] = 0 end
+        end
+    end
+    for li in pairs(alive) do close(li, tspan) end
+    if covered > 0 then
+        local parts = {}
+        for team, ms in pairs(held) do parts[#parts + 1] = string.format("team %d held %d%%", team, math.floor(100 * ms / covered + 0.5)) end
+        table.sort(parts)
+        out[#out + 1] = string.format("flag time %d s  ·  %s", math.floor(covered / 1000), table.concat(parts, "  ·  "))
+        out[#out + 1] = string.format("not held %d%%  =  nobody on the flag %d%%  +  a team taking it, below the threshold %d%%",
+            math.floor(100 * (taking + empty) / covered + 0.5), math.floor(100 * empty / covered + 0.5), math.floor(100 * taking / covered + 0.5))
+    end
+    for li = 1, #ob.list do
+        out[#out + 1] = string.format("[%s] %s", tostring(ob.list[li].letter), table.concat(seen[li] or {}, " "))
+    end
+    out[#out + 1] = "usage: /bgmeter probe objectives  ·  with a match open  ·  no player names in this report"
+    return out
 end
 
 function Match.flag_occupation(lanes, tspan)

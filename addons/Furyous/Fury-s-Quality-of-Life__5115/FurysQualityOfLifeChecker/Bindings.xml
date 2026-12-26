@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's Addon Checker">
+            <Action name="FURYSQUALITYOFLIFECHECKER_WINDOW">
+                <Down>FurysQualityOfLifeChecker.ToggleWindow()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFECHECKER_RECORD">
+                <Down>FurysQualityOfLifeChecker.RecordOrStop()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

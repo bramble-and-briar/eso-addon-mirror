@@ -4,12 +4,13 @@ local U = CT.Util
 local X = CT.TEXT
 
 
--- Windows -----------------------------------------------------------------------------------
+-- Windows
 
 -- Every window of the addon, with its size. On a screen with less room than a window needs, for
 -- example a 4:3 monitor, it shrinks to fit so the close button stays on the screen.
 local function Windows()
-    return { { FurysCharacterTracker_Window, 1420, 784 }, { FurysCharacterTracker_Timers, 1000, 620 }, { FurysCharacterTracker_Details, 1000, 720 },
+    return { { FurysCharacterTracker_Window, 1420, 784 }, { FurysCharacterTracker_Timers, 1000, 620 },
+        { FurysCharacterTracker_Details, 1000, 720 },
              { FurysCharacterTracker_Brag, 960, 758 }, { FurysCharacterTracker_Text, 820, 520 } }
 end
 CT.Windows = Windows
@@ -21,8 +22,8 @@ function CT.FitWindows()
     end
 end
 
--- The window you open or click comes to the front. 1.9.28: LibFury keeps one order for every
--- Fury window, so it is in front of the other addons' windows too.
+-- The window you open or click comes to the front. LibFury keeps one order for every Fury window, so
+-- it is in front of the other addons' windows too.
 function CT.Raise(control)
     CT.Theme.OnTop(control)
 end
@@ -39,7 +40,7 @@ function CT.SetSwitch(switch, on)
     if switch.alerts then CT.Alerts:Restart() end
 end
 
--- Export --------------------------------------------------------------------------------------
+-- Export
 -- The game only writes saved data on a reload or logout, so save and reload in one go.
 -- AutoExport.ps1 (Windows tools, turned on with "Turn On Auto Export.cmd") sees the new request and writes the CSV.
 function CT.RequestExport()
@@ -53,26 +54,26 @@ end
 -- without a warning and a way to cancel.
 local function ExportConfirmed() CT.RequestExport() end
 
--- 1.5.8: the pop-up is the shared one (LibFury), the same in every Fury addon.
+-- The pop-up is the shared one (LibFury), the same in every Fury addon.
 function CT.ConfirmExport()
     CT.Theme.Confirm(X.EXPORT_TITLE, X.EXPORT_BODY, GetString(SI_FURYSCHARACTERTRACKER_EXPORT_AND_RELOAD), ExportConfirmed)
 end
 
--- 1.5.8: in game, chat lines go through the shared chat line (LibFury). Core/Util.lua keeps
--- its own plain version for the offline viewer, which has no theme.
+-- In game, chat lines go through the shared chat line (LibFury). Core/Util.lua keeps its own plain
+-- version for the offline viewer, which has no theme.
 function U.Print(fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
     CT.Theme.Chat(text)
 end
 
--- 2026.12.11: a chat line the Chat messages setting can quiet. feature = the settings box
--- ("alerts") or nil for the addon's own level; kind "imp" (important) or "minor".
+-- A chat line the Chat messages setting can quiet. feature = the settings box ("alerts") or nil for
+-- the addon's own level; kind "imp" (important) or "minor".
 function U.Tell(feature, kind, fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
     CT.Theme.Chat(text, feature, kind)
 end
 
--- /fct --------------------------------------------------------------------------------------------
+-- /fct
 
 local function ReadNow()
     if CT.Scan:Run() then
@@ -90,7 +91,7 @@ local function Slash(arg)
     elseif CT.VIEW_BY_ID[arg] then
         CT.Window:Show(arg)
     elseif arg == "todo" or arg == "needs" then
-        -- 1.7.0: the Todo List is gone; the Daily tab shows the same things.
+        -- The Todo List is gone; the Daily tab shows the same things.
         CT.Window:Show("daily")
     elseif arg == "brag" then
         CT.Brag:Toggle()
@@ -117,7 +118,7 @@ local function Slash(arg)
     elseif arg == "ids" then
         CT.Scan:PrintIds()
     elseif CT.Theme.SlashWord(arg) then
-        -- 2026.12.21.07 (one-product review, B2): the same words after every Fury command (LibFury): move, options
+        -- The same words after every Fury command (LibFury): move, options
     else
         U.Print(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), CT.displayName, CT.version)
         for _, line in ipairs(X.HELP) do U.Print(line) end
@@ -125,7 +126,7 @@ local function Slash(arg)
     end
 end
 
--- Startup -------------------------------------------------------------------------------------
+-- Startup
 
 local OnPlayerActivated   -- below; registered from OnAddOnLoaded
 
@@ -140,18 +141,20 @@ local function OnAddOnLoaded(_, addonName)
     CT.home = { world = GetWorldName(), account = GetDisplayName() }
     CT.view = CT.home
 
-    -- 2026.12.21.15 (Albert): Stealth mode (LibFury) hides the characters of a hidden account too,
-    -- by the names this file keeps for every account on this PC. Runs only for hidden accounts.
+    -- Stealth mode (LibFury) hides the characters of a hidden account too, by the names this file
+    -- keeps for every account on this PC. Runs only for hidden accounts.
+    local function AddNames(names, characters)
+        for _, c in pairs(characters) do
+            if type(c) == "table" and type(c.name) == "string" then names[#names + 1] = c.name end
+        end
+    end
     LibFury:AddCharacterSource(function(account)
         local names = {}
         for _, accounts in pairs(FuryCT_SV or {}) do
             for name, profile in pairs(type(accounts) == "table" and accounts or {}) do
                 local data = type(profile) == "table" and profile["$AccountWide"]
-                if string.lower(name) == account and type(data) == "table" and type(data.characters) == "table" then
-                    for _, c in pairs(data.characters) do
-                        if type(c) == "table" and type(c.name) == "string" then names[#names + 1] = c.name end
-                    end
-                end
+                local mine = string.lower(name) == account and type(data) == "table" and type(data.characters) == "table"
+                if mine then AddNames(names, data.characters) end
             end
         end
         return names
@@ -175,17 +178,23 @@ local function OnAddOnLoaded(_, addonName)
     T.Window(FurysCharacterTracker_Window, { bg = "BG" })
     T.Window(FurysCharacterTracker_Timers, { bg = "BG" })
     T.Window(FurysCharacterTracker_Text, { bg = "BG" })
-    T.SkinAll(FurysCharacterTracker_Text)   -- 1.9.10: its text box in the Fury Night look
+    T.SkinAll(FurysCharacterTracker_Text)   -- its text box in the Fury Night look
     T.Window(FurysCharacterTracker_Details, { bg = "BG", bar = 66 })
+    -- Timers and Details get taller only (their lines have fixed widths); the text window any size.
+    local function TimersSized()
+        if FurysCharacterTracker_Timers:IsHidden() then return end
+        ZO_ScrollList_Commit(FurysCharacterTracker_TimersList)
+    end
+    T.KeepSize(FurysCharacterTracker_Timers, { sides = "height", onSize = TimersSized })
+    T.KeepSize(FurysCharacterTracker_Details, { sides = "height" })
+    T.KeepSize(FurysCharacterTracker_Text)
     T.Window(FurysCharacterTracker_Brag, { bg = "BG", bar = 92, center = true, font = T.Font("$(ANTIQUE_FONT)|36|soft-shadow-thick") })
-    -- 1.9.20 (Albert: the board showed through the card in his screenshot): the brag card is made
-    -- for screenshots, so its middle is solid. The edges still fade like every Fury window.
-    -- Its whole card also draws above the board: a window's text draws over another window's
-    -- background on the same tier, which is how the board's rows showed through.
+    -- The brag card is made for screenshots, so its middle is solid. The edges still fade like every
+    -- Fury window.
     local pr, pg, pb = T.PANEL:UnpackRGB()
     FurysCharacterTracker_BragBG:SetCenterColor(pr, pg, pb, 1)
     FurysCharacterTracker_Brag:SetDrawTier(DT_HIGH)
-    -- 1.5.6: every close button says what it does, the same words in every Fury addon.
+    -- Every close button says what it does, the same words in every Fury addon.
     for _, win in ipairs({ FurysCharacterTracker_Window, FurysCharacterTracker_Timers,
                            FurysCharacterTracker_Text, FurysCharacterTracker_Details, FurysCharacterTracker_Brag }) do
         T.CloseTip(win:GetNamedChild("Close"))
@@ -198,8 +207,8 @@ local function OnAddOnLoaded(_, addonName)
         CT.Brag:RefreshIfShown()
         CT.Timers:RefreshIfShown()
     end
-    -- 1.9.24: Stealth mode turned on or off (LibFury): back to your own account if the board shows
-    -- a hidden one, and every open window drawn again.
+    -- Stealth mode turned on or off (LibFury): back to your own account if the board shows a hidden
+    -- one, and every open window drawn again.
     T.OnStealth(function()
         if CT.view ~= CT.home and T.HiddenAccount(CT.view and CT.view.account) then
             CT.SetView(CT.home)
@@ -208,7 +217,7 @@ local function OnAddOnLoaded(_, addonName)
         end
     end)
     CT.Settings:Build()
-    CT.Theme.Slash(Slash, "/furyct", "/fct")   -- 2026.12.08.01: /fct only when it is free
+    CT.Theme.Slash(Slash, "/furyct", "/fct")   -- /fct only when it is free
     EVENT_MANAGER:RegisterForEvent(CT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 end
 
@@ -220,7 +229,7 @@ function OnPlayerActivated()
     if CT.sv.loginNotice ~= false then CT.Alerts:LoginNotice() end
     CT.Alerts:Start()
     if CT.sv.openAtLogin then CT.Window:Show() end
-    zo_callLater(function() CT.Window:Warm() end, 30000)   -- 2026.12.11.08: board cells ready before the first open
+    zo_callLater(function() CT.Window:Warm() end, 30000)   -- board cells ready before the first open
     if CT.sv.exportPending then
         CT.sv.exportPending = false
         local rows = #CT.sv.exportRows - 1

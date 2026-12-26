@@ -1,12 +1,6 @@
 -- shared
 -- Where the skill points still to earn are: skyshards (three make a point), public dungeons
 -- (each one's group event gives a point) and Alliance War rank (a point per rank).
---   c.shards, c.shardsTotal          skyshards collected, and how many exist
---   c.shardsMissing                  "Glenumbra 13/16;Stormhaven 15/16": zones with some left
---   c.pubDungeons, c.pubDungeonsTotal, c.pubDungeonsMissing ("Group event;Group event")
---   c.avaRank                        Alliance War rank, 0 to 50
--- A public dungeon counts once its group event achievement is earned: that achievement is what
--- gives the skill point. The zone guide is no use here, it goes by the dungeon's quests.
 local CT = FurysCharacterTracker
 local U = CT.Util
 
@@ -39,17 +33,22 @@ CT.Track({
         local total, have = GetNumSkyshards(), 0
         if total > 0 then
             for index = 1, total do
-                if GetSkyshardDiscoveryStatus(GetSkyshardId(index)) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED then have = have + 1 end
+                if GetSkyshardDiscoveryStatus(GetSkyshardId(index)) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED then
+                    have = have + 1
+                end
             end
             local missing = {}
             local zoneId = GetNextZoneStoryZoneId()
             while zoneId do
                 local zoneName = U.Clean(U.Plain(GetZoneNameById(zoneId)))
                 local inZone, got = GetNumSkyshardsInZone(zoneId), 0
-                for index = 1, inZone do
-                    if GetSkyshardDiscoveryStatus(GetZoneSkyshardId(zoneId, index)) == SKYSHARD_DISCOVERY_STATUS_ACQUIRED then got = got + 1 end
+                for index = 1, inZone do   -- lean-ok: counts the shards you have, searches for nothing
+                    local status = GetSkyshardDiscoveryStatus(GetZoneSkyshardId(zoneId, index))
+                    got = got + (status == SKYSHARD_DISCOVERY_STATUS_ACQUIRED and 1 or 0)
                 end
-                if got < inZone then missing[#missing + 1] = string.format("%s %d/%d", zoneName, got, inZone) end
+                if got < inZone then
+                    missing[#missing + 1] = string.format("%s %d/%d", zoneName, got, inZone)
+                end
                 zoneId = GetNextZoneStoryZoneId(zoneId)
             end
             table.sort(missing)
@@ -83,8 +82,12 @@ CT.Track({
               local left = c.shardsTotal - c.shards
               if left <= 0 then return GetString(SI_FURYSCHARACTERTRACKER_EVERY_SKYSHARD_COLLECTED) end
               local worth = math.floor((c.shards % 3 + left) / 3)
-              local text = worth == 1 and string.format(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH_1_SKILL_POINT), c.shards, c.shardsTotal, left)
-                  or string.format(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH_N_SKILL_POINTS), c.shards, c.shardsTotal, left, worth)
+              local text = worth == 1
+                  and string.format(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH_1_SKILL_POINT), c.shards, c.shardsTotal,
+                      left)
+                  or string.format(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH_N_SKILL_POINTS), c.shards, c.shardsTotal,
+                      left,
+                      worth)
               local zones = ZoneList(c.shardsMissing, GetString(SI_FURYSCHARACTERTRACKER_ZONES_WITH_SKYSHARDS_LEFT))
               return zones and (text .. "\n" .. zones) or text
           end },
@@ -100,7 +103,8 @@ CT.Track({
           tip = function(e)
               if not e.c.shardsTotal then return NOT_READ end
               return GetString(SI_FURYSCHARACTERTRACKER_SKILL_POINTS_STILL_TO_EARN_FROM) end },
-        { key = "pubDungeons", title = GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS), width = 124, max = function(e) return e.c.pubDungeonsTotal end,
+        { key = "pubDungeons", title = GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS), width = 124,
+            max = function(e) return e.c.pubDungeonsTotal end,
           head = GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS_WHERE_THIS_CHARACTER_HAS),
           value = function(e) return e.c.pubDungeons or 0 end,
           display = function(v, e) return e.c.pubDungeonsTotal and U.Of(v, e.c.pubDungeonsTotal) or "-" end,
@@ -108,10 +112,15 @@ CT.Track({
           tip = function(e)
               local c = e.c
               if not c.pubDungeonsTotal then return NOT_READ end
-              if c.pubDungeons >= c.pubDungeonsTotal then return GetString(SI_FURYSCHARACTERTRACKER_EVERY_PUBLIC_DUNGEON_GROUP_EVENT_DONE) end
+              if c.pubDungeons >= c.pubDungeonsTotal then
+                  return GetString(SI_FURYSCHARACTERTRACKER_EVERY_PUBLIC_DUNGEON_GROUP_EVENT_DONE)
+              end
               local still = c.pubDungeonsTotal - c.pubDungeons
-              local text = still == 1 and string.format(GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_1_SKILL_POINT), c.pubDungeons, c.pubDungeonsTotal)
-                  or string.format(GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_N_SKILL_POINTS), c.pubDungeons, c.pubDungeonsTotal, still)
+              local text = still == 1
+                  and string.format(GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_1_SKILL_POINT), c.pubDungeons,
+                      c.pubDungeonsTotal)
+                  or string.format(GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_N_SKILL_POINTS), c.pubDungeons,
+                      c.pubDungeonsTotal, still)
               local zones = ZoneList(c.pubDungeonsMissing, GetString(SI_FURYSCHARACTERTRACKER_STILL_TO_DO))
               return zones and (text .. "\n" .. zones) or text
           end },
@@ -122,8 +131,12 @@ CT.Track({
           tip = function(e)
               if not e.c.avaRank then return NOT_READ end
               local still = CT.AVA_RANK_MAX - e.c.avaRank
-              if still == 1 then return string.format(GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_1_SKILL_POINT_TO_EARN), e.c.avaRank, CT.AVA_RANK_MAX) end
-              return string.format(GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_N_SKILL_POINTS_TO_EARN), e.c.avaRank, CT.AVA_RANK_MAX, still)
+              if still == 1 then
+                  return string.format(GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_1_SKILL_POINT_TO_EARN), e.c.avaRank,
+                      CT.AVA_RANK_MAX)
+              end
+              return string.format(GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_N_SKILL_POINTS_TO_EARN), e.c.avaRank,
+                  CT.AVA_RANK_MAX, still)
           end },
     },
     sections = function(e)
@@ -131,13 +144,16 @@ CT.Track({
         if not c.shardsTotal then return nil end
         local P = CT.Trackers.Progress
         local section = { title = GetString(SI_FURYSCHARACTERTRACKER_SKILL_POINTS_STILL_TO_EARN), items = {
-            P(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS), c.shards, c.shardsTotal), P(GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS), c.pubDungeons or 0, c.pubDungeonsTotal or #GROUP_EVENTS),
+            P(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS), c.shards, c.shardsTotal),
+                P(GetString(SI_FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS), c.pubDungeons or 0, c.pubDungeonsTotal or #GROUP_EVENTS),
             P(GetString(SI_FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK), c.avaRank, CT.AVA_RANK_MAX) }, lines = {} }
         if c.shardsMissing and c.shardsMissing ~= "" then
-            section.lines[#section.lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS_LEFT_IN_ZONES), (c.shardsMissing:gsub(";", ", ")))
+            section.lines[#section.lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_SKYSHARDS_LEFT_IN_ZONES),
+                (c.shardsMissing:gsub(";", ", ")))
         end
         if c.pubDungeonsMissing and c.pubDungeonsMissing ~= "" then
-            section.lines[#section.lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_GROUP_EVENTS_LEFT_LIST), (c.pubDungeonsMissing:gsub(";", ", ")))
+            section.lines[#section.lines + 1] = string.format(GetString(SI_FURYSCHARACTERTRACKER_GROUP_EVENTS_LEFT_LIST),
+                (c.pubDungeonsMissing:gsub(";", ", ")))
         end
         return { section }
     end,

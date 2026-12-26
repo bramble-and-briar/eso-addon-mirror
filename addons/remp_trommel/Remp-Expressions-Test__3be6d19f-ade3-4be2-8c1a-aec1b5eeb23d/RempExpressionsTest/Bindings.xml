@@ -1,0 +1,22 @@
+<Bindings>
+    <Layer name="RempExpressionsTest_AssignmentFocus">
+        <Category>
+            <Action name="REMP_EXPRESSIONS_TEST_FOCUS_LEFT" inheritsBindFrom="UI_SHORTCUT_LEFT_SHOULDER" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="REMP_EXPRESSIONS_TEST_FOCUS_RIGHT" inheritsBindFrom="UI_SHORTCUT_RIGHT_SHOULDER" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="REMP_EXPRESSIONS_TEST_PAGE_LEFT" inheritsBindFrom="UI_SHORTCUT_LEFT_TRIGGER" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="REMP_EXPRESSIONS_TEST_PAGE_RIGHT" inheritsBindFrom="UI_SHORTCUT_RIGHT_TRIGGER" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

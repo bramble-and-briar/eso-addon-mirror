@@ -14,14 +14,14 @@ local Prefs = BGMeter.Prefs
 
 local Panel = {}
 
-local TELVAR = CURT_TELVAR_STONES
 local LINK_SIZE = 32
+local LINK_ART_SIZE = 40
+local REG_ART = "bgmeter/assets/registry/"
 local CLAIM_SIZE = 20
 local GLINT = "EsoUI/Art/HUD/starburst.dds"
 
 local stats = nil
 local host = nil
-local split_currency_row
 
 local function clean(s)
     if not s or s == "" then return nil end
@@ -70,7 +70,6 @@ end
 local FX = { name = "BGMeterStandingFx", ms = 40, on = false, t0 = 0, tier = nil, rank = 0, cup = nil }
 local LEFT_W, RIGHT_W = 216, 126
 local CUP_SMALL = 38
-local SHOW = { max = 84, min = 60, pad = 10, y = 64 }
 local BREATH_MS = 2600
 local GLINT_MS = 3400
 local GLINT_ON = 0.16
@@ -239,67 +238,6 @@ local function ensure_fx_controls(st)
     end
 end
 
-local function showcase_size()
-    local gap = host.win:GetWidth() - 2 * (host.inset_pad + 2) - LEFT_W - RIGHT_W
-    local size = math.floor(math.min(SHOW.max, gap - 2 * SHOW.pad))
-    if size < SHOW.min then return 0, gap end
-    return size, gap
-end
-
-local function showcase_hide()
-    local show = stats.show
-    if not show then return end
-    if FX.cup == show then
-        fx_clear(show)
-        FX.cup = nil
-    end
-    show.c:SetHidden(true)
-end
-
-local function showcase_paint(tier)
-    local size, gap = showcase_size()
-    if size == 0 then
-        showcase_hide()
-        return nil
-    end
-    local show = stats.show
-    if not show then
-        show = { c = BGMeter.zenimax.ui.create_control(nil, host.win, CT_CONTROL), size = 0 }
-        show.icon = P.icon(show.c)
-        show.icon:SetAnchor(CENTER, show.c, CENTER, 0, 0)
-        ensure_fx_controls(show)
-        stats.show = show
-    end
-    if show.size ~= size or show.gap ~= gap then
-        if FX.cup == show then
-            fx_clear(show)
-            FX.cup = nil
-        end
-        show.size, show.gap = size, gap
-        local k = size / CUP_SMALL
-        show.c:ClearAnchors()
-        show.c:SetDimensions(size, size)
-        show.c:SetAnchor(CENTER, host.win, TOPLEFT, host.inset_pad + 2 + LEFT_W + gap / 2, host.head_h + SHOW.y)
-        local halo = math.min(64 * k, gap + 2 * SHOW.pad)
-        show.glow:SetDimensions(halo, halo)
-        show.glint1:SetDimensions(14 * k, 14 * k)
-        show.glint1:ClearAnchors()
-        show.glint1:SetAnchor(CENTER, show.icon, TOPRIGHT, -8 * k, 7 * k)
-        show.glint2:SetDimensions(10 * k, 10 * k)
-        show.glint2:ClearAnchors()
-        show.glint2:SetAnchor(CENTER, show.icon, BOTTOMLEFT, 9 * k, -9 * k)
-    end
-    show.glass:SetHidden(false)
-    Panel.trophy_paint(show.icon, show.glass, tier)
-    Panel.trophy_fit(show.icon, size, tier.zoom, CENTER, show.c, CENTER, 0, 0)
-    show.sheen:SetTexture((Panel.trophy_textures(tier)))
-    local col = tier.col
-    show.glow:SetColor(col[1], col[2], col[3], tier.glow)
-    show.glow:SetHidden(false)
-    show.c:SetHidden(false)
-    return show
-end
-
 local vet_dirty = true
 
 local function same(st, a, b, c, d, e, f, g)
@@ -368,16 +306,7 @@ local function refresh_vet()
         st.label:SetAnchor(TOPLEFT, st.c, TOPLEFT, st.textX, 3)
         st.label:SetAnchor(TOPRIGHT, st.c, TOPRIGHT, waiting > 0 and -(LINK_SIZE + CLAIM_SIZE + 4) or -(LINK_SIZE + 2), 3)
     end
-    local season = clean(snap.seasonName)
-    local seasonLine = season and ("\n" .. season) or ""
-    if snap.tierTotal and snap.tierTotal > 0 then
-        st.tip = string.format("Veterancy rank %d%s\n%s / %s to the next %s%s",
-            snap.rank, laps > 0 and string.format("  ·  max rank, reward ×%d", laps) or "",
-            F.commas(snap.progressToNext or 0), F.commas(snap.tierTotal),
-            snap.pastMax and "reward" or "rank", seasonLine)
-    else
-        st.tip = string.format("Veterancy rank %d%s", snap.rank, seasonLine)
-    end
+    st.tip = nil
     if st.bar then
         if snap.percent then
             local pct = math.max(0, math.min(1, snap.percent))
@@ -397,7 +326,7 @@ local function refresh_standing()
     if demo then standing = { rank = demo, score = 123456 } end
     st.c:SetHidden(false)
     if st.link then st.link:SetHidden(false) end
-    if same(st, standing and standing.rank or 0, standing and standing.score or 0, demo or 0, Prefs.get("animate") and 1 or 0, showcase_size()) then
+    if same(st, standing and standing.rank or 0, standing and standing.score or 0, demo or 0, Prefs.get("animate") and 1 or 0) then
         if st.tier and not FX.on and Prefs.get("animate") then fx_start(st.tier, st.rankNum, st.stage or st) end
         return
     end
@@ -419,12 +348,11 @@ local function refresh_standing()
                 st.rankText = "#" .. F.commas(standing.rank)
                 st.sweepFrames = sweep_frames(st, tier)
                 st.frame = 0
-                st.stage = showcase_paint(tier) or st
+                st.stage = st
                 if Prefs.get("animate") then fx_start(tier, standing.rank, st.stage) else Panel.podium_stop() end
                 tierTag = string.format(" · |c%s%s|r", F.hexc(col), tier.word)
             else
                 Panel.podium_stop()
-                showcase_hide()
                 Panel.trophy_fit(st.icon, CUP_SMALL, 1, LEFT, st.c, LEFT, 0, 0)
                 st.icon:SetTexture(LEADERBOARD_ICON)
                 paint(st.icon, 1, 1, 1)
@@ -435,10 +363,9 @@ local function refresh_standing()
         end
         set_text(st.label, "#" .. F.commas(standing.rank) .. (st.tierTag or ""))
         S.color(st.label, K.COLOR.gold)
-        st.tip = string.format("Competitive standing\nrating %s", F.commas(standing.score or 0))
+        st.tip = string.format("rating %s\nclick for your standing history", F.commas(standing.score or 0))
     else
         Panel.podium_stop()
-        showcase_hide()
         if st.icon then
             Panel.trophy_fit(st.icon, CUP_SMALL, 1, LEFT, st.c, LEFT, 0, 0)
             st.icon:SetTexture(LEADERBOARD_ICON)
@@ -449,43 +376,26 @@ local function refresh_standing()
         set_text(st.label, "unranked")
         S.color(st.label, K.COLOR.text_dim)
         if standing and (standing.score or 0) > 0 then
-            st.tip = string.format("Competitive standing\nrating %s", F.commas(standing.score))
+            st.tip = string.format("rating %s", F.commas(standing.score))
         else
-            st.tip = "Competitive standing\nplay a ranked battleground to appear"
+            st.tip = "play a ranked battleground to appear"
         end
     end
 end
 
-local SPLIT_W = 62
-local SPLIT_ICON = 20
+local function right_row(st, rowi)
+    st.c:ClearAnchors()
+    st.c:SetAnchor(TOPRIGHT, host.win, TOPRIGHT, -(host.inset_pad + 2), host.head_h + (rowi - 1) * 30)
+end
 
-split_currency_row = function(on)
-    local tv, jm = stats.telvar, stats.jerall
-    if not (tv and jm) then return end
-    local right = -(host.inset_pad + 2)
-    local y = host.head_h + 30
-    tv.c:ClearAnchors()
-    jm.c:ClearAnchors()
-    if on then
-        tv.c:SetAnchor(TOPRIGHT, host.win, TOPRIGHT, right - SPLIT_W - 2, y)
-        tv.c:SetWidth(SPLIT_W)
-        jm.c:SetAnchor(TOPRIGHT, host.win, TOPRIGHT, right, y)
-        jm.c:SetWidth(SPLIT_W)
-        for _, st in ipairs({ tv, jm }) do
-            if st.icon then st.icon:SetDimensions(SPLIT_ICON, SPLIT_ICON) end
-            st.label:ClearAnchors()
-            st.label:SetAnchor(LEFT, st.c, LEFT, SPLIT_ICON + 3, 0)
-            st.label:SetAnchor(RIGHT, st.c, RIGHT, 0, 0)
-        end
-    else
-        tv.c:SetAnchor(TOPRIGHT, host.win, TOPRIGHT, right, y)
-        tv.c:SetWidth(RIGHT_W)
-        if tv.icon then tv.icon:SetDimensions(26, 26) end
-        tv.label:ClearAnchors()
-        tv.label:SetAnchor(LEFT, tv.c, LEFT, 32, 0)
-        tv.label:SetAnchor(RIGHT, tv.c, RIGHT, 0, 0)
-        jm.c:SetHidden(true)
+local function place_right_rows(has_jerall)
+    local row = has_jerall and 3 or 2
+    if not host.session_y then
+        right_row(stats.session, row)
+        row = row + 1
     end
+    right_row(stats.balance, row)
+    right_row(stats.quest, row + 1)
 end
 
 local function refresh_currencies()
@@ -497,27 +407,13 @@ local function refresh_currencies()
     if not same(st, ap) then
         if st.icon then st.icon:SetTexture(A.get_currency_icon(C.CURT_ALLIANCE_POINTS) or "") end
         set_text(st.label, F.commas(ap))
-        st.tip = "Alliance Points"
     end
 
     local JM = A.jerall_currency and A.jerall_currency() or nil
-    local split = (TELVAR ~= nil) and (JM ~= nil)
-    if stats._split ~= split then
-        stats._split = split
-        split_currency_row(split)
-    end
-
-    st = stats.telvar
-    if TELVAR then
-        st.c:SetHidden(false)
-        local tv = A.get_currency(TELVAR, C.CURRENCY_LOCATION_CHARACTER) or 0
-        if not same(st, tv) then
-            if st.icon then st.icon:SetTexture(A.get_currency_icon(TELVAR) or "") end
-            set_text(st.label, split and F.abbrev(tv) or F.commas(tv))
-            st.tip = "Tel Var Stones\n" .. F.commas(tv)
-        end
-    else
-        st.c:SetHidden(true)
+    local has = JM ~= nil
+    if stats._jerall ~= has then
+        stats._jerall = has
+        place_right_rows(has)
     end
 
     st = stats.jerall
@@ -526,7 +422,7 @@ local function refresh_currencies()
         local jm = A.get_currency(JM, C.CURRENCY_LOCATION_CHARACTER) or 0
         if not same(st, jm) then
             if st.icon then st.icon:SetTexture(A.get_currency_icon(JM) or "") end
-            set_text(st.label, split and F.abbrev(jm) or F.commas(jm))
+            set_text(st.label, F.commas(jm))
             local nm = A.get_currency_name(JM, false, false)
             st.tip = ((nm and nm ~= "") and nm or "Jerall Marks") .. "\n" .. F.commas(jm)
         end
@@ -598,7 +494,7 @@ local function refresh_balance()
     st.c:SetHidden(false)
     if st.icon then
         st.icon:SetTexture(BGMeter.Icons.BALANCE)
-        st.icon:SetColor(K.COLOR.text[1], K.COLOR.text[2], K.COLOR.text[3], 1)
+        st.icon:SetColor(1, 1, 1, 1)
     end
     local score = math.floor(recent + 0.5)
     set_text(st.label, string.format("balance %d", score))
@@ -615,6 +511,52 @@ local function refresh_balance()
     st.tip = table.concat(lines, "\n")
 end
 
+local QUEST_DIM = 0.42
+
+local function objective_line(text, cur, max)
+    local plain = tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("[%s\194\160]+$", "")
+    local a, b = plain:match("(%d[%d%.,]*)%D+(%d[%d%.,]*)%D*$")
+    if a then
+        a, b = a:gsub("[%.,]", ""), b:gsub("[%.,]", "")
+        if tonumber(a) == cur and tonumber(b) == max then return plain end
+    end
+    return string.format("%s: %d / %d", plain, cur, max)
+end
+
+local function refresh_quest()
+    local st = stats.quest
+    local Quests = BGMeter.Quests
+    if not (st and Quests) then return end
+    if same(st, Quests.rev()) then return end
+    local q = Quests.first()
+    st.icon:SetTexture(BGMeter.Icons.QUEST)
+    if not q then
+        st.icon:SetColor(QUEST_DIM, QUEST_DIM, QUEST_DIM, 1)
+        st.icon:SetDesaturation(0.7)
+        set_text(st.label, "no daily")
+        S.color(st.label, K.COLOR.text_dim)
+        st.tip = "No battleground daily quest in your journal"
+        return
+    end
+    st.icon:SetColor(1, 1, 1, 1)
+    st.icon:SetDesaturation(0)
+    local kind = q.daily and "daily" or "quest"
+    local lines = { q.name }
+    if q.ready then
+        set_text(st.label, kind .. ": hand in")
+        S.color(st.label, K.COLOR.heal)
+        lines[2] = "Ready to hand in"
+    elseif q.max then
+        set_text(st.label, string.format("%s %d/%d", kind, q.cur, q.max))
+        S.color(st.label, K.COLOR.text)
+        lines[2] = objective_line(q.text, q.cur, q.max)
+    else
+        set_text(st.label, kind .. " held")
+        S.color(st.label, K.COLOR.text)
+    end
+    st.tip = table.concat(lines, "\n")
+end
+
 function Panel.refresh()
     if not stats then return end
     refresh_ava()
@@ -623,6 +565,11 @@ function Panel.refresh()
     refresh_currencies()
     refresh_session()
     refresh_balance()
+    refresh_quest()
+end
+
+local function mk_link(c, link)
+    return P.lit_button(c, link.art, LINK_SIZE, link.fn, nil, LINK_ART_SIZE)
 end
 
 local function make_stat(pw, rowi, right, withIcon, withBar, link)
@@ -655,12 +602,12 @@ local function make_stat(pw, rowi, right, withIcon, withBar, link)
         st.label:SetAnchor(TOPRIGHT, c, TOPRIGHT, linkInset, 3)
         st.label:SetHeight(20)
         if link then
-            st.link = mk_button(c, link.tx, LINK_SIZE, link.fn, link.tip)
+            st.link = mk_link(c, link)
             st.link:SetAnchor(RIGHT, c, RIGHT, 4, 0)
             st.link:SetHidden(true)
             if link.claim then
                 st.textX = textX
-                st.claim = mk_button(c, TX.satchel, CLAIM_SIZE, link.claim, nil)
+                st.claim = mk_button(c, TX.satchel, CLAIM_SIZE, link.claim)
                 st.claim:SetAnchor(TOPRIGHT, c, TOPRIGHT, -(LINK_SIZE + 2), 1)
                 st.claim:SetHidden(true)
                 st.claim:SetHandler("OnMouseEnter", function(b)
@@ -681,7 +628,7 @@ local function make_stat(pw, rowi, right, withIcon, withBar, link)
         st.label:SetAnchor(RIGHT, c, RIGHT, linkInset, 0)
         st.label:SetHeight(rowH)
         if link then
-            st.link = mk_button(c, link.tx, LINK_SIZE, link.fn, link.tip)
+            st.link = mk_link(c, link)
             st.link:SetAnchor(RIGHT, c, RIGHT, 4, 0)
             st.link:SetHidden(true)
         end
@@ -696,18 +643,22 @@ local function make_stat(pw, rowi, right, withIcon, withBar, link)
 end
 
 function Panel.build(pw, opts)
-    host = { win = pw, head_h = opts.head_h, inset_pad = opts.inset_pad }
+    host = { win = pw, head_h = opts.head_h, inset_pad = opts.inset_pad, session_y = opts.session_y }
     stats = {
         ava     = make_stat(pw, 1, false, true, true),
-        vet     = make_stat(pw, 2, false, true, true, { tx = TX.vet, fn = opts.open_veterancy, tip = "View veterancy",
+        vet     = make_stat(pw, 2, false, true, true, { art = REG_ART .. "vet", fn = opts.open_veterancy,
                                                       claim = opts.claim_veterancy }),
-        stand   = make_stat(pw, 3, false, true, false, { tx = TX.board, fn = opts.open_leaderboard, tip = "View competitive leaderboard" }),
+        stand   = make_stat(pw, 3, false, true, false, { art = REG_ART .. "board", fn = opts.open_leaderboard }),
         ap      = make_stat(pw, 1, true, true),
-        telvar  = make_stat(pw, 2, true, true),
         jerall  = make_stat(pw, 2, true, true),
         session = make_stat(pw, 3, true, false),
         balance = make_stat(pw, opts.session_y and 3 or 4, true, true),
+        quest   = make_stat(pw, opts.session_y and 4 or 5, true, true),
     }
+    stats.stand.c:SetHandler("OnMouseUp", function(_, _, upInside)
+        local history = BGMeter.UI.periods
+        if upInside and history and not history.is_open() then history.toggle() end
+    end)
     stats.jerall.c:SetHidden(true)
     if opts.session_y then
         local c = stats.session.c
@@ -715,7 +666,7 @@ function Panel.build(pw, opts)
         c:SetAnchor(BOTTOMRIGHT, pw, BOTTOMRIGHT, -(host.inset_pad + 2), opts.session_y)
         stats.session.label:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     end
-    for _, key in ipairs({ "ap", "telvar", "jerall" }) do
+    for _, key in ipairs({ "ap", "jerall" }) do
         local lbl = stats[key].label
         lbl:SetFont(S.FONT.row)
     end

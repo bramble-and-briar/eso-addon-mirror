@@ -1,7 +1,7 @@
 -- Tamriel Chronicle Sync. The only shared namespace is created in Catalog.lua.
 local T = TamrielChronicleSync
 T.name = "TamrielChronicleSync"
-T.version = "0.3.0"
+T.version = "0.5.0"
 T.examples = { 4296, 1799, 4887, 4257, 3436, 4998 }
 T.byId = {}
 for _, id in ipairs(T.catalog) do T.byId[id] = true end

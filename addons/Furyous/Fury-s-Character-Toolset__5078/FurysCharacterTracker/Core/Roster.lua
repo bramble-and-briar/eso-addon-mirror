@@ -1,9 +1,5 @@
--- shared
--- The stored roster. One entry per character, saved under the game's character ID:
---   data.characters[id]  what was read from the game the last time you logged in on it
---   data.manual[id]      what only you know: role, gear, planned race, note
---   data.order           the ids in your board order
--- A board entry `e` is { id =, name =, c = data.characters[id], m = data.manual[id] }.
+-- The stored roster: one entry per character, saved under the game's character ID. What the game told
+-- us is in data.characters, what only you know is in data.manual.
 local CT = FurysCharacterTracker
 local U = CT.Util
 local Roster = {}
@@ -21,18 +17,20 @@ Roster.FIELDS = {
     plannedRace  = { title = GetString(SI_FURYSCHARACTERTRACKER_PLANNED_RACE), values = Roster.RACES },
 }
 
--- 2026.12.19.01: the picks above are saved, compared and exported as these English words. This gives
--- the text for the screen; a value it does not know (or nil) comes back as it is.
+-- The picks above are saved, compared and exported as these English words. This gives the text for the
+-- screen; a value it does not know (or nil) comes back as it is.
 local PICK_IDS = {
     ["Tank"] = SI_LIBFURY_W_TANK, ["Healer"] = SI_FURYSCHARACTERTRACKER_PICK_HEALER, ["DPS"] = SI_FURYSCHARACTERTRACKER_PICK_DPS,
     ["Tank/DPS"] = SI_FURYSCHARACTERTRACKER_PICK_TANK_DPS, ["Tank/Healer"] = SI_FURYSCHARACTERTRACKER_PICK_TANK_HEALER,
     ["DPS/Healer"] = SI_FURYSCHARACTERTRACKER_PICK_DPS_HEALER, ["Tank/Healer/DPS"] = SI_FURYSCHARACTERTRACKER_PICK_TANK_HEALER_DPS,
     ["Trial set"] = SI_FURYSCHARACTERTRACKER_PICK_TRIAL_SET, ["Crafted set"] = SI_FURYSCHARACTERTRACKER_PICK_CRAFTED_SET,
     ["Overland set"] = SI_FURYSCHARACTERTRACKER_PICK_OVERLAND_SET, ["Mixed"] = SI_FURYSCHARACTERTRACKER_PICK_MIXED,
-    ["None"] = SI_FURYSCHARACTERTRACKER_PICK_NONE, ["Altmer"] = SI_FURYSCHARACTERTRACKER_PICK_ALTMER, ["Argonian"] = SI_FURYSCHARACTERTRACKER_PICK_ARGONIAN,
+    ["None"] = SI_FURYSCHARACTERTRACKER_PICK_NONE, ["Altmer"] = SI_FURYSCHARACTERTRACKER_PICK_ALTMER,
+        ["Argonian"] = SI_FURYSCHARACTERTRACKER_PICK_ARGONIAN,
     ["Bosmer"] = SI_FURYSCHARACTERTRACKER_PICK_BOSMER, ["Breton"] = SI_FURYSCHARACTERTRACKER_PICK_BRETON,
     ["Dark Elf"] = SI_FURYSCHARACTERTRACKER_PICK_DARK_ELF, ["Imperial"] = SI_FURYSCHARACTERTRACKER_PICK_IMPERIAL,
-    ["Khajiit"] = SI_FURYSCHARACTERTRACKER_PICK_KHAJIIT, ["Nord"] = SI_FURYSCHARACTERTRACKER_PICK_NORD, ["Orc"] = SI_FURYSCHARACTERTRACKER_PICK_ORC,
+    ["Khajiit"] = SI_FURYSCHARACTERTRACKER_PICK_KHAJIIT, ["Nord"] = SI_FURYSCHARACTERTRACKER_PICK_NORD,
+        ["Orc"] = SI_FURYSCHARACTERTRACKER_PICK_ORC,
     ["Redguard"] = SI_FURYSCHARACTERTRACKER_PICK_REDGUARD,
 }
 function Roster.PickText(value)
@@ -41,7 +39,7 @@ function Roster.PickText(value)
     return value
 end
 
--- Upgrade steps (see CT.UPGRADES in FurysCharacterTracker.lua) ------------------------------------
+-- Upgrade steps (see CT.UPGRADES in FurysCharacterTracker.lua)
 
 -- Saved data from pre-1.0 test versions: renamed picks, and starter rows that were never read from the game.
 local OLD_ROLE = { Heal = "Healer", ["DPS/Heal"] = "DPS/Healer" }
@@ -73,9 +71,9 @@ function Roster.UpgradeOldPicks(data)
     end
 end
 
--- Step 2 (1.5.0): everything that was saved under a character's name moves under its character ID.
--- The ID was already saved inside each character. One without it (never seen in practice) stays
--- under its name until you log in on it, and Roster:Store moves it then.
+-- Step 2: everything that was saved under a character's name moves under its character ID. The ID was
+-- already saved inside each character. One without it (never seen in practice) stays under its name
+-- until you log in on it, and Roster:Store moves it then.
 function Roster.UpgradeToIds(data)
     local idOf, characters = {}, {}
     for name, c in pairs(data.characters) do
@@ -108,7 +106,7 @@ function Roster.UpgradeToIds(data)
     end
 end
 
--- Storing what was read -----------------------------------------------------------------------
+-- Storing what was read
 
 local function InOrder(data, id)
     for _, other in ipairs(data.order) do
@@ -158,7 +156,7 @@ function Roster:UpdatePlayed(id, seconds)
     end
 end
 
--- Reading the roster --------------------------------------------------------------------------
+-- Reading the roster
 
 function Roster:Get(id, data)
     data = data or CT.Data()
@@ -172,13 +170,6 @@ function Roster:Entry(id, data)
     return { id = id, name = c.name or id, c = c, m = data.manual[id] or {} }
 end
 
-function Roster:IdByName(name, data)
-    data = data or CT.Data()
-    for id, c in pairs(data.characters) do
-        if c.name == name then return id end
-    end
-end
-
 function Roster:SetManual(id, field, value)
     local data = CT.Data()
     data.manual[id] = data.manual[id] or {}
@@ -189,11 +180,9 @@ function Roster:Hide(key)
     CT.Data().hidden[key] = true
 end
 
--- Characters to track (2026.12.11.03, Settings > Characters to track): a character taken off the
--- board is turned off. It is not read when you log in on it, so it stays off until you turn it on.
--- Saved under its ID, or its name for a row read before 1.5.0.
--- `data`: the saved data of the account (yours when left out). 2026.12.11.04: every account on this
--- PC is listed; another account's choice is saved in its own data and counts when it logs in.
+-- Characters to track (Settings > Characters to track): a character taken off the board is turned off.
+-- It is not read when you log in on it, so it stays off until you turn it on. Saved under its ID, or
+-- its name for a row read before 1.5.0.
 function Roster:Tracked(id, name, data)
     local hidden = (data or CT.sv).hidden or {}
     return not ((id and hidden[id]) or (name and hidden[name]))
@@ -209,16 +198,6 @@ function Roster:SetTracked(id, name, on, data)
     else
         hidden[id or name] = true
     end
-end
-
-function Roster:ShowAll()
-    local hidden = CT.Data().hidden
-    for key in pairs(hidden) do hidden[key] = nil end
-end
-
--- True when "Show removed" has something to bring back.
-function Roster:AnyHidden()
-    return next(CT.Data().hidden) ~= nil
 end
 
 -- Your own row order: move a character up or down one row, or to the top or bottom.
@@ -288,9 +267,10 @@ end
 -- in the game's own order.
 function Roster:GameCharacters()
     local list = {}
-    -- 2026.12.22.01: from the one list every Fury addon reads (LibFury.Chars), no longer a loop of its own
+    -- From the one list every Fury addon reads (LibFury.Chars), no longer a loop of its own
     for _, entry in ipairs(LibFury.Chars.List()) do
-        local name, gender, level, classId, raceId, alliance, id = entry.name, entry.gender, entry.level, entry.classId, entry.raceId, entry.alliance, entry.id
+        local name, gender, level, classId, raceId, alliance, id = entry.name, entry.gender, entry.level, entry.classId, entry.raceId,
+            entry.alliance, entry.id
         list[#list + 1] = { id = id, name = U.Plain(name), classId = classId, class = U.Plain(GetClassName(gender, classId)),
                             raceId = raceId, race = U.Plain(GetRaceName(gender, raceId)), level = level,
                             allianceId = alliance, alliance = U.Plain(GetAllianceName(alliance)) }
@@ -339,7 +319,9 @@ function Roster:Unread()
     for _, info in ipairs(self:AccountRoster()) do
         local known = (info.id and data.characters[info.id]) or names[info.name]
         info.key = info.id or info.name
-        if not known and not data.hidden[info.key] and not data.hidden[info.name] then list[#list + 1] = info end
+        if not known and not data.hidden[info.key] and not data.hidden[info.name] then
+            list[#list + 1] = info
+        end
     end
     table.sort(list, function(a, b) return a.name < b.name end)
     return list
@@ -386,7 +368,7 @@ function Roster:PrintToDo(days)
     end
 end
 
--- Export ------------------------------------------------------------------------------
+-- Export
 -- One row per character. The columns are the `export` lists of the trackers, in tracker order.
 
 function Roster:ExportColumns()

@@ -1,14 +1,5 @@
--- Fury's Quality of Life - combat log
--- Idea from Easy Stalking by muh (credited in the README and on the ESOUI page). Our own code.
---
--- The game's own encounter log (the /encounterlog command) writes every hit, heal and buff of a
--- fight to Documents\Elder Scrolls Online\live\Logs\Encounter.log, for tools such as Combat
--- Metrics websites. Each zone change, this turns it on in the kinds of places you picked
--- (dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial
--- City) and turns it off again when you leave, but only a log this addon started: a log you
--- started yourself is left alone. Dungeons, trials and arenas each have a normal/veteran
--- choice (both, veteran only, normal only). It turns on by itself, or asks each time.
--- Plus a key, /qol log, and a small "LOG" marker on screen while it records.
+-- Fury's Quality of Life - combat log. Idea from Easy Stalking by muh (credited in the README and on
+-- the ESOUI page). Our own code.
 
 local QOL = FurysQualityOfLife
 
@@ -98,9 +89,7 @@ local function AnyPlaceOn()
     return false
 end
 
-------------------------------------------------------------------------------
 -- The "LOG" marker
-------------------------------------------------------------------------------
 local shownState = nil   -- what the marker shows now, so the once-a-second check only redraws on a change
 
 local function RefreshMarker()
@@ -147,7 +136,7 @@ local function MakeMarker()
     markerLabel:SetFont(QOL.Theme.Font(LibFury.FONT_18_PLAIN))
     markerLabel:SetAnchor(CENTER, markerBody, CENTER, 0, 0)
     markerLabel:SetText(GetString(SI_FURYSQUALITYOFLIFE_LOG))
-    -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
+    -- While it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
     local moveBox = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarker" .. "MoveBox", markerBody, CT_CONTROL)
     moveBox:SetAnchor(TOPLEFT, markerBody, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, markerBody, BOTTOMRIGHT, 4, 4)
@@ -159,9 +148,7 @@ local function MakeMarker()
     markerBody:SetHidden(true)
 end
 
-------------------------------------------------------------------------------
 -- Turning the log on and off
-------------------------------------------------------------------------------
 local function SetLog(on, byUs)
     if IsEncounterLogEnabled() ~= on then
         SetEncounterLogEnabled(on)
@@ -179,12 +166,16 @@ end
 
 local function OnPlayerActivated()
     local sv = QOL.SV()
+    -- turned off some other way since: the next log someone starts is not ours to turn off
+    if not IsEncounterLogEnabled() then sv.logStartedByUs = false end
     local switch = PlaceSwitch()
     if switch and sv[switch] and ModeAllows(switch) then
         if IsEncounterLogEnabled() then
             RefreshMarker()
         elseif sv.logAsk then
-            QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG), zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE), PlaceWords(switch)), GetString(SI_FURYSQUALITYOFLIFE_START_IT),
+            QOL.Theme.Confirm(GetString(SI_FURYSQUALITYOFLIFE_COMBAT_LOG),
+                zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE), PlaceWords(switch)),
+                GetString(SI_FURYSQUALITYOFLIFE_START_IT),
                 function() SetLog(true, true) end, nil)
         else
             SetLog(true, true)
@@ -205,7 +196,7 @@ function QOL.RefreshCombatLog()
     EVENT_MANAGER:UnregisterForUpdate(MARKER_WATCH)
     if sv.logMarker then EVENT_MANAGER:RegisterForUpdate(MARKER_WATCH, 1000, RefreshMarker) end
     shownState = nil
-    if marker then   -- 2026.12.12.09: also after Reset places
+    if marker then   -- also after Reset places
         marker:ClearAnchors()
         marker:SetAnchor(CENTER, GuiRoot, CENTER, sv.logMarkerX, sv.logMarkerY)
     end

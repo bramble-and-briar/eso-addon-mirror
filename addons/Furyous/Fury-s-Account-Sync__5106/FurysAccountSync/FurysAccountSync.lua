@@ -3,14 +3,11 @@
 -- addon settings and window layout, plus character builds you can load onto any character.
 -- The separate Windows tool does the same for addon settings with the game closed, including
 -- addons that aren't turned on for an account.
---
--- Saved data lives in one file that every account on this PC shares (SavedVariables are per PC,
--- not per account), so an alt can read the snapshot the main account took.
 
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "2026.12.23.02",
+    version     = "2026.12.25.02",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -42,9 +39,7 @@ local SKIP_SYSTEM = {
     [SETTING_TYPE_CUSTOM]          = true,
 }
 
-------------------------------------------------------------------------------
 -- Saved data
-------------------------------------------------------------------------------
 local SV
 
 local function Defaults()
@@ -70,8 +65,8 @@ local function Defaults()
         mainChar     = nil,     -- characterId of the main character: automatic snapshots only come from it
         mainCharName = nil,
         mainKeys     = false,   -- the main account's other characters take the main character's keybinds at login
-        mainLayout   = false,   -- ... and its chat window, frame rate meter and quest tracker (2026.12.12.03)
-        mainSettings = false,   -- ... and its game Settings pages and chat look (2026.12.18.02)
+        mainLayout   = false,   -- ... and its chat window, frame rate meter and quest tracker
+        mainSettings = false,   -- ... and its game Settings pages and chat look
         builds_on    = false,   -- Character builds section
         buildParts   = { skills = true, cp = true, quick = true, gear = false },   -- what Load build puts on the character
     }
@@ -94,10 +89,9 @@ function AS.Account() return GetDisplayName() end
 
 function AS.IsMain() return SV.main ~= nil and SV.main == GetDisplayName() end
 
--- 0.5.7: the main character is the one on the main account whose keybinds the others copy, and the
--- only one an automatic snapshot comes from. Before 0.5.7 every character of the main snapshotted
--- at logout, so a character without your addon keys could wipe them from the snapshot.
--- Snapshots older than 0.5.7 only kept the character's name.
+-- The main character is the one on the main account whose keybinds the others copy, and the only one
+-- an automatic snapshot comes from. Before 0.5.7 every character of the main snapshotted at logout, so
+-- a character without your addon keys could wipe them from the snapshot.
 function AS.IsMainChar()
     if SV.mainChar then return SV.mainChar == GetCurrentCharacterId() end
     if SV.snapshot and SV.snapshot.char then return SV.snapshot.char == GetUnitName("player") end
@@ -142,17 +136,14 @@ local OTHER_SYNC_MAIN_TEXT = GetString(SI_FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTIN
 
 local OTHER_SYNC_TEXT = GetString(SI_FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_FOR_THIS)
 
-------------------------------------------------------------------------------
 -- Small helpers
-------------------------------------------------------------------------------
 function AS.Msg(text, feature, kind)
-    -- 2026.12.11: feature and kind ("imp" or "minor") let the Chat messages setting quiet a line.
-    AS.Theme.Chat(text, feature, kind)   -- 0.5.4: the shared chat line (LibFury)
+    -- Feature and kind ("imp" or "minor") let the Chat messages setting quiet a line.
+    AS.Theme.Chat(text, feature, kind)   -- the shared chat line (LibFury)
 end
 
--- 2026.12.21.07 (one-product review, C6): a line for Fury's Command Center's inbox (an optional addon),
--- for a copy that ran by itself at login while you may not have been reading chat. A click on
--- the line opens this addon's window.
+-- A line for Fury's Command Center's inbox (an optional addon), for a copy that ran by itself at login
+-- while you may not have been reading chat. A click on the line opens this addon's window.
 function AS.Inbox(text, level)
     local CC = rawget(_G, "FurysCommandCenter")
     if not (CC and CC.Post) then return end
@@ -161,7 +152,7 @@ end
 
 function AS.When(ts)
     if not ts or ts == 0 then return GetString(SI_FURYSACCOUNTSYNC_NEVER) end
-    return AS.Theme.DateTime(ts)   -- 1.0.5: "Dec 2 3:05 PM", 12 or 24 hour as picked in Fury's Command Center
+    return AS.Theme.DateTime(ts)   -- "Dec 2 3:05 PM", 12 or 24 hour as picked in Fury's Command Center
 end
 
 -- Some action-bar and quickslot calls are protected in some game versions and not in others.
@@ -178,28 +169,25 @@ local function TextOf(id)
     return ""
 end
 
-------------------------------------------------------------------------------
--- Reading the game's Settings pages
-------------------------------------------------------------------------------
--- The game keeps every option shown in its Settings menu in ZO_SharedOptions_SettingsData,
--- by page, then setting group, then setting. We read the list from there instead of keeping our own,
--- so new options the game adds are picked up without an update.
+-- Reading the game's Settings pages The game keeps every option shown in its Settings menu in
+-- ZO_SharedOptions_SettingsData, by page, then setting group, then setting.
+local function OneSetting(system, settingId, data, fn)
+    if type(data) ~= "table" then return end
+    local s = data.system or system
+    local i = data.settingId or settingId
+    local language = (s == SETTING_TYPE_UI and i == UI_SETTING_TEXT_LANGUAGE)
+                  or s == SETTING_TYPE_LANGUAGE
+    if type(s) == "number" and type(i) == "number" and not SKIP_SYSTEM[s] and not language then
+        fn(s, i, TextOf(data.text), data)
+    end
+end
+
 local function ForEachSetting(panel, fn)
     local page = ZO_SharedOptions_SettingsData[panel]
     if type(page) ~= "table" then return end
     for system, settings in pairs(page) do
-        if type(settings) == "table" then
-            for settingId, data in pairs(settings) do
-                if type(data) == "table" then
-                    local s = data.system or system
-                    local i = data.settingId or settingId
-                    local language = (s == SETTING_TYPE_UI and i == UI_SETTING_TEXT_LANGUAGE)
-                                  or s == SETTING_TYPE_LANGUAGE
-                    if type(s) == "number" and type(i) == "number" and not SKIP_SYSTEM[s] and not language then
-                        fn(s, i, TextOf(data.text), data)
-                    end
-                end
-            end
+        for settingId, data in pairs(type(settings) == "table" and settings or {}) do
+            OneSetting(system, settingId, data, fn)
         end
     end
 end
@@ -231,26 +219,24 @@ local function ValueText(system, settingId, value)
     return text
 end
 
-------------------------------------------------------------------------------
 -- Keybinds
-------------------------------------------------------------------------------
 local function Combo(key, m1, m2, m3, m4)
     return key .. ":" .. (m1 or 0) .. ":" .. (m2 or 0) .. ":" .. (m3 or 0) .. ":" .. (m4 or 0)
 end
 
 -- Calls fn(layer, category, action, actionName) for every action the player can rebind.
+local function ForEachInCategory(layer, category, fn)
+    local _, numActions = GetActionLayerCategoryInfo(layer, category)
+    for action = 1, numActions do
+        local actionName, isRebindable, isHidden = GetActionInfo(layer, category, action)
+        if isRebindable and not isHidden then fn(layer, category, action, actionName) end
+    end
+end
+
 local function ForEachAction(fn)
     for layer = 1, GetNumActionLayers() do
         local _, numCategories = GetActionLayerInfo(layer)
-        for category = 1, numCategories do
-            local _, numActions = GetActionLayerCategoryInfo(layer, category)
-            for action = 1, numActions do
-                local actionName, isRebindable, isHidden = GetActionInfo(layer, category, action)
-                if isRebindable and not isHidden then
-                    fn(layer, category, action, actionName)
-                end
-            end
-        end
+        for category = 1, numCategories do ForEachInCategory(layer, category, fn) end
     end
 end
 
@@ -295,10 +281,8 @@ local function SnapshotKeyCounts(snap)
     return #(snap.binds or {})
 end
 
-------------------------------------------------------------------------------
 -- Chat look (colors, text size, fade). Chat tabs and the window's place are saved per character by
 -- the game and are copied by the Windows tool.
-------------------------------------------------------------------------------
 local function ReadChat()
     local colors = {}
     for category = CHAT_CATEGORY_MIN_VALUE, CHAT_CATEGORY_MAX_VALUE do
@@ -312,16 +296,9 @@ local function ReadChat()
     }
 end
 
-------------------------------------------------------------------------------
--- 1.0.4: two times on a snapshot
-------------------------------------------------------------------------------
+-- Two times on a snapshot
 -- snap.time  when the game settings, keybinds and chat look in it last changed. A character has
 --            the latest snapshot when it copied at or after this time.
--- snap.seen  when the main last took a snapshot at all, changed or not. Addon settings are not in
---            the snapshot (they are read from the main's own saved settings), so the other
---            accounts look at them again after every play session of the main.
--- Before 1.0.4 an automatic snapshot got a new time at every loading screen even when nothing had
--- changed, so every other account always looked behind.
 local function AddonStamp(snap)
     return snap.seen or snap.time
 end
@@ -340,9 +317,7 @@ local function SameData(a, b)
     return true
 end
 
-------------------------------------------------------------------------------
 -- Choosing the main account
-------------------------------------------------------------------------------
 local AskReload   -- the confirm pop-up, defined further down
 
 -- Makes the account you're on the main, after a pop-up. When another account was the main,
@@ -367,7 +342,7 @@ function AS.MakeMain()
         AS.RefreshWindow()
     end
     if not old then
-        -- 0.5.5: the first pick asks too (Albert: nothing that sticks happens on one click).
+        -- The first pick asks too.
         AskReload(GetString(SI_FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN),
             zo_strformat(GetString(SI_FURYSACCOUNTSYNC_MAKE_ACCOUNT_THE_MAIN_ACCOUNT), me),
             GetString(SI_FURYSACCOUNTSYNC_MAKE_IT_THE_MAIN), go)
@@ -378,9 +353,7 @@ function AS.MakeMain()
         GetString(SI_FURYSACCOUNTSYNC_CHANGE_THE_MAIN), go)
 end
 
-------------------------------------------------------------------------------
 -- Snapshot (main account only)
-------------------------------------------------------------------------------
 -- auto: the automatic snapshot at logout, reload or zone change. It only runs on the main character.
 -- A snapshot you take with the button makes the character you're on the main character.
 function AS.TakeSnapshot(quiet, auto)
@@ -414,7 +387,7 @@ function AS.TakeSnapshot(quiet, auto)
         snap.settings[p.key] = list
     end
     snap.seen = snap.time
-    -- 1.0.4: an automatic snapshot that holds exactly what the last one held keeps that one's time.
+    -- An automatic snapshot that holds exactly what the last one held keeps that one's time.
     local old = SV.snapshot
     if auto and old and old.by == snap.by and old.charId == snap.charId
        and SameData(old.settings, snap.settings) and SameData(old.actions, snap.actions)
@@ -435,16 +408,64 @@ function AS.TakeSnapshot(quiet, auto)
     return true
 end
 
-------------------------------------------------------------------------------
--- What would change on this account
-------------------------------------------------------------------------------
--- Returns a plan: { settings = { {s, i, v, t, old, page} }, unbind = {...}, bind = {...}, steal = {...},
---                   keysMissing = n, chat = bool, chatData = {...}, addons = {...}, layout = {...} }
--- unbind: slots the main has empty. bind: slots that get the main's key. steal: slots outside the
--- snapshot that hold a key the main uses for something else, cleared so the key can move.
--- addons and layout: see AddonCopy.lua. gameOnly leaves those two out.
--- keysOnly: just the keybinds (the main account's other characters, 0.5.7).
--- settingsOnly: just the ticked Settings pages and chat look (the main account's other characters, 2026.12.18.02).
+-- What would change on this account, as a plan table. Its fields are listed in docs/CODE-NOTES.md.
+-- One saved key slot: noted in plan.bind or plan.unbind when this account has something else there.
+local function PlanSlot(plan, changing, k)
+    local layer, category, action = GetActionIndicesFromName(k[1])
+    if not (layer and category and action) then
+        plan.keysMissing = plan.keysMissing + 1
+        return
+    end
+    local key, m1, m2, m3, m4 = GetActionBindingInfo(layer, category, action, k[2])
+    local same = key == k[3] and m1 == (k[4] or 0) and m2 == (k[5] or 0) and m3 == (k[6] or 0) and m4 == (k[7] or 0)
+    if same then return end
+    local entry = { layer, category, action, k[2], k[3], k[4] or 0, k[5] or 0, k[6] or 0, k[7] or 0, k[1], had = key }
+    changing[layer .. ":" .. category .. ":" .. action .. ":" .. k[2]] = true
+    local list = (k[3] == 0 or k[3] == nil) and plan.unbind or plan.bind
+    list[#list + 1] = entry
+end
+
+-- Every key held on this account right now, by layer and key combination.
+local function HeldKeys()
+    local held = {}
+    ForEachAction(function(layer, category, action, actionName)
+        for binding = 1, GetMaxBindingsPerAction() do
+            local key, m1, m2, m3, m4 = GetActionBindingInfo(layer, category, action, binding)
+            if key ~= 0 then
+                held[layer .. "|" .. Combo(key, m1, m2, m3, m4)] = { layer, category, action, binding, 0, 0, 0, 0, 0, actionName,
+                    had = key }
+            end
+        end
+    end)
+    return held
+end
+
+local function PlanKeys(plan, snap)
+    local slots = SnapshotSlots(snap)
+    local wanted = {}        -- what the main has in each slot
+    for _, k in ipairs(slots) do wanted[k[1] .. "#" .. k[2]] = Combo(k[3], k[4], k[5], k[6], k[7]) end
+    local changing = {}      -- slots this plan already clears or rebinds
+    for _, k in ipairs(slots) do PlanSlot(plan, changing, k) end
+    -- A key the main uses can be held here by something the snapshot doesn't cover, for example
+    -- an addon the main doesn't run. That slot has to be cleared first or the key can't move.
+    if #plan.bind == 0 then return end
+    local held = HeldKeys()
+    for _, e in ipairs(plan.bind) do
+        local combo = Combo(e[5], e[6], e[7], e[8], e[9])
+        local holder = held[e[1] .. "|" .. combo]
+        if holder then
+            local slotKey = holder[1] .. ":" .. holder[2] .. ":" .. holder[3] .. ":" .. holder[4]
+            local sameSlot = (holder[2] == e[2] and holder[3] == e[3] and holder[4] == e[4])
+            -- left alone when the main really has this key on both actions
+            if not sameSlot and not changing[slotKey] and wanted[holder[10] .. "#" .. holder[4]] ~= combo then
+                changing[slotKey] = true
+                holder.takenBy = e[10]
+                plan.steal[#plan.steal + 1] = holder
+            end
+        end
+    end
+end
+
 function AS.Plan(gameOnly, skipAddons, keysOnly, settingsOnly)
     local snap = SV.snapshot
     local plan = { settings = {}, unbind = {}, bind = {}, steal = {}, keysMissing = 0, chat = false, addons = {}, layout = {} }
@@ -463,71 +484,21 @@ function AS.Plan(gameOnly, skipAddons, keysOnly, settingsOnly)
     end
 
     for _, p in ipairs(AS.PANELS) do
-        if what.panels[p.key] then
-            for _, e in ipairs(snap.settings[p.key] or {}) do
-                local cur = GetSetting(e.s, e.i)
-                if Captureable(cur) and tostring(cur) ~= tostring(e.v) then
-                    plan.settings[#plan.settings + 1] = { s = e.s, i = e.i, v = e.v, t = e.t, old = cur, page = p.name }
-                end
+        for _, e in ipairs(what.panels[p.key] and snap.settings[p.key] or {}) do
+            local cur = GetSetting(e.s, e.i)
+            if Captureable(cur) and tostring(cur) ~= tostring(e.v) then
+                plan.settings[#plan.settings + 1] = { s = e.s, i = e.i, v = e.v, t = e.t, old = cur, page = p.name }
             end
         end
     end
 
-    if what.keybinds then
-        local slots = SnapshotSlots(snap)
-        local wanted = {}        -- what the main has in each slot
-        for _, k in ipairs(slots) do wanted[k[1] .. "#" .. k[2]] = Combo(k[3], k[4], k[5], k[6], k[7]) end
-        local changing = {}      -- slots this plan already clears or rebinds
-        for _, k in ipairs(slots) do
-            local layer, category, action = GetActionIndicesFromName(k[1])
-            if layer and category and action then
-                local key, m1, m2, m3, m4 = GetActionBindingInfo(layer, category, action, k[2])
-                if key ~= k[3] or m1 ~= (k[4] or 0) or m2 ~= (k[5] or 0) or m3 ~= (k[6] or 0) or m4 ~= (k[7] or 0) then
-                    local entry = { layer, category, action, k[2], k[3], k[4] or 0, k[5] or 0, k[6] or 0, k[7] or 0, k[1], had = key }
-                    changing[layer .. ":" .. category .. ":" .. action .. ":" .. k[2]] = true
-                    if k[3] == 0 or k[3] == nil then
-                        plan.unbind[#plan.unbind + 1] = entry
-                    else
-                        plan.bind[#plan.bind + 1] = entry
-                    end
-                end
-            else
-                plan.keysMissing = plan.keysMissing + 1
-            end
-        end
-        -- A key the main uses can be held here by something the snapshot doesn't cover, for example
-        -- an addon the main doesn't run. That slot has to be cleared first or the key can't move.
-        if #plan.bind > 0 then
-            local held = {}
-            ForEachAction(function(layer, category, action, actionName)
-                for binding = 1, GetMaxBindingsPerAction() do
-                    local key, m1, m2, m3, m4 = GetActionBindingInfo(layer, category, action, binding)
-                    if key ~= 0 then
-                        held[layer .. "|" .. Combo(key, m1, m2, m3, m4)] = { layer, category, action, binding, 0, 0, 0, 0, 0, actionName, had = key }
-                    end
-                end
-            end)
-            for _, e in ipairs(plan.bind) do
-                local combo = Combo(e[5], e[6], e[7], e[8], e[9])
-                local holder = held[e[1] .. "|" .. combo]
-                if holder then
-                    local slotKey = holder[1] .. ":" .. holder[2] .. ":" .. holder[3] .. ":" .. holder[4]
-                    local sameSlot = (holder[2] == e[2] and holder[3] == e[3] and holder[4] == e[4])
-                    -- left alone when the main really has this key on both actions
-                    if not sameSlot and not changing[slotKey] and wanted[holder[10] .. "#" .. holder[4]] ~= combo then
-                        changing[slotKey] = true
-                        holder.takenBy = e[10]
-                        plan.steal[#plan.steal + 1] = holder
-                    end
-                end
-            end
-        end
-    end
+    if what.keybinds then PlanKeys(plan, snap) end
 
     if what.chat and snap.chat then
         local c = snap.chat
         local differs = (c.fontSize ~= KEYBOARD_CHAT_SYSTEM:GetFontSizeFromSetting())
-                     or (math.abs((c.minAlpha or 0) - KEYBOARD_CHAT_SYSTEM:GetMinAlpha()) > 0.002)   -- saved numbers come back with fewer digits
+                     or (math.abs((c.minAlpha
+                         or 0) - KEYBOARD_CHAT_SYSTEM:GetMinAlpha()) > 0.002)   -- saved numbers come back with fewer digits
         for category, rgb in pairs(c.colors or {}) do
             local r, g, b = GetChatCategoryColor(category)
             if r and (math.abs(r - rgb[1]) > 0.002 or math.abs(g - rgb[2]) > 0.002 or math.abs(b - rgb[3]) > 0.002) then
@@ -553,15 +524,14 @@ function AS.PlanCount(plan)
     return #plan.settings + #plan.unbind + #plan.bind + #plan.steal + (plan.chat and 1 or 0) + ReloadCount(plan)
 end
 
-------------------------------------------------------------------------------
--- Describing a plan (used by the preview and by the report after copying)
-------------------------------------------------------------------------------
--- Text colors follow the theme (2026.12.19). AS.Theme is made in Fury.lua, which loads after this file,
--- so they are filled in when the addon finishes loading (SetTextColors in OnLoaded).
+-- Describing a plan (used by the preview and by the report after copying) Text colors follow the
+-- theme. AS.Theme is made in Fury.lua, which loads after this file, so they are filled in when the
+-- addon finishes loading (SetTextColors in OnLoaded).
 local C_HEAD, C_TEXT, C_SUB, C_MUTED, C_GOOD, C_WARN = "", "", "", "", "", ""
 local function SetTextColors()
     local H = AS.Theme.HEX
-    C_HEAD, C_TEXT, C_SUB, C_MUTED, C_GOOD, C_WARN = "|c" .. H.BLUE, "|c" .. H.TEXT, "|c" .. H.SUB, "|c" .. H.MUTED, "|c" .. H.GOOD, "|c" .. H.WARN
+    C_HEAD, C_TEXT, C_SUB, C_MUTED, C_GOOD, C_WARN = "|c" .. H.BLUE, "|c" .. H.TEXT, "|c" .. H.SUB, "|c" .. H.MUTED, "|c" .. H.GOOD, "|c"
+        .. H.WARN
 end
 
 local function ActionLabel(actionName)
@@ -572,8 +542,33 @@ end
 
 local function KeyLabel(e)
     local label = ActionLabel(e[10])
-    if e[4] > 1 then label = zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACTION_KEY_N), label, tostring(e[4])) end
+    if e[4] > 1 then
+        label = zo_strformat(GetString(SI_FURYSACCOUNTSYNC_ACTION_KEY_N), label, tostring(e[4]))
+    end
     return label
+end
+
+local function KeyLines(plan, add)
+    if KeyCount(plan) == 0 then return end
+    add(C_HEAD .. GetString(SI_FURYSACCOUNTSYNC_KEYBINDS) .. C_MUTED .. "(" .. KeyCount(plan) .. ")|r")
+    local shown = 0
+    for _, list in ipairs({ plan.bind, plan.steal, plan.unbind }) do
+        for _, e in ipairs(list) do
+            if shown < 60 then
+                local keyText = (e[5] and e[5] ~= 0) and ZO_Keybindings_GetBindingStringFromKeys(e[5], e[6], e[7], e[8], e[9])
+                    or GetString(SI_FURYSACCOUNTSYNC_NOT_BOUND)
+                local why = e.takenBy
+                    and ("  " .. C_MUTED
+                        .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION), ActionLabel(e.takenBy)))
+                    or ""
+                add("  " .. C_TEXT .. KeyLabel(e) .. "|r  " .. C_MUTED .. "> |r" .. C_TEXT .. keyText .. "|r" .. why)
+            end
+            shown = shown + 1
+        end
+    end
+    if shown > 60 then
+        add("  " .. C_MUTED .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_AND_N_MORE), tostring(shown - 60)))
+    end
 end
 
 local function PlanLines(plan, add)
@@ -590,29 +585,16 @@ local function PlanLines(plan, add)
                 C_TEXT .. ValueText(e.s, e.i, e.v) .. "|r")
         end
     end
-    if KeyCount(plan) > 0 then
-        add(C_HEAD .. GetString(SI_FURYSACCOUNTSYNC_KEYBINDS) .. C_MUTED .. "(" .. KeyCount(plan) .. ")|r")
-        local shown = 0
-        for _, list in ipairs({ plan.bind, plan.steal, plan.unbind }) do
-            for _, e in ipairs(list) do
-                if shown < 60 then
-                    local keyText = (e[5] and e[5] ~= 0) and ZO_Keybindings_GetBindingStringFromKeys(e[5], e[6], e[7], e[8], e[9]) or GetString(SI_FURYSACCOUNTSYNC_NOT_BOUND)
-                    local why = ""
-                    if e.takenBy then why = "  " .. C_MUTED .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THE_MAIN_USES_ITS_KEY_FOR_ACTION), ActionLabel(e.takenBy)) end
-                    add("  " .. C_TEXT .. KeyLabel(e) .. "|r  " .. C_MUTED .. "> |r" .. C_TEXT .. keyText .. "|r" .. why)
-                end
-                shown = shown + 1
-            end
-        end
-        if shown > 60 then add("  " .. C_MUTED .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_AND_N_MORE), tostring(shown - 60))) end
-    end
+    KeyLines(plan, add)
     if plan.chat then
         add(C_HEAD .. GetString(SI_FURYSACCOUNTSYNC_CHAT) .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_COLORS_TEXT_SIZE_AND_FADE))
     end
     if #plan.addons > 0 then
         add(C_HEAD .. GetString(SI_FURYSACCOUNTSYNC_ADDON_SETTINGS) .. C_MUTED .. "(" .. #plan.addons .. ")|r")
         for _, e in ipairs(plan.addons) do
-            local detail = e.added and (GetString(SI_FURYSACCOUNTSYNC_NONE_HERE_YET)) or (e.parts == 1 and (GetString(SI_FURYSACCOUNTSYNC_N1_PART_DIFFERS)) or zo_strformat(GetString(SI_FURYSACCOUNTSYNC_N_PARTS_DIFFER), tostring(e.parts)))
+            local detail = e.added and (GetString(SI_FURYSACCOUNTSYNC_NONE_HERE_YET))
+                or (e.parts == 1 and (GetString(SI_FURYSACCOUNTSYNC_N1_PART_DIFFERS))
+                    or zo_strformat(GetString(SI_FURYSACCOUNTSYNC_N_PARTS_DIFFER), tostring(e.parts)))
             local name = e.name
             if e.profile ~= "Default" then name = name .. " (" .. tostring(e.profile) .. ")" end
             add("  " .. C_TEXT .. name .. "|r  " .. C_MUTED .. detail .. "|r")
@@ -625,9 +607,7 @@ local function PlanLines(plan, add)
     end
 end
 
-------------------------------------------------------------------------------
 -- Apply the snapshot to this character
-------------------------------------------------------------------------------
 -- Keybind changes go to the server one message each. They are sent a few at a time with a short
 -- pause, not all at once, so a big first copy can't flood the connection.
 local KEY_BATCH    = 4
@@ -673,9 +653,9 @@ local function KeyCalls(plan)
     return calls
 end
 
--- Nothing reloads the UI without asking (0.2.4, Albert): a pop-up says why, with a button
--- to reload and Cancel. yes picks the dialog with that button text. Changing the main asks the same way.
--- 0.5.4: the pop-up is the shared one (LibFury), the same in every Fury addon.
+-- Nothing reloads the UI without asking: a pop-up says why, with a button to reload and Cancel. yes
+-- picks the dialog with that button text. Changing the main asks the same way. The pop-up is the
+-- shared one (LibFury), the same in every Fury addon.
 AskReload = function(title, text, yes, onYes, onNo)
     AS.Theme.Confirm(title, text, yes, onYes, onNo)
 end
@@ -714,8 +694,8 @@ local function SetChat(plan)
     end
 end
 
--- Puts a plan's game settings and chat look on this character, then calls done().
--- 2026.12.21.04: the settings go a batch per frame, so a big first copy doesn't hitch the game.
+-- Puts a plan's game settings and chat look on this character, then calls done(). The settings go a
+-- batch per frame, so a big first copy doesn't hitch the game.
 local SETTING_BATCH = 20
 
 local function SetSettingsAndChat(plan, done)
@@ -765,7 +745,9 @@ local function FinishApply(snap, plan, finished, secondTry, auto)
     rec.last = { time = GetTimeStamp(), char = GetUnitName("player"), settings = #plan.settings, keybinds = keys,
                  chat = plan.chat, addons = addons, layout = layout, left = left, finished = finished }
 
-    local summary = string.format(GetString(plan.chat and SI_FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK or SI_FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS), #plan.settings, keys)
+    local summary = string.format(GetString(plan.chat and SI_FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS_CHAT_LOOK
+            or SI_FURYSACCOUNTSYNC_N_GAME_SETTINGS_N_KEYBINDS),
+        #plan.settings, keys)
     if addons == 1 then
         summary = summary .. GetString(SI_FURYSACCOUNTSYNC_SETTINGS_OF_1_ADDON)
     elseif addons > 1 then
@@ -791,14 +773,18 @@ local function FinishApply(snap, plan, finished, secondTry, auto)
                 AS.Inbox(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY), snap.by, summary), "good")
             end
         end
-        add(C_GOOD .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER), snap.by, GetUnitName("player"), summary) .. "|r")
+        add(C_GOOD .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_TO_CHARACTER), snap.by, GetUnitName("player"), summary)
+            .. "|r")
     else
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED), nil, auto and "imp" or nil)
-        if auto then AS.Inbox(GetString(SI_FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED), "warn") end
+        if auto then
+            AS.Inbox(GetString(SI_FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED), "warn")
+        end
         add(C_WARN .. GetString(SI_FURYSACCOUNTSYNC_COMBAT_STARTED_SO_THE_KEYBINDS_STOPPED_2))
     end
     if plan.keysMissing > 0 then
-        AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN), plan.keysMissing), nil, auto and "minor" or nil)
+        AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN), plan.keysMissing), nil, auto and "minor"
+            or nil)
     end
     add("")
     PlanLines(plan, add)
@@ -815,8 +801,9 @@ local function FinishApply(snap, plan, finished, secondTry, auto)
     add(C_MUTED .. GetString(SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_CHAT))
     local report = table.concat(lines, "\n")
     if addons + layout > 0 then
-        -- the reload clears the window, so the report is kept and shown again afterwards
-        rec.report = report
+        -- The reload clears the window, so the report is kept and shown again afterwards. Kept as
+        -- lines: one long saved string can pass the game's limit for a saved string.
+        rec.report = lines
         ReloadSoon(rec, auto)
     end
     AS.RefreshWindow(report)
@@ -875,10 +862,9 @@ function AS.Apply(auto)
     return true
 end
 
--- The main account's other characters (0.5.7). The game keeps keybinds per character, so a key set on
--- the main character is missing on the others. This gives the character you're on the main
--- character's keybinds, game and addon keys alike. Only keybinds: nothing else is touched.
--- auto: called at login. Quiet when nothing differs.
+-- The main account's other characters. The game keeps keybinds per character, so a key set on the main
+-- character is missing on the others. This gives the character you're on the main character's
+-- keybinds, game and addon keys alike. Only keybinds: nothing else is touched.
 function AS.CopyKeysHere(auto, after)
     local done = AS.CopyKeysNow(auto, function() if after then after() end end)
     if not done and after then after() end
@@ -910,7 +896,9 @@ function AS.CopyKeysNow(auto, whenDone)
     local from = AS.MainCharName() or GetString(SI_FURYSACCOUNTSYNC_THE_MAIN_CHARACTER)
     if keys == 0 then
         rec.chars[GetCurrentCharacterId()] = snap.time
-        if not auto then AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS), from)) end
+        if not auto then
+            AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_HAS_THE_SAME_KEYBINDS), from))
+        end
         whenDone()
         return true
     end
@@ -946,7 +934,9 @@ function AS.CopyKeysNow(auto, whenDone)
             end
         end
         if plan.keysMissing > 0 then
-            AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN), plan.keysMissing), nil, auto and "minor" or nil)
+            AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_KEYBINDS_BELONG_TO_ADDONS_THAT_AREN), plan.keysMissing), nil, auto
+                and "minor"
+                or nil)
         end
         AS.RefreshWindow()
         whenDone()
@@ -955,9 +945,9 @@ function AS.CopyKeysNow(auto, whenDone)
     return true
 end
 
--- 2026.12.18.02: the main account's other characters take the main character's game settings (the
--- Settings pages ticked under What to copy) and chat colors and text size. The game keeps these per
--- character. No reload needed. auto: called at login, quiet when nothing differs.
+-- The main account's other characters take the main character's game settings (the Settings pages
+-- ticked under What to copy) and chat colors and text size. The game keeps these per character. No
+-- reload needed. auto: called at login, quiet when nothing differs.
 function AS.CopySettingsHere(auto)
     local snap = SV.snapshot
     if not AS.IsMain() then
@@ -980,22 +970,30 @@ function AS.CopySettingsHere(auto)
     local from = AS.MainCharName() or GetString(SI_FURYSACCOUNTSYNC_THE_MAIN_CHARACTER)
     local count = #plan.settings
     if count == 0 and not plan.chat then
-        if not auto then AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH), from)) end
+        if not auto then
+            AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_S_GAME_SETTINGS_ALREADY_MATCH), from))
+        end
         return true
     end
     SetSettingsAndChat(plan, function()
         local parts = {}
-        if count > 0 then parts[#parts + 1] = count == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_GAME_SETTING) or string.format(GetString(SI_FURYSACCOUNTSYNC_N_GAME_SETTINGS), count) end
+        if count > 0 then
+            parts[#parts + 1] = count == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_GAME_SETTING)
+                or string.format(GetString(SI_FURYSACCOUNTSYNC_N_GAME_SETTINGS), count)
+        end
         if plan.chat then parts[#parts + 1] = GetString(SI_FURYSACCOUNTSYNC_CHAT_LOOK_2) end
-        AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER), table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), from), nil, auto and "minor" or nil)
+        AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_LIST_FROM_CHARACTER),
+            table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)),
+                from),
+            nil, auto and "minor" or nil)
         AS.RefreshWindow()
     end)
     return true
 end
 
--- 2026.12.12.03: the main account's other characters take the main character's chat window place and
--- size, frame rate and ping meter and quest tracker. The game reads them when the UI loads, so a
--- reload pop-up follows. auto: called at login, quiet when nothing differs.
+-- The main account's other characters take the main character's chat window place and size, frame rate
+-- and ping meter and quest tracker. The game reads them when the UI loads, so a reload pop-up follows.
+-- auto: called at login, quiet when nothing differs.
 function AS.CopyLayoutHere(auto)
     if not AS.IsMain() then
         if not auto then AS.Msg(GetString(SI_FURYSACCOUNTSYNC_THIS_WORKS_ON_THE_MAIN_ACCOUNT)) end
@@ -1016,7 +1014,9 @@ function AS.CopyLayoutHere(auto)
     end
     local list = AS.MainLayoutPlan()
     if #list == 0 then
-        if not auto then AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS), from)) end
+        if not auto then
+            AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_S_CHAT_WINDOW_AND_METERS), from))
+        end
         return true
     end
     AS.CopyMainLayout(list)
@@ -1077,7 +1077,8 @@ function AS.UndoOne(typed)
         if #names == 0 then
             AS.Msg(GetString(SI_FURYSACCOUNTSYNC_THERE_IS_NOTHING_TO_UNDO_ON_2))
         else
-            AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS), zo_strtrim(typed or ""), table.concat(names, ", ")))
+            AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_TYPED_ISN_T_ONE_OF_THE_ADDONS), zo_strtrim(typed or ""),
+                table.concat(names, ", ")))
         end
         return false
     end
@@ -1135,9 +1136,7 @@ function AS.ReportLine()
     }, " | ")
 end
 
-------------------------------------------------------------------------------
 -- Preview text for the window
-------------------------------------------------------------------------------
 -- How many accounts other than the main have copied a snapshot at least once.
 local function AccountsThatCopied()
     local n = 0
@@ -1180,7 +1179,8 @@ local function StepsText()
     add("")
     add(mark(done2) .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT_ON_THE))
     if done2 then
-        add("            " .. C_SUB .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER), AS.When(snap.time), snap.char or "?"))
+        add("            " .. C_SUB
+            .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_TAKEN_TIME_ON_CHARACTER), AS.When(snap.time), snap.char or "?"))
     elseif isMain then
         add("            " .. C_SUB .. GetString(SI_FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ABOVE_IT_SAVES))
     elseif done1 then
@@ -1208,7 +1208,7 @@ function AS.AccountLines(add)
     local snap = SV.snapshot
     local names = {}
     for account in pairs(SV.accounts) do
-        -- 1.0.14: hidden accounts are left out in Stealth mode (LibFury)
+        -- Hidden accounts are left out in Stealth mode (LibFury)
         if account ~= SV.main and not AS.Theme.HiddenAccount(account) then names[#names + 1] = account end
     end
     if #names == 0 then return end
@@ -1216,7 +1216,8 @@ function AS.AccountLines(add)
     add(C_HEAD .. GetString(SI_FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS) .. C_MUTED .. "(" .. #names .. ")|r")
     for _, account in ipairs(names) do
         local rec = SV.accounts[account]
-        local mode = (rec.mode == "auto" and GetString(SI_FURYSACCOUNTSYNC_AUTOMATIC)) or (rec.mode == "ask" and GetString(SI_FURYSACCOUNTSYNC_ASK_ME)) or GetString(SI_FURYSACCOUNTSYNC_OFF)
+        local mode = (rec.mode == "auto" and GetString(SI_FURYSACCOUNTSYNC_AUTOMATIC))
+            or (rec.mode == "ask" and GetString(SI_FURYSACCOUNTSYNC_ASK_ME)) or GetString(SI_FURYSACCOUNTSYNC_OFF)
         local current = 0
         for _, copiedAt in pairs(rec.chars or {}) do
             if copiedAt >= snap.time then current = current + 1 end
@@ -1225,7 +1226,9 @@ function AS.AccountLines(add)
         if (rec.applied or 0) == 0 then
             state = C_MUTED .. GetString(SI_FURYSACCOUNTSYNC_HAS_NEVER_COPIED)
         elseif current > 0 then
-            state = C_GOOD .. (current == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT) or string.format(GetString(SI_FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT), current))
+            state = C_GOOD
+                .. (current == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_CHARACTER_HAS_THIS_SNAPSHOT)
+                    or string.format(GetString(SI_FURYSACCOUNTSYNC_N_CHARACTERS_HAVE_THIS_SNAPSHOT), current))
         else
             state = C_WARN .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_BEHIND_LAST_COPIED_THE_SNAPSHOT_OF_TIME), AS.When(rec.applied))
         end
@@ -1245,7 +1248,9 @@ local function MainChangeLines(add)
         add(C_GOOD .. GetString(SI_FURYSACCOUNTSYNC_THE_SNAPSHOT_IS_UP_TO_DATE))
         return
     end
-    add(C_WARN .. (count == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT) or string.format(GetString(SI_FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT), count)))
+    add(C_WARN
+        .. (count == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_THING_HAS_CHANGED_SINCE_THE_SNAPSHOT)
+            or string.format(GetString(SI_FURYSACCOUNTSYNC_N_THINGS_HAVE_CHANGED_SINCE_THE_SNAPSHOT), count)))
     local shown = 0
     for _, e in ipairs(plan.settings) do
         if shown < 30 then
@@ -1257,15 +1262,21 @@ local function MainChangeLines(add)
     end
     for _, list in ipairs({ plan.bind, plan.unbind }) do
         for _, e in ipairs(list) do
-            if shown < 30 then add("  " .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_KEYBIND_2) .. KeyLabel(e) .. "|r") end
+            if shown < 30 then
+                add("  " .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_KEYBIND_2) .. KeyLabel(e) .. "|r")
+            end
             shown = shown + 1
         end
     end
     if plan.chat then
-        if shown < 30 then add("  " .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE)) end
+        if shown < 30 then
+            add("  " .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_OR_FADE))
+        end
         shown = shown + 1
     end
-    if shown > 30 then add("  " .. C_MUTED .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_AND_N_MORE), tostring(shown - 30))) end
+    if shown > 30 then
+        add("  " .. C_MUTED .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_AND_N_MORE), tostring(shown - 30)))
+    end
     add(C_MUTED .. GetString(SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_THESE_PER_CHARACTER_SO))
 end
 
@@ -1297,7 +1308,8 @@ function AS.PreviewText()
         add(C_MUTED .. GetString(SI_FURYSACCOUNTSYNC_ADDON_SETTINGS_AND_WINDOW_LAYOUT_AREN_T_PART))
         if steps then
             add("")
-            add(C_WARN .. GetString(SI_FURYSACCOUNTSYNC_NEXT_2) .. C_TEXT .. GetString(SI_FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS))
+            add(C_WARN .. GetString(SI_FURYSACCOUNTSYNC_NEXT_2) .. C_TEXT
+                .. GetString(SI_FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_IT_LISTS))
         end
         return table.concat(lines, "\n")
     end
@@ -1317,7 +1329,9 @@ function AS.PreviewText()
         add(C_GOOD .. zo_strformat(GetString(SI_FURYSACCOUNTSYNC_THIS_CHARACTER_ALREADY_MATCHES_ACCOUNT), snap.by) .. "|r")
     else
         local count = AS.PlanCount(plan)
-        add(C_HEAD .. (count == 1 and GetString(SI_FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING) or string.format(GetString(SI_FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS), count)))
+        add(C_HEAD
+            .. (count == 1 and GetString(SI_FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_1_THING)
+                or string.format(GetString(SI_FURYSACCOUNTSYNC_PRESSING_APPLY_CHANGES_N_THINGS), count)))
     end
     add("")
     PlanLines(plan, add)
@@ -1329,7 +1343,8 @@ function AS.PreviewText()
         AS.When(AS.CopiedHere())))
     add(C_MUTED .. GetString(SI_FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_2))
     if #plan.addons > 0 then
-        add(GetString(SI_FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK) .. C_WARN .. GetString(SI_FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO))
+        add(GetString(SI_FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK) .. C_WARN
+            .. GetString(SI_FURYSACCOUNTSYNC_SOME_ADDONS_KEEP_THINGS_THAT_BELONG_TO))
     end
     if ReloadCount(plan) > 0 then
         add(C_WARN .. GetString(SI_FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_OR_WINDOW_LAYOUT) .. C_MUTED ..
@@ -1344,7 +1359,9 @@ function AS.PreviewText()
             if not AS.IsPicked(name) and type(_G[name]) == "table" then unticked = unticked + 1 end
         end
         if unticked > 0 then
-            add(C_MUTED .. (unticked == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST) or string.format(GetString(SI_FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST), unticked)))
+            add(C_MUTED
+                .. (unticked == 1 and GetString(SI_FURYSACCOUNTSYNC_N1_MORE_ADDON_IS_ON_THE_LIST)
+                    or string.format(GetString(SI_FURYSACCOUNTSYNC_N_MORE_ADDONS_ARE_ON_THE_LIST), unticked)))
         end
         local skipped = {}
         for _, name in ipairs(AS.UnlistedAddons()) do
@@ -1352,7 +1369,9 @@ function AS.PreviewText()
         end
         if #skipped > 0 then
             add("")
-            add(C_WARN .. (#skipped == 1 and GetString(SI_FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON) or string.format(GetString(SI_FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS), #skipped)))
+            add(C_WARN
+                .. (#skipped == 1 and GetString(SI_FURYSACCOUNTSYNC_NOT_COPIED_1_RUNNING_ADDON)
+                    or string.format(GetString(SI_FURYSACCOUNTSYNC_NOT_COPIED_N_RUNNING_ADDONS), #skipped)))
             add("  " .. C_TEXT .. table.concat(skipped, ", ") .. "|r")
             add(C_MUTED .. GetString(SI_FURYSACCOUNTSYNC_THESE_ARE_SAVED_DATA_NAMES_THIS_ADDON))
         end
@@ -1360,9 +1379,7 @@ function AS.PreviewText()
     return table.concat(lines, "\n")
 end
 
-------------------------------------------------------------------------------
 -- Login: offer or apply a newer snapshot
-------------------------------------------------------------------------------
 local function OnFirstActivation()
     local rec = AS.AccountRecord()
     local firstTime = (rec.seen or 0) == 0
@@ -1381,7 +1398,7 @@ local function OnFirstActivation()
         end
     end
 
-    -- Accounts that copied before 1.0.1: remember what they copied (once).
+    -- Accounts that copied before remember what they copied (once).
     AS.SeedCopies()
 
     -- This login is the UI reload that followed a copy or an undo: say how it went.
@@ -1395,7 +1412,10 @@ local function OnFirstActivation()
         return
     elseif reloaded then
         local last = rec.last
-        if last and last.summary then AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY), tostring(SV.main), last.summary), nil, reloaded ~= "manual" and "minor" or nil) end
+        if last and last.summary then
+            AS.Msg(zo_strformat(GetString(SI_FURYSACCOUNTSYNC_COPIED_FROM_ACCOUNT_SUMMARY), tostring(SV.main), last.summary), nil,
+                reloaded ~= "manual" and "minor" or nil)
+        end
         if reloaded == "manual" and rec.report then
             AS.OpenWindow()
         end
@@ -1404,8 +1424,8 @@ local function OnFirstActivation()
 
     -- Older installs knew the main character only by name: remember its id once it logs in.
     if AS.IsMain() and not SV.mainChar and snap and snap.char == GetUnitName("player") then SetMainChar() end
-    -- The main account's other characters take the main character's game settings and chat look
-    -- (2026.12.18.02), keybinds (0.5.7) and chat window and meters (2026.12.12.03), all off by default.
+    -- The main account's other characters take the main character's game settings and chat look,
+    --  keybinds and chat window and meters, all off by default.
     -- Settings first (no reload), then keybinds; the window copy last because it may reload.
     if AS.IsMain() and (SV.mainKeys or SV.mainLayout or SV.mainSettings) and snap and not AS.IsMainChar() then
         if AS.OtherSyncActive() then return end
@@ -1437,9 +1457,7 @@ local function OnFirstActivation()
     end
 end
 
-------------------------------------------------------------------------------
 -- Slash command
-------------------------------------------------------------------------------
 local function Slash(arg)
     local typed = zo_strtrim(arg or "")
     arg = zo_strlower(typed)
@@ -1466,11 +1484,13 @@ local function Slash(arg)
     elseif arg == "guide" then
         AS.ShowStart()
     elseif AS.Theme.SlashWord(arg) then
-        -- 2026.12.21.06 (one-product review, B2): the same words after every Fury command (LibFury): move, options
+        -- The same words after every Fury command (LibFury): move, options
     elseif arg == "" then
         AS.ToggleWindow()
     else
-        if arg ~= "help" then AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND), arg)) end
+        if arg ~= "help" then
+            AS.Msg(string.format(GetString(SI_FURYSACCOUNTSYNC_FAS_TYPED_ISN_T_A_COMMAND), arg))
+        end
         AS.Msg(zo_strformat(GetString(SI_LIBFURY_W_N_VN_COMMANDS), AS.title, AS.version))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_OPEN_THE_WINDOW_ALSO_ON))
         AS.Msg(GetString(SI_FURYSACCOUNTSYNC_FAS_START_THE_START_HERE_GUIDE))
@@ -1487,9 +1507,7 @@ local function Slash(arg)
     end
 end
 
-------------------------------------------------------------------------------
 -- Load
-------------------------------------------------------------------------------
 local function OnLoaded(_, addonName)
     if addonName ~= AS.name then return end
     EVENT_MANAGER:UnregisterForEvent(AS.name, EVENT_ADD_ON_LOADED)
@@ -1497,7 +1515,7 @@ local function OnLoaded(_, addonName)
 
     local newInstall
     SV, newInstall = AS.Theme.SavedVars("FurysAccountSync_SV")
-    -- 1.0.15: the Start here walkthrough opens with the /fas window the first time, on a new install only.
+    -- The Start here walkthrough opens with the /fas window the first time, on a new install only.
     if newInstall then SV.walkthroughPending = true end
     Merge(SV, Defaults())
     -- 0.1.4 to 0.2.0 had the front and back bar as two choices; they are one again
@@ -1510,10 +1528,8 @@ local function OnLoaded(_, addonName)
     -- keeps that: every listed addon starts ticked there. New installs start with the starter set.
     if not SV.pickSet then
         SV.pickSet = true
-        if SV.what.addons then
-            for name in pairs(AS.RULES) do
-                if AS.CopyRule(name) then SV.pick[name] = true end
-            end
+        for name in pairs(SV.what.addons and AS.RULES or {}) do
+            if AS.CopyRule(name) then SV.pick[name] = true end
         end
     end
     -- HarvestMap joined the list in 0.5.1. An install that already copies addon settings gets it ticked.
@@ -1528,14 +1544,14 @@ local function OnLoaded(_, addonName)
 
     EVENT_MANAGER:RegisterForEvent(AS.name, EVENT_PLAYER_ACTIVATED, function()
         EVENT_MANAGER:UnregisterForEvent(AS.name, EVENT_PLAYER_ACTIVATED)
-        AS.TrimPChatLayouts()   -- 2026.12.22.03
+        AS.TrimPChatLayouts()
         zo_callLater(OnFirstActivation, 3000)
     end)
     EVENT_MANAGER:RegisterForEvent(AS.name, EVENT_PLAYER_DEACTIVATED, function()
         if SV.autoSnapshot and AS.IsMain() then AS.TakeSnapshot(true, true) end
     end)
 
-    AS.Theme.Slash(Slash, "/furysync", "/fas")   -- 2026.12.08.01: /fas only when it is free
+    AS.Theme.Slash(Slash, "/furysync", "/fas")   -- /fas only when it is free
 end
 
 EVENT_MANAGER:RegisterForEvent(AS.name, EVENT_ADD_ON_LOADED, OnLoaded)

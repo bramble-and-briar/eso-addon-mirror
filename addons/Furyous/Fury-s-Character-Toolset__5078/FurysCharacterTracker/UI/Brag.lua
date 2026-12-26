@@ -5,8 +5,8 @@ local Brag = {}
 CT.Brag = Brag
 
 local COLS, ROWS = 4, 4
--- 1.9.20: tiles 8 px taller, so the note line has the whole width and the percent sits on
--- the bar line (Prose Antique is wider; notes like "7 crafts at 50 + every trait" were cut).
+-- Tiles 8 px taller, so the note line has the whole width and the percent sits on the bar line (Prose
+-- Antique is wider; notes like "7 crafts at 50 + every trait" were cut).
 local TILE_W, TILE_H, GAP = 219, 112, 12
 local PCT_W = 52
 
@@ -95,7 +95,7 @@ function Brag:Refresh()
         tile.label:SetText(t.label)
         tile.note:SetText(t.note or "")
         local hasPct = t.pct ~= nil
-        -- 1.9.20: the note always has the whole width, centered under the label.
+        -- The note always has the whole width, centered under the label.
         tile.pct:SetHidden(not hasPct)
         tile.track:SetHidden(not hasPct)
         tile.bar:SetHidden(not hasPct or t.pct <= 0)

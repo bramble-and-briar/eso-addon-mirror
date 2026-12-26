@@ -31,27 +31,22 @@ The strip is on from the start. Installing the Command Center is your choice to 
 
 ## The Start here guide
 
-Start here is a short tour that walks you through the addon one step at a time. Each step has one subject and a few lines to read. Most steps have real switches and buttons, so you can try things as you go. What you set in the guide is really set.
+Start here is a short guide with the addon's real switches in it. What you set in the guide is really set. It has 6 steps and takes about 2 minutes.
 
 - It opens by itself the first time you open the window.
-- You can go **Back**, **Next** or **Skip** at any time.
+- **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Switches marked **(suggested)** are only a hint. They stay off until you click them.
-- The last step tells you what is on and what is off.
+- The last step shows what is on and what is off.
 - Want it again? Click **Start here** in the window's title bar, or type `/fury start`.
 
-The 11 steps:
+The 6 steps:
 
-1. **Welcome.** What the Command Center does, and what is on from the start.
-2. **Try a tile.** A **Show test tiles** button puts four made-up tiles on the strip. Hover one, click one, Shift+click one.
-3. **When the strip shows.** Show it, show it without the cursor, hide it in combat.
-4. **Put it where you like.** Row or column, bigger icons, lock it, reset its place, and the strip's quick menu.
-5. **Pick your tiles.** The tiles of every Fury addon you have, then the built-in ones.
-6. **Less clutter.** Hide empty tiles, one icon per addon, and Hide until it changes.
-7. **The big window.** Bridge, Coming up, Addons and Inbox, with a button to open it.
-8. **The inbox (optional).**
-9. **Stealth mode (optional).**
-10. **For all your Fury addons.** The 24-hour clock, the theme and how many chat messages you get.
-11. **You're all set.** The strip, how many tiles are on, the inbox and Stealth mode, each on or off.
+1. **Welcome to Fury's Command Center**: One small strip of icons shows what needs you. Click an icon and you are there.
+2. **Try a tile**: A tile counts one thing that needs you, like mail or a full bag.
+3. **Your strip, your way**: Choose when the strip shows and where it sits.
+4. **Pick your tiles**: Turn on the tiles you care about. Some are already on.
+5. **The big window**: Type /fury to see all that needs you, in one list.
+6. **You're set**: Good work. Here is how it stands.
 
 ## The strip
 
@@ -81,7 +76,7 @@ Type `/fury`, or click the Command Center's own icon on the strip. Drag any edge
 
 ## What the tiles show
 
-Each addon adds its own tiles. Tiles marked "on from the start" are on as soon as you install. Every other tile starts off. Turn tiles on or off in Command Center settings > Tiles, in the box with the addon's name, or in step 5 of the Start here guide.
+Each addon adds its own tiles. Tiles marked "on from the start" are on as soon as you install. Every other tile starts off. Turn tiles on or off in Command Center settings > Tiles, in the box with the addon's name, or in step 4 of the Start here guide.
 
 - **Built in (no other addon needed):** bag almost full, gear needs repair, weapon charge low, unread mail, currency near its cap (transmute crystals and trade bars), riding lesson ready and skill points to spend. All seven start off. Bag space is left out while Fury's Inventory Toolset is installed, and riding and skill points while Fury's Character Toolset is, so nothing shows twice.
 - **Fury's Account Sync:** accounts out of sync (on from the start), and when you last synced.
@@ -143,7 +138,7 @@ Settings are saved once for the whole PC, in `SavedVariables/FurysCommandCenter.
 
 **I don't see the strip.** Check that **Show the strip** is on in Command Center settings > The strip, or type `/fury strip`. It hides in combat while **Hide the strip in combat** is on. If **Show the strip without the cursor too** is off, it shows only while your mouse cursor is out (open a menu).
 
-**I have no other Fury addon. Is it useful?** Yes. Turn on the built-in tiles you want (bag, repair, weapon charge, mail, currency cap, riding, skill points) in step 5 of the Start here guide.
+**I have no other Fury addon. Is it useful?** Yes. Turn on the built-in tiles you want (bag, repair, weapon charge, mail, currency cap, riding, skill points) in step 4 of the Start here guide.
 
 **I used Fury's Addons Menu.** The Command Center does everything it did and more. The Addons Menu is retired: you can uninstall it.
 
@@ -230,3 +225,7 @@ Free to use and share for noncommercial purposes under the PolyForm Noncommercia
 
 Bug reports and ideas are welcome in the issues here.
 <!-- /md-only -->
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

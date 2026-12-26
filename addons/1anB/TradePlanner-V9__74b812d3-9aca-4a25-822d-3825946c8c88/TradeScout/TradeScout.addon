@@ -1,0 +1,26 @@
+## Title: Trade Scout
+## Author: TradeScout
+## Version: 0.9.1
+## AddOnVersion: 901
+## APIVersion: 101051 101052
+## Description: Scans a watch list at the guild trader you are standing at, keeps prices by date, and can send them to your own home server.
+## SavedVariables: TradeScoutSavedVars
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Deflate.lua
+Items.lua
+Catalog.lua
+Core.lua
+Stats.lua
+Results.lua
+Scan.lua
+Sales.lua
+Spots.lua
+Finder.lua
+Tsc.lua
+Leads.lua
+Send.lua
+Button.lua
+Lists.lua
+Main.lua

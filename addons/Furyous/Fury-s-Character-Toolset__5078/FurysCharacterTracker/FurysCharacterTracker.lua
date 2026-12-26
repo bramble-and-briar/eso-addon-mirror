@@ -1,24 +1,12 @@
 -- shared
 -- Fury's Character Toolset: the namespace, the saved data and its upgrade steps.
---
--- How the addon is laid out:
---   Data/        text shown on screen, the skill lines, the tabs of the board
---   Core/        helpers, the list of tracked things, the roster, history, the board's rules, the pages
---   Trackers/    ONE FILE PER TRACKED THING: how to read it from the game, which game events make
---                it stale, its board columns, its details lines, its export columns
---   Game/        what only runs in game: reading (Scan), alerts, startup and slash commands
---   UI/          the windows
---
--- A file whose first line is "-- shared" makes no game calls while it loads. The offline viewer
--- (Windows tools) runs those same files in the browser, so the viewer shows what the board shows
--- without a second copy of the rules.
 
 FurysCharacterTracker = {}
 local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Toolset"
-CT.version = "2026.12.22.01"
+CT.version = "2026.12.25.02"
 -- The Windows tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
 CT.toolsUrl = "https://github.com/AlbertHoffpauir/FurysCharacterTracker#downloads"
 
@@ -44,17 +32,17 @@ CT.live = false
 -- then says which characters need one login to fill the new columns (each read stamps c.v).
 CT.READ_VERSION = 3
 
--- Saved data version ------------------------------------------------------------------------
+-- Saved data version
 -- Each step runs once, in order, on data saved before it existed. A change to the shape of the
--- saved data is a new step at the end of this list. Steps only look at the data they are given,
--- so they can run on every account in the file, whoever is logged in.
+-- saved data is a new step at the end of this list.
 CT.UPGRADES = {
-    -- 1: picks renamed and starter rows dropped (pre-1.0 test builds); one alert switch became two (1.2.0 test builds).
+    -- 1: picks renamed and starter rows dropped (pre-1.0 test builds); one alert switch became two
+    -- (test builds).
     function(data)
         CT.Roster.UpgradeOldPicks(data)
         if data.alertsOff then data.alertResearch, data.alertRiding, data.alertsOff = false, false, nil end
     end,
-    -- 2 (1.5.0): characters saved under their character ID instead of their name.
+    -- 2: characters saved under their character ID instead of their name.
     function(data)
         CT.Roster.UpgradeToIds(data)
     end,
@@ -73,19 +61,18 @@ end
 -- to be in today's shape.
 function CT.UpgradeAll()
     for _, accounts in pairs(FuryCT_SV or {}) do
-        if type(accounts) == "table" then
-            for _, profile in pairs(accounts) do
-                local data = type(profile) == "table" and profile["$AccountWide"]
-                if type(data) == "table" and (data.dataVersion or 0) < #CT.UPGRADES then CT.UpgradeProfile(data) end
+        for _, profile in pairs(type(accounts) == "table" and accounts or {}) do
+            local data = type(profile) == "table" and profile["$AccountWide"]
+            if type(data) == "table" and (data.dataVersion or 0) < #CT.UPGRADES then
+                CT.UpgradeProfile(data)
             end
         end
     end
 end
 
--- Other accounts and megaservers -----------------------------------------------------------
+-- Other accounts and megaservers
 -- Every account that plays on this PC saves into the same file, so the board can show any of them.
 -- What you see for another account is what it saved the last time it logged out.
--- CT.home = the account you are logged in on (in the viewer: nobody). CT.view = the one on the board.
 
 function CT.IsHome() return CT.live and CT.view == CT.home end
 
@@ -110,15 +97,13 @@ end
 function CT.Accounts()
     local list = {}
     for world, accounts in pairs(FuryCT_SV or {}) do
-        if type(accounts) == "table" then
-            for account, profile in pairs(accounts) do
-                local data = type(profile) == "table" and profile["$AccountWide"]
-                local isHome = CT.home and world == CT.home.world and account == CT.home.account
-                -- 1.9.24: hidden accounts are left out in Stealth mode (LibFury), except the one you are on
-                local hidden = not isHome and CT.Theme.HiddenAccount(account)
-                if not hidden and type(data) == "table" and type(data.characters) == "table" and next(data.characters) then
-                    list[#list + 1] = isHome and CT.home or { world = world, account = account }
-                end
+        for account, profile in pairs(type(accounts) == "table" and accounts or {}) do
+            local data = type(profile) == "table" and profile["$AccountWide"]
+            local isHome = CT.home and world == CT.home.world and account == CT.home.account
+            -- Hidden accounts are left out in Stealth mode (LibFury), except the one you are on
+            local hidden = not isHome and CT.Theme.HiddenAccount(account)
+            if not hidden and type(data) == "table" and type(data.characters) == "table" and next(data.characters) then
+                list[#list + 1] = isHome and CT.home or { world = world, account = account }
             end
         end
     end

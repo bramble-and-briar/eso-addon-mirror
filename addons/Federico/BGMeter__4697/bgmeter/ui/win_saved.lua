@@ -40,13 +40,13 @@ local D = Drawer.new({
     row_fill = function(self, r, e)
         local m = e.m
         P.set_rect_color(r.pip, U.result_color(m.result))
-        set_text(r.name, m.name or "Battleground")
+        set_text(r.name, BGMeter.Match.title(m))
         set_text(r.count, string.format("|c%s%s|r", hexc(K.COLOR.text_dim), U.mode_tag(m)))
     end,
     describe = function(self, e)
         local m = e.m
         local lr = BGMeter.Match.local_row(m)
-        local lines = { string.format("%s  ·  |c%s%s|r", m.name or "Battleground", hexc(U.result_color(m.result)), m.result or "") }
+        local lines = { string.format("%s  ·  |c%s%s|r", BGMeter.Match.title(m), hexc(U.result_color(m.result)), m.result or "") }
         if m.teams and #m.teams >= 2 then
             lines[#lines + 1] = string.format("%d - %d  ·  %s", m.teams[1].score or 0, m.teams[2].score or 0, U.mode_tag(m))
         end

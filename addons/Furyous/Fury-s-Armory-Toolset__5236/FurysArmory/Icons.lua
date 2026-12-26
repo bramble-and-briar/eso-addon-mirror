@@ -1,6 +1,5 @@
--- Fury's Armory Toolset: the icon view of the side panel (2026.12.19.14).
---   Voracity asked for a visual build view; Albert approved the mockup
---   https://claude.ai/artifact/ENMJSYB5jNPtKkwKScVBqn. The picked variation's skill bars, champion
+-- Fury's Armory Toolset: the icon view of the side panel.
+--   The picked variation's skill bars, champion
 --   bar and gear are drawn with the game's own icons; hovering one shows the game's own tooltip.
 --   The rest (attributes, passive stars, scribed skills) stays as text under it.
 local A = FurysArmory
@@ -8,8 +7,8 @@ local A = FurysArmory
 local function T() return A.Theme end
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
--- 2026.12.20.04: the pane is as wide as the side panel's text (the full window can be resized);
--- the gear and champion columns are each half of it.
+-- The pane is as wide as the side panel's text (the full window can be resized); the gear and champion
+-- columns are each half of it.
 local PANE_W = 330
 local COL = 166
 local pane                -- the container in the side panel's scroll child
@@ -64,9 +63,8 @@ local function Cell(size)
         local name = "FurysArmoryIconsCell" .. used.cells
         cell = WINDOW_MANAGER:CreateControl(name, pane, CT_BACKDROP)
         cell:SetEdgeTexture("", 1, 1, 2)
-        -- 2026.12.19.17 (Albert: no tooltip on hover): the scroll child sits on the BACKGROUND layer,
-        -- under the mouse-enabled scroll area, so the cells move up to the CONTROLS layer and the
-        -- icon itself takes no mouse.
+        -- The scroll child sits on the BACKGROUND layer, under the mouse-enabled scroll area, so the
+        -- cells move up to the CONTROLS layer and the icon itself takes no mouse.
         cell:SetDrawLayer(DL_CONTROLS)
         cell:SetMouseEnabled(true)
         cell.icon = WINDOW_MANAGER:CreateControl(name .. "Icon", cell, CT_TEXTURE)
@@ -78,11 +76,12 @@ local function Cell(size)
             local tip = self.tip
             if not tip then return end
             if tip.kind == "crafted" then
-                -- 2026.12.19.27 (Albert: the tooltip changed when he rescribed, without a load): a
-                -- scribed skill shows the scripts the variation saved, not the ones you have now
+                -- A scribed skill shows the scripts the variation saved, not the ones you have now
                 InitializeTooltip(AbilityTooltip, self, RIGHT, -8, 0, LEFT)
                 AbilityTooltip:SetCraftedAbility(tip.value, tip.a, tip.b, tip.c, SCRIBING_TOOLTIP_DISPLAY_FLAGS_SHOW_SELECTED_SCRIPTS)
-                if tip.differs then AbilityTooltip:AddLine(GetString(SI_FURYSARMORY_SCRIBE_TIP_DIFFERS), "", T().WARN:UnpackRGB()) end
+                if tip.differs then
+                    AbilityTooltip:AddLine(GetString(SI_FURYSARMORY_SCRIBE_TIP_DIFFERS), "", T().WARN:UnpackRGB())
+                end
             elseif tip.kind == "item" then
                 InitializeTooltip(ItemTooltip, self, RIGHT, -8, 0, LEFT)
                 ItemTooltip:SetLink(tip.value)
@@ -115,15 +114,15 @@ local function Head(text, y)
     return y + HEAD_H
 end
 
-------------------------------------------------------------------------------
 -- Skill bars
-------------------------------------------------------------------------------
 -- The ability id of a saved bar entry, in the morph the variation saved.
 local function EntryAbility(e, morph)
     if e.l then
         local skill = A.SkillData(e.l, e.i)
         if not skill then return nil end
-        if skill:IsCraftedAbility() then return GetAbilityIdForCraftedAbilityId(skill:GetCraftedAbilityId()) end
+        if skill:IsCraftedAbility() then
+            return GetAbilityIdForCraftedAbilityId(skill:GetCraftedAbilityId())
+        end
         local skillType, lineIndex = GetSkillLineIndicesFromSkillLineId(e.l)
         if not skillType then return nil end
         local k = morph[e.l .. ":" .. e.i]
@@ -134,6 +133,36 @@ local function EntryAbility(e, morph)
     return nil
 end
 
+-- One skill's cell on a bar: its icon and tooltip, a warning edge when its scripts differ from
+-- what you have scribed now, a gold edge on the ultimate.
+local function DrawSkillCell(n, y, e, s, morph, live)
+    local cell = Cell(SKILL)
+    cell:SetAnchor(TOPLEFT, pane, TOPLEFT, (n - 1) * (SKILL + SKILL_GAP), y)
+    local id = EntryAbility(e, morph)
+    local key = e.l and (e.l .. ":" .. e.i)
+    local saved = key and s.scripts and s.scripts[key]
+    local skill = saved and A.SkillData(e.l, e.i)
+    if id and skill and skill:IsCraftedAbility() then
+        cell.icon:SetTexture(GetAbilityIcon(id))
+        local a, b, c = saved:match("(%d+):(%d+):(%d+)")
+        cell.tip = { kind = "crafted", value = skill:GetCraftedAbilityId(), a = tonumber(a) or 0, b = tonumber(b) or 0, c = tonumber(c)
+            or 0 }
+        -- other scripts than you have scribed now: a warning edge (rescribe at an altar)
+        if live[key] ~= saved then
+            cell:SetEdgeColor(T().WARN:UnpackRGBA())
+            cell.tip.differs = true
+        end
+    elseif id then
+        cell.icon:SetTexture(GetAbilityIcon(id))
+        cell.tip = { kind = "ability", value = id }
+    else
+        cell.icon:SetTexture("EsoUI/Art/ActionBar/abilityFrame64_up.dds")
+        cell.icon:SetColor(1, 1, 1, 0.35)
+    end
+    -- the ultimate gets a gold edge
+    if (e.s or (A.FIRST_SLOT + n - 1)) == A.LAST_SLOT then cell:SetEdgeColor(T().GOLD:UnpackRGBA()) end
+end
+
 local function DrawBars(s, y)
     local live = A.LiveScripts()
     local morph = {}
@@ -142,43 +171,15 @@ local function DrawBars(s, y)
         local bar = (s.bars or {})[cat]
         if bar and (cat ~= HOTBAR_CATEGORY_WEREWOLF or A.BarHasAny(bar)) then
             y = Head(A.BAR_NAMES[cat], y)
-            for n = 1, A.LAST_SLOT - A.FIRST_SLOT + 1 do
-                local e = bar[n] or {}
-                local cell = Cell(SKILL)
-                cell:SetAnchor(TOPLEFT, pane, TOPLEFT, (n - 1) * (SKILL + SKILL_GAP), y)
-                local id = EntryAbility(e, morph)
-                local key = e.l and (e.l .. ":" .. e.i)
-                local saved = key and s.scripts and s.scripts[key]
-                local skill = saved and A.SkillData(e.l, e.i)
-                if id and skill and skill:IsCraftedAbility() then
-                    cell.icon:SetTexture(GetAbilityIcon(id))
-                    local a, b, c = saved:match("(%d+):(%d+):(%d+)")
-                    cell.tip = { kind = "crafted", value = skill:GetCraftedAbilityId(), a = tonumber(a) or 0, b = tonumber(b) or 0, c = tonumber(c) or 0 }
-                    -- other scripts than you have scribed now: a warning edge (rescribe at an altar)
-                    if live[key] ~= saved then
-                        cell:SetEdgeColor(T().WARN:UnpackRGBA())
-                        cell.tip.differs = true
-                    end
-                elseif id then
-                    cell.icon:SetTexture(GetAbilityIcon(id))
-                    cell.tip = { kind = "ability", value = id }
-                else
-                    cell.icon:SetTexture("EsoUI/Art/ActionBar/abilityFrame64_up.dds")
-                    cell.icon:SetColor(1, 1, 1, 0.35)
-                end
-                -- the ultimate gets a gold edge
-                if (e.s or (A.FIRST_SLOT + n - 1)) == A.LAST_SLOT then cell:SetEdgeColor(T().GOLD:UnpackRGBA()) end
-            end
+            for n = 1, A.LAST_SLOT - A.FIRST_SLOT + 1 do DrawSkillCell(n, y, bar[n] or {}, s, morph, live) end
             y = y + SKILL + 8
         end
     end
     return y
 end
 
-------------------------------------------------------------------------------
 -- Champion bar: each tree's stars with their names (stars have no icons of their own, so the
 -- game's slotted-star art in the tree's color, and the name beside it)
-------------------------------------------------------------------------------
 local TREE_COLOR = {
     [CHAMPION_DISCIPLINE_TYPE_WORLD] = "GOOD",
     [CHAMPION_DISCIPLINE_TYPE_COMBAT] = "BLUE",
@@ -227,12 +228,13 @@ local function DrawChampion(s, y)
     return y + 4
 end
 
-------------------------------------------------------------------------------
 -- Gear: armor on the left, jewelry and both weapon bars on the right. Under each set name, where
 -- the piece is now (with Gear storage on) or the slot.
-------------------------------------------------------------------------------
-local LEFT_SLOTS = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET }
-local RIGHT_SLOTS = { EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF }
+local LEFT_SLOTS = { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST, EQUIP_SLOT_LEGS,
+    EQUIP_SLOT_FEET }
+local RIGHT_SLOTS = { EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2, EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND,
+    EQUIP_SLOT_BACKUP_MAIN,
+    EQUIP_SLOT_BACKUP_OFF }
 local BACK_BAR = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
 
 local function DrawPiece(slot, g, where, x, y)
@@ -244,8 +246,8 @@ local function DrawPiece(slot, g, where, x, y)
     local under = Label(T().FONT_SMALL, T().MUTED)
     under:SetAnchor(TOPLEFT, top, BOTTOMLEFT, 0, -3)
     under:SetWidth(COL - PIECE - 10)
-    -- 2026.12.20.02 (Voracity: "not found" sat on the set name): one line each, so a long set name
-    -- ends in "..." instead of wrapping onto the line under it (the tooltip has the whole name)
+    -- One line each, so a long set name ends in "..." instead of wrapping onto the line under it (the
+    -- tooltip has the whole name)
     top:SetMaxLineCount(1)
     under:SetMaxLineCount(1)
     local slotName = Clean(GetString("SI_EQUIPSLOT", slot))
@@ -277,12 +279,14 @@ local function SetCounts(gear)
     for _, g in ipairs(gear) do
         local hasSet, setName, _, _, maxEquipped, setId = GetItemLinkSetInfo(g.link)
         if hasSet then
-            -- 2026.12.23.02: Perfected and plain pieces count as one set, as the game counts them
+            -- Perfected and plain pieces count as one set, as the game counts them
             local plain = GetItemSetUnperfectedSetId(setId)
             if plain ~= 0 then setName = GetItemSetName(plain) end
             local name = Clean(setName)
             local e = sets[name]
-            if not e then e = { name = name, max = maxEquipped or 0, front = 0, back = 0 } sets[name] = e order[#order + 1] = e end
+            if not e then
+                e = { name = name, max = maxEquipped or 0, front = 0, back = 0 } sets[name] = e order[#order + 1] = e
+            end
             local count = GetItemLinkEquipType(g.link) == EQUIP_TYPE_TWO_HAND and 2 or 1
             if BACK_BAR[g.e] then e.back = e.back + count else e.front = e.front + count end
         end
@@ -325,7 +329,6 @@ local function DrawGear(s, where, y)
     return y
 end
 
-------------------------------------------------------------------------------
 -- Draws the icons for snapshot s into the side panel's scroll child, under `above`.
 -- Returns the pane (the text below it anchors to it).
 function A.DrawIcons(child, above, s, where)
@@ -346,8 +349,7 @@ function A.DrawIcons(child, above, s, where)
     return pane
 end
 
--- 2026.12.21.36 (ESO Profiler: the first click on a variation made about 130 controls at once):
--- the pane and its first cells and labels are made ahead of time, in steps, with the main window
+-- The pane and its first cells and labels are made ahead of time, in steps, with the main window
 -- (LibFury.Prebuild). They stay hidden until a variation is drawn.
 local function MakePane()
     if pane then return end

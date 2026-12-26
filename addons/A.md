@@ -138,6 +138,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Aethluna Antiquarian's Eye Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquarian-s-Eye-Helper__4646) | luocangli | PC / Mac | 1.1.1 |
 | [Aethluna Antiquities Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luocangli/Aethluna-Antiquities-Assistant__5208) | luocangli | PC / Mac | 1.2.0 |
 | [AffectionMaxxing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGodDrums/AffectionMaxxing__4834) | TheGodDrums | PC / Mac | 1.0.4 |
+| [aggro](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/aggro__39b9c860-bc9f-4465-adbd-5a06c42b83d7) | FiNk3F13 | Console | — |
 | [AgonyWarning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Citats/AgonyWarning__4028) | Citats | PC / Mac | 1.0 |
 | [Ags Invididual Item Price Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/be.ste/Ags-Invididual-Item-Price-Filter__2928) | be.ste | PC / Mac | 1.0.1 |
 | [AGS-SortOrder - MasterMerchant Deal](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Red_Freak/AGS-SortOrder---MasterMerchant-Deal__2518) | Red_Freak | PC / Mac | 0.0.2 |

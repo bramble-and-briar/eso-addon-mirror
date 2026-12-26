@@ -1,13 +1,7 @@
--- Fury's Quality of Life - Deconstruct select all
--- A button next to the big item slot on every deconstruct screen of the keyboard interface:
--- blacksmithing, clothing, woodworking and jewelry stations, the enchanting table (extraction)
--- and the deconstruct-anything screen that assistants such as Giladil the Ragpicker open. One
--- click puts every item of the list on screen into the slot, through the game's own "add this
--- item" call, so the game's limits and its confirm pop-up stay in charge. It only selects:
--- nothing is deconstructed until the player presses the game's Deconstruct key.
--- 2026.12.13.01: Refine all on the Refine tab of the four smithing stations, a tick per screen,
--- six more kinds of item to leave out, best quality per kind (gear, jewelry, glyphs) and an
--- optional chat line with links of what went in.
+-- Fury's Quality of Life - Deconstruct select all. A button next to the big item slot on every
+-- deconstruct screen of the keyboard interface: blacksmithing, clothing, woodworking and jewelry
+-- stations, the enchanting table (extraction) and the deconstruct-anything screen that assistants such
+-- as Giladil the Ragpicker open.
 
 local QOL = FurysQualityOfLife
 
@@ -26,16 +20,13 @@ local GLYPH_TYPES = {
     [ITEMTYPE_GLYPH_JEWELRY] = true,
 }
 
--- Why an item is left out, in the order the chat line lists them.
--- 2026.12.17.01: "intricate" and "ornate" became part of Traits to keep ("trait:<key>" reasons,
--- listed after these with the names of the traits).
+-- Why an item is left out, in the order the chat line lists them. "intricate" and "ornate" became part
+-- of Traits to keep ("trait:<key>" reasons, listed after these with the names of the traits).
 local REASONS = { "locked", "saver", "uncollected", "set", "research", "crafted", "armory",
     "tradeable", "bound", "retraited", "reconstructed", "extraction", "quality" }
 
--- 2026.12.17.01: Traits to keep. One entry per trait name; armor, weapon and jewelry traits that
--- share a name (Nirnhoned, Infused, Training, Intricate, Ornate) are one. 2026.12.17.02: no companion
--- traits (Albert: companion gear can't be deconstructed).
--- The key is what is saved (sv.keepTraits[key] = true), so it never depends on the game's language.
+-- Traits to keep. One entry per trait name; armor, weapon and jewelry traits that share a name
+-- (Nirnhoned, Infused, Training, Intricate, Ornate) are one. No companion traits.
 local TRAITS = {
     Arcane = { ITEM_TRAIT_TYPE_JEWELRY_ARCANE },
     Bloodthirsty = { ITEM_TRAIT_TYPE_JEWELRY_BLOODTHIRSTY },
@@ -89,8 +80,8 @@ local JEWELRY_SLOTS = {
     [EQUIP_TYPE_RING] = true,
 }
 
--- 2026.12.13.01: best quality per kind. Jewelry and glyphs follow the gear setting until they
--- are set on their own, so nothing changes for anyone who used Select all before.
+-- Best quality per kind. Jewelry and glyphs follow the gear setting until they are set on their own,
+-- so nothing changes for anyone who used Select all before.
 function QOL.BestQuality(kind)
     local sv = QOL.SV()
     if kind == "jewelry" and sv.maxQualityJewelry then return sv.maxQualityJewelry end
@@ -143,7 +134,7 @@ local function LeftOutBecause(bag, slot)
     if SaverProtects(bag, slot, isGlyph) then return "saver" end
 
     if isGlyph then
-        -- 2026.12.22.01: glyphs made by a player (writ glyphs) stay out too, like crafted gear
+        -- Glyphs made by a player (writ glyphs) stay out too, like crafted gear
         if not sv.takeCrafted and IsItemLinkCrafted(GetItemLink(bag, slot)) then return "crafted" end
     else
         local link = GetItemLink(bag, slot)
@@ -159,13 +150,15 @@ local function LeftOutBecause(bag, slot)
         end
         if not sv.takeCrafted and IsItemLinkCrafted(link) then return "crafted" end
         if not sv.takeArmory and IsItemInArmory(bag, slot) then return "armory" end
-        -- 2026.12.13.01: six more kinds to leave out; all start off (picked up, as before)
+        -- Six more kinds to leave out; all start off (picked up, as before)
         if sv.skipTradeable and IsItemBoPAndTradeable(bag, slot) then return "tradeable" end
         if sv.skipBound and IsItemBound(bag, slot) then return "bound" end
         local info = GetItemTraitInformation(bag, slot)
         if sv.skipRetraited and info == ITEM_TRAIT_INFORMATION_RETRAITED then return "retraited" end
-        if sv.skipReconstructed and info == ITEM_TRAIT_INFORMATION_RECONSTRUCTED then return "reconstructed" end
-        -- 2026.12.17.01: Traits to keep (nothing ticked = nothing left out, as before)
+        if sv.skipReconstructed and info == ITEM_TRAIT_INFORMATION_RECONSTRUCTED then
+            return "reconstructed"
+        end
+        -- Traits to keep (nothing ticked = nothing left out, as before)
         local keep = sv.keepTraits
         if keep then
             local key = TRAIT_KEY[GetItemTrait(bag, slot)]
@@ -184,7 +177,7 @@ local function LeftOutBecause(bag, slot)
 end
 QOL.LeftOutBecause = LeftOutBecause
 
--- 2026.12.13.05 (auto deconstruct): "gear", "jewelry" or "glyph", and the words for what was left out.
+-- "gear", "jewelry" or "glyph", and the words for what was left out.
 function QOL.ItemKind(bag, slot)
     if GLYPH_TYPES[GetItemType(bag, slot)] then return "glyph" end
     if JEWELRY_SLOTS[GetItemEquipType(bag, slot)] then return "jewelry" end
@@ -196,7 +189,7 @@ function QOL.LeftOutText(left)
     for _, reason in ipairs(REASONS) do
         if left[reason] then parts[#parts + 1] = ReasonText(reason, left[reason]) end
     end
-    -- 2026.12.17.01: Traits to keep, one count per trait, A-Z: "2 Ornate, 1 Nirnhoned (traits you keep)"
+    -- Traits to keep, one count per trait, A-Z: "2 Ornate, 1 Nirnhoned (traits you keep)"
     local traits = {}
     for reason, n in pairs(left) do
         local key = reason:match("^trait:(.+)$")
@@ -212,16 +205,14 @@ function QOL.LeftOutText(left)
     return table.concat(parts, ", ")
 end
 
-------------------------------------------------------------------------------
 -- The three places. `panel` is the game's object that owns the list (panel.inventory.list),
 -- the big slot (panel.extractionSlot) and AddItemToCraft.
-------------------------------------------------------------------------------
 local function StationPanel() return SMITHING.deconstructionPanel end
 local function AssistantPanel() return UNIVERSAL_DECONSTRUCTION.deconstructionPanel end
 local function EnchantingPanel() return ENCHANTING end
 local function RefinePanel() return SMITHING.refinementPanel end
 
--- 2026.12.13.01: which station is open decides whether the station buttons show (a tick each).
+-- Which station is open decides whether the station buttons show (a tick each).
 local STATION_TICKS = {
     [CRAFTING_TYPE_BLACKSMITHING] = "atBlacksmith",
     [CRAFTING_TYPE_CLOTHIER] = "atClothier",
@@ -242,13 +233,13 @@ local places = {
     -- the enchanting slot sits in a wide ring of art, so the button stands further left
     { id = "Enchanting", panel = EnchantingPanel, gap = 100, switch = "selectAll",
       ticked = function() return QOL.SV().atEnchanting ~= false end },
-    -- 2026.12.13.01: Refine all; raw materials go in 10 at a time, so the game's limit is 10 times larger
-    -- 2026.12.13.03: its own settings box; shows at all four stations, no screen ticks
+    -- Refine all; raw materials go in 10 at a time, so the game's limit is 10 times larger Its own
+    -- settings box; shows at all four stations, no screen ticks
     { id = "Refine", panel = RefinePanel, gap = 40, switch = "refineAll", ticked = function() return true end,
       refine = true, label = GetString(SI_FURYSQUALITYOFLIFE_REFINE_ALL) },
 }
 
--- 2026.12.13.01: with its switch on, a chat line (or a few) with a link of each item that went in.
+-- With its switch on, a chat line (or a few) with a link of each item that went in.
 local LINKS_PER_LINE = 8
 local function ListLinks(links)
     if not QOL.SV().listSelected or #links == 0 then return end
@@ -278,17 +269,26 @@ local function SelectAll(place, refill)
     local perTurn = 1
     if place.refine then perTurn = GetRequiredSmithingRefinementStackSize() end
     local maxTurns = MAX_ITERATIONS_PER_DECONSTRUCTION * perTurn
+    -- Puts one item in. The game can still refuse it: then it waits for the next go.
+    local function PutIn(bag, index, stack)
+        panel:AddItemToCraft(bag, index)
+        if not slot:ContainsBagAndSlot(bag, index) then
+            waiting = waiting + 1
+            return
+        end
+        added = added + 1
+        inSlot = inSlot + 1
+        turns = turns + stack
+        links[#links + 1] = GetItemLink(bag, index, LINK_STYLE_BRACKETS)
+    end
 
     for _, data in ipairs(items) do
         local bag, index = data.bagId, data.slotIndex
         if not slot:ContainsBagAndSlot(bag, index) then
             local reason
-            if place.refine then
-                -- raw materials: only the lock counts, and a stack too small to refine stays out
-                if IsItemPlayerLocked(bag, index) then reason = "locked" end
-            else
-                reason = LeftOutBecause(bag, index)
-            end
+            -- raw materials: only the lock counts, and a stack too small to refine stays out
+            if place.refine and IsItemPlayerLocked(bag, index) then reason = "locked" end
+            if not place.refine then reason = LeftOutBecause(bag, index) end
             local stack = zo_max(1, data.stackCount)
             if place.refine and not reason and not panel:CanItemBeAddedToCraft(bag, index) then
                 -- fewer than the game needs for one refine: not an item to list or count
@@ -301,15 +301,7 @@ local function SelectAll(place, refill)
                 -- the game's own limit on how much one go may hold; a smaller stack may still fit
                 waiting = waiting + 1
             else
-                panel:AddItemToCraft(bag, index)
-                if slot:ContainsBagAndSlot(bag, index) then
-                    added = added + 1
-                    inSlot = inSlot + 1
-                    turns = turns + stack
-                    links[#links + 1] = GetItemLink(bag, index, LINK_STYLE_BRACKETS)
-                else
-                    waiting = waiting + 1
-                end
+                PutIn(bag, index, stack)
             end
         end
     end
@@ -318,8 +310,12 @@ local function SelectAll(place, refill)
         -- a refill only speaks when it put something in the slot
         if added > 0 then
             local more = ""
-            if waiting > 0 then more = " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_MORE_AFTER_THESE), tostring(waiting)) end
-            QOL.Msg((added == 1 and GetString(SI_FURYSQUALITYOFLIFE_NEXT_BATCH_1_ITEM_SELECTED) or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NEXT_BATCH_N_ITEMS_SELECTED), tostring(added))) .. more)
+            if waiting > 0 then
+                more = " " .. zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_N_MORE_AFTER_THESE), tostring(waiting))
+            end
+            QOL.Msg((added == 1 and GetString(SI_FURYSQUALITYOFLIFE_NEXT_BATCH_1_ITEM_SELECTED)
+                    or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_NEXT_BATCH_N_ITEMS_SELECTED), tostring(added)))
+                .. more)
             ListLinks(links)
         end
         return added
@@ -337,9 +333,11 @@ local function SelectAll(place, refill)
     local text = GetString(SI_FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED)
     if added > 0 then
         if place.refine then
-            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL) or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL), tostring(added))
+            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_KIND_OF_RAW_MATERIAL)
+                or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_KINDS_OF_RAW_MATERIAL), tostring(added))
         else
-            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_ITEM) or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_ITEMS), tostring(added))
+            text = added == 1 and GetString(SI_FURYSQUALITYOFLIFE_SELECTED_1_ITEM)
+                or zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_SELECTED_N_ITEMS), tostring(added))
         end
     end
     if leftTotal > 0 then
@@ -348,7 +346,9 @@ local function SelectAll(place, refill)
     if waiting > 0 then
         -- one whole sentence per case: refine, keep the slot filled, or select again
         local ids = place.refine and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_REFINE, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_REFINE }
-            or QOL.SV().keepFilled and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS }
+            or QOL.SV().keepFilled
+                and { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_NEXT_BATCH_FOLLOWS,
+                    SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_NEXT_BATCH_FOLLOWS }
             or { SI_FURYSQUALITYOFLIFE_N1_MORE_IS_WAITING_SELECT_ALL_AGAIN, SI_FURYSQUALITYOFLIFE_N_MORE_ARE_WAITING_SELECT_ALL_AGAIN }
         if waiting == 1 then
             text = text .. " " .. zo_strformat(GetString(ids[1]), tostring(MAX_ITEM_SLOTS_PER_DECONSTRUCTION))
@@ -389,23 +389,26 @@ local function SelectNone(place)
     place.panel():ClearSelections()
 end
 
-------------------------------------------------------------------------------
 -- The buttons: Select all and, under it, Select none
-------------------------------------------------------------------------------
 local NONE_TIP = GetString(SI_FURYSQUALITYOFLIFE_TAKES_EVERY_ITEM_OUT_OF_THE)
 
 local function TipText()
     local sv = QOL.SV()
-    local skips = { GetString(SI_FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED), GetString(SI_FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS) }
+    local skips = { GetString(SI_FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED),
+        GetString(SI_FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS) }
     if not sv.takeSets then
         skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_SET_ITEMS)
     elseif not sv.takeUncollected then
         skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED)
     end
-    if not sv.takeResearch then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN) end
+    if not sv.takeResearch then
+        skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN)
+    end
     if not sv.takeCrafted then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_CRAFTED_GEAR) end
     if not sv.takeArmory then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD) end
-    if sv.skipTradeable then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH) end
+    if sv.skipTradeable then
+        skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH)
+    end
     if sv.skipBound then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_BOUND_GEAR) end
     if sv.skipRetraited then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_RETRAITED_GEAR) end
     if sv.skipReconstructed then skips[#skips + 1] = GetString(SI_FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR) end
@@ -413,48 +416,23 @@ local function TipText()
     for _, key in ipairs(QOL.TraitKeys()) do
         if sv.keepTraits and sv.keepTraits[key] then kept[#kept + 1] = TraitName(key) end
     end
-    if #kept > 0 then skips[#skips + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP_LIST), table.concat(kept, ", ")) end
-    local kinds = { { "gear", SI_FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_QUALITY }, { "jewelry", SI_FURYSQUALITYOFLIFE_JEWELRY_BETTER_THAN_QUALITY }, { "glyph", SI_FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_QUALITY } }
+    if #kept > 0 then
+        skips[#skips + 1] = zo_strformat(GetString(SI_FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP_LIST), table.concat(kept, ", "))
+    end
+    local kinds = { { "gear", SI_FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS_BETTER_THAN_QUALITY },
+        { "jewelry", SI_FURYSQUALITYOFLIFE_JEWELRY_BETTER_THAN_QUALITY }, { "glyph", SI_FURYSQUALITYOFLIFE_GLYPHS_BETTER_THAN_QUALITY } }
     for _, k in ipairs(kinds) do
         local best = QOL.BestQuality(k[1])
         if best < ITEM_FUNCTIONAL_QUALITY_LEGENDARY then
             skips[#skips + 1] = zo_strformat(GetString(k[2]), QUALITY_NAMES[best])
         end
     end
-    local id = sv.keepFilled and SI_FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_KEEP_FILLED or SI_FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_LEAVES_OUT
+    local id = sv.keepFilled and SI_FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_KEEP_FILLED
+        or SI_FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_INTO_THE_SLOT_LEAVES_OUT
     return zo_strformat(GetString(id), tostring(MAX_ITEM_SLOTS_PER_DECONSTRUCTION), table.concat(skips, ", "))
 end
 
 local REFINE_TIP = GetString(SI_FURYSQUALITYOFLIFE_PUTS_EVERY_RAW_MATERIAL_YOU_HAVE_ENOUGH) 
-
-local function MakeButton(place)
-    local slotControl = place.panel().extractionSlot.control
-    local button = WINDOW_MANAGER:CreateControlFromVirtual("FurysQualityOfLife_SelectAll" .. place.id,
-        slotControl:GetParent(), "ZO_DefaultButton")
-    button:SetDimensions(150, 30)
-    button:SetAnchor(RIGHT, slotControl, LEFT, -place.gap, -18)
-    button:SetText(place.label or GetString(SI_FURYSQUALITYOFLIFE_SELECT_ALL))
-    button:SetHandler("OnClicked", function() ClickSelectAll(place) end)
-    QOL.Theme.SkinButton(button)   -- 1.0.17: the Fury Night button look
-    if place.refine then
-        QOL.Theme.Tip(button, REFINE_TIP)
-    else
-        QOL.Theme.Tip(button, TipText)
-    end
-    button:SetHidden(true)
-    place.button = button
-
-    local none = WINDOW_MANAGER:CreateControlFromVirtual("FurysQualityOfLife_SelectNone" .. place.id,
-        slotControl:GetParent(), "ZO_DefaultButton")
-    none:SetDimensions(150, 30)
-    none:SetAnchor(TOP, button, BOTTOM, 0, 6)
-    none:SetText(GetString(SI_FURYSQUALITYOFLIFE_SELECT_NONE))
-    none:SetHandler("OnClicked", function() SelectNone(place) end)
-    QOL.Theme.SkinButton(none)
-    QOL.Theme.Tip(none, NONE_TIP)
-    none:SetHidden(true)
-    place.none = none
-end
 
 local built, listening = false, false
 local OnCraftStarted, OnCraftStopped
@@ -484,13 +462,41 @@ local function OnScreen(place, shown)
     Listen(any)
 end
 
--- 1.0.28: the buttons are made the first time the switch is turned on.
+local function MakeButton(place)
+    local slotControl = place.panel().extractionSlot.control
+    local button = LibFury.Make("FurysQualityOfLife_SelectAll" .. place.id, slotControl:GetParent(), "DefaultButton", {
+        OnClicked = function() ClickSelectAll(place) end,
+        OnEffectivelyShown = function() OnScreen(place, true) end,
+        OnEffectivelyHidden = function() OnScreen(place, false) end,
+    })
+    button:SetDimensions(150, 30)
+    button:SetAnchor(RIGHT, slotControl, LEFT, -place.gap, -18)
+    button:SetText(place.label or GetString(SI_FURYSQUALITYOFLIFE_SELECT_ALL))
+    QOL.Theme.SkinButton(button)   -- the Fury Night button look
+    if place.refine then
+        QOL.Theme.Tip(button, REFINE_TIP)
+    else
+        QOL.Theme.Tip(button, TipText)
+    end
+    button:SetHidden(true)
+    place.button = button
+
+    local none = LibFury.Make("FurysQualityOfLife_SelectNone" .. place.id, slotControl:GetParent(), "DefaultButton",
+        { OnClicked = function() SelectNone(place) end })
+    none:SetDimensions(150, 30)
+    none:SetAnchor(TOP, button, BOTTOM, 0, 6)
+    none:SetText(GetString(SI_FURYSQUALITYOFLIFE_SELECT_NONE))
+    QOL.Theme.SkinButton(none)
+    QOL.Theme.Tip(none, NONE_TIP)
+    none:SetHidden(true)
+    place.none = none
+end
+
+-- The buttons are made the first time the switch is turned on.
 local function Build()
     built = true
     for _, place in ipairs(places) do
         MakeButton(place)
-        place.button:SetHandler("OnEffectivelyShown", function() OnScreen(place, true) end, QOL.name)
-        place.button:SetHandler("OnEffectivelyHidden", function() OnScreen(place, false) end, QOL.name)
     end
 end
 
@@ -514,7 +520,7 @@ function QOL.RefreshSelectAll()
         if not any then return end
         Build()
     end
-    -- 2026.12.13.01: the station ticks are read each time a station opens, only while a switch is on
+    -- The station ticks are read each time a station opens, only while a switch is on
     if any ~= stationEvent then
         stationEvent = any
         if any then

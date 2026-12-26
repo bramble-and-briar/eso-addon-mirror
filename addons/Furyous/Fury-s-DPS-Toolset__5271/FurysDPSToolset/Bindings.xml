@@ -4,11 +4,17 @@
             <Action name="FURYSDPSTOOLSET_PAGE">
                 <Down>FurysDPSToolset.TogglePage()</Down>
             </Action>
+            <Action name="FURYSDPSTOOLSET_GUIDE">
+                <Down>FurysDPSToolset.ToggleGuide()</Down>
+            </Action>
             <Action name="FURYSDPSTOOLSET_MOVE">
                 <Down>FurysDPSToolset.ToggleMove()</Down>
             </Action>
             <Action name="FURYSDPSTOOLSET_TEST">
                 <Down>FurysDPSToolset.ShowPage("test")</Down>
+            </Action>
+            <Action name="FURYSDPSTOOLSET_CLOSE">
+                <Down>FurysDPSToolset.CloseBoxes()</Down>
             </Action>
         </Category>
     </Layer>

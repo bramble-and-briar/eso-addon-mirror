@@ -1,0 +1,328 @@
+<GuiXml>
+    <Controls>
+        <!-- One row of the findings list. Window.lua paints the cells; the handlers call the addon. -->
+        <Control name="FurysQualityOfLifeChecker_Row" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.RowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.RowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.RowClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Chosen" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="3">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C5" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- A column heading: a click sorts by that column. -->
+        <Label name="FurysQualityOfLifeChecker_Head" virtual="true" mouseEnabled="true" verticalAlignment="CENTER"
+               wrapMode="ELLIPSIS" maxLineCount="1">
+            <OnMouseUp>FurysQualityOfLifeChecker.HeadClick(self, button, upInside)</OnMouseUp>
+        </Label>
+
+        <!-- One row of the Errors view (ViewErrors.lua). -->
+        <Control name="FurysQualityOfLifeChecker_ErrRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.ErrRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.ErrRowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.ErrRowClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Chosen" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="3">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C5" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C6" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- A column heading of the Errors view: a click sorts by that column. -->
+        <Label name="FurysQualityOfLifeChecker_ErrHead" virtual="true" mouseEnabled="true" verticalAlignment="CENTER"
+               wrapMode="ELLIPSIS" maxLineCount="1">
+            <OnMouseUp>FurysQualityOfLifeChecker.ErrHeadClick(self, button, upInside)</OnMouseUp>
+        </Label>
+
+        <!-- One measure in What is measured (ViewMeasure.lua): a click anywhere on the row turns it on or off. -->
+        <Control name="FurysQualityOfLifeChecker_Measure" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="52" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.MeasureEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.MeasureExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.MeasureClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Button name="$(parent)Check" inherits="ZO_CheckButton" mouseEnabled="false">
+                    <Anchor point="LEFT" offsetX="10" />
+                </Button>
+                <Label name="$(parent)Name" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="2" />
+                <Label name="$(parent)What" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="2" />
+                <Label name="$(parent)Runs" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="2" />
+                <Label name="$(parent)Cost" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="2" />
+            </Controls>
+        </Control>
+
+        <!-- One row of the Speed view (ViewSpeed.lua): an addon, a function or a second. Bar = the share bar. -->
+        <Control name="FurysQualityOfLifeChecker_SpeedRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.SpeedRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SpeedRowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.SpeedRowClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Chosen" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="3">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Bar" hidden="true" layer="CONTROLS" level="1">
+                    <Dimensions x="10" y="10" />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C5" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C6" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- A column heading of the Speed view: a click sorts by that column, a hover says what it counts. -->
+        <Label name="FurysQualityOfLifeChecker_SpeedHead" virtual="true" mouseEnabled="true" verticalAlignment="CENTER"
+               wrapMode="ELLIPSIS" maxLineCount="1">
+            <OnMouseUp>FurysQualityOfLifeChecker.SpeedHeadClick(self, button, upInside)</OnMouseUp>
+            <OnMouseEnter>FurysQualityOfLifeChecker.SpeedHeadEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SpeedHeadExit(self)</OnMouseExit>
+        </Label>
+
+        <!-- One bar of the chart in Speed, Seconds: a hover shows that second. -->
+        <Texture name="FurysQualityOfLifeChecker_SpeedBar" virtual="true" mouseEnabled="true">
+            <OnMouseEnter>FurysQualityOfLifeChecker.SpeedBarEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SpeedBarExit(self)</OnMouseExit>
+        </Texture>
+
+        <!-- One function in the pane under the Speed list: a click opens its Code check finding. -->
+        <Control name="FurysQualityOfLifeChecker_SpeedFn" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.SpeedFnEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SpeedFnExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.SpeedFnClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C5" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- One row of the Load times view (ViewLoad.lua). Bar = the share bar. -->
+        <Control name="FurysQualityOfLifeChecker_LoadRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.LoadRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.LoadRowExit(self)</OnMouseExit>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Bar" hidden="true" layer="CONTROLS" level="1">
+                    <Dimensions x="10" y="10" />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- A column heading of the Load times view: a click sorts by that column, a hover says what it counts. -->
+        <Label name="FurysQualityOfLifeChecker_LoadHead" virtual="true" mouseEnabled="true" verticalAlignment="CENTER"
+               wrapMode="ELLIPSIS" maxLineCount="1">
+            <OnMouseUp>FurysQualityOfLifeChecker.LoadHeadClick(self, button, upInside)</OnMouseUp>
+            <OnMouseEnter>FurysQualityOfLifeChecker.LoadHeadEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.LoadHeadExit(self)</OnMouseExit>
+        </Label>
+
+        <!-- One row of the Freezes and crashes view (ViewSession.lua): a freeze or a session. -->
+        <Control name="FurysQualityOfLifeChecker_SessRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="26" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.SessRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SessRowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.SessRowClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Chosen" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="3">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)C1" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C2" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C3" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C4" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C5" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C6" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C7" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+                <Label name="$(parent)C8" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" wrapMode="ELLIPSIS"
+                       verticalAlignment="CENTER" maxLineCount="1" />
+            </Controls>
+        </Control>
+
+        <!-- A column heading of the Freezes and crashes view: a click sorts by that column, a hover says what it shows. -->
+        <Label name="FurysQualityOfLifeChecker_SessHead" virtual="true" mouseEnabled="true" verticalAlignment="CENTER"
+               wrapMode="ELLIPSIS" maxLineCount="1">
+            <OnMouseUp>FurysQualityOfLifeChecker.SessHeadClick(self, button, upInside)</OnMouseUp>
+            <OnMouseEnter>FurysQualityOfLifeChecker.SessHeadEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SessHeadExit(self)</OnMouseExit>
+        </Label>
+
+        <!-- One Set up for button in What is measured (ViewMeasure.lua): a word, with a line under the one that matches
+             the boxes. -->
+        <Button name="FurysQualityOfLifeChecker_Setup" virtual="true" mouseEnabled="true">
+            <Dimensions x="120" y="30" />
+            <OnClicked>FurysQualityOfLifeChecker.SetupClick(self)</OnClicked>
+            <OnMouseEnter>FurysQualityOfLifeChecker.SetupEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.SetupExit(self)</OnMouseExit>
+            <Controls>
+                <Texture name="$(parent)Line" hidden="true" layer="CONTROLS" level="2">
+                    <Anchor point="BOTTOMLEFT" offsetX="4" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-4" />
+                    <Dimensions y="3" />
+                </Texture>
+            </Controls>
+        </Button>
+
+        <!-- The three windows are templates: each is made the first time it opens (Window.lua, FixList.lua), so
+             nothing of them exists at login. The window: filled from Lua (Window.lua). -->
+        <TopLevelControl name="FurysQualityOfLifeChecker_WindowTemplate" virtual="true" hidden="true" mouseEnabled="true"
+                         movable="true" clampedToScreen="true">
+            <Dimensions x="1000" y="720" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(self:GetParent())</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Copy fix list: the text, selected, for Ctrl+C. Long lists come in parts. -->
+        <TopLevelControl name="FurysQualityOfLifeChecker_CopyTemplate" virtual="true" hidden="true" mouseEnabled="true"
+                         movable="true" clampedToScreen="true">
+            <Dimensions x="760" y="540" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|22|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="10" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="10" />
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(self:GetParent())</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Start here: one page on how the checker works, filled from Lua (T.StartPage in LibFury). -->
+        <TopLevelControl name="FurysQualityOfLifeChecker_StartHereTemplate" virtual="true" hidden="true"
+                         mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH" level="10">
+            <Dimensions x="700" y="600" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="0F0E1F" edgeColor="4A3D99" alpha="1">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="SI_LIBFURY_START_HERE">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="14" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>SCENE_MANAGER:HideTopLevel(self:GetParent())</OnClicked>
+                </Button>
+                <Control name="$(parent)Body" inherits="ZO_ScrollContainer">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="62" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-20" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

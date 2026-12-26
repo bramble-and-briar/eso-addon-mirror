@@ -1,13 +1,4 @@
--- Fury's Armory Toolset: class skill lines for a build from another class (2026.12.16.08, Albert's go on
--- the pick class lines mockup, AH1-AH8 and AI1-AI3).
---   The game's subclassing rules (its own Skills window says so): a character keeps at least one
---   line of its own class, and carries at most one line from each other class. So a build with
---   three lines from other classes brings two of them, and a pure build of another class brings
---   one. Before such a build loads, a pop-up warns and lets you pick which lines come along; your
---   own class lines fill the other slots. Class mastery only works with all three of your own
---   class lines, so it is lost whenever a line of another class is on.
---   Only builds from ESO-Hub or shared from another character get here (snap.hub or
---   snap.anyBase): your own variations hold lines that already fit your character.
+-- Fury's Armory Toolset: class skill lines for a build from another class.
 local A = FurysArmory
 
 local function T() return A.Theme end
@@ -48,15 +39,15 @@ local function OwnLines()
     if not typeData then return list end
     local my = GetUnitClassId("player")
     for _, line in typeData:SkillLineIterator() do
-        if IsClassLine(line) and not IsMastery(line) and line:GetClassId() == my then list[#list + 1] = line end
+        if IsClassLine(line) and not IsMastery(line) and line:GetClassId() == my then
+            list[#list + 1] = line
+        end
     end
     return list
 end
 
--- What the build asks of your class lines:
---   foreign = lines of other classes (mastery included, never pickable), own = your class's lines,
---   each { id, name, class, bars, skills, ok, mastery }; allowed = how many of the foreign lines
---   can come along; need = true when you have to pick.
+-- What the build asks of your class lines: foreign and own lines, how many foreign ones can come
+-- along, and whether you have to pick.
 function A.LineFacts(snap)
     local my = GetUnitClassId("player")
     local bars, skills, onBar = {}, {}, {}
@@ -150,19 +141,19 @@ function A.LineWant(snap, picks)
     local all = SKILLS_DATA_MANAGER:GetSkillTypeData(SKILL_TYPE_CLASS)
     if all then
         for _, line in all:SkillLineIterator() do
-            if line:IsActive() and line.IsClassSkillLine and line:IsClassSkillLine() and not IsClassLine(line) then want[line:GetId()] = true end
+            if line:IsActive() and line.IsClassSkillLine and line:IsClassSkillLine() and not IsClassLine(line) then
+                want[line:GetId()] = true
+            end
         end
     end
     -- with only your own lines, your class mastery stays (when it is on now or in the build)
-    if foreign == 0 and own >= #f.own then
-        local typeData = SKILLS_DATA_MANAGER:GetSkillTypeData(SKILL_TYPE_CLASS)
-        local inBuild = {}
-        for _, id in ipairs(snap.lines or {}) do inBuild[id] = true end
-        if typeData then
-            for _, line in typeData:SkillLineIterator() do
-                if IsMastery(line) and line:GetClassId() == GetUnitClassId("player") and (line:IsActive() or inBuild[line:GetId()]) then
-                    want[line:GetId()] = true
-                end
+    local typeData = foreign == 0 and own >= #f.own and SKILLS_DATA_MANAGER:GetSkillTypeData(SKILL_TYPE_CLASS)
+    local inBuild = {}
+    for _, id in ipairs(typeData and snap.lines or {}) do inBuild[id] = true end
+    if typeData then
+        for _, line in typeData:SkillLineIterator() do
+            if IsMastery(line) and line:GetClassId() == GetUnitClassId("player") and (line:IsActive() or inBuild[line:GetId()]) then
+                want[line:GetId()] = true
             end
         end
     end
@@ -190,10 +181,8 @@ function A.LineSummary(snap, want)
     local onBars, total = 0, 0
     for _, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         for _, e in ipairs((snap.bars or {})[cat] or {}) do
-            if e.l then
-                total = total + 1
-                if not Off(e.l) then onBars = onBars + 1 end
-            end
+            if e.l then total = total + 1 end
+            if e.l and not Off(e.l) then onBars = onBars + 1 end
         end
     end
     return { lines = leftNames, skills = leftSkills, onBars = onBars, total = total }
@@ -219,17 +208,16 @@ function A.LineReport(snap, want)
     end
     if snap.hubMundus then
         local same = A.MundusText(snap.hubMundus) == A.MundusText(A.LiveMundus())
-        -- 2026.12.21.03: an import's base holds the build's mundus: visit it (shared builds keep
-        -- yours, as before)
-        local visit = (not snap.anyBase and A.MundusText(snap.mundus) == A.MundusText(snap.hubMundus)) and SI_FURYSARMORY_HUB_MUNDUS_VISIT or SI_FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT
-        out[#out + 1] = ((same) and zo_strformat(GetString(SI_FURYSARMORY_MUNDUS_YOU_HAVE_IT), tostring(A.MundusText(snap.hubMundus))) or zo_strformat(GetString(visit), tostring(A.MundusText(snap.hubMundus))))
+        -- An import's base holds the build's mundus: visit it (shared builds keep yours, as before)
+        local visit = (not snap.anyBase and A.MundusText(snap.mundus) == A.MundusText(snap.hubMundus)) and SI_FURYSARMORY_HUB_MUNDUS_VISIT
+            or SI_FURYSARMORY_MUNDUS_YOURS_STAYS_AS_IT_IS_VISIT
+        out[#out + 1] = ((same) and zo_strformat(GetString(SI_FURYSARMORY_MUNDUS_YOU_HAVE_IT), tostring(A.MundusText(snap.hubMundus)))
+            or zo_strformat(GetString(visit), tostring(A.MundusText(snap.hubMundus))))
     end
     return out
 end
 
-------------------------------------------------------------------------------
 -- The pop-up (AH1-AH7, AI1-AI3)
-------------------------------------------------------------------------------
 local built, win, warning, foreignHead, foreignCount, ownHead, ownCount, summary, tipText, loadBtn
 local foreignRows, ownRows = {}, {}
 local st                 -- { id, var, facts, picks, go }
@@ -265,11 +253,9 @@ local function Toggle(kind, row)
         Drop(row.id)
     else
         local limit = kind == "foreign" and NeedForeign(st.facts) or (st.facts.slots - NeedForeign(st.facts))
-        if kind == "foreign" then
-            -- the game allows one line from each other class: a second one takes its place
-            for _, other in ipairs(st.facts.foreign) do
-                if other.class == row.class and set[other.id] then Drop(other.id) end
-            end
+        -- the game allows one line from each other class: a second one takes its place
+        for _, other in ipairs(kind == "foreign" and st.facts.foreign or {}) do
+            if other.class == row.class and set[other.id] then Drop(other.id) end
         end
         if CountOf(set) >= limit and order[1] then Drop(order[1]) end   -- AH4: the oldest tick gives way
         set[row.id] = true
@@ -280,9 +266,15 @@ end
 
 local function RowText(row)
     local parts = {}
-    if row.bars > 0 then parts[#parts + 1] = row.bars == 1 and (GetString(SI_FURYSARMORY_N1_BAR_SKILL)) or (zo_strformat(GetString(SI_FURYSARMORY_BAR_SKILLS_2), tostring(row.bars))) end
+    if row.bars > 0 then
+        parts[#parts + 1] = row.bars == 1 and (GetString(SI_FURYSARMORY_N1_BAR_SKILL))
+            or (zo_strformat(GetString(SI_FURYSARMORY_BAR_SKILLS_2), tostring(row.bars)))
+    end
     local other = row.skills - row.bars
-    if other > 0 then parts[#parts + 1] = other == 1 and (GetString(SI_FURYSARMORY_N1_OTHER_SKILL)) or (zo_strformat(GetString(SI_FURYSARMORY_OTHER_SKILLS_2), tostring(other))) end
+    if other > 0 then
+        parts[#parts + 1] = other == 1 and (GetString(SI_FURYSARMORY_N1_OTHER_SKILL))
+            or (zo_strformat(GetString(SI_FURYSARMORY_OTHER_SKILLS_2), tostring(other)))
+    end
     if #parts == 0 then return GetString(SI_FURYSARMORY_NO_SKILLS_IN_THE_BUILD) end
     return table.concat(parts, ", ")
 end
@@ -299,7 +291,9 @@ local function DrawRows(rows, list, kind, y)
             r.info:ClearAnchors()
             r.info:SetAnchor(TOPRIGHT, win, TOPRIGHT, -18, y + 4)
             local label = row.name
-            if kind == "foreign" then label = label .. "  |c" .. A.Theme.HEX.MUTED .. "(" .. A.ClassName(row.class) .. ")|r" end
+            if kind == "foreign" then
+                label = label .. "  |c" .. A.Theme.HEX.MUTED .. "(" .. A.ClassName(row.class) .. ")|r"
+            end
             r.button:SetText(T().Pick(label, st.picks[kind][row.id] == true))
             r.button:SetEnabled(row.ok)
             if row.mastery then
@@ -339,7 +333,8 @@ function A.LinesDraw()
     warning:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
     y = y + warning:GetTextHeight() + 14
     local nF = CountOf(st.picks.foreign)
-    foreignHead:SetText(needF == 1 and (GetString(SI_FURYSARMORY_BUILD_LINES_PICK_ONE)) or zo_strformat(GetString(SI_FURYSARMORY_BUILD_LINES_PICK), needF))
+    foreignHead:SetText(needF == 1 and (GetString(SI_FURYSARMORY_BUILD_LINES_PICK_ONE))
+        or zo_strformat(GetString(SI_FURYSARMORY_BUILD_LINES_PICK), needF))
     foreignHead:ClearAnchors()
     foreignHead:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
     foreignCount:SetText(zo_strformat(GetString(SI_FURYSARMORY_OF_PICKED), nF, needF))
@@ -420,7 +415,8 @@ local function Build()
     end, GetString(SI_FURYSARMORY_LOADS_THE_BUILD_WITH_THE_LINES), "main")
     loadBtn:SetDimensions(120, 30)
     loadBtn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    local cancel = T().Button("FurysArmoryLinesCancel", win, GetString(SI_CANCEL), Close, GetString(SI_FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES))
+    local cancel = T().Button("FurysArmoryLinesCancel", win, GetString(SI_CANCEL), Close,
+        GetString(SI_FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_CHANGES))
     cancel:SetDimensions(110, 30)
     cancel:SetAnchor(LEFT, loadBtn, RIGHT, 8, 0)
     T().SkinAll(win)

@@ -1,5 +1,15 @@
 <GuiXml>
     <Controls>
+        <!-- A build part's tick box and its words (Window.lua MakePartBoxes): hover tip, the words tick the box. -->
+        <Button name="FurysAccountSync_PartBox" inherits="ZO_CheckButton" virtual="true">
+            <OnMouseEnter>FurysAccountSync.PartEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
+        </Button>
+        <Label name="FurysAccountSync_PartLabel" mouseEnabled="true" virtual="true">
+            <OnMouseEnter>FurysAccountSync.PartEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
+            <OnMouseUp>if upInside and button == MOUSE_BUTTON_INDEX_LEFT then FurysAccountSync.PartLabelClicked(self) end</OnMouseUp>
+        </Label>
         <TopLevelControl name="FurysAccountSync_Window" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
             <Dimensions x="760" y="680" />
             <Anchor point="CENTER" />
@@ -25,7 +35,7 @@
                     <Anchor point="RIGHT" relativeTo="$(parent)Close" relativePoint="LEFT" offsetX="-10" />
                     <Textures normal="/esoui/art/chatwindow/chat_options_up.dds" pressed="/esoui/art/chatwindow/chat_options_down.dds" mouseOver="/esoui/art/chatwindow/chat_options_over.dds" />
                     <OnClicked>FurysAccountSync.OpenSettings()</OnClicked>
-                    <OnMouseEnter>FurysAccountSync.Tip(self, "Settings: pick the main account, what to copy, and whether this account copies it (also /fas settings)")</OnMouseEnter>
+                    <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_SETTINGS))</OnMouseEnter>
                     <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -46,7 +56,7 @@
                     <Dimensions x="180" y="30" />
                     <Anchor point="LEFT" relativeTo="$(parent)Snapshot" relativePoint="RIGHT" offsetX="12" />
                     <OnClicked>FurysAccountSync.RefreshWindow()</OnClicked>
-                    <OnMouseEnter>FurysAccountSync.Tip(self, "Works out the list below again: everything Apply would change on this character. On the main it shows what changed since the snapshot. Nothing changes yet")</OnMouseEnter>
+                    <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_SHOW_CHANGES))</OnMouseEnter>
                     <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                 </Button>
 
@@ -86,7 +96,7 @@
                             <Dimensions x="300" y="28" />
                             <Anchor point="TOPLEFT" offsetY="44" />
                             <Controls>
-                                <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="40" defaultText="New build name">
+                                <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="40" defaultText="SI_FURYSACCOUNTSYNC_NEW_BUILD_NAME">
                                     <OnEnter>FurysAccountSync.SaveBuildFromWindow()</OnEnter>
                                 </EditBox>
                             </Controls>
@@ -95,7 +105,7 @@
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)NameBg" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.SaveBuildFromWindow()</OnClicked>
-                            <OnMouseEnter>FurysAccountSync.Tip(self, "Saves this character's skill bars, champion stars, quickslots and worn gear under the name on the left. Every account on this PC can load it. A name that is already taken asks before it replaces that build")</OnMouseEnter>
+                            <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_SAVE_BUILD))</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
 
@@ -107,14 +117,14 @@
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)Combo" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.LoadBuildFromWindow()</OnClicked>
-                            <OnMouseEnter>FurysAccountSync.Tip(self, "Loads the ticked parts of the chosen build onto this character, out of combat. What doesn't fit is skipped and listed above")</OnMouseEnter>
+                            <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_LOAD_BUILD))</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
                         <Button name="$(parent)Delete" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_DELETE">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)Load" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.DeleteBuildFromWindow()</OnClicked>
-                            <OnMouseEnter>FurysAccountSync.Tip(self, "Deletes the chosen build for every account. Click twice to confirm")</OnMouseEnter>
+                            <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_DELETE_BUILD))</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
 
@@ -126,21 +136,21 @@
                             <Dimensions x="300" y="28" />
                             <Anchor point="TOPLEFT" offsetY="178" />
                             <Controls>
-                                <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="4000" defaultText="Build as text: paste one here" />
+                                <EditBox font="$(ANTIQUE_FONT)|18|soft-shadow-thin" name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="4000" defaultText="SI_FURYSACCOUNTSYNC_PASTE_A_BUILD_HERE" />
                             </Controls>
                         </Backdrop>
                         <Button name="$(parent)TextShow" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_SHOW_AS_TEXT">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)TextBg" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.ShowBuildText()</OnClicked>
-                            <OnMouseEnter>FurysAccountSync.Tip(self, "Puts the chosen build into the box on the left as one line of text, selected. Press Ctrl+C to copy it, then paste it anywhere: a note, Discord, another PC")</OnMouseEnter>
+                            <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_BUILD_AS_TEXT))</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
                         <Button name="$(parent)TextAdd" inherits="ZO_DefaultButton" text="SI_FURYSACCOUNTSYNC_ADD_FROM_TEXT">
                             <Dimensions x="180" y="30" />
                             <Anchor point="LEFT" relativeTo="$(parent)TextShow" relativePoint="RIGHT" offsetX="12" />
                             <OnClicked>FurysAccountSync.AddBuildFromText()</OnClicked>
-                            <OnMouseEnter>FurysAccountSync.Tip(self, "Adds the build whose text you pasted into the box on the left (Ctrl+V). It never replaces a build: a name that is taken gets a number")</OnMouseEnter>
+                            <OnMouseEnter>FurysAccountSync.Tip(self, GetString(SI_FURYSACCOUNTSYNC_TIP_ADD_BUILD_TEXT))</OnMouseEnter>
                             <OnMouseExit>FurysAccountSync.Theme.HideTip()</OnMouseExit>
                         </Button>
                     </Controls>

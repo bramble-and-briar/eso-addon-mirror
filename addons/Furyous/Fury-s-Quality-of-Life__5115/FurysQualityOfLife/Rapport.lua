@@ -1,10 +1,7 @@
--- Fury's Quality of Life - Companion rapport (2026.12.14.10)
--- Idea from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only). Our own code.
---
--- One chat line each time your companion's rapport changes, that is when it likes or dislikes
--- something you did: "Mirri liked that: rapport up 45 (1,250, Friendly)." The words "up" and
--- "down" carry the meaning; the color is only extra. Off means off: nothing is registered while
--- the switch is off.
+-- Fury's Quality of Life - Companion rapport. Idea from Kyzderp's Derps by Kyzeragon (credited on the
+-- ESOUI page only). Our own code. One chat line each time your companion's rapport changes, that is
+-- when it likes or dislikes something you did: "Mirri liked that: rapport up 45 (1,250, Friendly)."
+-- The words "up" and "down" carry the meaning; the color is only extra.
 
 local QOL = FurysQualityOfLife
 

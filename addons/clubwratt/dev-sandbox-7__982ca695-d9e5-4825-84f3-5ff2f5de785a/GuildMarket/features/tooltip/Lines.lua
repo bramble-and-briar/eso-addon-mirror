@@ -65,26 +65,19 @@
 --                                             heavy item's kept one, which answers as it stands. Guarded, so it never
 --                                             throws (a throw answers 0, 0); it asks the game nothing and makes no
 --                                             garbage once the item is kept
---
--- Its log line, "engine N04": once, the session's first pricing where a tooltip or an ask made it (its milliseconds,
--- the heap's and the pool's move); and as the UI goes, the hovers and asks of the UI load by the path they took.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Cells = GM.Cells
 local Colours = GM.Colours
 local Text = GM.Text
 local Signal = GM.Signal
-local Log = GM.Log
 local Links = GM.Links
 local Items = GM.Items
-local Listings = GM.Listings
-local Sales = GM.Sales
 local Settings = GM.Settings
 local Outside = GM.Outside
 local Figures = GM.Figures
 local Index = GM.Index
 local Work = GM.Work
-local Memory = GM.Memory
 local Loop = GM.Loop
 local Tooltips = GM.Tooltips
 local Guard = GM.Guard
@@ -107,11 +100,6 @@ for i = 1, PLACES do
 end
 local shown = 0                 -- a stamp a place takes as it is shown: the least is let go first
 local holders = {}              -- item -> how many places hold it, so a making of an item none holds looks no further
--- The UI load's hovers and asks by path (N04).
-local told = { fresh = 0, made = 0, kept = 0, waited = 0, rested = 0, passed = 0, asks = 0, asked = 0 }
--- The session's first pricing (N04): whether this file has begun one, and of it, while it is under way, its ms so far
--- and the heap and the pool as it began.
-local first = { isBegun = false, isUnder = false, ms = 0, heap = 0, pool = 0 }
 
 local function Find(item, kind)
   if not holders[item] then
@@ -214,24 +202,10 @@ local function Light(item)
   return ms <= Work.SCREEN_MS and Work.Fits(ms)
 end
 
--- The session's first pricing, where this file makes it: what it took (N04).
-local function TellFirst(item)
-  local heapNow, poolNow = Memory.Heap(), Memory.Pool()
-  first.isUnder = false
-  Log.Add("engine N04", "the session's first pricing, by a tooltip or an ask: %.0f ms, the heap %+.2f MB, the pool %+.2f "
-    .. "MB (an item of %s listing(s), %s sale(s))", first.ms, (heapNow or 0) - (first.heap or 0),
-    (poolNow or 0) - (first.pool or 0), Text.Count(Listings.Open(item)), Text.Count(Sales.Open(item)))
-end
-
 -- Makes the item and keeps its kind's figures; returns the place. With a deadline (a step's) nothing where that came
 -- first: the next ask goes on with it.
 local function Make(item, kind, now, deadline)
-  if not first.isBegun and Index.Made() == 0 then
-    first.isBegun, first.isUnder, first.heap, first.pool = true, true, Memory.Heap(), Memory.Pool()
-  end
-  local began = Clock.Ms()
   local F = Figures.Of(item, now, deadline)
-  first.ms = first.ms + Clock.Ms() - began
   if not F then
     return nil
   end
@@ -243,9 +217,6 @@ local function Make(item, kind, now, deadline)
   Fill(i, F)
   shown = shown + 1
   placeUsed[i] = shown
-  if first.isUnder then
-    TellFirst(item)
-  end
   return i
 end
 
@@ -333,14 +304,11 @@ function job.step(_, deadline)
   end
   local now = Clock.Seconds()
   local i = Find(item, kind)
-  if i and Fresh(i, now) then
-    told.passed = told.passed + 1      -- (another's making of it came first)
-  else
+  if not (i and Fresh(i, now)) then     -- (fresh: another's making of it came first)
     job.midway = Make(item, kind, now, deadline) == nil
     if job.midway then
       return false
     end
-    told.rested = told.rested + 1
   end
   Tooltips.Renew(Made)
   return true
@@ -363,7 +331,6 @@ Rested, StopRest = Tooltips.Rest("the tooltip's prices", function(item)
   StopRest()                    -- (so the same item hovered again later waits for its rest again)
   local link = Tooltips.Awaited()
   if not link or Items.Find(link) ~= item then
-    told.passed = told.passed + 1
     return
   end
   LetGo()
@@ -381,11 +348,9 @@ local function Waiting(add, stack, which, item, kind, i, now)
   Rested(item, kind)
   local count, low = Figures.Standing(item, now)
   if i then
-    told.kept = told.kept + 1
     return Say(add, stack, which, placePrice[i], placeConf[i], placeTier[i], placeOutside[i], placeFits[i], count, low,
       false)
   end
-  told.waited = told.waited + 1
   Items.Kinds(item)
   local id, _, _, quality = Items.Kind(kind)
   local outside, fits = Outside.Figure(id, quality)
@@ -402,11 +367,9 @@ function TooltipLines.Add(link, add, name, held)
   local now = Clock.Seconds()
   local i = Find(item, kind)
   if i and Fresh(i, now) then
-    told.fresh = told.fresh + 1
     shown = shown + 1
     placeUsed[i] = shown
   elseif Light(item) then
-    told.made = told.made + 1
     i = Make(item, kind, now)
   else
     Waiting(add, stack, which, item, kind, i, now)
@@ -420,11 +383,9 @@ Tooltips.Lines("prices", TooltipLines.Add)
 local function Each(link)
   local item, kind = Items.Find(link)
   if item then
-    told.asks = told.asks + 1
     local now = Clock.Seconds()
     local i = Find(item, kind)
     if i and (Fresh(i, now) or not Light(item)) then
-      told.asked = told.asked + 1
       shown = shown + 1
       placeUsed[i] = shown
     else
@@ -456,20 +417,6 @@ function GM.ItemPrice(link)
   return 0, 0
 end
 
-Signal.On(Loop.GOES, function()
-  LetGo()
-  local hovers = told.fresh + told.made + told.kept + told.waited
-  if hovers + told.asks > 0 then
-    Log.Add("engine N04", "tooltip prices this UI load: %s hover(s) of a priced item: %s fresh, %s made in the hover (light), "
-      .. "%s kept with Low Price and Listings walked (heavy, not fresh), %s waited with no Fair Price (heavy, never "
-      .. "made); at a rest %s made, %s with nothing to make; %s ask(s) by other add-ons, %s answered as kept",
-      Text.Count(hovers), Text.Count(told.fresh), Text.Count(told.made), Text.Count(told.kept),
-      Text.Count(told.waited), Text.Count(told.rested), Text.Count(told.passed), Text.Count(told.asks),
-      Text.Count(told.asked))
-  end
-  for k in pairs(told) do
-    told[k] = 0
-  end
-end)
+Signal.On(Loop.GOES, LetGo)
 
 GM.TooltipLines = TooltipLines

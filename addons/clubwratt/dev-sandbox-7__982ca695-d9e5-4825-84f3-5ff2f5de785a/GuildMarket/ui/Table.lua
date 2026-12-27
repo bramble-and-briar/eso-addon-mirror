@@ -97,18 +97,12 @@
 --
 -- Drawing (ui/TableDraw.lua paints it). A change marks the table; one handler at the next frame draws it and is
 -- gone (Controls.Soon), so a reading that hands over a hundred rows in a step is drawn once, and a still table
--- costs nothing a frame. A row drawn before rows:Final() (a reading past WAIT_MS) is dimmed: its order is not final. Lines under "ui",
--- so an export says how the console's table stood: the first drawing of a view's columns writes how they were
--- laid out (TableDraw.Laid: their span and any header whose words do not fit); the drawing after a sort's last rows (the Final of a
--- reading begun "top", or a sort by text) writes the row the cursor is on and the window's first row; the drawing
--- after a place asked again took its rows writes where the cursor and the window's first row stood before and
--- after, only where either moved.
+-- costs nothing a frame. A row drawn before rows:Final() (a reading past WAIT_MS) is dimmed: its order is not final.
 --
 -- Headings and groups (ui/TableSections.lua). A heading row is drawn as the headers are, in the gold the game's
 -- gamepad lists give a section heading, upper case. The cursor passes over a heading row: a step, a jump, a landing or a row taken away leaves it
 -- on the nearest row that is none, and the heading just above the window's first row is kept in sight. A view's
--- groups are divided by a line along the top of a group's first row; once a reading's rows are final, one line
--- for the export says where the groups and lines stand, where that changed.
+-- groups are divided by a line along the top of a group's first row.
 local GM = GuildMarket
 local Guard = GM.Guard
 local Log = GM.Log
@@ -131,11 +125,8 @@ local CELLS = 10
 -- How long the rows on show stand for a reading's (Landing, above). His console's readings end 85 to 434 ms after
 -- the ask (console.log 63336-63811: the Market's 83 to 107 rows, its first reading after a reload included; the
 -- Trades' 642 rows, 63763) and land whole within it; the Scans' first after a reload takes 2.1 to 2.7 s (63546 and
--- 49575 to 59852) and shows its rows as they come, its columns then placed again, which the line counts (Laid).
+-- 49575 to 59852) and shows its rows as they come, its columns then placed again.
 local WAIT_MS = 500
--- A list that lands this long after the ask writes one line (U20): the Market's 0.3 to 0.4 s on screen (median 272
--- ms to its last row) is what the owner felt as a delay (James, 2026-12-13: "switching to the market is a bit delayed").
-local SLOW_MS = 150
 
 local Waited
 
@@ -206,11 +197,11 @@ function Table.New(options)
     empty = screen:GetNamedChild("Empty"), slots = {}, headerLabels = {}, marked = nil, headersMoved = false,
     columns = {}, columnCount = 0, place = nil, list = {}, count = 0, top = 1, cursor = 0, onHeaders = false,
     headerAt = 1, final = false, ask = 0, aim = "top", seek = nil, landed = false, moved = false, texts = nil,
-    sortColumn = nil, sortOrder = nil, heard = nil, toldRow = nil, toldHeader = nil, toldAsk = nil, sorted = false,
-    pending = nil, headersStale = true, rowHeight = 0, unfocused = false, ended = false, lay = false, arrived = false, seen = false, moves = 0, handed = 0,
-    frameOf = nil, headingOf = nil, groupOf = nil, groupsTold = nil, iconAt = nil, byText = nil, keys = nil, order = {}, scratch = {},
-    back = { list = {}, keys = nil, count = 0 }, shelf = { list = {}, keys = nil, count = 0, cursor = 0, top = 1 }, into = nil, swapped = nil, widths = {}, needs = {}, lefts = {}, wants = {}, fill = 1, relay = false, fresh = false, renew = false, laid = false, lack = 0, markTold = false,
-    fadeTop = nil, fadeBottom = nil, fadeTold = false, thrown = 0, barCount = nil, barTop = nil, barThumb = 0, barDown = 0,
+    sortColumn = nil, sortOrder = nil, heard = nil, toldRow = nil, toldHeader = nil, toldAsk = nil,
+    pending = nil, headersStale = true, rowHeight = 0, unfocused = false, ended = false, lay = false, arrived = false, handed = 0,
+    frameOf = nil, headingOf = nil, groupOf = nil, iconAt = nil, byText = nil, keys = nil, order = {}, scratch = {},
+    back = { list = {}, keys = nil, count = 0 }, shelf = { list = {}, keys = nil, count = 0, cursor = 0, top = 1 }, into = nil, widths = {}, needs = {}, lefts = {}, wants = {}, fill = 1, relay = false, fresh = false, renew = false,
+    fadeTop = nil, fadeBottom = nil, thrown = 0, barCount = nil, barTop = nil,
   }, Table)
   self.into = self
   self.rowCursor = self.rowsControl:GetNamedChild("Cursor")
@@ -224,7 +215,7 @@ function Table.New(options)
   for i = 1, self.visible do
     local control = Controls.Make("$(parent)Row" .. i, self.rowsControl, "GuildMarket_Row")
     control:SetHidden(true)
-    local slot = { control = control, cells = {}, words = {}, wide = {}, aligned = {}, why = {}, row = nil, shown = false, stale = false, final = nil, line = 0,
+    local slot = { control = control, cells = {}, words = {}, wide = {}, aligned = {}, row = nil, shown = false, stale = false, final = nil, line = 0,
       parts = { frame = control:GetNamedChild("Frame"), icon = control:GetNamedChild("Icon"),
         heading = control:GetNamedChild("Heading"), line = control:GetNamedChild("Line"), span = control:GetNamedChild("Span") }, shows = {} }
     Controls.Color(slot.parts.heading, "normal")   -- the game's gold of a list's section heading
@@ -263,7 +254,6 @@ function Table:Columns(columns, place, marks)
   self.columns, self.columnCount, self.place = columns, #columns, place
   self.frameOf, self.headingOf, self.groupOf = marks and marks.frame, marks and marks.heading, marks and marks.group
   self.spanOf = marks and marks.span
-  self.groupsTold = nil
   self.iconAt, self.byText, self.keys, self.back.keys = nil, nil, nil, nil
   for c = 1, self.columnCount do
     if columns[c].kind == "icon" then
@@ -291,7 +281,7 @@ local function Aim(self, cursor, row)
   if cursor == "kept" and not (self.ended or self.moved) then
     return
   end
-  self.aim, self.moved, self.landed, self.sorted = cursor, false, false, false
+  self.aim, self.moved, self.landed = cursor, false, false
   self.seek = cursor == "row" and row or nil
   self.onHeaders = self.onHeaders and cursor ~= "row"
 end
@@ -386,7 +376,7 @@ function Table:Sorted(columnId, order)
     ByText(self, self, order)
     ByText(self, self.back, order)
     Aim(self, "top")
-    self.sorted, self.fresh = self.count > 0, true   -- a new list: widths anew (TableWidths)
+    self.fresh = true   -- a new list: widths anew (TableWidths)
   end
   Mark(self)
 end
@@ -405,14 +395,10 @@ local function Restale(self)
 end
 
 -- The rows gathered take the place of the rows on show (Landing): a new list's widths anew (TableWidths), the place
--- asked again keeps them. Where the cursor and the window stood before the place asked again is kept for the
--- drawing's line.
+-- asked again keeps them.
 local function Swap(self)
   local back = self.back
   local under = self.aim == "kept" and self.cursor > 0 and self.list[self.cursor] or nil
-  if self.aim == "kept" then
-    self.swapped = self.swapped or { cursor = self.cursor, top = self.top, count = self.count }
-  end
   self.list, back.list = back.list, self.list
   self.keys, back.keys = back.keys, self.keys
   self.count, back.count = back.count, self.count
@@ -777,13 +763,6 @@ function Rows:Final()
     end
     Land(tbl)                          -- the row sought, where the reading's last rows put it (Weaving)
     tbl.final, tbl.ended = true, true
-    tbl.sorted = tbl.aim == "top"
-    local ms = Clock.Ms() - tbl.began
-    if ms >= SLOW_MS then
-      Log.Add("ui U20", "the table at %s landed its %.0f rows %.0f ms after the ask (%s)",
-        tostring(tbl.place and tbl.place.name), tbl.count, ms, tbl.aim)
-    end
-    Sections.Told(tbl)
     Mark(tbl)
     if tbl.texts.landed then
       tbl.texts.landed()
@@ -821,11 +800,7 @@ function Table:Draw()
   Stand(self)
   Clamp(self)
   TableDraw.Paint(self)
-  if self.laid then
-    TableDraw.Laid(self)
-  end
   Tell(self)
-  TableDraw.Told(self)
 end
 
 GM.Table = Table

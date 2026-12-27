@@ -45,8 +45,7 @@
 --             load's first making, his guilds' sales not yet walked: tens of seconds on his console) no real rate
 --             and no scale is known, so every trader, his own too, votes with its traffic alone: one footing,
 --             and the break, which a common factor does not move, makes about the busy set the settled figures
---             will, so the Busy Traders tick and the teal stand from the first making; the log's line (S08) waits
---             for the settled figures
+--             will, so the Busy Traders tick and the teal stand from the first making
 --   busy      the exact two-class natural break of the votes (Jenks; the same split as Otsu's threshold): of the
 --             splits of the sorted votes between two unequal figures, the one whose two groups are each most alike
 --             inside (the least summed squared spread within them, the most between: low^2/k + high^2/(n-k) over
@@ -56,7 +55,6 @@
 --             a figure, a source or the set of voters, moved (votesVersion), into one scratch array
 local GM = GuildMarket
 local Traders = GM.Traders
-local TraderTell = GM.TraderTell
 
 local TraderScale = {}
 
@@ -152,12 +150,6 @@ function TraderScale.Make(n)
     if vote ~= votes[t] then
       votes[t], votesVersion = vote, votesVersion + 1
     end
-  end
-  if moves then
-    TraderTell.Scales(count, place, trafficSum, realSum, real, measured, scaled, pooled)
-  end
-  if settled then
-    TraderTell.Sources(count, source, traffic, measured, TraderScale.Line())
   end
 end
 

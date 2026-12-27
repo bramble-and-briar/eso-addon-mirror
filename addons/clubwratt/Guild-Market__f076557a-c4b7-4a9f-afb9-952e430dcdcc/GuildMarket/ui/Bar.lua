@@ -113,7 +113,7 @@ local function Hide(name)
   local bar = bars[name]
   if bar and bar.shown then
     bar.control:SetHidden(true)
-    bar.shown = false
+    bar.shown, bar.job = false, nil      -- (a job holds what it reads into: a page's rows would stand here until the next one)
     ScanPicture.Stop(bar.picture)
   end
 end

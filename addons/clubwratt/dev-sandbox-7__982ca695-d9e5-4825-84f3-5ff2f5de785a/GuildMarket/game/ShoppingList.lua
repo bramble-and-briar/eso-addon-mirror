@@ -11,9 +11,6 @@
 --                             add-on. A change of another list is not told
 --   ShoppingList.Present()    whether the library is loaded in that API: decided as this file runs, after the
 --                             library's files (the optional dependency loads it first)
---   ShoppingList.Found()      what was found of it, for the line the Market writes as the add-on loads: whether its
---                             global is there, the API it says, and where it is used, how many entries its active
---                             list holds
 --   ShoppingList.Keyed(find, size)   how an entry's link is known as one of Guild Market's items, handed in once as
 --                             the add-on loads (the items are the facts', a layer above this one): find(link) -> the
 --                             item, nil where the facts hold none for it that is a row (none, or one folded);
@@ -71,11 +68,8 @@
 -- met by none, and a Remove at a press, never per row drawn. Held between walks: the set of the items met (a key an
 -- item of the active list) and the list of them Count walks into, both reused.
 --
--- In the log, a "ui:" line at each change of the active list. Its change event is registered as the add-on loads;
--- the line that says what was found is the Market's (market/ShoppingAction.lua), written once the log's switch is
--- told, which is after this layer hears the add-on loaded.
+-- Its change event is registered as the add-on loads.
 local GM = GuildMarket
-local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Loop = GM.Loop
@@ -194,10 +188,7 @@ end
 -- The active list's id, a list made first where none is active.
 local function ActiveList(lib)
   if not lib.GetActiveListId() then
-    local name = FreeName(lib)
-    if lib.CreateList(name) then
-      Log.Add("ui U05", "the Shopping List add-on had no list: made %s", name)
-    end
+    lib.CreateList(FreeName(lib))
   end
   return lib.GetActiveListId()
 end
@@ -294,20 +285,10 @@ local function Changed(change, listId)
     return
   end
   count, version = nil, version + 1
-  Log.Add("ui U05", "the Shopping List changed (%s on its list %s): %s items known here", change, tostring(listId),
-    ShoppingList.Count())
   Signal.Emit(ShoppingList.CHANGED, change, listId)
 end
 
 Signal.Declare(ShoppingList.CHANGED)
-
-function ShoppingList.Found()
-  local lib = rawget(_G, "ShoppingList")
-  if type(lib) ~= "table" then
-    return false, nil, nil
-  end
-  return true, lib.API, present and #lib.GetEntries() or nil
-end
 
 Signal.On(Loop.LOADED, function()
   if present then

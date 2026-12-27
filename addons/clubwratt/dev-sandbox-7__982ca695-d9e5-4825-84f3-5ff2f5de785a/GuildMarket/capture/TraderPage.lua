@@ -29,8 +29,7 @@
 --                                   above the copy was shown (capture/TakeUp). A tie of end time across a page's edge,
 --                                   ordered either way by a search sent anew, cannot fake it
 --   TraderPage.Newest() -> ends           of the copy, when its first listing ends; nothing where it holds none
---   TraderPage.Disorder() -> n, minutes   the first listing of the copy that ends over ORDER_S after one before it, and by how
---                                   much: the page is not in the order asked, by end, latest first. Nothing where it is
+--   TraderPage.Disorder() -> n      the first listing of the copy that ends over ORDER_S after one before it: the page is not in the order asked, by end, latest first. Nothing where it is
 --   TraderPage.Lowest(link) -> price      the lowest price for one among the copy's listings of that link; nothing
 --                                   where it holds none
 --   TraderPage.Me()                       the player's account name, as the game gave it when the add-on loaded
@@ -53,7 +52,7 @@ local tItem, tHour = {}, {}     -- what the take took, by its order: the item an
 local count, at, taken, passed, new = 0, 0, 0, 0, 0
 local ORDER_S = 3600            -- an end is kept to the hour, and a range ends an hour above the last listing shown (facts/Reads):
                                 -- within that a page out of order misleads nobody
-local strayAt, strayBy = nil, 0  -- the copy's first listing out of the order asked, and by how many minutes
+local strayAt = nil             -- the copy's first listing out of the order asked
 local me = ""
 
 Signal.On(Vars.READY, function(_, account)
@@ -67,7 +66,7 @@ end
 function TraderPage.Copy()
   local now = Clock.Seconds()
   local n, least = 0, math.huge
-  strayAt, strayBy = nil, 0
+  strayAt = nil
   for slot = 1, TradingHouse.Slots() do
     local link, stack, price, quality, name, seller, secondsLeft, id = TradingHouse.Listing(slot)
     if link then
@@ -78,7 +77,7 @@ function TraderPage.Copy()
       if ends < least then
         least = ends
       elseif ends > least + ORDER_S and not strayAt then
-        strayAt, strayBy = n, (ends - least) / 60
+        strayAt = n
       end
     end
   end
@@ -94,7 +93,7 @@ function TraderPage.Newest()
 end
 
 function TraderPage.Disorder()
-  return strayAt, strayBy
+  return strayAt
 end
 
 function TraderPage.Overlaps(seen)

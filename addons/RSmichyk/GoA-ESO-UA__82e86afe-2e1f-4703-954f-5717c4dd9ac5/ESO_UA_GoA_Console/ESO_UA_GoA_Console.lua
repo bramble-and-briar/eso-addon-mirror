@@ -3,7 +3,7 @@
 if not ZO_IsConsoleOrGameCoreUI() then return end
 
 local NAME = "ESO_UA_GoA_Console"
-local TITLE = "ESO_UA_GoA"
+local TITLE = "GoA ESO UA"
 local settings
 local dialogsRegistered = false
 
@@ -21,7 +21,10 @@ local function SwitchLanguage(lang)
 	zo_callLater(function() ReloadUI("ingame") end, 500)
 end
 
-local RESTART = "повністю закрийте гру (на PS5: кнопка PS > гра > «Options» > «Close Game») і запустіть її знову. Без цього частина текстів може лишитися англійською або не з'явитися."
+local RESTART = "повністю закрийте гру (на PS5: кнопка PS > гра > «Options» > «Close Game») і запустіть її знову."
+-- Під час перемикання гра читає ua.lang у пам'ять доповнень (100 МБ), переповнює її й вимикає всі доповнення (PS5, 2026-12-26).
+-- Тому сказати про це можна лише ДО перемикання: після нього цього коду вже немає, доки гравець не ввімкне доповнення.
+local ENABLE = "«Додатки» > «Керувати моїми додатками» > трикутник (Xbox: Y) > «Перемкнути всі додатки»."
 
 local function RegisterDialogs()
 	if dialogsRegistered then return end
@@ -31,7 +34,7 @@ local function RegisterDialogs()
 		gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
 		canQueue = true,
 		title = { text = TITLE },
-		mainText = { text = "Мова гри / Game language\n\nПеред увімкненням української вимкніть інші доповнення: під час першого перемикання переклад займає майже всю пам'ять, відведену для доповнень.\n\nПісля вибору інтерфейс перезавантажиться. Тоді " .. RESTART },
+		mainText = { text = "Мова гри / Game language\n\nЯк увімкнути українську:\n1. Виберіть «Українська». Гра вимкне всі доповнення й повідомить, що їм бракує пам'яті. Так і має бути.\n2. Після цього " .. RESTART .. "\n3. Увімкніть доповнення назад: " .. ENABLE },
 		buttons = {
 			{ text = "Українська", keybind = "DIALOG_PRIMARY", callback = function() SwitchLanguage("ua") end },
 			{ text = "English", keybind = "DIALOG_SECONDARY", callback = function() SwitchLanguage("en") end },
@@ -54,7 +57,7 @@ local function RegisterDialogs()
 		gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
 		canQueue = true,
 		title = { text = TITLE },
-		mainText = { text = "Українську ввімкнено. Залишився один крок: " .. RESTART },
+		mainText = { text = "Українську ввімкнено. Якщо після перемикання мови ви ще не перезапускали гру, " .. RESTART .. " Без цього частина текстів може лишитися англійською або не з'явитися." },
 		buttons = {
 			{ text = "Зрозуміло", keybind = "DIALOG_NEGATIVE" },
 		},

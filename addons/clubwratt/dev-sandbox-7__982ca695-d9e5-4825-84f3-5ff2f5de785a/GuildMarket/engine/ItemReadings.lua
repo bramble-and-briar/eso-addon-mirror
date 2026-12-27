@@ -7,8 +7,9 @@
 --       margin, percent, ends, stack, trader, seen or guildOrder; spec.down: the greatest first.
 --       Columns: kind, level, trader, stack, total, each, ends, seller, margin, percent, deal, why, weight, price
 --       (Figures.Listing's values: the rule's verdict on each listing, against `price`, its own level's), seen
---       (Figures.Seen: when it was last seen standing) and guildOrder (its trader's place among the traders by
---       the guild's name, A first). spec.made(F) -> sort, down, where given: called in the step that has the item's
+--       (Figures.Seen: when it was last seen standing), guildOrder (its trader's place among the traders by
+--       the guild's name, A first) and unfit (engine/Relevance: 0 relevant, else why not). spec.trader: the page shows that
+--       trader's listings alone, and they alone are judged so. R.judged: the judging's state (its bounds). spec.made(F) -> sort, down, where given: called in the step that has the item's
 --       figures whole, before its first row, and again where the reading starts again: what a page shows of the item
 --       beside its rows it takes there, since an item of thousands of facts is made over many frames and another
 --       item's making may follow it at once. The sort and way it returns take the place of spec's; nothing leaves them
@@ -16,14 +17,15 @@
 --       the items a trader lists, a row an item: the listing that stands for the item there, picked as the Market
 --       picks an item's (engine/rule/Deal.lua: the cheapest for one, unless another leaves more), with how many
 --       listings of the item stand there. spec.sort: margin (where none is named, the most first unless spec.down
---       is false), percent, each, ends, stack, count or item. spec.pass(i, now), where given: whether standing
---       listing i of the item last made passes the page's filters (engine/Relevance); the row stands for the best
---       that passes, and an item with none has no row. R.all: the items with any listing there.
+--       is false), percent, each, ends, stack, count or item. spec.pass(i, now, unfit), where given: whether standing
+--       listing i of the item last made, `unfit` what engine/Relevance judged it, passes the page's filters; the row stands
+--       for the best that passes, and an item with none has no row. R.all: the items with any listing there; R.tally[unfit]:
+--       how many of the listings there were judged so.
 --       The same trader asked again fills the holder in place (THE ROWS ON SHOW, below): until it ends, each row of the reading
 --       before stands for the listing it stood for, so a page goes on showing them, and no second holder is needed
 --   ItemReadings.Slot(R, item) -> slot or nothing     of a reading by trader that has ended: the item's row
 --       Columns: item, count (every listing of it there), tier (the Sells tier of the row's level) and those of
---       Listings but trader and weight
+--       Listings but trader, weight, seen and guildOrder
 --   ItemReadings.Sales(caller, item, changed) -> R
 --       the guilds' sales of an item, the newest first. Columns: kind, guild (its id), quantity, total, each,
 --       time, own (1: the player sold it), count (the sales the row holds: 1, or those of a day's sum), listed
@@ -54,7 +56,6 @@
 -- the item's listings, sales or goings changed under it; a trader's makes each item whole in one step.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Runs = GM.Runs
 local Work = GM.Work
 local Listings = GM.Listings
@@ -69,6 +70,7 @@ local Evidence = GM.Evidence
 local Figures = GM.Figures
 local Rows = GM.Rows
 local Readings = GM.Readings
+local Relevance = GM.Relevance
 
 local ItemReadings = {}
 
@@ -78,9 +80,9 @@ local RUN_S = 30 * 86400      -- a listing runs 30 days from when it was put up
 
 local COLUMNS = {
   listings = { "kind", "level", "trader", "stack", "total", "each", "ends", "seller", "margin", "percent", "deal", "why",
-    "weight", "price", "seen", "guildOrder" },
+    "weight", "price", "seen", "guildOrder", "unfit" },
   trader = { "item", "count", "tier", "kind", "level", "stack", "total", "each", "ends", "seller", "margin", "percent", "deal", "why",
-    "price" },
+    "price", "unfit" },
   sales = { "kind", "guild", "quantity", "total", "each", "time", "own", "count", "listed", "summed" },
   goings = { "kind", "level", "trader", "stack", "total", "each", "time", "how", "window", "clear", "chance", "left" },
   guilds = { "trader", "guild", "listings", "items", "sellers", "whole", "read", "lines", "rank", "turn", "traffic", "own",
@@ -102,7 +104,7 @@ local function Step(job, deadline)
   local M = job.reading
   local R = M.R
   if M.item and ItemVersion(M.item) ~= M.version then
-    M.version, M.at, M.filled, M.sorted = ItemVersion(M.item), 1, false, true
+    M.version, M.at, M.filled, M.sorted, M.judging = ItemVersion(M.item), 1, false, true, nil
     R.n, R.slots, R.from, R.to, R.sorting = 0, 0, 1, 0, false
   end
   if not M.filled then
@@ -135,13 +137,13 @@ end
 local function Begin(kind, caller, fill, item, down, changed, made)
   local M = held[kind][caller]
   if not M then
-    M = { R = Rows.New(COLUMNS[kind]), list = {}, met = {}, run = 0 }
+    M = { R = Rows.New(COLUMNS[kind]), list = {}, met = {}, run = 0, judged = {}, unfit = {} }
     M.job = { name = "reading: " .. kind, label = "Reading", rank = Work.SCREEN, step = Step, reading = M }
     M.R.job = M.job
     held[kind][caller] = M
   end
   M.fill, M.item, M.at, M.now, M.sorted, M.filled, M.made = fill, item, 1, Clock.Seconds(), true, false, made
-  M.version = item and ItemVersion(item) or 0
+  M.version, M.judging = item and ItemVersion(item) or 0, nil
   Rows.Clear(M.R, down, changed)
   M.R.now = M.now
   Readings.Begin(caller, M.job)
@@ -194,6 +196,28 @@ local function Tell(M, F)
   end
 end
 
+-- The listings of the item last made judged into `into` (engine/Relevance), until the deadline: false where it came first. The
+-- next step goes on with it where the item's figures rest on what they did (Figures.Rests: M.facts, M.shared), and else begins
+-- it again. M.judging: false where it was left half way, true once it is over, nil where it is not begun.
+local function Judged(M, item, into, deadline)
+  if M.judging then
+    return true
+  end
+  local facts, shared = Figures.Rests(item, M.now)
+  if M.judging == nil or facts ~= M.facts or shared ~= M.shared then
+    Relevance.Begin(M.judged, M.trader, M.item ~= nil)
+    M.facts, M.shared = facts, shared
+  end
+  while not Relevance.Piece(M.judged, into) do
+    if Clock.Ms() >= deadline then
+      M.judging, M.job.midway = false, true
+      return false
+    end
+  end
+  M.judging = true
+  return true
+end
+
 -- The sort asked for, of the reading's columns.
 local function By(M, sort)
   if not M.R[sort] then
@@ -211,6 +235,9 @@ local function FillListings(M, R, deadline)
   if sort then
     By(M, sort)
     R.down = down == true
+  end
+  if not Judged(M, M.item, R.unfit, deadline) then      -- (a row's slot is its listing's number)
+    return false
   end
   local by = R[M.by]
   while M.at <= F.listings do
@@ -255,6 +282,7 @@ function ItemReadings.Listings(caller, item, spec, changed)
   OrderNames()
   local M = Begin("listings", caller, FillListings, item, spec.down == true, changed, spec.made)
   By(M, spec.sort or "each")
+  M.trader, M.R.judged = spec.trader, M.judged
   return M.R
 end
 
@@ -335,18 +363,19 @@ local function FillTrader(M, R, deadline)
     local item = M.list[M.at]
     local met = M.met[item] or 0
     local F = floor(met / SLOTS) ~= M.run and Made(M, item, deadline)
-    if F == nil then
+    if F == nil or F and not Judged(M, item, M.unfit, deadline) then
       return false
     end
-    M.at = M.at + 1
+    M.at, M.judging = M.at + 1, nil
     if F then
       M.met[item] = M.run * SLOTS + Stands(R, item, met)
       local count, low, best, most = 0, 0, 0, 0
       for i = 1, F.listings do
         if In.listingTrader[i] == trader then
           count = count + 1
+          R.tally[M.unfit[i]] = R.tally[M.unfit[i]] + 1
         end
-        if In.listingTrader[i] == trader and (not M.pass or M.pass(i, M.now)) then
+        if In.listingTrader[i] == trader and (not M.pass or M.pass(i, M.now, M.unfit[i])) then
           if low == 0 or In.listingEach[i] < In.listingEach[low] then
             low = i
           end
@@ -363,6 +392,7 @@ local function FillTrader(M, R, deadline)
         ListingRow(R, slot, rep, item)
         Items.Kinds(item)
         local tier = select(4, Figures.Level(R.level[slot], (select(4, Items.Kind(R.kind[slot])))))
+        R.unfit[slot] = M.unfit[rep]
         R.count[slot], R.tier[slot], R.tie[slot] = count, tier, M.at      -- (of equal values, the first in the trader's list)
         R.sort[slot] = by[slot]       -- (`by` may be the count itself: after it)
         Rows.Append(R, slot)
@@ -382,10 +412,14 @@ function ItemReadings.Trader(caller, trader, spec, changed)
   local before = held.trader[caller]
   local slots = before and before.trader == trader and before.R.slots or 0
   local M = Begin("trader", caller, FillTrader, nil, spec.down == true or (sort == "margin" and spec.down ~= false), changed)
-  M.by, M.trader, M.run, M.pass, M.R.all = sort, trader, M.run + 1, spec.pass, 0
+  M.by, M.trader, M.run, M.pass, M.R.all, M.R.tally = sort, trader, M.run + 1, spec.pass, 0, M.tally or {}
   M.free, M.land, M.R.slots, M.moves, M.moved, M.landed = 1, Land, slots, M.moves or {}, 0, M.landed or 0
   if not M.R[M.by] then
     error("ItemReadings.Trader: no sort \"" .. tostring(spec.sort) .. "\"", 2)
+  end
+  M.tally = M.R.tally
+  for unfit = 0, Relevance.ELSEWHERE do
+    M.tally[unfit] = 0
   end
   M.count = Traders.Items(trader, M.list)
   return M.R
@@ -398,7 +432,7 @@ end
 local function HisSales(M)
   local his = M.his or { guild = {}, units = {}, price = {}, time = {}, kind = {}, used = {}, listed = {}, put = {},
     putGuild = {}, putUnits = {}, putPrice = {} }
-  M.his, his.n, his.singles, his.summed, his.lists = his, 0, 0, 0, 0
+  M.his, his.n, his.lists = his, 0, 0
   local newest = Journal.Newest()
   if not newest then
     return
@@ -497,9 +531,7 @@ local function FillSales(M, R, deadline)
   end
   for i = M.at - 1 - singles, singles do
     local kind, guildId, quantity, price, time, own = Sales.Read(i)
-    if his.mine[i] or His(his, guildId, quantity, price, time, false) then
-      his.singles = his.singles + 1
-    else
+    if not (his.mine[i] or His(his, guildId, quantity, price, time, false)) then
       SaleRow(R, kind, guildId, quantity, price, time, own and 1 or 0, 1, 0, 0)
     end
     M.at = singles + i + 2
@@ -511,7 +543,7 @@ local function FillSales(M, R, deadline)
     local kind, guildId, sales, units, gold, day = Sales.ReadSum(i)
     local k = His(his, guildId, units, gold, day, true)
     while k do
-      sales, units, gold, his.summed = sales - 1, units - his.units[k], gold - his.price[k], his.summed + 1
+      sales, units, gold = sales - 1, units - his.units[k], gold - his.price[k]
       k = sales > 0 and His(his, guildId, units, gold, day, true)
     end
     if sales > 0 and units > 0 then
@@ -522,9 +554,6 @@ local function FillSales(M, R, deadline)
   for k = 1, his.n do
     SaleRow(R, his.kind[k], his.guild[k], his.units[k], his.price[k], his.time[k], 1, 1, his.listed[k], 0)
   end
-  Log.Add("reading R01", "an item's sales, item %.0f: %s row(s); %s of them his sales from the journal, of which Sales "
-    .. "held %s as single sales and %s in a day's sum; %s it no longer keeps", M.item, R.n, his.n, his.singles,
-    his.summed, his.n - his.singles - his.summed)
   return true
 end
 

@@ -1,0 +1,11 @@
+{
+  "files": [
+    {
+      "bytes": 107549947,
+      "path": "gamedata/lang/ua.lang",
+      "reason": "exceeds the mirror's 95 MiB per-file Git limit",
+      "sha256": "78213c7b55624a35cb30cca17d5e7baf7395082f9de031c6c946f7810b0efb6d",
+      "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/82e86afe-2e1f-4703-954f-5717c4dd9ac5"
+    }
+  ]
+}

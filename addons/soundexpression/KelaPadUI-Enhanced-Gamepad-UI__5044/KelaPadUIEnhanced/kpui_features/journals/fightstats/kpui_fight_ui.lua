@@ -206,31 +206,39 @@ local function ShareText(damage, total)
 	return FormatNumber(damage) .. "  " .. FormatPercent(damage / zo_max(total, 1))
 end
 
+-- Bars for a list of { label string id, damage }: each one's share of the profile's total.
+local function AddShareBars(sheet, profile, rows)
+	for _, row in ipairs(rows) do
+		local damage = row[2]
+		sheet:Bar(GetString(row[1]), ShareText(damage, profile.total), damage / zo_max(profile.total, 1))
+	end
+end
+
 -- Direct, over time, single target and area damage as bars, and the four
 -- combinations of those below.
 local function AddDamageMix(sheet, profile)
-	local function Line(label, damage)
-		sheet:Bar(label, ShareText(damage, profile.total), damage / profile.total)
-	end
 	sheet:Heading(GetString(KELA_FIGHT_STATS_DAMAGE_MIX))
-	Line(GetString(KELA_FIGHT_STATS_DAMAGE_DIRECT), profile.direct)
-	Line(GetString(KELA_FIGHT_STATS_DAMAGE_DOT), profile.dot)
-	Line(GetString(KELA_FIGHT_STATS_DAMAGE_SINGLE), profile.single)
-	Line(GetString(KELA_FIGHT_STATS_DAMAGE_AREA), profile.area)
+	AddShareBars(sheet, profile,
+	{
+		{ KELA_FIGHT_STATS_DAMAGE_DIRECT, profile.direct },
+		{ KELA_FIGHT_STATS_DAMAGE_DOT, profile.dot },
+		{ KELA_FIGHT_STATS_DAMAGE_SINGLE, profile.single },
+		{ KELA_FIGHT_STATS_DAMAGE_AREA, profile.area },
+	})
 	if profile.hits > 0 then
 		sheet:Row(GetString(KELA_FIGHT_STATS_CRIT_RATE), FormatPercent(profile.crits / profile.hits))
 	end
 end
 
 local function AddDeliverySection(sheet, profile)
-	local function Line(label, damage)
-		sheet:Bar(label, ShareText(damage, profile.total), damage / profile.total)
-	end
 	sheet:Heading(GetString(KELA_FIGHT_STATS_DAMAGE_COMBINED))
-	Line(GetString(KELA_FIGHT_STATS_COMBO_SINGLE_DIRECT), profile.singleDirect)
-	Line(GetString(KELA_FIGHT_STATS_COMBO_SINGLE_DOT), profile.singleDot)
-	Line(GetString(KELA_FIGHT_STATS_COMBO_AREA_DIRECT), profile.areaDirect)
-	Line(GetString(KELA_FIGHT_STATS_COMBO_AREA_DOT), profile.areaDot)
+	AddShareBars(sheet, profile,
+	{
+		{ KELA_FIGHT_STATS_COMBO_SINGLE_DIRECT, profile.singleDirect },
+		{ KELA_FIGHT_STATS_COMBO_SINGLE_DOT, profile.singleDot },
+		{ KELA_FIGHT_STATS_COMBO_AREA_DIRECT, profile.areaDirect },
+		{ KELA_FIGHT_STATS_COMBO_AREA_DOT, profile.areaDot },
+	})
 end
 
 local function AddDamageTypes(sheet, detail, totalDamage)

@@ -10,23 +10,25 @@
 -- down: the item's Listings, given the guild (Nav).
 --
 --   view "guildListings"    columns icon, name, count, age, price, profit, percent, sells; first sorted by Price,
---                           cheapest first; the filters Relevant (ticked: a row stands for the best listing likely
---                           still there, and an item with none is hidden; its count the rows shown of the items
---                           listed) and Age (engine/Relevance, the rule an item's Listings hides a listing by), and
+--                           cheapest first; the filters Relevant (ticked: a row stands for the best relevant
+--                           listing, and an item with none is hidden; engine/Relevance judges this trader's listings
+--                           alone, so a quiet trader's need not beat the busy ones here: he looks at it on purpose; its count the rows shown of the items
+--                           listed), Seen and Age (engine/Relevance, the rule an item's Listings hides a listing by), and
 --                           `words` (the item's name holds every word typed). Read again when a read ends
 --                           and when a listing leaves the trader between reads (below)
 --   get(row, name)          every name of a listing row, for the listing the row stands for: what ("listing"),
 --                           item, kind, link, name, trader, guild, guildName, stack, total, each, ends, seller,
 --                           level, quality, alike (1: the reading's pick is the first of the listings alike to it
 --                           in the facts' order). The Buy List's star is BuyList.Marked's for that listing
---   the tooltip beside a row  the game's own of the listing's kind, with the tooltip lines under it, then where the
+--   the tooltip beside a row  the game's own of the listing's kind, with the tooltip lines under it, then why the
+--                           listing is not relevant, where it is not, and where the
 --                           listing can be bought (Where): the trader's guild's place this week and its name
 -- A guild no trader of which was ever read (a guild never scanned, his own among them) has no row: the empty text
--- says so. One "ui:" line an opening: the guild, its items and listings, the time from the ask.
+-- says so.
 local GM = GuildMarket
 local Text = GM.Text
-local Log = GM.Log
 local Guard = GM.Guard
+local Log = GM.Log
 local Colours = GM.Colours
 local Cells = GM.Cells
 local Relevance = GM.Relevance
@@ -57,15 +59,15 @@ local NEVER = "Never scanned whole: no scan of this trader is kept."
 local SORTS = { price = "each", profit = "margin", percent = "percent", age = "ends", count = "count" }
 local SAME_WAY = { price = true, profit = true, percent = true, age = false, count = true }
 
--- held.trader is the trader of the guild on show, 0 where none was ever read; held.entry the opening last told;
+-- held.trader is the trader of the guild on show, 0 where none was ever read;
 -- held.standing how many listings the facts held there as its rows were last asked.
-local held = { R = nil, trader = 0, guild = 0, standing = 0, spec = {}, matched = {}, names = {}, entry = nil, filters = nil }
+local held = { told = false, R = nil, trader = 0, guild = 0, standing = 0, spec = {}, matched = {}, names = {}, filters = nil }
 local In, LISTING_S = Evidence.In, Evidence.LISTING_S
 
 -- Whether standing listing i of the item last made passes the filters asked (engine/Relevance, the rule every page
 -- hides a listing by): a row stands for the best listing that passes.
-function held.spec.pass(i, now)
-  return Relevance.Listing(held.filters, In.listingEnds[i] - LISTING_S, Figures.Seen(i), now, held.trader, false)
+function held.spec.pass(i, now, unfit)
+  return Relevance.Listing(held.filters, unfit, In.listingEnds[i] - LISTING_S, Figures.Seen(i), now, held.trader, false)
 end
 
 -- Whether a row is one of the reading on show: what a cell asks first, since the table may still hold the rows of
@@ -147,23 +149,10 @@ local function Matching(words)
   return matched
 end
 
--- One line an opening: what the guild's Listings hold and how long its rows took.
-local function Tell(ask, R, shown)
-  if held.entry == ask.place then
-    return
-  end
-  held.entry = ask.place
-  local listings = 0
-  for p = 1, R.n do
-    listings = listings + R.count[R.order[p]]
-  end
-  Log.Add("ui U03", "guild listings: guild %.0f: %.0f item(s) standing for %.0f listing(s), %.0f shown, in %.0f ms from the ask",
-    held.guild, R.n, listings, shown, Clock.Ms() - R.askedMs)
-end
-
 local function Read(ask, rows)
   local guild = ask.given and ask.given.guild
   local trader = guild and Traders.Number(guild)
+  held.told = held.told and held.guild == guild
   held.guild, held.trader = guild or 0, trader or 0
   held.standing = trader and select(3, Traders.Info(trader)) or 0
   if not trader then
@@ -189,8 +178,13 @@ local function Read(ask, rows)
         shown = shown + 1
       end
     end
-    Tell(ask, R, shown)
     rows:Counted("relevant", Relevance.Counted(shown, R.all))
+    if held.filters.relevant == true and not held.told and Log.On() then      -- (once an opening of the page)
+      held.told = true
+      Log.Add("item I02", "%s: with Relevant and the other filters %s of %s item(s) show; of all its listings %s relevant, hidden: %s",
+        select(2, Traders.Guild(held.trader)) or "", Text.Whole(shown), Text.Whole(R.all), Text.Whole(R.tally[0] or 0),
+        Relevance.Tallied(R.tally))
+    end
   end
   held.R = ItemReadings.Trader(CALLER, trader, spec, function(R)
     if R.pending or not rows:Live() then
@@ -210,6 +204,7 @@ local function Read(ask, rows)
 end
 
 local function Left()
+  held.told = false
   if ItemReadings.Let(CALLER) then
     held.R, held.names, held.matched = nil, {}, {}
   end
@@ -222,7 +217,7 @@ local function Empty(ask)
   end
   if held.R and held.R.all > 0 and held.R.n == 0 then
     return "The filters hide every one of the " .. Text.Count(held.R.all) .. " items this guild lists. "
-      .. Relevance.Shown(ask.filters, "the items whose listings have more likely gone than not")
+      .. Relevance.Shown(ask.filters, "those it hides, each with why")
   end
   return "No listing matches."
 end
@@ -232,10 +227,15 @@ local function Seller(slot)
   return seller > 0 and Sellers.Name(seller) or nil
 end
 
--- Under the tooltip beside a row: where the listing can be bought, by the trader's guild.
+-- Under the tooltip beside a row: why its listing is not relevant, where it is not (with Relevant off), then where the listing
+-- can be bought, by the trader's guild.
 local function BesideWords(slot, place, add)
+  local why = Has(slot) and Relevance.Why(Of(slot, "unfit"))
+  if why then
+    add(why)
+  end
   local guildId, guildName = Traders.Guild(held.trader)
-  Where.Add(add, "trader listings", guildName, Stands.Place(guildId, Clock.Seconds()))
+  Where.Add(add, guildName, Stands.Place(guildId, Clock.Seconds()))
 end
 
 local NAMES = {
@@ -287,8 +287,8 @@ Views.Declare({
       about = "About how long the item takes to sell: minutes, hours, a day, a week, two weeks or a month. Gold when it sells within a day." },
   },
   sort = { column = "price", order = "up" },
-  filters = { Relevance.Tick("Shows each item by its best listing likely still there, and hides an item with none: a listing has more likely gone than not once it has gone unseen for longer than it had been seen standing. The count is the items shown, of all this guild lists. Turn it off to see every item kept."),
-    Relevance.FILTERS.age, Views.SEARCH },
+  filters = { Relevance.Tick("Shows each item by its best listing that you can likely still buy at a price people pay, and hides an item with none. A deal you can likely still buy always shows. Untick it and a listing it passes over says why."),
+    Relevance.FILTERS.seen, Relevance.FILTERS.age, Views.SEARCH },
   read = Read,
   empty = Empty,
   beside = function(slot) return Get(slot, "link"), Get(slot, "stack") end,

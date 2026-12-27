@@ -11,16 +11,11 @@
 -- all of our views should have uniform functionality if applicable"), a row that is no item shows no entry, and
 -- where the library is absent no place names it and nothing shows.
 --
--- In the log, "ui:" lines: one as the add-on loads, saying whether the library
--- was found and in what API, or why it is not used; one where the library refuses to take an item, naming the item
--- and the library's reason.
---
 -- The marks follow the list: at each change the library tells (ShoppingList.CHANGED), the place on show is asked
 -- again (Shell.Again: the cursor and the window stay) where its view answers for its rows, the places this entry
 -- is on, so every page whose rows are items draws the Shopping List's mark before its names afresh
 -- (Colours.Marked), from this one rule.
 local GM = GuildMarket
-local Log = GM.Log
 local Signal = GM.Signal
 local Loop = GM.Loop
 local Items = GM.Items
@@ -33,17 +28,6 @@ local ShoppingList = GM.ShoppingList
 local ShoppingAction = {}
 
 local ID = "shoppingList"
-
-Signal.On(Loop.LOADED, function()
-  local found, api, entries = ShoppingList.Found()
-  if ShoppingList.Present() then
-    Log.Add("ui U05", "the Shopping List add-on is loaded in its API %s: its active list holds %s entries", api, entries)
-  else
-    Log.Add("ui U05", "the Shopping List add-on is %s: the Market shows no Shopping List tick and no Actions list",
-      found and "loaded in its API " .. tostring(api) .. ", before the " .. ShoppingList.API .. " Guild Market takes"
-        or "not loaded")
-  end
-end)
 
 local function Get(row, place, name)
   local view = place and Views.Get(place.view)
@@ -71,12 +55,8 @@ if ShoppingList.Present() then
         ShoppingList.Remove(item)
       else
         local link = Get(row, place, "link")
-        local added, reason = true, nil
         if link then
-          added, reason = ShoppingList.Add(link)
-        end
-        if not added then
-          Log.Add("ui U05", "the Shopping List did not take %s: %s", Items.Name(item), tostring(reason))
+          ShoppingList.Add(link)
         end
       end
     end,

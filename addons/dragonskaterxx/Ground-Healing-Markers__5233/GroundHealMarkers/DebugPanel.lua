@@ -134,10 +134,10 @@ local function BuildLines()
             else
                 size = string.format("%.1f / %.0fm", m.dist, m.radius)
             end
-            -- how it is laid on the ground: one tilted quad, or tiles over bumps
+            -- how it is laid on the ground: one slope, or bent over bumps (by up to this much)
             local ground = ""
-            if m.meshMode == "tiles" then
-                ground = string.format(" · |cFFCC66%d tiles|r", m.tileCount or 0)
+            if m.meshMode == "bent" then
+                ground = string.format(" · slope %.0f° |cFFCC66±%.0f cm|r", math.deg(math.atan(m.meshSlope or 0)), (m.meshResid or 0) * 100)
             elseif m.meshMode == "plane" then
                 ground = string.format(" · slope %.0f°", math.deg(math.atan(m.meshSlope or 0)))
             end

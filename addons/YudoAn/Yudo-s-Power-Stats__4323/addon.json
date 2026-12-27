@@ -18,7 +18,7 @@
     "YudosPowerStats"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4323/",
-  "fingerprint": "6656fe41466c7f43a5da039329ebe796188984026d1176ee0d66c378e9015d72",
+  "fingerprint": "0c30d3a1533ec707aa5feae1e5d8ab39e553260c140b546fa15b9e197d577e15",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw15154.png",
     "https://cdn-eso.mmoui.com/preview/pvw16253.png",
@@ -32,11 +32,11 @@
   "source_id": "4323",
   "source_url": "https://www.esoui.com/downloads/info4323-YudosPowerStats.html",
   "stats": {
-    "downloads": 2274,
+    "downloads": 2393,
     "favorites": 8,
-    "monthly_downloads": 202
+    "monthly_downloads": 304
   },
   "title": "Yudo's Power Stats",
-  "updated_at": 1797963275000,
-  "version": "1.6.4"
+  "updated_at": 1798280241000,
+  "version": "1.6.6"
 }

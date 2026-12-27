@@ -1,0 +1,19 @@
+## Title: Auto Stylist
+## Description: Blend up to three themes and lock armor and dyes at the keyboard Outfit Station. /stylist
+## Author: Auto Stylist
+## Version: 1.0.0
+## AddOnVersion: 1000
+## APIVersion: 101051 101052
+
+## SavedVariables: AutoStylistAudit AutoStylistFavorites AutoStylistSizes
+
+Presets.lua
+Catalog.lua
+Community.lua
+Culture.lua
+Portraits.lua
+Trails.lua
+Styling.lua
+Library.lua
+Picker.lua
+AutoStylist.lua

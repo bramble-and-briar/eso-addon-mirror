@@ -6,6 +6,7 @@
 -- Ref: docs/adr/0007-dialogos-inyectados-en-npcs-nativos.md
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -151,6 +152,8 @@ end
 
 local function ApplyDraftToEditor(tab, draft)
     tab.selectedDiscoveryIndex = nil
+    tab.selectedFlowIndex = nil
+    tab.selectedTargetIndex = nil
     tab.titleEdit:SetText(draft.title or "")
     tab.descEdit:SetText(draft.description or "")
     if tab.recipientEdit then tab.recipientEdit:SetText(draft.recipientAccount or "") end
@@ -206,6 +209,8 @@ function JournalActions:ClearEditorInputs(tab)
     if tab.dlgAnnouncementEdit then tab.dlgAnnouncementEdit:SetText("") end
     tab.selectedDialogueIndex = nil
     tab.selectedDiscoveryIndex = nil
+    tab.selectedFlowIndex = nil
+    tab.selectedTargetIndex = nil
 end
 
 function JournalActions:CommitSaveDraft(tab, titleText, descText, compMsgText, recipientText, recipientCharText)

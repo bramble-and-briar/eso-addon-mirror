@@ -20,7 +20,8 @@
 -- PLACE_PIECE traders a piece, and the facts saved. A change told while it runs begins it again as it ends. A
 -- change that names a guild (his kiosk's) notes that guild's stand and places its trader at once, as the change
 -- is told. Each stand noted notes too, for later, the trader the guild hired and its member count (facts/Stalls).
--- A trader read for the first time gets its place as its read ends ("read ended"). As the job ends the
+-- A trader read for the first time gets its place as its read ends ("read ended"), and the table, which the facts make at
+-- that very signal and before this file hears it, is due anew with it. As the job ends the
 -- traders' table is due to be made anew at its next reading (TraderTable.Stale): after a weekly change its first
 -- making knew no stand of the new week, and a guild that kept its place shows its figures again without a scan.
 local GM = GuildMarket
@@ -163,8 +164,10 @@ end)
 
 Signal.On("read ended", function(guildId)
   local trader = Traders.Number(guildId)
-  if trader then
-    Traders.SetPlace(trader, PlaceOf(guildId, Clock.Seconds()))
+  local place = trader and PlaceOf(guildId, Clock.Seconds())
+  if trader and place ~= Traders.Place(trader) then
+    Traders.SetPlace(trader, place)
+    TraderTable.Stale()
   end
 end)
 

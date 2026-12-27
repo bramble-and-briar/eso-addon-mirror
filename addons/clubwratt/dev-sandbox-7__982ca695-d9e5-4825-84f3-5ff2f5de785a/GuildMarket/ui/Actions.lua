@@ -44,9 +44,6 @@
 --                                     list), as a press of its actions: run(row) where rowOf gives a row that
 --                                     applies(row) holds true for, held where only the row drawn is (Held). False
 --                                     where nothing was done, or run returned false
---   Actions.Rested()                  the cursor has come to rest on a row, its tooltip laid (ui/Page.lua): one
---                                     `ui U30` line for each button whose state on the strip is at odds with its
---                                     action's shows for that row (a press of it would be lost or refused)
 --   Actions.Offers(ids, place, row)   whether the row's Actions list would hold an entry (the strip's hint asks)
 --   Actions.Menu(ids, place, row)     opens the Actions list of the row: the entries of these ids that show for it,
 --                                     each by its label, in the side panel (ui/Panel.lua), the cursor on the first;
@@ -65,7 +62,7 @@
 -- while; with the buttons hidden until then, the game dropped a press before any of the add-on's code (James,
 -- 2026-12-20: "sometimes, with a highlighted row, I see the tooltip for it. It doesn't execute like when I hold Square
 -- to view the listings"; "I think the same issue happens with holding square or pressing X too"). A press that
--- reaches a button whose action does not show for the row now does nothing and writes one `ui U29` line.
+-- reaches a button whose action does not show for the row now does nothing.
 --
 -- shows and run are entered from the game's strip through Guard (Input.Buttons guards each).
 local GM = GuildMarket
@@ -93,7 +90,7 @@ end
 
 local actions = {}
 local refresh = nil     -- refreshes the group on the strip now, nil with none
-local group = nil       -- the group on the strip now, for Actions.Rested and Press: { place, specs, ids, on, drawn, rowOf, seenOf }
+local group = nil       -- the group on the strip now, for Actions.Press: { place, rowOf, seenOf }
 local held = nil        -- the press held for a row drawn but not confirmed (Held): { label, place, row, rowOf, seenOf, applies, run }
 
 function Actions.Declare(action)
@@ -212,26 +209,22 @@ local function Spec(action, place, rowOf, seenOf)
     end,
     run = function()
       local seen = Seen()
-      if not Take(place, rowOf, Seen, Label(action, seen, place), function(r) return Shows(action, r, place) end,
-        function(r) action.run(r, place) end) then
-        Log.Add("ui U29", "%s pressed at %s on the row %s: it does not show for that row now, nothing done",
-          tostring(Label(action, seen, place)), tostring(place.name), tostring(seen))
-      end
+      Take(place, rowOf, Seen, Label(action, seen, place), function(r) return Shows(action, r, place) end,
+        function(r) action.run(r, place) end)
     end,
   }
 end
 
 function Actions.Show(ids, place, rowOf, seenOf)
-  local specs, shown = {}, {}
+  local specs = {}
   for i = 1, #(ids or {}) do
     local action = actions[ids[i]]
     if action then
       specs[#specs + 1] = Spec(action, place, rowOf, seenOf)
-      shown[#specs] = action.id
     end
   end
-  local undo, again, on, drawn = Input.Buttons("action", specs)
-  local mine = { place = place, specs = specs, ids = shown, on = on, drawn = drawn, rowOf = rowOf, seenOf = seenOf or rowOf }
+  local undo, again = Input.Buttons("action", specs)
+  local mine = { place = place, rowOf = rowOf, seenOf = seenOf or rowOf }
   refresh, group, held = again, mine, nil
   return function()
     if refresh == again then
@@ -253,21 +246,6 @@ function Actions.Refresh()
   end
   if held then
     settle(0)
-  end
-end
-
-function Actions.Rested(row)
-  local g = group
-  if not (g and g.on()) then
-    return
-  end
-  for i = 1, #g.specs do
-    local wants, drawn = g.specs[i].shown() == true, g.drawn(i) == true
-    if wants ~= drawn then
-      Log.Add("ui U30", "the cursor rests on the row %s at %s: the button %s (%s) is %s, but its action %s for the row",
-        tostring(row), tostring(g.place.name), g.specs[i].button, g.ids[i], drawn and "in sight" or "hidden",
-        wants and "shows" or "does not show")
-    end
   end
 end
 

@@ -1,0 +1,31 @@
+<GuiXml>
+    <Controls>
+        <Control name="SkillTimersRow" virtual="true">
+            <Controls>
+                <Backdrop name="$(parent)Bg" centerColor="000000B0" edgeColor="00000000">
+                    <AnchorFill />
+                    <Edge edgeSize="1" />
+                </Backdrop>
+                <Texture name="$(parent)Icon">
+                    <Anchor point="LEFT" />
+                </Texture>
+                <Texture name="$(parent)Bar">
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="2" />
+                </Texture>
+                <Label name="$(parent)Name" font="ZoFontGameBold" verticalAlignment="CENTER" wrapMode="ELLIPSIS" maxLineCount="1">
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="8" />
+                </Label>
+                <Label name="$(parent)Time" font="ZoFontGameBold" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                    <Anchor point="RIGHT" offsetX="-6" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="SkillTimersWindow" movable="false" mouseEnabled="false" clampedToScreen="true">
+            <Dimensions x="320" y="28" />
+            <OnMoveStop>
+                SkillTimers.UI.SavePosition()
+            </OnMoveStop>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

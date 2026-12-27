@@ -23,8 +23,7 @@
 -- other ask STEP again. A reading that
 -- failed is begun once more; failed twice, the rows in hand stand and an empty table says so. Where the words and
 -- the filters together find nothing, a second reading by the words alone counts what they find, for the empty
--- text. Each reading asked for writes one "reading:" line from the times the engine kept; one read again for the
--- weave writes its line only where it took a tenth of a second; each step on writes one line (R02) of its own.
+-- text.
 --
 -- The weave. While a place is on show, every "item touched" (a scan's page, a purchase, a sale read, the Buy
 -- List) is noted; WEAVE_MS after the first, each item noted is placed again in the reading on show
@@ -63,7 +62,6 @@ local GM = GuildMarket
 local Clock = GM.Clock
 local Cells = GM.Cells
 local Still = GM.Still
-local Log = GM.Log
 local Signal = GM.Signal
 local Room = GM.Room
 local Loop = GM.Loop
@@ -93,7 +91,6 @@ local MarketView = {}
 
 MarketView.READ = "market read"
 MarketView.READ_MB = 1
-local WOVEN_SAY_MS = 100        -- a whole ask read again for the weave writes its line only where it took this long
 local WEAVE_MS = 2000           -- from the first touch to the weave that brings it in
 local REPLACE_MOST = 32         -- touched items placed again one by one; past that the ask is read again
 local SORTS = { name = "name", conf = "conf", count = "count", age = "age", price = "lo", profit = "margin",
@@ -128,7 +125,7 @@ local function Stop(S)
     S.timer = nil
   end
   -- (`placing` is left on where one threw: no reading would end again)
-  S.reading, S.weaving, S.counting, S.placing, S.rows, S.wants, S.onMs = false, false, false, false, nil, nil, nil
+  S.reading, S.weaving, S.counting, S.placing, S.rows, S.wants, S.goesOn = false, false, false, false, nil, nil, false
   if live == S then
     live = nil
     Questions.Wanting(false)
@@ -151,12 +148,6 @@ local function Spec(S, ask)
   local narrows = Search.Spec(filters, spec)
   spec.bare = narrows and Questions.CategoriesLeft() or 0
   Questions.Wanting(narrows)
-end
-
-local function Line(S, R, how)
-  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade, %s by numbers made before; %s items priced, %s as the reading before had them",
-    S.name, how, S.spec.sort, S.spec.down and "down" or "up", R.n, R.matched,
-    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade, R.hinted, R.made, R.kept)
 end
 
 -- A reading of the whole ask is the index's need: a UI load's first begins a round, a later one the round that came
@@ -223,8 +214,6 @@ local function Ended(S, R)
       return
     end
     S.failed = true
-  else
-    Line(S, R, "read")
   end
   if R.n == 0 and not R.failed and S.ask.words ~= "" and Words.On(S.ask.filters) ~= "" then
     S.counting = true
@@ -235,9 +224,9 @@ local function Ended(S, R)
   Finish(S, R)
 end
 
--- A step on has ended (ReadOn): its line, and the weave or a step on asked meanwhile.
-function On(S, R)
-  ReadOn.Ended(S, R)
+-- A step on has ended (ReadOn): the weave or a step on asked meanwhile.
+function On(S)
+  ReadOn.Ended(S)
   if S.dirty or S.againAt then
     Soon(S, not S.dirty and math.max(0, S.againAt - Clock.Ms()) or nil)
   end
@@ -261,15 +250,12 @@ function Took(S, R, from, to)
     if not R.failed then
       Join.Swap(S.J, rows, R)
       S.R, S.side, S.failed = R, 3 - S.side, false
-      if R.doneMs - R.askedMs >= WOVEN_SAY_MS then
-        Line(S, R, "woven")
-      end
     end
     After(S, R)
   elseif R == S.R then
     Join.Take(S.J, rows, R, from, to)
-    if not R.pending and S.onMs then
-      On(S, R)
+    if not R.pending and S.goesOn then
+      On(S)
     elseif not R.pending then
       Ended(S, R)
     end
@@ -698,7 +684,7 @@ local function BesideWords(row, place, add)
     end
     guildId, guildName = GuildOf(R.trader[slot])
   end
-  Where.Add(add, row < 0 and "buy list" or "market", guildName, guildId and Stands.Place(guildId, Clock.Seconds()))
+  Where.Add(add, guildName, guildId and Stands.Place(guildId, Clock.Seconds()))
 end
 
 local function Column(id, cell, first)

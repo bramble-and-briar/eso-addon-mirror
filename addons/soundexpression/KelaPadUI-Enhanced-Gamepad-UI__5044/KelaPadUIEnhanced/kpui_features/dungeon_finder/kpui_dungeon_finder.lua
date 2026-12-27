@@ -3,20 +3,18 @@
 
 local KelaPadUI = KelaPadUI
 
--- The player's pledge quests in the journal, by dungeon name: { ready, text }.
--- ready is true once the quest has a tracker override (such as "Ready to turn in").
+-- The player's pledge quests in the journal, by dungeon zone id: { ready, text }.
+-- ready is true once the quest has a tracker override (such as "Ready to turn in"). The quest id
+-- names the dungeon, so this works in every language.
 local function ScanPledgeQuests()
 	local pledgeQuests = {}
 
-	for i = 1, MAX_JOURNAL_QUESTS do
-		local name,_,activeStepText,stepType,activeStepTrackerOverrideText,completed,_,_,_,questType,instanceType=GetJournalQuestInfo(i)
-
-		if name and questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
-			-- The "Pledge: " prefix is English only; other clients skip the
-			-- status rather than indexing the table with nil.
-			local trimmedName = KelaPadUI.GetPledgeDungeon and KelaPadUI.GetPledgeDungeon(name) or string.match(name, "^Pledge: (.+)$")
-			if trimmedName then
-				pledgeQuests[trimmedName] = { ready = activeStepTrackerOverrideText ~= "", text = activeStepTrackerOverrideText }
+	for i = 1, GetNumJournalQuests() do
+		local _,_,_,_,activeStepTrackerOverrideText,_,_,_,_,questType = GetJournalQuestInfo(i)
+		if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
+			local zoneId = KelaPadUI.GetPledgeZoneId(GetJournalQuestId(i))
+			if zoneId then
+				pledgeQuests[zoneId] = { ready = activeStepTrackerOverrideText ~= "", text = activeStepTrackerOverrideText }
 			end
 		end
 	end
@@ -26,28 +24,19 @@ end
 
 local function KelaGetGoalPledges()
 	local pledgeQuests = {}
-	for dungeon, info in pairs(ScanPledgeQuests()) do
+	for zoneId, info in pairs(ScanPledgeQuests()) do
 		if info.ready then
-			pledgeQuests[dungeon] = " [|c66FF66 " .. info.text .. " |r]" -- " [|c66FF66 READY TO TURN IN |r]"
+			pledgeQuests[zoneId] = " [|c66FF66 " .. info.text .. " |r]" -- " [|c66FF66 READY TO TURN IN |r]"
 		else
-			pledgeQuests[dungeon] = " [|c4DB8FF ACTIVE |r]"
+			pledgeQuests[zoneId] = " [|c4DB8FF ACTIVE |r]"
 		end
 	end
 	return pledgeQuests
 end
 
--- The journal names a dungeon without its article, the finder may have "The ".
-local function FindPledge(pledges, rawName)
-	if type(rawName) ~= "string" then
-		return nil
-	end
-	if pledges[rawName] then
-		return pledges[rawName]
-	end
-	if string.sub(rawName, 1, 4) == "The " then
-		return pledges[string.sub(rawName, 5)]
-	end
-	return nil
+-- The pledge of a dungeon zone, or nil.
+local function FindPledge(pledges, zoneId)
+	return zoneId and pledges[zoneId] or nil
 end
 
 -- Name colors of a dungeon with a pledge in the journal, matching the status colors
@@ -77,7 +66,7 @@ local function ColorPledgeRows(finder)
 		if type(location) == "table" and type(location.GetActivityType) == "function" then
 			local activityType = location:GetActivityType()
 			if activityType == LFG_ACTIVITY_DUNGEON or activityType == LFG_ACTIVITY_MASTER_DUNGEON then
-				local pledge = FindPledge(pledges, location.rawName)
+				local pledge = FindPledge(pledges, location.zoneId)
 				if pledge then
 					entry:SetNameColors(PledgeNameColors(pledge.ready))
 					changed = true
@@ -94,75 +83,76 @@ end
 -- { giver, dungeon, status } where status is the player's current pledge state
 -- string (nil when the pledge is not in the journal).
 function KelaPadUI.GetPledgeReport(skipJournalScan)
+	-- Each rotation is a list of dungeon zone ids (English name in the comment).
 	local DailyPledges={
 		[1]={	--Maj
 			name = "Maj",
-			{en="Fungal Grotto I",		}, --1
-			{en="Banished Cells II",	},
-			{en="Darkshade Caverns I",	},
-			{en="Elden Hollow II",		},
-			{en="Wayrest Sewers I",		},
-			{en="Spindleclutch II",		},
-			{en="Banished Cells I",		},
-			{en="Fungal Grotto II",		},
-			{en="Spindleclutch I",		},
-			{en="Darkshade Caverns II",	},
-			{en="Elden Hollow I",		},
-			{en="Wayrest Sewers II",	},
+			{zone=283}, -- Fungal Grotto I
+			{zone=935}, -- Banished Cells II
+			{zone=63}, -- Darkshade Caverns I
+			{zone=931}, -- Elden Hollow II
+			{zone=146}, -- Wayrest Sewers I
+			{zone=936}, -- Spindleclutch II
+			{zone=380}, -- Banished Cells I
+			{zone=934}, -- Fungal Grotto II
+			{zone=144}, -- Spindleclutch I
+			{zone=930}, -- Darkshade Caverns II
+			{zone=126}, -- Elden Hollow I
+			{zone=933}, -- Wayrest Sewers II
 			shift=0
 		},
 		[2]={	--Glirion
 			name = "Glirion",
-			{en="Selene's Web",		    }, --1
-			{en="City of Ash II",		},
-			{en="Crypt of Hearts I",	},
-			{en="Volenfell",			},
-			{en="Blessed Crucible I",	},
-			{en="Direfrost Keep I",		},
-			{en="Vaults of Madness",	},
-			{en="Crypt of Hearts II",	},
-			{en="City of Ash I",		},
-			{en="Tempest Island",		},
-			{en="Blackheart Haven",		},
-			{en="Arx Corinium",		    },
+			{zone=31}, -- Selene's Web
+			{zone=681}, -- City of Ash II
+			{zone=130}, -- Crypt of Hearts I
+			{zone=22}, -- Volenfell
+			{zone=64}, -- Blessed Crucible I
+			{zone=449}, -- Direfrost Keep I
+			{zone=11}, -- Vaults of Madness
+			{zone=932}, -- Crypt of Hearts II
+			{zone=176}, -- City of Ash I
+			{zone=131}, -- Tempest Island
+			{zone=38}, -- Blackheart Haven
+			{zone=148}, -- Arx Corinium
 			shift=0
 		},
 		[3]={	--Urgarlag
 			name = "Urgarlag",
-			{en="Imperial City Prison",	}, --1
-			{en="Ruins of Mazzatun",	},
-			{en="White-Gold Tower",		},
-			{en="Cradle of Shadows",	},
-			{en="Bloodroot Forge",		},
-			{en="Falkreath Hold",		},
-			{en="Fang Lair",			},
-			{en="Scalecaller Peak",		},
-			{en="Moon Hunter Keep",		},
-			{en="March of Sacrifices",	},
-			{en="Depths of Malatar",	},
-			{en="Frostvault",			},
-			{en="Moongrave Fane",		},
-			{en="Lair of Maarselok",	},
-			{en="Icereach",			    },
-			{en="Unhallowed Grave",		},
-			{en="Stone Garden",		    },
-			{en="Castle Thorn",		    },
-			{en="Black Drake Villa",	},
-			{en="The Cauldron",		    },
-			{en="Red Petal Bastion",	},
-			{en="The Dread Cellar",		},
-			{en="Coral Aerie",			},
-			{en="Shipwright's Regret",  },
-			{en="Earthen Root Enclave",	},
-			{en="Graven Deep",		    },
-			{en="Bal Sunnar",           },
-			{en="Scrivener's Hall",		},
-			{en="Oathsworn Pit",        },
-			{en="Bedlam Veil",		    },
-			{en="Exiled Redoubt",       },
-			{en="Lep Seclusa",		    },
-			{en="Black Gem Foundry",    },
-			{en="Naj-Caldeesh",		    },
+			{zone=678}, -- Imperial City Prison
+			{zone=843}, -- Ruins of Mazzatun
+			{zone=688}, -- White-Gold Tower
+			{zone=848}, -- Cradle of Shadows
+			{zone=973}, -- Bloodroot Forge
+			{zone=974}, -- Falkreath Hold
+			{zone=1009}, -- Fang Lair
+			{zone=1010}, -- Scalecaller Peak
+			{zone=1052}, -- Moon Hunter Keep
+			{zone=1055}, -- March of Sacrifices
+			{zone=1081}, -- Depths of Malatar
+			{zone=1080}, -- Frostvault
+			{zone=1122}, -- Moongrave Fane
+			{zone=1123}, -- Lair of Maarselok
+			{zone=1152}, -- Icereach
+			{zone=1153}, -- Unhallowed Grave
+			{zone=1197}, -- Stone Garden
+			{zone=1201}, -- Castle Thorn
+			{zone=1228}, -- Black Drake Villa
+			{zone=1229}, -- The Cauldron
+			{zone=1267}, -- Red Petal Bastion
+			{zone=1268}, -- The Dread Cellar
+			{zone=1301}, -- Coral Aerie
+			{zone=1302}, -- Shipwright's Regret
+			{zone=1360}, -- Earthen Root Enclave
+			{zone=1361}, -- Graven Deep
+			{zone=1389}, -- Bal Sunnar
+			{zone=1390}, -- Scrivener's Hall
+			{zone=1470}, -- Oathsworn Pit
+			{zone=1471}, -- Bedlam Veil
+			{zone=1496}, -- Exiled Redoubt
+			{zone=1497}, -- Lep Seclusa
+			{zone=1552}, -- Black Gem Foundry
+			{zone=1551}, -- Naj-Caldeesh
 			shift=0
 		},
 	}
@@ -184,8 +174,8 @@ function KelaPadUI.GetPledgeReport(skipJournalScan)
 
 	for npc=1,3 do
 		local dp = DailyPledges[npc]
-		local pledge = dp[1 + ((day + dp.shift) % #dp)].en
-		report[npc] = { giver = dp.name, dungeon = pledge, status = pledgeQuests[pledge] }
+		local zoneId = dp[1 + ((day + dp.shift) % #dp)].zone
+		report[npc] = { giver = dp.name, zoneId = zoneId, dungeon = zo_strformat(SI_ZONE_NAME, GetZoneNameById(zoneId)), status = pledgeQuests[zoneId] }
 	end
 
 	return report, pledgeQuests
@@ -198,18 +188,18 @@ local function show_pledges()
 
 	CHAT_SYSTEM:AddMessage("|cFFD700Today's Daily Pledges|r")
 	for _, entry in ipairs(report) do
-		todaysPledges[entry.dungeon] = entry.giver
+		todaysPledges[entry.zoneId] = entry.giver
 		CHAT_SYSTEM:AddMessage("|cAAAAAA  " .. entry.giver .. ":|r |cFFFFFF" .. entry.dungeon .. "|r" .. (entry.status or ""))
 	end
 
 	local printedHeader = false
-	for key, value in pairs(pledgeQuests) do
-		if not todaysPledges[key] then
+	for zoneId, value in pairs(pledgeQuests) do
+		if not todaysPledges[zoneId] then
 			if not printedHeader then
 				CHAT_SYSTEM:AddMessage("|c66FF66Active Pledges not from Today|r")
 				printedHeader = true
 			end
-			CHAT_SYSTEM:AddMessage("|cFFFFFF  " .. key .. "|r" .. value)
+			CHAT_SYSTEM:AddMessage("|cFFFFFF  " .. zo_strformat(SI_ZONE_NAME, GetZoneNameById(zoneId)) .. "|r" .. value)
 		end
 	end
 end
@@ -291,7 +281,7 @@ local function Add_Enhanced_DungeonFinder_Info()
 		KelaPadUI.DungeonPanel.Show(self, entryData.zoneId,
 		{
 			skillPoint = GetSkillPointStatus(entryData.zoneId),
-			pledge = FindPledge(ScanPledgeQuests(), entryData.rawName),
+			pledge = FindPledge(ScanPledgeQuests(), entryData.zoneId),
 		})
 	end)
 

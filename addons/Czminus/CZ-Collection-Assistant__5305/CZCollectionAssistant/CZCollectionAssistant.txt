@@ -1,0 +1,12 @@
+## Title: |c73D8B1CZ Collection Assistant / CZ 智能图鉴助手|r
+## Author: @CZminus
+## Description: Bilingual item set collection, motif and furnishing learning, treasure map and master writ opening. / 中英双语图鉴、图纸与容器助手。
+## Version: 1.1.0
+## AddOnVersion: 10100
+## APIVersion: 101050 101051
+## DependsOn: LibAddonMenu-2.0
+## SavedVariables: CZCollectionAssistant_Saved RXCollectionAssistant_Saved
+
+CZCollectionAssistant.lua
+Localization.lua
+CZCollectionSettings.lua

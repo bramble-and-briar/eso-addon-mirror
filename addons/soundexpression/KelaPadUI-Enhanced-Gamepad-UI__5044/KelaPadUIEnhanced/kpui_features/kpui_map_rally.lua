@@ -93,11 +93,6 @@ function KelaPadUI.SetupMapRally()
         return
     end
 
-    if not GAMEPAD_WORLD_MAP_SCENE then
-        zo_callLater(KelaPadUI.SetupMapRally, 1000)
-        return
-    end
-
     KelaPadUI.KelaMapRallyInitialized = true
 
     GAMEPAD_WORLD_MAP_SCENE:RegisterCallback("StateChange", function(oldState, newState)

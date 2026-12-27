@@ -312,7 +312,7 @@ function TradesView.Words(M, row, add)
   end
   if standing then
     local guildId = M.guild[standing]
-    Where.Add(add, "trades", TradesReading.GuildName(M, guildId), Stands.Place(guildId, Clock.Seconds()))
+    Where.Add(add, TradesReading.GuildName(M, guildId), Stands.Place(guildId, Clock.Seconds()))
   end
 end
 

@@ -21,17 +21,11 @@
 -- rests (Work.Rests: for want of room, from 80 MB, or while he is away from the add-on where it is built to work only
 -- while he is at it); a look comes as he is back.
 --
--- In the log, "capture:" lines, once an event: at "settled" after a UI load, each guild's days and what the game
--- holds of it then with no request made (how many sales, whether it says they are up to date, how far back it holds
--- them with none missing); and as a guild's days come whole or are whole no more after that line (HistoryHeld.WHOLE),
--- the same of that guild. Nothing per event or per frame.
---
 -- Saved: nothing. A tree an earlier build saved holds historyAsk and historySilent (the request it had asked and the
 -- guilds the game sent nothing for), or historyFill (Guild Market's own fill's rests and asks a day, before
 -- LibSalesHistory filled): they load, and are let go.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Text = GM.Text
 local Signal = GM.Signal
 local Loop = GM.Loop
@@ -45,7 +39,6 @@ local Days, Whole = HistoryHeld.Days, HistoryHeld.Whole
 
 local HistoryReader = {}
 
-local DAYS = 28
 -- Why LibSalesHistory asks nothing of a guild for now (SalesHistory.Rests), in his words, each with when it goes on.
 local REST_WORDS = {
   [SalesHistory.SHORT] = "The game gives no more of it for now; LibSalesHistory asks again %s.",
@@ -64,7 +57,6 @@ local MEANS = " Prices use the listings seen at traders."
 local settled = false
 local away = false            -- between Loop.GOES and the next arrival: nothing is looked at
 local guilds = {}             -- scratch: the guild list
-local was = {}                -- by guild: whole or not as the last line about it said (the UI load's, or a change's)
 
 Saved.Part("history reader", function()
   return true
@@ -79,10 +71,6 @@ local function Mine(guildId)
     end
   end
   return false
-end
-
-local function Name(guildId)
-  return GuildHistory.Name(guildId) or ""
 end
 
 local function Held(guildId)
@@ -146,18 +134,6 @@ local function Status(guildId)
 end
 HistoryReader.Status = Status
 
--- What the game holds of a guild with no request made: "Scrub Team Six 27 (the game: 5274 sales, up to date no, none
--- missing 0.0 days back)".
-local function Stands(guildId)
-  if not GuildHistory.HasStore(guildId) then
-    return Name(guildId) .. " no guild store"
-  end
-  local gapless = GuildHistory.Gapless(guildId)
-  return string.format("%s %.0f (the game: %s sales, up to date %s, none missing %.1f days back)", Name(guildId),
-    math.floor(Days(guildId)), GuildHistory.Count(guildId), GuildHistory.UpToDate(guildId) and "yes" or "no",
-    gapless and (Clock.Seconds() - gapless) / 86400 or 0)
-end
-
 -- The look (the file's top comment).
 local function Look()
   if not settled or away or not Saved.World() or History.Reading() or Work.Rests(Work.BACKGROUND) then
@@ -173,14 +149,8 @@ Loop.Settled("the history reader", function()
   if not Saved.World() then
     return
   end
-  local n = GuildHistory.Guilds(guilds)
-  if n > 0 then
+  if GuildHistory.Guilds(guilds) > 0 then
     HistoryHeld.Keep(Mine)                          -- (a guild he is in no more: its days read go)
-    local days = {}
-    for k = 1, n do
-      days[k], was[guilds[k]] = Stands(guilds[k]), Whole(guilds[k])
-    end
-    Log.Add("capture C04", "history: the UI loaded: days held of %s: %s", DAYS, table.concat(days, ", "))
   end
   Look()
 end)
@@ -199,14 +169,6 @@ Signal.On(Loop.ARRIVED, function(first)
   away = false
   if not first then
     Look()
-  end
-end)
-
-Signal.On(HistoryHeld.WHOLE, function(guildId, whole)
-  if settled and was[guildId] ~= nil and was[guildId] ~= whole then
-    was[guildId] = whole
-    Log.Add("capture C04", "history: %s: %s: %s", Name(guildId), whole and "28 days held" or "28 days held no more",
-      Stands(guildId))
   end
 end)
 

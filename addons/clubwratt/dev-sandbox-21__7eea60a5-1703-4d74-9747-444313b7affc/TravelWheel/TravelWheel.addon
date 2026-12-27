@@ -1,6 +1,6 @@
 ## Title: Travel Wheel
 ## Author: clubwratt
-## Version: 0.20.0
+## Version: 0.21.0
 ## APIVersion: 101051 101052
 ## Description: Everything about travelling fast. Wheel entries (LibRadialMenu) for wayshrines, free trips to a zone or a friend, any house inside or outside, Cyrodiil, Imperial City and battleground queues, Get Me Unstuck, and group and instance actions: travel to the group leader, leave the instance or the group, dungeon difficulty and reset. Accepts ready queues at once or after a wait.
 ## SavedVariables: TravelWheelSavedVars
@@ -21,6 +21,7 @@ TravelWheelRideUtils.lua
 TravelWheelRideActions.lua
 TravelWheelGroupActions.lua
 TravelWheelGameEntryActions.lua
+TravelWheelCancelActions.lua
 TravelWheelTravelActions.lua
 TravelWheelAcceptUtils.lua
 TravelWheelAcceptActions.lua

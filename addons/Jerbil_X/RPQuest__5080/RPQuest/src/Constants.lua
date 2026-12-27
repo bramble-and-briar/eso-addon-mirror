@@ -12,6 +12,7 @@
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 -- Ref: docs/adr/0024-pergaminos-desbloqueables-en-puntos-de-descubrimiento.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -20,11 +21,11 @@ Addon.Constants = {
     METADATA = {
         NAME = "RPQuest",
         TITLE = "RPQuest",
-        VERSION = "2.0.0",
+        VERSION = "2.1.0",
         AUTHOR = "JerbilX",
     },
     QUEST_SCHEMA = {
-        CURRENT_VERSION = 11,
+        CURRENT_VERSION = 12,
     },
     COOP = {
         MAX_GROUP_SIZE = 4,
@@ -194,6 +195,13 @@ Addon.Constants = {
                 normal = "/esoui/art/chatwindow/chat_cs_up.dds",
                 pressed = "/esoui/art/chatwindow/chat_cs_down.dds",
                 over = "/esoui/art/chatwindow/chat_cs_over.dds",
+            },
+            {
+                key = "flow",
+                localeKey = "LABEL_EDITOR_TAB_FLOW",
+                normal = "/esoui/art/worldmap/map_indexicon_quests_up.dds",
+                pressed = "/esoui/art/worldmap/map_indexicon_quests_down.dds",
+                over = "/esoui/art/worldmap/map_indexicon_quests_over.dds",
             },
             {
                 key = "rules",

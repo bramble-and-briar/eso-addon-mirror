@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/alinayan/TAB-Tiny-Address-Book__5299",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "alinayan",
+  "canonical_id": "esoui:5299",
+  "category_id": "97",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5299",
+  "deleted": false,
+  "directories": [
+    "TAB"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5299/",
+  "fingerprint": "ed97a0c99ad2f41effa97897b286556d58f4a43044c113b724a0490272ed4221",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19820.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19821.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5299",
+  "source_url": "https://www.esoui.com/downloads/info5299-TABTinyAddressBook.html",
+  "stats": {
+    "downloads": 10,
+    "favorites": 0,
+    "monthly_downloads": 2
+  },
+  "title": "TAB \u2014 Tiny Address Book",
+  "updated_at": 1798306279000,
+  "version": "1.0.0"
+}

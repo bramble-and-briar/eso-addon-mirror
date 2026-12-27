@@ -2,8 +2,8 @@
 ## Title: |cEFD08AHavoc Fertigkeiten|r
 ## Description: Verschiebbare native Fertigkeiten im Havoc-Design.
 ## Author: Havoc
-## Version: 0.1.0
-## AddOnVersion: 100
+## Version: 0.1.2
+## AddOnVersion: 102
 ## APIVersion: 101051
 
 HavocFertigkeiten.lua

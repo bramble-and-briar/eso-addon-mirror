@@ -193,7 +193,7 @@ end
 
 ---Subject of the server's expired-listing mail, which the client shows in its
 ---text language: game text row (191189508, 0, 1428) of each official .lang
----file, plus the Swedish overlay built from lang-overlay/sv.json (update it
+---file, plus the Swedish overlay built from lang-overlay/sv/ (update it
 ---here if that translation changes). Community languages are not covered.
 local EXPIRED_SUBJECTS = {
     ['Item Expired'] = true, -- en

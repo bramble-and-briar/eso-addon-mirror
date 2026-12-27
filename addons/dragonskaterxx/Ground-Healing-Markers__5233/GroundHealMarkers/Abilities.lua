@@ -15,6 +15,7 @@ local GHM = GroundHealMarkers
            "rect"   = instant burst in a rectangle in front of the caster (length x width, shown briefly)
            "orb"    = spawns at the caster and floats forward (speed m/s; Energy Orb measured from gameplay, others from patch notes)
   radius   metres
+  forward  metres, "self" only: the area's centre is this far in front of you
   duration seconds the area exists (pulse/rect: how long the buff/HoT lasts, shown in the debug panel)
   range    metres, max placement distance for "ground"
   ally     true = also draw an (estimated) circle when an ally's version heals you
@@ -58,6 +59,11 @@ GHM.SKILL_GROUPS = {
             -- Ardent Flame (1.6.9). Ground, 22 m range, 8 m radius, 15 s; matched by name, real size/duration read from the game
             { key = "fireKeeper",    name = "Fire Keeper",    ids = {}, shape = "ground", radius = 8, duration = 15, range = 22, ally = true, color = { 1.00, 0.55, 0.20 } },
             { key = "hearthAndHome", name = "Hearth and Home", ids = {}, shape = "ground", radius = 8, duration = 15, range = 22, ally = true, color = { 1.00, 0.55, 0.20 } },
+            -- Ultimate (1.10.0). Only this morph: it buffs the group. Planted 1.5 m in front of you
+            -- (measured from a screenshot, 1.10.1); it doesn't heal, so ally = false
+            { key = "standardOfMight", name = "Standard of Might", ids = { 32947 }, shape = "self", forward = 1.5, radius = 8, duration = 16, ally = false, color = { 1.00, 0.30, 0.10 } },
+            -- Draconic Power (1.10.0). Instant buff for you and group members within 12 m (6 s less projectile damage)
+            { key = "protectTheBrood", name = "Protect the Brood", ids = { 21017 }, shape = "pulse", radius = 12, duration = 6, ally = false, color = { 1.00, 0.80, 0.30 } },
         },
     },
     {

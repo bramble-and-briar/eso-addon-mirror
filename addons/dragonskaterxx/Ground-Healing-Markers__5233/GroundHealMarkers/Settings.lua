@@ -12,7 +12,7 @@ local function SkillLabel(skill)
     elseif skill.shape == "orb" then
         stats = string.format("%gm · %gs · %s %g m/s", skill.radius, skill.duration, GHM.SHAPE_LABELS.orb, skill.speed)
     else
-        stats = string.format("%gm · %gs · %s", skill.radius, skill.duration, GHM.SHAPE_LABELS[skill.shape] or skill.shape)
+        stats = string.format("%gm · %gs · %s", skill.radius, skill.duration, skill.forward and "just in front of you" or GHM.SHAPE_LABELS[skill.shape] or skill.shape)
     end
     local label = string.format("%s  |c999999%s|r", skill.name, stats)
     if skill.ally then label = label .. " |c66CCFF+ally|r" end
@@ -327,7 +327,7 @@ function GHM.BuildSettingsMenu()
             tooltip = "For trials, big groups and slower PCs. The same markers and features, updated less often:\n" ..
                 "- markers are fitted to the ground every 2 s instead of 1 s (orbs 4 times a second instead of 10, moving 30 times a second in between)\n" ..
                 "- the learned ground is recalculated less often, and group members' steps are read 2.5 times a second instead of 10\n" ..
-                "- Bend over bumps is off\n" ..
+                "- Bend the fill over bumps is off (outlines still follow the ground)\n" ..
                 "Markers can take a moment longer to settle on ground nobody has walked yet. Also /ghm lite.",
             getFunc = function() return sv.liteMode end,
             setFunc = function(v) sv.liteMode = v; GHM.ApplyLiteMode() end,
@@ -413,15 +413,15 @@ function GHM.BuildSettingsMenu()
         { type = "header", name = "Floor & slopes" },
         {
             type = "description",
-            text = "The game doesn't tell addons where the ground is, so Ground Heal Markers |c33FF55learns it|r from where you, " ..
+            text = "The game doesn't tell addons where the ground is, so Ground Heal Markers |c33FF55learns it|r from where you and " ..
                 "your group members stand (player characters only). It is always used for casting while jumping (the floor under you) and for aiming up and down slopes. " ..
                 "Below you choose how markers are drawn on slopes. " ..
                 "They follow the ground better the more of an area you and your group have walked over. See |cFFCC66Memory|r below for what is learned and saved. " ..
                 "|c999999/ghm dots|r shows the learned ground points, |c999999/ghm terrain|r prints stats.",
         },
         {
-            type = "checkbox", name = "Tilt markers on slopes",
-            tooltip = "On: each marker is one texture tilted to fit the slope under it (cheap). Off: markers are flat at the ground height of their centre. The jump and aiming fixes work either way.",
+            type = "checkbox", name = "Follow the ground",
+            tooltip = "On: outlines run up and down with the ground under them: slopes, stairs, bumps. Off: markers are flat at the ground height of their centre. The jump and aiming fixes work either way.",
             getFunc = function() return sv.terrainFollow end,
             setFunc = function(v)
                 sv.terrainFollow = v
@@ -430,19 +430,19 @@ function GHM.BuildSettingsMenu()
             default = defaults.terrainFollow,
         },
         {
-            type = "checkbox", name = "Bend over bumps (tiles) |cFFAA33[work in progress]|r",
-            tooltip = "Work in progress: may look rough in places. On bumpy ground, cut markers into small tiles that each follow the ground under them. Looks best on uneven ground but costs some performance, most with many markers down (trials). Off: one tilted texture per marker. Always off in Lite mode.",
-            getFunc = function() return sv.terrainTiles end,
+            type = "checkbox", name = "Bend the fill over bumps",
+            tooltip = "On uneven ground, the fill bends with the outline. Off: the fill stays one flat, tilted piece and only the outline follows the bumps (a little cheaper). Always off in Lite mode.",
+            getFunc = function() return sv.terrainBend end,
             setFunc = function(v)
-                sv.terrainTiles = v
+                sv.terrainBend = v
                 for _, m in ipairs(GHM.markers) do m.layoutDirty = true end
             end,
-            default = defaults.terrainTiles,
+            default = defaults.terrainBend,
             disabled = function() return not sv.terrainFollow or sv.liteMode end,
         },
         {
             type = "dropdown", name = "Slope drawing",
-            tooltip = "How markers are tilted onto slopes. Auto picks the best this client allows (check with /ghm probe). Axes: exact on any slope. Pitch: tilted up the slope, narrow columns across it. Stepped: flat tiles at their own heights (shows small steps).",
+            tooltip = "How markers are tilted onto slopes. Auto picks the best this client allows (check with /ghm probe). Axes: exact on any slope. Pitch: each piece tilts along its length only, and the fill stays one flat piece. Stepped: level pieces at their own heights (shows small steps).",
             choices = { "Auto", "Axes", "Pitch", "Stepped" },
             choicesValues = { "auto", "axes", "pitch", "stepped" },
             getFunc = function() return sv.meshMethod or "auto" end,

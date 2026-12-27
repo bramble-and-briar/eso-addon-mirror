@@ -12,6 +12,8 @@
 --                        district (false for a place noted without one: build 0.1.43 noted none, so its stands read
 --                        "district not known" until Smart Trader is asked again); nothing where none was noted for
 --                        the newest week, or `now` is at or past that week's end
+--   Stands.Ago(guildId, k, now) -> text, district   its place k weeks before the week `now` lies in (1: last week), whether or
+--                                   not that week's own places are kept yet; nothing where not kept
 --   Stands.Past(guildId, k) -> text, district   its place k weeks before the newest week kept (1 to 8); nothing
 --                        where none
 --   Stands.Weeks(now, out, each) -> n   for each guild with a stand kept, in the order kept: fills out[1] with its
@@ -161,7 +163,9 @@ function Stands.Note(guildId, place, untilTime, district)
   place = district and sub(place, 1, PLACE_MOST - 1) .. MARK or sub(place, 1, PLACE_MOST)
   local number = PlaceNumber(place)
   local text, at, k = Find(guildId)
-  if text then
+  if text and Get2(text, at + ID) == number then
+    return true                    -- (as it is kept: the row stands; it is noted again at every look at the guilds)
+  elseif text then
     Put(buf, 0, number, 2)
     store.rows[k] = sub(text, 1, at + ID - 1) .. Digits.Text(buf, 1, 2) .. sub(text, at + ID + 2)
     return true
@@ -212,6 +216,18 @@ function Stands.Past(guildId, k)
     return nil
   end
   return At(guildId, k + 1)
+end
+
+function Stands.Ago(guildId, k, now)
+  if store.untilHours == 0 then
+    return nil
+  end
+  local ends = Saved.OfHours(store.untilHours)
+  local since = now >= ends and floor((now - ends) / (WEEK_HOURS * 3600)) + 1 or 0
+  if k < since or k - since >= WEEKS then
+    return nil
+  end
+  return At(guildId, k - since + 1)
 end
 
 function Stands.Weeks(now, out, each)

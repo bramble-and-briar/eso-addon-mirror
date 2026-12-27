@@ -1,4 +1,4 @@
-HavocInventar 1.0.1 | Complete UI package | PC keyboard and mouse | Free
+HavocInventar 1.0.2 | Complete UI package | PC keyboard and mouse | Free
 ENGLISH
 HavocInventar has grown into a modular dark-and-gold user interface for ESO. One archive contains the inventory plus 21 independently enableable modules. No paid component is required. Native ESO actions, values, trade confirmations and crafting mechanics remain in use.
 
@@ -55,3 +55,14 @@ Version 1.0.1 / Aenderungen:
 - Sammlungen: Originalansicht der Sammelstuecke beibehalten, damit geschuetztes Ziehen (z.B. Gefaehrten in die Schnellwahl) funktioniert.
 - Monturtisch: Original-Kachelfunktionen beibehalten; Ausrichtung und abgeschnittene Kategorien (Fuesse) korrigiert.
 - Im Spiel getestet: Sammelstuecke und Stile lassen sich ziehen, alle Kategorien sichtbar.
+Version 1.0.2 / Changes:
+- Skills: original ESO skill list and action bar retained; movable gold frame with matching background and space below the action bar. Skill dragging tested in game; temporary position resets on closing.
+- Inventory: the Havoc save action uses the native ESO item lock on lockable weapons, armor and jewelry. Existing marked equipment is synchronized where supported; unlock deliberately to remove protection.
+- Controller: marked items, including lockpicks and other consumables, are filtered from the native vendor and fence selling lists. Controller selling tested in game; the full custom inventory remains keyboard/mouse.
+- Custom marks for items that cannot be locked natively are sale filters, not a universal lock. Native locks are used for equipment deconstruction protection.
+
+Version 1.0.2 / Aenderungen:
+- Fertigkeiten: originalen ESO-Fertigkeitsbaum und Aktionsleiste erhalten; verschiebbarer goldener Rahmen mit passendem Hintergrund und Platz unter der Aktionsleiste. Das Ziehen von Fertigkeiten wurde im Spiel getestet; die Position wird beim Schliessen zurueckgesetzt.
+- Inventar: die Havoc-Sicherung nutzt bei sperrbaren Waffen, Ruestung und Schmuck die ESO-Gegenstandssperre. Vorhandene Markierungen werden soweit unterstuetzt abgeglichen; Schutz bewusst aufheben.
+- Controller: markierte Gegenstaende wie Dietriche und Verbrauchsgegenstaende werden in den nativen Haendler- und Hehler-Verkaufslisten gefiltert. Controller-Verkauf im Spiel getestet; das eigene Inventar bleibt fuer Maus/Tastatur.
+- Eigene Markierungen fuer nicht nativ sperrbare Gegenstaende sind Verkaufsfilter, keine universelle ESO-Sperre. Fuer den Zerlegungsschutz bei Ausruestung wird die native Sperre verwendet.

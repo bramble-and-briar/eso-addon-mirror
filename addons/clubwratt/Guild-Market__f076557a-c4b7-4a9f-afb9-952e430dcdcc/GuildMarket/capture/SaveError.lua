@@ -26,10 +26,8 @@
 --                     SLD_ERROR_ name (nil where not known), stops true where its dialog says saving stops or may
 --   SaveError.Heard() -> words, or nothing: where this game run's save error stands, how it is known ("heard in this
 --                     UI load", "kept from an earlier UI load of this game run")
--- Lines: "saved D09" a mark read as the tree opens, kept or let go.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Events = GM.Events
 local Saved = GM.Saved
@@ -72,15 +70,10 @@ end, function(_, opened)
     opened.saveError = nil
     return
   end
-  local apart = RunStart() - mark
-  if math.abs(apart) <= SAME_S then
+  if math.abs(RunStart() - mark) <= SAME_S then
     heard = heard or "kept from an earlier UI load of this game run"
-    Log.Add("saved D09", "the game's save error of this game run was marked by an earlier UI load (its start %.0f s "
-      .. "from this run's): no scan begins until the game is started again", apart)
   else
     opened.saveError = nil
-    Log.Add("saved D09", "a save error's mark of another game run (it began %.0f s before this one) reached the disk: "
-      .. "let go", apart)
   end
 end)
 

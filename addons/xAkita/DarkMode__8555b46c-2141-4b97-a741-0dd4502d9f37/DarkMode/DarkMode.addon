@@ -1,0 +1,12 @@
+## Title: DarkMode
+## Description: A console-first dark UI theme for The Elder Scrolls Online.
+## Author: xAkita
+## Version: 1.5.2
+## AddOnVersion: 6
+
+DarkMode.lua
+Core/Theme.lua
+Modules/AttributeBars.lua
+Modules/BuffDebuffFrames.lua
+Modules/GamepadMenus.lua
+Modules/SkillFrames.lua

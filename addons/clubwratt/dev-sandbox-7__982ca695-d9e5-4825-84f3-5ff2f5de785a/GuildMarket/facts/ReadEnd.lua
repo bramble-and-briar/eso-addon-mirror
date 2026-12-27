@@ -55,7 +55,6 @@ local Goings = GM.Goings
 local Traders = GM.Traders
 local Items = GM.Items
 local Own = GM.Own
-local Log = GM.Log
 local Gone = GM.Gone
 local Beside = GM.Beside
 local Copies = GM.Copies
@@ -82,7 +81,6 @@ local r = K.r
 local toGather, newItems, sellerAt = K.toGather, K.newItems, K.sellerAt
 local Like, Of, State, Be, Kin, Empty = K.Like, K.Of, K.State, K.Be, K.Kin, K.Empty
 local MOVED = Listings.MOVED
-local sorts = {}                      -- a range's end: how many it took out by how they went (the log line)
 -- The batch under way: how many of its listings are worked out, by which walk (Copies.Number) the last was, and r.moves as
 -- it was. Of each by its place in the batch: its item and that item's version (`moved` false: nothing to tell apart), the
 -- end in hours of the standing listing it is (false: it stands no more), how it went (false: told as it is written, where
@@ -191,7 +189,7 @@ function ReadEnd.End(now, proof, weigh, near)
     return false
   end
   r.ending, r.proof, r.weigh, r.near, r.endAt = true, proof, weigh, near, 1
-  r.range, r.wentAt, r.lapsedAt, r.likelyAt = range or nil, r.went, r.lapsed, r.likely
+  r.range = range or nil
   local due, lapsed = K.Due(r.before, range or nil, Saved.Hours(now) + 1)      -- (Lapses)
   -- (the pairs are among those due: no more of these than stayed, and the ends are not off, with no pair looked for)
   r.timesOff, r.pairAt, r.pairMoves = false, due >= TIMES_OFF_MIN and due > r.stayed and 1 or nil, nil
@@ -334,13 +332,11 @@ local function Went(i, k)
     Be(i, TAKEN)
     r.stayed, r.new = r.stayed + 1, r.new - 1
     Out(i, k)
-    sorts[1] = (sorts[1] or 0) + 1
     return
   end
   local how = howOf[k] or ReadEnd.Sort(i)
   Be(i, TAKEN)
   Out(i, k)
-  sorts[how] = (sorts[how] or 0) + 1
   local window = ceil((r.now - Gone.Seen(r.trader, r.wholeBefore, ends, r.now)) / 3600)
   Goings.Add(r.proof, item, kind, r.trader, stack, price, r.now, how + (r.scope and Goings.SEARCH or 0),
     ends - Saved.Hours(r.now), window > 1 and window or 1, clear[k], seller > 0 and sellerAt[seller] or 0, band[k], copies[k])
@@ -479,16 +475,9 @@ local function Close()
   Traders.Whole(proof, trader, now)
 end
 
--- A range's last step: the trader's count, the partial read it keeps (covering what it proved) and its tally, and
--- one line: what it took out by how, and how deep its range reached.
+-- A range's last step: the trader's count, the partial read it keeps (covering what it proved) and its tally.
 local function CloseRange()
-  local went, lapsed = r.went - r.wentAt, r.lapsed - r.lapsedAt
-  local since = PutUp(r.range)
-  Log.Add("scan S06", "%s: a scan stopped short took out %s of the listings it knew put up in the %s hours its pages "
-    .. "covered and did not show: %s free, %s undercut, %s relisted, %s both, %s lapsed; %s pairs of ends off",
-    select(2, Traders.Guild(r.trader)), went + lapsed, floor((r.now - since) / 3600), sorts[Goings.FREE] or 0,
-    sorts[Goings.UNDERCUT] or 0, sorts[Goings.RELISTED] or 0, sorts[Goings.BOTH] or 0, lapsed, sorts[1] or 0)
-  Stopped(since)
+  Stopped(PutUp(r.range))
 end
 
 function ReadEnd.Step(deadlineMs)
@@ -515,7 +504,6 @@ function ReadEnd.Step(deadlineMs)
         Close()
         ReadEnd.Over(true)
       end
-      Empty(sorts)
       return true
     end
   until not whole or deadlineMs and Clock.Ms() >= deadlineMs

@@ -11,8 +11,6 @@
 --   TableWidths.Fit(tbl, slot, c)    a cell's words placed in it: by its kind, or from the left where they are cut
 --   TableWidths.Align(column)        "left", "center" or "right": where a column's words stand, by its kind
 --   TableWidths.Past(column)         the room the sort's arrow takes past a column's right edge
---   TableWidths.Said(tbl)            the export's words on the widths: each column's width and its words', and the
---                                    cells in sight that are cut
 --
 -- The rule (James, 20:05 on 2026-12-09: "The first column cuts off item names with ellipses, but there's still a
 -- ton of space before it gets to the state column ... the guild column at the very end is very cramped and cut off.
@@ -187,9 +185,7 @@ function TableWidths.Place(self)
     rest = rest + Give(self, floor - rest)
   end
   widths[fill] = math.max(rest, needs[fill])
-  self.lack = math.max(0, needs[fill] - rest)
   self.relay = false
-  self.moves = self.moves + (self.seen and 1 or 0)
   Anchor(self)
 end
 
@@ -205,7 +201,7 @@ function TableWidths.Lay(self)
     self.needs[c] = Need(self, c)
     self.wants[c], self.widths[c] = self.needs[c], self.needs[c]   -- until the drawing that lays them places them
   end
-  self.relay, self.seen, self.moves = true, false, 0   -- placings counted from the view's first painting (TableDraw.Laid)
+  self.relay = true
 end
 
 function TableWidths.Fresh(self)
@@ -216,23 +212,6 @@ function TableWidths.Fresh(self)
     self.slots[i].stale = true    -- worded again, so the window's words are folded in afresh
   end
   self.fresh, self.relay = false, true
-end
-
--- "; widths name 320 (words 300), state 76 (76), ...; no cell in sight cut" or "...; cut in sight: name 2, guild 1":
--- each column's width and the widest words it was asked to hold (header and arrow included), and the cells in sight
--- whose words are wider than their column.
-function TableWidths.Said(self)
-  local widths, cut = "", ""
-  for c = 1, self.columnCount do
-    local id, cuts = tostring(self.columns[c].id), 0
-    for i = 1, self.visible do
-      local slot = self.slots[i]
-      cuts = cuts + ((slot.shown and (slot.wide[c] or 0) > self.widths[c]) and 1 or 0)
-    end
-    widths = string.format("%s%s %s %.0f (%.0f)", widths, c > 1 and "," or "", id, self.widths[c], self.wants[c])
-    cut = cuts > 0 and string.format("%s%s %s %.0f", cut, cut ~= "" and "," or "", id, cuts) or cut
-  end
-  return "; widths" .. widths .. (cut == "" and "; no cell in sight cut" or "; cut in sight:" .. cut)
 end
 
 GM.TableWidths = TableWidths

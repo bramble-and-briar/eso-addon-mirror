@@ -53,13 +53,16 @@
 --   Matching.Add(M, sort, guildId, item, kind, units, price, time, fair, live, taken) -> slot
 --                                   one record (sort BOUGHT 1, SOLD 2, LISTED 3; price for the whole; fair the Fair
 --                                   Price for one kept with it, 0 none; live: a listing caught as he posted it, its
---                                   time his own minute; taken: when a listing was seen taken down, 0 or nil none)
+--                                   time his own minute, or a sale booked from its mail that the history's has not
+--                                   yet taken (M.mailed); taken: when a listing was seen taken down, 0 or nil none)
 --   Matching.Standing(M, guildId, item, kind, units, price, ends) -> slot
 --                                   one of his listings on his list now (facts/Own): the LISTED record it is (the
 --                                   nearest put up within matchS of ends - runS), else a slot of its own
 --   Matching.ListRead(M, guildId, at)  when the guild's list was last read whole (facts/Own's Own.At; 0 never)
 --   Matching.Step(M, keep, deadlineMs) -> finished    matches items until Clock.Ms() reaches the deadline (one
 --                                   item at least); keep is the share a sale leaves after fees (Deal.Net's)
+--   Matching.Slim(M)                a holder matched whole, to be kept: what the matching alone read of it goes, a quarter of
+--                                   it; no record is added or matched in it any more
 --   Matching.STATE                  BOUGHT 1, RELISTED 2, FLIPPED 3, LISTED 4, SOLD 5, CANCELLED 6, EXPIRED 7:
 --                                   also the State column's order
 --   Matching.LOT                    HELD 1 (a purchase's units listed nowhere, not sold), DRAWN 2 (a sale or a
@@ -68,14 +71,9 @@
 --   Matching.Draws(M, slot, i) -> purchase, units   the lot's i-th draw on a purchase (nil past the last): a held
 --                                   lot its own purchase and units held; a drawn lot each purchase it drew on
 --   Matching.Held(M, purchase) -> units   its units listed nowhere and not sold
---   M.again[slot]                   a listing's units put up again by later listings no purchase covers
 --   Matching.Stepped(M, slot) -> seconds  when the record's latest step was, once matched: a listing seen taken
 --                                   down, that minute; one run out, its end; any other record its own time (a
 --                                   listing gone from his list unseen has no time of its going: when it went up)
---   Matching.Lots(M) -> split, lots, summed, purchases   once matched: the purchases whose units went more than one
---                                   way, the lots they went into, and of every purchase, how many have the units of
---                                   the lots drawing on it summing to its units (summed from the lots, apart from
---                                   how they were made)
 --
 -- M.n, and by slot the record: M.sort, guild, item, kind, units, price, time, fair, slack (the margin of a listing's
 -- time: 0 for one caught live), taken, standing; the results: M.state (a thing's, by its first slot; 0 for a record that
@@ -109,7 +107,9 @@ Matching.LOT = { HELD = LOT_HELD, DRAWN = LOT_DRAWN, THING = LOT_THING }
 
 local FIELDS = { "sort", "guild", "item", "kind", "units", "price", "time", "fair", "slack", "taken", "after", "standing",
   "head", "state", "listing", "sold", "up", "paid", "covered", "cost", "profit", "net", "last", "lastGuild", "shown",
-  "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn", "again" }
+  "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn", "again", "mailed" }
+-- Of them, those the matching alone reads (Matching.Slim).
+local SCRATCH = { "slack", "after", "standing", "linkLast", "spent", "made", "recLast", "again" }
 
 local min, sort = math.min, table.sort
 local Round = Text.Round
@@ -138,6 +138,7 @@ function Matching.Add(M, sort, guildId, item, kind, units, price, time, fair, li
   M.units[slot], M.price[slot], M.time[slot], M.fair[slot] = units, price, time, fair or 0
   M.slack[slot] = sort == LISTED and not live and M.matchS or 0
   M.taken[slot] = taken or 0
+  M.mailed[slot] = sort == SOLD and live == true
   M.standing[slot] = false
   local first = M.first[item]
   if first == nil then
@@ -583,34 +584,6 @@ function Matching.Draws(M, slot, i)
   return nil
 end
 
-function Matching.Lots(M)
-  local drawn = M.drawn
-  for slot = 1, M.n do
-    drawn[slot] = 0
-  end
-  for slot = 1, M.n do
-    local i, p, units = 1, Matching.Draws(M, slot, 1)
-    while p and M.lot[slot] ~= 0 do
-      drawn[p] = drawn[p] + units
-      i = i + 1
-      p, units = Matching.Draws(M, slot, i)
-    end
-  end
-  local split, lots, summed, purchases = 0, 0, 0, 0
-  for slot = 1, M.n do
-    if M.sort[slot] == BOUGHT then
-      purchases = purchases + 1
-      if M.parts[slot] > 1 then
-        split, lots = split + 1, lots + M.parts[slot]
-      end
-      if drawn[slot] == M.units[slot] then
-        summed = summed + 1
-      end
-    end
-  end
-  return split, lots, summed, purchases
-end
-
 local function MatchItem(M, item, keep)
   cur = M
   local n = Gather(M, item)
@@ -674,6 +647,13 @@ function Matching.Step(M, keep, deadlineMs)
     return true
   end
   return false
+end
+
+function Matching.Slim(M)
+  M.first, M.items = nil, nil
+  for i = 1, #SCRATCH do
+    M[SCRATCH[i]] = nil
+  end
 end
 
 GM.Matching = Matching

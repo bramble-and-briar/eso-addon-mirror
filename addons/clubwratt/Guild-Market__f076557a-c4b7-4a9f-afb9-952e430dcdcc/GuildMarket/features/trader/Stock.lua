@@ -10,12 +10,11 @@
 --                                     "results" (the search results), "sell" or "listings" (those tabs). A spec:
 --                                     { button = a word of Input.BUTTONS, name = text or function, shown =
 --                                     function, run = function }, each entered through Guard. A button whose
---                                     keybind the game's own buttons hold is left out, with one line. `shown`
+--                                     keybind the game's own buttons hold is left out. `shown`
 --                                     hides a button, which still holds its keybind on the strip. With `takes =
 --                                     true` the button takes its keybind over: whatever button of the group holds
 --                                     that keybind (told by the keybind alone, never by its words) is taken out
---                                     of the group, with one line naming it, and stays out until the UI loads
---                                     again
+--                                     of the group, and stays out until the UI loads again
 --   Stock.Refresh()                   the results' buttons ask their names and showing again
 --   Stock.Rows(fn)                    fn(control, slot, link, stack, price) after the game has set a results row
 --                                     up: the slot and the listing it was set up for
@@ -53,6 +52,20 @@
 -- he had before the cover, the results only where they were it: the pages a scan read under the cover were never
 -- his to back out of.
 --
+-- The results' selection is unheard while the cover lasts: their scroll list's selection callback is set aside and
+-- put back, as it was, before the list is given back. The list still selects and scrolls (its highlight's template
+-- keeps its selections on, zo_scrolltemplates.lua:779-785; with neither, a page's Activate would scroll to an index
+-- never set and throw, :2834-2836, :1873) and calls no callback (:1719-1720). Every page that comes makes the
+-- results active (tradinghouse_browseresults_gamepad.lua:200-237), and their Activate puts the cursor on the page's
+-- first row, whose OnSelectionChanged lays the game's tooltip of it (:146-163) in the right tooltip, the one beside
+-- the add-on's screen; the Deactivate after it (below) took the cursor off again and cleared it. Unseen (the
+-- add-on's card was laid over it in the same call), each page so cost one layout of the game's and two of the
+-- add-on's card, about 0.16 MB of the pool apiece (skill eso-addon-memory): the first inside the door "trader: the
+-- results' tooltip" (the console's largest at traders, +21.36 MB in 124 entries over a session, 129375), the second
+-- inside "trader: the results made active"; and each OnSelectionChanged drew the rows again (zo_sortfilterlist.lua:
+-- 268-271). Unheard, a page lays nothing and the card stands. Nothing of the add-on's needs the callback under the
+-- cover: Find Deals and the detours end or hide as the add-on's screen goes up.
+--
 -- The search box is put out of sight by its own control too, where it is in sight: on the Sell tab alone, the game
 -- showing it as that tab is turned to and hiding it on the others (tradinghouse_gamepad.lua:370-380, :536-543).
 -- Whether the trader has a search to enter is read from that control's own flag (IsTextSearchEntryHidden, :181-187),
@@ -70,29 +83,41 @@
 --   LockForInput              the screen locks itself as a request goes out, pushing an empty state onto the
 --                             strip, which would take the add-on's buttons away: after it, the screen's own
 --                             UnlockForInput pops that state again
---                             (the same is done with no cover while Stock.KeepOpen's function says so)
+--                             (the same is done with no cover while Stock.KeepOpen's function says so).
+--                             Emptying the strip and filling it again lays every button out anew: the filling
+--                             alone made 10 KB of tables a time on his console (console.log 136043, "trader: the
+--                             screen locked": 1.7 MB in 167 entries). The game locks twice a page, as a page is
+--                             asked for and as it hears that the answer is awaited. So under the cover, where the
+--                             lock changes nothing he sees, the flag the game's LockForInput asks first
+--                             (tradinghouse_gamepad.lua:565) is set just before those calls and taken off right
+--                             after them (Lend, Return): the game finds its screen locked and leaves the strip as
+--                             it is. It is never left set past them: the game's unlock would then take a state off
+--                             the strip that nobody put on. A search the add-on begins (SearchStore, SearchItem)
+--                             still locks once as it is asked for
 --   ActivateBrowseResults     a page that comes makes the results active, their buttons on the strip and their
 --                             cursor on the stick: after it, the results' own Deactivate. The strip drops a button
 --                             whose keybind a later one takes, so the results' buttons must never reach it under
 --                             the add-on's: for as long as the cover lasts the results' own button group holds no
 --                             button (its entries are set aside as the cover goes on, the list not active, and are
 --                             the group's again before the list is made active)
---   UpdateItemSelectedTooltip a page that comes lays out or clears the results' tooltip, which is the tooltip
---                             beside the add-on's screen: after it, `again()` lays the screen's own out
+--   UpdateItemSelectedTooltip a call of it lays out or clears the results' tooltip, which is the tooltip beside the
+--                             add-on's screen: after it, `again()` lays the screen's own out. A page no longer
+--                             reaches it (the selection is unheard, above); the results' own OnHiding and the
+--                             preview call it directly
 --
 -- With no cover, a page of the add-on's own that lands after what asked for it ended (TradingHouse.Unawaited: he
 -- backed out of a scan or a purchase's search) is put back the same way, on whatever tab he is: the game makes its results active (hidden on another tab), so his
 -- stick and Back would go to them and one more Back would be needed (James, 20:41: "When I click back, it just
 -- returns to the trader, and that's it"). After the game's ActivateBrowseResults, its own DeactivateBrowseResults
--- gives the tab's list back (tradinghouse_gamepad.lua:393-406), with one line. His own searches' pages are left as
+-- gives the tab's list back (tradinghouse_gamepad.lua:393-406). His own searches' pages are left as
 -- the game shows them.
 local GM = GuildMarket
 local Guard = GM.Guard
-local Log = GM.Log
 local Events = GM.Events
 local Controls = GM.Controls
 local Input = GM.Input
 local Cover = GM.Cover
+local Signal = GM.Signal
 local TradingHouse = GM.TradingHouse
 
 local Stock = {}
@@ -104,13 +129,15 @@ local GROUPS = { results = "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS", sell = "GAMEP
   listings = "GAMEPAD_TRADING_HOUSE_LISTINGS" }
 
 local attached = false
-local mine = {}                 -- by group: the add-on's buttons for it, { descriptor, takes, said }, in the order given
+local mine = {}                 -- by group: the add-on's buttons for it, { descriptor, takes }, in the order given
 local isMine = {}               -- by descriptor: true for the add-on's own
 local onRow, onLeft, keepOpen, words = nil, nil, nil, nil
 local wording = false           -- inside the add-on's own writing of the results' empty text
 local covered, layAgain = false, nil
+local kept = nil                -- the results' selection callback, set aside while the cover lasts (Unheard)
 local givingBack = false        -- the results made inactive again after a late page of the add-on's own
 local aside, asideCount = {}, 0 -- the results' own buttons, while the cover lasts
+local lent = false              -- the screen's lock is set by Lend, for the game's next LockForInput alone
 
 local function Trader()
   local trader = TRADING_HOUSE_GAMEPAD
@@ -150,16 +177,12 @@ local function Descriptor(where, spec)
 end
 
 -- An add-on's button that takes its keybind over (`takes`): each button of the group on that keybind that is not
--- the add-on's goes out of the group, off the strip until the UI loads again, with one line naming it.
-local function Take(where, entry, group)
-  local keybind = entry.descriptor.keybind
+-- the add-on's goes out of the group, off the strip until the UI loads again.
+local function Take(keybind, group)
   for i = #group, 1, -1 do
     local each = group[i]
     if each.keybind == keybind and not isMine[each] then
       table.remove(group, i)
-      Log.Add("trader T11", "the %s's button \"%s\" is off the strip: the add-on's %s holds its %s", where,
-        type(each.name) == "string" and each.name or "(a " .. type(each.name) .. ")", tostring(entry.descriptor.name),
-        keybind)
     end
   end
 end
@@ -190,15 +213,10 @@ local function Regroup(where)
     local entry = list[i]
     local descriptor = entry.descriptor
     if entry.takes then
-      Take(where, entry, group)
+      Take(descriptor.keybind, group)
       taken[descriptor.keybind] = true
       group[#group + 1] = descriptor
-    elseif taken[descriptor.keybind] then
-      if not entry.said then
-        entry.said = true
-        Log.Add("trader T07", "the game's %s hold %s already: the add-on's button is left out", where, tostring(descriptor.keybind))
-      end
-    else
+    elseif not taken[descriptor.keybind] then
       taken[descriptor.keybind] = true
       group[#group + 1] = descriptor
     end
@@ -214,8 +232,23 @@ local function AfterRow(_, control, itemData)
   end
 end
 
+local function Lend()
+  local trader = Trader()
+  if covered and trader and not trader.lockedForInput then
+    trader.lockedForInput, lent = true, true
+  end
+end
+
+local function Return()
+  if lent then
+    Trader().lockedForInput, lent = false, false
+  end
+end
+
 local function AfterLock(trader)
-  if trader.lockedForInput and (covered or (keepOpen and keepOpen() == true)) then
+  if lent then
+    Return()
+  elseif trader.lockedForInput and (covered or (keepOpen and keepOpen() == true)) then
     trader:UnlockForInput()
   end
 end
@@ -264,6 +297,8 @@ function Stock.Attach()
   attached = true
   Events.Hook(results, "SetupResultItemRow", "trader: a results row set up", AfterRow)
   Events.Hook(trader, "LockForInput", "trader: the screen locked", AfterLock)
+  -- (the line before the game tells its screen that an answer is awaited: tradinghouse_shared.lua:240-243)
+  Events.Hook(TRADING_HOUSE_SEARCH, "SetAwaitingResponseType", "trader: an answer awaited", Lend)
   Events.Hook(trader, "ActivateBrowseResults", "trader: the results made active", AfterActivate)
   Events.Hook(results, "UpdateItemSelectedTooltip", "trader: the results' tooltip", AfterTooltip)
   Events.Hook(results, "Deactivate", "trader: the results made inactive", AfterDeactivate)
@@ -394,6 +429,7 @@ function Stock.KeepOpen(fn)
 end
 
 local function Uncovered()
+  Return()
   covered, layAgain = false, nil
 end
 
@@ -419,6 +455,17 @@ local function ListBack(list)
   if type(list.UpdateItemSelectedTooltip) == "function" and type(list.itemList) == "table" then
     list:UpdateItemSelectedTooltip(list.itemList:GetTargetData())
   end
+end
+
+-- The results' selection unheard, and heard again: the scroll list still selects (its highlight's template keeps
+-- its selections on, zo_scrolltemplates.lua:779-785, so its index and its scroll stand) but calls no callback
+-- (:1719-1720), the game's own put back as it was (zo_sortfilterlist_gamepad.lua:15).
+local function Unheard(list)
+  kept, list.selectionCallback = list.selectionCallback, nil
+end
+
+local function Heard(list)
+  list.selectionCallback, kept = kept, nil
 end
 
 -- The results' button group emptied in place, and filled again: the game holds the one table.
@@ -453,6 +500,8 @@ function Stock.Cover(take, again)
       GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_LEFT_TOOLTIP)
     end
   end
+  Unheard(results.list)
+  take(Heard, results.list)
   GroupAside(results.keybindStripDescriptor)
   take(GroupBack, results.keybindStripDescriptor)
   Cover.Header(take, TRADING_HOUSE_GAMEPAD_SCENE, trader.header)
@@ -474,5 +523,13 @@ end
 function Stock.Covered()
   return covered
 end
+
+Signal.On(TradingHouse.ASKING, function(on)
+  if on then
+    Lend()
+  else
+    Return()
+  end
+end)
 
 GM.TraderStock = Stock

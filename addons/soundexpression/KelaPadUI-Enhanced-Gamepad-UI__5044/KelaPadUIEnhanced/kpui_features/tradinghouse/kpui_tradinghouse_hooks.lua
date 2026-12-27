@@ -1012,8 +1012,14 @@ function KelaPadUI.SetupTradingHouse()
 		-- Without ATT, leave the core TRADING_HOUSE_CHANGE_ACTIVE_GUILD untouched.
 		local function SetupTradingHouseGuildItem(control, data, ...)
 		ZO_SharedGamepadEntry_OnSetup(control, data, ...)
+		-- Guilds that have hired a trader get the guild trader icon.
+		if data.hasTrader then
+			control.statusIndicator:AddIcon("EsoUI/Art/Guild/Gamepad/gp_ownership_icon_guildTrader.dds")
+		end
 		if data.isCurrentGuild then
 			control.statusIndicator:AddIcon("EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_equipped.dds")
+		end
+		if data.hasTrader or data.isCurrentGuild then
 			control.statusIndicator:Show()
 		end
 	end
@@ -1037,6 +1043,7 @@ function KelaPadUI.SetupTradingHouse()
 					 guildId = guildId,
 					 guildName = guildName,
 					 allianceId = allianceId,
+					 hasTrader = GetGuildOwnedKioskInfo(guildId) ~= nil,
 					 fontScaleOnSelection = false,
 					 setup = SetupTradingHouseGuildItem,
 					 isCurrentGuild = guildId == currentGuildId,
@@ -1071,6 +1078,12 @@ function KelaPadUI.SetupTradingHouse()
 					KelaPadUI.selector:SetClampValues(true)
 					KelaPadUI.selector:SetMaxValue(30)
 				end
+				-- The digits anchor to the selector's right edge and run leftward. Pin that
+				-- edge to the row's right edge and show only the digits 30 needs: a new
+				-- selector has all ten digits visible, which spilled over the row's label.
+				KelaPadUI.selector.control:ClearAnchors()
+				KelaPadUI.selector.control:SetAnchor(RIGHT, control, RIGHT, -20, 0)
+				KelaPadUI.selector:UpdateDigitVisibility()
 				KelaPadUI.selector.control:SetHidden(false)
 				if not KelaPadUI.selectorActive then
 					KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())

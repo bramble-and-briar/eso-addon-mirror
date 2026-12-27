@@ -18,19 +18,12 @@
 --     how: 1 to 9 as facts/Goings numbers them; 10, a going that went free and was ended by its guild's sale
 --   Narrow.Put(rec, anchor, kind, trader, stack, price, hour, how, left, window, clear, ended) -> true; or nothing and
 --                               what does not fit
---                               writes a going's 14 bytes into rec. What does not fit is one of Narrow.CAUSES: a pair with
+--                               writes a going's 14 bytes into rec. What does not fit is one of these: a pair with
 --                               no terms (kind, stack), a price past 65,609,999, a window past 809, an hour that may not
 --                               be kept, ended by a sale otherwise than free (how). Nothing is rounded or held at a limit
 --                               to make it fit
 --   Narrow.Read(text, at, anchor) -> kind, trader, stack, price, hour, how, left, window, clear, ended
 --                               the going whose 14 bytes begin at `at`
---
---   Narrow.Counts() -> C        THE DRY RUN's counts, for goings that are written another way: how many were tried, came
---                               back unequal, went through a text, would not fit by cause (C.wide), the highest kind,
---                               stack, price and window met (C.most), and the fields of the first unequal one (C.first)
---   Narrow.Try(C, anchor, byText, a going's fields)   puts one going into the narrow form and back and holds each field to
---                               what it was: by numbers, which makes no garbage, or with byText through 14 bytes of text,
---                               as a store would. Nothing is saved
 local GM = GuildMarket
 local Digits = GM.Digits
 
@@ -40,7 +33,6 @@ local Get2, Get4, Put = Digits.Get2, Digits.Get4, Digits.Put
 local floor, abs = math.floor, math.abs
 
 Narrow.GOING, Narrow.FAR = 14, 3000
-Narrow.CAUSES = { "kind", "stack", "price", "window", "hour", "how" }
 
 local STACKED, STACKS = 35, 200             -- the kinds that may be stacked, and the most of a stack
 local SINGLES = STACKED * STACKS            -- added to the kind of a single piece
@@ -117,48 +109,6 @@ end
 function Narrow.Read(text, at, anchor)
   return Fields(anchor, Get2(text, at), Get2(text, at + 2), Get4(text, at + 4), Get2(text, at + 8),
     Get2(text, at + 10), Get2(text, at + 12))
-end
-
-function Narrow.Counts()
-  local C = { tried = 0, unequal = 0, texts = 0, first = nil, wide = {}, most = { kind = 0, stack = 0, price = 0, window = 0 } }
-  for _, cause in ipairs(Narrow.CAUSES) do
-    C.wide[cause] = 0
-  end
-  return C
-end
-
-local trial = {}                -- the bytes of one going tried
-
--- The going's fields as they were, then as they came back: whether each is the same.
-local function Same(kind, trader, stack, price, hour, how, left, window, clear, ended, ...)
-  local kind2, trader2, stack2, price2, hour2, how2, left2, window2, clear2, ended2 = ...
-  return kind == kind2 and trader == trader2 and stack == stack2 and price == price2 and hour == hour2 and how == how2
-    and left == left2 and window == window2 and clear == clear2 and ended == ended2
-end
-
-function Narrow.Try(C, anchor, byText, kind, trader, stack, price, hour, how, left, window, clear, ended)
-  local most = C.most
-  C.tried = C.tried + 1
-  most.kind, most.stack = kind > most.kind and kind or most.kind, stack > most.stack and stack or most.stack
-  most.price, most.window = price > most.price and price or most.price, window > most.window and window or most.window
-  local a, b, c, d, e, f = Numbers(anchor, kind, trader, stack, price, hour, how, left, window, clear, ended)
-  if not a then
-    C.wide[b] = C.wide[b] + 1
-    return
-  end
-  local same = Digits.Fits(a, 2) and Digits.Fits(b, 2) and Digits.Fits(d, 2) and Digits.Fits(e, 2) and Digits.Fits(f, 2)
-  if same and byText then
-    Narrow.Put(trial, anchor, kind, trader, stack, price, hour, how, left, window, clear, ended)
-    C.texts = C.texts + 1
-    same = Same(kind, trader, stack, price, hour, how, left, window, clear, ended,
-      Narrow.Read(Digits.Text(trial, 1, Narrow.GOING), 1, anchor))
-  elseif same then
-    same = Same(kind, trader, stack, price, hour, how, left, window, clear, ended, Fields(anchor, a, b, c, d, e, f))
-  end
-  if not same then
-    C.unequal = C.unequal + 1
-    C.first = C.first or { kind, trader, stack, price, hour, how, left, window, clear, ended and 1 or 0 }
-  end
 end
 
 GM.Narrow = Narrow

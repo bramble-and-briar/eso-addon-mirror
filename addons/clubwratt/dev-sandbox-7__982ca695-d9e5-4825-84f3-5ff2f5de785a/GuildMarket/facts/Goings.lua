@@ -32,12 +32,6 @@
 --                                   whose merge it begins, by what each brings to Saved.Store
 --   Goings.Stores() -> list         the Runs store of each form, oldest form first, for whoever lets all of them go
 --                                   (facts/Forget)
---   Goings.Dry() -> counts          what the goings written since the add-on loaded came to in the narrow form
---                                   (Narrow.Counts), counted while the support log is on
---   Goings.DryItem(counts, item, from, deadlineMs) -> next or nothing
---                                   the same of the item's goings in the second form as they lie in the tree, from the
---                                   from-th on: the one to go on from where Clock.Ms() reached the deadline first, else
---                                   nothing
 --   How a listing went, one of five, numbered as the old add-on numbered them: Goings.BOUGHT 1 (the player bought
 --   it), Goings.FREE 2 (not shown, no cheaper one of its kind left at its own trader, not relisted),
 --   Goings.UNDERCUT 3 (a cheaper one of its kind stayed at its own trader), Goings.RELISTED 4 (its seller put the
@@ -56,20 +50,12 @@
 --             times its finding 1 (0: a read found it gone, or he bought it; 1: a guild's sale ended it; 2 to 5: the
 --             same, with a verdict builds up to 1.0.99 wrote and nothing read), the cheaper copies 1. 24 bytes
 --   goings3   the third form, 14 bytes (facts/Narrow): READ by this build and not written, but for a fold's moves within
---             it. Goings.NARROW true turns its writer on: the next release does, once an export shows that every going he
---             has comes back from it as it was (THE DRY RUN, below). A going that does not fit it is then written whole in
---             the second form, with the seller, the band and the cheaper copies 0
+--             it. Goings.NARROW true turns its writer on, which a later release may do. A going that does not fit it is
+--             then written whole in the second form, with the seller, the band and the cheaper copies 0
 --   narrow    { goings3 = hour }: the hour the two digits of each hour in goings3 are read beside (Narrow.Hour), written with
 --             the first record of an empty store. It moves only as a sweep of that store ends, to the sweep's own hour, and
 --             only where every hour the sweep kept, and every one written meanwhile, may be kept beside the new one
---
--- THE DRY RUN. His saved data is the only copy there is, and nothing on his console would show a going misread: it looks
--- like a plausible price. So before the narrow form is written, each going written in the second is also put into the
--- narrow one and read back (Narrow.Try), and held to what it was; nothing of it is saved. features/diag/DryRun does the same
--- to all that is stored, once a UI load, and writes both counts (facts A05).
 local GM = GuildMarket
-local Clock = GM.Clock
-local Log = GM.Log
 local Digits = GM.Digits
 local Runs = GM.Runs
 local Saved = GM.Saved
@@ -88,7 +74,6 @@ Goings.NARROW = false
 local LEFT_SPAN = 729         -- hours left take 0 to 728 beside how it went
 local BANDS = 6               -- a band (0 not kept, 1 to 5: facts/Beside) beside its finding in one digit
 local KEPT_HOURS = 30 * 24
-local TEXT_EVERY = 32         -- of the stored goings tried, one in this many goes through a text (DryItem)
 
 local SECOND, THIRD = 2, 3    -- the places in FORMS of the form written now and of the narrow one
 local FORMS                   -- (below: what each form is)
@@ -271,11 +256,6 @@ local function Held(value, most)
   return value < most and value or most
 end
 
--- The dry run's: its counts, and its anchor: the hour of the first going written, as an empty store of the third form takes it,
--- or the clock's where the stored are tried first. (Not the first stored one's: a clock once wrong would put all the others out
--- of its reach, and none unequal would be said of goings that were never put in and read back.)
-local dry, dryAnchor = Narrow.Counts(), nil
-
 function Goings.Add(proof, item, kind, trader, stack, price, when, how, left, window, clear, seller, band, cheaper, ended)
   if how == Goings.BOUGHT then
     if not Saved.IsPurchase(proof) then
@@ -299,10 +279,6 @@ function Goings.Add(proof, item, kind, trader, stack, price, when, how, left, wi
     band = band and band >= 1 and band < BANDS and band or 0
     WriteWhole(item, kind, trader, stack, price, hour, how * LEFT_SPAN + left, window, clear, seller,
       band + (isEnded and BANDS or 0), band > 0 and Held(cheaper or 0, Digits.Most(1)) or 0)
-    if Log.On() then
-      dryAnchor = dryAnchor or hour
-      Narrow.Try(dry, dryAnchor, true, kind, trader, stack, price, hour, how, left, window, clear, isEnded)
-    end
   end
   Saved.Touch(item)
   return true
@@ -370,27 +346,6 @@ function Goings.Retain(now)
   for f = 1, #FORMS do
     RetainForm(FORMS[f], now)
   end
-end
-
-function Goings.Dry()
-  return dry
-end
-
-function Goings.DryItem(counts, item, from, deadlineMs)
-  local form = FORMS[SECOND]
-  local n = Runs.Open(form.runs, item)
-  for i = from, n do
-    local text, at = Runs.At(form.runs, i)
-    local hour, howAndLeft = Get3(text, at + 11), Get2(text, at + 14)
-    local how = floor(howAndLeft / LEFT_SPAN)
-    dryAnchor = dryAnchor or Saved.Hours(Clock.Seconds())
-    Narrow.Try(counts, dryAnchor, counts.tried % TEXT_EVERY == 0, Get2(text, at), Get2(text, at + 2), Get2(text, at + 4),
-      Get5(text, at + 6), hour, how, howAndLeft - how * LEFT_SPAN, Get2(text, at + 16), Get1(text, at + 18), form.Ended(text, at))
-    if i < n and Clock.Ms() >= deadlineMs then
-      return i + 1
-    end
-  end
-  return nil
 end
 
 GM.Goings = Goings

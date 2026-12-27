@@ -93,6 +93,7 @@ local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
 local Journal = GM.Journal
+local BuyList = GM.BuyList
 local Traders = GM.Traders
 
 local Items = {}
@@ -378,7 +379,9 @@ local function AddKind(item, quality)
   return item, n + 1
 end
 
--- The item that is the gear name `name`.
+-- The item that is the gear name `name`. (A piece the game names in its raw form ("iron sword^n") is held against no other: it is put
+-- into the index under its name as the player reads it (Settle), so each form of it is an item, and a price, of its own. That is
+-- how every build so far has kept his gear; joining them would pool the prices of its traits, which is his to decide.)
 local function Named(name)
   local length = #name
   for i = 1, KeyIndex.Seek(names, KeyIndex.OfText(name, 1)) do
@@ -463,13 +466,15 @@ function Items.Resolve(link, quality, name)
   return item, kind
 end
 
-function Items.Name(item)
+-- The name as it is kept.
+local function Kept(item)
   local text, _, to, _, _, nameFrom = Head(item)
-  if not text then
-    return nil
-  end
-  local name = sub(text, nameFrom, to)
-  return wording and wording(name) or name
+  return text and sub(text, nameFrom, to) or nil
+end
+
+function Items.Name(item)
+  local name = Kept(item)
+  return name and (wording and wording(name) or name)
 end
 
 function Items.Named(item)
@@ -611,15 +616,6 @@ function Items.Settle(item, sort)
   return item
 end
 
--- Takes every number of the item out from under one digest of the index of forms.
-local function Unindex(digest, item)
-  for i = 1, KeyIndex.Seek(forms, digest) do
-    if floor(KeyIndex.Number(forms, i) / KINDS) == item then
-      KeyIndex.Remove(forms, i)
-    end
-  end
-end
-
 -- A fold's first stage: the kinds of `from` become kinds of `into`, and its links find them. Returns the number
 -- each of from's kinds is raised by; nothing where they do not fit. An item of one kind (every item not yet
 -- answered is) takes the kind `into` already has of that id, subtype and level; otherwise the kinds are added
@@ -640,9 +636,10 @@ local function MoveKinds(from, into)
     local part = floor(packed / 7)
     local held = n == 1 and FindKind(into, id, part)
     if hasTail then
-      Unindex(Links.DigestOf(id, floor(part / 51), part % 51, Get4(text, at + 2), isWrit and writOf or nil), from)
+      KeyIndex.Drop(forms, Links.DigestOf(id, floor(part / 51), part % 51, Get4(text, at + 2), isWrit and writOf or nil),
+        from * KINDS, from * KINDS + KINDS - 1)
     end
-    Unindex(id, from)
+    KeyIndex.Drop(forms, id, from * KINDS, from * KINDS + KINDS - 1)     -- (every number of the item under the digest)
     if held then
       raise = held - 1
     else
@@ -672,6 +669,11 @@ local function MoveRecords(from, into, raise)
     or Goings.Move(from, into, raise, MOVE_MOST) > 0 or Journal.Move(from, into, raise, MOVE_MOST) > 0
 end
 
+-- Takes the item out from under a name's digest in the index of names.
+local function Unname(item, name)
+  KeyIndex.Drop(names, KeyIndex.OfText(name, 1), item, item)
+end
+
 -- One stage of the folds: begins the next one queued by moving its kinds, or moves the next records of the one
 -- under way, or ends it. Returns whether there was anything to do.
 local function Stage()
@@ -684,10 +686,9 @@ local function Stage()
     local into = Items.Into(from)
     local raise = MoveKinds(from, into)
     if raise then
-      local n = Put(buf, 0, from, 3)
-      n = Put(buf, n, into, 3)
-      n = Put(buf, n, raise, 2)
+      local n = Put(buf, Put(buf, Put(buf, 0, from, 3), into, 3), raise, 2)
       world.fold = Digits.Text(buf, 1, n)
+      BuyList.Move(from, into, raise)     -- (with its kinds: a purchase of its listing is of the joined item from here on)
     else
       Mark(from, APART)     -- (no room for its kinds there: it stays an item of its own)
     end
@@ -695,12 +696,9 @@ local function Stage()
   end
   local from, into, raise = Get3(fold, 1), Get3(fold, 4), Get2(fold, 7)
   if not MoveRecords(from, into, raise) then
-    local name = Items.Name(from)
-    for i = 1, KeyIndex.Seek(names, KeyIndex.OfText(name, 1)) do
-      if KeyIndex.Number(names, i) == from then
-        KeyIndex.Remove(names, i)
-      end
-    end
+    Unname(from, Kept(from))
+    Unname(from, Items.Name(from))
+    BuyList.Move(from, into, raise)       -- (a fold an earlier build began moved none)
     world.fold = nil
     endedFrom, endedInto = from, into
     Saved.Touch(into)

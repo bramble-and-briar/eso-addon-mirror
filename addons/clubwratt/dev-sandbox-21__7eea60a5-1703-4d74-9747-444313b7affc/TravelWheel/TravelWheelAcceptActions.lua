@@ -9,6 +9,7 @@ local TravelWheelAcceptActions = {}
 
 local Alert = TravelWheel.Alert
 local Utils = TravelWheel.AcceptUtils
+local Cancel = TravelWheel.CancelActions
 
 local READY_CHECK_KEY = "readycheck"
 -- Marks a prompt that has been dealt with, until the game takes it away.
@@ -57,7 +58,7 @@ end
 
 ---@return boolean
 local function ReadyCheckStillReady()
-    return HasLFGReadyCheckNotification() and not HasAcceptedLFGReadyCheck()
+    return HasLFGReadyCheckNotification() and not HasAcceptedLFGReadyCheck() and not Cancel.IsSearchCancelled()
 end
 
 ---The game's own entry for the ready check in its list of prompts, or nil.
@@ -143,6 +144,14 @@ local function OnReadyCheckUpdated()
     if HasAcceptedLFGReadyCheck() then
         return
     end
+    if Cancel.IsSearchCancelled() then
+        -- Ready just as the player left the queue: declined, once.
+        if not TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
+            TravelWheel.state.pendingAccepts[READY_CHECK_KEY] = DONE
+            DeclineLFGReadyCheckNotification()
+        end
+        return
+    end
     local activityType, _, remainingSeconds = GetLFGReadyCheckNotificationInfo()
     local kind = Utils.ActivityKind(activityType)
     local waitSeconds = kind and Utils.WaitSeconds(TravelWheel.state.savedVars.accept[kind], remainingSeconds)
@@ -163,8 +172,12 @@ end
 ---@param isGroup boolean
 ---@param queueState integer CampaignQueueRequestStateType
 local function OnCampaignQueueStateChanged(campaignId, isGroup, queueState)
-    local key = string.format("campaign:%d:%s", campaignId, isGroup and "group" or "solo")
+    local key = TravelWheel.TravelUtils.CampaignKey(campaignId, isGroup)
 
+    if Cancel.OnCampaignQueueStateChanged(campaignId, isGroup, queueState) then
+        Forget(key)
+        return
+    end
     if queueState ~= CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
         Forget(key)
         return
@@ -175,6 +188,7 @@ local function OnCampaignQueueStateChanged(campaignId, isGroup, queueState)
     if waitSeconds then
         Schedule(key, waitSeconds, "campaign", function()
             return GetCampaignQueueState(campaignId, isGroup) == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING
+                and not Cancel.IsCampaignCancelled(campaignId, isGroup)
         end, function()
             ConfirmCampaignEntry(campaignId, isGroup, true)
         end)

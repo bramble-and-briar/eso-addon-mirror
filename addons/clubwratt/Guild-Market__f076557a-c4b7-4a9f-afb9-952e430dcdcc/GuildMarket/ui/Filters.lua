@@ -6,7 +6,10 @@
 --                                    far, by id; a filter with none takes its default. Returns what gives back
 --                                    what the row took (the box's handlers, the keyboard)
 --   filters:Value(id)                a tick: true or false; a choice: the id of its option; a set: the ids of the
---                                    options left out (Filters.LeftOut reads it); words: the text
+--                                    options left out (Filters.LeftOut reads it); words: the text; a panel's: its
+--                                    text ("" for none)
+--   filters:Set(id, value)           sets a filter's value as a press would, told to no one (the caller asks
+--                                    once): the row drawn again, the box's text where it is the words
 --   filters:Values()                 every value by id: one table, kept by the row and changed in place
 --   filters:Count()                  how many filters the row holds
 --   filters:Focus(on)                the cursor is on the row, or has left it (an open list closes)
@@ -35,7 +38,7 @@
 --   filters:Choosing()               whether the open list is a choice's (a press picks one and closes it)
 --   filters:Close()                  closes an open list. True where one was open
 --   filters:Listed(fn)               fn(open) as a list opens and closes
---   filters:Said()                   every filter's choice in a few words, for the log ("Deals on, Seen Any,
+--   filters:Said()                   every filter's choice in a few words ("Deals on, Seen Any,
 --                                    Category without Motifs + Other, Search 4 letters")
 --   filters:Heard(fn)                fn(id, value, off) once for each change; off is the id of a tick alone that
 --                                    the change turned off (Views: alone), nil for none
@@ -43,15 +46,17 @@
 --                                    "Last 7 Days (12 of 40)" for the text "3" or "12 of 40"; nil takes it off
 --   filters:Uncounted()              takes every count off (a new reading is asked)
 --
+-- Two kinds stand beside the row's own: a panel's filter (kind "panel") is kept, reset and handed on as any is, and
+-- drawn nowhere on the row, a panel of the view's setting it (filters:Set); an opener (kind "open") is drawn as a
+-- dropdown is, its label and words(values) after it, and a press on it runs its open(): it holds no value.
 -- A tick is drawn by its short words where it declares them (the Market's "Fast" for Fast Sellers), so the row has
--- room; the log (Said) and every sentence name it by its label. While a tick declared alone is on, every other
--- filter but the search is drawn at ASIDE's alpha, its value as it was (Views: alone); turning one alone tick on
--- turns another off.
+-- room; Said and every sentence name it by its label. While a tick declared alone is on, every other
+-- filter, the search included, is drawn at ASIDE's alpha, its value as it was (Views: alone); turning one alone tick
+-- on turns another off, and words typed turn it off.
 -- A choice declared with no label is drawn as its option alone ("All Categories"); with one, as "Seen: 1d". The
 -- filter the cursor is on is boxed (ui/FocusBox.lua: the row's Box round its label; round the box typed in and
 -- its mark, for the search). The search is the game's own shape: no label, its word as the box's grey hint, the
--- search mark at its right. The first box of a showing
--- writes one line for the export (FocusBox.Said).
+-- search mark at its right.
 -- A choice is a dropdown (James: "when I choose a selection, that's the selection that's displayed on the
 -- dropdown"): its box shows the option chosen beside the game's down arrow, a press opens the list of its options
 -- with the cursor on that one, a press picks and closes, Back closes with nothing changed, as the game's
@@ -108,8 +113,8 @@ function Filters.New(options)
   local row = Controls.Named(options.screen):GetNamedChild("Filters")
   local self = setmetatable({ row = row, labels = {}, edit = row:GetNamedChild("Words"), mark = row:GetNamedChild("Box"),
     icon = row:GetNamedChild("WordsIcon"),
-    list = {}, count = 0, values = {}, at = 1, focused = false, marked = nil, heard = nil, counts = {},
-    counted = 0, box = row:GetNamedChild("List"), lines = {}, open = nil, pick = 1, listed = nil, told = false,
+    list = {}, all = {}, count = 0, values = {}, at = 1, focused = false, marked = nil, heard = nil, counts = {},
+    counted = 0, box = row:GetNamedChild("List"), lines = {}, open = nil, pick = 1, listed = nil,
     arrows = {}, under = {}, words = nil, typed = "" }, Filters)
   -- The search's pause: one timer, begun again at each letter (Events.Timer makes nothing at a start)
   self.wait, self.unwait = Events.Timer("the search box's pause", function() Told(self) end)
@@ -132,7 +137,7 @@ local function Default(filter)
   elseif filter.kind == "choice" then
     return filter.options[1].id
   end
-  return ""             -- a set with nothing left out; no words
+  return ""             -- a set with nothing left out; no words; a panel's with nothing set
 end
 
 -- How many options a set's value leaves out.
@@ -147,7 +152,7 @@ local function LeftOut(filter, value)
 end
 
 -- A set's value in the row: "All", or how many options are left out, "-2" (James: "category could say just -2 or
--- -1"); its list and the log name them.
+-- -1"); its list names them.
 local function SetWords(filter, value)
   local n = LeftOut(filter, value)
   return n == 0 and "All" or "-" .. n
@@ -162,7 +167,7 @@ local function OptionLabel(filter, id)
   return ""
 end
 
--- Whether a tick alone is on: every other filter but the search is set aside.
+-- Whether a tick alone is on: every other filter, the search included, is set aside.
 local function Alone(self)
   for i = 1, self.count do
     local filter = self.list[i]
@@ -176,7 +181,7 @@ end
 local function Draw(self, i)
   local filter, label = self.list[i], self.labels[i]
   local value = self.values[filter.id]
-  local aside = self.alone ~= nil and filter.id ~= self.alone and filter.kind ~= "words"
+  local aside = self.alone ~= nil and filter.id ~= self.alone
   label:SetAlpha(aside and ASIDE or 1)
   self.arrows[i]:SetAlpha(aside and ASIDE or 1)
   local count = self.counts[filter.id]
@@ -191,13 +196,19 @@ local function Draw(self, i)
   elseif filter.kind == "set" then
     label:SetText(filter.label .. ": " .. SetWords(filter, value) .. count)
     Controls.Color(label, "normal")
+  elseif filter.kind == "open" then
+    local words = filter.words and filter.words(self.values) or ""
+    label:SetText(filter.label .. (words ~= "" and ": " .. words or "") .. count)
+    Controls.Color(label, "normal")
   else
     label:SetText("")             -- the search's word is the box's grey hint, its mark the icon at its right
+    self.edit:SetAlpha(aside and ASIDE or 1)
+    self.icon:SetAlpha(aside and ASIDE or 1)
   end
 end
 
 -- The box round the filter the cursor is on (round its label, and the box typed in for the search); none off the
--- row. Placed only where the cursor moved; the first of a showing writes its line.
+-- row. Placed only where the cursor moved.
 local function DrawCursor(self)
   local at = self.focused and self.count > 0 and self.at or nil
   if at == self.marked then
@@ -209,12 +220,8 @@ local function DrawCursor(self)
     return
   end
   local label, kind = self.labels[at], self.list[at].kind
-  local words, last = kind == "words", (kind == "choice" or kind == "set") and self.arrows[at] or label
+  local words, last = kind == "words", (kind == "choice" or kind == "set" or kind == "open") and self.arrows[at] or label
   FocusBox.Round(self.mark, words and self.edit or label, words and self.icon or last, self.row:GetHeight())
-  if not self.told then
-    self.told = true
-    FocusBox.Said(self.mark, words and self.edit or label, "the filter " .. tostring(self.list[at].label or self.list[at].id))
-  end
 end
 
 function Filters.LeftOut(value, id)
@@ -331,13 +338,19 @@ local function Toggle(self, i)
   Tell(self, filter.id, value, off)
 end
 
--- The words in the box now, told where they differ from the words last told; a pending wait is over.
+-- The words in the box now, told where they differ from the words last told; a pending wait is over. Words typed
+-- while a tick alone is on turn it off, so the search they ask for is shown (Views: alone).
 function Told(self)
   self.unwait()
   local text, id = self.edit:GetText() or "", self.words.id
   if text ~= self.values[id] then
+    local off = self.alone
     self.values[id] = text
-    Tell(self, id, text)
+    if off then
+      self.values[off] = false
+      Aside(self)
+    end
+    Tell(self, id, text, off)
   end
 end
 
@@ -382,8 +395,8 @@ end
 
 -- The values a showing opens with: those chosen so far, else each filter's default; and whether a tick alone is on.
 local function Opened(self, values)
-  for i = 1, self.count do
-    local filter = self.list[i]
+  for i = 1, #self.all do
+    local filter = self.all[i]
     local value = values and values[filter.id]
     if value == nil then
       value = Default(filter)
@@ -395,9 +408,23 @@ local function Opened(self, values)
   self.alone = Alone(self)
 end
 
+-- The row's own filters of a view's list (a panel's kept apart), in self.list; the whole list in self.all.
+local function Row(self, list)
+  for i = #self.list, 1, -1 do
+    self.list[i] = nil
+  end
+  for i = 1, #list do
+    if list[i].kind ~= "panel" then
+      self.list[#self.list + 1] = list[i]
+    end
+  end
+  self.all = list
+  return math.min(#self.list, LABELS)
+end
+
 function Filters:Show(list, values)
   self:Close()
-  self.list, self.count, self.at, self.marked, self.told = list, math.min(#list, LABELS), 1, nil, false
+  self.count, self.at, self.marked = Row(self, list), 1, nil
   self.mark:SetHidden(true)
   for id in pairs(self.values) do
     self.values[id] = nil
@@ -409,8 +436,8 @@ function Filters:Show(list, values)
   local words = nil
   Opened(self, values)
   for i = 1, LABELS do
-    local filter = i <= self.count and list[i] or nil
-    local dropdown = filter ~= nil and (filter.kind == "choice" or filter.kind == "set")
+    local filter = i <= self.count and self.list[i] or nil
+    local dropdown = filter ~= nil and (filter.kind == "choice" or filter.kind == "set" or filter.kind == "open")
     self.labels[i]:SetHidden(filter == nil)
     self.arrows[i]:SetHidden(not dropdown)          -- a choice or a set: the game's down arrow at its right
     self.arrows[i]:SetWidth(dropdown and ARROW or 0)
@@ -511,8 +538,8 @@ local function Reset(self, filter)
 end
 
 function Filters:Resets()
-  for i = 1, self.count do
-    local filter = self.list[i]
+  for i = 1, #self.all do
+    local filter = self.all[i]
     if self.values[filter.id] ~= Reset(self, filter) then
       return true
     end
@@ -523,13 +550,12 @@ end
 function Filters:Reset()
   self:Close()
   local changed = false
-  for i = 1, self.count do
-    local filter = self.list[i]
+  for i = 1, #self.all do
+    local filter = self.all[i]
     local value = Reset(self, filter)
     if self.values[filter.id] ~= value then
       self.values[filter.id] = value
       changed = true
-      Draw(self, i)
     end
     if filter.kind == "words" then
       -- The value first: the box's own handlers then find the words already told, and tell nothing.
@@ -540,8 +566,30 @@ function Filters:Reset()
       FromStart(self)
     end
   end
+  for i = 1, self.count do
+    Draw(self, i)
+  end
   Aside(self)
   return changed
+end
+
+function Filters:Set(id, value)
+  -- (words set turn a tick alone off, as words typed do: Told)
+  local off = self.words and id == self.words.id and value ~= (self.values[id] or "") and self.alone or nil
+  self.values[id] = value
+  if off then
+    self.values[off] = false
+  end
+  if self.words and id == self.words.id then
+    self.typed = value
+    self.edit:SetText(value)
+    FromStart(self)
+  end
+  for i = 1, self.count do
+    Draw(self, i)            -- (an opener's words may read the value)
+  end
+  Aside(self)
+  return off
 end
 
 function Filters:Searches()
@@ -622,10 +670,15 @@ end
 
 function Filters:Said()
   local said = {}
-  for i = 1, self.count do
-    local filter = self.list[i]
+  for i = 1, #self.all do
+    local filter = self.all[i]
     local value = self.values[filter.id]
-    if filter.kind == "tick" then
+    if filter.kind == "open" then
+      local words = filter.words and filter.words(self.values) or ""
+      said[i] = filter.label .. (words ~= "" and " " .. words or "")
+    elseif filter.kind == "panel" then
+      said[i] = filter.label .. " " .. (value ~= "" and value or "none")
+    elseif filter.kind == "tick" then
       said[i] = filter.label .. (value and " on" or " off")
     elseif filter.kind == "choice" then
       said[i] = (filter.label or filter.id) .. " " .. OptionLabel(filter, value)
@@ -674,6 +727,9 @@ function Filters:Press()
   end
   if filter.kind == "words" then
     self.edit:TakeFocus()
+    return
+  elseif filter.kind == "open" then
+    Guard.Call("a filter's opener", filter.open)
     return
   end
   local value = self.values[filter.id]

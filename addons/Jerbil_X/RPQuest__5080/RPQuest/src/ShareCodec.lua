@@ -14,6 +14,7 @@
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 -- Ref: docs/adr/0024-pergaminos-desbloqueables-en-puntos-de-descubrimiento.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -21,6 +22,11 @@ local Addon = RPQuest
 Addon.ShareCodec = {}
 local ShareCodec = Addon.ShareCodec
 local BinaryCodec = Addon.BinaryCodec
+local Extensions = Addon.ShareCodecExtensions
+
+local SerializeFlowToken = Extensions.SerializeFlowToken
+local ResolveTargetMapFields = Extensions.ResolveTargetMapFields
+local HasTargetMapOverride = Extensions.HasTargetMapOverride
 
 local function GetClientLanguage()
     local lang = GetCVar("language.2") or GetCVar("Language.2")
@@ -85,7 +91,39 @@ local function SplitByChar(raw, sep)
     return parts
 end
 
-local function EncodeTargetsList(targets)
+local function CollectValidDialogues(dialogues)
+    local valid = {}
+    if type(dialogues) ~= "table" then return valid end
+    local maxNpcs = (Addon.Constants and Addon.Constants.DIALOGUE and Addon.Constants.DIALOGUE.MAX_NPCS) or 4
+    for _, dlg in ipairs(dialogues) do
+        if #valid >= maxNpcs then break end
+        if type(dlg) == "table" and type(dlg.npcName) == "string" and dlg.npcName ~= "" then
+            table.insert(valid, dlg)
+        end
+    end
+    return valid
+end
+
+local function NormalizeQuestFlow(quest, targets, discoveries, dialogues)
+    if type(quest) ~= "table" then
+        return {}
+    end
+    return Addon.QuestDraftStore:NormalizeFlow(nil, quest.flow, discoveries, dialogues, targets)
+end
+
+local function FlowsEqual(flowA, flowB)
+    if #flowA ~= #flowB then
+        return false
+    end
+    for i = 1, #flowA do
+        if flowA[i].kind ~= flowB[i].kind or flowA[i].index ~= flowB[i].index then
+            return false
+        end
+    end
+    return true
+end
+
+local function EncodeTargetsList(targets, rootMapId, rootMapZoneId, rootMapName)
     if type(targets) ~= "table" or #targets == 0 then
         return ""
     end
@@ -100,6 +138,15 @@ local function EncodeTargetsList(targets)
             local msg = type(t.customMessage) == "string" and t.customMessage or ""
             local msgInLoc = type(t.customMessageInLocation) == "string" and t.customMessageInLocation or ""
             local hasArea = (t.areaCenterX ~= nil and t.areaCenterY ~= nil and t.areaRadius ~= nil and tonumber(t.areaRadius) > 0)
+            local overrideTokens = nil
+            if HasTargetMapOverride(t, rootMapId, rootMapZoneId, rootMapName) then
+                local tMapId, tMapZoneId, tMapName = ResolveTargetMapFields(t, rootMapId, rootMapZoneId, rootMapName)
+                overrideTokens = {
+                    "c:" .. tostring(tMapId),
+                    "z:" .. tostring(tMapZoneId),
+                    "n:" .. EscapeField(tMapName),
+                }
+            end
             if hasLoc or reqLoc or msg ~= "" or msgInLoc ~= "" or isOpt or hasArea then
                 local parts = {
                     EscapeField(t.name),
@@ -116,9 +163,20 @@ local function EncodeTargetsList(targets)
                     hasArea and string.format("%.4f", tonumber(t.areaRadius)) or "",
                     EscapeField(msgInLoc),
                 }
+                if overrideTokens then
+                    for _, token in ipairs(overrideTokens) do
+                        table.insert(parts, token)
+                    end
+                end
                 table.insert(items, table.concat(parts, "~"))
             else
-                table.insert(items, EscapeField(t.name) .. "~" .. tostring(req))
+                local parts = { EscapeField(t.name), tostring(req) }
+                if overrideTokens then
+                    for _, token in ipairs(overrideTokens) do
+                        table.insert(parts, token)
+                    end
+                end
+                table.insert(items, table.concat(parts, "~"))
             end
         end
     end
@@ -174,6 +232,14 @@ local function EncodeDialoguesList(dialogues)
             if type(d.announcementMessage) == "string" then
                 table.insert(parts, "m:" .. EscapeField(d.announcementMessage))
             end
+            local dMapId = math.floor(tonumber(d.mapId) or 0)
+            if dMapId > 0 then
+                table.insert(parts, "c:" .. tostring(dMapId))
+            end
+            if tonumber(d.x) ~= nil or tonumber(d.y) ~= nil then
+                table.insert(parts, "x:" .. string.format("%.4f", tonumber(d.x) or 0))
+                table.insert(parts, "y:" .. string.format("%.4f", tonumber(d.y) or 0))
+            end
             table.insert(items, table.concat(parts, "~"))
         end
     end
@@ -225,7 +291,13 @@ local function BuildQuestPayloadString(quest)
 
     local targets = quest.targets or {}
     local discoveries = quest.discoveries or {}
-    local encodedTargets = EncodeTargetsList(targets)
+    local validDialogues = CollectValidDialogues(quest.dialogues)
+    local normalizedFlow = NormalizeQuestFlow(quest, targets, discoveries, validDialogues)
+    local canonicalFlow = NormalizeQuestFlow({ flow = nil }, targets, discoveries, validDialogues)
+    local rootMapId = math.floor(tonumber(quest.mapId) or 0)
+    local rootMapZoneId = math.floor(tonumber(quest.zoneId) or 0)
+    local rootMapName = type(quest.mapName) == "string" and quest.mapName or ""
+    local encodedTargets = EncodeTargetsList(targets, rootMapId, rootMapZoneId, rootMapName)
     local encodedDiscoveries = EncodeDiscoveriesList(discoveries)
     local hasTargets = (#targets > 0 and encodedTargets ~= "")
 
@@ -242,9 +314,9 @@ local function BuildQuestPayloadString(quest)
     local fields = {
         EscapeField(quest.title or ""),
         EscapeField(quest.description or ""),
-        tostring(math.floor(tonumber(quest.mapId) or 0)),
-        tostring(math.floor(tonumber(quest.zoneId) or 0)),
-        EscapeField(quest.mapName or ""),
+        tostring(rootMapId),
+        tostring(rootMapZoneId),
+        EscapeField(rootMapName),
         string.format("%.4f", tonumber(targetX) or 0.5),
         string.format("%.4f", tonumber(targetY) or 0.5),
         string.format("%.4f", tonumber(areaCX) or 0.5),
@@ -279,6 +351,9 @@ local function BuildQuestPayloadString(quest)
     if parchmentEnabled then
         table.insert(fields, "1")
         table.insert(fields, EscapeField(parchmentMedium))
+    end
+    if not FlowsEqual(normalizedFlow, canonicalFlow) then
+        table.insert(fields, "flow=" .. SerializeFlowToken(normalizedFlow))
     end
 
     return table.concat(fields, "|")
@@ -369,102 +444,17 @@ local function PackDialogueCluesBlock(buf, dialogues, forceWrite)
     end
 end
 
-local function CollectValidDialogues(dialogues)
-    local valid = {}
-    if type(dialogues) ~= "table" then return valid end
-    local maxNpcs = (Addon.Constants and Addon.Constants.DIALOGUE and Addon.Constants.DIALOGUE.MAX_NPCS) or 4
-    for _, dlg in ipairs(dialogues) do
-        if #valid >= maxNpcs then break end
-        if type(dlg) == "table" and type(dlg.npcName) == "string" and dlg.npcName ~= "" then
-            table.insert(valid, dlg)
-        end
-    end
-    return valid
+local function PackQuestHeader(buf, quest, flags)
+    BinaryCodec:WriteByte(buf, flags)
+    BinaryCodec:WriteStr(buf, quest.title or "")
+    BinaryCodec:WriteStr(buf, quest.description or "")
+    BinaryCodec:WriteUVarint(buf, quest.mapId or 0)
+    BinaryCodec:WriteUVarint(buf, quest.zoneId or 0)
+    BinaryCodec:WriteStr(buf, quest.mapName or "")
 end
 
-local function HasAnyFlagTrue(items, field)
-    if type(items) ~= "table" then return false end
-    for i = 1, #items do
-        if type(items[i]) == "table" and items[i][field] == true then
-            return true
-        end
-    end
-    return false
-end
-
-local function HasAnyStringField(items, field)
-    if type(items) ~= "table" then return false end
-    for i = 1, #items do
-        if type(items[i]) == "table" and type(items[i][field]) == "string" then
-            return true
-        end
-    end
-    return false
-end
-
-local function HasAnyPoiFingerprint(items)
-    if type(items) ~= "table" then return false end
-    for i = 1, #items do
-        local pIdx = type(items[i]) == "table" and tonumber(items[i].poiIndex) or nil
-        if pIdx and pIdx > 0 then
-            return true
-        end
-    end
-    return false
-end
-
-local function PackPoiFingerprintBlock(buf, items)
-    if type(items) ~= "table" or #items == 0 then return end
-    local hasBits = {}
-    local compBits = {}
-    for i = 1, #items do
-        local item = items[i]
-        local pIdx = type(item) == "table" and math.floor(tonumber(item.poiIndex) or 0) or 0
-        hasBits[i] = (pIdx > 0)
-        compBits[i] = (pIdx > 0 and item.masterPoiCompleted == true)
-    end
-    BinaryCodec:WriteBitset(buf, hasBits, #items)
-    BinaryCodec:WriteBitset(buf, compBits, #items)
-    for i = 1, #items do
-        if hasBits[i] then
-            BinaryCodec:WriteUVarint(buf, math.floor(tonumber(items[i].poiIndex)))
-        end
-    end
-end
-
-local function UnpackPoiFingerprintBlock(data, pos, len, items)
-    if type(items) ~= "table" or #items == 0 then
-        return true, pos
-    end
-    local hasBits, nextPos = BinaryCodec:ReadBitset(data, pos, len, #items)
-    if not hasBits then return nil, nextPos end
-    local compBits
-    compBits, nextPos = BinaryCodec:ReadBitset(data, nextPos, len, #items)
-    if not compBits then return nil, nextPos end
-    for i = 1, #items do
-        if hasBits[i] then
-            local poiIdx
-            poiIdx, nextPos = BinaryCodec:ReadUVarint(data, nextPos, len)
-            if not poiIdx then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
-            items[i].poiIndex = math.floor(poiIdx)
-            items[i].masterPoiCompleted = (compBits[i] == true)
-        end
-    end
-    return true, nextPos
-end
-
-local function PackQuestBinary(quest)
-    if type(quest) ~= "table" then return nil, "ERR_INVALID_CODE" end
-    local targets = quest.targets or {}
-    local discoveries = quest.discoveries or {}
-    local dialogues = CollectValidDialogues(quest.dialogues)
-    local compMsg = type(quest.completionMessage) == "string" and quest.completionMessage or ""
-    local clue = type(quest.clue) == "string" and quest.clue or ""
-    local lang = (type(quest.language) == "string" and quest.language ~= "" and quest.language:lower()) or GetClientLanguage()
-
-    local stealthMode = ResolveStealthMode(quest)
+local function ComputeQuestBaseFlags(targets, discoveries, dialogues, compMsg, clue, lang, stealthMode, recommendHide)
     local modes = Addon.Constants.STEALTH_MODE
-    local recommendHide = (quest.recommendHideMapAreas ~= nil) and (quest.recommendHideMapAreas == true) or (quest.hideMapArea == true)
     local flags = 0
     if stealthMode == modes.OPTIONAL or stealthMode == modes.REQUIRED then flags = flags + 1 end
     if recommendHide then flags = flags + 2 end
@@ -474,16 +464,10 @@ local function PackQuestBinary(quest)
     if compMsg ~= "" then flags = flags + 32 end
     if clue ~= "" then flags = flags + 64 end
     if lang ~= "" then flags = flags + 128 end
+    return flags
+end
 
-    local buf = {}
-    BinaryCodec:WriteByte(buf, flags)
-    BinaryCodec:WriteStr(buf, quest.title or "")
-    BinaryCodec:WriteStr(buf, quest.description or "")
-    BinaryCodec:WriteUVarint(buf, quest.mapId or 0)
-    BinaryCodec:WriteUVarint(buf, quest.zoneId or 0)
-    BinaryCodec:WriteStr(buf, quest.mapName or "")
-
-    local defaultRad = (Addon.Constants and Addon.Constants.DISCOVERY_RADIUS and Addon.Constants.DISCOVERY_RADIUS.MEDIUM) or 3900
+local function PackQuestSections(buf, quest, targets, discoveries, dialogues, defaultRad)
     if #targets > 0 then
         PackTargetsBlock(buf, quest, targets, defaultRad)
     end
@@ -493,124 +477,54 @@ local function PackQuestBinary(quest)
     if #dialogues > 0 then
         PackDialoguesBlock(buf, dialogues)
     end
+end
 
+local function PackQuestOptionalStrings(buf, compMsg, clue, lang)
     if compMsg ~= "" then BinaryCodec:WriteStr(buf, compMsg) end
     if clue ~= "" then BinaryCodec:WriteStr(buf, clue) end
     if lang ~= "" then BinaryCodec:WriteStr(buf, lang) end
+end
 
-    local senderChar = (type(quest.senderCharacterName) == "string") and quest.senderCharacterName or ""
-    local recipientChar = (type(quest.recipientCharacterName) == "string") and quest.recipientCharacterName or ""
-    local hasCharNames = (senderChar ~= "" or recipientChar ~= "")
-    local isStealthRequired = (stealthMode == modes.REQUIRED)
-    local questIcon = Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeQuestIcon(quest.icon) or nil
-    local hasIcon = (questIcon ~= nil)
-    local seqDisc = (quest.sequentialDiscoveries == true)
-    local hasDiscReq = HasAnyFlagTrue(discoveries, "required")
-    local hasDlgReq = HasAnyFlagTrue(dialogues, "required")
-    local hasDlgAnnouncements = HasAnyStringField(dialogues, "announcementMessage")
-    local hasPoiFingerprints = HasAnyPoiFingerprint(targets)
-        or HasAnyPoiFingerprint(discoveries)
-        or HasAnyPoiFingerprint(dialogues)
-    local allowCoop = (quest.allowCoop == true)
-    local parchmentEnabled = (quest.parchmentEnabled == true)
-    local hasDlgParchments = HasAnyFlagTrue(dialogues, "parchmentEnabled")
-    local hasDlgVampireAlts = HasAnyFlagTrue(dialogues, "vampireAltEnabled")
-    local hasDiscParchments = HasAnyFlagTrue(discoveries, "parchmentEnabled")
-    local extFlags2 = (allowCoop and 1 or 0)
-        + (parchmentEnabled and 2 or 0)
-        + (hasDlgParchments and 4 or 0)
-        + (hasDlgVampireAlts and 8 or 0)
-        + (hasDiscParchments and 16 or 0)
-    local hasExtFlags2 = (extFlags2 > 0)
-    local hasExtFlags = isStealthRequired or hasIcon or seqDisc or hasDiscReq or hasDlgReq or hasPoiFingerprints or hasDlgAnnouncements or hasExtFlags2
-    local hasTrailing = hasCharNames or hasExtFlags
-
+local function PackQuestBinary(quest)
+    if type(quest) ~= "table" then return nil, "ERR_INVALID_CODE" end
+    local targets = quest.targets or {}
+    local discoveries = quest.discoveries or {}
+    local dialogues = CollectValidDialogues(quest.dialogues)
+    local normalizedFlow = NormalizeQuestFlow(quest, targets, discoveries, dialogues)
+    local canonicalFlow = NormalizeQuestFlow({ flow = nil }, targets, discoveries, dialogues)
+    local hasFlow = not FlowsEqual(normalizedFlow, canonicalFlow) and #normalizedFlow > 0
+    local compMsg = type(quest.completionMessage) == "string" and quest.completionMessage or ""
+    local clue = type(quest.clue) == "string" and quest.clue or ""
+    local lang = (type(quest.language) == "string" and quest.language ~= "" and quest.language:lower()) or GetClientLanguage()
+    local stealthMode = ResolveStealthMode(quest)
+    local recommendHide = (quest.recommendHideMapAreas ~= nil) and (quest.recommendHideMapAreas == true) or (quest.hideMapArea == true)
+    local flags = ComputeQuestBaseFlags(targets, discoveries, dialogues, compMsg, clue, lang, stealthMode, recommendHide)
+    local ctx = {
+        quest = quest,
+        targets = targets,
+        discoveries = discoveries,
+        dialogues = dialogues,
+        normalizedFlow = normalizedFlow,
+        hasFlow = hasFlow,
+        stealthMode = stealthMode,
+        rootMapId = math.floor(tonumber(quest.mapId) or 0),
+        rootMapZoneId = math.floor(tonumber(quest.zoneId) or 0),
+        rootMapName = type(quest.mapName) == "string" and quest.mapName or "",
+    }
+    local extState = Extensions.ComputePackState(ctx)
+    local buf = {}
+    PackQuestHeader(buf, quest, flags)
+    local defaultRad = (Addon.Constants and Addon.Constants.DISCOVERY_RADIUS and Addon.Constants.DISCOVERY_RADIUS.MEDIUM) or 3900
+    PackQuestSections(buf, quest, targets, discoveries, dialogues, defaultRad)
+    PackQuestOptionalStrings(buf, compMsg, clue, lang)
     if #dialogues > 0 then
-        PackDialogueCluesBlock(buf, dialogues, hasTrailing)
+        PackDialogueCluesBlock(buf, dialogues, extState.hasTrailing)
     end
-
-    if hasTrailing then
-        BinaryCodec:WriteStr(buf, senderChar)
-        BinaryCodec:WriteStr(buf, recipientChar)
+    if extState.hasTrailing then
+        BinaryCodec:WriteStr(buf, extState.senderChar)
+        BinaryCodec:WriteStr(buf, extState.recipientChar)
     end
-
-    if hasExtFlags then
-        local extFlags = (isStealthRequired and 1 or 0)
-            + (hasIcon and 2 or 0)
-            + (seqDisc and 4 or 0)
-            + (hasDiscReq and 8 or 0)
-            + (hasDlgReq and 16 or 0)
-            + (hasPoiFingerprints and 32 or 0)
-            + (hasDlgAnnouncements and 64 or 0)
-            + (hasExtFlags2 and 128 or 0)
-        BinaryCodec:WriteByte(buf, extFlags)
-        if hasIcon then
-            BinaryCodec:WriteStr(buf, questIcon)
-        end
-        if hasDiscReq then
-            BinaryCodec:WriteBitset(buf, discoveries, #discoveries, "required")
-        end
-        if hasDlgReq then
-            BinaryCodec:WriteBitset(buf, dialogues, #dialogues, "required")
-        end
-        if hasPoiFingerprints then
-            PackPoiFingerprintBlock(buf, targets)
-            PackPoiFingerprintBlock(buf, discoveries)
-            PackPoiFingerprintBlock(buf, dialogues)
-        end
-        if hasDlgAnnouncements then
-            local msgBits = {}
-            for i = 1, #dialogues do
-                msgBits[i] = (type(dialogues[i].announcementMessage) == "string")
-            end
-            BinaryCodec:WriteBitset(buf, msgBits, #dialogues)
-            for i = 1, #dialogues do
-                if msgBits[i] then
-                    BinaryCodec:WriteStr(buf, dialogues[i].announcementMessage)
-                end
-            end
-        end
-        if hasExtFlags2 then
-            BinaryCodec:WriteByte(buf, extFlags2)
-            if parchmentEnabled then
-                local wireId = Addon.QuestDraftStore and Addon.QuestDraftStore:GetParchmentMediumWireId(quest.parchmentMedium) or 1
-                BinaryCodec:WriteByte(buf, wireId)
-            end
-            if hasDlgParchments and #dialogues > 0 then
-                BinaryCodec:WriteBitset(buf, dialogues, #dialogues, "parchmentEnabled")
-                for i = 1, #dialogues do
-                    if dialogues[i].parchmentEnabled == true then
-                        local dWireId = Addon.QuestDraftStore and Addon.QuestDraftStore:GetParchmentMediumWireId(dialogues[i].parchmentMedium) or 1
-                        BinaryCodec:WriteByte(buf, dWireId)
-                        BinaryCodec:WriteStr(buf, dialogues[i].parchmentTitle or "")
-                        BinaryCodec:WriteStr(buf, dialogues[i].parchmentBody or "")
-                    end
-                end
-            end
-            if hasDlgVampireAlts and #dialogues > 0 then
-                BinaryCodec:WriteBitset(buf, dialogues, #dialogues, "vampireAltEnabled")
-                for i = 1, #dialogues do
-                    local dlg = dialogues[i]
-                    if dlg.vampireAltEnabled == true then
-                        BinaryCodec:WriteStr(buf, dlg.vampireAltText or "")
-                    end
-                end
-            end
-            if hasDiscParchments and #discoveries > 0 then
-                BinaryCodec:WriteBitset(buf, discoveries, #discoveries, "parchmentEnabled")
-                for i = 1, #discoveries do
-                    local disc = discoveries[i]
-                    if disc.parchmentEnabled == true then
-                        local pWireId = Addon.QuestDraftStore and Addon.QuestDraftStore:GetParchmentMediumWireId(disc.parchmentMedium) or 1
-                        BinaryCodec:WriteByte(buf, pWireId)
-                        BinaryCodec:WriteStr(buf, disc.parchmentTitle or "")
-                        BinaryCodec:WriteStr(buf, disc.parchmentBody or "")
-                    end
-                end
-            end
-        end
-    end
-
+    Extensions.WriteExtensionBlocks(buf, ctx, extState)
     return table.concat(buf)
 end
 
@@ -764,73 +678,121 @@ local function UnpackDialogueCluesBlock(data, pos, len, decodedDialogues)
     return true, pos
 end
 
-local function UnpackQuestBinary(data)
-    if type(data) ~= "string" or #data < 1 then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
-    local len = #data
-    local flags, pos = BinaryCodec:ReadByte(data, 1, len)
+local function UnpackQuestHeader(data, len)
     local floor = math.floor
-    local requireUndetected = (flags % 2) == 1
-    local hideMapArea = (floor(flags / 2) % 2) == 1
-    local hasTargets = (floor(flags / 4) % 2) == 1
-    local hasDiscoveries = (floor(flags / 8) % 2) == 1
-    local hasDialogues = (floor(flags / 16) % 2) == 1
-    local hasCompMsg = (floor(flags / 32) % 2) == 1
-    local hasClue = (floor(flags / 64) % 2) == 1
-    local hasLang = (floor(flags / 128) % 2) == 1
-
-    local title; title, pos = BinaryCodec:ReadStr(data, pos, len)
-    local description; description, pos = BinaryCodec:ReadStr(data, pos, len)
-    local mapId; mapId, pos = BinaryCodec:ReadUVarint(data, pos, len)
-    local zoneId; zoneId, pos = BinaryCodec:ReadUVarint(data, pos, len)
-    local mapName; mapName, pos = BinaryCodec:ReadStr(data, pos, len)
+    local flags = BinaryCodec:ReadByte(data, 1, len)
+    local pos = 2
+    local title
+    title, pos = BinaryCodec:ReadStr(data, pos, len)
+    local description
+    description, pos = BinaryCodec:ReadStr(data, pos, len)
+    local mapId
+    mapId, pos = BinaryCodec:ReadUVarint(data, pos, len)
+    local zoneId
+    zoneId, pos = BinaryCodec:ReadUVarint(data, pos, len)
+    local mapName
+    mapName, pos = BinaryCodec:ReadStr(data, pos, len)
     if not title or not description or not mapId or not zoneId or not mapName then
         return nil, "ERR_IMPORT_INCOMPLETE_DATA"
     end
+    return {
+        requireUndetected = (flags % 2) == 1,
+        hideMapArea = (floor(flags / 2) % 2) == 1,
+        hasTargets = (floor(flags / 4) % 2) == 1,
+        hasDiscoveries = (floor(flags / 8) % 2) == 1,
+        hasDialogues = (floor(flags / 16) % 2) == 1,
+        hasCompMsg = (floor(flags / 32) % 2) == 1,
+        hasClue = (floor(flags / 64) % 2) == 1,
+        hasLang = (floor(flags / 128) % 2) == 1,
+        title = title,
+        description = description,
+        mapId = mapId,
+        zoneId = zoneId,
+        mapName = mapName,
+        pos = pos,
+    }
+end
 
+local function ApplyRootMapToTargets(decodedTargets, header)
+    local rootMapId = math.floor(header.mapId or 0)
+    local rootMapZoneId = math.floor(header.zoneId or 0)
+    local rootMapName = type(header.mapName) == "string" and header.mapName or ""
+    for _, target in ipairs(decodedTargets) do
+        if rootMapId > 0 then
+            target.mapId = rootMapId
+        end
+        if rootMapZoneId > 0 then
+            target.mapZoneId = rootMapZoneId
+        end
+        if rootMapName ~= "" then
+            target.mapName = rootMapName
+        end
+    end
+end
+
+local function UnpackQuestSections(data, header, len)
+    local pos = header.pos
     local defaultRad = (Addon.Constants and Addon.Constants.DISCOVERY_RADIUS and Addon.Constants.DISCOVERY_RADIUS.MEDIUM) or 3900
     local targetsResult
     local decodedTargets = {}
-    if hasTargets then
+    if header.hasTargets then
         targetsResult, pos = UnpackTargetsBlock(data, pos, len)
         if not targetsResult then return nil, pos end
         decodedTargets = targetsResult.targets
     end
+    ApplyRootMapToTargets(decodedTargets, header)
 
     local decodedDiscoveries = {}
-    if hasDiscoveries then
+    if header.hasDiscoveries then
         decodedDiscoveries, pos = UnpackDiscoveriesBlock(data, pos, len, defaultRad)
         if not decodedDiscoveries then return nil, pos end
     end
 
     local decodedDialogues = {}
-    if hasDialogues then
+    if header.hasDialogues then
         decodedDialogues, pos = UnpackDialoguesBlock(data, pos, len)
         if not decodedDialogues then return nil, pos end
     end
 
     local completionMessage = ""
-    if hasCompMsg then
+    if header.hasCompMsg then
         completionMessage, pos = BinaryCodec:ReadStr(data, pos, len)
         if not completionMessage then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
     end
     local clue = ""
-    if hasClue then
+    if header.hasClue then
         clue, pos = BinaryCodec:ReadStr(data, pos, len)
         if not clue then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
     end
     local sourceLanguage = ""
-    if hasLang then
+    if header.hasLang then
         sourceLanguage, pos = BinaryCodec:ReadStr(data, pos, len)
         if not sourceLanguage then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
         sourceLanguage = sourceLanguage:lower()
     end
 
+    return {
+        targetsResult = targetsResult,
+        targets = decodedTargets,
+        discoveries = decodedDiscoveries,
+        dialogues = decodedDialogues,
+        completionMessage = completionMessage,
+        clue = clue,
+        sourceLanguage = sourceLanguage,
+        pos = pos,
+    }, nil
+end
+
+local function UnpackDialogueCluesIfPresent(data, pos, len, hasDialogues, dialogues)
     if hasDialogues and pos <= len then
         local okClues
-        okClues, pos = UnpackDialogueCluesBlock(data, pos, len, decodedDialogues)
+        okClues, pos = UnpackDialogueCluesBlock(data, pos, len, dialogues)
         if not okClues then return nil, pos end
     end
+    return true, pos
+end
 
+local function UnpackCharacterNames(data, pos, len)
     local senderCharacterName = ""
     local recipientCharacterName = ""
     if pos <= len then
@@ -847,203 +809,76 @@ local function UnpackQuestBinary(data)
             pos = nextPos
         end
     end
+    return senderCharacterName, recipientCharacterName, pos
+end
+
+local function UnpackQuestBinary(data)
+    if type(data) ~= "string" or #data < 1 then return nil, "ERR_IMPORT_INCOMPLETE_DATA" end
+    local len = #data
+    local header, headerErr = UnpackQuestHeader(data, len)
+    if not header then return nil, headerErr end
+
+    local sections, sectionsErr = UnpackQuestSections(data, header, len)
+    if not sections then return nil, sectionsErr end
+    local pos = sections.pos
+
+    local okClues
+    okClues, pos = UnpackDialogueCluesIfPresent(data, pos, len, header.hasDialogues, sections.dialogues)
+    if not okClues then return nil, pos end
+    local senderCharacterName, recipientCharacterName
+    senderCharacterName, recipientCharacterName, pos = UnpackCharacterNames(data, pos, len)
 
     local modes = Addon.Constants.STEALTH_MODE
-    local stealthMode = requireUndetected and modes.OPTIONAL or modes.DISABLED
-    local icon = nil
-    local sequentialDiscoveries = false
-    local allowCoop = false
-    local parchmentEnabled = false
-    local parchmentMedium = Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeParchmentMedium(nil) or "scroll"
-    if pos <= len then
-        local extFlags, nextPos = BinaryCodec:ReadByte(data, pos, len)
-        pos = nextPos or (pos + 1)
-        if extFlags then
-            if (extFlags % 2) == 1 then
-                stealthMode = modes.REQUIRED
-            end
-            if floor(extFlags / 2) % 2 == 1 then
-                local rawIcon
-                rawIcon, pos = BinaryCodec:ReadStr(data, pos, len)
-                if not rawIcon then
-                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                end
-                icon = Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeQuestIcon(rawIcon) or (rawIcon ~= "" and rawIcon or nil)
-            end
-            if floor(extFlags / 4) % 2 == 1 then
-                sequentialDiscoveries = true
-            end
-            if floor(extFlags / 8) % 2 == 1 and #decodedDiscoveries > 0 then
-                local discReqBits
-                discReqBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDiscoveries)
-                if not discReqBits then
-                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                end
-                for i = 1, #decodedDiscoveries do
-                    decodedDiscoveries[i].required = (discReqBits[i] == true)
-                end
-            end
-            if floor(extFlags / 16) % 2 == 1 and #decodedDialogues > 0 then
-                local dlgReqBits
-                dlgReqBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
-                if not dlgReqBits then
-                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                end
-                for i = 1, #decodedDialogues do
-                    decodedDialogues[i].required = (dlgReqBits[i] == true)
-                end
-            end
-            if floor(extFlags / 32) % 2 == 1 then
-                local okPoi
-                okPoi, pos = UnpackPoiFingerprintBlock(data, pos, len, decodedTargets)
-                if not okPoi then return nil, pos end
-                okPoi, pos = UnpackPoiFingerprintBlock(data, pos, len, decodedDiscoveries)
-                if not okPoi then return nil, pos end
-                okPoi, pos = UnpackPoiFingerprintBlock(data, pos, len, decodedDialogues)
-                if not okPoi then return nil, pos end
-            end
-            if floor(extFlags / 64) % 2 == 1 and #decodedDialogues > 0 then
-                local msgBits
-                msgBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
-                if not msgBits then
-                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                end
-                for i = 1, #decodedDialogues do
-                    if msgBits[i] then
-                        local msg
-                        msg, pos = BinaryCodec:ReadStr(data, pos, len)
-                        if not msg then
-                            return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                        end
-                        decodedDialogues[i].announcementMessage = msg
-                    end
-                end
-            end
-            if floor(extFlags / 128) % 2 == 1 then
-                local extFlags2
-                extFlags2, pos = BinaryCodec:ReadByte(data, pos, len)
-                if not extFlags2 then
-                    return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                end
-                if (extFlags2 % 2) == 1 then
-                    allowCoop = true
-                end
-                if floor(extFlags2 / 2) % 2 == 1 then
-                    parchmentEnabled = true
-                    local wireId
-                    wireId, pos = BinaryCodec:ReadByte(data, pos, len)
-                    if not wireId then
-                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                    end
-                    if Addon.QuestDraftStore and Addon.QuestDraftStore.ResolveParchmentMediumByWireId then
-                        parchmentMedium = Addon.QuestDraftStore:ResolveParchmentMediumByWireId(wireId)
-                    end
-                end
-                if floor(extFlags2 / 4) % 2 == 1 and #decodedDialogues > 0 then
-                    local dlgParchBits
-                    dlgParchBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
-                    if not dlgParchBits then
-                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                    end
-                    for i = 1, #decodedDialogues do
-                        if dlgParchBits[i] then
-                            local dWireId
-                            dWireId, pos = BinaryCodec:ReadByte(data, pos, len)
-                            local pTitle
-                            pTitle, pos = BinaryCodec:ReadStr(data, pos, len)
-                            local pBody
-                            pBody, pos = BinaryCodec:ReadStr(data, pos, len)
-                            if not dWireId or not pTitle or not pBody then
-                                return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                            end
-                            decodedDialogues[i].parchmentEnabled = true
-                            decodedDialogues[i].parchmentMedium = (Addon.QuestDraftStore and Addon.QuestDraftStore.ResolveParchmentMediumByWireId)
-                                and Addon.QuestDraftStore:ResolveParchmentMediumByWireId(dWireId)
-                                or "scroll"
-                            decodedDialogues[i].parchmentTitle = pTitle
-                            decodedDialogues[i].parchmentBody = pBody
-                        end
-                    end
-                end
-                if floor(extFlags2 / 8) % 2 == 1 and #decodedDialogues > 0 then
-                    local vampBits
-                    vampBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDialogues)
-                    if not vampBits then
-                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                    end
-                    for i = 1, #decodedDialogues do
-                        if vampBits[i] then
-                            local vText
-                            vText, pos = BinaryCodec:ReadStr(data, pos, len)
-                            if not vText then
-                                return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                            end
-                            decodedDialogues[i].vampireAltEnabled = true
-                            decodedDialogues[i].vampireAltText = vText
-                        end
-                    end
-                end
-                if floor(extFlags2 / 16) % 2 == 1 and #decodedDiscoveries > 0 then
-                    local discParchBits
-                    discParchBits, pos = BinaryCodec:ReadBitset(data, pos, len, #decodedDiscoveries)
-                    if not discParchBits then
-                        return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                    end
-                    for i = 1, #decodedDiscoveries do
-                        if discParchBits[i] then
-                            local pWireId
-                            pWireId, pos = BinaryCodec:ReadByte(data, pos, len)
-                            local pTitle
-                            pTitle, pos = BinaryCodec:ReadStr(data, pos, len)
-                            local pBody
-                            pBody, pos = BinaryCodec:ReadStr(data, pos, len)
-                            if not pWireId or not pTitle or not pBody then
-                                return nil, "ERR_IMPORT_INCOMPLETE_DATA"
-                            end
-                            decodedDiscoveries[i].parchmentEnabled = true
-                            decodedDiscoveries[i].parchmentMedium = (Addon.QuestDraftStore and Addon.QuestDraftStore.ResolveParchmentMediumByWireId)
-                                and Addon.QuestDraftStore:ResolveParchmentMediumByWireId(pWireId)
-                                or "scroll"
-                            decodedDiscoveries[i].parchmentTitle = pTitle
-                            decodedDiscoveries[i].parchmentBody = pBody
-                        end
-                    end
-                end
-            end
-        end
-    end
+    local extState = {
+        stealthMode = header.requireUndetected and modes.OPTIONAL or modes.DISABLED,
+        icon = nil,
+        sequentialDiscoveries = false,
+        allowCoop = false,
+        parchmentEnabled = false,
+        parchmentMedium = Addon.QuestDraftStore and Addon.QuestDraftStore:NormalizeParchmentMedium(nil) or "scroll",
+        decodedFlow = {},
+    }
+    local ctx = {
+        decodedTargets = sections.targets,
+        decodedDiscoveries = sections.discoveries,
+        decodedDialogues = sections.dialogues,
+    }
+    local okExt, extPos = Extensions.UnpackExtensionBlocks(data, pos, len, ctx, extState)
+    if not okExt then return nil, extPos end
 
-    if sourceLanguage ~= "" and sourceLanguage ~= GetClientLanguage() then
+    if sections.sourceLanguage ~= "" and sections.sourceLanguage ~= GetClientLanguage() then
         return nil, "ERR_IMPORT_LANGUAGE_MISMATCH"
     end
+    local targetsResult = sections.targetsResult
     local areaCenterX = targetsResult and targetsResult.areaCenterX or nil
     local areaCenterY = targetsResult and targetsResult.areaCenterY or nil
     local areaRadius = targetsResult and targetsResult.areaRadius or nil
-    if #decodedTargets > 0 and (not areaCenterX or not areaCenterY or not areaRadius or areaRadius <= 0) then
+    if #sections.targets > 0 and (not areaCenterX or not areaCenterY or not areaRadius or areaRadius <= 0) then
         return nil, "ERR_IMPORT_INCOMPLETE_DATA"
     end
 
     return {
-        title = title,
-        description = description,
-        clue = clue,
-        completionMessage = completionMessage,
-        targets = decodedTargets,
-        discoveries = decodedDiscoveries,
-        dialogues = decodedDialogues,
-        sequentialDiscoveries = sequentialDiscoveries,
-        mapId = floor(mapId or 0),
-        zoneId = floor(zoneId or 0),
-        mapName = mapName,
-        targetX = (#decodedTargets > 0) and (targetsResult.targetX or areaCenterX) or nil,
-        targetY = (#decodedTargets > 0) and (targetsResult.targetY or areaCenterY) or nil,
-        recommendHideMapAreas = hideMapArea,
-        allowCoop = allowCoop,
-        parchmentEnabled = parchmentEnabled,
-        parchmentMedium = parchmentMedium,
-        stealthMode = stealthMode,
-        icon = icon,
-        language = (sourceLanguage ~= "" and sourceLanguage) or nil,
+        title = header.title,
+        description = header.description,
+        clue = sections.clue,
+        completionMessage = sections.completionMessage,
+        targets = sections.targets,
+        discoveries = sections.discoveries,
+        dialogues = sections.dialogues,
+        flow = extState.decodedFlow,
+        sequentialDiscoveries = extState.sequentialDiscoveries,
+        mapId = math.floor(header.mapId or 0),
+        zoneId = math.floor(header.zoneId or 0),
+        mapName = header.mapName,
+        targetX = (#sections.targets > 0) and (targetsResult.targetX or areaCenterX) or nil,
+        targetY = (#sections.targets > 0) and (targetsResult.targetY or areaCenterY) or nil,
+        recommendHideMapAreas = header.hideMapArea,
+        allowCoop = extState.allowCoop,
+        parchmentEnabled = extState.parchmentEnabled,
+        parchmentMedium = extState.parchmentMedium,
+        stealthMode = extState.stealthMode,
+        icon = extState.icon,
+        language = (sections.sourceLanguage ~= "" and sections.sourceLanguage) or nil,
         senderCharacterName = (senderCharacterName ~= "" and senderCharacterName) or nil,
         recipientCharacterName = (recipientCharacterName ~= "" and recipientCharacterName) or nil,
     }

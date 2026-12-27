@@ -4,6 +4,7 @@
 -- Ref: docs/adr/0015-separacion-ciclo-de-vida-y-estado-de-resolucion.md
 -- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -49,16 +50,21 @@ function QuestExchange:NormalizeImportedTargets(repo, rawTargets, targetX, targe
         if cleanTName ~= "" then
             local hasLoc = (t.worldX ~= nil and t.worldZ ~= nil)
             local tAreaRad = tonumber(t.areaRadius)
+            local tMapId = math.floor(tonumber(t.mapId) or 0)
+            local tMapZoneId = math.floor(tonumber(t.mapZoneId) or 0)
             table.insert(importedTargets, {
                 name = cleanTName,
                 currentCount = 0,
                 requiredCount = math.max(1, math.floor(tonumber(t.requiredCount) or 1)),
                 targetX = targetX,
                 targetY = targetY,
+                mapId = (tMapId > 0) and tMapId or nil,
+                mapZoneId = (tMapZoneId > 0) and tMapZoneId or nil,
+                mapName = (type(t.mapName) == "string" and t.mapName ~= "") and t.mapName or nil,
+                zoneId = hasLoc and math.floor(tonumber(t.zoneId) or 0) or nil,
                 areaCenterX = tonumber(t.areaCenterX),
                 areaCenterY = tonumber(t.areaCenterY),
                 areaRadius = (tAreaRad and tAreaRad > 0) and tAreaRad or nil,
-                zoneId = hasLoc and math.floor(tonumber(t.zoneId) or 0) or nil,
                 worldX = hasLoc and tonumber(t.worldX) or nil,
                 worldZ = hasLoc and tonumber(t.worldZ) or nil,
                 radius = hasLoc and math.max(100, math.floor(tonumber(t.radius) or defaultRad)) or nil,
@@ -159,6 +165,7 @@ function QuestExchange:ImportQuestFromCode(repo, codeString, senderDisplayName, 
     local importedTargets = repo:NormalizeImportedTargets(decoded.targets, decoded.targetX, decoded.targetY)
     decoded.discoveries = Addon.QuestDraftStore:CloneDiscoveriesList(decoded.discoveries, false)
     decoded.dialogues = Addon.QuestDraftStore:CloneDialoguesList(decoded.dialogues, decoded.clue)
+    decoded.flow = Addon.QuestDraftStore:NormalizeFlow(nil, decoded.flow, decoded.discoveries, decoded.dialogues, importedTargets)
     repo:ApplyImportedSenderMetadata(decoded, senderDisplayName, options)
 
     local importedQuest = repo:BuildQuestRecord(

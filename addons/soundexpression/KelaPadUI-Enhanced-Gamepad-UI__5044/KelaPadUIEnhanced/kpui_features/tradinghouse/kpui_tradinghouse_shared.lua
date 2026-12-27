@@ -113,7 +113,7 @@ local function GetBuyInfo(tblBuyingItems, itemUID, itemLink)
 			guildColor = ArkadiusTradeTools:GetGuildColor(guildName)
 		end
 		guildName = guildColor:Colorize(guildName)					
-		strBuyInfo = strBuyInfo.." in guild "..guildName
+		strBuyInfo = strBuyInfo.." "..zo_strformat(KELA_TRADING_IN_GUILD, guildName)
 	end
 
 	local colorQuality

@@ -1,8 +1,4 @@
 -- TrialPositions_UI_Menus.lua
--- Context menus, player picker and footer Trial selector.
--- Loaded after UI.lua so the shared UI core is available.
--- All add-on-owned menus use this renderer instead of ESO's fixed black
--- ClearMenu/AddMenuItem/ShowMenu popup, keeping menus consistent with the active theme.
 
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
@@ -156,8 +152,6 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
     options = options or {}
     local parentWindow = options.parentWindow or self.window
 
-    -- Clicking the same anchor a second time closes its popup. The owner is
-    -- part of the identity so menus in different dialogs cannot alias each other.
     if self.themedMenuOpen and self.themedMenu and not self.themedMenu:IsHidden()
         and self.themedMenuAnchor == anchorControl
         and self.themedMenuParent == parentWindow then
@@ -217,8 +211,8 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
         row.bg:SetHidden(isSeparator)
         local canActivate = not isDisabled and type(entry.callback) == "function"
         if UI.SetButtonEnabled then
-            -- Headers/separators are non-actionable layout rows, not disabled
-            -- actions; preserve their normal label opacity while blocking input.
+
+
             local shouldDim = entry.disabled == true
                 or (not isHeader and not isSeparator and type(entry.callback) ~= "function")
             UI:SetButtonEnabled(button, canActivate, shouldDim)
@@ -229,7 +223,7 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
         end
 
         if isSeparator then
-            -- A fine divider line carries theme colors without a hard-coded fill.
+
             row.divider:SetColor(unpack(palette.divider))
         else
             row.bg:SetCenterColor(unpack(entry.selected and palette.activeRow or palette.row))
@@ -274,9 +268,6 @@ function UI:ShowThemedMenu(anchorControl, entries, options)
     if menu.BringToTop then menu:BringToTop() end
 end
 
--- Theme-aware player picker used for assigning/swapping an empty position.
--- ESO's default context menu uses a fixed black palette, so this dedicated popup
--- follows the add-on's active theme (including custom themes) instead.
 local ASSIGNMENT_PLAYER_MENU_WIDTH = 330
 local ASSIGNMENT_PLAYER_MENU_HEADER_HEIGHT = 29
 local ASSIGNMENT_PLAYER_MENU_ROW_HEIGHT = 28
@@ -458,8 +449,6 @@ function UI:ShowPlayerAssignmentDropdown(anchorControl, title, entries)
         self.playerAssignmentMenuRows[index].button:SetHidden(true)
     end
 
-    -- Place the popup beside the clicked assignment row, choosing the side that
-    -- has room and clamping vertically so it remains fully visible.
     local rootLeft = (GuiRoot.GetLeft and GuiRoot:GetLeft()) or 0
     local rootTop = (GuiRoot.GetTop and GuiRoot:GetTop()) or 0
     local rootWidth = (GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
@@ -490,9 +479,6 @@ function UI:ShowPlayerAssignmentDropdown(anchorControl, title, entries)
     if menu.BringToTop then menu:BringToTop() end
 end
 
--- The footer trial selector uses a dedicated HUD-fragment overlay so its entire
--- surface (background, rows, type and hover/selected states) follows the same
--- palette as the main HUD, including user-created Custom presets.
 local TRIAL_DROPDOWN_WIDTH = 304
 local TRIAL_DROPDOWN_ROW_HEIGHT = 27
 local TRIAL_DROPDOWN_ROW_GAP = 1
@@ -551,8 +537,8 @@ function UI:EnsureTrialDropdown()
     end
 
     local wm = WINDOW_MANAGER
-    -- Use a dedicated top-level control for independent placement and hit
-    -- testing, but do not register this transient overlay with SceneManager.
+
+
     local dropdown = wm:CreateTopLevelWindow("TrialPositionsTrialDropdownWindow")
     dropdown:SetDimensions(TRIAL_DROPDOWN_WIDTH, 10)
     dropdown:SetHidden(true)
@@ -602,7 +588,7 @@ function UI:EnsureTrialDropdownRow(index)
     row.label = wm:CreateControl(nil, row.button, CT_LABEL)
     row.label:SetAnchor(LEFT, row.marker, RIGHT, 3, 0)
     row.label:SetAnchor(RIGHT, row.button, RIGHT, -6, 0)
-    -- Match the assignment-row typography in the main HUD exactly.
+
     row.label:SetFont(getThemedFont("BOLD_FONT", 15))
     row.label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     row.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -616,8 +602,8 @@ function UI:EnsureTrialDropdownRow(index)
         row.isHovered = false
         self:UpdateTrialDropdownRow(row)
     end)
-    -- Use OnMouseUp (not OnClicked) like the mechanic rows in the live HUD.
-    -- This is the reliable ESO input path already used throughout Trial Positions.
+
+
     row.button:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
         if not upInside or mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
         local selectionKey = row.selectionKey
@@ -647,7 +633,9 @@ function UI:ShowTrialDropdown(anchorControl)
         return
     end
 
-    local trials = TP.GetSortedTrialZones()
+
+    -- Copy the cached trial list before appending the Non-Trials entry.
+    local trials = {unpack(TP.GetSortedTrialZones())}
     if #trials == 0 then return end
     if TP.NON_TRIALS_KEY then
         trials[#trials + 1] = {
@@ -695,8 +683,6 @@ function UI:ShowTrialDropdown(anchorControl)
         self.trialDropdownRows[index].button:SetHidden(true)
     end
 
-    -- Anchor the independent top-level popup to the selector and keep it inside
-    -- the screen. It opens upward if there is not enough room below the footer.
     dropdown:ClearAnchors()
     local screenHeight = GuiRoot and GuiRoot.GetHeight and GuiRoot:GetHeight() or 0
     local screenLeft = GuiRoot and GuiRoot.GetLeft and GuiRoot:GetLeft() or 0

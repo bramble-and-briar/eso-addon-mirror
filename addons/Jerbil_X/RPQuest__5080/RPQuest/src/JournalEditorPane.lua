@@ -6,6 +6,7 @@
 -- Ref: docs/adr/0014-areas-por-objetivo-mensajes-eliminacion-y-visibilidad-mapa.md
 -- Ref: docs/adr/0016-limites-texto-y-entidades-presupuesto-correo.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -136,6 +137,9 @@ function EditorPane.Build(tab, parent)
     EditorSections.BuildDialogueControls(tab, dialogueSec.body, panelName)
     EditorSections.BuildDialogueInputs(tab, dialogueSec.body, panelName)
 
+    local flowSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.flow, 120)
+    EditorSections.BuildFlowSection(tab, flowSec.body, panelName)
+
     local rulesSec = EditorSections.CreateTabSection(tab, formParent, panelName, tabDefsByKey.rules, 140)
     EditorSections.BuildRulesSection(tab, rulesSec.body, panelName)
 
@@ -186,6 +190,17 @@ function EditorPane.GetSectionBadge(draft, key)
             return string.format("  |c33FF33[%d/%d]|r", count, maxNpcs)
         elseif (draft.clue or "") ~= "" then
             return "  |c33FF33[*]|r"
+        end
+        return ""
+    elseif key == "flow" then
+        local count
+        if type(draft.flow) == "table" and #draft.flow > 0 then
+            count = #draft.flow
+        else
+            count = #(draft.discoveries or {}) + #(draft.dialogues or {}) + #(draft.targets or {})
+        end
+        if count > 0 then
+            return string.format("  |c33FF33[%d]|r", count)
         end
         return ""
     elseif key == "rules" then
@@ -463,6 +478,286 @@ local function TruncateDiscoveryText(text, maxChars)
         end
     end
     return trimmed
+end
+
+local FLOW_ROW_WIDTH = 510
+local FLOW_ROW_HEIGHT = 28
+local FLOW_ROW_SPACING = 2
+local FLOW_TOP_OFFSET = 40
+local FLOW_MAX_SUMMARY_CHARS = 72
+
+local FLOW_KIND_LOCALE_KEYS = {
+    discovery = "FLOW_TYPE_DISCOVERY",
+    dialogue = "FLOW_TYPE_DIALOGUE",
+    target = "FLOW_TYPE_TARGET",
+}
+
+local function NormalizeFlowText(raw)
+    if type(raw) ~= "string" or raw == "" then
+        return ""
+    end
+    local formatted = zo_strformat("<<C:1>>", raw)
+    if type(formatted) == "string" and formatted ~= "" then
+        return formatted
+    end
+    return raw
+end
+
+local function GetDraftFlowSteps(draft)
+    if type(draft.flow) == "table" and #draft.flow > 0 then
+        return draft.flow
+    end
+    local steps = {}
+    for _, kind in ipairs({ "discovery", "dialogue", "target" }) do
+        local collectionKey = kind == "discovery" and "discoveries"
+            or (kind == "dialogue" and "dialogues" or "targets")
+        local collection = draft[collectionKey]
+        if type(collection) == "table" then
+            for i = 1, #collection do
+                table.insert(steps, { kind = kind, index = i })
+            end
+        end
+    end
+    return steps
+end
+
+local function GetFlowStepEntry(draft, step)
+    if type(step) ~= "table" then return nil end
+    local collection
+    if step.kind == "discovery" then
+        collection = draft.discoveries
+    elseif step.kind == "dialogue" then
+        collection = draft.dialogues
+    elseif step.kind == "target" then
+        collection = draft.targets
+    end
+    if type(collection) ~= "table" then return nil end
+    return collection[step.index]
+end
+
+local function GetFlowEntryZoneId(entry)
+    local zoneId = tonumber(entry.mapZoneId) or 0
+    if zoneId <= 0 then
+        zoneId = tonumber(entry.zoneId) or 0
+    end
+    return zoneId
+end
+
+local function ResolveFlowEntryLocation(entry)
+    local mapName = NormalizeFlowText(entry.mapName)
+    local mapId = tonumber(entry.mapId) or 0
+    local zoneId = GetFlowEntryZoneId(entry)
+    if mapName == "" then
+        if mapId <= 0 and zoneId > 0 then
+            mapId = tonumber(GetMapIdByZoneId(zoneId)) or 0
+        end
+        if mapId > 0 then
+            mapName = NormalizeFlowText(GetMapNameById(mapId))
+        end
+    end
+    if mapName ~= "" then
+        return mapName
+    end
+    if zoneId > 0 then
+        local zoneName = NormalizeFlowText(GetZoneNameById(zoneId))
+        if zoneName ~= "" then
+            return zoneName
+        end
+        return string.format(Addon.Locale:Get("FLOW_LOCATION_ZONE_FALLBACK"), zoneId)
+    end
+    return Addon.Locale:Get("FLOW_LOCATION_NONE")
+end
+
+local function IsFlowStepRequired(kind, entry)
+    if type(entry) ~= "table" then return false end
+    if kind == "discovery" then
+        return entry.required == true
+    elseif kind == "dialogue" then
+        return entry.required == true
+    elseif kind == "target" then
+        return entry.optional ~= true
+    end
+    return false
+end
+
+local function ResolveFlowEntrySummary(kind, entry)
+    local summary = ""
+    if kind == "discovery" then
+        summary = NormalizeFlowText(entry.message)
+    elseif kind == "dialogue" then
+        local npcName = NormalizeFlowText(entry.npcName)
+        local clue = NormalizeFlowText(entry.clue)
+        if npcName ~= "" and clue ~= "" then
+            summary = npcName .. " - " .. clue
+        elseif npcName ~= "" then
+            summary = npcName
+        else
+            summary = clue
+        end
+    elseif kind == "target" then
+        summary = NormalizeFlowText(Addon.QuestRepository:FormatTargetEntry(entry))
+    end
+    if summary == "" then
+        return Addon.Locale:Get("FLOW_SUMMARY_EMPTY")
+    end
+    return TruncateDiscoveryText(summary, FLOW_MAX_SUMMARY_CHARS)
+end
+
+local function FormatFlowStepRow(index, step, draft)
+    local entry = GetFlowStepEntry(draft, step)
+    local kind = step and step.kind or ""
+    local typeLabel = Addon.Locale:Get(FLOW_KIND_LOCALE_KEYS[kind] or kind)
+    local location = entry and ResolveFlowEntryLocation(entry) or Addon.Locale:Get("FLOW_LOCATION_NONE")
+    local summary = entry and ResolveFlowEntrySummary(kind, entry) or Addon.Locale:Get("FLOW_SUMMARY_EMPTY")
+    local requiredSuffix = ""
+    if entry and IsFlowStepRequired(kind, entry) then
+        requiredSuffix = " " .. Addon.Locale:Get("FLOW_BADGE_REQUIRED")
+    end
+    return string.format(
+        Addon.Locale:Get("FLOW_STEP_ROW_FORMAT"),
+        index, typeLabel, location, summary, requiredSuffix
+    ), entry, kind
+end
+
+local function GetOrCreateFlowRow(tab, index)
+    tab.flowRows = tab.flowRows or {}
+    local row = tab.flowRows[index]
+    if row then
+        return row
+    end
+    local flowSec = tab.editorSectionsByKey and tab.editorSectionsByKey.flow
+    if not flowSec then
+        return nil
+    end
+    local panelName = Addon.JournalWidgets.PANEL_NAME
+    row = Addon.JournalWidgets.CreateStyledButton(
+        panelName .. "_EdFlowRow_" .. index,
+        flowSec.body,
+        FLOW_ROW_WIDTH,
+        FLOW_ROW_HEIGHT,
+        "",
+        function()
+            local idx = row.flowIndex
+            if not idx then return end
+            tab.selectedFlowIndex = idx
+            tab:RefreshEditorPane()
+        end
+    )
+    if row.SetFont then row:SetFont("ZoFontGameSmall") end
+    if row.SetHorizontalAlignment then row:SetHorizontalAlignment(TEXT_ALIGN_LEFT) end
+    if row.SetVerticalAlignment then row:SetVerticalAlignment(TEXT_ALIGN_CENTER) end
+    row.flowIndex = nil
+    tab.flowRows[index] = row
+    return row
+end
+
+function EditorPane.CanPreviewFlowStep(tab, draft, flowIndex)
+    local idx = flowIndex or (tab and tab.selectedFlowIndex)
+    if not idx or type(draft) ~= "table" then
+        return false
+    end
+    local options = { mode = "editor", flowIndex = idx }
+    local mapId, _, _, resolution = Addon.WorldMapArea:ResolveQuestMapTarget(draft, options)
+    return resolution ~= nil and resolution.selected == true and mapId ~= nil and mapId > 0
+end
+
+function EditorPane.RefreshFlowList(tab, draft)
+    local flowSec = tab.editorSectionsByKey and tab.editorSectionsByKey.flow
+    if not flowSec then
+        return
+    end
+    draft = draft or (Addon.QuestRepository and Addon.QuestRepository:GetDraft()) or {}
+    local steps = GetDraftFlowSteps(draft)
+    local total = #steps
+
+    if total > 0 then
+        if not tab.selectedFlowIndex or tab.selectedFlowIndex < 1 or tab.selectedFlowIndex > total then
+            tab.selectedFlowIndex = 1
+        end
+    else
+        tab.selectedFlowIndex = nil
+    end
+
+    local flowBody = flowSec.body
+    local selectedText = nil
+    for i = 1, total do
+        local row = GetOrCreateFlowRow(tab, i)
+        if row then
+            local text = FormatFlowStepRow(i, steps[i], draft)
+            row.flowIndex = i
+            row:SetText(text)
+            row:SetHidden(false)
+            row:ClearAnchors()
+            row:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, FLOW_TOP_OFFSET + (i - 1) * (FLOW_ROW_HEIGHT + FLOW_ROW_SPACING))
+            if i == tab.selectedFlowIndex then
+                selectedText = text
+                if row._bg and row._bg.SetCenterColor then
+                    row._bg:SetCenterColor(0.18, 0.14, 0.06, 0.90)
+                    row._bg:SetEdgeColor(0.95, 0.85, 0.50, 1.0)
+                end
+            elseif row._bg and row._bg.SetCenterColor then
+                row._bg:SetCenterColor(0.08, 0.08, 0.08, 0.78)
+                row._bg:SetEdgeColor(0.65, 0.56, 0.34, 0.85)
+            end
+        end
+    end
+    for i = total + 1, #(tab.flowRows or {}) do
+        local row = tab.flowRows[i]
+        row:SetHidden(true)
+        row.flowIndex = nil
+    end
+
+    if tab.lblFlowColumns then
+        tab.lblFlowColumns:SetHidden(total == 0)
+    end
+    if tab.lblFlowEmpty then
+        tab.lblFlowEmpty:SetHidden(total > 0)
+    end
+
+    local detailY = FLOW_TOP_OFFSET + total * (FLOW_ROW_HEIGHT + FLOW_ROW_SPACING)
+    if tab.lblFlowDetail then
+        tab.lblFlowDetail:ClearAnchors()
+        tab.lblFlowDetail:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, detailY)
+        if selectedText then
+            tab.lblFlowDetail:SetText(string.format(Addon.Locale:Get("FLOW_DETAIL_FORMAT"), selectedText))
+            tab.lblFlowDetail:SetHidden(false)
+        else
+            tab.lblFlowDetail:SetText("")
+            tab.lblFlowDetail:SetHidden(true)
+        end
+    end
+
+    local controlsY = detailY + (selectedText and 26 or 0)
+    if total == 0 then
+        controlsY = FLOW_TOP_OFFSET + 44
+    end
+    if tab.btnMoveFlowUp then
+        tab.btnMoveFlowUp:ClearAnchors()
+        tab.btnMoveFlowUp:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, controlsY)
+    end
+    if tab.btnMoveFlowDown then
+        tab.btnMoveFlowDown:ClearAnchors()
+        tab.btnMoveFlowDown:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 34, controlsY)
+    end
+    if tab.btnFlowPreviewMap then
+        tab.btnFlowPreviewMap:ClearAnchors()
+        tab.btnFlowPreviewMap:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 68, controlsY)
+    end
+
+    local hasSteps = total > 0
+    local selectedIdx = tab.selectedFlowIndex
+    SetButtonEnabled(tab.btnMoveFlowUp, hasSteps and selectedIdx ~= nil and selectedIdx > 1)
+    SetButtonEnabled(tab.btnMoveFlowDown, hasSteps and selectedIdx ~= nil and selectedIdx < total)
+    SetButtonEnabled(tab.btnFlowPreviewMap, hasSteps and selectedIdx ~= nil and EditorPane.CanPreviewFlowStep(tab, draft, selectedIdx))
+
+    local bodyHeight = controlsY + 36
+    if flowSec.bodyHeight ~= bodyHeight then
+        flowSec.bodyHeight = bodyHeight
+    end
+    if flowBody.SetDimensions then
+        flowBody:SetDimensions(510, bodyHeight)
+    end
+    EditorPane.LayoutSections(tab)
 end
 
 local function FormatDiscoveryDropdownEntry(index, point)
@@ -975,5 +1270,6 @@ function EditorPane.Refresh(tab)
     RefreshEditorTargetConfig(tab, draft)
     RefreshEditorDiscoveries(tab, draft)
     RefreshEditorDialoguesAndOptions(tab, draft)
+    EditorPane.RefreshFlowList(tab, draft)
     EditorPane.LayoutSections(tab)
 end

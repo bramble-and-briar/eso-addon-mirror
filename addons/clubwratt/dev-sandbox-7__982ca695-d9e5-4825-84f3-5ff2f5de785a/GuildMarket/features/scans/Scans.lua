@@ -99,19 +99,11 @@ local MEMORY = { Stop(0, GREEN), Stop(GREEN_MB, GREEN), Stop(WARNED_MB, Colours.
 
 -- The two status lines, made as the page shows and at each ask again (Page: never a frame), and the gauge of the
 -- add-ons' memory drawn with them from the pool as the game gives it (Memory.Pool), in whole MB; no gauge where the
--- game gives none. One ui: line an opening says what the band showed.
-local told = nil
-local function Status(entry)
+-- game gives none.
+local function Status()
   local one, two, pool = Standing.Sales(), Standing.Prices(), Memory.Pool()
   local words = pool and ("Add-on memory: " .. Text.Whole(Text.Round(pool)) .. OF_POOL)
   Gauge.Draw(pool, POOL_MB, MEMORY, words)
-  if entry ~= told then
-    told = entry
-    local place = Shell.Place()
-    Log.Add("ui U08", "scans: the band on %s: %s | %s | %s%s", place and place.name or "none", one, two,
-      words or "no memory figure", Text.Format(" (its bar: textures, %.0f by %.0f, %s, %.0f part(s) of the fill shown)",
-      Gauge.Drawn()))
-  end
   return one, two
 end
 

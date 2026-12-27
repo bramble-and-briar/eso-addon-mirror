@@ -292,7 +292,7 @@ end
 -- keeps the core refresh callback it was registered with, and clearing the text
 -- first forces the inline texture to be loaded again through the redirect.
 function kpuiPS5ButtonMap:RefreshVisibleKeybinds()
-    if not KEYBIND_STRIP or not KEYBIND_STRIP.keybinds then
+    if not KEYBIND_STRIP.keybinds then
         return
     end
     for _, button in pairs(KEYBIND_STRIP.keybinds) do

@@ -1797,10 +1797,10 @@ local function OnSmithingResearchCompleted(_, craftingSkillType, researchLineInd
 	OnSmithingResearchChanged()
 end
 
-local function OnInventorySlotChanged(_, bagId)
-	if bagId == BAG_BACKPACK or bagId == BAG_BANK or bagId == BAG_SUBSCRIBER_BANK then
-		RequestRefresh(AVAILABILITY_REFRESH_DELAY_MS)
-	end
+-- Registered only for the bags that hold materials and only through the engine's bag filter, so
+-- no bag is compared here.
+local function OnInventorySlotChanged()
+	RequestRefresh(AVAILABILITY_REFRESH_DELAY_MS)
 end
 
 local function OnInventoryFullUpdate()
@@ -1836,16 +1836,18 @@ local function RegisterEvents()
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED, OnSmithingResearchCompleted)
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_SMITHING_TRAIT_RESEARCH_TIMES_UPDATED, OnSmithingResearchChanged)
 
-	-- Only the bags OnInventorySlotChanged reads, filtered in the engine: one
-	-- registration per bag, as a filter takes one value.
+	-- Slot changes, locks and unlocks, only for the bags the page reads and filtered in the engine:
+	-- one namespace per bag, as a filter takes one value.
 	for _, bagId in ipairs({ BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK }) do
 		local namespace = ADDON_EVENTS .. "Bag" .. bagId
 		EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotChanged)
 		EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bagId)
+		EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SLOT_LOCKED, OnInventorySlotChanged)
+		EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SLOT_LOCKED, REGISTER_FILTER_BAG_ID, bagId)
+		EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SLOT_UNLOCKED, OnInventorySlotChanged)
+		EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SLOT_UNLOCKED, REGISTER_FILTER_BAG_ID, bagId)
 	end
 	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_FULL_UPDATE, OnInventoryFullUpdate)
-	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SLOT_LOCKED, OnInventorySlotChanged)
-	EVENT_MANAGER:RegisterForEvent(ADDON_EVENTS, EVENT_INVENTORY_SLOT_UNLOCKED, OnInventorySlotChanged)
 
 	RegisterLibraryCallbacks()
 end

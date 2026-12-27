@@ -95,5 +95,6 @@
 ---@class TravelWheelState
 ---@field savedVars TravelWheelSavedVars
 ---@field pendingAccepts table<string, table> Ready prompts being waited on or already dealt with, by prompt
+---@field cancelled table<string, table|boolean> Queues the player asked to leave, until the game has let go of them
 ---@field trip TravelWheelTrip|nil The free trip asked for last
 ---@field unstuckAsked boolean The game's Get Me Unstuck prompt was opened from the wheel and the game has not begun it yet

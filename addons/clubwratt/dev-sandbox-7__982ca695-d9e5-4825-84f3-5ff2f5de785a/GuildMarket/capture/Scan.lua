@@ -122,7 +122,7 @@
 -- (EVENT_TRADING_HOUSE_RESPONSE_RECEIVED gives the kind and the result; ZO_TradingHouseSearch:OnResponseReceived,
 -- tradinghouse_shared.lua, takes any answer of the kind it awaits, and forgets as the trader is left what it awaited), so
 -- one sent for a search of the visit before may land as this scan's page. Such a page is dropped unread and asked for
--- again, with a line (S03). Where the next answer is out of order too, that is how the store lists: the scan reads on by the
+-- again. Where the next answer is out of order too, that is how the store lists: the scan reads on by the
 -- pages' numbers and may end whole, and what ends where proves nothing (Reads.Unordered); a take-up by its record, which
 -- rests on the order, ends there not whole (TakeUp.DISORDERED; James: "We want to keep all the data but not use it in the
 -- places where we don't know if it applies").
@@ -212,7 +212,6 @@ local function Tell(whole, why)
       visit.since = math.max(visit.since, c.beganS or 0)
     end
     local kept = not whole and TakeUp.Page(c.guildId)
-    ScanBar.Said(c)
     Log.Add("scan S01", "%s: %s after %s page(s) and %s listing(s) in %.0f s%s; %s of the listings were not known before%s%s",
       c.guildName or "a trader", whole and "read whole" or "not whole (" .. tostring(why) .. ")", c.pages, c.listings,
       (Clock.Ms() - (c.began or Clock.Ms())) / 1000, c.resumed and (", taken up from page " .. (c.upFrom + 1)
@@ -330,7 +329,7 @@ local function FirstAsk(guildId, takeUp, from)
       TakeUp.Sent(c, guildId, takeUp, from)
     end
   end
-  c.out, c.askedAt = true, Clock.Ms()
+  c.out = true
   return true
 end
 
@@ -408,28 +407,16 @@ local function Late()
   while late[1] and Clock.Ms() - late[1] > ANSWER_MS do
     table.remove(late, 1)
   end
-  local at = table.remove(late, 1)
-  if not at then
-    return false
-  end
-  Log.Add("scan S03", "%s: page %s, %s listing(s) on it, came %.1f s after it was asked for and %.1f s after a search the trader "
-    .. "was left with, not answered: not read, and asked for again", c.guildName, c.page + 1, c.slots, (Clock.Ms() - c.askedAt) / 1000,
-    (Clock.Ms() - at) / 1000)
-  return true
+  return table.remove(late, 1) ~= nil
 end
 
 -- The page in hand came out of the order asked: true where it is dropped and asked for again (the first of two such in a
 -- row); else, the second, the store is taken to list so.
 local function Strange()
-  local n, minutes = TraderPage.Disorder()
-  if not n or c.unordered then
+  if not TraderPage.Disorder() or c.unordered then
     c.strange = false
     return false
   end
-  Log.Add("scan S03", "%s: page %s came out of the order asked (by end, latest first): listing %s ends %.0f min after one "
-    .. "before it; page %s to come of this scan, %.1f s after it was asked for: %s", c.guildName, c.page + 1, n, minutes,
-    c.taken + 1, (Clock.Ms() - c.askedAt) / 1000, c.strange and "the second time, so the store lists in another order"
-    or "not read, and asked for again")
   c.strange = not c.strange
   if c.strange then
     return true
@@ -559,7 +546,7 @@ Flow.Step("scan: ask", function()
   else
     TradingHouse.AskPage(TakeUp.Next(c))
   end
-  c.out, c.stale, c.askedAt = true, false, Clock.Ms()
+  c.out, c.stale = true, false
   return Flow.To("scan: await the page")
 end)
 

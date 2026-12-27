@@ -228,6 +228,9 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER) then
 		KelaPadUI.SetupDungeonFinder()
 	end
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM) then
+		KelaPadUI.SetupTomeClaim()
+	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS) then
 		KelaPadUI.SetupChatTools()
 	end

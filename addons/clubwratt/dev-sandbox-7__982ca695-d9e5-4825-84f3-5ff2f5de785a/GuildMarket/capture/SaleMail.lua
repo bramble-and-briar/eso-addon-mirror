@@ -9,15 +9,8 @@
 -- the guild's history tells it. Two alike listings sold minutes apart are two sales, and a mail read again books nothing.
 -- The sale is booked as the journal's own (capture/Journal), so the listing leaves his list as a history's sale
 -- does (capture/Own) and the Trades page shows it, Pending until the history's sale fills it in.
---
--- At each "mail came", one line in the log's `capture` area for each mail booked and each that two or more kinds of
--- listing fit: "a sale of his from its mail: <name> x<units> for <price> at guild <id>, <age> ago", "a sale's mail of
--- <gold>: <n> of his listings fit it: none booked". Nothing for a mail no listing fits (most: older sales, whose
--- listings left his lists already) or one booked before.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Text = GM.Text
-local Log = GM.Log
 local Signal = GM.Signal
 local Saved = GM.Saved
 local Items = GM.Items
@@ -154,7 +147,7 @@ end
 
 local function Came()
   local n = Mail.Sales(gold, time)
-  local now, booked = Clock.Seconds(), 0
+  local booked = 0
   Gone(n)
   for k in pairs(brings) do
     brings[k] = nil
@@ -179,12 +172,7 @@ local function Came()
       local kept = Trades.FromMail(fit.guild, fit.item, fit.kind, fit.units, fit.price, time[m], k)
       if kept == "written" then
         booked = booked + 1
-        Log.Add("capture C12", "a sale of his from its mail: %s x%s for %s at guild %s, %s ago", Items.Name(fit.item)
-          or "an item", fit.units, Text.Count(fit.price), fit.guild, Text.Span(now - time[m]))
       end
-    elseif kinds and not known then
-      Log.Once("sale mail " .. tostring(time[m]) .. " " .. tostring(gold[m]), "capture C12",
-        "a sale's mail of %s: %s of his listings fit it: none booked", Text.Count(gold[m]), fits)
     end
   end
   if booked > 0 then

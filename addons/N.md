@@ -27,6 +27,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Neltharions Healer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/neltahrion11/Neltharions-Healer__2955) | neltahrion11 | PC / Mac | 2.22 |
 | [Nemesis](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/Nemesis__88739d40-c764-4276-9157-ba0eb1d47805) | Rogue0rbit | Console | — |
 | [Neofox Icons for OdySupportIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/smj2k/Neofox-Icons-for-OdySupportIcons__4111) | smj2k | PC / Mac | 1.0.1 |
+| [NeptuneRadial](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Championneptune/NeptuneRadial__e6503667-80f4-4685-ae2a-b0ec6b0f330e) | Championneptune | Console | — |
 | [Net Worth - You may be wealthier than you think!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KermitTheFrog88/Net-Worth---You-may-be-wealthier-than-you-think__3318) | KermitTheFrog88 | PC / Mac | 0.11 |
 | [NeverGonnaPickYouUp (BRP sigil synergy blocker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Psiioniic/NeverGonnaPickYouUp-BRP-sigil-synergy-blocker__2949) | Psiioniic | PC / Mac | 0.0.3 |
 | [New Crown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rednas/New-Crown__3097) | Rednas | PC / Mac | 1.0.3 |

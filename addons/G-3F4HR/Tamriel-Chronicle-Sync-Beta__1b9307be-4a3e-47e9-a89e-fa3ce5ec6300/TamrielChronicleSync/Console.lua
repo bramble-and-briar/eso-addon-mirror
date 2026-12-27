@@ -151,7 +151,19 @@ end
 
 local function showQR()
     local payload,err,caption
-    if hero then
+    if hero and hero.dummy then
+        local position="Code "..page.." von "..#hero.codes
+        pane.qtext0:SetText("PUPPENTEST ÜBERTRAGEN")
+        pane.qcount:SetText(position)
+        pane.qtext1:SetText("PS5-Import   ·   Kampf")
+        pane.qtext2:SetText(hero.damage.." Schaden   ·   "..math.floor(hero.ms/1000).." s")
+        pane.qtext3:SetText(hero.dps>0 and (hero.dps.." DPS") or "Unter 1 s · keine DPS")
+        pane.qtext4:SetText(hero.reason==1 and "Zielende erkannt" or "Zielende nicht bestätigt")
+        pane.qtext5:SetText("R2 weiter   ·   L2 zurück")
+        pane.qtext6:SetText("TCS "..T.version.."   ·   Erneut mit /tcsync dps qr")
+        caption=position.."    ·    Kampf    ·    R2 weiter    ·    Ansicht für A"
+        payload=hero.codes[page]
+    elseif hero then
         local position="Code "..page.." von "..#hero.codes
         pane.qtext0:SetText("CHARAKTER ÜBERTRAGEN")
         pane.qcount:SetText(position)
@@ -488,11 +500,28 @@ end
 local function run(text)
     T.CancelCapture()
     text = (text or ""):lower():match("^%s*(.-)%s*$")
-    if text == "aus" then close() return end
+    if text=="dps" or text:match("^dps%s") then
+        local action=text:sub(4):match("^%s*(.-)%s*$")
+        if action=="qr" and not available() then chat("QR-Export benötigt den Gamepad-Modus.") return end
+        close()
+        local data=T.DummyCommand(action,chat)
+        if data then
+            hero,sticker,useLarge,quiet,mode,page=data,false,false,false,6,1
+            EM:RegisterForUpdate(NAME .. "Open",300,function()
+                EM:UnregisterForUpdate(NAME .. "Open")
+                if blocked() then return end
+                if not scene then initScene() end
+                SCENE_MANAGER:Show(SCENE)
+            end)
+        end
+        return
+    end
+    if text == "aus" then T.AbortDummy() close() return end
     if text == "hilfe" or text == "?" then
         chat(command .. "  ·  Stichprobe und Abgleich mit der Chronik")
         chat(command .. " qr  ·  QR-Export, R2 oder " .. command .. " qr2 für Ansicht B")
         chat(command .. " char  ·  Charakter, einmal Waffen wechseln. char1 für nur eine Leiste")
+        chat(command .. " dps  ·  Puppentest starten. Danach dps qr, dps stop oder dps aus")
         chat(command .. " sets  ·  Stickerbuch, R2 weiter, L2 zurück")
         chat(command .. " 1799 4887  ·  Bis zu sechs reguläre IDs")
         chat(command .. " kurz 1799  ·  Textausgabe im lokalen Chat")
@@ -549,6 +578,6 @@ local function load(_,addon)
     EM:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, function(_,combat)
         if combat then close() end
     end)
-    EM:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, close)
+    EM:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function() T.AbortDummy() close() end)
 end
 EM:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, load)

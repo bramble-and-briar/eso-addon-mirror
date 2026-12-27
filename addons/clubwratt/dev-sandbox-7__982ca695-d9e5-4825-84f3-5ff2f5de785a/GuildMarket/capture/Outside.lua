@@ -16,10 +16,9 @@
 -- table is not a table, and the copy answers. A copy kept says which ids have other figures than in the one it replaces
 -- (facts/Outside, WHAT A NEW TABLE MOVES), and only the items of those are priced anew. A walk cut short (TSC's table
 -- stops answering, the UI goes) keeps nothing of it.
--- Where TSC is absent, nothing is read and the copy answers. One "capture:" line says what each walk kept.
+-- Where TSC is absent, nothing is read and the copy answers.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Work = GM.Work
 local Room = GM.Room
@@ -55,20 +54,15 @@ local function Due(now)
 end
 
 local function Finish(w)
-  local kept, sound, moved
+  local sound
   if w.build then
-    kept, moved = Outside.Finish()
-    sound = kept
+    sound = Outside.Finish()
     Saved.Flush()
   else
     local held = Outside.Copy() or 0
     sound = w.count > 0 and w.count * 2 >= held
   end
   Outside.SetLive(sound and Tsc.Read or nil)
-  Log.Add("capture C06", "outside: TSC's table holds %s ids to %s; %s; %s", w.count, w.top,
-    w.build and (kept and "a new copy is kept, " .. (moved and string.format("%.0f id(s) with other figures to price by than in the one "
-      .. "before", moved) or "new as a whole (none before it to compare with, or its items not all marked yet)") or "the copy held stays (the table is empty or under half of it)")
-      or "the copy of today stands", sound and "the table is read live" or "the table is not read")
 end
 
 local function Step(_, deadlineMs)
@@ -78,7 +72,6 @@ local function Step(_, deadlineMs)
       Outside.Drop()
     end
     Outside.SetLive(nil)
-    Log.Add("capture C06", "outside: TSC's table stopped answering at id %s: nothing of the walk is kept", w.at)
     return true
   end
   local last = w.at + Copying.SPAN - 1

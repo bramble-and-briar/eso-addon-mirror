@@ -6,7 +6,7 @@ local DIALOG_NAME = "KELA_ANTIQUITY_FILTERS"
 local filters = { text = "", difficulty = {}, rarity = {}, type = {}, lead = {}, recovered = {}, codex = {} }
 local initialized = false
 -- Five qualities on purpose: the game defines six antiquity qualities, but no antiquity exists at
--- the one that is left out, so offering it would be a checkbox that matches nothing.
+-- 0 [ANTIQUITY_DIFFICULTY_TRIVIAL], so offering it would be a checkbox that matches nothing.
 local RARITY_QUALITIES = { 1, 2, 3, 4, 5 }
 local LEAD_EXPIRING_SOON_S = 7 * 24 * 60 * 60
 
@@ -125,7 +125,7 @@ end
 
 local function Refresh()
     local fragment = ZO_ANTIQUITY_JOURNAL_LIST_GAMEPAD_FRAGMENT
-    if ANTIQUITY_JOURNAL_GAMEPAD and fragment and not fragment:IsHidden() then
+    if fragment and not fragment:IsHidden() then
         ANTIQUITY_JOURNAL_GAMEPAD:RefreshAntiquityList()
     end
 end
@@ -264,7 +264,7 @@ local function RegisterDialog()
                         filters.text = ""
                         ZO_ClearTable(filters.difficulty); ZO_ClearTable(filters.rarity); ZO_ClearTable(filters.type)
                         ZO_ClearTable(filters.lead); ZO_ClearTable(filters.recovered); ZO_ClearTable(filters.codex)
-                        if ANTIQUITY_JOURNAL_GAMEPAD then ANTIQUITY_JOURNAL_GAMEPAD.currentFilter = ANTIQUITY_FILTER_SHOW_ALL end
+                        ANTIQUITY_JOURNAL_GAMEPAD.currentFilter = ANTIQUITY_FILTER_SHOW_ALL
                         Refresh()
                         activeDialog:setupFunc()
                     end,
@@ -290,7 +290,7 @@ local function AddKeybind(descriptor)
             -- The journal's native selector is an additional AND filter applied
             -- while the list is built, so reset it and let our filters decide.
             local journal = ANTIQUITY_JOURNAL_GAMEPAD
-            if journal and journal.currentFilter ~= ANTIQUITY_FILTER_SHOW_ALL then
+            if journal.currentFilter ~= ANTIQUITY_FILTER_SHOW_ALL then
                 journal.currentFilter = ANTIQUITY_FILTER_SHOW_ALL
                 Refresh()
             end
@@ -301,16 +301,15 @@ local function AddKeybind(descriptor)
 end
 
 local function AddCategoryKeybinds(screen)
-    if not screen then return end
     AddKeybind(screen.categoryList and screen.categoryList.keybindStripDescriptor)
     AddKeybind(screen.subcategoryList and screen.subcategoryList.keybindStripDescriptor)
 end
 
 function KelaPadUI.SetupAntiquityFilters()
-    if initialized or not ANTIQUITY_DATA_MANAGER or not ZO_AntiquityJournalGamepad or not ZO_AntiquityJournalListGamepad then return end
+    if initialized then return end
     initialized = true
     ZO_PreHook(ZO_AntiquityJournalListGamepad, "CommitScrollList", KelaFilterAntiquityScrollData)
     AddCategoryKeybinds(ANTIQUITY_JOURNAL_GAMEPAD)
-    if ANTIQUITY_JOURNAL_LIST_GAMEPAD then AddKeybind(ANTIQUITY_JOURNAL_LIST_GAMEPAD.keybindStripDescriptor) end
+    AddKeybind(ANTIQUITY_JOURNAL_LIST_GAMEPAD.keybindStripDescriptor)
     RegisterDialog()
 end

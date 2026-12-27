@@ -1,0 +1,10 @@
+## Title: TAB - Tiny Address Book
+## Author: alinayan
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101051
+## Description: Choose one saved @UserID in keyboard mail. Optional notes, shared by account on each server. No automatic sending.
+## SavedVariables: AlinayanTinyAddressBookSavedVariables
+
+TAB.lua
+

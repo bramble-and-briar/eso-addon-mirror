@@ -17,7 +17,11 @@
 --   buttons none but Back
 --
 --   ItemCard.Show(link, place) -> true or false   the same as the action's run; false where the link is no item
---                                                 the facts hold
+--                                                 the facts hold (no listing or sale of it was ever read): then he
+--                                                 is told so by the item's name (one ui U26 line), since the card
+--                                                 stands in for a press that opened nothing, and a press must never
+--                                                 end with nothing on the screen and no word (console.log
+--                                                 102001-102003, 114305: holds in the bank that showed nothing)
 local GM = GuildMarket
 local Clock = GM.Clock
 local Text = GM.Text
@@ -28,6 +32,8 @@ local Figures = GM.Figures
 local ItemReadings = GM.ItemReadings
 local Actions = GM.Actions
 local Card = GM.Card
+local Alert = GM.Alert
+local ItemInfo = GM.ItemInfo
 local ItemWords = GM.ItemWords
 local Cells = GM.Cells
 local ItemSales = GM.ItemSales
@@ -41,6 +47,9 @@ local LISTINGS, SALES = "card: listings", "card: sales"
 
 local asked = { link = nil, item = 0, kind = 0, here = nil, now = 0 }
 local L, S = nil, nil
+-- The item's figures the card words, taken in the step that has it made (ItemReadings.Listings' `made`): the readings end
+-- frames apart, and another item may be made between.
+local F = { count = 0, traders = 0, seen = 0, seenEach = 0, price = 0, conf = 0, tier = 0, wait = 0 }
 
 local function Here(place)
   local given = place and place.given
@@ -54,21 +63,26 @@ local function Here(place)
   return "Here: " .. Text.Gold(total)
 end
 
-local function Top(F, kind)
-  local price, conf, _, tier, wait = Figures.Level(Figures.Kind(kind))
+local function Took(made)
+  F.count, F.traders, F.seen, F.seenEach = made.count, made.traders, made.seen, made.seenEach
+  local _
+  F.price, F.conf, _, F.tier, F.wait = Figures.Level(Figures.Kind(asked.kind))
+end
+
+local function Top()
   local text = asked.here
-  local fair = ItemWords.Fair(price, conf)
+  local fair = ItemWords.Fair(F.price, F.conf)
   if fair then
     text = text and (text .. "\n" .. fair) or fair
   end
-  if tier > 0 then
-    local sells = "Sells: " .. Cells.Sells(tier) .. " (about " .. Text.Span(wait * 3600) .. ")"
+  if F.tier > 0 then
+    local sells = "Sells: " .. Cells.Sells(F.tier) .. " (about " .. Text.Span(F.wait * 3600) .. ")"
     text = text and (text .. "\n" .. sells) or sells
   end
   return text or ""
 end
 
-local function SalesLines(F, out)
+local function SalesLines(out)
   out[#out + 1] = "Your guilds' sales"
   if S.n == 0 then
     out[#out + 1] = "None on record"
@@ -101,9 +115,8 @@ local function Ready()
   if L.pending or S.pending then
     return
   end
-  local F = Figures.Of(asked.item, asked.now)
   local sales = {}
-  SalesLines(F, sales)
+  SalesLines(sales)
   local lines = {}
   if Traders.Count() == 0 then
     lines[1] = "No trader scan is kept"
@@ -126,16 +139,25 @@ local function Ready()
   for i = 1, #sales do
     lines[#lines + 1] = sales[i]
   end
-  Card.Show({ title = Items.Name(asked.item) or "", text = Top(F, asked.kind), lines = lines })
+  if ItemReadings.Let(LISTINGS) then          -- (the card is words: a heavy item's rows go)
+    L = nil
+  end
+  if ItemReadings.Let(SALES) then
+    S = nil
+  end
+  Card.Show({ title = Items.Name(asked.item) or "", text = Top(), lines = lines })
 end
 
 function ItemCard.Show(link, place)
   local item, kind = Items.Find(link)
   if not item then
+    local name = ItemInfo.Named(link)
+    Alert.Tell("ui U26", "Nothing to show for " .. (name and ItemInfo.Title(name) or "this item")
+      .. ": no listing or sale of it has been seen yet.")
     return false
   end
   asked.link, asked.item, asked.kind, asked.here, asked.now = link, item, kind, Here(place), Clock.Seconds()
-  L = ItemReadings.Listings(LISTINGS, item, { sort = "each" }, Ready)
+  L = ItemReadings.Listings(LISTINGS, item, { sort = "each", made = Took }, Ready)
   S = ItemReadings.Sales(SALES, item, Ready)
   return true
 end

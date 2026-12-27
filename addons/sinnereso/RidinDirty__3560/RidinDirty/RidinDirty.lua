@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.25",
+	version = "2026.12.26",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -29,6 +29,7 @@ local CTRLPNL_DEF = ZO_ColorDef:New(0.6,0.6,0,1)
 local WHITE_DEF = ZO_ColorDef:New(1,1,1,1)
 local CREAM_DEF = ZO_ColorDef:New(1,1,0.9,1)
 local LTGREY_DEF = ZO_ColorDef:New(0.75,0.75,0.75,1)
+local DKGREY_DEF = ZO_ColorDef:New(0.4,0.4,0.4,1)
 local RED_DEF = ZO_ColorDef:New(1,0,0,1)
 local LTRED_DEF = ZO_ColorDef:New(1,0.5,0.5,1)
 local YELLOW_DEF = ZO_ColorDef:New(1,1,0,1)
@@ -46,7 +47,7 @@ local AVP_PROCESSING = false
 local TICK_REASON = nil
 local REASON_INFO = nil
 -- Special Bouncy Controls & Functions --
-local Travel, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDTradeableItems, CUS_WTD_SLT
+local Travel, HousingWindow, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDTradeableItems, CUS_WTD_SLT
 local BANK_BAGS, HOUSE_BAGS, DEPO_CACHE, TRAVEL_TAB, DPS_STATS, SKP_DLG_TAB, TRD_LNK_TAB, CRAFT_TAB = { BAG_BANK, BAG_SUBSCRIBER_BANK }, {}, {}, {}, {}, {}, {}, {}, {}
 local AVP_DATA = { apGain = 0, telvDiff = 0, vetGain = 0 }
 --|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
@@ -109,7 +110,7 @@ local LOOT_TABLE = {
 local function GetLastDailyReset()
 	local nextReset = GetTimeUntilNextDailyLoginRewardClaimS()
 	local now = GetTimeStamp()
-	local lastReset = (now + nextReset) - 86400
+	local lastReset = zo_roundToNearest((now + nextReset) - 86400, 10)
 	return lastReset
 end
 --MAX_JOURNAL_QUESTS do
@@ -245,10 +246,10 @@ HourGlass.image:SetAnchorFill(HourGlass)
 HourGlass.image:SetTexture("/esoui/art/miscellaneous/wait_icon.dds")
 HourGlass.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HourGlassLabel", HourGlass, CT_LABEL)
 HourGlass.label:SetAnchor(BOTTOM, HourGlass, TOP, 0, 0)
-HourGlass.label:SetColor(CREAM_DEF:UnpackRGBA())
+HourGlass.label:SetColor(LTBROWN_DEF:UnpackRGBA())
 HourGlass.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 HourGlass.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-HourGlass.label:SetFont("ZoFontWinH2")
+HourGlass.label:SetFont("ZoFontWinH1")
 HourGlass.label:SetText("")
 HourGlass.animation = ANIMATION_MANAGER:CreateTimelineFromVirtual("LoadIconAnimation", HourGlass.image)
 HourGlass.animation:GetFirstAnimation():SetDuration(4000)
@@ -508,7 +509,7 @@ function RD.MountPlayer()-->> Global Keybind
 		--displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
 		if playerName ~= USER_NAME and IsUnitOnline(playerID) and hasFreeSeat and DistanceToUnit(playerID) < 5.01 then
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_SMALL_TEXT, "New_Mail", CREAM_DEF:Colorize(zo_strformat("Mounting: " .. playerName)), nil, nil, nil, nil, nil, 5000, nil)
+			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "New_Mail", LTBROWN_DEF:Colorize(string.upper(zo_strformat("Mounting " .. playerName))), nil, nil, nil, nil, nil, 5000, nil)
 			UseMountAsPassenger(playerName)
 			return
 		end
@@ -548,6 +549,77 @@ local function SavedPlayerZone()
 	return false, 0
 end
 
+local function PopulateHousingWindow()
+	local housingList = {}
+	local counter = 0
+	local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
+	for i = 1, totalHouses do
+		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, i)
+        local houseId = GetCollectibleReferenceId(collectibleId)
+		local houseName = GetCollectibleName(collectibleId)
+		local zoneId = GetHouseFoundInZoneId(houseId)
+		local zoneName = GetZoneNameById(zoneId)
+        if houseId ~= nil and houseId > 0 and IsCollectibleUnlocked(collectibleId) then
+			counter = counter + 1
+			housingList[counter] = {
+				index = i,
+				id = houseId,
+				name = houseName,
+				zone = zoneName,
+			}
+		end
+    end
+	return housingList
+end
+
+local function UpdateHousingWindow(control, data, rowType)
+	local dataCopy = ZO_DeepTableCopy(data)
+	local dataList = ZO_ScrollList_GetDataList(control)
+	ZO_ScrollList_Clear(control)
+	for key, value in ipairs(dataCopy) do
+		local entry = ZO_ScrollList_CreateDataEntry(rowType, value)
+		table.insert(dataList, entry)
+	end
+	table.sort(dataList, function(a,b) return a.data.zone < b.data.zone end)
+	ZO_ScrollList_Commit(control)
+end
+
+local function HousingWindowLayoutRow(rowControl, data, scrollList)
+	rowControl:SetFont("ZoFontWinH4")
+	rowControl:SetMaxLineCount(1)
+	local zoneId = GetHouseFoundInZoneId(data.id)
+	local zoneName = GetZoneNameById(zoneId)
+	if RD.worldVars["Teleport Housing"][data.id] then
+		rowControl:SetText(zoneName .. " - " .. data.name)
+	else
+		rowControl:SetText(DKGREY_DEF:Colorize(zoneName .. " - " .. data.name))
+	end
+	rowControl:SetHandler("OnMouseUp", function(control, button, upInside)
+		if button == 1 and upInside then
+			PlaySound("Click")
+			if RD.worldVars["Teleport Housing"][data.id] then
+				RD.worldVars["Teleport Housing"][data.id] = nil
+				local ownedHousing = PopulateHousingWindow()
+				UpdateHousingWindow(HousingWindow.list, ownedHousing, 1)
+			else
+				RD.worldVars["Teleport Housing"][data.id] = true
+				local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
+				for i = 1, totalHouses do
+					local cId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, i)
+					local hId = GetCollectibleReferenceId(cId)
+					local zId = GetHouseFoundInZoneId(hId)
+					local zName = GetZoneNameById(zId)
+					if hId ~= nil and hId > 0 and IsCollectibleUnlocked(cId) and zName == data.zone and hId ~= data.id then
+						RD.worldVars["Teleport Housing"][hId] = nil
+					end
+				end
+				local ownedHousing = PopulateHousingWindow()
+				UpdateHousingWindow(HousingWindow.list, ownedHousing, 1)
+			end
+		end
+	end)
+end
+
 local function TravelQueueOff(eventCode, unitTag, deadOrToggle)
 	if deadOrToggle then
 		EVENT_MANAGER:UnregisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_PLAYER_COMBAT_STATE)
@@ -568,7 +640,7 @@ local function TravelQueueOn()
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TravelQueueOff)
 	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
 	PlaySound("GuildRoster_Added")
-	HourGlass.label:SetText("WAITING FOR COMBAT")
+	HourGlass.label:SetText(string.upper("WAITING FOR COMBAT"))
 	HourGlass:SetAlpha(1)
 	HourGlass.animation:PlayForward()
 	if SCENE_MANAGER:GetCurrentScene() == HUD_SCENE and GetUnitGender("player") == GENDER_MALE then
@@ -584,7 +656,7 @@ local function HasPrimaryHouse()
 end
 --local isUnlocked = IsCollectibleUnlocked(collectibleId)
 local function GetHouseID(search)
-    local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
+    local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
 	local search = string.lower(search)
 	for index = 1, totalHouses do
 		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
@@ -756,14 +828,14 @@ function Travel()--> pre-declared local
 			if RD.acctVars.useDwellings then
 				local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
 				--for index = 1, totalHouses do --for index = totalHouses, 1, -1 do
-				for i = 1, totalHouses do
-					local index = RD.acctVars.reverseOrder and (totalHouses - i + 1) or i
-					local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
+				for houseIndex = 1, totalHouses do
+					--local index = RD.acctVars.reverseOrder and (totalHouses - i + 1) or i
+					local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, houseIndex)
 					local houseId = GetCollectibleReferenceId(collectibleId)
 					local zoneId = GetHouseFoundInZoneId(houseId)
 					local zoneName = GetZoneNameById(zoneId)
-					local isFavorite = (IsCollectibleUnlocked(GetCollectibleIdForHouse(houseId)) and GetCollectibleUserFlags(collectibleId) == COLLECTIBLE_USER_FLAG_FAVORITE)
-					if string.find(string.lower(zoneName), string.lower(targetZone), 1, true) ~= nil and ((RD.acctVars.useFavorites and isFavorite) or (not RD.acctVars.useFavorites and IsCollectibleUnlocked(GetCollectibleIdForHouse(houseId)))) then
+					--local isFavorite = (IsCollectibleUnlocked(GetCollectibleIdForHouse(houseId)) and GetCollectibleUserFlags(collectibleId) == COLLECTIBLE_USER_FLAG_FAVORITE)
+					if string.find(string.lower(zoneName), string.lower(targetZone), 1, true) ~= nil and RD.worldVars["Teleport Housing"][houseId] then
 						if IsUnitInCombat("player") then
 							if HourGlass:GetAlpha() == 1 then
 								TravelQueueOff(nil, nil, true)
@@ -774,7 +846,7 @@ function Travel()--> pre-declared local
 							end
 						else
 							if IsMounted() then CallSecureProtected("ToggleMount") end
-							df(RD_LOGO .. "Traveling outside " .. GetCollectibleName(GetCollectibleIdForHouse(houseId)) .. " in " .. zoneName)
+							df(RD_LOGO .. "Diverting to " .. GetCollectibleName(GetCollectibleIdForHouse(houseId)) .. " in " .. zoneName)
 							RequestJumpToHouse(houseId, true)
 							return
 						end
@@ -1581,7 +1653,7 @@ local function OutputAVPData()
 		AVP_DATA.telvDiff > RD.acctVars.minimumAVT or AVP_DATA.telvDiff < -RD.acctVars.minimumAVT or
 			AVP_DATA.vetGain > RD.acctVars.minimumAVT
 	local fText = ""
-	local tickReason = "Change: "
+	local tickReason = "Reward: "
 	if dataReady and AVP_DATA.apGain ~= 0 then
 		if TICK_REASON and REASON_INFO and TICK_REASON == CURRENCY_CHANGE_REASON_OFFENSIVE_KEEP_REWARD then
 			tickReason = (GetKeepName(REASON_INFO) .. " Capture: ")
@@ -1741,7 +1813,7 @@ local function PvpKillFeed(eventCode, killLoc, killDispName, killCharName, killA
 		PlaySound("Ability_Companion_Ultimate_Ready_Sound")
 		if GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_PVP_KILL_FEED_NOTIFICATIONS) then return end
 		if GetUnitDisplayName('player') == killDispName then
-			df(RD_LOGO .. LTBROWN_DEF:Colorize(zo_strformat("You killed " .. vicDispName .. " [K-" .. RD.acctVars.pvpKills .. " / D-" .. RD.acctVars.pvpDeaths .. " / " .. zo_round((RD.acctVars.pvpKills / math.max(1, RD.acctVars.pvpDeaths)) * 100) .. "%%]")))
+			df(RD_LOGO .. LTBROWN_DEF:Colorize(zo_strformat("You killed " .. vicDispName .. " [K-" .. RD.acctVars.pvpKills .. " / D-" .. RD.acctVars.pvpDeaths .. "]")))
 		else
 			df(RD_LOGO .. LTBROWN_DEF:Colorize(zo_strformat(killDispName .. " killed " .. tostring(vicDispName))))
 		end
@@ -1928,7 +2000,7 @@ end
 local function CompanionDeathState(eventCode, unitTag, isDead)
 	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
-		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", LTRED_DEF:Colorize(zo_strformat("WARNING! " .. companionName .. " DIED...")), nil, nil, nil, nil, nil, 5000, nil)
+		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", LTRED_DEF:Colorize(string.upper(zo_strformat("WARNING! " .. companionName .. " DIED!"))), nil, nil, nil, nil, nil, 5000, nil)
 		if ALPHA_LIST[USER_NAME] and not IsUnitDeadOrReincarnating("player") then--<< TESTING
 			ASSISTANT_ID = GetUnlockedAssistant()
 			if ASSISTANT_ID then
@@ -2036,7 +2108,7 @@ end
 local function PvPAutoQueue(eventCode, id, isGroup, state)
 	if state == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
 		PlaySound("GuildRoster_Added")
-		HourGlass.label:SetText(zo_strformat("Entering: " .. GetCampaignName(id)))
+		HourGlass.label:SetText(string.upper(zo_strformat("Entering " .. GetCampaignName(id))))
 		HourGlass:SetAlpha(1)
 		HourGlass.animation:PlayForward()
 		ConfirmCampaignEntry(id, isGroup, true)
@@ -2418,7 +2490,7 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "checkbox",
-		name = "Travel To Saved Player Ungrouped",
+		name = "Travel To Ungrouped Saved Player",
 		tooltip = "Enables keybind teleporting to your saved player even while not grouped using friend/guild lists",
 		getFunc = function() return RD.acctVars.spEverywhere end,
 		setFunc = function(value) RD.acctVars.spEverywhere = (value) end,
@@ -2426,32 +2498,23 @@ local function InitializeSettingsPanel()
 	},
 	{
 		type = "checkbox",
-		name = "Travel To Homes Outside",
-		tooltip = "Enables teleporting outside when directly teleporting to your owned homes",
+		name = "Travel Outside Housing",
+		tooltip = "Enables teleporting outside when teleporting directly to your owned homes",
 		getFunc = function() return RD.acctVars.travelOutside end,
 		setFunc = function(value) RD.acctVars.travelOutside = (value) end,
 	},
 	{
 		type = "checkbox",
-		name = "Travel To Zones Housing Fallback",
-		tooltip = "Enables fallback to OUTSIDE the first owned home found in desired zone if no player can be found",
+		name = "Travel Housing Fallback",
+		tooltip = "Enables travel to outside of enabled fallback housing if no player can be found in desired zone",
 		getFunc = function() return RD.acctVars.useDwellings end,
 		setFunc = function(value) RD.acctVars.useDwellings = (value) end,
 	},
 	{
-		type = "checkbox",
-		name = "Housing Fallback Use Only Favorites",
-		tooltip = "Housing fallback will ONLY use homes marked as favorites",
-		getFunc = function() return RD.acctVars.useFavorites end,
-		setFunc = function(value) RD.acctVars.useFavorites = (value) end,
-		disabled = function() return not RD.acctVars.useDwellings end,
-	},
-	{
-		type = "checkbox",
-		name = "Reverse Housing Fallback Search Order",
-		tooltip = "Reverses the housing fallback search order to (last released - first released)",
-		getFunc = function() return RD.acctVars.reverseOrder end,
-		setFunc = function(value) RD.acctVars.reverseOrder = (value) end,
+		type = "button",
+		name = "FALLBACK HOUSING",
+		tooltip = "Opens housing select window to select which owned housing(sorted by zone) you would like to fallback to if no players found",
+		func = function() JunkMemoryWindow:SetHidden(true) HousingWindow:ToggleHidden() PlaySound("Click") end,
 		disabled = function() return not RD.acctVars.useDwellings end,
 	},
 	{
@@ -2484,7 +2547,7 @@ local function InitializeSettingsPanel()
 			{
 				type = "button",
 				name = "SAVE BANK MEMORY",
-				tooltip = "Saves current bank inventory to memory for Check Bank Memory use",
+				tooltip = "Saves current bank inventory(per account & server) to memory for Check Bank Memory use",
 				func = function() SaveBankMemory() end,
 				isDangerous = true,
 			},
@@ -2658,7 +2721,7 @@ local function InitializeSettingsPanel()
 				type = "button",
 				name = "EDIT JUNK MEMORY",
 				tooltip = "Brings up the junk memory window so you can remove items as needed",
-				func = function() JunkMemoryWindow:ToggleHidden() PlaySound("Click") end,
+				func = function() HousingWindow:SetHidden(true) JunkMemoryWindow:ToggleHidden() PlaySound("Click") end,
 				disabled = function() return not RD.acctVars.junkManager end,
 				width = "half",
 			},
@@ -2893,11 +2956,14 @@ local function InitializeSettingsPanel()
 	CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(panel)
 		if panel ~= RD.settingsPanel then return end
 		UpdateSettingsSavedPlayer(RD.acctVars.savedPlayer)
+		local ownedHousing = PopulateHousingWindow()
+		UpdateHousingWindow(HousingWindow.list, ownedHousing, 1)
 		local junkMemory = PopulateJunkMemory()
 		UpdateJunkMemoryList(JunkMemoryWindow.list, junkMemory, 1)
 	end)
 	CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
 		if panel ~= RD.settingsPanel then return end
+		HousingWindow:SetHidden(true)
 		JunkMemoryWindow:SetHidden(true)
 	end)
 	--CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
@@ -2905,17 +2971,44 @@ local function InitializeSettingsPanel()
 		--UpdateSettingsSavedPlayer(RD.acctVars.savedPlayer)
 	--end)
 
+	-- Teleport Housing Settings Scroll Window --
+	--HousingWindow = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_HousingWindow")
+	HousingWindow = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HousingWindow", LAMAddonSettingsWindow, CT_CONTROL)-->> pre-declared local
+	HousingWindow:SetAnchor(LEFT, LAMAddonSettingsWindow, RIGHT, 0, 0)
+	HousingWindow:SetParent(LAMAddonSettingsWindow)
+	HousingWindow:SetDimensions(450, 700)
+	HousingWindow.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HousingWindowLabel", HousingWindow, CT_LABEL)
+	HousingWindow.label:SetAnchor(CENTER, HousingWindow, TOP, 0, 0)
+	HousingWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+	HousingWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+	HousingWindow.label:SetFont("ZoFontWinH1")
+	HousingWindow.label:SetColor(CREAM_DEF:UnpackRGBA())
+	HousingWindow.label:SetText("HOUSING FALLBACK SELECT")
+	HousingWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_HousingWindowBG", HousingWindow, "ZO_DefaultBackdrop")
+	HousingWindow.BG:SetCenterColor(0, 0, 0, 0.9)
+	HousingWindow.BG:SetEdgeColor(0, 0, 0, 0)
+	HousingWindow.BG:SetAnchorFill(HousingWindow)
+	HousingWindow.list = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_HousingWindowList", HousingWindow, "ZO_ScrollList")
+	local width, height = HousingWindow:GetDimensions()
+	HousingWindow.list:SetDimensions((width - 40), (height - 40))
+	HousingWindow.list:SetAnchor(CENTER, HousingWindow, CENTER)
+	ZO_ScrollList_AddDataType(HousingWindow.list, 1, "ZO_SelectableLabel", 25, HousingWindowLayoutRow, nil, nil, nil)
+	--local selectTemplate = "ZO_ThinListHighlight"
+	--local selectCallback = RD.OnRowSelect
+	--ZO_ScrollList_EnableSelection(control, selectTemplate, selectCallback)
+	HousingWindow:SetHidden(true)
+
 	-- JunkMemory Settings Scroll Window --
 	--JunkMemoryWindow = WINDOW_MANAGER:CreateTopLevelWindow(ADDON_NAME .. "_JunkMemoryWindow")
 	JunkMemoryWindow = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_JunkMemoryWindow", LAMAddonSettingsWindow, CT_CONTROL)-->> pre-declared local
 	JunkMemoryWindow:SetAnchor(LEFT, LAMAddonSettingsWindow, RIGHT, 0, 0)
 	JunkMemoryWindow:SetParent(LAMAddonSettingsWindow)
-	JunkMemoryWindow:SetDimensions(350, 700)
+	JunkMemoryWindow:SetDimensions(360, 700)
 	JunkMemoryWindow.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_JunkMemoryWindowLabel", JunkMemoryWindow, CT_LABEL)
 	JunkMemoryWindow.label:SetAnchor(CENTER, JunkMemoryWindow, TOP, 0, 0)
 	JunkMemoryWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-	JunkMemoryWindow.label:SetFont("ZoFontWinH2")
+	JunkMemoryWindow.label:SetFont("ZoFontWinH1")
 	JunkMemoryWindow.label:SetColor(CREAM_DEF:UnpackRGBA())
 	JunkMemoryWindow.label:SetText("JUNK MEMORY")
 	JunkMemoryWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_JunkMemoryWindowBG", JunkMemoryWindow, "ZO_DefaultBackdrop")
@@ -2926,17 +3019,9 @@ local function InitializeSettingsPanel()
 	local width, height = JunkMemoryWindow:GetDimensions()
 	JunkMemoryWindow.list:SetDimensions((width - 40), (height - 40))
 	JunkMemoryWindow.list:SetAnchor(CENTER, JunkMemoryWindow, CENTER)
-	local control = JunkMemoryWindow.list
-	local typeId = 1
-	local templateName = "ZO_SelectableLabel"
-	local height = 25
-	local setupFunction = JunkMemoryLayoutRow
-	local hideCallback = nil
-	local dataTypeSelectSound = nil
-	local resetControlCallback = nil
-	local selectTemplate = "ZO_ThinListHighlight"
+	ZO_ScrollList_AddDataType(JunkMemoryWindow.list, 1, "ZO_SelectableLabel", 25, JunkMemoryLayoutRow, nil, nil, nil)
+	--local selectTemplate = "ZO_ThinListHighlight"
 	--local selectCallback = RD.OnRowSelect
-	ZO_ScrollList_AddDataType(control, typeId, templateName, height, setupFunction, hideCallback, dataTypeSelectSound, resetControlCallback)
 	--ZO_ScrollList_EnableSelection(control, selectTemplate, selectCallback)
 	JunkMemoryWindow:SetHidden(true)
 end
@@ -3423,8 +3508,6 @@ local function AddOnLoaded(eventCode, addOnName)
 		spEverywhere = false,
 		travelOutside = false,
 		useDwellings = false,
-		useFavorites = false,
-		reverseOrder = false,
 		storageManager = false,
 		withdrawOne = false,
 		checkBankMemory = false,
@@ -3472,6 +3555,7 @@ local function AddOnLoaded(eventCode, addOnName)
 	local defWorldVars = {
 		vetProg = 0,
 		["Bank Memory"] = {},
+		["Teleport Housing"] = {},
 	}
 	-- local defCharVars = {
 		-- worldName = GetWorldName(),
@@ -3494,6 +3578,8 @@ local function AddOnLoaded(eventCode, addOnName)
 	RD.acctVars[GetCurrentCharacterId()] = nil
 	RD.acctVars[GetUnitName("player")] = nil
 	RD.acctVars["Banked Memory"] = nil
+	RD.acctVars.useFavorites = nil
+	RD.acctVars.reverseOrder = nil
 	RD.acctVars.balanceDisplay = nil
 	RD.acctVars.withdrawAmount = nil
 	RD.acctVars.bankManager = nil
@@ -3501,8 +3587,6 @@ local function AddOnLoaded(eventCode, addOnName)
 	RD.acctVars.storageAll = nil
 	RD.acctVars.noDeposit = nil
 	--RD.acctVars.travelHome = nil--<< SAVE
-	--RD.charVars.veterancyPoints = nil--<< SAVE
-	--RD.charVars.veterancyRank = nil--<< SAVE
 	InitializeSettingsPanel()
 	InitializeSettings()
 	InitializeSlashCommands()

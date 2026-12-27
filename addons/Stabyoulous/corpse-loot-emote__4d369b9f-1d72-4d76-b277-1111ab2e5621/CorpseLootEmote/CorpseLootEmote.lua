@@ -88,7 +88,8 @@ local recentLootKind, recentLootClosedAt
 local lootEmoteStatus = "no loot event seen"
 local lastCorpsePrompt
 local lastCorpsePromptAt
-local corpsePromptWindowMs = 700
+local corpsePromptWindowMs = 1500
+local deadName, deadAt
 local sheathCheckIntervalMs = 200
 local sheathCheckLimit = 30
 local sheathRetryIntervalMs = 600
@@ -818,20 +819,14 @@ local function RememberCorpsePrompt(now)
     if not emotes.corpse or not DoesUnitExist("reticleover") then
         return
     end
-    if not IsUnitDead("reticleover") then
-        lastCorpsePrompt, lastCorpsePromptAt = nil, nil
-        return
-    end
-    local action, name = GetGameCameraInteractableActionInfo()
-    if not action or action == "" or not name or name == "" then
-        return
-    end
+    if not IsUnitDead("reticleover") then return end
     local target = zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
-    name = zo_strformat(SI_UNIT_NAME, name)
-    if target ~= name then
-        lastCorpsePrompt, lastCorpsePromptAt = nil, nil
-    else
-        lastCorpsePrompt, lastCorpsePromptAt = name, now
+    if not target or target == "" then return end
+    -- A named interaction can arrive after the reticle has moved on.
+    deadName, deadAt = target, now
+    local action, name = GetGameCameraInteractableActionInfo()
+    if action and action ~= "" and name and target == zo_strformat(SI_UNIT_NAME, name) then
+        lastCorpsePrompt, lastCorpsePromptAt = target, now
     end
 end
 
@@ -870,6 +865,110 @@ local function UpdateResourceEmotes(now)
         return true
     end
     return false
+end
+
+local function SetupTownPersonality()
+    settings.townRoles = settings.townRoles or {}
+    local key = tostring(GetCurrentCharacterId())
+    local cfg = settings.townRoles[key] or { places = {} }
+    settings.townRoles[key] = cfg
+    local cities = {}
+    for name in string.gmatch([[Daggerfall|Wayrest|Shornhelm|Sentinel|Evermore|Camlorn|Aldcroft|Koeglin Village|Port Hunding|Stonetooth Fortress|Bergama|Hallin's Stand|Northpoint|Davon's Watch|Ebonheart|Kragenmoor|Mournhold|Narsis|Stormhold|Windhelm|Fort Amol|Riften|Shor's Stone|Nimalten|Dhalmora|Bleakrock Village|Vulkhel Guard|Skywatch|Firsthold|Mistral|Elden Root|Haven|Southpoint|Marbruk|Woodhearth|Velyn Harbor|Baandari Trading Post|Rawl'kha|Arenthia|Dune|Belkarth|Dragonstar|The Hollow City|Hollow City|Orsinium|Abah's Landing|Anvil|Kvatch|Vivec City|Balmora|Seyda Neen|Sadrith Mora|Suran|Ald'ruhn|Brass Fortress|The Brass Fortress|Alinor|Shimmerene|Lillandril|Dusk|Lilmoth|Rimmen|Riverhold|Hakoshae|Senchal|Solitude|Morthal|Dragon Bridge|Markarth|Leyawiin|Gideon|Fargrave|Gonfalon Bay|Vastyr|Necrom|Skingrad|Sutch|Sunport|Hegathe]], "[^|]+") do
+        cities[string.lower(name)] = true
+    end
+    local wild, town, candidate, attempts, nextTry, note
+    local timer = "CorpseLootEmoteTownRoles"
+    local actor = GAMEPLAY_ACTOR_CATEGORY_PLAYER
+    local function clean(name)
+        return string.lower((name or ""):gsub("%^.*", ""):gsub("’", "'"))
+    end
+    local function location()
+        local place = clean(GetPlayerLocationName())
+        local zone = clean(GetUnitZone("player"))
+        if place == "" then place = zone end
+        local id = zone .. "/" .. place
+        local role = cfg.places[id] or (cities[place] and "town" or "wild")
+        return id, role, place
+    end
+    local function discover()
+        local kind = COLLECTIBLE_CATEGORY_TYPE_PERSONALITY
+        if not kind or not actor or not UseCollectible or
+            (IsProtectedFunction and IsProtectedFunction("UseCollectible")) then
+            return "Personality switching unavailable."
+        end
+        for i = 1, GetTotalCollectiblesByCategoryType(kind) do
+            local id = GetCollectibleIdFromType(kind, i)
+            if id and id > 0 and IsCollectibleUnlocked(id) then
+                local name = clean(GetCollectibleInfo(id))
+                if name == "thief" or name == "the thief" then wild = id end
+                if name == "deadlands firewalker" then town = id end
+            end
+        end
+        if not wild then return "Thief not found or locked." end
+        if not town then return "Deadlands Firewalker not found or locked." end
+    end
+    local function tick()
+        if IsPvP() or not IsGameplayScene() or IsConversationActive() or IsLooting()
+            or mode or pendingMode or IsUnitInCombat("player") or IsUnitDead("player")
+            or IsMounted() or IsUnitSwimming("player") or GetUnitStealthState("player") ~= STEALTH_STATE_NONE then
+            candidate = nil
+            note = "Paused"
+            return
+        end
+        local _, role, place = location()
+        if place == "" then candidate = nil return end
+        local target = role == "town" and town or wild
+        if candidate ~= target then
+            candidate, attempts, nextTry, note = target, 0, 0, "Checking area"
+            return
+        end
+        if IsCollectibleActive(target, actor) then
+            attempts, note = 0, "Equipped"
+            return
+        end
+        local now = GetFrameTimeMilliseconds()
+        if now < nextTry then return end
+        if attempts >= 3 then note = "Switch failed. Try /townidle on." return end
+        attempts, nextTry, note = attempts + 1, now + 6000, "Switch requested"
+        UseCollectible(target, actor)
+    end
+    local function stop()
+        EVENT_MANAGER:UnregisterForUpdate(timer)
+        candidate = nil
+    end
+    local function start()
+        stop()
+        local ok, err = pcall(discover)
+        if not ok or err then
+            cfg.enabled = false
+            d("Town idle: " .. tostring(err))
+            return
+        end
+        cfg.enabled, note = true, "Waiting"
+        EVENT_MANAGER:RegisterForUpdate(timer, 2000, function()
+            local success, reason = pcall(tick)
+            if not success then
+                stop()
+                cfg.enabled = false
+                d("Town idle stopped: " .. tostring(reason))
+            end
+        end)
+    end
+    SLASH_COMMANDS["/townidle"] = function(arg)
+        arg = clean(arg)
+        if arg == "on" then start()
+        elseif arg == "off" then stop() cfg.enabled = false
+        elseif arg == "town" or arg == "wild" or arg == "reset" then
+            local id, _, place = location()
+            if place == "" then return end
+            if arg == "reset" then cfg.places[id] = nil else cfg.places[id] = arg end
+            candidate = nil
+        end
+        local id, role = location()
+        d("Town idle: " .. (cfg.enabled and note or "Off") .. " | " .. id .. " -> " ..
+            (role == "town" and "Deadlands Firewalker" or "Thief") .. ". /townidle on/off/town/wild/reset")
+    end
+    if cfg.enabled then start() end
 end
 
 local function UpdateCharacterIdle()
@@ -1020,9 +1119,11 @@ local function PlayInteractionEmote(nextMode, index, durationMs)
         return
     end
     if activeIndex ~= index and not TryPlayEmote(index) then
+        if index == emotes.corpse then lootEmoteStatus = "corpse emote rejected" end
         d("Corpse Loot Emote: ESO blocked emote playback.")
         return
     end
+    if index == emotes.corpse then lootEmoteStatus = "corpse emote requested (" .. nextMode .. ")" end
     mode = nextMode
     activeIndex = index
     revision = revision + 1
@@ -1053,6 +1154,7 @@ local function StartEmote(nextMode, index, durationMs)
     mode = nil
     activeIndex = nil
     pendingMode = nextMode
+    if index == emotes.corpse then lootEmoteStatus = "waiting for combat, sheathing or gameplay" end
     revision = revision + 1
     local sheathRevision = revision
     local checks = 0
@@ -1092,6 +1194,10 @@ local function StartEmote(nextMode, index, durationMs)
             zo_callLater(WaitForSheathe, sheathCheckIntervalMs)
         else
             pendingMode = nil
+            if index == emotes.corpse then
+                lootEmoteStatus = not CanPlay() and "still in combat or busy" or not ArePlayerWeaponsSheathed()
+                    and "weapons still drawn" or "loot menu or another screen still open"
+            end
             if not reportedSheatheFailure and CanPlay() and not ArePlayerWeaponsSheathed() then
                 reportedSheatheFailure = true
                 d("Corpse Loot Emote: weapons stayed drawn, so the emote was skipped.")
@@ -1176,8 +1282,8 @@ local function FindEmotes()
     ShuffleReadiness()
     emotes.corpse = tribute
     emotes.chest = byCommand.kneel
-    emotes.eat = byCommand.eat
-    emotes.drink = byCommand.drink
+    emotes.eat = byCommand.eat or byName.eat
+    emotes.drink = byCommand.drink or byName.drink
     if type(GetUnitPower) == "function" then
         emotes.breathless = COMBAT_MECHANIC_FLAGS_STAMINA and (byCommand.breathless or byName.breathless)
         emotes.headache = COMBAT_MECHANIC_FLAGS_MAGICKA and (byCommand.headache or byName.headache)
@@ -1186,7 +1292,7 @@ local function FindEmotes()
     for kind, command in pairs({corpse = settings.command, chest = settings.chest}) do
         local slash = Normalize(command)
         if slash ~= "" then
-            emotes[kind] = byCommand[slash]
+            emotes[kind] = byCommand[slash] or (kind == "corpse" and tribute or nil)
         end
     end
 end
@@ -1221,12 +1327,15 @@ local function IsCorpseTarget()
         return true
     end
 
+    if lootName and lootName == deadName and deadAt and GetFrameTimeMilliseconds() - deadAt <= corpsePromptWindowMs then
+        return true
+    end
     -- Auto-loot can remove the dead unit tag before the receipt callback runs.
     if lastCorpsePromptAt and GetFrameTimeMilliseconds() - lastCorpsePromptAt <= corpsePromptWindowMs then
         if lootName then
             return lootName == lastCorpsePrompt
         end
-        return (not action or action == "") and not IsLooting()
+        return (not action or action == "") and not DoesUnitExist("reticleover") and not IsLooting()
             and (targetType == nil or targetType == INTERACT_TARGET_TYPE_NONE)
     end
     return false
@@ -1251,7 +1360,7 @@ local function OnLoot()
         return
     end
     local kind = GetLootKind() or openedLootKind
-    if not kind and recentLootKind and GetFrameTimeMilliseconds() - recentLootClosedAt <= 350 then
+    if not kind and recentLootKind and GetFrameTimeMilliseconds() - recentLootClosedAt <= 900 then
         local name = GetLootTargetInfo()
         if not name or name == "" then
             kind = recentLootKind
@@ -1273,8 +1382,12 @@ local function OnLoot()
     lootEmoteStatus = kind .. " loot received"
     if IsLooting() or mode == "menu" or pendingMode == "menu" then
         receivedLootKind = kind
+        if IsLooting() and not openedLootKind and not mode and not pendingMode then
+            openedLootKind = kind
+            StartEmote("menu", emotes[kind])
+        end
     end
-    if mode ~= "menu" and pendingMode ~= "menu" then
+    if not IsLooting() and mode ~= "menu" and pendingMode ~= "menu" then
         StartEmote("timed", emotes[kind], autoLootDurationMs)
     end
 end
@@ -1289,7 +1402,7 @@ local function OnCorpseInteraction(_, result, name)
         and name == zo_strformat(SI_UNIT_NAME, GetUnitName("reticleover"))
     local cachedDead = lastCorpsePrompt == name and lastCorpsePromptAt
         and now - lastCorpsePromptAt <= corpsePromptWindowMs
-    if not currentDead and not cachedDead then
+    if not currentDead and not cachedDead and not (name == deadName and deadAt and now - deadAt <= corpsePromptWindowMs) then
         lootEmoteStatus = "interaction with " .. name .. " seen; no corpse match"
         return
     end
@@ -1346,7 +1459,9 @@ local function ReadBoughtFood(slot, session)
         return
     end
     local count = GetSlotStackSize(bag, slot)
-    if receipt ~= count or session.existing[id] or session.existingNames[Normalize(name)] then
+    local prior = session.existing[id]
+    local merged = prior and prior.slot == slot and prior.count + receipt == count
+    if not merged and (receipt ~= count or prior or session.existingNames[Normalize(name)]) then
         session.skip = name .. " was kept because the purchase could not be separated from existing stock."
         return
     end
@@ -1364,7 +1479,7 @@ local function ReadBoughtFood(slot, session)
             return
         end
     end
-    return {slot = slot, id = id, name = name, count = count, uid = uid, kind = kind,
+    return {merged = merged, slot = slot, id = id, name = name, count = count, uid = uid, kind = kind,
         quality = quality, isRum = isRum, link = link, changes = tavernSlotChanges[slot] or 0}
 end
 
@@ -1377,29 +1492,42 @@ local function SameBoughtFood(item)
             and GetItemLink(bag, slot, LINK_STYLE_DEFAULT) == item.link))
 end
 
+local function MealSceneReady()
+    return IsGameplayScene() and not IsConversationActive() and not IsLooting()
+        and (not GetInteractionType or not INTERACTION_VENDOR or GetInteractionType() ~= INTERACTION_VENDOR)
+end
+
 local function HandleTavernPurchase(item, sessionRevision)
     if sessionRevision ~= tavernRevision or not settings.tavern or IsPvP() then
         return
     end
-    if not CanPlay() or mode or pendingMode or IsLooting() or not SameBoughtFood(item) then
+    if not CanPlay() or mode or pendingMode or not MealSceneReady() or not SameBoughtFood(item) then
         tavernResult = item.name .. " kept because the character was busy or the stack changed."
         return
     end
     local protected = type(IsProtectedFunction) == "function" and IsProtectedFunction("DestroyItem")
     if (protected and type(CallSecureProtected) ~= "function")
         or (not protected and type(DestroyItem) ~= "function") then
-        d("Corpse Loot Emote: item disposal is unavailable on this client.")
+        tavernResult = "Disposal unavailable. Purchase kept."
+        d(tavernResult)
         return
     end
     if not PlayInteractionEmote("timed", emotes[item.kind], 3000) then
-        d("Corpse Loot Emote: meal emote unavailable. Purchase kept.")
+        tavernResult = item.kind .. " emote unavailable. Purchase kept."
+        d(tavernResult)
+        return
+    end
+    if item.merged then
+        tavernResult = "Meal played, kept merged stack of " .. item.name
+        d("Tavern: " .. tavernResult)
         return
     end
     tavernResult = "playing the meal emote for " .. item.name
     local mealRevision = revision
     zo_callLater(function()
         if mealRevision ~= revision or sessionRevision ~= tavernRevision or not settings.tavern
-            or IsPvP() or not CanPlay() or IsLooting() or not SameBoughtFood(item) then
+            or IsPvP() or not CanPlay() or not MealSceneReady() or not SameBoughtFood(item) then
+            if sessionRevision == tavernRevision then tavernResult = "Meal interrupted or stack changed. Purchase kept." end
             return
         end
         local ok, result
@@ -1411,6 +1539,8 @@ local function HandleTavernPurchase(item, sessionRevision)
         if not ok or result == false then
             tavernResult = "ESO rejected disposal of " .. item.name
             d("Corpse Loot Emote: " .. tavernResult)
+        else
+            tavernResult = "Meal played. Requested disposal of " .. item.name
         end
     end, 2500)
 end
@@ -1421,11 +1551,13 @@ local function OpenTavernStore()
     if not settings.tavern or IsPvP() then
         return
     end
+    tavernResult = "Shop open, waiting for a purchase"
     tavernSession = {existing = {}, existingNames = {}, receipts = {}, receiptIds = {}, linkedKeys = {}}
     for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
         local itemId = GetItemId(BAG_BACKPACK, slot)
         if itemId and itemId > 0 then
-            tavernSession.existing[itemId] = true
+            local prior = tavernSession.existing[itemId]
+            tavernSession.existing[itemId] = {slot = prior and -1 or slot, count = GetSlotStackSize(BAG_BACKPACK, slot)}
             local name = zo_strformat(SI_UNIT_NAME, GetItemName(BAG_BACKPACK, slot))
             tavernSession.existingNames[Normalize(name)] = true
         end
@@ -1438,51 +1570,12 @@ local function IsApprovedMeal(item)
             and (settings.tavernWhite or settings.tavernAllowed[tostring(item.id)]))
 end
 
-local function CloseStoreAfterMealPurchase(session, receiptKey, receiptId)
-    session.autoCloseRevision = (session.autoCloseRevision or 0) + 1
-    local request = session.autoCloseRevision
-    local function CheckPurchase(retry)
-        if tavernSession ~= session or not settings.tavern or request ~= session.autoCloseRevision or IsPvP()
-            or (type(GetInteractionType) == "function" and INTERACTION_VENDOR
-                and GetInteractionType() ~= INTERACTION_VENDOR) then
-            return
-        end
-
-        local matched
-        for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
-            local item = ReadBoughtFood(slot, session)
-            if item and ((receiptId and receiptId > 0 and item.id == receiptId)
-                or Normalize(item.name) == receiptKey) then
-                if matched then
-                    return
-                end
-                matched = item
-            end
-        end
-        if not matched then
-            if retry then
-                zo_callLater(function() CheckPurchase(false) end, 700)
-            end
-            return
-        end
-        if matched.quality ~= ITEM_DISPLAY_QUALITY_NORMAL or not IsApprovedMeal(matched)
-            or not emotes[matched.kind] or not idleIndex then
-            return
-        end
-
-        local ok, result
-        if type(IsProtectedFunction) == "function" and IsProtectedFunction("CloseStore") then
-            if type(CallSecureProtected) == "function" then
-                ok, result = pcall(CallSecureProtected, "CloseStore")
-            end
-        elseif type(CloseStore) == "function" then
-            ok, result = pcall(CloseStore)
-        end
-        if not ok or result == false then
-            tavernResult = "automatic shop close was unavailable; close the merchant menu to play the meal emote"
-        end
+local function TavernCheck(stage, fn)
+    local ok, reason = pcall(fn)
+    if not ok then
+        tavernResult = stage .. " failed: " .. tostring(reason):sub(-130)
+        d("Tavern: " .. tavernResult)
     end
-    zo_callLater(function() CheckPurchase(true) end, 250)
 end
 
 local function CloseTavernStore()
@@ -1491,7 +1584,8 @@ local function CloseTavernStore()
     if IsPvP() then
         return
     end
-    if not session or not next(session.receipts) then
+    if not session then return end
+    if not next(session.receipts) then
         if settings.tavern then
             tavernResult = "no qualifying merchant receipt recorded"
         end
@@ -1511,7 +1605,7 @@ local function CloseTavernStore()
             end
         end
         if not next(byName) and not session.skip and retry then
-            zo_callLater(function() CheckBackpack(false) end, 750)
+            zo_callLater(function() TavernCheck("Backpack", function() CheckBackpack(false) end) end, 750)
             return
         end
         for _, item in pairs(byName) do
@@ -1531,26 +1625,104 @@ local function CloseTavernStore()
             d("Corpse Loot Emote: " .. tavernResult)
         end
         table.sort(queue, function(left, right) return left.slot < right.slot end)
-        for index, item in ipairs(queue) do
-            local purchase = item
-            if index == 1 then
-                HandleTavernPurchase(purchase, sessionRevision)
-            else
-                zo_callLater(function()
-                    HandleTavernPurchase(purchase, sessionRevision)
-                end, (index - 1) * 3200)
+        local function Serve(index, retries)
+            local purchase = queue[index]
+            if not purchase or sessionRevision ~= tavernRevision or not settings.tavern or IsPvP() then return end
+            if not CanPlay() or IsLooting() then
+                tavernResult = "Busy. Purchase kept."
+                return
+            end
+            if not MealSceneReady() or mode or pendingMode then
+                if retries > 0 then
+                    tavernResult = "Waiting for gameplay. Close the merchant and dialogue."
+                    zo_callLater(function() Serve(index, retries - 1) end, 250)
+                else
+                    tavernResult = "Menu or emote still active. Purchase kept."
+                end
+                return
+            end
+            HandleTavernPurchase(purchase, sessionRevision)
+            if queue[index + 1] then
+                zo_callLater(function() Serve(index + 1, 20) end, 3200)
             end
         end
+        Serve(1, 20)
     end
-    zo_callLater(function() CheckBackpack(true) end, 700)
+    zo_callLater(function() TavernCheck("Backpack", function() CheckBackpack(true) end) end, 700)
+end
+
+local function CloseStoreAfterMealPurchase(session, receiptKey, receiptId)
+    session.autoCloseRevision = (session.autoCloseRevision or 0) + 1
+    local request = session.autoCloseRevision
+    local function current()
+        return tavernSession == session and request == session.autoCloseRevision and settings.tavern and not IsPvP()
+    end
+    local function watch(remaining)
+        if not current() then return end
+        if MealSceneReady() then
+            CloseTavernStore()
+        elseif remaining > 0 then
+            zo_callLater(function() watch(remaining - 1) end, 400)
+        end
+    end
+    local function attempt(name, fn, ...)
+        if IsProtectedFunction and IsProtectedFunction(name) then
+            if CallSecureProtected then pcall(CallSecureProtected, name, ...) end
+        elseif fn then
+            pcall(fn, ...)
+        end
+    end
+    local function check(retries)
+        if not current() then return end
+        if MealSceneReady() then CloseTavernStore() return end
+        local matched
+        for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+            local item = ReadBoughtFood(slot, session)
+            if item and ((receiptId and receiptId > 0 and item.id == receiptId)
+                or Normalize(item.name) == receiptKey) then
+                if matched then tavernResult = "Multiple matching stacks. Kept." return end
+                matched = item
+            end
+        end
+        if not matched then
+            tavernResult = session.skip or ("No stack for " .. receiptKey .. " ID " .. tostring(receiptId))
+            if retries > 0 then
+                zo_callLater(function() TavernCheck("Stack", function() check(retries - 1) end) end, 450)
+            end
+            return
+        end
+        if not IsApprovedMeal(matched) then
+            tavernResult = matched.name .. " not approved. Quality " .. tostring(matched.quality)
+            return
+        end
+        if not emotes[matched.kind] or not idleIndex then
+            tavernResult = "Missing emote for " .. matched.kind
+            return
+        end
+        tavernResult = "Verified " .. matched.name .. ". Requested shop close."
+        attempt("CloseStore", CloseStore)
+        zo_callLater(function()
+            if not current() then return end
+            if MealSceneReady() then CloseTavernStore() return end
+            local interaction = GetInteractionType and GetInteractionType()
+            tavernResult = "Waiting for merchant exit. Interaction " .. tostring(interaction)
+            if INTERACTION_VENDOR and interaction == INTERACTION_VENDOR then
+                attempt("EndInteraction", EndInteraction, INTERACTION_VENDOR)
+            end
+        end, 700)
+    end
+    zo_callLater(function() watch(30) end, 500)
+    zo_callLater(function() TavernCheck("Stack", function() check(5) end) end, 250)
 end
 
 local function ConfigureTavern(input)
     local arg = (input or ""):match("^%s*(.-)%s*$"):lower()
     local allow = arg:match("^allow%s+(%d+)$")
     local remove = arg:match("^remove%s+(%d+)$")
-    if arg == "on" then
-        if type(GetItemDisplayQuality) ~= "function" or type(GetItemUniqueId) ~= "function"
+    local white = arg == "white" or arg:match("^white%s+on$")
+    if arg == "on" or white then
+        if not idleIndex or not emotes.eat or not emotes.drink then FindEmotes() end
+        if not idleIndex or type(GetItemDisplayQuality) ~= "function" or type(GetItemUniqueId) ~= "function"
             or type(Id64ToString) ~= "function" or type(IsItemPlayerLocked) ~= "function"
             or ITEM_DISPLAY_QUALITY_TRASH == nil or ITEM_DISPLAY_QUALITY_NORMAL == nil
             or not (emotes.eat or emotes.drink) then
@@ -1558,15 +1730,18 @@ local function ConfigureTavern(input)
             return
         end
         settings.tavern = true
-        d("Corpse Loot Emote: tavern enabled. Verified new trash-food stacks and approved white food or drink will be destroyed.")
+        if white then settings.tavernWhite = true end
+        if not tavernSession and GetInteractionType and INTERACTION_VENDOR and GetInteractionType() == INTERACTION_VENDOR then
+            OpenTavernStore()
+        end
+        d("Tavern on. White food/drink: " .. (settings.tavernWhite and "on" or "approved only")
+            .. ". Verified new qualifying stacks are destroyed after the emote." .. (IsPvP() and " Paused in PvP." or ""))
     elseif arg == "off" then
         settings.tavern = false
+        tavernResult = "Tavern disabled. Pending meals cancelled."
         tavernRevision = tavernRevision + 1
         tavernSession = nil
         d("Corpse Loot Emote: tavern disabled.")
-    elseif arg == "white on" then
-        settings.tavernWhite = true
-        d("Corpse Loot Emote: tavern mode will now destroy verified new white-quality food and drink purchases after the emote.")
     elseif arg == "white off" then
         settings.tavernWhite = false
         tavernRevision = tavernRevision + 1
@@ -1578,10 +1753,10 @@ local function ConfigureTavern(input)
         settings.tavernRum = false
         tavernRevision = tavernRevision + 1
         d("Corpse Loot Emote: Alabaster Honey Rum removed from the tavern list.")
-    elseif arg == "status" then
-        d(string.format("Tavern 1.9.8: %s, white items %s, rum %s. Last result: %s.",
+    elseif arg == "status" or arg == "" then
+        d(string.format("Tavern 1.9.12: %s, white items %s, rum exception %s. Last result: %s.",
             settings.tavern and "on" or "off", settings.tavernWhite and "on" or "off",
-            settings.tavernRum and "approved" or "not approved", tavernResult))
+            settings.tavernRum and "approved" or "not approved", IsPvP() and "Paused in PvP" or tavernResult))
     elseif allow and tavernReview[allow] then
         settings.tavernAllowed[allow] = true
         d("Corpse Loot Emote: future verified purchases of " .. tavernReview[allow] .. " may now be destroyed.")
@@ -1612,7 +1787,7 @@ local function ReportReadiness()
     local activity = not CanPlay() and "combat, mounted or dead"
         or (mode or pendingMode or IsLooting()) and "loot active"
         or not IsGameplayScene() and "paused in menu" or "clear"
-    d(string.format("Readiness 1.9.8: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
+    d(string.format("Readiness 1.9.12: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
         settings.readiness and "on" or "off", #readinessSequence, #readinessCommands,
         snowReadiness and "on" or shiveringColdIndex and "off" or "unavailable",
         settings.sneakIdle and "on" or "off", crouchIndex and "found" or "missing",
@@ -1634,6 +1809,7 @@ local function ResetAutomaticFeatures(restoreDuringConversation)
     openedLootKind, receivedLootKind = nil, nil
     recentLootKind, recentLootClosedAt = nil, nil
     lastCorpsePrompt, lastCorpsePromptAt = nil, nil
+    deadName, deadAt = nil, nil
     corpseInteractionRevision = corpseInteractionRevision + 1
     revision = revision + 1
     mode = nil
@@ -1670,6 +1846,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         tavernWhite = false,
         tavernAllowed = {},
     })
+    SetupTownPersonality()
     FindEmotes()
     dialogueCameraAvailable = EVENT_CHATTER_BEGIN ~= nil and EVENT_CHATTER_END ~= nil
         and type(SetInteractionUsingInteractCamera) == "function"
@@ -1740,7 +1917,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 dialogueLastDpadDirection = 0
                 dialogueDpadPressCount = 0
             end
-            d(string.format("Dialogue navigation 1.9.8: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
+            d(string.format("Dialogue navigation 1.9.12: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
                 not available and "D-pad mode unavailable"
                     or settings.dialogueDpadDirect and "D-pad mode on" or "stick navigation on",
                 dialogueDpadPressCount))
@@ -1839,7 +2016,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 count = count + #pins
             end
             local mapPins = settings.fireLocations[tostring(GetCurrentMapId())] or {}
-            d(string.format("Fire pins 1.9.8: %s, %d on current map, %d total. Last: %s.",
+            d(string.format("Fire pins 1.9.12: %s, %d on current map, %d total. Last: %s.",
                 settings.firePins and "on" or "off", #mapPins, count, firePinResult))
         end
         SLASH_COMMANDS["/firesit"] = function(input)
@@ -1946,7 +2123,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             local settingKey = "command"
             local override = first
             if first == "status" then
-                d(string.format("Corpse Loot Emote 1.9.8: Tribute emote %s. Last loot: %s.",
+                d(string.format("Corpse Loot Emote 1.9.12: Tribute emote %s. Last loot: %s.",
                     emotes.corpse and "found" or "missing", lootEmoteStatus))
                 if IsPvP() then
                     d("Corpse Loot Emote: only readiness and sneak idle are available in PvP.")
@@ -1962,10 +2139,12 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             elseif first == "corpse" then
                 override = rest
             end
+            if kind == "corpse" and override:lower() == "on" then override = "default" end
             if override ~= "" then
                 StopEmote()
                 settings[settingKey] = override == "default" and "" or override
                 FindEmotes()
+                RefreshCharacterIdle()
             end
             if emotes[kind] and idleIndex then
                 StartEmote("timed", emotes[kind], autoLootDurationMs)
@@ -1988,41 +2167,49 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         _, _, firstSpecialQuantity, _, _, secondSpecialQuantity)
         if tavernSession and entryType == STORE_ENTRY_TYPE_ITEM and quantity > 0 and money > 0
             and (firstSpecialQuantity or 0) == 0 and (secondSpecialQuantity or 0) == 0 and not IsPvP() then
-            local receiptName = name
-            local receiptId
-            if name:find("|H", 1, true) and type(GetItemLinkItemId) == "function" then
-                receiptId = GetItemLinkItemId(name)
-                if type(GetItemLinkName) == "function" then
-                    receiptName = GetItemLinkName(name)
-                end
-            end
-            local key = Normalize(zo_strformat(SI_UNIT_NAME, receiptName))
-            if (not receiptId or receiptId <= 0) and type(GetNumStoreItems) == "function"
-                and type(GetStoreEntryInfo) == "function" and type(GetStoreItemLink) == "function"
-                and type(GetItemLinkItemId) == "function" then
-                for index = 1, GetNumStoreItems() do
-                    local _, entryName = GetStoreEntryInfo(index)
-                    local link = GetStoreItemLink(index, LINK_STYLE_DEFAULT)
-                    local linkName = link and link ~= "" and type(GetItemLinkName) == "function" and GetItemLinkName(link)
-                    if Normalize(zo_strformat(SI_UNIT_NAME, entryName or "")) == key
-                        or (linkName and Normalize(zo_strformat(SI_UNIT_NAME, linkName)) == key) then
-                        local id = link and link ~= "" and GetItemLinkItemId(link)
-                        if id and id > 0 then
-                            if receiptId and receiptId ~= id then
-                                receiptId = nil
-                                break
-                            end
-                            receiptId = id
-                        end
+            tavernResult = "Receipt received, checking purchase"
+            TavernCheck("Receipt", function()
+                local receiptName = name
+                local receiptId
+                if name:find("|H", 1, true) and type(GetItemLinkItemId) == "function" then
+                    receiptId = GetItemLinkItemId(name)
+                    if type(GetItemLinkName) == "function" then
+                        receiptName = GetItemLinkName(name)
                     end
                 end
-            end
-            tavernSession.receipts[key] = (tavernSession.receipts[key] or 0) + quantity
-            if receiptId and receiptId > 0 then
-                tavernSession.linkedKeys[key] = true
-                tavernSession.receiptIds[receiptId] = (tavernSession.receiptIds[receiptId] or 0) + quantity
-            end
-            CloseStoreAfterMealPurchase(tavernSession, key, receiptId)
+                local key = Normalize(zo_strformat(SI_UNIT_NAME, receiptName))
+                if key == "" then tavernResult = "Empty receipt name" return end
+                local lookupOK = pcall(function()
+                    if (not receiptId or receiptId <= 0) and type(GetNumStoreItems) == "function"
+                        and type(GetStoreEntryInfo) == "function" and type(GetStoreItemLink) == "function"
+                        and type(GetItemLinkItemId) == "function" then
+                        for index = 1, GetNumStoreItems() do
+                            local _, entryName = GetStoreEntryInfo(index)
+                            local link = GetStoreItemLink(index, LINK_STYLE_DEFAULT)
+                            local linkName = link and link ~= "" and type(GetItemLinkName) == "function" and GetItemLinkName(link)
+                            if Normalize(zo_strformat(SI_UNIT_NAME, entryName or "")) == key
+                                or (linkName and Normalize(zo_strformat(SI_UNIT_NAME, linkName)) == key) then
+                                local id = link and link ~= "" and GetItemLinkItemId(link)
+                                if id and id > 0 then
+                                    if receiptId and receiptId ~= id then
+                                        receiptId = nil
+                                        break
+                                    end
+                                    receiptId = id
+                                end
+                            end
+                        end
+                    end
+                end)
+                if not lookupOK then receiptId = nil end
+                tavernSession.receipts[key] = (tavernSession.receipts[key] or 0) + quantity
+                if receiptId and receiptId > 0 then
+                    tavernSession.linkedKeys[key] = true
+                    tavernSession.receiptIds[receiptId] = (tavernSession.receiptIds[receiptId] or 0) + quantity
+                end
+                tavernResult = "Recorded " .. key .. ". Waiting for inventory."
+                CloseStoreAfterMealPurchase(tavernSession, key, receiptId)
+            end)
         end
     end)
 
@@ -2037,10 +2224,14 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         end)
     end
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_LOOT_UPDATED, function()
-        if IsPvP() or not IsLooting() then
+        if IsPvP() then return end
+        local kind = GetLootKind() or openedLootKind
+        if not IsLooting() then
+            if kind == "corpse" then
+                recentLootKind, recentLootClosedAt = kind, GetFrameTimeMilliseconds()
+            end
             return
         end
-        local kind = GetLootKind() or openedLootKind
         if not kind then
             return
         end
@@ -2074,8 +2265,17 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         lootSession = lootSession + 1
         local didPlay = mode == "menu"
         local kind = receivedLootKind
+        -- Fast auto-loot can close before the menu timer or the sheathe callback runs.
+        if not kind and not didPlay and openedLootKind == "corpse" then
+            kind = "corpse"
+        end
+        if kind == "corpse" or openedLootKind == "corpse" then
+            corpseInteractionRevision = corpseInteractionRevision + 1
+        end
         if not didPlay and not kind then
-            recentLootKind, recentLootClosedAt = openedLootKind, GetFrameTimeMilliseconds()
+            if openedLootKind then
+                recentLootKind, recentLootClosedAt = openedLootKind, GetFrameTimeMilliseconds()
+            end
         else
             recentLootKind, recentLootClosedAt = nil, nil
         end
@@ -2083,8 +2283,13 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         if didPlay or pendingMode == "menu" then
             StopEmote()
         end
-        if kind and not didPlay then
-            StartEmote("timed", emotes[kind], autoLootDurationMs)
+        if kind and not didPlay and mode ~= "timed" and not pendingMode then
+            local closedSession = lootSession
+            zo_callLater(function()
+                if closedSession == lootSession and not IsPvP() and not mode and not pendingMode then
+                    StartEmote("timed", emotes[kind], autoLootDurationMs)
+                end
+            end, 150)
         end
     end)
     EVENT_MANAGER:RegisterForEvent(addonName, EVENT_PLAYER_DEACTIVATED, function()

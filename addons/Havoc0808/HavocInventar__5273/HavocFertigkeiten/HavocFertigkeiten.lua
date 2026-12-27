@@ -87,7 +87,7 @@ local function fitOpenList(tree)
     root.childrenHeight=y+10
 end
 local function updateScroll()
-    if ZO_ScrollList_Commit and list then ZO_ScrollList_Commit(list) end
+    -- Never rebuild the native protected ability slot list from add-on code.
     if treeContainer and ZO_Scroll_UpdateScrollBar then ZO_Scroll_UpdateScrollBar(treeContainer) end
 end
 local function styleHeadings()
@@ -506,34 +506,158 @@ local function initialize(_,name)
     list=c:GetNamedChild("SkillList")
     treeContainer=c:GetNamedChild("SkillLinesContainer")
     nativeBackground=ZO_SharedRightPanelBackground
-    SKILLS_FRAGMENT:RegisterCallback("StateChange",function(_,state)
-        if state==SCENE_FRAGMENT_SHOWING then active=true;apply(true)
-        elseif state==SCENE_FRAGMENT_SHOWN then active=true;apply();queue()
-        elseif state==SCENE_FRAGMENT_HIDING then active=false;stopDrag()
-        elseif state==SCENE_FRAGMENT_HIDDEN then active=false;restore() end
-    end)
-    if SKILLS_ADVISOR_FRAGMENT then
-        SKILLS_ADVISOR_FRAGMENT:RegisterCallback("StateChange",function(_,state)
-            if state==SCENE_FRAGMENT_SHOWN then if active then applyAdvisor() end
-            elseif state==SCENE_FRAGMENT_HIDING or state==SCENE_FRAGMENT_HIDDEN then restoreAdvisor() end
-        end)
-    end
-    if ZO_PostHook and ZO_IconHeader_Setup then
-        ZO_PostHook("ZO_IconHeader_Setup",function(control) if active and original then shrinkHeaderIcon(control) end end)
-    end
-    if ZO_PreHook and SKILLS_WINDOW and SKILLS_WINDOW.RebuildSkillLineList then
-        ZO_PreHook(SKILLS_WINDOW,"RebuildSkillLineList",function() if active and original then restoreTree() end end)
-        ZO_PostHook(SKILLS_WINDOW,"RebuildSkillLineList",function() if active then styleHeadings() end end)
-        local tree=SKILLS_WINDOW.skillLinesTree
-        if tree then
-            ZO_PreHook(tree,"ToggleNode",function(_,node) return active and original~=nil and node and not node:IsLeaf() end)
-            ZO_PostHook(tree,"SelectNode",function()
-                if active and original then
-                    zo_callLater(function() if active and original then fitOpenList(tree);updateScroll() end end,60)
+    -- A mouse-transparent decoration only. No native skill rows, tree, callbacks or
+    -- protected ability data are created, moved, rescaled or refreshed by this code.
+    local skillDecoration=WM:CreateTopLevelWindow(A.."NativeDecoration")
+    skillDecoration:SetAnchor(TOPLEFT,c,TOPLEFT,-6,-4)
+    skillDecoration:SetAnchor(BOTTOMRIGHT,c,BOTTOMRIGHT,6,46)
+    skillDecoration:SetMouseEnabled(false)
+    skillDecoration:SetDrawTier(DT_HIGH)
+    skillDecoration:SetHidden(true)
+    local outline=frameBox("NativeOutline",skillDecoration,0,0,0,0)
+    outline:SetAnchorFill(skillDecoration)
+    outline:SetDrawLayer(DL_OVERLAY)
+    outline:SetMouseEnabled(false)
+    -- Independent background behind the native skills, not their rows or handlers.
+    local movingBackground=WM:CreateTopLevelWindow(A.."NativeMovingBackground")
+    movingBackground:SetAnchor(TOPLEFT,skillDecoration,TOPLEFT,0,0)
+    movingBackground:SetAnchor(BOTTOMRIGHT,skillDecoration,BOTTOMRIGHT,0,0)
+    movingBackground:SetDrawTier(DT_LOW)
+    movingBackground:SetDrawLayer(DL_BACKGROUND)
+    movingBackground:SetMouseEnabled(false)
+    movingBackground:SetHidden(true)
+    local fill=WM:CreateControl(A.."NativeMovingFill",movingBackground,CT_TEXTURE)
+    fill:SetAnchorFill(movingBackground)
+    fill:SetColor(.028,.033,.055,.86)
+    fill:SetMouseEnabled(false)
+    local nativeBgAlphas={}
+    local function hideStationaryBackground(hide)
+        if hide then
+            for _,name in ipairs({"ZO_SharedRightBackground","ZO_SharedTreeUnderlay","ZO_SharedRightPanelBackground"}) do
+                local bg=_G[name]
+                if bg and not bg:IsHidden() then
+                    for i=1,bg:GetNumChildren() do
+                        local child=bg:GetChild(i)
+                        if child and child.GetAlpha and child.SetAlpha then
+                            if nativeBgAlphas[child]==nil then nativeBgAlphas[child]=child:GetAlpha() end
+                            child:SetAlpha(0)
+                        end
+                    end
                 end
-            end)
+            end
+        else
+            for child,alpha in pairs(nativeBgAlphas) do child:SetAlpha(alpha) end
+            nativeBgAlphas={}
+        end
+        movingBackground:SetHidden(not hide)
+    end
+    -- Isolated movement experiment: translate the native top-level anchors only.
+    -- No skill data, list refresh, native handlers, tree or scale modifications.
+    local moveHandle=WM:CreateTopLevelWindow(A.."NativeMoveHandle")
+    moveHandle:SetAnchor(BOTTOMLEFT,c,TOPLEFT,0,-5)
+    moveHandle:SetDimensions(186,25)
+    moveHandle:SetDrawTier(DT_HIGH)
+    moveHandle:SetMouseEnabled(true)
+    moveHandle:SetHidden(true)
+    local moveBox=frameBox("NativeMoveBox",moveHandle,.045,.048,.075,.98)
+    moveBox:SetAnchorFill(moveHandle)
+    local moveText=WM:CreateControl(A.."NativeMoveText",moveHandle,CT_LABEL)
+    moveText:SetAnchorFill(moveHandle)
+    moveText:SetFont("ZoFontGameBold")
+    moveText:SetColor(goldR,goldG,goldB,1)
+    moveText:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    moveText:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    moveText:SetText(tr("HAVOC / VERSCHIEBEN","HAVOC / MOVE"))
+    moveText:SetMouseEnabled(false)
+    local nativeAnchors,baseLeft,baseTop
+    local skillBarOriginal,skillTitleOriginal
+    local function attachNativeSkillBar()
+        local bar=ZO_MainMenuSceneGroupBar
+        if not bar then return end
+        if not skillBarOriginal then
+            local anchors=readAnchors(bar)
+            if #anchors==0 then return end
+            skillBarOriginal={control=bar,anchors=anchors}
+        end
+        -- Keep the original label, tabs and handlers; move the header with ZO_Skills.
+        bar:ClearAnchors()
+        bar:SetAnchor(BOTTOMRIGHT,c,TOPRIGHT,0,-34)
+        local sharedTitle=ZO_SharedTitle
+        if sharedTitle then
+            if not skillTitleOriginal then
+                local anchors=readAnchors(sharedTitle)
+                if #anchors>0 then
+                    skillTitleOriginal={control=sharedTitle,anchors=anchors,width=sharedTitle:GetWidth()}
+                end
+            end
+            if skillTitleOriginal then
+                -- Native window title has 50 px label padding and 60 px divider inset.
+                sharedTitle:ClearAnchors()
+                sharedTitle:SetWidth(c:GetWidth()+110)
+                sharedTitle:SetAnchor(BOTTOMLEFT,c,TOPLEFT,-50,-34)
+            end
         end
     end
+    local function restoreNativeSkillBar()
+        if skillTitleOriginal then
+            skillTitleOriginal.control:SetWidth(skillTitleOriginal.width)
+            restoreAnchors(skillTitleOriginal.control,skillTitleOriginal.anchors)
+            skillTitleOriginal=nil
+        end
+        if skillBarOriginal then
+            restoreAnchors(skillBarOriginal.control,skillBarOriginal.anchors)
+            skillBarOriginal=nil
+        end
+    end
+    local offsetX,offsetY=0,0
+    local function stopNativeMove()
+        moveHandle:SetHandler("OnUpdate",nil)
+    end
+    local function restoreNativeMove()
+        stopNativeMove()
+        if nativeAnchors then
+            restoreAnchors(c,nativeAnchors)
+            nativeAnchors=nil
+        end
+        offsetX,offsetY=0,0
+    end
+    moveHandle:SetHandler("OnMouseDown",function(_,button)
+        if button~=MOUSE_BUTTON_INDEX_LEFT or not sv.enabled or c:IsHidden() then return end
+        if not nativeAnchors then
+            nativeAnchors=readAnchors(c)
+            if #nativeAnchors==0 then nativeAnchors=nil;return end
+            baseLeft,baseTop=c:GetLeft(),c:GetTop()
+        end
+        local mx,my=GetUIMousePosition()
+        local startX,startY=offsetX,offsetY
+        moveHandle:SetHandler("OnUpdate",function()
+            if not nativeAnchors or c:IsHidden() then stopNativeMove();return end
+            local x,y=GetUIMousePosition()
+            local minX,maxX=10-baseLeft,math.max(10,GuiRoot:GetWidth()-c:GetWidth()-10)-baseLeft
+            local minY,maxY=math.min(100,baseTop)-baseTop,math.max(100,GuiRoot:GetHeight()-c:GetHeight()-50)-baseTop
+            offsetX=math.max(minX,math.min(maxX,startX+x-mx))
+            offsetY=math.max(minY,math.min(maxY,startY+y-my))
+            c:ClearAnchors()
+            for _,a in ipairs(nativeAnchors) do
+                c:SetAnchor(a[1],a[2],a[3],(a[4] or 0)+offsetX,(a[5] or 0)+offsetY,a[6])
+            end
+        end)
+    end)
+    moveHandle:SetHandler("OnMouseUp",function(_,button)
+        if button==MOUSE_BUTTON_INDEX_LEFT then stopNativeMove() end
+    end)
+    local function refreshDecoration()
+        local hidden=not sv.enabled or c:IsHidden() or not SKILLS_FRAGMENT:IsShowing()
+        skillDecoration:SetHidden(hidden)
+        moveHandle:SetHidden(hidden)
+        hideStationaryBackground(not hidden);if hidden then restoreNativeMove();restoreNativeSkillBar() else attachNativeSkillBar() end
+    end
+    SKILLS_FRAGMENT:RegisterCallback("StateChange",function(_,state)
+        if state==SCENE_FRAGMENT_SHOWN then refreshDecoration()
+        elseif state==SCENE_FRAGMENT_HIDING or state==SCENE_FRAGMENT_HIDDEN then
+            moveHandle:SetHidden(true);skillDecoration:SetHidden(true);hideStationaryBackground(false);restoreNativeMove();restoreNativeSkillBar()
+        end
+    end)
     local scribing=SCENE_MANAGER:GetScene("scribingLibraryKeyboard")
     if scribing then
         scribingPanels={
@@ -558,7 +682,7 @@ local function initialize(_,name)
     end
     if EVENT_GLOBAL_MOUSE_UP then EM:RegisterForEvent(A,EVENT_GLOBAL_MOUSE_UP,function(_,button)
         if button==MOUSE_BUTTON_INDEX_LEFT then
-            stopDrag();if advisorHeader then advisorHeader:SetHandler("OnUpdate",nil) end
+            stopNativeMove();stopDrag();if advisorHeader then advisorHeader:SetHandler("OnUpdate",nil) end
             for _,p in ipairs(scribingPanels) do
                 if p.dragHandle then p.dragHandle:SetHandler("OnUpdate",nil) end
                 if p.heightGrip then p.heightGrip:SetHandler("OnUpdate",nil) end
@@ -567,9 +691,9 @@ local function initialize(_,name)
     end) end
     SLASH_COMMANDS["/havocfertigkeiten"]=function(input)
         input=string.lower(input or "")
-        if input=="reset" then restore();sv.x=nil;sv.y=nil;sv.scale=.90;sv.height=860;apply()
-        elseif input=="off" then sv.enabled=false;restore();restoreScribing()
-        elseif input=="on" then sv.enabled=true;apply();applyScribing()
+        if input=="reset" then restoreNativeMove();refreshDecoration()
+        elseif input=="off" then sv.enabled=false;refreshDecoration();restore();restoreScribing()
+        elseif input=="on" then sv.enabled=true;refreshDecoration();applyScribing()
         else SCENE_MANAGER:Show("skills") end
     end
 end

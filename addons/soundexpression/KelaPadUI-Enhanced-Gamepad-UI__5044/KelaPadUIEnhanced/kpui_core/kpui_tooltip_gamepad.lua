@@ -10,6 +10,8 @@ local colors = KelaPadUI.Const.Colors
 KelaPadUI.TooltipLayouts = {}
 
 
+local unknownLayoutsLogged = {}
+
 local function LayoutFunction(self, tooltipType, ...)
     local tooltipContainer = self:GetTooltipContainer(tooltipType)
     if tooltipContainer == nil then
@@ -21,7 +23,15 @@ local function LayoutFunction(self, tooltipType, ...)
     local tooltipFunction = KelaPadUI.TooltipLayouts[self.currentLayoutFunctionName]
         or tooltipContainerTip.tooltip[self.currentLayoutFunctionName]
     if tooltipFunction == nil then
-        return nil -- if this line fired you called a function that does not exist on KPUI_GamepadTooltip or KPUI_Tooltip
+        -- A layout name that exists neither here nor on the tooltip: usually a typo. Log it
+        -- once per name so it does not fail silently.
+        if not unknownLayoutsLogged[self.currentLayoutFunctionName] then
+            unknownLayoutsLogged[self.currentLayoutFunctionName] = true
+            if LibDebugLogger then
+                LibDebugLogger:Create(KelaPadUI.name):Warn("Unknown tooltip layout: " .. tostring(self.currentLayoutFunctionName))
+            end
+        end
+        return nil
     end
 
     local tooltipInfo = self:GetTooltipInfo(tooltipType)
@@ -46,7 +56,9 @@ KPUI_GamepadTooltip.metaTable =
 {
     __index = function(t, key)
         local value = KPUI_GamepadTooltip[key]
-        if value == nil then
+        -- Only Layout... names become layout calls; any other unknown name stays nil so a typo
+        -- fails loudly instead of running a layout.
+        if value == nil and type(key) == "string" and key:sub(1, 6) == "Layout" then
             t.currentLayoutFunctionName = key
             return LayoutFunction
         end
@@ -67,6 +79,12 @@ KelaPadUI.TooltipBackground = {
     NORMAL = 1,
     DARK = 2,
 }
+
+-- Not a layout name, so it is a real method: it clears the tooltip control itself.
+function KPUI_GamepadTooltip:ClearLines(tooltipType)
+    self.currentLayoutFunctionName = "ClearLines"
+    return LayoutFunction(self, tooltipType)
+end
 
 function KPUI_GamepadTooltip:New(...)
     local gamepadTooltip = {}

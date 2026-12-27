@@ -1,0 +1,12 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media
+; Inc. or its affiliates. The Elder Scrolls and related logos are registered
+; trademarks or trademarks of ZeniMax Media Inc. in the United States and/or
+; other countries. All rights reserved.
+; https://account.elderscrollsonline.com/add-on-terms
+## Title: Lucent Citadel Correct Mirrors Console
+## Author: Console Companion Contributors
+## Version: 1.0.1
+## AddOnVersion: 10001
+## APIVersion: 101051 101052
+## Description: Standalone Orphic mirror numbers in veteran Lucent Citadel and hard mode. Clockwise from south: 1 S, 2 SW, 3 W, 4 NW, 5 N, 6 NE, 7 E, 8 SE. No other add-ons needed.
+LCCorrectMirrorsConsole.lua

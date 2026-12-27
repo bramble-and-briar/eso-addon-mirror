@@ -90,7 +90,7 @@ end
 -- daily reward state has to come from the cooldown API itself: a remaining time
 -- means today's reward was already granted.
 local function GetRewardCooldownText(cooldownType)
-    if not cooldownType or not GetLFGCooldownTimeRemainingSeconds then
+    if not cooldownType then
         return nil
     end
 
@@ -141,12 +141,12 @@ local dailyResetSeconds = nil
 local dailyResetValueControl = nil
 local dashboardPollCount = 0
 
--- Dungeon name from an Undaunted pledge quest name. The "Pledge: " prefix is
--- English only (tracked in the open-work list); shared with the dungeon finder.
-function KelaPadUI.GetPledgeDungeon(questName)
-    return string.match(questName or "", "^Pledge: (.+)$")
+-- Dungeon zone id of an Undaunted pledge quest, from its quest id (the same in every language).
+-- Shared with the dungeon finder; the ids are in kpui_data.lua.
+function KelaPadUI.GetPledgeZoneId(questId)
+    return KelaPadUI.PledgeQuestZones[questId]
 end
-local GetPledgeDungeon = KelaPadUI.GetPledgeDungeon
+local GetPledgeZoneId = KelaPadUI.GetPledgeZoneId
 
 -- The daily reset boundary.  GetTimedActivityTypeResetTimeS returns 0 on some
 -- realms, so the daily-login-reward timer is the primary source: a remaining
@@ -197,7 +197,7 @@ end
 -- values for diagnostics, and the seconds remaining.
 local function ComputeResetBoundary(now)
     if not now or now <= 0 then
-        now = GetTimeStamp and GetTimeStamp() or 0
+        now = GetTimeStamp()
     end
 
     local timedReset = 0
@@ -254,7 +254,7 @@ local function ResolveDailyBoundary(storedBoundary, freshBoundary, now)
 end
 
 local function GetCurrentDailyPeriod()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local boundary = ComputeResetBoundary(now)
     local resolved = ResolveDailyBoundary(dailyResetKey, boundary, now)
     dailyResetKey = resolved
@@ -265,9 +265,7 @@ end
 -- run before a character is fully loaded, so a missing id returns nil rather
 -- than a junk entry.
 local function GetCharacterKey()
-    local characterId = (GetCurrentCharacterId and GetCurrentCharacterId())
-        or (GetUnitName and GetUnitName("player"))
-        or nil
+    local characterId = GetCurrentCharacterId() or GetUnitName("player")
     if not characterId or characterId == "" or characterId == 0 then
         return nil
     end
@@ -313,7 +311,7 @@ local function GetDailyState(savedKey, now, freshBoundary)
 end
 
 local function IsDailyQuest(questId)
-    if not questId or questId == 0 or not GetQuestRepeatableType then
+    if not questId or questId == 0 then
         return false
     end
     return GetQuestRepeatableType(questId) == QUEST_REPEAT_DAILY
@@ -324,7 +322,7 @@ local function IsDailyCraftingWritQuest(questId)
         return false
     end
 
-    local questType = GetQuestType and GetQuestType(questId)
+    local questType = GetQuestType(questId)
     if questType == QUEST_TYPE_CRAFTING then
         return true
     end
@@ -341,7 +339,7 @@ local function IsDailyUndauntedPledgeQuest(questId)
         return false
     end
 
-    local questType = GetQuestType and GetQuestType(questId)
+    local questType = GetQuestType(questId)
     if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
         return true
     end
@@ -354,7 +352,7 @@ local function IsDailyArchiveQuest(questId)
     if not IsDailyQuest(questId) then
         return false
     end
-    return GetQuestZoneId and GetQuestZoneId(questId) == ARCHIVE_ZONE_ID
+    return GetQuestZoneId(questId) == ARCHIVE_ZONE_ID
 end
 
 -- One journal pass collects all three rows.  GetJournalQuestInfo already
@@ -363,9 +361,9 @@ end
 local function ScanJournalDailyQuests()
     local data = { writs = 0, writIds = {}, archive = 0, archiveIds = {}, pledges = {} }
     for i = 1, GetNumJournalQuests() do
-        local name, _, _, _, activeStepTrackerOverrideText, completed, _, _, _, questType = GetJournalQuestInfo(i)
+        local _, _, _, _, activeStepTrackerOverrideText, completed, _, _, _, questType = GetJournalQuestInfo(i)
         if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
-            local dungeon = GetPledgeDungeon(name)
+            local dungeon = GetPledgeZoneId(GetJournalQuestId(i))
             if dungeon then
                 if activeStepTrackerOverrideText and activeStepTrackerOverrideText ~= "" then
                     data.pledges[dungeon] = "turnin"
@@ -376,7 +374,7 @@ local function ScanJournalDailyQuests()
         elseif completed then
             if questType == QUEST_TYPE_CRAFTING then
                 if GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY then
-                    local questId = GetJournalQuestId and GetJournalQuestId(i)
+                    local questId = GetJournalQuestId(i)
                     if questId and questId ~= 0 then
                         data.writIds[questId] = true
                     end
@@ -384,7 +382,7 @@ local function ScanJournalDailyQuests()
                 end
             elseif GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY
                 and GetJournalQuestZoneStoryZoneId(i) == ARCHIVE_ZONE_ID then
-                local questId = GetJournalQuestId and GetJournalQuestId(i)
+                local questId = GetJournalQuestId(i)
                 if questId and questId ~= 0 then
                     data.archiveIds[questId] = true
                 end
@@ -398,7 +396,7 @@ end
 local function GetTodayPledges(journal)
     local pledges = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
     for _, pledge in ipairs(pledges) do
-        pledge.state = journal.pledges[pledge.dungeon]
+        pledge.state = journal.pledges[pledge.zoneId]
     end
     return pledges
 end
@@ -482,7 +480,7 @@ local function GetUndauntedText()
     local complete = 0
     if dailyPledgeState then
         for _, pledge in ipairs(todaysPledges) do
-            if dailyPledgeState.ids[pledge.dungeon] then
+            if dailyPledgeState.ids[pledge.zoneId] then
                 complete = complete + 1
             end
         end
@@ -510,7 +508,7 @@ local function GetPledgeStatusText(index)
         return nil
     end
 
-    if dailyPledgeState and dailyPledgeState.ids[pledge.dungeon] then
+    if dailyPledgeState and dailyPledgeState.ids[pledge.zoneId] then
         return GetString(KELA_DASHBOARD_VALUE_COMPLETE), colors.COLOR_LIGHT_GREEN
     end
     if pledge.state == "turnin" then
@@ -528,7 +526,7 @@ local function GetDailyResetText()
     if not seconds then
         -- Live countdown without re-resolving the stored period.
         local boundary = ComputeResetBoundary()
-        local now = GetTimeStamp and GetTimeStamp() or 0
+        local now = GetTimeStamp()
         seconds = math.max(0, boundary - now)
     end
 
@@ -539,16 +537,7 @@ local function GetDailyResetText()
     return GetString(KELA_DASHBOARD_VALUE_READY), colors.COLOR_LIGHT_GREEN
 end
 
-local function HasPromotionalEventAPI()
-    local manager = PROMOTIONAL_EVENT_MANAGER
-    return manager ~= nil and manager.GetNumActiveCampaigns ~= nil and manager.GetCampaignDataByIndex ~= nil
-end
-
 local function GetGoldenPursuitText()
-    if not HasPromotionalEventAPI() then
-        return nil
-    end
-
     local manager = PROMOTIONAL_EVENT_MANAGER
     local count = manager:GetNumActiveCampaigns()
     if not count or count <= 0 then
@@ -557,10 +546,6 @@ local function GetGoldenPursuitText()
 
     local campaign = manager:GetCampaignDataByIndex(1)
     if not campaign then
-        return nil
-    end
-
-    if not (campaign.GetNumActivitiesCompleted and campaign.GetCapstoneRewardThreshold) then
         return nil
     end
 
@@ -573,25 +558,10 @@ local function GetGoldenPursuitText()
     local countText = string.format("%d / %d", completed, threshold)
     local countColor = completed >= threshold and colors.COLOR_LIGHT_GREEN or nil
 
-    local secondsRemaining
-    if type(GetSecondsRemainingInPromotionalEventCampaign) == "function" and campaign.GetSecondsRemaining then
-        secondsRemaining = campaign:GetSecondsRemaining()
-    end
-
-    return FormatProgressWithCountdown(countText, countColor, secondsRemaining)
-end
-
-local function HasTamrielTomesAPI()
-    local manager = TAMRIEL_TOMES_MANAGER
-    local dataClass = ZO_TamrielTomeData
-    return manager ~= nil and manager.GetActiveTomeId ~= nil and dataClass ~= nil and dataClass.New ~= nil
+    return FormatProgressWithCountdown(countText, countColor, campaign:GetSecondsRemaining())
 end
 
 local function GetTomeData()
-    if not HasTamrielTomesAPI() then
-        return nil
-    end
-
     local tomeId = TAMRIEL_TOMES_MANAGER:GetActiveTomeId()
     if not tomeId or tomeId == 0 then
         return nil
@@ -606,17 +576,13 @@ local function GetTomeData()
 end
 
 local function GetTamrielTomesText()
-    if not HasTamrielTomesAPI() then
-        return nil
-    end
-
     local tome = GetTomeData()
     if not tome then
         return GetString(KELA_DASHBOARD_VALUE_NONE)
     end
 
-    local tier = tome.GetCurrentTier and tome:GetCurrentTier() or 0
-    local total = tome.GetNumTotalTiers and tome:GetNumTotalTiers() or 0
+    local tier = tome:GetCurrentTier() or 0
+    local total = tome:GetNumTotalTiers() or 0
     if total <= 0 then
         return GetString(KELA_DASHBOARD_VALUE_NONE)
     end
@@ -625,52 +591,27 @@ local function GetTamrielTomesText()
     local countColor = tier >= total and colors.COLOR_LIGHT_GREEN or nil
 
     local secondsRemaining
-    if type(GetActiveTamrielTomeSeasonEndTimeS) == "function" then
-        local endTimeS = GetActiveTamrielTomeSeasonEndTimeS()
-        if type(endTimeS) == "number" and endTimeS > 0 then
-            local now = GetTimeStamp and GetTimeStamp() or 0
-            secondsRemaining = math.max(0, endTimeS - now)
-        end
+    local endTimeS = GetActiveTamrielTomeSeasonEndTimeS()
+    if endTimeS and endTimeS > 0 then
+        secondsRemaining = math.max(0, endTimeS - GetTimeStamp())
     end
 
     return FormatProgressWithCountdown(countText, countColor, secondsRemaining)
 end
 
--- The public promotional-campaign API is the only event source add-ons can
--- read.  Golden Pursuit is the primary campaign and has its own progress row,
--- so the dynamic rows list any additional visible campaigns.  If the API is not
--- available, those rows stay hidden.
-local function HasPromotionalEventCampaignAPI()
-    return type(GetNumActivePromotionalEventCampaigns) == "function"
-        and type(GetActivePromotionalEventCampaignKey) == "function"
-        and type(GetPromotionalEventCampaignInfo) == "function"
-        and type(GetPromotionalEventCampaignDisplayName) == "function"
-        and type(GetSecondsRemainingInPromotionalEventCampaign) == "function"
-end
-
+-- Golden Pursuit is the primary campaign and has its own progress row,
+-- so the dynamic rows list any additional visible campaigns.
 -- Returning-player and low-level campaigns are account-specific offers, not
 -- shared events, so they do not belong in the event list.
 local function IsPersonalEventCampaign(campaignKey)
-    if type(IsReturningPlayerPromotionalEventsCampaign) == "function"
-        and IsReturningPlayerPromotionalEventsCampaign(campaignKey) then
-        return true
-    end
-    if type(IsLowLevelPlayerPromotionalEventsCampaign) == "function"
-        and IsLowLevelPlayerPromotionalEventsCampaign(campaignKey) then
-        return true
-    end
-    return false
+    return IsReturningPlayerPromotionalEventsCampaign(campaignKey)
+        or IsLowLevelPlayerPromotionalEventsCampaign(campaignKey)
 end
 
 local function GetActiveEventCampaigns()
-    if not HasPromotionalEventCampaignAPI() then
-        return nil
-    end
-
     local events = {}
-    -- When the Golden Pursuit row is available it already covers campaign 1.
-    local skipPrimary = HasPromotionalEventAPI()
-        and (PROMOTIONAL_EVENT_MANAGER:GetNumActiveCampaigns() or 0) > 0
+    -- The Golden Pursuit row already covers campaign 1.
+    local skipPrimary = PROMOTIONAL_EVENT_MANAGER:GetNumActiveCampaigns() > 0
     local count = GetNumActivePromotionalEventCampaigns() or 0
     for i = 1, count do
         if not (skipPrimary and i == 1) then
@@ -694,7 +635,20 @@ local function GetActiveEventCampaigns()
     return events
 end
 
--- The event rows render the additional active campaigns; the Golden Pursuit
+-- Seasonal events come first, because only two rows fit.
+local function GetDashboardEvents()
+    local events = {}
+    local now = GetTimeStamp()
+    for _, event in ipairs(KelaPadUI.GetActiveSeasonalEvents()) do
+        table.insert(events, { name = event.name, remaining = event.endsAt and event.endsAt - now })
+    end
+    for _, event in ipairs(GetActiveEventCampaigns()) do
+        table.insert(events, event)
+    end
+    return events
+end
+
+-- The event rows render the seasonal events and additional active campaigns; the Golden Pursuit
 -- row keeps its own progress value.
 local function RefreshEvents(events)
     visibleEventCount = 0
@@ -737,21 +691,13 @@ local function RefreshEvents(events)
 end
 
 local function GetESOPlusText()
-    if not IsESOPlusSubscriber then
-        return nil
-    end
-
     local active = IsESOPlusSubscriber() and true or false
     return GetString(active and SI_YES or SI_NO), active and colors.COLOR_LIGHT_GREEN or nil
 end
 
 local function GetLevelText()
-    if not GetUnitLevel then
-        return nil
-    end
-
     local level = GetUnitLevel("player") or 0
-    local maxLevel = GetMaxLevel and GetMaxLevel() or nil
+    local maxLevel = GetMaxLevel()
     if maxLevel and maxLevel > 0 and level >= maxLevel then
         return tostring(level), colors.COLOR_LIGHT_GREEN
     end
@@ -759,29 +705,14 @@ local function GetLevelText()
 end
 
 local function GetChampionPointText()
-    if not GetUnitChampionPoints then
-        return nil
-    end
-
     local points = GetUnitChampionPoints("player") or 0
     local color = points >= MAX_CHAMPION_POINTS and colors.COLOR_LIGHT_GREEN or nil
     return string.format("%d / %d", points, MAX_CHAMPION_POINTS), color
 end
 
 local function GetPvPRankText()
-    if not GetUnitAvARank then
-        return nil
-    end
-
     local rank = GetUnitAvARank("player") or 0
-    local name = nil
-    if GetAvARankName then
-        local gender = 1
-        if GetUnitGender then
-            gender = GetUnitGender("player") or gender
-        end
-        name = GetAvARankName(gender, rank)
-    end
+    local name = GetAvARankName(GetUnitGender("player") or 1, rank)
 
     local color = rank >= MAX_PVP_RANK and colors.COLOR_LIGHT_GREEN or nil
     if name and name ~= "" then
@@ -800,7 +731,6 @@ local function GetLiveUSPFMaximum()
     local zoneIds = data and data.ZId and data.ZId.ZN
     if not totals or type(totals.Tot) ~= "number" or type(totals.SSTot) ~= "number"
         or not data or type(data.zones) ~= "table" or type(zoneIds) ~= "table"
-        or type(GetNumSkyshardsInZone) ~= "function" or type(GetNumSkyshards) ~= "function"
         or (GetNumSkyshards() or 0) <= 0 then
         return nil
     end
@@ -895,10 +825,6 @@ local function CountAcquiredSkyShards(total)
 end
 
 local function GetSkyshardText()
-    if not GetNumSkyshards or not GetSkyshardId or not GetSkyshardDiscoveryStatus then
-        return nil
-    end
-
     local total = GetNumSkyshards() or 0
     if total <= 0 then
         return nil
@@ -921,16 +847,12 @@ local function GetSkyshardText()
 end
 
 local function GetBagText(bagId)
-    if not GetNumBagUsedSlots or not GetBagSize then
-        return nil
-    end
-
     local used = GetNumBagUsedSlots(bagId) or 0
     local size = GetBagSize(bagId) or 0
     -- ESO Plus doubles the bank's capacity
     if bagId == BAG_BANK then
         used = used + (GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK) or 0)
-        if IsESOPlusSubscriber and IsESOPlusSubscriber() then
+        if IsESOPlusSubscriber() then
             size = size + (GetBagSize(BAG_SUBSCRIBER_BANK) or 0) --size = size * 2
         end
     end
@@ -948,17 +870,13 @@ local function GetBagText(bagId)
 end
 
 local function GetTransmuteMax()
-    if IsESOPlusSubscriber and IsESOPlusSubscriber() then
+    if IsESOPlusSubscriber() then
         return 3000
     end
     return 1500
 end
 
 local function GetTransmuteText()
-    if not GetCurrencyAmount or not CURT_TRANSMUTE_CRYSTALS or not CURRENCY_LOCATION_ACCOUNT then
-        return nil
-    end
-
     local amount = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT) or 0
     local maxAmount = GetTransmuteMax()
     if not maxAmount then
@@ -989,7 +907,7 @@ local RESEARCH_CRAFTS =
 local researchSummary = nil
 
 local function RefreshResearchSummary()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local researched, total = 0, 0
     local nextCompletionAt
 
@@ -1031,7 +949,7 @@ local function GetResearchText()
 
     local secondsRemaining
     if researchSummary.nextCompletionAt then
-        local now = GetTimeStamp and GetTimeStamp() or 0
+        local now = GetTimeStamp()
         secondsRemaining = math.max(0, researchSummary.nextCompletionAt - now)
     end
 
@@ -1040,20 +958,7 @@ end
 
 -- PvP Veterancy: a seasonal AvA reward track.  The season has to be running and
 -- the manager has to have built its rank data before the row can be read.
-local function HasVeterancyAPI()
-    local manager = ZO_VETERANCY_MANAGER
-    return manager ~= nil
-        and type(IsVeterancySeasonActive) == "function"
-        and type(GetCurrentVeterancySeasonTimeRemainingS) == "function"
-        and manager.GetNumRanks ~= nil
-        and manager.GetCurrentRank ~= nil
-end
-
 local function GetVeterancyText()
-    if not HasVeterancyAPI() then
-        return nil
-    end
-
     if not IsVeterancySeasonActive() then
         return GetString(KELA_DASHBOARD_VALUE_NONE_ACTIVE)
     end
@@ -1068,7 +973,7 @@ local function GetVeterancyText()
     local rank = manager:GetCurrentRank() or 0
 
     local countText = string.format("%d / %d", rank, numRanks)
-    local countColor = manager.IsOnMaxRank and manager:IsOnMaxRank() and colors.COLOR_LIGHT_GREEN or nil
+    local countColor = manager:IsOnMaxRank() and colors.COLOR_LIGHT_GREEN or nil
 
     return FormatProgressWithCountdown(countText, countColor, GetCurrentVeterancySeasonTimeRemainingS())
 end
@@ -1092,17 +997,11 @@ local DASHBOARD_LAYOUT =
     },
     {
         title = KELA_DASHBOARD_SECTION_EVENTS,
-        available = function()
-            if HasPromotionalEventAPI() or HasTamrielTomesAPI() or HasVeterancyAPI() then
-                return true
-            end
-            return HasPromotionalEventCampaignAPI() and (GetNumActivePromotionalEventCampaigns() or 0) > 0
-        end,
         rows =
         {
-            { label = KELA_DASHBOARD_GOLDEN_PURSUIT, value = GetGoldenPursuitText, available = HasPromotionalEventAPI, countdown = true },
-            { label = KELA_DASHBOARD_TAMRIEL_TOMES, value = GetTamrielTomesText, available = HasTamrielTomesAPI, countdown = true },
-            { label = KELA_DASHBOARD_VETERANCY, value = GetVeterancyText, available = HasVeterancyAPI, countdown = true },
+            { label = KELA_DASHBOARD_GOLDEN_PURSUIT, value = GetGoldenPursuitText, countdown = true },
+            { label = KELA_DASHBOARD_TAMRIEL_TOMES, value = GetTamrielTomesText, countdown = true },
+            { label = KELA_DASHBOARD_VETERANCY, value = GetVeterancyText, countdown = true },
             { eventIndex = 1 },
             { eventIndex = 2 },
         },
@@ -1114,7 +1013,7 @@ local DASHBOARD_LAYOUT =
             { label = KELA_DASHBOARD_ESO_PLUS, value = GetESOPlusText },
             { label = KELA_DASHBOARD_LEVEL, value = GetLevelText },
             { label = KELA_DASHBOARD_CHAMPION_POINTS, value = GetChampionPointText },
-            { label = KELA_DASHBOARD_PVP_RANK, value = GetPvPRankText },
+            { label = KELA_DASHBOARD_PVP_RANK, value = GetPvPRankText, wideValue = true },
             { label = KELA_DASHBOARD_RESEARCH, value = GetResearchText, countdown = true },
             { label = KELA_DASHBOARD_SKYSHARDS, value = GetSkyshardText },
             { label = KELA_DASHBOARD_SKILL_POINTS, value = GetSkillPointText },
@@ -1198,7 +1097,7 @@ local function RefreshDashboard(ignoreHidden)
         SetRowValueControl(row)
     end
 
-    RefreshEvents(GetActiveEventCampaigns())
+    RefreshEvents(GetDashboardEvents())
     LayoutDashboardSections()
 end
 
@@ -1211,7 +1110,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
         return
     end
 
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local boundary = ComputeResetBoundary(now)
 
     local changed = false
@@ -1230,7 +1129,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
             changed = true
         end
     elseif IsDailyUndauntedPledgeQuest(questID) then
-        local dungeon = GetPledgeDungeon(questName)
+        local dungeon = GetPledgeZoneId(questID)
         if dungeon then
             local state = GetDailyState(DAILY_PLEDGES_SAVED_KEY, now, boundary)
             if state then
@@ -1247,7 +1146,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
 end
 
 local function UpdateDailyResetRow()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local boundary = ComputeResetBoundary(now)
     local resolved, stale = ResolveDailyBoundary(dailyResetKey, boundary, now)
     if stale or resolved ~= dailyResetKey then
@@ -1272,7 +1171,7 @@ end
 -- Per-minute update for the visible rows.  A research completion changes the
 -- researched count, not just the clock, so that case rebuilds every row.
 local function UpdateCountdowns()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     if researchSummary and researchSummary.nextCompletionAt and researchSummary.nextCompletionAt <= now then
         RefreshDashboard()
         return
@@ -1364,13 +1263,19 @@ local function BuildDashboard()
     scroll:SetAnchor(BOTTOMRIGHT, dashboard, BOTTOMRIGHT, -ZO_GAMEPAD_CONTENT_INSET_X, 0)
     -- The template's own OnInitialized has already run ZO_Scroll_Initialize_Gamepad on it.
     ZO_Scroll_Gamepad_SetScrollIndicatorSide(scroll:GetNamedChild("ScrollIndicator"), dashboard:GetNamedChild("Background"), RIGHT)
+    -- The panel scrolls silently: the R-stick hint is not wanted here.
+    scroll:SetScrollIndicatorEnabled(false)
 
     -- Rows go in a holder that takes its width from the scroll area and its
     -- height from the rows, which is what the scroll extents are measured from.
+    -- The scroll extents are measured from the scroll child (resizeToFitDescendents),
+    -- so the rows must hang off it; rows on the scroll itself never overflow it.
     local scrollArea = scroll:GetNamedChild("Scroll")
-    local content = CreateControl("KelaDashboardScrollHolder", scrollArea, CT_CONTROL)
+    local scrollChild = scrollArea:GetNamedChild("Child")
+    scrollChild:SetAnchor(TOPRIGHT, scrollArea, TOPRIGHT)
+    local content = CreateControl("KelaDashboardScrollHolder", scrollChild, CT_CONTROL)
     content:SetAnchor(TOPLEFT)
-    content:SetAnchor(TOPRIGHT, scrollArea, TOPRIGHT)
+    content:SetAnchor(TOPRIGHT, scrollChild, TOPRIGHT)
     content:SetResizeToFitDescendents(true)
     built = true
 
@@ -1380,79 +1285,69 @@ local function BuildDashboard()
     local controlIndex = 0
 
     for _, section in ipairs(DASHBOARD_LAYOUT) do
-        if not section.available or section.available() then
-            local rows = {}
-            for _, row in ipairs(section.rows) do
-                if not row.available or row.available() then
-                    table.insert(rows, row)
+        controlIndex = controlIndex + 1
+        local sectionControl = CreateControlFromVirtual("KelaDashboardSection" .. controlIndex, content, "KelaDashboardSectionTemplate")
+        local sectionLabel = sectionControl:GetNamedChild("Label")
+        sectionLabel:SetText(GetString(section.title))
+
+        local sectionData = { control = sectionControl, title = section.title, labelControl = sectionLabel, rows = {}, dynamicRows = {} }
+
+        local lastRow = sectionControl
+        for _, row in ipairs(section.rows) do
+            controlIndex = controlIndex + 1
+            local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate"
+                or row.wideValue and "KelaDashboardWideValueRowTemplate" or "KelaDashboardRowTemplate"
+            local rowControl = CreateControlFromVirtual("KelaDashboardRow" .. controlIndex, content, rowTemplate)
+            rowControl:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 0)
+            rowControl:SetAnchor(TOPRIGHT, lastRow, BOTTOMRIGHT, 0, 0)
+
+            local labelControl = rowControl:GetNamedChild("Label")
+            local valueControl = rowControl:GetNamedChild("Value")
+
+            if row.eventIndex then
+                rowControl:SetHidden(true)
+                eventRows[row.eventIndex] =
+                {
+                    control = rowControl,
+                    labelControl = labelControl,
+                    valueControl = valueControl,
+                }
+                table.insert(sectionData.dynamicRows, rowControl)
+            else
+                local rowData =
+                {
+                    labelControl = labelControl,
+                    valueControl = valueControl,
+                    label = row.label,
+                    labelColor = DASHBOARD_COLOR_LABEL,
+                    getLabel = row.getLabel,
+                    getValue = row.value,
+                }
+                table.insert(dashboardRows, rowData)
+                if row.label == KELA_DASHBOARD_SKILL_POINTS then
+                    skillPointsRow = rowData
                 end
+                if row.countdown then
+                    table.insert(countdownRows, rowData)
+                end
+                if row.dailyReset then
+                    dailyResetValueControl = valueControl
+                end
+                sectionData.staticLastRow = rowControl
             end
 
-            if #rows > 0 then
-                controlIndex = controlIndex + 1
-                local sectionControl = CreateControlFromVirtual("KelaDashboardSection" .. controlIndex, content, "KelaDashboardSectionTemplate")
-                local sectionLabel = sectionControl:GetNamedChild("Label")
-                sectionLabel:SetText(GetString(section.title))
-
-                local sectionData = { control = sectionControl, title = section.title, labelControl = sectionLabel, rows = {}, dynamicRows = {} }
-
-                local lastRow = sectionControl
-                for _, row in ipairs(rows) do
-                    controlIndex = controlIndex + 1
-                    local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate" or "KelaDashboardRowTemplate"
-                    local rowControl = CreateControlFromVirtual("KelaDashboardRow" .. controlIndex, content, rowTemplate)
-                    rowControl:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 0)
-                    rowControl:SetAnchor(TOPRIGHT, lastRow, BOTTOMRIGHT, 0, 0)
-
-                    local labelControl = rowControl:GetNamedChild("Label")
-                    local valueControl = rowControl:GetNamedChild("Value")
-
-                    if row.eventIndex then
-                        rowControl:SetHidden(true)
-                        eventRows[row.eventIndex] =
-                        {
-                            control = rowControl,
-                            labelControl = labelControl,
-                            valueControl = valueControl,
-                        }
-                        table.insert(sectionData.dynamicRows, rowControl)
-                    else
-                        local rowData =
-                        {
-                            labelControl = labelControl,
-                            valueControl = valueControl,
-                            label = row.label,
-                            labelColor = DASHBOARD_COLOR_LABEL,
-                            getLabel = row.getLabel,
-                            getValue = row.value,
-                        }
-                        table.insert(dashboardRows, rowData)
-                        if row.label == KELA_DASHBOARD_SKILL_POINTS then
-                            skillPointsRow = rowData
-                        end
-                        if row.countdown then
-                            table.insert(countdownRows, rowData)
-                        end
-                        if row.dailyReset then
-                            dailyResetValueControl = valueControl
-                        end
-                        sectionData.staticLastRow = rowControl
-                    end
-
-                    table.insert(sectionData.rows, rowControl)
-                    lastRow = rowControl
-                end
-
-                table.insert(dashboardSections, sectionData)
-            end
+            table.insert(sectionData.rows, rowControl)
+            lastRow = rowControl
         end
+
+        table.insert(dashboardSections, sectionData)
     end
 
     LayoutDashboardSections()
 end
 
 local function AddDashboardFragment()
-    if fragment or not MAIN_MENU_GAMEPAD_SCENE or not Kela_MainMenuDashboard then
+    if fragment or not Kela_MainMenuDashboard then
         return
     end
 

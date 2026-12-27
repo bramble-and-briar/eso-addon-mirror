@@ -1,5 +1,5 @@
 -- Steps: at each step that begins or ends something of the add-on's, the step is put on the trail
--- (features/diag/Trail), and one line is written where no other says it, so that a crash, or the game closed from
+-- (features/diag/Trail), so that a crash, or the game closed from
 -- the console's home screen, leaves the next UI load a `start:` line ending at the last step the game's own last
 -- write held. James, 2026-12-12: "pretty much at every important transition, you should log something". Nothing
 -- here asks the game to write: the game writes the saved data itself at every loading screen and as certain menus
@@ -27,13 +27,7 @@
 --   flow began: buy; purchase pending; purchase booked   a purchase begun, set pending, booked
 --   own listing posted, own listing cancelled   a listing made, cancelled
 --   flow began: preview, lookup   an item's preview asked; the Market asked for on an item
---
--- The question its lines answer, while the support log is on (base/Log.On): where did the add-on stand when the
--- game last wrote, before it went down?
---   step J01: the Market asked for from the main menu
--- one line a step that no other line tells, never one a row or a frame. The trail is kept either way.
 local GM = GuildMarket
-local Log = GM.Log
 local Signal = GM.Signal
 local Loop = GM.Loop
 local Trail = GM.Trail
@@ -50,16 +44,6 @@ local indexing = false          -- a round of the index's sweep was begun and ha
 
 local MENU = { showing = "the main menu showing", shown = "the main menu shown", hiding = "the main menu hiding",
   hidden = "the main menu hidden" }
-
--- A step: marked where `mark`, said where `say` while the support log is on. `step` is the trail's number of it.
-local function Step(step, mark, say)
-  if mark then
-    Trail.Mark(step)
-  end
-  if say and Log.On() then
-    Log.Add("step J01", "%s", Trail.Words(step))
-  end
-end
 
 local steps = nil               -- the trail's numbers by its words, made at the load
 
@@ -81,29 +65,26 @@ local function Number(words)
 end
 
 -- A signal heard as a step.
-local function Hear(signal, words, mark, say)
+local function Hear(signal, words)
   local step = Number(words)
   Signal.On(signal, function()
-    Step(step, mark, say)
+    Trail.Mark(step)
   end)
 end
 
--- The flows heard: by name, the step as it begins and as it ends (false: none), and whether each is marked and
--- said here.
+-- The flows heard as they begin, by name (a scan's and the trader's steps are the trail's own).
 local FLOWS = {
-  screen = { "the Market's screen asked up", false, true, true },
-  panel = { "the add-on's panel asked up", false, true, true },
-  scan = { "a scan began", "a scan ended", false, false },
-  buy = { "a purchase begun", false, true, true },
-  preview = { "an item's preview asked", false, true, false },
-  lookup = { "the Market asked for on an item", false, true, false },
+  screen = "the Market's screen asked up",
+  panel = "the add-on's panel asked up",
+  buy = "a purchase begun",
+  preview = "an item's preview asked",
+  lookup = "the Market asked for on an item",
 }
-local began, ended = {}, {}     -- the flows' numbers, by name
+local began = {}                -- the flows' numbers, by name
 
 local function FlowBegan(name)
-  local spec = FLOWS[name]
-  if spec then
-    Step(began[name], spec[3], spec[4])
+  if began[name] then
+    Trail.Mark(began[name])
   end
 end
 
@@ -112,7 +93,7 @@ local function FlowStep(name, label)
     inBuyList = name
   elseif buyFlow == name then
     buyFlow = nil
-    Step(Number("the Buy List's round ended"), true, false)
+    Trail.Mark(Number("the Buy List's round ended"))
   end
 end
 
@@ -122,11 +103,7 @@ local function FlowEnded(name)
   end
   if buyFlow == name then
     buyFlow = nil
-    Step(Number("the Buy List's round ended"), true, false)
-  end
-  local spec = FLOWS[name]
-  if spec and ended[name] then
-    Step(ended[name], spec[3], false)
+    Trail.Mark(Number("the Buy List's round ended"))
   end
 end
 
@@ -136,47 +113,38 @@ Signal.On(Loop.LOADED, function()
     return
   end
   heard = true
-  for name, spec in pairs(FLOWS) do
-    began[name], ended[name] = Number(spec[1]), spec[2] and Number(spec[2]) or nil
+  for name, words in pairs(FLOWS) do
+    began[name] = Number(words)
   end
   -- (features/menu's entry is made by a hearer of the load placed after this one.)
-  Hear("menu market added", "the Market's entry added to the main menu", true, true)
-  Hear("menu market held put", "the Market's held button put on the main menu", true, true)
-  Hear("menu market asked", "the Market asked for from the main menu", false, true)
-  Hear("wheel market asked", "the Market asked for from the wheel", false, true)
+  Hear("menu market added", "the Market's entry added to the main menu")
+  Hear("menu market held put", "the Market's held button put on the main menu")
   Signal.On("main menu scene", function(state)
     local words = MENU[state]
     if words then
-      Step(Number(words), true, true)
+      Trail.Mark(Number(words))
     end
   end)
-  Hear("trader opening", "the game opened a trader", false, true)
-  Hear("trader left", "the trader left", false, false)
-  Hear("screen hiding", "the Market down", false, false)
-  local round = Number("the Buy List's round begun")
   Signal.On("buy list round", function()
     buyFlow = inBuyList           -- (the round's first step was reached just before: its flow)
-    Step(round, false, true)
   end)
-  Hear("purchase pending", "the purchase set pending", false, true)
-  Hear("purchase booked", "the game's answer to the purchase", false, false)
-  Hear("own listing posted", "a listing made", true, false)
-  Hear("own listing cancelled", "a listing cancelled", true, false)
+  Hear("own listing posted", "a listing made")
+  Hear("own listing cancelled", "a listing cancelled")
   local place = Number("a place shown")
   Signal.On("place shown", function(name)
     Trail.Place(name)
-    Step(place, true, false)
+    Trail.Mark(place)
   end)
   Signal.On("index begun", function(sweep)
     if sweep then
       indexing = true
-      Step(Number("the index's making begun"), true, true)
+      Trail.Mark(Number("the index's making begun"))
     end
   end)
   Signal.On("index settled", function()
     if indexing then
       indexing = false
-      Step(Number("the index's making ended"), true, true)
+      Trail.Mark(Number("the index's making ended"))
     end
   end)
   Signal.On("flow began", FlowBegan)

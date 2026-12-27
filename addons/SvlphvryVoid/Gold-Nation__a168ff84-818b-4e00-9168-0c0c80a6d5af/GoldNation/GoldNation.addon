@@ -1,7 +1,7 @@
 ## Title: Gold Nation
 ## Description: Addon Manager For Gold Nation Guild
 ## Author: @SvlphvryVoid
-## Version: 1.0
+## Version: 1.1.4
 
 ## DependsOn: LibAddonMenu-2.0
 
@@ -9,9 +9,12 @@
 
 Core/Initialization.lua
 Modules/Automation.lua
+Modules/RS_Trader.lua
 Modules/MoneyMaking.lua
 Modules/Guild.lua
 Modules/Settings.lua
+Modules/LoreBooks.lua
+Modules/SkyShards.lua
 Menu/Navigation.lua
 Menu/MainMenu.lua
 GoldNation.lua

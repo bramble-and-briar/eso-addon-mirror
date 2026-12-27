@@ -103,7 +103,7 @@ end
 local sets = { Set(), Set() }
 local side = 1                        -- which of them is on show
 local on, to = sets[1], sets[1]
-local shown = { item = 0, now = 0, guild = nil, trader = nil, told = nil,    -- guild, trader: those given; nil for all
+local shown = { item = 0, now = 0, guild = nil, trader = nil,    -- guild, trader: those given; nil for all
   of = 0 }                      -- the rows of the Period, before the other filters
 -- The rows on their way to the table: in the order asked, made again at each reading; by what and which way; each one's
 -- middle duration where that is it (by a sale's slot, and a going's after the last of those).
@@ -125,7 +125,6 @@ local spare, spareOff = Events.Timer("an item's Sales: the rows before", functio
   Let(3 - side)
 end)
 local SOLD, REMOVED, UNKNOWN = ItemFates.SOLD, ItemFates.REMOVED, ItemFates.UNKNOWN
-local told = { item = 0, sold = 0, removed = 0, unknown = 0 }     -- the fates last written to the log
 
 local function Period(id)
   for i = 1, #PERIODS do
@@ -243,8 +242,7 @@ end
 
 -- What became of each listing that went from his own guilds' traders.
 local function Settle(job, deadline)
-  job.sold, job.removed, job.unknown = ItemFates.Settle(to.fates, to.S, to.G, HistoryHeld.Covers, deadline)
-  return job.sold ~= nil
+  return ItemFates.Settle(to.fates, to.S, to.G, HistoryHeld.Covers, deadline) ~= nil
 end
 
 -- The listings that went. One from his own guild's trader that sold is its sale's row, not a row of its own.
@@ -311,21 +309,8 @@ local function Same(from, into)
   end
 end
 
--- The page's lines, and the rows are the table's: what they stand on is the set on show.
+-- The rows are the table's: what they stand on is the set on show.
 local function Land(job)
-  local sold, removed, unknown = job.sold, job.removed, job.unknown
-  if sold + removed + unknown > 0 and (told.item ~= shown.item or told.sold ~= sold or told.removed ~= removed
-      or told.unknown ~= unknown) then
-    told.item, told.sold, told.removed, told.unknown = shown.item, sold, removed, unknown
-    Log.Add("ui U03", "item sales: item %.0f: %.0f listing(s) gone at his guilds' traders: %.0f sold (its sale's row), %.0f "
-      .. "removed, %.0f not known (the guild's history not read for its time, or only a day's sum kept of it)",
-      shown.item, sold + removed + unknown, sold, removed, unknown)
-  end
-  if job.guild and shown.told ~= job.ask.place then
-    shown.told = job.ask.place
-    Log.Add("ui U03", "item sales: item %.0f at guild %.0f alone: %.0f row(s) of the %.0f sale(s) and %.0f gone listing(s) kept",
-      shown.item, job.guild, job.n, to.S.n, to.G.n)
-  end
   if on ~= to then
     job.rows:Same(Same(on, to))
     on, side = to, 3 - side

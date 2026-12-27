@@ -755,7 +755,7 @@ function KelaPadUI.GamepadBrowser:ShowDetails(record)
 	local kind, value = source:GetTooltip(record)
 	if kind == "item" then
 		GAMEPAD_TOOLTIPS:LayoutItem(GAMEPAD_RIGHT_TOOLTIP, value)
-	elseif kind == "collectible" and ZO_COLLECTIBLE_DATA_MANAGER then
+	elseif kind == "collectible" then
 		local collectibleData = ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(value)
 		if collectibleData then
 			GAMEPAD_TOOLTIPS:LayoutCollectibleFromData(GAMEPAD_RIGHT_TOOLTIP, collectibleData)

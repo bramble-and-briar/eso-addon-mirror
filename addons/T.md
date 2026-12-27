@@ -13,6 +13,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__6cea717c-ec68-4abc-a492-75981179e543) | user562x | Console | — |
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__bbe159f8-5b9f-4b54-aa51-36d94bab4683) | user562x | Console | — |
 | [t](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/t__eb9e1258-2704-4f27-ae8a-ac3d34541fb9) | user562x | Console | — |
+| [TAB — Tiny Address Book](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alinayan/TAB-Tiny-Address-Book__5299) | alinayan | PC / Mac | 1.0.0 |
 | [TABEPHA BOPOH CEBEPA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BOPOH-CEBEPA/TABEPHA-BOPOH-CEBEPA__4076) | BOPOH CEBEPA | PC / Mac | 1.0 |
 | [Tactical Display (WIP)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/moo_2021/Tactical-Display-WIP__5048) | moo_2021 | PC / Mac | 0.6.0 |
 | [Tagarn's Hard Mode Reminders (In Development)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tagarn/Tagarn-s-Hard-Mode-Reminders-In-Development__4310) | Tagarn | PC / Mac | 0.51 |
@@ -176,7 +177,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TitleFlex - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/TitleFlex---Updated__4027) | wicked_prophet | PC / Mac | 1.9.1 |
 | [TME UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/TME-UI__f481dfac-4530-40b0-a73d-8f25cf55ac78) | m1lkst3ak | Console | — |
 | [TodoList](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blazeofmoon/TodoList__5051) | blazeofmoon | PC / Mac | 1.3.0 |
-| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.3.0 |
+| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.0 |
 | [Toggle FPS and Ping](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tnrsn/Toggle-FPS-and-Ping__3812) | Tnrsn | PC / Mac | 1.001 |
 | [ToggleGroupFrame (and Companion Unit Frame)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleGroupFrame-and-Companion-Unit-Frame__3698) | Saint-Ange | PC / Mac | 1.5.1 |
 | [ToggleQuestTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleQuestTracker__3809) | Saint-Ange | PC / Mac | 1.2.2 |
@@ -184,7 +185,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TOM - Tamriel Online Messenger - Reborn](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/P5ych3/TOM---Tamriel-Online-Messenger---Reborn__3428) | P5ych3 | PC / Mac | 6.5.0 |
 | [TOM Guild's Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Splat/TOM-Guild-s-Addon__3703) | Splat | PC / Mac | 2.70 |
 | [Tome Point Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wildskiller/Tome-Point-Collector__07107f66-2817-46b8-9e15-cca10cc5b68d) | wildskiller | Console | — |
-| [Tomes Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Tomes-Tracker__4488) | atharti | PC / Mac | 3.5 |
+| [Tomes Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Tomes-Tracker__4488) | atharti | PC / Mac | 3.6 |
 | [TomesGuard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/alezhu/TomesGuard__5055) | alezhu | PC / Mac | 1.0.2 |
 | [Tooltip Resizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ifridius/Tooltip-Resizer__4409) | ifridius | PC / Mac | 2.2 |
 | [Tooltipruhe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Tooltipruhe__4865) | Torfason | PC / Mac | 2.0.0 |
@@ -202,7 +203,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Tracker__32c238c5-9b75-4645-b717-70cf82c64f15) | Bucketmore | Console | — |
 | [Trade Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Necis/Trade-Skills__6062f2e4-8b5a-48e5-9327-cf8de18eb5e5) | Necis | Console | — |
 | [Trade Skills](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Trade-Skills__4232) | Thurderan | PC / Mac | 8.1 |
-| [TradePlanner (V9)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/1anB/TradePlanner-V9__74b812d3-9aca-4a25-822d-3825946c8c88) | 1anB | Console | — |
+| [TradePlanner (V12.2)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/1anB/TradePlanner-V12.2__74b812d3-9aca-4a25-822d-3825946c8c88) | 1anB | Console | — |
 | [TradeQR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RereRongonui/TradeQR__46afefc4-e422-4c9f-a163-3b7ed6c11a84) | RereRongonui | Console | — |
 | [Trader Inquest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Trader-Inquest__076230ad-120d-4d3c-9186-28addeaad32c) | Scribe_Rob | Console | — |
 | [TraderFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wh0c4r35ab0utth15/TraderFilter__44df98e8-01a5-48d2-903d-41d3516f3289) | wh0c4r35ab0utth15 | Console | — |

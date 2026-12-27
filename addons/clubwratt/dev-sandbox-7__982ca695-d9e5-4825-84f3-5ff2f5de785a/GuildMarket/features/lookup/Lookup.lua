@@ -10,9 +10,9 @@
 -- The item is the one whose gamepad tooltip is in sight (Tooltips.Held). The buttons are put on the strip the first
 -- time an item's tooltip is up in one of the scenes named below while that scene is shown, and taken off as the
 -- scene hides; they are in sight only while an item's tooltip is. Where another button holds the same hold in a
--- scene, the lookup has no button on that hold there (one "ui U04" line names it) and its others stand. A scene not
+-- scene, the lookup has no button on that hold there and its others stand. A scene not
 -- named here gets nothing. The scenes are watched from the add-on's load; one the game makes later is watched from
--- the first item tooltip laid out in it, and has its buttons from its next showing (one "ui:" line says so).
+-- the first item tooltip laid out in it, and has its buttons from its next showing.
 --
 -- In a scene whose lists put Square held on the strip themselves (GROUPS: the Inventory's item lists, for the game's
 -- Preview of an item it can preview; the bank's, for Stow All Furniture on the furnishing vault's deposit side) View
@@ -31,10 +31,10 @@
 -- (chatmenu_gamepad.lua:112-189, zo_gamepadlinks.lua:54-112). Preview Anywhere held Square held on every link up to
 -- its 1.4.3, and has its Preview on Square pressed from the build after. Square held is the item feature's
 -- action, Actions.Get("listingsOf").run(link, from): the item's Listings inside the scene's host, or pushed over the
--- chat; its card where they cannot open, or where the host is busy (LookupBank.Busy, LookupInventory.Busy: one
--- "ui U22" line says so). Whichever opened over the chat, where the cursor stood (Chat.Spot, read at the press) is given back
+-- chat; its card where they cannot open, or where the host is busy (LookupBank.Busy, LookupInventory.Busy).
+-- Whichever opened over the chat, where the cursor stood (Chat.Spot, read at the press) is given back
 -- as the chat shows again after the screen went down for it: the message and the link he had stepped to
--- (Chat.Return), with one "ui U22" line; the game's own showing would put the cursor in the text input.
+-- (Chat.Return); the game's own showing would put the cursor in the text input.
 --
 -- What a press of Market does is the flow "lookup", begun here by the button and from the trader's tabs and Create
 -- Listing by the action `marketOf`, Actions.Get("marketOf").run(link, from): from.name the words for where he
@@ -57,9 +57,8 @@
 --                         screen he was in. Everywhere else (a scene shown over a vendor or a station ends it),
 --                         with no room, where the host is busy or refuses (its scene no longer on show), or
 --                         for an item no listing was ever read of: the item's card, by the action "card"
---                         (card.run(link, place)), in place, with one line saying why.
---   "seek the held row"   waits for the Market's first reading ("market read") and writes one line saying where
---                         the cursor is; given up at SEEK_MS with one line (the game dropped the scene it was
+--                         (card.run(link, place)), in place.
+--   "seek the held row"   waits for the Market's first reading ("market read"); given up at SEEK_MS (the game dropped the scene it was
 --                         asked to show, or the rows never came), and what was kept aside is put back where the
 --                         screen never came up; ended where the screen hides first.
 --
@@ -78,7 +77,6 @@
 -- hold is the pad's to say (Input.Taken).
 local GM = GuildMarket
 local Parts = GM.Parts
-local Log = GM.Log
 local Signal = GM.Signal
 local Flow = GM.Flow
 local Room = GM.Room
@@ -188,12 +186,11 @@ local function Listings()
   local scene, id, n = shown, Chat.Spot()
   local where = Lookup.SCENES[scene]
   local host = where ~= true and where or nil
-  local why = host and Busy(host)
-  if why then
+  if host and Busy(host) then
     local card = Actions.Get("card")
-    local carded = card and card.run(link, { name = scene, scene = scene })
-    Log.Add("ui U22", "View Listings from %s: %s: %s", scene, why, carded and "the item's card instead"
-      or "and no card to show")
+    if card then
+      card.run(link, { name = scene, scene = scene })
+    end
     return
   end
   Opened(Actions.Get("listingsOf").run(link, { name = scene, scene = scene, host = host }), scene, id, n)
@@ -212,11 +209,9 @@ local function Take()
   end
 end
 
--- The button among those put in the scene shown where its hold is free there; one line where another holds it.
+-- The button among those put in the scene shown where its hold is free there.
 local function Offer(spec)
-  if Input.Taken(spec.button) then
-    Log.Add("ui U04", "lookup: no %s in %s: another button holds its hold there", spec.name, shown)
-  else
+  if not Input.Taken(spec.button) then
     free[#free + 1] = spec
   end
 end
@@ -269,12 +264,7 @@ end
 local function Return()
   local id, n = spotId, spotLink
   spotId, spotLink, returning = nil, nil, false
-  local at, of = Chat.Return(id, n)
-  if at then
-    Log.Add("ui U22", "back in the chat's history: the cursor on the message, its link %s of %s", at, of)
-  else
-    Log.Add("ui U22", "back in the chat's history: the message has left it; the game's own text input has the cursor")
-  end
+  Chat.Return(id, n)
 end
 
 local function OnScene(name, state)
@@ -327,32 +317,26 @@ local function OnTooltip()
   end
   -- A named scene the game made after the add-on loaded is watched from its first item tooltip on.
   local name = Scenes.Current()
-  if name and Lookup.SCENES[name] ~= nil and not watched[name] and Watch(name) then
-    Log.Add("ui U04", "lookup: the scene %s was made after the add-on loaded: its button comes at its next showing", name)
+  if name and Lookup.SCENES[name] ~= nil and not watched[name] then
+    Watch(name)
   end
 end
 
--- The Market's filters and words as they stand, kept aside where nothing is kept yet. Answers how many were chosen
--- there (a choice kept, words typed); nil where what an earlier lookup kept aside stands.
+-- The Market's filters and words as they stand, kept aside where nothing is kept yet.
 local function Aside(market)
   if Choices.Get(ASIDE, "aside", false) then
-    return nil
+    return
   end
   Page.Kept(market, values)
-  local list, chosen = Views.Get(market.view).filters or {}, 0
+  local list = Views.Get(market.view).filters or {}
   for i = 1, #list do
-    local value = values[list[i].id]
-    Choices.Set(ASIDE, "aside " .. list[i].id, value)
-    if value ~= nil and value ~= "" then
-      chosen = chosen + 1
-    end
+    Choices.Set(ASIDE, "aside " .. list[i].id, values[list[i].id])
   end
   Choices.Set(ASIDE, "aside", true)
-  return chosen
 end
 
 -- What was kept aside, put back as the Market's own and taken out of the saved choices; nothing where none is kept.
-local function PutBack(why)
+local function PutBack()
   if not Choices.Get(ASIDE, "aside", false) then
     return
   end
@@ -365,7 +349,6 @@ local function PutBack(why)
   end
   Choices.Set(ASIDE, "aside", nil)
   Page.Keep(market, values)
-  Log.Add("ui U04", "lookup: the Market's filters kept aside are put back: %s", why)
 end
 
 -- The Market set to show the item whatever was chosen there: its name in the search, every tick off, nothing
@@ -411,37 +394,27 @@ Flow.Step("open the market", function(_, context)
   local link, scene = context.link, context.scene
   local item, kind = Items.Find(link)
   local where = context.where
-  local why = Barred(item, where)
-  if not why then
-    context.item, context.name = item, Items.Name(item)
+  if not Barred(item, where) then
     local market = Nav.Place(Lookup.PLACE)
-    local chosen = Aside(market)
-    ShowItem(market, context.name)
+    Aside(market)
+    ShowItem(market, Items.Name(item))
     local host = where ~= true and where or nil
     local id, n = Chat.Spot()
     if Opened(Shell.Open(Lookup.PLACE, { item = item, kind = kind }, { cursor = "held", host = host }), scene, id, n) then
-      Log.Add("ui U04", "lookup: pressed in %s on %s: the Market is asked for, on its name%s; %s", scene,
-        context.name, host and ", inside the scene" or ", pushed over it", chosen and "its filters kept aside, "
-        .. chosen .. " of them chosen there" or "the filters an earlier lookup kept aside stand")
       return Flow.NEXT
     end
-    why = "the Market did not open" .. (host and " inside the scene" or "")
-    PutBack(why)
+    PutBack()
   end
   -- (The card refuses an item the facts hold nothing of, and tells him so itself: features/item/Card.lua.)
   local card = Actions.Get("card")
   local carded = card ~= nil and card.run(link, { name = Lookup.PLACE, scene = scene, given = context.given }) ~= false
-  Log.Add("ui U04", "lookup: pressed in %s: %s: %s", scene, why, carded and "the item's card instead" or
-    "and no card to show")
   return Flow.End(carded and "card" or "nothing")
 end)
 
-Flow.Step("seek the held row", function(_, context, signal, place, rows)
+Flow.Step("seek the held row", function(_, _, signal, place)
   if signal == Flow.TIMEOUT then
-    Log.Add("ui U04", "lookup: the seek for %s was given up after %s s: the Market's rows had not come", context.name,
-      Lookup.SEEK_MS / 1000)
     if not Shell.Place() then
-      PutBack("the Market never came up")
+      PutBack()
     end
     return Flow.End("gave up")
   elseif signal == HIDING then
@@ -449,8 +422,6 @@ Flow.Step("seek the held row", function(_, context, signal, place, rows)
   elseif signal ~= READ or place ~= Lookup.PLACE then
     return Flow.Wait(Lookup.SEEK_MS, READ, HIDING)
   end
-  Log.Add("ui U04", "lookup: the Market shows %s, %s rows: %s", context.name, rows,
-    Shell.Row() == context.item and "the cursor on the held item's row" or "the held item has no row")
   return Flow.NEXT
 end)
 
@@ -459,7 +430,7 @@ Flow.Define("lookup", { "open the market", "seek the held row" }, { whileRunning
 -- Whichever way the screen goes, what a lookup kept aside is put back; and where it goes for the chat it came from,
 -- the chat's cursor goes back as the chat shows.
 Signal.On(HIDING, function()
-  PutBack("the screen was left")
+  PutBack()
   returning = spotId ~= nil and Scenes.Next() == Chat.SCENE
   if not returning then
     spotId, spotLink = nil, nil
@@ -475,7 +446,7 @@ Signal.On(Loop.LOADED, function()
     end
   end
   -- The saved choices are in by now ("facts opened" comes first): a reload with the screen up kept them aside.
-  PutBack("kept aside when the UI was loaded again")
+  PutBack()
 end)
 
 GM.Lookup = Lookup

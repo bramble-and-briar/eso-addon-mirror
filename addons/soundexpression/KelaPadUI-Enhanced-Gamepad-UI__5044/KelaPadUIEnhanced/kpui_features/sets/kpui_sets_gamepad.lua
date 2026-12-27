@@ -35,6 +35,8 @@ local KELA_SETS_DIALOG_ITEM_MEDIUMARMOR = 3
 local KELA_SETS_DIALOG_ITEM_HEAVYARMOR = 4
 local KELA_SETS_DIALOG_ITEM_JEWELRY = 5
 local KELA_SETS_DIALOG_ITEM_UNIQUE = 6
+-- The dialog's item dropdowns in the order they are listed.
+local SETS_DIALOG_BASIC_TYPES = { KELA_SETS_DIALOG_ITEM_WEAPON, KELA_SETS_DIALOG_ITEM_LIGHTARMOR, KELA_SETS_DIALOG_ITEM_MEDIUMARMOR, KELA_SETS_DIALOG_ITEM_HEAVYARMOR, KELA_SETS_DIALOG_ITEM_JEWELRY, KELA_SETS_DIALOG_ITEM_UNIQUE }
 
 --KelaPadUI.SetsList
 -- Column widths live in kpui_sets_list_gamepad.xml (XML reads only plain
@@ -222,7 +224,7 @@ function Kela_Sets_List:InitializeKeybinds()
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
         {
             alignment = KEYBIND_STRIP_ALIGN_LEFT,	
-            name = "KPUI Sets " .. GetString(SI_GAMEPAD_SELECT_OPTION),
+            name = GetString(SI_GAMEPAD_SELECT_OPTION),
 			keybind = "UI_SHORTCUT_PRIMARY",
 			visible = function()
 					local data = ZO_ScrollList_GetSelectedData(self.list)
@@ -622,8 +624,16 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 
 	local setItemIds = LibSets.GetSetItemIds(setID)
 	if not setItemIds then return end
+	-- The lowest item id of each kind is the one shown, so the choice does not depend on pairs() order.
+	local sortedItemIds = {}
 	for setItemId, isCorrect in pairs(setItemIds) do
-		if setItemId ~= nil and isCorrect == 1 then 
+		if setItemId ~= nil and isCorrect == 1 then
+			sortedItemIds[#sortedItemIds + 1] = setItemId
+		end
+	end
+	table.sort(sortedItemIds)
+	for _, setItemId in ipairs(sortedItemIds) do
+		do
 			local itemLink = LibSets.buildItemLink(setItemId)
 			local itemType = GetItemLinkItemType(itemLink)
 			local armorType = GetItemLinkArmorType(itemLink)
@@ -763,11 +773,17 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 				if self.itemTableDirty then
 					dialog.info.blockDialogReleaseOnPress = false
 					CHAT_SYSTEM:StartTextEntry(GetString(KELA_SETS_DIALOG_WTB))
-					for basicType, equipTypes in pairs(self.itemsIDToChat) do
+					-- Dropdown order, then equip type order: the links go in the same way every time.
+					for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
+						local equipTypes = self.itemsIDToChat[basicType]
 						if type(equipTypes) == "table" then
-							for equipType, itemID in pairs(equipTypes) do
-								local itemLink = LibSets.buildItemLink(itemID, self.currentQualityDropdownIndex + 366)
-								ZO_LinkHandler_InsertLink(itemLink)
+							local equipTypeKeys = {}
+							for equipType in pairs(equipTypes) do
+								equipTypeKeys[#equipTypeKeys + 1] = equipType
+							end
+							table.sort(equipTypeKeys)
+							for _, equipType in ipairs(equipTypeKeys) do
+								ZO_LinkHandler_InsertLink(LibSets.buildItemLink(equipTypes[equipType], self.currentQualityDropdownIndex + 366))
 							end
 						end
 					end
@@ -835,7 +851,17 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
                 dropdown:SetNoSelectionText(GetString("KELA_SETS_METADATAATTRIBUTE", dropdown.basicType))
                 dropdown:SetMultiSelectionTextFormatter(multiSelectionText)				
 				dropdown.refreshTooltipFunction = refreshDialogSetInfoTooltip	
-				dropdown:RegisterCallback("OnItemSelected", function(itemControl, itemData)
+				-- The row control is reused, so take off the callbacks the last setup put on it before adding
+				-- these, or every setup would add another copy.
+				local previous = dropdown.kelaCallbacks
+				if previous then
+					dropdown:UnregisterCallback("OnItemSelected", previous.selected)
+					dropdown:UnregisterCallback("OnItemDeselected", previous.deselected)
+					dropdown:UnregisterCallback("OnHideDropdown", previous.hidden)
+				end
+				local callbacks = {}
+				dropdown.kelaCallbacks = callbacks
+				callbacks.selected = function(itemControl, itemData)
 					self.dialogSetItemsDoOne = false
 					if not self.DialogSetItemsTooltipOn then
 						if itemData.setItemId ~= "" then
@@ -844,13 +870,13 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 						end
 						self.DialogSetItemsTooltipOn = true
 					end
-                end)                
-                dropdown:RegisterCallback("OnItemDeselected", function(itemControl, itemData)
-					if self.DialogSetItemsTooltipOn then 
+				end
+				callbacks.deselected = function(itemControl, itemData)
+					if self.DialogSetItemsTooltipOn then
 						self.DialogSetItemsTooltipOn = false
 					end
-				end)                
-                dropdown:RegisterCallback("OnHideDropdown", function(dialog)
+				end
+				callbacks.hidden = function()
 					if not self.dialogSetItemsDoOne then
 						local dropdownData = dropdown.dropdownData
 						KelaPadUI.RemoveValueByKey(self.itemsIDToChat, dropdown.basicType)
@@ -870,8 +896,11 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 					end
 					KelaPadUI.RefreshGamepadDialogKeybinds("KELA_SETS_LIST_DIALOG")
 					hideAllTooltip ()
-				end)		
-                dropdown:LoadData(dropdownData)
+				end
+				dropdown:RegisterCallback("OnItemSelected", callbacks.selected)
+				dropdown:RegisterCallback("OnItemDeselected", callbacks.deselected)
+				dropdown:RegisterCallback("OnHideDropdown", callbacks.hidden)
+					dropdown:LoadData(dropdownData)
             end,
             callback = function(dialog)
                 local targetData = dialog.entryList:GetTargetData()
@@ -912,7 +941,7 @@ function Kela_Sets_List:InitializeSetDialog()
 			setup = function(control, data, selected, reselectingDuringRebuild, enabled, active)
 				ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
 				local dropdown = control.dropdown
-				self.dialogDropdowns[#self.dialogDropdowns + 1] = dropdown
+				self.qualityDropdown = dropdown
 				
 				dropdown.m_font = "ZoFontGamepad27"
 				dropdown.m_highlightFont = "ZoFontGamepad34"
@@ -974,6 +1003,9 @@ function Kela_Sets_List:InitializeSetDialog()
         noChoiceOrToMap = true
 		for i, dropdown in pairs(self.dialogDropdowns) do
 			dropdown:Deactivate(true)
+		end
+		if self.qualityDropdown then
+			self.qualityDropdown:Deactivate(true)
 		end
 	end	
 
@@ -1410,8 +1442,9 @@ function Kela_Sets_List:SetMasterSetsList()
 			local armorTypesOfSet = LibSets.GetSetArmorTypes(setID)
 			local isLight, isMedium, isHeavy
 			local blnGot = false
-			for key, bool in pairs(armorTypesOfSet) do		
-				if bool and key ~= ARMORTYPE_NONE then 
+			-- Light, medium, heavy in that order: pairs() would give a different order from run to run.
+			for _, key in ipairs({ ARMORTYPE_LIGHT, ARMORTYPE_MEDIUM, ARMORTYPE_HEAVY }) do
+				if armorTypesOfSet and armorTypesOfSet[key] then
 
 					if key == ARMORTYPE_LIGHT then
 						setColor = colors.COLOR_MAGICKA
@@ -1739,7 +1772,7 @@ function Kela_Sets:InitializeKeybindStripDescriptors()
         -- Select
         {
 			alignment = KEYBIND_STRIP_ALIGN_LEFT,
-            name = "KPUI Sets 2 " .. GetString(SI_GAMEPAD_SELECT_OPTION),
+            name = GetString(SI_GAMEPAD_SELECT_OPTION),
             keybind = "UI_SHORTCUT_PRIMARY",
             callback = function()
 					local targetData = self:GetMainList():GetTargetData()

@@ -6,9 +6,12 @@
 --                                each but Relevant with its sentence for the card beside the page (about):
 --     relevant   tick, off until he ticks it, and left as he set it by the right stick's click (Views: stays;
 --                James, 2026-12-16: 'R3 should not mess with the setting on any view where the user set it'): a
---                listing likely still there (Still.There), his own always; its count (the rows shown of all) told in
---                the log as it changes (ui/Page: told). It hides by a page's own rows (a listing, an item's best
+--                listing likely still there (Still.There), his own always. It hides by a page's own rows (a listing, an item's best
 --                listing, a sale, an item's sales), so each page words its sentence: Relevance.Tick(about)
+--     seen       choice Any, 6h, 24h, 3d, This Week: a listing last seen standing within that, his own always; This
+--                Week: since this week's change of traders (Stands.Began; the last 7 days while no week is known), so
+--                what was seen only at a guild that may hold no trader any more is hidden. Left as he set it by the
+--                right stick's click (James, 2026-12-26: 'a seen filter that does not clear on the listings page')
 --     age        choice Any, 1d, 3d, 7d, 14d: a listing put up within that
 --     busy       tick "Busy Traders" ("Busy"): a listing or a sale at a busy trader (TraderTable.Busy)
 --     seller     choice All, Others, Yours: whose listing or sale
@@ -19,7 +22,8 @@
 --                                page's view is declared, once
 --   Relevance.Shown(values, those) -> text   how to see again the rows of a page whose filters hide all of them:
 --                                with Relevant on, untick it to show `those` (the rows it hides, in the page's
---                                words), since the click leaves it; else the click shows them
+--                                words), with a Seen set, set it to Any, since the click leaves both; else the
+--                                click shows them
 --   Relevance.Listing(values, put, seen, now, trader, own) -> true or false
 --                                whether a listing passes every filter in `values` (a page's filter values by id;
 --                                a filter the page lacks is nil and hides nothing). `put` its put-up, `seen`
@@ -45,6 +49,7 @@
 local GM = GuildMarket
 local Text = GM.Text
 local Still = GM.Still
+local Stands = GM.Stands
 local TraderTable = GM.TraderTable
 
 local Relevance = {}
@@ -53,6 +58,10 @@ local DAY = 86400
 local AGES = { { id = "any", label = "Any" }, { id = "d1", label = "1d", seconds = DAY },
   { id = "d3", label = "3d", seconds = 3 * DAY }, { id = "d7", label = "7d", seconds = 7 * DAY },
   { id = "d14", label = "14d", seconds = 14 * DAY } }
+local WEEK = 7 * DAY
+local SEEN = { { id = "any", label = "Any" }, { id = "h6", label = "6h", seconds = 6 * 3600 },
+  { id = "h24", label = "24h", seconds = DAY }, { id = "d3", label = "3d", seconds = 3 * DAY },
+  { id = "week", label = "This Week", week = true } }
 local SELLERS = { { id = "all", label = "All" }, { id = "others", label = "Others" }, { id = "yours", label = "Yours" } }
 local FOLLOWED_LEAST = 2
 Relevance.LIKELY = 0.5
@@ -83,7 +92,9 @@ local function BusyAbout()
 end
 
 Relevance.FILTERS = {
-  relevant = { id = "relevant", kind = "tick", label = "Relevant", default = false, stays = true, told = true },
+  relevant = { id = "relevant", kind = "tick", label = "Relevant", default = false, stays = true },
+  seen = { id = "seen", kind = "choice", label = "Seen", default = "any", options = SEEN, stays = true,
+    about = "Shows only listings seen standing within that long, by a scan of their trader or a search. This Week: since traders last changed hands, so nothing seen only before that. Your own listings always show. Reset Search leaves your choice here as it is." },
   age = { id = "age", kind = "choice", label = "Age", default = "any", options = AGES,
     about = "Shows only listings put up within that long: a day, 3, 7 or 14 days. Any shows every age." },
   busy = { id = "busy", kind = "tick", label = "Busy Traders", short = "Busy", default = false, about = BusyAbout },
@@ -96,12 +107,17 @@ Relevance.FILTERS = {
 function Relevance.Tick(about)
   local relevant = Relevance.FILTERS.relevant
   return { id = relevant.id, kind = relevant.kind, label = relevant.label, default = relevant.default,
-    stays = relevant.stays, told = relevant.told, about = about .. " Reset Search leaves your choice here as it is." }
+    stays = relevant.stays, about = about .. " Reset Search leaves your choice here as it is." }
 end
 
 function Relevance.Shown(values, those)
-  if values.relevant then
+  local seen = values.seen ~= nil and values.seen ~= "any"
+  if values.relevant and seen then
+    return "Untick Relevant or set Seen to Any to show more; R3 puts the other filters back."
+  elseif values.relevant then
     return "Untick Relevant to show " .. those .. "; R3 puts the other filters back."
+  elseif seen then
+    return "Set Seen to Any to show those last seen before that; R3 puts the other filters back."
   end
   return "R3 shows them again."
 end
@@ -115,10 +131,21 @@ local function Within(id)
   return nil
 end
 
+-- Whether a listing last seen at `seen` passes the Seen filter's choice `id`.
+local function SeenSince(id, seen, now)
+  for i = 2, #SEEN do
+    local option = SEEN[i]
+    if option.id == id then
+      return seen >= (option.week and Stands.Began(now) or now - (option.seconds or WEEK))
+    end
+  end
+  return true
+end
+
 function Relevance.Listing(values, put, seen, now, trader, own)
   local relevant = own or Still.There(put, seen, now)
   local within = Within(values.age)
-  local shown = (values.relevant ~= true or relevant) and (not within or now - put <= within)
+  local shown = (values.relevant ~= true or relevant) and (own or SeenSince(values.seen, seen, now)) and (not within or now - put <= within)
     and (values.busy ~= true or (trader > 0 and TraderTable.Busy(trader) == true))
     and (values.seller ~= "others" or not own) and (values.seller ~= "yours" or own)
   return shown and true or false

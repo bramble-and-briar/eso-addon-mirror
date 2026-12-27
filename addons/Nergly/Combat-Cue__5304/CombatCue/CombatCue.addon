@@ -1,0 +1,41 @@
+## Title: Combat Cue
+## Description: Gear-aware combat advisor for ESO 12.1.6. Estimates ability outcomes, compares short rotations and highlights the next manual action.
+## Author: Nergly
+## Version: 3.1.3
+## AddOnVersion: 313
+## APIVersion: 101051
+## SavedVariables: CombatCue_SavedVariables
+## OptionalDependsOn: LibAddonMenu-2.0 LibFoodDrinkBuff
+
+Rules.lua
+SettingsMigration.lua
+AbilityData.lua
+CombatState.lua
+PvpModel.lua
+DamageModel.lua
+MitigationModel.lua
+ClassMechanics.lua
+AbilityDefinitions.lua
+Patch51Models.lua
+Performance.lua
+EquipmentModel.lua
+BuildModel.lua
+PassiveModel.lua
+EnchantmentModel.lua
+ConsumableModel.lua
+BuildBonuses.lua
+CoverageRegistry.lua
+CustomModels.lua
+FrenzyModel.lua
+MendModel.lua
+RotationSimulator.lua
+RotationOptimizer.lua
+Calibration.lua
+Weaving.lua
+PetModel.lua
+Validation.lua
+Diagnostics.lua
+LiveModel.lua
+Display.lua
+Options.lua
+CombatCue.lua

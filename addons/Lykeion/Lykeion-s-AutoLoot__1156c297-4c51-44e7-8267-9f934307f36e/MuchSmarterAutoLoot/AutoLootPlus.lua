@@ -1,6 +1,6 @@
 MuchSmarterAutoLoot = MuchSmarterAutoLoot or {}
 local MSAL = MuchSmarterAutoLoot
-MSAL.version = "8.3.13"
+MSAL.version = "8.4.0"
 MSAL.addonVersion = 80313
 MSAL.author = "Lykeion"
 
@@ -466,6 +466,30 @@ local function IsThirdPartyOptionValid(thirdPartyOption)
         return false
     end
 end
+
+local function GetThirdPartySaleAvg(filterType, link)
+    if filterType == "per ttc" then
+        local itemInfo = TamrielTradeCentre_ItemInfo:New(link)
+        local priceInfo = TamrielTradeCentrePrice:GetPriceInfo(itemInfo)
+        if priceInfo then
+            return priceInfo.SaleAvg
+        end
+    elseif filterType == "per mm" then
+        local itemStats = MasterMerchant:itemStats(link)
+        if itemStats and itemStats.avgPrice then
+            return itemStats.SaleAvg
+        end
+    elseif filterType == "per att" then
+        local days = GetTimeStamp() - (24 * 60 * 60 * 3)
+        return ArkadiusTradeTools.Modules.Sales:GetAveragePricePerItem(link, days)
+    elseif filterType == "per tsc" then
+        local price = TSCApi:GetPrice(link)
+        if type(price) == "number" then
+            return price
+        end
+    end
+end
+
 
 local function IsCraftingWritRewardContainer(str)
     for _, suffix in ipairs(writRewardContainerSuffix) do
@@ -1422,8 +1446,6 @@ local function ShouldLootPotion(filterType, link)
 end
 
 local function ShouldLootThirdPartyWorthyItem(filterType, link, threshold)
-    local saleAvg = nil
-    local fetchedPrice = 0
     local thirdPartyAddonName = ""
 
     if not IsThirdPartyOptionValid(filterType) then
@@ -1440,35 +1462,7 @@ local function ShouldLootThirdPartyWorthyItem(filterType, link, threshold)
         thirdPartyAddonName = "TSC"
     end
 
-    if filterType == "per ttc" then
-        local itemInfo = TamrielTradeCentre_ItemInfo:New(link)
-        local priceInfo = TamrielTradeCentrePrice:GetPriceInfo(itemInfo)
-        if priceInfo and priceInfo.SaleAvg then
-            saleAvg = priceInfo.SaleAvg
-        end
-    end
-
-    if filterType == "per mm" then
-        local itemStats = MasterMerchant:itemStats(link)
-        if itemStats and itemStats.avgPrice then
-            saleAvg = itemStats.SaleAvg
-        end
-    end
-
-    if filterType == "per att" then
-        local days = GetTimeStamp() - (24 * 60 * 60 * 3)
-        local avgPrice = ArkadiusTradeTools.Modules.Sales:GetAveragePricePerItem(link, days)
-        if avgPrice then
-            saleAvg = avgPrice
-        end
-    end
-
-    if filterType == "per tsc" then
-        local price = TSCApi:GetPrice(link)
-        if type(price) == "number" then
-            saleAvg = price
-        end
-    end
+    local saleAvg = GetThirdPartySaleAvg(filterType, link)
 
     DebugLog("Got 3rd party pricing request! FilterType: " .. filterType .. ", Item Name: " .. LocalizeString("<<1>>", GetItemLinkName(link)) ..
                  ", saleAvg: " .. tostring(saleAvg) .. ", threshold: " .. threshold)
@@ -3557,6 +3551,68 @@ local function ToggleAddon()
     end
 end
 
+local function InitializeDestroyConfirmAssistant()
+    local pendingLink
+
+    local function GetDestroyConfirmPriceSource()
+        return db.destroyConfirmPriceSource or db.filters.thirdParty
+    end
+
+    local function ShouldFillDestroyConfirm(link)
+        local mode = db.destroyConfirmAssistant
+        if mode == "all" then
+            return true
+        elseif mode == "low value" then
+            local priceSource = GetDestroyConfirmPriceSource()
+            if not IsThirdPartyOptionValid(priceSource) then
+                return true
+            end
+            if not link then
+                return false
+            end
+            local price = GetThirdPartySaleAvg(priceSource, link)
+            return price ~= nil and price < db.destroyConfirmPriceThreshold
+        end
+        return false
+    end
+
+    local function TryFillDestroyConfirm()
+        local dialog = ZO_Dialogs_FindDialog("CONFIRM_DESTROY_ITEM_PROMPT")
+        if not dialog then
+            return false
+        end
+        local link = pendingLink
+        pendingLink = nil
+        local requiredTextFields = dialog.requiredTextFields
+        if not requiredTextFields or not ShouldFillDestroyConfirm(link) then
+            return true
+        end
+        local matchingString = requiredTextFields.matchingString
+        if not matchingString then
+            return true
+        end
+        local editBox = dialog:GetNamedChild("EditBox")
+        if editBox and editBox:GetText() ~= matchingString then
+            editBox:SetText(matchingString)
+            requiredTextFields:UpdateButtonEnabled()
+        end
+        return true
+    end
+
+    local function OnDestroyRequested(eventCode, bag, slot, itemCount, name, needsConfirm)
+        if not needsConfirm then
+            return
+        end
+        pendingLink = GetItemLink(bag, slot)
+        if not TryFillDestroyConfirm() then
+            zo_callLater(TryFillDestroyConfirm, 0)
+        end
+    end
+
+    EVENT_MANAGER:RegisterForEvent("MSAL_DESTROY_CONFIRM_ASSISTANT", EVENT_MOUSE_REQUEST_DESTROY_ITEM,
+        OnDestroyRequested)
+end
+
 local function OnLoaded(_, addon)
     if addon ~= "MuchSmarterAutoLoot" then
         return
@@ -3998,6 +4054,10 @@ local function OnLoaded(_, addon)
         WLIST_JUNK_TOKEN = WLIST_JUNK_TOKEN,
         MSAL_AUTOLOOT_DISABLE = MSAL_AUTOLOOT_DISABLE,
     })
+
+    if not ZO_IsConsoleOrGameCoreUI() then
+        InitializeDestroyConfirmAssistant()
+    end
 
     if db.hostNativeLootAll == true then
         ZO_KeybindButtonTemplate_Setup(ZO_LootAlphaContainerButton1, "LOOT_ALL", function()

@@ -27,10 +27,6 @@ local KIND_GAMEPAD_CHAT_FONT = "gamepadChatFont" -- Get/SetGamepadChatFontSize
 local DEFAULT_FLOAT_FORMAT = "%.2f"
 local COLOR_FORMAT = "%.3f,%.3f,%.3f"
 
-local function UsesGamepadChat()
-	return ZO_ChatSystem_DoesPlatformUseGamepadChatSystem ~= nil and ZO_ChatSystem_DoesPlatformUseGamepadChatSystem()
-end
-
 -- Shorthands for the category tables below. Each entry names its system and
 -- setting constant as strings; they are resolved through _G at runtime and also
 -- form the saved key, so a renumbered or removed constant is skipped instead of
@@ -179,8 +175,8 @@ local CATEGORIES =
 		settings =
 		{
 			-- Chat
-			{ key = "GAMEPAD_CHAT_FONT_SIZE", kind = KIND_GAMEPAD_CHAT_FONT, exists = UsesGamepadChat },
-			Bool("SETTING_TYPE_UI", "UI_SETTING_GAMEPAD_CHAT_HUD_ENABLED", UsesGamepadChat),
+			{ key = "GAMEPAD_CHAT_FONT_SIZE", kind = KIND_GAMEPAD_CHAT_FONT, exists = ZO_ChatSystem_DoesPlatformUseGamepadChatSystem },
+			Bool("SETTING_TYPE_UI", "UI_SETTING_GAMEPAD_CHAT_HUD_ENABLED", ZO_ChatSystem_DoesPlatformUseGamepadChatSystem),
 			Bool("SETTING_TYPE_LANGUAGE", "LANGUAGE_SETTING_USE_PROFANITY_FILTER"),
 			-- Notifications
 			Bool("SETTING_TYPE_UI", "UI_SETTING_SHOW_LEADERBOARD_NOTIFICATIONS"),
@@ -335,9 +331,7 @@ local function ResolveEntry(entry)
 			function(value)
 				local size = tonumber(value)
 				SetGamepadChatFontSize(size)
-				if GAMEPAD_CHAT_SYSTEM then
-					GAMEPAD_CHAT_SYSTEM:SetFontSize(size)
-				end
+				GAMEPAD_CHAT_SYSTEM:SetFontSize(size)
 			end
 	end
 

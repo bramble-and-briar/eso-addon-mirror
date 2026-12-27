@@ -7,8 +7,6 @@
 -- the engine draws each gradient.
 --
 --   Gauge.Draw(figure, whole, stops, words)   lays the fill and the words; with a nil figure the gauge is hidden
---   Gauge.Drawn() -> width, height, "hidden" or "shown", parts   the track's size, whether the gauge is hidden and how many
---                   parts of the fill show, as last drawn (for the band's log line)
 --
 -- A part of the fill is a texture from one stop to the next, or to the figure, its two ends coloured by the engine's
 -- own horizontal gradient (TextureControl:SetGradientColors, ESOUIDocumentation.txt; the game's own status bars
@@ -54,17 +52,6 @@ local function Part(g, i)
     g.parts[i] = part
   end
   return part
-end
-
-function Gauge.Drawn()
-  if not gauge then
-    return 0, 0, true, 0
-  end
-  local shown = 0
-  for i = 1, #gauge.parts do
-    shown = shown + (gauge.parts[i]:IsHidden() and 0 or 1)
-  end
-  return gauge.track:GetWidth(), gauge.track:GetHeight(), gauge.control:IsHidden() and "hidden" or "shown", shown
 end
 
 function Gauge.Draw(figure, whole, stops, words)

@@ -30,7 +30,6 @@
 --                                  rate rests on, then the Scans' words of its holder
 local GM = GuildMarket
 local Colours = GM.Colours
-local Log = GM.Log
 local Text = GM.Text
 local Clock = GM.Clock
 local Traders = GM.Traders
@@ -52,8 +51,6 @@ local UNKNOWN = "Place not known"
 -- its entries. `at`: by words (a row), the district's number. `here`: his district's number, nil for none.
 local held = { n = 0, words = {}, traders = {}, whole = {}, listings = {}, sellers = {}, read = {}, sold = {},
   sure = {}, least = {}, guessed = {}, rate = {}, entries = {}, at = {}, order = {}, key = {}, down = false, here = nil }
-
-local told = {}                 -- what the log's line of the Districts last said
 
 local function Paint(color, text)
   return color and "|c" .. color .. text .. "|r" or text
@@ -212,7 +209,7 @@ local function Before(a, b)
   return a < b
 end
 
-local function Fill(order, n, ask, rows, askedMs)
+local function Fill(order, n, ask, rows)
   local now = Clock.Seconds()
   for words in pairs(held.at) do
     held.at[words] = nil
@@ -223,23 +220,15 @@ local function Fill(order, n, ask, rows, askedMs)
   end
   local _, place, district = TraderRows.HereAt(now)
   held.here = district and held.at[place] or nil
-  local key, rated = KEYS[ask.sort] or KEYS.sellRate, 0
+  local key = KEYS[ask.sort] or KEYS.sellRate
   for d = 1, held.n do
     held.order[d], held.key[d] = d, key(d)
-    rated = rated + (held.rate[d] and 1 or 0)
   end
   for d = held.n + 1, #held.order do
     held.order[d] = nil
   end
   held.down = ask.order == "down"
   table.sort(held.order, Before)
-  -- One line an opening, and one more whenever its counts move (the page is read again at each page of a scan).
-  local here = held.here and held.words[held.here] or "not known"
-  if told.entry ~= ask.place or told.n ~= held.n or told.rows ~= n or told.rated ~= rated or told.here ~= here then
-    told.entry, told.n, told.rows, told.rated, told.here = ask.place, held.n, n, rated, here
-    Log.Add("ui U08", "scans: districts in %.0f ms from the ask: %.0f district(s) of %.0f row(s), %.0f with a sell rate; "
-      .. "his district %s", Clock.Ms() - askedMs, held.n, n, rated, here)
-  end
   for i = 1, held.n do
     rows:Add(held.words[held.order[i]])
   end
@@ -247,10 +236,9 @@ local function Fill(order, n, ask, rows, askedMs)
 end
 
 function Districts.Read(caller, ask, rows)
-  local askedMs = Clock.Ms()
   return TraderRows.Rows(caller, function(order, n)
     if rows:Live() then
-      Fill(order, n, ask, rows, askedMs)
+      Fill(order, n, ask, rows)
     end
   end)
 end

@@ -184,7 +184,7 @@ function KelaPadUI.SetupAlchemyFavorites()
         retryEventName = "KelaPadUI_AlchemyFavorites",
         emptyText = KELA_CRAFT_FAVORITE_EMPTY,
         isReady = function()
-            return GAMEPAD_ALCHEMY ~= nil and GAMEPAD_ALCHEMY.mainKeybindStripDescriptor ~= nil and GAMEPAD_ALCHEMY_CREATION_SCENE ~= nil
+            return GAMEPAD_ALCHEMY.mainKeybindStripDescriptor ~= nil
         end,
         isCreationShowing = function()
             return GAMEPAD_ALCHEMY_CREATION_SCENE:IsShowing()

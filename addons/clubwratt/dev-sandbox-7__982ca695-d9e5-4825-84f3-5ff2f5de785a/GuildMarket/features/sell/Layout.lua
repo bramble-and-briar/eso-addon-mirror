@@ -1,5 +1,4 @@
--- ListingLayout: where every piece of the game's Create Listing screen stands once the add-on's rows are under it,
--- and the two log lines that measure it on the console.
+-- ListingLayout: where every piece of the game's Create Listing screen stands once the add-on's rows are under it.
 --
 -- The game lays its page out for four rows (tradinghouse_createlisting_gamepad.xml:29-67): Total Price 150 under
 -- the top and 110 high with its figure 30 under its top, Listing Fee 35 under it, House Cut on Listing Fee, the bar
@@ -24,11 +23,6 @@
 --   ListingLayout.Under(screen, controls, from)   controls[from] on: the add-on's shown rows, in order,
 --                                          under Profit
 --   ListingLayout.Dial(screen, open)       the rows under Total Price under the dial's frame while it is open
---   ListingLayout.Page(screen, names, controls) -> text    the log's line of the page as the game laid it out:
---                                          each row's top and height, the price's figure and words, the bar, and
---                                          what overlaps ("none" where nothing does), from the panel's top
---   ListingLayout.DialText(screen) -> text the log's line of the dial as the game laid it out: its frame's size
---                                          and place against Total Price and the row under it
 --   ListingLayout.Cover(take)              the cover of the host of Create Listing (features/sell/CreateListing),
 --                                          of the shared pieces (ui/Cover): the screen out of sight and out of the
 --                                          strip's way while the add-on's screen sits inside its scene: its control
@@ -42,7 +36,6 @@
 --                                          always. Nothing of the listing is
 --                                          touched: the item, the stack and the price stay the game's screen's own
 local GM = GuildMarket
-local Text = GM.Text
 local Cover = GM.Cover
 
 local ListingLayout = {}
@@ -106,65 +99,6 @@ function ListingLayout.Dial(screen, open)
   local fee = screen.listingFeeControl
   fee:ClearAnchors()
   fee:SetAnchor(TOP, open and Frame(screen) or screen.listingPriceControl, BOTTOM, 0, 0)
-end
-
--- A control's top and height from the panel's top, as the game laid it out: "25+40".
-local function Down(control, top)
-  return Text.Format("%.0f+%.0f", control:GetTop() - top, control:GetBottom() - control:GetTop())
-end
-
--- A control's rectangle from the panel's top left: "300,27 90x36".
-local function Box(control, left, top)
-  return Text.Format("%.0f,%.0f %.0fx%.0f", control:GetLeft() - left, control:GetTop() - top,
-    control:GetRight() - control:GetLeft(), control:GetBottom() - control:GetTop())
-end
-
--- What overlaps, each as "<lower> on <upper>": the rows in order, the price's figure and words on Listing Fee, the
--- bar off the gap between House Cut and Profit, the last row past the panel's foot.
-local function Overlaps(screen, names, controls, panel)
-  local found = {}
-  for i = 2, #controls do
-    if controls[i]:GetTop() < controls[i - 1]:GetBottom() - 0.5 then
-      found[#found + 1] = names[i] .. " on " .. names[i - 1]
-    end
-  end
-  local feeTop = screen.listingFeeControl:GetTop()
-  if screen.listingPriceAmountLabel:GetBottom() > feeTop + 0.5 then
-    found[#found + 1] = "the price's figure on Listing Fee"
-  end
-  if screen.listingPriceControl:GetNamedChild("DescriptorLabel"):GetBottom() > feeTop + 0.5 then
-    found[#found + 1] = "the price's words on Listing Fee"
-  end
-  local bar = panel:GetNamedChild("Rail")
-  if bar:GetTop() < screen.listingHouseCutControl:GetBottom() - 0.5 or bar:GetBottom() > screen.listingProfitControl:GetTop() + 0.5 then
-    found[#found + 1] = "the bar off the gap"
-  end
-  if controls[#controls]:GetBottom() > panel:GetBottom() + 0.5 then
-    found[#found + 1] = names[#names] .. " past the foot"
-  end
-  return #found > 0 and table.concat(found, ", ") or "none"
-end
-
-function ListingLayout.Page(screen, names, controls)
-  local panel = screen.listingPriceControl:GetParent()
-  local left, top = panel:GetLeft(), panel:GetTop()
-  local parts = {}
-  for i, control in ipairs(controls) do
-    parts[i] = names[i] .. " " .. Down(control, top)
-  end
-  parts[1] = parts[1] .. " (figure " .. Box(screen.listingPriceAmountLabel, left, top) .. ", words "
-    .. Box(screen.listingPriceControl:GetNamedChild("DescriptorLabel"), left, top) .. ")"
-  return Text.Format("the page laid out, from the panel's top (%.0f high): %s; the bar %s; overlaps: %s",
-    panel:GetBottom() - top, table.concat(parts, ", "), Down(panel:GetNamedChild("Rail"), top),
-    Overlaps(screen, names, controls, panel))
-end
-
-function ListingLayout.DialText(screen)
-  local top = screen.listingPriceControl:GetParent():GetTop()
-  local frame = Frame(screen)
-  return Text.Format("the price dial opened: its frame %.0fx%.0f at %s, the dial %s, Total Price %s, Listing Fee %s",
-    frame:GetRight() - frame:GetLeft(), frame:GetBottom() - frame:GetTop(), Down(frame, top),
-    Down(screen.priceSelectorControl, top), Down(screen.listingPriceControl, top), Down(screen.listingFeeControl, top))
 end
 
 function ListingLayout.Cover(take)

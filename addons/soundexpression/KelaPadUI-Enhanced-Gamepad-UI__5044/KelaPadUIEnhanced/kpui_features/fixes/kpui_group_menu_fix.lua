@@ -63,7 +63,7 @@ local KELA_GROUP_MENU_FIX_CALLBACK_PRIORITY = 1
 local kelaGroupMenuFixBound = false
 
 local function KelaGroupMenuFixIsGroupSceneShowing()
-	return GAMEPAD_GROUP_SCENE ~= nil and GAMEPAD_GROUP_SCENE:IsShowing()
+	return GAMEPAD_GROUP_SCENE:IsShowing()
 end
 
 -- The menu is only visible while its scene is. The engine hides the control when
@@ -72,7 +72,7 @@ end
 -- in.
 local function KelaGroupMenuFixSetMenuHidden(hidden)
 	local menu = GAMEPAD_GROUP_MENU
-	if menu and menu.control then
+	if menu.control then
 		menu.control:SetHidden(hidden)
 	end
 end
@@ -92,7 +92,7 @@ local function KelaGroupMenuFixReset()
 	end
 
 	local menu = GAMEPAD_GROUP_MENU
-	local fragmentGroup = menu and menu.currentFragmentGroup
+	local fragmentGroup = menu.currentFragmentGroup
 	if fragmentGroup then
 		local currentScene = SCENE_MANAGER:GetCurrentScene()
 		if currentScene ~= GAMEPAD_GROUP_SCENE then
@@ -105,17 +105,15 @@ local function KelaGroupMenuFixReset()
 		menu.currentFragmentGroup = nil
 	end
 
-	if GROUP_LIST_GAMEPAD and GROUP_LIST_GAMEPAD.Deactivate and GROUP_LIST_GAMEPAD.isActive then
+	if GROUP_LIST_GAMEPAD.Deactivate and GROUP_LIST_GAMEPAD.isActive then
 		GROUP_LIST_GAMEPAD:Deactivate()
 	end
-	if GAMEPAD_GROUP_ROLES_BAR and GAMEPAD_GROUP_ROLES_BAR.Deactivate then
+	if GAMEPAD_GROUP_ROLES_BAR.Deactivate then
 		GAMEPAD_GROUP_ROLES_BAR:Deactivate()
 	end
-	if GAMEPAD_GROUP_ROLES_FRAGMENT then
-		local currentScene = SCENE_MANAGER:GetCurrentScene()
-		if currentScene then
-			currentScene:RemoveTemporaryFragment(GAMEPAD_GROUP_ROLES_FRAGMENT)
-		end
+	local currentScene = SCENE_MANAGER:GetCurrentScene()
+	if currentScene then
+		currentScene:RemoveTemporaryFragment(GAMEPAD_GROUP_ROLES_FRAGMENT)
 	end
 end
 
@@ -148,9 +146,6 @@ end
 local function KelaGroupMenuFixBind()
 	if kelaGroupMenuFixBound then
 		return true
-	end
-	if not GAMEPAD_GROUP_SCENE or not GAMEPAD_GROUP_MENU or not GROUP_LIST_GAMEPAD then
-		return false
 	end
 	if not GAMEPAD_GROUP_MENU.GetMainList then
 		return false

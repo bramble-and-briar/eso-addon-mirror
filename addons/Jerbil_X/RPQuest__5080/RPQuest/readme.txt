@@ -13,6 +13,10 @@ Overview & Manuals:
 - Quest Creation: Reticle NPC/duel capture, location radii, and hidden
   discovery points (with optional unlockable parchments):
   https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/quest-creation.md
+- Flow Tab & Multi-Map Preview: The editor includes a unified Flow tab listing
+  discoveries, dialogues, and targets in order with Up/Down reordering and
+  step-guided multi-map preview via the M keybind:
+  https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/quest-creation.md
 - Dialogues & Parchments: Native NPC dialogue injection, Vampire Feed,
   unlockable parchments, and 11-style LORE_READER parchment viewer:
   https://github.com/JerbilX/RPQuests/blob/main/docs/manuals/dialogues-and-parchments.md

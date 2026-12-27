@@ -12,20 +12,13 @@
 -- "here": "<guild id> <seconds>") across UI loads, and let go at the first need after a weekly change of traders
 -- has passed since (Stands.Began), since the guild may stand elsewhere then.
 -- As he moves: five of the game's answers read and compared with the places kept byte by byte, no text made; where
--- here moves, one log line (ui U19) and Here.MOVED, on which the Scans, if on show, are read again.
+-- here moves, Here.MOVED, on which the Scans, if on show, are read again.
 --
 --   Here.Guild(now) -> guild id, 0 for none   read from his choices at the first need of a UI load
---   Here.Opened() -> true or false            whether he has opened a trader this UI load
---   Here.Learn(guildId, now, name, place, district) -> moved
---                         he opened the guild's trader (named `name`, standing at `place`, `district` whether the
---                         place names his district: Stands.Place): kept, and one log line, which also says where the
---                         game says he stands as he opens it (game/Place: the subzone, the map, the location, the
---                         zone, whether the world map is set to his place) and whether those names are the place's
---                         district by the one rule that says so (Place.Stands). True where the guild of "here" is
---                         another than it was
+--   Here.Learn(guildId, now) -> moved
+--                         he opened the guild's trader: kept. True where the guild of "here" is another than it was
 --   Here.MOVED           "here moved": the game's names moved here
 local GM = GuildMarket
-local Log = GM.Log
 local Text = GM.Text
 local Clock = GM.Clock
 local Signal = GM.Signal
@@ -42,15 +35,11 @@ Here.MOVED = "here moved"
 Signal.Declare(Here.MOVED)
 
 -- held.guild is the guild of "here" (0 none; nil until his choices are read, at the first need of a UI load) and
--- held.at when it was learned; held.opened whether he has opened a trader this UI load. heard: the game's names
+-- held.at when it was learned. heard: the game's names
 -- as last read, for Fit during one walk of the places, then let go.
-local held = { guild = nil, at = 0, opened = false }
+local held = { guild = nil, at = 0 }
 local heard = { subzone = nil, map = nil, location = nil, own = nil }
 local SCREEN, NAME = "scans", "here"
-local LINE = "scans: here: he opened the trader of %s (guild %.0f), which stands %s%s; kept across UI loads "
-  .. "until the next weekly change; the game says he stands in %s | %s | %s (zone %s; %s): %s"
-local MOVED = "scans: here: %s the game says he stands in %s | %s | %s (zone %s; %s): here is now %s (guild %.0f), "
-  .. "was %s"
 
 function Here.Guild(now)
   if held.guild == nil then
@@ -69,45 +58,14 @@ function Here.Guild(now)
   return held.guild
 end
 
-function Here.Opened()
-  return held.opened
-end
-
--- A name of the game's as the line writes it: "none" where the game gave none, "" written as two quotes.
-local function Said(name)
-  return name == nil and "none" or name == "" and '""' or name
-end
-
--- Whether the world map is set to his place, worded for the line.
-local function Map(own)
-  return own == true and "the world map set to his place" or own == false and "the world map set elsewhere"
-    or "the world map not known"
-end
-
--- Whether the game's names are the district of the place (Place.Stands), worded for the opening's line.
-local function Agree(place, district, subzone, map, location, own)
-  if not district then
-    return "Smart Trader names none"
-  elseif not (subzone and subzone ~= "" or map and map ~= "" or location and location ~= "") then
-    return "not comparable: the game names nothing"
-  end
-  return Place.Stands(place, subzone, map, location, own) and "the same district"
-    or "another: the game's names are not its city"
-end
-
 local function Keep(guildId, now)
   held.guild, held.at = guildId, now
   Choices.Set(SCREEN, NAME, Text.Format("%.0f %.0f", guildId, now))
 end
 
-function Here.Learn(guildId, now, name, place, district)
+function Here.Learn(guildId, now)
   local moved = held.guild ~= guildId
-  held.opened = true
   Keep(guildId, now)
-  local subzone, map, location, zone, own = Place.Names()
-  Log.Add("ui U08", LINE, name, guildId, place or "where it is not known", place and not district and " (district not known)"
-    or "", Said(subzone), Said(map), Said(location), Said(zone), Map(own),
-    Agree(place, place and district, subzone, map, location, own))
   return moved
 end
 
@@ -117,16 +75,16 @@ local function Fit(words)
   return Place.Stands(words, heard.subzone, heard.map, heard.location, heard.own)
 end
 
--- The game's witness: he arrived or walked into another place (`how`, the log's words); the game's names are read
+-- The game's witness: he arrived or walked into another place; the game's names are read
 -- and here moves where they name another place of this week's traders. Nothing where no saved tree is open (the
 -- facts hold no stands then).
-local function Heard(how)
+local function Heard()
   if not (Loop.Loaded() and Saved.World()) then
     return
   end
   local now = Clock.Seconds()
   local was = Here.Guild(now)
-  local subzone, map, location, zone, own = Place.Names()
+  local subzone, map, location, _, own = Place.Names()
   heard.subzone, heard.map, heard.location, heard.own = subzone, map, location, own
   local guildId, words = Stands.Where(now, Fit)
   heard.subzone, heard.map, heard.location, heard.own = nil, nil, nil, nil
@@ -135,12 +93,10 @@ local function Heard(how)
     return
   end
   Keep(guildId, now)
-  Log.Add("ui U19", MOVED, how, Said(subzone), Said(map), Said(location), Said(zone), Map(own), words, guildId,
-    before or (was ~= 0 and Text.Format("the trader of guild %.0f, its place not known", was)) or "none")
   Signal.Emit(Here.MOVED)
 end
 
-Signal.On(Loop.ARRIVED, function() Heard("as he arrived,") end)
-Events.On(EVENT_ZONE_CHANGED, "here: he walked", function() Heard("as he walked into another place,") end)
+Signal.On(Loop.ARRIVED, Heard)
+Events.On(EVENT_ZONE_CHANGED, "here: he walked", Heard)
 
 GM.Here = Here

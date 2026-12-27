@@ -455,7 +455,8 @@ local function init(_,name)
     EM:UnregisterForEvent(A,EVENT_ADD_ON_LOADED)
     en=GetCVar("language.2")~="de"
     sv=ZO_SavedVars:NewAccountWide("HavocSammlungenSavedVars",1,nil,{enabled=true,scale=.90,height=780})
-    add("Collections",ZO_CollectionsBook_TopLevel,COLLECTIONS_BOOK_FRAGMENT,"SAMMLUNGSSTÜCKE","COLLECTIBLES")
+    -- Collectible previews use protected native actions. Leave this specific scene untouched.
+    -- Other collections panels remain skinned independently.
     add("DLC",ZO_DLCBook_Keyboard,DLC_BOOK_FRAGMENT,"ERWEITERUNGEN","DLC")
     add("Housing",ZO_HousingBook_Keyboard,HOUSING_BOOK_FRAGMENT,"HEIME","HOUSING")
     add("Outfits",ZO_OutfitStylesBook_Keyboard_TopLevel,ZO_OUTFIT_STYLES_BOOK_FRAGMENT,"MONTURSTILE","OUTFIT STYLES")

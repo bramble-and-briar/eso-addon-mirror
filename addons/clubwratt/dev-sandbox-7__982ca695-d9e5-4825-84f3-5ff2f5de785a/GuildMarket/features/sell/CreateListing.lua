@@ -45,17 +45,13 @@
 --   <each>"), Guild ("Guild avg <each>"), each of these three against its figure ("10% over", "3% under", "level",
 --   green at or under), Wait, Ahead, Trend (controls GuildMarket_Sell<name>, children DescriptorLabel and
 --   AmountLabel)
---   log, area sell: a listing's beginning (its start, and with Quick Sell where it comes from, as the Mode row,
---   and where that listing stands: "(his trader)", "(its district)", "(elsewhere)");
---   the buttons added; once a listing, the page as the game laid it out
---   (ListingLayout.Page) a frame after it shows, and the dial (ListingLayout.DialText) a frame after it first opens
 --   buttons: tertiary (to the other start), left and right shoulder (the price down or up by bumpPercent of the
 --   base), where TSC Price Fetcher's own bumpers are not there; left and right stick on a stack ("-1 Each",
 --   "+1 Each": the price for one to the next whole gold down or up); quaternary, Square held, "View Listings"
 --   with an item on the screen: the item's Listings, as Square held is on the Sell tab under it, by the item
 --   feature's action Actions.Get("listingsOf"), inside this screen's scene (the shell's host "createListing", whose
 --   cover is ListingLayout.Cover): no scene changes, so Back from the page gives the screen back as he left it,
---   the item, the stack and the price he set (nothing begins a listing again: sell P02 is not written). James,
+--   the item, the stack and the price he set (nothing begins a listing again). James,
 --   2026-12-16: "holding square is unused. If the user were to accidentally just click the square button,
 --   there's still a confirmation that has to happen anyway". Square pressed stays the game's List: a press and
 --   a hold of one button are two keybinds of the game's (UI_SHORTCUT_SECONDARY, UI_SHORTCUT_QUATERNARY:
@@ -67,7 +63,6 @@
 local GM = GuildMarket
 local Text = GM.Text
 local Clock = GM.Clock
-local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Loop = GM.Loop
@@ -99,7 +94,7 @@ local MARKET = "marketOf"       -- the lookup's action: Triangle held on an item
 
 local TEMPLATE = "ZO_TradingHouse_CreateListing_PriceTemplate"
 local ROWS = { "Mode", "Each", "Flip", "Listed", "Tsc", "Guild", "Wait", "Ahead", "Trend" }
-local GAME_ROWS = { "Total Price", "Listing Fee", "House Cut", "Profit" }
+local GAME_ROWS = 4            -- the game's own rows, over the add-on's: Total Price, Listing Fee, House Cut, Profit
 local MODES = { fair = "Fair Price", quick = "Quick Sell" }
 -- A cost in red (James: "Listing fee should be a negative red number, house cut should be a negative red number");
 -- a price at or under a figure in green.
@@ -115,9 +110,7 @@ local WAITING = "..."
 -- then `given`, the price it had, and `own`, that he has typed one since.
 local current = { item = nil }
 local made = nil
--- The page's rows as last shown, top to bottom, for the log's line of the page: names and controls.
-local names, controls = {}, {}
-local measure = nil         -- the undo of the page's line to come
+local controls = {}         -- the page's rows as last shown, top to bottom
 local applying = false
 local appended = false
 
@@ -147,10 +140,9 @@ end
 -- Where Quick Sell's start comes from, from the engine's figures just made: "beats" (a listing, current.beat for
 -- one, at the guild current.beatGuild), "none" (no listing to beat) or "over" (the listing to beat stands at or
 -- over the fair base, so the start is the Fair Price's).
-local NEAR = { [2] = " (his trader)", [1] = " (its district)", [0] = " (elsewhere)" }
 
 local function QuickSource(H)
-  current.beat, current.beatGuild, current.beatNear = H.sellBeat, "", H.sellBeatNear
+  current.beat, current.beatGuild = H.sellBeat, ""
   if H.sellBeat <= 0 then
     current.source = "none"
     return
@@ -161,23 +153,20 @@ local function QuickSource(H)
   end
 end
 
--- Quick Sell's source in words, the screen's ("Beats 825 At Evening Star") or the log's ("beats 825 at Evening
--- Star").
-local function SourceWords(screen)
+-- Quick Sell's source in words: "Beats 825 At Evening Star".
+local function SourceWords()
   if current.source == "beats" then
-    local guild = current.beatGuild ~= "" and ((screen and " At " or " at ") .. current.beatGuild) or ""
-    return screen and ("Beats " .. Text.Gold(current.beat) .. guild)
-      or ("beats " .. Text.Whole(current.beat) .. guild .. NEAR[current.beatNear])
+    return "Beats " .. Text.Gold(current.beat) .. (current.beatGuild ~= "" and " At " .. current.beatGuild or "")
   elseif current.source == "over" then
-    return screen and "None Under Fair Price" or "none under the Fair Price"
+    return "None Under Fair Price"
   end
-  return screen and "No Listing To Beat" or "no listing to beat"
+  return "No Listing To Beat"
 end
 
 -- What a start is under, in words: "3% Under Fair Price", "At Cheapest Listed"; Quick Sell's, where it comes from.
 local function StartWords(mode)
   if mode == "quick" then
-    return SourceWords(true)
+    return SourceWords()
   end
   local onPrice = mode == "fair" and current.priced
   local percent = Settings.Get("listPercent")
@@ -294,11 +283,8 @@ local function Rows(screen, price)
   if current.item then
     Fill(texts, price, tonumber(screen.profit) or 0)
   end
-  for i = #names, 1, -1 do
-    names[i], controls[i] = nil, nil
-  end
-  for i, name in ipairs(GAME_ROWS) do
-    names[i] = name
+  for i = #controls, 1, -1 do
+    controls[i] = nil
   end
   controls[1], controls[2], controls[3], controls[4] = screen.listingPriceControl, screen.listingFeeControl,
     screen.listingHouseCutControl, screen.listingProfitControl
@@ -308,19 +294,10 @@ local function Rows(screen, price)
     if text[1] then
       row.left:SetText(text[1])
       row.right:SetText(text[2])
-      names[#names + 1], controls[#controls + 1] = name, row.control
+      controls[#controls + 1] = row.control
     end
   end
-  ListingLayout.Under(screen, controls, #GAME_ROWS + 1)
-end
-
--- The log's line of the page as the game laid it out, once a listing, a frame after its rows are first shown.
-local function MeasurePage()
-  measure = nil
-  local screen = Screen()
-  if screen and made and Showing() then
-    Log.Add("sell P01", "%s", ListingLayout.Page(screen, names, controls))
-  end
+  ListingLayout.Under(screen, controls, GAME_ROWS + 1)
 end
 
 -- The game's Listing Fee and House Cut as red costs, its Profit as every profit is coloured (Colours.Signed); a
@@ -370,7 +347,7 @@ local function Give(screen, price)
 end
 
 -- The item's figures are made for the first time: the starts, and the box takes his.
-local function Started(H, waited)
+local function Started(H)
   QuickSource(H)
   current.fair, current.quick, current.priced = H.sellFairTotal, H.sellQuickTotal, H.price > 0
   current.fairEach, current.quickEach = H.sellFairTotal / current.stack, H.sellQuickTotal / current.stack
@@ -378,13 +355,6 @@ local function Started(H, waited)
   current.start = current[current.mode]
   local units, total = Journal.LastBought(current.item, current.kind)
   current.paidEach = units and total / units or nil
-  local mode = current.start <= 0 and "no start" or current.mode == "quick" and (MODES.quick .. ", " .. SourceWords(false))
-    or MODES[current.mode]
-  Log.Add("sell P02", "a listing of %s x%s begins at %s (%s; the game's price %s; %s%s)", Items.Name(current.item),
-    Text.Whole(current.stack), Text.Whole(current.start), mode, Text.Whole(current.given),
-    units and ("bought " .. Text.Whole(units) .. " for " .. Text.Whole(total)) or "never bought",
-    waited and ("; its figures came " .. Text.Whole(Clock.Ms() - current.began) .. " ms on"
-      .. (current.own and ", his own price before them" or "")) or "")
 end
 
 -- THE WAIT (above) is over: the item is made (H), or its making threw (nil).
@@ -395,7 +365,7 @@ local function Ended(H)
   end
   current.waits = false         -- (first: over, whatever throws after it)
   if H and waited then
-    Guard.Call("sell: the start", Started, H, true)
+    Guard.Call("sell: the start", Started, H)
   end
   if not waited then
     Again(screen)               -- (made anew: the same price against the figures of now)
@@ -460,7 +430,7 @@ end
 local function Begin(selectedData, bag, index)
   local screen = Screen()
   Work.Cancel(job)
-  current.item, current.paidEach, current.measured, current.dialed, current.waits = nil, nil, false, false, false
+  current.item, current.paidEach, current.waits = nil, nil, false
   if not screen then
     return
   end
@@ -483,7 +453,7 @@ local function Begin(selectedData, bag, index)
     Apply(screen, 0)
     return
   end
-  Started(H, false)
+  Started(H)
   if current.start > 0 then
     Apply(screen, current.start)
   elseif screen.isInitialized and Showing() then
@@ -520,8 +490,6 @@ local function Price(screen, price, preview)
   if current.item and not preview and not applying and current.start > 0 and price ~= current.start
       and not current.replaced and Tsc.State() ~= "absent" and Clock.Ms() - current.began <= TSC_SETTLE_MS then
     current.replaced = true
-    Log.Add("sell P02", "a price of %s set within a second of the beginning gives way to the start %s", Text.Whole(price),
-      Text.Whole(current.start))
     Apply(screen, current.start)
     return
   end
@@ -531,10 +499,6 @@ local function Price(screen, price, preview)
   end
   Sign(screen, price)
   Rows(screen, price)
-  if made and not current.measured and not current.waits and not preview and Showing() then
-    current.measured = true
-    measure = Events.Later("sell: the page measured", 0, MeasurePage)
-  end
 end
 
 local function ToOther()
@@ -639,30 +603,17 @@ local function Append(screen)
   end
 end
 
--- The rows under the price stand under the dial's frame while it is open; the log's line of the dial a frame
--- after it first opens on a listing.
+-- The rows under the price stand under the dial's frame while it is open.
 local function Room(screen, typing)
   if not made then
     return
   end
   ListingLayout.Dial(screen, typing)
-  if typing and not current.dialed then
-    current.dialed = true
-    Events.Later("sell: the dial measured", 0, function()
-      if screen.settingPrice then
-        Log.Add("sell P01", "%s", ListingLayout.DialText(screen))
-      end
-    end)
-  end
 end
 
 local function Hide()
   Work.Cancel(job)
   current.item, current.waits = nil, false
-  if measure then
-    measure()
-    measure = nil
-  end
 end
 
 -- The game's Create Listing scene as a place the add-on's screen may sit inside: a scene shown over it would end the

@@ -14,8 +14,9 @@
 --                 (Shell.Open's options.host), or with none named as the add-on's own scene pushed over the menu on
 --                 show; there only with no interaction under way (a scene shown would end it) and room for the push
 --                 (PUSH_MB). Where the page cannot open, the item's card, by the action `card` (from handed on: its
---                 `given` words the card's Here line); where the facts hold nothing of the item, neither. Returns
---                 true where the page opened; else one `ui U22` line says why, from where (from.name). So Square held
+--                 `given` words the card's Here line); where the facts hold nothing of the item, neither, and the
+--                 card's refusal tells him so. Returns
+--                 true where the page opened. So Square held
 --                 is View Listings by one rule wherever the add-on meets an item, its own rows by viewListings
 -- (The card is the action `card`, in features/item/Card.lua.)
 --
@@ -31,7 +32,7 @@ local Shell = GM.Shell
 
 local ItemActions = {}
 
--- What Square held opens where a place names nothing else: the item's Listings of the row's item.
+-- What Square held opens where a place names nothing else (nor its row's kind: Nav.Hold): the item's Listings of the row's item.
 local ITEM = { open = "itemListings", needs = "item", filter = { item = "row.item", kind = "row.kind" } }
 -- The room a push of the screen over a menu needs: the game's own save of the menu it hides, billed to the add-ons'
 -- pool while a press of an add-on runs (+8.6 to +9.6 MB in the old add-on's console log), and the page's reading;
@@ -57,27 +58,24 @@ end
 
 local function ListingsOf(link, from)
   local item, kind = Items.Find(link)
-  local why = Barred(item, from.host)
-  if not why then
-    if Shell.Open(ITEM.open, { item = item, kind = kind }, from.host and { host = from.host } or nil) then
-      return true
-    end
-    why = "the screen did not open" .. (from.host and " inside " .. from.host or "")
+  if not Barred(item, from.host)
+      and Shell.Open(ITEM.open, { item = item, kind = kind }, from.host and { host = from.host } or nil) then
+    return true
   end
-  local card = item and Actions.Get("card")
+  -- (The card refuses an item the facts hold nothing of, and tells him so itself: features/item/Card.lua.)
+  local card = Actions.Get("card")
   if card then
     card.run(link, from)
   end
-  Log.Add("ui U22", "View Listings from %s: %s: %s", tostring(from.name), why,
-    card and "the item's card instead" or "and no card to show")
   return false
 end
 
 Actions.Declare({ id = "listingsOf", label = "View Listings", run = ListingsOf })
 
-local function Hold(place)
+-- The hold for a row: its kind's or its place's (Nav.Hold), else the item's Listings.
+local function Hold(place, row)
   local line = place and Nav.Place(place.name)
-  return line and line.hold or ITEM
+  return line and Nav.Hold(line, row, Views.Get(line.view)) or ITEM
 end
 
 local function Needed(row, place)
@@ -85,14 +83,14 @@ local function Needed(row, place)
   if row == nil or not (view and view.get) then
     return nil
   end
-  return view.get(row, Hold(place).needs)
+  return view.get(row, Hold(place, row).needs)
 end
 
 Actions.Declare({
   id = "viewListings", label = "View Listings", button = "quaternary",
   shows = function(row, place) return Needed(row, place) ~= nil end,
   run = function(row, place)
-    local hold = Hold(place)
+    local hold = Hold(place, row)
     Shell.Open(hold.open, Nav.Filter(hold, row, Views.Get(place.view), place.given))
   end,
 })

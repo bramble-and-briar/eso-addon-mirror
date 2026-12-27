@@ -22,7 +22,7 @@
     "MuchSmarterAutoLoot"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3367/",
-  "fingerprint": "6a983f42687d8c2bea32b7208c9d8bf0df76fa8d9d513efa215dffdb77ffaf78",
+  "fingerprint": "94f29fac29e477ce1285dfb0c3cba1a09fd4e21fcbc56775a305f2f2366b6147",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16269.png",
     "https://cdn-eso.mmoui.com/preview/pvw16266.png",
@@ -38,11 +38,11 @@
   "source_id": "3367",
   "source_url": "https://www.esoui.com/downloads/info3367-LykeionsAutoLoot.html",
   "stats": {
-    "downloads": 191865,
-    "favorites": 100,
-    "monthly_downloads": 1168
+    "downloads": 192782,
+    "favorites": 101,
+    "monthly_downloads": 1089
   },
   "title": "Lykeion's AutoLoot+",
-  "updated_at": 1796007381000,
-  "version": "8.3.13"
+  "updated_at": 1798290464000,
+  "version": "8.4.0"
 }

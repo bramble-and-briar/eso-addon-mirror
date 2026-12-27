@@ -26,7 +26,7 @@
 ---@field openTreasureMaps boolean Unopened Treasure Maps
 ---@field openUnopenedOther boolean Every other item of the game's Unopened type: tradeable antiquity leads, the Nowhere Key, a kind a later update adds
 ---@field openContainers table<integer, boolean> itemId -> true: the plain containers and event boxes the player has asked to have opened; every other one stays shut
----@field knownContainers table<integer, string> itemId -> name as the game showed it: every plain container and event box met in the backpack (the settings page offers these)
+---@field knownContainers table<integer, string> itemId -> name as the game showed it: every plain container and event box met in the backpack (the settings page shows the ones switched on and, of the rest, those in the backpack)
 ---@field toldContainers table<integer, boolean> itemId -> true: announced once as left shut, or switched on or off in the settings; never announced again
 ---@field announceKeptBoxed boolean Say on screen when a container is left shut because its kind is not on the list
 
@@ -50,7 +50,6 @@
 ---@class SatchelExchangeListChoice One row of the settings page's list
 ---@field itemId integer
 ---@field name string
----@field listed boolean
 
 ---@class SatchelExchangeUnboxInFlight The one UseItem awaiting its result
 ---@field slotIndex integer

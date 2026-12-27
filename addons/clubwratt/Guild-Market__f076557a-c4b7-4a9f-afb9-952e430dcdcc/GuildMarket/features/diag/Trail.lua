@@ -1,40 +1,31 @@
--- Trail: what the add-on had in flight as a trader's screen hid, and where it stood when the game last went down.
+-- Trail: where the add-on stood when the game last went down.
 --
--- The question its lines answer: when the game dies (James: 14 records since 2026-12-04 end as the trader's screen
+-- The question its line answers: when the game dies (James: 14 records since 2026-12-04 end as the trader's screen
 -- closes; 20:22, "they just happened at a random time"), was anything of the add-on's under way, and what? Only the
 -- game's own writes reach the disk (a loading screen, the save at the SCENE_HIDDEN of a menu such as the trader's,
 -- tradinghouse_gamepad.lua:553), so a line or a number set before such a write is what the next UI load can read.
 --
---   trader T01: the screen hides (for hud): the Market inside, input, strip and layer given back; the game's lock
---           undone; awaited: a search for 2.1 s; a search queued: no; flows: scan; due at its next opening: a Buy
---           List round (1 of the list's 1 there), a scan to take up from page 3
---       once each time the trader's screen begins to hide, after the add-on's own going down (in place of the
---       Market's "the screen is down" line there). It reaches the disk in the game's save at that screen's
---       SCENE_HIDDEN. "the Market not up" where it was not; the lock "held" (the game's own, while it awaits),
---       "undone" (by an add-on), "given up" (the game's time-out), "none" (nothing awaited). What the next opening
---       of this trader is due to do (the Buy List's round, a stopped scan's take-up) is kept in the trail too, so
---       that a crash after this save, at the next opening, is read with it: no save of the add-on's own can be had
---       (RequestAddOnSavedVariablesPrioritySave makes no write on the console: ErrorCatcher's record, 58 writes in
---       play of which 13 came within 10 s of a request, about what chance gives at one request a minute)
 --   start O02: the UI load before ended after: the game opened a trader, the trader's scene shown, the Buy List's round
 --          begun, the Market up inside it, an item's search sent, the item's page came, the question up, the
 --          purchase confirmed (oldest first; the last 1532 s into that load, game clock 11734 s); jobs under way
---          then: 2; the last call inside the add-on's frame: "flow frame"; its longest frame after that step: 35 ms;
---          due at the next opening of the trader closed last: a Buy List round (1 of the list's 1 there), no scan
---          to take up
+--          then: 2; due at the next opening of the trader closed last: a Buy List round (1 of the list's 1 there), no
+--          scan to take up
 --       once a UI load, as the add-on loads, read off the saved trail; nothing where none was kept. The steps of a
 --       trader's opening are marked one by one (the game's open, its scene shown, the arrival's Market, the round, an
 --       item's search handed to the game and sent, its page come and read, the listing found on it, the question,
 --       the purchase set pending, confirmed and answered, the scan's search and its first page), since a game that
 --       dies in the first seconds of a trader leaves only what a save took before it
--- Both lines, and what they read, are made only while the support log is on (Log.On); the trail's steps are kept
--- either way, and its kept steps are emptied at each UI load either way.
+-- The line, and what it reads, is made only while the support log is on (Log.On); the trail's steps are kept either
+-- way, and its kept steps are emptied at each UI load either way. What the next opening of a trader is due to do (the Buy
+-- List's round, a stopped scan's take-up) is kept in the trail as its screen hides, ahead of the game's save there, so that a
+-- crash at the next opening is read with it: no save of the add-on's own can be had
+-- (RequestAddOnSavedVariablesPrioritySave makes no write on the console: ErrorCatcher's record, 58 writes in play of
+-- which 13 came within 10 s of a request, about what chance gives at one request a minute).
 --
 -- The trail: the account's saved `trail`, numbers written in place: slots 1 to 16 the last sixteen steps (STEPS'
 -- numbers) round, `at` the slot written last, `ms` the game clock at it (GetGameTimeMilliseconds: it counts from the
 -- game's start, not the UI load's), `from` the game clock as that UI load began, `jobs` how many jobs were under way then
--- (Work.Count), `frame` the add-on's longest frame since it (heard from Meter's frame door) and `job` the
--- label of the last call inside the add-on's frame (the caller's own text, kept by reference), `open` true while the
+-- (Work.Count), `frame` 0 and `job` "" (nothing reads them, but builds to 1.0.104 do), `open` true while the
 -- add-on is in the world (Unclean below); at a trader's
 -- close, `list`, `here` and `resume` (Due below); `gap` the longest stretch in seconds between two of the game's save
 -- starts heard in one stay in the world, the most seen across UI loads (Between below). A step makes no table and no
@@ -52,7 +43,6 @@ local Text = GM.Text
 local Signal = GM.Signal
 local Events = GM.Events
 local Loop = GM.Loop
-local Flow = GM.Flow
 local Work = GM.Work
 local Scenes = GM.Scenes
 local Saved = GM.Saved
@@ -60,8 +50,6 @@ local TradingHouse = GM.TradingHouse
 local GuildHistory = GM.GuildHistory
 local BuyList = GM.BuyList
 local TakeUp = GM.TakeUp
-local Shell = GM.Shell
-local Meter = GM.Meter
 local Own = GM.Own
 
 local Trail = {}
@@ -87,7 +75,6 @@ local STEPS = { "the UI loaded", "arrived", "the trader's scene shown", "the tra
   "an item's preview asked", "the Market asked for on an item", "the main menu showing", "the main menu shown",
   "the main menu hiding", "the main menu hidden", "the Market's entry added to the main menu",
   "the Market's held button put on the main menu", "the Market asked for from the wheel" }
-local FLOWS = { "scan", "scan trader", "arrival", "buy", "buyListRound", "findDeals", "lookup" }
 
 local trail = nil               -- root.trail, from its reading out at the load on
 local watched = false
@@ -114,18 +101,6 @@ end
 function Trail.Place(name)
   if trail then
     trail.place = name
-  end
-end
-
-local function Frame(ms)
-  if trail and ms > trail.frame then
-    trail.frame = ms
-  end
-end
-
-local function Call(label)
-  if trail then
-    trail.job = label
   end
 end
 
@@ -167,8 +142,7 @@ local function Say()
     and Text.Format(", %.0f s before this start", Clock.Seconds() - trail.stamp) or ""
   local place = type(trail.place) == "string" and Text.Format("; the last place shown: %s", trail.place) or ""
   Log.Add("start O02", "the UI load before ended after: %s (oldest first; the last %sgame clock %.0f s%s)%s; jobs under "
-    .. "way then: %s; the last call inside the add-on's frame: \"%s\"; its longest frame after that step: %.0f ms%s",
-    steps, into, trail.ms / 1000, ago, place, Text.Count(trail.jobs), tostring(trail.job), trail.frame, due)
+    .. "way then: %s%s", steps, into, trail.ms / 1000, ago, place, Text.Count(trail.jobs), due)
 end
 
 -- An end with no write of its last changes (save audit rule A): the trail's `open` is set while the add-on is in
@@ -214,41 +188,23 @@ local function ReadOut()
   for i = 1, SLOTS do
     trail[i] = 0
   end
-  trail.at, trail.from, trail.list, trail.here, trail.resume = 0, Clock.Ms(), nil, nil, nil
+  trail.at, trail.from, trail.job, trail.list, trail.here, trail.resume = 0, Clock.Ms(), "", nil, nil, nil
   trail.place, trail.asked, trail.wrote, trail.longest = nil, nil, nil, nil   -- (the write sums of builds to 0.1.109)
   Mark(1)
 end
 
--- The line as the trader's screen hides: what of the add-on's and the game's is still in flight. Nothing where the
--- support log is off: its values are read only for the line.
+-- What the next opening of the trader whose screen hides is due to do, kept in the trail in place: this save may be the
+-- last before a crash. Nothing where the support log is off: it is read only for the line of the next UI load.
 local function Hiding()
-  if not Log.On() then
+  if not Log.On() or not trail then
     return
   end
-  local down = Shell.Down()
-  local what, seconds, lock, queued = TradingHouse.Awaits()
-  local flows = ""
-  for i = 1, #FLOWS do
-    if Flow.Running(FLOWS[i]) then
-      flows = flows .. (flows == "" and "" or ", ") .. FLOWS[i]
-    end
-  end
-  -- (What its next opening is due to do, kept in the trail in place: this save may be the last before a crash.)
-  local guildId, here, place = TradingHouse.Open() or opened, 0, nil
-  place = guildId and BuyList.AtTrader(guildId, 1)
+  local guildId, here = TradingHouse.Open() or opened, 0
+  local place = guildId and BuyList.AtTrader(guildId, 1)
   while place do
     here, place = here + 1, BuyList.AtTrader(guildId, place + 1)
   end
-  local list, resume = BuyList.Count(), guildId and TakeUp.Page(guildId) or 0
-  if trail then
-    trail.list, trail.here, trail.resume = list, here, resume
-  end
-  local next = Scenes.Next()
-  Log.Add("trader T01", "the screen hides%s: %s; the game's lock %s; awaited: %s; a search queued: %s; flows: %s; due at "
-    .. "its next opening: %s", next and " (for " .. next .. ")" or "", down
-    and "the Market inside, " .. down or "the Market not up", lock or "none", what and Text.Format("%s for %.1f s", what,
-    seconds) or "nothing", queued and "yes" or "no", flows == "" and "none" or flows,
-    Due(list, here, resume))
+  trail.list, trail.here, trail.resume = BuyList.Count(), here, guildId and TakeUp.Page(guildId) or 0
 end
 
 local function OnScene(state)
@@ -268,7 +224,6 @@ local function On(name, step)
   end)
 end
 
-Meter.Hear(Frame, Call)
 Signal.On(Loop.LOADED, ReadOut)
 Signal.On(Loop.ARRIVED, function()
   Mark(2)

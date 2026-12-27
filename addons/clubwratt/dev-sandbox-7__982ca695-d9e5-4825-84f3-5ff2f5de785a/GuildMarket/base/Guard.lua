@@ -9,13 +9,6 @@
 --   Guard.Thrown()               how many throws were caught since the add-on loaded
 --   Guard.Tally()                writes, for each kind written whose repeats grew since they were last told, one
 --                                line of how many times it came again (game/Loop calls it as the UI goes)
---   Guard.Doors(enter, leave, enterWithin, leaveWithin)
---                                sets the one observer of the add-on's doors: enter() as the outermost guarded
---                                entry begins and leave(label) as it returns. A guarded call made inside another
---                                is not a door. Where the second pair is given, enterWithin() and
---                                leaveWithin(label) hear each guarded call made directly inside a door (a job's
---                                step inside the frame's update), and none deeper. Guard.Doors(nil, nil) takes
---                                the observer away; with none set a door costs one comparison
 --
 -- A guarded call that does not throw makes no garbage: results pass through as they are, never in a table.
 local GM = GuildMarket
@@ -30,9 +23,6 @@ local REMEMBERED_MOST = 100
 
 local find, sub = string.find, string.sub
 
-local depth = 0
-local doorEnter, doorLeave, withinEnter, withinLeave = nil, nil, nil, nil
-local doorOpen = false      -- the observer heard enter() for the entry under way, so it is owed leave(label)
 local thrown = 0
 local written, writtenCount = {}, 0   -- by kind: its number among those written; how many are written
 local kinds, again, told = {}, {}, {}  -- by number: the kind, the times it came again, the count last told
@@ -92,17 +82,8 @@ function Guard.Tally()
   end
 end
 
--- The guarded call has returned: the door is left, a throw reported, and pcall's results passed on as they are.
+-- The guarded call has returned: a throw is reported, and pcall's results passed on as they are.
 local function Leave(label, ran, ...)
-  depth = depth - 1
-  if depth == 0 and doorOpen then
-    doorOpen = false
-    if doorLeave then
-      pcall(doorLeave, label)
-    end
-  elseif depth == 1 and doorOpen and withinLeave then
-    pcall(withinLeave, label)
-  end
   if not ran then
     Report(label, (...))
   end
@@ -110,13 +91,6 @@ local function Leave(label, ran, ...)
 end
 
 function Guard.Call(label, fn, ...)
-  depth = depth + 1
-  if depth == 1 and doorEnter then
-    doorOpen = true
-    pcall(doorEnter)
-  elseif depth == 2 and doorOpen and withinEnter then
-    pcall(withinEnter)
-  end
   return Leave(label, pcall(fn, ...))
 end
 
@@ -134,10 +108,6 @@ end
 
 function Guard.Thrown()
   return thrown
-end
-
-function Guard.Doors(enter, leave, enterWithin, leaveWithin)
-  doorEnter, doorLeave, withinEnter, withinLeave = enter, leave, enterWithin, leaveWithin
 end
 
 GM.Guard = Guard

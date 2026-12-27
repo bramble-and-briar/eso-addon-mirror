@@ -2,7 +2,7 @@
 GoldNation = GoldNation or {}
 
 GoldNation.name = "GoldNation"
-GoldNation.version = "1.1.3"
+GoldNation.version = "1.2.4.4"
 GoldNation.author = "SvlphvryVoid"
 GoldNation.initialized = false
 GoldNation.DebugMode = false
@@ -13,22 +13,31 @@ local defaultVariables = {
         AL_Gold = true,
         AL_Weapons = true,
         AL_Weapons_Handle = "Sell",
-        AL_Armor = true,
-        AL_Armor_Handle = "Sell",
-        AL_Jewelry = true,
-        AL_Jewelry_Handle = "Sell",
+        AL_Armour = true,
+        AL_Armour_Handle = "Sell",
+        AL_Jewellery = true,
+        AL_Jewellery_Handle = "Sell",
         AL_Consumables = true,
         AL_Consumables_Handle = "Sell",
         AL_Collectables = true, -- If we havnt got it, collect it
         AL_Collectables_Handle = "Sell",
         AL_Collectables_Bind = true, -- Bind collectables to account
-        AL_Stackables = true, 
+        AL_Stackables = true,
+        AL_OpenContainers = true,
 
     GN_AutoSell = true,
     GN_AutoRepair = true,
         AR_Threshold = 20,
     GN_AutoCollect = true,
-    
+    GN_LoreBooks = false,
+    GN_SkyShards = false,
+
+    GN_RSTrader = false,
+        RS_SellItem = "",
+        RS_SellQty = 1,
+        RS_SellPrice = 1,
+        RS_Vocals = true,
+
     GN_DebugMode = false,
 
     DB_Collect = {},
@@ -93,6 +102,10 @@ function GoldNation.Initialize()
         GoldNation.Automation.Initialize()
     end
 
+    if GoldNation.RS_Trader then
+        GoldNation.RS_Trader.Initialize()
+    end
+
     if GoldNation.MoneyMaking then
         GoldNation.MoneyMaking.Initialize()
     end
@@ -103,6 +116,14 @@ function GoldNation.Initialize()
 
     if GoldNation.Settings then
         GoldNation.Settings.Initialize()
+    end
+
+    if GoldNation.LoreBooks then
+        GoldNation.LoreBooks.Initialize()
+    end
+
+    if GoldNation.SkyShards then
+        GoldNation.SkyShards.Initialize()
     end
 
     if GoldNation.Menu then
@@ -188,11 +209,7 @@ SLASH_COMMANDS["/gndebugtest"] = function()
 end
 
 SLASH_COMMANDS["/gndebugtoggle"] = function()
-    if savedVariables.GN_DebugMode == false then
-        savedVariables.GN_DebugMode = true
-    else
-        savedVariables.GN_DebugMode = false
-    end
+    savedVariables.GN_DebugMode = not savedVariables.GN_DebugMode
     d("GoldNation Debug Mode is now " .. tostring(savedVariables.GN_DebugMode))
 end
 -- EVENT_ADD_ON_LOADED

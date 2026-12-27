@@ -46,9 +46,8 @@
 -- it (Questions.Category). A UI load in which he only plays walks nothing.
 -- Folds that answers queue are done by a BACKGROUND job (Items.FoldStep), which waits while a whole read is open.
 --
--- The log: one "mem:" line for every
--- SAY_EVERY ids asked, written as an asking job ends: how many since the line
--- before, how many this session, and the pool before and after them. For icons, once, the line that the most this UI load may ask is reached.
+-- The log: once, the line that the most ids a session may ask is reached; for icons, once, the line that the most this UI
+-- load may ask is.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -92,8 +91,6 @@ local categories, wanting = 0, false   -- how many of those this session; whethe
 local wanters = {}                     -- by who: true while it wants them (Questions.Wanting)
 local asked, settled = 0, false
 local asking, folding, sweeping = nil, nil, nil       -- the jobs under way
-local jobAsked, poolBefore = 0, nil     -- the ids asked since the log's last line of them, and the pool before them
-local SAY_EVERY = 250
 
 function Questions.Asked()
   return asked
@@ -159,7 +156,7 @@ local function Ask(item, itemId)
   local first = KindOf(item, itemId)
   local link = Items.Link(item, first)
   local sort, category, own, companion, piece = ItemInfo.Ask(link)
-  asked, jobAsked = asked + 1, jobAsked + 1
+  asked = asked + 1
   if not (sort and Answers.Put(itemId, SORT[sort], CODE[category], own, companion, piece, TradeSearch.Filed(link))) then
     failed[itemId] = true
     return
@@ -233,11 +230,6 @@ end
 
 local function AskDone()
   asking = nil
-  if jobAsked >= SAY_EVERY then
-    Log.Add("mem M02", "answers: %s ids asked of the game (%s this session, at most %s); the pool %.2f -> %.2f MB",
-      jobAsked, asked, Questions.MOST_A_SESSION, poolBefore or 0, Room.Pool() or 0)
-    jobAsked = 0
-  end
   if head > tail then
     head, tail = 1, 0
   end
@@ -245,9 +237,6 @@ end
 
 local function Start()
   if settled and not asking and head <= tail then
-    if jobAsked == 0 then
-      poolBefore = Room.Pool()
-    end
     asking = Work.Add({ name = "answers", rank = Work.BACKGROUND, step = AskStep, done = AskDone })
   end
 end

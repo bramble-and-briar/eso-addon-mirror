@@ -171,7 +171,7 @@ local function BuildLiveCompanionSnapshot(companionId)
         snapshot.isMaxLevel = isMaxLevel
     end
 
-    if COMPANION_SKILLS_DATA_MANAGER and COMPANION_SKILLS_DATA_MANAGER:IsDataReady() then
+    if COMPANION_SKILLS_DATA_MANAGER:IsDataReady() then
         local skills = {}
         -- Normal slots run up to ACTION_BAR_ULTIMATE_SLOT_INDEX; the ultimate
         -- is the following slot and is stored separately. `index` is the 1-based
@@ -611,9 +611,7 @@ function KelaPadUI.SetupCompanionCollections()
 
     -- ZO_GamepadCollectionsBook is file-local in collectionsbook_gamepad.lua; the
     -- global singleton is GAMEPAD_COLLECTIONS_BOOK.
-    if GAMEPAD_COLLECTIONS_BOOK and GAMEPAD_COLLECTIONS_BOOK.RefreshStandardTooltip then
-        SecurePostHook(GAMEPAD_COLLECTIONS_BOOK, "RefreshStandardTooltip", AddCompanionDetailsToCollectionsTooltip)
-    end
+    SecurePostHook(GAMEPAD_COLLECTIONS_BOOK, "RefreshStandardTooltip", AddCompanionDetailsToCollectionsTooltip)
     -- The Companions page is a different screen with its own RefreshStandardTooltip. Its class is
     -- global in the base game (companioncollectionbook_gamepad.lua), so the hook goes on the class.
     SecurePostHook(ZO_CompanionCollectionBook_Gamepad, "RefreshStandardTooltip", AddCompanionDetailsToCollectionsTooltip)
@@ -627,10 +625,6 @@ function KelaPadUI.SetupCompanionCollections()
     -- Only companion gear matters; skip every other bag in the engine.
     EVENT_MANAGER:AddFilterForEvent(COMPANION_COLLECTIONS_EVENT_NAMESPACE, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_COMPANION_WORN)
 
-    if COMPANION_SKILLS_DATA_MANAGER then
-        COMPANION_SKILLS_DATA_MANAGER:RegisterCallback("FullSystemUpdated", OnCompanionSkillsUpdated)
-    end
-    if ACTION_BAR_ASSIGNMENT_MANAGER then
-        ACTION_BAR_ASSIGNMENT_MANAGER:RegisterCallback("SlotUpdated", OnCompanionSlotUpdated)
-    end
+    COMPANION_SKILLS_DATA_MANAGER:RegisterCallback("FullSystemUpdated", OnCompanionSkillsUpdated)
+    ACTION_BAR_ASSIGNMENT_MANAGER:RegisterCallback("SlotUpdated", OnCompanionSlotUpdated)
 end

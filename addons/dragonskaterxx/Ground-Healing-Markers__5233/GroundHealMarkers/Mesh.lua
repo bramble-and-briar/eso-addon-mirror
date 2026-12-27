@@ -5,19 +5,15 @@ local GHM = GroundHealMarkers
   Mesh.lua - draws a marker so it lies on the ground.
 
   A marker is drawn with textured quads in the 3D UI space:
-   - "plane": the ground under the marker is (close to) one flat or sloped plane.
-     One quad per layer, tilted to the slope. The texture is projected straight
-     down, like the game's own ground circles, so the outline keeps its true size.
-   - "tiles": bumpy ground (crests, ditches, steps). The marker is cut into
-     ~2 m tiles; each tile shows its piece of the texture and is tilted to the
-     ground under it, so the outline bends with the terrain.
+   - the outline is a chain of thin ribbons, each piece lying on the learned ground
+     under it, so the line runs up and down with hills, stairs and ditches.
+   - the fill is one tilted quad where the ground is even. Elsewhere it is made of
+     triangles that share their corners with the outline and with each other.
+   - orbs also carry arrows showing which way they fly.
 
   Quads are tilted by setting their axes directly (Set3DRenderSpaceRight/Up/
   Forward). M.Probe() checks at load that the engine accepts this. If it doesn't,
-  tiles are drawn flat at their own heights (stepped) instead.
-
-  The outline (1.8) is not a texture layer: it is a chain of thin ribbons laid on the
-  same ground fit (LayoutLines). Only the fill and the orb arrows are textures.
+  they are tilted with angles instead (along their length only).
 ]]
 local M = {}
 GHM.Mesh = M
@@ -29,15 +25,16 @@ local HALF_PI = math.pi / 2
 local TEX_DIR = "GroundHealMarkers/textures/"
 -- the ability's edge sits at 90% of the texture's half-width (room for the glow outside)
 local EDGE_FRACTION = 0.90
--- rect_*.dds covers RECT_TEX_W x RECT_TEX_L metres for an 8 x 20 m rectangle
-local RECT_BASE_W, RECT_BASE_L = 8, 20
-local RECT_TEX_W, RECT_TEX_L = 10.870, 21.739
-local TILE_STATIC, TILE_MOVING = 1.8, 2.4   -- target tile size (m)
-local MAX_TILES_SIDE = 12
-local MAX_TILES_U = 16 -- narrower columns across slopes for pitch-tilted tiles
-local PLANE_ENTER, PLANE_LEAVE = 0.10, 0.06 -- m: bumpiness that switches plane -> tiles / back
+local RECT_BASE_W, RECT_BASE_L = 8, 20                 -- m: a rectangle of unknown size
+local RECT_TEX_W, RECT_TEX_L = 10.870 / 8, 21.739 / 20 -- rect_fill.dds: its size / the rectangle in it
+local TRI_TEX, TRI_PART = TEX_DIR .. "tri_fill.dds", 112 / 128 -- the triangle takes this part of its texture
+local RECT_STEP, RECT_STEP_MOVING = 1.4, 2.5 -- m between a rectangle's ground heights (moving: while winding up)
+local PLANE_PASSES, PLANE_OFF = 3, 0.2      -- fitting the flat fill; m: heights this far off it count half
+local BEND_ENTER, BEND_LEAVE = 0.12, 0.09    -- m: how uneven the ground must be to bend the fill / to stop
+local JOINT = 1.5                            -- how much neighbouring line pieces overlap (see JointExt)
+local FILL_CORNERS, FILL_RINGS = 24, 2       -- a bent circle's fill: about this many corners around, rings at most
 local LIFT_GLOW, LIFT_LINE = 0.01, 0.02     -- m: keeps the layers in a fixed order
--- fill: texture (one quad, or tiles) · glow, line: the outline's ribbons · arrows: orbs
+-- fill: one quad, or triangles · glow, line: the outline's ribbons · arrows: orbs
 local LAYERS = { "fill", "glow", "line", "arrow", "arrowOut" }
 
 --[[ The outline (1.8.0). Up to 1.7 it was one big ring texture (18 m wide for an 8 m
@@ -52,7 +49,6 @@ local GLOW_TEX = TEX_DIR .. "line_glow.dds"
 local SEG_VISIBLE = 56 / 64      -- the visible line fills this part of its texture's width
 local SEG_SAG, SEG_SAG_LITE = 0.008, 0.016 -- m: how far a straight piece may cut inside a circle
 local SEG_MIN, SEG_MAX, SEG_MAX_LITE = 24, 96, 64 -- pieces per circle
-local SEG_BUMP_LEN = 1.5         -- m: on bumpy ground (tiles) straight edges are cut this short
 local GLOW_BAND = 0.5            -- m: the glow ribbon is this much wider than the line
 
 --[[ How often markers are fitted to the ground again (1.7.4). Still markers: the ground
@@ -253,11 +249,10 @@ end
      2. whether setting the axes directly works (and in which order the setters stick)
      3. whether non-perpendicular axes are kept (exact downward projection on slopes)
      Drawing methods:
-       "axes"    tiles tilted by setting their axes: follows any slope exactly
-       "pitch"   tiles tilted with Set3DRenderSpaceOrientation (what 1.4 used to turn the
-                 rectangle): follows the slope along each tile's up side, cross slopes
-                 are stepped in narrow columns
-       "stepped" flat tiles at their own heights ]]
+       "axes"    quads tilted by setting their axes: follows any slope exactly
+       "pitch"   quads tilted with Set3DRenderSpaceOrientation (what 1.4 used to turn the
+                 rectangle): follows the slope along each quad's up side, level across it
+       "stepped" level quads at their own heights ]]
 local EM = EVENT_MANAGER
 local PROBE_UPDATE = "GroundHealMarkers_Probe"
 local yawSign = 1   -- +1: yaw turns (x, z) like (x cos + z sin, -x sin + z cos)
@@ -301,7 +296,7 @@ local function Describe()
     elseif M.method == "pitch" then
         how = "slopes: pitch tilt"
     else
-        how = "slopes: stepped tiles"
+        how = "slopes: stepped pieces"
     end
     local forced = GHM.sv and GHM.sv.meshMethod
     if forced and forced ~= "auto" then how = how .. " (forced by /ghm mesh)" end
@@ -544,16 +539,6 @@ end
 ------------------------------------------------------------------------
 -- Marker geometry
 ------------------------------------------------------------------------
--- texture footprint (m) along the marker's right (u) and up (v) axes
-function M.Span(m)
-    local scale = GHM.Style(m, "sizeScale")
-    if m.shape == "rect" then
-        return RECT_TEX_W * (m.width / RECT_BASE_W) * scale, RECT_TEX_L * (m.length / RECT_BASE_L) * scale
-    end
-    local s = (m.radius * 2 / EDGE_FRACTION) * scale
-    return s, s
-end
-
 -- horizontal right (u) / up (v) axes of the marker, and the yaw for flat quads
 local function MarkerAxes(m)
     if m.shape == "rect" then
@@ -575,19 +560,19 @@ end
 
 -- Draw order: every marker gets its own band of draw levels (newer markers on top) and
 -- inside it fill, then glow, then outline. Without this the order came from whichever
--- pooled control happened to be created first, so where two tiled markers overlap,
--- each tile picked its own order and the overlap looked blocky.
+-- pooled control happened to be created first, so where two markers of many quads overlap,
+-- each quad picked its own order and the overlap looked blocky.
 local visualSeq = 0
 local LAYER_LEVEL = { fill = 1, glow = 2, line = 3, arrowOut = 4, arrow = 5 }
 local LEVELS_PER_MARKER = 5
 
-function M.NewVisual(m)
+function M.NewVisual()
     visualSeq = visualSeq + 1
     return {
-        files = { fill = TEX_DIR .. (m.shape == "rect" and "rect_fill.dds" or "circle_fill.dds"),
-                  glow = GLOW_TEX, line = LINE_TEX.plain,
+        files = { fill = TRI_TEX, glow = GLOW_TEX, line = LINE_TEX.plain,
                   arrow = TEX_DIR .. "arrow_fill.dds", arrowOut = TEX_DIR .. "arrow_outline.dds" },
         fill = {}, glow = {}, line = {}, arrow = {}, arrowOut = {},
+        rim = {}, -- the outline's heights (see HoldRim)
         seq = visualSeq,
     }
 end
@@ -617,6 +602,14 @@ function M.ReleaseVisual(v)
     for k = 1, #LAYERS do Trim(v, LAYERS[k], 0) end
 end
 
+-- the layer's quads show another texture from now on
+local function SetFile(v, layer, file)
+    if v.files[layer] ~= file then
+        Trim(v, layer, 0)
+        v.files[layer] = file
+    end
+end
+
 -- the quad is turned by its axes alone (angles at 0)
 local function AxesMode(c)
     if c.ghmOri ~= "axes" then
@@ -637,198 +630,122 @@ local function EulerMode(c)
     end
 end
 
---[[ place one quad: centre (render space), size (m) of its footprint, texture rect.
-     axes: the frame from Frame(). pitch: flat quad turned by yaw, its up side rising
-     gv per metre (pitch below 90° lifts the up side, whatever the engine's handedness).
-     stepped: flat. ]]
-local function Place(c, ox, oy, oz, w, h, l, r, t, b, yaw, gv)
-    SetOrigin(c, ox, oy, oz)
+--[[ Turns and sizes one quad whose up side runs along the horizontal unit vector (sx, sz) and
+     rises gv per metre; its right side is straight across and rises gu per metre (axes only).
+     w, h: its footprint (m). Pitch: tilted along its up side (pitch below 90 degrees lifts
+     the up side, whatever the engine's handedness). Stepped: flat. ]]
+local function Turn(c, sx, sz, gu, gv, w, h)
     local method = M.method
     if method == "axes" then
+        Frame(hs * sz, -hs * sx, sx, sz, gu, gv) -- (the handedness of the engine's flat quads)
         AxesMode(c)
         SetFrame(c)
         SetDims(c, w * flr, h * flu)
-    else
-        EulerMode(c)
-        if method == "pitch" then
-            gv = gv or 0
-            SetAngles(c, HALF_PI - math.atan(gv), yaw)
-            SetDims(c, w, h * sqrt(1 + gv * gv))
-        else
-            SetAngles(c, HALF_PI, yaw)
-            SetDims(c, w, h)
-        end
+        return
     end
-    SetCoords(c, l, r, t, b)
+    EulerMode(c)
+    if method ~= "pitch" then gv = 0 end
+    SetAngles(c, HALF_PI - math.atan(gv), YawToward(sx, sz))
+    SetDims(c, w, h * sqrt(1 + gv * gv))
 end
 
-local H = {} -- scratch: vertex heights (m, relative to the marker's reference height)
-local E = {} -- scratch: height used for the next vertex outwards (H, or the inner one's if dropped)
-
--- grid vertex indices sorted from the centre outwards (cached per grid size)
-local ringOrders = {}
-local function RingOrder(nu, nv)
-    local key = nu * 1000 + nv
-    local order = ringOrders[key]
-    if order then return order end
-    local stride = nv + 1
-    local ci, cj = nu * 0.5, nv * 0.5
-    local ring = {}
-    order = {}
-    for i = 0, nu do
-        for j = 0, nv do
-            local idx = i * stride + j + 1
-            order[#order + 1] = idx
-            ring[idx] = max(abs(i - ci), abs(j - cj))
-        end
-    end
-    table.sort(order, function(p, q)
-        if ring[p] ~= ring[q] then return ring[p] < ring[q] end
-        return p < q
-    end)
-    ringOrders[key] = order
-    return order
-end
-
---[[ Orb direction arrows (1.7.0): six flat arrows in two rows of three inside the circle,
-     pointing the way the orb travels. Each sits on the learned ground under it, a few cm
-     above the marker's own layers. ]]
-local ARROW_SPOTS = { { -0.45, 0.36 }, { 0, 0.42 }, { 0.45, 0.36 }, { -0.45, -0.36 }, { 0, -0.30 }, { 0.45, -0.36 } } -- {across, along} x radius
-local ARROW_SIZE = 0.22      -- x radius (m): 1.8 m arrows on an 8 m orb (1.7.2, was 0.30)
-local ARROW_LIFT = 0.04      -- m above the ground (outline), fill another 1.2 cm above it
-
--- a flat square quad turned by yaw (orb arrows, /ghm dots)
-local function PlaceFlat(c, ox, oy, oz, size, yaw)
+-- a level square quad turned by yaw (/ghm dots)
+function M.PlaceFlat(c, ox, oy, oz, size, yaw)
     SetOrigin(c, ox, oy, oz)
     EulerMode(c)
     SetAngles(c, HALF_PI, yaw)
     SetDims(c, size, size)
     SetCoords(c, 0, 1, 0, 1)
 end
-M.PlaceFlat = PlaceFlat
-
--- (bx, by, bz: the marker's centre at refY in render space; render axes are the world's, in metres)
-local function LayoutArrows(m, v, refY, lift, bx, by, bz)
-    local sv = GHM.sv
-    if m.shape ~= "orb" or sv.orbArrows == false then
-        Trim(v, "arrow", 0)
-        Trim(v, "arrowOut", 0)
-        return
-    end
-    local fx, fz = m.fwdX or 0, m.fwdZ or 1
-    local fl = sqrt(fx * fx + fz * fz)
-    if fl < 1e-6 then fx, fz, fl = 0, 1, 1 end
-    fx, fz = fx / fl, fz / fl
-    local rx, rz = fz, -fx
-    local R = (m.radius or 8) * GHM.Style(m, "sizeScale")
-    local size = R * ARROW_SIZE
-    local yaw = YawToward(fx, fz)
-    local follow = sv.terrainFollow and GHM.Terrain
-    for k, s in ipairs(ARROW_SPOTS) do
-        local a, b = s[1] * R, s[2] * R
-        local dx, dz = rx * a + fx * b, rz * a + fz * b
-        local y = follow and GHM.Terrain.Height(m.x + dx * 100, m.z + dz * 100, refY) or refY
-        local ox, oy, oz = bx + dx, by + (y - refY) * 0.01 + lift + ARROW_LIFT, bz + dz
-        PlaceFlat(Use(v, "arrowOut", k), ox, oy, oz, size, yaw)
-        PlaceFlat(Use(v, "arrow", k), ox, oy + 0.012, oz, size, yaw)
-    end
-    Trim(v, "arrow", #ARROW_SPOTS)
-    Trim(v, "arrowOut", #ARROW_SPOTS)
-end
-
--- a tile's piece of the texture (u runs along "right", v from "up" down)
-local function TexRect(a0, a1, b0, b1, spanW, spanL, flipU, flipV)
-    local l, r = 0.5 + a0 / spanW, 0.5 + a1 / spanW
-    local t, bt = 0.5 - b1 / spanL, 0.5 - b0 / spanL
-    if flipU then l, r = r, l end
-    if flipV then t, bt = bt, t end
-    return l, r, t, bt
-end
 
 ------------------------------------------------------------------------
--- The outline (1.8.0): a chain of ribbons (see LINE_TEX)
+-- The ground under a marker (1.9.0)
 ------------------------------------------------------------------------
--- the marker's ground fit, set by Layout for the ribbons: centre (render space, at the
--- reference height), axes, plane, grid
-local gOX, gOY, gOZ, gUx, gUz, gVx, gVz = 0, 0, 0, 1, 0, 0, 1
-local gP0, gPa, gPb = 0, 0, 0
-local gTiles, gNu, gNv, gSu, gSl, gHalfW, gHalfL = false, 1, 1, 1, 1, 0, 0
+--[[ Up to 1.8.1 a marker was one flat, tilted plane. Real ground is hardly ever that even:
+     measured on 86,000 points of ground walked in game, that outline ran more than 25 cm
+     above or below the ground along 41% of its length. Now every piece of the outline takes
+     the learned height of its own spot.
 
--- (one call from Layout, which already has many upvalues)
-local function SetRibbonFit(ox, oy, oz, ux, uz, vx, vz, p0, pa, pb, tiles, nu, nv, su, sl, halfW, halfL)
-    gOX, gOY, gOZ, gUx, gUz, gVx, gVz = ox, oy, oz, ux, uz, vx, vz
-    gP0, gPa, gPb = p0, pa, pb
-    gTiles, gNu, gNv, gSu, gSl, gHalfW, gHalfL = tiles, nu, nv, su, sl, halfW, halfL
+     Heights are looked up from the centre outwards, each one near the height expected from
+     the spots further in. That finds the right floor on steep slopes, on bridges and under
+     them. Where nothing is known, or only another floor (the road under a bridge), the
+     marker carries on along the slope it has there.
+
+     Coordinates: (a, b) metres from the centre along the marker's axes; heights in metres
+     from its reference height m.y. ]]
+local gOX, gOY, gOZ = 0, 0, 0             -- the centre in render space (metres, the world's axes)
+local gCX, gCZ, gRefY = 0, 0, 0           -- the centre in the world (cm)
+local gUx, gUz, gVx, gVz = 1, 0, 0, 1     -- the marker's axes
+local gP0, gPa, gPb, gResid = 0, 0, 0, 0  -- the plane through all the heights; its largest miss
+local gFollow = false
+local REACH, REACH_SLOPE = 3, 1.2         -- m, + m per m: a height further off the expected one is another floor
+local WALK_BASE, WALK_SLOPE = 0.5, 0.9    -- m, + m per m: closer to it than this, it is surely the same one
+local GUESS_SLOPE = 0.5                   -- m per m: a slope carried on over unknown ground is this steep at most
+local PA, PB, PH, PW, gN = {}, {}, {}, {}, 0 -- this layout's heights, for the plane
+local gArea = 1                              -- how much of the area the points looked up next stand for
+local function Point(a, b, h)
+    gN = gN + 1
+    PA[gN], PB[gN], PH[gN], PW[gN] = a, b, h, gArea
+    return h
 end
 
--- the fitted ground at marker point (a, b) (m from the centre along the marker's axes),
--- relative to its reference height: the plane, or the tiles' grid (bilinear) on bumps
-local function FitHeight(a, b)
-    if not gTiles then return gP0 + gPa * a + gPb * b end
-    local fi, fj = (a + gHalfW) / gSu, (b + gHalfL) / gSl
-    if fi < 0 then fi = 0 elseif fi > gNu then fi = gNu end
-    if fj < 0 then fj = 0 elseif fj > gNv then fj = gNv end
-    local i, j = floor(fi), floor(fj)
-    if i >= gNu then i = gNu - 1 end
-    if j >= gNv then j = gNv - 1 end
-    local ti, tj = fi - i, fj - j
-    local stride = gNv + 1
-    local i0 = i * stride + j + 1
-    local h00, h01, h10, h11 = H[i0], H[i0 + 1], H[i0 + stride], H[i0 + stride + 1]
-    return (h00 * (1 - tj) + h01 * tj) * (1 - ti) + (h10 * (1 - tj) + h11 * tj) * ti
+-- height at (a, b), or nil: nothing known there, or it is another floor than one near `near`
+local function Look(a, b, near, reach)
+    if not gFollow then return nil end
+    local h = GHM.Terrain.Height(gCX + (gUx * a + gVx * b) * 100, gCZ + (gUz * a + gVz * b) * 100, gRefY + near * 100)
+    if not h then return nil end
+    h = (h - gRefY) * 0.01
+    if abs(h - near) > reach then return nil end
+    return h
 end
 
---[[ One ribbon from marker point (a0, b0) to (a1, b1): w metres wide, lifted y above the
-     ground, ext metres longer at both ends. Its up side runs along the piece, so the texture's
-     cross-section (along u) lies across it. Tilted along the piece by the ground under its
-     two ends, and across it by the fitted plane. ]]
-local function PlaceRibbon(c, a0, b0, a1, b1, w, y, ext)
-    local da, db = a1 - a0, b1 - b0
-    local len = sqrt(da * da + db * db)
-    local h0, h1 = FitHeight(a0, b0), FitHeight(a1, b1)
-    local sx, sz = (gUx * da + gVx * db) / len, (gUz * da + gVz * db) / len
-    local gv = (h1 - h0) / len
-    local am, bm = (a0 + a1) * 0.5, (b0 + b1) * 0.5
-    SetOrigin(c, gOX + gUx * am + gVx * bm, gOY + (h0 + h1) * 0.5 + y, gOZ + gUz * am + gVz * bm)
-    local long = len + 2 * ext
-    local method = M.method
-    if method == "axes" then
-        -- right side across the piece, with the handedness of the engine's flat quads
-        local rx, rz = hs * sz, -hs * sx
-        local gu = gPa * (rx * gUx + rz * gUz) + gPb * (rx * gVx + rz * gVz)
-        Frame(rx, rz, sx, sz, gu, gv)
-        AxesMode(c)
-        SetFrame(c)
-        SetDims(c, w * flr, long * flu)
-    else
-        EulerMode(c)
-        local yaw = YawToward(sx, sz)
-        if method == "pitch" then
-            SetAngles(c, HALF_PI - math.atan(gv), yaw)
-            SetDims(c, w, long * sqrt(1 + gv * gv))
-        else
-            SetAngles(c, HALF_PI, yaw)
-            SetDims(c, w, long)
+--[[ The height of a spot `len` metres further out than one of height h0. A height that no slope
+     leads to is taken when it is the ground next to ours (a ledge, a drop), but not when that
+     floor also runs over or under the spot further in: then it is a bridge, or a road below one. ]]
+local function LookOut(a0, b0, h0, a, b, near, len)
+    local slope = WALK_BASE + WALK_SLOPE * len
+    local h = Look(a, b, near, REACH + REACH_SLOPE * len)
+    if not h or (abs(h - near) >= slope and abs(h - h0) >= slope
+        and GHM.Terrain.HasFloor(gCX + (gUx * a0 + gVx * b0) * 100, gCZ + (gUz * a0 + gVz * b0) * 100, gRefY + h * 100, slope * 100)) then
+        local rise = GUESS_SLOPE * len
+        h = max(h0 - rise, min(h0 + rise, near))
+    end
+    return Point(a, b, h)
+end
+
+local function FitPlane()
+    for pass = 1, PLANE_PASSES do
+        local s, sa, sb, saa, sab, sbb, sh, sah, sbh = 0, 0, 0, 0, 0, 0, 0, 0, 0
+        for k = 1, gN do
+            local a, b, h, w = PA[k], PB[k], PH[k], PW[k]
+            if pass > 1 then -- what is far off the first plane (a ledge, a rock) counts less
+                local d = (h - gP0 - gPa * a - gPb * b) / PLANE_OFF
+                w = w / (1 + d * d)
+            end
+            local wa, wb = w * a, w * b
+            s = s + w; sa = sa + wa; sb = sb + wb
+            saa = saa + wa * a; sab = sab + wa * b; sbb = sbb + wb * b
+            sh = sh + w * h; sah = sah + wa * h; sbh = sbh + wb * h
         end
+        gP0, gPa, gPb = GHM.Terrain.Solve3(s, sa, sb, saa, sab, sbb, sh, sah, sbh, 1e-6 * s)
+        gResid = 0
+        for k = 1, gN do
+            local d = abs(PH[k] - gP0 - gPa * PA[k] - gPb * PB[k])
+            if d > gResid then gResid = d end
+        end
+        if gResid < BEND_LEAVE then return end -- even ground: done
     end
-    -- the texture only changes across the ribbon: a sliver of it along, so the GPU picks
-    -- its size for the cross-section alone
-    SetCoords(c, 0, 1, 0.49, 0.51)
 end
 
--- a straight edge, cut into pieces that follow bumps when the marker is tiled; returns the
--- number of quads of the layer used so far
-local function Edge(v, layer, k, a0, b0, a1, b1, w, y)
-    local da, db = a1 - a0, b1 - b0
-    local len = sqrt(da * da + db * db)
-    if len < 0.01 then return k end
-    local pieces = gTiles and max(1, ceil(len / SEG_BUMP_LEN)) or 1
-    for p = 0, pieces - 1 do
-        local t0, t1 = p / pieces, (p + 1) / pieces
-        k = k + 1
-        PlaceRibbon(Use(v, layer, k), a0 + da * t0, b0 + db * t0, a0 + da * t1, b0 + db * t1, w, y, 0)
-    end
-    return k
+--[[ The outline's heights, kept from layout to layout: rim[k] height, rim[-k] rise per metre
+     outwards. Learned ground gets known a little better all the time; under RIM_HOLD a height
+     stays as it was, so its two pieces needn't be sent to the game again. ]]
+local RIM_HOLD, RIM_SLOPE_HOLD, MAX_TILT = 0.01, 0.03, 1
+local function HoldRim(rim, k, h, slope)
+    local h0, s0 = rim[k], rim[-k]
+    if not h0 or abs(h - h0) > RIM_HOLD then rim[k] = h end
+    slope = max(-MAX_TILT, min(MAX_TILT, slope)) -- (a ledge would turn the line on its side)
+    if not s0 or abs(slope - s0) > RIM_SLOPE_HOLD then rim[-k] = slope end
 end
 
 -- cos/sin around a circle in n steps (n + 1 entries, the last one closes it), kept per n
@@ -846,6 +763,133 @@ local function UnitCircle(n)
     return t
 end
 
+local RING_STEP = 4         -- m: a circle's inner rings are at most this far apart
+local RINGS = {}            -- RINGS[j]: heights around inner ring j ([0] .. [n], the last one closes it)
+local gRings, gC0 = 1, 0    -- rings up to and with the outline; height of the centre
+
+-- height on inner ring j (0 = the centre) at t of a full turn
+local function RingHeight(j, t)
+    if j < 1 then return gC0 end
+    local ring = RINGS[j]
+    local p = t * ring.n
+    local i = floor(p)
+    return ring[i] + ((ring[i + 1] or ring[0]) - ring[i]) * (p - i)
+end
+
+-- the height to expect one ring further out than j at t: on along the slope from ring j - 1
+local function Expect(j, t)
+    if j < 1 then return gC0 end
+    return 2 * RingHeight(j, t) - RingHeight(j - 1, t)
+end
+
+-- a circle: centre, inner rings, then the n corners of its outline
+local function CircleGround(v, R, n)
+    gRings = max(1, ceil(R / RING_STEP))
+    local dr = R / gRings
+    gArea = dr / 8 -- (areas in units of 2 pi dr)
+    gC0 = Point(0, 0, Look(0, 0, 0, 9) or 0)
+    for j = 1, gRings - 1 do
+        local ring = RINGS[j]
+        if not ring then ring = {}; RINGS[j] = ring end
+        local r = j * dr
+        ring.n = r < 6 and 12 or 24
+        gArea = r / ring.n
+        local uc = UnitCircle(ring.n)
+        for i = 0, ring.n - 1 do
+            local co, si, t = uc.cos[i + 1], uc.sin[i + 1], i / ring.n
+            ring[i] = LookOut((r - dr) * co, (r - dr) * si, RingHeight(j - 1, t), r * co, r * si, Expect(j - 1, t), dr)
+        end
+        ring[ring.n] = ring[0]
+    end
+    local uc, rim = UnitCircle(n), v.rim
+    if rim.n ~= n then rim = { n = n }; v.rim = rim end
+    gArea = R / 2 / n
+    for k = 1, n do
+        local co, si, t = uc.cos[k], uc.sin[k], (k - 1) / n
+        local h1 = RingHeight(gRings - 1, t)
+        local h = LookOut((R - dr) * co, (R - dr) * si, h1, R * co, R * si, Expect(gRings - 1, t), dr)
+        HoldRim(rim, k, h, (h - h1) / dr)
+    end
+    rim[n + 1], rim[-n - 1] = rim[1], rim[-1]
+    FitPlane()
+end
+
+-- a rectangle: a grid of ground heights, indexed i * (nv + 1) + j + 1
+local H = {}
+local gNu, gNv = 1, 1
+
+-- grid vertices sorted from the centre outwards, each with its neighbour further in (kept per grid size)
+local gridOrders = {}
+local function GridOrder(nu, nv)
+    local key = nu * 1000 + nv
+    local order = gridOrders[key]
+    if order then return order end
+    local ci, cj = nu * 0.5, nv * 0.5
+    order = {}
+    for i = 0, nu do
+        for j = 0, nv do
+            local di, dj = i - ci, j - cj
+            order[#order + 1] = { i = i, j = j, ring = max(abs(di), abs(dj)), idx = i * (nv + 1) + j + 1,
+                ii = (di >= 1 and i - 1) or (di <= -1 and i + 1) or i, jj = (dj >= 1 and j - 1) or (dj <= -1 and j + 1) or j }
+        end
+    end
+    table.sort(order, function(p, q)
+        if p.ring ~= q.ring then return p.ring < q.ring end
+        return p.idx < q.idx
+    end)
+    gridOrders[key] = order
+    return order
+end
+
+local function RectGround(hw, hl, step)
+    local nu, nv = 2 * max(1, ceil(hw / step)), 2 * max(1, ceil(hl / step)) -- even: a vertex in the centre
+    local su, sl = 2 * hw / nu, 2 * hl / nv
+    gNu, gNv = nu, nv
+    local order = GridOrder(nu, nv)
+    gArea = 1
+    for k = 1, #order do
+        local o = order[k]
+        local a, b = o.i * su - hw, o.j * sl - hl
+        if k == 1 then
+            H[o.idx] = Point(a, b, Look(a, b, 0, 9) or 0)
+        else
+            local a0, b0 = o.ii * su - hw, o.jj * sl - hl
+            local h0 = H[o.ii * (nv + 1) + o.jj + 1]
+            H[o.idx] = LookOut(a0, b0, h0, a, b, h0, sqrt((a - a0) ^ 2 + (b - b0) ^ 2))
+        end
+    end
+    FitPlane()
+end
+
+------------------------------------------------------------------------
+-- The outline (1.8.0): a chain of ribbons (see LINE_TEX)
+------------------------------------------------------------------------
+--[[ One ribbon from marker point (a0, b0) at height h0 to (a1, b1) at h1: w metres wide,
+     lifted y above the ground, ext metres longer at both ends. Its up side runs along the
+     piece, so the texture's cross-section (along u) lies across it. slope: how the ground
+     rises across it, per metre towards the marker's outside (oa, ob). ]]
+local function PlaceRibbon(c, a0, b0, h0, a1, b1, h1, oa, ob, slope, w, y, ext)
+    local da, db = a1 - a0, b1 - b0
+    local len = sqrt(da * da + db * db)
+    local am, bm = (a0 + a1) * 0.5, (b0 + b1) * 0.5
+    SetOrigin(c, gOX + gUx * am + gVx * bm, gOY + (h0 + h1) * 0.5 + y, gOZ + gUz * am + gVz * bm)
+    local sx, sz = (gUx * da + gVx * db) / len, (gUz * da + gVz * db) / len
+    -- does the quad's right side (hs * sz, -hs * sx) point outwards or inwards?
+    if hs * (sz * (gUx * oa + gVx * ob) - sx * (gUz * oa + gVz * ob)) < 0 then slope = -slope end
+    Turn(c, sx, sz, slope, (h1 - h0) / len, w, len + 2 * ext)
+    -- the texture only changes across the ribbon: a sliver of it along, so the GPU picks
+    -- its size for the cross-section alone
+    SetCoords(c, 0, 1, 0.49, 0.51)
+end
+
+--[[ How much further a line piece runs at both ends (seen from above), half its width e: where
+     the tilt across the line changes along it (from t0 to t1), neighbours' ends differ by up to
+     e times that in height, and a slit would show between them. Nothing on even ground, and
+     less on a steep piece (grade), which would shoot far past its corner. ]]
+local function JointExt(e, t0, t1, grade)
+    return e * min(1, JOINT * abs(t1 - t0)) / (1 + grade * grade)
+end
+
 -- pieces for a circle of radius R: few enough to be cheap, enough that the straight
 -- pieces stay within SEG_SAG of the true circle (a multiple of 4, so it looks symmetric)
 local function CircleSegments(R, lite)
@@ -856,66 +900,245 @@ local function CircleSegments(R, lite)
     return max(SEG_MIN, min(lite and SEG_MAX_LITE or SEG_MAX, n))
 end
 
-local function LayoutLines(m, v, lift, lineOn, glowOn)
-    local sv = GHM.sv
-    local file = sv.lineDarkEdge and LINE_TEX.dark or LINE_TEX.plain
-    if v.files.line ~= file then
-        Trim(v, "line", 0) -- picked up again below with the other texture
-        v.files.line = file
-    end
-    local width = GHM.Style(m, "lineWidth") or 0.15
-    local w, gw = width / SEG_VISIBLE, width + GLOW_BAND
-    local yLine, yGlow = lift + LIFT_LINE, lift + LIFT_GLOW
-    local scale = GHM.Style(m, "sizeScale")
-    local nl, ng = 0, 0
+local function CircleOutline(v, R, n, width, yLine, yGlow, lineOn, glowOn)
+    local uc, rim = UnitCircle(n), v.rim
+    local co, si = uc.cos, uc.sin
     -- the line lies just inside the area: its outer side is the exact edge (standing on
     -- the line = inside), like the game's own circles. The glow is centred on that edge.
     local e = width / 2
-    if m.shape == "rect" then
-        local hw, hl = (m.width or 8) * scale / 2, (m.length or 20) * scale / 2
-        -- the line's centre runs e inside the edge; the long sides run on to the outer
-        -- corners and the short ends stop at the long sides' inner edge: square corners,
-        -- nothing drawn twice
+    -- corners a little outside the circle and the middles of the pieces a little inside,
+    -- by the same amount; each line piece runs past its corners just enough to close the
+    -- outer notch between neighbours
+    local half = math.pi / n
+    local k2 = 2 / (1 + math.cos(half))
+    local rl, rg = max(0.05, R - e) * k2, R * k2
+    local ext = e * math.tan(half)
+    local perPiece = n / (2 * math.pi * rl)
+    for k = 1, n do
+        local c0, s0, c1, s1 = co[k], si[k], co[k + 1], si[k + 1]
+        local h0, h1, t0, t1 = rim[k], rim[k + 1], rim[-k], rim[-k - 1]
+        local slope = (t0 + t1) * 0.5
         if lineOn then
-            local lw, ll = max(0.05, hw - e), max(0.05, hl - e)
-            nl = Edge(v, "line", nl, -lw, -hl, -lw, hl, w, yLine)
-            nl = Edge(v, "line", nl, lw, -hl, lw, hl, w, yLine)
-            nl = Edge(v, "line", nl, -lw + e, ll, lw - e, ll, w, yLine)
-            nl = Edge(v, "line", nl, -lw + e, -ll, lw - e, -ll, w, yLine)
+            PlaceRibbon(Use(v, "line", k), rl * c0, rl * s0, h0, rl * c1, rl * s1, h1, c0 + c1, s0 + s1, slope, width / SEG_VISIBLE, yLine, ext + JointExt(e, t0, t1, (h1 - h0) * perPiece))
         end
         if glowOn then
-            local ge = gw / 2
-            ng = Edge(v, "glow", ng, -hw, -hl - ge, -hw, hl + ge, gw, yGlow)
-            ng = Edge(v, "glow", ng, hw, -hl - ge, hw, hl + ge, gw, yGlow)
-            ng = Edge(v, "glow", ng, -hw + ge, hl, hw - ge, hl, gw, yGlow)
-            ng = Edge(v, "glow", ng, -hw + ge, -hl, hw - ge, -hl, gw, yGlow)
-        end
-    else
-        local R = (m.radius or 8) * scale
-        local n = CircleSegments(R, sv.liteMode or m.shape == "orb")
-        local uc = UnitCircle(n)
-        local co, si = uc.cos, uc.sin
-        -- corners a little outside the circle and the middles of the pieces a little inside,
-        -- by the same amount; each line piece runs past its corners just enough to close the
-        -- outer notch between neighbours
-        local half = math.pi / n
-        local k2 = 2 / (1 + math.cos(half))
-        local rl, rg = max(0.05, R - e) * k2, R * k2
-        local ext = e * math.tan(half)
-        for k = 1, n do
-            local c0, s0, c1, s1 = co[k], si[k], co[k + 1], si[k + 1]
-            if lineOn then
-                nl = nl + 1
-                PlaceRibbon(Use(v, "line", nl), rl * c0, rl * s0, rl * c1, rl * s1, w, yLine, ext)
-            end
-            if glowOn then
-                ng = ng + 1
-                PlaceRibbon(Use(v, "glow", ng), rg * c0, rg * s0, rg * c1, rg * s1, gw, yGlow, 0)
-            end
+            PlaceRibbon(Use(v, "glow", k), rg * c0, rg * s0, h0, rg * c1, rg * s1, h1, c0 + c1, s0 + s1, slope, width + GLOW_BAND, yGlow, 0)
         end
     end
-    Trim(v, "line", nl)
-    Trim(v, "glow", ng)
+    return n
+end
+
+--[[ One side of a rectangle: ribbons along its grid vertices. off: how far inside the edge
+     its middle runs; cut: how much shorter (or longer, < 0) than the edge it is at both ends. ]]
+local function Side(v, layer, k, hw, hl, long, sign, off, cut, w, y)
+    local n, half, other = long and gNv or gNu, long and hl or hw, long and hw or hl
+    local stride = gNv + 1
+    local step, inStep = 2 * half / n, 2 * other / (long and gNu or gNv)
+    local edge = sign > 0 and (long and gNu or gNv) or 0
+    local at = sign * (other - off)
+    for p = 0, n - 1 do
+        local i0, i1, in0, in1 -- the piece's two grid vertices and their neighbours further in
+        if long then
+            i0 = edge * stride + p + 1
+            i1, in0 = i0 + 1, i0 - sign * stride
+            in1 = in0 + 1
+        else
+            i0 = p * stride + edge + 1
+            i1, in0 = i0 + stride, i0 - sign
+            in1 = in0 + stride
+        end
+        local h0, h1 = H[i0], H[i1]
+        local t0, t1 = (h0 - H[in0]) / inStep, (h1 - H[in1]) / inStep
+        local slope = (t0 + t1) * 0.5
+        local s0, s1, grade = p * step - half, (p + 1) * step - half, (h1 - h0) / step
+        local ext = layer == "line" and JointExt(off, t0, t1, grade) or 0
+        local short = cut + ext -- the outer ends stay where they belong
+        if p == 0 then s0, h0 = s0 + short, h0 + grade * short end
+        if p == n - 1 then s1, h1 = s1 - short, h1 - grade * short end
+        k = k + 1
+        if long then
+            PlaceRibbon(Use(v, layer, k), at, s0, h0, at, s1, h1, sign, 0, slope, w, y, ext)
+        else
+            PlaceRibbon(Use(v, layer, k), s0, at, h0, s1, at, h1, 0, sign, slope, w, y, ext)
+        end
+    end
+    return k
+end
+
+local function RectOutline(v, hw, hl, width, yLine, yGlow, lineOn, glowOn)
+    local nl, ng = 0, 0
+    -- the long sides run on to the outer corners and the short ends stop at the long sides'
+    -- inner edge: square corners, nothing drawn twice
+    if lineOn then
+        local w, e = width / SEG_VISIBLE, width / 2
+        for sign = -1, 1, 2 do
+            nl = Side(v, "line", nl, hw, hl, true, sign, e, 0, w, yLine)
+            nl = Side(v, "line", nl, hw, hl, false, sign, e, width, w, yLine)
+        end
+    end
+    if glowOn then
+        local w = width + GLOW_BAND
+        for sign = -1, 1, 2 do
+            ng = Side(v, "glow", ng, hw, hl, true, sign, 0, -w / 2, w, yGlow)
+            ng = Side(v, "glow", ng, hw, hl, false, sign, 0, w / 2, w, yGlow)
+        end
+    end
+    return nl, ng
+end
+
+------------------------------------------------------------------------
+-- The fill: one tilted quad on even ground, else triangles that bend with it
+------------------------------------------------------------------------
+-- the whole area as one quad on the fitted plane; w, l: its texture's footprint (m)
+local function PlaneFill(v, file, round, w, l, y)
+    SetFile(v, "fill", file)
+    local c = Use(v, "fill", 1)
+    SetOrigin(c, gOX, gOY + gP0 + y, gOZ)
+    local sx, sz, gu, gv = gVx, gVz, gPa, gPb
+    if hs * (sz * gUx - sx * gUz) < 0 then gu = -gu end
+    if round and M.method == "axes" then
+        -- a circle can be turned freely: its up side straight up the slope keeps both sides
+        -- perpendicular (exact on any client)
+        local gx, gz = gPa * gUx + gPb * gVx, gPa * gUz + gPb * gVz
+        local g = sqrt(gx * gx + gz * gz)
+        if g > 0.002 then sx, sz, gu, gv = gx / g, gz / g, 0, g end
+    end
+    Turn(c, sx, sz, gu, gv, w, l)
+    SetCoords(c, 0, 1, 0, 1)
+    return 1
+end
+
+-- a texture whose top belongs at the quad's up side (/ghm flipv: this client has it upside down)
+local function Upright(c)
+    if GHM.sv.texFlipV then SetCoords(c, 0, 1, 1, 0) else SetCoords(c, 0, 1, 0, 1) end
+end
+
+--[[ A triangle: its base from (a0, b0) to (a1, b1), its tip at (a2, b2), heights h0, h1, h2.
+     Drawn with a quad whose texture holds a triangle. The quad's up side runs from the middle
+     of the base to the tip, its right side along the base, so the three corners are exactly on
+     the ground and neighbours share their edges: no gaps, no overlaps. ]]
+local function Triangle(c, a0, b0, h0, a1, b1, h1, a2, b2, h2, y)
+    local am, bm, hm = (a0 + a1) * 0.5, (b0 + b1) * 0.5, (h0 + h1) * 0.5
+    local da, db = a2 - am, b2 - bm
+    local len, base = sqrt(da * da + db * db), sqrt((a1 - a0) ^ 2 + (b1 - b0) ^ 2)
+    local sx, sz = (gUx * da + gVx * db) / len, (gUz * da + gVz * db) / len
+    local gu = (h1 - h0) / base
+    local bx, bz = gUx * (a1 - a0) + gVx * (b1 - b0), gUz * (a1 - a0) + gVz * (b1 - b0)
+    if hs * (sz * bx - sx * bz) < 0 then gu = -gu end
+    am, bm = (am + a2) * 0.5, (bm + b2) * 0.5
+    SetOrigin(c, gOX + gUx * am + gVx * bm, gOY + (hm + h2) * 0.5 + y, gOZ + gUz * am + gVz * bm)
+    Turn(c, sx, sz, gu, (h2 - hm) / len, base / TRI_PART, len / TRI_PART)
+    Upright(c)
+end
+
+--[[ A circle: rings of triangles between (some of) the ground rings of CircleGround, and a fan
+     in the middle. The outer corners are corners of the outline. Each ring is turned half a step
+     against the next, so all triangles are even-sided and the quads' sides perpendicular. ]]
+local FA, FB, FH = {}, {}, {} -- corners of the ring drawn last (FA[0] .. FA[nk])
+local NA, NB, NH = {}, {}, {} -- and of the one being drawn
+local function RingFill(v, R, n, y)
+    SetFile(v, "fill", TRI_TEX)
+    local every = max(1, min(3, floor(n / FILL_CORNERS + 0.5)))
+    while n % every ~= 0 do every = every - 1 end
+    local nk = n / every
+    local uc, rim = UnitCircle(2 * nk), v.rim
+    local nf, off = 0, 1
+    local by = max(1, floor(gRings / FILL_RINGS + 0.5))
+    for j = gRings, 1, -by do
+        local r = R * j / gRings
+        off = 1 - off -- in half steps
+        local pa, pb, ph -- the corner before
+        for k = 0, nk do
+            local at = (2 * k + off) % (2 * nk)
+            local a, b = r * uc.cos[at + 1], r * uc.sin[at + 1]
+            local h = j == gRings and rim[(k % nk) * every + 1] or RingHeight(j, at / (2 * nk))
+            if j < gRings then
+                -- this corner is the tip of the triangle on the outer ring's edge around it
+                local q = off == 1 and k or k - 1 -- the outer edge starts at this corner
+                if k < nk then
+                    q = q % nk
+                    nf = nf + 1
+                    Triangle(Use(v, "fill", nf), FA[q], FB[q], FH[q], FA[q + 1], FB[q + 1], FH[q + 1], a, b, h, y)
+                end
+                if pa then -- and the edge from the corner before carries one with its tip on the outer ring
+                    local o = off == 1 and k or k - 1
+                    nf = nf + 1
+                    Triangle(Use(v, "fill", nf), pa, pb, ph, a, b, h, FA[o], FB[o], FH[o], y)
+                end
+            end
+            if j <= by and pa then
+                nf = nf + 1
+                Triangle(Use(v, "fill", nf), pa, pb, ph, a, b, h, 0, 0, gC0, y)
+            end
+            pa, pb, ph = a, b, h
+            NA[k], NB[k], NH[k] = a, b, h
+        end
+        FA, NA = NA, FA; FB, NB = NB, FB; FH, NH = NH, FH
+    end
+    return nf
+end
+
+-- a rectangle: every two by two grid cells, four triangles with their tips in the middle
+-- (even-sided, so the quads' sides stay perpendicular)
+local function GridFill(v, hw, hl, y)
+    SetFile(v, "fill", TRI_TEX)
+    local su, sl, stride = 2 * hw / gNu, 2 * hl / gNv, gNv + 1
+    local nf = 0
+    for i = 0, gNu - 2, 2 do
+        local a0, a1 = i * su - hw, (i + 2) * su - hw
+        for j = 0, gNv - 2, 2 do
+            local b0, b1 = j * sl - hl, (j + 2) * sl - hl
+            local i0 = i * stride + j + 1
+            local h00, h01, h10, h11 = H[i0], H[i0 + 2], H[i0 + 2 * stride], H[i0 + 2 * stride + 2]
+            local am, bm, hm = a0 + su, b0 + sl, H[i0 + stride + 1]
+            Triangle(Use(v, "fill", nf + 1), a0, b0, h00, a1, b0, h10, am, bm, hm, y)
+            Triangle(Use(v, "fill", nf + 2), a1, b0, h10, a1, b1, h11, am, bm, hm, y)
+            Triangle(Use(v, "fill", nf + 3), a1, b1, h11, a0, b1, h01, am, bm, hm, y)
+            Triangle(Use(v, "fill", nf + 4), a0, b1, h01, a0, b0, h00, am, bm, hm, y)
+            nf = nf + 4
+        end
+    end
+    return nf
+end
+
+--[[ Orb direction arrows (1.7.0): six arrows in two rows of three inside the circle, pointing
+     the way the orb travels. Each lies on the learned ground under it, tilted with it
+     (1.9.0, they used to be level), a few cm above the marker's own layers. ]]
+local ARROW_SPOTS = { { -0.45, 0.36 }, { 0, 0.42 }, { 0.45, 0.36 }, { -0.45, -0.36 }, { 0, -0.30 }, { 0.45, -0.36 } } -- {across, along} x radius
+local ARROW_SIZE = 0.22      -- x radius (m): 1.8 m arrows on an 8 m orb (1.7.2, was 0.30)
+local ARROW_LIFT = 0.04      -- m above the ground (outline), fill another 1.2 cm above it
+
+local function LayoutArrows(m, v, lift)
+    if m.shape ~= "orb" or GHM.sv.orbArrows == false then
+        Trim(v, "arrow", 0)
+        Trim(v, "arrowOut", 0)
+        return
+    end
+    local fx, fz = m.fwdX or 0, m.fwdZ or 1
+    local fl = sqrt(fx * fx + fz * fz)
+    if fl < 1e-6 then fx, fz, fl = 0, 1, 1 end
+    fx, fz = fx / fl, fz / fl
+    local rx, rz = hs * fz, -hs * fx
+    local R = (m.radius or 8) * GHM.Style(m, "sizeScale")
+    local size = R * ARROW_SIZE
+    local function At(dx, dz) -- world metres from the centre
+        local a, b = dx * gUx + dz * gUz, dx * gVx + dz * gVz
+        local plane = gP0 + gPa * a + gPb * b
+        return Look(a, b, plane, 1 + gResid) or plane
+    end
+    for k, s in ipairs(ARROW_SPOTS) do
+        local dx, dz = (rx * s[1] + fx * s[2]) * R, (rz * s[1] + fz * s[2]) * R
+        local q = size * 0.5
+        local front, back = At(dx + fx * q, dz + fz * q), At(dx - fx * q, dz - fz * q)
+        local right, left = At(dx + rx * q, dz + rz * q), At(dx - rx * q, dz - rz * q)
+        local oy = gOY + (front + back + right + left) * 0.25 + lift + ARROW_LIFT
+        for layer = 0, 1 do
+            local c = Use(v, layer == 0 and "arrowOut" or "arrow", k)
+            SetOrigin(c, gOX + dx, oy + layer * 0.012, gOZ + dz)
+            Turn(c, fx, fz, (right - left) / size, (front - back) / size, size, size)
+            Upright(c)
+        end
+    end
 end
 
 --[[ An orb between two fits: every quad moves with it, along the slope of the last fit
@@ -923,8 +1146,7 @@ end
      right even if the game moves the render space's origin in between. ]]
 local function Slide(m)
     local dx, dz = (m.x - m.layX) * 0.01, (m.z - m.layZ) * 0.01 -- metres
-    local rise = m.layPa * (dx * m.layUx + dz * m.layUz) + m.layPb * (dx * m.layVx + dz * m.layVz)
-    local ox, oy, oz = WorldPositionToGuiRender3DPosition(m.x, m.layY + rise * 100, m.z)
+    local ox, oy, oz = WorldPositionToGuiRender3DPosition(m.x, m.layY + (m.laySx * dx + m.laySz * dz) * 100, m.z)
     ox, oy, oz = ox - m.layOX, oy - m.layOY, oz - m.layOZ
     local v = m.visual
     for k = 1, #LAYERS do
@@ -938,294 +1160,107 @@ local function Slide(m)
     end
 end
 
---[[ Lays the marker's quads on the ground. Vertex heights come from the learned
-     terrain; a plane is fitted through the part that matters (the shape itself);
-     if the ground is close to that plane the fill is one tilted quad, otherwise tiles.
-     Layers that would be invisible (fill, outline or glow at 0%) get no quads at all.
-     full = false (a still marker's regular refit): the outline is only laid out again
-     if its ground fit changed, which most refits don't. ]]
-function M.Layout(m, full)
+--[[ Lays the marker's quads on the ground: heights first, then the outline, the fill and
+     the arrows. Layers that would be invisible (fill, outline or glow at 0%) get no quads. ]]
+function M.Layout(m)
     local sv = GHM.sv
     local v = m.visual
-    local spanW, spanL = M.Span(m)
-    local halfW, halfL = spanW / 2, spanL / 2
     local isRect = m.shape == "rect"
-    local moving = m.shape == "orb" or m.following
-    local ux, uz, vx, vz, yaw = MarkerAxes(m)
-    local follow = sv.terrainFollow and GHM.Terrain
-    local tilesOn = sv.terrainTiles and not sv.liteMode
-    local refY = m.y
-    local cx, cz = m.x, m.z
-    -- this marker's own look (an ally's can differ from yours)
+    local scale = GHM.Style(m, "sizeScale")
+    local yaw
+    gUx, gUz, gVx, gVz, yaw = MarkerAxes(m)
+    gCX, gCZ, gRefY = m.x, m.z, m.y
+    gOX, gOY, gOZ = WorldPositionToGuiRender3DPosition(gCX, gRefY, gCZ)
+    gFollow = sv.terrainFollow and GHM.Terrain ~= nil
+    gN = 0
+
+    -- 1) the ground
+    local R, n, hw, hl
+    if isRect then
+        hw, hl = (m.width or RECT_BASE_W) * scale / 2, (m.length or RECT_BASE_L) * scale / 2
+        RectGround(hw, hl, m.following and RECT_STEP_MOVING or RECT_STEP)
+    else
+        R = (m.radius or 8) * scale
+        n = CircleSegments(R, sv.liteMode or m.shape == "orb")
+        CircleGround(v, R, n)
+    end
+    m.meshSlope, m.meshResid = sqrt(gPa * gPa + gPb * gPb), gResid
+    if M.method == "pitch" and not isRect and m.meshSlope > 0.02 then
+        -- turn the circle so its up side runs up the slope (next layout)
+        local want = YawToward(gPa * gUx + gPb * gVx, gPa * gUz + gPb * gVz)
+        if abs((want - yaw + math.pi) % (2 * math.pi) - math.pi) > 0.05 then
+            m.tiltYaw = want
+            m.layoutDirty = true
+        end
+    end
+
+    -- 2) this marker's own look (an ally's can differ from yours)
     local _, _, _, lookFill, lookLine, lookGlow = GHM.GetMarkerLook(m)
     v.additive = GHM.Style(m, "additiveGlow") and true or false
-    local fillOn, lineOn, glowOn = lookFill > 0.001, lookLine > 0.001, lookGlow > 0.001
-
-    local tile = moving and TILE_MOVING or TILE_STATIC
-    local nu = max(2, min(MAX_TILES_SIDE, ceil(spanW / tile)))
-    if M.method ~= "axes" and (m.crossSlope or 0) > 0.03 then
-        -- pitch tilts tiles along their up side only: across the slope they step, so
-        -- use narrower columns there (steps of ~15 cm at most)
-        local tu = max(0.6, min(tile, 0.15 / m.crossSlope))
-        nu = max(nu, min(MAX_TILES_U, ceil(spanW / tu)))
-    end
-    local nv = max(2, min(MAX_TILES_SIDE, ceil(spanL / tile)))
-    if not tilesOn then
-        -- one tilted texture only: a coarse grid is enough to fit its plane
-        -- (about 25 ground lookups instead of up to ~170)
-        nu, nv = min(nu, 4), min(nv, isRect and 6 or 4)
-    end
-    local su, sl = spanW / nu, spanL / nv
-    local stride = nv + 1
-
-    -- the part of the footprint that matters (shape + a little margin)
-    local rIn = halfW * EDGE_FRACTION + 0.5
-    local rIn2 = rIn * rIn
-    local sizeScale = GHM.Style(m, "sizeScale")
-    local wIn = (m.width or 0) * sizeScale / 2 + 0.5
-    local lIn = (m.length or 0) * sizeScale / 2 + 0.5
-
-    -- 1) ground height at every grid vertex
-    for i = 0, nu do
-        local a = -halfW + i * su
-        for j = 0, nv do
-            local b = -halfL + j * sl
-            local h = follow and GHM.Terrain.Height(cx + (ux * a + vx * b) * 100, cz + (uz * a + vz * b) * 100, refY)
-            H[i * stride + j + 1] = h and (h - refY) * 0.01 or false
-        end
-    end
-
-    -- 1b) walk outwards from the centre: a vertex that jumps up or down more than a
-    --     steep slope allows from its inner neighbour is another floor (the road under
-    --     a bridge, the top of a wall): it is dropped and filled from the plane below
-    local order = RingOrder(nu, nv)
-    local ci, cj = nu * 0.5, nv * 0.5
-    -- the walk starts from the known vertex nearest the centre
-    local seed = 0
-    for k = 1, #order do
-        local h = H[order[k]]
-        if h then
-            seed = h
-            break
-        end
-    end
-    for k = 1, #order do
-        local idx = order[k]
-        local i = floor((idx - 1) / stride)
-        local j = idx - 1 - i * stride
-        local di, dj = i - ci, j - cj
-        local ii = (di >= 1 and i - 1) or (di <= -1 and i + 1) or i
-        local jj = (dj >= 1 and j - 1) or (dj <= -1 and j + 1) or j
-        local h = H[idx]
-        local inner, step
-        if ii == i and jj == j then
-            inner = seed -- the centre vertices: compare with the seed
-            step = 2 * sqrt((di * su) ^ 2 + (dj * sl) ^ 2)
-        else
-            inner = E[ii * stride + jj + 1]
-            step = sqrt(((i - ii) * su) ^ 2 + ((j - jj) * sl) ^ 2)
-        end
-        if h and abs(h - inner) > 0.6 + 1.2 * step then
-            h = false
-            H[idx] = false
-        end
-        E[idx] = h or inner
-    end
-
-    local known = 0
-    local s0, sa, sb, saa, sab, sbb, sh, sah, sbh = 0, 0, 0, 0, 0, 0, 0, 0, 0
-    for i = 0, nu do
-        local a = -halfW + i * su
-        for j = 0, nv do
-            local b = -halfL + j * sl
-            local h = H[i * stride + j + 1]
-            if h then
-                local relevant
-                if isRect then relevant = abs(a) <= wIn and abs(b) <= lIn else relevant = a * a + b * b <= rIn2 end
-                if relevant then
-                    known = known + 1
-                    s0 = s0 + 1; sa = sa + a; sb = sb + b
-                    saa = saa + a * a; sab = sab + a * b; sbb = sbb + b * b
-                    sh = sh + h; sah = sah + a * h; sbh = sbh + b * h
-                end
-            end
-        end
-    end
-
-    -- 2) best plane through the shape; fill unknown vertices from it
-    local p0, pa, pb = 0, 0, 0
-    if known >= 3 then
-        p0, pa, pb = GHM.Terrain.Solve3(s0, sa, sb, saa, sab, sbb, sh, sah, sbh, 1e-6 * s0)
-    elseif known > 0 then
-        p0 = sh / s0
-    end
-    local resid = 0
-    for i = 0, nu do
-        local a = -halfW + i * su
-        for j = 0, nv do
-            local b = -halfL + j * sl
-            local idx = i * stride + j + 1
-            local plane = p0 + pa * a + pb * b
-            local h = H[idx]
-            if h then
-                local relevant
-                if isRect then relevant = abs(a) <= wIn and abs(b) <= lIn else relevant = a * a + b * b <= rIn2 end
-                if relevant then
-                    local d = abs(h - plane)
-                    if d > resid then resid = d end
-                end
-            else
-                H[idx] = plane
-            end
-        end
-    end
-
-    -- 3) one tilted quad, or tiles?
-    local mode = "plane"
-    if follow and known >= 3 and tilesOn then
-        if m.meshMode == "tiles" then
-            if resid > PLANE_LEAVE then mode = "tiles" end
-        elseif resid > PLANE_ENTER then
-            mode = "tiles"
-        end
-        -- one quad can only follow a slope its drawing method can tilt to
-        if M.method == "stepped" and (abs(pa) > 0.03 or abs(pb) > 0.03) then mode = "tiles" end
-        if M.method == "pitch" and abs(pa) > 0.03 then mode = "tiles" end
-    end
-    m.meshMode, m.meshResid = mode, resid
-    m.meshSlope = sqrt(pa * pa + pb * pb)
-    -- narrower columns across the slope for the next layout (right away if it needs more)
-    if M.method ~= "axes" and mode == "tiles" and abs(pa) > 0.03 then
-        local tu = max(0.6, min(tile, 0.15 / abs(pa)))
-        if min(MAX_TILES_U, ceil(spanW / tu)) > nu then m.layoutDirty = true end
-    end
-    m.crossSlope = abs(pa)
-    if M.method == "pitch" and not isRect and known >= 3 then
-        -- turn the circle so its up side runs up the slope (next layout)
-        local gx, gz = pa * ux + pb * vx, pa * uz + pb * vz
-        if gx * gx + gz * gz > 0.0004 then
-            local want = YawToward(gx, gz)
-            local d = (want - (m.tiltYaw or 0) + math.pi) % (2 * math.pi) - math.pi
-            if abs(d) > 0.05 then
-                m.tiltYaw = want
-                m.layoutDirty = true
-            end
-        end
-    end
-
-    -- an orb: if the quads sliding along the last fit are within 1 cm of this one (even at
-    -- the rim), keep sliding them; on even ground most refits end here
-    if not full and m.shape == "orb" and m.layP0 then
-        local dx, dz = (cx - m.layX) * 0.01, (cz - m.layZ) * 0.01
-        local rise = m.layPa * (dx * m.layUx + dz * m.layUz) + m.layPb * (dx * m.layVx + dz * m.layVz)
-        local off = (refY - m.layY) * 0.01 + p0 - m.layP0 - rise
-        if abs(off) + (abs(pa - m.layPa) + abs(pb - m.layPb)) * halfW < 0.01 then
-            Slide(m)
-            return
-        end
-    end
-
+    local lineOn, glowOn = lookLine > 0.001, lookGlow > 0.001
     local lift = GHM.Style(m, "heightOffset")
     -- with the depth test on, markers at the same height would fight over the same
     -- pixels: keep each one a few mm apart (newer ones higher)
     if sv.useDepthBuffer then lift = lift + (v.seq % 8) * 0.005 end
-    -- the centre in render space (render axes are the world's, in metres): every quad is
-    -- placed from it, one engine conversion per layout
-    local bx, by, bz = WorldPositionToGuiRender3DPosition(cx, refY, cz)
-    local nf = 0
-    if mode == "plane" then
-        if fillOn then
-            local gu, gv = pa, pb
-            local qux, quz, qvx, qvz = ux, uz, vx, vz
-            if not isRect and M.method == "axes" then
-                -- circles: put "right" along the slope so both axes stay perpendicular (exact on any client)
-                local gx, gz = pa * ux + pb * vx, pa * uz + pb * vz
-                local gl = sqrt(gx * gx + gz * gz)
-                if gl > 0.002 then
-                    qux, quz = gx / gl, gz / gl
-                    qvx, qvz = -hs * quz, hs * qux
-                    gu, gv = gl, 0
-                end
-            end
-            if M.method == "axes" then Frame(qux, quz, qvx, qvz, gu, gv) end
-            nf = 1
-            Place(Use(v, "fill", 1), bx, by + p0 + lift, bz, spanW, spanL, 0, 1, 0, 1, yaw, pb)
-        end
-        m.tileCount = nf
-    elseif fillOn then
-        local contentR = halfW * 0.97
-        local rw = (m.width or 0) * sizeScale / 2
-        local rl = (m.length or 0) * sizeScale / 2
-        local flipU, flipV = sv.texFlipU, sv.texFlipV
-        for i = 0, nu - 1 do
-            local a0 = -halfW + i * su
-            local a1 = a0 + su
-            local nearA = (a1 < 0 and -a1) or (a0 > 0 and a0) or 0
-            for j = 0, nv - 1 do
-                local b0 = -halfL + j * sl
-                local b1 = b0 + sl
-                local nearB = (b1 < 0 and -b1) or (b0 > 0 and b0) or 0
-                local needFill
-                if isRect then
-                    needFill = nearA <= rw + 0.3 and nearB <= rl + 0.3
-                else
-                    needFill = sqrt(nearA * nearA + nearB * nearB) < contentR
-                end
-                if needFill then
-                    local i0 = i * stride + j + 1
-                    local h00, h01 = H[i0], H[i0 + 1]
-                    local h10, h11 = H[i0 + stride], H[i0 + stride + 1]
-                    local hc = (h00 + h01 + h10 + h11) * 0.25
-                    local gu = ((h10 + h11) - (h00 + h01)) / (2 * su)
-                    local gv = ((h01 + h11) - (h00 + h10)) / (2 * sl)
-                    if M.method == "axes" then Frame(ux, uz, vx, vz, gu, gv) end
-                    local am, bm = (a0 + a1) * 0.5, (b0 + b1) * 0.5
-                    -- (the see-through tiles don't overlap: overlaps would show as a brighter grid)
-                    local l, r, t, bt = TexRect(a0, a1, b0, b1, spanW, spanL, flipU, flipV)
-                    nf = nf + 1
-                    Place(Use(v, "fill", nf), bx + ux * am + vx * bm, by + hc + lift, bz + uz * am + vz * bm, su, sl, l, r, t, bt, yaw, gv)
-                end
-            end
-        end
-        m.tileCount = nf
-    else
-        m.tileCount = 0
+
+    -- 3) the fill
+    local mode, nf = "plane", 0
+    if sv.terrainBend and not sv.liteMode and not m.following and M.method == "axes"
+        and gResid > (m.meshMode == "bent" and BEND_LEAVE or BEND_ENTER) then
+        mode = "bent"
     end
+    if lookFill > 0.001 then
+        if mode == "bent" then
+            nf = isRect and GridFill(v, hw, hl, lift) or RingFill(v, R, n, lift)
+        elseif isRect then
+            nf = PlaneFill(v, TEX_DIR .. "rect_fill.dds", false, 2 * hw * RECT_TEX_W, 2 * hl * RECT_TEX_L, lift)
+        else
+            nf = PlaneFill(v, TEX_DIR .. "circle_fill.dds", true, 2 * R / EDGE_FRACTION, 2 * R / EDGE_FRACTION, lift)
+        end
+    end
+    m.meshMode = mode
     Trim(v, "fill", nf)
-    -- the outline lies on the same fit as the fill: the plane, or the tiles' grid. A still
-    -- marker's ground gets known a little better now and then: under 5 mm at the rim, the
-    -- outline stays as it is
-    if full or mode ~= "plane" or v.fitX ~= cx or v.fitZ ~= cz or v.fitY ~= refY or v.fitUx ~= ux or v.fitUz ~= uz
-        or v.fitLift ~= lift or abs(p0 - v.fitP0) + (abs(pa - v.fitPa) + abs(pb - v.fitPb)) * halfW > 0.005 then
-        v.fitX, v.fitZ, v.fitY, v.fitP0, v.fitPa, v.fitPb, v.fitUx, v.fitUz, v.fitLift = cx, cz, refY, p0, pa, pb, ux, uz, lift
-        SetRibbonFit(bx, by, bz, ux, uz, vx, vz, p0, pa, pb, mode == "tiles", nu, nv, su, sl, halfW, halfL)
-        LayoutLines(m, v, lift, lineOn, glowOn)
+
+    -- 4) the outline and the arrows
+    SetFile(v, "line", sv.lineDarkEdge and LINE_TEX.dark or LINE_TEX.plain)
+    local width = GHM.Style(m, "lineWidth") or 0.15
+    local nl, ng
+    if isRect then
+        nl, ng = RectOutline(v, hw, hl, width, lift + LIFT_LINE, lift + LIFT_GLOW, lineOn, glowOn)
+    else
+        CircleOutline(v, R, n, width, lift + LIFT_LINE, lift + LIFT_GLOW, lineOn, glowOn)
+        nl, ng = lineOn and n or 0, glowOn and n or 0
     end
-    LayoutArrows(m, v, refY, lift, bx, by, bz)
+    Trim(v, "line", nl)
+    Trim(v, "glow", ng)
+    LayoutArrows(m, v, lift)
+
     -- what Slide needs to move the quads along this fit
-    m.layX, m.layZ, m.layY, m.layP0, m.layPa, m.layPb = cx, cz, refY, p0, pa, pb
-    m.layUx, m.layUz, m.layVx, m.layVz = ux, uz, vx, vz
-    m.layOX, m.layOY, m.layOZ = bx, by, bz
+    m.layX, m.layZ, m.layY = gCX, gCZ, gRefY
+    m.laySx, m.laySz = gPa * gUx + gPb * gVx, gPa * gUz + gPb * gVz
+    m.layOX, m.layOY, m.layOZ = gOX, gOY, gOZ
 end
 
 -- fit markers to the ground again now and then (see STILL_REFIT_MS); winding-up ones
--- turn with you, so they are laid out every frame; orbs slide in between fits
+-- turn with you, so they are laid out every frame; orbs and markers on you slide in between fits
 function M.Update(m, now)
-    local full = m.following or m.layoutDirty or not m.nextLayout
-    if full or now >= m.nextLayout then
+    if m.following or m.layoutDirty or not m.nextLayout or now >= m.nextLayout then
         m.layoutDirty = false -- (Layout may ask for another pass)
-        if m.shape == "orb" then m.y = GHM.GroundAt(m.x, m.z, m.y) end -- the ground where it has got to
-        M.Layout(m, full)
-        m.nextLayout = now + (m.shape == "orb" and ORB_REFIT_MS or STILL_REFIT_MS)
-    elseif m.shape == "orb" and now - (m.slideT or 0) >= SLIDE_MS then
+        if m.moves then m.y = GHM.GroundAt(m.x, m.z, m.y) end -- the ground where it has got to
+        M.Layout(m)
+        m.nextLayout = now + (m.moves and ORB_REFIT_MS or STILL_REFIT_MS)
+    elseif m.moves and now - (m.slideT or 0) >= SLIDE_MS then
         m.slideT = now
         Slide(m)
     end
 end
 
--- one layer's colour, sent only when its opacity changed (v.cr = nil: all layers again)
+-- one layer's colour, sent only when its opacity changed by a visible bit (v.cr = nil: all
+-- layers again). Fades would otherwise recolour every piece on every frame.
+local ALPHA_STEP = 0.006
 local function Tint(v, layer, key, r, g, b, a)
-    if v[key] == a then return end
+    local old = v[key]
+    if old and (old == a or (a > 0 and abs(old - a) < ALPHA_STEP)) then return end
     v[key] = a
     local list = v[layer]
     for i = 1, #list do list[i]:SetColor(r, g, b, a) end

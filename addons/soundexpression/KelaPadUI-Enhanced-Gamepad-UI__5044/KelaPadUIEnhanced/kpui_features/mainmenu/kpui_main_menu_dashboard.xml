@@ -34,6 +34,21 @@
             </Controls>
         </Control>
 
+        <!-- For values that run long (the PvP rank name): a narrow label and a wide value. -->
+        <Control name="KelaDashboardWideValueRowTemplate" virtual="true">
+            <Dimensions x="390" y="32"/>
+            <Controls>
+                <Label name="$(parent)Label" font="ZoFontGamepadCondensed25" verticalAlignment="BOTTOM" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" maxLineCount="1" wrapMode="ELLIPSIS">
+                    <Anchor point="LEFT" relativeTo="$(parent)"/>
+                    <Dimensions x="90" y="32"/>
+                </Label>
+                <Label name="$(parent)Value" font="ZoFontGamepadCondensed25" verticalAlignment="BOTTOM" horizontalAlignment="RIGHT" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_WHITE" maxLineCount="1" wrapMode="ELLIPSIS">
+                    <Anchor point="RIGHT" relativeTo="$(parent)"/>
+                    <Dimensions x="300" y="32"/>
+                </Label>
+            </Controls>
+        </Control>
+
         <Control name="KelaDashboardEventRowTemplate" virtual="true">
             <Dimensions x="390" y="32"/>
             <Controls>

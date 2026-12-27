@@ -32,7 +32,6 @@
 -- prices; and the category's own filters, asked of that kind's link once a session. An item with another listing
 -- that would pass, and a worse one standing for it, is left out: the row shows one listing.
 local GM = GuildMarket
-local Log = GM.Log
 local Items = GM.Items
 local Answers = GM.Answers
 local TradeSearch = GM.TradeSearch
@@ -96,8 +95,6 @@ local function Passes(S, item, kind)
   local id = Items.Kind(kind)
   local kept = S.passed[id]
   if kept == nil and asked >= Search.ASKS_A_SESSION then
-    Log.Once("market: filters asked", "ui U25", "market: %s links asked this session whether they pass a category's own "
-      .. "filters, the most: rows are no longer held to them", asked)
     return true
   elseif kept == nil then
     asked = asked + 1

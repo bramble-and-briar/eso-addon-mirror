@@ -15,11 +15,8 @@
 --   TableSections.Next(tbl, from, dir)  the first row of the section the triggers go to from the place `from` (0
 --                                       for the headers): down, the next section's; up, its own section's or,
 --                                       already there, the one before's. 0 for none
---   TableSections.Told(tbl)             one line for the export where the table's groups stand otherwise than when
---                                       last told: the rows of each group and the rows the lines sit above
 local GM = GuildMarket
 local Guard = GM.Guard
-local Log = GM.Log
 
 local TableSections = {}
 
@@ -86,24 +83,6 @@ function TableSections.Next(tbl, from, dir)
     end
   end
   return 0
-end
-
-function TableSections.Told(tbl)
-  if not tbl.groupOf then
-    return
-  end
-  local said, first = "", 1
-  for at = 2, tbl.count + 1 do
-    if at > tbl.count or TableSections.Line(tbl, at) then
-      said = said .. (said == "" and "" or ", a line, ") .. string.format("rows %.0f to %.0f", first, at - 1)
-      first = at
-    end
-  end
-  if said ~= tbl.groupsTold then
-    tbl.groupsTold = said
-    Log.Add("ui U12", "the table at %s laid its %.0f rows in groups: %s", tostring(tbl.place and tbl.place.name), tbl.count,
-      said == "" and "none" or said)
-  end
 end
 
 GM.TableSections = TableSections

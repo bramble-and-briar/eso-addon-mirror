@@ -108,7 +108,7 @@ Words.FILTERS = {
   { id = "deals", kind = "tick", label = "Deals", default = true,
     about = "Shows only items with a deal: a listing you could buy and sell again at the item's Fair Price, after the trader's fee, for at least the profit your settings ask, of an item that sells fast enough for them. A deal's percent figure is gold." },
   -- In the row by their short words (James: "shorten 'fast sellers' to just 'fast' ... 'scalp candidates' to just
-  -- 'scalp'"); the log and the empty table's sentence (Words.On) keep the full names.
+  -- 'scalp'"); the empty table's sentence (Words.On) keeps the full names.
   { id = "fast", kind = "tick", label = "Fast Sellers", short = "Fast", default = false,
     about = "Shows only fast sellers: items your guilds' sales history holds many sales of in the last days (20 in 7 days unless you changed the settings). A fast seller needs less profit to be a deal." },
   { id = "scalp", kind = "tick", label = "Scalp Candidates", short = "Scalp", default = false,

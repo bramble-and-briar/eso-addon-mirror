@@ -2,7 +2,7 @@
   <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
 	<Category name="|cFFD700Tomes Tracker|r">
 	  <Action name="TOMES_TRACKER_TOGGLE">
-		<Down>TT_Toggle_Panel()</Down>
+		<Down>TomesTracker.TogglePanel()</Down>
 	  </Action>
 	</Category>
   </Layer>

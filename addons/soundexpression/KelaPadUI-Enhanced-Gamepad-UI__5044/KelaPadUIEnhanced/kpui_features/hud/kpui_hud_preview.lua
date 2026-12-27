@@ -17,7 +17,7 @@ function KelaPadUI.SetupHudPreview()
 	KelaPadUI.KelaHudPreviewInitialized = true
 
 	local scene = SCENE_MANAGER:GetScene(OPTIONS_SCENE_NAME)
-	if not scene or not ACTION_BAR_FRAGMENT or not PLAYER_ATTRIBUTE_BARS_FRAGMENT or not PLAYER_ATTRIBUTE_BARS then
+	if not scene then
 		return
 	end
 	scene:AddFragment(ACTION_BAR_FRAGMENT)

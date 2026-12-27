@@ -1,5 +1,5 @@
 --[[
-   Yudo's Power Stats v1.6.4
+   Yudo's Power Stats v1.6.6
 --]]
 
 -- Localized API functions for high-frequency updates
@@ -29,19 +29,6 @@ local STAT_PHYSICAL_PENETRATION     = STAT_PHYSICAL_PENETRATION
 local STAT_SPELL_PENETRATION        = STAT_SPELL_PENETRATION
 local STAT_BONUS_OPTION_APPLY_BONUS = STAT_BONUS_OPTION_APPLY_BONUS
 
--- Table for O(1) lookup mapping stat updates directly to their SavedVars toggle
-local RELEVANT_STATS = {
-    [STAT_SPELL_POWER]          = "showDamage",
-    [STAT_POWER]                = "showDamage",
-    [STAT_SPELL_CRITICAL]       = "showCC",
-    [STAT_CRITICAL_STRIKE]      = "showCC",
-    [STAT_PHYSICAL_RESIST]      = "showPR",
-    [STAT_SPELL_RESIST]         = "showSR",
-    [STAT_CRITICAL_RESISTANCE]  = "showCR",
-    [STAT_PHYSICAL_PENETRATION] = "showPE",
-    [STAT_SPELL_PENETRATION]    = "showPE",
-}
-
 local YPS_addonName = "YudosPowerStats"
 local YPS = { name = YPS_addonName }
 
@@ -59,7 +46,6 @@ local valuesCache = {}
 local isThrottled = false
 local pendingUpdate = false
 local eventsRegistered = false
-local effectEventRegistered = false
 local combatEventRegistered = false
 
 -- Local gatekeeper caches for independent panel dirty-checking
@@ -287,18 +273,7 @@ local function OnCombatStateChanged(_, combatState)
     YPS.RequestUpdate()
 end
 
-local function OnStatsUpdated(_, _, statId)
-    local settingKey = RELEVANT_STATS[statId]
-    if not settingKey then return end
-
-    local sv = YPS.savedVars
-    if not sv then return end
-    if not sv[settingKey] and not sv.showCD and not sv.showBL then return end
-
-    YPS.RequestUpdate()
-end
-
-local function OnStatTriggerEvent()
+local function OnStatsUpdated()
     YPS.RequestUpdate()
 end
 
@@ -313,9 +288,13 @@ function YPS.UpdateEvents()
     if shouldRegisterStats and not eventsRegistered then
         eventsRegistered = true
 
-        -- Register for Stat Updates (Filtered for player with O(1) enabled-stat check)
+        -- Register for Stat Updates (Filtered for player)
         EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_STATS_UPDATED, OnStatsUpdated)
         EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_STATS_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
+
+        -- Register for Effect Changes (Filtered for player)
+        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, OnStatsUpdated)
+        EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
 
         -- Register for Weapon Swap (bypass sampling throttle for instant feedback)
         EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, YPS.UpdateDisplay)
@@ -324,18 +303,8 @@ function YPS.UpdateEvents()
         pendingUpdate = false
 
         EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_STATS_UPDATED)
-        EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
-    end
-
-    -- Effect changes are only needed for advanced stats (Crit Damage / Block Mitigation)
-    local shouldRegisterEffect = sv.showCD or sv.showBL
-    if shouldRegisterEffect and not effectEventRegistered then
-        effectEventRegistered = true
-        EVENT_MANAGER:RegisterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, OnStatTriggerEvent)
-        EVENT_MANAGER:AddFilterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-    elseif not shouldRegisterEffect and effectEventRegistered then
-        effectEventRegistered = false
         EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_EFFECT_CHANGED)
+        EVENT_MANAGER:UnregisterForEvent(YPS_addonName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
     end
 
     local powerPeaksActive = powerActive and sv.showPeaksOnHover
@@ -561,7 +530,7 @@ function YPS.InitializeSettings()
         name = "Yudo's Power Stats",
         displayName = "Yudo's Power Stats",
         author = "YudoAn",
-        version = "1.6.4",
+        version = "1.6.6",
         website = "https://www.esoui.com/downloads/info4323-YudosPowerStats.html",
         registerForRefresh = true,
     }

@@ -433,27 +433,6 @@ local function KelaCleanupListingHistory()
 	end
 end
 
-local function KelaUpdateGuildList()
-	if not KelaPadUI.TradingHouse.listingData then
-		return
-	end
-
-	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "guildsTable", {})
-	local guildsTable = KelaPadUI.TradingHouse.listingData["guildsTable"]
-
-	for i = 1, GetNumGuilds() do
-		local guildId = GetGuildId(i)
-		local guildName = GetGuildName(guildId)
-		if guildName ~= "" then
-			KelaPadUI.SetValueIfNil(guildsTable, guildName, {})
-			if type(guildsTable[guildName]) ~= "table" then
-				guildsTable[guildName] = {}
-			end
-			guildsTable[guildName]["guildId"] = guildId
-		end
-	end
-end
-
 local function GetATTSalesTables()
 	local salesModule = ArkadiusTradeTools and ArkadiusTradeTools.Modules and ArkadiusTradeTools.Modules.Sales
 	return salesModule and salesModule.SalesTables
@@ -579,7 +558,6 @@ end
 local ACTIVATED_EVENT_NAME = "KelaPadUIEnhanced_TradingHistoryActivated"
 local function OnPlayerActivatedTradingHistory()
 	EVENT_MANAGER:UnregisterForEvent(ACTIVATED_EVENT_NAME, EVENT_PLAYER_ACTIVATED)
-	KelaUpdateGuildList()
 	if ArkadiusTradeTools then
 		attSetupAttempts = 0
 		TryATTSetup()
@@ -603,7 +581,8 @@ function KelaPadUI.InitializeTradingHistory()
 
 	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.buyingData, "buyingTable", {})
 	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "listingTable", {})
-	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "guildsTable", {})
+	-- Nothing reads a guild table, so drop the one older versions saved.
+	KelaPadUI.TradingHouse.listingData["guildsTable"] = nil
 
 	KelaMigrateListingResults()
 	KelaCleanupBuyingHistory()

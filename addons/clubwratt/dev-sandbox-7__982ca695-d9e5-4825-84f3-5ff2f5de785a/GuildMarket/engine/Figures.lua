@@ -82,10 +82,8 @@
 --                                  item shares moves: the traders' table, a setting, the outside table, a level's rank answered, a read begun
 --                                  or ended (when a listing was last seen), the clock hour (a listing ends on the
 --                                  hour, and the traders' watch hours are worked out once an hour)
---   Figures.Dearest() -> item, ms, steps, longestMs, listings, sales, goings, copies
---                                  the making that took longest since the UI load (0 with none; measured while the
---                                  support log is on): its item, its ms in all, the steps it took and the longest of
---                                  them, the facts it read and the copies its goings were weighed against
+--   Figures.Spent()                the arrays of the item last made (Evidence's and the rules') were written over by a caller:
+--                                  the next ask of the item makes it anew
 --   Figures.Hear(fn)               fn(item, F) is called after each making, every fn in the order they were handed
 --                                  in (the index writes its codes there first, as engine loads before features;
 --                                  the tooltip's kept figures are refreshed there)
@@ -155,7 +153,8 @@ local In, Out = Evidence.In, Evidence.Out
 for i = 1, #SETTINGS do
   Settings.Default(SETTINGS[i], In[SETTINGS[i]])
 end
-In.traderRank, In.traderTurn, In.traderPlace, In.traderWatch3, In.traderWatch28, In.traderOwn = TraderTable.Arrays()
+In.traderRank, In.traderTurn, In.traderPlace, In.traderWatch3, In.traderWatch28, In.traderOwn,
+  In.traderReach = TraderTable.Arrays()
 In.districtAt, In.weekAt = TraderTable.DistrictAt, TraderTable.WeekAt
 
 local F = {
@@ -440,13 +439,10 @@ local ruling = false                                   -- the facts are read, an
 local underItem, underFacts, underShared = nil, 0, 0
 local leftItem, times = nil, 0
 local BEGUN_MOST = 4
--- While the support log is on: the ms of the making under way so far, its steps, the longest of them; and the dearest.
-local spent, steps, longest = 0, 0, 0
-local dearest = { item = 0, ms = 0, steps = 0, longest = 0, listings = 0, sales = 0, goings = 0, copies = 0 }
 
 local function Begin(item, now)
   memoItem = nil                                       -- (what the last making left goes with the arrays)
-  times, spent, steps, longest = item == leftItem and times + 1 or 1, 0, 0, 0
+  times = item == leftItem and times + 1 or 1
   Settle()
   Evidence.Begin(now)
   run, usedCount = run + 1, 0
@@ -488,27 +484,11 @@ local function Pieces(deadlineMs)
   end
 end
 
--- A step of the making took `ms`; made whole by it, it may be the dearest yet.
-local function Took(item, ms, isMade)
-  spent, steps, longest = spent + ms, steps + 1, ms > longest and ms or longest
-  local d = dearest
-  if isMade and spent > d.ms then
-    d.item, d.ms, d.steps, d.longest = item, spent, steps, longest
-    d.listings, d.sales, d.goings, d.copies = In.listings, In.sales, In.goings, Chance.Measured(In) and Chance.Visits() or 0
-  end
-end
-
-function Figures.Dearest()
-  local d = dearest
-  return d.item, d.ms, d.steps, d.longest, d.listings, d.sales, d.goings, d.copies
-end
-
 function Figures.Of(item, now, deadlineMs)
   local minute, facts, shared = floor(now / 60), Figures.Rests(item, now)
   if item == memoItem and minute == memoMinute and facts == memoFacts and shared == memoShared then
     return F
   end
-  local began = Log.On() and Clock.Ms()
   local goesOn = item == underItem and facts == underFacts and shared == underShared
     and (deadlineMs ~= nil or minute == floor(F.now / 60))
   underItem = nil                                      -- (a pass that throws leaves nothing to go on with)
@@ -518,9 +498,6 @@ function Figures.Of(item, now, deadlineMs)
     Begin(item, now)
   end
   local isMade = Pieces(times < BEGUN_MOST and deadlineMs or nil)
-  if began then
-    Took(item, Clock.Ms() - began, isMade)
-  end
   if not isMade then
     underItem, underFacts, underShared, leftItem = item, facts, shared, item
     return nil
@@ -533,6 +510,10 @@ function Figures.Of(item, now, deadlineMs)
     heard[i](item, F)
   end
   return F
+end
+
+function Figures.Spent()
+  memoItem = nil
 end
 
 function Figures.Level(level, quality)

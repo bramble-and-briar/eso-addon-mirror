@@ -1,28 +1,70 @@
 -- TooltipLines: the add-on's lines on every item tooltip the game lays out, after the game's own (the inventory,
 -- the craft bag, the bank, a trader's results, the add-on's table beside a row, a chat link). In order:
---   "Fair Price: <gold>" with " (<gold>)" for the stack hovered, then the confidence mark: a space, the game's
+--   "Fair Price: <gold>" with " (<gold>)" for the stack priced, then the confidence mark: a space, the game's
 --       check mark and the figure, painted by its band (under 40 as it stands, 40 to 69 green, 70 to 89 blue, 90 and
---       over purple). Only where the level of the link's own kind has a Fair Price
+--       over purple). Only where the level of the link's own kind has a Fair Price; "Fair Price: ..." while a heavy
+--       item never made waits for its making (below)
 --   "Low Price: <gold>" (" (<gold>)"): the cheapest standing listing's price for one. Only where one stands
 --   "TSC Price: <gold>" (" (<gold>)"), and " (mismatch)" where the outside figure is not of this item's quality:
---       where there is one and there is a Fair Price, or it is a mismatch, or no listing of the item stands
+--       where there is one and there is a Fair Price (or one is waited for), or it is a mismatch, or no listing of
+--       the item stands
 --   "Listings: <count>" in gold. Only where one stands
 --   "Sells: <word>" of the level's Sells tier ("minutes", "hours", "day", "week", "2 wk", "month"), in the deals'
 --       gold at a day or faster. Left out where no pace is known
--- Gold figures are Text.Gold's, in the gold TSC Price Fetcher writes its prices in (|cDBC14D). The stack hovered is
--- the count the game wrote into the title's name ("Rosin (200)"); one where there is none.
+-- Gold figures are Text.Gold's, in the gold TSC Price Fetcher writes its prices in (|cDBC14D). The stack priced is
+-- the one hovered (James, 2026-12-17: "Pretty much anywhere where I hover at just a stack, it should only show the
+-- price for that stack"): the count in the bag slot the tooltip is of where the game says which (game/Tooltips),
+-- else the count in the title's name ("Rosin (200)": a listing's, a card's row's), else one. game/Tooltips makes
+-- the title say the slot's stack, so the two agree; where it could not, the title keeps the bag's count and the
+-- bracket says which stack, " (<gold> for 200)", on each price line, so the figure is not read against the title.
+-- The craft bag's row is all of the item, as its title.
 --
--- What a tooltip costs: Items.Find(link) (writes nothing) and the numbers the lines word, kept for the last
--- MEMO tooltips by item and kind in arrays by place; the lines' few short texts. Where they are not kept,
--- Figures.Of of the item and Figures.Level of the link's kind make them. An item's are let go as "item touched"
--- or "item folded" names it, and all of them as a version every item shares moves (the settings, the outside
--- table, the traders' table) or the clock's hour turns. No table is made, no item is made, the game is asked
--- nothing. An item the facts have never seen gets the outside figure
--- alone, read by the link's item id (Links.Parse) at the first quality: its quality is not known without asking
--- the game, so a figure TSC keeps by quality reads as a mismatch unless it is the first quality's.
+-- THE KEPT FIGURES. The numbers the lines word are kept for PLACES items' kinds, in arrays by place filled as the
+-- file loads (so none grows in play), the least lately shown let go first. A place holds what the item's last
+-- making left: its kind's Fair Price, confidence, Sells tier and outside figure, and the item's standing listings'
+-- count and cheapest, with the clock of that making. Every making refreshes the places of its item,
+-- whoever asked it (Figures.Hear: an index job, a Market reading, a trader's marks, Create Listing); a making of an
+-- item no place holds adds none (the index's round makes every item), but for a heavy one, which takes a place while one
+-- is free, so that its first hover needs no making. A place is FRESH while all that a making of the
+-- item reads stands as it stood at that making (Figures.Rests, the one freshness of a figure shown: the item's facts,
+-- the traders' figures, the settings, the outside table, the reads, the clock hour). What the index keeps of the item to order
+-- it by may be a day old, and says nothing of this. Then:
+--   fresh                       the kept figures, nothing made
+--   not fresh, light            made now, in the tooltip's frame. Light is a making that fits the share of a frame
+--                               where he is, by what the index expects of the item (Index.Cost): a screen's
+--                               (Work.SCREEN_MS) at a trader's screen or the add-on's, the light one elsewhere
+--                               (Work.Fits)
+--   not fresh, heavy, kept      the kept Fair Price, confidence, Sells and TSC, with Low Price and Listings walked
+--                               anew from the listings (Figures.Standing: exact, no garbage); made once the cursor
+--                               rests on it (THE REST, below), so a cursor run down a page makes nothing
+--   heavy, never kept           Low Price, Listings and the kind's outside figure, and "Fair Price: ..." (James,
+--                               2026-12-18); made at the rest
+-- A setting the rules read (Figures.SETTINGS) changed lets every place go, so no figure from before it shows; any
+-- other setting keeps them. "item folded" lets both items' places go. So Low Price and Listings are never older
+-- than the facts, a light item's figures never, and a heavy item's Fair Price, confidence, Sells and TSC are those
+-- of its last making until he rests on it, through a touch, a trader's move, an outside table's or the hour's.
+-- THE REST. A heavy item takes up to a fifth of a second of the console's to make, so once the cursor has rested on it
+-- (Tooltips.Rest) it is made by a job, a screen's share of each frame (Figures.Of with the step's deadline), and its lines
+-- take the place of those that waited in the tooltip in sight, once, as it is whole (Tooltips.Renew: the game lays its
+-- tooltip out no second time). Another item's tooltip, or none in sight, ends the job at its next step; what was made of the
+-- item stands in the engine, and a rest on it soon after goes on with it. A fact that comes meanwhile begins the making anew
+-- (engine/Figures), so the lines are of one making. While he is away from the add-on with its work off (Work.Rests) no job
+-- gets a step: the same steps then run from a timer of their own, a frame apart.
+-- An item the facts have never seen gets the outside figure alone, read by the link's item id (Links.Parse) at the
+-- first quality: its quality is not known without asking the game, so a figure TSC keeps by quality reads as a
+-- mismatch unless it is the first quality's. No table is made, no item is made in a fresh hover, the game is asked
+-- nothing but which tooltip is in sight, at a rest.
 --
---   TooltipLines.Add(link, add, name)   the lines of one tooltip, handed to add(text) one by one (the function
---                                       registered with Tooltips.Lines as \"prices\")
+--   TooltipLines.Add(link, add, name, held)   the lines of one tooltip, handed to add(text) one by one (the function
+--                                             registered with Tooltips.Lines as "prices"); held the slot's count
+--   GuildMarket.ItemPrice(link) -> each, conf     for other add-ons (GuildMarket.API 1, README.md): the price for one of
+--                                             the link's item from the same kept figures: the Fair Price and its
+--                                             confidence 1 to 99 where there is one, else the outside figure where
+--                                             it fits this item and quality, with a confidence of 0; 0, 0 with
+--                                             neither. It answers at once: a place not fresh is made first, but a
+--                                             heavy item's kept one, which answers as it stands. Guarded, so it never
+--                                             throws (a throw answers 0, 0); it asks the game nothing and makes no
+--                                             garbage once the item is kept
 local GM = GuildMarket
 local Clock = GM.Clock
 local Cells = GM.Cells
@@ -33,92 +75,157 @@ local Links = GM.Links
 local Items = GM.Items
 local Settings = GM.Settings
 local Outside = GM.Outside
-local TraderTable = GM.TraderTable
 local Figures = GM.Figures
+local Index = GM.Index
+local Work = GM.Work
+local Loop = GM.Loop
 local Tooltips = GM.Tooltips
+local Guard = GM.Guard
+local Events = GM.Events
 
 local TooltipLines = {}
 
 local CHECK = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t"
+local WAITING = "Fair Price: ..."       -- ("Reading..." is the screen's word for figures on their way: ui/Page)
 
-local find, byte, floor = string.find, string.byte, math.floor
+-- PLACES: the field counts 260 to 330 tooltips a session (the design's count from console.log), so 256 items'
+-- kinds hold most of what one session hovers.
+local PLACES = 256
 
--- The numbers of the last MEMO tooltips, by place; an item of 0 is a free place.
-local MEMO = 32
-local memoItem, memoKind, memoPrice, memoConf, memoTier = {}, {}, {}, {}, {}
-local memoOutside, memoFits, memoCount, memoLow = {}, {}, {}, {}
-local memoNext, memoSettings, memoOutsideVersion, memoTraders, memoHour = 1, -1, -1, -1, -1
-for i = 1, MEMO do
-  memoItem[i] = 0
+local placeItem, placeKind, placePrice, placeConf, placeTier, placeOutside = {}, {}, {}, {}, {}, {}
+local placeFits, placeCount, placeLow, placeFacts, placeShared, placeUsed = {}, {}, {}, {}, {}, {}
+for i = 1, PLACES do
+  placeItem[i], placeKind[i], placePrice[i], placeConf[i], placeTier[i], placeOutside[i] = 0, 0, 0, 0, 0, 0
+  placeFits[i], placeCount[i], placeLow[i], placeFacts[i], placeShared[i], placeUsed[i] = 0, 0, 0, 0, 0, 0
+end
+local shown = 0                 -- a stamp a place takes as it is shown: the least is let go first
+local holders = {}              -- item -> how many places hold it, so a making of an item none holds looks no further
+
+local function Find(item, kind)
+  if not holders[item] then
+    return nil
+  end
+  for i = 1, PLACES do
+    if placeItem[i] == item and placeKind[i] == kind then
+      return i
+    end
+  end
+  return nil
 end
 
+-- The place least lately shown (a free place, 0, first).
+local function Least()
+  local least = 1
+  for i = 2, PLACES do
+    if placeUsed[i] < placeUsed[least] then
+      least = i
+    end
+  end
+  return least
+end
+
+-- Place i takes what the making just made (F: Figures.Of's record of its item) left for its kind.
+local function Fill(i, F)
+  local price, conf, _, tier, _, outside, fits = Figures.Level(Figures.Kind(placeKind[i]))
+  if price <= 0 and outside <= 0 and placeKind[i] <= Items.Kinds(placeItem[i]) then
+    -- (nothing kept of it at its level: the outside figure goes with none of its facts, and is asked for as an unseen one's)
+    local id, _, _, quality = Items.Kind(placeKind[i])
+    outside, fits = Outside.Figure(id, quality)
+  end
+  placePrice[i], placeConf[i], placeTier[i], placeOutside[i], placeFits[i] = price, conf, tier, outside, fits
+  placeCount[i], placeLow[i] = F.count, F.lowEach
+  placeFacts[i], placeShared[i] = Figures.Rests(placeItem[i], F.now)
+end
+
+-- Place i let go (0 a free place), or given to the item's kind.
+local function Hold(i, item, kind)
+  local was = placeItem[i]
+  if was ~= 0 then
+    holders[was] = holders[was] > 1 and holders[was] - 1 or nil
+  end
+  if item ~= 0 then
+    holders[item] = (holders[item] or 0) + 1
+  end
+  placeItem[i], placeKind[i] = item, kind
+end
+
+-- Every making refreshes the places of its item, one at an older clock too (a reading's: its facts are the newest, and
+-- its clock's hour is held to the hover's like any other). The index's round makes every item: one look in `holders`
+-- and at its cost for an item no place holds. A heavy one's takes a free place, for the kind that stands for the item.
+Figures.Hear(function(item, F)
+  if holders[item] then
+    for i = 1, PLACES do
+      if placeItem[i] == item then
+        Fill(i, F)
+      end
+    end
+  elseif Index.Cost(item) > Work.SCREEN_MS then
+    local i = Least()
+    if placeItem[i] == 0 then
+      Hold(i, item, F.repKind > 0 and F.repKind or 1)
+      Fill(i, F)
+      shown = shown + 1
+      placeUsed[i] = shown
+    end
+  end
+end)
+
 local function Drop(item)
-  for i = 1, MEMO do
-    if memoItem[i] == item then
-      memoItem[i] = 0
+  for i = 1, PLACES do
+    if placeItem[i] ~= 0 and (item == nil or placeItem[i] == item) then
+      Hold(i, 0, 0)
+      placeUsed[i] = 0
     end
   end
 end
-Signal.On("item touched", Drop)
 Signal.On("item folded", function(from, into)
   Drop(from)
   Drop(into)
 end)
+local moves = {}
+for i = 1, #Figures.SETTINGS do
+  moves[Figures.SETTINGS[i]] = true
+end
+Signal.On(Settings.CHANGED, function(name)
+  if moves[name] then
+    Drop(nil)
+  end
+end)
 
--- The place holding the numbers of the item's kind, made where none does.
-local function Kept(item, kind, now)
-  local hour = floor(now / 3600)
-  if Settings.Version() ~= memoSettings or Outside.Version() ~= memoOutsideVersion or TraderTable.Version() ~= memoTraders
-      or hour ~= memoHour then
-    memoSettings, memoOutsideVersion, memoTraders, memoHour = Settings.Version(), Outside.Version(), TraderTable.Version(), hour
-    for i = 1, MEMO do
-      memoItem[i] = 0
-    end
+local function Fresh(i, now)
+  local facts, shared = Figures.Rests(placeItem[i], now)
+  return placeFacts[i] == facts and placeShared[i] == shared
+end
+
+local function Light(item)
+  local ms = Index.Cost(item)
+  return ms <= Work.SCREEN_MS and Work.Fits(ms)
+end
+
+-- Makes the item and keeps its kind's figures; returns the place. With a deadline (a step's) nothing where that came
+-- first: the next ask goes on with it.
+local function Make(item, kind, now, deadline)
+  local F = Figures.Of(item, now, deadline)
+  if not F then
+    return nil
   end
-  for i = 1, MEMO do
-    if memoItem[i] == item and memoKind[i] == kind then
-      return i
-    end
+  local i = Find(item, kind)
+  if not i then
+    i = Least()
+    Hold(i, item, kind)
   end
-  local F = Figures.Of(item, now)
-  local i = memoNext
-  memoNext = i % MEMO + 1
-  memoItem[i], memoKind[i], memoCount[i], memoLow[i] = item, kind, F.count, F.lowEach
-  local price, conf, _, tier, _, outside, fits = Figures.Level(Figures.Kind(kind))
-  memoPrice[i], memoConf[i], memoTier[i], memoOutside[i], memoFits[i] = price, conf, tier, outside, fits
+  Fill(i, F)
+  shown = shown + 1
+  placeUsed[i] = shown
   return i
 end
 
--- The count the game wrote at the end of the title's name, " (200)"; 1 where there is none. Read in place: the
--- digits, with the separators a language may put among them, between the last " (" and the closing bracket.
-local function Stack(name)
-  if type(name) ~= "string" or byte(name, -1) ~= 41 then
-    return 1
-  end
-  local at, last = 0, nil
-  repeat
-    last = at
-    at = find(name, " (", at + 1, true)
-  until not at
-  if last == 0 then
-    return 1
-  end
-  local count = 0
-  for i = last + 2, #name - 1 do
-    local b = byte(name, i)
-    if b >= 48 and b <= 57 then
-      count = count * 10 + b - 48
-    elseif b ~= 44 and b ~= 46 and b ~= 39 and b ~= 32 then
-      return 1
-    end
-  end
-  return count > 1 and count or 1
-end
-
--- One line of a price: each text is made by one joining, so the line is the only text left behind.
-local function Price(head, each, stack, note)
-  if stack > 1 then
-    return head .. Colours.Gold(Text.Gold(each)) .. " (" .. Colours.Gold(Text.Gold(each * stack)) .. ")" .. (note or "")
+-- One line of a price: each text is made by one joining, so the line is the only text left behind. which is the
+-- bracket's " for <stack>", where the stack priced is not the title's.
+local function Price(head, each, stack, which, note)
+  if stack > 1 or which then
+    return head .. Colours.Gold(Text.Gold(each)) .. " (" .. Colours.Gold(Text.Gold(each * stack)) .. (which or "") .. ")"
+      .. (note or "")
   end
   return head .. Colours.Gold(Text.Gold(each)) .. (note or "")
 end
@@ -133,34 +240,28 @@ local function Mark(conf)
   return marks[Text.Round(conf)] or ""
 end
 
-local function Outsider(link, add, stack)
+local function Outsider(link, add, stack, which)
   if not Links.Parse(link) then
     return
   end
   local each, fits = Outside.Figure(Links.id, nil)
   if each > 0 then
-    add(Price("TSC Price: ", each, stack, fits == 0 and " (mismatch)" or nil))
+    add(Price("TSC Price: ", each, stack, which, fits == 0 and " (mismatch)" or nil))
   end
 end
 
-function TooltipLines.Add(link, add, name)
-  local stack = Stack(name)
-  local item, kind = Items.Find(link)
-  if not item then
-    Outsider(link, add, stack)
-    return
-  end
-  local i = Kept(item, kind, Clock.Seconds())
-  local count, low = memoCount[i], memoLow[i]
-  local price, conf, tier, outside, fits = memoPrice[i], memoConf[i], memoTier[i], memoOutside[i], memoFits[i]
+-- The lines of one item's figures; waiting: its Fair Price is on its way (price, conf and tier are then 0).
+local function Say(add, stack, which, price, conf, tier, outside, fits, count, low, waiting)
   if price > 0 then
-    add(Price("Fair Price: ", price, stack, Mark(conf)))
+    add(Price("Fair Price: ", price, stack, which, Mark(conf)))
+  elseif waiting then
+    add(WAITING)
   end
   if count > 0 then
-    add(Price("Low Price: ", low, stack, nil))
+    add(Price("Low Price: ", low, stack, which, nil))
   end
-  if outside > 0 and (price > 0 or fits == 0 or count == 0) then
-    add(Price("TSC Price: ", outside, stack, fits == 0 and " (mismatch)" or nil))
+  if outside > 0 and (price > 0 or waiting or fits == 0 or count == 0) then
+    add(Price("TSC Price: ", outside, stack, which, fits == 0 and " (mismatch)" or nil))
   end
   if count > 0 then
     add("Listings: " .. Colours.Gold(Text.Count(count)))
@@ -170,6 +271,152 @@ function TooltipLines.Add(link, add, name)
   end
 end
 
+-- The lines of what place i holds, all of one making.
+local function SayPlace(add, stack, which, i)
+  Say(add, stack, which, placePrice[i], placeConf[i], placeTier[i], placeOutside[i], placeFits[i], placeCount[i],
+    placeLow[i], false)
+end
+
+-- The stack a tooltip prices, and where the title says another, the bracket's " for <stack>".
+local function Stack(name, held)
+  local inTitle = Tooltips.Count(name)
+  local stack = held or inTitle
+  return stack, stack ~= inTitle and (" for " .. Text.Count(stack)) or nil
+end
+
+-- The lines that take the place of those that waited: the item was just made.
+local function Made(link, add, name, held)
+  local stack, which = Stack(name, held)
+  SayPlace(add, stack, which, (Find(Items.Find(link))))
+end
+
+-- THE REST (above): the job, which makes the item of the tooltip laid for `link` (looked for at each step: a fold may have
+-- made it another).
+local job = { name = "a tooltip's price", rank = Work.SCREEN, link = nil }
+
+function job.step(_, deadline)
+  local item, kind
+  if Tooltips.Awaited() == job.link then
+    item, kind = Items.Find(job.link)
+  end
+  if not item then
+    return true
+  end
+  local now = Clock.Seconds()
+  local i = Find(item, kind)
+  if not (i and Fresh(i, now)) then     -- (fresh: another's making of it came first)
+    job.midway = Make(item, kind, now, deadline) == nil
+    if job.midway then
+      return false
+    end
+  end
+  Tooltips.Renew(Made)
+  return true
+end
+
+local NextFrame, StopFrames
+NextFrame, StopFrames = Events.Timer("a tooltip's price, away", function()
+  if not job.step(job, Clock.Ms() + Work.SCREEN_MS) then
+    NextFrame(0)
+  end
+end)
+
+local function LetGo()
+  StopFrames()
+  Work.Cancel(job)
+end
+
+local Rested, StopRest
+Rested, StopRest = Tooltips.Rest("the tooltip's prices", function(item)
+  StopRest()                    -- (so the same item hovered again later waits for its rest again)
+  local link = Tooltips.Awaited()
+  if not link or Items.Find(link) ~= item then
+    return
+  end
+  LetGo()
+  job.link = link
+  if Work.Rests(Work.SCREEN) then
+    NextFrame(0)
+  else
+    Work.Add(job)
+  end
+end)
+
+-- A heavy item not fresh: its kept figures (none where no place holds it) with its standing listings walked anew,
+-- and its making waits for the cursor to rest.
+local function Waiting(add, stack, which, item, kind, i, now)
+  Rested(item, kind)
+  local count, low = Figures.Standing(item, now)
+  if i then
+    return Say(add, stack, which, placePrice[i], placeConf[i], placeTier[i], placeOutside[i], placeFits[i], count, low,
+      false)
+  end
+  Items.Kinds(item)
+  local id, _, _, quality = Items.Kind(kind)
+  local outside, fits = Outside.Figure(id, quality)
+  Say(add, stack, which, 0, 0, 0, outside or 0, fits or 0, count, low, true)
+end
+
+function TooltipLines.Add(link, add, name, held)
+  local stack, which = Stack(name, held)
+  local item, kind = Items.Find(link)
+  if not item then
+    Outsider(link, add, stack, which)
+    return
+  end
+  local now = Clock.Seconds()
+  local i = Find(item, kind)
+  if i and Fresh(i, now) then
+    shown = shown + 1
+    placeUsed[i] = shown
+  elseif Light(item) then
+    i = Make(item, kind, now)
+  else
+    Waiting(add, stack, which, item, kind, i, now)
+    return true                 -- (better lines are on their way: Tooltips.Renew)
+  end
+  SayPlace(add, stack, which, i)
+end
+
 Tooltips.Lines("prices", TooltipLines.Add)
+
+local function Each(link)
+  local item, kind = Items.Find(link)
+  if item then
+    local now = Clock.Seconds()
+    local i = Find(item, kind)
+    if i and (Fresh(i, now) or not Light(item)) then
+      shown = shown + 1
+      placeUsed[i] = shown
+    else
+      i = Make(item, kind, now)
+    end
+    if placePrice[i] > 0 then
+      return placePrice[i], placeConf[i]
+    end
+    if placeOutside[i] > 0 and placeFits[i] == 1 then
+      return placeOutside[i], 0
+    end
+    return 0, 0
+  end
+  if not Links.Parse(link) then
+    return 0, 0
+  end
+  local each, fits = Outside.Figure(Links.id, nil)
+  if each > 0 and fits == 1 then
+    return each, 0
+  end
+  return 0, 0
+end
+
+function GM.ItemPrice(link)
+  local ok, each, conf = Guard.Call("price for an add-on", Each, link)
+  if ok then
+    return each, conf
+  end
+  return 0, 0
+end
+
+Signal.On(Loop.GOES, LetGo)
 
 GM.TooltipLines = TooltipLines

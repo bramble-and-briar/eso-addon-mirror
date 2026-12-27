@@ -87,7 +87,6 @@ local Table = GM.Table
 local Filters = GM.Filters
 local Events = GM.Events
 local Controls = GM.Controls
-local Clock = GM.Clock
 
 local Page = {}
 
@@ -106,7 +105,7 @@ local laid, laidRow, laidHeader = false, nil, nil   -- what the page last laid b
 local listOff, listAgain = nil, nil       -- takes a set's list's buttons and layer off; refreshes its buttons
 local passing = false      -- the place is left for another (Page.Passing): the card beside stays for it
 local follow, unfollow = nil, nil   -- the place asked again once the reading under way has landed (Page.Again)
-local kept = { place = nil, given = nil, asked = nil, ms = 0 }   -- the list the table keeps (Kept, below): its ask
+local kept = { place = nil, given = nil, asked = nil }   -- the list the table keeps (Kept, below): its ask
 local unsure = false       -- the list on show is the one kept, its reading again not landed: no row is pressed
 
 -- The row drawn under the cursor, confirmed or not (Kept, above); nil with none, or off the table's band.
@@ -129,18 +128,9 @@ local function EmptyText(view, ask)
   return view.empty or EMPTY
 end
 
--- A count a reading hands: drawn after its filter; where the filter is declared `told`, said in the log once more
--- as it changes (one ui U15 line, so an export shows the count beside the rows on screen).
-local told = {}
+-- A count a reading hands: drawn after its filter.
 local function Counted(id, text)
   filters:Counted(id, text)
-  local list = now.view.filters or {}
-  for i = 1, #list do
-    if list[i].id == id and list[i].told and text and told[now.place.name] ~= text then
-      told[now.place.name] = text
-      Log.Add("ui U15", "the filters at %s: %s on (%s), %s", now.place.name, list[i].label, text, filters:Said())
-    end
-  end
 end
 
 -- The sort the reading is asked in: the place's, unless that is a column the table orders by its text.
@@ -368,7 +358,6 @@ local function Lay(row, header)
   end
   laid, laidRow, laidHeader = true, row, header
   Laying(row, header)
-  if row ~= FILTER and header == nil then Actions.Rested(row) end   -- (a button at odds with the row: one line)
 end
 
 local Moved, StopRest = Tooltips.Rest("the table's cursor", Lay)
@@ -416,13 +405,6 @@ local function OnCursor(row, header, changed)
   end
 end
 
--- One line for the export at each change of the filters, and at each click of the right stick: the place, how,
--- and every filter's choice in words.
--- The rows it matches are the table's next "has its N rows" line (the ask is "top").
-local function Said(how)
-  Log.Add("ui U15", "the filters at %s %s: %s", now.place.name, how, filters:Said())
-end
-
 -- A filter's value kept as his choice at the place on show: the words for the session, any other in Choices; and `off`, a tick
 -- alone this one turned off (Filters: alone).
 local function KeepOne(id, value, off)
@@ -437,7 +419,6 @@ local function KeepOne(id, value, off)
 end
 
 local function OnFilter(id, value, off)
-  Said("changed (" .. id .. ")")
   KeepOne(id, value, off)
   Ask("top")
 end
@@ -458,9 +439,6 @@ local LIST = {
 
 local function OnList(open)
   if open and not listOff then
-    if Input.Layers() > 0 then
-      Log.Add("ui U15", "a filter's list opened while the strip's buttons are set aside by another (%s layers)", Input.Layers())
-    end
     local layer, pop = Input.Layer()
     local undo, again = Input.Buttons("a filter's list", LIST, layer)
     listOff, listAgain = function()
@@ -481,8 +459,7 @@ end
 -- nothing changed); then, from a row, a header or a filter alike, the cursor on the search box, where the page has
 -- one, the keyboard shut (James, 2026-12-11 16:49: "instead of actually focusing the search box, it should just set
 -- the hover position there. The problem is that when it focuses it, it actually opens a keyboard, but a lot of
--- times I'm just trying to clear everything"): a press there opens it. The table shows its top. One line: what
--- it reset and what it left, by id, where the cursor went from, and the filters as they now stand. On a page with a
+-- times I'm just trying to clear everything"): a press there opens it. The table shows its top. On a page with a
 -- search box the click is on the strip whatever is set, so with nothing to reset it still takes the cursor there
 -- (James, after 0.1.68: "Without additional filters, if I click R3, it needs to still focus the search box"); on
 -- one with none, only while it would change something. Where the view declares the order a reset puts it in
@@ -494,11 +471,11 @@ function Resorts()
 end
 
 function Reset()
-  local from = band == "filters" and "a filter" or tbl:Header() and "a header" or "a row"
-  local list, reset, left = now.view.filters or {}, {}, {}
+  local list, reset = now.view.filters or {}, {}
   for i = 1, #list do
-    local ids = list[i].stays and left or list[i].kind ~= "open" and reset or {}   -- (an opener holds no value)
-    ids[#ids + 1] = list[i].id
+    if not list[i].stays and list[i].kind ~= "open" then      -- (an opener holds no value)
+      reset[#reset + 1] = list[i].id
+    end
   end
   local changed = filters:Reset()
   if changed then
@@ -514,12 +491,7 @@ function Reset()
     Choices.Set(now.place.name, "order", now.order)
     tbl:Sorted(now.sort, now.order)
   end
-  local searching = filters:Search(false)
-  if searching then SetBand("filters") end
-  Said((changed and "reset (" .. table.concat(reset, ", ") .. ")" or "had nothing to reset")
-    .. (left[1] and ", left (" .. table.concat(left, ", ") .. ")" or "")
-    .. (sorted and ", the sort back to " .. now.sort .. " " .. now.order or "") .. ", the cursor from " .. from
-    .. (searching and " to the search box" or ", which stays: the page has no search box"))
+  if filters:Search(false) then SetBand("filters") end
   if changed or sorted then
     Ask("top")
   end
@@ -581,7 +553,6 @@ local function Kept(passing)
   elseif now and now.place.keep then
     local keeps = tbl:Keep(true)
     kept.place, kept.given, kept.asked = keeps and now.place.name or nil, now.entry.given, keeps and Asked() or nil
-    kept.ms = Clock.Ms()
   end
 end
 
@@ -642,15 +613,13 @@ local function Return(place, entry)
     return false
   end
   local back = kept.place == place.name and kept.given == entry.given and kept.asked == Asked()
-  local n = back and tbl:Return()
+  local returned = back and tbl:Return()
   kept.place = nil
-  if not n then
+  if not returned then
     tbl:Keep(false)
     return false
   end
   unsure = true
-  Log.Add("ui U20", "the place %s shows its kept list at once: %.0f rows, kept %.0f ms before", place.name, n,
-    Clock.Ms() - kept.ms)
   return true
 end
 
@@ -752,9 +721,7 @@ function Page.Set(values, box)
   for id, value in pairs(values) do
     KeepOne(id, value, filters:Set(id, value))
   end
-  local boxed = box and filters:Search(false)
-  if boxed then SetBand("filters") end
-  Said(boxed and "set, the cursor to the search box" or "set")
+  if box and filters:Search(false) then SetBand("filters") end
   Ask("top")
 end
 

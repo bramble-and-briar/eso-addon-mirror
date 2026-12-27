@@ -33,6 +33,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Dark Mode ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/Dark-Mode-ESO__34dd2c26-eade-48fc-a1d0-4838faaeae0e) | Rogue0rbit | Console | — |
 | [Darker Tamriel Tomes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Darker-Tamriel-Tomes__4523) | Masteroshi430 | PC / Mac | 2026.07.17 |
 | [Darker Tamriel Tomes for PerfectPixel (DarkTamrielTomesUI) & Total Points](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Trobo/Darker-Tamriel-Tomes-for-PerfectPixel-DarkTamrielTomesUI-Total-Points__4713) | Trobo | PC / Mac | 20261009 |
+| [DarkMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xAkita/DarkMode__8555b46c-2141-4b97-a741-0dd4502d9f37) | xAkita- | Console | — |
 | [DarkScrollsUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beholder/DarkScrollsUI__4532) | Beholder | PC / Mac | 0.1.3 |
 | [DarkUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/DarkUI__1576) | Sharlikran | PC / Mac | 2.76 |
 | [Darwin Award](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tombaa/Darwin-Award__3565) | tombaa | PC / Mac | 0.1 |
@@ -52,6 +53,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Death Tally](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dacu/Death-Tally__1858) | Dacu | PC / Mac | 1.3.2 |
 | [DeathNote](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ToRUk72/DeathNote__5292) | ToRUk72 | PC / Mac | 1.0 |
 | [DeBluedIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/DeBluedIcons__5006) | DakJaniels | PC / Mac | 1 |
+| [dEbosh Raid Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irnp/dEbosh-Raid-Tools__5303) | Irnp | PC / Mac | 1.0 |
 | [DebuffMe](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Floliroy/DebuffMe__2260) | Floliroy | PC / Mac | 1.7 |
 | [DebuffMe - Stonethorn Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bitrock/DebuffMe---Stonethorn-Update__2777) | bitrock | PC / Mac | 1.7.1 |
 | [DebuffTracker - Track Debuff Durations!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkullElf/DebuffTracker---Track-Debuff-Durations__4030) | SkullElf | PC / Mac | 5.26.13 |

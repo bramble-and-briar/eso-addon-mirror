@@ -74,6 +74,7 @@ local Loop = GM.Loop
 local Events = GM.Events
 local Cover = GM.Cover
 local Shell = GM.Shell
+local Tooltips = GM.Tooltips
 
 local LookupInventory = {}
 
@@ -169,6 +170,19 @@ local function InventoryCover(take)
 end
 
 Shell.Host(LookupInventory.HOST, { scene = LookupInventory.SCENE, cover = InventoryCover })
+
+-- The entry the Inventory's left tooltip is of, for the price lines' stack (game/Tooltips, Selected): its own record,
+-- set before each item tooltip it lays or laid with it (currentlySelectedData: gamepadinventory.lua:1480-1482,
+-- :1773-1775, :1432-1435 as the header is left, before the list is on again), a category's naming no slot (:1133).
+-- Not while All Inventories' tab is up, whose rows lay their own. The game's word is stale on a craft bag row
+-- (Tooltips' header).
+Tooltips.Selected("the inventory's", GAMEPAD_LEFT_TOOLTIP, function()
+  local screen, scene = rawget(_G, "GAMEPAD_INVENTORY"), rawget(_G, "GAMEPAD_INVENTORY_ROOT_SCENE")
+  local data = scene and scene:IsShowing() and not Tab() and screen.currentlySelectedData
+  if data then
+    return data.bagId, data.slotIndex
+  end
+end)
 
 function LookupInventory.Groups()
   local screen = rawget(_G, "GAMEPAD_INVENTORY")

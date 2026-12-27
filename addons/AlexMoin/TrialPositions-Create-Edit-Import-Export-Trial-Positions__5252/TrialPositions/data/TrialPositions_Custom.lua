@@ -1,6 +1,4 @@
 -- TrialPositions_Custom.lua
--- User-created assignments for built-in Trials and the independent Non-Trials profile.
--- Built-in Trial definitions and their assignment logic remain owned by Data.lua and Core.lua.
 
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
@@ -12,15 +10,12 @@ local NON_TRIALS_LABEL = "Non-Trials"
 TP.NON_TRIALS_KEY = NON_TRIALS_KEY
 TP.NON_TRIALS_LABEL = NON_TRIALS_LABEL
 
--- Custom assignments have their own role model. Unlike built-in mechanics,
--- custom positions may explicitly accept any group role. Preserve that value
--- through loading, editing, import/export and SavedVariables normalization.
 local function normalizeRequiredRole(role)
     if role == "tank" or role == "healer" or role == "dps" or role == "any" then
         return role
     end
-    -- Historical custom positions defaulted to Any; do not silently narrow
-    -- an absent or unknown custom role to DD.
+
+
     return "any"
 end
 local MISSING = "@Missing"
@@ -30,8 +25,6 @@ local function formatCount(count, singular, plural)
     return tostring(value) .. " " .. (value == 1 and singular or (plural or (singular .. "s")))
 end
 
--- Keep every auxiliary window on one predictable frame and content grid.
--- The list/editor scroll areas end above the shared bottom action row.
 local CHILD_WINDOW_WIDTH = 640
 local CHILD_WINDOW_HEIGHT = 620
 local CHILD_WINDOW_MARGIN = 18
@@ -56,8 +49,6 @@ local function formatTransferNumber(value)
     return (formatted:gsub("^,", ""))
 end
 
--- Spacing tokens for the Create New panel. Horizontal button gutters are owned
--- by UI.PANEL_GRID_GAP so tabs and action rows cannot drift apart.
 local CREATE_PANEL_LAYOUT = {
     topInset = 10,
     headingHeight = 20,
@@ -104,12 +95,9 @@ local function ensureTables()
     if type(savedVariables.customMechanics) ~= "table" then savedVariables.customMechanics = {} end
     if type(savedVariables.customAssignments) ~= "table" then savedVariables.customAssignments = {} end
     if type(savedVariables.customAssignmentTrash) ~= "table" then savedVariables.customAssignmentTrash = {} end
-    savedVariables.nextCustomMechanicId = math.max(
-        1, math.floor(tonumber(savedVariables.nextCustomMechanicId) or 1))
+    savedVariables.nextCustomMechanicId = TP.SafeIdCounter(savedVariables.nextCustomMechanicId)
 
-    -- Repair imported/legacy SavedVariables once per loaded data set. Normal
-    -- getters still check the root tables, but no longer rescan every mechanic
-    -- and assignment on each UI refresh. Internal write paths create valid rows.
+    -- Skip normalization while the saved table references remain unchanged.
     if normalizedSavedVariables == savedVariables
         and normalizedCustomMechanics == savedVariables.customMechanics
         and normalizedCustomAssignments == savedVariables.customAssignments
@@ -117,14 +105,11 @@ local function ensureTables()
         return true
     end
 
-    -- Keep only the 20 most recently deleted custom assignments in the Bin.
+
     while #TP.SV.customAssignmentTrash > 20 do
         table.remove(TP.SV.customAssignmentTrash)
     end
 
-    -- SavedVariables are local input and may be incomplete after an interrupted
-    -- write or manual edit. Compact the expected array shape before any consumer
-    -- uses ipairs or indexes a row. Valid table entries retain their contents.
     for trialKey, mechanics in pairs(TP.SV.customMechanics) do
         if type(mechanics) ~= "table" then
             TP.SV.customMechanics[trialKey] = {}
@@ -139,59 +124,29 @@ local function ensureTables()
         end
     end
 
-    -- Normalize the nested saved assignment map and its per-position rows.
-    for trialKey, mechanics in pairs(TP.SV.customAssignments) do
+
+    for trialKey, mechanics in pairs(savedVariables.customAssignments) do
         if type(mechanics) ~= "table" then
-            TP.SV.customAssignments[trialKey] = {}
+            savedVariables.customAssignments[trialKey] = {}
         else
-            for mechanicId, assignments in pairs(mechanics) do
-                if type(assignments) ~= "table" then
+            for mechanicId, rows in pairs(mechanics) do
+                if type(rows) ~= "table" then
                     mechanics[mechanicId] = nil
                 else
-                    local compact = {}
-                    for _, index in ipairs(numericKeys(assignments)) do
-                        local assignment = assignments[index]
-                        if type(assignment) == "table" then
-                            if type(assignment.name) ~= "string" or assignment.name == "" then
-                                assignment.name = MISSING
-                            end
-                            -- Legacy `override` meant both a manually retained
-                            -- assignment and an explicit lock. Preserve both on
-                            -- migration while keeping the new states independent.
-                            local legacyOverride = assignment.override == true
-                            if assignment.manual == nil then
-                                assignment.manual = legacyOverride
-                            elseif type(assignment.manual) ~= "boolean" then
-                                assignment.manual = false
-                            end
-                            if assignment.locked == nil then
-                                assignment.locked = legacyOverride
-                            elseif type(assignment.locked) ~= "boolean" then
-                                assignment.locked = false
-                            end
-                            -- RC.1 could persist manual=true without locked.
-                            -- Promote those existing hand-placed rows while
-                            -- loading SavedVariables, before any UI reads them.
-                            if assignment.manual == true and assignment.locked == false then
-                                assignment.locked = true
-                            end
-                            if assignment.name == MISSING then
-                                assignment.manual = false
-                                assignment.locked = false
-                            end
-                            assignment.override = nil
-                            compact[#compact + 1] = assignment
+                    for index, row in pairs(rows) do
+                        if type(index) == "number" and index >= 1 and index == math.floor(index)
+                            and type(row) == "table" then
+                            TP.NormalizeAssignmentRow(row)
+                        else
+                            rows[index] = nil
                         end
                     end
-                    mechanics[mechanicId] = compact
                 end
             end
         end
     end
 
-    -- Current releases no longer use a separate boss/section field. Reserve
-    -- existing IDs first so repairing an earlier damaged row cannot steal an ID
-    -- belonging to a later valid mechanic in another trial.
+    -- Reserve existing IDs before repairing missing or duplicate IDs.
     local reservedMechanicIds = {}
     for _, mechanics in pairs(TP.SV.customMechanics) do
         for _, mechanic in ipairs(mechanics) do
@@ -201,7 +156,8 @@ local function ensureTables()
     end
 
     local usedMechanicIds = {}
-    for _, mechanics in pairs(TP.SV.customMechanics) do
+    for trialKey, mechanics in pairs(TP.SV.customMechanics) do
+        local group = savedVariables.customAssignments[trialKey]
         for _, mechanic in ipairs(mechanics) do
             mechanic.boss = nil
 
@@ -218,9 +174,16 @@ local function ensureTables()
             end
             usedMechanicIds[mechanicId] = true
 
+            -- Compact positions and assignment rows together to preserve slot alignment.
             local sourcePositions = type(mechanic.positions) == "table" and mechanic.positions or {}
             local normalizedPositions = {}
+            local rows = group and group[mechanicId]
+            local aligned = rows and {}
             for _, positionIndex in ipairs(numericKeys(sourcePositions)) do
+
+                if aligned then
+                    aligned[#aligned + 1] = rows[positionIndex] or TP.NormalizeAssignmentRow({})
+                end
                 local position = sourcePositions[positionIndex]
                 if type(position) == "table" then
                     local positionName = type(position.name) == "string"
@@ -236,6 +199,7 @@ local function ensureTables()
                     }
                 end
             end
+            if aligned and #aligned > 0 then group[mechanicId] = aligned end
             mechanic.positions = normalizedPositions
         end
     end
@@ -247,35 +211,35 @@ local function ensureTables()
     return true
 end
 
-local function makeId(prefix, counterName)
-    local number = tonumber(TP.SV[counterName]) or 1
-    while true do
-        local candidate = prefix .. tostring(number)
-        local exists = false
-        if prefix == "mechanic_" then
-            for _, mechanics in pairs(TP.SV.customMechanics or {}) do
-                for _, mechanic in ipairs(mechanics or {}) do
-                    if mechanic and mechanic.id == candidate then exists = true break end
-                end
-                if exists then break end
-            end
-        end
-        number = number + 1
-        if not exists then
-            TP.SV[counterName] = number
-            return candidate
+local function index_mechanic_ids()
+    local used = {}
+    for _, mechanics in pairs(TP.SV.customMechanics) do
+        for _, mechanic in ipairs(mechanics) do
+            if mechanic.id then used[mechanic.id] = true end
         end
     end
+    return used
 end
 
--- Narrow internal contract consumed by TrialPositions_Custom_Transfer.lua.
--- Keep this surface limited to operations that must share Core invariants.
+-- Reuse the caller's ID index for batch operations.
+local function allocate_mechanic_id(used)
+    used = used or index_mechanic_ids()
+    local number = TP.SafeIdCounter(TP.SV.nextCustomMechanicId)
+    local candidate
+    repeat
+        candidate = "mechanic_" .. tostring(number)
+        number = number + 1
+    until not used[candidate]
+    TP.SV.nextCustomMechanicId = number
+    used[candidate] = true
+    return candidate
+end
+
 TP.Custom = TP.Custom or {}
 TP.Custom._NormalizeRequiredRole = normalizeRequiredRole
 TP.Custom._EnsureTables = ensureTables
-TP.Custom._CreateMechanicId = function()
-    return makeId("mechanic_", "nextCustomMechanicId")
-end
+TP.Custom._CreateMechanicId = allocate_mechanic_id
+TP.Custom._IndexMechanicIds = index_mechanic_ids
 
 local function splitTrialKey(trialKey)
     if trialKey == NON_TRIALS_KEY then return "nonTrials" end
@@ -297,12 +261,7 @@ function TP.GetCustomTrialName(trialKey)
     local kind, value = splitTrialKey(trialKey)
     if kind == "nonTrials" then return NON_TRIALS_LABEL end
     if kind == "zone" then
-        local trial = TP.GetTrialData(value)
-        if not trial then return nil end
-        local name = GetZoneNameById(value)
-        if type(name) ~= "string" or name == "" then name = trial.name end
-        name = zo_strformat("<<C:1>>", name)
-        return name
+        return TP.GetTrialDisplayName(value)
     end
     return nil
 end
@@ -324,7 +283,7 @@ function TP.GetCustomMechanics(trialKey)
 end
 
 local function findMechanic(trialKey, mechanicId)
-    -- Lookup must not create an empty destination group as a side effect.
+
     local savedVariables = TP.SV
     local customMechanics = type(savedVariables) == "table" and savedVariables.customMechanics or nil
     local mechanics = type(customMechanics) == "table" and customMechanics[trialKey] or nil
@@ -351,58 +310,16 @@ local function ensureAssignmentTable(trialKey, mechanic)
     if type(saved) ~= "table" then saved = {} end
 
     for index, position in ipairs(mechanic.positions or {}) do
-        saved[index] = saved[index] or {}
-        saved[index].position = position.name
+        local row = TP.NormalizeAssignmentRow(saved[index] or {})
+        row.position = position.name
         position.role = normalizeRequiredRole(position.role)
-        saved[index].role = position.role -- required slot role
-        if not saved[index].name then saved[index].name = MISSING end
-        if saved[index].name == MISSING then saved[index].assignedRole = nil end
-        local legacyOverride = saved[index].override == true
-        if saved[index].manual == nil then
-            saved[index].manual = legacyOverride
-        elseif type(saved[index].manual) ~= "boolean" then
-            saved[index].manual = false
-        end
-        if saved[index].locked == nil then
-            saved[index].locked = legacyOverride
-        elseif type(saved[index].locked) ~= "boolean" then
-            saved[index].locked = false
-        end
-        -- Migrate RC.1 manual placements that were saved without a hard lock.
-        -- Manual placement now consistently means the player is protected from
-        -- further moves until the user explicitly unlocks the row.
-        if saved[index].manual == true and saved[index].locked == false then
-            saved[index].locked = true
-        end
-        if saved[index].name == MISSING then
-            saved[index].manual = false
-            saved[index].locked = false
-        end
-        saved[index].override = nil
+        row.role = position.role
+        saved[index] = row
     end
     for index = #saved, #(mechanic.positions or {}) + 1, -1 do saved[index] = nil end
 
     TP.SV.customAssignments[trialKey][mechanic.id] = saved
     return saved
-end
-
-local function getGroupPlayers(onlineFirst)
-    -- Automatic role-aware filling and shuffling use only players with a
-    -- supported selected role. Explicit manual overrides use the full roster.
-    local players = {}
-    local snapshot = TP.GetGroupSnapshot()
-    local members = onlineFirst and snapshot.onlineFirstPlayers or snapshot.players
-    for _, member in ipairs(members) do
-        if member.role then
-            players[#players + 1] = {
-                name = member.name,
-                role = member.role,
-                unitTag = member.unitTag,
-                isOnline = member.isOnline,
-            }
-        end
-    end
-    return players
 end
 
 local function roleMatches(requiredRole, playerRole)
@@ -411,8 +328,8 @@ local function roleMatches(requiredRole, playerRole)
 end
 
 local function rolePriority(role)
-    -- Fill role-specific positions before general Any positions, so an Any
-    -- slot does not consume a Tank/Healer/DD needed by a dedicated slot.
+
+
     local normalizedRole = normalizeRequiredRole(role)
     if normalizedRole == "any" then return 3 end
     if normalizedRole == "dps" then return 2 end
@@ -424,8 +341,6 @@ local function saveCustomAssignments(trialKey, mechanicId, assignments)
     TP.SV.customAssignments[trialKey][mechanicId] = assignments
 end
 
--- Move a complete custom assignment into the persistent 20-item Bin.
--- Both the definition and its saved player/position state are snapshotted.
 function TP.DeleteCustomAssignmentToTrash(trialKey, mechanicId)
     if not ensureTables() then return false, "SAVED_DATA_NOT_READY" end
     if type(trialKey) ~= "string" or type(mechanicId) ~= "string" then
@@ -519,7 +434,7 @@ local function restoreCustomAssignmentFromTrash(index, deferNormalization)
     end
 
     if type(mechanic.id) ~= "string" or mechanic.id == "" or customMechanicIdExists(mechanic.id) then
-        mechanic.id = makeId("mechanic_", "nextCustomMechanicId")
+        mechanic.id = allocate_mechanic_id()
     end
     mechanic.title = makeRestoredTitleUnique(entry.trialKey, tostring(mechanic.title or "Restored Assignment"))
 
@@ -534,10 +449,6 @@ local function restoreCustomAssignmentFromTrash(index, deferNormalization)
 
     table.remove(TP.SV.customAssignmentTrash, index)
 
-    -- Restored Bin entries are user data and may come from older or damaged
-    -- SavedVariables. Normalize a single restore before returning so callers
-    -- never observe an unrepaired mechanic. Restore-all defers this until the
-    -- batch is complete to avoid rescanning the complete data set per entry.
     if not deferNormalization then
         normalizedSavedVariables = nil
         ensureTables()
@@ -568,39 +479,41 @@ end
 function TP.RestoreAllCustomAssignmentsFromTrash()
     if not ensureTables() then return 0, 0 end
     local restored, kept = 0, 0
-    -- Restore newest first. Each saved originalIndex was measured after earlier
-    -- deletions, so this order reconstructs the original mechanic-list order.
+
+
     local index = 1
     while index <= #TP.SV.customAssignmentTrash do
         local ok = restoreCustomAssignmentFromTrash(index, true)
         if ok then
-            restored = restored + 1 -- The next Bin item shifts into this index.
+            restored = restored + 1
         else
             kept = kept + 1
             index = index + 1
         end
     end
     if restored > 0 then
-        -- Normalize once after the batch rather than once per restored item.
+
         normalizedSavedVariables = nil
         ensureTables()
     end
     return restored, kept
 end
 
-function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPrevious, unlockOverrides)
+function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPrevious, unlockOverrides, skip_message)
     if not ensureTables() then return nil end
     local mechanic = findMechanic(trialKey, mechanicId)
     if not mechanic then return nil end
 
     local assignments = ensureAssignmentTable(trialKey, mechanic)
-    -- Normal fills prioritize online, role-confirmed candidates. Shuffles keep
-    -- the established random candidate flow instead of favoring connection state.
-    local players = getGroupPlayers(not shuffle)
+
+
     if GetGroupSize() == 0 then
-        -- A hard custom shuffle releases locks even without a current roster.
-        -- Keep occupants as a reusable template; only Clear All removes them.
-        if unlockOverrides then
+        if shuffle then
+            for _, assignment in ipairs(assignments) do
+                assignment.name = MISSING
+                TP.NormalizeAssignmentRow(assignment)
+            end
+        elseif unlockOverrides then
             for _, assignment in ipairs(assignments) do
                 assignment.locked = false
                 assignment.manual = false
@@ -608,36 +521,28 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
         end
         saveCustomAssignments(trialKey, mechanicId, assignments)
         TP.lastCustomMechanicShown = mechanicId
-        return TP.FormatPositions(assignments)
-    end
-    -- Keep automatic candidates role-filtered, but index the full roster so a
-    -- manually placed or explicitly locked assignment with a temporarily unknown
-    -- role can be preserved during an ordinary refresh.
-    local byName = {}
-    for _, player in ipairs(TP.GetGroupSnapshot().players) do
-        byName[player.name] = player
+        if not skip_message then return TP.FormatPositions(assignments) end
+        return nil
     end
 
-    local order = {}
-    for index, position in ipairs(mechanic.positions) do table.insert(order, index) end
-    table.sort(order, function(left, right)
-        local leftPriority = rolePriority(mechanic.positions[left].role)
-        local rightPriority = rolePriority(mechanic.positions[right].role)
-        if leftPriority == rightPriority then return left < right end
-        return leftPriority < rightPriority
-    end)
+    local snapshot = TP.GetGroupSnapshot()
+    local byName = snapshot.byName
+    local players = shuffle and snapshot.players or snapshot.onlineFirstPlayers
 
-    local used = {}
-    local previousNames = {}
-    for slotIndex, assignment in ipairs(assignments) do
-        previousNames[slotIndex] = assignment.name
-        if unlockOverrides then assignment.locked = false end
+    local order, used = {}, {}
+    for priority = 1, 3 do
+        for i, position in ipairs(mechanic.positions) do
+            if rolePriority(position.role) == priority then order[#order + 1] = i end
+        end
+    end
+    local previousNames = avoidPrevious and {} or nil
+    if avoidPrevious or unlockOverrides then
+        for index, row in ipairs(assignments) do
+            if previousNames then previousNames[index] = row.name end
+            if unlockOverrides then row.locked = false end
+        end
     end
 
-    -- Reserve every still-valid assignment before considering any vacancy.
-    -- Explicit locks get first claim; ties follow role priority so malformed
-    -- duplicates prefer an exact-role slot over Any. This prevents a player
-    -- in a later row from being consumed by an earlier empty slot on refresh.
     local retentionOrder = {}
     for _, slotIndex in ipairs(order) do
         if not unlockOverrides and assignments[slotIndex].locked == true then
@@ -657,9 +562,7 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
         local player = current and current ~= MISSING and byName[current] or nil
         local isLocked = assignment.locked == true and not unlockOverrides
         local keepManualPlacement = not shuffle and assignment.manual == true
-        -- Preserve an existing occupant while ESO temporarily has no resolved
-        -- role for that group member. The next role update validates the slot;
-        -- an unknown role must not create a vacancy and shift other players.
+
         local deferRoleValidation = not shuffle and player and player.role == nil
         local valid = player and (roleMatches(definition.role, player.role)
             or isLocked or keepManualPlacement or deferRoleValidation) and not used[current]
@@ -676,11 +579,9 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
         end
 
         assignment.position = definition.name
-        assignment.role = definition.role -- required slot role
+        assignment.role = definition.role
     end
 
-    -- Separate role-specific vacancies from Any vacancies. Exact-role slots
-    -- receive eligible players first; Any may use only the remaining roster.
     local roleSpecificOpenSlots, anyOpenSlots = {}, {}
     for _, slotIndex in ipairs(order) do
         local assignment = assignments[slotIndex]
@@ -700,7 +601,7 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
         if avoidPrevious then
             local candidates = {}
             for _, player in ipairs(players) do
-                if not used[player.name] then
+                if player.role and not used[player.name] then
                     candidates[#candidates + 1] = player
                 end
             end
@@ -727,7 +628,7 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
             if shuffle then
                 local eligible = {}
                 for _, player in ipairs(players) do
-                    if not used[player.name]
+                    if player.role and not used[player.name]
                         and roleMatches(mechanic.positions[slotIndex].role, player.role) then
                         eligible[#eligible + 1] = player
                     end
@@ -736,7 +637,7 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
                 candidate = eligible[1]
             else
                 for _, player in ipairs(players) do
-                    if not used[player.name]
+                    if player.role and not used[player.name]
                         and roleMatches(mechanic.positions[slotIndex].role, player.role) then
                         candidate = player
                         break
@@ -752,14 +653,15 @@ function TP.AssignCustomMechanic(trialKey, mechanicId, silent, shuffle, avoidPre
         end
     end
 
-    -- This order is intentional and applies to initial fills and shuffles alike.
+
     fillOpenSlots(roleSpecificOpenSlots)
     fillOpenSlots(anyOpenSlots)
 
     saveCustomAssignments(trialKey, mechanicId, assignments)
     TP.lastCustomMechanicShown = mechanicId
 
-    local message = TP.FormatPositions(assignments)
+    local message
+    if not skip_message then message = TP.FormatPositions(assignments) end
     if not silent and TP.UI then TP.UI:PopulateMechanicList() end
     return message
 end
@@ -778,9 +680,6 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
         return false
     end
 
-    -- Manual custom assignment uses the same complete roster snapshot as the
-    -- built-in manual picker. Role filtering belongs to automatic assignment;
-    -- an explicit player choice is allowed to cross roles.
     local snapshot = TP.GetGroupSnapshot()
     local candidate = snapshot.byName[normalizedName]
     if not candidate then
@@ -797,8 +696,8 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
     end
 
     if lockDisplaced then
-        -- Drag-and-drop remains role-safe and respects the same player locks
-        -- as built-in mechanics.
+
+
         if not roleMatches(definition.role, candidate.role) then
             TP.NotifyDragRoleProtection()
             return false
@@ -856,15 +755,13 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
         targetAssignment.manual = true
         targetAssignment.locked = true
     else
-        -- Reuse the same manual swap helper as built-in mechanics. A manual
-        -- assignment locks every occupied row changed by the operation.
+
+
         local displacedName = targetAssignment.name or MISSING
         local displacedPlayerWillBeUnassigned = TP.ApplyManualAssignmentSwap(
             working, positionIndex, normalizedName)
         if displacedPlayerWillBeUnassigned == nil then return false end
 
-        -- Refresh the actual-role metadata for every player still in the group.
-        -- Offline entries keep their last saved role until normal roster refresh.
         for _, assignment in ipairs(working) do
             local member = assignment.name ~= MISSING and snapshot.byName[assignment.name] or nil
             if member then assignment.assignedRole = member.role end
@@ -874,8 +771,6 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
         end
     end
 
-    -- Keep each group member in at most one position, even when repairing
-    -- previously inconsistent SavedVariables through a manual operation.
     local seen = {[normalizedName] = true}
     for index, assignment in ipairs(working) do
         if index ~= positionIndex and assignment.name ~= MISSING then
@@ -973,9 +868,6 @@ local function releaseWindowEditFocus(window)
     return false
 end
 
--- Import, export, organize, bin and editor dialogs are independent top-level
--- windows so their full screen-space bounds remain mouse-interactive. UI owns
--- their visibility, focus and camera-UI lifecycle alongside the main panel.
 local function showChildWindow(window)
     TP.UI:ShowChildWindow(window)
 end
@@ -1004,9 +896,7 @@ local function createEditBox(parent, text, x, y, width, height, maxChars, poolUI
     edit:SetAnchor(TOPLEFT, parent, TOPLEFT, x + 5, y)
     edit:SetDimensions(width - 10, height)
     edit:SetFont(customPlainFont("ZoFontGame"))
-    -- A pooled edit box may still carry the previous row's text-change
-    -- callback. Clear it before setting the new value; the caller installs
-    -- the current callback after this helper returns.
+
     edit:SetHandler("OnTextChanged", nil)
     edit:SetText(text or "")
     edit:SetMaxInputChars(maxChars or 100)
@@ -1028,8 +918,8 @@ local function setCustomButtonEnabled(button, enabled, palette)
     if not button then return false end
     local isEnabled = enabled == true
     button.tpDisabled = not isEnabled
-    -- All button families share the same native enabled/input state and Stable
-    -- disabled alpha. The custom backdrop/label colors below remain theme-aware.
+
+
     if TP.UI and TP.UI.SetButtonEnabled then
         TP.UI:SetButtonEnabled(button, isEnabled)
     else
@@ -1039,15 +929,44 @@ local function setCustomButtonEnabled(button, enabled, palette)
     end
     palette = palette or (TP.UI and TP.UI.GetPalette and TP.UI:GetPalette())
     if palette then
+        local edgeColor = palette.rowEdge
+        local textColor = isEnabled and palette.text or (palette.zoneText or palette.section)
+
+        if isEnabled and button.tpTone == "danger" then
+            edgeColor = palette.clearText or palette.rowEdge
+            textColor = palette.clearText or palette.text
+        end
         if button.bg then
             button.bg:SetCenterColor(unpack(palette.row))
-            button.bg:SetEdgeColor(unpack(palette.rowEdge))
+            button.bg:SetEdgeColor(unpack(edgeColor))
         end
         if button.label then
-            button.label:SetColor(unpack(isEnabled and palette.text or (palette.zoneText or palette.section)))
+            button.label:SetColor(unpack(textColor))
         end
     end
     return true
+end
+
+local function onDialogMouseEnter(control)
+    if control.tpDisabled then return end
+    local currentPalette = TP.UI and TP.UI.GetPalette and TP.UI:GetPalette()
+    if not currentPalette then return end
+    control.bg:SetCenterColor(unpack(currentPalette.hoverRow or currentPalette.row))
+    control.bg:SetEdgeColor(unpack(currentPalette.hoverEdge or currentPalette.rowEdge))
+    control.label:SetColor(unpack(currentPalette.hoverText or currentPalette.text))
+end
+
+local function onDialogMouseExit(control)
+    local currentPalette = TP.UI and TP.UI.GetPalette and TP.UI:GetPalette()
+    if not currentPalette then return end
+    setCustomButtonEnabled(control, not control.tpDisabled, currentPalette)
+end
+
+local function onDialogMouseUp(control, mouseButton, upInside)
+    local callback = control.tpDialogAction
+    if mouseButton == MOUSE_BUTTON_INDEX_LEFT and upInside and not control.tpDisabled and callback then
+        callback()
+    end
 end
 
 local function createButton(parent, text, x, y, width, height, callback, poolUI, poolKey)
@@ -1057,7 +976,9 @@ local function createButton(parent, text, x, y, width, height, callback, poolUI,
     button:SetDimensions(width, height)
     if width and width >= 240 then button.tpPanelWidthMode = "full" end
     button.tpDisabled = false
-    -- Reset pooled controls to the shared active baseline before reuse.
+
+    button.tpTone = nil
+
     if TP.UI and TP.UI.SetButtonEnabled then
         TP.UI:SetButtonEnabled(button, true)
     else
@@ -1089,27 +1010,14 @@ local function createButton(parent, text, x, y, width, height, callback, poolUI,
     label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     label:SetColor(unpack(palette and palette.text or {0.9, 0.92, 0.96, 1}))
 
-    -- Keep all custom-dialog buttons consistent with the active add-on theme.
-    -- This shared hover treatment covers Create, Import, Export and editor/dialog
-    -- actions, instead of leaving these controls visually inert.
-    button:SetHandler("OnMouseEnter", function(control)
-        if control.tpDisabled then return end
-        local currentPalette = TP.UI and TP.UI.GetPalette and TP.UI:GetPalette()
-        if not currentPalette then return end
-        control.bg:SetCenterColor(unpack(currentPalette.hoverRow or currentPalette.row))
-        control.bg:SetEdgeColor(unpack(currentPalette.hoverEdge or currentPalette.rowEdge))
-        control.label:SetColor(unpack(currentPalette.hoverText or currentPalette.text))
-    end)
-    button:SetHandler("OnMouseExit", function(control)
-        local currentPalette = TP.UI and TP.UI.GetPalette and TP.UI:GetPalette()
-        if not currentPalette then return end
-        setCustomButtonEnabled(control, not control.tpDisabled, currentPalette)
-    end)
-    button:SetHandler("OnMouseUp", function(control, mouseButton, upInside)
-        if mouseButton == MOUSE_BUTTON_INDEX_LEFT and upInside and not control.tpDisabled and callback then
-            callback()
-        end
-    end)
+
+    button.tpDialogAction = callback
+    if not button.tpDialogHandlers then
+        button:SetHandler("OnMouseEnter", onDialogMouseEnter)
+        button:SetHandler("OnMouseExit", onDialogMouseExit)
+        button:SetHandler("OnMouseUp", onDialogMouseUp)
+        button.tpDialogHandlers = true
+    end
     return button
 end
 
@@ -1264,7 +1172,7 @@ local function ensureDialogScrollContainer(window, controlName, x, y, width, hei
     viewport:SetAnchor(TOPLEFT, window, TOPLEFT, x, y)
     viewport:SetDimensions(width, height)
     viewport:SetHidden(false)
-    viewport.useScrollbar = true -- Keep ESO's native scroll path enabled.
+    viewport.useScrollbar = true
     viewport.scrollIndicatorEnabled = false
     viewport.useFadeGradient = false
 
@@ -1308,8 +1216,8 @@ end
 local function getSuggestedAssignmentTrialKey()
     local UI = TP.UI
     local savedKey = UI and UI.myAssignmentsTrialKey
-    -- The footer selector is the current profile context. Do not replace an
-    -- intentional Non-Trials selection with the last real ESO zone ID.
+
+
     if savedKey == NON_TRIALS_KEY then return savedKey end
     local currentZoneId = UI and UI.GetSelectedZoneId and UI:GetSelectedZoneId()
         or TP.GetCurrentPlayerTrialZoneId()
@@ -1353,8 +1261,8 @@ local function ensureAssignmentTrialMenu(editor)
     dropdown:SetMovable(false)
     dropdown:SetMouseEnabled(true)
     dropdown:SetClampedToScreen(true)
-    -- Use the shared high-tier popup layer: the editor itself is DT_MEDIUM,
-    -- so the list must render above it regardless of parent draw-level changes.
+
+
     TP.UI:ConfigurePopupWindow(dropdown, 100)
 
     local bg = WINDOW_MANAGER:CreateControl(nil, dropdown, CT_BACKDROP)
@@ -1440,8 +1348,8 @@ end
 local function showAssignmentTrialMenu(anchor, editor)
     local ui = TP.UI
     if not anchor or not editor or not ui then return end
-    -- UI is stored on TP.UI; it is not a global named UI. Guard each optional
-    -- popup helper so the editor remains usable during initialization/reload.
+
+
     if ui.HideThemedMenu then ui:HideThemedMenu() end
     if ui.HidePlayerAssignmentDropdown then ui:HidePlayerAssignmentDropdown() end
     if ui.HideTrialDropdown then ui:HideTrialDropdown() end
@@ -1522,14 +1430,13 @@ local function showAssignmentTrialMenu(anchor, editor)
     if dropdown.BringToTop then dropdown:BringToTop() end
 end
 
+-- Match position names first for each row, then fall back to its original index.
 local function remapSavedCustomAssignmentsForPositionOrder(trialKey, mechanic, newPositions)
     if not mechanic or not mechanic.id or not TP.SV or type(TP.SV.customAssignments) ~= "table" then return end
     local trialAssignments = TP.SV.customAssignments[trialKey]
     local oldAssignments = trialAssignments and trialAssignments[mechanic.id]
     if type(oldAssignments) ~= "table" then return end
 
-    -- Keep assigned players attached to the same named position when its row
-    -- moves. Duplicate position names are mapped in their original order.
     local buckets = {}
     for index, oldPosition in ipairs(mechanic.positions or {}) do
         local key = string.lower(TP.TrimText(oldPosition.name, 48))
@@ -1545,8 +1452,6 @@ local function remapSavedCustomAssignmentsForPositionOrder(trialKey, mechanic, n
         local assignment = bucket and table.remove(bucket, 1) or nil
         if assignment then usedAssignments[assignment] = true end
 
-        -- If a user renamed a position without moving it, preserve its slot's
-        -- current assignment by falling back to the same old row index.
         if not assignment then
             local sameIndex = oldAssignments[index]
             if sameIndex and not usedAssignments[sameIndex] then
@@ -1586,8 +1491,8 @@ local function openMechanicEditor(trialKey, mechanic)
     releaseWindowEditFocus(editor)
     hideAssignmentTrialMenu(editor)
     prepareStandardChildWindow(editor, mechanic and "EDIT CUSTOM ASSIGNMENT" or "CREATE CUSTOM ASSIGNMENT")
-    -- Reuse the editor's controls across openings instead of leaving hidden
-    -- controls attached to the UI tree after each edit session.
+
+
     UI:BeginListControlReuse()
     for _, control in ipairs(editor.controls or {}) do
         if control and control.SetHidden then control:SetHidden(true) end
@@ -1672,8 +1577,8 @@ local function openMechanicEditor(trialKey, mechanic)
             name = TP.TrimText(type(name) == "string" and name or "", 48)
             if name == "" then name = "Position " .. tostring(index) end
             local role = type(sourcePosition) == "table" and sourcePosition.role or slotRoles[index]
-            -- Built-in mechanics without explicit role metadata use DD as the
-            -- sensible default; explicit Tank/Healer slots remain intact.
+
+
             if role ~= "tank" and role ~= "healer" and role ~= "dps" and role ~= "any" then
                 role = "dps"
             end
@@ -1738,9 +1643,7 @@ local function openMechanicEditor(trialKey, mechanic)
         if not scrollState then
             scrollState = UI:CaptureSemanticScrollState(editor.scrollArea, editor.rowControls or {})
         end
-        -- A row has several pooled controls (label, edit box, backdrop, role
-        -- and action buttons). Hide every control before reusing the pools so
-        -- shrinking the row count cannot leave orphaned controls visible.
+
         for _, row in ipairs(editor.rows or {}) do
             for _, control in ipairs(row.controls or {}) do
                 if control and control.SetHidden then control:SetHidden(true) end
@@ -1867,7 +1770,7 @@ local function openMechanicEditor(trialKey, mechanic)
             saved = findMechanic(editor.sourceTrialKey or targetTrialKey, editor.mechanicId)
         end
         if not saved then
-            saved = {id = makeId("mechanic_", "nextCustomMechanicId")}
+            saved = {id = allocate_mechanic_id()}
             table.insert(mechanics, saved)
         end
         saved.title = title
@@ -1912,8 +1815,8 @@ local function openMechanicEditor(trialKey, mechanic)
         table.insert(editor.baseControls, control)
     end
     rebuildRows(true, {offset = 0, anchors = {}})
-    -- Match the transfer window: start with an edit box focused so Escape
-    -- reaches the shared child-window cancellation handler immediately.
+
+
     if editor.titleEdit and editor.titleEdit.TakeFocus then
         editor.titleEdit:TakeFocus()
     end
@@ -1981,9 +1884,7 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
     edit:SetAnchor(TOPLEFT, transfer, TOPLEFT, CHILD_WINDOW_MARGIN + 5, CHILD_WINDOW_TRANSFER_EDIT_TOP + 4)
     edit:SetDimensions(CHILD_WINDOW_CONTENT_WIDTH - 10, CHILD_WINDOW_TRANSFER_EDIT_HEIGHT - 8)
     edit:SetFont(customPlainFont("ZoFontGame"))
-    -- Keep one sentinel character above the accepted maximum. If ESO truncates
-    -- a larger paste at this field boundary, the importer can report the
-    -- specific import-size warning instead of a missing-checksum warning.
+
     edit:SetMaxInputChars(mode == "import" and limits.importEditMaxChars or limits.maxChars)
     edit:SetMultiLine(true)
     if edit.SetNewLineEnabled then edit:SetNewLineEnabled(true) end
@@ -2027,10 +1928,7 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
     table.insert(transfer.controls, edit)
 
     if mode == "export" then
-        -- ESO does not expose a permitted add-on API for writing directly to
-        -- the system clipboard. Keep the export code selected for the normal
-        -- Ctrl+C action, and offer a truthful Select all helper instead of a
-        -- misleading automated Copy button.
+
         local selectAllButton = createButton(transfer, "Select all", 430, CHILD_WINDOW_FOOTER_Y, 104, CHILD_WINDOW_FOOTER_HEIGHT, function()
             if edit.TakeFocus then edit:TakeFocus() end
             if edit.SelectAll then edit:SelectAll() end
@@ -2089,8 +1987,6 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
         updateTransferSizeLabel()
     end
 
-    -- Keep the import field focused from the moment the window opens. Its
-    -- OnEscape handler is the edit-box path that cancels this child window.
     if mode == "import" and edit.TakeFocus then
         edit:TakeFocus()
     end
@@ -2194,8 +2090,8 @@ local function createRow(parent, text, y, palette, active, width, callback, pool
 end
 
 local function addAssignmentTabs(UI)
-    -- The former beta UI used a separate Non-Trials top-level tab. Retire that
-    -- transient view state when loading the shared Trial selector layout.
+
+
     if UI.activeTab == "nonTrials" or UI.activeTab == nil then
         UI.activeTab = "builtIn"
     end
@@ -2214,7 +2110,7 @@ local function addAssignmentTabs(UI)
         button.bg:SetCenterColor(unpack(bgColor))
         button.bg:SetEdgeColor(unpack(edgeColor))
         button.text:SetColor(unpack(textColor))
-        button.text:SetFont(customThemedFont("BOLD_FONT", 12))
+        TP.SetListFont(button.text, customThemedFont("BOLD_FONT", 12))
     end
 
     local function ensureAppearanceButton()
@@ -2314,12 +2210,12 @@ local function addAssignmentTabs(UI)
         bg:SetEdgeTexture(nil, 1, 1, 1)
         local text = WINDOW_MANAGER:CreateControl(nil, button, CT_LABEL)
         text:SetAnchorFill(button)
-        text:SetFont(customThemedFont("BOLD_FONT", 12))
+        TP.SetListFont(text, customThemedFont("BOLD_FONT", 12))
         text:SetText(label)
         text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         text:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         button.bg, button.text, button.tab = bg, text, tab
-        button.tpWidthWeight = 1
+        button.tpWidthWeight = tab == "builtIn" and 2 or 1
         button:SetHandler("OnMouseEnter", function(self) applyTabAppearance(self, true) end)
         button:SetHandler("OnMouseExit", function(self) applyTabAppearance(self, false) end)
         button:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
@@ -2334,7 +2230,6 @@ local function addAssignmentTabs(UI)
             UI.activeTab = tab
             UI:ResetMainListScrollPosition()
             UI:PopulateMechanicList()
-            if UI.UpdateCustomTabAppearance then UI:UpdateCustomTabAppearance() end
         end)
         table.insert(UI.customTabButtons, button)
     end
@@ -2363,21 +2258,6 @@ local function addAssignmentTabs(UI)
     UI:UpdateCustomTabAppearance()
 end
 
-local function installTabOpacity(UI)
-    if UI.customOpacityWrapperInstalled then return end
-    local originalApplyOpacity = UI.ApplyOpacity
-    UI.ApplyOpacity = function(self)
-        originalApplyOpacity(self)
-        local alpha = self.GetWindowRootAlpha and self:GetWindowRootAlpha() or 1
-        for _, button in ipairs(self.customTabButtons or {}) do
-            button:SetAlpha(alpha)
-        end
-        if self.appearanceButton then self.appearanceButton:SetAlpha(alpha) end
-    end
-    UI.customOpacityWrapperInstalled = true
-    UI:ApplyOpacity()
-end
-
 local function getSelectedCustomMechanicId(UI, trialKey)
     if trialKey == NON_TRIALS_KEY then return UI.nonTrialsLastMechanicId end
     return UI.customLastMechanicId
@@ -2391,13 +2271,57 @@ local function setSelectedCustomMechanicId(UI, trialKey, mechanicId)
     end
 end
 
+local function onCustomMechanicMouseEnter(self)
+    local row = self.tpBinding
+    local palette = row.palette
+    self.rowBg:SetCenterColor(unpack(palette.hoverRow))
+    self.rowBg:SetEdgeColor(unpack(palette.hoverEdge))
+    self.label:SetColor(unpack(palette.hoverText))
+end
+
+local function onCustomMechanicMouseExit(self)
+    local row = self.tpBinding
+    local UI, trialKey, mechanicId = row.UI, row.trialKey, row.mechanicId
+    local palette = row.palette
+    local isSelected = getSelectedCustomMechanicId(UI, trialKey) == mechanicId
+    self.activeMark:SetHidden(not isSelected)
+    self.rowBg:SetCenterColor(unpack(isSelected and palette.activeRow or palette.row))
+    self.rowBg:SetEdgeColor(unpack(isSelected and palette.activeEdge or palette.rowEdge))
+    self.label:SetColor(unpack(isSelected and palette.activeText or palette.text))
+end
+
+local function onCustomMechanicMouseUp(control, mouseButton, upInside)
+    local row = control.tpBinding
+    local UI, trialKey, mechanicId = row.UI, row.trialKey, row.mechanicId
+    if not upInside or mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
+
+    if getSelectedCustomMechanicId(UI, trialKey) == mechanicId then
+
+
+        UI.assignmentsManuallyCollapsed = true
+        setSelectedCustomMechanicId(UI, trialKey, nil)
+        TP.lastMechanicShown = nil
+        TP.lastCustomMechanicShown = nil
+        TP.InvalidateGroupSnapshot()
+        UI:PopulateMechanicList()
+        return
+    end
+
+    UI.assignmentsManuallyCollapsed = false
+    TP.InvalidateGroupSnapshot()
+    TP.AssignCustomMechanic(trialKey, mechanicId, true, false, false, false, true)
+    TP.lastMechanicShown = nil
+    setSelectedCustomMechanicId(UI, trialKey, mechanicId)
+    UI:PopulateMechanicList()
+end
+
 local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
     local mechanicId = mechanic.id
     local active = getSelectedCustomMechanicId(UI, trialKey) == mechanicId
     local title = mechanic.title or "Untitled"
 
     local button = UI:AcquireListControl(UI.container, CT_BUTTON, "customAssignmentMechanicRow")
-    button:SetDimensions(260, 31)
+    button.tpLayoutHeight = 31
     button.tpPanelWidthMode = "full"
     button.tpScrollAnchorKey = "custom-row:" .. tostring(trialKey) .. ":" .. tostring(mechanicId)
     button.tpScrollAnchorY = y
@@ -2420,10 +2344,9 @@ local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
     if not activeMark then
         activeMark = WINDOW_MANAGER:CreateControl(nil, button, CT_BACKDROP)
         button.activeMark = activeMark
+        activeMark:SetDimensions(3, 20)
+        activeMark:SetAnchor(LEFT, button, LEFT, 1, 0)
     end
-    activeMark:SetDimensions(3, 20)
-    if activeMark.ClearAnchors then activeMark:ClearAnchors() end
-    activeMark:SetAnchor(LEFT, button, LEFT, 1, 0)
     activeMark:SetCenterColor(unpack(palette.activeMark))
     activeMark:SetEdgeColor(unpack(palette.activeMark))
     activeMark:SetHidden(not active)
@@ -2436,7 +2359,7 @@ local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
     if label.ClearAnchors then label:ClearAnchors() end
     label:SetAnchor(TOPLEFT, button, TOPLEFT, 12, 0)
     label:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, active and -68 or -6, 0)
-    label:SetFont(customThemedFont("BOLD_FONT", 15))
+    TP.SetListFont(label, customThemedFont("BOLD_FONT", 15))
     if label.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     end
@@ -2448,7 +2371,7 @@ local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
     if active and UI.ShowAssignmentChatAction then
         UI:ShowAssignmentShuffleAction(button, function(mouseButton)
             local unlockOverrides = mouseButton == MOUSE_BUTTON_INDEX_RIGHT
-            TP.AssignCustomMechanic(trialKey, mechanicId, true, true, true, unlockOverrides)
+            TP.AssignCustomMechanic(trialKey, mechanicId, true, true, true, unlockOverrides, true)
             TP.lastMechanicShown = nil
             setSelectedCustomMechanicId(UI, trialKey, mechanicId)
             UI:PopulateMechanicList()
@@ -2458,34 +2381,18 @@ local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
         end, palette)
     end
 
-    button:SetHandler("OnMouseEnter", function(self)
-        self.rowBg:SetCenterColor(unpack(palette.hoverRow))
-        self.rowBg:SetEdgeColor(unpack(palette.hoverEdge))
-        self.label:SetColor(unpack(palette.hoverText))
-    end)
-    button:SetHandler("OnMouseExit", function(self)
-        local isSelected = getSelectedCustomMechanicId(UI, trialKey) == mechanicId
-        self.activeMark:SetHidden(not isSelected)
-        self.rowBg:SetCenterColor(unpack(isSelected and palette.activeRow or palette.row))
-        self.rowBg:SetEdgeColor(unpack(isSelected and palette.activeEdge or palette.rowEdge))
-        self.label:SetColor(unpack(isSelected and palette.activeText or palette.text))
-    end)
-
-    -- Custom mechanic headers are left-click-only, matching built-in headers.
-    -- Shuffle remains available through the dedicated shuffle icon (including
-    -- its right-click reset action). Editing and deletion remain available from
-    -- the Organize manager; position-row right-click actions are unchanged.
-    button:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
-        if not upInside or mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
-        -- Custom assignment selection calculates immediately, before the
-        -- coordinator sees the new target during the following UI rebuild.
-        -- Rebuild the passive-mode snapshot first, just like built-in selection.
-        TP.InvalidateGroupSnapshot()
-        TP.AssignCustomMechanic(trialKey, mechanicId, true, false)
-        TP.lastMechanicShown = nil
-        setSelectedCustomMechanicId(UI, trialKey, mechanicId)
-        UI:PopulateMechanicList()
-    end)
+    local binding = button.tpBinding
+    if not binding then
+        binding = {}
+        button.tpBinding = binding
+        button:SetHandler("OnMouseEnter", onCustomMechanicMouseEnter)
+        button:SetHandler("OnMouseExit", onCustomMechanicMouseExit)
+        button:SetHandler("OnMouseUp", onCustomMechanicMouseUp)
+    end
+    binding.UI = UI
+    binding.trialKey = trialKey
+    binding.mechanicId = mechanicId
+    binding.palette = palette
     return button
 end
 
@@ -2502,7 +2409,115 @@ local function formatCustomManualCandidate(UI, candidate, role)
     return UI:FormatManualAssignmentCandidate(candidate, requiredRoleId, requiredRoleLabel)
 end
 
-local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotIndex, assignment, y, palette, largeText, readOnly, parentOverride, poolKeyOverride)
+local function onCustomSlotMouseDown(control, mouseButton)
+    local row = control.tpBinding
+    if not row.assignment then return end
+    if row.readOnly then return end
+    local UI, dragContextKey, trialKey = row.UI, row.dragContextKey, row.trialKey
+    local mechanicId, slotIndex, assignedName = row.mechanicId, row.slotIndex, row.assignedName
+    local assignment = row.assignment
+    if mouseButton == MOUSE_BUTTON_INDEX_LEFT and assignedName ~= MISSING then
+        UI:BeginAssignmentDrag(control, dragContextKey, "custom",
+            nil, nil, trialKey, mechanicId, slotIndex,
+            assignedName, assignment.locked == true)
+    end
+end
+
+local function onCustomSlotMouseUp(control, mouseButton, upInside)
+    local row = control.tpBinding
+    if not row.assignment then return end
+    if row.readOnly then return end
+    local UI, trialKey, mechanicId = row.UI, row.trialKey, row.mechanicId
+    local slotIndex, assignedName, assignment = row.slotIndex, row.assignedName, row.assignment
+    local definition, positionName, requiredRoleName = row.definition, row.positionName, row.requiredRoleName
+    local mechanic = row.mechanic
+    if UI:FinishAssignmentDrag(control, mouseButton) then return end
+    if not upInside then return end
+    if assignedName == MISSING then
+        if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT and mouseButton ~= MOUSE_BUTTON_INDEX_RIGHT then return end
+        local entries = {}
+        for _, candidate in ipairs(TP.GetManualAssignmentCandidates()) do
+            local candidateName = candidate.name
+            local candidateLabel, tone = formatCustomManualCandidate(UI, candidate, definition.role)
+            table.insert(entries, {
+                label = candidateLabel,
+                tone = tone,
+                callback = function()
+                    TP.OverrideCustomAssignment(trialKey, mechanicId, slotIndex, candidateName, true)
+                end,
+            })
+        end
+        UI:ShowPlayerAssignmentDropdown(control, "Assign " .. positionName .. " (" .. requiredRoleName .. ")", entries)
+    elseif mouseButton == MOUSE_BUTTON_INDEX_RIGHT then
+        local currentAssignments = ensureAssignmentTable(trialKey, mechanic)
+        local positions = {}
+        for targetIndex, targetDefinition in ipairs(mechanic.positions or {}) do
+            local targetRoleId, targetRoleLabel = getCustomRequiredRoleInfo(targetDefinition.role)
+            local targetAssignment = currentAssignments[targetIndex]
+            positions[#positions + 1] = {
+                index = targetIndex,
+                name = targetDefinition.name,
+                requiredRoleId = targetRoleId,
+                requiredRoleLabel = targetRoleLabel,
+                locked = targetAssignment and targetAssignment.locked == true or false,
+                playerName = targetAssignment and targetAssignment.name or nil,
+            }
+        end
+        local currentRoleIdForSlot, currentRoleLabelForSlot = getCustomRequiredRoleInfo(definition.role)
+
+        UI:ShowAssignmentPlayerContextMenu({
+            playerName = assignedName,
+            positionName = positionName,
+            positionIndex = slotIndex,
+            anchorControl = control,
+            currentLocked = assignment.locked == true,
+            currentRequiredRoleId = currentRoleIdForSlot,
+            currentRequiredRoleLabel = currentRoleLabelForSlot,
+            positions = positions,
+            onLockChanged = function(locked)
+                TP.SetCustomAssignmentLock(trialKey, mechanicId, slotIndex, locked)
+            end,
+            onRemove = function()
+                TP.ClearCustomAssignment(trialKey, mechanicId, slotIndex)
+            end,
+            onAssign = function(targetIndex)
+                TP.OverrideCustomAssignment(trialKey, mechanicId, targetIndex, assignedName, true)
+            end,
+            onReplace = function(candidateName)
+                TP.OverrideCustomAssignment(trialKey, mechanicId, slotIndex, candidateName, true)
+            end,
+        })
+    elseif mouseButton == MOUSE_BUTTON_INDEX_LEFT then
+        local currentUnitTag = TP.GetUnitTagByName(assignedName)
+        if currentUnitTag then
+            TP.StartWhisperAssignment(assignedName, positionName)
+        else
+            TP.NotifyWarning("TP-GROUP-002")
+        end
+    end
+end
+
+local function onCustomSlotMouseEnter(control)
+    local row = control.tpBinding
+    if not row.assignment then return end
+    local UI, readOnly = row.UI, row.readOnly
+    local slotIndex, assignment = row.slotIndex, row.assignment
+    local palette, baseColor = row.palette, row.baseColor
+    local isDropTarget = not readOnly and UI:TrackAssignmentDragTarget(control,
+        row.dragContextKey,
+        slotIndex, assignment.locked == true, palette, baseColor)
+    if not isDropTarget then control:SetColor(unpack(palette.hoverText)) end
+end
+
+local function onCustomSlotMouseExit(control)
+    local row = control.tpBinding
+    if not row.assignment then return end
+    local UI, readOnly, baseColor = row.UI, row.readOnly, row.baseColor
+    if not readOnly then UI:ClearAssignmentDragTarget(control, baseColor) end
+    control:SetColor(unpack(baseColor))
+end
+
+local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotIndex, assignment, y, palette, largeText, readOnly, parentOverride, poolKeyOverride, compactRoleLabels)
     local mechanicId = mechanic.id
     local definition = mechanic.positions[slotIndex]
     local assignedName = assignment.name or MISSING
@@ -2518,7 +2533,8 @@ local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotI
     local isSignalPlayer = assignedName == MISSING or isOffline or isDead
     local signalColor = isSignalPlayer and TP.GetAssignmentSignalColor(palette) or nil
     local assignmentBaseText = TP.FormatPositionAssignmentLabel(
-        assignedName, positionName, actualRoleName, requiredRoleName, signalColor)
+        assignedName, positionName, actualRoleName, requiredRoleName, signalColor,
+        compactRoleLabels == true)
     local isLocked = assignment.locked == true and assignedName ~= MISSING
     local display = TP.FormatAssignmentStatusText(
         assignmentBaseText, isOffline, isDead, isLocked, signalColor,
@@ -2541,14 +2557,14 @@ local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotI
         .. ":" .. tostring(mechanicId) .. ":" .. tostring(slotIndex)
     label.tpScrollAnchorY = y
     label.tpScrollAnchorHeight = largeText and 23 or 18
-    -- In management dialogs, position previews align with the assignment
-    -- title text (checkbox + row inset), rather than hanging to the left of it.
+
+
     local leftInset = parentOverride and 48 or 25
     label:SetAnchor(TOPLEFT, labelParent, TOPLEFT, leftInset, y)
-    label:SetFont(customThemedFont("MEDIUM_FONT", largeText and 14 or 12))
-    -- Use the same adaptive, tooltip-backed row treatment as built-in trials.
+    local font = customThemedFont("MEDIUM_FONT", largeText and 14 or 12)
+
     local rowHeight = largeText and 23 or 18
-    local desiredWidth = TP.ConfigureAssignmentRowLabel(label, display, 232, rowHeight)
+    local desiredWidth = TP.ConfigureAssignmentRowLabel(label, display, 232, rowHeight, font)
     if parentOverride then
         label:SetDimensions(math.min(desiredWidth, 540), rowHeight)
     else
@@ -2557,97 +2573,31 @@ local function createCustomAssignmentPositionLabel(UI, trialKey, mechanic, slotI
     local baseColor = TP.GetAssignmentLabelColor(palette, assignedName, isOffline)
     label:SetColor(unpack(baseColor))
     label:SetMouseEnabled(true)
-    -- Organizer previews are read-only; MY ASSIGNMENTS retains the interactive handlers.
-    if not readOnly then
-        local dragContextKey = "custom:" .. tostring(trialKey) .. ":" .. tostring(mechanicId)
-        label:SetHandler("OnMouseDown", function(control, mouseButton)
-            if mouseButton == MOUSE_BUTTON_INDEX_LEFT and assignedName ~= MISSING then
-                UI:BeginAssignmentDrag(control, dragContextKey, "custom",
-                    nil, nil, trialKey, mechanicId, slotIndex,
-                    assignedName, assignment.locked == true)
-            end
-        end)
-        label:SetHandler("OnMouseUp", function(control, mouseButton, upInside)
-        if UI:FinishAssignmentDrag(control, mouseButton) then return end
-        if not upInside then return end
-        if assignedName == MISSING then
-            if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT and mouseButton ~= MOUSE_BUTTON_INDEX_RIGHT then return end
-            local entries = {}
-            for _, candidate in ipairs(TP.GetManualAssignmentCandidates()) do
-                local candidateName = candidate.name
-                local candidateLabel, tone = formatCustomManualCandidate(UI, candidate, definition.role)
-                table.insert(entries, {
-                    label = candidateLabel,
-                    tone = tone,
-                    callback = function()
-                        TP.OverrideCustomAssignment(trialKey, mechanicId, slotIndex, candidateName, true)
-                    end,
-                })
-            end
-            UI:ShowPlayerAssignmentDropdown(control, "Assign " .. positionName .. " (" .. requiredRoleName .. ")", entries)
-        elseif mouseButton == MOUSE_BUTTON_INDEX_RIGHT then
-            local currentAssignments = ensureAssignmentTable(trialKey, mechanic)
-            local positions = {}
-            for targetIndex, targetDefinition in ipairs(mechanic.positions or {}) do
-                local targetRoleId, targetRoleLabel = getCustomRequiredRoleInfo(targetDefinition.role)
-                local targetAssignment = currentAssignments[targetIndex]
-                positions[#positions + 1] = {
-                    index = targetIndex,
-                    name = targetDefinition.name,
-                    requiredRoleId = targetRoleId,
-                    requiredRoleLabel = targetRoleLabel,
-                    locked = targetAssignment and targetAssignment.locked == true or false,
-                    playerName = targetAssignment and targetAssignment.name or nil,
-                }
-            end
-            local currentRoleIdForSlot, currentRoleLabelForSlot = getCustomRequiredRoleInfo(definition.role)
 
-            UI:ShowAssignmentPlayerContextMenu({
-                playerName = assignedName,
-                positionName = positionName,
-                positionIndex = slotIndex,
-                anchorControl = control,
-                currentLocked = assignment.locked == true,
-                currentRequiredRoleId = currentRoleIdForSlot,
-                currentRequiredRoleLabel = currentRoleLabelForSlot,
-                positions = positions,
-                onLockChanged = function(locked)
-                    TP.SetCustomAssignmentLock(trialKey, mechanicId, slotIndex, locked)
-                end,
-                onRemove = function()
-                    TP.ClearCustomAssignment(trialKey, mechanicId, slotIndex)
-                end,
-                onAssign = function(targetIndex)
-                    TP.OverrideCustomAssignment(trialKey, mechanicId, targetIndex, assignedName, true)
-                end,
-                onReplace = function(candidateName)
-                    TP.OverrideCustomAssignment(trialKey, mechanicId, slotIndex, candidateName, true)
-                end,
-            })
-        elseif mouseButton == MOUSE_BUTTON_INDEX_LEFT then
-            local currentUnitTag = TP.GetUnitTagByName(assignedName)
-            if currentUnitTag then
-                TP.StartWhisperAssignment(assignedName, positionName)
-            else
-                TP.NotifyWarning("TP-GROUP-002")
-            end
-        end
-        end)
-    else
-        -- A pooled label may previously have represented an interactive row.
-        -- Clear a recycled interactive handler so Organizer previews remain read-only.
-        label:SetHandler("OnMouseUp", nil)
+    local dragContextKey = not readOnly and ("custom:" .. tostring(trialKey) .. ":" .. tostring(mechanicId))
+    local binding = label.tpBinding
+    if not binding then
+        binding = {}
+        label.tpBinding = binding
+        label:SetHandler("OnMouseDown", onCustomSlotMouseDown)
+        label:SetHandler("OnMouseUp", onCustomSlotMouseUp)
+        label:SetHandler("OnMouseEnter", onCustomSlotMouseEnter)
+        label:SetHandler("OnMouseExit", onCustomSlotMouseExit)
     end
-    label:SetHandler("OnMouseEnter", function(control)
-        local isDropTarget = not readOnly and UI:TrackAssignmentDragTarget(control,
-            "custom:" .. tostring(trialKey) .. ":" .. tostring(mechanicId),
-            slotIndex, assignment.locked == true, palette, baseColor)
-        if not isDropTarget then control:SetColor(unpack(palette.hoverText)) end
-    end)
-    label:SetHandler("OnMouseExit", function(control)
-        if not readOnly then UI:ClearAssignmentDragTarget(control, baseColor) end
-        control:SetColor(unpack(baseColor))
-    end)
+    binding.UI = UI
+    binding.readOnly = readOnly
+    binding.dragContextKey = dragContextKey
+    binding.trialKey = trialKey
+    binding.mechanicId = mechanicId
+    binding.slotIndex = slotIndex
+    binding.assignedName = assignedName
+    binding.assignment = assignment
+    binding.definition = definition
+    binding.positionName = positionName
+    binding.requiredRoleName = requiredRoleName
+    binding.mechanic = mechanic
+    binding.palette = palette
+    binding.baseColor = baseColor
     return label
 end
 
@@ -2660,13 +2610,13 @@ local function appendCustomAssignmentsSection(UI, trialKey, startY, showEmpty, i
     local y = startY
 
     if inline then
-        -- Keep the explanation below the clear-all button in the heading row.
+
         y = y + 6
         local description = UI:AcquireListControl(UI.container, CT_LABEL, "nonTrialsDescription")
         description:SetAnchor(TOPLEFT, UI.container, TOPLEFT, 8, y)
-        description:SetDimensions(244, 34)
+        description.tpLayoutHeight = 34
         description.tpPanelWidthMode = "innerLabel"
-        description:SetFont(customThemedFont("MEDIUM_FONT", 12))
+        TP.SetListFont(description, customThemedFont("MEDIUM_FONT", 12))
         description:SetText("Use this area for custom non-Trial assignments\nlike dungeons and achievements.")
         description:SetColor(unpack(palette.text))
         description:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
@@ -2676,7 +2626,7 @@ local function appendCustomAssignmentsSection(UI, trialKey, startY, showEmpty, i
 
     if not inline then
         local divider = UI:AcquireListControl(UI.container, CT_TEXTURE, "customListDivider")
-        divider:SetDimensions(260, 1)
+        divider.tpLayoutHeight = 1
         divider.tpPanelWidthMode = "divider"
         divider:SetColor(unpack(palette.divider))
         divider:SetAnchor(TOPLEFT, UI.container, TOPLEFT, 0, y)
@@ -2687,7 +2637,7 @@ local function appendCustomAssignmentsSection(UI, trialKey, startY, showEmpty, i
         local heading = UI:AcquireListControl(UI.container, CT_LABEL, "customListHeading")
         heading:SetAnchor(TOPLEFT, UI.container, TOPLEFT, 0, y)
         heading:SetDimensions(200, 22)
-        heading:SetFont(customThemedFont("MEDIUM_FONT", 14))
+        TP.SetListFont(heading, customThemedFont("MEDIUM_FONT", 14))
         heading:SetText("CUSTOM ASSIGNMENTS")
         heading:SetColor(unpack(palette.section))
         table.insert(UI.buttons, heading)
@@ -2698,7 +2648,7 @@ local function appendCustomAssignmentsSection(UI, trialKey, startY, showEmpty, i
         local empty = UI:AcquireListControl(UI.container, CT_LABEL, "customListEmptyState")
         empty:SetAnchor(TOPLEFT, UI.container, TOPLEFT, 8, y)
         empty:SetDimensions(244, 22)
-        empty:SetFont(customThemedFont("MEDIUM_FONT", 14))
+        TP.SetListFont(empty, customThemedFont("MEDIUM_FONT", 14))
         empty:SetText(inline and "No assignments yet." or "No custom assignments for this trial.")
         empty:SetColor(unpack(palette.text))
         table.insert(UI.buttons, empty)
@@ -2715,7 +2665,7 @@ local function appendCustomAssignmentsSection(UI, trialKey, startY, showEmpty, i
             local assignments = ensureAssignmentTable(trialKey, mechanic)
             for slotIndex, assignment in ipairs(assignments) do
                 local label = createCustomAssignmentPositionLabel(UI, trialKey, mechanic,
-                    slotIndex, assignment, y, palette, true)
+                    slotIndex, assignment, y, palette, true, false, nil, nil, true)
                 table.insert(UI.buttons, label)
                 y = y + 21
             end
@@ -2766,7 +2716,7 @@ local function migrateLegacyCustomTrials()
             TP.SV.customMechanics[oldKey] = nil
             TP.SV.customAssignments[oldKey] = nil
         else
-            -- Preserve no-match legacy trials in SavedVariables as a backup.
+
             table.insert(remaining, trial)
         end
     end
@@ -2807,10 +2757,7 @@ local function appendExportAssignmentPreview(scrollChild, entry, entryKey, start
     end
 
     for slotIndex, _ in ipairs(positions) do
-        -- Export previews show the state a recipient will actually get after
-        -- importing the reusable template: every position starts unassigned.
-        -- Reuse the same read-only assignment label as Organize and Bin so the
-        -- @Missing marker, role wording, color and hover tooltip stay consistent.
+
         local previewAssignment = { name = MISSING }
         local label = createCustomAssignmentPositionLabel(
             TP.UI, entry.trialKey, mechanic, slotIndex, previewAssignment,
@@ -2855,8 +2802,8 @@ local function appendBinAssignmentPreview(scrollChild, entry, entryKey, startY, 
 
     for slotIndex, _ in ipairs(positions) do
         local saved = savedAssignments[slotIndex]
-        -- The preview is read-only. Work on a copy so tooltip/role formatting
-        -- cannot mutate the actual snapshot that will be restored or deleted.
+
+
         local previewAssignment = type(saved) == "table" and copyTable(saved) or {name = MISSING}
         local label = createCustomAssignmentPositionLabel(
             TP.UI, safeEntry.trialKey, mechanic, slotIndex, previewAssignment,
@@ -2868,6 +2815,26 @@ local function appendBinAssignmentPreview(scrollChild, entry, entryKey, startY, 
         y = y + 19
     end
     return y + 3
+end
+
+
+local function selection_count(entries, selected, by_identity)
+    local count = 0
+    for _, entry in ipairs(entries) do
+        if selected[by_identity and entry or entry.selectionKey] then count = count + 1 end
+    end
+    return count
+end
+
+local function capture_list(window)
+    return TP.UI:CaptureSemanticScrollState(window.scrollArea, window.rowControls)
+end
+
+local function restore_list(window, state, hide_decorations)
+    TP.UI:RestoreSemanticScrollState(window.scrollViewport, window.scrollArea, window.rowControls, state)
+    if hide_decorations and TP.UI.HideScrollDecorationsFor then
+        TP.UI:HideScrollDecorationsFor(window.scrollViewport, window.scrollArea)
+    end
 end
 
 local function showExportTrialMenu(anchor)
@@ -2908,7 +2875,7 @@ local function showExportTrialMenu(anchor)
     picker.controls = {}
     picker.rowControls = {}
     picker.entries = entries
-    -- Every export session starts empty; old selections never leak into a later export.
+
     picker.selected = {}
     picker.expandedEntryKey = nil
     picker.checkboxControls = {}
@@ -2937,14 +2904,6 @@ local function showExportTrialMenu(anchor)
         "ZoFontGameSmall", palette.section, nil, TP.UI, "exportPickerLimitInfo")
     table.insert(picker.controls, exportLimitInfo)
 
-    local function countSelected()
-        local total = 0
-        for _, entry in ipairs(picker.entries) do
-            if picker.selected[entry.selectionKey] then total = total + 1 end
-        end
-        return total
-    end
-
     local function updateSelectionUI(changedEntryKey)
         if changedEntryKey then
             local checkButton = picker.checkboxControls and picker.checkboxControls[changedEntryKey]
@@ -2958,27 +2917,15 @@ local function showExportTrialMenu(anchor)
                 end
             end
         end
-        selectionLabel:SetText(tostring(countSelected()) .. " selected  ·  "
+        local count = selection_count(picker.entries, picker.selected)
+        selectionLabel:SetText(tostring(count) .. " selected  ·  "
             .. tostring(#picker.entries) .. " available")
-        local count = countSelected()
         if picker.exportSelectedButton then
             setCustomButtonEnabled(picker.exportSelectedButton, count > 0, palette)
         end
         if picker.clearButton then setCustomButtonEnabled(picker.clearButton, count > 0, palette) end
         if picker.selectAllButton then
             setCustomButtonEnabled(picker.selectAllButton, #picker.entries > count, palette)
-        end
-    end
-
-    local function captureScrollState()
-        return TP.UI:CaptureSemanticScrollState(picker.scrollArea, picker.rowControls)
-    end
-
-    local function restoreScrollState(state)
-        TP.UI:RestoreSemanticScrollState(
-            picker.scrollViewport, picker.scrollArea, picker.rowControls, state)
-        if TP.UI.HideScrollDecorationsFor then
-            TP.UI:HideScrollDecorationsFor(picker.scrollViewport, picker.scrollArea)
         end
     end
 
@@ -3047,7 +2994,7 @@ local function showExportTrialMenu(anchor)
                     "•  " .. tostring(entryRef.mechanic.title or "Untitled"),
                     y, palette, expanded, 568, function(control, mouseButton)
                         if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
-                        local state = captureScrollState()
+                        local state = capture_list(picker)
                         if expanded then
                             picker.expandedEntryKey = nil
                         else
@@ -3062,8 +3009,8 @@ local function showExportTrialMenu(anchor)
                 y = y + 31
 
                 if expanded then
-                    -- Export contains only the reusable template (position names and
-                    -- required roles), never the currently assigned player names.
+
+
                     y = appendExportAssignmentPreview(
                         picker.scrollChild, entryRef, "export:" .. entryKey, y, palette, picker.rowControls)
                 end
@@ -3078,7 +3025,7 @@ local function showExportTrialMenu(anchor)
             TP.UI:HideScrollDecorationsFor(picker.scrollViewport, picker.scrollArea)
         end
         updateSelectionUI()
-        restoreScrollState(scrollState)
+        restore_list(picker, scrollState, true)
     end
 
     local selectAll, clearSelection = createSelectionToolbarButtons(picker, function()
@@ -3177,14 +3124,6 @@ local function showCustomAssignmentBin()
         return TP.SV.customAssignmentTrash or {}
     end
 
-    local function countSelected()
-        local count = 0
-        for _, entry in ipairs(getTrash()) do
-            if bin.selected[entry] then count = count + 1 end
-        end
-        return count
-    end
-
     local function disarmDelete()
         bin.deleteSelectedArmed = false
         if bin.deleteSelectedButton and bin.deleteSelectedButton.label then
@@ -3206,7 +3145,7 @@ local function showCustomAssignmentBin()
             end
         end
         local trash = getTrash()
-        local count = countSelected()
+        local count = selection_count(getTrash(), bin.selected, true)
         status:SetText(tostring(count) .. " selected  ·  " .. tostring(#trash) .. " in Bin")
         if bin.selectAllButton then setCustomButtonEnabled(bin.selectAllButton, #trash > count, palette) end
         if bin.clearButton then setCustomButtonEnabled(bin.clearButton, count > 0, palette) end
@@ -3214,18 +3153,6 @@ local function showCustomAssignmentBin()
         if bin.deleteSelectedButton then setCustomButtonEnabled(bin.deleteSelectedButton, count > 0, palette) end
         if not bin.deleteSelectedArmed and bin.deleteSelectedButton and bin.deleteSelectedButton.label then
             bin.deleteSelectedButton.label:SetText("Delete selected")
-        end
-    end
-
-    local function captureScrollState()
-        return TP.UI:CaptureSemanticScrollState(bin.scrollArea, bin.rowControls)
-    end
-
-    local function restoreScrollState(state)
-        TP.UI:RestoreSemanticScrollState(
-            bin.scrollViewport, bin.scrollArea, bin.rowControls, state)
-        if TP.UI.HideScrollDecorationsFor then
-            TP.UI:HideScrollDecorationsFor(bin.scrollViewport, bin.scrollArea)
         end
     end
 
@@ -3252,8 +3179,8 @@ local function showCustomAssignmentBin()
             table.insert(bin.rowControls, empty)
             y = 58
         else
-            -- Group visually by the first occurrence of each trial in the
-            -- newest-first Bin. Entries inside each group retain that order.
+
+
             local trialGroups, trialGroupOrder = {}, {}
             for trashIndex, entry in ipairs(trash) do
                 local safeEntry = type(entry) == "table" and entry or {}
@@ -3291,8 +3218,8 @@ local function showCustomAssignmentBin()
                     local entryRef = groupedEntry.entry
                     local safeEntry = type(entryRef) == "table" and entryRef or {}
                     local mechanic = type(safeEntry.mechanic) == "table" and safeEntry.mechanic or nil
-                    -- Table identity remains stable while earlier Bin rows are
-                    -- restored/deleted, so semantic scroll anchors do not drift.
+
+
                     local entryKey = type(entryRef) == "table"
                         and ("bin-entry:" .. tostring(entryRef))
                         or ("bin-entry:damaged:" .. tostring(trashIndex) .. ":" .. tostring(entryRef))
@@ -3316,7 +3243,7 @@ local function showCustomAssignmentBin()
                         "•  " .. tostring(title),
                         y, palette, expanded, 568, function(control, mouseButton)
                             if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
-                            local state = captureScrollState()
+                            local state = capture_list(bin)
                             if expanded then
                                 bin.expandedEntry = nil
                             else
@@ -3346,7 +3273,7 @@ local function showCustomAssignmentBin()
             TP.UI:HideScrollDecorationsFor(bin.scrollViewport, bin.scrollArea)
         end
         updateSelectionUI()
-        restoreScrollState(scrollState)
+        restore_list(bin, scrollState, true)
     end
 
     local selectAll, clearSelection = createSelectionToolbarButtons(bin, function()
@@ -3363,16 +3290,14 @@ local function showCustomAssignmentBin()
     bin.clearButton = clearSelection
 
     local restoreSelected = createButton(bin, "Restore selected", 276, CHILD_WINDOW_FOOTER_Y, 126, CHILD_WINDOW_FOOTER_HEIGHT, function()
-        local selectedCount = countSelected()
+        local selectedCount = selection_count(getTrash(), bin.selected, true)
         if selectedCount == 0 then
             TP.NotifyWarning(nil, "Select at least one Bin entry to restore.")
             return
         end
-        local state = captureScrollState()
+        local state = capture_list(bin)
         local restored, failed, savedDataError = 0, 0, false
-        -- Process newest to oldest, matching Restore All's established ordering.
-        -- Successful entries are removed at the current index, so the next row
-        -- naturally shifts into the same index.
+
         local index = 1
         while index <= #getTrash() do
             local entryRef = getTrash()[index]
@@ -3421,7 +3346,7 @@ local function showCustomAssignmentBin()
 
     local deleteSelected
     deleteSelected = createButton(bin, "Delete selected", 412, CHILD_WINDOW_FOOTER_Y, 122, CHILD_WINDOW_FOOTER_HEIGHT, function()
-        local selectedCount = countSelected()
+        local selectedCount = selection_count(getTrash(), bin.selected, true)
         if selectedCount == 0 then
             TP.NotifyWarning(nil, "Select at least one Bin entry to delete.")
             return
@@ -3431,9 +3356,9 @@ local function showCustomAssignmentBin()
             deleteSelected.label:SetText("Confirm (" .. tostring(selectedCount) .. ")")
             return
         end
-        local state = captureScrollState()
+        local state = capture_list(bin)
         local deleted, failed, savedDataError = 0, 0, false
-        -- Delete from the bottom upward so remaining array indices stay valid.
+
         local trash = getTrash()
         for index = #trash, 1, -1 do
             local entryRef = trash[index]
@@ -3473,6 +3398,7 @@ local function showCustomAssignmentBin()
         end
         renderRows(state)
     end, TP.UI, "binDeleteSelectedButton")
+    deleteSelected.tpTone = "danger"
     bin.deleteSelectedButton = deleteSelected
 
     local close = createButton(bin, "Close", 544, CHILD_WINDOW_FOOTER_Y, 78, CHILD_WINDOW_FOOTER_HEIGHT, function()
@@ -3544,8 +3470,8 @@ local function showCustomAssignmentManager()
         manager.controls = {manager.instruction, manager.selectionLabel, manager.selectAllButton,
             manager.clearButton, manager.deleteButton, manager.closeButton}
     else
-        -- Reapply the active palette after a theme change while keeping one set
-        -- of static window controls alive for the lifetime of the dialog.
+
+
         manager.instruction:SetColor(unpack(palette.text))
         manager.selectionLabel:SetColor(unpack(palette.section))
     end
@@ -3559,14 +3485,6 @@ local function showCustomAssignmentManager()
     manager.deleteArmed = false
     manager.expandedEntryKey = nil
 
-    local function countSelected()
-        local count = 0
-        for _, entry in ipairs(manager.entries) do
-            if manager.selected[entry.selectionKey] then count = count + 1 end
-        end
-        return count
-    end
-
     local function disarmDelete()
         manager.deleteArmed = false
         if manager.deleteButton and manager.deleteButton.label then
@@ -3574,10 +3492,8 @@ local function showCustomAssignmentManager()
         end
     end
 
-    -- Selection changes do not affect row layout. Update the existing check
-    -- buttons and summary in place instead of rebuilding the entire list.
     local function updateSelectionUI(changedEntryKey)
-        local count = countSelected()
+        local count = selection_count(manager.entries, manager.selected)
         if changedEntryKey then
             local checkButton = manager.checkboxControls and manager.checkboxControls[changedEntryKey]
             if checkButton and checkButton.label then
@@ -3600,15 +3516,6 @@ local function showCustomAssignmentManager()
         end
     end
 
-    local function captureScrollState()
-        return TP.UI:CaptureSemanticScrollState(manager.scrollArea, manager.rowControls)
-    end
-
-    local function restoreScrollState(state)
-        TP.UI:RestoreSemanticScrollState(
-            manager.scrollViewport, manager.scrollArea, manager.rowControls, state)
-    end
-
     local renderList
     local function refreshEntries(scrollState)
         manager.entries = getExportableAssignments()
@@ -3618,8 +3525,8 @@ local function showCustomAssignmentManager()
 
     local function moveEntry(entry, direction)
         disarmDelete()
-        -- The lookup and swap operate on this entry's own trial array only.
-        -- No global list is ever reordered, so a row cannot cross assignment groups.
+
+
         local mechanics = TP.GetCustomMechanics(entry.trialKey)
         local index
         for i, mechanic in ipairs(mechanics) do
@@ -3631,7 +3538,7 @@ local function showCustomAssignmentManager()
         if not index then return end
         local targetIndex = index + (direction == "up" and -1 or 1)
         if targetIndex < 1 or targetIndex > #mechanics then return end
-        local scrollState = captureScrollState()
+        local scrollState = capture_list(manager)
         mechanics[index], mechanics[targetIndex] = mechanics[targetIndex], mechanics[index]
         manager.entries = getExportableAssignments()
         renderList(scrollState)
@@ -3641,7 +3548,7 @@ local function showCustomAssignmentManager()
     end
 
     local function deleteSelected()
-        local selectedCount = countSelected()
+        local selectedCount = selection_count(manager.entries, manager.selected)
         if selectedCount == 0 then
             disarmDelete()
             TP.NotifyWarning(nil, "Select at least one custom assignment to move to the Bin.")
@@ -3652,7 +3559,7 @@ local function showCustomAssignmentManager()
             manager.deleteButton.label:SetText("Confirm move to Bin (" .. tostring(selectedCount) .. ")")
             return
         end
-        local scrollState = captureScrollState()
+        local scrollState = capture_list(manager)
         local selectedEntries = {}
         for _, entry in ipairs(manager.entries) do
             if manager.selected[entry.selectionKey] then
@@ -3660,8 +3567,8 @@ local function showCustomAssignmentManager()
             end
         end
         local moved, failed, savedDataError = 0, 0, false
-        -- Delete in reverse display order because each removal is inserted at
-        -- the front of the newest-first Bin. Its visible order stays predictable.
+
+
         for index = #selectedEntries, 1, -1 do
             local entry = selectedEntries[index]
             local ok, reason = TP.DeleteCustomAssignmentToTrash(entry.trialKey, entry.mechanic.id)
@@ -3703,7 +3610,7 @@ local function showCustomAssignmentManager()
     end
 
     renderList = function(scrollState)
-        scrollState = scrollState or captureScrollState()
+        scrollState = scrollState or capture_list(manager)
         for _, control in ipairs(manager.rowControls or {}) do
             if control and control.SetHidden then control:SetHidden(true) end
         end
@@ -3731,7 +3638,7 @@ local function showCustomAssignmentManager()
                 y = y + 24
 
                 for index, mechanic in ipairs(mechanics) do
-                    -- Copy loop values into per-row locals for Lua 5.1 event closures.
+
                     local mechanicRef = mechanic
                     local mechanicId = tostring(mechanicRef.id)
                     local rowIndex = index
@@ -3754,7 +3661,7 @@ local function showCustomAssignmentManager()
                     local row = createRow(manager.scrollChild, "•  " .. tostring(mechanic.title or "Untitled"),
                         y, palette, expanded, 446, function(control, mouseButton)
                             if mouseButton == MOUSE_BUTTON_INDEX_LEFT then
-                                local state = captureScrollState()
+                                local state = capture_list(manager)
                                 if expanded then
                                     manager.expandedEntryKey = nil
                                 else
@@ -3776,7 +3683,7 @@ local function showCustomAssignmentManager()
                                     end},
                                     {separator = true},
                                     {label = "Delete custom assignment", tone = "danger", callback = function()
-                                        local state = captureScrollState()
+                                        local state = capture_list(manager)
                                         local ok, reason = TP.DeleteCustomAssignmentToTrash(rowTrialKey, mechanicId)
                                         if not ok then
                                             if reason == "SAVED_DATA_NOT_READY" then
@@ -3853,7 +3760,7 @@ local function showCustomAssignmentManager()
             TP.UI:HideScrollDecorationsFor(manager.scrollViewport, manager.scrollArea)
         end
         updateSelectionUI()
-        restoreScrollState(scrollState)
+        restore_list(manager, scrollState, false)
     end
 
     manager.selectAllButton:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
@@ -3873,7 +3780,7 @@ local function showCustomAssignmentManager()
         if mouseButton == MOUSE_BUTTON_INDEX_LEFT and upInside then deleteSelected() end
     end)
     manager.refresh = function()
-        refreshEntries(captureScrollState())
+        refreshEntries(capture_list(manager))
     end
     manager.closeButton:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
         if mouseButton == MOUSE_BUTTON_INDEX_LEFT and upInside then hideChildWindow(manager) end
@@ -3892,19 +3799,10 @@ end
 local function populateCustomMechanicList(UI)
     if not UI.window or not UI.container then UI:Create() end
     if not ensureTables() then return end
-    UI:HideTrialDropdown()
-    UI:ClearButtons()
-    UI:BeginListControlReuse()
-    UI:BeginAdaptiveWidthLayout()
-    UI:UpdateCustomTabAppearance()
-
     local palette = UI:GetPalette()
     local layout = CREATE_PANEL_LAYOUT
     local y = 0
 
-    -- Match the Assignments tab: keep the same top inset, but do not draw
-    -- the extra horizontal rule above the MANAGE heading. The outer panel
-    -- frame already provides the necessary separation.
     y = y + layout.topInset
 
     local heading = UI:AcquireListControl(UI.container, CT_LABEL, "customCreateHeading")
@@ -3959,137 +3857,26 @@ local function populateCustomMechanicList(UI)
 
     y = actionRowY + layout.buttonHeight + layout.bottomPadding
     UI.contentHeight = y
-    UI.container:SetDimensions(304, UI.contentHeight)
-    UI.window:SetDimensions(280, y + 84)
-    UI:ApplyAdaptivePanelWidth()
     UI.lastRenderedListView = "customCreate"
 end
 
+TP.UI.BuildManagementRows = populateCustomMechanicList
+TP.UI.AppendCustomRows = appendCustomAssignmentsSection
+TP.UI.GetSelectedCustomMechanicId = getSelectedCustomMechanicId
 
-local function installUI()
-    local UI = TP.UI
-    if not UI or UI.customWrapperInstalled then return end
+function TP.UI:HideCustomAssignmentTransientPopups()
+    if TP.CustomMechanicEditor then hideAssignmentTrialMenu(TP.CustomMechanicEditor) end
+end
 
-    local originalPopulate = UI.PopulateMechanicList
-    UI.PopulateMechanicList = function(self, ...)
-        if self.activeTab == "custom" then
-            local result = populateCustomMechanicList(self)
-            -- The custom view creates its controls outside the base renderer.
-            -- Reapply the current camera-mode mouse state after the complete
-            -- tree has been rebuilt, not just before these controls exist.
-            if self.UpdatePanelMouseInteractionForUIMode then
-                self:UpdatePanelMouseInteractionForUIMode()
-            end
-            if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
-            return result
-        end
-
-        local selectedZoneId = self:GetSelectedZoneId()
-        local selectedKey = self.myAssignmentsTrialKey
-        if selectedKey ~= NON_TRIALS_KEY then
-            selectedKey = selectedZoneId and TP.GetCustomTrialKeyForZone(selectedZoneId) or selectedKey
-        end
-        if not selectedKey or not TP.GetCustomTrialName(selectedKey) then
-            selectedKey = TP.GetCustomTrialKeyForZone(TP.GetAlphabeticalFirstTrialZoneId())
-        end
-        self.myAssignmentsTrialKey = selectedKey
-        if TP.SV then TP.SV.myAssignmentsTrialKey = selectedKey end
-
-        local scrollOffset = self:BeginMyAssignmentsRefresh(selectedKey)
-        local result = originalPopulate(self, ...)
-        addAssignmentTabs(self)
-        self:UpdateCustomTabAppearance()
-        self.window:SetDimensions(280, self.window:GetHeight() + 26)
-
-        if selectedKey then
-            local startY = self.container:GetHeight() - 40
-            local isNonTrials = selectedKey == NON_TRIALS_KEY
-            local finalY = appendCustomAssignmentsSection(
-                self, selectedKey, startY, isNonTrials, isNonTrials)
-            local extraHeight = math.max(0, finalY - startY + 10)
-            if extraHeight > 0 then
-                self.container:SetDimensions(304, self.container:GetHeight() + extraHeight)
-                self.window:SetDimensions(280, self.window:GetHeight() + extraHeight)
-            end
-            self.contentHeight = self.container:GetHeight()
-        end
-        self:ApplyAdaptivePanelWidth()
-        self:EndMyAssignmentsRefresh(scrollOffset)
-        -- The base renderer applies mouse transparency before the custom
-        -- assignment section and tabs are appended. A group refresh can rebuild
-        -- this view while the panel remains visible in camera-control mode, so
-        -- synchronize once more after every generated control is present.
-        if self.UpdatePanelMouseInteractionForUIMode then
-            self:UpdatePanelMouseInteractionForUIMode()
-        end
-        if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
-        return result
-    end
-
-    local originalSetSelectedTrial = UI.SetSelectedTrial
-    UI.SetSelectedTrial = function(self, selection, isManual)
-        if selection == NON_TRIALS_KEY then
-            self:HideTrialDropdown()
-            self.zoneSelectionSource = "manual"
-            self.myAssignmentsTrialKey = NON_TRIALS_KEY
-            if TP.SV then TP.SV.myAssignmentsTrialKey = NON_TRIALS_KEY end
-            self.customLastMechanicId = nil
-            TP.lastMechanicShown = nil
-            if self.window and not self.window:IsHidden() then
-                self:PopulateMechanicList()
-            end
-            if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
-            return true
-        end
-
-        local zoneId = tonumber(selection)
-        if not TP.IsSupportedTrialZone(zoneId) then return end
-        self.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone(zoneId)
-        if TP.SV then TP.SV.myAssignmentsTrialKey = self.myAssignmentsTrialKey end
-        self.customLastMechanicId = nil
-        return originalSetSelectedTrial(self, zoneId, isManual)
-    end
-
-    local originalShouldExpandMechanic = UI.ShouldExpandMechanic
-    UI.ShouldExpandMechanic = function(self, mechanicName, savedZone)
-        if self.activeTab == "builtIn"
-            and getSelectedCustomMechanicId(self, self.myAssignmentsTrialKey) then
-            return false
-        end
-        return originalShouldExpandMechanic(self, mechanicName, savedZone)
-    end
-
-    if TP.AssignSpecificMechanic and not TP.customAssignSpecificWrapper then
-        local originalAssignSpecificMechanic = TP.AssignSpecificMechanic
-        TP.AssignSpecificMechanic = function(zoneId, mechanicName, ...)
-            if TP.UI then TP.UI.customLastMechanicId = nil end
-            return originalAssignSpecificMechanic(zoneId, mechanicName, ...)
-        end
-        TP.customAssignSpecificWrapper = true
-    end
-
-    function UI:HideCustomAssignmentTransientPopups()
-        if TP.CustomMechanicEditor then
-            hideAssignmentTrialMenu(TP.CustomMechanicEditor)
-        end
-    end
-
-    function UI:CloseCustomAssignmentChildWindows()
-        self:HideAllChildWindows()
-    end
-
-    UI.customWrapperInstalled = true
-    addAssignmentTabs(UI)
-    installTabOpacity(UI)
+function TP.UI:CloseCustomAssignmentChildWindows()
+    self:HideAllChildWindows()
 end
 
 function TP.InitializeCustomAssignments()
     if not ensureTables() then return end
     if not TP.UI then return end
     migrateLegacyCustomTrials()
-    -- Edit boxes retain keyboard focus across an Alt-Tab or Windows-key focus
-    -- change on some ESO UI paths. Release only TrialPositions-owned edit boxes
-    -- so the game and add-on keybindings receive input again when focus returns.
+
     EVENT_MANAGER:RegisterForEvent("TrialPositions_CustomWindowFocus", EVENT_GAME_FOCUS_CHANGED,
         function(_, hasFocus)
             if hasFocus or not TP.UI then return end
@@ -4098,26 +3885,24 @@ function TP.InitializeCustomAssignments()
             end
             TP.UI:HideTransientPopups()
         end)
-    -- Retire the obsolete custom-trial selector field from older SavedVariables.
+
     TP.SV.customSelectedTrialKey = nil
     local selectedZoneId = TP.UI:GetSelectedZoneId()
     local currentTrialZoneId = TP.GetCurrentPlayerTrialZoneId()
     local savedMainTrialKey = TP.SV.myAssignmentsTrialKey
     local savedMainTrialKind, savedMainTrialZoneId = splitTrialKey(savedMainTrialKey)
     if currentTrialZoneId and TP.GetTrialData(currentTrialZoneId) then
-        -- The actual supported Trial always wins during startup inside a Trial.
+
         TP.UI.selectedZoneId = currentTrialZoneId
         TP.UI.zoneSelectionSource = "zone"
         TP.UI.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone(currentTrialZoneId)
     elseif savedMainTrialKey == NON_TRIALS_KEY then
-        -- Keep an explicit Non-Trials selection while outside supported Trials.
+
         TP.UI.myAssignmentsTrialKey = NON_TRIALS_KEY
         TP.UI.customLastMechanicId = nil
         TP.UI.zoneSelectionSource = "manual"
     elseif savedMainTrialKind == "zone" and TP.GetTrialData(savedMainTrialZoneId) then
-        -- Restore the last selected/visited supported Trial before falling back
-        -- to the alphabetic first entry. GetSelectedZoneId() above may have
-        -- initialized that fallback, so the valid SavedVariables key wins here.
+
         TP.UI.selectedZoneId = savedMainTrialZoneId
         TP.UI.zoneSelectionSource = "zone"
         TP.UI.myAssignmentsTrialKey = savedMainTrialKey
@@ -4127,18 +3912,16 @@ function TP.InitializeCustomAssignments()
         TP.UI.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone(TP.GetAlphabeticalFirstTrialZoneId())
     end
     TP.SV.myAssignmentsTrialKey = TP.UI.myAssignmentsTrialKey
-    installUI()
-    -- Rebuild the built-in list once after moving its container below the new
-    -- tab row, so the initial window height accounts for the added 26 pixels.
-    if TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    addAssignmentTabs(TP.UI)
+    TP.UI:ApplyOpacity()
 
-    -- Group events are coordinated centrally by TrialPositions.lua. This
-    -- callable hook refreshes the active custom assignment without registering
-    -- duplicate listeners or rebuilding the UI more than once per event burst.
+
+    if TP.UI.panelEnabled then TP.UI:PopulateMechanicList() end
+
     TP.RefreshActiveCustomAssignments = function(skipUI, requestedMechanicId)
         if not TP.UI then return false end
-        -- Background role refreshes are scoped to the one custom assignment
-        -- selected in the shared TRIALS view, including the Non-Trials profile.
+
+
         if TP.UI.activeTab ~= "builtIn" then return false end
         local trialKey = TP.UI.myAssignmentsTrialKey
         local selectedMechanicId = getSelectedCustomMechanicId(TP.UI, trialKey)
@@ -4152,7 +3935,7 @@ function TP.InitializeCustomAssignments()
 
         local mechanic = findMechanic(trialKey, mechanicId)
         if not mechanic then return false end
-        TP.AssignCustomMechanic(trialKey, mechanicId, true, false)
+        TP.AssignCustomMechanic(trialKey, mechanicId, true, false, false, false, true)
 
         if not skipUI and TP.UI.PopulateMechanicList then
             TP.UI:PopulateMechanicList()

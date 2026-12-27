@@ -309,6 +309,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Arena - 1v1 Ranked & Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeyJensen/Arena---1v1-Ranked-Unranked-Duels__5246) | HeyJensen | PC / Mac | 0.3.0 |
 | [Arena - 1v1 Ranked and Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hey-Jensen/Arena---1v1-Ranked-and-Unranked-Duels__8d586c14-a6bd-4b95-8693-82e79cb64129) | Hey-Jensen | Console | — |
 | [AreYouSlow? (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Th3rtythr33/AreYouSlow-Beta__11615176-cc74-452d-a5b3-cd3fe5272a2a) | Th3rtythr33 | Console | — |
+| [Aries Furniture Catalog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Furniture-Catalog__5300) | Aries13th | PC / Mac | 0.8.1 |
 | [Aries Logs Encounter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Logs-Encounter__4633) | Aries13th | PC / Mac | 1.0.1 |
 | [ArkaCruX - pour Arcaniste](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Takadol/ArkaCruX---pour-Arcaniste__4467) | Takadol | PC / Mac | 1.6 |
 | [Arkadium's Extended Guild Notes (EGN)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Carter_DC/Arkadium-s-Extended-Guild-Notes-EGN__1689) | Carter_DC | PC / Mac | 1.4 |
@@ -396,6 +397,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Auto Message](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/peniku8/Auto-Message__2859) | peniku8 | PC / Mac | 1.4.12 |
 | [Auto Offline - Sets Your Status To Offline On Logout](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Auto-Offline---Sets-Your-Status-To-Offline-On-Logout__4634) | Duesentrieb | PC / Mac | 20260624-0001 |
 | [Auto Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Copper0/Auto-Opener__79b6b597-9e33-4cd7-b076-44e9a153a44c) | Copper0 | Console | — |
+| [Auto Outfit Styles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Auto-Outfit-Styles__5301) | dragonskaterxx | PC / Mac | 1.0.0 |
 | [Auto Outfit Switcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/raj72616a/Auto-Outfit-Switcher__1968) | raj72616a | PC / Mac | 0.7 |
 | [Auto Process Stolen Items](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/Auto-Process-Stolen-Items__1878) | manavortex | PC / Mac | 1.3b |
 | [Auto Queue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/QuaintShanty/Auto-Queue__2067) | QuaintShanty | PC / Mac | 1.0.05 |

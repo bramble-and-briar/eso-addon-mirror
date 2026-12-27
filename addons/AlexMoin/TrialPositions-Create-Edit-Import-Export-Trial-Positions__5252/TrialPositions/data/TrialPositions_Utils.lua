@@ -2,8 +2,6 @@
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
 
--- Stable diagnostic identities are project-owned. Message class, wording and
--- colour are presentation metadata and never form part of the identifier.
 local DIAGNOSTIC_REGISTRY = {
     ["TP-ASSIGN-001"] = {
         class = "WARNING",
@@ -183,12 +181,12 @@ local DIAGNOSTIC_REGISTRY = {
 }
 
 local MESSAGE_CLASSES = {
-    -- User-approved, high-contrast status colors. Only the short class label
-    -- is colored; the message body keeps ESO's normal chat color.
-    INFO = "4A76F0",    -- Clear royal blue, distinct from whisper cyan.
-    SUCCESS = "39D001", -- Vivid green from the supplied reference swatch.
-    WARNING = "FF6326", -- Vivid Flame Orange, selected as a generic UI color.
-    ERROR = "D98282",   -- Muted rose.
+
+
+    INFO = "4A76F0",
+    SUCCESS = "39D001",
+    WARNING = "FF6326",
+    ERROR = "D98282",
 }
 
 for diagnosticId, definition in pairs(DIAGNOSTIC_REGISTRY) do
@@ -207,8 +205,8 @@ end
 
 local function sanitizeNotificationText(value)
     local text = tostring(value or "")
-    -- ESO uses | to introduce chat markup. Status text must never allow a
-    -- dynamic player/theme/mechanic name to inject colour or link markup.
+
+
     text = text:gsub("[%c|]", " "):gsub("%s+", " ")
     return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
@@ -226,8 +224,8 @@ local function emitNotification(class, message, diagnosticId, diagnosticTitle)
     end
     assert(body ~= "", "TrialPositions notification text must not be empty")
     local suffix = diagnosticId and (" (" .. diagnosticId .. ")") or ""
-    -- Keep the add-on prefix, message body and diagnostic ID in ESO's normal
-    -- chat colour. Colour only the short category label, then reset immediately.
+
+
     d(string.format("[TP] |c%s[%s]|r %s%s", colour, class, body, suffix))
     return true
 end
@@ -250,8 +248,6 @@ function TP.NotifySuccess(message)
     return emitNotification("SUCCESS", message)
 end
 
--- Pass nil as the first argument for ordinary validation prompts that do not
--- need a support identifier. Coded warnings use a stable registry entry.
 function TP.NotifyWarning(diagnosticId, message)
     if diagnosticId == nil then
         return emitNotification("WARNING", message)
@@ -265,22 +261,23 @@ function TP.NotifyError(diagnosticId)
     return emitNotification("ERROR", definition.message, diagnosticId, definition.title)
 end
 
--- Shared explanation for intentional role protection during drag-and-drop.
--- Explicit right-click Assign/Replace actions remain role-agnostic by design.
 function TP.NotifyDragRoleProtection()
     return TP.NotifyWarning("TP-ASSIGN-003")
 end
 
--- Shared input sanitizer used by custom assignments and theme settings.
--- Removes control characters and pipe delimiters and optionally enforces a
--- maximum byte length, keeping validation consistent across both features.
+function TP.SafeIdCounter(value)
+    local n = tonumber(value)
+    if not n or n ~= n or n < 1 or n > 999999999999 then return 1 end
+    return math.floor(n)
+end
+
 function TP.TrimText(value, maxLength)
     value = tostring(value or "")
     value = value:gsub("[%c]", " "):gsub("|", "")
     value = value:gsub("^%s+", ""):gsub("%s+$", "")
     if maxLength and #value > maxLength then
-        -- ESO Lua strings are UTF-8 byte sequences. Keep the existing byte
-        -- limit, but never cut a multi-byte character in the middle.
+
+
         local limit = math.max(0, math.floor(tonumber(maxLength) or 0))
         local truncated = string.sub(value, 1, limit)
         local endIndex = #truncated
@@ -311,25 +308,16 @@ function TP.TrimText(value, maxLength)
     return value
 end
 
-
--- ESO uses the pipe character to introduce chat markup (colors, links and
--- textures). Assignment announcements must therefore contain plain text only.
--- A Unicode bullet separates entries. It is ordinary text (unlike ESO's pipe
--- markup introducer), and keeps assignment announcements visually distinct.
 local CHAT_ASSIGNMENT_SEPARATOR = " • "
 
 local function sanitizeChatField(value)
     local text = TP.TrimText(value or "")
-    -- Keep embedded separators out of fields so names/labels cannot create
-    -- ambiguous extra entries in the formatted announcement.
+
+
     text = text:gsub("|", ""):gsub(";", ","):gsub("%s*•%s*", ", "):gsub("%s+", " ")
     return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- Keep every assignment announcement in one compact, readable format.
--- Chat output intentionally includes only player names and positions; role
--- details remain visible in the add-on UI. Optional section metadata is kept
--- inline, e.g. "Positions: DOME: @Player -> Exit.R; INTERRUPT: @Player -> Exit.L".
 function TP.FormatPositions(assignments)
     if type(assignments) ~= "table" then return "Positions:" end
 
@@ -362,9 +350,6 @@ function TP.FormatPositions(assignments)
     return "Positions: " .. table.concat(parts, CHAT_ASSIGNMENT_SEPARATOR)
 end
 
--- ESO chat input accepts up to 350 characters per message. Keep messages
--- intact whenever they fit; oversized assignment announcements are split
--- only between entries. Continuation chunks repeat their active section label.
 local TP_CHAT_MAX_CHARS = 350
 local TP_CHAT_SEQUENCE_EVENT = "TrialPositionsChatSequence"
 local pendingChatSequence = nil
@@ -373,7 +358,7 @@ local function utf8CharacterCount(value)
     local count = 0
     for index = 1, #value do
         local byte = string.byte(value, index)
-        -- Count UTF-8 leading bytes, not continuation bytes.
+
         if byte < 128 or byte >= 192 then count = count + 1 end
     end
     return count
@@ -384,9 +369,7 @@ local function trimChatToken(value)
 end
 
 local function splitSectionToken(token)
-    -- Section labels are defined by the add-on, and assignments always begin
-    -- with an @display-name. This avoids mistaking colons inside positions for
-    -- section boundaries.
+
     local section, assignment = token:match("^([^:]+):%s+(@.+)$")
     if section and assignment then return section, assignment end
     return nil, token
@@ -403,8 +386,8 @@ function TP.SplitChatMessage(message, maxChars)
     if not body or body == "" then return { message } end
 
     local tokens = {}
-    -- Use a plain-string search: Lua patterns operate on bytes here, so a
-    -- UTF-8 bullet must not be placed inside a character class such as [^•].
+
+
     local cursor = 1
     while cursor <= #body do
         local separatorStart, separatorEnd = body:find(CHAT_ASSIGNMENT_SEPARATOR, cursor, true)
@@ -415,7 +398,7 @@ function TP.SplitChatMessage(message, maxChars)
         cursor = separatorEnd + 1
     end
     if #tokens < 2 then
-        -- Never split inside a player name or position label.
+
         return { message }
     end
 
@@ -447,8 +430,6 @@ function TP.SplitChatMessage(message, maxChars)
         chunks[#chunks + 1] = currentChunk
     end
 
-    -- Do not corrupt a single oversized assignment. Normal add-on input limits
-    -- keep this defensive path unreachable for ordinary group assignments.
     for _, chunk in ipairs(chunks) do
         if utf8CharacterCount(chunk) > maxChars then
             return { message }
@@ -475,8 +456,8 @@ local function onTrialPositionsChatMessage(eventCode, messageType, fromName, tex
 
     local expectedText = sequence.chunks[sequence.index]
     if messageType ~= sequence.channel or tostring(text or "") ~= expectedText then
-        -- The user edited/cancelled the prepared part or sent something else.
-        -- Do not let a later unrelated message advance the sequence.
+
+
         TP.CancelPendingChatSequence()
         return
     end
@@ -488,14 +469,14 @@ local function onTrialPositionsChatMessage(eventCode, messageType, fromName, tex
 
     sequence.index = sequence.index + 1
     local nextText = sequence.chunks[sequence.index]
-    -- This only prefills the next part. ESO still requires the player to press
-    -- Enter for every individual chat message; the add-on never sends it.
+
+
     StartChatInput(nextText, sequence.channel, sequence.target)
 end
 
 function TP.StartChatMessage(message, channel, target)
-    -- This helper is for plain-text assignment announcements, never rich ESO
-    -- chat markup. Sanitize again at the final input boundary as a safeguard.
+
+
     message = TP.TrimText(message or "")
     TP.CancelPendingChatSequence()
 
@@ -505,7 +486,7 @@ function TP.StartChatMessage(message, channel, target)
         return true
     end
 
-    -- Continuation uses ESO's built-in chat-message event.
+
     pendingChatSequence = {
         chunks = chunks,
         index = 1,
@@ -517,8 +498,6 @@ function TP.StartChatMessage(message, channel, target)
     return true
 end
 
--- Shared whisper path for a single-player assignment. Keeping this beside the
--- formatter ensures every outgoing assignment uses the same plain-text format.
 function TP.StartWhisperAssignment(playerName, positionName)
     local targetName = sanitizeChatField(playerName)
     if targetName == "" then return false end
@@ -535,15 +514,9 @@ function TP.NormalizeName(name)
     return name and zo_strformat("<<1>>", name) or nil
 end
 
--- Read group roles through ESO's documented selected-role API. All modules
--- use this wrapper so transient unit states and missing role data are handled
--- consistently; deprecated role functions are not called directly.
 local function readGroupMemberRole(unitTag)
     if type(unitTag) ~= "string" or unitTag == "" then return nil end
 
-    -- GetGroupUnitTagByIndex supplies roster-backed unit tags. Query the
-    -- selected role even when DoesUnitExist temporarily reports false; dead
-    -- or transitioning group members must remain manually assignable.
     local roleId = GetGroupMemberSelectedRole(unitTag)
     if roleId == LFG_ROLE_TANK or roleId == LFG_ROLE_HEAL or roleId == LFG_ROLE_DPS then
         return roleId
@@ -556,8 +529,6 @@ function TP.IsGroupMemberDead(unitTag)
     return IsUnitDead(unitTag) == true
 end
 
--- Inline status colors are applied only to the account name and its status
--- markers. Position, role and other row text keep the normal player-text color.
 local function colorAssignmentText(text, color)
     text = tostring(text or "")
     if type(color) ~= "table" then return text end
@@ -572,8 +543,6 @@ local function colorAssignmentText(text, color)
     return "|c" .. hex .. text .. "|r"
 end
 
--- Keep transient status text and its semantic colors identical for built-in
--- and custom assignment rows. Callers pass state, never preformatted markup.
 function TP.FormatAssignmentStatusText(baseText, isOffline, isDead, isLocked, signalColor, lockedColor)
     local text = tostring(baseText or "")
     if isOffline then text = text .. " " .. colorAssignmentText("(offline)", signalColor) end
@@ -585,17 +554,11 @@ function TP.FormatAssignmentStatusText(baseText, isOffline, isDead, isLocked, si
     return text
 end
 
--- Missing, offline and dead all use the same signal color. The independent
--- legacy offlineText SavedVariables value is deliberately ignored, so changing
--- the Missing player override updates every affected assignment immediately.
 function TP.GetAssignmentSignalColor(palette)
     if type(palette) ~= "table" then return {1, 1, 1, 1} end
     return palette.missingText or palette.text or {1, 1, 1, 1}
 end
 
--- Row text stays neutral; only the account name and status markers use the
--- signal color returned above. The extra arguments remain accepted for callers
--- from older integrations but no longer tint the complete row.
 function TP.GetAssignmentLabelColor(palette, playerName, isOffline)
     if type(palette) ~= "table" then return {1, 1, 1, 1} end
     return palette.playerText or palette.text or {1, 1, 1, 1}
@@ -612,15 +575,12 @@ local ROLE_KEY_BY_ID = {
     [LFG_ROLE_DPS] = "dps",
 }
 
--- A shared group snapshot avoids repeated roster and role scans when several
--- mechanics refresh together. The main event coordinator invalidates it on
--- every group-state event before the next refresh.
 function TP.InvalidateGroupSnapshot()
     groupSnapshot = nil
 end
 
--- Keep the local selected role authoritative, including an explicit invalid
--- role. The known flag distinguishes "not initialized yet" from "no role".
+-- The local selected role remains authoritative, even when unset.
+
 function TP.SetPreferredPlayerRole(roleId)
     local normalizedRole = (roleId == LFG_ROLE_TANK or roleId == LFG_ROLE_HEAL
         or roleId == LFG_ROLE_DPS) and roleId or nil
@@ -628,9 +588,9 @@ function TP.SetPreferredPlayerRole(roleId)
     preferredPlayerRole = normalizedRole
     preferredPlayerRoleKnown = true
 
-    -- A direct local-role update is newer and more authoritative than a
-    -- temporary group-unit fallback for this same character. Retire only local
-    -- fallbacks; pending role events for other group members remain intact.
+    -- A direct local role update supersedes pending unit-tag overrides.
+
+
     local localCharacterName = TP.NormalizeName(GetUnitName("player"))
     for unitTag, fallback in pairs(groupRoleOverridesByUnitTag) do
         if unitTag == "player"
@@ -645,9 +605,9 @@ function TP.SetPreferredPlayerRole(roleId)
     return changed
 end
 
--- EVENT_GROUP_MEMBER_ROLE_CHANGED already includes the new role. Cache that
--- authoritative value by account display name so a temporarily stale
--- GetGroupMemberSelectedRole result cannot undo the just-received change.
+
+-- Store event-provided roles by account name until the live API catches up.
+
 function TP.SetGroupMemberRoleOverride(unitTag, roleId)
     if type(unitTag) ~= "string" or unitTag == "" then return nil end
 
@@ -655,9 +615,7 @@ function TP.SetGroupMemberRoleOverride(unitTag, roleId)
         or roleId == LFG_ROLE_DPS) and roleId or false
     local displayName = GetUnitDisplayName(unitTag)
 
-    -- Some roster transitions briefly expose the unit tag before its account
-    -- display name is readable. Retain the event's role by unit tag as a
-    -- short-lived fallback instead of discarding ESO's authoritative payload.
+    -- Keep a temporary unit-tag fallback until the account name is available.
     if type(displayName) ~= "string" or displayName == "" then
         local characterName = TP.NormalizeName(GetUnitName(unitTag))
         local localCharacterName = TP.NormalizeName(GetUnitName("player"))
@@ -681,17 +639,13 @@ function TP.SetGroupMemberRoleOverride(unitTag, roleId)
     local name = TP.NormalizeName(displayName)
     if type(name) ~= "string" or name == "" then return nil end
 
-    -- This name-resolvable role event is newer than any pending event stored
-    -- against the same unit tag. Clear that older fallback before saving the
-    -- stable account-name value, otherwise GetGroupSnapshot could apply the
-    -- stale unit-tag value first and overwrite the newer role.
     local clearedPendingFallback = groupRoleOverridesByUnitTag[unitTag] ~= nil
     groupRoleOverridesByUnitTag[unitTag] = nil
 
     local playerDisplayName = TP.NormalizeName(GetDisplayName())
     if unitTag == "player" or name == playerDisplayName then
-        -- The documented group-role event is authoritative for the local
-        -- player's in-group role and updates the same preferred-role state.
+        -- Use the group-role event to update the local preferred role.
+
         return TP.SetPreferredPlayerRole(roleId)
     end
 
@@ -704,15 +658,10 @@ function TP.SetGroupMemberRoleOverride(unitTag, roleId)
     return true
 end
 
--- A unit-tag-only override is valid only for the current roster identity. A
--- join/leave event can reuse group unit tags, so discard unresolved fallbacks
--- while retaining already-resolved account-name overrides for other members.
 function TP.ClearUnresolvedGroupRoleOverrides()
     local changed = false
     for unitTag, override in pairs(groupRoleOverridesByUnitTag) do
-        -- Keep a fallback when its character identity is known; the snapshot
-        -- verifies that identity before using it. Discard only anonymous tags
-        -- because those cannot be proven safe after roster slots are reused.
+
         if type(override) ~= "table" or not override.characterName then
             groupRoleOverridesByUnitTag[unitTag] = nil
             changed = true
@@ -732,9 +681,7 @@ function TP.ResolveGroupMemberRoleOverride(unitTag, accountName)
 
     local currentCharacterName = TP.NormalizeName(GetUnitName(unitTag))
     if fallback.characterName then
-        -- Account-name availability can precede character-name availability.
-        -- Keep the role pending until the unit tag can be verified against the
-        -- character identity captured with the original event.
+
         if not currentCharacterName then return false end
         if fallback.characterName ~= currentCharacterName then
             groupRoleOverridesByUnitTag[unitTag] = nil
@@ -791,32 +738,36 @@ function TP.ClearGroupRoleOverrides()
     TP.InvalidateGroupSnapshot()
 end
 
--- Preserve the original group order within each tier. Unknown connection
--- state is not treated as offline; only an explicit false is demoted.
 local function buildOnlineFirst(source)
-    local ordered = {}
-    for _, member in ipairs(source) do
-        if member.isOnline ~= false then
-            ordered[#ordered + 1] = member
-        end
-    end
-    for _, member in ipairs(source) do
+
+    local first_offline
+    for i, member in ipairs(source) do
         if member.isOnline == false then
-            ordered[#ordered + 1] = member
+            first_offline = first_offline or i
+        elseif first_offline then
+
+            local result = {}
+            for j = 1, first_offline - 1 do result[j] = source[j] end
+            for j = i, #source do
+                if source[j].isOnline ~= false then result[#result + 1] = source[j] end
+            end
+            for j = first_offline, #source do
+                if source[j].isOnline == false then result[#result + 1] = source[j] end
+            end
+            return result
         end
     end
-    return ordered
+    return source
 end
 
+-- Shared roster snapshot for assignment logic and UI rendering. Treat returned tables as read-only.
 function TP.GetGroupSnapshot()
     if groupSnapshot then return groupSnapshot end
 
     local snapshot = {
         players = {},
-        -- Stable online-first views are used only when filling vacancies.
-        -- The canonical roster arrays remain in ESO group order for display,
-        -- manual selection and deliberate shuffle operations.
-        onlineFirstPlayers = {},
+
+        onlineFirstPlayers = nil,
         byName = {},
         byUnitTag = {},
         byRole = {
@@ -824,36 +775,26 @@ function TP.GetGroupSnapshot()
             [LFG_ROLE_HEAL] = {},
             [LFG_ROLE_DPS] = {},
         },
-        byRoleOnlineFirst = {
-            [LFG_ROLE_TANK] = {},
-            [LFG_ROLE_HEAL] = {},
-            [LFG_ROLE_DPS] = {},
-        },
+        byRoleOnlineFirst = {},
     }
 
     local playerDisplayName = TP.NormalizeName(GetDisplayName())
     local groupSize = GetGroupSize()
     for groupIndex = 1, groupSize do
         local unitTag = GetGroupUnitTagByIndex(groupIndex)
-        -- The group roster is authoritative. Do not discard a roster entry
-        -- solely because DoesUnitExist is temporarily false (for example
-        -- during death/rez or unit refresh transitions). Guard the name read
-        -- because group indices may contain gaps or transient unit tags.
+        -- Use roster membership rather than filtering by unit availability.
+
         if type(unitTag) == "string" and unitTag ~= "" then
             local displayName = GetUnitDisplayName(unitTag)
             local name = displayName and TP.NormalizeName(displayName) or nil
             if name and name ~= "" then
                 local roleId = readGroupMemberRole(unitTag)
-                -- A newer unit-tag event takes precedence over an older
-                -- account-name override when the display name was temporarily
-                -- unavailable at event time.
+
                 local unitTagFallback = groupRoleOverridesByUnitTag[unitTag]
                 if type(unitTagFallback) == "table" and unitTagFallback.characterName then
                     local currentCharacterName = TP.NormalizeName(GetUnitName(unitTag))
                     if not currentCharacterName then
-                        -- Do not apply a unit-tag fallback until ESO exposes the
-                        -- character identity that was recorded with the event.
-                        -- Reused unit tags must never transfer a role to another player.
+
                         unitTagFallback = nil
                     elseif currentCharacterName ~= unitTagFallback.characterName then
                         groupRoleOverridesByUnitTag[unitTag] = nil
@@ -871,15 +812,15 @@ function TP.GetGroupSnapshot()
                 if eventRole ~= nil then
                     local eventRoleId = eventRole or nil
                     if roleId == eventRoleId then
-                        -- The ESO role query has caught up. Retire the event
-                        -- override and let the live API remain authoritative.
+
+                        -- Discard the override once the live API agrees.
                         groupRoleOverrides[name] = nil
                         groupRoleOverridesByUnitTag[unitTag] = nil
                     else
                         roleId = eventRoleId
                         if usedUnitTagFallback then
-                            -- Promote to the stable account identity once the
-                            -- roster exposes it, then retire the unit tag.
+
+
                             groupRoleOverrides[name] = eventRole
                             groupRoleOverridesByUnitTag[unitTag] = nil
                         end
@@ -887,16 +828,14 @@ function TP.GetGroupSnapshot()
                 end
                 if preferredPlayerRoleKnown and name == playerDisplayName then
                     if usedUnitTagFallback and eventRole ~= nil then
-                        -- If the local player's group unit tag became
-                        -- name-resolvable only after the event, let that
-                        -- authoritative event initialize the local cache too.
+
+
+                        -- Apply the pending event role to the local cache as well.
                         preferredPlayerRole = eventRole or nil
                     end
                     roleId = preferredPlayerRole
                 end
-                -- Connection state and death are independent ESO states. A
-                -- dead-but-online player remains in the online priority tier;
-                -- only IsUnitOnline(unitTag) == false marks an offline member.
+
                 local isOnline = IsUnitOnline(unitTag)
                 local player = {
                     name = name,
@@ -925,9 +864,7 @@ function TP.GetGroupSnapshot()
 end
 
 function TP.GetGroupMemberRole(unitTag)
-    -- Always resolve through the shared snapshot first so event-supplied roles
-    -- and explicit unknown-role values are respected by every caller, even
-    -- when this helper is the first role lookup after an ESO role event.
+
     local player = TP.GetGroupSnapshot().byUnitTag[unitTag]
     if player then return player.roleId end
     return readGroupMemberRole(unitTag)
@@ -940,9 +877,6 @@ function TP.GetUnitTagByName(name)
     return player and player.unitTag or nil
 end
 
--- Manual assignment intentionally includes every roster member, regardless
--- of selected role or death state. Automatic role-based filling still uses
--- the role-specific snapshot buckets; this list is only for explicit choices.
 function TP.GetManualAssignmentCandidates(excludeName)
     local excluded = excludeName and TP.NormalizeName(excludeName) or nil
     local candidates = {}
@@ -954,8 +888,8 @@ function TP.GetManualAssignmentCandidates(excludeName)
                 name = member.name,
                 roleId = member.roleId,
                 roleLabel = TP.GetRoleLabelForRoleId(member.roleId) or "Role unknown",
-                -- Death can change without a role/roster event, so refresh it
-                -- when the picker opens instead of storing it in the snapshot.
+
+
                 isDead = TP.IsGroupMemberDead(member.unitTag),
             }
         end
@@ -964,9 +898,6 @@ function TP.GetManualAssignmentCandidates(excludeName)
     return candidates
 end
 
--- Role labels shown beside assigned players must describe the player's actual
--- ESO group role, never the role required by the destination slot. Callers that
--- already resolved a roster unit tag can pass it to avoid a second name lookup.
 local ROLE_LABEL_BY_KEY = { tank = "Tank", healer = "Healer", dps = "DD" }
 
 function TP.GetActualRoleKey(playerName, savedRole, unitTag)
@@ -992,9 +923,6 @@ function TP.GetRoleLabelForRoleId(roleId)
     return roleKey and ROLE_LABEL_BY_KEY[roleKey] or nil
 end
 
--- Assignment labels grow with their content before ellipsis is used. The main
--- panel keeps a compact 280-unit baseline and grows only as long labels require.
--- The maximum is 480 UI units; at that limit, long text is safely ellipsized.
 local ASSIGNMENT_ROW_BASE_WIDTH = 232
 local ASSIGNMENT_ROW_MAX_WIDTH = 432
 
@@ -1006,21 +934,38 @@ function TP.GetAdaptivePanelDimensions(requiredLabelWidth)
     return panelWidth, contentWidth, rowLabelWidth
 end
 
-function TP.ConfigureAssignmentRowLabel(label, text, width, height)
+
+function TP.SetListFont(label, font)
+    if label.tpListFont == font then return end
+    label:SetFont(font)
+    label.tpListFont = font
+end
+
+function TP.ConfigureAssignmentRowLabel(label, text, width, height, font)
     if not label then return ASSIGNMENT_ROW_BASE_WIDTH end
 
     local baseWidth = tonumber(width) or ASSIGNMENT_ROW_BASE_WIDTH
     local rowHeight = tonumber(height) or 21
-    label.tpFullAssignmentText = tostring(text or "")
+    text = tostring(text or "")
+    local scale = GetUIGlobalScale and GetUIGlobalScale() or 1
+
+
+    -- Reuse text measurements only when all layout inputs still match.
+    if font and label.tpListFont == font and label.tpFullAssignmentText == text
+        and label.tpMeasuredText == text and label.tpMeasureScale == scale
+        and label.tpMeasureHeight == rowHeight and label.tpBaseWidth == baseWidth then
+        return label.tpDesiredWidth
+    end
+    if font then TP.SetListFont(label, font) end
+    label.tpFullAssignmentText = text
 
     if label.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     end
     if label.SetText then label:SetText(label.tpFullAssignmentText) end
 
-    -- Measure the entire one-line string, not only its currently visible part.
-    -- A temporarily generous width makes GetTextWidth() return the full extent.
     local measuredWidth
+    -- Measure full text without clipping or ellipsis constraints.
     if label.SetDimensions then label:SetDimensions(4096, rowHeight) end
     if type(label.GetTextWidth) == "function" then
         local value = label:GetTextWidth()
@@ -1028,62 +973,77 @@ function TP.ConfigureAssignmentRowLabel(label, text, width, height)
             measuredWidth = value
         end
     end
-    -- Some ESO label implementations expose GetStringWidth instead. That API
-    -- reports physical pixels, so convert it to UI units when possible.
+
+
     if not measuredWidth and type(label.GetStringWidth) == "function" then
         local value = label:GetStringWidth(label.tpFullAssignmentText)
         if type(value) == "number" and value > 0 then
-            local globalScale = GetUIGlobalScale()
+            local globalScale = scale
             if type(globalScale) ~= "number" or globalScale <= 0 then globalScale = 1 end
             measuredWidth = value / globalScale
         end
     end
-    -- Conservative fallback for test environments or unusual UI label controls.
+    local measuredReliably = measuredWidth ~= nil
+
     if not measuredWidth then
         measuredWidth = #label.tpFullAssignmentText * 7.5
     end
 
     local desiredWidth = math.ceil(math.max(baseWidth, measuredWidth + 8))
     desiredWidth = math.min(ASSIGNMENT_ROW_MAX_WIDTH, desiredWidth)
-    if label.SetDimensions then label:SetDimensions(desiredWidth, rowHeight) end
+
+
+    -- Cache reliable measurements only; retry estimated widths later.
+    label.tpMeasuredText = nil
+    if font and measuredWidth > 0 and measuredReliably then
+        label.tpMeasureScale, label.tpMeasureHeight = scale, rowHeight
+        label.tpBaseWidth, label.tpDesiredWidth = baseWidth, desiredWidth
+        label.tpMeasuredText = text
+    elseif label.SetDimensions then
+        label:SetDimensions(desiredWidth, rowHeight)
+    end
     return desiredWidth
 end
 
--- Keep assignment rows consistent across built-in and custom mechanics.
--- Show the player's name first and the actual role immediately after it;
--- the required role of the destination slot remains after the position.
--- Built-in mechanics default unconfigured slots to DD. Custom assignments may
--- explicitly require Any, which remains distinct from DD in the slot label.
-function TP.FormatPositionAssignmentLabel(playerName, positionName, actualRoleLabel, requiredRoleLabel, signalColor)
+local COMPACT_ASSIGNMENT_ROLE_LABELS = {
+    Tank = "T",
+    Healer = "H",
+    DD = "DD",
+    Any = "Any",
+}
+
+function TP.FormatPositionAssignmentLabel(playerName, positionName, actualRoleLabel, requiredRoleLabel, signalColor, compactRoleLabels)
     playerName = tostring(playerName or "@Missing")
     local isMissing = playerName == "@Missing"
     positionName = tostring(positionName or "?")
     requiredRoleLabel = tostring(requiredRoleLabel or "DD")
     if requiredRoleLabel == "" then requiredRoleLabel = "DD" end
 
+    local requiredRoleText = compactRoleLabels == true
+        and (COMPACT_ASSIGNMENT_ROLE_LABELS[requiredRoleLabel] or requiredRoleLabel)
+        or requiredRoleLabel .. " slot"
+
     if isMissing then
-        -- A genuinely unassigned slot is missing in its entirety: color the
-        -- account placeholder, arrow, destination and required-slot suffix.
-        local fullLine = string.format("%s -> %s [%s slot]",
-            playerName, positionName, requiredRoleLabel)
+
+
+        local fullLine = string.format("%s -> %s [%s]",
+            playerName, positionName, requiredRoleText)
         return colorAssignmentText(fullLine, signalColor)
     end
 
-    -- An assigned player who is offline/dead is a different state: only the
-    -- account name is signaled here. FormatAssignmentStatusText colors the
-    -- matching (offline)/(dead) marker; role and destination stay neutral.
     local roleLabel = actualRoleLabel and tostring(actualRoleLabel) ~= ""
         and tostring(actualRoleLabel) or "Role unknown"
+    if compactRoleLabels == true then
+        roleLabel = COMPACT_ASSIGNMENT_ROLE_LABELS[roleLabel] or roleLabel
+    end
     playerName = colorAssignmentText(playerName, signalColor)
-    return string.format("%s [%s] -> %s [%s slot]",
-        playerName, roleLabel, positionName, requiredRoleLabel)
+    return string.format("%s [%s] -> %s [%s]",
+        playerName, roleLabel, positionName, requiredRoleText)
 end
 
 function TP.IsUnitDPS(unitTag)
     return TP.GetGroupMemberRole(unitTag) == LFG_ROLE_DPS
 end
-
-
 
 function TP.ShuffleTable(tbl)
     for i = #tbl, 2, -1 do
@@ -1092,41 +1052,39 @@ function TP.ShuffleTable(tbl)
     end
 end
 
--- Trial selection helpers. The alphabetically first supported trial is the
--- fallback for a fresh profile or an invalid saved selection. Once a trial
--- has been selected or visited, the UI keeps that selection outside trials.
+local trial_names, sorted_trials = {}, nil
+function TP.ResetTrialNameCache()
+    trial_names, sorted_trials = {}, nil
+end
+
+function TP.GetTrialDisplayName(zone_id)
+    if trial_names[zone_id] then return trial_names[zone_id] end
+    local trial = TP.GetTrialData(zone_id)
+    if not trial then return nil end
+    local raw = GetZoneNameById(zone_id)
+    if type(raw) ~= "string" or raw == "" then return zo_strformat("<<C:1>>", trial.name) end
+    local name = zo_strformat("<<C:1>>", raw)
+    trial_names[zone_id] = name
+    return name
+end
+
+local function trial_before(a, b)
+    if a.sortKey == b.sortKey then return a.zoneId < b.zoneId end
+    return a.sortKey < b.sortKey
+end
+
+
 function TP.GetSortedTrialZones()
-    local trials = {}
-
-    for _, trial in ipairs(TP.TRIALS or {}) do
-        local rawName = GetZoneNameById(trial.zoneId)
-        local displayName = rawName
-
-        if type(displayName) ~= "string" or displayName == "" then
-            displayName = trial.name
-        end
-
-        displayName = zo_strformat("<<C:1>>", displayName)
-
-        table.insert(trials, {
-            trialId = trial.id,
-            zoneId = trial.zoneId,
-            name = displayName,
-        })
+    if sorted_trials then return sorted_trials end
+    local result, complete = {}, true
+    for i, trial in ipairs(TP.TRIALS) do
+        local name = TP.GetTrialDisplayName(trial.zoneId)
+        if not trial_names[trial.zoneId] then complete = false end
+        result[i] = {trialId = trial.id, zoneId = trial.zoneId, name = name, sortKey = string.lower(name)}
     end
-
-    table.sort(trials, function(left, right)
-        local leftName = string.lower(left.name)
-        local rightName = string.lower(right.name)
-
-        if leftName == rightName then
-            return left.zoneId < right.zoneId
-        end
-
-        return leftName < rightName
-    end)
-
-    return trials
+    table.sort(result, trial_before)
+    if complete then sorted_trials = result end
+    return result
 end
 
 function TP.GetAlphabeticalFirstTrialZoneId()

@@ -41,12 +41,9 @@ local function KelaRunDiagnostics()
 	end
 
 	local function LogDailyResetBounds(savedKey, state)
-		local now = GetTimeStamp and GetTimeStamp() or 0
-		local timedReset = nil
-		if GetTimedActivityTypeResetTimeS and TIMED_ACTIVITY_TYPE_DAILY then
-			timedReset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
-		end
-		local remaining = GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS() or nil
+		local now = GetTimeStamp()
+		local timedReset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
+		local remaining = GetTimeUntilNextDailyLoginRewardClaimS()
 
 		local learned = KelaPadUI.GetServerSaved().dailyResetOffset
 		local learnedText = type(learned) == "number"
@@ -76,15 +73,15 @@ local function KelaRunDiagnostics()
 	end
 
 	log("KelaPadUI diagnostics start | diag=2 | time=%s | gamepad=%s | api=%s",
-		tostring(GetTimeString and GetTimeString() or "?"),
-		tostring(IsInGamepadPreferredMode and IsInGamepadPreferredMode()),
-		tostring(GetAPIVersion and GetAPIVersion()))
+		tostring(GetTimeString() or "?"),
+		tostring(IsInGamepadPreferredMode()),
+		tostring(GetAPIVersion()))
 
 	section("environment", function()
 		log("player=%s | level=%s | account=%s",
-			tostring(GetUnitName and GetUnitName("player")),
-			tostring(GetUnitLevel and GetUnitLevel("player")),
-			tostring(GetDisplayName and GetDisplayName()))
+			tostring(GetUnitName("player")),
+			tostring(GetUnitLevel("player")),
+			tostring(GetDisplayName()))
 		log("libDebugLogger=%s | libDebugLoggerApi=%s | addon=%s",
 			tostring(LibDebugLogger ~= nil),
 			tostring(LibDebugLogger and LibDebugLogger.GetAPIVersion and LibDebugLogger:GetAPIVersion()),
@@ -115,12 +112,11 @@ local function KelaRunDiagnostics()
 
 	section("dashboard state", function()
 		local dashboard = Kela_MainMenuDashboard
-		log("control=%s | hidden=%s | children=%s | mainMenu=%s | sceneShowing=%s",
+		log("control=%s | hidden=%s | children=%s | sceneShowing=%s",
 			tostring(dashboard ~= nil),
 			tostring(dashboard and dashboard:IsHidden()),
 			tostring(dashboard and dashboard:GetNumChildren()),
-			tostring(MAIN_MENU_GAMEPAD ~= nil),
-			tostring(MAIN_MENU_GAMEPAD_SCENE and MAIN_MENU_GAMEPAD_SCENE:IsShowing()))
+			tostring(MAIN_MENU_GAMEPAD_SCENE:IsShowing()))
 		log("setupFunction=%s | pledgeReportFunction=%s",
 			tostring(type(KelaPadUI.SetupMainMenuDashboard) == "function"),
 			tostring(type(KelaPadUI.GetPledgeReport) == "function"))
@@ -141,18 +137,12 @@ local function KelaRunDiagnostics()
 		end
 
 		local function cooldown(cooldownType)
-			if type(GetLFGCooldownTimeRemainingSeconds) ~= "function" or not cooldownType then
-				return "n/a"
-			end
 			return tostring(GetLFGCooldownTimeRemainingSeconds(cooldownType))
 		end
-		log("lfgCooldownApi=%s | dungeon=%s | battleground=%s",
-			tostring(type(GetLFGCooldownTimeRemainingSeconds) == "function"),
+		log("lfgCooldown | dungeon=%s | battleground=%s",
 			cooldown(LFG_COOLDOWN_DUNGEON_REWARD_GRANTED),
 			cooldown(LFG_COOLDOWN_BATTLEGROUND_REWARD_GRANTED))
-		log("promotionalEventManager=%s | tamrielTomesManager=%s | eventAnnouncementsApi=%s",
-			tostring(PROMOTIONAL_EVENT_MANAGER ~= nil),
-			tostring(TAMRIEL_TOMES_MANAGER ~= nil),
+		log("eventAnnouncementsApi=%s",
 			-- A probe: only the game's internal UI defines it, so read it by name.
 			tostring(type(_G["GetNumEventAnnouncements"]) == "function"))
 	end)
@@ -191,7 +181,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("journal", function()
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		log("journalCount=%d", count)
 		if count > 0 then
 			log("journalInfoReturns=%s", tostring(select("#", GetJournalQuestInfo(1))))
@@ -226,7 +216,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("journal conditions", function()
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			local ok, err = pcall(function()
 				local name, _, stepText, stepType, override = GetJournalQuestInfo(i)
@@ -287,7 +277,7 @@ local function KelaRunDiagnostics()
 
 	section("daily writ tracking", function()
 		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyWrits or nil
-		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
+		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
 		LogDailyResetBounds("dailyWrits", state)
@@ -304,24 +294,24 @@ local function KelaRunDiagnostics()
 		log("doneToday=%d | ids=%s", #done, table.concat(done, ","))
 
 		local ready = {}
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			if GetJournalQuestIsComplete(i)
 				and GetJournalQuestType(i) == QUEST_TYPE_CRAFTING
 				and GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY then
-				ready[#ready + 1] = tostring(GetJournalQuestId and GetJournalQuestId(i))
+				ready[#ready + 1] = tostring(GetJournalQuestId(i))
 			end
 		end
 		table.sort(ready)
 		log("readyInJournal=%d | ids=%s", #ready, table.concat(ready, ","))
 		log("timeStamp=%s | secondsUntilDailyReset=%s",
-			tostring(GetTimeStamp and GetTimeStamp()),
-			tostring(GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS()))
+			tostring(GetTimeStamp()),
+			tostring(GetTimeUntilNextDailyLoginRewardClaimS()))
 	end)
 
 	section("daily archive tracking", function()
 		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyArchive or nil
-		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
+		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
 		LogDailyResetBounds("dailyArchive", state)
@@ -337,13 +327,13 @@ local function KelaRunDiagnostics()
 			tostring(all ~= nil), tostring(characterId), #done, table.concat(done, ","))
 
 		local ready = {}
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			local _, _, _, _, _, completed, _, _, _, questType = GetJournalQuestInfo(i)
 			if completed and questType ~= QUEST_TYPE_UNDAUNTED_PLEDGE
 				and GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY
 				and GetJournalQuestZoneStoryZoneId(i) == 1436 then
-				ready[#ready + 1] = tostring(GetJournalQuestId and GetJournalQuestId(i))
+				ready[#ready + 1] = tostring(GetJournalQuestId(i))
 			end
 		end
 		table.sort(ready)
@@ -352,7 +342,7 @@ local function KelaRunDiagnostics()
 
 	section("daily pledge tracking", function()
 		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyPledges or nil
-		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
+		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
 		LogDailyResetBounds("dailyPledges", state)
@@ -369,11 +359,11 @@ local function KelaRunDiagnostics()
 
 		local report = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
 		for _, entry in ipairs(report) do
-			local saved = state and type(state.ids) == "table" and state.ids[entry.dungeon]
+			local saved = state and type(state.ids) == "table" and state.ids[entry.zoneId]
 			log("pledge=%s | giver=%s | complete=%s", tostring(entry.dungeon), tostring(entry.giver), tostring(saved ~= nil))
 		end
 
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			local name, _, _, _, override, completed, _, _, _, questType = GetJournalQuestInfo(i)
 			if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then

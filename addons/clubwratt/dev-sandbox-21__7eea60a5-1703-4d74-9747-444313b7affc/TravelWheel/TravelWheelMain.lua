@@ -32,6 +32,7 @@ local function Initialize()
     TravelWheel.SettingsUtils.MigrateGroupEntries(TravelWheel.state.savedVars.destinations)
 
     TravelWheel.CatalogActions.Initialize()
+    TravelWheel.CancelActions.Initialize()
     TravelWheel.TravelActions.Initialize()
     TravelWheel.RideActions.Initialize()
     TravelWheel.AcceptActions.Initialize()

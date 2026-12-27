@@ -1,17 +1,70 @@
-TAMRIEL CHRONICLE SYNC  |  0.5.0  |  Deutsche Testfassung
-Stand 25.12.2026  ·  ESO-API 101051  ·  3.068 Quest-IDs  ·  Setdaten aus ESO
+TAMRIEL CHRONICLE SYNC  |  0.6.1  |  Deutsche Testfassung
+Stand 27.12.2026  ·  ESO-API 101051  ·  3.068 Quest-IDs  ·  Setdaten aus ESO
 
 ZWECK
 
 Übertrage deinen Charakterbogen, das Stickerbuch für den aktuellen Server
-und die bestätigten Questabschlüsse getrennt per QR-Code.
+sowie Questabschlüsse und Puppentests getrennt per QR-Code.
 Du startest jede Abfrage selbst. Keine weiteren Add-ons erforderlich.
 
 Das Add-on liest nur im Spiel. Es erstellt keine SavedVariables, enthält
 keinen Webzugang und schickt keine Nachrichten an andere Spieler.
-Du überträgst die Daten selbst per QR-Code. Beim Öffnen liest das Add-on
-den aktuellen Stand neu ein.
-Während eines Kampfes, beim Schließen und beim Gebietswechsel endet der Test.
+Du überträgst die Daten selbst per QR-Code. Die bisherigen Scans laufen nur
+außerhalb des Kampfes. Nur der Puppentest zeichnet Kampfdaten auf.
+
+PUPPENTEST   ·   BETA
+
+  1. Stelle dich allein vor eine Übungspuppe mit vollem Leben. Gib vor dem
+     Kampf /tcsync dps ein. Warte auf „Bereit“. Greife innerhalb von zwei
+     Minuten an. „Messung gestartet“ bestätigt die erkannte Puppe.
+  2. Die erste erkannte Puppe bleibt das einzige Ziel der Messung. Kämpfe
+     bis zum Ende oder beende einen Teiltest mit /tcsync dps stop.
+     Gemessen wird vom ersten bis zum letzten erfassten Schadenstreffer.
+     Die Wartezeit bis zur Abschlussmeldung zählt nicht dazu.
+  3. Öffne außerhalb des Kampfes mit /tcsync dps qr die letzte Messung.
+     Mit R2 und L2 blätterst du, „Ansicht“ ändert die Größe. Wähle in
+     der Chronik den passenden Charakter, dann „Builder“, „Kampfanalyse“
+     und „Kampf importieren“. Scanne alle Seiten und prüfe die Vorschau.
+     Der Bericht verändert weder den Charakterbogen noch den Buildplan.
+  4. Übertrage das Ergebnis vor dem nächsten Start. Das Add-on hält nur
+     den letzten Bericht im Arbeitsspeicher. Ein neuer Test, ein Neuladen
+     der Oberfläche oder /tcsync dps aus löscht ihn. Gebietswechsel
+     brechen eine laufende Messung ab.
+
+Während der Messung zeigt /tcsync dps den Status. Fehlt „Messung gestartet“,
+prüfe die Meldung zu Puppenkennung oder Ziel-ID. Ohne eindeutige Erkennung
+entsteht kein Bericht. Nach erkanntem Zielende läuft eine Sekunde nach.
+Sonst endet die Messung nach vier Sekunden Trefferpause außerhalb des
+Kampfes, nach 15 Sekunden ohne Treffer oder nach spätestens 15 Minuten.
+
+TCD2 überträgt Zeit, Ziel, Schaden je Fähigkeit und Herkunft, kritische
+Treffer, Schaden über Zeit, beobachtete Effektdauern und Stichproben
+der Ressourcen. Eigene Begleiterkreaturen und Gefährten zählen separat
+zum Gesamtschaden. Schaden anderer Spieler wird ausgeschlossen. Der
+Zielname und die maximalen Lebenspunkte hängen von den ESO-Meldungen ab.
+Visiere die Puppe während des Tests an. Es gibt keine automatische
+Verknüpfung mit einem vorher gemessenen Build und keine DPS-Prognose.
+
+Neu ab 0.6.1 sind die gemeinsamen Laufzeiten der acht Statuseffektarten
+auf der erkannten Puppe. Die Messung erfasst Verbrennung, Vergiftung,
+Blutend, Unterkühlung, Verwirrung, Verseuchung, Durchtrennung und Überladen.
+Sie fasst gleiche Arten zusammen. Für jede beobachtete Kombination wird
+die Gesamtdauer übertragen. Die Reihenfolge der Kombinationen bleibt lokal.
+Ein Treffer allein belegt keine Dauer. Unklare Zeitspannen, fehlende
+Meldungen oder weitere Spieler können das Ergebnis beeinflussen. Bei
+mehr als 4.096 gemeldeten Statusintervallen endet die Erfassung weiterer
+Intervalle. Die Chronik weist auf unvollständige Messungen hin.
+
+Leisteneinsätze, Waffenwechsel sowie leichte und schwere Treffer werden
+in einem 20-ms-Raster exportiert. Schaden wird zusätzlich je zwei Sekunden
+summiert. Einzelne Schadensticks haben keinen eigenen Zeitstempel im Code.
+Die Weaving-Quote ist eine zeitliche Zuordnung, keine Eingabeaufzeichnung.
+Fehlende Effekte und unbekannte Angriffsarten bleiben möglich. Bis zu
+200 Fähigkeiten, 180 Schadenszeilen, 100 Effekte und 2.400 Aktionen passen
+in den Bericht. Bei Platzmangel entfallen zuerst Namen, danach Aktionen.
+Hinweise in der Chronik zeigen erkannte Kürzungen. Maximal 40 QR-Seiten.
+Die Codes enthalten weder Konto- noch Charakternamen. Sie können aber
+Rückschlüsse auf Fähigkeiten und Spielweise erlauben.
 
 CHARAKTERBOGEN   ·   WAFFENVERGLEICH
 
@@ -76,7 +129,7 @@ Es werden keine zusätzlichen Boni auf die Messwerte aufgeschlagen.
 Abfrage prüfe das Fertigkeitenmenü und wiederhole den Scan. Einen
 unvollständigen Stand musst du nicht übernehmen. Bereits gespeicherte
 ältere Bögen bleiben bis zur Bestätigung lesbar. Für Passiva und
-Klassenmeisterschaften ist ein neuer Scan mit Version 0.5.0 nötig.
+Klassenmeisterschaften ist ein neuer Scan ab Version 0.5.0 nötig.
 
 Für bekannte deutsche Namen und IDs gibt es eine feste Kurzschreibweise.
 Erst wenn der Name und die ID übereinstimmen, wird der kurze Code genutzt.
@@ -90,7 +143,7 @@ TCH2 enthält keine Passiva oder Meisterschaften. In TCH1 fehlen zusätzlich
 die Angaben zu Bufffood und Mundus. Keines der Formate enthält
 Charakter- oder Kontonamen. Codes und Fotos können
 deinen Build verraten. Veröffentliche sie nur, wenn du ihn teilen willst.
-Die Version erfasst weder Kampfprotokolle noch DPS. Sie ändert keine
+Das Add-on ändert keine
 Ausrüstung, Fertigkeiten oder CP und wechselt die Waffe nicht selbst.
 
 SETGEGENSTÄNDE   ·   STICKERBUCH
@@ -198,10 +251,14 @@ BEFEHLE
   R2 oder L2             Beim Questexport zwischen A und B wechseln
   /tcsync char           Charakterbogen mit gemessenem Waffenwechsel
   /tcsync char1          Nur die Werte der gerade aktiven Leiste messen
+  /tcsync dps            Puppentest vorbereiten oder Status lesen
+  /tcsync dps stop       Mit bisherigem Schaden beenden
+  /tcsync dps qr         Letzten Bericht nach Kampfende öffnen
+  /tcsync dps aus        Abbrechen und den letzten Bericht löschen
   /tcsync sets           QR-Export des Stickerbuchs auf diesem Server
   /tcsync sets2          Stickerbuch mit großer Anzeige öffnen
-  R2 oder L2             Beim Set- und Charakterexport blättern
-  Ansicht                Beim Setexport die Größe wechseln
+  R2 oder L2             Bei mehrseitigen Exporten blättern
+  Ansicht                Bei mehrseitigen Exporten die Größe wechseln
   /tcsync                Abgleich mit sechs Beispielen
   /tcsync 1799           Eine Stadt in Schwarz
   /tcsync 1799 4887      Eigene Stichprobe mit bis zu sechs regulären IDs
@@ -242,8 +299,10 @@ Der Questexport wurde mit Version 0.2.1 auf PS5 erfolgreich genutzt.
 Der Setexport in Version 0.3.0 wurde ebenfalls auf der PS5 getestet.
 Ausrüstung und aktive Fertigkeiten wurden mit 0.4.0 auf PS5 geprüft.
 Bufffood und Mundus wurden mit Version 0.4.1 auf PS5 geprüft.
-Passiva und Klassenmeisterschaften in 0.5.0 wurden mit simulierten
-Spieldaten geprüft. Der erste Test auf der PS5 steht noch aus.
+Passiva und Klassenmeisterschaften in 0.5.0 wurden auf PS5 geprüft.
+Der Puppentest mit 0.6.0 wurde auf PS5 genutzt.
+Die zusätzliche Statusmessung in 0.6.1 wurde mit simulierten Spieldaten
+geprüft. Ein Praxistest der neuen Messung auf PS5 steht noch aus.
 
 QUELLEN
 

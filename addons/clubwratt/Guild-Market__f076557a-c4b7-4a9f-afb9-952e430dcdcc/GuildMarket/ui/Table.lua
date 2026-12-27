@@ -6,7 +6,7 @@
 --   Table.New({ screen = name, rows = n })   a table on the screen control of that name (its Headers, Rows and
 --                                 Empty children, src/ui/Screen.xml), with n rows in sight
 --   tbl:Columns(columns, place, marks)   the columns of a view (Views.Declare), the place handed to each cell,
---                                 and the view's marks on a row: marks.frame, marks.heading and marks.group
+--                                 and the view's marks on a row: marks.frame, marks.heading, marks.group and marks.span
 --                                 (nil: none; ui/TableSections.lua says how a table falls into sections). The
 --                                 columns are laid out across the row by ui/TableDraw.lua's rule (its Columns)
 --   tbl:Sorted(columnId, order)   which header carries the mark of the order asked for ("up" or "down"). A
@@ -38,6 +38,7 @@
 --   tbl:Row()                     the row under the cursor; nil on the headers, with no rows, or on a heading
 --   tbl:Under()                   the row the cursor is on or will return to from the headers
 --   tbl:Header()                  the id of the column whose header the cursor is on; nil on the rows
+--   tbl:Left()                    how many rows stand below the cursor's; nil on the headers or with no rows
 --   tbl:Count()                   how many rows it holds
 --   tbl:Reading()                 true while the reading begun last is alive: it has not landed (rows:Final) and no
 --                                 throw was caught since it began. Every step of a reading runs guarded (a job's
@@ -48,7 +49,7 @@
 --                                 is drawn on its rows or headers
 --   tbl:Heard(fn)                 fn(row, headerId) when what is under the cursor has changed, once a frame; both
 --                                 nil while the cursor is off the table (Focus)
---   tbl:Stop()                    drops the reading and the frame's work, for the screen's hiding
+--   tbl:Stop()                    drops the reading, the rows and the frame's work, for the screen's hiding
 --   tbl:Keep(on)                  on: the list on show, landed, is kept aside with where the cursor and the window
 --                                 stand, for tbl:Return; false where there was none to keep. Off, or at the next
 --                                 keep, the list kept goes. One list at most, and nothing copied: the table's store
@@ -96,24 +97,20 @@
 --
 -- Drawing (ui/TableDraw.lua paints it). A change marks the table; one handler at the next frame draws it and is
 -- gone (Controls.Soon), so a reading that hands over a hundred rows in a step is drawn once, and a still table
--- costs nothing a frame. A row drawn before rows:Final() (a reading past WAIT_MS) is dimmed: its order is not final. Lines under "ui",
--- so an export says how the console's table stood: the first drawing of a view's columns writes how they were
--- laid out (TableDraw.Laid: their span and any header whose words do not fit); the drawing after a sort's last rows (the Final of a
--- reading begun "top", or a sort by text) writes the row the cursor is on and the window's first row; the drawing
--- after a place asked again took its rows writes where the cursor and the window's first row stood before and
--- after, only where either moved.
+-- costs nothing a frame. A row drawn before rows:Final() (a reading past WAIT_MS) is dimmed: its order is not final.
 --
 -- Headings and groups (ui/TableSections.lua). A heading row is drawn as the headers are, in the gold the game's
 -- gamepad lists give a section heading, upper case. The cursor passes over a heading row: a step, a jump, a landing or a row taken away leaves it
 -- on the nearest row that is none, and the heading just above the window's first row is kept in sight. A view's
--- groups are divided by a line along the top of a group's first row; once a reading's rows are final, one line
--- for the export says where the groups and lines stand, where that changed.
+-- groups are divided by a line along the top of a group's first row.
 local GM = GuildMarket
 local Guard = GM.Guard
 local Log = GM.Log
 local Controls = GM.Controls
 local TableDraw = GM.TableDraw
 local Sections = GM.TableSections
+local Shelf = GM.TableShelf
+local Clear = Shelf.Clear
 local Order = GM.Order       -- used only for a column sorted by its text
 local Events = GM.Events
 local Clock = GM.Clock
@@ -128,11 +125,8 @@ local CELLS = 10
 -- How long the rows on show stand for a reading's (Landing, above). His console's readings end 85 to 434 ms after
 -- the ask (console.log 63336-63811: the Market's 83 to 107 rows, its first reading after a reload included; the
 -- Trades' 642 rows, 63763) and land whole within it; the Scans' first after a reload takes 2.1 to 2.7 s (63546 and
--- 49575 to 59852) and shows its rows as they come, its columns then placed again, which the line counts (Laid).
+-- 49575 to 59852) and shows its rows as they come, its columns then placed again.
 local WAIT_MS = 500
--- A list that lands this long after the ask writes one line (U20): the Market's 0.3 to 0.4 s on screen (median 272
--- ms to its last row) is what the owner felt as a delay (James, 2026-12-13: "switching to the market is a bit delayed").
-local SLOW_MS = 150
 
 local Waited
 
@@ -203,11 +197,11 @@ function Table.New(options)
     empty = screen:GetNamedChild("Empty"), slots = {}, headerLabels = {}, marked = nil, headersMoved = false,
     columns = {}, columnCount = 0, place = nil, list = {}, count = 0, top = 1, cursor = 0, onHeaders = false,
     headerAt = 1, final = false, ask = 0, aim = "top", seek = nil, landed = false, moved = false, texts = nil,
-    sortColumn = nil, sortOrder = nil, heard = nil, toldRow = nil, toldHeader = nil, toldAsk = nil, sorted = false,
-    pending = nil, headersStale = true, rowHeight = 0, unfocused = false, ended = false, lay = false, arrived = false, seen = false, moves = 0, handed = 0,
-    frameOf = nil, headingOf = nil, groupOf = nil, groupsTold = nil, iconAt = nil, byText = nil, keys = nil, order = {}, scratch = {},
-    back = { list = {}, keys = nil, count = 0 }, shelf = { list = {}, keys = nil, count = 0, cursor = 0, top = 1 }, into = nil, swapped = nil, widths = {}, needs = {}, lefts = {}, wants = {}, fill = 1, relay = false, fresh = false, renew = false, laid = false, lack = 0, markTold = false,
-    fadeTop = nil, fadeBottom = nil, fadeTold = false, thrown = 0, barCount = nil, barTop = nil, barThumb = 0, barDown = 0,
+    sortColumn = nil, sortOrder = nil, heard = nil, toldRow = nil, toldHeader = nil, toldAsk = nil,
+    pending = nil, headersStale = true, rowHeight = 0, unfocused = false, ended = false, lay = false, arrived = false, handed = 0,
+    frameOf = nil, headingOf = nil, groupOf = nil, iconAt = nil, byText = nil, keys = nil, order = {}, scratch = {},
+    back = { list = {}, keys = nil, count = 0 }, shelf = { list = {}, keys = nil, count = 0, cursor = 0, top = 1 }, into = nil, widths = {}, needs = {}, lefts = {}, wants = {}, fill = 1, relay = false, fresh = false, renew = false,
+    fadeTop = nil, fadeBottom = nil, thrown = 0, barCount = nil, barTop = nil,
   }, Table)
   self.into = self
   self.rowCursor = self.rowsControl:GetNamedChild("Cursor")
@@ -221,9 +215,9 @@ function Table.New(options)
   for i = 1, self.visible do
     local control = Controls.Make("$(parent)Row" .. i, self.rowsControl, "GuildMarket_Row")
     control:SetHidden(true)
-    local slot = { control = control, cells = {}, words = {}, wide = {}, aligned = {}, why = {}, row = nil, shown = false, stale = false, final = nil, line = 0,
+    local slot = { control = control, cells = {}, words = {}, wide = {}, aligned = {}, row = nil, shown = false, stale = false, final = nil, line = 0,
       parts = { frame = control:GetNamedChild("Frame"), icon = control:GetNamedChild("Icon"),
-        heading = control:GetNamedChild("Heading"), line = control:GetNamedChild("Line") }, shows = {} }
+        heading = control:GetNamedChild("Heading"), line = control:GetNamedChild("Line"), span = control:GetNamedChild("Span") }, shows = {} }
     Controls.Color(slot.parts.heading, "normal")   -- the game's gold of a list's section heading
     for c = 1, CELLS do
       slot.cells[c] = control:GetNamedChild("Cell" .. c)
@@ -238,19 +232,6 @@ function Table.New(options)
     Waited(self)
   end)
   return self
-end
-
--- A store's rows go.
-local function Clear(s)
-  for i = 1, s.count do
-    s.list[i] = nil
-  end
-  if s.keys then
-    for i = 1, s.count do
-      s.keys[i] = nil
-    end
-  end
-  s.count = 0
 end
 
 -- The rows go, and the cursor and the window with them.
@@ -272,7 +253,7 @@ function Table:Columns(columns, place, marks)
   end
   self.columns, self.columnCount, self.place = columns, #columns, place
   self.frameOf, self.headingOf, self.groupOf = marks and marks.frame, marks and marks.heading, marks and marks.group
-  self.groupsTold = nil
+  self.spanOf = marks and marks.span
   self.iconAt, self.byText, self.keys, self.back.keys = nil, nil, nil, nil
   for c = 1, self.columnCount do
     if columns[c].kind == "icon" then
@@ -300,7 +281,7 @@ local function Aim(self, cursor, row)
   if cursor == "kept" and not (self.ended or self.moved) then
     return
   end
-  self.aim, self.moved, self.landed, self.sorted = cursor, false, false, false
+  self.aim, self.moved, self.landed = cursor, false, false
   self.seek = cursor == "row" and row or nil
   self.onHeaders = self.onHeaders and cursor ~= "row"
 end
@@ -395,14 +376,12 @@ function Table:Sorted(columnId, order)
     ByText(self, self, order)
     ByText(self, self.back, order)
     Aim(self, "top")
-    self.sorted, self.fresh = self.count > 0, true   -- a new list: widths anew (TableWidths)
+    self.fresh = true   -- a new list: widths anew (TableWidths)
   end
   Mark(self)
 end
 
-function Table:Heard(fn)
-  self.heard = fn
-end
+function Table:Heard(fn) self.heard = fn end
 
 function Table:Focus(on)
   self.unfocused = on ~= true
@@ -416,19 +395,19 @@ local function Restale(self)
 end
 
 -- The rows gathered take the place of the rows on show (Landing): a new list's widths anew (TableWidths), the place
--- asked again keeps them. Where the cursor and the window stood before the place asked again is kept for the
--- drawing's line.
+-- asked again keeps them.
 local function Swap(self)
   local back = self.back
   local under = self.aim == "kept" and self.cursor > 0 and self.list[self.cursor] or nil
-  if self.aim == "kept" then
-    self.swapped = self.swapped or { cursor = self.cursor, top = self.top, count = self.count }
-  end
   self.list, back.list = back.list, self.list
   self.keys, back.keys = back.keys, self.keys
   self.count, back.count = back.count, self.count
   Clear(back)
   self.into, self.fresh, self.arrived = self, self.fresh or self.renew, true
+  if under ~= nil and self.same then
+    under = self.same(under)          -- (what it is numbered in the new rows; nothing: it is none of them)
+  end
+  self.same = nil
   local at = under ~= nil and Index(self, under)
   if at then                          -- (the row under the cursor stands in the new rows: the cursor stays on it, the
     self.cursor = at                  -- window where it stood, moved by Clamp only as far as showing it needs)
@@ -439,7 +418,7 @@ end
 function Table:Begin(texts, how)
   Aim(self, how and how.cursor or "top", how and how.row)
   self.ask, self.ended, self.thrown = self.ask + 1, false, Guard.Thrown()
-  self.texts = texts or {}
+  self.texts, self.same = texts or {}, nil
   Clear(self.back)
   self.into, self.renew, self.began, self.handed = self.back, self.aim ~= "kept", Clock.Ms(), 0
   self.back.keys = self.byText and (self.back.keys or {}) or nil
@@ -463,31 +442,22 @@ function Waited(self)
   end
 end
 
--- The list on show kept aside, or put back (tbl:Keep, tbl:Return): the table's store and the shelf's trade places.
-local function Trade(self, shelf)
-  self.list, shelf.list, self.keys, shelf.keys = shelf.list, self.list, shelf.keys, self.keys
-  self.count, shelf.count = shelf.count, self.count
-end
-
+-- The list on show kept aside, or put back (ui/TableShelf.lua).
 function Table:Keep(on)
-  local shelf = self.shelf
-  Clear(shelf)
-  if not (on and self.ended and self.final and self.into == self and self.count > 0) then
+  Clear(self.shelf)
+  -- (landed; or the whole list on show, put back or asked again, while the reading behind it has not landed)
+  local whole = self.ended and self.into == self or self.aim == "kept" and self.into == self.back
+  if not (on and whole and self.final and self.count > 0) then
     return false
   end
-  shelf.cursor, shelf.top, shelf.onHeaders = self.cursor, self.top, self.onHeaders
-  Trade(self, self.shelf)
-  return true
+  return Shelf.Keep(self)
 end
 
 function Table:Return()
-  local shelf = self.shelf
-  if shelf.count == 0 then
+  if self.shelf.count == 0 then
     return nil
   end
-  Clear(self)
-  Trade(self, shelf)
-  self.cursor, self.top, self.onHeaders = shelf.cursor, shelf.top, shelf.onHeaders
+  Shelf.Return(self)
   self.final, self.ended, self.arrived, self.aim, self.moved = true, true, true, "kept", false
   Mark(self)
   return self.count
@@ -496,6 +466,7 @@ end
 function Table:Stop()
   self.waited()
   self.ask = self.ask + 1
+  Shelf.Let(self)
   if self.pending then
     self.pending()
     self.pending = nil
@@ -505,6 +476,8 @@ end
 function Table:Count()
   return self.count
 end
+
+function Table:Left() return not self.onHeaders and self.cursor > 0 and self.count - self.cursor or nil end
 
 function Table:Reading()
   if self.ended then
@@ -674,6 +647,14 @@ local function Due(tbl)
   end
 end
 
+-- What a row on show is numbered among this reading's rows: fn(row) -> row or nothing. For a view whose numbers stand for
+-- places in a list that has changed since; told before the rows land, asked as they do.
+function Rows:Same(fn)
+  if self.of.ask == self.ask then
+    self.of.same = fn
+  end
+end
+
 function Rows:Live()
   return self.of.ask == self.ask
 end
@@ -708,12 +689,16 @@ function Rows:Place(row, position)
   local s = tbl.into
   local was = Index(s, row)
   local own = was ~= nil and s == tbl and was == tbl.cursor     -- (the cursor's own row moves: the cursor with it)
+  local cursor, top = s.cursor, s.top
   if was then
     Take(s, was)
   end
   local key = tbl.byText and KeyOf(tbl, row)
   local at = key and Order.At(s.keys, s.count, key, tbl.sortOrder == "down") or math.max(1, math.min(s.count + 1, position))
   Put(s, row, at, key)
+  if was and not own and s.cursor == cursor then
+    s.top = top                       -- (moved on one side of the cursor: the window stands, at the first row too)
+  end
   if own then
     Follow(tbl, at - tbl.cursor)
   end
@@ -778,13 +763,6 @@ function Rows:Final()
     end
     Land(tbl)                          -- the row sought, where the reading's last rows put it (Weaving)
     tbl.final, tbl.ended = true, true
-    tbl.sorted = tbl.aim == "top"
-    local ms = Clock.Ms() - tbl.began
-    if ms >= SLOW_MS then
-      Log.Add("ui U20", "the table at %s landed its %.0f rows %.0f ms after the ask (%s)",
-        tostring(tbl.place and tbl.place.name), tbl.count, ms, tbl.aim)
-    end
-    Sections.Told(tbl)
     Mark(tbl)
     if tbl.texts.landed then
       tbl.texts.landed()
@@ -822,11 +800,7 @@ function Table:Draw()
   Stand(self)
   Clamp(self)
   TableDraw.Paint(self)
-  if self.laid then
-    TableDraw.Laid(self)
-  end
   Tell(self)
-  TableDraw.Told(self)
 end
 
 GM.Table = Table

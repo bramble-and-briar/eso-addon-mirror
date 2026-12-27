@@ -38,7 +38,7 @@
 --   filters:Choosing()               whether the open list is a choice's (a press picks one and closes it)
 --   filters:Close()                  closes an open list. True where one was open
 --   filters:Listed(fn)               fn(open) as a list opens and closes
---   filters:Said()                   every filter's choice in a few words, for the log ("Deals on, Seen Any,
+--   filters:Said()                   every filter's choice in a few words ("Deals on, Seen Any,
 --                                    Category without Motifs + Other, Search 4 letters")
 --   filters:Heard(fn)                fn(id, value, off) once for each change; off is the id of a tick alone that
 --                                    the change turned off (Views: alone), nil for none
@@ -50,14 +50,13 @@
 -- drawn nowhere on the row, a panel of the view's setting it (filters:Set); an opener (kind "open") is drawn as a
 -- dropdown is, its label and words(values) after it, and a press on it runs its open(): it holds no value.
 -- A tick is drawn by its short words where it declares them (the Market's "Fast" for Fast Sellers), so the row has
--- room; the log (Said) and every sentence name it by its label. While a tick declared alone is on, every other
+-- room; Said and every sentence name it by its label. While a tick declared alone is on, every other
 -- filter, the search included, is drawn at ASIDE's alpha, its value as it was (Views: alone); turning one alone tick
 -- on turns another off, and words typed turn it off.
 -- A choice declared with no label is drawn as its option alone ("All Categories"); with one, as "Seen: 1d". The
 -- filter the cursor is on is boxed (ui/FocusBox.lua: the row's Box round its label; round the box typed in and
 -- its mark, for the search). The search is the game's own shape: no label, its word as the box's grey hint, the
--- search mark at its right. The first box of a showing
--- writes one line for the export (FocusBox.Said).
+-- search mark at its right.
 -- A choice is a dropdown (James: "when I choose a selection, that's the selection that's displayed on the
 -- dropdown"): its box shows the option chosen beside the game's down arrow, a press opens the list of its options
 -- with the cursor on that one, a press picks and closes, Back closes with nothing changed, as the game's
@@ -115,7 +114,7 @@ function Filters.New(options)
   local self = setmetatable({ row = row, labels = {}, edit = row:GetNamedChild("Words"), mark = row:GetNamedChild("Box"),
     icon = row:GetNamedChild("WordsIcon"),
     list = {}, all = {}, count = 0, values = {}, at = 1, focused = false, marked = nil, heard = nil, counts = {},
-    counted = 0, box = row:GetNamedChild("List"), lines = {}, open = nil, pick = 1, listed = nil, told = false,
+    counted = 0, box = row:GetNamedChild("List"), lines = {}, open = nil, pick = 1, listed = nil,
     arrows = {}, under = {}, words = nil, typed = "" }, Filters)
   -- The search's pause: one timer, begun again at each letter (Events.Timer makes nothing at a start)
   self.wait, self.unwait = Events.Timer("the search box's pause", function() Told(self) end)
@@ -153,7 +152,7 @@ local function LeftOut(filter, value)
 end
 
 -- A set's value in the row: "All", or how many options are left out, "-2" (James: "category could say just -2 or
--- -1"); its list and the log name them.
+-- -1"); its list names them.
 local function SetWords(filter, value)
   local n = LeftOut(filter, value)
   return n == 0 and "All" or "-" .. n
@@ -209,7 +208,7 @@ local function Draw(self, i)
 end
 
 -- The box round the filter the cursor is on (round its label, and the box typed in for the search); none off the
--- row. Placed only where the cursor moved; the first of a showing writes its line.
+-- row. Placed only where the cursor moved.
 local function DrawCursor(self)
   local at = self.focused and self.count > 0 and self.at or nil
   if at == self.marked then
@@ -223,10 +222,6 @@ local function DrawCursor(self)
   local label, kind = self.labels[at], self.list[at].kind
   local words, last = kind == "words", (kind == "choice" or kind == "set" or kind == "open") and self.arrows[at] or label
   FocusBox.Round(self.mark, words and self.edit or label, words and self.icon or last, self.row:GetHeight())
-  if not self.told then
-    self.told = true
-    FocusBox.Said(self.mark, words and self.edit or label, "the filter " .. tostring(self.list[at].label or self.list[at].id))
-  end
 end
 
 function Filters.LeftOut(value, id)
@@ -429,7 +424,7 @@ end
 
 function Filters:Show(list, values)
   self:Close()
-  self.count, self.at, self.marked, self.told = Row(self, list), 1, nil, false
+  self.count, self.at, self.marked = Row(self, list), 1, nil
   self.mark:SetHidden(true)
   for id in pairs(self.values) do
     self.values[id] = nil

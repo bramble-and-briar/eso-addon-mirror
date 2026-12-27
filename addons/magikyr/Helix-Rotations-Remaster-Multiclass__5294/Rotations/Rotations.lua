@@ -1,4 +1,4 @@
--- Rotations.lua (Helix Rotations v2.6.2 - TEIL 1)
+-- Rotations.lua (Helix Rotations - TEIL 1)
 -- Lade-Reihenfolge laut Rotations.txt:
 --   Localization.lua -> old priorityLists/default.lua (• Bei merciless_resolve: defaultDotOrder = 1,• Bei unstable_wall: defaultDotOrder = 3, (und ids = { 39053, 39052 }, statt { 39052, 39053 })• Bei barbed_trap: defaultDotOrder = 19,• Bei crystal_shards: defaultSpamOrder = 3,• Bei molten_whip: defaultSpamOrder = 5,• Bei force_shock: defaultSpamOrder = 7, is in skillbase.lua  -> SkillDatabase.lua -> StackData.lua -> Rotations.lua -> Rotations.xml
 
@@ -6,7 +6,7 @@ Rotations = Rotations or {}
 Rotations.name = "Rotations"
 Rotations.displayName = "Helix Rotations"
 Rotations.version = 2
-Rotations.addonVersionStr = "2.6.2"
+Rotations.addonVersionStr = "2.6.5"
 Rotations.updateEventName = "HelixRotations_UpdateLoop"
 
 -- Konstanten
@@ -109,6 +109,8 @@ local defaultUISettings = {
     iconSize = 75,
     unlocked = false,
     updateIntervalMs = 100,
+    updateIntervalOocMs = 500,
+    updateIntervalGroupMs = 180,
     showKeybind = true,
     showBarSwap = true,
     ultiSize = 58,
@@ -145,7 +147,8 @@ local function GetDefaultProfileSettings()
         talonsMinResourcePct = 45,
         talonsMinIntervalSec = 0,
         showHeavyAttackHint = true,
-        ultiDisplayMode = "OVERLAY",         -- "OFF", "OVERLAY", "INLINE", "BOTH"
+        haResourcePct = 15,
+		ultiDisplayMode = "OVERLAY",         -- "OFF", "OVERLAY", "INLINE", "BOTH"
         ultiBarMode = "BOTH_SIDE_BY_SIDE",   -- "BOTH_SIDE_BY_SIDE", "AUTO_BACK", "AUTO_FRONT", "FRONT", "BACK", "ACTIVE"
         ultiMinOverride = 0,                 -- 0 = echte Skill-Kosten
         ultiVisibility = "COMBAT_OR_TARGET", -- "COMBAT_OR_TARGET", "TARGET_ONLY", "ALWAYS"
@@ -164,6 +167,7 @@ local defaultSavedVars = {
         },
     },
     characterProfiles = {},
+    characterEnabled = {}, -- [charId] = true/false (Standard: true)
     knownWerewolfSkills = {}, -- [abilityId] = { slot=..., name=..., icon=..., isCrafted=..., craftedId=... }
     customStackRules = {},    -- Ingame Overrides & neue Regeln (werden mit StackData.lua gemerged)
     pendingStackExport = {    -- Für Sync_StackData.bat vorgemerkte Regeln
@@ -442,6 +446,15 @@ local function SafeIsSlotToggled(slot, barCat)
     local ok, toggled = pcall(IsSlotToggled, slot, barCat)
     return (ok and toggled == true)
 end
+
+local function SafeIsSlotBlocked(slot, barCat)
+    if not IsSlotBlocked or not slot or not barCat then
+        return false
+    end
+    local ok, blocked = pcall(IsSlotBlocked, slot, barCat)
+    return (ok and blocked == true)
+end
+
 
 local function SafeHasRequirementFailure(slot, barCat)
     if not HasRequirementFailure or not slot or not barCat then
@@ -1156,6 +1169,9 @@ local function EnsureSavedVarsIntegrity()
     if type(Rotations.sv.characterProfiles) ~= "table" then
         Rotations.sv.characterProfiles = {}
     end
+    if type(Rotations.sv.characterEnabled) ~= "table" then
+        Rotations.sv.characterEnabled = {}
+    end
     if type(Rotations.sv.knownWerewolfSkills) ~= "table" then
         Rotations.sv.knownWerewolfSkills = {}
     end
@@ -1305,6 +1321,44 @@ function Rotations.GetProfileNames()
     end
     table.sort(list)
     return list
+end
+
+function Rotations.IsCharacterEnabled()
+    if not Rotations.sv or type(Rotations.sv.characterEnabled) ~= "table" then
+        return true
+    end
+    local charId = GetCurrentCharacterId()
+    if Rotations.sv.characterEnabled[charId] == nil then
+        Rotations.sv.characterEnabled[charId] = true
+    end
+    return Rotations.sv.characterEnabled[charId] == true
+end
+
+function Rotations.SetCharacterEnabled(state, silent)
+    if not Rotations.sv then
+        return
+    end
+    if type(Rotations.sv.characterEnabled) ~= "table" then
+        Rotations.sv.characterEnabled = {}
+    end
+    local enabled = (state == true)
+    Rotations.sv.characterEnabled[GetCurrentCharacterId()] = enabled
+
+    if Rotations.ApplyUI then
+        Rotations.ApplyUI()
+    end
+    if Rotations.RefreshMenu then
+        Rotations.RefreshMenu(false)
+    end
+
+    if not silent then
+        local charName = GetUnitName("player") or "Charakter"
+        if enabled then
+            ChatMsg(HelixLang.L("MSG_CHAR_ENABLED", charName))
+        else
+            ChatMsg(HelixLang.L("MSG_CHAR_DISABLED", charName))
+        end
+    end
 end
 
 function Rotations.GetActiveProfileName()
@@ -1465,7 +1519,7 @@ local function GetDefaultStackThresholdForSkill(abilityId, lowerName, mode, sett
 end
 
 -- ============================================================================
--- StackData.lua Datenbank, SavedVars-Overrides, Auto-Cleanup & Export (v2.6.2)
+-- StackData.lua Datenbank, SavedVars-Overrides, Auto-Cleanup & Export 
 -- ============================================================================
 local function NormalizeStackRuleKey(rawKey)
     if type(rawKey) == "number" then
@@ -1563,6 +1617,10 @@ local function NormalizeStackRule(key, rawRule)
     end
     local thr = tonumber(rawRule.threshold) or 1
     thr = math.max(1, math.min(10, math.floor(thr + 0.5)))
+    local procPrio = tonumber(rawRule.procPriority)
+    if procPrio then
+        procPrio = math.max(1, math.min(99, math.floor(procPrio + 0.5)))
+    end
     local name = Trim(tostring(rawRule.name or ""))
     if name == "" then
         name = tostring(key)
@@ -1576,6 +1634,7 @@ local function NormalizeStackRule(key, rawRule)
         target = target,
         kind = kind,
         only = (rawRule.only == true),
+        procPriority = procPrio,
         skillIds = NormalizeNumberList(rawRule.skillIds),
         matchNames = NormalizeStringList(rawRule.matchNames),
         note = note,
@@ -1590,11 +1649,13 @@ local function SerializeStackRuleForSV(rule)
         target = rule.target,
         kind = rule.kind,
         only = (rule.only == true),
+        procPriority = rule.procPriority,
         skillIds = DeepCopy(rule.skillIds or {}),
         matchNames = DeepCopy(rule.matchNames or {}),
         note = rule.note or "",
     }
 end
+
 
 local function StackListsEqual(a, b)
     a = a or {}
@@ -2290,9 +2351,12 @@ function Rotations.ReapplySmartDefaultsToProfile()
             existing.type = defaults.type
             existing.priority = defaults.priority
             existing.dropHp = defaults.dropHp
-            if not existing.customDuration or existing.customDuration == 0 then
-                existing.customDuration = defaults.customDuration
-            end
+            existing.customDuration = defaults.customDuration
+            existing.cruxMode = defaults.cruxMode
+            existing.cruxStacks = defaults.cruxStacks
+            existing.cruxOnly = defaults.cruxOnly
+            existing.stackMode = defaults.stackMode
+            existing.stackThreshold = defaults.stackThreshold
         else
             profile.skills[abilityId] = defaults
         end
@@ -2300,6 +2364,7 @@ function Rotations.ReapplySmartDefaultsToProfile()
     end
     ChatMsg(HelixLang.L("MSG_SMART_APPLIED", count, Rotations.GetActiveProfileName()))
 end
+
 
 -- Vorschlag für typische Parse-Opener-Sequenz (Falle -> Zweihänder/Waffen-AoE -> 2 DoTs -> Ulti -> Peitsche)
 function Rotations.ApplySuggestedOpener()
@@ -2552,8 +2617,9 @@ function Rotations.RefreshHotbarsWithoutWipe()
     if Rotations.ApplyUI then
         Rotations.ApplyUI()
     end
-    ChatMsg("Leisten und Menü live neu eingelesen (eigene Skill-Einstellungen blieben erhalten).")
+    ChatMsg(HelixLang.L("MSG_BARS_RELOADED"))
 end
+
 
 -- Kampfberechnungen & Buff-/Debuff-Scanner
 local function IsEnemyInReticle()
@@ -3203,15 +3269,67 @@ local function RenderRecommendation(displayAbilityId, ownerAbilityId, activeBarI
     ctrl:SetHidden(false)
 end
 
-local function RenderHeavyAttackHint(activeCat)
+local function GetBarWeaponRestoreType(barIndex)
+    if barIndex == BAR_WEREWOLF then
+        return POWERTYPE_STAMINA
+    end
+    local equipSlot = (barIndex == BAR_BACKUP) and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
+    if not GetItemWeaponType or BAG_WORN == nil or equipSlot == nil then
+        return nil
+    end
+    local wType = GetItemWeaponType(BAG_WORN, equipSlot)
+    if wType == WEAPONTYPE_FIRE_STAFF
+        or wType == WEAPONTYPE_FROST_STAFF
+        or wType == WEAPONTYPE_LIGHTNING_STAFF
+        or wType == WEAPONTYPE_HEALING_STAFF then
+        return POWERTYPE_MAGICKA
+    end
+    if wType == WEAPONTYPE_BOW
+        or wType == WEAPONTYPE_DAGGER
+        or wType == WEAPONTYPE_AXE
+        or wType == WEAPONTYPE_HAMMER
+        or wType == WEAPONTYPE_SWORD
+        or wType == WEAPONTYPE_TWO_HANDED_AXE
+        or wType == WEAPONTYPE_TWO_HANDED_HAMMER
+        or wType == WEAPONTYPE_TWO_HANDED_SWORD then
+        return POWERTYPE_STAMINA
+    end
+    return nil
+end
+
+-- Gibt die Leiste (BAR_PRIMARY / BAR_BACKUP / BAR_WEREWOLF) zurück, auf der HA die gewünschte Ressource regeneriert, oder nil falls keine passende Waffe ausgerüstet ist
+local function FindHeavyAttackBarForPower(activeBarIndex, wantedPowerType)
+    if not wantedPowerType then
+        return nil
+    end
+    if activeBarIndex == BAR_WEREWOLF then
+        return (wantedPowerType == POWERTYPE_STAMINA) and BAR_WEREWOLF or nil
+    end
+    if GetBarWeaponRestoreType(activeBarIndex) == wantedPowerType then
+        return activeBarIndex
+    end
+    if not IsOakensoulBarLocked() then
+        local otherBar = (activeBarIndex == BAR_PRIMARY) and BAR_BACKUP or BAR_PRIMARY
+        if GetBarWeaponRestoreType(otherBar) == wantedPowerType then
+            return otherBar
+        end
+    end
+    return nil
+end
+
+local function RenderHeavyAttackHint(activeBarIndex, activeCat, haTargetBar, wantedPowerType)
     local ctrl = RotationsQueueControl
     if not ctrl then
         return
     end
     local ui = Rotations.sv.ui
+    local targetBar = haTargetBar or activeBarIndex
+    local targetCat = GetBarCategoryForIndex(targetBar) or activeCat
+    local needBarSwap = (targetBar ~= activeBarIndex)
+
     local haIcon = FALLBACK_ICON
-    if GetSlotTexture and activeCat then
-        local ok, tex = pcall(GetSlotTexture, 2, activeCat)
+    if GetSlotTexture and targetCat then
+        local ok, tex = pcall(GetSlotTexture, 2, targetCat)
         if ok and tex and not IsMissingIcon(tex) then
             haIcon = tex
         end
@@ -3219,7 +3337,7 @@ local function RenderHeavyAttackHint(activeCat)
     RotationsQueueControlAlert:SetTexture(haIcon)
     RotationsQueueControlKey:SetText(ui.showKeybind and HelixLang.L("BADGE_HA") or "")
     RotationsQueueControlKey:SetHidden(not ui.showKeybind)
-    RotationsQueueControlBarSwap:SetAlpha(0)
+    RotationsQueueControlBarSwap:SetAlpha((ui.showBarSwap and not IsOakensoulBarLocked() and activeBarIndex ~= BAR_WEREWOLF and needBarSwap) and 0.75 or 0)
 
     local procGlow = RotationsQueueControlProcGlow
     if procGlow then
@@ -3229,7 +3347,8 @@ local function RenderHeavyAttackHint(activeCat)
     local badge = RotationsQueueControlBadge
     if badge then
         if ui.showBadge then
-            badge:SetText(HelixLang.L("BADGE_RESS"))
+            local pTag = GetPowerTypeShortName(wantedPowerType)
+            badge:SetText(pTag ~= "" and (HelixLang.L("BADGE_HA") .. " " .. pTag) or HelixLang.L("BADGE_RESS"))
             badge:SetColor(1, 0.35, 0.35, 1)
             badge:SetHidden(false)
         else
@@ -3238,6 +3357,7 @@ local function RenderHeavyAttackHint(activeCat)
     end
     ctrl:SetHidden(false)
 end
+
 
 -- Sammelt alle bereiten Ultimates (1 Icon oder 2 Icons BB/FB nebeneinander)
 local function CollectReadyUltimates(activeBarIndex, settings)
@@ -3538,6 +3658,13 @@ function Rotations.OnUpdate()
         return
     end
 
+    if not Rotations.IsCharacterEnabled() then
+        ctrl:SetHidden(true)
+        HideAllUltiOverlays()
+        HideLAReminder()
+        return
+    end
+
     if Rotations.sv.ui.unlocked or Rotations.testMode then
         Rotations.ShowPreview()
         return
@@ -3586,6 +3713,35 @@ function Rotations.OnUpdate()
     local glowColor = nil
     local forceGlow = false
     local showHeavyAttack = false
+    local haTargetBar = nil
+    local haWantedPowerType = nil
+
+    local function TryScheduleHeavyAttack(powerType)
+        if showHeavyAttack or not settings.showHeavyAttackHint or not settings.useResourceCheck then
+            return
+        end
+        local bar = FindHeavyAttackBarForPower(activeBarIndex, powerType)
+        if bar then
+            showHeavyAttack = true
+            haTargetBar = bar
+            haWantedPowerType = powerType
+        end
+    end
+
+    -- Vorrangiger HA-Check bei <= haResourcePct% Magicka oder Stamina (nur wenn eine passende Regenerations-Waffe ausgerüstet ist):
+    if settings.showHeavyAttackHint and settings.useResourceCheck then
+        local haThresholdPct = (settings.haResourcePct or 15) / 100
+        if haThresholdPct > 0 then
+            if resources.magMax > 0 and resources.magPct <= haThresholdPct then
+                TryScheduleHeavyAttack(POWERTYPE_MAGICKA)
+            end
+            if not showHeavyAttack and resources.stamMax > 0 and resources.stamPct <= haThresholdPct then
+                TryScheduleHeavyAttack(POWERTYPE_STAMINA)
+            end
+        end
+    end
+
+
 
     local function GetSkillSlotForCost(slots)
         if slots[activeBarIndex] then
@@ -3804,6 +3960,10 @@ function Rotations.OnUpdate()
                             local reqFailProc = settings.useRequirementCheck and slotOnActiveProc and SafeHasRequirementFailure(slotOnActiveProc, activeCat)
                             if affordable and not reqFailProc then
                                 local prio = cfg.priority or 50
+                                local lrPrio = FindLinkedStackRule(abilityId, lName, cfg)
+                                if lrPrio and type(lrPrio.procPriority) == "number" and lrPrio.procPriority > 0 then
+                                    prio = math.min(prio, lrPrio.procPriority)
+                                end
                                 if IsBetterCandidate(prio, abilityId, bestProcPrio, bestProcId) then
                                     local effStackMode = cfg.stackMode or "AUTO"
                                     if effStackMode == "AUTO" then
@@ -3847,6 +4007,7 @@ function Rotations.OnUpdate()
         local healthy = NewBucket()
         local lowRes = NewBucket()
         local softSkip = NewBucket()
+        local sawUnaffordable = false
 
         local function ConsiderBucket(bucket, skillType, tier, prio, abilityId, procFlag, pBadge, pGlow)
             if skillType == "HEALING" then
@@ -3877,12 +4038,33 @@ function Rotations.OnUpdate()
                         or (activeBarIndex ~= BAR_WEREWOLF and (oakensoulLocked and (slots[activeBarIndex] == MAX_SLOT) or (not oakensoulLocked and (slots[BAR_PRIMARY] == MAX_SLOT or slots[BAR_BACKUP] == MAX_SLOT))))
                     local lName = LowerText(Rotations.GetAbilityDisplayName(abilityId))
 
-                    -- Toggle-Schutz (z.B. Vampir-Blutraserei): aktive Toggles nie erneut empfehlen!
+                     -- Kompakter Sperr-Check (ohne GCD-Falle):
                     local slotOnActive = slots[activeBarIndex]
                     local toggledOn = (slotOnActive and SafeIsSlotToggled(slotOnActive, activeCat))
+                    local slotBlocked = (not isUlt) and slotOnActive and SafeIsSlotBlocked(slotOnActive, activeCat)
                     local reqFailed = (not isUlt) and settings.useRequirementCheck and slotOnActive and SafeHasRequirementFailure(slotOnActive, activeCat)
+                    local summonActiveOnPlayer = false
+                    if (not isUlt) and lName ~= "" and playerBuffs and playerBuffs.byName and playerBuffs.byName[lName] then
+                        local bEnd = playerBuffs.byName[lName].endTime or 0
+                        if bEnd > (now - 0.5) then
+                            summonActiveOnPlayer = true
+                        end
+                    end
 
-                    local usable = (not toggledOn) and (not reqFailed)
+                    if reqFailed and not isUlt then
+                        local costBarReq, costSlotReq = GetSkillSlotForCost(slots)
+                        local affReq = EvaluateSkillResources(abilityId, cfg, costBarReq, costSlotReq, lName, resources, settings, now, false)
+                        if not affReq then
+                            sawUnaffordable = true
+                            local _, pTypeReq = GetEffectiveSkillCost(abilityId, costBarReq, costSlotReq)
+                            TryScheduleHeavyAttack(pTypeReq)
+                        end
+                    end
+
+                    local usable = (not toggledOn) and (not slotBlocked) and (not reqFailed) and (not summonActiveOnPlayer)
+
+
+
                     if isUlt then
                         if not inlineUltiAllowed or (activeBarIndex == BAR_WEREWOLF and not settings.ultiAllowWerewolfRevert) then
                             usable = false
@@ -3920,7 +4102,12 @@ function Rotations.OnUpdate()
                             affordable, isHealthy, isSoftSkipped = EvaluateSkillResources(abilityId, cfg, costBar, costSlot, lName, resources, settings, now, isFreeCharge)
                         end
 
-                        if affordable then
+                        if not affordable then
+                            sawUnaffordable = true
+                            local _, pTypeAff = GetEffectiveSkillCost(abilityId, costBar, costSlot)
+                            TryScheduleHeavyAttack(pTypeAff)
+                        else
+
                             local baseTier = (weaponFirst and activeBarIndex ~= BAR_WEREWOLF and IsWeaponPriorityTier(abilityId, lName)) and 0 or 1
                             local prio = cfg.priority or 50
                             local eligible = false
@@ -4022,8 +4209,6 @@ function Rotations.OnUpdate()
                 forceGlow = true
                 glowColor = { 1, 0.45, 0.05, 0.95 }
                 badgeText = HelixLang.L("BADGE_LOW")
-            elseif settings.showHeavyAttackHint and settings.useResourceCheck then
-                showHeavyAttack = true
             else
                 local softId, softProc, softBadge, softGlow = PickFromBucket(softSkip)
                 if softId ~= -1 then
@@ -4034,9 +4219,10 @@ function Rotations.OnUpdate()
         end
     end
 
-    if showHeavyAttack then
-        RenderHeavyAttackHint(activeCat)
+    if showHeavyAttack and haTargetBar then
+        RenderHeavyAttackHint(activeBarIndex, activeCat, haTargetBar, haWantedPowerType)
         HideLAReminder()
+
     elseif displayAbilityId ~= -1 then
         RenderRecommendation(displayAbilityId, ownerAbilityId, activeBarIndex, isProcHighlight, badgeText, glowColor, forceGlow)
         Rotations.UpdateLAReminder(activeCat, false)
@@ -4153,6 +4339,14 @@ function Rotations.ApplyUI()
     local ultiCtrl2 = StyleUltiControl("RotationsUltiControl2", ((ui.ultiSize or 58) + (ui.ultiSideGap or 8)) / 2)
     Rotations.ApplyLAReminderLayout()
 
+    if not Rotations.IsCharacterEnabled() then
+        ctrl:SetHidden(true)
+        if ultiCtrl then ultiCtrl:SetHidden(true) end
+        if ultiCtrl2 then ultiCtrl2:SetHidden(true) end
+        HideLAReminder()
+        return
+    end
+
     if unlocked or Rotations.testMode then
         Rotations.ShowPreview()
     else
@@ -4161,7 +4355,11 @@ function Rotations.ApplyUI()
         if ultiCtrl2 then ultiCtrl2:SetHidden(true) end
         HideLAReminder()
     end
+    if Rotations.RegisterUpdateLoop then
+        Rotations.RegisterUpdateLoop()
+    end
 end
+
 
 function Rotations.OnMoveStop(control)
     if not control or not Rotations.sv or not Rotations.sv.ui then
@@ -4324,14 +4522,54 @@ local function SafeOnUpdate()
     end
 end
 
+function Rotations.GetTargetUpdateIntervalMs()
+    local ui = (Rotations.sv and Rotations.sv.ui) or {}
+    local soloMs = math.max(50, math.min(500, ui.updateIntervalMs or 100))
+    local oocMs = math.max(100, math.min(1000, ui.updateIntervalOocMs or 500))
+    local groupMs = math.max(50, math.min(500, ui.updateIntervalGroupMs or 180))
+
+    if Rotations.testMode or (ui.unlocked == true) then
+        return soloMs
+    end
+
+    if not Rotations.InCombat then
+        return oocMs
+    end
+
+    local rawSize = (GetGroupSize and GetGroupSize()) or 0
+    local playerCount = 0
+    if rawSize > 0 then
+        for i = 1, rawSize do
+            local tag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(i)
+            if tag and DoesUnitExist and DoesUnitExist(tag) then
+                local isComp = (IsUnitCompanion and IsUnitCompanion(tag))
+                    or (GetUnitType and UNIT_TYPE_COMPANION ~= nil and GetUnitType(tag) == UNIT_TYPE_COMPANION)
+                if not isComp then
+                    playerCount = playerCount + 1
+                end
+            end
+        end
+    end
+
+    if playerCount > 2 then
+        return groupMs
+    end
+    return soloMs
+end
+
 function Rotations.RegisterUpdateLoop()
+    local interval = Rotations.GetTargetUpdateIntervalMs()
+    if Rotations._activeUpdateIntervalMs == interval then
+        return
+    end
+    Rotations._activeUpdateIntervalMs = interval
     EVENT_MANAGER:UnregisterForUpdate(Rotations.updateEventName)
-    local interval = math.max(50, math.min(500, (Rotations.sv and Rotations.sv.ui and Rotations.sv.ui.updateIntervalMs) or 100))
     EVENT_MANAGER:RegisterForUpdate(Rotations.updateEventName, interval, SafeOnUpdate)
 end
 
+
 -- === ENDE TEIL 1 ===
--- Rotations.lua (Helix Rotations v2.6.2 - TEIL 2A)
+-- Rotations.lua (Helix Rotations - TEIL 2A)
 -- Direkt nach "-- === ENDE TEIL 1 ===" einfügen.
 
 -- Ingame-Menü (LibAddonMenu-2.0) & Tooltips
@@ -4925,6 +5163,17 @@ function Rotations.BuildMenu()
     local newProfileNameInput = ""
 
     local options = {
+        -- Addon pro Charakter aktivieren / deaktivieren
+        {
+            type = "checkbox",
+            name = HelixLang.L("OPT_CHAR_ENABLE", charName),
+            tooltip = HelixLang.L("OPT_CHAR_ENABLE_TT"),
+            getFunc = function() return Rotations.IsCharacterEnabled() end,
+            setFunc = function(val) Rotations.SetCharacterEnabled(val, false) end,
+            default = true,
+        },
+
+
         -- Sprach-Umschalter (Localization.lua)
         {
             type = "dropdown",
@@ -5079,14 +5328,45 @@ function Rotations.BuildMenu()
             name = HelixLang.L("OPT_UPDATE_INTERVAL"),
             tooltip = HelixLang.L("OPT_UPDATE_INTERVAL_TT"),
             min = 50, max = 300, step = 10,
-            getFunc = function() return Rotations.sv.ui.updateIntervalMs end,
+            getFunc = function() return Rotations.sv.ui.updateIntervalMs or 100 end,
             setFunc = function(val)
                 Rotations.sv.ui.updateIntervalMs = val
+                Rotations._activeUpdateIntervalMs = nil
                 Rotations.RegisterUpdateLoop()
             end,
             width = "half",
             default = 100,
         },
+        {
+            type = "slider",
+            name = HelixLang.L("OPT_UPDATE_INTERVAL_GRP"),
+            tooltip = HelixLang.L("OPT_UPDATE_INTERVAL_GRP_TT"),
+            min = 50, max = 400, step = 10,
+            getFunc = function() return Rotations.sv.ui.updateIntervalGroupMs or 180 end,
+            setFunc = function(val)
+                Rotations.sv.ui.updateIntervalGroupMs = val
+                Rotations._activeUpdateIntervalMs = nil
+                Rotations.RegisterUpdateLoop()
+            end,
+            width = "half",
+            default = 180,
+        },
+        {
+            type = "slider",
+            name = HelixLang.L("OPT_UPDATE_INTERVAL_OOC"),
+            tooltip = HelixLang.L("OPT_UPDATE_INTERVAL_OOC_TT"),
+            min = 100, max = 1000, step = 50,
+            getFunc = function() return Rotations.sv.ui.updateIntervalOocMs or 500 end,
+            setFunc = function(val)
+                Rotations.sv.ui.updateIntervalOocMs = val
+                Rotations._activeUpdateIntervalMs = nil
+                Rotations.RegisterUpdateLoop()
+            end,
+            width = "half",
+            default = 500,
+        },
+
+
         {
             type = "checkbox",
             name = HelixLang.L("OPT_SHOW_KEYBIND"),
@@ -5561,6 +5841,17 @@ function Rotations.BuildMenu()
             setFunc = function(val) Rotations.GetCurrentProfile().settings.showHeavyAttackHint = val end,
             width = "half",
             default = true,
+        },
+        {
+            type = "slider",
+            name = HelixLang.L("OPT_HA_RES_PCT"),
+            tooltip = HelixLang.L("OPT_HA_RES_PCT_TT"),
+            min = 0, max = 50, step = 5,
+            getFunc = function() return Rotations.GetCurrentProfile().settings.haResourcePct or 15 end,
+            setFunc = function(val) Rotations.GetCurrentProfile().settings.haResourcePct = val end,
+            disabled = function() return not Rotations.GetCurrentProfile().settings.showHeavyAttackHint end,
+            width = "half",
+            default = 15,
         },
         {
             type = "slider",
@@ -6193,14 +6484,13 @@ function Rotations.BuildMenu()
 end
 
 -- === ENDE TEIL 2A ===
--- Rotations.lua (Helix Rotations v2.6.2 - TEIL 2B)
+-- Rotations.lua (Helix Rotations - TEIL 2B)
 -- Direkt nach "-- === ENDE TEIL 2A ===" bis Dateiende einfügen.
 
 -- Opener-Ausgabe & Diagnose
 local function PrintOpenerSequence()
     local profile = Rotations.GetCurrentProfile()
     local skills = (profile and profile.skills) or {}
-    local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
     local entries = {}
 
     for _, abilityId in ipairs(GetSortedSlottedAbilityIds()) do
@@ -6230,269 +6520,391 @@ local function PrintOpenerSequence()
         return a.id < b.id
     end)
 
-    ChatMsg(isDe
-        and string.format("Opener-Reihenfolge (%s, %d Skills):", Rotations.GetActiveProfileName(), #entries)
-        or string.format("Opener sequence (%s, %d skills):", Rotations.GetActiveProfileName(), #entries))
+    ChatMsg(HelixLang.L("MSG_OPENER_LIST_HDR", Rotations.GetActiveProfileName(), #entries))
 
     for _, entry in ipairs(entries) do
         local name = Rotations.GetAbilityDisplayName(entry.id)
         local locText = FormatBarAndSlot(entry.id)
         local doneTag = (Rotations.OpenerDone and Rotations.OpenerDone[entry.id])
-            and (isDe and " [erledigt]" or " [done]")
-            or (isDe and " [offen]" or " [pending]")
+            and HelixLang.L("MSG_OPENER_DONE")
+            or HelixLang.L("MSG_OPENER_PENDING")
         ChatMsg(string.format("  %d. %s (%s) [%s, Prio %d]%s",
             entry.order, name, locText, entry.skillType, entry.priority, doneTag))
     end
 end
 
-local function DumpDiagnostics()
+
+local function DumpDiagnostics(mode)
     local profile = Rotations.GetCurrentProfile()
     local settings = (profile and profile.settings) or {}
     local skills = (profile and profile.skills) or {}
-    local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
-    local oakActive = (Rotations.IsOakensoulEquipped == true)
-    local crux = GetCruxStacks(CollectUnitBuffs("player"))
     local sortedIds = GetSortedSlottedAbilityIds()
 
-    ChatMsg(string.format("[Diag] v%s | %s: %s | Lang: %s | Oak: %s | Crux: %d | SkillDebug: %s",
+    -- 1a. /hrdiag iddump clear -> Löscht den großen ID-Dump wieder aus den SavedVariables
+    if mode == "iddump clear" or mode == "idump clear" then
+        if Rotations.sv then
+            Rotations.sv.idDump = nil
+        end
+        ChatMsg(HelixLang.L("MSG_IDDUMP_CLEARED"))
+        return
+    end
+
+    -- 1b. /hrdiag iddump -> Exportiert alle existierenden ESO-Ability-IDs in Rotations.sv.idDump
+    if mode == "idump" or mode == "iddump" then
+        if not Rotations.sv then
+            return
+        end
+
+        ChatMsg(HelixLang.L("MSG_IDDUMP_START"))
+
+        local dump = {}
+        local count = 0
+        local maxScanId = 260000
+
+        for id = 1, maxScanId do
+            if not DoesAbilityExist or DoesAbilityExist(id) then
+                local rawName = GetAbilityName(id)
+                if type(rawName) == "string" and rawName ~= "" then
+                    local cleanName = CleanAbilityName(rawName)
+                    if cleanName ~= "" then
+                        local desc = ""
+                        if GetAbilityDescription then
+                            local rawDesc = GetAbilityDescription(id)
+                            if type(rawDesc) == "string" and rawDesc ~= "" then
+                                desc = CleanAbilityTextForParse(rawDesc)
+                            end
+                        end
+                        if desc ~= "" then
+                            dump[id] = cleanName .. " | " .. desc
+                        else
+                            dump[id] = cleanName
+                        end
+                        count = count + 1
+                    end
+                end
+            end
+        end
+
+        Rotations.sv.idDump = dump
+        ChatMsg(HelixLang.L("MSG_IDDUMP_DONE", count))
+        return
+    end
+
+    -- 2. /hrdiag Analyse -> Komplette Analyse mit allen Werten (ohne ID-Dump)
+    if mode == "analyse" or mode == "analysis" then
+        if #sortedIds == 0 then
+            ChatMsg(HelixLang.L("MSG_DIAG_ANALYSE_NONE"))
+            return
+        end
+
+        ChatMsg(HelixLang.L("MSG_DIAG_ANALYSE_HDR", #sortedIds, tostring(Rotations.GetActiveProfileName())))
+        for _, abilityId in ipairs(sortedIds) do
+            local cfg = skills[abilityId] or {}
+            local name = Rotations.GetAbilityDisplayName(abilityId)
+            local lName = LowerText(name)
+            local locText = FormatBarAndSlot(abilityId)
+            local slots = Rotations.AbilitySlots[abilityId] or {}
+            local costBar = slots[BAR_PRIMARY] and BAR_PRIMARY or (slots[BAR_BACKUP] and BAR_BACKUP or BAR_WEREWOLF)
+            local costSlot = costBar and slots[costBar] or nil
+            local sCost, sPower = GetEffectiveSkillCost(abilityId, costBar, costSlot)
+            local costStr = (sCost and sCost > 0 and sPower)
+                and string.format("%d%s", sCost, GetPowerTypeShortName(sPower))
+                or "-"
+            local wFlag = IsWeaponSkill(abilityId, lName) and ",W" or ""
+            local opStr = (cfg.openerOrder and cfg.openerOrder > 0) and string.format(",Op:%d", cfg.openerOrder) or ""
+            local execStr = (cfg.execHpPct and cfg.execHpPct > 0) and string.format(",Ex:%d%%", cfg.execHpPct) or ""
+            local durApi = Rotations.GetAbilityApiDurationMs(abilityId) / 1000
+            local durAuto = Rotations.GetAutoDurationSeconds(abilityId)
+            local durStr = (durAuto and durAuto > 0)
+                and string.format("%.1f/%.1fs", durApi, durAuto)
+                or string.format("%.1fs", durApi)
+            local stackTag = FormatSkillStackTags(abilityId, cfg, settings, true)
+
+            ChatMsg(string.format("  %s (%s) -> %s P:%d%s%s%s | %s | %s%s",
+                name, locText,
+                tostring(cfg.type or "SPAM"),
+                tonumber(cfg.priority) or 60,
+                opStr, execStr, wFlag,
+                durStr, costStr, stackTag))
+        end
+        return
+    end
+
+    -- 3. /hrdiag (ohne Parameter) -> Nur kurze System-/Profil-Diagnose
+    local oakActive = (Rotations.IsOakensoulEquipped == true)
+    local charActive = (Rotations.IsCharacterEnabled and Rotations.IsCharacterEnabled()) and true or false
+    local crux = GetCruxStacks(CollectUnitBuffs("player"))
+    local curRate = Rotations.GetTargetUpdateIntervalMs and Rotations.GetTargetUpdateIntervalMs() or 100
+
+    ChatMsg(string.format("[Diag] v%s | %s: %s | Rate: %dms | %s: %s | Lang: %s | Oak: %s | Crux: %d | SkillDebug: %s | Skills: %d",
         tostring(Rotations.addonVersionStr),
-        isDe and "Profil" or "Profile",
+        HelixLang.L("DIAG_LBL_ACTIVE"),
+        tostring(charActive),
+        curRate,
+        HelixLang.L("DIAG_LBL_PROFILE"),
         tostring(Rotations.GetActiveProfileName()),
         tostring(HelixLang and HelixLang.ActiveLanguage or "?"),
         tostring(oakActive),
         crux,
-        tostring(Rotations.skillDebugMode == true)))
+        tostring(Rotations.skillDebugMode == true),
+        #sortedIds))
 
     if Rotations.BuildStackDBStatusText then
         ChatMsg("[Diag] " .. string.gsub(Rotations.BuildStackDBStatusText(), "\n", " | "))
     end
-
-    if #sortedIds == 0 then
-        ChatMsg(isDe and "[Diag] Keine Skills auf den Leisten gefunden." or "[Diag] No slotted skills found.")
-        return
-    end
-
-    for _, abilityId in ipairs(sortedIds) do
-        local cfg = skills[abilityId] or {}
-        local name = Rotations.GetAbilityDisplayName(abilityId)
-        local lName = LowerText(name)
-        local locText = FormatBarAndSlot(abilityId)
-        local slots = Rotations.AbilitySlots[abilityId] or {}
-        local costBar = slots[BAR_PRIMARY] and BAR_PRIMARY or (slots[BAR_BACKUP] and BAR_BACKUP or BAR_WEREWOLF)
-        local costSlot = costBar and slots[costBar] or nil
-        local sCost, sPower = GetEffectiveSkillCost(abilityId, costBar, costSlot)
-        local costStr = (sCost and sCost > 0 and sPower)
-            and string.format("%d%s", sCost, GetPowerTypeShortName(sPower))
-            or "-"
-        local wFlag = IsWeaponSkill(abilityId, lName) and ",W" or ""
-        local opStr = (cfg.openerOrder and cfg.openerOrder > 0) and string.format(",Op:%d", cfg.openerOrder) or ""
-        local execStr = (cfg.execHpPct and cfg.execHpPct > 0) and string.format(",Ex:%d%%", cfg.execHpPct) or ""
-        local durApi = Rotations.GetAbilityApiDurationMs(abilityId) / 1000
-        local durAuto = Rotations.GetAutoDurationSeconds(abilityId)
-        local durStr = (durAuto and durAuto > 0)
-            and string.format("%.1f/%.1fs", durApi, durAuto)
-            or string.format("%.1fs", durApi)
-        local stackTag = FormatSkillStackTags(abilityId, cfg, settings, true)
-        local meta = Rotations.AbilityMeta[abilityId]
-        local craftStr = (meta and meta.isCrafted and meta.craftedId)
-            and string.format(" C:%d", meta.craftedId)
-            or ""
-
-        ChatMsg(string.format("  [%d%s] %s (%s) -> %s P:%d%s%s%s | %s | %s%s",
-            abilityId, craftStr, name, locText,
-            tostring(cfg.type or "SPAM"),
-            tonumber(cfg.priority) or 60,
-            opStr, execStr, wFlag,
-            durStr, costStr, stackTag))
-    end
 end
 
 
--- Slash-Befehle
+
+
+
+-- Slash-Befehle (zentral unter /hr <unterbefehl>)
+local function PrintSlashHelp()
+    ChatMsg(HelixLang.L("HELP_HDR"))
+    ChatMsg("  /hr - " .. HelixLang.L("HELP_CMD_MENU"))
+    ChatMsg("  /hr ? | /hr help - " .. HelixLang.L("HELP_CMD_HELP"))
+    ChatMsg("  /hr on | /hr off - " .. HelixLang.L("HELP_CMD_ONOFF"))
+    ChatMsg("  /hr lock - " .. HelixLang.L("HELP_CMD_LOCK"))
+    ChatMsg("  /hr test - " .. HelixLang.L("HELP_CMD_TEST"))
+    ChatMsg("  /hr scan - " .. HelixLang.L("HELP_CMD_SCAN"))
+    ChatMsg("  /hr reset - " .. HelixLang.L("HELP_CMD_RESET"))
+    ChatMsg("  /hr opener [reset] - " .. HelixLang.L("HELP_CMD_OPENER"))
+    ChatMsg("  /hr stacks [ID/Name] - " .. HelixLang.L("HELP_CMD_STACKS"))
+    ChatMsg("  /hr buffs [player|target|Filter] - " .. HelixLang.L("HELP_CMD_BUFFS"))
+    ChatMsg("  /hr diag - " .. HelixLang.L("HELP_CMD_DIAG"))
+    ChatMsg("  /hr diag analyse - " .. HelixLang.L("HELP_CMD_DIAG_ANALYSE"))
+    ChatMsg("  /hr diag iddump [clear] - " .. HelixLang.L("HELP_CMD_DIAG_IDDUMP"))
+    ChatMsg("  /hr debug - " .. HelixLang.L("HELP_CMD_DEBUG"))
+end
+
 local function RegisterSlashCommands()
-    SLASH_COMMANDS["/hr"] = function()
-        local LAM = LibAddonMenu2
-        if LAM and Rotations.panel then
-            LAM:OpenToPanel(Rotations.panel)
-        else
-            ChatMsg(HelixLang.L("MSG_NO_LAM"))
-        end
-    end
+    SLASH_COMMANDS["/hr"] = function(rawInput)
+        local input = Trim(rawInput or "")
+        local sub, rest = input:match("^(%S+)%s*(.-)$")
+        sub = LowerText(sub or "")
+        rest = Trim(rest or "")
 
-    SLASH_COMMANDS["/hrlock"] = function()
-        Rotations.sv.ui.unlocked = not Rotations.sv.ui.unlocked
-        Rotations.ApplyUI()
-        Rotations.RefreshMenu(false)
-        if Rotations.sv.ui.unlocked then
-            ChatMsg(HelixLang.L("MSG_POS_UNLOCKED"))
-        else
-            ChatMsg(HelixLang.L("MSG_POS_LOCKED"))
-        end
-    end
-
-    SLASH_COMMANDS["/hrtest"] = function()
-        Rotations.testMode = not Rotations.testMode
-        Rotations.ApplyUI()
-        Rotations.RefreshMenu(false)
-        if Rotations.testMode then
-            ChatMsg(HelixLang.L("MSG_TEST_ON"))
-        else
-            ChatMsg(HelixLang.L("MSG_TEST_OFF"))
-        end
-    end
-
-    SLASH_COMMANDS["/hrskilldebug"] = function()
-        Rotations.skillDebugMode = not Rotations.skillDebugMode
-        Rotations.RefreshMenu(true)
-        if Rotations.skillDebugMode then
-            ChatMsg(HelixLang.L("MSG_SKILLDEBUG_ON"))
-        else
-            ChatMsg(HelixLang.L("MSG_SKILLDEBUG_OFF"))
-        end
-    end
-
-    SLASH_COMMANDS["/hrreset"] = function()
-        Rotations.sv.ui.point = CENTER
-        Rotations.sv.ui.relPoint = CENTER
-        Rotations.sv.ui.offsetX = 0
-        Rotations.sv.ui.offsetY = 150
-        Rotations.ApplyUI()
-        ChatMsg(HelixLang.L("MSG_RESET_DONE"))
-    end
-
-        SLASH_COMMANDS["/hropener"] = function(extra)
-        local cmd = LowerText(Trim(extra or ""))
-        if cmd == "reset" or cmd == "clear" then
-            Rotations.OpenerDone = {}
-            ChatMsg(HelixLang.L("MSG_OPENER_RESET", Rotations.GetActiveProfileName()))
+        -- /hr (ohne Parameter) -> Menü öffnen
+        if sub == "" then
+            local LAM = LibAddonMenu2
+            if LAM and Rotations.panel then
+                LAM:OpenToPanel(Rotations.panel)
+            else
+                ChatMsg(HelixLang.L("MSG_NO_LAM"))
+            end
             return
         end
-        PrintOpenerSequence()
-    end
 
-    SLASH_COMMANDS["/hrbuffs"] = function(extra)
-        local arg = LowerText(Trim(extra or ""))
-        local filter = ""
-        local showPlayer, showTarget = true, true
-        if arg == "player" or arg == "p" then
-            showTarget = false
-        elseif arg == "target" or arg == "t" or arg == "ziel" then
-            showPlayer = false
-        elseif arg ~= "" then
-            filter = arg
+        -- /hr ? oder /hr help -> Befehlsübersicht im Chat
+        if sub == "?" or sub == "help" or sub == "hilfe" then
+            PrintSlashHelp()
+            return
         end
 
-        local now = GetNowSeconds()
-        local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
+        -- /hr on / /hr off
+        if sub == "on" or sub == "an" then
+            Rotations.SetCharacterEnabled(true, false)
+            return
+        end
+        if sub == "off" or sub == "aus" then
+            Rotations.SetCharacterEnabled(false, false)
+            return
+        end
 
-        local function DumpUnitBuffs(unitTag, label)
-            if unitTag == "reticleover" and (not DoesUnitExist or not DoesUnitExist(unitTag)) then
-                ChatMsg(string.format("[%s] %s", label, isDe and "Kein Ziel im Fadenkreuz." or "No reticle target."))
+        -- /hr lock
+        if sub == "lock" or sub == "unlock" then
+            Rotations.sv.ui.unlocked = not Rotations.sv.ui.unlocked
+            Rotations.ApplyUI()
+            Rotations.RefreshMenu(false)
+            if Rotations.sv.ui.unlocked then
+                ChatMsg(HelixLang.L("MSG_POS_UNLOCKED"))
+            else
+                ChatMsg(HelixLang.L("MSG_POS_LOCKED"))
+            end
+            return
+        end
+
+        -- /hr test
+        if sub == "test" then
+            Rotations.testMode = not Rotations.testMode
+            Rotations.ApplyUI()
+            Rotations.RefreshMenu(false)
+            if Rotations.testMode then
+                ChatMsg(HelixLang.L("MSG_TEST_ON"))
+            else
+                ChatMsg(HelixLang.L("MSG_TEST_OFF"))
+            end
+            return
+        end
+
+        -- /hr debug (ehemals /hrskilldebug)
+        if sub == "debug" or sub == "skilldebug" then
+            Rotations.skillDebugMode = not Rotations.skillDebugMode
+            Rotations.RefreshMenu(true)
+            if Rotations.skillDebugMode then
+                ChatMsg(HelixLang.L("MSG_SKILLDEBUG_ON"))
+            else
+                ChatMsg(HelixLang.L("MSG_SKILLDEBUG_OFF"))
+            end
+            return
+        end
+
+        -- /hr reset
+        if sub == "reset" then
+            Rotations.sv.ui.point = CENTER
+            Rotations.sv.ui.relPoint = CENTER
+            Rotations.sv.ui.offsetX = 0
+            Rotations.sv.ui.offsetY = 150
+            Rotations.ApplyUI()
+            ChatMsg(HelixLang.L("MSG_RESET_DONE"))
+            return
+        end
+
+        -- /hr opener [reset]
+        if sub == "opener" then
+            local cmd = LowerText(rest)
+            if cmd == "reset" or cmd == "clear" then
+                Rotations.OpenerDone = {}
+                ChatMsg(HelixLang.L("MSG_OPENER_RESET", Rotations.GetActiveProfileName()))
                 return
             end
-            local count = GetNumBuffs(unitTag) or 0
-            local shown = 0
-            local matched = 0
-            ChatMsg(string.format("[%s] (%d aktiv%s)", label, count, filter ~= "" and (", Filter: " .. filter) or ""))
-            for i = 1, count do
-                local buffName, _, timeEnding, _, stackCount, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo(unitTag, i)
-                local cleanName = CleanAbilityName(buffName or "")
-                local lBuff = LowerText(cleanName)
-                local match = (filter == "")
-                    or (string.find(lBuff, filter, 1, true) ~= nil)
-                    or (tostring(abilityId) == filter)
-                if match then
-                    matched = matched + 1
-                    if shown < 25 then
-                        local rem = (timeEnding and timeEnding > now) and (timeEnding - now) or 0
-                        local pFlag = castByPlayer and " [P]" or ""
-                        ChatMsg(string.format("  [%d] %s | St:%d | %.1fs%s",
-                            tonumber(abilityId) or 0, cleanName, tonumber(stackCount) or 0, rem, pFlag))
-                        shown = shown + 1
-                    end
-                end
-            end
-            if matched == 0 then
-                ChatMsg(isDe and "  (keine Treffer)" or "  (no matches)")
-            elseif matched > shown then
-                ChatMsg(string.format("  ... +%d %s", matched - shown, isDe and "weitere" or "more"))
-            end
-        end
-
-        if showPlayer then
-            DumpUnitBuffs("player", "player")
-        end
-        if showTarget then
-            DumpUnitBuffs("reticleover", "reticleover")
-        end
-    end
-
-
-    SLASH_COMMANDS["/hrstacks"] = function(extra)
-        local query = Trim(extra or "")
-        if query ~= "" then
-            ChatMsg(Rotations.GetStackRuleLiveStatusText(query))
+            PrintOpenerSequence()
             return
         end
 
-        ChatMsg(Rotations.BuildStackDBStatusText())
-        local keys = {}
-        for key in pairs(Rotations.EffectiveStackRules or {}) do
-            table.insert(keys, key)
-        end
-        table.sort(keys, function(a, b)
-            return tostring(a) < tostring(b)
-        end)
+        -- /hr buffs [player|target|filter]
+        if sub == "buffs" then
+            local arg = LowerText(rest)
+            local filter = ""
+            local showPlayer, showTarget = true, true
+            if arg == "player" or arg == "p" then
+                showTarget = false
+            elseif arg == "target" or arg == "t" or arg == "ziel" then
+                showPlayer = false
+            elseif arg ~= "" then
+                filter = arg
+            end
 
-        local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
-        local shown = 0
-        for _, key in ipairs(keys) do
-            if shown < 20 then
-                local rule = Rotations.EffectiveStackRules[key]
-                local src = Rotations.StackRuleSources[key] or "default"
-                local srcTag = (src == "override") and "OV" or ((src == "new") and "NEW" or "DB")
-                ChatMsg(string.format("  [%s] %s - %s (%s %d, %s%s)",
-                    srcTag,
-                    FormatStackRuleKey(key),
-                    tostring(rule and rule.name or key),
-                    tostring(rule and rule.operator or ">="),
-                    tonumber(rule and rule.threshold) or 1,
-                    tostring(rule and rule.target or "player"),
-                    (rule and rule.only) and ", !" or ""))
-                shown = shown + 1
-            end
-        end
-        if #keys > shown then
-            ChatMsg(string.format("  ... +%d %s", #keys - shown, isDe and "weitere Regeln" or "more rules"))
-        end
-    end
+            local now = GetNowSeconds()
 
-        SLASH_COMMANDS["/hrscan"] = function()
-        Rotations.ScanHotbars()
-        local count, wwCount, craftedCount = 0, 0, 0
-        for abilityId in pairs(Rotations.SlottedAbilities) do
-            count = count + 1
-            local bars = Rotations.AbilityBars[abilityId] or {}
-            if bars[BAR_WEREWOLF] then
-                wwCount = wwCount + 1
+            local function DumpUnitBuffs(unitTag, label)
+                if unitTag == "reticleover" and (not DoesUnitExist or not DoesUnitExist(unitTag)) then
+                    ChatMsg(HelixLang.L("MSG_BUFFS_NO_TARGET", label))
+                    return
+                end
+                local count = GetNumBuffs(unitTag) or 0
+                local shown = 0
+                local matched = 0
+                local filterStr = (filter ~= "") and HelixLang.L("MSG_BUFFS_FILTER", filter) or ""
+                ChatMsg(HelixLang.L("MSG_BUFFS_HDR", label, count, filterStr))
+                for i = 1, count do
+                    local buffName, _, timeEnding, _, stackCount, _, _, _, _, _, abilityId, _, castByPlayer = GetUnitBuffInfo(unitTag, i)
+                    local cleanName = CleanAbilityName(buffName or "")
+                    local lBuff = LowerText(cleanName)
+                    local match = (filter == "")
+                        or (string.find(lBuff, filter, 1, true) ~= nil)
+                        or (tostring(abilityId) == filter)
+                    if match then
+                        matched = matched + 1
+                        if shown < 25 then
+                            local rem = (timeEnding and timeEnding > now) and (timeEnding - now) or 0
+                            local pFlag = castByPlayer and " [P]" or ""
+                            ChatMsg(string.format("  [%d] %s | St:%d | %.1fs%s",
+                                tonumber(abilityId) or 0, cleanName, tonumber(stackCount) or 0, rem, pFlag))
+                            shown = shown + 1
+                        end
+                    end
+                end
+                if matched == 0 then
+                    ChatMsg(HelixLang.L("MSG_BUFFS_NONE"))
+                elseif matched > shown then
+                    ChatMsg(HelixLang.L("MSG_BUFFS_MORE", matched - shown))
+                end
             end
-            local meta = Rotations.AbilityMeta[abilityId]
-            if meta and meta.isCrafted then
-                craftedCount = craftedCount + 1
+
+            if showPlayer then
+                DumpUnitBuffs("player", "player")
             end
+            if showTarget then
+                DumpUnitBuffs("reticleover", "reticleover")
+            end
+            return
         end
-        local extras = {}
-        if wwCount > 0 then table.insert(extras, HelixLang.L("MSG_SCAN_EXTRA_WW", wwCount)) end
-        if craftedCount > 0 then table.insert(extras, HelixLang.L("MSG_SCAN_EXTRA_CRAFTED", craftedCount)) end
-        local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
-        local extraText = (#extras > 0) and ((isDe and ", davon " or ", incl. ") .. table.concat(extras, ", ")) or ""
-        ChatMsg(HelixLang.L("MSG_SCAN_SUMMARY", count, extraText, Rotations.GetActiveProfileName()))
-    end
-	
-	    SLASH_COMMANDS["/hrdiag"] = function()
-        DumpDiagnostics()
+
+        -- /hr stacks [ID/Name]
+        if sub == "stacks" then
+            if rest ~= "" then
+                ChatMsg(Rotations.GetStackRuleLiveStatusText(rest))
+                return
+            end
+
+            ChatMsg(Rotations.BuildStackDBStatusText())
+            local keys = {}
+            for key in pairs(Rotations.EffectiveStackRules or {}) do
+                table.insert(keys, key)
+            end
+            table.sort(keys, function(a, b)
+                return tostring(a) < tostring(b)
+            end)
+
+            local shown = 0
+            for _, key in ipairs(keys) do
+                if shown < 20 then
+                    local rule = Rotations.EffectiveStackRules[key]
+                    local src = Rotations.StackRuleSources[key] or "default"
+                    local srcTag = (src == "override") and "OV" or ((src == "new") and "NEW" or "DB")
+                    ChatMsg(string.format("  [%s] %s - %s (%s %d, %s%s)",
+                        srcTag,
+                        FormatStackRuleKey(key),
+                        tostring(rule and rule.name or key),
+                        tostring(rule and rule.operator or ">="),
+                        tonumber(rule and rule.threshold) or 1,
+                        tostring(rule and rule.target or "player"),
+                        (rule and rule.only) and ", !" or ""))
+                    shown = shown + 1
+                end
+            end
+            if #keys > shown then
+                ChatMsg(HelixLang.L("MSG_STACKS_MORE", #keys - shown))
+            end
+            return
+        end
+
+        -- /hr scan
+        if sub == "scan" then
+            Rotations.ScanHotbars()
+            local count, wwCount, craftedCount = 0, 0, 0
+            for abilityId in pairs(Rotations.SlottedAbilities) do
+                count = count + 1
+                local bars = Rotations.AbilityBars[abilityId] or {}
+                if bars[BAR_WEREWOLF] then
+                    wwCount = wwCount + 1
+                end
+                local meta = Rotations.AbilityMeta[abilityId]
+                if meta and meta.isCrafted then
+                    craftedCount = craftedCount + 1
+                end
+            end
+            local extras = {}
+            if wwCount > 0 then table.insert(extras, HelixLang.L("MSG_SCAN_EXTRA_WW", wwCount)) end
+            if craftedCount > 0 then table.insert(extras, HelixLang.L("MSG_SCAN_EXTRA_CRAFTED", craftedCount)) end
+            local extraText = (#extras > 0) and (HelixLang.L("MSG_SCAN_INCL") .. table.concat(extras, ", ")) or ""
+            ChatMsg(HelixLang.L("MSG_SCAN_SUMMARY", count, extraText, Rotations.GetActiveProfileName()))
+            return
+        end
+
+        -- /hr diag [analyse | iddump | iddump clear]
+        if sub == "diag" then
+            DumpDiagnostics(LowerText(rest))
+            return
+        end
+
+        -- Unbekannter Unterbefehl -> Hilfe anzeigen
+        ChatMsg(HelixLang.L("HELP_UNKNOWN", sub))
+        PrintSlashHelp()
     end
 end
+
 
 -- Initialisierung & Events
 function Rotations:Initialize()
@@ -6585,7 +6997,27 @@ function Rotations:Initialize()
             Rotations.LAWeavedThisGcd = false
             Rotations.ChannelEndTime = 0
         end
+        Rotations.RegisterUpdateLoop()
     end)
+
+    if EVENT_GROUP_MEMBER_JOINED ~= nil then
+        EVENT_MANAGER:RegisterForEvent(self.name .. "_GrpJoin", EVENT_GROUP_MEMBER_JOINED, function()
+            Rotations.RegisterUpdateLoop()
+        end)
+    end
+    if EVENT_GROUP_MEMBER_LEFT ~= nil then
+        EVENT_MANAGER:RegisterForEvent(self.name .. "_GrpLeft", EVENT_GROUP_MEMBER_LEFT, function()
+            Rotations.RegisterUpdateLoop()
+        end)
+    end
+    if EVENT_UNIT_CREATED ~= nil then
+        EVENT_MANAGER:RegisterForEvent(self.name .. "_GrpUnit", EVENT_UNIT_CREATED, function(_, unitTag)
+            if type(unitTag) == "string" and string.sub(unitTag, 1, 5) == "group" then
+                Rotations.RegisterUpdateLoop()
+            end
+        end)
+    end
+
     EVENT_MANAGER:RegisterForEvent(self.name, EVENT_PLAYER_DEAD, function()
         for abilityId in pairs(Rotations.AbilityTimers) do
             Rotations.AbilityTimers[abilityId] = 0

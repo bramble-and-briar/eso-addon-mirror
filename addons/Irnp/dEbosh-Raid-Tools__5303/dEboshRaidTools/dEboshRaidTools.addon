@@ -1,0 +1,52 @@
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media
+; Inc. or its affiliates. The Elder Scrolls and related logos are registered
+; trademarks or trademarks of ZeniMax Media Inc. in the United States and/or
+; other countries. All rights reserved.
+; https://account.elderscrollsonline.com/add-on-terms
+
+## Title: .Ebosh Raid Tools
+## Author: @Irnp
+## Version: 1.1
+## AddOnVersion: 2
+## APIVersion: 101051 101052
+## SavedVariables: RaidToolsSV APShopSV AutoCampaignSV AutoFeastSaved BlockWatchSaved CrownCompassSaved CrownPillarSaved DarkMarkSaved DeathBeaconSaved HardCCSaved PVPBannerTrackerSV SkillTimersSaved SynergyBlockSV AltGroupFramesSavedVariables AltGroupFramesUltSavedVariables
+## DependsOn: LibAddonMenu-2.0>=43 LibFoodDrinkBuff LibGroupBroadcast LibDebugLogger
+## OptionalDependsOn: RdKGroupTool
+
+Core.lua
+Tabs.lua
+Preset.lua
+
+Modules/AltGroupFrames/AltGroupFrames.lua
+Modules/AltGroupFrames/Modules/Shared.lua
+Modules/AltGroupFrames/Settings.lua
+Modules/AltGroupFrames/Modules/Bars.lua
+Modules/AltGroupFrames/Modules/Crown.lua
+Modules/AltGroupFrames/Modules/HoTs.lua
+Modules/AltGroupFrames/Modules/PotionTimer.lua
+Modules/AltGroupFrames/AltGroupFrames.xml
+Modules/AltGroupFramesUlt/Share.lua
+Modules/AltGroupFramesUlt/Display.lua
+Modules/APShop/APShop.lua
+Modules/AutoCampaign/AutoCampaign.lua
+Modules/AutoFeast/AutoFeast.lua
+Modules/BlockWatch/BlockWatch.lua
+Modules/CrownCompass/CrownCompass.lua
+Modules/CrownPillar/CrownPillar.lua
+Modules/DarkMark/DarkMark.lua
+Modules/DeathBeacon/DeathBeacon.lua
+Modules/HardCC/HardCC.lua
+Modules/PVPBannerTracker/PVPBannerTracker.lua
+Modules/PVPBannerTracker/PVPBannerTracker.xml
+Modules/SkillTimers/Data.lua
+Modules/SkillTimers/Tracker.lua
+Modules/SkillTimers/UI.xml
+Modules/SkillTimers/UI.lua
+Modules/SkillTimers/Settings.lua
+Modules/SkillTimers/Main.lua
+Modules/SynergyBlock/SynergyBlock.lua
+Modules/CyrodiilStatus/CyrodiilStatus.xml
+Modules/CyrodiilStatus/Names.lua
+Modules/CyrodiilStatus/CyrodiilStatus.lua
+
+bindings.xml

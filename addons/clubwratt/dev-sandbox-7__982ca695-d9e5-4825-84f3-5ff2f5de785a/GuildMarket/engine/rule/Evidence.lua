@@ -53,8 +53,9 @@
 --   byQuality           1 where the item's quality sets its price (gear outside sets, glyphs, companion gear); set before
 --                       the item is priced, which lets a quality that sets nothing go
 --   THE TRADERS (arrays by trader number, owned by the traders' table and only referenced here; a trader with no
---   figure yet holds nil in rank and turn)
+--   figure yet holds nil in rank, reach and turn, but for the reach of one whose guild may hold no trader this week)
 --   traderRank[t]       its traffic as a share of the traders it is at or above, 0 to 1 (the busiest 1)
+--   traderReach[t]      its traffic as a share of a busy trader's, 0 to 1 (facts/TraderTable: Reach)
 --   traderTurn[t]       the share of its listings that turn over in a day (went and new, halved, over those held)
 --   traderPlace[t]      the number of the district it stands in this week; 0 where it stands alone or is not known
 --   traderWatch3[t]     the hours it was under watch in the last 72, each weighed by e^(-age / 48 h)
@@ -142,7 +143,7 @@ local In = {
   now = 0,
   keep = 0.92, dealGold = 5000, quickGold = 3000, fastSales = 20, minTier = 1, frameConf = 40, frameDays = 7,
   frameGold = 10000, framePercent = 10, daysCounted = 7, listPercent = 3, bumpPercent = 1, byQuality = 0,
-  traderRank = {}, traderTurn = {}, traderPlace = {}, traderWatch3 = {}, traderWatch28 = {}, traderOwn = {},
+  traderRank = {}, traderReach = {}, traderTurn = {}, traderPlace = {}, traderWatch3 = {}, traderWatch28 = {}, traderOwn = {},
   turnMid = 0.08, watched = 0, recent = 0, ownGuilds = 1,
   listings = 0, listingEach = {}, listingStack = {}, listingTrader = {}, listingEnds = {}, listingAge = {},
   listingKind = {}, listingSeller = {},
@@ -184,7 +185,7 @@ local BY = {
   -- Price
   "level", "quality", "price", "conf", "how", "bound", "voices", "spread", "markLow", "markHigh",
   "weightListings", "weightSeen", "weightGuessed", "weightOutside", "outside", "outsideFits", "from", "weightAt",
-  "lowWeight",
+  "lowWeight", "faster",
   -- Pace
   "rate", "proven", "sold", "wait", "tier", "days", "offer", "known", "seen", "seenEach", "fast",
 }

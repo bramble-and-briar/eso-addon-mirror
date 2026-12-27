@@ -30,8 +30,7 @@
 --                   Changes
 --   "removeSearch"  an entry of a saved search's Actions list: takes it off the Shopping List
 -- Each of the actions on a saved search is shown where the Shopping List keeps searches (its API 3) and the
--- game's model of the Browse tab is there. One "ui U24" line a search saved, changed, set or taken off, or
--- refused by the Shopping List, with its words as the Market shows them.
+-- game's model of the Browse tab is there.
 local GM = GuildMarket
 local Log = GM.Log
 local Signal = GM.Signal
@@ -331,7 +330,7 @@ local function Save()
   end
   local search, why = Search.Saved(P.values)
   if not search then
-    return Alert.Tell("ui U24", "Not saved: " .. why)
+    return Alert.Tell(nil, "Not saved: " .. why)
   end
   local added, reason, savedId
   if P.id then
@@ -339,13 +338,11 @@ local function Save()
   else
     added, reason, savedId = ShoppingList.AddSearch(search)
   end
-  Log.Add("ui U24", "a search %s (%s): %s, its id %s", P.id and "changed" or "saved", tostring(reason), Line(search),
-    tostring(savedId))
   if added or reason == "already" then
     P.id = savedId or P.id
     Panel.Close("saved")
   else
-    Alert.Tell("ui U24", "The Shopping List did not take the search: " .. tostring(reason))
+    Alert.Tell(nil, "The Shopping List did not take the search: " .. tostring(reason))
   end
 end
 
@@ -442,8 +439,7 @@ end
 
 -- Sets the Market's filters to a search (a saved one's, or one made from an item), for the place on show; with
 -- `box`, the cursor to the search box (Page.Set).
-local function Apply(search, how, box)
-  Log.Add("ui U24", "a search %s on the Market: %s", how, Line(search))
+local function Apply(search, box)
   Page.Set(Search.Apply(search), box)
 end
 
@@ -457,7 +453,7 @@ Actions.Declare({
   run = function(row, place)
     local saved = ShoppingList.Search(SavedId(row, place))
     if saved then
-      Apply(saved.search, "set", true)
+      Apply(saved.search, true)
     end
   end,
 })
@@ -467,7 +463,7 @@ if ShoppingList.Searching() and TradeSearch.Present() then
     id = "searchLike", menu = true, label = "Search Like This",
     shows = function(row, place) return Get(row, place, "link") ~= nil and Get(row, place, "what") == "item" end,
     run = function(row, place)
-      Apply(TradeSearch.FromItem(Get(row, place, "link")), "made from an item")
+      Apply(TradeSearch.FromItem(Get(row, place, "link")))
       MarketPanel.Open(nil)
     end,
   })
@@ -477,7 +473,7 @@ if ShoppingList.Searching() and TradeSearch.Present() then
     run = function(row, place)
       local saved = ShoppingList.Search(SavedId(row, place))
       if saved then
-        Apply(saved.search, "set to change")
+        Apply(saved.search)
         MarketPanel.Open(saved.searchId)
       end
     end,
@@ -486,11 +482,7 @@ if ShoppingList.Searching() and TradeSearch.Present() then
     id = "removeSearch", menu = true, label = "Remove Search",
     shows = function(row, place) return SavedId(row, place) ~= nil end,
     run = function(row, place)
-      local id = SavedId(row, place)
-      local saved = ShoppingList.Search(id)
-      local gone = ShoppingList.RemoveSearch(id)
-      Log.Add("ui U24", "a search taken off (%s): %s, its id %s", gone and "gone" or "not on the list",
-        saved and Line(saved.search) or "?", tostring(id))
+      ShoppingList.RemoveSearch(SavedId(row, place))
     end,
   })
 

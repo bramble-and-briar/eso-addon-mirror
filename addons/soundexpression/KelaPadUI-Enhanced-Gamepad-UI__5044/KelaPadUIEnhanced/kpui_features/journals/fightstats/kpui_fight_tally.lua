@@ -1015,9 +1015,6 @@ end
 -- The critical damage cap is higher with the class mastery passive (the same
 -- check LibCombat makes at the end of a fight).
 local function HasCritMastery()
-	if not SKILLS_DATA_MANAGER then
-		return false
-	end
 	local progression = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(263605)
 	return progression ~= nil and progression.skillData ~= nil and progression.skillData.isPurchased == true
 end

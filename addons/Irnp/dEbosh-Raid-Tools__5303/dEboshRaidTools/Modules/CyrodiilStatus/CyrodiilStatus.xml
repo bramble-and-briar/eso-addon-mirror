@@ -1,0 +1,100 @@
+<GuiXml>
+    <Animations>
+        <!-- slow, faint breathing of a keep under attack -->
+        <AnimationTimeline name="RTCS_Pulse" playbackType="LOOP" loopCount="LOOP_INDEFINITELY">
+            <Animations>
+                <AlphaAnimation duration="3600" startAlpha="0.6" endAlpha="1">
+                    <EasingFunction>
+                        return ZO_EaseInOutZeroToOneToZero(progress)
+                    </EasingFunction>
+                </AlphaAnimation>
+            </Animations>
+        </AnimationTimeline>
+        <!-- one-shot flash when the owner changes -->
+        <AnimationTimeline name="RTCS_Flash">
+            <Animations>
+                <AlphaAnimation duration="900" startAlpha="0.4" endAlpha="0">
+                    <EasingFunction>
+                        return ZO_EaseOutCubic(progress)
+                    </EasingFunction>
+                </AlphaAnimation>
+            </Animations>
+        </AnimationTimeline>
+    </Animations>
+
+    <Controls>
+        <Control name="RTCS_Bar" virtual="true">
+            <Controls>
+                <Texture name="$(parent)Track">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Fill">
+                    <Anchor point="TOPLEFT" offsetX="1" offsetY="1" />
+                </Texture>
+            </Controls>
+        </Control>
+
+        <Control name="RTCS_Row" virtual="true" mouseEnabled="false">
+            <Controls>
+                <Texture name="$(parent)Tint" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Glow" level="2" alpha="0">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Flash" level="3" alpha="0">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Stripe" level="4">
+                    <Dimensions x="3" />
+                    <Anchor point="TOPLEFT" />
+                    <Anchor point="BOTTOMLEFT" />
+                </Texture>
+                <Texture name="$(parent)Burst" level="5" alpha="0" textureFile="/esoui/art/mappins/ava_attackburst_64.dds" />
+                <Texture name="$(parent)Icon" level="6" />
+                <Label name="$(parent)Name" level="6" verticalAlignment="CENTER" wrapMode="ELLIPSIS" maxLineCount="1" />
+                <Control name="$(parent)Flags" level="6">
+                    <Controls>
+                        <Control name="$(parent)1" inherits="RTCS_Bar" />
+                        <Control name="$(parent)2" inherits="RTCS_Bar" />
+                        <Control name="$(parent)3" inherits="RTCS_Bar" />
+                    </Controls>
+                </Control>
+                <Label name="$(parent)AD" level="6" verticalAlignment="CENTER" horizontalAlignment="CENTER" />
+                <Label name="$(parent)EP" level="6" verticalAlignment="CENTER" horizontalAlignment="CENTER" />
+                <Label name="$(parent)DC" level="6" verticalAlignment="CENTER" horizontalAlignment="CENTER" />
+                <Label name="$(parent)Time" level="6" verticalAlignment="CENTER" horizontalAlignment="RIGHT" />
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="RTCS_Window" hidden="true" clampedToScreen="true" mouseEnabled="false" movable="false">
+            <Dimensions x="300" y="40" />
+            <Anchor point="TOPLEFT" offsetX="40" offsetY="220" />
+            <Controls>
+                <Backdrop name="$(parent)Back">
+                    <AnchorFill />
+                    <Edge edgeSize="1" />
+                </Backdrop>
+                <Control name="$(parent)Header">
+                    <Anchor point="TOPLEFT" />
+                    <Controls>
+                        <Label name="$(parent)Title" verticalAlignment="CENTER">
+                            <Anchor point="LEFT" offsetX="8" />
+                        </Label>
+                        <Label name="$(parent)Score" verticalAlignment="CENTER">
+                            <Anchor point="RIGHT" offsetX="-6" />
+                        </Label>
+                        <Texture name="$(parent)Line">
+                            <Dimensions y="1" />
+                            <Anchor point="BOTTOMLEFT" />
+                            <Anchor point="BOTTOMRIGHT" />
+                        </Texture>
+                    </Controls>
+                </Control>
+                <Control name="$(parent)Rows">
+                    <Anchor point="TOPLEFT" />
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

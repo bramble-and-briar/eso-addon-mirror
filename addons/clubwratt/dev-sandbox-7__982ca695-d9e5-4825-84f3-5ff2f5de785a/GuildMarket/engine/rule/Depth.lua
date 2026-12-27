@@ -27,8 +27,6 @@
 --     waitAt, tierAt         the wait there, hours (0: not known), and its Sells tier
 --     trend, trendKnown      percent a day; 1 where it is known
 --     trendStep              the arrow: -3 to 3, 0 for flat or not known
---   Depth.Units(In, Out, each) -> units   writes nothing: the units of the head group's listings standing under
---                          `each`
 local GM = GuildMarket
 local Pace = GM.Pace
 
@@ -137,17 +135,6 @@ function Depth.At(Out, each)
   Out.ahead, Out.cheaper, Out.tied = ahead, cheaper, tied
   Out.waitAt = WaitAt(ahead)
   Out.tierAt = Pace.TierOf(Out.waitAt)
-end
-
-function Depth.Units(In, Out, each)
-  local g, now = Out.group, In.now
-  local units = 0
-  for i = 1, In.listings do
-    if Out.listingGroup[i] == g and In.listingEnds[i] > now and In.listingEach[i] < each then
-      units = units + In.listingStack[i]
-    end
-  end
-  return units
 end
 
 -- The head group's standing listings by position, cheapest first.

@@ -2,11 +2,16 @@
 -- (no PC, no access to SavedVariables or Lua errors there).
 local Diagnostics = ZO_InitializingObject:Subclass()
 
-function Diagnostics:Initialize(saleWatcher, listingWatcher, saleQueue, savedVars)
+local SECONDS_PER_DAY = 24 * 60 * 60
+-- Ages from here on are printed in days.
+local DAYS_FORMAT_MIN_SECONDS = 2 * SECONDS_PER_DAY
+
+function Diagnostics:Initialize(saleWatcher, listingWatcher, saleQueue, savedVars, priceHistory)
     self.saleWatcher = saleWatcher
     self.listingWatcher = listingWatcher
     self.saleQueue = saleQueue
     self.savedVars = savedVars
+    self.priceHistory = priceHistory
 end
 
 function Diagnostics:Print()
@@ -53,6 +58,8 @@ function Diagnostics:PrintGuild(guildId, nowS)
         stats.updatesReceived,
         tostring(stats.lastUpdateFlags or "-"),
         self:Ago(stats.lastPollS, nowS)))
+    local priceSales, oldestPriceSaleS = self.priceHistory:GetGuildDepth(guildId)
+    d(string.format(GetString(TRADEQR_DIAG_PRICES), priceSales, self:Ago(oldestPriceSaleS, nowS)))
     if stats.newestSeller then
         d(string.format(GetString(TRADEQR_DIAG_NEWEST_SELLER), stats.newestSeller, self:Ago(stats.newestSellerS, nowS), self:YesNo(self.saleWatcher:IsCurrentAccount(stats.newestSeller))))
     end
@@ -66,7 +73,11 @@ function Diagnostics:Ago(timestampS, nowS)
     if not timestampS then
         return "-"
     end
-    return string.format(GetString(TRADEQR_DIAG_MINUTES_AGO), (nowS - timestampS) / 60)
+    local ageS = nowS - timestampS
+    if ageS >= DAYS_FORMAT_MIN_SECONDS then
+        return string.format(GetString(TRADEQR_DIAG_DAYS_AGO), ageS / SECONDS_PER_DAY)
+    end
+    return string.format(GetString(TRADEQR_DIAG_MINUTES_AGO), ageS / 60)
 end
 
 function Diagnostics:ReadyStateText(readyState)

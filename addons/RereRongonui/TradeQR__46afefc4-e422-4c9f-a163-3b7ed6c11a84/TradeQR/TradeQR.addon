@@ -1,8 +1,8 @@
 ## Title: TradeQR
-## Description: Shows a QR code for every guild store sale and listing, and for the weekly guild traders, so a phone app can register it.
+## Description: Shows the prices paid in your guilds while you list an item. Optional QR codes for a phone app: see Settings > TradeQR.
 ## Author: LineaContinua
-## Version: 0.6.0
-## AddOnVersion: 7
+## Version: 0.9.0
+## AddOnVersion: 10
 ## APIVersion: 101051
 ## SavedVariables: TradeQR_SavedVariables
 
@@ -12,10 +12,14 @@ src/Namespace.lua
 src/Strings.lua
 src/JsonEncoder.lua
 src/SalePayload.lua
+src/QRSwitch.lua
 src/SaleQueue.lua
 src/SaleWatcher.lua
 src/ListingWatcher.lua
 src/TraderReporter.lua
+src/PriceHistory.lua
+src/PricePanel.lua
+src/SettingsPanel.lua
 src/Diagnostics.lua
 src/PlayerActivityTracker.lua
 src/QRRenderer.lua

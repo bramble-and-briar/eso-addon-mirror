@@ -411,10 +411,6 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 			tooltypeTradingControl:SetAnchor(BOTTOMLEFT, parentControl, BOTTOMRIGHT, offsetX, offsetY) 	
 		end	
 
-		local iconBank = zo_iconFormatInheritColor("esoui/art/icons/servicemappins/servicepin_bank.dds", 20, 20)
-		local strGold = zo_strformat("|t20:20:<<3>>|t |<<1>> (<<2>>)|r ", ZO_CurrencyControl_FormatCurrency(GetCurrencyAmount(CURT_MONEY)), iconBank..ZO_CurrencyControl_FormatCurrency(GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_BANK)), GetCurrencyGamepadIcon(CURT_MONEY))
-		local iconBag = zo_iconFormatInheritColor("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_inventory.dds", 20, 20)
-		local strBackpack = iconBag.." "..zo_strformat(SI_GAMEPAD_INVENTORY_CAPACITY_FORMAT, GetNumBagUsedSlots(BAG_BACKPACK), GetBagSize(BAG_BACKPACK))			
 		local updatedString = ""
 		if TamrielTradeCentre ~= nil and TamrielTradeCentrePrice ~= nil then
 			updatedString = TamrielTradeCentrePrice:GetPriceTableUpdatedDateString()
@@ -438,8 +434,12 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 				bodySection:AddLine(colors.GENERAL_COLOR_NORMAL:Colorize(GetString(SI_GAMEPAD_GUILD_BANK_GUILD_FOOTER_LABEL))..": "..guildName, self:GetStyle("bodyHeader"))
 			
 			end
-			bodySection:AddLine(colors.GENERAL_COLOR_NORMAL:Colorize(GetString(SI_GAMEPAD_GUILD_BANK_AVAILABLE_FUNDS))..": "..strGold, self:GetStyle("bodyHeader"))
-			bodySection:AddLine(colors.GENERAL_COLOR_NORMAL:Colorize(GetString(SI_GAMEPAD_INVENTORY_CAPACITY))..": "..strBackpack, self:GetStyle("bodyHeader"))
+			-- Funds and capacity already show in the left window; show where the trader is.
+			local traderLocation = currentGuildId and GetGuildOwnedKioskInfo(currentGuildId)
+			if not traderLocation or traderLocation == "" then
+				traderLocation = GetString(SI_GUILD_NO_HIRED_TRADER)
+			end
+			bodySection:AddLine(colors.GENERAL_COLOR_NORMAL:Colorize(GetString(SI_GUILD_TRADER_OWNERSHIP_HEADER))..": "..zo_strformat(SI_GUILD_HIRED_TRADER, traderLocation), self:GetStyle("bodyHeader"))
 			self:AddSection(bodySection)	
 		else
 		end
@@ -496,6 +496,7 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 				return bodySection
 			end
 
+			local hasGuildStatTable = false
 			-- information about the level of benefits in guilds by type of product	
 			if ArkadiusTradeTools and KelaPadUI.IsSceneTradingHouse(currentScene) and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT) then
 				local itemTradeCategory = KelaPadUI.GetItemTradeCategory(itemLink)
@@ -507,6 +508,7 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 					lastControl = AddTitle(lastControl)
 					if not TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat = CreateControlFromVirtual("$(parent)ctlItemTypeGuildStat", self, "KPUI_ItemTypeGuildStat") end	
 					lastControl = TRADING_CONTROLS.ctlItemTypeGuildStat.SetItemTypeGuildStat(itemLink, itemTradeCategory, lastControl)
+					hasGuildStatTable = true
 				else
 					if TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat:SetHidden(true) end	
 					lastControl = AddTitle()
@@ -519,6 +521,10 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 			-- basic information
 			local effectOfDeal
 			if hasPrice then
+				-- Keep the Sales/Offers table a line below the guild statistics table above it.
+				if hasGuildStatTable then
+					lastControl = AddClearLine(self, lastControl, 0, 0)
+				end
 				if not TRADING_CONTROLS.ctlTradingInfo then TRADING_CONTROLS.ctlTradingInfo = CreateControlFromVirtual("$(parent)Info", self, "KPUI_MainInfo") end
 				lastControl, effectOfDeal = SetSmithTradingInfo(TRADING_CONTROLS.ctlTradingInfo, lastControl, priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
 				lastControl = AddClearLine(self, lastControl, 0, 0)

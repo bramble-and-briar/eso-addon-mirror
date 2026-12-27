@@ -30,12 +30,16 @@ TradeQR = {
         -- The screen ignores every button for this long after opening, so a button pressed for the game
         -- right when it appears does nothing (and the player has time to notice it).
         inputLockSeconds = 3,
-        -- How many records marked as done are kept for "/tradeqr ripristina".
+        -- How many records marked as done are kept for "/tradeqr restore".
         recentlyDoneMax = 30,
 
+        -- Switches of the settings panel.
+        isPricePanelEnabled = true,
+        isAutoShowEnabled = true,
+        -- isQrEnabled has no default on purpose: nil = not decided yet, see QRSwitch.
         pendingSales = {},
         seenEventIds = {},
-        -- Last records marked as done, newest last (for "/tradeqr ripristina").
+        -- Last records marked as done, newest last (for "/tradeqr restore").
         recentlyDone = {},
         -- Last sequence number used to build listing ids.
         listingSequence = 0,
@@ -44,6 +48,10 @@ TradeQR = {
     pollIntervalMs = 5 * 60 * 1000,
     -- An unfinished (queued) history request is recreated only after this long.
     maxRequestAgeSeconds = 30 * 60,
+    -- Prices shown while listing: how far back sales count, and how many events are read per guild at most
+    -- (the scan runs when the listing screen opens, so it must stay short even in very busy guilds).
+    priceWindowSeconds = 30 * 24 * 60 * 60,
+    maxPriceEventsPerGuild = 10000,
     autoShowCheckIntervalMs = 1000,
     -- How often the activity tracker samples movement, mount, combat, interactions.
     activityCheckIntervalMs = 500,

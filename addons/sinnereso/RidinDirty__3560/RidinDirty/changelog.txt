@@ -1,4 +1,8 @@
-2026.12.25
-- Changed "Gained:" to "Change:" for pvp gain output and removed the "[totalCarried]" output part for telvar since its alreadon on your screen anyway.
+2026.12.26
+- Merry Christmas! Added the ultimate housing fallback tool.
+- You can now select the specific owned house(1 per zone) you want to fallback to if no players are found from the settings panel.
+- That being said I have removed the previous 2 new but now pointless teleport options "Only Favorites" & "Reverse Search Order".
+- Fixed a daily reset issue if your time or perhaps the server time if off by a couple seconds.
+- Few other minor output changes.
 ** POSSIBLE FUTURE OPTIONS **
 - none

@@ -145,6 +145,9 @@ local defaults = {
     sellJunkLogEnabled = true,
     stolenRule = "never loot",
     stolenTreasureThreshold = 0,
+    destroyConfirmAssistant = "disabled",
+    destroyConfirmPriceSource = nil,
+    destroyConfirmPriceThreshold = 2000,
     autoBind = false,
     autoDisposeAfterBind = false,
     blacklist = {},
@@ -635,6 +638,19 @@ function Settings.Initialize(args)
         AddDynamicThirdPartyOption(furnitureChoices, furnitureChoicesValues)
 
     local dynamicThirdPartyChoices, dynamicThirdPartyChoicesValues = AddDynamicThirdParty({}, {})
+
+    local destroyConfirmChoices = {
+        GetString(MSAL_DESTROY_CONFIRM_ASSISTANT_DISABLED),
+        GetString(MSAL_DESTROY_CONFIRM_ASSISTANT_ALL)
+    }
+    local destroyConfirmChoicesValues = {
+        "disabled",
+        "all"
+    }
+    if #dynamicThirdPartyChoicesValues > 0 then
+        table.insert(destroyConfirmChoices, GetString(MSAL_DESTROY_CONFIRM_ASSISTANT_LOW_VALUE))
+        table.insert(destroyConfirmChoicesValues, "low value")
+    end
 
     local function getListChoices(token, includePlaceholder)
         local list, title
@@ -2418,6 +2434,70 @@ function Settings.Initialize(args)
         table.insert(optionsData[generalSettingsIndex].controls, generalUnboxFishSettingsIndex + 1,
             addLootWindowJunkingButtonsSettings)
         table.insert(optionsData[generalSettingsIndex].controls, generalUnboxFishSettingsIndex + 1, attachmentHeader)
+
+        local destroyConfirmAssistantSettings = {
+            type = "dropdown",
+            name = GetString(MSAL_DESTROY_CONFIRM_ASSISTANT),
+            tooltip = GetString(MSAL_DESTROY_CONFIRM_ASSISTANT_TOOLTIP),
+            choices = destroyConfirmChoices,
+            choicesValues = destroyConfirmChoicesValues,
+            getFunc = function()
+                return db.destroyConfirmAssistant
+            end,
+            setFunc = function(value)
+                db.destroyConfirmAssistant = value
+            end,
+            default = defaults.destroyConfirmAssistant
+        }
+        local destroyAssistantHeader = {
+            type = "header",
+            name = "|c999999 / " .. GetString(MSAL_DESTROY_ASSISTANT) .. "|r",
+            width = "full"
+        }
+        local stolenTreasureThresholdIndex = findControlIndex(generalSettingsIndex, GetString(MSAL_STOLEN_TREASURE_QUALITY_FILTER))
+        if #dynamicThirdPartyChoicesValues > 0 then
+            local destroyConfirmPriceSourceSettings = {
+                type = "dropdown",
+                name = "/ " .. GetString(MSAL_DESTROY_CONFIRM_PRICE_SOURCE),
+                choices = dynamicThirdPartyChoices,
+                choicesValues = dynamicThirdPartyChoicesValues,
+                getFunc = function()
+                    return db.destroyConfirmPriceSource or db.filters.thirdParty
+                end,
+                setFunc = function(value)
+                    db.destroyConfirmPriceSource = value
+                end,
+                default = defaults.destroyConfirmPriceSource,
+                disabled = function()
+                    return db.destroyConfirmAssistant ~= "low value"
+                end
+            }
+            local destroyConfirmPriceThresholdSettings = {
+                type = "slider",
+                name = "/ " .. GetString(MSAL_DESTROY_CONFIRM_PRICE_THRESHOLD),
+                min = 0,
+                max = 5000,
+                step = 100,
+                getFunc = function()
+                    return db.destroyConfirmPriceThreshold
+                end,
+                setFunc = function(value)
+                    db.destroyConfirmPriceThreshold = value
+                end,
+                default = defaults.destroyConfirmPriceThreshold,
+                disabled = function()
+                    return db.destroyConfirmAssistant ~= "low value"
+                end
+            }
+            table.insert(optionsData[generalSettingsIndex].controls, stolenTreasureThresholdIndex + 1,
+                destroyConfirmPriceThresholdSettings)
+            table.insert(optionsData[generalSettingsIndex].controls, stolenTreasureThresholdIndex + 1,
+                destroyConfirmPriceSourceSettings)
+        end
+        table.insert(optionsData[generalSettingsIndex].controls, stolenTreasureThresholdIndex + 1,
+            destroyConfirmAssistantSettings)
+        table.insert(optionsData[generalSettingsIndex].controls, stolenTreasureThresholdIndex + 1,
+            destroyAssistantHeader)
 
         local unwantedPrintSettingIndex = findControlIndex(generalSettingsIndex, GetString(MSAL_DISPOSE_LOG_THRESHOLD))
         optionsData[unwantedSettingsIndex].controls[descriptionIndex].text = GetString(MSAL_HELP_UNWANTED)

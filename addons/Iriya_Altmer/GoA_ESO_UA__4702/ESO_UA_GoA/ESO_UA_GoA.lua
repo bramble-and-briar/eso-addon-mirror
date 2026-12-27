@@ -1,7 +1,7 @@
 ESO_UA_GoA = {}
 local ESO_UA_GoA = ESO_UA_GoA
 ESO_UA_GoA.name  = "ESO_UA_GoA"
-ESO_UA_GoA.version = "1.48.57"
+ESO_UA_GoA.version = "1.48.59"
 ESO_UA_GoA.langString = nil
 ESO_UA_GoA.positionning = false
 ESO_UA_GoA.Flags = { "en", "ua" }
@@ -100,7 +100,7 @@ function ESO_UA_GoA.BuildWelcome()
 
 	local title = wm:CreateControl("ESO_UA_GoA_WelcomeTitle", win, CT_LABEL)
 	title:SetFont("ZoFontWinH2")
-	title:SetText("GoA_ESO_UA")
+	title:SetText("GoA ESO UA")
 	title:SetAnchor(TOP, win, TOP, 0, 14)
 
 	local qr = wm:CreateControl("ESO_UA_GoA_WelcomeQR", win, CT_TEXTURE)
@@ -173,7 +173,7 @@ function ESO_UA_GoA.ShowNativeDialog()
 			canQueue = true,
 			noChoiceCallback = function() ESO_UA_GoA.SetQRShown(false) end,
 			finishedCallback = function() ESO_UA_GoA.SetQRShown(false) end,
-			title = { text = "GoA_ESO_UA" },
+			title = { text = "GoA ESO UA" },
 			mainText = { text = ESO_UA_GoA.welcomeText },
 			buttons = {
 				{ text = "Закрити", keybind = "DIALOG_PRIMARY", callback = function() ESO_UA_GoA.SetQRShown(false) end },
@@ -215,7 +215,7 @@ function ESO_UA_GoA.ShowEnglishHint()
 		ZO_Dialogs_RegisterCustomDialog("ESO_UA_GOA_HINT", {
 			gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
 			canQueue = true,
-			title = { text = "GoA_ESO_UA" },
+			title = { text = "GoA ESO UA" },
 			mainText = { text = ESO_UA_GoA.hintText },
 			buttons = {
 				{ text = "Увімкнути українську", keybind = "DIALOG_PRIMARY", callback = function()
@@ -308,7 +308,7 @@ function ESO_UA_GoA.ShowLanguageDialog()
 		ZO_Dialogs_RegisterCustomDialog("ESO_UA_GOA_LANG", {
 			gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
 			canQueue = true,
-			title = { text = "GoA_ESO_UA" },
+			title = { text = "GoA ESO UA" },
 			mainText = { text = "Мова гри / Game language\n\nПісля вибору інтерфейс перезавантажиться.\nAfter choosing, the interface will reload." },
 			buttons = {
 				{ text = "Українська", keybind = "DIALOG_PRIMARY", callback = function() ESO_UA_GoA.SwitchLanguage("ua") end },

@@ -76,7 +76,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hedning Quotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Hedning-Quotes__2622) | Parietic | PC / Mac | 1.0.1 |
 | [HeistMute](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DavidJCobb/HeistMute__2438) | DavidJCobb | PC / Mac | 3 |
 | [Helix Rotations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Helix-Rotations__3181) | helixanon | PC / Mac | v0.6.1 |
-| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.6.2 |
+| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.6.5 |
 | [Hello Tamriel - Travel Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Travel-Tools__4229) | Dharan-Empire | PC / Mac | 1.0 |
 | [Hello Tamriel! - Chat Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Chat-Assistant__4180) | Dharan-Empire | PC / Mac | 5.0 |
 | [Hello, goodbye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Hello-goodbye__80a0dbcb-9e84-4f98-8d1d-d2fd78129f82) | murphyx | Console | — |

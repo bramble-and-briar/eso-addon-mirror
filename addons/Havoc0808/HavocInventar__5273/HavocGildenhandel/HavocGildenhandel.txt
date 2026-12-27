@@ -1,8 +1,8 @@
 ## Title: |cEFD08AHavoc Gildenhandel|r
 ## Description: Verschiebbare Gildenhandelsfenster mit nativen ESO-Funktionen.
 ## Author: Havoc
-## Version: 0.1.0
-## AddOnVersion: 100
+## Version: 0.1.1
+## AddOnVersion: 101
 ## APIVersion: 101051
 ## SavedVariables: HavocGildenhandelSavedVars
 

@@ -7,7 +7,7 @@
 --                        bar marks how deep he wants a scan to reach; 0, the default, is off, and the row's name says
 --                        so ("Scan target: Off") as the page draws it (the library shows a slider's value as its
 --                        number and unit alone, and reads a row's name as it draws the row)
---   Keep prices across reloads   the setting keepMarket (engine/IndexKept)
+--   Keep prices across reloads   the setting keepMarket (engine/IndexRecords)
 --   Show background work the setting showWork, off by default (James, 2026-12-12: "there should be a setting to turn
 --                        off that global notification stuff"; 2026-12-13: "When the background processing is
 --                        happening, I think showing that spinner or whatever might be kind of unnecessary"): on, work under way shows at the top right while no

@@ -39,9 +39,8 @@
 --                        where he has more than one, and how far it is, in the reader's words (HistoryReader.Status)
 --   TraderRows.Get(row, name)      the names of a trader row: what, trader, guild, guildName (a guild never read:
 --                        its guild, and its name as its row words it)
---   TraderRows.Here(guildId, now)  the guild whose trader he opened, and when: where it stands is "here" (Here.Learn,
---                        given the name and the place its row shows). True where the guild of "here" is another
---                        than it was
+--   TraderRows.Here(guildId, now)  the guild whose trader he opened, and when: where it stands is "here" (Here.Learn). True
+--                        where the guild of "here" is another than it was
 --   TraderRows.Rows(caller, ready) -> cancel   reads as Read does and hands ready(order, n) every row of the Scans,
 --                        in no order: the Districts fold them by place (features/scans/Districts)
 --   TraderRows.Place(row, now) -> words or nil   where the row's trader stands, as its Where shows it
@@ -57,7 +56,6 @@
 --                        under 0) last
 local GM = GuildMarket
 local Colours = GM.Colours
-local Log = GM.Log
 local Text = GM.Text
 local Clock = GM.Clock
 local Traders = GM.Traders
@@ -72,7 +70,6 @@ local Signal = GM.Signal
 local Here = GM.Here
 local Sold = GM.YourGuilds.Sold
 local Words = GM.YourGuilds.Words
-local EstimateHours = GM.EstimateHours
 local TraderWords = GM.TraderWords
 local GuildHistory = GM.GuildHistory
 local HistoryHeld = GM.HistoryHeld
@@ -99,16 +96,14 @@ local LEFT_MARK = " |c999999|t24:24:EsoUI/Art/Guild/Gamepad/gp_guild_menuIcon_le
 local LEFT_WORDS = "You have left this guild: its sales already read are kept until they are 28 days old, and no new ones will come."
 local WEEKS_SHOWN = 4
 
--- held.scanning: the guild whose scan has begun and not ended, its read's end included; held.there: the place whose
--- rows alone are shown (a district's Stalls), nil for every row.
-local held = { R = nil, S = nil, slot = {}, order = {}, key = {}, group = {}, down = false, scanning = nil, there = nil,
-  unread = {}, listed = {}, place = nil, district = false, hereRow = nil, sized = { 0, 0, 0, 0 } }
+-- held.scanning: the guild whose scan has begun and not ended, its read's end included.
+local held = { R = nil, S = nil, slot = {}, order = {}, key = {}, group = {}, down = false, scanning = nil,
+  unread = {}, listed = {}, place = nil, district = false, hereRow = nil }
 
 -- The segments, top to bottom. His words for each: "a current scan that's in progress", "trader guilds in the same
 -- district as me", "the ones that I have scanned in the past", "the traders that I have never scanned before". The
 -- group of a segment (GROUP_OF): the trader being scanned stands first in the group of where he stands.
 local SCANNING, HERE, SCANNED, NEVER_READ = 1, 2, 3, 4
-local SEGMENTS = 4
 local GROUP_OF = { HERE, HERE, SCANNED, NEVER_READ }
 
 local function Paint(color, text)
@@ -399,11 +394,6 @@ local function Before(a, b)
   return a < b
 end
 
--- Whether a row is of one of his guilds: one whose sales are kept, or one the traders' table names his.
-local function Mine(row)
-  return RateOf(GuildOf(row)) ~= nil or (row > 0 and Column("own", row) == 1)
-end
-
 -- A row's segment: the trader being scanned; one standing in the district where he stands (the trader he opened,
 -- and, where its place names his district, those of the same place); one read whole; one never read whole.
 local function Segment(row, now)
@@ -418,90 +408,6 @@ local function Segment(row, now)
     return NEVER_READ
   end
   return SCANNED
-end
-
--- One log line a showing of the Scans, and one more whenever its counts move, never one a row: how long the rows
--- took from the ask (the frame clock's ms), the rows in each segment and where "here" is; how many rows show a Sold/Day figure, how many are his guilds' and show their real
--- rate, and how many guilds' sales were read; how many of here's rows show a figure, and whether he has opened a
--- trader this UI load (so a UI load's first line says what the page was given before any trader); then, for each
--- of his guilds with both figures (COMPARED at the most), the estimate against the real rate, so the next export
--- says how near the estimate comes to the truth, with the same hours in brackets (EstimateHours: told "being
--- counted" while its walk runs in the background, then told again as it ends).
-local told = { entry = nil, moved = false }
-local COMPARED = 5
-local compared = {}
-local last = { n = 0 }
-
--- Notes one count of the line, and that the line moved where the count did.
-local function Note(name, value)
-  if told[name] ~= value then
-    told[name], told.moved = value, true
-  end
-end
-
-local Retell
-local function Tell(ask, n, S, askedMs)
-  last.ask, last.n, last.S = ask, n, S
-  local figures, here, own, withRate, estimates, paired, again = 0, 0, 0, 0, 0, 0, false
-  for i = 1, n do
-    local row = held.order[i]
-    local rate, estimate, source = RateOf(GuildOf(row)), Estimate(row)
-    if rate or estimate then
-      figures = figures + 1
-      here = here + (GROUP_OF[held.group[row]] == HERE and 1 or 0)   -- the top group: here, the scan with it
-    end
-    if Mine(row) then
-      own = own + 1
-      withRate = withRate + (rate and 1 or 0)
-      if rate and estimate and source == TraderTable.MEASURED and paired < COMPARED then   -- (pairs of his scans)
-        paired = paired + 1
-        local text, queued = EstimateHours.Compare(row, GuildOf(row), estimate, rate)
-        compared[paired], again = text, queued or again
-      end
-    elseif estimate then
-      estimates = estimates + 1
-    end
-  end
-  for k = paired + 1, #compared do
-    compared[k] = nil
-  end
-  if again then
-    EstimateHours.Restart(Retell)
-  end
-  local against = paired > 0 and table.concat(compared, ", ") or nil
-  local kept = S.n > 0 and S.n - 1 or 0
-  local sized = held.sized
-  told.moved = told.entry ~= ask.place
-  told.entry = ask.place
-  Note("place", held.place)
-  Note("scanning", sized[SCANNING])
-  Note("here", sized[HERE])
-  Note("scanned", sized[SCANNED])
-  Note("never", sized[NEVER_READ])
-  Note("figures", figures)
-  Note("own", own)
-  Note("real", withRate)
-  Note("estimates", estimates)
-  Note("hereFigures", here)
-  Note("opened", Here.Opened())
-  Note("kept", kept)
-  Note("against", against)
-  if told.moved then
-    Log.Add("ui U08", "scans: rows in %.0f ms from the ask; %.0f row(s): scanning %.0f, here %.0f (%s), scanned before "
-      .. "%.0f, never scanned %.0f; Sold/Day shows a figure on %.0f: %.0f row(s) of his guilds, %.0f of them with "
-      .. "their real rate (%.0f guild(s)' sales read), %.0f other trader(s) by estimate; %.0f of the %.0f here show a "
-      .. "Sold/Day; %s trader opened this UI load%s%s", Clock.Ms() - askedMs, n, sized[SCANNING], sized[HERE],
-      held.place or "not known", sized[SCANNED], sized[NEVER_READ], figures, own, withRate, kept, estimates, here,
-      sized[SCANNING] + sized[HERE], Here.Opened() and "a" or "no", held.there and "; the stalls of " .. held.there or "",
-      against and ("; his guilds' estimate against their real rate: " .. against) or "")
-  end
-end
-
--- The line told again, with the same asks, as the walk of his guilds' sales in their hours ends.
-Retell = function()
-  if last.ask then
-    Tell(last.ask, last.n, last.S, Clock.Ms())
-  end
 end
 
 -- Every row of the Scans into held.order, unsorted: each trader read, each guild on record this week never read,
@@ -551,19 +457,15 @@ function TraderRows.HereAt(now)
   return row, PlaceOf(row, now) or Stands.Place(here, now), select(2, Stands.Place(here, now)) == true
 end
 
--- Puts the n rows in their segments and, inside each, in the order asked; counts each segment's rows.
+-- Puts the n rows in their segments and, inside each, in the order asked.
 local function Order(ask, n, now)
-  local order, sized = held.order, held.sized
+  local order = held.order
   held.hereRow, held.place, held.district = TraderRows.HereAt(now)
-  for k = 1, SEGMENTS do
-    sized[k] = 0
-  end
   local more = MORE[ask.sort]
   local id = KEYS[ask.sort] and ask.sort or "full"
   for i = 1, n do
     local row = order[i]
-    local segment = Segment(row, now)
-    held.group[row], sized[segment] = segment, sized[segment] + 1
+    held.group[row] = Segment(row, now)
     if more then
       held.key[row] = more(row)
     else
@@ -590,15 +492,14 @@ local function There(n, place, now)
   return kept
 end
 
-local function Fill(R, S, ask, rows, askedMs, place)
-  held.R, held.S, held.there = R, S, place
+local function Fill(R, S, ask, rows, place)
+  held.R, held.S = R, S
   local now = Clock.Seconds()
   local n = Gather(R, S, now)
   if place then
     n = There(n, place, now)
   end
   Order(ask, n, now)
-  Tell(ask, n, S, askedMs)
   for i = 1, n do
     rows:Add(held.order[i])
   end
@@ -626,17 +527,16 @@ local function Readings2(caller, ready)
 end
 
 function TraderRows.Read(caller, ask, rows, place)
-  local askedMs = Clock.Ms()
   return Readings2(caller, function(R, S)
     if rows:Live() then
-      Fill(R, S, ask, rows, askedMs, place)
+      Fill(R, S, ask, rows, place)
     end
   end)
 end
 
 function TraderRows.Rows(caller, ready)
   return Readings2(caller, function(R, S)
-    held.R, held.S, held.there = R, S, nil
+    held.R, held.S = R, S
     ready(held.order, Gather(R, S, Clock.Seconds()))
   end)
 end
@@ -649,7 +549,7 @@ local function Stood(guildId, lines)
   local place = Stands.Place(guildId, now)
   lines[#lines + 1] = "This week: " .. (place or "not known")
   for k = 1, WEEKS_SHOWN do
-    local past = Stands.Past(guildId, k)
+    local past = Stands.Ago(guildId, k, now)
     if past then
       lines[#lines + 1] = (k == 1 and "Last week: " or (Text.Whole(k) .. " weeks ago: ")) .. past
     end
@@ -778,9 +678,7 @@ function TraderRows.Get(trader, name)
 end
 
 function TraderRows.Here(guildId, now)
-  local trader = Traders.Number(guildId)
-  return Here.Learn(guildId, now, trader and select(2, Traders.Guild(trader)) or Unread(guildId),
-    trader and PlaceOf(trader, now) or Stands.Place(guildId, now), (select(2, Stands.Place(guildId, now))))
+  return Here.Learn(guildId, now)
 end
 
 function TraderRows.Group(row)

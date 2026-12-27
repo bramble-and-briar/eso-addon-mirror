@@ -1,11 +1,58 @@
 # Ground Heal Markers (ESO addon)
 
-Draws a sharp outline on the floor where ground heals and other helpful area abilities are placed. The outline sits on the exact edge of the area, so you can see whether you're standing inside it. Since 1.5 the outlines lie on the ground and tilt with slopes.
+Draws a sharp outline on the floor where ground heals and other helpful area abilities are placed. The outline sits on the exact edge of the area, so you can see whether you're standing inside it. Outlines and fill lie on the ground: they follow slopes, stairs and bumps.
 
 ## Install
 1. Delete any older `GroundHealMarkers` folder, then copy this one to `Documents\Elder Scrolls Online\live\AddOns\`.
 2. Install **LibAddonMenu-2.0**. Get it from ESOUI or Minion.
 3. In game: Add-Ons → enable *Ground Heal Markers*. If it says "out of date", tick *Allow out of date add-ons*.
+
+### 1.10.3: Protect the Brood stays put
+Its circle no longer follows you. It shows once, where you cast it, and fades.
+
+### 1.10.2: casting while running and jumping
+- **Areas dropped at your feet** (Standard of Might, the Templar rituals and focuses, Bolstering Darkness, the siege shields) land slightly behind you when you cast on the run, because the server knows your position a moment late. The marker now allows for that (0.07 s, measured with the standard in two clips: it was up to 1.1 m off at full sprint).
+
+### 1.10.1: Standard of Might position
+The game plants the standard about 1.5 m in front of you, not at your feet. The marker is now centred there. `/ghm debug` also prints the radius the game reports for a cast.
+
+### 1.10.0: Standard of Might, Protect the Brood
+Two Dragonknight skills are new, under *Skills > Dragonknight*, each with its own checkbox, color and appearance:
+- **Standard of Might** (ultimate): 8 m around the spot where you plant it, for 16 s. The base skill and Shifting Standard are not tracked.
+- **Protect the Brood**: shows its 12 m reach around you for a moment when you cast it, like Echoing Vigor.
+
+### 1.9.2: orbs cast while jumping
+The marker of an orb cast in the air could fly off another way than the orb. Usually the cast turns your character to the camera first, and the orb flies where the camera looks. Sometimes the character doesn't turn, and the orb flies the way it faces, up to backwards. The addon can only see which one it was just after the key press, so it now checks for a quarter of a second and points the marker the right way before the orb itself becomes visible. On the ground nothing changes.
+
+### 1.9.1: clean fill, orbs cast in the air
+- **No more shapes in the fill.** On uneven ground the fill could show a faint sunburst: rays, a brighter ring and a soft edge outside the outline. The game drew its triangles from a much too small copy of their texture, so their edges blurred over each other. The fill textures now only hold the full-size picture (as the orb arrows already did), so the edges stay sharp.
+- **Orbs cast while jumping**: first try, see 1.9.2.
+
+### 1.9.0: markers that really follow the ground
+Until 1.8.1 a marker was one flat piece, tilted to fit the slope under it (unless you had turned on tiles). Real ground is hardly ever that even: on ramps, crests, ditches and stairs the outline floated over one side and cut into the other. And because ESO draws addon markers on top of the world, a line at the wrong height also looks shifted sideways.
+- **The outline follows the ground.** Every piece of it sits at the learned height of its own spot, and tilts with the ground there.
+- **The fill bends with it.** On uneven ground the fill is made of triangles that share their corners with the outline and with each other, so there are no gaps and no brighter seams. On even ground it is still one piece. (*Floor & slopes > Bend the fill over bumps*, on by default; it replaces *Bend over bumps (tiles)*. Off in Lite mode: there the fill is one flat piece, fitted better than before, and the outline still follows the ground.)
+- **Better guesses where nobody has walked.** The marker carries on along the slope it has there, instead of going flat.
+- **Bridges and ledges.** Heights are followed from the centre outwards, so a circle on a bridge or under it stays on its own floor.
+- **Orb arrows tilt** with the ground under them.
+- **Aiming** follows the ground along your line of sight, so fewer casts up a slope are drawn too near or too far.
+- **Learned ground** is worked out a little more exactly, with less work.
+
+Measured outside the game, with 2,160 markers on ground that was really walked in ESO (heights compared with the walked points):
+
+| Off the real ground | 1.8.1 | 1.9.0 |
+|---|---|---|
+| Outline, typical | 17 cm | 1.3 cm |
+| Outline, more than 25 cm off | 41% | 2.4% |
+| Outline, typical, with 70% of the ground hidden from the addon | 16 cm | 2.9 cm |
+| Fill, typical | 13 cm | 3.2 cm |
+| Fill, more than 25 cm off | 33% | 8% |
+
+What is left is mostly ledges and stacked floors several metres apart, where it isn't clear which floor a marker belongs to.
+
+Cost: in the same simulated 12-player trial the addon takes about a quarter less time than 1.8.1, also in Lite mode, and placing a marker takes a fifth to a half less time, depending on the skill. It sends more small updates to the game (9,600 instead of 7,100 a second), because a bent fill has more pieces.
+
+Removed: `/ghm flipu` (nothing needs it any more).
 
 ### 1.8.1: fixes itself after boss mechanics, lighter, smaller
 - **Markers no longer vanish until you port out.** In a trial, some boss mechanics (a teleport to another platform, being thrown into the air or pulled, screen effects) could leave the game's 3D drawing for addons in a broken state with no loading screen in between. Only a loading screen rebuilt it, so markers stayed invisible until you ported out. Now the addon rebuilds its 3D drawing by itself when:
@@ -87,10 +134,12 @@ ESO doesn't let addons ask where the ground is (there is no terrain-height or ra
 With that:
 - **Jumping**: a cast mid-jump uses the floor under you, not your height in the air.
 - **Aiming**: the camera's aim line is traced against the learned ground, so a placed circle lands where you aim, also uphill or downhill. Before, it landed too close, or too far, because the floor was assumed flat at your height.
-- **Slopes** (*Tilt markers on slopes*, on): each marker is one texture tilted to fit the slope under it. With *Bend over bumps (tiles)* on (off by default since 1.5.6), markers on bumps, crests and ditches are cut into ~2 m tiles that each follow the ground under them.
-- **Bridges, balconies, several floors**: points more than ~1.2 m apart in height are kept as separate floors. A circle stays on the floor it was cast on. Where the ground suddenly drops or rises by several metres (the edge of a bridge, the top of a wall), the circle continues flat instead of draping down.
+- **Slopes** (*Follow the ground*, on): every piece of the outline lies on the ground under it, and with *Bend the fill over bumps* (on) the fill does too.
+- **Bridges, balconies, several floors**: points more than ~1.2 m apart in height are kept as separate floors. A circle stays on the floor it was cast on. Where that floor ends (the edge of a bridge, the top of a wall), the circle carries on along the slope it has there instead of dropping to the floor below.
 
-The more you and your group have walked over an area, the better circles follow it. Where nothing is known yet, the ground is treated as flat at your feet, like before. `/ghm dots` shows the learned points around you.
+The more you and your group have walked over an area, the better circles follow it. Where nothing is known yet, the ground is treated as flat at your feet. `/ghm dots` shows the learned points around you.
+
+*The notes on 1.5.1 to 1.5.6 below are history; tiles are gone since 1.9.0.*
 
 ### Slopes in 1.5.1: no more gaps
 In 1.5.0, some clients (yours, if `/ghm probe` said *flat orientation not as expected*) drew markers on slopes as flat steps. Looking uphill, the steps showed up as level bands with gaps between them. 1.5.1 fixes this in three ways:
@@ -117,16 +166,16 @@ In a simulated test (synthetic slopes and hills, walked paths, a bridge over a r
 
 ### If something looks off
 - **Markers went invisible** (after a boss mechanic, a teleport, a cutscene): type `/ghm fix`. Since 1.8.1 this should happen by itself.
-- **Tiled circles look jagged or the outline breaks into pieces**: the texture pieces are mirrored on your client. Type `/ghm flipu`. If it is still wrong, type `/ghm flipu` again (back) and `/ghm flipv`.
+- **The fill on bumpy ground shows sawteeth, or orb arrows point backwards**: textures are upside down on your client. Type `/ghm flipv` (again to undo).
 - **Circles float or sink somewhere**: type `/ghm dots`. Walk around the spot a bit, or `/ghm forget` the zone if the saved ground there is wrong (e.g. after an area changed).
 - **`/ghm probe`** tells how your client tilts the 3D quads, and prints the raw axes it read (grey line):
   - *slopes: exact*: the best case.
   - *slopes: tilted*: rectangles on slopes may be a few cm off.
-  - *slopes: pitch tilt*: the fix above; smooth along the slope, tiny steps across it.
-  - *slopes: stepped tiles*: only if you forced it (`/ghm mesh` or the *Slope drawing* setting).
+  - *slopes: pitch tilt*: the 1.5.1 fix; each outline piece tilts along its length, and the fill stays one flat, tilted piece.
+  - *slopes: stepped pieces*: only if you forced it (`/ghm mesh` or the *Slope drawing* setting).
 - **Markers on a slope tilt the wrong way** (one side in the air, the other under the floor): this can only happen if `/ghm probe` adds *(flat quad axes can't be read)*. Type `/ghm tilt` with a marker on a slope. It cycles 4 guesses; keep the one where the marker lies flat on the ground. It's saved.
 - **Still gaps or odd tilts**: type `/ghm mesh` to cycle the drawing method (auto → axes → pitch → stepped → auto), or pick it under *Slope drawing* in the settings.
-- *Bend over bumps (tiles)* is off by default. Turn it on if you want markers to follow uneven ground closely; it costs some performance, most with many markers down.
+- **The fill looks too busy on rough ground**: turn off *Bend the fill over bumps*. The fill is then one flat, tilted piece; the outline still follows the ground.
 
 ## Commands
 | Command | What it does |
@@ -148,13 +197,13 @@ In a simulated test (synthetic slopes and hills, walked paths, a bridge over a r
 | `/ghm probe` | re-check how your client tilts 3D quads (prints what it read) |
 | `/ghm mesh` | cycle the slope drawing method: auto, axes, pitch, stepped |
 | `/ghm tilt` | cycle 4 tilt-direction guesses (only needed if the probe can't read your client) |
-| `/ghm flipu`, `/ghm flipv` | mirror the texture pieces of tiled circles (only if they look broken) |
+| `/ghm flipv` | turn the textures of orb arrows and bent fills upside down (only if they look wrong) |
 
 ## Debug panel
 A small movable window (drag it while the cursor is shown) with:
 - **Receiving**: every tracked heal ticking on you, who it's from, tick count, and **ON** while it's actively healing you.
 - **BUFF**: tracked buffs/HoTs on you and the time left.
-- **Circles**: every circle being drawn, **INSIDE/outside** for you, and your distance compared to its radius. It also shows how the circle lies on the ground: *slope N°* (one tilted plane) or *N tiles* (bent over bumps).
+- **Circles**: every circle being drawn, **INSIDE/outside** for you, and your distance compared to its radius. It also shows how the circle lies on the ground: *slope N°*, and *±N cm* where the ground is uneven and the fill bends with it.
 - **Ground**: learned points within 10 m, points learned per second, and whether you are *on ground* or *in the air*.
 - Bottom line: zone, how often the 3D drawing was rebuilt and why (see `/ghm fix`), and how your client tilts 3D quads (see `/ghm probe`).
 
@@ -178,6 +227,8 @@ When you're inside a circle, its heal should show ON. If a circle says INSIDE bu
 | Necrotic / Mystic Orb | 8m | 10s | orb, 1.2 m/s forward (patch notes) |
 | Vigor | 8m | 10s HoT | burst around you |
 | Echoing Vigor | 15m | 16s HoT | burst around you |
+| Standard of Might | 8m | 16s | 1.5m in front of you |
+| Protect the Brood | 12m | 6s buff | burst around you |
 | Consuming / Bolstering Darkness | 5m | 13s | at your feet |
 | Siege Shield and morphs | 10m | 20s | at your feet |
 
@@ -189,7 +240,8 @@ Recasting a skill replaces your previous marker for it, like the game removes th
 - Markers always draw on top of the world: walls and characters can't hide them (as far as I could find, ESO gives addons no way to do that).
 - The ground is learned, not read from the game. In an area nobody has walked over yet, circles are flat at your feet until it gets mapped. Places only reached by jumping or flying aren't learned, and neither are steep cliffs nobody stands on.
 - Very sharp ground changes smaller than ~2 m (a single step, a narrow ditch) are smoothed.
-- Saved ground is capped at 40,000 points per zone and 120,000 overall; the zones you haven't visited longest are dropped first.
+- Next to a ledge or on stacked floors several metres apart, part of an outline can pick the other floor.
+- Saved ground is limited in size (*Memory > Saved ground limit*); the zones you haven't visited longest are dropped first.
 - Combat Prayer fires when the staff slams down, about 0.65s after the key press (measured in game). Until then the rectangle is faint and follows your character's facing. It locks when the heal lands, or after the *Combat Prayer windup* time. If it points the wrong way, use *Combat Prayer direction fix*.
 - Placement with Quickcast off is untested.
 - Skills are matched by English name and by ID. Some IDs are missing, so non-English clients may need entries under *Custom abilities*.

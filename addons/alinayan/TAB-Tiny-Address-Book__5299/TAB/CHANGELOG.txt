@@ -1,0 +1,9 @@
+TAB - Tiny Address Book 1.0.0 | alinayan
+First public release
+
+- A movable address book in the PC keyboard and mouse mail interface.
+- Save @UserIDs with optional private notes and edit or delete contacts.
+- Confirm before replacing a different recipient or deleting a contact.
+- Contacts are shared across your characters on the same account and server.
+- English, Russian, German, French, Spanish, Japanese and Simplified Chinese with English fallback. No dependencies. All sending stays manual.
+

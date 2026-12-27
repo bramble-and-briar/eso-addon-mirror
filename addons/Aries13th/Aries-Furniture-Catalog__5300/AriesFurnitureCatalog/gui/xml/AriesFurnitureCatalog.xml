@@ -1,0 +1,1049 @@
+<GuiXml>
+	<Controls>
+		<Button name="AFCSourceFilterRow" virtual="true" mouseEnabled="true">
+			<Dimensions y="28" />
+			<Controls>
+				<Texture name="$(parent)State" mouseEnabled="false">
+					<Anchor point="LEFT" />
+					<Dimensions x="24" y="24" />
+				</Texture>
+				<Label name="$(parent)Label" font="ZoFontGame" verticalAlignment="CENTER" mouseEnabled="false">
+					<Anchor point="TOPLEFT" offsetX="28" />
+					<Anchor point="BOTTOMRIGHT" offsetX="-4" />
+				</Label>
+			</Controls>
+		</Button>
+		<TopLevelControl name="AriesFurnitureCatalogGuiMainWindow" mouseEnabled="true" movable="true" hidden="true" clampedToScreen="true" resizeHandleSize="8" tier="HIGH" inherits="ZO_RightPanelFootPrint">
+			<DimensionConstraints minX="992" minY="480" maxX="2000" maxY="1200"/>
+			<Dimensions x="992" y="610" />
+			<OnMoveStop>
+				AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnMoveStop()
+			</OnMoveStop>
+			<OnResizeStop>
+				AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnResizeStop()
+			</OnResizeStop>
+			<Controls>
+				<Backdrop name="$(parent)Backdrop" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill />
+                </Backdrop>
+				<Control name="$(parent)_Header" resizeToFitDescendents="true">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+					<Controls>
+						<Control name="$(parent)_Bar1">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT"
+							offsetX="20" offsetY="10" />
+							<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT"
+							offsetX="-20" offsetY="10" />
+							<Dimensions y="60" />
+							<Controls>
+								<Texture
+									name="$(parent)_HousingIcon"
+									textureFile="AriesFurnitureCatalog/textures/logo.dds">
+									<Dimensions x="64" y="64" />
+									<Anchor point="LEFT" offsetX="5" />
+								</Texture>
+								<Control name="$(parent)_Title">
+									<Dimensions y="50" x="200" />
+									<Anchor point="LEFT" relativeTo="$(parent)_HousingIcon" relativePoint="RIGHT" />
+								</Control>
+								<Button name="$(parent)_Hide">
+									<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT"
+										offsetX="0" offsetY="0" />
+									<OnMouseUp>AriesFurnitureCatalog.GUI.ToggleMainWindow()</OnMouseUp>
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__EXIT))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Dimensions x="25" y="25" />
+									<Textures normal="/esoui/art/buttons/decline_up.dds"
+										pressed="/esoui/art/buttons/decline_down.dds"
+										mouseOver="/esoui/art/buttons/decline_over.dds" />
+								</Button>
+								<Button name="$(parent)_Settings">
+									<Anchor point="TOPRIGHT" relativeTo="$(parent)_Hide" relativePoint="TOPLEFT" offsetX="-5" offsetY="0" />
+									<OnMouseUp>AriesFurnitureCatalog.GUI.ToggleSettings()</OnMouseUp>
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__OPTIONS))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Dimensions x="25" y="25" />
+									<Textures normal="/esoui/art/housing/keyboard/path_settings_icon_up.dds"
+										pressed="/esoui/art/housing/keyboard/path_settings_icon_up.dds"
+										mouseOver="/esoui/art/housing/keyboard/path_settings_icon_up.dds" />
+								</Button>
+							</Controls>
+						</Control>
+						<Control name="$(parent)_Bar2">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)_Bar1" relativePoint="BOTTOMLEFT"/>
+							<Anchor point="TOPRIGHT" relativeTo="$(parent)_Bar1" relativePoint="BOTTOMRIGHT"/>
+							<Dimensions y="41" />
+							<Controls>
+								<Button name="$(parent)_FilterToggle">
+									<Anchor point="LEFT" offsetX="10" />
+									<Dimensions x="30" y="30" />
+									<Textures normal="/esoui/art/worldmap/map_indexicon_filters_up.dds" />
+									<OnMouseUp>AriesFurnitureCatalog.GUI.AdvancedFilters.TogglePanel()</OnMouseUp>
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__OPEN_FILTERS))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+								</Button>
+								<EditBox name="$(parent)_SearchBox" inherits="ZO_DefaultEditForBackdrop" defaultText="SI_NAME__AFC__GUI__SEARCH_DEFAULT_TEXT">
+									<Anchor point="LEFT" relativeTo="$(parent)_FilterToggle" relativePoint="RIGHT"
+										offsetX="15"  />
+									<Dimensions y="28" x="355"/>
+									<OnTextChanged>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnSearch(self)</OnTextChanged>
+									<Controls>
+										<Backdrop name="$(parent)Backdrop" inherits="ZO_SingleLineEditBackdrop_Keyboard">
+											<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+											<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)"
+												relativePoint="BOTTOMRIGHT" />
+											<OnInitialized>self:SetHeight(30)</OnInitialized>
+										</Backdrop>
+									</Controls>
+								</EditBox>
+								<Control name="AFCBasicExtraFilters">
+									<Dimensions x="522" y="28" />
+									<Anchor point="LEFT" relativeTo="$(parent)_SearchBox" relativePoint="RIGHT" offsetX="10" />
+									<Controls>
+										<Control name="AFCBasicFiltersQuality" mouseEnabled="true">
+											<Dimensions x="112" y="28" />
+											<Anchor point="LEFT" />
+										</Control>
+										<Control name="AFCAdvancedHeader" hidden="true">
+											<Anchor point="LEFT" relativeTo="AFCBasicFiltersQuality" relativePoint="RIGHT" offsetX="10" />
+											<Dimensions x="400" y="28" />
+											<Controls>
+												<Control name="$(parent)Type" inherits="ZO_ComboBox" mouseEnabled="true">
+													<Anchor point="LEFT" />
+													<Dimensions x="172" y="28" />
+												</Control>
+												<Control name="$(parent)Categories" inherits="ZO_ComboBox" mouseEnabled="true">
+													<Anchor point="RIGHT" />
+													<Dimensions x="218" y="28" />
+												</Control>
+											</Controls>
+										</Control>
+										<!-- Clip the upper 3 px of the native buttons, keeping the lower edge and hover effect. -->
+										<Scroll name="AFCBasicRangeClip" mouseEnabled="false">
+											<Anchor point="TOPLEFT" relativeTo="AFCBasicFiltersQuality" relativePoint="TOPRIGHT" offsetX="10" offsetY="3" />
+											<Anchor point="BOTTOMRIGHT" />
+											<Controls>
+												<Button name="AFCBasicFiltersPrice" inherits="ZO_DefaultButton" mouseEnabled="true">
+													<Dimensions x="180" y="28" />
+													<Anchor point="TOPLEFT" offsetY="-3" />
+												</Button>
+												<Button name="AFCBasicFiltersOwned" inherits="ZO_DefaultButton" mouseEnabled="true">
+													<Dimensions x="172" y="28" />
+													<Anchor point="LEFT" relativeTo="AFCBasicFiltersPrice" relativePoint="RIGHT" offsetX="10" />
+												</Button>
+											</Controls>
+										</Scroll>
+										<Button name="AFCBasicFiltersReset" mouseEnabled="true">
+											<Anchor point="RIGHT" />
+											<Dimensions x="28" y="28" />
+											<Textures normal="/esoui/art/lfg/lfg_groupfinder_refreshsearch_up.dds"
+												pressed="/esoui/art/lfg/lfg_groupfinder_refreshsearch_down.dds"
+												mouseOver="/esoui/art/lfg/lfg_groupfinder_refreshsearch_over.dds" />
+											<OnClicked>AriesFurnitureCatalog.GUI.BasicFilters.Reset()</OnClicked>
+											<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__BASIC_RESET))</OnMouseEnter>
+											<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+										</Button>
+									</Controls>
+								</Control>
+							</Controls>
+						</Control>
+						<Control name="$(parent)_Bar3">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)_Bar2" relativePoint="BOTTOMLEFT" />
+							<Anchor point="TOPRIGHT" relativeTo="$(parent)_Bar2" relativePoint="BOTTOMRIGHT" />
+							<Dimensions y="57" />
+							<Controls>
+								<Control name="AFCBasicFilters">
+									<Dimensions x="932" y="28" />
+									<Anchor point="LEFT" offsetX="10" offsetY="-6" />
+									<Controls>
+										<Control name="$(parent)GroupsBox" inherits="ZO_ComboBox" mouseEnabled="true">
+											<Anchor point="LEFT" />
+											<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__GROUPS))</OnMouseEnter>
+											<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+											<Dimensions y="28" x="208" />
+										</Control>
+										<Control name="$(parent)CategoriesBox" inherits="ZO_ComboBox" mouseEnabled="true">
+											<Anchor point="LEFT" relativeTo="$(parent)GroupsBox" relativePoint="RIGHT" offsetX="10" />
+											<Dimensions y="28" x="162" />
+										</Control>
+										<Control name="$(parent)Type" inherits="ZO_ComboBox" mouseEnabled="true">
+											<Dimensions x="172" y="28" />
+											<Anchor point="LEFT" relativeTo="$(parent)CategoriesBox" relativePoint="RIGHT" offsetX="10" />
+										</Control>
+										<Control name="$(parent)Styles" inherits="ZO_ComboBox" mouseEnabled="true">
+											<Dimensions x="180" y="28" />
+											<Anchor point="LEFT" relativeTo="$(parent)Type" relativePoint="RIGHT" offsetX="10" />
+										</Control>
+										<Control name="$(parent)Tags" inherits="ZO_ComboBox" mouseEnabled="true">
+											<Dimensions x="170" y="28" />
+											<Anchor point="LEFT" relativeTo="$(parent)Styles" relativePoint="RIGHT" offsetX="10" />
+										</Control>
+									</Controls>
+								</Control>
+							</Controls>
+						</Control>
+					</Controls>
+				</Control>
+				<Control name="$(parent)_ListContainer" mouseEnabled="true">
+					<DimensionConstraints minY="52" />
+					<Anchor point="TOPLEFT" relativeTo="$(parent)_Header" relativePoint="BOTTOMLEFT" offsetX="25" offsetY="4" />
+					<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="-40" />
+					<Controls>
+						<Control name="$(parent)_Headers" mouseEnabled="false" resizeToFitDescendents="true">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+							<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+							<Dimensions y="24" />
+							<Controls>
+								<Control name="$(parent)_FiltersHeader" mouseEnabled="false">
+									<Anchor point="TOPLEFT" />
+									<Dimensions x="300" y="24" />
+								</Control>
+								<Button name="$(parent)_FavoriteHeader" mouseEnabled="true">
+									<Anchor point="TOPLEFT" relativeTo="$(parent)_FiltersHeader" relativePoint="TOPRIGHT" offsetX="0"/>
+									<Dimensions x="40" y="24" />
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__COLUMN_FAVORITE))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Controls>
+										<Label name="$(parent)_Label" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="CENTER" maxLineCount="1">
+											<AnchorFill />
+										</Label>
+									</Controls>
+								</Button>
+								<Button name="$(parent)_NameHeader" mouseEnabled="true">
+									<Anchor point="TOPLEFT" relativeTo="$(parent)_FavoriteHeader" relativePoint="TOPRIGHT" offsetX="0" />
+									<Dimensions x="360" y="24" />
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__COLUMN_NAME))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Controls>
+										<Label name="$(parent)_Label" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="LEFT" maxLineCount="1">
+											<AnchorFill />
+											<Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="10" />
+										</Label>
+										<Label name="$(parent)_SortIcon" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="RIGHT" maxLineCount="1">
+											<Anchor point="LEFT" relativeTo="$(parent)_Label" relativePoint="RIGHT" offsetX="5" />
+											<Dimensions x="20" y="24" />
+										</Label>
+									</Controls>
+								</Button>
+								<Button name="$(parent)_PriceHeader" mouseEnabled="true">
+									<Anchor point="TOPLEFT" relativeTo="$(parent)_NameHeader" relativePoint="TOPRIGHT" offsetX="10" />
+									<Dimensions x="110" y="24" />
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__COLUMN_TTC))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Controls>
+										<Label name="$(parent)_Label" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="LEFT" maxLineCount="1">
+											<AnchorFill />
+											<Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" />
+										</Label>
+										<Label name="$(parent)_SortIcon" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="RIGHT" maxLineCount="1">
+											<Anchor point="LEFT" relativeTo="$(parent)_Label" relativePoint="RIGHT" offsetX="5" />
+											<Dimensions x="20" y="24" />
+										</Label>
+									</Controls>
+								</Button>
+								<Button name="$(parent)_OwnedHeader" mouseEnabled="true">
+									<Anchor point="TOPLEFT" relativeTo="$(parent)_PriceHeader" relativePoint="TOPRIGHT" offsetX="10" />
+									<Dimensions x="90" y="24" />
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, zo_strformat(GetString(SI_NAME__AFC__GUI__TOOLTIP__COLUMN_OWNED), AriesFurnitureCatalog.Inventory.GetSource()))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Controls>
+										<Label name="$(parent)_Label" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="CENTER" maxLineCount="1">
+											<AnchorFill />
+										</Label>
+									</Controls>
+								</Button>
+								<Button name="$(parent)_InfoHeader" mouseEnabled="true">
+									<Anchor point="TOPLEFT" relativeTo="$(parent)_OwnedHeader" relativePoint="TOPRIGHT" offsetX="10" />
+									<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+									<Dimensions y="24" />
+									<OnMouseEnter>AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(self, GetString(SI_NAME__AFC__GUI__TOOLTIP__COLUMN_SRC))</OnMouseEnter>
+									<OnMouseExit>AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()</OnMouseExit>
+									<Controls>
+										<Label name="$(parent)_Label" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="LEFT" maxLineCount="1">
+											<AnchorFill />
+											<Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="10" />
+										</Label>
+									</Controls>
+								</Button>
+							</Controls>
+						</Control>
+						<Control name="$(parent)_FilterPanel" inherits="ZO_ScrollContainerBase" mouseEnabled="true" hidden="true">
+							<Dimensions x="1" />
+							<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="4" />
+							<Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetY="-40" />
+							<OnInitialized>ZO_Scroll_Initialize(self)</OnInitialized>
+							<Controls>
+								<Texture name="$(parent)Divider" mouseEnabled="false" drawLayer="OVERLAY">
+									<Dimensions x="1" />
+									<Anchor point="TOPRIGHT" offsetX="-1" />
+									<Anchor point="BOTTOMRIGHT" offsetX="-1" />
+								</Texture>
+								<Control name="$(parent)ScrollChild" resizeToFitDescendents="true">
+									<OnInitialized>self:SetParent(self:GetParent():GetNamedChild("Scroll")); self:SetAnchor(TOPLEFT, nil, TOPLEFT, 0, 0)</OnInitialized>
+									<Controls>
+										<Button name="AFCFilterGroupHeaderBasic" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="0" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="0" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("basic")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__BASIC" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentBasic" mouseEnabled="true" hidden="false">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderBasic" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderBasic" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="88" />
+											<Controls>
+											<Control name="AFCFilterTagsBasic" inherits="ZO_ComboBox" mouseEnabled="true">
+												<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentBasic" relativePoint="TOPLEFT" offsetY="10" />
+												<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentBasic" relativePoint="TOPRIGHT" offsetY="10" />
+												<Dimensions y="32" />
+											</Control>
+											<Control name="AFCFilterStylesBasic" inherits="ZO_ComboBox" mouseEnabled="true">
+												<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentBasic" relativePoint="TOPLEFT" offsetY="44" />
+												<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentBasic" relativePoint="TOPRIGHT" offsetY="44" />
+												<Dimensions y="32" />
+											</Control>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderPrice" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="20" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="20" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("price")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__PRICE" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentPrice" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderPrice" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderPrice" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="54" />
+											<Controls>
+												<Control name="AFCFilterComboPrice_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentPrice" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentPrice" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterRangePrice" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentPrice" relativePoint="TOPLEFT" offsetY="44" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentPrice" relativePoint="TOPRIGHT" offsetY="44" />
+													<Dimensions y="30" />
+													<Controls>
+													<Label name="$(parent)Label" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__BASIC__TTC_PRICE_RANGE" verticalAlignment="CENTER">
+														<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+														<Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
+														<Dimensions x="80" />
+													</Label>
+													<Backdrop name="$(parent)MinBackdrop" inherits="ZO_EditBackdrop">
+														<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="84" offsetY="2" />
+														<Dimensions x="70" y="26" />
+														<Controls>
+															<EditBox name="$(parent)Min" inherits="ZO_DefaultEditForBackdrop" />
+														</Controls>
+													</Backdrop>
+													<Label name="$(parent)Separator" font="ZoFontGame" text="–" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+														<Anchor point="LEFT" relativeTo="$(parent)MinBackdrop" relativePoint="RIGHT" offsetX="1" />
+														<Dimensions x="10" y="26" />
+													</Label>
+													<Backdrop name="$(parent)MaxBackdrop" inherits="ZO_EditBackdrop">
+														<Anchor point="TOPLEFT" relativeTo="$(parent)Separator" relativePoint="TOPRIGHT" offsetX="1" offsetY="0" />
+														<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetY="-2" />
+														<Controls>
+															<EditBox name="$(parent)Max" inherits="ZO_DefaultEditForBackdrop" />
+														</Controls>
+													</Backdrop>
+													</Controls>
+												</Control>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderOwned" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="40" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="40" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("owned")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__OWNED" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentOwned" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderOwned" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderOwned" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="54" />
+											<Controls>
+												<Control name="AFCFilterComboOwned_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentOwned" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentOwned" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterRangeOwned" mouseEnabled="true" hidden="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentOwned" relativePoint="TOPLEFT" offsetY="44" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentOwned" relativePoint="TOPRIGHT" offsetY="44" />
+													<Dimensions y="30" />
+													<Controls>
+													<Label name="$(parent)Label" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__BASIC__OWNED_COUNT_RANGE" verticalAlignment="CENTER">
+														<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+														<Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
+														<Dimensions x="80" />
+													</Label>
+													<Backdrop name="$(parent)MinBackdrop" inherits="ZO_EditBackdrop">
+														<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="84" offsetY="2" />
+														<Dimensions x="70" y="26" />
+														<Controls>
+															<EditBox name="$(parent)Min" inherits="ZO_DefaultEditForBackdrop" />
+														</Controls>
+													</Backdrop>
+													<Label name="$(parent)Separator" font="ZoFontGame" text="–" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+														<Anchor point="LEFT" relativeTo="$(parent)MinBackdrop" relativePoint="RIGHT" offsetX="1" />
+														<Dimensions x="10" y="26" />
+													</Label>
+													<Backdrop name="$(parent)MaxBackdrop" inherits="ZO_EditBackdrop">
+														<Anchor point="TOPLEFT" relativeTo="$(parent)Separator" relativePoint="TOPRIGHT" offsetX="1" offsetY="0" />
+														<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetY="-2" />
+														<Controls>
+															<EditBox name="$(parent)Max" inherits="ZO_DefaultEditForBackdrop" />
+														</Controls>
+													</Backdrop>
+													</Controls>
+												</Control>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderCraft" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="60" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="60" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("craft")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__CRAFT" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentCraft" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderCraft" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderCraft" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="318" />
+											<Controls>
+												<Control name="AFCFilterComboCraft_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentCraft" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentCraft" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboCraft_2" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentCraft" relativePoint="TOPLEFT" offsetY="44" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentCraft" relativePoint="TOPRIGHT" offsetY="44" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboCraft_3" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentCraft" relativePoint="TOPLEFT" offsetY="78" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentCraft" relativePoint="TOPRIGHT" offsetY="78" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Button name="AFCFilterCheckCraft_1" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 1)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckCraft_2" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 2)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckCraft_3" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 3)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckCraft_4" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 4)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckCraft_5" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 5)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckCraft_6" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 6)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckCraft_7" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("craft", 7)</OnClicked>
+												</Button>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderAntiquity" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="165" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="165" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("antiquity")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__ANTIQUITY" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentAntiquity" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderAntiquity" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderAntiquity" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="88" />
+											<Controls>
+												<Control name="AFCFilterComboAntiquity_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentAntiquity" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentAntiquity" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboAntiquity_2" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentAntiquity" relativePoint="TOPLEFT" offsetY="44" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentAntiquity" relativePoint="TOPRIGHT" offsetY="44" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderTraders" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="120" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="120" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("traders")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__TRADERS" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentTraders" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderTraders" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderTraders" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="228" />
+											<Controls>
+												<Control name="AFCFilterComboTraders_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentTraders" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentTraders" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboTraders_2" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentTraders" relativePoint="TOPLEFT" offsetY="44" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentTraders" relativePoint="TOPRIGHT" offsetY="44" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Button name="AFCFilterCheckTraders_1" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("traders", 1)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckTraders_2" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("traders", 2)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckTraders_3" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("traders", 3)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckTraders_4" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("traders", 4)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckTraders_5" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("traders", 5)</OnClicked>
+												</Button>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderDrops" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="150" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="150" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("drops")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__DROPS" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentDrops" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderDrops" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderDrops" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="390" />
+											<Controls>
+												<Control name="AFCFilterComboDrops_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentDrops" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentDrops" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Button name="AFCFilterCheckDrops_1" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 1)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_2" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 2)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_3" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 3)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_4" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 4)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_5" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 5)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_6" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 6)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_7" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 7)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_8" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 8)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_9" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 9)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_10" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 10)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_11" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 11)</OnClicked>
+												</Button>
+												<Button name="AFCFilterCheckDrops_12" inherits="AFCSourceFilterRow">
+													<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleCheckbox("drops", 12)</OnClicked>
+												</Button>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderShops" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="180" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="180" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("shops")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__STORE" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentShops" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderShops" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderShops" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="244" />
+											<Controls>
+												<Control name="AFCFilterComboShops_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="54" />
+													<Controls>
+														<Label name="$(parent)Description" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__STORE__CROWNS" verticalAlignment="CENTER">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+															<Dimensions y="20" />
+														</Label>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="22" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="22" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboShops_2" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPLEFT" offsetY="66" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPRIGHT" offsetY="66" />
+													<Dimensions y="54" />
+													<Controls>
+														<Label name="$(parent)Description" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__STORE__TRADE_BARS" verticalAlignment="CENTER">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+															<Dimensions y="20" />
+														</Label>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="22" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="22" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboShops_3" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPLEFT" offsetY="122" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPRIGHT" offsetY="122" />
+													<Dimensions y="54" />
+													<Controls>
+														<Label name="$(parent)Description" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__STORE__CRATES" verticalAlignment="CENTER">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+															<Dimensions y="20" />
+														</Label>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="22" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="22" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboShops_4" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPLEFT" offsetY="178" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentShops" relativePoint="TOPRIGHT" offsetY="178" />
+													<Dimensions y="54" />
+													<Controls>
+														<Label name="$(parent)Description" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__STORE__TOMES" verticalAlignment="CENTER">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+															<Dimensions y="20" />
+														</Label>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="22" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="22" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+											</Controls>
+										</Control>
+										<Button name="AFCFilterGroupHeaderHouses" mouseEnabled="true">
+											<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPLEFT" offsetX="6" offsetY="210" />
+											<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild" relativePoint="TOPRIGHT" offsetX="-4" offsetY="210" />
+											<Dimensions y="30" />
+											<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ToggleGroup("houses")</OnClicked>
+											<Controls>
+												<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__GROUP__HOUSES" verticalAlignment="CENTER" mouseEnabled="false">
+													<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="5" />
+													<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-122" />
+												</Label>
+												<Label name="$(parent)Changed" font="ZoFontGameSmall" text="SI_NAME__AFC__ADVANCED_FILTER__CHANGED" verticalAlignment="CENTER" horizontalAlignment="RIGHT" hidden="true" mouseEnabled="false"><Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-28" /><Dimensions x="92" y="24" /></Label>
+												<Texture name="$(parent)Arrow" textureFile="/esoui/art/miscellaneous/list_sortup.dds" mouseEnabled="false">
+													<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-5" />
+													<Dimensions x="20" y="20" />
+												</Texture>
+											</Controls>
+										</Button>
+										<Control name="AFCFilterGroupContentHouses" mouseEnabled="true" hidden="true">
+											<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupHeaderHouses" relativePoint="BOTTOMLEFT" offsetX="12" />
+											<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupHeaderHouses" relativePoint="BOTTOMRIGHT" offsetX="-10" />
+											<Dimensions y="88" />
+											<Controls>
+												<Control name="AFCFilterComboHouses_1" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentHouses" relativePoint="TOPLEFT" offsetY="10" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentHouses" relativePoint="TOPRIGHT" offsetY="10" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+												<Control name="AFCFilterComboHouses_2" mouseEnabled="true">
+													<Anchor point="TOPLEFT" relativeTo="AFCFilterGroupContentHouses" relativePoint="TOPLEFT" offsetY="44" />
+													<Anchor point="TOPRIGHT" relativeTo="AFCFilterGroupContentHouses" relativePoint="TOPRIGHT" offsetY="44" />
+													<Dimensions y="32" />
+													<Controls>
+														<Control name="$(parent)Control" inherits="ZO_ComboBox" mouseEnabled="true">
+															<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetY="0" />
+															<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetY="0" />
+															<Dimensions y="32" />
+														</Control>
+													</Controls>
+												</Control>
+											</Controls>
+										</Control>
+									</Controls>
+								</Control>
+							</Controls>
+						</Control>
+						<Button name="$(parent)_FilterApply" inherits="ZO_DefaultButton">
+							<Dimensions x="140" y="30" />
+							<Anchor point="TOPLEFT" relativeTo="$(parent)_FilterPanel" relativePoint="BOTTOMLEFT" offsetX="5" offsetY="5" />
+							<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.ApplyChanges()</OnClicked>
+						</Button>
+						<Button name="$(parent)_FilterReset" inherits="ZO_DefaultButton">
+							<Dimensions x="140" y="30" />
+							<Anchor point="TOPLEFT" relativeTo="$(parent)_FilterApply" relativePoint="TOPRIGHT" offsetX="4" />
+							<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.Reset()</OnClicked>
+						</Button>
+						<Control name="$(parent)_ListHolder" mouseEnabled="true">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)_Headers_FiltersHeader" relativePoint="BOTTOMRIGHT" />
+							<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-22" />
+							<OnMouseWheel>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnScroll(self, delta)</OnMouseWheel>
+							<Controls>
+								<Slider name="$(parent)_Slider" mouseEnabled="true" step="1" inherits="ZO_VerticalScrollbarBase">
+									<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="20" />
+									<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT"
+									offsetX="20" offsetY="-25" />
+									<OnValueChanged>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnSliderUpdate(self, value)</OnValueChanged>
+								</Slider>
+								<Button name="$(parent)_Up" >
+									<Dimensions x="20" y="20" />
+									<Anchor point="TOPRIGHT" relativeTo="$(parent)_Slider" relativePoint="TOPRIGHT" offsetY="-20" />
+									<OnClicked>
+										AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnScroll(self.parent, 1)
+									</OnClicked>
+								</Button>
+								<Button name="$(parent)_Down" >
+									<Dimensions x="20" y="20" />
+									<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Slider" relativePoint="BOTTOMRIGHT" offsetY="20" />
+									<OnClicked>
+										AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnScroll(self.parent, -1)
+									</OnClicked>
+								</Button>
+							</Controls>
+						</Control>
+					</Controls>
+				</Control>
+				<Control name="$(parent)_Footer">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetY="-25" />
+					<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetY="-5" />
+					<Controls>
+						<Label name="$(parent)Label" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" />
+							<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="-5"/>
+						</Label>
+					</Controls>
+				</Control>
+			</Controls>
+		</TopLevelControl>
+		<TopLevelControl name="AriesFurnitureCatalogSavedFilterTemplates" inherits="ZO_ScrollContainerBase" mouseEnabled="true" hidden="true" tier="HIGH">
+			<Dimensions x="200" />
+			<Anchor point="TOPRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow" relativePoint="TOPLEFT" offsetX="30" offsetY="150" />
+			<Anchor point="BOTTOMRIGHT" relativeTo="AriesFurnitureCatalogGuiMainWindow" relativePoint="BOTTOMLEFT" offsetX="30" offsetY="-100" />
+			<OnInitialized>ZO_Scroll_Initialize(self); local sb = self:GetNamedChild("ScrollBar"); sb:ClearAnchors(); sb:SetMouseEnabled(false); sb:SetAnchor(BOTTOMRIGHT, GuiRoot, TOPLEFT, -500, -500)</OnInitialized>
+			<Controls>
+				<Control name="$(parent)ScrollChild" resizeToFitDescendents="true">
+					<OnInitialized>self:SetParent(self:GetParent():GetNamedChild("Scroll")); self:SetAnchor(TOPLEFT, nil, TOPLEFT, 0, 0)</OnInitialized>
+				</Control>
+			</Controls>
+		</TopLevelControl>
+		<TopLevelControl name="AriesFurnitureCatalogTemplateRenameDialog" mouseEnabled="true" hidden="true" clampedToScreen="true" tier="HIGH">
+			<Dimensions x="420" y="180" />
+			<Anchor point="CENTER" relativeTo="AriesFurnitureCatalogGuiMainWindow" relativePoint="CENTER" />
+			<Controls>
+				<Backdrop name="$(parent)Backdrop" inherits="ZO_DefaultBackdrop">
+					<AnchorFill />
+				</Backdrop>
+				<Label name="$(parent)Title" font="ZoFontHeader3" text="SI_NAME__AFC__ADVANCED_FILTER__TEMPLATE__RENAME_TITLE" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="18" offsetY="10" />
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-18" offsetY="10" />
+					<Dimensions y="30" />
+				</Label>
+				<Label name="$(parent)Description" font="ZoFontGame" text="SI_NAME__AFC__ADVANCED_FILTER__TEMPLATE__RENAME_TEXT" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="0" />
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)Title" relativePoint="BOTTOMRIGHT" offsetY="0" />
+					<Dimensions y="26" />
+				</Label>
+				<EditBox name="$(parent)EditBox" inherits="ZO_DefaultEditForBackdrop">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)Description" relativePoint="BOTTOMLEFT" offsetX="10" offsetY="24" />
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)Description" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="24" />
+					<Dimensions y="30" />
+					<Controls>
+						<Backdrop name="$(parent)Backdrop" inherits="ZO_SingleLineEditBackdrop_Keyboard">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+							<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
+						</Backdrop>
+					</Controls>
+				</EditBox>
+				<Button name="$(parent)Save" inherits="ZO_DefaultButton">
+					<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-50" offsetY="-12" />
+					<Dimensions x="130" y="30" />
+					<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.SaveRenameDialog()</OnClicked>
+				</Button>
+				<Button name="$(parent)Cancel" inherits="ZO_DefaultButton">
+					<Anchor point="RIGHT" relativeTo="$(parent)Save" relativePoint="LEFT" offsetX="-50" />
+					<Dimensions x="130" y="30" />
+					<OnClicked>AriesFurnitureCatalog.GUI.AdvancedFilters.CancelRenameDialog()</OnClicked>
+				</Button>
+			</Controls>
+		</TopLevelControl>
+		<TopLevelControl name="AriesFurnitureCatalogGuiSecondWindow" mouseEnabled="true" hidden="true" clampedToScreen="true" tier="HIGH">
+			<Dimensions x="400" y="600" />
+			<Anchor point="TOPLEFT" relativeTo="AriesFurnitureCatalogGuiMainWindow" relativePoint="TOPRIGHT" />
+			<Controls>
+				<Backdrop name="$(parent)_Backdrop" inherits="ZO_DefaultBackdrop">
+					<AnchorFill />
+				</Backdrop>
+				<Button name="$(parent)_Close">
+					<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-10" offsetY="10" />
+					<OnMouseUp>AriesFurnitureCatalog.GUI.SetSelected(0)</OnMouseUp>
+					<Dimensions x="25" y="25" />
+					<Textures normal="/esoui/art/buttons/decline_up.dds"
+						pressed="/esoui/art/buttons/decline_down.dds"
+						mouseOver="/esoui/art/buttons/decline_over.dds" />
+				</Button>
+				<Button name="$(parent)_Ico" inherits="ZO_InventorySlotNoMouseover" hidden="false">
+				    <Dimensions x="80" y="80" />
+				    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetY="5" />
+				</Button>
+				<Label name="$(parent)_LimitType" font="ZoFontWinH5" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+				    <Dimensions x="150" />
+				    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="10" />
+				</Label>
+				<Label name="$(parent)_Category" font="ZoFontWinH4" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1">
+				    <Dimensions y="30" x="380" />
+				    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="65" />
+				</Label>
+				<Label name="$(parent)_SubCategory" font="ZoFontWinH5" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1">
+				    <Dimensions y="30" x="380" />
+				    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="90" />
+				</Label>
+				<Label name="$(parent)_Name" font="ZoFontHeader4" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+				    <Dimensions x="380" />
+				    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="10" offsetY="130" />
+				</Label>
+				<Control name="$(parent)_Details" inherits="ZO_ScrollContainerBase" mouseEnabled="true">
+					<Anchor point="TOPLEFT" relativeTo="$(parent)_Name" relativePoint="BOTTOMLEFT" offsetY="10" />
+					<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="-10" />
+					<OnInitialized>ZO_Scroll_Initialize(self)</OnInitialized>
+					<Controls>
+						<Control name="$(parent)ScrollChild">
+							<OnInitialized>self:SetParent(self:GetParent():GetNamedChild("Scroll")); self:SetAnchor(TOPLEFT, nil, TOPLEFT, 0, 0)</OnInitialized>
+						</Control>
+					</Controls>
+				</Control>
+			</Controls>
+		</TopLevelControl>
+		<Control name="AriesFurnitureCatalogGui_SlotTemplate" inherits="ZO_ListInventorySlotBehavior" virtual="true" mouseEnabled="true">
+			<Dimensions x="300" y="50" />
+			<OnMouseEnter>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseEnter(self)</OnMouseEnter>
+			<OnMouseExit>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseExit(self)</OnMouseExit>
+			<OnMouseUp>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseUp(self, button)</OnMouseUp>
+			<Controls>
+				<Label name="$(parent)Favorite" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="CENTER" maxLineCount="1">
+				    <Dimensions y="50" x="40" />
+				    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" />
+				</Label>
+				<Texture name="$(parent)Bg" textureFile="EsoUI/Art/Miscellaneous/listItem_backdrop.dds" alpha="0.77">
+				    <AnchorFill />
+				    <TextureCoords left="0" right="1" top="0" bottom=".8125" />
+				</Texture>
+				<Button name="$(parent)Button" inherits="ZO_InventorySlotNoMouseover" hidden="false">
+				    <Dimensions x="40" y="40" />
+				    <Anchor point="LEFT" relativeTo="$(parent)Favorite" relativePoint="RIGHT" offsetX="10" />
+				</Button>
+				<Label name="$(parent)Name" font="ZoFontGameBold" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" mouseEnabled="true">
+				    <Dimensions y="50" x="294" />
+					<OnMouseEnter>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemNameMouseEnter(self)</OnMouseEnter>
+					<OnMouseExit>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemNameMouseExit(self)</OnMouseExit>
+					<OnMouseUp>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseUp(self:GetParent(), button)</OnMouseUp>
+				    <Anchor point="LEFT" relativeTo="$(parent)Button" relativePoint="RIGHT" offsetX="16" />
+				</Label>
+				<Label name="$(parent)Price" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1">
+				    <Dimensions y="50" x="110" />
+				    <Anchor point="LEFT" relativeTo="$(parent)Name" relativePoint="RIGHT" offsetX="10" />
+				</Label>
+				<Label name="$(parent)Owned" font="ZoFontGameBold" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="CENTER" maxLineCount="1">
+				    <Dimensions y="50" x="90" />
+				    <Anchor point="LEFT" relativeTo="$(parent)Price" relativePoint="RIGHT" offsetX="10" />
+				</Label>
+				<Label name="$(parent)Info" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1">
+					<Dimensions y="50" />
+					<Anchor point="LEFT" relativeTo="$(parent)Owned" relativePoint="RIGHT" offsetX="18" />
+					<Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" />
+				</Label>
+			</Controls>
+		</Control>
+	</Controls>
+</GuiXml>

@@ -11,9 +11,11 @@
 --     settings, which show the same choices). Under the reticle until moved.
 --   * Shown only in combat, while the ability bar is shown (HUD scenes), and
 --     always while Edit HUD is open so it can be seen while it is placed.
+--   * A skill with a cast or channel time longer than the global cooldown keeps the
+--     bar running for that whole time, so the bar matches the time you are tied up.
 -- GetSlotCooldownInfo reports a slot's cooldown with a global flag while the
 -- global cooldown runs. The bar reads it again on every cooldown update, so
--- nothing is hard-coded.
+-- nothing is hard-coded. The cast or channel time comes from GetAbilityCastInfo.
 
 local KelaPadUI = KelaPadUI
 
@@ -82,6 +84,9 @@ local loggedCooldown = false
 -- The running global cooldown, or nil: when it started, and how much was left
 -- and in total (ms).
 local cooldown = nil
+-- The cast or channeled skill in progress, or nil: when it started and its length (ms).
+-- Only one longer than the global cooldown is kept.
+local channel = nil
 local holder
 local track
 -- One fill per orientation (the game has separate horizontal and vertical art);
@@ -177,7 +182,7 @@ local function IsBarShown()
 	if editorShowing then
 		return true
 	end
-	return inCombat and ACTION_BAR_FRAGMENT ~= nil and ACTION_BAR_FRAGMENT:IsShowing()
+	return inCombat and ACTION_BAR_FRAGMENT:IsShowing()
 end
 
 local function SetFillColor(color)
@@ -207,6 +212,7 @@ end
 
 local function StopCooldown()
 	cooldown = nil
+	channel = nil
 	holder:SetHandler("OnUpdate", nil)
 	if editorShowing then
 		ShowPreview()
@@ -267,7 +273,25 @@ local function ReadGlobalCooldown()
 	return nil, nil
 end
 
+-- The time left of the cast or channel in progress (ms); nil when there is none.
+local function GetChannelRemaining()
+	if not channel then
+		return nil
+	end
+	local left = channel.durationMs - (GetGameTimeMilliseconds() - channel.startMs)
+	if left <= 0 then
+		channel = nil
+		return nil
+	end
+	return left
+end
+
 local function OnCooldownsUpdated()
+	-- The global cooldown ends long before a long cast or channel does: keep its bar.
+	local channelLeft = GetChannelRemaining()
+	if channelLeft then
+		return
+	end
 	local remainMs, durationMs = ReadGlobalCooldown()
 	if remainMs then
 		if not loggedCooldown then
@@ -276,6 +300,29 @@ local function OnCooldownsUpdated()
 		end
 		StartCooldown(remainMs, durationMs)
 	elseif cooldown then
+		StopCooldown()
+	end
+end
+
+-- A skill was used. One whose cast or channel time is longer than the global cooldown starts the bar
+-- for that whole time; any other skill ends the previous one, and the global cooldown read takes over.
+local function OnSlotAbilityUsed(_, slot)
+	channel = nil
+	local abilityId = GetSlotBoundId(slot, GetActiveHotbarCategory())
+	if not abilityId or abilityId == 0 then
+		return
+	end
+	local _, durationMs = GetAbilityCastInfo(abilityId)
+	if durationMs and durationMs > DEFAULT_GCD_MS then
+		Log("cast or channel %d ms (ability %d)", durationMs, abilityId)
+		channel = { startMs = GetGameTimeMilliseconds(), durationMs = durationMs }
+		StartCooldown(durationMs, durationMs)
+	end
+end
+
+-- Being interrupted ends a cast or channel.
+local function OnInterrupted()
+	if channel then
 		StopCooldown()
 	end
 end
@@ -395,10 +442,6 @@ local function LayoutOption(name, key, settingId, prefix, values, getCode)
 end
 
 local function RegisterWithEditHud()
-	if not HUD_MANAGER or not ZO_HUD_EDITOR_OPTION_TYPES or not ZO_Anchor then
-		Log("Edit HUD is not available; the bar stays under the reticle")
-		return
-	end
 	local defaultAnchor = ZO_Anchor:New(CENTER, GuiRoot, CENTER, 0, RETICLE_HALF_SIZE + RETICLE_GAP + BAR_THICKNESS / 2)
 	defaultAnchor:Set(holder)
 	local options =
@@ -427,10 +470,14 @@ function KelaPadUI.SetupGCDBar()
 	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_ACTION_UPDATE_COOLDOWNS, OnCooldownsUpdated)
 	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_PLAYER_COMBAT_STATE, OnCombatState)
+	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotAbilityUsed)
+	-- One registration, all filters in one call.
+	EVENT_MANAGER:RegisterForEvent(NAMESPACE .. "_Interrupted", EVENT_COMBAT_EVENT, OnInterrupted)
+	EVENT_MANAGER:AddFilterForEvent(NAMESPACE .. "_Interrupted", EVENT_COMBAT_EVENT,
+		REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_INTERRUPT,
+		REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 	CALLBACK_MANAGER:RegisterCallback(SETTINGS_CHANGED_EVENT, OnLayoutChanged)
-	if ACTION_BAR_FRAGMENT then
-		ACTION_BAR_FRAGMENT:RegisterCallback("StateChange", Refresh)
-	end
+	ACTION_BAR_FRAGMENT:RegisterCallback("StateChange", Refresh)
 	local editorScene = SCENE_MANAGER:GetScene(HUD_EDITOR_SCENE_NAME)
 	if editorScene then
 		editorScene:RegisterCallback("StateChange", OnEditorStateChange)

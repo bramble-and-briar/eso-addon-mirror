@@ -21,6 +21,7 @@
 --                                         small numbers (the player's guilds whose history was read)
 --   Sales.Guild(guildId) -> slot          the guild's small number in the records (made where new; nothing
 --                                         when 44 guilds are held)
+--   Sales.Moves() -> n               how many times Sales.Move or MoveSums moved any, this UI load
 --   Sales.Move(from, into, raise, most) -> moved, left
 --   Sales.MoveSums(from, into, raise, most) -> moved, left
 --                                   an item fold's parts: move up to `most` records of one item to another,
@@ -42,10 +43,10 @@
 --   Sales.ADDED   "sale added" (item, guildId, price, time, own, kind, quantity): a single sale kept by Add, its time
 --                 as kept (to the minute), whether the player was its seller, its kind and units
 -- The moves of a fold change no guild's sales and say nothing. What the merges shed is told by Sales.Shed:
---   Sales.Shed() -> count, merging  how many records the merges of the two stores have left out so far (retention,
---                                   a forget), counted as a merge refuses them, and whether a merge of either is
---                                   under way: what it leaves out goes from what a reader sees only as it ends, so
---                                   sums made over the whole store while one runs are made again after it
+--   Sales.Shed() -> count, merging  a number that rises with every record the merges of the two stores leave out, in
+--                                   the step that takes it from what a reader sees, and with a forget; and whether a
+--                                   merge of either is under way, which may leave out more
+--   Sales.MERGED                    "sales merged": a merge of either has ended, and what it leaves out is left out
 --
 -- What is saved in the world:
 --   sales   a `Runs` store by item of 14-byte records: kind 2 digits, guild slot plus 45 for an own sale 1,
@@ -54,7 +55,7 @@
 --           units 3, gold 6 (an earlier build's; nothing is added but by MoveSums)
 --   guilds  a list by slot of { id, cov }: the guild's id, and its coverage, a list of texts of at most 99 ranges
 --           each, lowest ids first, a range 18 bytes: its low id and its high id in 9 digits each. At most 400
---           ranges (a console showed one guild's history held in 172), the lowest ids dropped first
+--           ranges (a console showed one guild's history held in 172), the lowest joined past that
 local GM = GuildMarket
 local Log = GM.Log
 local Signal = GM.Signal
@@ -64,8 +65,9 @@ local Saved = GM.Saved
 
 local Sales = {}
 
-Sales.ADDED = "sale added"
+Sales.ADDED, Sales.MERGED = "sale added", "sales merged"
 Signal.Declare(Sales.ADDED)
+Signal.Declare(Sales.MERGED)
 
 local Get1, Get2, Get3, Get4, Get5, Put = Digits.Get1, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5, Digits.Put
 local floor = math.floor
@@ -85,22 +87,24 @@ local guilds = nil            -- world.guilds
 local slotOf = {}             -- guild id -> slot
 local ranges = {}             -- slot -> the coverage as numbers: low, high, low, high ...; its `n` is how many numbers
 local saleCut, dayCut = 0, 0  -- what the merges shed under
-local shed = 0                -- records the merges' keep refused
+local shed = 0                -- records the merges left out
 
 local function KeepSale(text, at)
-  if Get4(text, at + 10) >= saleCut then
-    return true
-  end
-  shed = shed + 1
-  return false
+  return Get4(text, at + 10) >= saleCut
 end
 
 local function KeepSum(text, at)
-  if Get2(text, at + 3) >= dayCut then
-    return true
-  end
+  return Get2(text, at + 3) >= dayCut
+end
+
+local function Count()
   shed = shed + 1
-  return false
+end
+
+local function Folded(_, last)
+  if last then
+    Signal.Emit(Sales.MERGED)
+  end
 end
 
 local function Id(text, at)
@@ -137,6 +141,8 @@ Saved.Part("sales", function(world)
 end, function(world)
   S = Runs.Attach(world, "sales", SALE_WIDTH)
   U = Runs.Attach(world, "sums", SUM_WIDTH)
+  S.shed, U.shed = Count, Count
+  S.folded, U.folded = Folded, Folded
   world.guilds = world.guilds or {}
   guilds = world.guilds
   slotOf, ranges = {}, {}
@@ -146,8 +152,8 @@ end, function(world)
     slot = slot + 1
   end
   Sales.Retain(nil)
-  Saved.Store("sales", S)
-  Saved.Store("sums", U)
+  Saved.Store("sales", S, Sales.Retain)
+  Saved.Store("sums", U, Sales.Retain)
 end, function()
   Runs.Flush(S)
   Runs.Flush(U)
@@ -158,7 +164,7 @@ function Sales.Store()
 end
 
 function Sales.Shed()
-  return shed, Runs.Merging(S) or Runs.Merging(U)
+  return shed + S.emptied + U.emptied, Runs.Merging(S) or Runs.Merging(U)
 end
 
 function Sales.SumStore()
@@ -252,6 +258,12 @@ function Sales.ReadSum(i)
     Digits.Get(text, at + 10, 6), EPOCH + Get2(text, at + 3) * 86400
 end
 
+local moves = 0                -- how many times sales moved from one item to another (Items' folds)
+
+function Sales.Moves()
+  return moves
+end
+
 function Sales.Move(from, into, raise, most)
   local n = Runs.Open(S, from)
   local moved = n < most and n or most
@@ -262,6 +274,7 @@ function Sales.Move(from, into, raise, most)
     Runs.Remove(S, i)
   end
   if moved > 0 then
+    moves = moves + 1
     Saved.Touch(from)
     Saved.Touch(into)
   end
@@ -287,6 +300,7 @@ function Sales.MoveSums(from, into, raise, most)
     Runs.Remove(U, i)
   end
   if moved > 0 then
+    moves = moves + 1
     Saved.Touch(from)
     Saved.Touch(into)
   end
@@ -304,7 +318,8 @@ end
 
 local buf = {}
 
--- Joins the ranges that overlap or touch, drops the lowest past 400, and saves the coverage as texts.
+-- Joins the ranges that overlap or touch, and past 400 the lowest with what lies between them (dropped, their events, which
+-- the game still holds, would be read and added again once there is room), and saves the coverage as texts.
 local function Settle(slot, list)
   local n = 0
   for at = 1, list.n, 2 do
@@ -319,9 +334,11 @@ local function Settle(slot, list)
   end
   local over = n - RANGES_MOST * 2
   if over > 0 then
-    for at = 1, n - over do
+    local low = list[1]
+    for at = 2, n - over do
       list[at] = list[at + over]
     end
+    list[1] = low
     n = n - over
   end
   for at = n + 1, list.n do

@@ -16,7 +16,13 @@
 --                                 falls off the end
 --   Rows.Append(R, slot)          puts the slot at the end, whatever its value
 --   Rows.Remove(R, position)      takes the row at a position out of the order; the rows after it move up one
---   Rows.Sort(R)                  orders every row by value at once
+--   Rows.Sort(R [, deadlineMs]) -> done     orders every row by value; left at its deadline, it says so and the next call
+--                                 goes on (what R.order holds meanwhile is no order). Rows.Clear ends one left so
+--   Rows.Heavy(R) -> true or false   whether it has held more rows than a page keeps the room of once it is left (KEPT_ROWS):
+--                                 a holder of a few is used again, and one of thousands is let go
+--   Rows.Like(from, row, into, count, columns) -> slot   of a list read again, slot `row` of the holder before in the new
+--                                 holder's first `count`: the one the same in every column named; of several alike, the one
+--                                 of its rank among them (the last where there are fewer now). Nothing where none is
 --   Rows.Tell(R)                  tells the taker where rows were placed since the last telling
 --   Rows.Done(R)                  the reading is over: pending turns false and the taker is told once more
 --
@@ -27,15 +33,19 @@
 -- nothing is made for it here.
 local GM = GuildMarket
 local Clock = GM.Clock
+local Ordered = GM.Ordered
 
 local Rows = {}
 
-local floor, sort = math.floor, table.sort
+local floor = math.floor
 local FAR = 2 ^ 31
+-- A holder of 256 rows is some 60 KB of the console's; made again at each page he turns it would be garbage that the pool
+-- keeps in part. One of his heaviest item's sales is over two megabytes, and big flat arrays come back to the pool whole.
+local KEPT_ROWS = 256
 
 function Rows.New(names)
   local R = { n = 0, slots = 0, order = {}, sort = {}, tie = {}, down = true, pending = false, changed = nil,
-    from = FAR, to = 0, askedMs = 0, firstMs = 0, doneMs = 0 }
+    most = 0, from = FAR, to = 0, askedMs = 0, firstMs = 0, doneMs = 0, sorter = nil, sorting = false }
   for i = 1, #names do
     R[names[i]] = {}
   end
@@ -43,9 +53,14 @@ function Rows.New(names)
 end
 
 function Rows.Clear(R, down, changed)
+  R.most = R.slots > R.most and R.slots or R.most
   R.n, R.slots, R.down, R.pending, R.changed = 0, 0, down and true or false, true, changed
-  R.from, R.to = FAR, 0
+  R.from, R.to, R.sorting = FAR, 0, false
   R.askedMs, R.firstMs, R.doneMs = Clock.Ms(), 0, 0
+end
+
+function Rows.Heavy(R)
+  return R.most > KEPT_ROWS or R.slots > KEPT_ROWS
 end
 
 function Rows.Slot(R)
@@ -104,7 +119,7 @@ function Rows.Remove(R, position)
   Note(R, position, n)
 end
 
--- The holder whose rows the comparator below orders: one sort runs at a time.
+-- The holder whose rows the comparator below orders: one sort's step runs at a time.
 local sorting = nil
 
 local function Before(a, b)
@@ -118,17 +133,49 @@ local function Before(a, b)
   return sorting.tie[a] < sorting.tie[b]
 end
 
-function Rows.Sort(R)
-  local order = R.order
-  for at = R.n + 1, #order do
-    order[at] = nil
+function Rows.Sort(R, deadlineMs)
+  R.sorter = R.sorter or Ordered.New()
+  if not R.sorting then
+    Ordered.Begin(R.sorter, R.order, R.n, Before)
+    R.sorting = true
   end
   sorting = R
-  sort(order, Before)
+  local order = Ordered.Step(R.sorter, deadlineMs)
   sorting = nil
+  if not order then
+    return false
+  end
+  R.order, R.sorting = order, false
   if R.n > 0 then
     Note(R, 1, R.n)
   end
+  return true
+end
+
+local function Same(from, i, into, j, columns)
+  for c = 1, #columns do
+    local name = columns[c]
+    if from[name][i] ~= into[name][j] then
+      return false
+    end
+  end
+  return true
+end
+
+function Rows.Like(from, row, into, count, columns)
+  local rank, found = 0, nil
+  for i = 1, row do
+    rank = rank + (Same(from, i, from, row, columns) and 1 or 0)
+  end
+  for j = 1, count do
+    if Same(from, row, into, j, columns) then
+      rank, found = rank - 1, j
+      if rank == 0 then
+        break
+      end
+    end
+  end
+  return found
 end
 
 function Rows.Tell(R)

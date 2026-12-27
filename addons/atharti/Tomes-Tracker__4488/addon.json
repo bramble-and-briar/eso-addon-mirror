@@ -18,7 +18,7 @@
     "TomesTracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4488/",
-  "fingerprint": "9b099c793ffbb766566cbd6eb9c79601daac6e40daad1f75e51af902204432b1",
+  "fingerprint": "bc831e12dd62b2ba2692c7b90392ebc835d8fd4d07e81fdc8a7491f44b5905ef",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16748.png",
     "https://cdn-eso.mmoui.com/preview/pvw16749.png",
@@ -32,11 +32,11 @@
   "source_id": "4488",
   "source_url": "https://www.esoui.com/downloads/info4488-TomesTracker.html",
   "stats": {
-    "downloads": 16199,
+    "downloads": 16849,
     "favorites": 24,
-    "monthly_downloads": 1149
+    "monthly_downloads": 1461
   },
   "title": "Tomes Tracker",
-  "updated_at": 1796748166000,
-  "version": "3.5"
+  "updated_at": 1798316595000,
+  "version": "3.6"
 }

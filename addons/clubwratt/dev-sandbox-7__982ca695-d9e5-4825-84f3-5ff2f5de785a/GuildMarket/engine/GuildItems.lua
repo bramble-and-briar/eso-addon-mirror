@@ -54,10 +54,9 @@
 --
 -- Cost: one pass of every item's two runs of sales and, where the guild has a trader, its run of goings; Figures.Of
 -- only for an item with a listing gone at another's trader in the period. Nothing is made per item once warm: one
--- holder a caller, two scratch holders for the fates' rule. One line as a reading ends (area "reading").
+-- holder a caller, two scratch holders for the fates' rule.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Work = GM.Work
 local Items = GM.Items
@@ -192,7 +191,6 @@ local function Priced(M, item, deadline)
   if not F then
     return false
   end
-  M.priced = M.priced + 1
   for i = 1, F.goings do
     local kind, at, stack, total, _, when, how, _, _, chance = Figures.Going(i)
     if at == trader and when >= since and how ~= BOUGHT then
@@ -258,7 +256,7 @@ local function Make(M, R, item, deadline)
   return true
 end
 
--- The reading's end: the rows that hold something, in the order of their items; one line.
+-- The reading's end: the rows that hold something, in the order of their items.
 local function End(M, R)
   M.on = false
   for slot = 1, R.slots do
@@ -268,27 +266,20 @@ local function End(M, R)
       M.slotOf[R.item[slot]] = nil
     end
   end
-  Log.Add("reading R01", "a guild's sales: guild %.0f, from %.0f: %.0f row(s) in %.0f ms from the ask (its own %.0f ms in "
-    .. "%.0f step(s)); %.0f item(s) walked, %.0f priced, %.0f made again after a change; %s",
-    M.guild, M.since, R.n, Clock.Ms() - R.askedMs, M.ownMs, M.steps, M.walked, M.priced, M.again,
-    not M.trader and "no trader on record" or M.own and "his own guild's trader"
-      or M.kept and "a trader not his, its guild's sales kept" or "another guild's trader")
   Rows.Done(R)
 end
 
 local function Step(job, deadline)
   local M = job.reading
   local R = M.R
-  local began = Clock.Ms()
-  M.steps = M.steps + 1
   while true do
     local item, left = M.left, nil              -- (the item whose figures the step before left half made goes first)
     if item then
       left = not Figures.Of(item, M.now, deadline) and item or nil
     elseif M.at <= Items.Count() then
-      item, M.at, M.walked = M.at, M.at + 1, M.walked + 1
+      item, M.at = M.at, M.at + 1
     elseif M.lateN > 0 then
-      item, M.lateN, M.again = M.late[M.lateN], M.lateN - 1, M.again + 1
+      item, M.lateN = M.late[M.lateN], M.lateN - 1
       M.mark[item] = nil
     else
       break
@@ -296,11 +287,9 @@ local function Step(job, deadline)
     M.left = left or not Make(M, R, item, deadline) and item or nil
     job.midway = M.left ~= nil
     if job.midway or Clock.Ms() >= deadline then
-      M.ownMs = M.ownMs + Clock.Ms() - began
       return false
     end
   end
-  M.ownMs = M.ownMs + Clock.Ms() - began
   End(M, R)
   return true
 end
@@ -337,7 +326,7 @@ function GuildItems.Sales(caller, spec, changed)
   for i = 1, Sales.Guilds(ids) do
     M.kept = M.kept or ids[i] == spec.guild
   end
-  M.left, M.at, M.lateN, M.walked, M.priced, M.again, M.ownMs, M.steps = nil, 1, 0, 0, 0, 0, 0, 0
+  M.left, M.at, M.lateN = nil, 1, 0
   if not (M.kept or trader) then
     M.at = Items.Count() + 1          -- (nothing is kept of the guild: no item is walked)
   end

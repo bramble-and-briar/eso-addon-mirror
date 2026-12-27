@@ -1,6 +1,4 @@
 -- TrialPositions_Custom_Transfer.lua
--- TPA serialization, parsing, validation and transactional import.
--- Loaded after Custom.lua; UI window construction remains in Custom.lua.
 
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
@@ -25,8 +23,6 @@ local normalizeRequiredRole = Custom._NormalizeRequiredRole
 local NON_TRIALS_KEY = TP.NON_TRIALS_KEY
 local NON_TRIALS_LABEL = TP.NON_TRIALS_LABEL
 
--- Parser/serializer reason tokens stay internal. This table is the only bridge
--- from transfer validation to player-facing wording and diagnostic identities.
 local TRANSFER_ISSUES = {
     TPA_EMPTY_INPUT = {class = "WARNING", message = "Paste a complete TrialPositions assignment export code first."},
     TPA_WRONG_IMPORT_TYPE = {class = "WARNING", message = "This is an Appearance & Designs export, not an assignment export. Nothing was imported. Open Appearance & Designs and choose Import there."},
@@ -75,16 +71,9 @@ function TP.NotifyTransferIssue(reasonCode)
     assert(false, "Invalid TrialPositions transfer issue class: " .. tostring(issue.class))
 end
 
--- ESO's native EditControl capacity is documented by ZOS as approximately
--- 30,000 characters. Use a conservative per-code ceiling and keep one extra
--- character in the import edit box as a truncation sentinel: a longer paste
--- becomes detectable instead of looking like an ordinary checksum failure.
 local TPA_TRANSFER_MAX_CHARS = 28000
 local TPA_IMPORT_EDIT_MAX_CHARS = TPA_TRANSFER_MAX_CHARS + 1
 
--- Approximation derived from the project's 120-mechanic stress bundles:
--- 22.6 KB with compact names and 37.3 KB with longer names (696 positions).
--- Actual capacity depends on position count and the length of names.
 local TPA_ESTIMATED_ASSIGNMENTS_MIN = 90
 local TPA_ESTIMATED_ASSIGNMENTS_MAX = 150
 
@@ -96,21 +85,26 @@ TP.TPA_TRANSFER_LIMITS = {
     estimatedAssignmentsMax = TPA_ESTIMATED_ASSIGNMENTS_MAX,
 }
 
-local function hexEncode(value)
-    return (tostring(value or ""):gsub(".", function(char)
-        return string.format("%02X", string.byte(char))
-    end))
+local function encode_byte(char)
+    return string.format("%02X", string.byte(char))
 end
 
-local function hexDecode(value)
+local function decode_pair(pair)
+    return string.char(tonumber(pair, 16))
+end
+
+function TP.TransferHexEncode(value)
+    return (tostring(value or ""):gsub(".", encode_byte))
+end
+
+function TP.TransferHexDecode(value)
     if type(value) ~= "string" or (#value % 2) ~= 0 or value:find("[^%x]") then return nil end
-    return (value:gsub("(%x%x)", function(pair) return string.char(tonumber(pair, 16)) end))
+    return (value:gsub("(%x%x)", decode_pair))
 end
 
--- This rolling checksum is a transfer-corruption check, not a cryptographic
--- signature or proof of who created the code. TPA imports contain plain,
--- bounded template data only; no imported text is executed as Lua.
-local function customExportChecksum(value)
+local hexEncode, hexDecode = TP.TransferHexEncode, TP.TransferHexDecode
+
+function TP.TransferChecksum(value)
     local checksum = 0
     for index = 1, #value do
         checksum = (checksum * 31 + string.byte(value, index)) % 2147483647
@@ -118,12 +112,10 @@ local function customExportChecksum(value)
     return string.format("%08X", checksum)
 end
 
-local TPA_SEPARATOR = ";" -- Safe in ESO chat: unlike |, it cannot start rich-text markup.
+local TPA_SEPARATOR = ";"
 
 local function appendMechanicExport(lines, mechanic)
-    -- Keep the writer at least as strict as the importer. This prevents a
-    -- damaged SavedVariables entry from producing a share code that TrialPositions
-    -- itself would later reject.
+
     if type(mechanic) ~= "table" or type(mechanic.title) ~= "string" then
         return false, "EXPORT_INVALID_DATA"
     end
@@ -172,9 +164,6 @@ local function serializeMechanics(trialKey, onlyMechanicId)
         return nil, "EXPORT_UNSUPPORTED_GROUP"
     end
 
-    -- TPA is the single current TrialPositions Assignment transfer format.
-    -- Bundle version 2 adds the Non-Trials group while version 1 remains the
-    -- unchanged representation for built-in Trial exports.
     local lines = {"TPA", bundleVersion, groupRecord}
     local included = 0
     for _, mechanic in ipairs(TP.GetCustomMechanics(trialKey)) do
@@ -194,7 +183,7 @@ local function serializeMechanics(trialKey, onlyMechanicId)
         return nil, "EXPORT_EMPTY"
     end
     local payload = table.concat(lines, "\n")
-    local code = payload .. "\nCHECK;" .. customExportChecksum(payload)
+    local code = payload .. "\nCHECK;" .. TP.TransferChecksum(payload)
     if #code > TPA_TRANSFER_MAX_CHARS then
         return nil, "EXPORT_SIZE_LIMIT"
     end
@@ -225,7 +214,7 @@ local function serializeSelectedMechanics(selectedItems)
             grouped[item.trialKey] = group
             table.insert(groupOrder, item.trialKey)
         end
-        -- Do not silently duplicate a selected mechanic if an entry is repeated.
+
         local duplicate = false
         for _, current in ipairs(group.mechanics) do
             if current.id and current.id == item.mechanic.id then duplicate = true break end
@@ -256,7 +245,7 @@ local function serializeSelectedMechanics(selectedItems)
     if included == 0 then return nil, "EXPORT_EMPTY_SELECTION" end
 
     local payload = table.concat(lines, "\n")
-    local code = payload .. "\nCHECK;" .. customExportChecksum(payload)
+    local code = payload .. "\nCHECK;" .. TP.TransferChecksum(payload)
     if #code > TPA_TRANSFER_MAX_CHARS then
         return nil, "EXPORT_SIZE_LIMIT"
     end
@@ -335,9 +324,7 @@ local function detectTransferMarker(text)
     local prefix = text:sub(1, 128)
     prefix = prefix:gsub("^\239\187\191", "")
     prefix = prefix:gsub("^%s*```[%w_-]*%s*", "")
-    -- Recognize both line-based and compact bundles (TPD\nBUNDLE / TPDBUNDLE).
-    -- Match the marker's exact prefix instead of consuming the whole alphabetic
-    -- token, which could hide it when a large payload follows immediately.
+
     if prefix:match("^%s*TPD[%sB]") then return "TPD" end
     if prefix:match("^%s*TPA[%sB]") then return "TPA" end
     if prefix:match("^%s*TPCA4[%sB]") then return "TPCA4" end
@@ -348,14 +335,12 @@ local function parseCustomExport(text)
     if type(text) ~= "string" then
         return nil, "TPA_EMPTY_INPUT"
     end
-    -- Detect a TPD bundle before enforcing the TPA size ceiling. A wrong
-    -- import target must produce a useful destination message, not a size error.
+
+
     if detectTransferMarker(text) == "TPD" then
         return nil, "TPA_WRONG_IMPORT_TYPE"
     end
-    -- TPA exports are ASCII (names are hex encoded), so bytes and displayed
-    -- characters match. Check before normalization so an over-limit paste is
-    -- reported distinctly, including the 1-character UI truncation sentinel.
+
     if #text > TPA_TRANSFER_MAX_CHARS then
         return nil, "IMPORT_SIZE_LIMIT"
     end
@@ -363,24 +348,14 @@ local function parseCustomExport(text)
         return nil, "TPA_EMPTY_INPUT"
     end
 
-    -- TPA is the sole supported exchange format. User-facing names are
-    -- hex-encoded, so the literal record markers cannot occur inside names.
-    -- This lets us restore record boundaries even when a client removes every
-    -- newline and space between records. The canonical newline payload is
-    -- rebuilt before checksum verification; the checksum format is unchanged.
     text = text:gsub("\r\n", "\n"):gsub("\r", "\n")
-    text = text:gsub("\194\160", " ") -- non-breaking spaces from rich-text clients
-    text = text:gsub("\226\128\139", "") -- zero-width spaces from copied messages
-    text = text:gsub("^\239\187\191", "") -- optional UTF-8 BOM
-    -- Discord may include Markdown fences when the whole message is copied.
+    text = text:gsub("\194\160", " ")
+    text = text:gsub("\226\128\139", "")
+    text = text:gsub("^\239\187\191", "")
+
     text = text:gsub("^%s*```[%w_-]*%s*", "")
     text = text:gsub("%s*```%s*$", "")
 
-    -- Separate a compact TPA/TPCA4 marker from its immediately following
-    -- bundle header, then restore boundaries before structural records.
-    -- Names are encoded as hexadecimal and roles are fixed tokens, so these
-    -- markers are unambiguous in valid payloads. Normal spaced/newline input
-    -- passes through the same normalization without changing its records.
     text = text:gsub("^(%s*TPA)(BUNDLE;[12])", "%1\n%2")
     text = text:gsub("^(%s*TPCA4)(BUNDLE;[12])", "%1\n%2")
     text = text:gsub("TRIAL;", "\nTRIAL;")
@@ -407,7 +382,7 @@ local function parseCustomExport(text)
     end
     table.remove(lines)
     local payload = table.concat(lines, "\n")
-    if string.upper(suppliedChecksum) ~= customExportChecksum(payload) then
+    if string.upper(suppliedChecksum) ~= TP.TransferChecksum(payload) then
         return nil, "TPA_CHECKSUM_FAILED"
     end
 
@@ -445,9 +420,7 @@ local function parseCustomExport(text)
         if #trials > 30 then return nil, "TPA_GROUP_LIMIT" end
     end
     if #trials == 0 then return nil, "TPA_EMPTY_BUNDLE" end
-    -- TPCA4 remains accepted as an alias for the same semicolon-delimited
-    -- payload, so codes created by the immediately preceding beta are not lost.
-    -- New exports always use the cleaner TPA marker.
+
     return {format = "TPA", trials = trials}
 end
 
@@ -472,8 +445,6 @@ local function importMechanics(text)
     local source, parseError = parseCustomExport(text)
     if not source then return false, parseError end
 
-    -- Preflight every destination and every title before changing SavedVariables.
-    -- A bundle is all-or-nothing: one unknown trial rejects the complete import.
     local plan, firstTrialKey, firstTrialName, totalImported = {}, nil, nil, 0
     for _, sourceTrial in ipairs(source.trials or {}) do
         local destinationTrialKey, destinationTrialName, matchStatus = findMatchingImportTrial(sourceTrial)
@@ -487,9 +458,7 @@ local function importMechanics(text)
         if not firstTrialKey then
             firstTrialKey, firstTrialName = destinationTrialKey, destinationTrialName
         end
-        -- Preflight must be read-only. The public getter creates missing
-        -- destination arrays, so inspect the normalized backing table directly
-        -- and defer all writes until the commit phase below.
+
         local storedMechanics = TP.SV.customMechanics[destinationTrialKey]
         local existing = type(storedMechanics) == "table" and storedMechanics or {}
         local usedTitles = {}
@@ -498,7 +467,7 @@ local function importMechanics(text)
         end
         local prepared = {}
         for _, incoming in ipairs(sourceTrial.mechanics or {}) do
-            local imported = incoming -- parseCustomExport owns this fresh table tree; transfer it after preflight.
+            local imported = incoming
             local baseTitle = TP.TrimText(imported.title or "Imported Assignment", 44)
             local uniqueTitle, suffix = baseTitle, 2
             while usedTitles[string.lower(uniqueTitle)] do
@@ -508,18 +477,20 @@ local function importMechanics(text)
             usedTitles[string.lower(uniqueTitle)] = true
             imported.title = uniqueTitle
             imported.boss = nil
-            imported.id = nil -- allocate globally unique IDs only when the complete bundle is validated
+            imported.id = nil
             table.insert(prepared, imported)
         end
         table.insert(plan, {trialKey = destinationTrialKey, mechanics = prepared})
         totalImported = totalImported + #prepared
     end
 
-    -- Commit phase: every trial and mechanic has already passed validation.
+
+    -- Share one ID index across the entire import batch.
+    local used_ids = Custom._IndexMechanicIds()
     for _, trialPlan in ipairs(plan) do
         local target = TP.GetCustomMechanics(trialPlan.trialKey)
         for _, mechanic in ipairs(trialPlan.mechanics) do
-            mechanic.id = Custom._CreateMechanicId()
+            mechanic.id = Custom._CreateMechanicId(used_ids)
             table.insert(target, mechanic)
         end
     end

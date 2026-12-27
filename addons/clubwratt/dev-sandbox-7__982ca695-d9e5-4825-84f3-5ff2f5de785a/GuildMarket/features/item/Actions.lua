@@ -16,7 +16,7 @@
 --                 (PUSH_MB). Where the page cannot open, the item's card, by the action `card` (from handed on: its
 --                 `given` words the card's Here line); where the facts hold nothing of the item, neither, and the
 --                 card's refusal tells him so. Returns
---                 true where the page opened; else one `ui U22` line says why, from where (from.name). So Square held
+--                 true where the page opened. So Square held
 --                 is View Listings by one rule wherever the add-on meets an item, its own rows by viewListings
 -- (The card is the action `card`, in features/item/Card.lua.)
 --
@@ -58,18 +58,15 @@ end
 
 local function ListingsOf(link, from)
   local item, kind = Items.Find(link)
-  local why = Barred(item, from.host)
-  if not why then
-    if Shell.Open(ITEM.open, { item = item, kind = kind }, from.host and { host = from.host } or nil) then
-      return true
-    end
-    why = "the screen did not open" .. (from.host and " inside " .. from.host or "")
+  if not Barred(item, from.host)
+      and Shell.Open(ITEM.open, { item = item, kind = kind }, from.host and { host = from.host } or nil) then
+    return true
   end
   -- (The card refuses an item the facts hold nothing of, and tells him so itself: features/item/Card.lua.)
   local card = Actions.Get("card")
-  local carded = card ~= nil and card.run(link, from) ~= false
-  Log.Add("ui U22", "View Listings from %s: %s: %s", tostring(from.name), why,
-    carded and "the item's card instead" or "and no card to show")
+  if card then
+    card.run(link, from)
+  end
   return false
 end
 

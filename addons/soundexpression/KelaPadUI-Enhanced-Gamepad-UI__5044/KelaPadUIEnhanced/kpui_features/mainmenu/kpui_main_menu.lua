@@ -187,7 +187,7 @@ end
 function KelaPadUI.SetupMainMenuHeader()
 	ApplySubMenuHeader()
 
-	if not MAIN_MENU_GAMEPAD_SCENE or MAIN_MENU_GAMEPAD_SCENE.kelaMenuHeaderRegistered then
+	if MAIN_MENU_GAMEPAD_SCENE.kelaMenuHeaderRegistered then
 		return
 	end
 

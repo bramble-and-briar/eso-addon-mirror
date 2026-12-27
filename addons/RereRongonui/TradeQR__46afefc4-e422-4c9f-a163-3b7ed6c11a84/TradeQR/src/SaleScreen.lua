@@ -152,7 +152,9 @@ function SaleScreen:StartAutoShow()
 end
 
 function SaleScreen:CanAutoShow()
-    return self.saleQueue:GetCount() > 0
+    return self.savedVars.isQrEnabled
+        and self.savedVars.isAutoShowEnabled
+        and self.saleQueue:GetCount() > 0
         and GetTimeStamp() >= self.snoozedUntilS
         and SCENE_MANAGER:IsShowing("hud")
         and self.activityTracker:GetIdleSeconds() >= self.savedVars.idleSecondsBeforeAutoShow

@@ -7,6 +7,7 @@
 -- Ref: docs/adr/0019-protocolo-world-profile-rpqw1-y-sincronizacion-correo.md
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -18,7 +19,21 @@ function QuestRuntime:ComputeOffsetCenter(_repo, targetX, targetY, radius, rando
     return Addon.WorldMapArea:ComputeOffsetCenter(targetX, targetY, radius, randomAngle01, randomDist01)
 end
 
-function QuestRuntime:SetLastInteractedNpc(repo, npcName, zoneId, poiIndex, masterPoiCompleted)
+local function NormalizeMapCoord(value)
+    local num = tonumber(value)
+    if not num or num ~= num then
+        return nil
+    end
+    if num < 0 then
+        return 0
+    end
+    if num > 1 then
+        return 1
+    end
+    return num
+end
+
+function QuestRuntime:SetLastInteractedNpc(repo, npcName, zoneId, poiIndex, masterPoiCompleted, mapId, x, y, mapName)
     local cleanName = repo:NormalizeName(npcName)
     if cleanName == "" then
         return nil
@@ -28,9 +43,14 @@ function QuestRuntime:SetLastInteractedNpc(repo, npcName, zoneId, poiIndex, mast
     if pIdx > 0 then
         pDone = (masterPoiCompleted == true)
     end
+    local mappedId = math.floor(tonumber(mapId) or 0)
     repo._lastInteractedNpc = {
         name = cleanName,
         zoneId = math.floor(tonumber(zoneId) or 0),
+        mapId = (mappedId > 0) and mappedId or nil,
+        mapName = (type(mapName) == "string" and mapName ~= "") and mapName or nil,
+        x = NormalizeMapCoord(x),
+        y = NormalizeMapCoord(y),
         poiIndex = (pIdx > 0) and pIdx or nil,
         masterPoiCompleted = pDone,
     }

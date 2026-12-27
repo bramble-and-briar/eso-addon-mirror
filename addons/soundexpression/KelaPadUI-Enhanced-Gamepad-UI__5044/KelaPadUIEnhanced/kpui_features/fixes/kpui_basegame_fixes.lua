@@ -176,7 +176,7 @@ end
 -- anything the strip does not handle still falls through. This only changes the
 -- layer stack at setup time; nothing wraps the input dispatchers.
 local function KelaAddUIShortcutsLayer(scene)
-	if not scene or not UI_SHORTCUTS_ACTION_LAYER_FRAGMENT then
+	if not scene then
 		return
 	end
 
@@ -236,7 +236,7 @@ end
 -- only the strip fragment (not the backdrop group) keeps the recap looking the
 -- same: the group draws no button, so the strip stays empty and see-through.
 local function KelaRefreshScoreboardKeybindStrip(scene)
-	if not scene or not KEYBIND_STRIP_GAMEPAD_FRAGMENT then
+	if not scene then
 		return
 	end
 

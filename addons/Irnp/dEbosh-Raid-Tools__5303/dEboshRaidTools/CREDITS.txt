@@ -1,0 +1,24 @@
+.Ebosh Raid Tools
+Author: @Irnp
+
+PORTED CODE / ПЕРЕНЕСЁННЫЙ КОД
+
+Alternative Group Frames (AGF) by BulDeZir, updates and support by Glande-Pas. GPL-3.0.
+  https://www.esoui.com/downloads/info3053-AlternativeGroupFrames.html
+  Modules/AltGroupFrames (with PvP additions by @Irnp)
+  Modified in December 2026 to run as part of .Ebosh Raid Tools.
+
+INSPIRED BY / ИДЕИ ВЗЯТЫ ИЗ
+
+RdK Group Tool by Sordrak (@s0rdrak).
+  https://www.esoui.com/downloads/info2475-RdKGroupTool.html
+  Cyrodiil Status and Skill Timers are inspired by it.
+  Ultimate sharing is compatible with its data format.
+
+Am I Blocking+ by Lykeion, based on Am I Blocking? by Qcell.
+  https://www.esoui.com/downloads/info3929.html
+  https://www.esoui.com/downloads/info2920-AmIBlocking.html
+  BlockWatch is inspired by them.
+
+Everything else is written by @Irnp. Всё остальное написано @Irnp.
+.Ebosh Raid Tools is distributed under GPL-3.0, see LICENSE.

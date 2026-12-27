@@ -5940,6 +5940,8 @@ function CombatBar.BuildMenu(sv, cv, defaults)
     for _, m in ipairs(CombatBar.GetReadyMenus()) do table.insert(options, m) end
     table.insert(options, CombatBar.GetPoisonMenu())
     options = CombatBar.TidyMenu(options)
+    CombatBar.panel = CB_Panel
+    CombatBar.PaintMenu(options)
     LAM:RegisterOptionControls(name, options)
 
     --- @diagnostic disable-next-line: redefined-local

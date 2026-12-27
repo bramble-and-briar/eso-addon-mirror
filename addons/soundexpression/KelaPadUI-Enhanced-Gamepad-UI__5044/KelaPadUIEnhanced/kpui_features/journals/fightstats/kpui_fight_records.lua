@@ -188,9 +188,11 @@ end
 
 -- Whether PvE fights here are recorded: the open world, delves, and public
 -- dungeons have their own setting (overland); every other instance (group
--- dungeons, trials, arenas, the Infinite Archive, houses) follows the PvE one.
+-- dungeons, trials, arenas, houses) follows the PvE one. The Infinite Archive has its own.
 local function IsPveRecorded()
-	local settingId = GetContentType() == CONTENT_OVERLAND and KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND
+	local content = GetContentType()
+	local settingId = content == CONTENT_OVERLAND and KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND
+		or content == CONTENT_ENDLESS and KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS
 		or KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE
 	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, settingId)
 end
@@ -290,7 +292,7 @@ local MAX_MASTERY = 3
 
 local function GetMasteryPassives(passiveIds)
 	local result = {}
-	if type(passiveIds) == "table" and SKILLS_DATA_MANAGER then
+	if type(passiveIds) == "table" then
 		for _, abilityId in ipairs(passiveIds) do
 			local progression = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(abilityId)
 			local skillData = progression and progression:GetSkillData()

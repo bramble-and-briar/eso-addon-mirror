@@ -1,0 +1,34 @@
+## Title: AriesFurnitureCatalog
+## Description: This addon shows you all in-game furniture and its source
+## Version: 0.8.1
+## Author: Aries13th
+## APIVersion: 100051
+## SavedVariables: AriesFurnitureCatalog_SavedVariables
+## DependsOn: LibAddonMenu-2.0 LibCharacterKnowledge>=301000 LibCustomMenu
+## OptionalDependsOn: LibMultiAccountAchievements LeadList IIfA DecoTrack LibScrollableMenu
+
+locale\en.lua
+locale\$(language).lua
+
+gui\xml\Bindings.xml
+gui\xml\AriesFurnitureCatalog.xml
+
+AriesFurnitureCatalog.lua
+AriesFurnitureCatalogMenu.lua
+data\Consts.lua
+data\Data.lua
+data\Inventory.lua
+data\LeadList.lua
+gui\AdvancedFilters.lua
+gui\CatalogAppearance.lua
+gui\TreePicker.lua
+gui\BasicFilters.lua
+gui\SourceFilters.lua
+data\Src.lua
+gui\Callbacks.lua
+gui\Chat.lua
+gui\ContextMenu.lua
+gui\GUI.lua
+gui\List.lua
+gui\Tooltip.lua
+gui\HousingInfo.lua

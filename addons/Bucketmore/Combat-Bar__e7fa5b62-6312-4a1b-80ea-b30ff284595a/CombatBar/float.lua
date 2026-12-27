@@ -53,7 +53,14 @@ local function Draw()
     local hud, preview = Scene()
     for _, z in ipairs(ZONES) do
         local d = DIRS[SV[z.dir]] or DIRS["上"]
-        for row, p in ipairs(pools[z.id]) do
+        local live = {}
+        for _, p in ipairs(pools[z.id]) do
+            if p.start and now - p.start < SV.duration then live[#live + 1] = p
+            else p.start = nil p.label:SetHidden(true) end
+        end
+        table.sort(live, function(a, b) return a.start > b.start end)
+        local sign = d[2] < 0 and -1 or 1
+        for row, p in ipairs(live) do
             local t = p.start and (now - p.start) / SV.duration
             if t and t < 1 and (hud or preview) then
                 alive = true
@@ -61,7 +68,7 @@ local function Draw()
                 p.label:SetColor(unpack(SV[p.kind .. "Color"]))
                 p.label:ClearAnchors()
                 p.label:SetAnchor(CENTER, GuiRoot, CENTER, SV[z.x] + d[1] * SV.distance * t,
-                    SV[z.y] + d[2] * SV.distance * t + (row - 1) * (SV.size + 6))
+                    SV[z.y] + d[2] * SV.distance * t + sign * (row - 1) * (SV.size + 10))
                 p.label:SetAlpha(t < 0.7 and 1 or (1 - t) / 0.3)
                 p.label:SetHidden(false)
             else
@@ -358,7 +365,7 @@ local function Init(sv)
     win:SetDimensions(10, 10)
     win:SetDrawTier(DT_HIGH)
     for _, z in ipairs(ZONES) do
-        for i = 1, 5 do
+        for i = 1, (z.id == "top" and 4 or 3) do
             local label = WM:CreateControl(NAME .. z.id .. i, win, CT_LABEL)
             label:SetHidden(true)
             pools[z.id][i] = { label = label }
@@ -367,6 +374,15 @@ local function Init(sv)
     keepLabel = WM:CreateControl(NAME .. "Keep", win, CT_LABEL)
     keepLabel:SetHidden(true)
     Apply()
+    EM:RegisterForEvent(NAME .. "Reopen", EVENT_PLAYER_ACTIVATED, function()
+        EM:UnregisterForEvent(NAME .. "Reopen", EVENT_PLAYER_ACTIVATED)
+        if not SV.reopen then return end
+        SV.reopen = false
+        zo_callLater(function()
+            local lam = LibAddonMenu2
+            if lam and lam.OpenToPanel and CombatBar.panel then pcall(lam.OpenToPanel, lam, CombatBar.panel) end
+        end, 1000)
+    end)
     EM:RegisterForUpdate(NAME, 100, Tick)
     for i, result in ipairs({ ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_DOT_TICK,
         ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DAMAGE_SHIELDED }) do
@@ -525,7 +541,7 @@ end
 
 local function ProcControls()
     return {
-        { type = "button", name = "画面を再読み込み（一覧に反映）", func = function() ReloadUI("ingame") end },
+        { type = "button", name = "画面を再読み込み（一覧に反映）", func = function() SV.reopen = true ReloadUI("ingame") end },
         { type = "description", text = "効果を発動させたあと、再読み込みすると候補に出ます(バフ・デバフ・敵に与えた攻撃、各60件)。敵に与えた攻撃には通常の攻撃も混ざります。\n候補を選んで「追加」を押し、もう一度再読み込みすると「登録済み」に反映されます。追加した通知は、再読み込みしなくても有効です。\n削除の一覧反映と、追加した効果のかけ直し設定にも再読み込みが必要です。" },
         { type = "checkbox", name = "効果が切れたら「終了」も通知",
           getFunc = function() return SV.procEnd end, setFunc = function(v) SV.procEnd = v end },
@@ -606,12 +622,13 @@ function CombatBar.GetReadyMenus()
         Opt(SV, "checkbox", "使うまで小さく残す(スタック・ウルト)", "keep"),
         Slider(SV, "切れる何秒前に出すか", "lead", 1, 5),
         { type = "divider" },
-        { type = "description", text = "バフ切れ通知を出す枠" },
+        { type = "description", text = "バフ切れを知らせるスキル" },
     }
     for i = 1, 10 do basic[#basic + 1] = Opt(SV.slot, "checkbox", SlotName(i), i) end
 
     basic[#basic + 1] = { type = "divider" }
     basic[#basic + 1] = { type = "description", title = "[ 更新履歴 ]", text =
+        "v3.7.5：通知の重なり対策、場所の説明、文字色、再読み込み後に設定を開く\n" ..
         "v3.7.4：通知を上・左・右に分割、敵に与えた攻撃の発動通知\n" ..
         "v3.7.3：再読み込みボタン、「発動／終了」表示\n" ..
         "v3.7.2：デバフのプロック登録、通知設定を4分割、ウルトMAX音" }
@@ -624,16 +641,17 @@ function CombatBar.GetReadyMenus()
         look[1] = toggle
     end
     Add(look, {
-        Slider(SV, "上：横位置", "x", -900, 900, 5),
-        Slider(SV, "上：縦位置", "y", -500, 500, 5),
+        { type = "description", text = "今やる：バフ切れ・スタック\n　ウルト・ポーション\n自分：プロック・終了・デバフ\n敵：敵に与えた攻撃の発動\n出る場所ごとに、文字が動く\n方向を選べます。" },
+        Slider(SV, "今やる：横位置", "x", -900, 900, 5),
+        Slider(SV, "今やる：縦位置", "y", -500, 500, 5),
         Slider(SV, "文字の大きさ", "size", 16, 72),
-        Opt(SV, "dropdown", "上：浮く方向", "dir", { choices = { "上", "下", "左", "右" } }),
-        Slider(SV, "左：横位置", "lx", -900, 900, 5),
-        Slider(SV, "左：縦位置", "ly", -500, 500, 5),
-        Opt(SV, "dropdown", "左：浮く方向", "ldir", { choices = { "上", "下", "左", "右" } }),
-        Slider(SV, "右：横位置", "rx", -900, 900, 5),
-        Slider(SV, "右：縦位置", "ry", -500, 500, 5),
-        Opt(SV, "dropdown", "右：浮く方向", "rdir", { choices = { "上", "下", "左", "右" } }),
+        Opt(SV, "dropdown", "今やる：文字が動く方向", "dir", { choices = { "上", "下", "左", "右" } }),
+        Slider(SV, "自分：横位置", "lx", -900, 900, 5),
+        Slider(SV, "自分：縦位置", "ly", -500, 500, 5),
+        Opt(SV, "dropdown", "自分：文字が動く方向", "ldir", { choices = { "上", "下", "左", "右" } }),
+        Slider(SV, "敵：横位置", "rx", -900, 900, 5),
+        Slider(SV, "敵：縦位置", "ry", -500, 500, 5),
+        Opt(SV, "dropdown", "敵：文字が動く方向", "rdir", { choices = { "上", "下", "左", "右" } }),
         Slider(SV, "動く距離", "distance", 0, 300, 10),
         Opt(SV, "slider", "表示秒数", "duration", { min = 0.5, max = 3, step = 0.1, decimals = 1 }),
         Color("バフ切れの色", "buffColor"),
@@ -675,11 +693,30 @@ function CombatBar.GetReadyMenus()
         return { type = "submenu", name = name, tooltip = tooltip, controls = controls }
     end
     return {
-        Sub("通知：基本", "バフが切れる前、スタックやウルトが溜まった時、ポーションが使える時に、文字が浮き上がって知らせます。", basic),
+        Sub("通知：基本", "バフが切れる前、スタックやウルトが溜まった時、ポーションが使える時に、文字が浮き出て知らせます。", basic),
         Sub("通知：位置と見た目", "浮き出る文字の位置・大きさ・動き・色を設定します。", look),
         Sub("通知：スタックと音", "スタックの必要数と通知音を設定します。", stack),
         Sub("通知：プロック", "登録したバフ・デバフが付いた時に知らせます。", ProcControls()),
     }
+end
+
+-- 項目名と説明文は白、見出しは金。色指定済みと無効化される項目は触らない
+local function Paint(text, color)
+    if type(text) ~= "string" or text == "" or text:find("|c", 1, true) then return text end
+    return "|c" .. color .. text .. "|r"
+end
+function CombatBar.PaintMenu(list)
+    for _, c in ipairs(list) do
+        local head = c.type == "submenu" or c.type == "header"
+        if not c.disabled then
+            c.name = Paint(c.name, head and "ffdf80" or "ffffff")
+            if c.type == "description" then
+                c.title = Paint(c.title, "ffdf80")
+                c.text = Paint(c.text, "ffffff")
+            end
+        end
+        if c.controls then CombatBar.PaintMenu(c.controls) end
+    end
 end
 
 local build = CombatBar.BuildMenu

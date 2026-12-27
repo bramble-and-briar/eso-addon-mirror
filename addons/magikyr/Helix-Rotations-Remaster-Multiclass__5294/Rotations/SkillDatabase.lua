@@ -1,5 +1,5 @@
 -- SkillDatabase.lua
--- Sprachunabhängige Ability-, Gruppen- & Metadaten-Datenbank (Helix Rotations v2.6.2)
+-- Sprachunabhängige Ability-, Gruppen- & Metadaten-Datenbank (Helix Rotations v2.6.5)
 -- Rein ID-basiert ohne Namens-Fallbacks.
 
 HelixSkillDB = HelixSkillDB or {}
@@ -133,7 +133,15 @@ HelixSkillDB.Groups = {
     warden_fetcher_infection = { ids = { 86019, 86027, 86031 }, type = "DOT", defaultDotOrder = 27 },
     warden_blue_betty        = { ids = { 86050, 86054, 86058 }, type = "DOT", defaultDotOrder = 32 },
 
-    necro_blastbones        = { ids = { 114860, 117749, 117690 }, type = "DOT", duration = 3, defaultDotOrder = 13 },
+    necro_flame_skull       = {
+        ids              = { 114108, 117624, 117637, 123699, 123704, 123718 }, -- Flammenschädel, Giftschädel, Querschläger-Schädel
+        buffIds          = { 117625 },                                         -- Zähler-Buff fürs 3. Wirken
+        family           = "family:necro_skull",
+        type             = "SPAM",
+        priority         = 52,
+        defaultSpamOrder = 4,
+    },
+    necro_blastbones        = { ids = { 114860, 117749, 117690, 123683, 123685, 123690 }, type = "DOT", duration = 5, defaultDotOrder = 13 },
     necro_avid_boneyard     = { ids = { 115254, 117809, 117850 }, type = "DOT", defaultDotOrder = 17 },
     necro_skeletal_mage     = { ids = { 114317, 118680, 118726 }, type = "DOT", defaultDotOrder = 21 },
     necro_detonating_siphon = { ids = { 115924, 118763, 118008 }, type = "DOT", defaultDotOrder = 22 },
@@ -341,6 +349,17 @@ HelixSkillDB.Groups = {
         ids        = { 115238, 118623, 118639 }, -- Bittere Ernte & Morphs
         noAutoHeal = true,
     },
+
+    -- ---- Schriftlehre / Bannerträger (Toggle-Aura: einmalig aktivieren, solange aus) ----
+    scribing_banner_bearer = {
+        ids        = { 217699, 217700, 217701, 217702, 217703, 217704, 217705 }, -- Alle Banner-Varianten
+        craftedIds = { 12 },                                                     -- Schriftlehre-ID 12 (Bannerträger-Grimoire)
+        family     = "family:scribing_banner",
+        type       = "DOT",
+        priority   = 2,
+        duration   = 300,
+    },
+
 
     -- ---- Vampir ----
     vampire_toggle = {

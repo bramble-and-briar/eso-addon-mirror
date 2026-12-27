@@ -9,6 +9,7 @@
 -- Ref: docs/adr/0020-comparticion-cooperativa-grupo-tether-y-atribucion.md
 -- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -165,8 +166,10 @@ function QuestRecord:BuildQuestRecord(repo, id, title, description, targets, dat
             d.parchmentUnlocked = (d.parchmentUnlocked == true)
         end
     end
+    local dialogues = Addon.QuestDraftStore:CloneDialoguesList(data.dialogues, data.clue, resolvedRole == roles.RECEIVED)
+    local flow = Addon.QuestDraftStore:NormalizeFlow(nil, data.flow, discoveries, dialogues, targets)
 
-    return {
+    local record = {
         id = id,
         schemaVersion = schemaVersion,
         title = title,
@@ -175,7 +178,8 @@ function QuestRecord:BuildQuestRecord(repo, id, title, description, targets, dat
         completionMessage = data.completionMessage or "",
         targets = targets,
         discoveries = discoveries,
-        dialogues = Addon.QuestDraftStore:CloneDialoguesList(data.dialogues, data.clue, resolvedRole == roles.RECEIVED),
+        dialogues = dialogues,
+        flow = flow,
         sequentialDiscoveries = (data.sequentialDiscoveries == true),
         completed = false,
         role = resolvedRole,
@@ -216,6 +220,8 @@ function QuestRecord:BuildQuestRecord(repo, id, title, description, targets, dat
         failureReported = (data.failureReported == true),
         deliveries = type(data.deliveries) == "table" and data.deliveries or {},
     }
+    Addon.QuestDraftStore:BackfillMapMetadata(record)
+    return record
 end
 
 local function ClonePreparedQuestRecord(repo, source)
@@ -241,6 +247,7 @@ local function ClonePreparedQuestRecord(repo, source)
         completionMessage = source.completionMessage,
         discoveries = Addon.QuestDraftStore:CloneDiscoveriesList(source.discoveries, false),
         dialogues = Addon.QuestDraftStore:CloneDialoguesList(source.dialogues, source.clue),
+        flow = source.flow,
         sequentialDiscoveries = (source.sequentialDiscoveries == true),
         mapId = source.mapId,
         zoneId = source.zoneId,

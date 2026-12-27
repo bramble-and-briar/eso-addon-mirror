@@ -10,8 +10,10 @@ function SaleQueue:HasSeen(eventId)
     return self.savedVars.seenEventIds[eventId] ~= nil
 end
 
+-- With the QR codes off the record is not even marked as seen: once they are turned on, the next scan
+-- still finds the sales of the last 48 hours.
 function SaleQueue:Add(sale)
-    if self:HasSeen(sale.eventId) then
+    if not self.savedVars.isQrEnabled or self:HasSeen(sale.eventId) then
         return false
     end
     self.savedVars.seenEventIds[sale.eventId] = sale.timestamp
@@ -48,7 +50,7 @@ function SaleQueue:RemoveFirst()
     end
 end
 
--- "Registrata": the first record leaves the queue but is remembered, so "/tradeqr ripristina" can bring it back.
+-- "Done" button: the first record leaves the queue but is remembered, so "/tradeqr restore" can bring it back.
 function SaleQueue:MarkFirstDone()
     local record = self:GetFirst()
     if not record then

@@ -10,65 +10,20 @@
 ## At a glance
 
 New in 3.2.0: a dungeon finder that shows each dungeon's style pages, monster set,
-armor sets, and achievements, colored pledge dungeons, a setting for crafting
-favorites and Products, trade history, companion progress, and the reset time
-kept separately for each server, and tooltips that no longer replace the game's
-own code.
-
-New in 3.1.0: favorites at the provisioning, alchemy, and enchanting stations
-(L3), a Products screen at the alchemy and enchanting stations that lists
-everything your bags can make with search, filters, and a count per row, an
-optional global cooldown bar, correct EU pledges on the dashboard, and a fixed
-antiquity name search.
-
-New in 3.0.2: follows ESOUI's add-on rules (one global table, its own saved
-variables, filtered events, full credits), your gear on the Fight Stats
-Summary page, and an option to turn off companion rapport lines in chat.
-
-New in 3.0.1: Fight Stats death recaps, healing received and synergies used,
-damage taken by every group member, its own settings category with a separate
-switch for overland fights, and an optional full fight log.
-
-New in 3.0.0:
-
-- **Fight Stats (beta):** your recent fights on a gamepad character sheet, with a
-  one-screen Summary, your Stats per target, the Group page (members' DPS and HPS
-  through LibGroupCombatStats), and your Loadout. Boss fights are kept over trash
-  pulls, and battleground matches are saved as one entry.
-- **PersonalAssistant banking rules** from the gamepad inventory, next to the
-  permanent junk action.
-- **Account-wide settings:** share the game's Camera, Interface, Nameplates,
-  Social, and Combat options across your characters.
-- **Ability bar upgrades:** stack counts on both bars, an expiry warning, a
-  taller back row, and sliders for the attribute and health bars.
-- **Loot Log, Collectibles Tracker, and Raidificator** screens with filters, and
-  Master Merchant as a price source.
-
-Also included:
-
-- Item and guild store tooltips with TTC, ATT, and Master Merchant prices, deal
-  ratings, and your trading history.
-- A sets browser, item set and recipe search, achievement filters, a trait
-  research matrix, and a Character Knowledge browser.
-- The KELAPAD dashboard: daily resets, writs, pledges, events, research, and
-  inventory space at a glance.
-- Main-menu shortcuts, a dungeon finder with pledges, chat and map tools, and
-  companion information.
-- Fixes for the gamepad group menu and the battleground scoreboard.
+armor sets, and achievements, and colors the dungeons you have a pledge for; a
+setting for crafting favorites and Products; trade history, companion progress, and
+the daily reset time kept separately for each server; and trading tooltips that add
+to the game's own tooltip instead of replacing it.
 
 ## About
 
 KelaPadUI Enhanced is a maintained successor to the original KelaPadUI add-on.
-It enhances the Elder Scrolls Online gamepad interface with extra item
-information, trading data, daily-progress tracking, and quick access to the
-screens you use most. It is designed for the gamepad UI and keeps the core
-controller layout intact.
+It adds item and trading information, daily-progress tracking, and quick access
+to the screens you use most to the Elder Scrolls Online gamepad interface, and it
+keeps the core controller layout intact.
 
 U51 Note: This addon fixes some base-game bugs in battlegrounds that should be resolved
 in U52. I'll remove the fixes when ZOS implements the fix natively.
-
-It also works around a long-standing gamepad bug where the group menu's empty
-member list pops up over the HUD at random while playing.
 
 ## Requirements
 
@@ -139,6 +94,8 @@ imported. Export anything you need from them before deleting those folders.
   keeping the normal paginated results.
 - Tracks buying, listing, and removal history per server, with retention cleanup on load.
 - Adds ATT guild statistics and guild colors to trading tooltips.
+- Marks guilds that have a hired trader with the guild trader icon in the guild
+  list, and shows where the trader is in the guild store tooltip.
 
 ### Sets browser
 
@@ -188,7 +145,8 @@ imported. Export anything you need from them before deleting those folders.
 - The product list is saved for each character and opens at once; it is built
   again only when you press Refresh list, because it depends on the traits and
   runes that character has learned.
-- No new setting: it follows the Additional gamepad filters setting.
+- Favorites and Products are turned off with the Crafting favorites and Products
+  setting. Provisioning favorites also need Additional gamepad filters.
 
 ### Achievement filters
 
@@ -201,8 +159,9 @@ imported. Export anything you need from them before deleting those folders.
 
 ### Antiquities
 
-- Adds name, difficulty, lead, recovery, codex, and game progress filters to the
-  gamepad antiquity journal under the Additional gamepad filters setting.
+- Adds search, difficulty, rarity, type, lead status, recovery status, and codex
+  filters to the gamepad antiquity journal under the Additional gamepad filters
+  setting.
 - Shows missing lead details, including where each lead can be found.
 - Keeps the journal readable with the existing gamepad navigation.
 
@@ -210,7 +169,8 @@ imported. Export anything you need from them before deleting those folders.
 
 - Shows companion level, rapport, and active-companion details when talking to a
   companion.
-- Adds rapport stages and sources to the companion tooltip.
+- Adds rapport stages and a table of rapport sources (amount, action and cooldown)
+  to the companion tooltip, in every supported language.
 - Adds the passive perk and its description, level and XP, rapport progress and
   tier, and equipped gear with weight and trait to the gamepad
   Collections > Allies > Companions tooltip, so off-duty companions can be
@@ -230,8 +190,20 @@ imported. Export anything you need from them before deleting those folders.
 - Shows each dungeon's monster mask and shoulder style pages, its monster set
   pieces (greyed out until collected), how many pieces of each armor set you have,
   and your achievements for it, without scrolling.
-- Tracks Undaunted pledges for the current character and reset day.
+- Tracks Undaunted pledges for the current character and reset day. Pledges are
+  recognised by quest and dungeon, so they work in every game language.
 - `/pledges` (or `/pledge`) prints the current pledge status in chat.
+
+### Tamriel Tomes challenges
+
+- Claims a Tomes challenge as soon as it can be claimed, so the claim prompt does
+  not stay on screen, and again for each further level of the same challenge.
+  Challenges that were ready when you logged in are claimed once the character
+  has loaded.
+- Collects the daily login challenge too, after every daily reset.
+- Each claim prints a colored `[KPUI]` line in your chat window that only you see:
+  the challenge, what it gave, how many levels you have claimed, and a line when
+  the Tome reaches a new page. Turn it off with Auto-claim Tome challenges.
 
 ### Chat tools
 
@@ -269,8 +241,12 @@ about once a minute while the panel stays open.
   Battleground rewards, Infinite Archive progress, and Undaunted pledges with
   per-pledge status.
 - **Events** - Golden Pursuit, Tamriel Tomes, and PVP Veterancy progress, each
-  with the time left in its event or season, plus any additional active
-  promotional campaigns published by the client.
+  with the time left in its event or season, plus active seasonal events such as
+  the New Life Festival or the Night Market and any additional promotional
+  campaigns. A seasonal event shows its time left when its dates are known. The
+  dates come with each add-on update; to get newly announced ones sooner, run
+  `DownloadEventDates.bat` (Windows) or `DownloadEventDates.sh` (Mac and Linux)
+  in the add-on folder, then `/reloadui`.
 - **Character** - ESO Plus status, level, Champion Points, PvP rank, research
   progress with the time to the next research completion, skill points, and
   skyshards.
@@ -400,16 +376,17 @@ for any character on the server you are playing.
   an enemy count toward your penetration and critical damage like your own.
 - Buffs and debuffs are recognised in every game language.
 - PvE fights are recorded one by one: group dungeons, trials, arenas, the
-  Infinite Archive, and houses with Record PvE fights, and the open world,
-  delves, and public dungeons with Record overland fights (off by default). A
+  and houses with Record PvE fights, the Infinite Archive with Record Infinite
+  Archive fights, and the open world, delves, and public dungeons with Record
+  overland fights (off by default). A
   battleground is recorded as one entry when the match ends. Cyrodiil, Imperial
   City, Vengeance, and Jerall Pass are never recorded, so the game stays smooth
   there.
 - Record full fight log (off by default) saves every combat event of your three
   newest fights with them, for anyone helping to check Fight Stats' numbers.
-- Fights kept sets how many Fight Stats remembers; Combat Metrics keeps its own
-  history with its own setting. Its help text estimates the memory used. When
-  the list is full, trash pulls make room before boss fights and battleground
+- Fights kept sets how many Fight Stats remembers (10 by default). Combat Metrics
+  keeps its own history with its own setting. Its help text estimates the memory
+  used. When the list is full, trash pulls make room before boss fights and battleground
   matches do, so a run of trash never pushes your boss fights out.
 - In the fight list, boss fights are amber, battleground matches blue, and
   other fights grey.
@@ -480,10 +457,11 @@ for any character on the server you are playing.
   The timer's progress bar and a seconds countdown can each be turned on or
   off.
 - **Global cooldown bar** - An optional bar that shows the global cooldown in
-  combat and turns green for a light attack window you set. Place it with the
+  combat, or the whole cast or channel time of a longer skill, and turns green
+  for a light attack window you set. Place it with the
   game's Edit HUD, which also sets across or upright and its length.
 - **Always show back row** - Keeps every skill on your other bar visible, not
-  only the ones with a running effect.
+  only the ones with a running effect. Your ultimate is left out.
 - **Attribute bar shift** - Moves the Magicka and Stamina bars toward the
   health bar.
 - **Health bar height** - Raises or lowers the health bar. Both bar settings
@@ -497,8 +475,10 @@ All settings live in the KelaPadUI section of the gamepad settings menu. They ar
 stored account-wide in `KelaPadUIEnhanced_SV`.
 
 - Feature toggles for companion info, dungeon finder, chat tools, map rally,
-  additional gamepad filters, antiquity lead details, main-menu quick access, the
-  dashboard, PersonalAssistant junk and banking rules, and the PS5 button map.
+  additional gamepad filters, crafting favorites and Products, Tome challenge
+  auto-claim, antiquity lead
+  details, main-menu quick access, the dashboard, PersonalAssistant junk and
+  banking rules, and the PS5 button map.
 - Fixes and Patches toggles for the group menu fix and the U51 battleground
   fixes.
 - Account-wide sharing of the game's Camera, Interface, Nameplates, Social, and
@@ -507,7 +487,7 @@ stored account-wide in `KelaPadUIEnhanced_SV`.
   timer style) and the attribute bar shift.
 - Journals and Browsers toggles for the sets browser, the trait research
   matrix, Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
-- Fight Stats: the screen itself, PvE, overland and battleground recording, the
+- Fight Stats: the screen itself, PvE, Infinite Archive, overland and battleground recording, the
   number of fights kept, and the full fight log.
 - Settings that work with other add-ons list them in their help text, each
   marked found or not found (or, for add-ons that turn a feature off, loaded or
@@ -533,13 +513,9 @@ and IDs.
 
 ## Compatibility
 
-- Built for API `101051` and the gamepad UI.
-- TTC, ATT, and MM work alone or together, and with none installed the trading
-  features stay off.
-- Optional libraries are guarded, so missing add-ons do not break loading.
-- Languages: English, German, French, Russian, Japanese, Spanish, and
-  Simplified Chinese, picked automatically from the game client's language. Other clients fall back to
-  English.
+- Languages: English, German, French, Russian, Japanese, Spanish, and Simplified
+  Chinese, picked automatically from the game client's language. Other clients
+  fall back to English.
 - No automation, botting, or gameplay automation is included. All features are
   read-only information or UI shortcuts.
 

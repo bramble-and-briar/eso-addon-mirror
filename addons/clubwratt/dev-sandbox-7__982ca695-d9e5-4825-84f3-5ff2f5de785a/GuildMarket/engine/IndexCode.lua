@@ -6,4 +6,4 @@
 -- The rule and what the worlds do not see: tools/py/check_manifest.py; the record: tools/stamp.json.
 local GM = GuildMarket
 
-GM.IndexCode = { DIGEST = "71ff151e7e9c" }
+GM.IndexCode = { DIGEST = "322507f346b4" }

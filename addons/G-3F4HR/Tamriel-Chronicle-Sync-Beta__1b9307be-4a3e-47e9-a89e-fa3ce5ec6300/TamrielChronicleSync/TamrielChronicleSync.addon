@@ -1,9 +1,9 @@
 ## Title: Tamriel Chronicle Sync
 ## Author: Tamriel Chronicle Sync
-## Version: 0.5.0
-## AddOnVersion: 500
+## Version: 0.6.1
+## AddOnVersion: 601
 ## APIVersion: 101051
-## Description: QR-Export mit /tcsync char (Charakter mit Passiven und Klassenmeisterschaften), /tcsync sets (Stickerbuch) oder /tcsync qr (Quests). Nur auf Anforderung. Beta.
+## Description: Puppentest (/tcsync dps), Charakter (char), Stickerbuch (sets) und Quests (qr). Manueller QR-Export. Beta.
 
 Catalog.lua
 QuestScan.lua
@@ -14,4 +14,5 @@ Effects.lua
 PassiveWords.lua
 Passives.lua
 Character.lua
+Parse.lua
 Console.lua

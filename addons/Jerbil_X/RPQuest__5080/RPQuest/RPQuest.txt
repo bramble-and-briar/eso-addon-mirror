@@ -1,9 +1,9 @@
 ## Title: RPQuest
 ## APIVersion: 101051 101052
-## Version: 2.0.0
-## AddOnVersion: 286
+## Version: 2.1.0
+## AddOnVersion: 299
 ## Author: JerbilX
-## Description: Custom Roleplay Quests with reticle NPC target capture, map search area, native Journal tab, and in-game mail sharing. (v2.0.0)
+## Description: Custom Roleplay Quests with reticle NPC target capture, map search area, native Journal tab, and in-game mail sharing. (v2.1.0)
 ## SavedVariables: RPQuest_SavedVariables
 
 src/Constants.lua
@@ -11,8 +11,10 @@ lang/en.lua
 lang/$(language).lua
 src/Locale.lua
 src/BinaryCodec.lua
+src/ShareCodecExtensions.lua
 src/ShareCodec.lua
 src/WorldProfile.lua
+src/QuestFlow.lua
 src/QuestDraftStore.lua
 src/QuestMigration.lua
 src/QuestRecord.lua
@@ -27,6 +29,7 @@ src/CoopTracker.lua
 src/CombatTracker.lua
 src/DiscoveryTracker.lua
 src/DialogueInjector.lua
+src/MapTargetResolver.lua
 src/WorldMapArea.lua
 src/CompassAreaGlow.lua
 src/MailInbox.lua
@@ -36,6 +39,7 @@ src/JournalModeBar.lua
 src/JournalAccordion.lua
 src/JournalQuestList.lua
 src/JournalActions.lua
+src/JournalDetailSections.lua
 src/JournalDetailPane.lua
 src/JournalEditorSections.lua
 src/JournalEditorPane.lua

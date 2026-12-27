@@ -9,6 +9,7 @@ local Alert = TravelWheel.Alert
 local Utils = TravelWheel.TravelUtils
 local CatalogUtils = TravelWheel.CatalogUtils
 local Catalog = TravelWheel.CatalogActions
+local Cancel = TravelWheel.CancelActions
 
 ---@param id string
 ---@return TravelWheelDestination|nil
@@ -227,7 +228,7 @@ local function AskSoloOrGroup(data)
     return false
 end
 
----Join a campaign's queue, or enter when its queue has already popped. A
+---Join a campaign's queue, or leave it when the player is in it already. A
 ---press asks solo or group only when there is a choice: the player leads a
 ---group and the game would take a group queue. Alone, in a group someone
 ---else leads, or with a group the game takes no queue from, the player is
@@ -247,14 +248,9 @@ local function QueueCampaign(campaignId)
     end
 
     for _, isGroup in ipairs({ false, true }) do
-        if IsQueuedForCampaign(campaignId, isGroup) then
-            local queueState = GetCampaignQueueState(campaignId, isGroup)
-            if queueState == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
-                ConfirmCampaignEntry(campaignId, isGroup, true)
-                return true
-            end
-            Alert(string.format("already in the queue for %s", data.name))
-            return false
+        if IsQueuedForCampaign(campaignId, isGroup)
+            and GetCampaignQueueState(campaignId, isGroup) ~= CAMPAIGN_QUEUE_REQUEST_STATE_FINISHED then
+            return Cancel.LeaveCampaign(campaignId, isGroup, data.name)
         end
     end
 
@@ -324,16 +320,36 @@ local function FinderQueueNames()
     return table.concat(names, ", ")
 end
 
+---Whether the finder is busy with what this entry's press starts: a search
+---for its queues, or a battleground that is ready, for which the game may no
+---longer list what was searched.
+---@param destination TravelWheelDestination
+---@return boolean
+local function IsOwnSearch(destination)
+    local searched = {}
+    for index = 1, GetNumActivityRequests() do
+        local _, setId = GetActivityRequestIds(index)
+        searched[index] = setId
+    end
+    if #searched == 0 and HasLFGReadyCheckNotification() then
+        return TravelWheel.AcceptUtils.ActivityKind((GetLFGReadyCheckNotificationInfo())) == "battleground"
+    end
+    return Utils.IsSameSearch(searched, Catalog.Battlegrounds(), destination.queues or {})
+end
+
 ---Join the battleground queues ticked for the entry, the way the Activity
 ---Finder does when several are ticked there: one search holding each of them.
----The finder runs one search at a time, so a press during one says which
----queues it holds. Only this kind of entry is held back by it: a campaign
+---A press during that same search leaves it. The finder runs one search at a
+---time, so a press during another says which queues it holds. Only this kind of entry is held back by it: a campaign
 ---queue and every trip are separate from the finder.
 ---@param destination TravelWheelDestination
 ---@return boolean sent
 local function GoActivity(destination)
-    if IsCurrentlySearchingForGroup() then
+    if IsCurrentlySearchingForGroup() or HasLFGReadyCheckNotification() then
         local names = FinderQueueNames()
+        if IsOwnSearch(destination) then
+            return Cancel.LeaveSearch(names)
+        end
         Alert(names ~= "" and ("already queued for " .. names) or "already in an Activity Finder queue")
         return false
     end
@@ -345,6 +361,7 @@ local function GoActivity(destination)
     end
     -- The finder's own three steps (ZO_ACTIVITY_FINDER_ROOT_MANAGER:StartSearch),
     -- made here so the result is in hand.
+    Cancel.ForgetSearch()
     ClearActivityFinderSearch()
     for _, queue in ipairs(join) do
         AddActivityFinderSetSearchEntry(queue.setId)

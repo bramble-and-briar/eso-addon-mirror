@@ -22,7 +22,7 @@ local GHM = GroundHealMarkers
 local T = {}
 GHM.Terrain = T
 
-local floor, ceil, sqrt, exp, abs, min, max = math.floor, math.ceil, math.sqrt, math.exp, math.abs, math.min, math.max
+local floor, sqrt, exp, abs, min, max = math.floor, math.sqrt, math.exp, math.abs, math.min, math.max
 local HUGE = math.huge
 
 local CELL = 100              -- cm: one grid cell
@@ -108,7 +108,7 @@ local Solve3 = T.Solve3
 -- x/z/y is the running mean of the samples, i.e. a real point on the ground.
 ------------------------------------------------------------------------
 local function NewBlock(bx, bz)
-    return { bx = bx, bz = bz, cells = {}, savedCount = 0 }
+    return { bx = bx, bz = bz, cells = {}, count = 0, savedCount = 0 } -- count: cells made
 end
 
 local function ParseInto(b, s)
@@ -121,7 +121,7 @@ local function ParseInto(b, s)
             local ciz = baseZ + floor(li / BLOCK)
             local yy, ww = tonumber(y), tonumber(w) / 10
             local cell = b.cells[li]
-            if not cell then cell = {}; b.cells[li] = cell end
+            if not cell then cell = {}; b.cells[li] = cell; b.count = b.count + 1 end
             if #cell < MAX_LEVELS then
                 cell[#cell + 1] = { cix * CELL + tonumber(ox), ciz * CELL + tonumber(oz), yy, ww, yy, ww }
                 n = n + 1
@@ -214,6 +214,7 @@ function T.AddSample(x, y, z, trust, isPlayer)
         if levelCount >= MAX_MEM_LEVELS then return end
         cell = {}
         b.cells[li] = cell
+        b.count = b.count + 1
     end
 
     if isPlayer then
@@ -300,23 +301,38 @@ local function SameSurface(dy, da)
 end
 
 --[[ Local fit: samples within R metres, gaussian weights (sigma metres).
-     Fine: R 2.5, sigma 1.2. Mid (gaps, e.g. between jump landings): R 5, sigma 2.4. ]]
+     Fine: R 2.5, sigma 0.9. Mid (gaps, e.g. between jump landings): R 5, sigma 2.4.
+     (1.9.0: these numbers were tuned on 86,000 points of ground walked in game, by hiding
+     part of them and checking the heights worked out there.) ]]
 local function FitLocal(x, z, refY, b0, c0, R, sigma)
-    local ix0, iz0 = floor(x / CELL), floor(z / CELL)
-    local cr = ceil(R)
+    -- the cells within R, block by block (a lookup per cell was half of the cost)
+    local x0, x1 = floor(x / CELL - R), floor(x / CELL + R)
+    local z0, z1 = floor(z / CELL - R), floor(z / CELL + R)
     local R2, k2 = R * R, 0.5 / (sigma * sigma)
     local n = 0
-    for ix = ix0 - cr, ix0 + cr do
-        for iz = iz0 - cr, iz0 + cr do
-            local cell = GetCell(ix, iz)
-            if cell and cell[1] then
-                local L = PickLevel(cell, refY)
-                local dx, dz = (L[1] - x) * 0.01, (L[2] - z) * 0.01
-                local d2 = dx * dx + dz * dz
-                if d2 < R2 then
-                    n = n + 1
-                    SX[n], SZ[n], SY[n] = dx, dz, (L[3] - refY) * 0.01
-                    SW[n] = min(1, L[4] * 0.5) * exp(-d2 * k2)
+    for bx = floor(x0 / BLOCK), floor(x1 / BLOCK) do
+        local cx = bx * BLOCK
+        local i0, i1 = max(x0 - cx, 0), min(x1 - cx, BLOCK - 1)
+        for bz = floor(z0 / BLOCK), floor(z1 / BLOCK) do
+            local b = GetBlock(bx, bz, false)
+            if b then
+                local cells, cz = b.cells, bz * BLOCK
+                for row = max(z0 - cz, 0) * BLOCK, min(z1 - cz, BLOCK - 1) * BLOCK, BLOCK do
+                    for li = row + i0, row + i1 do
+                        local cell = cells[li]
+                        local L = cell and cell[1]
+                        if L then
+                            if cell[2] then L = PickLevel(cell, refY) end
+                            local dx, dz = (L[1] - x) * 0.01, (L[2] - z) * 0.01
+                            local d2 = dx * dx + dz * dz
+                            if d2 < R2 then
+                                local w = L[4] * 0.5
+                                n = n + 1
+                                SX[n], SZ[n], SY[n] = dx, dz, (L[3] - refY) * 0.01
+                                SW[n] = (w < 1 and w or 1) * exp(-d2 * k2)
+                            end
+                        end
+                    end
                 end
             end
         end
@@ -337,7 +353,7 @@ local function FitLocal(x, z, refY, b0, c0, R, sigma)
             if yy > ymax then ymax = yy end
         end
     end
-    if sw < 0.3 then return nil end
+    if sw < 0.15 then return nil end
     local lam = 0.1 * sw * sigma * sigma
     local h = Solve3(sw, sx, sz, sxx, sxz, szz, sy, sxy + lam * (b0 or 0), szy + lam * (c0 or 0), lam)
     h = max(ymin - 1.5, min(ymax + 1.5, h))
@@ -347,11 +363,29 @@ local function FitLocal(x, z, refY, b0, c0, R, sigma)
     local cxx, czz, cxz = sxx / sw - mx * mx, szz / sw - mz * mz, sxz / sw - mx * mz
     local half = (cxx - czz) * 0.5
     local spread = (cxx + czz) * 0.5 - sqrt(half * half + cxz * cxz)
-    local weak = spread < 0.6 and mx * mx + mz * mz > 0.0625
+    local weak = spread < 0.2 and mx * mx + mz * mz > 0.0625
     return refY + h * 100, weak
 end
 
--- Coarse fit for thin data: samples within 16 m, sigma 5 m, slopes extrapolated
+-- a few of a block's cells, spread evenly over it: plenty for the wide fits, which look at
+-- 25 blocks (1.9.0: they used to read every cell). Picked again once the block has filled up more.
+local THIN = 5
+local function ThinCells(b)
+    if not b.thin or b.count > b.thinAt * 1.3 then
+        local list, n = {}, 0
+        for li = 0, BLOCK * BLOCK - 1 do
+            local cell = b.cells[li]
+            if cell and cell[1] then n = n + 1; list[n] = cell end
+        end
+        local keep = min(n, THIN)
+        for k = 1, keep do list[k] = list[floor((k - 0.5) * n / keep) + 1] end
+        for k = keep + 1, n do list[k] = nil end
+        b.thin, b.thinAt, b.thinW = list, b.count, keep > 0 and n / keep or 0
+    end
+    return b.thin, b.thinW -- each stands for thinW cells
+end
+
+-- Coarse fit for thin data: samples within 16 m, sigma 2.5 m, slopes extrapolated
 -- (gently limited) from what is known around.
 local function FitCoarse(x, z, refY)
     local bx0, bz0 = floor(floor(x / CELL) / BLOCK), floor(floor(z / CELL) / BLOCK)
@@ -360,7 +394,9 @@ local function FitCoarse(x, z, refY)
         for bz = bz0 - 2, bz0 + 2 do
             local b = GetBlock(bx, bz, false)
             if b then
-                for _, cell in pairs(b.cells) do
+                local thin, share = ThinCells(b)
+                for k = 1, #thin do
+                    local cell = thin[k]
                     if cell[1] then
                         local L = PickLevel(cell, refY)
                         local dx, dz = (L[1] - x) * 0.01, (L[2] - z) * 0.01
@@ -368,7 +404,7 @@ local function FitCoarse(x, z, refY)
                         if d2 < 256 then
                             n = n + 1
                             SX[n], SZ[n], SY[n] = dx, dz, (L[3] - refY) * 0.01
-                            SW[n] = min(1, L[4] * 0.5)
+                            SW[n] = share * min(1, L[4] * 0.5) * exp(-d2 * 0.08)
                         end
                     end
                 end
@@ -376,22 +412,6 @@ local function FitCoarse(x, z, refY)
         end
     end
     if n < 3 then return nil end
-    -- densely mapped areas: a thinned-out set is plenty for a 5 m wide fit
-    if n > 600 then
-        local step = n / 600
-        local m, nextK = 0, 1
-        for k = 1, n do
-            if k >= nextK then
-                m = m + 1
-                SX[m], SZ[m], SY[m], SW[m] = SX[k], SZ[k], SY[k], SW[k] * step
-                nextK = nextK + step
-            end
-        end
-        n = m
-    end
-    for k = 1, n do
-        SW[k] = SW[k] * exp(-(SX[k] * SX[k] + SZ[k] * SZ[k]) * 0.04)
-    end
     --[[ Stay on the anchor's surface:
          pass 1: the surface right around the anchor (within 6 m, no steeper than ~40°)
          pass 2: everything that lies near that local plane extended outwards
@@ -534,11 +554,11 @@ local function FineNode(ix, iz, bucket, now)
     local x, z = ix * FINE, iz * FINE
     local ref = bucket * BUCKET + BUCKET * 0.5
     -- the wide-area fit is the expensive part: only when the samples close by need it
-    local h, weak = FitLocal(x, z, ref, nil, nil, 2.5, 1.2)
+    local h, weak = FitLocal(x, z, ref, nil, nil, 2.5, 0.9)
     local sparse = false
     if weak then
         local _, bc, cc = CoarseSample(x, z, bucket, now)
-        if bc then h = FitLocal(x, z, ref, bc, cc, 2.5, 1.2) end
+        if bc then h = FitLocal(x, z, ref, bc, cc, 2.5, 0.9) end
     elseif not h then
         -- nothing close: a wider look (gaps between jump landings), then the coarse fit
         local hc, bc, cc = CoarseSample(x, z, bucket, now)
@@ -579,9 +599,23 @@ function T.Height(x, z, refY)
     return (h00 + (h10 - h00) * tx) * (1 - tz) + (h01 + (h11 - h01) * tx) * tz
 end
 
+-- has anyone stood at about height y (within tol cm) at x, z or in the cells around it?
+function T.HasFloor(x, z, y, tol)
+    local ix, iz = floor(x / CELL), floor(z / CELL)
+    for i = ix - 1, ix + 1 do
+        for j = iz - 1, iz + 1 do
+            local cell = GetCell(i, j)
+            if cell and cell[1] and abs(PickLevel(cell, y)[3] - y) < tol then return true end
+        end
+    end
+    return false
+end
+
 --[[ First point where a ray meets the learned ground.
      ox, oy, oz: start (world cm); dx, dy, dz: unit direction; t0..t1: metres along the ray.
-     Unknown ground counts as a flat floor at refY. Returns x, y, z (cm) or nil. ]]
+     refY: the ground at the start. From there each height is looked up near the one before it, so the ray
+     follows the slope you stand on instead of picking floors by your own height (1.9.0); unknown ground
+     goes on level. Returns x, y, z (cm) or nil. ]]
 function T.Raycast(ox, oy, oz, dx, dy, dz, t0, t1, refY)
     local step = RAY_STEP -- the crossing is then narrowed down to millimetres
     local t = t0
@@ -590,6 +624,7 @@ function T.Raycast(ox, oy, oz, dx, dy, dz, t0, t1, refY)
     while t <= t1 do
         local px, py, pz = ox + dx * t * 100, oy + dy * t * 100, oz + dz * t * 100
         local h = Height(px, pz, refY) or refY
+        refY = h
         local above = py > h
         if prevAbove and not above then
             local lo, hi = prevT, t

@@ -62,6 +62,8 @@ KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG = 7422
 KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND = 7423
 KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT = 7424
 KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES = 7425
+KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS = 7426
+KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM = 7427
 -- FIXES AND PATCHES
 KelaPadUI.Setting.PANEL_FIXES 						= 7600
 KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU 			= 7601
@@ -227,6 +229,11 @@ local KELA_SETTINGS_DATA =
         {
             panel = KelaPadUI.Setting.PANEL_FEATURES,
             system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM,
+        },
+        {
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
             settingId = KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS,
         },
         {
@@ -306,6 +313,7 @@ local KELA_SETTINGS_DATA =
         { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS },
         { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE },
         { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND },
+        { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS },
         { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS },
         { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT },
         { panel = KelaPadUI.Setting.PANEL_FIGHT_STATS, system = KelaPadUI.Setting.SYSTEM, settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG },
@@ -514,6 +522,17 @@ local kela_SettingsData =
 				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
 				enabled = KelaFightStatsSettingsEnabled,
 			},
+			[KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FIGHT_STATS,
+				settingId = KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS,
+				text = KELA_SETTINGS_FIGHT_STATS_ENDLESS,
+				tooltipText = KELA_SETTINGS_FIGHT_STATS_ENDLESS_TOOLTIP,
+				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
+				enabled = KelaFightStatsSettingsEnabled,
+			},
 			[KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS] =
 			{
 				controlType = OPTIONS_CHECKBOX,
@@ -645,6 +664,16 @@ local kela_SettingsData =
 				settingId = KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES,
 				text = KELA_SETTINGS_FEATURES_CRAFT_FAVORITES,
 				tooltipText = KELA_SETTINGS_FEATURES_CRAFT_FAVORITES_TOOLTIP,
+				requiresReload = true,
+			},
+			[KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM,
+				text = KELA_SETTINGS_FEATURES_TOME_CLAIM,
+				tooltipText = KELA_SETTINGS_FEATURES_TOME_CLAIM_TOOLTIP,
 				requiresReload = true,
 			},
 			[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] =
@@ -1123,6 +1152,7 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS] 	= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD] = "true",
@@ -1136,6 +1166,7 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT] 			= "10",
 		[KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG] 			= "false",
 		[KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND] 		= "false",
+		[KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK] 			= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS] 		= "false",
 		-- FIXES AND PATCHES

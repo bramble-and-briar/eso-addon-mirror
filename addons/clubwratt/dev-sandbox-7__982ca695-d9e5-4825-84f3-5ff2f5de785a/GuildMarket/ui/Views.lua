@@ -110,7 +110,7 @@
 --                        written under the item's tooltip, after the features' lines
 --
 -- A TICK may declare short words for the row (short = "Fast" for the label "Fast Sellers"): the row draws them, and
--- the log and the view's own sentences keep the label. A tick declared alone = true chooses the rows by itself (the
+-- the view's own sentences keep the label. A tick declared alone = true chooses the rows by itself (the
 -- Market's Buy List and Shopping List: a list of the player's, James 2026-12-20: "The shopping list should be kind of
 -- like a toggle that kind of ignores all the filters"): while it is on, the reading applies none of the other
 -- filters, the words neither, and the row draws them dimmed, the search box too, their values kept as they were, so
@@ -121,13 +121,13 @@
 -- A CHOICE declared with no label is drawn as its option alone ("All Categories"); with a label as "Seen: 1d".
 -- A SET is options the player leaves out, several at once: a press on it opens a list of its options under it,
 -- where a press leaves one out or puts it back (at least one stays in). It is drawn "Category: All", or with how
--- many are left out, "Category: -2" (its list and the log name them). Its value is text, so it is kept as any other
+-- many are left out, "Category: -2" (its list names them). Its value is text, so it is kept as any other
 -- choice is.
 --   Filters.LeftOut(value, id)   whether a set's value leaves the option of that id out; it makes nothing, so a
 --                                reading may ask it for each option
 -- An option of a set may name the id it was split from, was = "recipe": a value kept before the split that leaves
 -- that id out opens with this option left out too (the Market's Recipes and Furnishing Plans).
--- A PANEL's filter (kind = "panel", with a label for the log) is a value the view's own panel sets: kept, reset and
+-- A PANEL's filter (kind = "panel", with a label) is a value the view's own panel sets: kept, reset and
 -- handed in ask.filters as any filter, drawn nowhere on the row; its value is text, "" for none. An OPENER (kind =
 -- "open": open = function() ... end, words = function(values) return text end) is drawn on the row as a dropdown
 -- is, "Filters: 2", and a press on it runs open(); it holds no value (the Market's Filters).

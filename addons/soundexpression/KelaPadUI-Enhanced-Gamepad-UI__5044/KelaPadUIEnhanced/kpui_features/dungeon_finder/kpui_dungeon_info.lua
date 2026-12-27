@@ -55,9 +55,6 @@ local function GetStyleIndex()
 		return styleIndex
 	end
 	styleIndex = { head = {}, shoulders = {} }
-	if not ZO_COLLECTIBLE_DATA_MANAGER or not GetOutfitSlotDataCollectibleCategoryId then
-		return styleIndex
-	end
 	local categoryIds =
 	{
 		head = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_HEAD),
@@ -100,9 +97,6 @@ local function FindStyle(slot, setName)
 end
 
 local function GetCollection(setId)
-	if not ITEM_SET_COLLECTIONS_DATA_MANAGER then
-		return nil
-	end
 	return ITEM_SET_COLLECTIONS_DATA_MANAGER:GetItemSetCollectionData(setId)
 end
 

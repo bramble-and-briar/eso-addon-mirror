@@ -22,80 +22,50 @@ local function IsQuickAccessEnabled()
 end
 
 local function ShowGroupFinder()
-    if not GROUP_FINDER_GAMEPAD or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
-        return
-    end
-
-    local categoryData = GROUP_FINDER_GAMEPAD.GetCategoryData and GROUP_FINDER_GAMEPAD:GetCategoryData()
+    local categoryData = GROUP_FINDER_GAMEPAD:GetCategoryData()
     if not categoryData then
         return
     end
 
     -- Set the mode before showing so OnShowing consumes it without an overview flash.
-    if GROUP_FINDER_GAMEPAD.SetMode then
-        GROUP_FINDER_GAMEPAD:SetMode(ZO_GROUP_FINDER_MODES.SEARCH)
-    end
+    GROUP_FINDER_GAMEPAD:SetMode(ZO_GROUP_FINDER_MODES.SEARCH)
 
     ZO_ACTIVITY_FINDER_ROOT_GAMEPAD:ShowCategory(categoryData)
 end
 
 local function ShowDungeonFinder()
-    if not DUNGEON_FINDER_MANAGER or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
-        return
-    end
-
-    local categoryData = DUNGEON_FINDER_MANAGER.GetCategoryData and DUNGEON_FINDER_MANAGER:GetCategoryData()
+    local categoryData = DUNGEON_FINDER_MANAGER:GetCategoryData()
     if categoryData then
         ZO_ACTIVITY_FINDER_ROOT_GAMEPAD:ShowCategory(categoryData)
     end
 end
 
 local function ShowBattlegroundFinder()
-    if not BATTLEGROUND_FINDER_MANAGER or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
-        return
-    end
-
-    local categoryData = BATTLEGROUND_FINDER_MANAGER.GetCategoryData and BATTLEGROUND_FINDER_MANAGER:GetCategoryData()
+    local categoryData = BATTLEGROUND_FINDER_MANAGER:GetCategoryData()
     if categoryData then
         ZO_ACTIVITY_FINDER_ROOT_GAMEPAD:ShowCategory(categoryData)
     end
 end
 
-local function IsRumoursAvailable()
-    return QUEST_JOURNAL_GAMEPAD ~= nil and QUEST_JOURNAL_GAMEPAD.SetMode ~= nil
-        and ZO_QUEST_JOURNAL_MODE.RUMORS ~= nil
-        and SCENE_MANAGER.CreateStackFromScratch ~= nil
-end
-
 local function ShowRumours()
-    if IsRumoursAvailable() then
-        QUEST_JOURNAL_GAMEPAD:SetMode(ZO_QUEST_JOURNAL_MODE.RUMORS)
-        SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "gamepad_quest_journal")
-    end
+    QUEST_JOURNAL_GAMEPAD:SetMode(ZO_QUEST_JOURNAL_MODE.RUMORS)
+    SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "gamepad_quest_journal")
 end
 
 local function ShowGroupList()
-    if MAIN_MENU_GAMEPAD and MAIN_MENU_GAMEPAD.ShowGroupMenu then
-        MAIN_MENU_GAMEPAD:ShowGroupMenu()
-    end
+    MAIN_MENU_GAMEPAD:ShowGroupMenu()
 end
 
 local function ShowMail()
-    if SCENE_MANAGER.CreateStackFromScratch then
-        SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "mailGamepad")
-    end
+    SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "mailGamepad")
 end
 
 local function ShowScryableAntiquities()
-    if MAIN_MENU_GAMEPAD and MAIN_MENU_GAMEPAD.ShowScryableAntiquities then
-        MAIN_MENU_GAMEPAD:ShowScryableAntiquities()
-    end
+    MAIN_MENU_GAMEPAD:ShowScryableAntiquities()
 end
 
 local function ShowStickerBook()
-    if SCENE_MANAGER.CreateStackFromScratch then
-        SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "gamepadItemSetsBook")
-    end
+    SCENE_MANAGER:CreateStackFromScratch("mainMenuGamepad", "gamepadItemSetsBook")
 end
 
 local function FindCompanionCollectibleId()
@@ -119,10 +89,6 @@ local function FindCompanionCollectibleId()
 end
 
 local function ShowCompanions()
-    if not GAMEPAD_COLLECTIONS_BOOK then
-        return
-    end
-
     -- BrowseToCollectible opens the Collections book directly on the companion's
     -- category and selects its entry.
     local collectibleId = FindCompanionCollectibleId()
@@ -132,16 +98,12 @@ local function ShowCompanions()
 end
 
 local function TravelToPrimaryHouse()
-    if not GetHousingPrimaryHouse or not RequestJumpToHouse then
-        return
-    end
-
     local houseId = GetHousingPrimaryHouse()
     if not houseId or houseId == 0 then
         return
     end
 
-    if CanJumpToHouseFromCurrentLocation and not CanJumpToHouseFromCurrentLocation() then
+    if not CanJumpToHouseFromCurrentLocation() then
         return
     end
 
@@ -149,40 +111,12 @@ local function TravelToPrimaryHouse()
     RequestJumpToHouse(houseId, false)
 end
 
-local function IsGroupFinderAvailable()
-    return GROUP_FINDER_GAMEPAD ~= nil and ZO_ACTIVITY_FINDER_ROOT_GAMEPAD ~= nil
-end
-
-local function IsDungeonFinderAvailable()
-    return DUNGEON_FINDER_MANAGER ~= nil and ZO_ACTIVITY_FINDER_ROOT_GAMEPAD ~= nil
-end
-
-local function IsBattlegroundFinderAvailable()
-    return BATTLEGROUND_FINDER_MANAGER ~= nil and ZO_ACTIVITY_FINDER_ROOT_GAMEPAD ~= nil
-end
-
 local function ShowTomeChallenges()
-    if TIMED_ACTIVITIES_MANAGER and TIMED_ACTIVITIES_MANAGER.ShowTimedActivitiesScene then
-        TIMED_ACTIVITIES_MANAGER:ShowTimedActivitiesScene()
-    end
-end
-
-local function IsTomeChallengesAvailable()
-    return TIMED_ACTIVITIES_MANAGER ~= nil and TIMED_ACTIVITIES_MANAGER.ShowTimedActivitiesScene ~= nil
-end
-
-local function IsVeterancyAvailable()
-    return type(IsVeterancySeasonActive) == "function" and IsVeterancySeasonActive()
-        and type(QueryCampaignSelectionData) == "function"
-        and GAMEPAD_AVA_BROWSER ~= nil and GAMEPAD_AVA_BROWSER.SetSelectVeterancy ~= nil
-        and MAIN_MENU_GAMEPAD ~= nil and MAIN_MENU_GAMEPAD.SelectMenuEntry ~= nil
-        and ZO_MENU_MAIN_ENTRIES.CAMPAIGN ~= nil
-        and VETERANCY_SCENE_GAMEPAD ~= nil
-        and SCENE_MANAGER.CreateStackFromScratch ~= nil
+    TIMED_ACTIVITIES_MANAGER:ShowTimedActivitiesScene()
 end
 
 local function ShowVeterancy()
-    if IsVeterancyAvailable() then
+    if IsVeterancySeasonActive() then
         -- Match the game's notification route, including its campaign selection
         -- and intermediate scene so Back returns to the campaign browser.
         QueryCampaignSelectionData()
@@ -196,22 +130,15 @@ end
 -- the same campaign here instead of the unrelated returning-player announcement.
 local function GetGoldenPursuitCampaign()
     local manager = PROMOTIONAL_EVENT_MANAGER
-    if not manager or not manager.GetNumActiveCampaigns or not manager.GetCampaignDataByIndex
-        or not manager.ShowPromotionalEventScene
-        or not PROMOTIONAL_EVENTS_GAMEPAD or not PROMOTIONAL_EVENTS_GAMEPAD.GetCategoryData
-        or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD.ShowCategory
-        or type(IsPromotionalEventSystemLocked) ~= "function" or IsPromotionalEventSystemLocked() then
+    if IsPromotionalEventSystemLocked() then
         return nil
     end
     local count = manager:GetNumActiveCampaigns() or 0
     if count == 0 or not PROMOTIONAL_EVENTS_GAMEPAD:GetCategoryData() then
         return nil
     end
-    if count > 1 and (not PROMOTIONAL_EVENTS_LIST_GAMEPAD or not PROMOTIONAL_EVENTS_LIST_GAMEPAD.SelectCampaign) then
-        return nil
-    end
     local campaign = manager:GetCampaignDataByIndex(1)
-    if campaign and campaign.ShouldCampaignBeVisible and campaign:ShouldCampaignBeVisible() then
+    if campaign and campaign:ShouldCampaignBeVisible() then
         return campaign
     end
     return nil
@@ -228,49 +155,31 @@ local function ShowGoldenPursuit()
     end
 end
 
-local function IsGroupAvailable()
-    return MAIN_MENU_GAMEPAD ~= nil and MAIN_MENU_GAMEPAD.ShowGroupMenu ~= nil
-end
-
-local function IsMailAvailable()
-    return SCENE_MANAGER ~= nil
-end
-
-local function IsScryableAntiquitiesAvailable()
-    return MAIN_MENU_GAMEPAD ~= nil and MAIN_MENU_GAMEPAD.ShowScryableAntiquities ~= nil
-end
-
-local function IsStickerBookAvailable()
-    return SCENE_MANAGER ~= nil
-end
-
-local function IsCompanionsAvailable()
-    return GAMEPAD_COLLECTIONS_BOOK ~= nil and ZO_COLLECTIBLE_DATA_MANAGER ~= nil
-end
-
 local function IsPrimaryHouseAvailable()
-    if not GetHousingPrimaryHouse then
-        return false
-    end
     local houseId = GetHousingPrimaryHouse()
     return houseId ~= nil and houseId ~= 0
+end
+
+-- An entry without `enabled` is always available.
+local function IsEntryEnabled(quickEntry)
+    return quickEntry.enabled == nil or quickEntry.enabled()
 end
 
 -- The first entry of each group carries the section header text.
 -- Search Icon: EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_activityFinder.dds
 local QUICK_ACCESS_ENTRIES =
 {
-    { label = KELA_SHORTCUT_GROUP_FINDER, icon = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_groupFinder.dds", action = ShowGroupFinder, enabled = IsGroupFinderAvailable, header = KELA_SHORTCUT_HEADER_ACTIVITIES },
-    { label = KELA_SHORTCUT_DUNGEON_FINDER, icon = "EsoUI/Art/LFG/Gamepad/gp_LFG_menuIcon_Dungeon.dds", action = ShowDungeonFinder, enabled = IsDungeonFinderAvailable },
-    { label = KELA_SHORTCUT_BATTLEGROUNDS, icon = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_battlegrounds.dds", action = ShowBattlegroundFinder, enabled = IsBattlegroundFinderAvailable },
-    { label = KELA_SHORTCUT_RUMOURS, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_quests.dds", action = ShowRumours, enabled = IsRumoursAvailable },
-    { label = KELA_SHORTCUT_GROUP, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_groups.dds", action = ShowGroupList, enabled = IsGroupAvailable, header = KELA_SHORTCUT_HEADER_SHORTCUTS },
-    { label = KELA_SHORTCUT_MAIL, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_mail.dds", action = ShowMail, enabled = IsMailAvailable },
-    { label = KELA_SHORTCUT_SCRYABLE_ANTIQUITIES, icon = "EsoUI/Art/Journal/Gamepad/GP_journal_tabIcon_antiquities.dds", action = ShowScryableAntiquities, enabled = IsScryableAntiquitiesAvailable },
-    { label = KELA_SHORTCUT_STICKER_BOOK, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_itemSetCollections.dds", action = ShowStickerBook, enabled = IsStickerBookAvailable },
-    { label = KELA_SHORTCUT_COMPANIONS, icon = "EsoUI/Art/Companion/Gamepad/gp_companion_icon_overview.dds", action = ShowCompanions, enabled = IsCompanionsAvailable },
-    { label = KELA_SHORTCUT_TOME_CHALLENGES, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_tamrielTomes.dds", action = ShowTomeChallenges, enabled = IsTomeChallengesAvailable, header = KELA_SHORTCUT_HEADER_EVENTS },
-    { label = KELA_SHORTCUT_VETERANCY, icon = "EsoUI/Art/Campaign/Gamepad/gp_campaign_menuIcon_veterancy.dds", action = ShowVeterancy, enabled = IsVeterancyAvailable },
+    { label = KELA_SHORTCUT_GROUP_FINDER, icon = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_groupFinder.dds", action = ShowGroupFinder, header = KELA_SHORTCUT_HEADER_ACTIVITIES },
+    { label = KELA_SHORTCUT_DUNGEON_FINDER, icon = "EsoUI/Art/LFG/Gamepad/gp_LFG_menuIcon_Dungeon.dds", action = ShowDungeonFinder },
+    { label = KELA_SHORTCUT_BATTLEGROUNDS, icon = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_battlegrounds.dds", action = ShowBattlegroundFinder },
+    { label = KELA_SHORTCUT_RUMOURS, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_quests.dds", action = ShowRumours },
+    { label = KELA_SHORTCUT_GROUP, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_groups.dds", action = ShowGroupList, header = KELA_SHORTCUT_HEADER_SHORTCUTS },
+    { label = KELA_SHORTCUT_MAIL, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_mail.dds", action = ShowMail },
+    { label = KELA_SHORTCUT_SCRYABLE_ANTIQUITIES, icon = "EsoUI/Art/Journal/Gamepad/GP_journal_tabIcon_antiquities.dds", action = ShowScryableAntiquities },
+    { label = KELA_SHORTCUT_STICKER_BOOK, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_itemSetCollections.dds", action = ShowStickerBook },
+    { label = KELA_SHORTCUT_COMPANIONS, icon = "EsoUI/Art/Companion/Gamepad/gp_companion_icon_overview.dds", action = ShowCompanions },
+    { label = KELA_SHORTCUT_TOME_CHALLENGES, icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_tamrielTomes.dds", action = ShowTomeChallenges, header = KELA_SHORTCUT_HEADER_EVENTS },
+    { label = KELA_SHORTCUT_VETERANCY, icon = "EsoUI/Art/Campaign/Gamepad/gp_campaign_menuIcon_veterancy.dds", action = ShowVeterancy, enabled = IsVeterancySeasonActive },
     { label = KELA_SHORTCUT_GOLDEN_PURSUIT, icon = "EsoUI/Art/LFG/Gamepad/LFG_menuIcon_PromotionalEvents.dds", action = ShowGoldenPursuit, enabled = IsGoldenPursuitAvailable },
     { label = KELA_SHORTCUT_PRIMARY_HOUSE, icon = "EsoUI/Art/Collections/PrimaryHouse.dds", action = TravelToPrimaryHouse, enabled = IsPrimaryHouseAvailable, header = KELA_SHORTCUT_HEADER_ACTIONS },
 }
@@ -290,7 +199,7 @@ local function BuildQuickAccessSubmenu()
             header = quickEntry.header and GetString(quickEntry.header) or nil,
             quickAccess = true,
             shouldDisableFunction = function()
-                return not quickEntry.enabled()
+                return not IsEntryEnabled(quickEntry)
             end,
             activatedCallback = function(...)
                 -- The action may deliberately replace this sublist (for example,
@@ -316,7 +225,7 @@ local function BuildQuickAccessSubmenu()
         end
 
         local entry = KelaPadUI.CreateMainMenuEntry(data)
-        entry:SetEnabled(quickEntry.enabled())
+        entry:SetEnabled(IsEntryEnabled(quickEntry))
         entry.id = index
         subMenu[index] = entry
     end
@@ -335,7 +244,7 @@ local function RefreshQuickAccessEntryStates()
     for index, quickEntry in ipairs(QUICK_ACCESS_ENTRIES) do
         local entry = quickAccessSubMenu and quickAccessSubMenu[index]
         if entry then
-            entry:SetEnabled(quickEntry.enabled())
+            entry:SetEnabled(IsEntryEnabled(quickEntry))
         end
     end
 end
@@ -483,7 +392,7 @@ local function ShowQuickAccessSubmenu()
 end
 
 local function RegisterSubmenuCallback()
-    if submenuCallbackRegistered or not PLAYER_SUBMENU_SCENE then
+    if submenuCallbackRegistered then
         return
     end
     submenuCallbackRegistered = true
@@ -492,7 +401,7 @@ end
 
 local function AddQuickAccessKeybind()
     local manager = MAIN_MENU_GAMEPAD
-    if keybindAdded or not manager or not manager.keybindStripDescriptor then
+    if keybindAdded or not manager.keybindStripDescriptor then
         return
     end
     keybindAdded = true
@@ -507,7 +416,7 @@ local function AddQuickAccessKeybind()
             if not IsQuickAccessEnabled() then
                 return false
             end
-            if ZO_IsConsoleOrGameCoreUI and ZO_IsConsoleOrGameCoreUI() then
+            if ZO_IsConsoleOrGameCoreUI() then
                 return false
             end
             return IsMainMenuRootShowing()
@@ -520,7 +429,7 @@ function KelaPadUI.SetupMainMenuShortcuts()
         return
     end
 
-    if not KelaPadUI.CreateMainMenuEntry or not PLAYER_SUBMENU_SCENE then
+    if not KelaPadUI.CreateMainMenuEntry then
         return
     end
 

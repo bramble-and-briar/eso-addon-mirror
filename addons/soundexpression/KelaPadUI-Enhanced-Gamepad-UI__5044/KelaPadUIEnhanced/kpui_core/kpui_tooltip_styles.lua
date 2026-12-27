@@ -387,6 +387,20 @@ function KelaPadUI.RedefineTooltipStyles ()
 
     -- Extra companion details in the Collections tooltip. Match the body text
     -- used by the base Collections info section (27px light font, off-white).
+    -- The companion rapport sources table: one right-then-down section whose cells are lines with a
+    -- width each, so every three cells make a row.
+    ZO_TOOLTIP_STYLES.kelaRapportTable = {
+        layoutPrimaryDirection = "right",
+        layoutSecondaryDirection = "down",
+        widthPercent = 100,
+        paddingTop = 6,
+        childSecondarySpacing = 8,
+    }
+    ZO_TOOLTIP_STYLES.kelaRapportAmountCell = { widthPercent = 20, fontSize = "$(GP_27)", fontColorField = GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_1 }
+    ZO_TOOLTIP_STYLES.kelaRapportActionCell = { widthPercent = 44, fontSize = "$(GP_27)", fontColorField = GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_3 }
+    ZO_TOOLTIP_STYLES.kelaRapportCooldownCell = { widthPercent = 36, fontSize = "$(GP_27)", fontColorField = GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_3, horizontalAlignment = TEXT_ALIGN_RIGHT }
+    ZO_TOOLTIP_STYLES.kelaRapportHeaderCell = { uppercase = true, fontColorField = GAMEPAD_TOOLTIP_COLOR_GENERAL_COLOR_2 }
+
     ZO_TOOLTIP_STYLES.companionCollectionsSection = {
         width = KelaPadUI.TooltipSize.CONTENT_WIDTH,
         childSpacing = 10,

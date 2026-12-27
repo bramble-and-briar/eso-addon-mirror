@@ -10,7 +10,8 @@
 --
 --   openContainers   the list itself: the kinds to open
 --   knownContainers  every kind met in the backpack, by the name the game
---                    showed; the settings page offers exactly these
+--                    showed; the settings page shows the ones switched on
+--                    and, of the rest, those the backpack holds right now
 --   toldContainers   the kinds already announced as left shut, or decided on
 --                    in the settings
 --
@@ -94,19 +95,25 @@ function SatchelExchangeListActions.MeetBackpack()
     end
 end
 
----Every known kind for the settings page: the listed ones first, each group
----by name.
+---The kinds of item in the backpack right now.
+---@return table<integer, boolean> held itemId -> true
+function SatchelExchangeListActions.GetHeldItemIds()
+    local held = {}
+    for slotIndex in ZO_IterateBagSlots(BAG_BACKPACK) do
+        held[GetItemId(BAG_BACKPACK, slotIndex)] = true
+    end
+    return held
+end
+
+---Every known kind for the settings page, by name.
 ---@return SatchelExchangeListChoice[]
 function SatchelExchangeListActions.GetChoices()
     local settings = GetSettings()
     local choices = {}
     for itemId, name in pairs(settings.knownContainers) do
-        choices[#choices + 1] = { itemId = itemId, name = name, listed = settings.openContainers[itemId] == true }
+        choices[#choices + 1] = { itemId = itemId, name = name }
     end
     table.sort(choices, function(a, b)
-        if a.listed ~= b.listed then
-            return a.listed
-        end
         if a.name ~= b.name then
             return a.name < b.name
         end

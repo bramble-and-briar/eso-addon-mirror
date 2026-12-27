@@ -1,0 +1,14 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="SI_ADDONPROFILESCN_CATEGORY">
+            <Action name="ADDONPROFILESCN_OPEN">
+                <Down>AddonProfilesCN.toggle()</Down>
+            </Action>
+            <Action name="ADDONPROFILESCN_SLOT1"><Down>AddonProfilesCN.quickSwitch(1)</Down></Action>
+            <Action name="ADDONPROFILESCN_SLOT2"><Down>AddonProfilesCN.quickSwitch(2)</Down></Action>
+            <Action name="ADDONPROFILESCN_SLOT3"><Down>AddonProfilesCN.quickSwitch(3)</Down></Action>
+            <Action name="ADDONPROFILESCN_SLOT4"><Down>AddonProfilesCN.quickSwitch(4)</Down></Action>
+            <Action name="ADDONPROFILESCN_SLOT5"><Down>AddonProfilesCN.quickSwitch(5)</Down></Action>
+        </Category>
+    </Layer>
+</Bindings>

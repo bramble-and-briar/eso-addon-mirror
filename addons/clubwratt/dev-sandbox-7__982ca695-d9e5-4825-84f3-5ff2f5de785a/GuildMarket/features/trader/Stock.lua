@@ -10,12 +10,11 @@
 --                                     "results" (the search results), "sell" or "listings" (those tabs). A spec:
 --                                     { button = a word of Input.BUTTONS, name = text or function, shown =
 --                                     function, run = function }, each entered through Guard. A button whose
---                                     keybind the game's own buttons hold is left out, with one line. `shown`
+--                                     keybind the game's own buttons hold is left out. `shown`
 --                                     hides a button, which still holds its keybind on the strip. With `takes =
 --                                     true` the button takes its keybind over: whatever button of the group holds
 --                                     that keybind (told by the keybind alone, never by its words) is taken out
---                                     of the group, with one line naming it, and stays out until the UI loads
---                                     again
+--                                     of the group, and stays out until the UI loads again
 --   Stock.Refresh()                   the results' buttons ask their names and showing again
 --   Stock.Rows(fn)                    fn(control, slot, link, stack, price) after the game has set a results row
 --                                     up: the slot and the listing it was set up for
@@ -110,11 +109,10 @@
 -- backed out of a scan or a purchase's search) is put back the same way, on whatever tab he is: the game makes its results active (hidden on another tab), so his
 -- stick and Back would go to them and one more Back would be needed (James, 20:41: "When I click back, it just
 -- returns to the trader, and that's it"). After the game's ActivateBrowseResults, its own DeactivateBrowseResults
--- gives the tab's list back (tradinghouse_gamepad.lua:393-406), with one line. His own searches' pages are left as
+-- gives the tab's list back (tradinghouse_gamepad.lua:393-406). His own searches' pages are left as
 -- the game shows them.
 local GM = GuildMarket
 local Guard = GM.Guard
-local Log = GM.Log
 local Events = GM.Events
 local Controls = GM.Controls
 local Input = GM.Input
@@ -131,7 +129,7 @@ local GROUPS = { results = "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS", sell = "GAMEP
   listings = "GAMEPAD_TRADING_HOUSE_LISTINGS" }
 
 local attached = false
-local mine = {}                 -- by group: the add-on's buttons for it, { descriptor, takes, said }, in the order given
+local mine = {}                 -- by group: the add-on's buttons for it, { descriptor, takes }, in the order given
 local isMine = {}               -- by descriptor: true for the add-on's own
 local onRow, onLeft, keepOpen, words = nil, nil, nil, nil
 local wording = false           -- inside the add-on's own writing of the results' empty text
@@ -179,16 +177,12 @@ local function Descriptor(where, spec)
 end
 
 -- An add-on's button that takes its keybind over (`takes`): each button of the group on that keybind that is not
--- the add-on's goes out of the group, off the strip until the UI loads again, with one line naming it.
-local function Take(where, entry, group)
-  local keybind = entry.descriptor.keybind
+-- the add-on's goes out of the group, off the strip until the UI loads again.
+local function Take(keybind, group)
   for i = #group, 1, -1 do
     local each = group[i]
     if each.keybind == keybind and not isMine[each] then
       table.remove(group, i)
-      Log.Add("trader T11", "the %s's button \"%s\" is off the strip: the add-on's %s holds its %s", where,
-        type(each.name) == "string" and each.name or "(a " .. type(each.name) .. ")", tostring(entry.descriptor.name),
-        keybind)
     end
   end
 end
@@ -219,15 +213,10 @@ local function Regroup(where)
     local entry = list[i]
     local descriptor = entry.descriptor
     if entry.takes then
-      Take(where, entry, group)
+      Take(descriptor.keybind, group)
       taken[descriptor.keybind] = true
       group[#group + 1] = descriptor
-    elseif taken[descriptor.keybind] then
-      if not entry.said then
-        entry.said = true
-        Log.Add("trader T07", "the game's %s hold %s already: the add-on's button is left out", where, tostring(descriptor.keybind))
-      end
-    else
+    elseif not taken[descriptor.keybind] then
       taken[descriptor.keybind] = true
       group[#group + 1] = descriptor
     end

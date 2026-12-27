@@ -7,11 +7,7 @@
 -- same, no listing it holds has reached its end since (the one place a match reads the clock: Matching's EXPIRED)
 -- and the room is open (work/Room; little room lets it go at once) takes it up at its ranks, filter and sort, with the clock of now; any other
 -- matches anew and lets the kept one go (James, 2026-12-18, of the page taking about 5 s at every opening and every
--- filter: "it was also just kind of slow viewing the trades page in general"). One line when a reading ends:
--- `reading: trades: <view>: read P purchase(s), S sale(s), L listing(s) (N on his lists now); R row(s) in T ms,
--- matched anew | its match kept; K purchase(s) split into J lot(s); lots' units sum to their purchase's in W of P`
--- (Matching.Lots: W short of P is a purchase whose lots hold more or fewer units than it has, an allotment past its
--- cap; which purchase a unit is put to, it cannot see).
+-- filter: "it was also just kind of slow viewing the trades page in general").
 --
 --   TradesReading.Start(ask, rows) -> cancel      the view's read (ui/Views.lua): ask.sort, ask.order,
 --                                   ask.filters (show: a SHOWS id; when: a SPANS id), ask.words
@@ -339,7 +335,6 @@ local function ReadJournal(job, deadline)
       local into = Items.Into(item)
       local taken = kind == LISTED and event > 0 and Saved.OfMinutes(event) or 0
       Matching.Add(M, kind, guildId, into, into == item and itemKind or 0, units, price, time, fair, live, taken)
-      job.read[kind] = job.read[kind] + 1
       i = i + 1
       if Clock.Ms() >= deadline then
         job.i = i
@@ -361,7 +356,6 @@ local function ReadListings(job)
       local item, kind, stack, price, ends = Own.Read(i)
       local into = Items.Into(item)
       Matching.Standing(M, guildId, into, into == item and kind or 0, stack, price, ends)
-      job.standing = job.standing + 1
     end
   end
   return true
@@ -382,8 +376,7 @@ local function Kept(job)
       ends = e
     end
   end
-  kept = { M = M, journal = job.journal, own = job.own, keep = job.keep, ends = ends, read = job.read,
-    standing = job.standing }
+  kept = { M = M, journal = job.journal, own = job.own, keep = job.keep, ends = ends }
   return true
 end
 
@@ -579,11 +572,6 @@ local function Hand(job, deadline)
   -- (the rows are the table's now; what put them in order goes with them)
   job.order, job.spare, job.key, job.when, job.family = nil, nil, nil, nil, nil
   sortKey, sortTime, sortFamily = nil, nil, nil
-  local split, lots, summed, purchases = Matching.Lots(job.M)
-  Log.Add("reading R01", "trades: %s: read %s purchase(s), %s sale(s), %s listing(s) (%s on his lists now); %s row(s) in "
-    .. "%s ms, %s; %s purchase(s) split into %s lot(s); lots' units sum to their purchase's in %s of %s", job.M.show,
-    job.read[BOUGHT], job.read[SOLD], job.read[LISTED], job.standing, job.m, Text.Whole(Clock.Ms() - job.began),
-    job.reused and "its match kept" or "matched anew", split, lots, summed, purchases)
   return true
 end
 
@@ -683,9 +671,8 @@ function TradesReading.Start(ask, rows)
   local span = TradesReading.SPANS[filters.when]
   local job = { name = "trades reading", label = "Trades", rank = Work.SCREEN, step = Step, progress = 0,
     M = M, rows = rows, keep = M.keep, sort = ask.sort or "when", down = ask.order ~= "up",
-    since = span and M.now - span or nil, words = Words(ask.words), phase = reuse and RANKS or 1, began = Clock.Ms(),
-    day = newest, lastDay = newest - Journal.DAYS - 1, i = 1, at = 1, read = reuse and reuse.read or { 0, 0, 0 },
-    standing = reuse and reuse.standing or 0, reused = reuse ~= nil, journal = Journal.Changes(), own = Own.Changes(),
+    since = span and M.now - span or nil, words = Words(ask.words), phase = reuse and RANKS or 1,
+    day = newest, lastDay = newest - Journal.DAYS - 1, i = 1, at = 1, journal = Journal.Changes(), own = Own.Changes(),
     m = 0, all = 0, order = {}, spare = {}, key = {}, when = {}, family = {}, width = 1, lo = 1, mi = 0, mj = 0, mk = 0 }
   Work.Add(job)
   return function(again)

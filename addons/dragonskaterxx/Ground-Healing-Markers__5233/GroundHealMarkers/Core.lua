@@ -3,7 +3,7 @@ local GHM = GroundHealMarkers
 
 GHM.name = "GroundHealMarkers"
 GHM.displayName = "Ground Heal Markers"
-GHM.version = "1.8.1"
+GHM.version = "1.10.3"
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
@@ -64,13 +64,12 @@ function GHM.BuildDefaults()
         prayerWindup = 0.35,
         -- floor & slopes (1.5)
         terrainFollow = true,
-        terrainTiles = false, -- bend over bumps: the costly part, off by default (1.5.6)
+        terrainBend = true,   -- 1.9.0: the fill bends over bumps too (the outline always does)
         terrainFromGroup = true,
         terrainSave = true,
         terrainInstancesOnly = false, -- 1.6.7: only learn ground in group dungeons, trials, arenas
         terrainMaxMB = 5,             -- 1.6.7: size limit of the saved ground (was a fixed ~2.7 MB)
-        texFlipU = false,
-        texFlipV = false,
+        texFlipV = false,    -- /ghm flipv
         meshMethod = "auto", -- auto / axes / pitch / stepped (/ghm mesh)
         tiltFlip = 0,        -- /ghm tilt (0..3)
         customAbilities = "",
@@ -186,6 +185,37 @@ GHM.GetPlayerWorldPos = GetPlayerWorldPos
 -- x, groundY, z, grounded: the floor under you, also while jumping or falling
 function GHM.GetPlayerGround()
     return GHM.Terrain.PlayerGround()
+end
+
+--[[ Where you were a moment ago (1.10.2). The server knows your position slightly late, and it
+     places the areas you drop at your feet: cast on the run, they land a little behind where
+     you pressed the key. Measured in two clips with the standard: 0.2 m behind at ~6.6 m/s,
+     1.1 m at ~13 m/s, both straight back along the way you ran = about 0.07 s. ]]
+local CAST_LAG_MS = 70
+local TRAIL_MAX_MS = 350    -- older positions say nothing about now
+local TRAIL_MAX_SPEED = 2.5 -- cm/ms (25 m/s): faster is a teleport or a leap, not running
+local trail = {}            -- your last two positions (from OnTick, 10x a second)
+
+local function RecordTrail()
+    local _, x, _, z = GetUnitRawWorldPosition("player")
+    local t = trail
+    t.t2, t.x2, t.z2 = t.t1, t.x1, t.z1
+    t.t1, t.x1, t.z1 = GetGameTimeMilliseconds(), x, z
+end
+
+-- x, z shifted back to where you were CAST_LAG_MS ago; unchanged if that isn't known
+local function LagBehind(x, z)
+    local now = GetGameTimeMilliseconds()
+    local t, ox, oz = trail.t1, trail.x1, trail.z1
+    if t and now - t < CAST_LAG_MS then t, ox, oz = trail.t2, trail.x2, trail.z2 end
+    if not t then return x, z end
+    local age = now - t
+    if age < CAST_LAG_MS or age > TRAIL_MAX_MS then return x, z end
+    local dx, dz = ox - x, oz - z
+    local far = TRAIL_MAX_SPEED * age
+    if dx * dx + dz * dz > far * far then return x, z end
+    local k = CAST_LAG_MS / age
+    return x + dx * k, z + dz * k
 end
 
 -- learned ground height at x, z (world cm); refY picks the floor; refY itself if unknown
@@ -401,6 +431,7 @@ function GHM.AddMarker(skill, opts)
         length = opts.length or RECT_BASE_L,
         width = opts.width or RECT_BASE_W,
         following = opts.following,
+        moves = (opts.shape or skill.shape) == "orb", -- drawn as a moving marker (Mesh.Update)
         followUntil = opts.followUntil,
         inside = false,
         dist = 0,
@@ -581,6 +612,7 @@ function GHM.OnUpdate()
             table.remove(markers, i)
         else
             if m.shape == "orb" then
+                if m.settling then GHM.SettleOrb(m, now) end
                 local t = (now - m.start) / 1000
                 m.x = m.x0 + m.fwdX * m.speed * t * 100
                 m.z = m.z0 + m.fwdZ * m.speed * t * 100 -- (its ground height: when it is fitted, Mesh.Update)
@@ -654,6 +686,35 @@ function GHM.FollowCharacter(m, snap)
     m.y = GHM.GroundAt(m.x, m.z, gy)
 end
 
+--[[ An orb cast in the air (1.9.2, measured in two clips). Usually the cast turns your
+     character to the camera within 0.1 s, and the orb flies where the camera looked at the key
+     press. Sometimes the character doesn't turn, and the orb flies the way it faces instead,
+     up to backwards. Which one it is only shows after the press, so the marker starts along
+     the camera and changes to the character's direction if that hasn't come round in time.
+     The orb itself only becomes visible after about 0.4 s. ]]
+local AIR_FACING_MS, AIR_SETTLE_MS = 100, 250
+local AIR_TURNED = math.rad(35) -- this close to the camera's direction, the character has turned
+function GHM.SettleOrb(m, now)
+    local age = now - m.start
+    local _, _, yaw = GHM.GetCharacterForward()
+    if math.abs(WrapAngle(yaw - m.yaw)) < AIR_TURNED then
+        m.settling = nil
+    else
+        -- its facing at the cast: what it does later (landing, running on) doesn't count
+        if not m.facing or age <= AIR_FACING_MS then m.facing = yaw end
+        if age < AIR_SETTLE_MS then return end
+        m.settling = nil
+        m.yaw = m.facing
+        m.fwdX, m.fwdZ = math.sin(m.yaw), math.cos(m.yaw)
+        m.layoutDirty = true
+        DebugPrint("%s: cast in the air without turning, it flies the way you face", m.skill.name)
+    end
+    if m.shareOnLock then
+        m.shareOnLock = nil
+        ShareMarker(m)
+    end
+end
+
 -- the skill actually fired: freeze the area where it landed
 function GHM.LockMarker(m, reason)
     if not m.following then return end
@@ -679,6 +740,7 @@ function GHM.PlaceForPlayer(skill, abilityId, isTest)
     local radius, duration = QueryAbilityStats(abilityId, skill)
     local shape = skill.shape or "ground"
     local opts = { radius = radius, duration = duration, shape = shape }
+    local settling
 
     if shape == "ground" then
         opts.x, opts.y, opts.z = GHM.GetAimPoint(skill.range or 28)
@@ -686,6 +748,13 @@ function GHM.PlaceForPlayer(skill, abilityId, isTest)
         -- your feet (the floor under you, also mid-jump)
         opts.x, opts.y, opts.z = GHM.GetPlayerGround()
         opts.fwdX, opts.fwdZ, opts.yaw = GHM.GetCameraForward()
+        if shape == "self" then
+            opts.x, opts.z = LagBehind(opts.x, opts.z)
+            -- planted a little ahead of you (Standard of Might)
+            local ahead = (skill.forward or 0) * 100
+            opts.x, opts.z = opts.x + opts.fwdX * ahead, opts.z + opts.fwdZ * ahead
+            opts.y = GHM.GroundAt(opts.x, opts.z, opts.y)
+        end
         if shape == "pulse" then
             opts.duration = sv.burstTime
         elseif shape == "rect" then
@@ -711,17 +780,24 @@ function GHM.PlaceForPlayer(skill, abilityId, isTest)
             opts.z = opts.z + opts.fwdZ * opts.length / 2 * 100
             opts.y = GHM.GroundAt(opts.x, opts.z, opts.y)
         elseif shape == "orb" then
+            -- it flies where the camera looks; cast in the air, see SettleOrb
+            settling = IsUnitInAir("player") or IsUnitFalling("player")
             -- the orb appears on top of you and floats forward (speed measured in game)
             opts.speed = (skill.speed or 1.5) * (sv.orbSpeedScale or 1)
         end
     end
-    DebugPrint("placed %s [%s] r=%.1fm d=%.1fs%s", skill.name, shape, radius, opts.duration, isTest and " (test)" or "")
+    if GHM.debugMode then
+        local r = abilityId and GetAbilityRadius(abilityId)
+        DebugPrint("placed %s [%s] r=%.1fm d=%.1fs%s, the game says radius %s", skill.name, shape, radius, opts.duration,
+            isTest and " (test)" or "", type(r) == "number" and r > 0 and string.format("%.1fm", r / 100) or "unknown")
+    end
     -- recasting replaces your previous one of the same skill
     GHM.RemoveMarkers(function(m) return not m.isAlly and m.skill == skill end)
     opts.abilityId = abilityId
     local m = GHM.AddMarker(skill, opts)
+    m.settling = settling
     -- tell the group where it is; a winding-up one once it fires and its spot is final
-    if m.following then m.shareOnLock = true else ShareMarker(m) end
+    if m.following or settling then m.shareOnLock = true else ShareMarker(m) end
     return m
 end
 
@@ -1131,11 +1207,10 @@ local function SlashCommand(args)
         else
             Say("tilt guess %d/4: cast on a slope and keep the one where the marker lies on the ground", n + 1)
         end
-    elseif args == "flipu" or args == "flipv" then
-        local key = args == "flipu" and "texFlipU" or "texFlipV"
-        sv[key] = not sv[key]
+    elseif args == "flipv" then
+        sv.texFlipV = not sv.texFlipV
         for _, m in ipairs(markers) do m.layoutDirty = true end
-        Say("%s %s (only matters for tiled markers on bumpy ground)", key, sv[key] and "ON" or "off")
+        Say("textures upside down: %s (matters for orb arrows, and for the fill on bumpy ground)", sv.texFlipV and "ON" or "off")
     elseif GHM.OpenSettings then
         GHM.OpenSettings()
     end
@@ -1201,6 +1276,7 @@ end
 
 local function OnTick()
     Watch()
+    RecordTrail()
     GHM.Terrain.Tick()
 end
 
@@ -1217,6 +1293,7 @@ local function OnPlayerActivated()
     GHM.receiving = {}
     GHM.buffs = {}
     lastOwnPlacement = {}
+    trail.t1, trail.t2 = nil, nil
     watch.active, watch.zone, watch.camFar, watch.hidden = true, nil, nil, 0
     GHM.lastRepair = "load"
     lastRepair, pendingRepair = GetGameTimeMilliseconds(), nil
@@ -1239,7 +1316,7 @@ local function OnAddOnLoaded(_, addonName)
     sv = ZO_SavedVars:NewAccountWide("GroundHealMarkers_SV", 2, nil, defaults)
     EnsureSkillSettings()
     -- settings and skills that no longer exist
-    for _, k in ipairs({ "lineStyle", "highlightInside", "orbSpeed", "coneAngle", "terrainFromOthers" }) do sv[k] = nil end
+    for _, k in ipairs({ "lineStyle", "highlightInside", "orbSpeed", "coneAngle", "terrainFromOthers", "terrainTiles", "texFlipU" }) do sv[k] = nil end
     for key in pairs(sv.skills) do
         if not defaults.skills[key] then sv.skills[key] = nil end
     end
@@ -1263,16 +1340,11 @@ local function OnAddOnLoaded(_, addonName)
         if math.abs((sv.heightOffset or 0) - 0.10) < 0.001 then sv.heightOffset = 0.05 end
         sv.styleRev = 4
     end
-    -- 1.5.6: bending over bumps (tiles) off once; markers stay one tilted texture
-    if (sv.styleRev or 0) < 5 then
-        sv.terrainTiles = false
-        sv.terrainFromOthers = nil
-        sv.styleRev = 5
-    end
+    sv.styleRev = 5
     GHM.sv = sv
     if fresh then
         -- moving and pulsing markers start without a fill: their outline is enough
-        for _, key in ipairs({ "energyOrb", "mysticOrb", "echoingVigor" }) do
+        for _, key in ipairs({ "energyOrb", "mysticOrb", "echoingVigor", "protectTheBrood" }) do
             local s = sv.skills[key]
             s.customLook, s.style = true, {}
             for _, k in ipairs(GHM.STYLE_KEYS) do s.style[k] = sv[k] end

@@ -1,0 +1,10 @@
+## Title: Book TLDR
+## Author: Book TLDR
+## Description: Adds a short TL;DR to the top of books, notes and letters. Type /tldr to turn it on or off.
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051
+## SavedVariables: BookTLDR_SavedVariables
+
+Data.lua
+BookTLDR.lua

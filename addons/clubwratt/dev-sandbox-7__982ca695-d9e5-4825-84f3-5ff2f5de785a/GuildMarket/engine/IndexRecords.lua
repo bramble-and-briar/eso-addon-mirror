@@ -16,7 +16,8 @@
 --   n3   the trader of that listing 8,192 (0 none) . where a trader's Browse tab files the item 512 . its margin 8,192 .
 --        its return 2,048 . the confidence 128
 -- Times are kept, never ages, so no field moves with the clock. When the listing was last seen is not kept: it is looked
--- up by its trader and its put-up (LastSeen), as the row itself is, so a trader read again moves no record.
+-- up by its trader and its put-up (LastSeen), as the row itself is, so a trader read again moves no field of a record but by the price
+-- (a listing long unseen weighs more once it is seen again: engine/IndexReach marks those).
 -- A code never orders two items against their figures: equal figures have equal codes, a greater one no lesser code.
 --
 -- WHERE A RECORD STANDS. The saved copy is in memory all the time, so the numbers of an item read back from it are left
@@ -63,8 +64,7 @@
 --                                     LastRead noted; n1 alone where it is a short record
 --   Records.Read(deadlineMs) -> done  reads the saved records back, a text a piece; an item made in this UI load keeps its
 --                                     own. Nothing is read back before the Market's first need
---   Records.Write() -> records, texts, all    as the UI goes: the records made since they were last saved; `all` where
---                                     every one was written
+--   Records.Write()                   as the UI goes: the records made since they were last saved, or every one anew
 --   Records.Reset()                   as at a UI load with nothing kept (for the tests)
 --   the setting keepMarket            false: nothing is saved, and a saved copy is let go
 --
@@ -453,6 +453,7 @@ function Records.Recipe(words)
     kept.recipe = 0
   end
   kept.recipe, kept.words = kept.recipe + 1, words
+  kept.stands = {}                 -- (every record is due: the traders stand as they are now, by IndexReach's own measure)
   return true
 end
 
@@ -526,7 +527,6 @@ Signal.On(Forget.EMPTIED, LetGo)
 
 -- One saved record, where the item is not made in this UI load and no later entry of it was taken already. `where`: its
 -- place in `later`, nil for one of its block.
-local taken, marked = 0, 0
 local function Take(item, count, text, at, where)
   local was = Pages.Get(P1, item) or 0
   local n1 = Get9(text, at)
@@ -539,16 +539,12 @@ local function Take(item, count, text, at, where)
     else
       Pages.Set(P1, item, Short(n1, n2, n3, where))
     end
-    taken, marked = taken + 1, marked + (moved and 1 or 0)
   end
 end
 
 function Records.Read(deadlineMs)
   if read then
     return true
-  end
-  if readAt == 1 then
-    taken, marked = 0, 0
   end
   local count, laters = Items.Count(), #later
   local all = ceil(count / PER)
@@ -571,10 +567,6 @@ function Records.Read(deadlineMs)
     end
   end
   read = readAt > laters + all
-  if read and taken > 0 then
-    Log.Add("engine N02", "index: the records saved before this UI load are read back: %.0f of %.0f item(s), %.0f of them of facts "
-      .. "that moved since; %.0f text(s) of later ones beside %.0f block(s)", taken, Items.Count(), marked, laters, #blocks)
-  end
   return read
 end
 
@@ -636,7 +628,7 @@ function Records.Write()
     records = records + (Unsaved(item) and 1 or 0)
   end
   if not world or not On() or records == 0 and not rewrite then
-    return 0, 0, false
+    return
   end
   if #kept.later * MORE + records > Items.Count() * LATER_SHARE then
     Records.Read(math.huge)            -- (a UI load without the Market: what lies beside the blocks may not grow for ever)
@@ -663,7 +655,6 @@ function Records.Write()
   if all then
     Settle()
   end
-  return records, #texts, all
 end
 
 function Records.Reset()

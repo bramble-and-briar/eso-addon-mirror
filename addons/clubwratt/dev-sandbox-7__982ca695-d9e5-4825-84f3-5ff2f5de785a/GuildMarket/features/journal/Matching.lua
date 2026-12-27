@@ -74,10 +74,6 @@
 --   Matching.Stepped(M, slot) -> seconds  when the record's latest step was, once matched: a listing seen taken
 --                                   down, that minute; one run out, its end; any other record its own time (a
 --                                   listing gone from his list unseen has no time of its going: when it went up)
---   Matching.Lots(M) -> split, lots, summed, purchases   once matched: the purchases whose units went more than one
---                                   way, the lots they went into, and of every purchase, how many have the units of
---                                   the lots drawing on it summing to its units (summed from the lots, apart from
---                                   how they were made)
 --
 -- M.n, and by slot the record: M.sort, guild, item, kind, units, price, time, fair, slack (the margin of a listing's
 -- time: 0 for one caught live), taken, standing; the results: M.state (a thing's, by its first slot; 0 for a record that
@@ -586,34 +582,6 @@ function Matching.Draws(M, slot, i)
     k = M.kSame[k]
   end
   return nil
-end
-
-function Matching.Lots(M)
-  local drawn = M.drawn
-  for slot = 1, M.n do
-    drawn[slot] = 0
-  end
-  for slot = 1, M.n do
-    local i, p, units = 1, Matching.Draws(M, slot, 1)
-    while p and M.lot[slot] ~= 0 do
-      drawn[p] = drawn[p] + units
-      i = i + 1
-      p, units = Matching.Draws(M, slot, i)
-    end
-  end
-  local split, lots, summed, purchases = 0, 0, 0, 0
-  for slot = 1, M.n do
-    if M.sort[slot] == BOUGHT then
-      purchases = purchases + 1
-      if M.parts[slot] > 1 then
-        split, lots = split + 1, lots + M.parts[slot]
-      end
-      if drawn[slot] == M.units[slot] then
-        summed = summed + 1
-      end
-    end
-  end
-  return split, lots, summed, purchases
 end
 
 local function MatchItem(M, item, keep)

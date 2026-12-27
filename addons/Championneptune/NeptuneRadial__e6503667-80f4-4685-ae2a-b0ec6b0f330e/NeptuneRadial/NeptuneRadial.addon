@@ -1,0 +1,8 @@
+## Title: NeptuneRadial
+## Description: Custom radial wheel shortcuts and passive Merchant-to-Ragpicker assistant cycler.
+## Author: ChampionNeptune
+## Version: 1.0.0
+## APIVersion: 101051 101052
+## DependsOn: LibRadialMenu
+
+NeptuneRadial.lua

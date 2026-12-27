@@ -1,7 +1,7 @@
 ## Title: Guild Market
 ## Author: clubwratt
-## Version: 1.0.104
-## AddOnVersion: 323
+## Version: 1.0.108
+## AddOnVersion: 327
 ## APIVersion: 101051 101052
 ## Description: Guild trader prices for gamepad: scans traders, reads your guilds' sales, prices every item.
 ## SavedVariables: GuildMarketSavedVars
@@ -89,7 +89,6 @@ facts/Gone.lua
 facts/ReadEnd.lua
 facts/Reads.lua
 facts/TraderOpen.lua
-facts/TraderTell.lua
 facts/TraderScale.lua
 facts/TraderTable.lua
 facts/Forget.lua
@@ -99,7 +98,6 @@ engine/IndexCode.lua
 engine/IndexRate.lua
 engine/ItemFates.lua
 engine/NameOrder.lua
-engine/Relevance.lua
 engine/Rows.lua
 engine/rule/Evidence.lua
 engine/rule/Passes.lua
@@ -108,6 +106,7 @@ engine/rule/Pace.lua
 engine/rule/Depth.lua
 engine/rule/Sell.lua
 engine/rule/Sorted.lua
+engine/Relevance.lua
 engine/rule/Chance.lua
 engine/rule/Price.lua
 engine/Figures.lua
@@ -129,7 +128,6 @@ capture/History.lua
 capture/HistoryHeld.lua
 capture/HistoryHost.lua
 capture/HistoryReader.lua
-capture/HistoryWake.lua
 capture/Rule.lua
 capture/SaleMail.lua
 capture/SaveError.lua
@@ -169,12 +167,6 @@ ui/Shell.lua
 features/buy/Question.lua
 features/buy/Buy.lua
 features/buylist/BuyRound.lua
-features/diag/Census.lua
-features/diag/DryRun.lua
-features/diag/ListingAges.lua
-features/diag/Meter.lua
-features/diag/Hitches.lua
-features/diag/SaveFrame.lua
 features/diag/Trail.lua
 features/diag/Steps.lua
 features/handoff/Handoff.lua
@@ -209,7 +201,6 @@ features/market/View.lua
 features/menu/Menu.lua
 features/preview/ItemPreview.lua
 features/savewatch/SaveWatch.lua
-features/scans/EstimateHours.lua
 features/scans/GuildListings.lua
 features/scans/GuildSold.lua
 features/scans/Guilds.lua

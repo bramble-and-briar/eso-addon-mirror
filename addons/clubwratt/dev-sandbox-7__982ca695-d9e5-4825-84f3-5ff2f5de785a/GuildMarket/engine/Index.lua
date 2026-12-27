@@ -1,9 +1,9 @@
 -- Index: when an item's record (engine/IndexRecords) is made anew. One rule says it, Index.Due, of the item's own record
 -- alone; there is no judgement of the records as a whole.
 --
---   Index.Due(item, now) -> why or nil   why the record is to be made anew, a place in WHY: it was never made; a fact of
+--   Index.Due(item, now) -> why or nil   why the record is to be made anew, 1 to 5: it was never made; a fact of
 --                          the item moved since; another recipe stands; a listing of it ended; it was made a day ago or
---                          more. What ages in a record until then, on purpose: how much its traders sell, their ranks
+--                          more. What ages in a record until then, on purpose: how much its traders sell, their reach
 --                          but for a far move (engine/IndexReach), the hours they were watched, the medians all items
 --                          share, a district at the weekly change, the age of every listing. The order of a list may
 --                          so miss a row for a day; a figure shown never rests on a record (Figures.Rests)
@@ -41,10 +41,8 @@
 -- and the next trader's screen or screen of the add-on's begins a round for what was left.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Signal = GM.Signal
 local Work = GM.Work
-local Collector = GM.Collector
 local Saved = GM.Saved
 local Settings = GM.Settings
 local Outside = GM.Outside
@@ -52,7 +50,6 @@ local Items = GM.Items
 local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
-local Reads = GM.Reads
 local Forget = GM.Forget
 local TraderTable = GM.TraderTable
 local Figures = GM.Figures
@@ -66,11 +63,9 @@ local Index = {}
 
 local OLD_H = 24
 local NEVER, MOVED, RECIPE, ENDED, OLD = 1, 2, 3, 4, 5
-local WHY = { "never made", "whose facts, trader or outside figure moved", "of another recipe", "with a listing ended", "a day old" }
 local BASE = 8                -- the units of what any making costs, beside its facts
 local LABEL = "Deriving prices"
 local COUNTED = 200           -- the records a piece of the count before a round looks at
-local SAY_FROM = 100          -- a line is written once this many items were made anew since the last
 
 local floor = math.floor
 local EPOCH = Saved.EPOCH
@@ -88,9 +83,6 @@ local countAt, due = 0, 0                   -- the count before a round: the las
 local roundOf = 0                           -- the items there were as the round began: those that come since are touched
 local far = false                           -- the items a new outside table or a trader's far move reaches are still to be marked
 local touchedJob, roundJob
--- Since the last line: makings by why, those a page or a tooltip asked for, the items left, the rounds ended.
-local why, others, left, rounds = { 0, 0, 0, 0, 0 }, 0, 0, 0
-local making = false                        -- a job's making is under way (else it is one asked for)
 
 function Index.Made()
   return made
@@ -183,44 +175,11 @@ function Index.Cost(item)
   return IndexRate.Ms(Units(item))
 end
 
--- The making that took longest since the UI load, in words; nothing with none timed.
-local function Dearest()
-  local item, ms, steps, longest, listings, sales, goings, copies = Figures.Dearest()
-  if item == 0 then
-    return ""
-  end
-  return string.format("; the dearest to price in this UI load: %s, %.0f ms in %.0f step(s), the longest %.0f ms, of %.0f "
-    .. "listing(s), %.0f sale(s) and %.0f gone, these weighed against %.0f copies", Items.Name(item) or "an item with no name",
-    ms, steps, longest, listings, sales, goings, copies)
-end
-
--- What the items were made anew for since the last such line, once they are SAY_FROM (`always`: were there any, or a round
--- that made none), and how things stand.
-local function Say(how, always)
-  local count = others
-  for k = 1, #why do
-    count = count + why[k]
-  end
-  if count < SAY_FROM and not (always and count + rounds > 0) then
-    return
-  end
-  local parts = {}
-  for k = 1, #why do
-    parts[k], why[k] = string.format("%.0f %s", why[k], WHY[k]), 0
-  end
-  Log.Add("engine N01", "index: %s: %.0f making(s) since the last such line, of %.0f item(s): %s, %.0f as a page or a tooltip "
-    .. "asked; %.0f left for a trader's screen or the add-on's; %.0f round(s) ended, %s%s", how, count, Items.Count(),
-    table.concat(parts, ", "), others, left, rounds, Index.Working()
-      and string.format("one under way (%.0f to look at)", asked and Items.Count() or roundLeft) or "none under way",
-    Dearest())
-  others, left, rounds = 0, 0, 0
-end
-
 -- Every making keeps its record, whoever asked for it.
 Figures.Hear(function(item, F)
   Index.Check()
   Records.Put(item, F)
-  made, others = made + 1, others + (making and 0 or 1)
+  made = made + 1
   if asked or far then
     AddJobs()                               -- (the check above may have found items to mark, or another recipe)
   end
@@ -231,11 +190,11 @@ end)
 local function Weigh(job)
   local item = job.pending
   if not item then
-    item, job.why = job.next()
+    item = job.next()
     job.units, job.took = item and Units(item), 0
   end
   if item and not Work.Fits(IndexRate.Ms(job.units)) then
-    item, job.midway, skipped, left = nil, false, skipped + 1, left + 1
+    item, job.midway, skipped = nil, false, skipped + 1
   end
   job.pending = item
   return item and job.units or 1
@@ -249,15 +208,13 @@ local function Make(job, deadline)
   if not item then
     return false
   end
-  making = true
   local F = Figures.Of(item, Clock.Seconds(), deadline)
-  making, job.midway = false, F == nil
+  job.midway = F == nil
   if not F then
     job.took = job.took + Clock.Ms() - began
     job.pending = item
     return true
   end
-  why[job.why] = why[job.why] + 1
   if made == before then
     Records.Put(item, F)                    -- (answered from what was just made: the record had been marked meanwhile)
     made = made + 1
@@ -271,7 +228,6 @@ end
 local function Marked()
   if far and Reach.Step() then
     far = false
-    Log.Add("engine N06", "index: %s", Reach.Tell())
   end
   return not far
 end
@@ -286,9 +242,8 @@ function touchedJob.next()
     local item = queue[queue.head]
     queue.head = queue.head + 1
     Records.Queue(item, false)
-    local reason = Index.Due(item, Clock.Seconds())
-    if reason then
-      return item, reason
+    if Index.Due(item, Clock.Seconds()) then
+      return item
     end
   end
   return nil
@@ -298,9 +253,6 @@ function touchedJob.each(job, deadline)
     return false
   end
   queue.head, queue.tail = 1, 0
-  if not Reads.Open() then
-    Say("what events touched is made")
-  end
   return true
 end
 
@@ -329,9 +281,8 @@ function roundJob.next()
   end
   local item = roundAt
   roundAt, roundLeft = roundAt % roundOf + 1, roundLeft - 1
-  local reason = Index.Due(item, Clock.Seconds())
-  if reason then
-    return item, reason
+  if Index.Due(item, Clock.Seconds()) then
+    return item
   end
   return nil
 end
@@ -343,31 +294,18 @@ function roundJob.each(job, deadline)
   if asked or roundLeft > 0 or job.midway then
     return false
   end
-  rounds = rounds + 1
-  Say(string.format("a round ended %.1f s after it was asked for", (Clock.Ms() - job.life.addedMs) / 1000))
   Signal.Emit("index settled")
   return true
 end
 
 function Index.Goes()
-  Say("the UI goes", true)
-  local before = Collector.Heap()
-  local records, texts, all = Records.Write()
-  local after = Collector.Heap()
-  if records > 0 then
-    Log.Add("engine N05", "index: as the UI goes, %.0f record(s) made since they were last saved are saved in %.0f text(s), %s; the "
-      .. "heap %+.0f KB by it", records, texts, all and "every record written anew" or "beside those saved before",
-      before and after and (after - before) * 1024 or 0)
-  end
+  Records.Write()
 end
 
 function Index.Reset(now)
   Records.Reset()
   countAt, due, queue.head, queue.tail, roundLeft, asked, far, needed, roundHour, skipped = 0, 0, 1, 0, 0, false, false, false, -1, 0
-  touchedJob.pending, roundJob.pending, others, left, rounds = nil, nil, 0, 0, 0
-  for k = 1, #why do
-    why[k] = 0
-  end
+  touchedJob.pending, roundJob.pending = nil, nil
   seenTable = -1
   IndexRate.Reset()
   TraderTable.At(now)

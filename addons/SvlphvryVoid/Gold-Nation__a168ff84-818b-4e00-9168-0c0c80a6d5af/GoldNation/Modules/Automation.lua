@@ -72,12 +72,59 @@ local function ItemQualityToRGB(quality, itemLink)
     end
 end
 
+GoldNation.Automation.ItemQualityToRGB = ItemQualityToRGB
+
 local function IsItemStackable(itemLink)
     return IsItemLinkStackable(itemLink)
 end 
 
+local containerItemTypes = {
+    [ITEMTYPE_CONTAINER] = true,
+    [ITEMTYPE_CONTAINER_CURRENCY] = true,
+    [ITEMTYPE_CONTAINER_STACKABLE] = true,
+}
+
+local isOpeningContainer = false
+
+local function OpenNextInventoryContainer()
+    if isOpeningContainer or not savedVariables.AL_OpenContainers or IsLooting() then
+        return
+    end
+
+    local bagSize = GetBagSize(BAG_BACKPACK)
+    for slotId = 0, bagSize - 1 do
+        if containerItemTypes[GetItemType(BAG_BACKPACK, slotId)] then
+            local itemId = GetItemId(BAG_BACKPACK, slotId)
+            local stackCount = GetSlotStackSize(BAG_BACKPACK, slotId)
+
+            isOpeningContainer = true
+            if IsProtectedFunction("UseItem") then
+                CallSecureProtected("UseItem", BAG_BACKPACK, slotId)
+            else
+                UseItem(BAG_BACKPACK, slotId)
+            end
+
+            zo_callLater(function()
+                isOpeningContainer = false
+                if not savedVariables.AL_OpenContainers or IsLooting() then
+                    return
+                end
+
+                if GetItemId(BAG_BACKPACK, slotId) ~= itemId
+                    or GetSlotStackSize(BAG_BACKPACK, slotId) ~= stackCount then
+                    OpenNextInventoryContainer()
+                end
+            end, 1000)
+            return
+        end
+    end
+end
+
 function GoldNation.Automation.OpenStore(event, self) -- Currently not selling. will need to look into it.
-    
+
+    if savedVariables.GN_AutoRepair and CanStoreRepair() and GetRepairAllCost() > 0 then
+        RepairAll()
+    end
 
     -- Sell all junk
     SellAllJunk()
@@ -200,19 +247,19 @@ function GoldNation.Automation.LootUpdated(event, self) --This triggers when the
         end
 
         -- Item is a poison or a potion
-        if itemType == ITEMTYPE_POISON or itemType == ITEMTYPE_POTION then
+        if itemType == ITEMTYPE_POISON or itemType == ITEMTYPE_POTION or itemType == ITEMTYPE_DRINK then
             if savedVariables.AL_Consumables then
                 LootItemById(lootId)
                 GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
             end
         end
 
-        if itemType == ITEMTYPE_CONTAINER or itemType == ITEMTYPE_CONTAINER_CURRENCY then
+        if itemType == ITEMTYPE_CONTAINER or itemType == ITEMTYPE_CONTAINER_CURRENCY or itemType == ITEMTYPE_CONTAINER_STACKABLE then
             LootItemById(lootId)
             GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Container)", "info")
         end
         if itemType == ITEMTYPE_JEWELRY_RAW_TRAIT or itemType == ITEMTYPE_JEWELRY_TRAIT or itemType == ITEMTYPE_GLYPH_JEWELRY then
-            if savedVariables.AL_Jewelry then
+            if savedVariables.AL_Jewellery then
                 LootItemById(lootId)
 
                 -- If we are collecting then collect it
@@ -230,10 +277,10 @@ function GoldNation.Automation.LootUpdated(event, self) --This triggers when the
                 end
 
                 -- Handle the sell, discard, keep
-                if savedVariables.AL_Jewelry_Handle == "Sell" then 
+                if savedVariables.AL_Jewellery_Handle == "Sell" then 
                     table.insert(savedVariables.DB_Sell, link)
                     GoldNation.DeliverMessage("Sell -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
-                elseif savedVariables.AL_Jewelry_Handle == "Discard" then 
+                elseif savedVariables.AL_Jewellery_Handle == "Discard" then 
                     DestroyItem(BAG_BACKPACK, i)
                     GoldNation.DeliverMessage("Destroy -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Discarded)", "info")
                 else
@@ -245,10 +292,25 @@ function GoldNation.Automation.LootUpdated(event, self) --This triggers when the
             LootItemById(lootId)
             GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
         end
+        if itemType == ITEMTYPE_REAGENT or itemType == ITEMTYPE_LURE or itemType == ITEMTYPE_FURNISHING or itemType == ITEMTYPE_STYLE_MATERIAL then
+            LootItemById(lootId)
+            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+        end
+        if itemType == ITEMTYPE_RACIAL_STYLE_MOTIF or itemType == ITEMTYPE_FISH or itemType == ITEMTYPE_FLAVORING or itemType == ITEMTYPE_SCRIBING_INK or itemType == ITEMTYPE_INGREDIENT then
+            LootItemById(lootId)
+            GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Looted)", "info")
+        end
         if itemType == ITEMTYPE_TRASH then
             LootItemById(lootId)
             GoldNation.DeliverMessage("Keep -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(Trash)", "info")    
         end
+
+
+
+        if savedVariables.GN_DebugMode then 
+            GoldNation.DeliverMessage("Looted -> " .. tostring(ItemQualityToRGB(quality, link)) .. "(" .. itemType .. ")", "info")
+        end
+
     end
 
     -- Close loot window if no items are left to loot
@@ -263,6 +325,7 @@ end
 
 function GoldNation.Automation.LootClosed(event, self) --This triggers when the loot window is closed
     --d("Gold Nation: Loot closed event triggered.")
+    zo_callLater(OpenNextInventoryContainer, 100)
 end
 
 function GoldNation.Automation.Initialize()

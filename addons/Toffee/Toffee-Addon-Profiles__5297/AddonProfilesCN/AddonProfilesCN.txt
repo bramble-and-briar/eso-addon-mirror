@@ -1,0 +1,26 @@
+## Title: Toffee Addon Profiles · 插件分类
+## Author: Toffee
+## Description: 按玩法管理插件，自动同步依赖。Manage PVE, PVP and crafting profiles with automatic dependency checks.
+## APIVersion: 101051
+## Version: 1.4.0
+## AddOnVersion: 10400
+## SavedVariables: AddonProfilesCNSV
+## OptionalDependsOn: LibAddonMenu-2.0
+
+Core.lua
+Catalog.lua
+Online.lua
+Optional.lua
+Switch.lua
+Discovery.lua
+Panel.lua
+Share.lua
+Scenes.lua
+NewPanel.lua
+NewAlert.lua
+Health.lua
+Bulk.lua
+History.lua
+Menu.lua
+Main.lua
+Bindings.xml

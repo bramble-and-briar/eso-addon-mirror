@@ -1,5 +1,5 @@
 -- TrialPositions_Settings.lua
--- Appearance settings and unlimited, user-saved custom theme presets.
+
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
 
@@ -23,14 +23,17 @@ local scheduleAppearancePreviewBuild
 local themeManagerControlSerial = 0
 local appearanceWindowSerial = 0
 
-local function refreshThemeHistoryButtons()
-    if refreshCustomControls then refreshCustomControls() end
+
+local function apply_theme_change()
+    if TP.UI and TP.UI.window and TP.UI.ApplyTheme then
+        TP.UI:ApplyTheme()
+    elseif refreshCustomControls then
+        refreshCustomControls()
+    end
 end
 
 local function getWorkingSV()
-    -- While editing, the draft is the single source of truth. Never merge
-    -- SavedVariables back into it: that can resurrect deleted presets and
-    -- expose presets whose colors are not present in the active draft.
+
     return TP.ThemeDraft or TP.SV
 end
 
@@ -54,8 +57,8 @@ end
 local function ensureCustomThemeList(sv)
     if not sv then return nil end
     if type(sv.customThemes) ~= "table" then
-        -- A missing collection is repaired as an empty collection in the
-        -- editable copy. Never call table.insert/remove on a nil value.
+
+
         sv.customThemes = {}
     end
     return sv.customThemes
@@ -65,16 +68,12 @@ local function createThemeDraftFromSavedVariables()
     local saved = TP.SV
     if not saved then return nil end
 
-    -- ZO_SavedVars may expose account values through a metatable (__index).
-    -- A generic pairs()/deepCopy(TP.SV) can therefore produce an empty draft
-    -- even though saved.theme and saved.customThemes are readable. Copy only
-    -- the theme fields explicitly so the draft always contains the real data.
     local savedThemes = saved.customThemes
     return {
         theme = saved.theme or "dark",
         selectedCustomTheme = saved.selectedCustomTheme,
         customThemes = type(savedThemes) == "table" and deepCopy(savedThemes) or {},
-        nextCustomThemeId = math.max(1, tonumber(saved.nextCustomThemeId) or 1),
+        nextCustomThemeId = TP.SafeIdCounter(saved.nextCustomThemeId),
         pendingCustomThemeName = type(saved.pendingCustomThemeName) == "string"
             and saved.pendingCustomThemeName or "",
     }
@@ -91,10 +90,9 @@ local function beginThemeEdit()
     end
     ensureCustomThemeList(TP.ThemeDraft)
     if TP.ThemeDraft.nextCustomThemeId == nil then
-        TP.ThemeDraft.nextCustomThemeId = math.max(1, tonumber(TP.SV.nextCustomThemeId) or 1)
+        TP.ThemeDraft.nextCustomThemeId = TP.SafeIdCounter(TP.SV.nextCustomThemeId)
     end
-    -- Explicit edit transaction: lock design selection while the draft is active.
-    refreshThemeHistoryButtons()
+
     return TP.ThemeDraft
 end
 
@@ -115,62 +113,72 @@ function TP.EditSelectedCustomTheme()
     TP.NotifyInfo(string.format("Editing '%s'. Save or discard to finish.", selected.name or "Custom theme"))
 end
 
-local function pushThemeUndo(skipRefresh)
+-- Copy only the selected preset; other presets are shared with history.
+-- Shared presets must not be modified in place.
+local function snapshot_draft(draft)
+    local copy = {}
+    for key, value in pairs(draft) do copy[key] = value end
+    local items = {}
+    local selected = findCustomThemeIn(draft, draft.selectedCustomTheme)
+    for i, preset in pairs(draft.customThemes) do
+        items[i] = preset == selected and deepCopy(preset) or preset
+    end
+    copy.customThemes = items
+    return copy
+end
+
+local function pushThemeUndo()
     local draft = beginThemeEdit()
     if not draft then return nil end
     TP.ThemeUndo = TP.ThemeUndo or {}
     TP.ThemeRedo = TP.ThemeRedo or {}
-    TP.ThemeUndo[#TP.ThemeUndo + 1] = deepCopy(draft)
+    TP.ThemeUndo[#TP.ThemeUndo + 1] = snapshot_draft(draft)
     while #TP.ThemeUndo > 3 do table.remove(TP.ThemeUndo, 1) end
-    -- A new edit starts a new history branch, so old redo states are no longer valid.
+
+    -- Starting a new edit invalidates redo history.
     TP.ThemeRedo = {}
-    if not skipRefresh then refreshThemeHistoryButtons() end
     return draft
 end
 
+-- Transfer draft ownership between history stacks without copying.
+local function move_history(source, destination)
+    if not TP.ThemeDraft or not source or #source == 0 then return end
+    destination[#destination + 1] = TP.ThemeDraft
+    if #destination > 3 then table.remove(destination, 1) end
+    TP.ThemeDraft = table.remove(source)
+    apply_theme_change()
+end
+
 function TP.UndoThemeEdit()
-    if not TP.ThemeDraft or not TP.ThemeUndo or #TP.ThemeUndo == 0 then return end
+    if not TP.ThemeDraft then return end
     TP.ThemeRedo = TP.ThemeRedo or {}
-    TP.ThemeRedo[#TP.ThemeRedo + 1] = deepCopy(TP.ThemeDraft)
-    while #TP.ThemeRedo > 3 do table.remove(TP.ThemeRedo, 1) end
-    TP.ThemeDraft = table.remove(TP.ThemeUndo)
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    move_history(TP.ThemeUndo, TP.ThemeRedo)
 end
 
 function TP.RedoThemeEdit()
-    if not TP.ThemeDraft or not TP.ThemeRedo or #TP.ThemeRedo == 0 then return end
+    if not TP.ThemeDraft then return end
     TP.ThemeUndo = TP.ThemeUndo or {}
-    TP.ThemeUndo[#TP.ThemeUndo + 1] = deepCopy(TP.ThemeDraft)
-    while #TP.ThemeUndo > 3 do table.remove(TP.ThemeUndo, 1) end
-    TP.ThemeDraft = table.remove(TP.ThemeRedo)
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    move_history(TP.ThemeRedo, TP.ThemeUndo)
 end
 
 function TP.SaveThemeEdits()
     if not TP.ThemeDraft or not TP.SV then return end
 
     local draft = TP.ThemeDraft
-    -- Commit the draft as one logical transaction. Keep SavedVariables' root
-    -- table intact (other addon data lives there), and never replace a valid
-    -- saved theme collection with an empty table if the draft is malformed.
+
     TP.SV.theme = draft.theme or TP.SV.theme or "dark"
     if type(draft.customThemes) == "table" then
         TP.SV.customThemes = deepCopy(draft.customThemes)
     end
     TP.SV.selectedCustomTheme = draft.selectedCustomTheme
-    TP.SV.nextCustomThemeId = math.max(1, tonumber(draft.nextCustomThemeId) or tonumber(TP.SV.nextCustomThemeId) or 1)
-    -- A partially typed name is only an input candidate; only the explicit
-    -- Rename action changes a preset name, so never persist an unused candidate.
+    TP.SV.nextCustomThemeId = TP.SafeIdCounter(draft.nextCustomThemeId or TP.SV.nextCustomThemeId)
+
+
     TP.SV.pendingCustomThemeName = ""
     TP.PendingCustomThemeName = ""
 
-    -- Window opacity is a global UI preference, not part of a theme draft.
-    -- It is saved immediately by the slider and must not be reverted by Save/Discard.
     TP.ThemeDraft, TP.ThemeUndo, TP.ThemeRedo = nil, nil, nil
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    apply_theme_change()
     TP.NotifySuccess("Appearance changes saved.")
 end
 
@@ -178,8 +186,7 @@ function TP.DiscardThemeEdits()
     if not TP.ThemeDraft then return end
     TP.ThemeDraft, TP.ThemeUndo, TP.ThemeRedo = nil, nil, nil
     TP.PendingCustomThemeName = ""
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    apply_theme_change()
     TP.NotifySuccess("Appearance changes discarded.")
 end
 
@@ -209,8 +216,8 @@ local ADVANCED_COLOR_FIELDS = {
 }
 
 local BUILT_IN_THEMES = {
-    -- Gallery order is stable within each brightness column. Dark and light
-    -- variants are intentionally grouped in corresponding family order.
+
+
     { name = "Midnight Slate", value = "dark" },
     { name = "Tamriel Classic", value = "tamrielClassic" },
     { name = "Midnight Rose", value = "pinkDark" },
@@ -237,8 +244,8 @@ local function copyPalette(source)
     local copy = {}
     if type(source) ~= "table" then return copy end
     for key, color in pairs(source) do
-        -- Selection color is derived from the saved background, accent and text.
-        -- Keep it out of custom-theme SavedVariables rather than persisting a stale copy.
+
+
         if key ~= "editSelection" and type(color) == "table" then
             copy[key] = {
                 clampColor(color[1]),
@@ -280,44 +287,21 @@ local function makeUniqueName(baseName, excludedId)
     end
 end
 
-
--- Portable TrialPositions Design (TPD) bundle exchange.
--- TPD intentionally mirrors TPA's chat-safe record framing, canonical checksum,
--- bounded ASCII payload and transactional import, but transfers palettes only.
 local TPD_TRANSFER_MAX_CHARS = TP.TPA_TRANSFER_LIMITS and TP.TPA_TRANSFER_LIMITS.maxChars or 28000
 local TPD_IMPORT_EDIT_MAX_CHARS = TPD_TRANSFER_MAX_CHARS + 1
 local TPD_TRANSFER_VERSION = 1
 local TPD_MAX_THEMES_PER_BUNDLE = 50
 local TPD_REQUIRED_COLORS = {"background", "accent", "text", "clearText"}
 
-local function tpdChecksum(value)
-    local checksum = 0
-    for index = 1, #value do
-        checksum = (checksum * 31 + string.byte(value, index)) % 2147483647
-    end
-    return string.format("%08X", checksum)
-end
-
-local function tpdHexEncode(value)
-    local out = {}
-    for index = 1, #value do
-        out[index] = string.format("%02X", string.byte(value, index))
-    end
-    return table.concat(out)
-end
-
+local tpdHexEncode = TP.TransferHexEncode
 local function tpdHexDecode(value)
-    if type(value) ~= "string" or #value == 0 or (#value % 2) ~= 0 or value:find("[^%x]") then
-        return nil
-    end
-    local out = {}
-    for index = 1, #value, 2 do
-        out[#out + 1] = string.char(tonumber(value:sub(index, index + 1), 16))
-    end
-    return table.concat(out)
+    if value == "" then return nil end
+    return TP.TransferHexDecode(value)
 end
 
+local theme_color_keys, theme_color_set
 local function getAllowedThemeColorKeys()
+    if theme_color_keys then return theme_color_set, theme_color_keys end
     local allowed, keys = {}, {}
     local palette = TP.UI and TP.UI.GetBuiltInPalette and TP.UI:GetBuiltInPalette("dark") or nil
     if type(palette) ~= "table" then return allowed, keys end
@@ -330,6 +314,7 @@ local function getAllowedThemeColorKeys()
         end
     end
     table.sort(keys)
+    if #keys > 0 then theme_color_set, theme_color_keys = allowed, keys end
     return allowed, keys
 end
 
@@ -338,8 +323,6 @@ local function resolveTPDExportSelection(selection, sv)
         return nil, "Select a valid custom design to export."
     end
 
-    -- Enforce the policy at the data boundary too: UI filtering alone is not
-    -- sufficient because this function is also callable by every export path.
     if selection:match("^builtin:") then
         return nil, "Built-in designs cannot be exported. Create a custom copy first."
     end
@@ -462,7 +445,7 @@ function TP.ExportCustomThemes(selections)
     end
 
     local payload = table.concat(lines, "\n")
-    local code = payload .. "\nCHECK;" .. tpdChecksum(payload)
+    local code = payload .. "\nCHECK;" .. TP.TransferChecksum(payload)
     if #code > TPD_TRANSFER_MAX_CHARS then
         return nil, "This TPD bundle is too large to share. Export fewer designs at once."
     end
@@ -471,7 +454,7 @@ end
 
 local function normalizeTPDInput(code)
     if type(code) ~= "string" then return nil, "Paste a complete TPD design bundle first." end
-    -- Match TPA's native EditBox ceiling and detect the +1 truncation sentinel.
+
     if #code > TPD_TRANSFER_MAX_CHARS then
         return nil, "This TPD bundle is too large to import. Export fewer designs at once."
     end
@@ -479,19 +462,17 @@ local function normalizeTPDInput(code)
         return nil, "Paste a complete TPD design bundle first."
     end
 
-    -- Same normalization as TPA: chat/clipboard clients may flatten line breaks,
-    -- convert spaces, add a BOM/zero-width characters, or wrap Markdown fences.
     code = code:gsub("\r\n", "\n"):gsub("\r", "\n")
-    code = code:gsub("\194\160", " ") -- non-breaking spaces
-    code = code:gsub("\226\128\139", "") -- zero-width spaces
-    code = code:gsub("^\239\187\191", "") -- UTF-8 BOM
+    code = code:gsub("\194\160", " ")
+    code = code:gsub("\226\128\139", "")
+    code = code:gsub("^\239\187\191", "")
     code = code:gsub("^%s*```[%w_-]*%s*", "")
     code = code:gsub("%s*```%s*$", "")
-    -- TPD never emits ESO rich-text markup. Strip wrappers if a chat client
-    -- copied the code from a colored chat message; all payload data is ASCII HEX.
+
+
     code = code:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
 
-    -- Restore canonical record boundaries when chat removed every newline.
+
     code = code:gsub("^(%s*TPD)(BUNDLE;[0-9]+)", "%1\n%2")
     code = code:gsub("BUNDLE;([0-9]+)THEMES;", "BUNDLE;%1\nTHEMES;")
     code = code:gsub("THEMES;", "\nTHEMES;")
@@ -543,7 +524,7 @@ local function parseTPDCode(code)
     local payloadLines = {}
     for index = 1, #lines - 1 do payloadLines[index] = lines[index] end
     local payload = table.concat(payloadLines, "\n")
-    if tpdChecksum(payload) ~= string.upper(check) then
+    if TP.TransferChecksum(payload) ~= string.upper(check) then
         return nil, "The TPD checksum does not match. Please copy the complete code again."
     end
 
@@ -603,9 +584,7 @@ local function parseTPDCode(code)
 end
 
 function TP.ImportCustomThemes(code)
-    -- Parse and validate the complete bundle before touching SavedVariables.
-    -- Imports are completed transfer actions and therefore commit immediately;
-    -- they do not join the color-edit Save/Discard transaction.
+
     local source, parseError = parseTPDCode(code)
     if not source then return false, parseError end
     if TP.ThemeDraft then
@@ -613,56 +592,40 @@ function TP.ImportCustomThemes(code)
     end
     if not TP.SV then return false, "Appearance settings are not ready. Please try again." end
 
-    local stagedThemes = type(TP.SV.customThemes) == "table" and deepCopy(TP.SV.customThemes) or {}
+    local stagedThemes, used_ids, used_names = {}, {}, {}
     local savedTrash = type(TP.SV.customThemeTrash) == "table" and TP.SV.customThemeTrash or {}
-    local stagedNextId = math.max(1, tonumber(TP.SV.nextCustomThemeId) or 1)
-    local importedNames, lastId = {}, nil
-
-    local function uniqueName(baseName)
-        local used = {}
-        for _, preset in ipairs(stagedThemes) do
-            if isThemeRecord(preset) and type(preset.name) == "string" then
-                used[string.lower(preset.name)] = true
-            end
-        end
-        if not used[string.lower(baseName)] then return baseName end
-        local suffix = 2
-        while true do
-            local candidate = string.format("%s (%d)", baseName, suffix)
-            if not used[string.lower(candidate)] then return candidate end
-            suffix = suffix + 1
+    local existing = type(TP.SV.customThemes) == "table" and TP.SV.customThemes or {}
+    for index, preset in pairs(existing) do
+        stagedThemes[index] = preset
+        if isThemeRecord(preset) then
+            used_ids[tostring(preset.id)] = true
+            if type(preset.name) == "string" then used_names[string.lower(preset.name)] = true end
         end
     end
-
+    for _, preset in ipairs(savedTrash) do
+        if isThemeRecord(preset) then used_ids[tostring(preset.id)] = true end
+    end
+    local stagedNextId = TP.SafeIdCounter(TP.SV.nextCustomThemeId)
+    local importedNames, lastId = {}, nil
     for _, incoming in ipairs(source.themes) do
-        local id = "tp_theme_" .. tostring(stagedNextId)
-        local idUsed = true
-        while idUsed do
-            idUsed = false
-            for _, existing in ipairs(stagedThemes) do
-                if isThemeRecord(existing) and tostring(existing.id) == id then
-                    idUsed = true
-                    break
-                end
-            end
-            if not idUsed then
-                for _, trashed in ipairs(savedTrash) do
-                    if isThemeRecord(trashed) and tostring(trashed.id) == id then
-                        idUsed = true
-                        break
-                    end
-                end
-            end
-            if idUsed then stagedNextId = stagedNextId + 1; id = "tp_theme_" .. tostring(stagedNextId) end
+        local id
+        repeat
+            id = "tp_theme_" .. tostring(stagedNextId)
+            stagedNextId = stagedNextId + 1
+        until not used_ids[id]
+        used_ids[id] = true
+        local safeName, suffix = incoming.name, 2
+        while used_names[string.lower(safeName)] do
+            safeName = string.format("%s (%d)", incoming.name, suffix)
+            suffix = suffix + 1
         end
-        stagedNextId = stagedNextId + 1
-        local safeName = uniqueName(incoming.name)
-        stagedThemes[#stagedThemes + 1] = {id = id, name = safeName, colors = deepCopy(incoming.colors)}
+        used_names[string.lower(safeName)] = true
+        stagedThemes[#stagedThemes + 1] = {id = id, name = safeName, colors = incoming.colors}
         importedNames[#importedNames + 1] = safeName
         lastId = id
     end
 
-    -- One commit point: all designs are saved together or none are.
+
     TP.SV.customThemes = stagedThemes
     TP.SV.customThemeTrash = savedTrash
     TP.SV.nextCustomThemeId = stagedNextId
@@ -671,8 +634,7 @@ function TP.ImportCustomThemes(code)
     TP.SV.pendingCustomThemeName = ""
     TP.PendingCustomThemeName = ""
     if TP.Themes and TP.Themes.InvalidateCustomPaletteCache then TP.Themes:InvalidateCustomPaletteCache() end
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    apply_theme_change()
     TP.NotifySuccess(string.format("Imported and saved %d design%s.", #importedNames, #importedNames == 1 and "" or "s"))
     return true, #importedNames, importedNames
 end
@@ -702,12 +664,12 @@ function TP.CreateCustomThemePreset()
 
     local sv = beginThemeEdit()
     if not sv then return end
-    -- A creation is undoable: Undo returns to the pre-creation draft while
-    -- keeping the edit session open; Discard abandons the whole transaction.
-    TP.ThemeUndo = { deepCopy(sv) }
+
+
+    TP.ThemeUndo = { snapshot_draft(sv) }
     TP.ThemeRedo = {}
     local themes = ensureCustomThemeList(sv)
-    sv.nextCustomThemeId = math.max(1, tonumber(sv.nextCustomThemeId) or 1)
+    sv.nextCustomThemeId = TP.SafeIdCounter(sv.nextCustomThemeId)
     local id = "tp_theme_" .. tostring(sv.nextCustomThemeId)
     while findCustomThemeIn(sv, id) do
         sv.nextCustomThemeId = sv.nextCustomThemeId + 1
@@ -725,8 +687,7 @@ function TP.CreateCustomThemePreset()
     sv.selectedCustomTheme = id
     sv.theme = "custom"
     TP.PendingCustomThemeName = ""
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    apply_theme_change()
     TP.NotifySuccess(string.format("Custom theme '%s' created. Save to keep it, or Discard to undo it.", preset.name))
 end
 
@@ -760,8 +721,8 @@ function TP.RenameSelectedCustomTheme()
 end
 
 local function setActiveTheme(selection)
-    -- Selecting a theme only activates it. Editing is a separate, explicit action.
-    -- Once Edit is pressed, stale dropdown callbacks are rejected until Save/Discard.
+
+
     if TP.ThemeDraft then
         TP.NotifyWarning("TP-THEME-001")
         refreshCustomControls()
@@ -783,18 +744,13 @@ local function setActiveTheme(selection)
         saved.theme = "custom"
         saved.selectedCustomTheme = customId
     else
-        if selection == "pink" then selection = "pinkDark" end -- legacy key migration
-        local isBuiltIn = false
-        for _, theme in ipairs(BUILT_IN_THEMES) do
-            if theme.value == selection then isBuiltIn = true break end
-        end
-        selection = isBuiltIn and selection or "dark"
+        if selection == "pink" then selection = "pinkDark" end
+        if not TP.Themes:IsBuiltIn(selection) then selection = "dark" end
         if saved.theme == selection then return end
         saved.theme = selection
     end
 
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    apply_theme_change()
 end
 
 local BASE_COLOR_FIELDS = {
@@ -824,8 +780,8 @@ local function isLightDesignPalette(palette)
 
     local background = palette.background
     if type(background) ~= "table" then return false end
-    -- Match the theme system's simple luminance threshold as a fallback for
-    -- older/custom palette shapes that do not carry a typography tag.
+
+
     local luminance = (tonumber(background[1]) or 0) * 0.2126
         + (tonumber(background[2]) or 0) * 0.7152
         + (tonumber(background[3]) or 0) * 0.0722
@@ -891,7 +847,7 @@ local function applyThemeColor(colorKey, red, green, blue, alpha)
     local color = {clampColor(red), clampColor(green), clampColor(blue), clampColor(alpha)}
     if colorsEqual(getThemeColor(colorKey), color) then return true end
 
-    pushThemeUndo(true)
+    pushThemeUndo()
     local preset = getSelectedPreset()
     if not preset then return false end
     preset.colors = preset.colors or {}
@@ -908,9 +864,8 @@ local function applyThemeColor(colorKey, red, green, blue, alpha)
         TP.Themes:ApplyAlertColor(preset.colors, color[1], color[2], color[3], color[4])
     end
 
-    TP.Themes:InvalidateCustomPaletteCache()
-    if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-    refreshCustomControls()
+    TP.Themes:InvalidateCustomPaletteCache(preset.id)
+    apply_theme_change()
     return true
 end
 
@@ -921,15 +876,12 @@ local function setAppearanceWindowBelowNativeDialog(belowDialog)
     if not window then return end
 
     if belowDialog then
-        -- The native ESO COLOR_PICKER is a ZO_Dialog. TrialPositions creates
-        -- its appearance editor as a high-level independent top-level window;
-        -- its 9500 overlay draw level can therefore cover the native dialog.
-        -- Lower only this editor while the shared picker is active.
+
         if window.SetDrawTier and DT_LOW then window:SetDrawTier(DT_LOW) end
         if window.SetDrawLayer and DL_CONTROLS then window:SetDrawLayer(DL_CONTROLS) end
         if window.SetDrawLevel then window:SetDrawLevel(0) end
     else
-        -- Restore the exact high-overlay placement used by UI:CreateChildWindow.
+
         if window.SetDrawTier and DT_MEDIUM then window:SetDrawTier(DT_MEDIUM) end
         if window.SetDrawLayer and DL_OVERLAY then window:SetDrawLayer(DL_OVERLAY) end
         if window.SetDrawLevel then
@@ -957,14 +909,12 @@ local function openThemeColorPicker(colorKey)
     if ui and ui.HideTransientPopups then ui:HideTransientPopups() end
 
     setAppearanceWindowBelowNativeDialog(true)
-    -- Preserve the owner through the native dialog's close transition. The
-    -- dialog callback runs before ESO releases the modal scene, so restore on
-    -- a finite, one-shot ScriptEventManager update after that transition.
+
     if ui then ui.nativeModalChildWindow = window end
 
     local function onColorPickerClosed(red, green, blue, alpha)
-        -- ESO invokes the callback for both Accept and Cancel. Both paths keep
-        -- the owning Appearance editor; Cancel returns the original color.
+
+
         local selected = {
             clampColor(red), clampColor(green), clampColor(blue), clampColor(alpha),
         }
@@ -988,8 +938,6 @@ local function openThemeColorPicker(colorKey)
         end, true)
     end
 
-    -- COLOR_PICKER and Show are verified native ESO keyboard UI objects in the
-    -- supplied 12.1.7 source. Do not mask an unexpected host/API failure.
     COLOR_PICKER:Show(onColorPickerClosed,
         original[1], original[2], original[3], original[4])
 end
@@ -1022,9 +970,7 @@ end
 
 local function setAppearanceButtonState(button, state, palette)
     if not button or not button.bg or not button.label then return end
-    -- Keep each theme card bound to its own palette. Hover callbacks run later,
-    -- after the current active theme may have changed, so the active palette is
-    -- not a reliable fallback for a card that previews a different design.
+
     palette = palette or button.tpPalette or getAppearancePalette()
     local bgColor, edgeColor, textColor
     if state == "active" or state == "primary" then
@@ -1032,8 +978,8 @@ local function setAppearanceButtonState(button, state, palette)
             (state == "primary" and (palette.accent or palette.activeEdge) or palette.activeEdge) or palette.rowEdge,
             palette.text
     elseif state == "danger" then
-        -- Destructive actions stay visually restrained but remain distinguishable
-        -- in both light and dark palettes through the theme's alert color.
+
+
         bgColor, edgeColor, textColor = palette.row,
             palette.clearText or palette.rowEdge, palette.clearText or palette.text
     elseif state == "hover" then
@@ -1203,9 +1149,7 @@ local function openThemeTransferWindow(mode, selectedThemes, preparedExportCode,
             end
             parent.openedWithoutMainPanel = dialog.parentOpenedWithoutMainPanel == true
             dialog.parentOpenedWithoutMainPanel = false
-            -- Parent state is refreshed by every successful import/change path;
-            -- restoring it after a read-only/export dialog must not relayout the
-            -- entire Appearance gallery on the close frame.
+
             ui:ShowChildWindow(parent)
         end)
     end
@@ -1252,8 +1196,8 @@ local function openThemeTransferWindow(mode, selectedThemes, preparedExportCode,
         dialog.headerLabel:SetText(exportedCount == 1 and "EXPORT DESIGN" or "EXPORT DESIGNS")
         dialog.instruction:SetText("Share this TPD code with a friend. They can paste it into Import designs. Press Ctrl+C to copy. TPD is designed to survive chat clients that remove line breaks.")
         dialog.edit:SetText(code)
-        -- Keep the edit control enabled so players can select/copy the code
-        -- through ESO's normal Ctrl+C path. No direct clipboard API is used.
+
+
         dialog.edit:SetEditEnabled(true)
         dialog.edit:SetKeyboardEnabled(false)
         dialog.edit:SetMouseEnabled(true)
@@ -1270,14 +1214,12 @@ local function openThemeTransferWindow(mode, selectedThemes, preparedExportCode,
     end
     if TP.UI.ApplyAuxiliaryWindowOpacity then TP.UI:ApplyAuxiliaryWindowOpacity(dialog) end
     TP.UI:ShowChildWindow(dialog)
-    -- Acquire keyboard input only after the dialog is visible and this EditBox
-    -- actually receives focus. Export stays selected for the normal Ctrl+C path.
+
+
     if dialog.edit.TakeFocus then dialog.edit:TakeFocus() end
     if mode == "export" and dialog.edit.SelectAll then dialog.edit:SelectAll() end
 end
 
--- Multi-design export picker mirrors the assignment export selector: choose
--- saved custom designs, select all, clear, then create one TPD bundle.
 openThemeExportPicker = function()
     if not TP.UI or not TP.UI.CreateChildWindow then return end
     if TP.ThemeDraft then
@@ -1317,7 +1259,7 @@ openThemeExportPicker = function()
             "Maximum 50 designs · 28,000 characters per export code.",
             18, 88, 420, 14, TP.GetPlainThemedFont("ZoFontGameSmall"), palette.zoneText)
 
-        -- Match the assignment export selector's shared child-window geometry.
+
         picker.selectAllButton = createAppearanceButton(picker, "Select all", 454, 68, 94, 28,
             function()
                 for _, selectionKey in ipairs(picker.entries) do
@@ -1494,10 +1436,6 @@ openThemeExportPicker = function()
     TP.UI:ShowChildWindow(picker)
 end
 
--- Custom theme organizer and Bin. This mirrors the assignment manager's
--- selection/reorder/trash workflow, but operates only on saved custom themes.
--- Keep the custom-design organizer and Bin on the same frame and viewport
--- geometry as the custom-assignment organizer and Bin.
 local THEME_MANAGER_WIDTH, THEME_MANAGER_HEIGHT = 640, 620
 local THEME_MANAGER_LIST_HEIGHT = 446
 local THEME_TRASH_LIMIT = 20
@@ -1508,8 +1446,8 @@ local function getThemeTrash()
     if type(TP.SV.customThemeTrash) ~= "table" then TP.SV.customThemeTrash = {} end
     local trash = TP.SV.customThemeTrash
     if TP.SV.customThemeTrashOrderVersion ~= THEME_TRASH_ORDER_VERSION then
-        -- Earlier builds appended deleted themes (oldest first). Reverse once
-        -- so the Bin matches Assignment Bin's newest-first retention policy.
+
+
         local newestFirst = {}
         for index = #trash, 1, -1 do
             newestFirst[#newestFirst + 1] = trash[index]
@@ -1543,9 +1481,7 @@ openThemeOrganizer = function(mode)
     local managerName = (mode == "bin")
         and "TrialPositionsCustomThemeBin" or "TrialPositionsCustomThemeManager"
     local manager = TP[managerKey]
-    -- A cached child is reusable only when its entire behavior/control set was
-    -- initialized. Checking refresh alone can keep a half-built dialog whose
-    -- row callbacks or scroll controls are still missing.
+
     local managerReady = manager
         and type(manager.refresh) == "function"
         and type(manager.moveEntry) == "function"
@@ -1587,10 +1523,7 @@ openThemeOrganizer = function(mode)
         footerDivider:SetDimensions(604, 1)
         footerDivider:SetEdgeTexture(nil, 1, 1, 1)
         manager.footerDivider = footerDivider
-        -- ScrollContainer names are global in the ESO control registry. The
-        -- Organizer and Bin are separate windows, and recovery can recreate
-        -- either one during the same UI session, so every instance needs a
-        -- unique virtual-control name.
+
         themeManagerControlSerial = themeManagerControlSerial + 1
         local scrollControlName = managerName .. "Scroll" .. tostring(themeManagerControlSerial)
         local viewport = WINDOW_MANAGER:CreateControlFromVirtual(scrollControlName, manager, "ZO_ScrollContainer")
@@ -1627,8 +1560,8 @@ openThemeOrganizer = function(mode)
             end)
         manager.restoreSelectedButton = createAppearanceButton(manager, "Restore selected", 276, 570, 126, 32,
             function() manager.restoreSelected() end)
-        -- The Bin footer mirrors the Assignment Bin exactly: three separate
-        -- actions with a 10-unit gap and no overlapping hit areas.
+
+
         manager.primaryButton = createAppearanceButton(manager, "Move selected to Bin", 360, 570, 168, 32,
             function() manager.performPrimary() end)
         manager.closeButton = createAppearanceButton(manager, "Close", 544, 570, 78, 32,
@@ -1775,8 +1708,8 @@ openThemeOrganizer = function(mode)
             updateAppearanceButton(manager.clearButton, "Clear", "normal", count == 0, p)
             manager.restoreSelectedButton:SetHidden(not isBin)
             if isBin then
-                -- Keep the Design Bin footer pixel-aligned with Assignment Bin:
-                -- Restore [276..402], Delete [412..534], Close [544..622].
+
+
                 setControlPosition(manager.restoreSelectedButton, manager, 276, 570, 126, 32)
                 setControlPosition(manager.primaryButton, manager, 412, 570, 122, 32)
                 updateAppearanceButton(manager.restoreSelectedButton, "Restore selected", "normal", count == 0, p)
@@ -1785,7 +1718,10 @@ openThemeOrganizer = function(mode)
             else
                 setControlPosition(manager.primaryButton, manager, 360, 570, 168, 32)
                 updateAppearanceButton(manager.restoreSelectedButton, "Restore selected", "normal", true, p)
-                updateAppearanceButton(manager.primaryButton, "Move selected to Bin", "primary", count == 0, p)
+                local moveLabel = manager.deleteArmed
+                    and ("Confirm move to Bin (" .. tostring(count) .. ")")
+                    or "Move selected to Bin"
+                updateAppearanceButton(manager.primaryButton, moveLabel, "primary", count == 0, p)
             end
             setControlPosition(manager.closeButton, manager, 544, 570, 78, 32)
             updateAppearanceButton(manager.closeButton, "Close", "normal", false, p)
@@ -1826,6 +1762,9 @@ openThemeOrganizer = function(mode)
                 end
             end
             if moved then
+
+
+                manager.deleteArmed = false
                 manager.refresh()
                 if TP.RefreshAppearanceWindow then TP.RefreshAppearanceWindow() end
             end
@@ -1834,7 +1773,7 @@ openThemeOrganizer = function(mode)
         local function getRestoredThemeId(preset)
             local originalId = tostring(preset.id or "")
             if originalId ~= "" and not findCustomThemeIn(TP.SV, originalId) then return originalId end
-            local nextId = math.max(1, tonumber(TP.SV.nextCustomThemeId) or 1)
+            local nextId = TP.SafeIdCounter(TP.SV.nextCustomThemeId)
             local candidate = "tp_theme_" .. tostring(nextId)
             local used = true
             while used do
@@ -1885,9 +1824,7 @@ openThemeOrganizer = function(mode)
             end
             if count == 0 then return end
             if manager.mode == "bin" then
-                -- Match Assignment Bin's explicit two-press confirmation. The
-                -- first press only arms deletion and displays the selected count;
-                -- only a second press on the still-current selection deletes.
+
                 if not manager.deleteArmed then
                     manager.deleteArmed = true
                     manager.refresh()
@@ -1904,6 +1841,13 @@ openThemeOrganizer = function(mode)
                 end
                 manager.selected = {}; manager.deleteArmed = false; manager.refresh(); TP.NotifySuccess("Selected designs permanently deleted from the Bin.")
             else
+
+
+                if not manager.deleteArmed then
+                    manager.deleteArmed = true
+                    manager.refresh()
+                    return
+                end
                 local themes = ensureCustomThemeList(TP.SV)
                 local previousTrashCount = #getThemeTrash()
                 local removedActive, movedCount = false, 0
@@ -1922,9 +1866,8 @@ openThemeOrganizer = function(mode)
                 end
                 if removedActive then TP.SV.theme = "dark"; TP.SV.selectedCustomTheme = nil end
                 if TP.Themes and TP.Themes.InvalidateCustomPaletteCache then TP.Themes:InvalidateCustomPaletteCache() end
-                manager.selected = {}; manager.refresh()
-                if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
-                if TP.RefreshAppearanceWindow then TP.RefreshAppearanceWindow() end
+                manager.selected = {}; manager.deleteArmed = false; manager.refresh()
+                apply_theme_change()
                 if movedCount > 0 then
                     local retentionMessage = previousTrashCount + movedCount > THEME_TRASH_LIMIT
                         and (" The oldest entries were discarded to keep only "
@@ -1943,8 +1886,8 @@ openThemeOrganizer = function(mode)
             for child in pairs(ui.childWindows or {}) do if child ~= manager and child ~= appearance and child and not child:IsHidden() then return end end
             appearance.openedWithoutMainPanel = manager.parentOpenedWithoutMainPanel == true
             manager.parentOpenedWithoutMainPanel = false
-            -- Organizer/Bin mutations refresh Appearance at their commit point.
-            -- Closing without a mutation should not force another full layout.
+
+
             ui:ShowChildWindow(appearance)
         end)
     end
@@ -1960,9 +1903,6 @@ openThemeOrganizer = function(mode)
     TP.UI:ShowChildWindow(manager)
 end
 
--- Compact live miniature used by built-in theme cards. These are native ESO
--- controls (not external image files), so they always reflect the actual theme
--- palette and remain crisp at the UI scale selected by the player.
 local function createThemePreviewBlock(parent, x, y, width, height)
     local block = WINDOW_MANAGER:CreateControl(nil, parent, CT_BACKDROP)
     block:SetAnchor(TOPLEFT, parent, TOPLEFT, x, y)
@@ -2140,12 +2080,10 @@ local function createAppearanceWindow()
     viewport.scrollIndicatorEnabled = false
     viewport.useFadeGradient = false
 
-    -- Resolve the actual ESO template hierarchy, including the outer-child
-    -- lookup used by the main panel and the other assignment dialogs.
     local scrollArea, scrollChild = resolveAppearanceScrollControls(viewport)
     if not scrollArea or not scrollChild then
-        -- Retire the partial top-level control and retry with fresh unique
-        -- virtual-control names on the next open attempt.
+
+
         discardIncompleteAppearanceWindow(window)
         return nil
     end
@@ -2175,11 +2113,7 @@ local function createAppearanceWindow()
         TP.UndoThemeEdit)
     window.redoButton = createAppearanceButton(window, "Redo", 90, footerY, 66, 30,
         TP.RedoThemeEdit)
-    -- Keep every close path (footer button, Escape/keybind layer, or another
-    -- child-window transition) on the same lifecycle. When Appearance was
-    -- opened without the main panel, closing it must also leave ESO UI mode.
-    -- Previously this cleanup lived only in the footer button callback, so
-    -- Escape could hide the editor but leave the cursor/UI mode active.
+
     window.closeFooterButton = createAppearanceButton(window, "Close", 570, footerY, 102, 30,
         function()
             TP.UI:HideChildWindow(window)
@@ -2223,13 +2157,11 @@ local function ensureAppearanceStaticControls(window)
         "Choose a built-in or [CUSTOM] card. It becomes active and can be copied below.",
         0, 0, APPEARANCE_CONTENT_WIDTH, 30, TP.GetPlainThemedFont("ZoFontGame"), palette.zoneText)
 
-    -- Dark and light designs have independent, invisible-scrollbar viewports.
-    -- Each side can be scrolled without moving the other side.
     local function createDesignColumn(name)
         local viewport = WINDOW_MANAGER:CreateControlFromVirtual(name .. tostring(appearanceWindowSerial), parent, "ZO_ScrollContainer")
         if not viewport then return nil end
         ZO_Scroll_Initialize(viewport)
-        viewport.useScrollbar = true -- retain wheel range; hide the visual scrollbar only.
+        viewport.useScrollbar = true
         viewport.isScrollBarEthereal = true
         viewport.scrollIndicatorEnabled = false
         viewport.useFadeGradient = false
@@ -2280,8 +2212,8 @@ local function ensureAppearanceStaticControls(window)
     nameEdit:SetFont(TP.GetPlainThemedFont("ZoFontGame"))
     nameEdit:SetMaxInputChars(40)
     nameEdit:SetMouseEnabled(true)
-    -- Do not reserve normal keybindings while Appearance is merely visible.
-    -- StyleEditableField enables keyboard input only after this field gains focus.
+
+
     nameEdit.tpKeyboardAllowed = true
     nameEdit:SetKeyboardEnabled(false)
     nameEdit:SetEditEnabled(true)
@@ -2370,10 +2302,6 @@ local function ensureAppearanceStaticControls(window)
         0, 0, APPEARANCE_CONTENT_WIDTH, 30, TP.GetPlainThemedFont("ZoFontGame"), palette.zoneText)
 
     for index, field in ipairs(BASE_COLOR_FIELDS) do
-        local column = (index - 1) % 2
-        local row = math.floor((index - 1) / 2)
-        local x = column * 330
-        local y = row * 34
         window.baseColorLabels[index] = createAppearanceLabel(parent, field.name, 0, 0, 270, 28,
             TP.GetPlainThemedFont("ZoFontGame"), palette.text)
         window.baseColorSwatches[index] = createColorSwatch(parent, field.key, 0, 0, 34, 26)
@@ -2384,20 +2312,6 @@ local function ensureAppearanceStaticControls(window)
             window.showAdvanced = not window.showAdvanced
             TP.RefreshAppearanceWindow()
         end, {alignment = TEXT_ALIGN_LEFT, labelInset = 8})
-    window.advancedDescription = createAppearanceLabel(parent,
-        "Advanced mode exposes individual color overrides. These take priority over the coordinated base colors.",
-        0, 0, APPEARANCE_CONTENT_WIDTH, 24, TP.GetPlainThemedFont("ZoFontGame"), palette.zoneText)
-
-    for index, field in ipairs(ADVANCED_COLOR_FIELDS) do
-        local column = (index - 1) % 2
-        local row = math.floor((index - 1) / 2)
-        local x = column * 330
-        local y = row * 30
-        window.advancedColorLabels[index] = createAppearanceLabel(parent, field.name, 0, 0,
-            275, 26, TP.GetPlainThemedFont("ZoFontGame"), palette.text)
-        window.advancedColorSwatches[index] = createColorSwatch(parent, field.key, 0, 0, 34, 24)
-    end
-
     window.opacityHeader = createAppearanceLabel(parent, "WINDOW OPACITY", 0, 0,
         APPEARANCE_CONTENT_WIDTH, 22, TP.GetThemedFont("BOLD_FONT", 13), palette.section)
     window.opacityDescription = createAppearanceLabel(parent,
@@ -2426,8 +2340,6 @@ local function ensureAppearanceStaticControls(window)
             and TP.UI:GetWindowOpacityValue() or 95
         if current == numericValue then return end
 
-        -- This is a global preference: apply and persist it immediately,
-        -- independently of any active custom-theme Save/Discard transaction.
         TP.SV.windowOpacity = numericValue
         window.opacityValue:SetText(tostring(numericValue) .. "%")
         if TP.UI and TP.UI.ApplyOpacity then TP.UI:ApplyOpacity() end
@@ -2437,10 +2349,6 @@ local function ensureAppearanceStaticControls(window)
     return true
 end
 
--- Theme previews contain several native ESO controls. Build them in small,
--- one-shot batches after the gallery is visible instead of creating every
--- miniature in the same frame as the Appearance window. This is a finite
--- queue, not a recurring update loop; it pauses while the window is hidden.
 local THEME_PREVIEW_BATCH_SIZE = 3
 local THEME_PREVIEW_BATCH_DELAY_MS = 10
 
@@ -2472,7 +2380,7 @@ scheduleAppearancePreviewBuild = function(window)
                 end
             end
         else
-            -- Keep the remaining queue for the next time Appearance is shown.
+
             window.themePreviewBuildScheduled = false
             return
         end
@@ -2512,9 +2420,6 @@ local function queueAppearancePreview(window, button, palette)
     button.tpPreviewQueued = true
 end
 
--- Shared handler: installed once per pooled card. Metadata is stored on the
--- card itself, so every Appearance refresh avoids allocating new closures or
--- replacing native event handlers for the same control.
 local function onDesignCardMouseUp(control, mouseButton, upInside)
     if not upInside then return end
     local window = control.tpAppearanceWindow
@@ -2531,8 +2436,8 @@ local function onDesignCardMouseUp(control, mouseButton, upInside)
 
     if mouseButton ~= MOUSE_BUTTON_INDEX_RIGHT then return end
     local isCustom = control.tpCardIsCustom == true
-    -- Built-in designs are read-only seeds. Users can copy one into their own
-    -- custom collection, but the original built-in palette is never exportable.
+
+
     if not isCustom then return end
     local themeId = control.themeId
     local selection = "custom:" .. tostring(themeId)
@@ -2569,14 +2474,13 @@ local function onDesignCardMouseUp(control, mouseButton, upInside)
             copy.deletedAt = GetTimeStamp and GetTimeStamp() or 0
             pushThemeTrash(copy)
             table.remove(saved.customThemes, foundIndex)
+            TP.Themes:InvalidateCustomPaletteCache(themeId)
             if saved.theme == "custom" and tostring(saved.selectedCustomTheme) == tostring(themeId) then
                 saved.theme, saved.selectedCustomTheme = "dark", nil
-                if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
+                apply_theme_change()
+            else
+                refreshCustomControls()
             end
-            if TP.Themes and TP.Themes.InvalidateCustomPaletteCache then
-                TP.Themes:InvalidateCustomPaletteCache()
-            end
-            if TP.RefreshAppearanceWindow then TP.RefreshAppearanceWindow() end
             if previousTrashCount >= THEME_TRASH_LIMIT then
                 TP.NotifySuccess("Design moved to the Bin. The oldest entry was discarded to keep only the 20 most recent designs.")
             else
@@ -2606,12 +2510,25 @@ local function ensureDesignCard(window, index, parent, pool)
     button.tpAppearanceWindow = window
     button.tpLayoutParent = parent
     button:SetHandler("OnMouseUp", onDesignCardMouseUp)
-    -- themePreview is intentionally created later in small visible batches.
+
     button.themePreview = nil
     button.tpPreviewQueued = false
     pool[index] = button
     window.designCards[#window.designCards + 1] = button
     return button
+end
+
+local function ensureAdvancedColors(window, parent, palette)
+    if window.advancedDescription then return end
+    window.advancedDescription = createAppearanceLabel(parent,
+        "Advanced mode exposes individual color overrides. These take priority over the coordinated base colors.",
+        0, 0, APPEARANCE_CONTENT_WIDTH, 24, TP.GetPlainThemedFont("ZoFontGame"), palette.zoneText)
+
+    for index, field in ipairs(ADVANCED_COLOR_FIELDS) do
+        window.advancedColorLabels[index] = createAppearanceLabel(parent, field.name, 0, 0,
+            275, 26, TP.GetPlainThemedFont("ZoFontGame"), palette.text)
+        window.advancedColorSwatches[index] = createColorSwatch(parent, field.key, 0, 0, 34, 24)
+    end
 end
 
 local function refreshAppearanceLayout(window)
@@ -2639,8 +2556,6 @@ local function refreshAppearanceLayout(window)
     window.opacityHeader:SetColor(palette.section[1], palette.section[2], palette.section[3], 1)
     window.nameLabel:SetColor(unpack(palette.zoneText))
 
-    -- Step 1: every built-in card applies immediately. During a custom edit
-    -- transaction switching is paused and the reason is stated explicitly.
     setControlPosition(window.builtInHeader, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 22)
     y = y + 22
     window.builtInInstructions:SetText(editing
@@ -2730,7 +2645,7 @@ local function refreshAppearanceLayout(window)
     end
     y = y + 22 + DESIGN_GALLERY_HEIGHT + 10
 
-    -- Window opacity is intentionally always available and applies immediately.
+
     y = y + 6
     setControlPosition(window.opacityHeader, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 22)
     y = y + 22
@@ -2757,8 +2672,6 @@ local function refreshAppearanceLayout(window)
     window.refreshing = false
     y = y + 42
 
-    -- Step 2: the current design is the explicit source. No hidden prerequisite:
-    -- enter a name and press the adjacent, highlighted Create copy button.
     setControlPosition(window.customHeader, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 22)
     y = y + 22
     local copyInstructions
@@ -2816,7 +2729,7 @@ local function refreshAppearanceLayout(window)
         not canRename or TP.TrimText(TP.ThemeDraft and TP.ThemeDraft.pendingCustomThemeName or "") == "", palette)
     y = y + 38
 
-    -- Saved designs are listed before their actions: select first, then edit.
+
     setControlPosition(window.myDesignsHeader, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 22)
     y = y + 22
     local designsHint
@@ -2842,9 +2755,6 @@ local function refreshAppearanceLayout(window)
         window.customEmptyLabel:SetHidden(true)
     end
 
-    -- Outside an edit, offer Edit only for a saved custom design. During an
-    -- edit transaction, Save and Discard occupy this same left-aligned slot;
-    -- deletion remains exclusively in Organize, where undo/trash is managed.
     setControlPosition(window.editSelectedButton, parent, 0, y, 224, 30)
     setControlPosition(window.inlineSaveButton, parent, 0, y, 108, 30)
     setControlPosition(window.inlineDiscardButton, parent, 116, y, 108, 30)
@@ -2857,9 +2767,6 @@ local function refreshAppearanceLayout(window)
     updateAppearanceButton(window.inlineDiscardButton, "Discard", "normal", not editing, palette)
     if canEditSelected or editing then y = y + 36 end
 
-    -- Transfer actions are paired in a two-column grid; library organization
-    -- actions sit directly below them. Every button shares the same width and
-    -- visual weight, with no arbitrary default highlight on Export.
     local actionGap = 8
     local actionWidth = (APPEARANCE_CONTENT_WIDTH - actionGap) / 2
     setControlPosition(window.importThemeButton, parent, 0, y, actionWidth, 30)
@@ -2888,7 +2795,7 @@ local function refreshAppearanceLayout(window)
     setControlPosition(window.manageHint, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 28)
     y = y + 30
 
-    -- Color fields are visible but dimmed until the user explicitly enters Edit.
+
     setControlPosition(window.customizeHeader, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 22)
     y = y + 22
     local description
@@ -2924,6 +2831,7 @@ local function refreshAppearanceLayout(window)
         window.showAdvanced and "primary" or "normal", not canCustomize, palette)
     y = y + 32
     if window.showAdvanced and canCustomize then
+        ensureAdvancedColors(window, parent, palette)
         setControlPosition(window.advancedDescription, parent, 0, y, APPEARANCE_CONTENT_WIDTH, 24)
         window.advancedDescription:SetHidden(false)
         window.advancedDescription:SetColor(unpack(palette.zoneText))
@@ -2945,7 +2853,7 @@ local function refreshAppearanceLayout(window)
         end
         y = y + math.ceil(#ADVANCED_COLOR_FIELDS / 2) * 30 + 8
     else
-        window.advancedDescription:SetHidden(true)
+        if window.advancedDescription then window.advancedDescription:SetHidden(true) end
         window.showAdvanced = window.showAdvanced and canCustomize or false
         for index = 1, #window.advancedColorLabels do
             window.advancedColorLabels[index]:SetHidden(true)
@@ -2955,7 +2863,7 @@ local function refreshAppearanceLayout(window)
 
     setScrollContentHeight(window, y)
 
-    -- Footer uses the same enabled/disabled treatment as every other action.
+
     updateAppearanceButton(window.undoButton, "Undo", "normal",
         not editing or not TP.ThemeUndo or #TP.ThemeUndo == 0, palette)
     updateAppearanceButton(window.redoButton, "Redo", "normal",
@@ -2984,8 +2892,8 @@ function TP.RefreshAppearanceWindow()
 end
 
 function TP.InitializeSettings()
-    -- Appearance controls are native TrialPositions UI. No external settings
-    -- library is registered or required; construct the window lazily on demand.
+
+
     return true
 end
 
@@ -2997,10 +2905,7 @@ function TP.OpenSettings()
     if not window then return false end
 
     window.openedWithoutMainPanel = not TP.UI.window or TP.UI.window:IsHidden()
-    -- The complete gallery/layout is refreshed by every state-changing path.
-    -- Re-running it on an unchanged gear-button reopen used to relayout every
-    -- control, recalculate custom palettes and restyle every card on the click
-    -- frame, which caused the visible micro-stutter users reported.
+
     if not window.appearanceLayoutReady then
         if not TP.RefreshAppearanceWindow() then return false end
     end

@@ -2,12 +2,12 @@
 local strings =
 {
 
-    CBAR_SUBMENU_GENERAL = "|cFFFACD一般|r",
-    CBAR_SUBMENU_CUSTOMUI = "|cFFFACDUIカスタマイズ|r",
-    CBAR_SUBMENU_TIMER = "|cFFFACDタイマー表示|r",
-    CBAR_SUBMENU_TIMERKB = "|cFFFACDキーボードUI|r",
-    CBAR_SUBMENU_DECIMALS = "|cFFFACDタイマー小数点|r",
-    CBAR_SUBMENU_MISC = "|cFFFACDその他|r",
+    CBAR_SUBMENU_GENERAL = "|cffdf80一般|r",
+    CBAR_SUBMENU_CUSTOMUI = "|cffdf80UIカスタマイズ|r",
+    CBAR_SUBMENU_TIMER = "|cffdf80タイマー表示|r",
+    CBAR_SUBMENU_TIMERKB = "|cffdf80キーボードUI|r",
+    CBAR_SUBMENU_DECIMALS = "|cffdf80タイマー小数点|r",
+    CBAR_SUBMENU_MISC = "|cffdf80その他|r",
 
     -- Timer descriptions
     CBAR_SUBMENU_TIMER_DESC = "タイマー、スタック、ターゲットカウントの表示サイズと位置を調整できます。\n設定はキーボードUIとゲームパッドUIでそれぞれ個別に設定でき、現在のUIモードに関係なく変更できます。\nタイマーの小数点オプションは両方のUIモードに適用されます",

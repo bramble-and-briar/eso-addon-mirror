@@ -100,7 +100,7 @@ function KelaPadUI.SetupEnchantingFavorites()
         retryEventName = "KelaPadUI_EnchantingFavorites",
         emptyText = KELA_ENCHANTING_FAVORITE_EMPTY,
         isReady = function()
-            return GAMEPAD_ENCHANTING ~= nil and GAMEPAD_ENCHANTING.keybindEnchantingStripDescriptor ~= nil and GAMEPAD_ENCHANTING_CREATION_SCENE ~= nil
+            return GAMEPAD_ENCHANTING.keybindEnchantingStripDescriptor ~= nil
         end,
         -- The enchanting strip is shared with extraction, so the keys show in creation only.
         isCreationShowing = function()

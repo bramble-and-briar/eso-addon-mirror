@@ -60,13 +60,12 @@
 -- A walk reads every item's sales once, looking at the clock after each item and each SALES sales of one, into sums of its
 -- own beside the kept ones (shown meanwhile); a sale added meanwhile goes into the walk's sums too where its item was
 -- walked already (one of the item left half way is met at its end). Where that item's sales are shed or moved by a fold
--- meanwhile, the walk begins again. Its steps are the background job's, or those of a reading that waits for it. One log line as a
--- walk ends, where it walked any item (with no guild kept, none is walked): how long, how many items, why. Held: a few arrays of numbers by guild (44 at the most), and two arrays of
+-- meanwhile, the walk begins again. Its steps are the background job's, or those of a reading that waits for it.
+-- Held: a few arrays of numbers by guild (44 at the most), and two arrays of
 -- HOURS numbers a guild and more, the kept hours (those since the making added) and the walk's; nothing made per
 -- item or per showing once warm.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Runs = GM.Runs
 local Signal = GM.Signal
 local Work = GM.Work
@@ -104,11 +103,10 @@ end
 
 local K, W = Sums(), Sums()            -- the kept sums; the walk's
 local placeOf, guilds = {}, 0          -- guild id -> its place in the sums; how many places
-local kept = { whole = false, at = 0, days = 0, shed = 0, store = nil, lost = nil }
+local kept = { whole = false, at = 0, days = 0, shed = 0, store = nil }
 local SALES = 64           -- an item's sales walked between two looks at the clock: his busiest has thousands
 -- `sale`: the next sale of the item under way, and that item's version (Sales' run of it) as it was left.
-local walk = { on = false, at = 1, sale = 1, version = 0, now = 0, days = 0, shed = 0, store = nil, why = nil, items = 0,
-  askedMs = 0, ownMs = 0, steps = 0 }
+local walk = { on = false, at = 1, sale = 1, version = 0, now = 0, days = 0, shed = 0, store = nil }
 local held = {}                        -- caller -> its reading's holder and job
 local covers = nil                     -- GuildSales.Covers's function
 local ids = {}                         -- scratch: Sales.Guilds
@@ -160,12 +158,12 @@ local function Hour(S, p, time)
 end
 
 -- The facts open now are not those the sums were made from: nothing is kept, no walk goes on.
-local function Reset(why)
+local function Reset()
   for guildId in pairs(placeOf) do
     placeOf[guildId] = nil
   end
   guilds = 0
-  kept.whole, kept.store, kept.lost = false, Sales.Store(), why
+  kept.whole, kept.store = false, Sales.Store()
   walk.on = false
 end
 
@@ -200,7 +198,7 @@ local function Item(item, deadline)
   return true
 end
 
--- The walk's sums become the kept ones; one line says so; `tell` emits MADE (a walk a reading waited for is shown
+-- The walk's sums become the kept ones; `tell` emits MADE (a walk a reading waited for is shown
 -- by that reading).
 local function End(tell)
   walk.on = false
@@ -210,12 +208,8 @@ local function End(tell)
   end
   K.since = W.since
   K.hours, W.hours, K.base = W.hours, K.hours, W.base
-  kept.whole, kept.at, kept.days, kept.lost, kept.shed = true, walk.now, walk.days, nil, walk.shed
+  kept.whole, kept.at, kept.days, kept.shed = true, walk.now, walk.days, walk.shed
   TraderTable.Rescale()
-  if walk.items > 0 then
-    Log.Add("engine N03", "guild sales: made whole in %.0f ms (its own %.0f ms in %.0f step(s)), %.0f items walked, "
-      .. "%.0f guild(s); why: %s", Clock.Ms() - walk.askedMs, walk.ownMs, walk.steps, walk.items, guilds, walk.why)
-  end
   if tell then
     Signal.Emit(GuildSales.MADE)
   end
@@ -224,11 +218,11 @@ end
 local making                           -- the background job that steps a walk
 
 -- Begins a walk from the first item, over the days counted now; a guild with no sale kept has its place.
-local function Begin(why)
+local function Begin()
   local now = Clock.Seconds()
-  walk.on, walk.at, walk.sale, walk.now, walk.why, walk.items = true, 1, 1, now, why, 0
+  walk.on, walk.at, walk.sale, walk.now = true, 1, 1, now
   walk.shed, walk.days, walk.store = (Sales.Shed()), Settings.Get("daysCounted"), Sales.Store()
-  walk.askedMs, walk.ownMs, walk.steps, walk.moves = Clock.Ms(), 0, 0, Sales.Moves()
+  walk.moves = Sales.Moves()
   W.since, W.base = now - walk.days * DAY, floor(now / 3600) - HOURS + 1
   for p = 1, guilds do
     Clear(W, p)
@@ -250,24 +244,23 @@ local function Walk(deadline, tell)
   if not walk.on then
     return true
   end
-  local began, last = Clock.Ms(), Items.Count()
+  local last = Items.Count()
   if walk.sale > 1 and walk.version ~= Runs.Version(Sales.Store(), walk.at) then
-    Begin(walk.why)                   -- (the item left half way is not as it was: what was added of it cannot be told)
+    Begin()                           -- (the item left half way is not as it was: what was added of it cannot be told)
   end
   while walk.at <= last do
     if not Item(walk.at, deadline) then
       break
     end
-    walk.items, walk.at = walk.items + 1, walk.at + 1
+    walk.at = walk.at + 1
     if Clock.Ms() >= deadline then
       break
     end
   end
-  walk.ownMs, walk.steps = walk.ownMs + Clock.Ms() - began, walk.steps + 1
   if walk.at <= last then
     return false
   elseif walk.moves ~= Sales.Moves() then
-    Begin(walk.why)                   -- (sales moved between an item walked and one not: counted twice, or not at all)
+    Begin()                           -- (sales moved between an item walked and one not: counted twice, or not at all)
     return false
   end
   End(tell)
@@ -287,29 +280,21 @@ local function Shown()
   return kept.whole and kept.days == Settings.Get("daysCounted")
 end
 
--- Why the kept sums want a walk at `now`; nothing where they are whole.
-local function Why(now)
+-- Whether the kept sums want a walk at `now`: none made whole yet, the days counted changed, sales shed from the store, or
+-- an hour gone by since the last making.
+local function Wanting(now)
   local shed, merging = Sales.Shed()
-  if not kept.whole then
-    return kept.lost or "first need"
-  elseif kept.days ~= Settings.Get("daysCounted") then
-    return "the days counted changed"
-  elseif shed ~= kept.shed and not merging then
-    return "sales shed from the store"
-  elseif now - kept.at >= AGE_S then
-    return "an hour or more since the last making"
-  end
-  return nil
+  return not kept.whole or kept.days ~= Settings.Get("daysCounted") or shed ~= kept.shed and not merging
+    or now - kept.at >= AGE_S
 end
 
 -- Begins a walk where one is due and none goes on over the days counted now.
 local function Due(now)
   if kept.store ~= Sales.Store() then
-    Reset(kept.store and "the facts opened anew" or nil)
+    Reset()
   end
-  local why = Why(now)
-  if why and not (walk.on and walk.days == Settings.Get("daysCounted")) then
-    Begin(why)
+  if Wanting(now) and not (walk.on and walk.days == Settings.Get("daysCounted")) then
+    Begin()
   end
 end
 

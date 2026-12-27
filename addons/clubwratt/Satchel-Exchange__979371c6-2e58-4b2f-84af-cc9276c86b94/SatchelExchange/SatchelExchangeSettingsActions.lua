@@ -19,6 +19,7 @@ local AUTO_OPEN_ITEMS = {
 }
 
 local CONTAINERS_SECTION_LABEL = "Containers"
+local ENABLED_SECTION_LABEL = "Enabled Containers"
 
 ---@param mode string
 ---@return string
@@ -67,14 +68,36 @@ local function BuildUnopenedRows(LAS)
     return rows
 end
 
--- The rows of the containers met sit inside the Containers section, after
--- the button and the geodes, and are redrawn when the addon meets a new kind
--- of container. The section itself stays: on the console it is the submenu
--- the player may be inside.
----@type table|nil
-local listPanel
-local listFirstRowIndex = 0
-local listRowCount = 0
+-- The rows of the containers met. A kind switched on has its row in the
+-- Enabled Containers folder, which sits inside the Containers folder; below
+-- that folder are the kinds switched off that the backpack holds. A kind
+-- switched off that is not in the backpack has no row on show.
+--
+-- The library nests folders one deep: it draws the settings whose
+-- currentSection is the folder the player is in, and puts every section at
+-- the top. So the second level is set here, on each setting's currentSection,
+-- just before the library draws (ArrangeListRows). The two sections stay for
+-- good, since one of them is the folder the player may be inside; the rows are
+-- replaced when the addon meets a new kind.
+--
+-- Rows move only when a folder is drawn, never as a switch is flipped, so a
+-- switch flipped by mistake is still under the cursor to be flipped back.
+
+---Stands for a folder nobody can be in: a setting put there is not drawn.
+local NOT_SHOWN = false
+
+---@class SatchelExchangeListPage
+---@field panel table The library's settings panel
+---@field containersSection table The Containers folder
+---@field enabledSection table The Enabled Containers folder inside it
+---@field noneEnabledRow table The line shown while Enabled Containers is empty
+---@field noneOffRow table The line shown while nothing is listed below that folder
+---@field firstRowIndex integer Where the containers' rows start in panel.settings
+---@field choices SatchelExchangeListChoice[] What each of those rows stands for, in order
+---@field drawnSection table|nil The folder last drawn; nil = the top of the page
+
+---@type SatchelExchangeListPage|nil
+local listPage
 
 ---@param choice SatchelExchangeListChoice
 ---@param LAS table
@@ -93,28 +116,104 @@ local function BuildListRow(choice, LAS)
     }
 end
 
----Redraw the list's rows: one checkbox per kind of container the addon has
----met, the listed ones first.
+---Replace the list's rows: one checkbox per kind of container the addon has met.
 function SatchelExchangeSettingsActions.RefreshContainerRows()
     local LAS = _G["LibHarvensAddonSettings"]
-    if not listPanel or not LAS then
+    local page = listPage
+    if not page or not LAS then
         return
     end
-    listPanel:RemoveSettings(listFirstRowIndex, listRowCount)
+    -- Both calls redraw the page when it is up, so choices changes between
+    -- them: at every draw it stands for the rows that are there.
+    local oldRowCount = #page.choices
+    page.choices = {}
+    page.panel:RemoveSettings(page.firstRowIndex, oldRowCount)
+    local choices = ListActions.GetChoices()
     local rows = {}
-    for _, choice in ipairs(ListActions.GetChoices()) do
-        rows[#rows + 1] = BuildListRow(choice, LAS)
+    for index, choice in ipairs(choices) do
+        rows[index] = BuildListRow(choice, LAS)
     end
-    if #rows == 0 then
-        rows[1] = {
-            type = LAS.ST_LABEL,
-            label = "No containers yet",
-            -- A label is selectable on the console only when it has a tooltip.
-            tooltip = "Each kind of container is listed here once it has been in your backpack, switched off. Switch on the ones you want opened.",
-        }
+    page.choices = choices
+    page.panel:AddSettings(rows, page.firstRowIndex)
+end
+
+---Put every row of the list in the folder it belongs to now.
+---@param page SatchelExchangeListPage
+local function ArrangeListRows(page)
+    local settings = page.panel.settings
+    local held = ListActions.GetHeldItemIds()
+    local anyEnabled, anyOff = false, false
+    for index, choice in ipairs(page.choices) do
+        local section = NOT_SHOWN
+        if ListActions.IsListed(choice.itemId) then
+            section = page.enabledSection
+            anyEnabled = true
+        elseif held[choice.itemId] then
+            section = page.containersSection
+            anyOff = true
+        end
+        settings[page.firstRowIndex + index - 1].currentSection = section
     end
-    listPanel:AddSettings(rows, listFirstRowIndex)
-    listRowCount = #rows
+    page.enabledSection.currentSection = page.containersSection
+    page.noneEnabledRow.currentSection = page.enabledSection
+    if anyEnabled then
+        page.noneEnabledRow.currentSection = NOT_SHOWN
+    end
+    page.noneOffRow.currentSection = page.containersSection
+    if anyOff then
+        page.noneOffRow.currentSection = NOT_SHOWN
+    end
+end
+
+---After a draw: the library keeps the cursor on the same row number, which
+---means nothing in another folder. Enabled Containers opens on its first row,
+---and leaving it lands on the folder itself.
+---@param LAS table
+---@param page SatchelExchangeListPage
+local function PlaceCursor(LAS, page)
+    local list = LAS.list
+    local section = list.currentSection
+    local cameFrom = page.drawnSection
+    page.drawnSection = section
+    if section == page.enabledSection and cameFrom ~= section then
+        list:SetSelectedIndexWithoutAnimation(list:CalculateFirstSelectableIndex())
+    elseif section == page.containersSection and cameFrom == page.enabledSection then
+        local folderIndex = list:FindFirstIndexByEval(function(data)
+            return data == page.enabledSection
+        end)
+        list:SetSelectedIndexWithoutAnimation(folderIndex or list:CalculateFirstSelectableIndex())
+    end
+end
+
+---@param LAS table
+---@param page SatchelExchangeListPage
+local function InstallListPage(LAS, page)
+    local panel = page.panel
+    -- The library calls Select each time the player picks this addon from its
+    -- menu, before the page shows: a container that is in the backpack without
+    -- having arrived as a new item (out of the bank, say) gets its row here.
+    ZO_PreHook(panel, "Select", function()
+        ListActions.MeetBackpack()
+    end)
+    -- Every draw of this addon's page, whichever folder it is of.
+    ZO_PreHook(panel, "CreateControls", function()
+        ArrangeListRows(page)
+    end)
+    ZO_PostHook(panel, "CreateControls", function()
+        PlaceCursor(LAS, page)
+    end)
+    -- Back from the inner folder goes to the outer one; the library would go
+    -- to the top of the page.
+    ZO_PreHook(LAS, "GoBack", function()
+        local list = LAS.list
+        if not panel.selected or list.currentSection ~= page.enabledSection then
+            return false
+        end
+        list.currentSection = page.containersSection
+        panel:CreateControls()
+        PlaySound(SOUNDS.GAMEPAD_MENU_BACK)
+        return true
+    end)
 end
 
 -- L2 and R2 jump to the top and the bottom of this addon's settings list,
@@ -186,8 +285,9 @@ local function InstallTriggerJumps(LAS, panel)
 end
 
 ---Folders, top to bottom: the master switch above them; Vendor satchels;
----Containers (the button, the two settings for opening, the geodes, the
----containers met); one folder per group of Unopened items.
+---Containers (the button, the two settings for opening, the geodes, the Enabled
+---Containers folder, the containers switched off); one folder per group of
+---Unopened items.
 function SatchelExchangeSettingsActions.Initialize()
     local LAS = _G["LibHarvensAddonSettings"]
     if not LAS or not LAS.AddAddon then
@@ -282,7 +382,7 @@ function SatchelExchangeSettingsActions.Initialize()
     })
 
     -- Containers: nothing in it is opened until its own switch is on.
-    panel:AddSetting({
+    local containersSection = panel:AddSetting({
         type = LAS.ST_SECTION,
         label = CONTAINERS_SECTION_LABEL,
     })
@@ -290,7 +390,7 @@ function SatchelExchangeSettingsActions.Initialize()
     panel:AddSetting({
         type = LAS.ST_BUTTON,
         label = "Open containers now",
-        tooltip = "Close this menu and open the containers in your backpack that are switched on below, one after another. Every kind of container in your backpack gets its switch on this list. Locked items, style pages and the Explorer's Pack treasure map boxes are never opened. The same action is the Open Containers entry on the LibRadialMenu wheel.",
+        tooltip = "Close this menu and open the containers in your backpack that are in Enabled Containers, one after another. Every other kind in your backpack is listed below that folder: switch it on to have it opened. Locked items, style pages and the Explorer's Pack treasure map boxes are never opened. The same action is the Open Containers entry on the LibRadialMenu wheel.",
         buttonText = "Open",
         clickHandler = function()
             SatchelExchange.UnboxActions.UnboxAll()
@@ -322,7 +422,7 @@ function SatchelExchangeSettingsActions.Initialize()
         end,
     })
 
-    local _, geodesIndex = panel:AddSetting({
+    panel:AddSetting({
         type = LAS.ST_CHECKBOX,
         label = "Transmute geodes",
         tooltip = "Open transmute geodes: on arrival (while Open containers on arrival is on) and for Open containers now. Leave off to keep a hoard of geodes unopened.",
@@ -333,9 +433,34 @@ function SatchelExchangeSettingsActions.Initialize()
             GetSettings().openGeodes = value
         end,
     })
-    listPanel = panel
-    listFirstRowIndex = geodesIndex + 1
-    listRowCount = 0
+
+    local enabledSection = panel:AddSetting({
+        type = LAS.ST_SECTION,
+        label = ENABLED_SECTION_LABEL,
+        tooltip = "The containers you have switched on. They stay in here when you have none left.",
+    })
+    -- A label is selectable on the console only when it has a tooltip.
+    local noneEnabledRow = panel:AddSetting({
+        type = LAS.ST_LABEL,
+        label = "No containers enabled yet",
+        tooltip = "Go back and switch on a container you want opened. It moves into this folder.",
+    })
+    local noneOffRow, noneOffIndex = panel:AddSetting({
+        type = LAS.ST_LABEL,
+        label = "No other containers in your backpack",
+        tooltip = "Each kind of container in your backpack is listed here until you switch it on. The ones you have switched on are in Enabled Containers.",
+    })
+    listPage = {
+        panel = panel,
+        containersSection = containersSection,
+        enabledSection = enabledSection,
+        noneEnabledRow = noneEnabledRow,
+        noneOffRow = noneOffRow,
+        firstRowIndex = noneOffIndex + 1,
+        choices = {},
+        drawnSection = nil,
+    }
+    InstallListPage(LAS, listPage)
 
     -- Unopened items: a folder per group (surveys, writs, maps and leads).
     panel:AddSettings(BuildUnopenedRows(LAS))

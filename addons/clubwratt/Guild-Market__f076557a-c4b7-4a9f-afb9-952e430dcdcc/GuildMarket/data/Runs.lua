@@ -8,17 +8,43 @@
 --   Runs.Open(R, key) -> n      how many records the key has; the cursor is the store's, good for this step
 --   Runs.At(R, i) -> text, at   the text and the place in it of the cursor's i-th record, to read with Digits
 --   Runs.Remove(R, i)           takes the cursor's i-th record out of its run
+--   Runs.Take(R, key)           takes the record R.rec holds out of the key's run, with no cursor: its caller has read
+--                               it there and the key's version has not moved since
+--   Runs.Settle(R, key)         writes out what is gathered of the key since the last flush, as opening it does: with it a
+--                               run changed by Runs.Take is saved in the texts it would have been by a cursor
 --   Runs.Flush(R)               writes what Add and Remove gathered into the saved tree; a caller ends its step
 --                               with it (Open does it too where the key it opens has something gathered, and
 --                               so does a gathering of one block's worth)
---   Runs.Version(R, key)        a number that rises whenever the key's run changes (not saved)
---   Runs.Waiting(R)             how many adds and removals wait for a merge
+--   Runs.Waits(R) -> true or false   whether what is gathered may wait for the next flush: written then, it makes the very
+--                               texts it would make now (it is under a small text's bytes with the one it joins), so a
+--                               caller with more to do in the same step puts the flush off and no text is made twice. (Of a
+--                               step that both adds and removes, the texts may come in another order: the same records)
+--   Runs.Version(R, key)        a number that rises whenever the key's run changes (not saved). While it stands a cursor
+--                               opened anew has the same records in the same places, whatever a merge moved between
+--   Runs.Waiting(R)             how many adds and removals wait for a merge; it falls as a merge folds them
+--   Runs.Bare(R)                the store holds nothing: no block, and nothing waits
+--   Runs.Count(R) -> n          how many records the store holds, by the headers of its blocks and the entries that wait (each
+--                               removal taken for one record): every block is looked at, so it is for a tree's opening
+--   Runs.Net(R) -> n            the adds that wait less the removals
+--   R.tally                     what a ledger of the store is kept by (facts/Ledger, which reads it and sets it back):
+--                               `moved` (anything of it is new), `added` and `taken` (the calls of Add and Remove, so one lost on
+--                               its way to the saved tree is missed by the next merge's count),
+--                               `shed` (records a merge left out for keep), `missed` (removals a merge folded that found no
+--                               record), and `ended`, as a merge has ended: the `records` it left in the base, counted off
+--                               its blocks, and `idle`, removals still waiting of records that keep refused meanwhile
+--   R.bytes                     the bytes of the base's texts, kept as merges change them: with R.entries, what tells a ledger
+--                               whether another build wrote the store
 --   Runs.Merging(R)             a merge (data/RunsMerge) is under way
 --   Runs.Valid(saved)           the saved part has a store's shape
 --   R.keep = function(text, at, key) -> true or false
 --                               set by the store's owner: a merge leaves out a record it refuses, in the runs
---                               it writes anew (a sweep: in every run)
---   R.swapped = function(R)     called once as a merge ends, in the same step as its swap
+--                               it writes anew (a sweep: in every run). It only answers: it may be asked again of a
+--                               record, and a merge let go leaves in what it refused
+--   R.shed = function(text, at, key)   called for each record refused, in the step that takes it out of the saved tree;
+--                               not for one that a removal written while the merge ran had taken from the readers
+--   R.folded = function(R, last, isSweep)   called as a merge has put a stretch of the base into the saved tree, in that same
+--                               step, after its R.shed calls. `last`: the merge has ended with it.
+--                               `isSweep`: keep was asked of every record the store held as the merge began
 --
 -- What is saved, at parent[field]:
 --   base    blocks of text in key order. A block is runs one after another: a header of 4 bytes (the key in 3
@@ -33,7 +59,11 @@
 -- `recent`, say where each key's recent entries are: `head[key]` is its newest entry and `prev[entry]` the one
 -- before; an entry's number gives its block and place by arithmetic.
 --
--- The merge that folds `recent` into the base is data/RunsMerge.lua.
+-- The merge that folds `recent` into the base is data/RunsMerge.lua. While it runs, the blocks it takes stand first in
+-- `recent`, in key order, and R.sorted lists them (their adds and their removals, each block by its first key), so a read
+-- finds a key's entries there by search; the two tables hold only what was written after them. As a stretch is folded
+-- its blocks leave the front of `recent`: R.gone is how many have, so block b lies at recent[b - R.gone] and a block's
+-- number, which the entries' numbers and the cursor rest on, never changes while a merge runs.
 -- No text written is longer than its block's size, and none reaches 1,800 bytes.
 local GM = GuildMarket
 local Digits = GM.Digits
@@ -56,14 +86,19 @@ local KEY, HEAD, RUN_MOST = 3, 4, 89
 Runs.KEY, Runs.HEAD, Runs.RUN_MOST = KEY, HEAD, RUN_MOST
 local ADDS, REMOVALS = 43, 45       -- the mark bytes "+" and "-"
 local STRIKE_WALK = 256             -- removals times records up to which each removal walks the records
+-- Past that the removals are put at places by a few of their bytes, and each record asks its own bytes' place: so many
+-- places (primes, so that every byte counts), four for each removal until the last. The six bytes are a listing's price
+-- and end, a going's price, time and hours left: of a heavy item's records few share them.
+local PLACES = { 61, 251, 1021, 4093 }
+local MARK_AT, MARK = 8, 6
 
 local function LoadBase(R)
-  local base, first, n = R.s.base, {}, 0
+  local base, first, n, bytes = R.s.base, {}, 0, 0
   while base[n + 1] do
     n = n + 1
-    first[n] = Get3(base[n], 1)
+    first[n], bytes = Get3(base[n], 1), bytes + #base[n]
   end
-  R.first, R.nb = first, n
+  R.first, R.nb, R.bytes = first, n, bytes
 end
 
 -- Notes `count` entries of block `block`, after the `have` it holds already, under their keys.
@@ -73,13 +108,20 @@ local function Index(R, block, have, keys, from, count)
   for i = from, from + count - 1 do
     entry = entry + 1
     local key = keys[i]
-    prev[entry] = head[key]
+    local before = head[key]
+    if before then                    -- (a place set to nothing is still a place: most keys have one entry)
+      prev[entry] = before
+    end
     head[key] = entry
   end
 end
 
-local function LoadRecent(R)
+-- Walks `recent` into the two tables, but for its first `sorted` blocks (a merge's: R.sorted finds their entries).
+-- (R.unsound: the two tables are not what `recent` holds. Set while they are made or added to, so that memory refused in the
+-- middle of it, which leaves them half made, has them made anew before they are read again: Sound.)
+local function LoadRecent(R, sorted)
   local head, prev, isRem = R.head, R.prev, R.isRem
+  R.unsound = true
   for k in pairs(head) do
     head[k] = nil
   end
@@ -88,6 +130,10 @@ local function LoadRecent(R)
   end
   local recent, stride, cap = R.s.recent, R.stride, R.cap
   local n, entries = 0, 0
+  while n < sorted do
+    n = n + 1
+    entries = entries + (#recent[n] - 1) / stride
+  end
   while recent[n + 1] do
     n = n + 1
     local text = recent[n]
@@ -96,12 +142,25 @@ local function LoadRecent(R)
     for at = 2, #text, stride do
       entry = entry + 1
       local key = Get3(text, at)
-      prev[entry] = head[key]
+      local before = head[key]
+      if before then
+        prev[entry] = before
+      end
       head[key] = entry
     end
     entries = entries + (#text - 1) / stride
   end
-  R.rc, R.entries = n, entries
+  R.rc, R.entries, R.gone, R.unsound = n, entries, 0, false
+end
+
+-- The tables made anew where a refusal left them half made: a merge under way is let go with them. (New ones: Lua itself, refused
+-- as a table grows, may leave in it places no key reaches, which clearing passes by and a later growth brings back.)
+local function Sound(R)
+  if R.unsound then
+    R.head, R.prev = {}, {}
+    R.merge, R.sorted, R.sealed, R.cn, R.ckey = nil, nil, 0, 0, nil
+    LoadRecent(R, 0)
+  end
 end
 
 local SHORTEST = { base = HEAD, recent = 1 + KEY }     -- the fewest bytes a block of each part can have
@@ -138,25 +197,39 @@ function Runs.Attach(parent, field, width, options)
     rBuf = {}, rKeys = {}, rN = 0,                -- removals gathered, the same way
     cSrc = {}, cAt = {}, cn = 0, ckey = nil,      -- the cursor: each record's block (base: +, recent: -) and place
     xSrc = {}, xAt = {},                          -- the removals met while a cursor is made
-    sums = {}, slots = { 0, 0, 0, 0, 0, 0, 0, 0 }, slotCap = 8,   -- Strike's table of places
+    places = {}, after = {},                      -- Strike's: the removal at each place, and the next one there
+    told = 0,                                     -- how many gathered entries Runs.Waits has let wait
+    unsound = false, done = 0, doing = nil, lentAt = nil, lent = nil,     -- (memory refused in the middle: LoadRecent, Write)
     sealed = 0,                                   -- recent blocks a merge under way will take: none is added to
+    gone = 0,                                     -- of those, how many it has folded (they left the front of `recent`)
+    sorted = nil,                                 -- and where the others' entries are, by key (data/RunsMerge)
     merge = nil, headBuf = {},
+    emptied = 0,                                  -- how often the whole store was let go: a part of every version
+    tally = { moved = false, added = 0, taken = 0, shed = 0, missed = 0, ended = nil },
   }
   LoadBase(R)
-  LoadRecent(R)
+  LoadRecent(R, 0)
   return R
 end
 
 -- Writes `m` gathered entries to `recent`: into the last block while it has room, then into new blocks.
+-- (Refused memory, it goes on at the next flush from the entries whose text already stands in `recent`: R.done, of the adds
+-- or the removals as R.doing says.)
 local function Write(R, mark, buf, keys, m)
-  local recent, stride, fresh = R.s.recent, R.stride, R.fresh
-  local done, last = 0, R.rc
-  if last > R.sealed then
-    local text = recent[last]
+  local recent, stride, fresh, gone = R.s.recent, R.stride, R.fresh, R.gone
+  local done, last = R.done, R.rc
+  local counted = done                -- (those stand in `recent` already, so its count holds them)
+  if R.lentAt then
+    buf[R.lentAt], R.lentAt = R.lent, nil
+  end
+  R.unsound, R.doing = true, mark
+  if done == 0 and last > R.sealed then
+    local text = recent[last - gone]
     local have = (#text - 1) / stride
     if byte(text, 1) == mark and #text < JOIN_BYTES and have < fresh then
       local take = math.min(m, fresh - have)
-      recent[last] = text .. TextOf(buf, 2, 1 + take * stride)
+      recent[last - gone] = text .. TextOf(buf, 2, 1 + take * stride)
+      R.done = take
       Index(R, last, have, keys, 1, take)
       done = take
     end
@@ -164,19 +237,25 @@ local function Write(R, mark, buf, keys, m)
   while done < m do
     local take = math.min(m - done, fresh)
     local from = 1 + done * stride      -- the place before this block's first entry lends itself to the mark
-    local lent = buf[from]
+    R.lent, R.lentAt = buf[from], from
     buf[from] = mark
     last = last + 1
-    recent[last] = TextOf(buf, from, from + take * stride)
-    buf[from] = lent
+    recent[last - gone] = TextOf(buf, from, from + take * stride)
+    buf[from], R.lentAt = R.lent, nil
+    R.done = done + take
     R.isRem[last] = mark == REMOVALS
     Index(R, last, 0, keys, done + 1, take)
     done = done + take
   end
-  R.rc, R.entries = last, R.entries + m
+  R.rc, R.entries, R.done, R.doing, R.unsound = last, R.entries + m - counted, 0, nil, false
 end
 
 function Runs.Flush(R)
+  Sound(R)
+  if R.doing == REMOVALS then          -- (refused in the middle: they are ended before an add gathered since is written)
+    Write(R, REMOVALS, R.rBuf, R.rKeys, R.rN)
+    R.rN = 0
+  end
   if R.aN > 0 then
     Write(R, ADDS, R.aBuf, R.aKeys, R.aN)
     R.aN = 0
@@ -185,6 +264,28 @@ function Runs.Flush(R)
     Write(R, REMOVALS, R.rBuf, R.rKeys, R.rN)
     R.rN = 0
   end
+  R.told = 0
+end
+
+function Runs.Waits(R)
+  local m = R.aN + R.rN
+  if m == 0 then
+    return true
+  elseif R.aN > 0 and R.rN > 0 then
+    return false                      -- (adds are written before removals: later ones would come before these)
+  end
+  local size, have, last = 1, 0, R.rc
+  if last > R.sealed then
+    local text = R.s.recent[last - R.gone]
+    if byte(text, 1) == (R.aN > 0 and ADDS or REMOVALS) and #text < JOIN_BYTES then
+      size, have = #text, (#text - 1) / R.stride
+    end
+  end
+  if size + m * R.stride >= JOIN_BYTES or have + m >= R.fresh then
+    return false
+  end
+  R.told = m
+  return true
 end
 
 function Runs.Add(R, key)
@@ -194,16 +295,47 @@ function Runs.Add(R, key)
     buf[at + k] = rec[k]
   end
   R.aKeys[n + 1] = key
+  R.ver[key] = (R.ver[key] or 0) + 1       -- (all that may ask for memory comes before the count: refused, nothing is gathered)
   R.aN = n + 1
-  R.ver[key] = (R.ver[key] or 0) + 1
+  local tally = R.tally
+  tally.moved, tally.added = true, tally.added + 1
   if R.aN >= R.cap then
     Runs.Flush(R)
   end
 end
 
-function Runs.Version(R, key) return R.ver[key] or 0 end
+function Runs.Version(R, key) return R.emptied + (R.ver[key] or 0) end
 
 function Runs.Waiting(R) return R.entries + R.aN + R.rN end
+
+-- How many records a base block holds, by its headers.
+local function Records(text, w)
+  local n, p, len = 0, 1, #text
+  while p <= len do
+    local count = Get1(text, p + 3)
+    n, p = n + count, p + HEAD + count * w
+  end
+  return n
+end
+
+function Runs.Net(R)
+  local n, recent = 0, R.s.recent
+  for b = 1, R.rc - R.gone do
+    local entries = (#recent[b] - 1) / R.stride
+    n = byte(recent[b], 1) == REMOVALS and n - entries or n + entries
+  end
+  return n
+end
+
+function Runs.Count(R)
+  local n = Runs.Net(R)
+  for b = 1, R.nb do
+    n = n + Records(R.s.base[b], R.w)
+  end
+  return n
+end
+
+function Runs.Bare(R) return R.nb == 0 and Runs.Waiting(R) == 0 end
 
 function Runs.Merging(R) return R.merge ~= nil end
 
@@ -269,12 +401,60 @@ local function TakeBase(R, key, b, p, n)
   return n, b, p
 end
 
--- Adds the key's recent adds (those numbered up to `limit`, where one is given) to the cursor in the order
--- written, and notes its removals. Returns the new count and how many removals.
+-- Adds the key's entries in a merge's sorted blocks of one mark (`list`: R.sorted.adds or .removals) to the places
+-- `src` and `at`, after their n-th: each block's number times `sign`, and the record's place. Returns the new count.
+local function TakeSorted(R, list, key, src, at, n, sign)
+  local recent, gone, stride, blocks, first = R.s.recent, R.gone, R.stride, list.blocks, list.first
+  local lo, hi, j = list.from, list.n, list.from     -- j: the last block whose first key is under the key
+  while lo <= hi do
+    local mid = floor((lo + hi) / 2)
+    if first[mid] < key then
+      j = mid
+      lo = mid + 1
+    else
+      hi = mid - 1
+    end
+  end
+  for i = j, list.n do
+    if first[i] > key then
+      break
+    end
+    local b = blocks[i]
+    local text, from = recent[b - gone], 0           -- from: its entries that are under the key
+    if first[i] < key then
+      lo, hi = 1, (#text - 1) / stride - 1
+      while lo <= hi do
+        local mid = floor((lo + hi) / 2)
+        if Get3(text, 2 + mid * stride) < key then
+          lo = mid + 1
+        else
+          hi = mid - 1
+        end
+      end
+      from = lo
+    end
+    for p = 2 + from * stride, #text, stride do
+      if Get3(text, p) ~= key then
+        return n
+      end
+      n = n + 1
+      src[n], at[n] = sign * b, p + KEY
+    end
+  end
+  return n
+end
+
+-- Adds the key's recent adds (of those outside a merge's sorted blocks, the ones numbered up to `limit`, where one is
+-- given) to the cursor in the order written, and notes its removals. Returns the new count and how many removals.
 local function TakeRecent(R, key, n, limit)
   local prev, isRem, cap, stride = R.prev, R.isRem, R.cap, R.stride
   local cSrc, cAt, xSrc, xAt = R.cSrc, R.cAt, R.xSrc, R.xAt
-  local entry, from, x = R.head[key], n + 1, 0
+  local x = 0
+  if R.sorted then
+    n = TakeSorted(R, R.sorted.adds, key, cSrc, cAt, n, -1)
+    x = TakeSorted(R, R.sorted.removals, key, xSrc, xAt, x, 1)
+  end
+  local entry, from = R.head[key], n + 1
   while entry do
     if not limit or entry <= limit then
       local b = floor((entry - 1) / cap) + 1
@@ -311,80 +491,93 @@ local function Close(R, n)
   return kept
 end
 
--- A sum's own place among `cap` places: the top bits of the sum times a large odd number, so that sums close to
--- one another land apart.
-local function Home(sum, cap)
-  return floor((sum * 1296085) % 4294967296 / (4294967296 / cap)) + 1
-end
-
--- Takes out of the cursor's n records one equal record for each of the x removals noted. Returns the new count.
--- Few of them: each removal walks the records. Many: each record's bytes are summed to a number and the record
--- put at that number's place in a table of places (the next free one where it is taken), so a removal goes
--- straight to the records whose bytes sum as its own do. The table is an array of numbers that only grows.
-local function Strike(R, n, x)
-  local base, recent, w = R.s.base, R.s.recent, R.w
-  local cSrc, cAt, xSrc, xAt, sums, slots = R.cSrc, R.cAt, R.xSrc, R.xAt, R.sums, R.slots
-  local many = x * n > STRIKE_WALK
-  local cap = R.slotCap
-  if many then
-    while cap < n * 2 do
-      for p = cap + 1, cap * 2 do
-        slots[p] = 0
-      end
-      cap = cap * 2
-    end
-    R.slotCap = cap
-    for i = 1, n do
-      local src = cSrc[i]
-      local sum = Sum(src > 0 and base[src] or recent[-src], cAt[i], w)
-      local p = Home(sum, cap)
-      while slots[p] ~= 0 do
-        p = p % cap + 1
-      end
-      slots[p], sums[i] = i, sum
-    end
+-- Marks out of the cursor's n records the first that equals each of the x removals noted: many of them. The removals stand
+-- at places by their marks, and one walk of the records asks each one's place for a removal its bytes equal, and ends with
+-- the last removal.
+local function StrikeMany(R, n, x)
+  local base, recent, w, gone = R.s.base, R.s.recent, R.w, R.gone
+  local cSrc, cAt, xSrc, xAt = R.cSrc, R.cAt, R.xSrc, R.xAt
+  local places, after, cap = R.places, R.after, PLACES[1]
+  for k = 2, #PLACES do
+    cap = cap < x * 4 and PLACES[k] or cap
   end
-  for j = 1, x do
-    local gone, goneAt = recent[xSrc[j]], xAt[j]
-    local sum = many and Sum(gone, goneAt, w)
-    local p = many and Home(sum, cap) or 1
-    local i = many and slots[p] or 1
-    while i ~= 0 and i <= n do
-      local src = cSrc[i]
-      if src ~= 0 and (not many or sums[i] == sum) and Same(src > 0 and base[src] or recent[-src], cAt[i], gone, goneAt, w) then
-        cSrc[i] = 0
+  local long, from = w >= MARK, w >= MARK_AT + MARK and MARK_AT or w - MARK
+  for p = #places + 1, cap do
+    places[p] = 0
+  end
+  for j = #after + 1, x do            -- (made before a place is filled: refused memory between, the places would keep removals)
+    after[j] = 0
+  end
+  for j = x, 1, -1 do
+    local out, at = recent[xSrc[j] - gone], xAt[j]
+    local p = (long and Sum(out, at + from, MARK) or Sum(out, at, w)) % cap + 1
+    after[j], places[p] = places[p], j
+  end
+  local left = x
+  for i = 1, n do
+    local src, at = cSrc[i], cAt[i]
+    local text = src > 0 and base[src] or recent[-src - gone]
+    local p
+    if long then                      -- (Sum's own arithmetic, with no call: every record passes here)
+      local a, b, c, d, e, f = byte(text, at + from, at + from + 5)
+      p = (((((a * 131 + b) * 131 + c) * 131 + d) * 131 + e) % 4294967291 * 131 + f) % 4294967291 % cap + 1
+    else
+      p = Sum(text, at, w) % cap + 1
+    end
+    local j, before = places[p], 0
+    while j ~= 0 do
+      if Same(text, at, recent[xSrc[j] - gone], xAt[j], w) then
+        if before == 0 then
+          places[p] = after[j]
+        else
+          after[before] = after[j]
+        end
+        cSrc[i], left = 0, left - 1
         break
       end
-      if many then
-        p = p % cap + 1
-        i = slots[p]
-      else
-        i = i + 1
-      end
+      before, j = j, after[j]
+    end
+    if left == 0 then
+      break
     end
   end
-  if many then
+  for p = 1, left > 0 and cap or 0 do
+    places[p] = 0
+  end
+end
+
+-- Takes out of the cursor's n records one equal record for each of the x removals noted, the first that equals it.
+-- Returns the new count. Few of them: each removal walks the records.
+local function Strike(R, n, x)
+  if x * n > STRIKE_WALK then
+    StrikeMany(R, n, x)
+    return Close(R, n)
+  end
+  local base, recent, w, gone = R.s.base, R.s.recent, R.w, R.gone
+  local cSrc, cAt, xSrc, xAt = R.cSrc, R.cAt, R.xSrc, R.xAt
+  for j = 1, x do
+    local out, outAt = recent[xSrc[j] - gone], xAt[j]
     for i = 1, n do
-      local p = Home(sums[i], cap)
-      while slots[p] ~= 0 do
-        slots[p] = 0
-        p = p % cap + 1
+      local src = cSrc[i]
+      if src ~= 0 and Same(src > 0 and base[src] or recent[-src - gone], cAt[i], out, outAt, w) then
+        cSrc[i] = 0
+        break
       end
     end
   end
   return Close(R, n)
 end
 
--- Whether an add or a removal of the key is gathered and not yet written.
-local function Gathered(R, key)
+-- Whether an add or a removal of the key is gathered and not yet written, past the first `told`.
+local function Gathered(R, key, told)
   local keys = R.aKeys
-  for i = 1, R.aN do
+  for i = told + 1, R.aN do
     if keys[i] == key then
       return true
     end
   end
   keys = R.rKeys
-  for i = 1, R.rN do
+  for i = told + 1, R.rN do
     if keys[i] == key then
       return true
     end
@@ -393,7 +586,8 @@ local function Gathered(R, key)
 end
 
 function Runs.Open(R, key)
-  if (R.aN > 0 or R.rN > 0) and Gathered(R, key) then
+  Sound(R)
+  if (R.aN > 0 or R.rN > 0) and Gathered(R, key, 0) then
     Runs.Flush(R)
   end
   local n = 0
@@ -415,7 +609,20 @@ function Runs.At(R, i)
   if src > 0 then
     return R.s.base[src], R.cAt[i]
   end
-  return R.s.recent[-src], R.cAt[i]
+  return R.s.recent[-src - R.gone], R.cAt[i]
+end
+
+-- Counts a removal of the key among those gathered, its bytes put into place by its caller. All that may ask for memory comes
+-- before the count: refused, nothing is gathered (a removal counted without its bytes would be written with an earlier one's).
+local function Removing(R, key)
+  local n, tally = R.rN + 1, R.tally
+  R.ver[key] = (R.ver[key] or 0) + 1
+  R.rKeys[n] = key
+  R.rN = n
+  tally.moved, tally.taken = true, tally.taken + 1
+  if n >= R.cap then
+    Runs.Flush(R)
+  end
 end
 
 function Runs.Remove(R, i)
@@ -424,21 +631,29 @@ function Runs.Remove(R, i)
     error("Runs.Remove: no such record under the cursor", 2)
   end
   local text, from = Runs.At(R, i)
-  local n, buf = R.rN, R.rBuf
-  local at = Put(buf, 1 + n * R.stride, key, KEY)
+  local buf, at = R.rBuf, Put(R.rBuf, 1 + R.rN * R.stride, key, KEY)
   for k = 1, R.w do
     buf[at + k] = byte(text, from + k - 1)
   end
-  R.rKeys[n + 1] = key
-  R.rN = n + 1
-  R.ver[key] = (R.ver[key] or 0) + 1
-  if R.rN >= R.cap then
+  Removing(R, key)
+end
+
+function Runs.Settle(R, key)
+  if Gathered(R, key, R.told) and not Runs.Waits(R) then
     Runs.Flush(R)
   end
 end
 
+function Runs.Take(R, key)
+  local buf, rec, at = R.rBuf, R.rec, Put(R.rBuf, 1 + R.rN * R.stride, key, KEY)
+  for k = 1, R.w do
+    buf[at + k] = rec[k]
+  end
+  Removing(R, key)
+end
 
 -- The reader's parts the merge in data/RunsMerge.lua writes runs with.
-Runs.LoadRecent, Runs.TakeBase, Runs.TakeRecent, Runs.Strike = LoadRecent, TakeBase, TakeRecent, Strike
+Runs.LoadRecent, Runs.TakeBase, Runs.TakeRecent, Runs.Strike, Runs.Records = LoadRecent, TakeBase, TakeRecent, Strike, Records
+Runs.Sound = Sound
 
 GM.Runs = Runs

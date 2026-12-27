@@ -6,11 +6,28 @@ local function OnPlayerActivated()
     TradeQR.listingWatcher:Start()
     TradeQR.activityTracker:Start()
     TradeQR.saleScreen:StartAutoShow()
+    TradeQR.pricePanel:Start()
+    TradeQR.settingsPanel:Start()
+end
+
+-- "/tradeqr qr on|off" switches the QR codes (without parameter it tells the current state); while they are off,
+-- the commands that need them only print how to turn them on.
+local function PrintQRState()
+    d(GetString(TradeQR.qrSwitch:IsOn() and TRADEQR_CHAT_QR_ON or TRADEQR_CHAT_QR_OFF))
+end
+
+local function OnQRCommand(parameter)
+    if parameter == "on" then
+        TradeQR.qrSwitch:SetOn(true)
+    elseif parameter == "off" then
+        TradeQR.qrSwitch:SetOn(false)
+    end
+    PrintQRState()
 end
 
 -- "/tradeqr" opens the screen, "/tradeqr diag" prints the watcher state, "/tradeqr scan" polls now,
 -- "/tradeqr trader" queues the guild traders hired this week,
--- "/tradeqr ripristina [n]" puts back the last n records marked as done (all the remembered ones without n).
+-- "/tradeqr restore [n]" puts back the last n records marked as done (all the remembered ones without n).
 local function RestoreRecentlyDone(countText)
     local count = tonumber(countText) or TradeQR.saleQueue:GetRecentlyDoneCount()
     local restored = TradeQR.saleQueue:RestoreRecentlyDone(count)
@@ -25,13 +42,17 @@ end
 local function OnSlashCommand(arguments)
     local text = string.lower(string.match(arguments or "", "^%s*(.-)%s*$"))
     local command, parameter = string.match(text, "^(%S*)%s*(.-)$")
-    if command == "ripristina" then
-        RestoreRecentlyDone(parameter)
+    if command == "qr" then
+        OnQRCommand(parameter)
     elseif command == "diag" then
         TradeQR.diagnostics:Print()
     elseif command == "scan" then
         TradeQR.saleWatcher:PollAllGuilds()
         d(GetString(TRADEQR_CHAT_SCAN_STARTED))
+    elseif not TradeQR.qrSwitch:IsOn() then
+        PrintQRState()
+    elseif command == "restore" then
+        RestoreRecentlyDone(parameter)
     elseif command == "trader" then
         if TradeQR.traderReporter:QueueCurrentTraders() > 0 then
             TradeQR.saleScreen:Show()
@@ -52,13 +73,22 @@ local function OnAddOnLoaded(_, addonName)
     savedVars.lastScanTimestampByGuildId = nil
     local salePayload = TradeQR.SalePayload:New(TradeQR.JsonEncoder:New())
 
+    TradeQR.qrSwitch = TradeQR.QRSwitch:New(savedVars)
     TradeQR.saleQueue = TradeQR.SaleQueue:New(savedVars)
     TradeQR.saleWatcher = TradeQR.SaleWatcher:New(savedVars, TradeQR.saleQueue)
     TradeQR.listingWatcher = TradeQR.ListingWatcher:New(savedVars, TradeQR.saleQueue)
     TradeQR.traderReporter = TradeQR.TraderReporter:New(TradeQR.saleQueue)
     TradeQR.activityTracker = TradeQR.PlayerActivityTracker:New()
     TradeQR.saleScreen = TradeQR.SaleScreen:New(TradeQR.saleQueue, salePayload, savedVars, TradeQR.activityTracker)
-    TradeQR.diagnostics = TradeQR.Diagnostics:New(TradeQR.saleWatcher, TradeQR.listingWatcher, TradeQR.saleQueue, savedVars)
+    TradeQR.priceHistory = TradeQR.PriceHistory:New()
+    TradeQR.pricePanel = TradeQR.PricePanel:New(TradeQR.priceHistory, savedVars)
+    TradeQR.settingsPanel = TradeQR.SettingsPanel:New(savedVars, TradeQR.qrSwitch)
+    TradeQR.diagnostics = TradeQR.Diagnostics:New(TradeQR.saleWatcher, TradeQR.listingWatcher, TradeQR.saleQueue, savedVars, TradeQR.priceHistory)
+
+    -- Queues the recent sales right away instead of at the next poll.
+    TradeQR.qrSwitch:RegisterCallback("TurnedOn", function()
+        TradeQR.saleWatcher:PollAllGuilds()
+    end)
 
     SLASH_COMMANDS["/tradeqr"] = OnSlashCommand
 

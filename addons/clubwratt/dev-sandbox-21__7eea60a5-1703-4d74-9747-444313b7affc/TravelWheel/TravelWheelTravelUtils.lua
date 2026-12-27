@@ -71,6 +71,39 @@ function TravelWheelTravelUtils.CampaignQueueMessage(campaignName, grouped, asGr
     return reason and (message .. ": " .. reason) or message
 end
 
+---@param campaignId integer
+---@param isGroup boolean
+---@return string key One per campaign queue, solo and group apart
+function TravelWheelTravelUtils.CampaignKey(campaignId, isGroup)
+    return string.format("campaign:%d:%s", campaignId, isGroup and "group" or "solo")
+end
+
+---Whether a running search is the one an entry's press starts: it holds only
+---queues ticked for the entry, and every ticked one the player can join now.
+---@param searched integer[] The set ids the search holds
+---@param queues TravelWheelQueue[] What the finder offers this character
+---@param ticks table<integer, boolean>
+---@return boolean
+function TravelWheelTravelUtils.IsSameSearch(searched, queues, ticks)
+    local held = {}
+    for _, setId in ipairs(searched) do
+        held[setId] = true
+    end
+    local ticked = {}
+    for _, queue in ipairs(TravelWheelTravelUtils.TickedQueues(queues, ticks)) do
+        ticked[queue.setId] = true
+        if not queue.locked and not held[queue.setId] then
+            return false
+        end
+    end
+    for _, setId in ipairs(searched) do
+        if not ticked[setId] then
+            return false
+        end
+    end
+    return #searched > 0
+end
+
 ---Whether a queue is ticked for an entry: every queue is, until the player
 ---unticks it, so one the game adds later is joined too.
 ---@param ticks table<integer, boolean> By the finder's set id

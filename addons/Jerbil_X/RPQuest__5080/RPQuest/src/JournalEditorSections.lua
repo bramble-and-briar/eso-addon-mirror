@@ -7,6 +7,7 @@
 -- Ref: docs/adr/0016-limites-texto-y-entidades-presupuesto-correo.md
 -- Ref: docs/adr/0021-visor-pergamino-lore-reader-y-esquema-v8.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -1013,6 +1014,100 @@ function EditorSections.BuildDialogueInputs(tab, dlgBody, panelName)
     dlgParchmentBodyBg:SetAnchor(TOPLEFT, parchmentContainer, TOPLEFT, 0, 174)
     tab.dlgParchmentBodyBg = dlgParchmentBodyBg
     tab.dlgParchmentBodyEdit = dlgParchmentBodyEdit
+end
+
+function EditorSections.BuildFlowSection(tab, flowBody, panelName)
+    local CreateIconButton = Addon.JournalWidgets.CreateIconButton
+    local CreateStyledButton = Addon.JournalWidgets.CreateStyledButton
+
+    local lblFlowHeader = WINDOW_MANAGER:CreateControl(panelName .. "_LblFlowHeader", flowBody, CT_LABEL)
+    lblFlowHeader:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, 0)
+    if lblFlowHeader.SetFont then lblFlowHeader:SetFont("ZoFontGameBold") end
+    lblFlowHeader:SetText(Addon.Locale:Get("LABEL_FLOW_SECTION"))
+    tab.lblFlowHeader = lblFlowHeader
+
+    local lblFlowColumns = WINDOW_MANAGER:CreateControl(panelName .. "_LblFlowColumns", flowBody, CT_LABEL)
+    lblFlowColumns:SetDimensions(510, 16)
+    lblFlowColumns:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, 20)
+    if lblFlowColumns.SetFont then lblFlowColumns:SetFont("ZoFontGameSmall") end
+    if lblFlowColumns.SetColor then lblFlowColumns:SetColor(0.76, 0.76, 0.76, 1) end
+    lblFlowColumns:SetText(string.format(
+        Addon.Locale:Get("FLOW_COLUMNS_FORMAT"),
+        Addon.Locale:Get("LABEL_FLOW_COL_POSITION"),
+        Addon.Locale:Get("LABEL_FLOW_COL_TYPE"),
+        Addon.Locale:Get("LABEL_FLOW_COL_LOCATION"),
+        Addon.Locale:Get("LABEL_FLOW_COL_SUMMARY")
+    ))
+    tab.lblFlowColumns = lblFlowColumns
+
+    local lblFlowEmpty = WINDOW_MANAGER:CreateControl(panelName .. "_LblFlowEmpty", flowBody, CT_LABEL)
+    lblFlowEmpty:SetDimensions(510, 40)
+    lblFlowEmpty:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, 40)
+    if lblFlowEmpty.SetFont then lblFlowEmpty:SetFont("ZoFontGameSmall") end
+    lblFlowEmpty:SetText(Addon.Locale:Get("LABEL_FLOW_EMPTY"))
+    tab.lblFlowEmpty = lblFlowEmpty
+
+    local lblFlowDetail = WINDOW_MANAGER:CreateControl(panelName .. "_LblFlowDetail", flowBody, CT_LABEL)
+    lblFlowDetail:SetDimensions(510, 22)
+    lblFlowDetail:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, 40)
+    if lblFlowDetail.SetFont then lblFlowDetail:SetFont("ZoFontGameSmall") end
+    if lblFlowDetail.SetMaxLineCount then lblFlowDetail:SetMaxLineCount(1) end
+    if lblFlowDetail.SetWrapMode then lblFlowDetail:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS) end
+    tab.lblFlowDetail = lblFlowDetail
+
+    local function MoveSelectedFlow(delta)
+        local idx = tab.selectedFlowIndex
+        if not idx then return end
+        local _, newIdx = Addon.QuestRepository:MoveDraftFlowStep(idx, delta, true)
+        if newIdx then
+            tab.selectedFlowIndex = newIdx
+            tab:RefreshEditorPane()
+        end
+    end
+
+    tab.btnMoveFlowUp = CreateIconButton(
+        panelName .. "_BtnMoveFlowUp", flowBody, 28,
+        "/esoui/art/buttons/large_uparrow_up.dds",
+        "/esoui/art/buttons/large_uparrow_down.dds",
+        "/esoui/art/buttons/large_uparrow_over.dds",
+        "/esoui/art/buttons/large_uparrow_disabled.dds",
+        string.format(Addon.Locale:Get("TOOLTIP_MOVE_FLOW_UP"), Addon.Locale:Get("BTN_FLOW_MOVE_UP")),
+        function() MoveSelectedFlow(-1) end
+    )
+    tab.btnMoveFlowUp:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 0, 40)
+
+    tab.btnMoveFlowDown = CreateIconButton(
+        panelName .. "_BtnMoveFlowDown", flowBody, 28,
+        "/esoui/art/buttons/large_downarrow_up.dds",
+        "/esoui/art/buttons/large_downarrow_down.dds",
+        "/esoui/art/buttons/large_downarrow_over.dds",
+        "/esoui/art/buttons/large_downarrow_disabled.dds",
+        string.format(Addon.Locale:Get("TOOLTIP_MOVE_FLOW_DOWN"), Addon.Locale:Get("BTN_FLOW_MOVE_DOWN")),
+        function() MoveSelectedFlow(1) end
+    )
+    tab.btnMoveFlowDown:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 34, 40)
+
+    tab.btnFlowPreviewMap = CreateStyledButton(
+        panelName .. "_BtnFlowPreviewMap", flowBody, 190, 28,
+        Addon.Locale:Get("BTN_FLOW_PREVIEW_MAP"),
+        function()
+            local idx = tab.selectedFlowIndex
+            if not idx then return end
+            local draft = Addon.QuestRepository:GetDraft()
+            if Addon.JournalEditorPane and Addon.JournalEditorPane.CanPreviewFlowStep
+                and not Addon.JournalEditorPane.CanPreviewFlowStep(tab, draft, idx) then
+                return
+            end
+            Addon.WorldMapArea:ShowQuestOnMap(draft, { mode = "editor", flowIndex = idx })
+        end
+    )
+    tab.btnFlowPreviewMap:SetAnchor(TOPLEFT, flowBody, TOPLEFT, 68, 40)
+    tab.btnFlowPreviewMap:SetHandler("OnMouseEnter", function(ctrl)
+        ZO_Tooltips_ShowTextTooltip(ctrl, TOP, Addon.Locale:Get("TOOLTIP_FLOW_PREVIEW_MAP"))
+    end)
+    tab.btnFlowPreviewMap:SetHandler("OnMouseExit", function()
+        ZO_Tooltips_HideTextTooltip()
+    end)
 end
 
 function EditorSections.BuildRulesSection(tab, rulesBody, panelName)

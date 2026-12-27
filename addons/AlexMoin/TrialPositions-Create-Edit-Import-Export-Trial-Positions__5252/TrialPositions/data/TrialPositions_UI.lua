@@ -6,8 +6,8 @@ TP.UI = TP.UI or {}
 local UI = TP.UI
 
 -- DDS action icons are authored as white alpha masks. Theme colors are user
--- editable, so never apply a foreground tint until its contrast against the
--- actual icon surface has been checked. Non-text glyphs need at least 3:1.
+
+
 local function iconColorChannel(value)
     value = tonumber(value) or 0
     return math.max(0, math.min(1, value))
@@ -44,8 +44,6 @@ function UI:GetReadableIconColor(surfaceColor, preferredColor)
             iconColorChannel(preferred[3]), 1
     end
 
-    -- Preserve the theme's overall light/dark direction, but choose the
-    -- neutral with the strongest contrast when a custom tint is unreadable.
     local light = { 1, 1, 1, 1 }
     local dark = { 0.08, 0.08, 0.09, 1 }
     local fallback = iconContrastRatio(light, surface) >= iconContrastRatio(dark, surface)
@@ -53,9 +51,6 @@ function UI:GetReadableIconColor(surfaceColor, preferredColor)
     return fallback[1], fallback[2], fallback[3], 1
 end
 
--- One disabled-button contract is shared by every TrialPositions button
--- family. Custom child controls still draw their own palette surfaces, so this
--- helper owns native availability, mouse input and the stable disabled alpha.
 UI.DISABLED_BUTTON_ALPHA = 0.42
 
 function UI:SetButtonEnabled(button, enabled, dimWhenDisabled)
@@ -71,14 +66,9 @@ function UI:SetButtonEnabled(button, enabled, dimWhenDisabled)
     return true
 end
 
--- Auxiliary dialogs are independent top-level controls for full-screen
--- hit-testing, but are not registered with SceneManager as UI-mode owners.
--- Closing one therefore does not leave UI mode while the main panel is open.
 UI.childWindows = UI.childWindows or {}
 local CHILD_WINDOW_ESCAPE_ACTION_LAYER = "TrialPositionsChildWindow"
 
--- One horizontal spacing token and one weighted-row implementation are shared
--- by the main tabs and every custom-create action row.
 UI.PANEL_SIDE_INSET = 8
 UI.PANEL_GRID_GAP = 6
 
@@ -109,9 +99,6 @@ function UI:LayoutWeightedPanelRow(parent, controls, weights, availableWidth, le
         if weight <= 0 then weight = 1 end
         cumulativeWeight = cumulativeWeight + weight
 
-        -- Round cumulative boundaries rather than each cell independently.
-        -- This keeps every gutter identical and absorbs remainder pixels in
-        -- cell widths without shifting the final edge of the row.
         local nextEdge = index == count and usableWidth
             or math.floor((usableWidth * cumulativeWeight / totalWeight) + 0.5)
         local cellWidth = math.max(1, nextEdge - usedWidth)
@@ -129,11 +116,11 @@ function UI:LayoutWeightedPanelRow(parent, controls, weights, availableWidth, le
     return true
 end
 
--- Keep the main panel visible across HUD and HUD-UI scenes while allowing ESO
--- to pass mouse input through it whenever the player has camera control.
 function UI:SetPanelMouseInteractionEnabled(enabled)
     if not self.window then return false end
 
+    if enabled and self.panelMouseInteractionEnabled and
+        (not self.panelMouseEnabledStates or not next(self.panelMouseEnabledStates)) then return true end
     local savedMouseStates = self.panelMouseEnabledStates
     if not savedMouseStates then
         savedMouseStates = {}
@@ -148,10 +135,9 @@ function UI:SetPanelMouseInteractionEnabled(enabled)
                 savedMouseStates[control] = nil
             end
         else
-            if savedState == nil then
-                savedMouseStates[control] = control:IsMouseEnabled()
-            end
-            if control:IsMouseEnabled() then
+            local was_enabled = control:IsMouseEnabled()
+            if savedState == nil then savedMouseStates[control] = was_enabled end
+            if was_enabled then
                 control:SetMouseEnabled(false)
             end
         end
@@ -174,9 +160,6 @@ function UI:CanShowTransientPopup(parentWindow, allowWithChildWindow)
         return false
     end
 
-    -- The footer trial selector belongs to the main panel and must remain usable
-    -- on YOUR ASSIGNMENTS even if a side window is still open. Its dropdown is
-    -- a dedicated top-level popup and is explicitly brought above child windows.
     if allowWithChildWindow and parentWindow == self.window and self.activeTab == "builtIn" then
         return true
     end
@@ -205,15 +188,9 @@ function UI:UpdatePanelMouseInteractionForUIMode()
     end
 
     local uiModeActive = IsGameCameraUIModeActive()
-    -- ESO's native COLOR_PICKER is a modal dialog and can briefly toggle the
-    -- camera UI mode while its dialog scene is released. Keep the current
-    -- add-on child window alive during that transition; the picker callback
-    -- restores UI mode after ESO finishes releasing its dialog.
+
     if not uiModeActive and self.nativeModalChildWindow then
-        -- Keep the owning TrialPositions window alive until the native ESO
-        -- modal dialog has fully completed its SceneManager hide transition.
-        -- The owner may report hidden during that transition even though the
-        -- add-on must restore it immediately afterwards.
+
         return false
     end
 
@@ -234,9 +211,6 @@ function UI:RegisterCameraUIModeChangedEvent()
     self.cameraUIModeChangedEventRegistered = true
 end
 
--- All transient popups must render above the add-on's DT_MEDIUM child
--- windows. Keep this policy in one place so nested menus never regress behind
--- their owning editor when a dialog's DrawLevel changes.
 function UI:ConfigurePopupWindow(control, drawLevel)
     if not control then return false end
     if control.SetClampedToScreen then control:SetClampedToScreen(true) end
@@ -252,10 +226,6 @@ end
 function UI:CreateChildWindow(name)
     if type(name) ~= "string" or name == "" then return nil end
 
-    -- Auxiliary dialogs use independent top-level controls. They are anchored
-    -- to GuiRoot and can extend beyond the main panel; keeping them as children
-    -- of the small main panel allows them to render outside its bounds but
-    -- prevents reliable mouse hit-testing in those screen regions.
     local window = WINDOW_MANAGER:CreateTopLevelWindow(name)
     window:SetMouseEnabled(true)
     if window.SetDrawTier and DT_MEDIUM then window:SetDrawTier(DT_MEDIUM) end
@@ -266,9 +236,6 @@ function UI:CreateChildWindow(name)
     return window
 end
 
--- Mirror ESO's CloseActionsInterceptLayer binding pattern with our own layer.
--- The layer exists only while a child window is visible and intercepts the
--- system, camera-UI and gamepad close actions through their inherited bindings.
 function UI:UpdateChildWindowEscapeActionLayer()
     local hasVisibleChildWindow = false
     for window in pairs(self.childWindows) do
@@ -288,8 +255,6 @@ function UI:UpdateChildWindowEscapeActionLayer()
     end
 end
 
--- Called both by the active Exit action layer and by focused TrialPositions
--- edit boxes, which need their own OnEscape callback to cancel the parent window.
 function UI:CancelActiveChildWindow(expectedWindow)
     local targetWindow = expectedWindow or self.activeChildWindow
     if targetWindow then
@@ -297,9 +262,7 @@ function UI:CancelActiveChildWindow(expectedWindow)
             return false
         end
     else
-        -- Defensive fallback for a stale active-window reference after an ESO
-        -- scene transition. ShowChildWindow normally guarantees one visible
-        -- child, so this path should be exceptional.
+
         for window in pairs(self.childWindows) do
             if window and not window:IsHidden() then
                 targetWindow = window
@@ -319,8 +282,8 @@ function UI:ReleaseChildWindowFocus(window)
     local releasedFocus = false
     for _, control in ipairs(controls) do
         if control and control.tpKeyboardFocusManaged and control.SetKeyboardEnabled then
-            -- Explicitly reset keyboard mode even if ESO already cleared focus
-            -- while the parent window is being hidden.
+
+
             control:SetKeyboardEnabled(false)
         end
         if control and control.HasFocus and control:HasFocus() then
@@ -342,9 +305,7 @@ function UI:HideChildWindow(window)
     if self.HideThemedMenuForParent then
         self:HideThemedMenuForParent(window)
     end
-    -- These dialogs are independent top-level controls, so panel visibility
-    -- is synchronized explicitly by the panel's OnHide and UI-mode lifecycle.
-    -- Always update the dialog's own hidden flag before it can be shown again.
+
     if not window:IsHidden() then window:SetHidden(true) end
     if self.activeChildWindow == window then self.activeChildWindow = nil end
     self:UpdateChildWindowEscapeActionLayer()
@@ -361,8 +322,6 @@ function UI:ShowChildWindow(window)
         SCENE_MANAGER:SetInUIMode(true)
     end
 
-    -- Show the replacement before hiding the previous child, avoiding a
-    -- one-frame gap during a direct switch between TrialPositions windows.
     if window:IsHidden() then window:SetHidden(false) end
 
     for otherWindow in pairs(self.childWindows) do
@@ -378,17 +337,9 @@ end
 function UI:HideAllChildWindows()
     self:HideTransientPopups()
 
-    -- Remember whether Appearance originally opened the standalone ESO UI
-    -- mode. Its OnHide callback is suppressed below when it is hidden behind
-    -- a child dialog, so this method owns the matching UI-mode cleanup.
     local appearance = TP.AppearanceWindow
     local shouldExitStandaloneMode = appearance and appearance.openedWithoutMainPanel == true
 
-    -- Several nested dialogs restore Appearance from their OnHide handlers.
-    -- During a global close (HUD/UI-mode shutdown) that restoration would
-    -- reopen a child after it was already visited by this unordered table loop.
-    -- The flag is scoped to this synchronous hide pass and read by every
-    -- parent-restoration handler in the Settings module.
     local previousSuppression = self.suppressChildWindowRestore
     self.suppressChildWindowRestore = true
     for window in pairs(self.childWindows) do
@@ -405,21 +356,11 @@ function UI:HideAllChildWindows()
     end
 end
 
--- Main-tab navigation changes the content behind the auxiliary workspace, not
--- the workspace itself. Every registered child window (Appearance, Bin,
--- Create/Edit, manager and transfer dialogs) stays open on a tab switch.
--- Context menus and dropdowns are transient and are always dismissed.
 function UI:OnMainTabChanged()
     self:HideTransientPopups()
     self:UpdateChildWindowEscapeActionLayer()
 end
 
--- TrialPositions uses a fixed 100% interface scale. Keep these compatibility
--- methods because other modules register menus through them, but do not expose
--- or apply per-user scaling.
--- Keep ESO's native ZO_ScrollContainer input and extent handling intact.
--- Ethereal scrollbars are the template-supported way to hide the visual bar
--- without disabling the scroll child or its mouse-wheel handler.
 function UI:HideScrollDecorationsFor(viewport)
     if not viewport then return false end
 
@@ -432,9 +373,6 @@ function UI:HideScrollDecorationsFor(viewport)
     viewport.scrollIndicatorEnabled = false
     viewport.useFadeGradient = false
 
-    -- The ZO helper updates the native scrollbar visibility and scroll range.
-    -- It preserves the wheel handler on the Scroll child and keeps the full
-    -- 0..100 scroll range while the scrollbar itself is ethereal.
     if changed then
         ZO_Scroll_UpdateScrollBar(viewport, true)
     end
@@ -488,21 +426,16 @@ function UI:RegisterScalableMenu(control)
 end
 
 function UI:ApplyScale()
-    -- Compatibility entry point for existing module calls. Scaling is fixed at
-    -- 100%; no SavedVariables or settings control can alter the UI dimensions.
+
+
     if self.window and self.window.SetScale then
         self.window:SetScale(1)
         if self.window.SetClampedToScreen then self.window:SetClampedToScreen(true) end
     end
 end
 
-
--- Assignment rows can request a wider panel. The window grows only as much as
--- needed and never exceeds 2x its normal width. All row labels then share the
--- resulting content width so the list remains visually aligned. The exact
--- scroll-child height is tracked separately from ESO's ScrollChild dimensions.
 function UI:BeginAdaptiveWidthLayout()
-    self.assignmentRowLabels = {}
+    self.assignmentRowLabels = self.assignmentRowLabels or {}
     self.assignmentRequiredLabelWidth = 232
     self.contentHeight = 0
     self.panelGridRows = {}
@@ -511,7 +444,8 @@ end
 function UI:RegisterAdaptiveAssignmentLabel(label, desiredWidth, height)
     if not label then return end
     self.assignmentRowLabels = self.assignmentRowLabels or {}
-    table.insert(self.assignmentRowLabels, { control = label, height = height or 21 })
+    label.tpLayoutHeight = height or 21
+    self.assignmentRowLabels[#self.assignmentRowLabels + 1] = label
     desiredWidth = tonumber(desiredWidth) or 232
     self.assignmentRequiredLabelWidth = math.max(self.assignmentRequiredLabelWidth or 232, desiredWidth)
 end
@@ -529,29 +463,20 @@ function UI:ApplyAdaptivePanelWidth()
     if type(rootWidth) ~= "number" or rootWidth <= 0 then rootWidth = 1920 end
     if type(rootHeight) ~= "number" or rootHeight <= 0 then rootHeight = 1080 end
 
-    -- Preserve the existing adaptive width while allowing the scroll region to
-    -- use its entire inner width. ZO_ScrollContainer reserves a scrollbar gutter
-    -- by default; the internal Scroll area below is expanded to fill that space
-    -- because its visual scrollbar is hidden.
     local maxPanelWidth = math.max(280, (rootWidth - 24) / mainScale)
     panelWidth = math.min(panelWidth, maxPanelWidth)
     contentWidth = panelWidth - (panelInset * 2)
     rowLabelWidth = math.max(180, contentWidth - 24)
     self.adaptivePanelWidth = panelWidth
 
-    -- Use the content height from the list builder, never ScrollChild:GetHeight():
-    -- ESO may report the viewport height instead of the full scroll extent.
     local contentHeight = tonumber(self.contentHeight)
     if not contentHeight or contentHeight <= 0 then
         contentHeight = self.container:GetHeight()
     end
     contentHeight = math.max(0, contentHeight or 0)
 
-    -- Natural growth is allowed up to twice the normal 260-unit panel height.
-    -- The footer and header reserve 100 units, so a 420-unit content list fits
-    -- exactly at the 520-unit cap. Only content beyond that needs scrolling.
     local normalPanelHeight = 260
-    local preferredMaxPanelHeight = normalPanelHeight * 2 -- 520 = 200%
+    local preferredMaxPanelHeight = normalPanelHeight * 2
     local requestedPanelHeight = math.max(normalPanelHeight, contentHeight + 100)
     local availableScreenHeight = math.max(180, rootHeight - 24)
     local screenMaxPanelHeight = availableScreenHeight / mainScale
@@ -559,58 +484,80 @@ function UI:ApplyAdaptivePanelWidth()
     maxPanelHeight = math.max(160, maxPanelHeight)
     local panelHeight = math.min(requestedPanelHeight, maxPanelHeight)
 
-    self.window:SetDimensions(panelWidth, panelHeight)
-    if self.window.SetClampedToScreen then
-        self.window:SetClampedToScreen(true)
-    end
-    if self.headerBg then self.headerBg:SetDimensions(panelWidth, 38) end
-    if self.titleDragHandle then self.titleDragHandle:SetDimensions(panelWidth, 38) end
+    local scale = GetUIGlobalScale and GetUIGlobalScale() or 1
+    local last = self.frameLayout
+    if not last or last.width ~= panelWidth or last.height ~= panelHeight
+        or last.content ~= contentHeight or last.inset ~= panelInset
+        or last.scale ~= scale or last.tabs ~= self.customTabButtons
+        or last.rootWidth ~= rootWidth or last.rootHeight ~= rootHeight then
+        self.window:SetDimensions(panelWidth, panelHeight)
+        if self.window.SetClampedToScreen then
+            self.window:SetClampedToScreen(true)
+        end
+        if self.headerBg then self.headerBg:SetDimensions(panelWidth, 38) end
+        if self.titleDragHandle then self.titleDragHandle:SetDimensions(panelWidth, 38) end
 
-    if self.scrollViewport then
-        -- Tabs/header occupy 66 units and footer controls reserve 34 units.
-        -- The viewport fills the available panel width. Its internal Scroll
-        -- control is also stretched to the full viewport because the scrollbar
-        -- decorations are hidden; this prevents mechanic bars being clipped.
-        local viewportHeight = math.max(60, panelHeight - 100)
-        self.scrollViewport:SetDimensions(contentWidth, viewportHeight)
+        if self.scrollViewport then
 
-        local scrollArea = self.scrollArea or getNamedChildSafe(self.scrollViewport, "Scroll")
-        if scrollArea then
-            self.scrollArea = scrollArea
-            if scrollArea.ClearAnchors then scrollArea:ClearAnchors() end
-            if scrollArea.SetAnchorFill then
-                scrollArea:SetAnchorFill(self.scrollViewport)
-            elseif scrollArea.SetAnchor then
-                scrollArea:SetAnchor(TOPLEFT, self.scrollViewport, TOPLEFT, 0, 0)
-                scrollArea:SetAnchor(BOTTOMRIGHT, self.scrollViewport, BOTTOMRIGHT, 0, 0)
+            local viewportHeight = math.max(60, panelHeight - 100)
+            self.scrollViewport:SetDimensions(contentWidth, viewportHeight)
+
+            local scrollArea = self.scrollArea or getNamedChildSafe(self.scrollViewport, "Scroll")
+            if scrollArea then
+                self.scrollArea = scrollArea
+                if scrollArea.ClearAnchors then scrollArea:ClearAnchors() end
+                if scrollArea.SetAnchorFill then
+                    scrollArea:SetAnchorFill(self.scrollViewport)
+                elseif scrollArea.SetAnchor then
+                    scrollArea:SetAnchor(TOPLEFT, self.scrollViewport, TOPLEFT, 0, 0)
+                    scrollArea:SetAnchor(BOTTOMRIGHT, self.scrollViewport, BOTTOMRIGHT, 0, 0)
+                end
             end
+
+            local scrollChildParent = scrollArea or self.scrollViewport
+            if self.container.GetParent and self.container.SetParent then
+                local currentParent = self.container:GetParent()
+                if currentParent ~= scrollChildParent then
+                    self.container:SetParent(scrollChildParent)
+                end
+            end
+            if self.container.ClearAnchors then self.container:ClearAnchors() end
+            self.container:SetAnchor(TOPLEFT, scrollChildParent, TOPLEFT, 0, 0)
+            self.container:SetDimensions(contentWidth, contentHeight)
+
+            self:HideScrollDecorations()
+        else
+            self.container:SetDimensions(contentWidth, contentHeight)
         end
 
-        -- Keep ScrollChild parented to the actual scroll area. Its previous
-        -- anchor to the outer container bypassed the template's inner viewport
-        -- and was the source of cropped right edges on some UI scales.
-        local scrollChildParent = scrollArea or self.scrollViewport
-        if self.container.GetParent and self.container.SetParent then
-            local currentParent = self.container:GetParent()
-            if currentParent ~= scrollChildParent then
-                self.container:SetParent(scrollChildParent)
-            end
+        local tabWeights = {}
+        for index, button in ipairs(self.customTabButtons or {}) do
+            tabWeights[index] = tonumber(button.tpWidthWeight) or 1
         end
-        if self.container.ClearAnchors then self.container:ClearAnchors() end
-        self.container:SetAnchor(TOPLEFT, scrollChildParent, TOPLEFT, 0, 0)
-        self.container:SetDimensions(contentWidth, contentHeight)
+        self:LayoutWeightedPanelRow(self.window, self.customTabButtons or {},
+            tabWeights, contentWidth, panelInset, 40)
+        if self.appearanceButton then
+            self.appearanceButton:ClearAnchors()
+            self.appearanceButton:SetAnchor(BOTTOMRIGHT, self.window, BOTTOMRIGHT, -panelInset, -5)
+            self.appearanceButton:SetDimensions(30, 28)
+            self.appearanceButton:SetDrawLevel(6)
+        end
 
-        -- Re-hide known visual decorations after layout changes. The native
-        -- scroll control itself remains untouched.
-        self:HideScrollDecorations()
-    else
-        self.container:SetDimensions(contentWidth, contentHeight)
+        last = last or {}
+        last.width, last.height, last.content = panelWidth, panelHeight, contentHeight
+        last.scale, last.inset, last.tabs = scale, panelInset, self.customTabButtons
+        last.rootWidth, last.rootHeight = rootWidth, rootHeight
+        self.frameLayout = last
+    elseif self.activeTab == "custom" and last.grid == self.panelGridRows then
+
+        return
     end
+    last.grid = self.panelGridRows
 
     for _, control in ipairs(self.buttons or {}) do
         if control and control.tpPanelWidthMode then
-            local height = type(control.GetHeight) == "function" and control:GetHeight() or 0
-            if height > 0 then
+            local height = control.tpLayoutHeight or control:GetHeight()
+            if height and height > 0 then
                 if control.tpPanelWidthMode == "full" or control.tpPanelWidthMode == "divider" then
                     control:SetDimensions(contentWidth, height)
                 elseif control.tpPanelWidthMode == "innerLabel" then
@@ -620,35 +567,18 @@ function UI:ApplyAdaptivePanelWidth()
         end
     end
 
-    for _, item in ipairs(self.assignmentRowLabels or {}) do
-        local control = item.control
+    for _, control in ipairs(self.assignmentRowLabels or {}) do
         if control and control.SetDimensions then
-            control:SetDimensions(rowLabelWidth, item.height)
+            control:SetDimensions(rowLabelWidth, control.tpLayoutHeight)
         end
     end
 
-    if self.footerDivider then
+    if self.footerDivider and self.activeTab ~= "custom" then
         local dividerWidth = math.floor(math.min(142, math.max(112, contentWidth * 0.52)) + 0.5)
         self.footerDivider:SetDimensions(dividerWidth, 1)
     end
-    if self.trialSelector then
+    if self.trialSelector and self.activeTab ~= "custom" then
         self.trialSelector:SetDimensions(math.max(236, contentWidth - 16), 24)
-    end
-
-    -- The appearance settings action belongs in the MANAGE footer, not beside
-    -- the tabs. Adaptive width/height changes must preserve that bottom-right
-    -- anchor instead of moving the control back into the tab row.
-    local tabWeights = {}
-    for index, button in ipairs(self.customTabButtons or {}) do
-        tabWeights[index] = tonumber(button.tpWidthWeight) or 1
-    end
-    self:LayoutWeightedPanelRow(self.window, self.customTabButtons or {},
-        tabWeights, contentWidth, panelInset, 40)
-    if self.appearanceButton then
-        self.appearanceButton:ClearAnchors()
-        self.appearanceButton:SetAnchor(BOTTOMRIGHT, self.window, BOTTOMRIGHT, -panelInset, -5)
-        self.appearanceButton:SetDimensions(30, 28)
-        self.appearanceButton:SetDrawLevel(6)
     end
 
     for _, row in ipairs(self.panelGridRows or {}) do
@@ -656,20 +586,12 @@ function UI:ApplyAdaptivePanelWidth()
             row.weights, contentWidth, 0, row.y)
     end
 
-    -- Keep ESO's scrollbar thumb and the scroll child's real offset in sync
-    -- after rows are added, removed, or expanded. Setting the child's height
-    -- alone can otherwise leave the scrollbar using stale extents until the
-    -- next mouse-wheel event.
     if self.scrollViewport then
         ZO_Scroll_UpdateScrollBar(self.scrollViewport, true)
     end
 end
 
--- Preserve visible list content through semantic row anchors when a list is
--- rebuilt. Both views use the same capture/restore logic, but keep independent
--- in-session state because they share one native ESO scroll container.
--- Shared semantic-anchor scrolling for every long list that uses an ESO
--- ZO_ScrollContainer. Callers provide their own viewport, scroll area and rows.
+-- Capture logical row anchors rather than relying on pixel offsets alone.
 function UI:CaptureSemanticScrollState(scrollArea, controls)
     if not scrollArea then return {offset = 0, anchors = {}} end
 
@@ -686,9 +608,7 @@ function UI:CaptureSemanticScrollState(scrollArea, controls)
         if key and rowY then
             local screenDelta = rowY - currentOffset
             if rowY >= currentOffset then
-                -- Every current caller appends semantic rows in visual order.
-                -- Keep that O(n) fast path, but retain a sort fallback if a
-                -- future caller supplies controls in a different order.
+
                 if previousScreenDelta and screenDelta < previousScreenDelta then
                     anchorsInRenderOrder = false
                 end
@@ -709,6 +629,7 @@ function UI:CaptureSemanticScrollState(scrollArea, controls)
     return {offset = currentOffset, anchors = anchors}
 end
 
+-- Restore scroll position using surviving row anchors after a rebuild.
 function UI:RestoreSemanticScrollState(scrollViewport, scrollArea, controls, scrollState)
     local targetOffset = type(scrollState) == "table"
         and tonumber(scrollState.offset) or tonumber(scrollState)
@@ -764,9 +685,6 @@ local function restoreListScrollState(self, scrollState)
     self:RestoreSemanticScrollState(self.scrollViewport, self.scrollArea, self.buttons or {}, scrollState)
 end
 
--- MY ASSIGNMENTS needs semantic anchors because expanding/collapsing or
--- assigning a mechanic rebuilds rows with different heights. State is
--- session-only and is never written to SavedVariables.
 function UI:SaveMyAssignmentsScrollPosition()
     local selectedZoneId = self.myAssignmentsTrialKey or self:GetSelectedZoneId()
     if self.myAssignmentsScrollZoneId ~= selectedZoneId then
@@ -781,8 +699,8 @@ function UI:SaveMyAssignmentsScrollPosition()
 end
 
 function UI:BeginMyAssignmentsRefresh(selectedZoneId)
-    -- A different trial/profile always starts at the top; never carry an anchor or
-    -- offset from the previous assignment list into the newly selected one.
+
+
     if self.myAssignmentsScrollZoneId ~= selectedZoneId then
         self.myAssignmentsScrollZoneId = selectedZoneId
         self.myAssignmentsScrollOffset = 0
@@ -797,9 +715,6 @@ function UI:BeginMyAssignmentsRefresh(selectedZoneId)
     }
 end
 
--- The two tabs share one native scroll control. Reset through ESO's scroll
--- container API so its scrollbar thumb and inner Scroll control both return
--- to the top before the next view is rendered.
 function UI:ResetMainListScrollPosition()
     if self.scrollViewport then
         ZO_Scroll_ResetToTop(self.scrollViewport)
@@ -817,7 +732,7 @@ function UI:EndMyAssignmentsRefresh(scrollState)
     restoreListScrollState(self, scrollState)
 end
 
--- Hide stale controls/state left by earlier versions before retiring the feature.
+
 if UI.buttons then
     for _, control in ipairs(UI.buttons) do
         if control and control.SetHidden then control:SetHidden(true) end
@@ -833,11 +748,9 @@ UI.freeAssignmentsVisible = nil
 UI.freeAssignmentsY = nil
 UI.buttons = {}
 
--- Theme fonts are resolved centrally from the active palette.
+
 local getThemedFont = TP.GetThemedFont
 
--- Discard the pending chat draft through ESO's TextEntry component. This
--- keeps focus, fade state and scene transitions in sync with the chat system.
 local function clearFallbackChatControl(control)
     if not control then return false end
 
@@ -858,20 +771,16 @@ end
 function TP.ClearChatEntry()
     local textEntry = CHAT_SYSTEM and CHAT_SYSTEM.textEntry
 
-    -- The supported ESO TextEntry class always provides Close(false). Its
-    -- implementation clears the draft and releases focus when the entry is open.
     if textEntry then
         textEntry:Close(false)
         return true
     end
 
-    -- The standalone edit control is only a fallback for a not-yet-created
-    -- chat system; optional control methods are checked on that live object.
     return clearFallbackChatControl(_G.ZO_ChatWindowTextEntryEditBox)
 end
 
 -- Open ESO's regular mail-compose scene with the add-on author prefilled.
--- This never sends a message; the player reviews and sends it manually.
+
 function TP.OpenFeedbackMail()
     local recipient = "@AlexMoin"
     local versionInfo = TP.VERSION
@@ -883,9 +792,7 @@ function TP.OpenFeedbackMail()
 
     local feedbackSubject = string.format(
         "[TrialPositions %s — %s] Feedback", versionInfo.display, versionInfo.channel)
-    -- Populate the compose form only once its scene is ready. Handle an already
-    -- open mail scene directly; CallWhen alone would miss that state and could
-    -- leave an older draft subject visible.
+
     local function prefillFeedbackDraft()
         local mailSend = MAIL_SEND
         if not mailSend then
@@ -911,9 +818,7 @@ function TP.OpenFeedbackMail()
             return false
         end
         mailSend.subject:SetText(feedbackSubject)
-        -- The feedback draft intentionally contains no prewritten body. ClearFields
-        -- normally clears it; explicitly clear the edit control when available so
-        -- a previously open draft cannot leave old text behind.
+
         if mailSend.body and type(mailSend.body.SetText) == "function" then
             mailSend.body:SetText("")
         end
@@ -957,15 +862,10 @@ local function formatManualAssignmentCandidate(candidate, requiredRoleId, requir
     return label, tone
 end
 
--- Shared candidate-label formatting keeps built-in and custom manual pickers
--- consistent, including role-mismatch warnings and dead-player indicators.
 function UI:FormatManualAssignmentCandidate(candidate, requiredRoleId, requiredRoleLabel)
     return formatManualAssignmentCandidate(candidate, requiredRoleId, requiredRoleLabel)
 end
 
--- One player-context menu is shared by built-in and custom assignments. The
--- callers provide only mechanic-specific data operations; labels, ordering,
--- role hints, lock state presentation and menu styling stay identical.
 function UI:ShowAssignmentPlayerContextMenu(context)
     if type(context) ~= "table" or type(context.playerName) ~= "string"
         or type(context.positionIndex) ~= "number" then
@@ -1168,15 +1068,11 @@ function UI:GetPalette()
     return TP.Themes:GetPalette()
 end
 
-
-
--- Window opacity changes only the large background surfaces. Text, buttons,
--- previews, input fields and other child controls remain fully opaque/readable.
 local DEFAULT_WINDOW_OPACITY = 95
 
 function UI:GetWindowOpacityValue()
-    -- Opacity is a global UI preference, not part of a theme-edit transaction.
-    -- ThemeDraft intentionally excludes it, so always read the persisted value.
+
+
     local opacity = TP.SV and tonumber(TP.SV.windowOpacity) or DEFAULT_WINDOW_OPACITY
     if not opacity or opacity ~= opacity or opacity == math.huge or opacity == -math.huge then
         opacity = DEFAULT_WINDOW_OPACITY
@@ -1184,8 +1080,6 @@ function UI:GetWindowOpacityValue()
     return math.max(30, math.min(100, math.floor(opacity + 0.5)))
 end
 
--- Kept as a compatibility helper for popup creation paths; content must never
--- inherit window opacity. Only the backdrop surfaces are adjusted below.
 function UI:GetWindowRootAlpha()
     return 1
 end
@@ -1198,7 +1092,7 @@ local function setWindowSurface(backdrop, centerColor, edgeColor, opacity)
             centerColor[3] or 1, alpha)
     end
     if edgeColor and backdrop.SetEdgeColor then
-        -- Keep borders crisp while the panel surface becomes more transparent.
+
         backdrop:SetEdgeColor(edgeColor[1] or 1, edgeColor[2] or 1,
             edgeColor[3] or 1, edgeColor[4] or 1)
     end
@@ -1226,26 +1120,16 @@ function UI:ApplyAuxiliaryWindowOpacity(window)
     end
 end
 
--- Shared treatment for every editable text field (appearance, assignment
--- editor and import/export). A clear inset surface plus a theme-colored focus
--- border makes writable fields recognizable before they receive focus.
 function UI:StyleEditableField(edit, backdrop, palette, enableKeyboardOnFocus)
     if not edit or not backdrop then return false end
     palette = palette or self:GetPalette()
 
-    -- This helper is reserved for secondary child-window EditBoxes. Keyboard
-    -- input is focus-scoped by default; the Main UI deliberately does not use
-    -- this helper and keeps its existing input/keybind behavior.
     if enableKeyboardOnFocus == nil then enableKeyboardOnFocus = true end
     if enableKeyboardOnFocus then
         edit.tpKeyboardFocusManaged = true
         if edit.tpKeyboardAllowed == nil then edit.tpKeyboardAllowed = true end
     end
 
-    -- EditControl does not expose LabelControl's vertical-alignment behavior.
-    -- Center the single-line EditControl itself inside the themed backdrop so
-    -- its native text baseline is aligned consistently across every input.
-    -- Multi-line fields use a fixed inset and retain their scroll/edit geometry.
     local fieldWidth = backdrop.GetWidth and backdrop:GetWidth() or 0
     local fieldHeight = backdrop.GetHeight and backdrop:GetHeight() or 0
     if type(fieldWidth) == "number" and fieldWidth > 12
@@ -1270,8 +1154,6 @@ function UI:StyleEditableField(edit, backdrop, palette, enableKeyboardOnFocus)
         end
     end
 
-    -- The selection highlight is supported by ESO's EditControl API. Derive it
-    -- from the active theme for every input, including light palettes.
     if edit.SetSelectionColor and palette.editSelection then
         edit:SetSelectionColor(unpack(palette.editSelection))
     end
@@ -1300,8 +1182,8 @@ function UI:StyleEditableField(edit, backdrop, palette, enableKeyboardOnFocus)
         end
     end)
     if enableKeyboardOnFocus then
-        -- An EditBox may be hidden directly or recycled by a virtualized row.
-        -- It must never reserve keyboard input while it is not visible.
+
+
         edit:SetHandler("OnHide", function(control)
             if control.SetKeyboardEnabled then control:SetKeyboardEnabled(false) end
             if control.HasFocus and control:HasFocus() then
@@ -1326,8 +1208,6 @@ function UI:ApplyOpacity()
     if not self.window then return end
     local palette = self:GetPalette()
 
-    -- Main window: adjust only its base and header surfaces. The scroll area,
-    -- labels, controls, icons, buttons and input fields stay fully opaque.
     if self.bg then self:SetWindowSurfaceOpacity(self.bg, palette.background, palette.backgroundEdge) end
     if self.headerBg then self:SetWindowSurfaceOpacity(self.headerBg, palette.header, palette.headerEdge) end
 
@@ -1363,9 +1243,15 @@ function UI:ApplyOpacity()
     self:ApplyAuxiliaryWindowOpacity(TP.CustomExportPicker)
     self:ApplyAuxiliaryWindowOpacity(TP.CustomAssignmentBinWindow)
     self:ApplyAuxiliaryWindowOpacity(TP.AppearanceWindow)
+    if self.customTabButtons then
+        local alpha = self:GetWindowRootAlpha()
+        for _, button in ipairs(self.customTabButtons) do button:SetAlpha(alpha) end
+        if self.appearanceButton then self.appearanceButton:SetAlpha(alpha) end
+    end
 end
 
 function UI:ApplyTheme()
+    self.managementPalette = nil
     if not self.window then return end
     self:HideTrialDropdown()
     self:HideAssignmentChatTooltip()
@@ -1392,14 +1278,12 @@ function UI:ApplyTheme()
         self.feedbackLabel:SetFont(getThemedFont("BOLD_FONT", 11))
         self.feedbackLabel:SetColor(unpack(p.title))
     end
-    self:ApplyOpacity()
-
-    -- Recreate dynamic rows so labels, selected states and hover handlers use
-    -- the newly selected palette without changing any assignment data.
-    if self.window and not self.window:IsHidden() then
+    if not self.window:IsHidden() then
         self:PopulateMechanicList()
+    else
+        self:ApplyOpacity()
+        if self.UpdateCustomTabAppearance then self:UpdateCustomTabAppearance() end
     end
-    if self.UpdateCustomTabAppearance then self:UpdateCustomTabAppearance() end
     if TP.RefreshAppearanceWindow then TP.RefreshAppearanceWindow() end
 end
 
@@ -1412,6 +1296,7 @@ function UI:Create()
         return
     end
 
+    self.frameLayout = nil
     self.window = wm:CreateTopLevelWindow("TrialPositionsPanel")
     self.window:SetDimensions(280, 260)
     self.window:SetHidden(true)
@@ -1421,13 +1306,13 @@ function UI:Create()
         else
             self:HideTransientPopups()
         end
-        -- ESO scene changes can hide the panel without using /tp. Keep group
-        -- subscriptions aligned with the actual visible-panel lifecycle.
+
+
         if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
     end)
     self.window:SetHandler("OnShow", function()
-        -- The HUD fragment exists in both scenes; restore controls only while
-        -- ESO's camera UI mode is active.
+
+
         self:UpdatePanelMouseInteractionForUIMode()
         if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
     end)
@@ -1442,8 +1327,8 @@ function UI:Create()
     self.window:ClearAnchors()
 
     if savedX and savedY then
-        -- Restore the last user-selected location. Clamp it to the current
-        -- screen size so resolution/UI-scale changes cannot hide the panel.
+
+
         local rootWidth = GuiRoot:GetWidth() or 0
         local rootHeight = GuiRoot:GetHeight() or 0
         local maxX = math.max(0, rootWidth - self.window:GetWidth())
@@ -1452,8 +1337,8 @@ function UI:Create()
         savedY = math.max(0, math.min(savedY, maxY))
         self.window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, savedX, savedY)
     else
-        -- A fresh profile starts in the middle of the screen. Once the user
-        -- moves the panel, OnMoveStop stores its position for future sessions.
+
+
         self.window:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
     end
 
@@ -1470,7 +1355,7 @@ function UI:Create()
         end
     end)
 
-    -- Theme-aware frame and header; dark is the default palette.
+
     local p = self:GetPalette()
     local bg = wm:CreateControl("TrialPositionsPanel_BG", self.window, CT_BACKDROP)
     bg:SetAnchorFill(self.window)
@@ -1515,8 +1400,6 @@ function UI:Create()
     self.versionLabel:SetMouseEnabled(false)
     self.versionLabel:SetHidden(true)
 
-    -- The title bar is a dedicated drag handle. It has no click action and
-    -- never opens chat; dragging it moves the panel and saves its new position.
     local titleDragHandle = wm:CreateControl("TrialPositionsPanel_TitleDragHandle", self.window, CT_CONTROL)
     titleDragHandle:SetDimensions(280, 38)
     titleDragHandle:SetAnchor(TOPLEFT, self.window, TOPLEFT, 0, 0)
@@ -1534,9 +1417,6 @@ function UI:Create()
         end
     end)
 
-    -- Feedback belongs only to MANAGE. Keep it in the bottom-left footer so
-    -- the YOUR ASSIGNMENTS header stays clean and the footer aligns with the
-    -- centered version label and bottom-right Appearance action.
     self.feedbackButton = wm:CreateControl("TrialPositionsPanel_FeedbackButton", self.window, CT_BUTTON)
     self.feedbackButton:SetDimensions(64, 18)
     self.feedbackButton:SetAnchor(BOTTOMLEFT, self.window, BOTTOMLEFT, panelInset, -5)
@@ -1565,18 +1445,11 @@ function UI:Create()
         end
     end)
 
-    -- Mechanic/assignment rows live in an ESO scroll container. The window
-    -- grows naturally until 200% of its normal height; only then does overflow
-    -- scroll internally. Scrollbar visuals stay hidden and the footer stays fixed.
     local scrollViewport = wm:CreateControlFromVirtual(
         "TrialPositionsPanel_ScrollViewport", self.window, "ZO_ScrollContainer")
     if scrollViewport then
         ZO_Scroll_Initialize(scrollViewport)
 
-        -- Keep native scrolling ENABLED. In this ESO template setting
-        -- useScrollbar=false also disables the scroll path on some client
-        -- builds, so keep the native scroll path enabled and suppress only
-        -- the known visual decoration controls.
         scrollViewport.useScrollbar = true
         scrollViewport.scrollIndicatorEnabled = false
         scrollViewport.useFadeGradient = false
@@ -1591,27 +1464,24 @@ function UI:Create()
             self.scrollArea = scrollArea or (scrollChild.GetParent and scrollChild:GetParent())
             self.container = scrollChild
             self:InstallHiddenScrollbarHooks()
-            -- Leave the template's parent/anchor relationship intact until
-            -- ApplyAdaptivePanelWidth stretches the actual scroll area.
+
+
             self.container:SetDimensions(304, 180)
             self:HideScrollDecorations()
         end
     end
 
-    -- Safe fallback for API/test environments where the ESO virtual scroll
-    -- template is unavailable. The live ESO client uses ZO_ScrollContainer.
     if not self.container then
         self.container = wm:CreateControl("TrialPositionsPanel_Container", self.window, CT_CONTROL)
         self.container:SetAnchor(TOPLEFT, self.window, TOPLEFT, panelInset, 66)
         self.container:SetDimensions(304, 180)
     end
 
-    self:EnsureTrialDropdown()
+
     self:ApplyOpacity()
 end
--- Controls created for the scrolling assignment list are retained and reused.
--- ESO controls cannot be destroyed at runtime; hiding them and dropping their
--- Lua references would leave orphaned controls attached to the UI tree.
+
+-- Start a new render pass without destroying pooled controls.
 function UI:BeginListControlReuse()
     self.listControlPools = self.listControlPools or {}
     for _, poolsByKey in pairs(self.listControlPools) do
@@ -1621,6 +1491,7 @@ function UI:BeginListControlReuse()
     end
 end
 
+-- Pools are scoped by parent and key; each key has a fixed control type.
 function UI:AcquireListControl(parent, controlType, poolKey)
     if not parent or not controlType or not poolKey then return nil end
 
@@ -1636,8 +1507,8 @@ function UI:AcquireListControl(parent, controlType, poolKey)
         pool = { controlType = controlType, controls = {}, cursor = 0 }
         poolsByKey[poolKey] = pool
     elseif pool.controlType ~= controlType then
-        -- A pool key is a stable control identity; fail safely rather than
-        -- accidentally reusing a control of the wrong ESO control type.
+
+
         error("TrialPositions list-control pool type mismatch: " .. tostring(poolKey))
     end
 
@@ -1647,16 +1518,13 @@ function UI:AcquireListControl(parent, controlType, poolKey)
         control = WINDOW_MANAGER:CreateControl(nil, parent, controlType)
         pool.controls[pool.cursor] = control
     end
-    -- Pooled controls may be placed at a different row or dialog position on
-    -- the next render. Remove the previous anchor set before the caller lays
-    -- the control out again.
+
+    -- Clear transient row state before binding the control to new data.
     if control.ClearAnchors then control:ClearAnchors() end
     control.tpScrollAnchorKey = nil
     control.tpScrollAnchorY = nil
     control.tpScrollAnchorHeight = nil
-    -- These fields belong only to currently rendered assignment labels. Clear
-    -- them on pool reuse so a recycled control cannot receive another player's
-    -- death-state update.
+
     control.tpAssignmentPlayerName = nil
     control.tpAssignmentUnitTag = nil
     control.tpAssignmentBaseText = nil
@@ -1666,9 +1534,7 @@ function UI:AcquireListControl(parent, controlType, poolKey)
     control.tpAssignmentIsOffline = nil
     control.tpAssignmentIsLocked = nil
     control.tpAssignmentIsDead = nil
-    -- Pooled buttons must never inherit an old disabled state or alpha from a
-    -- previous row/dialog render. Callers apply any real disabled state after
-    -- acquisition; Clear All therefore always starts enabled as well.
+
     if controlType == CT_BUTTON then
         if control.SetEnabled then control:SetEnabled(true) end
         if control.SetMouseEnabled then control:SetMouseEnabled(true) end
@@ -1693,9 +1559,6 @@ end
 function UI:EnsureAssignmentChatTooltip()
     if self.assignmentChatTooltip then return self.assignmentChatTooltip end
 
-    -- Use the same theme-aware top-level popup treatment as TrialPositions'
-    -- menus. ESO's shared InformationTooltip has a fixed gold/ivory skin, which
-    -- clashes with several built-in and user-created palettes.
     local tooltip = WINDOW_MANAGER:CreateTopLevelWindow("TrialPositionsAssignmentChatTooltip")
     tooltip:SetDimensions(ASSIGNMENT_CHAT_TOOLTIP_WIDTH, ASSIGNMENT_CHAT_TOOLTIP_HEIGHT)
     tooltip:SetHidden(true)
@@ -1768,10 +1631,6 @@ function UI:ShowAssignmentChatTooltip(anchorControl, palette)
     tooltip.label:SetColor(unpack(p.text or p.title))
     tooltip:SetAlpha(self:GetWindowRootAlpha())
 
-    -- Keep both action hints in one predictable place: immediately outside
-    -- the main panel's upper-right corner, aligned with the title bar. The
-    -- tooltip must never drift down to the panel's bottom or sit beside the
-    -- individual action icon, where it can collide with mechanic headers.
     local rootLeft = (GuiRoot.GetLeft and GuiRoot:GetLeft()) or 0
     local rootTop = (GuiRoot.GetTop and GuiRoot:GetTop()) or 0
     local rootWidth = (GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
@@ -1787,16 +1646,11 @@ function UI:ShowAssignmentChatTooltip(anchorControl, palette)
     local gap = 7
     local screenPadding = 4
 
-    -- Prefer the upper-right outside edge. If the panel is too close to the
-    -- screen's right edge, keep the same top alignment and flip to its left;
-    -- never fall back to a bottom-of-panel placement.
     local x = panelRight + gap
     if x + scaledWidth > rootRight - screenPadding then
         x = panelLeft - scaledWidth - gap
     end
-    -- On exceptionally narrow layouts where neither side can fit fully, pin
-    -- the hint to the screen's upper-right corner rather than moving it down
-    -- or allowing ESO's screen clamp to distort its intended placement.
+
     if x < rootLeft + screenPadding then
         x = rootRight - scaledWidth - screenPadding
     end
@@ -1820,17 +1674,64 @@ function UI:HideAssignmentChatAction()
     if self.assignmentShuffleAction then self.assignmentShuffleAction:SetHidden(true) end
 end
 
--- Both header actions share one pooled control implementation and the same
--- theme/hover/tooltip behavior. Only their icon, label and horizontal offset differ.
+local function applyHeaderAppearance(action, hovered)
+    local palette = action.tpBinding.palette
+    local self = action.tpBinding.self
+    local defaultSurface = palette.typography == "light"
+        and (palette.activeRow or palette.header or palette.row)
+        or palette.row
+
+
+    local surface = hovered and palette.hoverRow or defaultSurface
+    local edge = hovered and palette.hoverEdge or palette.activeEdge
+    local preferredIconColor = hovered
+        and (palette.hoverText or palette.text)
+        or (palette.text or palette.activeText or palette.accent)
+    action.background:SetCenterColor(unpack(surface))
+    action.background:SetEdgeColor(unpack(edge))
+    action.icon:SetColor(self:GetReadableIconColor(surface, preferredIconColor))
+    if action.icon.SetAlpha then action.icon:SetAlpha(1) end
+end
+
+local function onHeaderMouseEnter(control)
+    local row = control.tpBinding
+    local action, palette, self = row.action, row.palette, row.self
+    applyHeaderAppearance(action, true)
+    self:ShowAssignmentChatTooltip(action, palette)
+end
+
+local function onHeaderMouseExit(control)
+    local row = control.tpBinding
+    local self = row.self
+    applyHeaderAppearance(control, false)
+    self:HideAssignmentChatTooltip()
+end
+
+local function onHeaderMouseUp(control, mouseButton, upInside)
+    local row = control.tpBinding
+    local self, allowRightClick, callback = row.self, row.allowRightClick, row.callback
+    if not upInside then return end
+    local isLeftClick = mouseButton == MOUSE_BUTTON_INDEX_LEFT
+    local isAllowedRightClick = allowRightClick == true
+        and mouseButton == MOUSE_BUTTON_INDEX_RIGHT
+    if isLeftClick or isAllowedRightClick then
+        self:HideAssignmentChatTooltip()
+
+
+        if isAllowedRightClick then
+            PlaySound("Click")
+        end
+        callback(mouseButton)
+    end
+end
+
 function UI:ShowAssignmentHeaderAction(actionKey, anchorControl, callback, palette,
     texturePath, tooltipText, rightOffset, allowRightClick, tooltipWidth, tooltipHeight)
     if not anchorControl or not callback or not palette or not self.container then return end
 
     local action = self[actionKey]
     if not action then
-        -- Parent each action to the active mechanic row, exactly like the
-        -- working Appearance button is parented to the main panel. This keeps
-        -- the icon in the same local draw tree as the row it decorates.
+
         action = WINDOW_MANAGER:CreateControl(nil, anchorControl, CT_BUTTON)
         action:SetDimensions(26, 24)
         action:SetMouseEnabled(true)
@@ -1854,8 +1755,6 @@ function UI:ShowAssignmentHeaderAction(actionKey, anchorControl, callback, palet
         self[actionKey] = action
     end
 
-    -- The action is shared between mechanics. Reparent it when the active row
-    -- changes; otherwise it can remain in the previous row's local draw tree.
     if action.GetParent and action:GetParent() ~= anchorControl and action.SetParent then
         action:SetParent(anchorControl)
     end
@@ -1873,48 +1772,20 @@ function UI:ShowAssignmentHeaderAction(actionKey, anchorControl, callback, palet
     action.tpTooltipWidth = tooltipWidth
     action.tpTooltipHeight = tooltipHeight
 
-    -- Use the same readable foreground as the working Appearance gear icon.
-    -- Accent colors are user-overridable and may be too close to the row surface.
-    local defaultSurface = palette.typography == "light"
-        and (palette.activeRow or palette.header or palette.row)
-        or palette.row
-
-    local function applyAppearance(hovered)
-        local surface = hovered and palette.hoverRow or defaultSurface
-        local edge = hovered and palette.hoverEdge or palette.activeEdge
-        local preferredIconColor = hovered
-            and (palette.hoverText or palette.text)
-            or (palette.text or palette.activeText or palette.accent)
-        action.background:SetCenterColor(unpack(surface))
-        action.background:SetEdgeColor(unpack(edge))
-        action.icon:SetColor(self:GetReadableIconColor(surface, preferredIconColor))
-        if action.icon.SetAlpha then action.icon:SetAlpha(1) end
+    local binding = action.tpBinding
+    if not binding then
+        binding = {}
+        action.tpBinding = binding
+        action:SetHandler("OnMouseEnter", onHeaderMouseEnter)
+        action:SetHandler("OnMouseExit", onHeaderMouseExit)
+        action:SetHandler("OnMouseUp", onHeaderMouseUp)
     end
-
-    applyAppearance(false)
-    action:SetHandler("OnMouseEnter", function()
-        applyAppearance(true)
-        self:ShowAssignmentChatTooltip(action, palette)
-    end)
-    action:SetHandler("OnMouseExit", function()
-        applyAppearance(false)
-        self:HideAssignmentChatTooltip()
-    end)
-    action:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
-        if not upInside then return end
-        local isLeftClick = mouseButton == MOUSE_BUTTON_INDEX_LEFT
-        local isAllowedRightClick = allowRightClick == true
-            and mouseButton == MOUSE_BUTTON_INDEX_RIGHT
-        if isLeftClick or isAllowedRightClick then
-            self:HideAssignmentChatTooltip()
-            -- ESO's assigned click sound is not consistently played for a
-            -- right-button release on CT_BUTTON controls, so play it explicitly.
-            if isAllowedRightClick then
-                PlaySound("Click")
-            end
-            callback(mouseButton)
-        end
-    end)
+    binding.action = action
+    binding.palette = palette
+    binding.self = self
+    binding.allowRightClick = allowRightClick
+    binding.callback = callback
+    applyHeaderAppearance(action, false)
     action:SetHidden(false)
 end
 
@@ -1925,14 +1796,15 @@ function UI:ShowAssignmentChatAction(anchorControl, callback, palette)
 end
 
 function UI:ShowAssignmentShuffleAction(anchorControl, callback, palette)
-    self:ShowAssignmentHeaderAction("assignmentShuffleAction", anchorControl, callback, palette,
+    self:ShowAssignmentHeaderAction("assignmentShuffleAction", anchorControl, function(mouseButton)
+        -- Manual shuffles must use a fresh roster even if an event was missed.
+        TP.InvalidateGroupSnapshot()
+        callback(mouseButton)
+    end, palette,
         "TrialPositions/data/textures/assignment_shuffle.dds",
         "Left-click: Shuffle unlocked\nRight-click: Reset & shuffle all", -34, true, 284, 42)
 end
 
--- Drag state is scoped to one active mechanic. The source control receives its
--- own OnMouseUp (including upInside=false), so no global event, timer or polling
--- is needed. The same handlers are shared by built-in and custom position rows.
 function UI:BeginAssignmentDrag(control, contextKey, kind, zoneId, mechKey, trialKey,
     mechanicId, positionIndex, playerName, locked)
     if type(playerName) ~= "string" or playerName == "@Missing"
@@ -1974,8 +1846,8 @@ function UI:TrackAssignmentDragTarget(control, contextKey, positionIndex, locked
         blockedReason = "target_locked"
     end
     if blockedReason then
-        -- Remember the attempted destination without highlighting it as valid.
-        -- The source OnMouseUp reports the specific lock after an actual drag.
+
+
         drag.targetControl = control
         drag.targetIndex = positionIndex
         drag.targetBaseColor = baseColor
@@ -2042,6 +1914,20 @@ function UI:CancelAssignmentDrag()
 end
 
 function UI:ClearButtons()
+    self.lastRenderedRoster = nil
+    self.managementPalette = nil
+
+
+    if self.assignmentRowLabels then
+        for _, label in ipairs(self.assignmentRowLabels) do
+            local row = label.tpBinding
+            if row then
+                row.assignment, row.entry = nil, nil
+                row.mechanic, row.definition = nil, nil
+            end
+        end
+        ZO_ClearNumericallyIndexedTable(self.assignmentRowLabels)
+    end
     self:CancelAssignmentDrag()
     self:HideAssignmentChatAction()
     self:HidePlayerAssignmentDropdown()
@@ -2054,10 +1940,13 @@ function UI:ClearButtons()
     ZO_ClearNumericallyIndexedTable(self.buttons)
 end
 
--- Shared expansion rule for every mechanic in every trial. A mechanic with a
--- saved slot table can show its complete positions even if every slot is still
--- @Missing. When one mechanic is selected, keep the others collapsed.
 function UI:ShouldExpandMechanic(mechName, savedZone)
+
+    if self.assignmentsManuallyCollapsed then return false end
+    if self.activeTab == "builtIn" and self:GetSelectedCustomMechanicId(self.myAssignmentsTrialKey) then
+        return false
+    end
+
     local entries = savedZone and savedZone[mechName]
     local hasConfiguredSlots = type(entries) == "table" and #entries > 0
     return hasConfiguredSlots
@@ -2083,16 +1972,14 @@ end
 function UI:ResolveSelectionForOpen()
     local actualZoneId = TP.GetCurrentPlayerTrialZoneId()
     if not actualZoneId then
-        -- Outside supported trials, keep the last valid selection. The
-        -- alphabetical first trial is only the first-run fallback when no
-        -- supported trial has been selected or visited yet.
+
         if self.selectedZoneId and TP.IsSupportedTrialZone(self.selectedZoneId) then
             return self.selectedZoneId
         end
         return self:GetSelectedZoneId()
     end
 
-    -- Inside a supported trial, preserve an explicit manual preview choice.
+
     if self.zoneSelectionSource == "manual" and self.selectedZoneId
         and TP.IsSupportedTrialZone(self.selectedZoneId) then
         return self.selectedZoneId
@@ -2103,19 +1990,24 @@ function UI:ResolveSelectionForOpen()
     return actualZoneId
 end
 
-function UI:SetSelectedTrial(zoneId, isManual)
-    if not TP.IsSupportedTrialZone(zoneId) then return end
+function UI:SetSelectedTrial(selection, isManual)
+    local non_trial = selection == TP.NON_TRIALS_KEY
+    local zone = tonumber(selection)
+    if not non_trial and not TP.IsSupportedTrialZone(zone) then return end
     self:HideTrialDropdown()
-    self.selectedZoneId = zoneId
-    if isManual then
-        self.zoneSelectionSource = "manual"
-    else
-        self.zoneSelectionSource = "zone"
-    end
+    if not non_trial then self.selectedZoneId = zone end
+    self.zoneSelectionSource = (non_trial or isManual) and "manual" or "zone"
+    self.myAssignmentsTrialKey = non_trial and TP.NON_TRIALS_KEY or TP.GetCustomTrialKeyForZone(zone)
+    if TP.SV then TP.SV.myAssignmentsTrialKey = self.myAssignmentsTrialKey end
+    self.customLastMechanicId = nil
     TP.lastMechanicShown = nil
+    self.assignmentsManuallyCollapsed = false
     if self.window and not self.window:IsHidden() then
         self:PopulateMechanicList()
+    elseif TP.UpdateGroupEventSubscriptions then
+        TP.UpdateGroupEventSubscriptions()
     end
+    if non_trial then return true end
 end
 
 function UI:HandlePlayerActivated(deferRefresh)
@@ -2123,15 +2015,14 @@ function UI:HandlePlayerActivated(deferRefresh)
     local actualZoneId = TP.GetCurrentPlayerTrialZoneId()
     local zoneChanged = false
     if actualZoneId then
-        -- Entering/loading into a supported trial always selects that trial.
-        -- A changed zone also invalidates the previously selected built-in or
-        -- custom mechanic so a same-named mechanic cannot leak across trials.
+
         local selectedGroupKey = TP.GetCustomTrialKeyForZone
             and TP.GetCustomTrialKeyForZone(actualZoneId) or nil
         zoneChanged = actualZoneId ~= previousZoneId or self.myAssignmentsTrialKey ~= selectedGroupKey
         if zoneChanged then
             self:HideTrialDropdown()
             TP.lastMechanicShown = nil
+            self.assignmentsManuallyCollapsed = false
             self.customLastMechanicId = nil
             TP.lastCustomMechanicShown = nil
             self.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone
@@ -2141,11 +2032,7 @@ function UI:HandlePlayerActivated(deferRefresh)
         self.selectedZoneId = actualZoneId
         self.zoneSelectionSource = "zone"
     else
-        -- Leaving a supported trial must not reset the page to the alphabetic
-        -- first entry. Keep the last valid Trial selection (and the matching
-        -- custom-profile key) until another supported trial is entered or the
-        -- user explicitly chooses a different page. Only initialize the
-        -- alphabetical fallback when no valid selection exists yet.
+
         if not self.selectedZoneId or not TP.IsSupportedTrialZone(self.selectedZoneId) then
             local defaultZoneId = TP.GetAlphabeticalFirstTrialZoneId()
             zoneChanged = defaultZoneId ~= previousZoneId
@@ -2155,10 +2042,11 @@ function UI:HandlePlayerActivated(deferRefresh)
             end
             if zoneChanged then
                 TP.lastMechanicShown = nil
+                self.assignmentsManuallyCollapsed = false
                 self.customLastMechanicId = nil
                 TP.lastCustomMechanicShown = nil
-                -- An explicit Non-Trials profile remains independent of the
-                -- built-in alphabetical fallback.
+
+
                 if self.myAssignmentsTrialKey ~= TP.NON_TRIALS_KEY then
                     self.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone
                         and TP.GetCustomTrialKeyForZone(defaultZoneId) or nil
@@ -2168,32 +2056,23 @@ function UI:HandlePlayerActivated(deferRefresh)
         end
     end
 
-    -- The activation callback requests deferred work to avoid duplicate roster
-    -- refreshes, but a real zone transition still needs the visible list rebuilt
-    -- immediately for the newly selected trial.
     if (not deferRefresh or zoneChanged) and self.panelEnabled
         and self.window and not self.window:IsHidden() then
         self:PopulateMechanicList()
     end
 end
 
--- Death/revive events update only visible assignment labels for the affected
--- unit. The stored unit tag handles group members; the display-name comparison
--- also resolves the local player's player/group1 alias without rescanning roster data.
 function UI:RefreshDeathIndicator(unitTag, eventIsDead)
     if type(self.buttons) ~= "table" then return false end
 
-    -- The C-level event filters guarantee a valid player/group unit tag.
-    -- GetUnitDisplayName also resolves the local player's player/group1 alias,
-    -- while the stored unit tag handles ordinary group members directly.
     local eventName = TP.NormalizeName(GetUnitDisplayName(unitTag))
     local changed = false
-    for _, control in ipairs(self.buttons) do
+    for _, control in ipairs(self.assignmentRowLabels or self.buttons) do
         if control and control.tpAssignmentPlayerName and control.tpAssignmentBaseText
             and (control.tpAssignmentUnitTag == unitTag
                 or control.tpAssignmentPlayerName == eventName) then
-            -- Use the event payload only for the affected row. Never re-query
-            -- every other visible player with IsUnitDead during this callback.
+
+
             if control.tpAssignmentIsDead ~= eventIsDead then
                 local palette = self:GetPalette()
                 local isOffline = control.tpAssignmentIsOffline == true
@@ -2204,7 +2083,7 @@ function UI:RefreshDeathIndicator(unitTag, eventIsDead)
                     control.tpAssignmentPositionName,
                     control.tpAssignmentActualRoleLabel,
                     control.tpAssignmentRequiredRoleLabel,
-                    signalColor)
+                    signalColor, true)
                 local text = TP.FormatAssignmentStatusText(
                     baseText, isOffline, eventIsDead, control.tpAssignmentIsLocked,
                     signalColor, palette.lockedText)
@@ -2221,11 +2100,236 @@ end
 
 function UI:PopulateMechanicList()
     if not self.window or not self.container then self:Create() end
-    self:HideTrialDropdown()
+    local manage = self.activeTab == "custom"
+
+
+    if manage and self.managementPalette and self.managementPalette == self:GetPalette() then
+        self:HideTransientPopups()
+        self:ApplyAdaptivePanelWidth()
+        self:UpdatePanelMouseInteractionForUIMode()
+        if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
+        return
+    end
+    local key, scroll
+    if not manage then
+        key = self.myAssignmentsTrialKey
+        if key ~= TP.NON_TRIALS_KEY then
+            key = TP.GetCustomTrialKeyForZone(self:GetSelectedZoneId())
+        end
+        if not key or not TP.GetCustomTrialName(key) then
+            key = TP.GetCustomTrialKeyForZone(TP.GetAlphabeticalFirstTrialZoneId())
+        end
+        self.myAssignmentsTrialKey = key
+        if TP.SV then TP.SV.myAssignmentsTrialKey = key end
+        scroll = self:BeginMyAssignmentsRefresh(key)
+    end
     self:ClearButtons()
     self:BeginListControlReuse()
     self:BeginAdaptiveWidthLayout()
+    self:UpdateCustomTabAppearance()
+    if manage then
+        self:BuildManagementRows()
+        self.managementPalette = self:GetPalette()
+    else
+        self:BuildTrialRows()
+        if key then
+            local start_y = self.contentHeight - 40
+            local standalone = key == TP.NON_TRIALS_KEY
+            local final_y = self:AppendCustomRows(key, start_y, standalone, standalone)
+            self.contentHeight = self.contentHeight + math.max(0, final_y - start_y + 10)
+        end
+    end
+    self:ApplyAdaptivePanelWidth()
+    self:ApplyOpacity()
+    if not manage then self:EndMyAssignmentsRefresh(scroll) end
+    self:UpdatePanelMouseInteractionForUIMode()
+    if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
+end
 
+local function onSelectorMouseEnter(control)
+    local row = control.tpBinding
+    local p, trialLabel = row.p, row.trialLabel
+    trialLabel:SetColor(unpack(p.hoverText))
+end
+
+local function onSelectorMouseExit(control)
+    local row = control.tpBinding
+    local p, trialLabel = row.p, row.trialLabel
+    trialLabel:SetColor(unpack(p.zoneText))
+end
+
+local function onSelectorMouseUp(control, mouseButton, upInside)
+    local row = control.tpBinding
+    local self, trialSelector = row.self, row.trialSelector
+    if not upInside or mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
+    self:ShowTrialDropdown(trialSelector)
+end
+
+-- Shared handlers read the current assignment context from the control.
+local function onSlotMouseDown(control, button)
+    local row = control.tpBinding
+    if not row.entry then return end
+    local self, dragContextKey, currentZoneId = row.self, row.dragContextKey, row.currentZoneId
+    local mechName, positionNumber, playerName = row.mechName, row.positionNumber, row.playerName
+    local entry = row.entry
+    if button == MOUSE_BUTTON_INDEX_LEFT and playerName ~= "@Missing" then
+        self:BeginAssignmentDrag(control, dragContextKey, "builtin",
+            currentZoneId, mechName, nil, nil, positionNumber,
+            playerName, entry.locked == true)
+    end
+end
+
+local function onSlotMouseUp(control, button, upInside)
+    local row = control.tpBinding
+    if not row.entry then return end
+    local self, currentZoneId, mechName = row.self, row.currentZoneId, row.mechName
+    local positionNumber, playerName, positionName = row.positionNumber, row.playerName, row.positionName
+    local myName = row.myName
+    if self:FinishAssignmentDrag(control, button) then return end
+    if not upInside then return end
+    if playerName == "@Missing" then
+        if button == MOUSE_BUTTON_INDEX_LEFT or button == MOUSE_BUTTON_INDEX_RIGHT then
+            local strategy = TP.GetMechanicAssignmentStrategy(currentZoneId, mechName)
+            local isKnotPosition = strategy == TP.ASSIGNMENT_STRATEGIES.KNOT
+            local isHoFPosition = strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS
+            local requiredRoleId, requiredRoleLabel = getManualAssignmentRoleInfo(
+                currentZoneId, mechName, positionNumber)
+            local entries = {}
+            for _, candidate in ipairs(TP.GetManualAssignmentCandidates()) do
+                local candidateName = candidate.name
+                local candidateLabel, tone = formatManualAssignmentCandidate(
+                    candidate, requiredRoleId, requiredRoleLabel)
+                table.insert(entries, {
+                    label = candidateLabel,
+                    tone = tone,
+                    callback = function()
+                        if isKnotPosition then
+                            TP.OverrideKnotAssignment(mechName, positionNumber, candidateName, true)
+                        elseif isHoFPosition then
+                            TP.OverrideHoFAssignment(positionNumber, candidateName, true)
+                        else
+                            TP.OverrideAssignment(currentZoneId, mechName, positionNumber, candidateName, true, true)
+                        end
+                    end,
+                })
+            end
+            self:ShowPlayerAssignmentDropdown(control,
+                "Assign [" .. requiredRoleLabel .. " slot]", entries)
+        end
+        return
+    end
+    if button == MOUSE_BUTTON_INDEX_RIGHT then
+        showPlayerContextMenu(playerName, currentZoneId, mechName, positionNumber, control, positionName)
+    elseif button == MOUSE_BUTTON_INDEX_LEFT and playerName ~= myName then
+        local unitTag = TP.GetUnitTagByName(playerName)
+        if unitTag then
+            TP.StartWhisperAssignment(playerName, positionName)
+        else
+            TP.NotifyWarning("TP-GROUP-002")
+        end
+    end
+end
+
+local function onSlotMouseEnter(control)
+    local row = control.tpBinding
+    if not row.entry then return end
+    local self, dragContextKey, positionNumber = row.self, row.dragContextKey, row.positionNumber
+    local entry, p, baseColor = row.entry, row.p, row.baseColor
+    local isDropTarget = self:TrackAssignmentDragTarget(control, dragContextKey,
+        positionNumber, entry.locked == true, p, baseColor)
+    if not isDropTarget then control:SetColor(unpack(p.hoverText)) end
+end
+
+local function onSlotMouseExit(control)
+    local row = control.tpBinding
+    if not row.entry then return end
+    local self, baseColor = row.self, row.baseColor
+    self:ClearAssignmentDragTarget(control, baseColor)
+    control:SetColor(unpack(baseColor))
+end
+
+local function onMechanicMouseEnter(selfBtn)
+    local row = selfBtn.tpBinding
+    local p = row.p
+    selfBtn.label:SetColor(unpack(p.hoverText))
+    selfBtn.rowBg:SetCenterColor(unpack(p.hoverRow))
+    selfBtn.rowBg:SetEdgeColor(unpack(p.hoverEdge))
+end
+
+local function onMechanicMouseExit(selfBtn)
+    local row = selfBtn.tpBinding
+    local p = row.p
+    if TP.lastMechanicShown == selfBtn.mechName then
+        selfBtn.label:SetColor(unpack(p.activeText))
+        selfBtn.rowBg:SetCenterColor(unpack(p.activeRow))
+        selfBtn.rowBg:SetEdgeColor(unpack(p.activeEdge))
+    else
+        selfBtn.label:SetColor(unpack(p.text))
+        selfBtn.rowBg:SetCenterColor(unpack(p.row))
+        selfBtn.rowBg:SetEdgeColor(unpack(p.rowEdge))
+    end
+end
+
+local function onMechanicMouseUp(control, button, upInside)
+    local row = control.tpBinding
+    local self, currentZoneId = row.self, row.currentZoneId
+    if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+    local selectedMechanic = control.mechName
+    if not selectedMechanic then return end
+
+    if TP.lastMechanicShown == selectedMechanic then
+
+        self.assignmentsManuallyCollapsed = true
+        TP.lastMechanicShown = nil
+        TP.InvalidateGroupSnapshot()
+        self:PopulateMechanicList()
+        return
+    end
+
+    self.assignmentsManuallyCollapsed = false
+    TP.AssignSpecificMechanic(currentZoneId, selectedMechanic, true)
+end
+
+local function onClearMouseEnter(control)
+    local row = control.tpBinding
+    local p, clearAssignmentsLabel = row.p, row.clearAssignmentsLabel
+    clearAssignmentsLabel:SetColor(unpack(p.clearHoverText))
+end
+
+local function onClearMouseExit(control)
+    local row = control.tpBinding
+    local p, clearAssignmentsLabel = row.p, row.clearAssignmentsLabel
+    clearAssignmentsLabel:SetColor(unpack(p.clearText))
+end
+
+local function onClearMouseDown(control)
+    local row = control.tpBinding
+    local p, clearAssignmentsLabel = row.p, row.clearAssignmentsLabel
+    clearAssignmentsLabel:SetColor(unpack(p.clearPressedText))
+end
+
+local function onClearMouseUp(control)
+    local row = control.tpBinding
+    local p, clearAssignmentsLabel = row.p, row.clearAssignmentsLabel
+    clearAssignmentsLabel:SetColor(unpack(p.clearHoverText))
+end
+
+local function onClearClicked(control)
+    local row = control.tpBinding
+    local self = row.self
+    PlaySound(SOUNDS.DIALOG_ACCEPT)
+
+
+    TP.ClearAllPlayerAssignments()
+    self.assignmentsManuallyCollapsed = false
+    self.customLastMechanicId = nil
+    self.nonTrialsLastMechanicId = nil
+
+    TP.UI:PopulateMechanicList()
+    TP.ClearChatEntry()
+end
+
+function UI:BuildTrialRows()
     local currentZoneId = self:GetSelectedZoneId()
     local isNonTrialsSelected = TP.NON_TRIALS_KEY ~= nil
         and self.myAssignmentsTrialKey == TP.NON_TRIALS_KEY
@@ -2235,18 +2339,15 @@ function UI:PopulateMechanicList()
         return
     end
     local zoneName = isNonTrialsSelected and (TP.NON_TRIALS_LABEL or "Non-Trials")
-        or zo_strformat("<<C:1>>", GetZoneNameById(currentZoneId))
+        or TP.GetTrialDisplayName(currentZoneId)
     local wm = WINDOW_MANAGER
     local p = self:GetPalette()
     local offsetY = 0
 
-    -- Keep the section spacing, but do not draw the upper divider above
-    -- ASSIGNMENTS. Light palettes made the baked horizontal-divider artwork
-    -- visually too prominent; the footer rule below remains the sole divider.
     offsetY = offsetY + 10
 
     local vetLabel = self:AcquireListControl(self.container, CT_LABEL, "builtInSectionHeading")
-    vetLabel:SetFont(getThemedFont("MEDIUM_FONT", 14))
+    TP.SetListFont(vetLabel, getThemedFont("MEDIUM_FONT", 14))
     vetLabel:SetText("ASSIGNMENTS")
     vetLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     vetLabel:SetAnchor(TOPLEFT, self.container, TOPLEFT, 0, offsetY)
@@ -2265,61 +2366,31 @@ function UI:PopulateMechanicList()
         clearAssignmentsLabel = wm:CreateControl(nil, clearAssignmentsButton, CT_LABEL)
         clearAssignmentsButton.tpClearLabel = clearAssignmentsLabel
     end
-    clearAssignmentsLabel:SetFont(getThemedFont("MEDIUM_FONT", 12))
+    TP.SetListFont(clearAssignmentsLabel, getThemedFont("MEDIUM_FONT", 12))
     clearAssignmentsLabel:SetText("clear all")
     clearAssignmentsLabel:SetColor(unpack(p.clearText))
     clearAssignmentsLabel:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     if clearAssignmentsLabel.ClearAnchors then clearAssignmentsLabel:ClearAnchors() end
     clearAssignmentsLabel:SetAnchorFill(clearAssignmentsButton)
 
-    -- Clear All is a deliberate safety action: always available and idempotent.
-    -- It also normalizes stale/off-profile SavedVariables when the current view is empty.
-    -- Keep it explicitly outside the shared disabled-action styling rule.
     clearAssignmentsButton:SetEnabled(true)
     clearAssignmentsButton:SetMouseEnabled(true)
     clearAssignmentsButton:SetAlpha(1)
     clearAssignmentsButton.tpDisabled = false
     clearAssignmentsLabel:SetColor(unpack(p.clearText))
-    clearAssignmentsButton:SetHandler("OnMouseEnter", function()
-        clearAssignmentsLabel:SetColor(unpack(p.clearHoverText))
-    end)
-    clearAssignmentsButton:SetHandler("OnMouseExit", function()
-        clearAssignmentsLabel:SetColor(unpack(p.clearText))
-    end)
-    clearAssignmentsButton:SetHandler("OnMouseDown", function()
-        clearAssignmentsLabel:SetColor(unpack(p.clearPressedText))
-    end)
-    clearAssignmentsButton:SetHandler("OnMouseUp", function()
-        clearAssignmentsLabel:SetColor(unpack(p.clearHoverText))
-    end)
-
-    clearAssignmentsButton:SetHandler("OnClicked", function()
-        PlaySound(SOUNDS.DIALOG_ACCEPT)
-        -- Clear every saved player-to-position mapping, independent of the
-        -- selected Trial/Non-Trials profile. Keep the permanent mechanic and
-        -- Trial definitions so all position templates remain reusable.
-        TP.savedAssignments = {}
-        if TP.SV then
-            TP.SV.savedAssignments = TP.savedAssignments
-            TP.SV.customAssignments = {}
-
-            -- Bin entries keep deleted mechanic definitions recoverable, but
-            -- Clear All must not let their old player placements return later.
-            for _, entry in ipairs(TP.SV.customAssignmentTrash or {}) do
-                if type(entry) == "table" then
-                    entry.assignments = {}
-                end
-            end
-        end
-
-        TP.lastMechanicShown = nil
-        TP.lastCustomMechanicShown = nil
-        self.customLastMechanicId = nil
-        self.nonTrialsLastMechanicId = nil
-
-        TP.UI:PopulateMechanicList()
-        TP.ClearChatEntry()
-    end)
+    local binding = clearAssignmentsButton.tpBinding
+    if not binding then
+        binding = {}
+        clearAssignmentsButton.tpBinding = binding
+        clearAssignmentsButton:SetHandler("OnMouseEnter", onClearMouseEnter)
+        clearAssignmentsButton:SetHandler("OnMouseExit", onClearMouseExit)
+        clearAssignmentsButton:SetHandler("OnMouseDown", onClearMouseDown)
+        clearAssignmentsButton:SetHandler("OnMouseUp", onClearMouseUp)
+        clearAssignmentsButton:SetHandler("OnClicked", onClearClicked)
+    end
+    binding.p = p
+    binding.clearAssignmentsLabel = clearAssignmentsLabel
+    binding.self = self
 
     table.insert(self.buttons, clearAssignmentsButton)
 
@@ -2331,7 +2402,7 @@ function UI:PopulateMechanicList()
         local mechanicDefinition = TP.GetMechanicDefinition(currentZoneId, mechName)
         local mechanicDisplayName = mechanicDefinition and mechanicDefinition.displayName or mechName
         local btn = self:AcquireListControl(self.container, CT_BUTTON, "builtInMechanicRow")
-        btn:SetDimensions(260, 31)
+        btn.tpLayoutHeight = 31
         btn.tpPanelWidthMode = "full"
         btn:SetAnchor(TOPLEFT, self.container, TOPLEFT, 0, offsetY)
         btn.mechName = mechName
@@ -2355,10 +2426,9 @@ function UI:PopulateMechanicList()
         if not activeMark then
             activeMark = wm:CreateControl(nil, btn, CT_BACKDROP)
             btn.activeMark = activeMark
+            activeMark:SetDimensions(3, 20)
+            activeMark:SetAnchor(LEFT, btn, LEFT, 1, 0)
         end
-        activeMark:SetDimensions(3, 20)
-        if activeMark.ClearAnchors then activeMark:ClearAnchors() end
-        activeMark:SetAnchor(LEFT, btn, LEFT, 1, 0)
         activeMark:SetCenterColor(unpack(p.activeMark))
         activeMark:SetEdgeColor(unpack(p.activeMark))
         activeMark:SetDrawLevel(2)
@@ -2369,7 +2439,7 @@ function UI:PopulateMechanicList()
             btn.label = label
         end
         local isActive = TP.lastMechanicShown == mechName
-        label:SetFont(getThemedFont("BOLD_FONT", 15))
+        TP.SetListFont(label, getThemedFont("BOLD_FONT", 15))
         if label.ClearAnchors then label:ClearAnchors() end
         label:SetAnchor(TOPLEFT, btn, TOPLEFT, 12, 0)
         label:SetAnchor(BOTTOMRIGHT, btn, BOTTOMRIGHT, isActive and -68 or -6, 0)
@@ -2387,8 +2457,8 @@ function UI:PopulateMechanicList()
             rowBg:SetCenterColor(unpack(p.activeRow))
             rowBg:SetEdgeColor(unpack(p.activeEdge))
             self:ShowAssignmentShuffleAction(btn, function(mouseButton)
-                -- Left-click preserves locks; right-click deliberately clears
-                -- all locks before running the same role-aware shuffle path.
+
+
                 TP.SmartShuffleMechanic(
                     currentZoneId, mechName, mouseButton ~= MOUSE_BUTTON_INDEX_RIGHT)
             end, p)
@@ -2399,41 +2469,23 @@ function UI:PopulateMechanicList()
             label:SetColor(unpack(p.text))
         end
 
-        btn:SetHandler("OnMouseEnter", function(selfBtn)
-            selfBtn.label:SetColor(unpack(p.hoverText))
-            selfBtn.rowBg:SetCenterColor(unpack(p.hoverRow))
-            selfBtn.rowBg:SetEdgeColor(unpack(p.hoverEdge))
-        end)
-        btn:SetHandler("OnMouseExit", function(selfBtn)
-            if TP.lastMechanicShown == selfBtn.mechName then
-                selfBtn.label:SetColor(unpack(p.activeText))
-                selfBtn.rowBg:SetCenterColor(unpack(p.activeRow))
-                selfBtn.rowBg:SetEdgeColor(unpack(p.activeEdge))
-            else
-                selfBtn.label:SetColor(unpack(p.text))
-                selfBtn.rowBg:SetCenterColor(unpack(p.row))
-                selfBtn.rowBg:SetEdgeColor(unpack(p.rowEdge))
-            end
-        end)
-        -- Mechanic headers are now left-click-only. Shuffle and chat actions
-        -- have dedicated header icons; keeping a second header context menu
-        -- would duplicate those actions and make the interaction less obvious.
-        -- Position-row right-click menus remain separate and unchanged.
-        btn:SetHandler("OnMouseUp", function(control, button, upInside)
-            if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
-            local selectedMechanic = control.mechName
-            if selectedMechanic then
-                TP.AssignSpecificMechanic(currentZoneId, selectedMechanic, true)
-            end
-        end)
+        local binding = btn.tpBinding
+        if not binding then
+            binding = {}
+            btn.tpBinding = binding
+            btn:SetHandler("OnMouseEnter", onMechanicMouseEnter)
+            btn:SetHandler("OnMouseExit", onMechanicMouseExit)
+            btn:SetHandler("OnMouseUp", onMechanicMouseUp)
+        end
+        binding.p = p
+        binding.self = self
+        binding.currentZoneId = currentZoneId
 
         table.insert(self.buttons, btn)
-        -- Keep expanded assignment labels clear of the mechanic header at all
-        -- UI scales; the previous 3-unit gap let large text visually touch it.
+
+
         offsetY = offsetY + 38
 
-        -- Every trial mechanic now follows the same expansion behavior as
-        -- vLC Knot and HoF Execute, including unassigned @Missing slots.
         local mechanicEntries = savedZone[mechName]
         if self:ShouldExpandMechanic(mechName, savedZone) then
             local myName = zo_strformat("<<1>>", GetUnitDisplayName("player"))
@@ -2462,7 +2514,7 @@ function UI:PopulateMechanicList()
                 local isSignalPlayer = playerName == "@Missing" or isOffline or isDead
                 local signalColor = isSignalPlayer and TP.GetAssignmentSignalColor(p) or nil
                 local assignmentBaseText = TP.FormatPositionAssignmentLabel(
-                    playerName, pos, actualRoleLabel, requiredRoleLabel, signalColor)
+                    playerName, pos, actualRoleLabel, requiredRoleLabel, signalColor, true)
                 local isLocked = entry.locked == true and playerName ~= "@Missing"
                 local displayName = TP.FormatAssignmentStatusText(
                     assignmentBaseText, isOffline, isDead, isLocked, signalColor, p.lockedText)
@@ -2482,12 +2534,12 @@ function UI:PopulateMechanicList()
                 playerLabel.tpScrollAnchorY = offsetY
                 playerLabel.tpScrollAnchorHeight = 23
                 local assignmentRowHeight = 23
-                playerLabel:SetFont(getThemedFont("MEDIUM_FONT", 14))
+                local font = getThemedFont("MEDIUM_FONT", 14)
                 playerLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
                 playerLabel:SetAnchor(TOPLEFT, self.container, TOPLEFT, 25, offsetY)
-                -- The panel grows to fit this row before ellipsis is applied.
-                -- Full text remains available in the tooltip at the 2x limit.
-                local desiredWidth = TP.ConfigureAssignmentRowLabel(playerLabel, displayName, 232, assignmentRowHeight)
+
+
+                local desiredWidth = TP.ConfigureAssignmentRowLabel(playerLabel, displayName, 232, assignmentRowHeight, font)
                 self:RegisterAdaptiveAssignmentLabel(playerLabel, desiredWidth, assignmentRowHeight)
 
                 local baseColor = TP.GetAssignmentLabelColor(p, playerName, isOffline)
@@ -2495,69 +2547,26 @@ function UI:PopulateMechanicList()
 
                 playerLabel:SetMouseEnabled(true)
                 local dragContextKey = "builtin:" .. tostring(currentZoneId) .. ":" .. tostring(mechName)
-                playerLabel:SetHandler("OnMouseDown", function(control, button)
-                    if button == MOUSE_BUTTON_INDEX_LEFT and playerName ~= "@Missing" then
-                        self:BeginAssignmentDrag(control, dragContextKey, "builtin",
-                            currentZoneId, mechName, nil, nil, positionNumber,
-                            playerName, entry.locked == true)
-                    end
-                end)
-
-                playerLabel:SetHandler("OnMouseUp", function(control, button, upInside)
-                    if self:FinishAssignmentDrag(control, button) then return end
-                    if not upInside then return end
-                    if playerName == "@Missing" then
-                        if button == MOUSE_BUTTON_INDEX_LEFT or button == MOUSE_BUTTON_INDEX_RIGHT then
-                            local strategy = TP.GetMechanicAssignmentStrategy(currentZoneId, mechName)
-                            local isKnotPosition = strategy == TP.ASSIGNMENT_STRATEGIES.KNOT
-                            local isHoFPosition = strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS
-                            local requiredRoleId, requiredRoleLabel = getManualAssignmentRoleInfo(
-                                currentZoneId, mechName, positionNumber)
-                            local entries = {}
-                            for _, candidate in ipairs(TP.GetManualAssignmentCandidates()) do
-                                local candidateName = candidate.name
-                                local candidateLabel, tone = formatManualAssignmentCandidate(
-                                    candidate, requiredRoleId, requiredRoleLabel)
-                                table.insert(entries, {
-                                    label = candidateLabel,
-                                    tone = tone,
-                                    callback = function()
-                                        if isKnotPosition then
-                                            TP.OverrideKnotAssignment(mechName, positionNumber, candidateName, true)
-                                        elseif isHoFPosition then
-                                            TP.OverrideHoFAssignment(positionNumber, candidateName, true)
-                                        else
-                                            TP.OverrideAssignment(currentZoneId, mechName, positionNumber, candidateName, true, true)
-                                        end
-                                    end,
-                                })
-                            end
-                            self:ShowPlayerAssignmentDropdown(control,
-                                "Assign [" .. requiredRoleLabel .. " slot]", entries)
-                        end
-                        return
-                    end
-                    if button == MOUSE_BUTTON_INDEX_RIGHT then
-                        showPlayerContextMenu(playerName, currentZoneId, mechName, positionNumber, control, positionName)
-                    elseif button == MOUSE_BUTTON_INDEX_LEFT and playerName ~= myName then
-                        local unitTag = TP.GetUnitTagByName(playerName)
-                        if unitTag then
-                            TP.StartWhisperAssignment(playerName, positionName)
-                        else
-                            TP.NotifyWarning("TP-GROUP-002")
-                        end
-                    end
-                end)
-
-                playerLabel:SetHandler("OnMouseEnter", function(control)
-                    local isDropTarget = self:TrackAssignmentDragTarget(control, dragContextKey,
-                        positionNumber, entry.locked == true, p, baseColor)
-                    if not isDropTarget then control:SetColor(unpack(p.hoverText)) end
-                end)
-                playerLabel:SetHandler("OnMouseExit", function(control)
-                    self:ClearAssignmentDragTarget(control, baseColor)
-                    control:SetColor(unpack(baseColor))
-                end)
+                local binding = playerLabel.tpBinding
+                if not binding then
+                    binding = {}
+                    playerLabel.tpBinding = binding
+                    playerLabel:SetHandler("OnMouseDown", onSlotMouseDown)
+                    playerLabel:SetHandler("OnMouseUp", onSlotMouseUp)
+                    playerLabel:SetHandler("OnMouseEnter", onSlotMouseEnter)
+                    playerLabel:SetHandler("OnMouseExit", onSlotMouseExit)
+                end
+                binding.self = self
+                binding.dragContextKey = dragContextKey
+                binding.currentZoneId = currentZoneId
+                binding.mechName = mechName
+                binding.positionNumber = positionNumber
+                binding.playerName = playerName
+                binding.entry = entry
+                binding.positionName = positionName
+                binding.myName = myName
+                binding.p = p
+                binding.baseColor = baseColor
 
                 table.insert(self.buttons, playerLabel)
                 offsetY = offsetY + 23
@@ -2568,11 +2577,7 @@ function UI:PopulateMechanicList()
 
     end
 
-    -- Restore the original short footer rule. This is intentionally a plain,
-    -- tintable texture (not the baked ESO horizontal-divider artwork) and is
-    -- centered immediately above the trial selector.
     local sepBottom = self:AcquireListControl(self.window, CT_TEXTURE, "builtInFooterDivider")
-    sepBottom:SetDimensions(142, 1)
     sepBottom:SetColor(unpack(p.zoneText))
     sepBottom:SetDrawLevel(2)
     sepBottom:SetMouseEnabled(false)
@@ -2581,7 +2586,6 @@ function UI:PopulateMechanicList()
     table.insert(self.buttons, sepBottom)
 
     local trialSelector = self:AcquireListControl(self.window, CT_BUTTON, "builtInTrialSelector")
-    trialSelector:SetDimensions(236, 24)
     trialSelector:SetAnchor(BOTTOM, self.window, BOTTOM, 0, -5)
     self.trialSelector = trialSelector
     trialSelector:SetDrawLevel(1)
@@ -2593,11 +2597,11 @@ function UI:PopulateMechanicList()
         trialLabel = wm:CreateControl(nil, trialSelector, CT_LABEL)
         trialSelector.tpTrialLabel = trialLabel
     end
-    -- The selected trial in the footer is intentionally bold for quick scanning.
-    -- No text shadow is used so the stronger face remains crisp in Light themes.
+
+
     if trialLabel.ClearAnchors then trialLabel:ClearAnchors() end
-    trialLabel:SetFont(getThemedFont("BOLD_FONT", 14))
-    -- Keep the indicator inline with the trial name, matching the compact footer.
+    TP.SetListFont(trialLabel, getThemedFont("BOLD_FONT", 14))
+
     trialLabel:SetText(zoneName .. "   v")
     trialLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     trialLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -2609,27 +2613,21 @@ function UI:PopulateMechanicList()
     self.trialLabel = trialLabel
     self.trialArrow = nil
 
-    trialSelector:SetHandler("OnMouseEnter", function()
-        trialLabel:SetColor(unpack(p.hoverText))
-    end)
-    trialSelector:SetHandler("OnMouseExit", function()
-        trialLabel:SetColor(unpack(p.zoneText))
-    end)
-    -- Use the same reliable left-button release event as the mechanic rows.
-    trialSelector:SetHandler("OnMouseUp", function(_, mouseButton, upInside)
-        if not upInside or mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
-        self:ShowTrialDropdown(trialSelector)
-    end)
+    local binding = trialSelector.tpBinding
+    if not binding then
+        binding = {}
+        trialSelector.tpBinding = binding
+        trialSelector:SetHandler("OnMouseEnter", onSelectorMouseEnter)
+        trialSelector:SetHandler("OnMouseExit", onSelectorMouseExit)
+        trialSelector:SetHandler("OnMouseUp", onSelectorMouseUp)
+    end
+    binding.p = p
+    binding.trialLabel = trialLabel
+    binding.self = self
+    binding.trialSelector = trialSelector
     table.insert(self.buttons, trialSelector)
 
     self.contentHeight = offsetY + 40
-    self.container:SetDimensions(304, self.contentHeight)
-    self.window:SetDimensions(280, offsetY + 80)
-    self:ApplyAdaptivePanelWidth()
-    -- Footer controls are recreated with the mechanic rows, so reapply alpha
-    -- after each rebuild (they are anchored to the window, not the container).
-    self:ApplyOpacity()
-    self:UpdatePanelMouseInteractionForUIMode()
 end
 
 function UI:ShouldShow()
@@ -2660,8 +2658,7 @@ function UI:EnsureShown()
     SCENE_MANAGER:SetInUIMode(true)
     self:RegisterFragment()
     self:PopulateMechanicList()
-    self:ApplyOpacity()
-    -- OnShow already synchronizes panel mouse interaction with the current game mode.
+
     self.window:SetHidden(false)
     if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
     if TP.ScheduleGroupRefresh then TP.ScheduleGroupRefresh() end
@@ -2678,8 +2675,8 @@ function UI:Toggle()
         self.panelEnabled = false
         self:ClearButtons()
         if self.window then self.window:SetHidden(true) end
-        -- Preserve Stable behavior when the user explicitly closes the panel.
-        -- Normal right-click camera exit remains fully owned by ESO's handler.
+
+
         if wasShown then SCENE_MANAGER:SetInUIMode(false) end
         if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
         return
@@ -2696,8 +2693,7 @@ function UI:Toggle()
     SCENE_MANAGER:SetInUIMode(true)
     self:RegisterFragment()
     self:PopulateMechanicList()
-    self:ApplyOpacity()
-    -- OnShow already synchronizes panel mouse interaction with the current game mode.
+
     self.window:SetHidden(false)
     if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
     if TP.ScheduleGroupRefresh then TP.ScheduleGroupRefresh() end

@@ -8,6 +8,8 @@ KelaPadUI = {
 }
 
 KelaPadUI.Const = {}
+-- Starts every line this add-on writes to system chat.
+KelaPadUI.Const.ChatPrefix = "[KPUI]"
 
 
 KelaPadUI.Const.stringDDS = {
@@ -64,6 +66,13 @@ KelaPadUI.Const.Colors = {
 	COLOR_DEALTERRIBLE 		= ZO_ColorDef:New(255/255, 25/255, 25/255),
 
 }
+
+-- A line for system chat: the prefix in orange and the text in the given color (teal by default),
+-- so it stands out from the game's own system messages.
+function KelaPadUI.Const.ChatLine(text, color)
+	local colors = KelaPadUI.Const.Colors
+	return colors.COLOR_ORANGE:Colorize(KelaPadUI.Const.ChatPrefix) .. " " .. (color or colors.COLOR_TEAL):Colorize(text)
+end
 
 -- Shared text styles.  Every user-facing label in KelaPadUI should take one of
 -- these so the add-on reads consistently: bold gold section titles, white body

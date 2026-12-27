@@ -127,7 +127,36 @@ function ESOMaxxInitializeWaypoint(settings)
 	end
 
 	local running = false
-	local pointerReported, distanceReported, waypointDistanceReported, questReported, questCueReported, detailsReported = false, false, false, false, false, false
+	local pointerReported, distanceReported, waypointDistanceReported, questReported, questCueReported, detailsReported, guidanceReported = false, false, false, false, false, false, false
+	local function GuidanceAvailable()
+		return not questError and type(GetJournalQuestConditionInfo) == "function" and type(GetJournalQuestName) == "function"
+	end
+	local function QuestContext(pinType, description)
+		if not GuidanceAvailable() or type(description) ~= "string" or description == "" or not DoesCurrentMapMatchMapForPlayerLocation() then return nil end
+		local px, py, _, shown, symbolic = GetMapPlayerPosition("player")
+		if not shown or symbolic or not IsFinite(px) or not IsFinite(py) or px < 0 or px > 1 or py < 0 or py > 1 then return nil end
+		local match, count = nil, 0
+		for questIndex = 1, MAX_JOURNAL_QUESTS do
+			if IsValidQuestIndex(questIndex) and GetTrackedIsAssisted(TRACK_TYPE_QUEST, questIndex) then
+				local steps = WORLD_MAP_QUEST_BREADCRUMBS:GetSteps(questIndex)
+				if steps then
+					for stepIndex, conditions in pairs(steps) do
+						for conditionIndex, target in pairs(conditions) do
+							if target.pinType == pinType and type(target.isBreadcrumb) == "boolean" and not TargetRejection(target, px, py)
+								and GetJournalQuestConditionInfo(questIndex, stepIndex, conditionIndex) == description then
+								local name = GetJournalQuestName(questIndex)
+								if type(name) == "string" and name ~= "" then
+									count = count + 1
+									match = (target.isBreadcrumb and "Possible transition: " or "Possible direct objective: ") .. name
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+		if count == 1 then return match end
+	end
 	local function Hide()
 		if glyph then glyph:SetHidden(true) end
 		for _, cue in ipairs(questGlyphs) do cue:SetHidden(true) end
@@ -267,6 +296,7 @@ function ESOMaxxInitializeWaypoint(settings)
 		if not distance or reticle:IsControlHidden() then return end
 		local suppressedWaypoint, selectedDescription, selectedDistance, selectedType = false, nil, nil, nil
 		local questTypes = ZO_MapPin and ZO_MapPin.ASSISTED_PIN_TYPES
+		local centeredQuests = 0
 		for index = 1, compass:GetNumCenterOveredPins() do
 			local description, pinType, centimeters, _, _, suppressed = compass:GetCenterOveredPinInfo(index)
 			if hasWaypoint and settings.waypointDistanceEnabled and not waypointDistanceError and pinType == MAP_PIN_TYPE_PLAYER_WAYPOINT then
@@ -276,8 +306,9 @@ function ESOMaxxInitializeWaypoint(settings)
 					selectedDescription, selectedDistance, selectedType = description, centimeters, pinType
 					break
 				end
-			elseif settings.questDistanceEnabled and type(questTypes) == "table" and questTypes[pinType] and not suppressed and not selectedType then
-				selectedDescription, selectedDistance, selectedType = description, centimeters, pinType
+			elseif settings.questDistanceEnabled and type(questTypes) == "table" and questTypes[pinType] and not suppressed then
+				centeredQuests = centeredQuests + 1
+				if not selectedType then selectedDescription, selectedDistance, selectedType = description, centimeters, pinType end
 			end
 		end
 		if selectedType then
@@ -288,7 +319,11 @@ function ESOMaxxInitializeWaypoint(settings)
 				if details then
 					local hasDescription = settings.showPinDesc and type(description) == "string" and description ~= ""
 					if settings.showPinType then
-						details:SetText(PinTypeLabel(selectedType))
+						local label = PinTypeLabel(selectedType)
+						if settings.questGuidanceContext and centeredQuests == 1 and questTypes and questTypes[selectedType] then
+							label = QuestContext(selectedType, description) or label
+						end
+						details:SetText(label)
 						details:SetHidden(false)
 						if hasDescription then details2:SetText(description) details2:SetHidden(false) end
 					elseif hasDescription then
@@ -353,6 +388,10 @@ function ESOMaxxInitializeWaypoint(settings)
 		if enabled and settings.questCompassEnabled and questError and not questCueReported then
 			d("ESO Maxx quest compass cue unavailable: " .. questError)
 			questCueReported = true
+		end
+		if enabled and settings.questGuidanceContext and settings.questDistanceEnabled and settings.showPinType and not GuidanceAvailable() and not guidanceReported then
+			d("ESO Maxx quest guidance context unavailable: quest breadcrumb or journal APIs are missing.")
+			guidanceReported = true
 		end
 		if enabled and (settings.waypointDistanceEnabled or settings.questDistanceEnabled or (settings.waypointEnabled and settings.waypointWarnings)) and distanceError and not distanceReported then
 			d("ESO Maxx compass text unavailable: " .. distanceError)

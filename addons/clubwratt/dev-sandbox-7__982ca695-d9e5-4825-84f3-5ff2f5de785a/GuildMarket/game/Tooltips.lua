@@ -95,7 +95,7 @@
 -- the game's layout inside the add-on's closure, and what it builds there is untrusted for good (skill
 -- eso-console-debugging, console-facts: closures born on an add-on stack). The label keeps the place the game gave
 -- it, so a title that would take another line keeps the game's count. Where the title keeps it (that, or a label not
--- found: logged once a UI load, "ui U23") the lines still price the slot and say which stack (features/tooltip).
+-- found) the lines still price the slot and say which stack (features/tooltip).
 -- The features are handed the name the title shows.
 --
 -- RENEWING. A layout of the game's costs the pool about 0.16 MB, throws the scroll and asks for a tooltip that a
@@ -116,7 +116,6 @@ local Parts = GM.Parts
 local Signal = GM.Signal
 local Guard = GM.Guard
 local Events = GM.Events
-local Log = GM.Log
 
 local find, byte = string.find, string.byte
 
@@ -253,7 +252,6 @@ local function Retitle(tooltip, itemLink, name, stack)
   local shows = zo_strformat(SI_TOOLTIP_ITEM_NAME, name or GetItemLinkName(itemLink))
   local label = TitleLabel(tooltip, shows)
   if not label then
-    Log.Once("tooltips title unfound", "ui U23", "tooltips: a title's label was not found; the price lines say which stack")
     return nil
   end
   local base = GetItemLinkName(itemLink)
@@ -264,7 +262,6 @@ local function Retitle(tooltip, itemLink, name, stack)
   local _, now = label:GetTextDimensions()
   if now > high then
     label:SetText(shows)
-    Log.Once("tooltips title long", "ui U23", "tooltips: a title kept the game's count: the slot's took another line")
     return nil
   end
   local rows = tooltip.narrationText
@@ -276,8 +273,6 @@ local function Retitle(tooltip, itemLink, name, stack)
       end
     end
   end
-  Log.Once("tooltips title", "ui U23", "tooltips: a title says the stack hovered (%s), not the bag's count (%s)", stack,
-    Count(name))
   return renamed
 end
 

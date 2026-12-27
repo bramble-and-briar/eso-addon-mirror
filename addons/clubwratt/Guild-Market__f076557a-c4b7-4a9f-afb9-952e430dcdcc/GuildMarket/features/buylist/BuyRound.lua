@@ -40,8 +40,11 @@
 -- On the trader's page it is sought by the seller's name it keeps; where the page shows all of the item and none of
 -- it is that seller's, by the five values (item, kind, guild, stack, price) as 1.0.15 sought it, since the name the
 -- page gives a seller is not proven the name a scan kept: so an entry is found gone only where nothing alike in the
--- five values stands (the hand-off's seek.alike). One line an entry says how it was found: by its seller's name, by
--- the five values with the name kept and the names the page gives, or not (B04). One
+-- five values (the hand-off's seek.alike). Where nothing alike stands either, the cheapest listing of its item, kind
+-- and stack priced under it is asked about instead (seek.cheaper: a seller who took it down and put it up again for
+-- less, export 160, console.log 128638-128773), and its purchase takes the entry off as its own would. One line an
+-- entry says how it was found: by its seller's name, by the five values with the name kept and the names the page
+-- gives, or not (B04). One
 -- priced above the gold carried is passed over and
 -- stays; else, with the add-on's screen up, the flow "buy" is started for it by name (byItself: its question
 -- takes Buy only after the hold; its Back ends the round; the listing is looked for on the trader's own pages
@@ -197,18 +200,20 @@ local function Barred(guildId)
   return nil
 end
 
--- The place on the list of the next listing at this trader from `from` that the gold carried covers; each one
--- passed over for gold is said once a round (round.poor), in the log and on the screen: he came for a question
--- that does not come (James, 2026-12-12: "The second thing did not pop up").
-local function Next(round, from)
+-- The place on the list of the next listing at this trader the round is not past (round.past) that the gold carried covers;
+-- each one passed over for gold is said once a round (round.poor), in the log and on the screen: he came for a question
+-- that does not come (James, 2026-12-12: "The second thing did not pop up"). Both by the entry's key: a place names
+-- another entry as soon as he takes one off or puts one on.
+local function Next(round)
   local gold = GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER)
-  local place = BuyList.AtTrader(round.guildId, from)
+  local place = BuyList.AtTrader(round.guildId, 1)
   while place do
     local _, _, _, price, stack = BuyList.Read(place)
-    if price <= gold then
+    local key = BuyList.Key(place)
+    if not round.past[key] and price <= gold then
       return place
-    elseif not round.poor[place] then
-      round.poor[place] = true
+    elseif not round.past[key] and not round.poor[key] then
+      round.poor[key] = true
       Log.Add("buy B03", "the Buy List: not enough gold for %s (he carries %s): passed over, it stays",
         Words(BuyList.Name(place), stack, price), Text.Gold(gold))
       Alert.Tell(nil, "Not enough gold for " .. Words(BuyList.Name(place), stack, price) .. " on your Buy List.")
@@ -224,6 +229,8 @@ local function SaidGone(words, why)
   Alert.Tell("buy B03", words .. " is no longer listed here: taken off your Buy List.")
 end
 
+local ROUNDED_S = 1800         -- an entry's end is kept to the nearest hour: the listing may stand half an hour longer
+
 -- The entries at this trader whose kept end has passed (Listings.Stands): gone without a search, each taken off and
 -- told as the round tells a listing gone. An entry that keeps no end (1.0.15's) is sought as any other.
 local function TakeOffEnded(round)
@@ -231,7 +238,7 @@ local function TakeOffEnded(round)
   local place = BuyList.AtTrader(round.guildId, 1)
   while place do
     local ends = BuyList.Ends(place)
-    if ends and not Listings.Stands(ends, now) then
+    if ends and not Listings.Stands(ends + ROUNDED_S, now) then
       local _, _, _, price, stack = BuyList.Read(place)
       local words = Words(BuyList.Name(place), stack, price)
       BuyList.Remove(place)
@@ -269,11 +276,11 @@ Flow.Step(BuyRound.STEPS[1], function(flow, context)
     return Flow.NEXT
   end
   visited = guildId
-  local round = { guildId = guildId, from = 1, here = Here(guildId), offered = 0, searches = 0, read = 0, asked = 0, bought = 0,
-    gone = 0, began = Clock.Ms(), poor = {} }
+  local round = { guildId = guildId, here = Here(guildId), offered = 0, searches = 0, read = 0, asked = 0, bought = 0,
+    gone = 0, began = Clock.Ms(), past = {}, poor = {} }
   context.round = round
   TakeOffEnded(round)
-  local first = Next(round, 1)
+  local first = Next(round)
   if first then
     local item, kind = BuyList.Read(first)
     context.show = { place = MARKET, given = { item = item, kind = kind }, cursor = HELD, words = BuyList.Name(first) }
@@ -308,7 +315,6 @@ local function Ended(context, reason, bought)
   elseif reason == "done" or gone then
     -- (Bought: the booking took one of it off the list, capture/Purchases; where that was another alike entry, the
     -- one in hand is offered again. Gone: taken off here.)
-    round.from = (not gone and place) or round.from
     round.bought = round.bought + (gone and 0 or 1)
     round.gone = round.gone + (gone and 1 or 0)
     if gone and place then
@@ -322,7 +328,7 @@ local function Ended(context, reason, bought)
     return Over(context, "his Back on the question")
   elseif reason == "refused"
       or (reason == "not found" and (bought.verdict == "ranged" or bought.verdict == "not on this page")) then
-    round.from = (place or round.from) + 1
+    round.past[round.key] = true
   else
     return Over(context, reason .. (bought.verdict and (", " .. bought.verdict) or ""))
   end
@@ -345,7 +351,7 @@ Flow.Step(BuyRound.STEPS[2], function(flow, context)
     context.round = nil
     return Flow.End("left")
   end
-  local place = Next(round, round.from)
+  local place = Next(round)
   if not place then
     return Over(context, "no more of the list here")
   elseif not Shell.Place() then
@@ -354,11 +360,11 @@ Flow.Step(BuyRound.STEPS[2], function(flow, context)
     return Over(context, "the most searches an opening; the rest wait for the next")
   end
   local item, kind, _, price, stack = BuyList.Read(place)
-  round.from, round.stack, round.price, round.name = place, stack, price, BuyList.Name(place)
+  round.stack, round.price, round.name = stack, price, BuyList.Name(place)
   round.key, round.seller = BuyList.Key(place), BuyList.Seller(place)
   round.offered = round.offered + 1
   round.buying = { seek = { item = item, kind = kind, guildId = round.guildId, stack = stack, price = price,
-    seller = round.seller, ends = BuyList.Ends(place), alike = true }, byItself = true, quietMiss = true }
+    seller = round.seller, ends = BuyList.Ends(place), alike = true, cheaper = true }, byItself = true, quietMiss = true }
   BuyList.Hand(round.key)
   local started = Flow.Start(BUY, round.buying)
   if not started then

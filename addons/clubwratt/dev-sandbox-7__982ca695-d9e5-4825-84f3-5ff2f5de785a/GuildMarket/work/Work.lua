@@ -46,8 +46,6 @@
 --                       With `holds` true (a scan's activity: capture/ScanBar), once it shows it holds the bar
 --                       until it is hidden (Work.Shown, below). Returns the activity. Shown already, nothing changes
 --   Work.Hide(activity) takes it off the bar
---   Work.Tally()        writes the frames since the last tally, by what he did and by job, as one line (below); the
---                       world is left then, so the next frame's length is a loading screen's and is not counted
 --   Work.GOLD, Work.GREEN, Work.PURPLE   the colours a scan's picture names (ui/Bar's Bar.COLOURS)
 --   Work.Shown()        what the bar should show and its fraction: an activity that holds the bar (`holds`) and
 --                       has been there Work.SHOW_AFTER_MS, whatever rank it is and whatever rests, so nothing
@@ -106,7 +104,7 @@
 -- would end past the deadline waits, and a job none of whose pieces ran this frame has not run (so the floor below
 -- takes it up first in a frame within WAITED_MOST_MS). Such a piece longer than a whole share begins only as the
 -- frame's first work, so the frame pays for that piece alone, never a share and the piece: the one way a frame
--- holds work past its share, and the job's line in the log says by how much (below).
+-- holds work past its share.
 --
 -- A frame: the jobs are taken in order, highest rank first and first added first within a rank, and each gets
 -- one step, until the frame's share of time is spent. The share follows what the player is doing (SHARES): a job
@@ -122,8 +120,7 @@
 -- Work.Frame is called (the game's own count, handed in by its adapter) comes off the share first, so a frame in
 -- which other add-ons did heavy work gets less of the add-on's, or none. No number is added for it: what is left is
 -- the share less what was used. Nothing starves: where the share is used up, the floor below still gives the job
--- that waited longest one step of FLOOR_SHARE_MS every WAITED_MOST_MS. The tally's line says how many frames with
--- work took less for it, how many stood aside, and the most add-on time a frame had used before the work. The rule knows no job of this add-on's: Work and the
+-- that waited longest one step of FLOOR_SHARE_MS every WAITED_MOST_MS. The rule knows no job of this add-on's: Work and the
 -- figure handed to Work.Frame are all it needs.
 --
 -- A job never waits. When it has nothing to do now it ends, and what waits for the game is a flow or a signal's
@@ -147,43 +144,12 @@
 -- Beside the steps the garbage collector is paced (Collector): begun as work begins on an idle scheduler, paced
 -- after each frame's steps, and given a frame of its own, with no step, where it owes a full collection. The
 -- pacing and the full collection run guarded as "the collector", and each step and `done` under its job's name, so
--- where the game's frame calls Work.Frame directly inside its door (Loop), the memory meter's calls within the
--- frame are the jobs by name and the collector.
+-- a throw in one is told under the name of what threw.
 --
--- Lines in the log: a job whose whole life, from Add to its end, passed LIFE_LINE_MS, or one of whose steps returned
--- HITCH_MS or more past its deadline (a stutter the eye sees; a step a few ms late is counted in the frames' line
--- alone: it wrote a third of the log's lines, console.log 82948-85102), writes one "work:" line as it ends with its name, how it ended, its seconds,
--- its frames, its own milliseconds, its longest frame and, where a step returned past its deadline, the most it did. Work.Tally (Loop
--- calls it as the world is left) writes one "work:" line of the frames since the last: for each of what he did
--- (world, menu, trading, combat, map) its seconds, the ms of work in it, its longest frame (steps, the collector's
--- pacing and a
--- full collection together) and how many frames passed its share by over a millisecond; for each job its longest
--- step and how many of its steps returned over a millisecond past their deadline; and starts the count again. The
--- same line is written as he opens a menu from the world or from combat (an export is made from a menu: the
--- logger's own settings page) where the last, or the scheduler's first word of what he does, was
--- SAY_EVERY_MS ago or more, so an export made with
--- no loading screen before it carries the frames up to that menu. Nothing is written where no step ran and no
--- frame was slow. No table or text is made a frame or a step: the counts live in a few tables by name and by what
--- he does.
---
--- THE FRAMES' LENGTHS, which tell a slow frame of the add-on's from one of the game's, are measured only while the
--- support log is on (Log.On()): each frame reads the clock once as Work.Frame begins, and the time since the frame
--- before is that frame's whole length, the game's drawing and every add-on included. A frame of SLOW_MS or more is
--- slow, one of HITCH_MS or more a hitch; each is counted as carrying the add-on's work (a step, the collector's
--- pacing or a full collection ran in it, with the ms they took) or carrying none. They are counted by what he did
--- (world, menu, trading, combat, map), and again in two windows: the LEFT_MS after a menu of any kind is left for
--- the world (a trader's screen
--- hiding is one), and the ASKED_MS after a screen asked for its figures (a SCREEN job added: a change of tab or
--- place on the add-on's screen, a trader's page judged). The first SETTLE_MS of frames after a UI load or a
--- loading screen are the arrival's, every add-on's at once, and are not counted. Per frame that is one clock read,
--- a few comparisons and at most three windows' counts, no garbage; with the log off, one call of Log.On().
---
--- An idle frame does nothing but look: it reads no clock (but the one above, with the support log on) and makes no
--- garbage (with an activity on the bar and no job, it reads the clock once). A frame of steps makes no garbage of
+-- An idle frame does nothing but look: it reads no clock and makes no garbage (with an activity on the bar and no job, it reads the clock once). A frame of steps makes no garbage of
 -- its own either.
 local GM = GuildMarket
 local Clock = GM.Clock
-local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Collector = GM.Collector
@@ -220,7 +186,6 @@ local doing = Work.WORLD
 local DOWN = 0.25           -- how far a learned rate comes down at a step that shows it lower
 local RATE = {}             -- by job name: ms a unit of a piece took
 local frameRan = false      -- a step or a piece has run in this frame
-local LIFE_LINE_MS = 1000
 local WAITED_MOST_MS = 500
 local FLOOR_SHARE_MS = 2
 Work.SHOW_AFTER_MS = 500
@@ -253,45 +218,6 @@ local activityCounts = { 0, 0, 0 }
 local activityTotal = 0
 local shownJob, shownFraction, shownLabel = nil, nil, nil    -- what "work shown" last told
 local shownBehind = nil                                       -- and the fraction behind it
--- The overruns since the last tally, by job name in the order first met: how many lives, the worst and the sum.
--- Since the last tally: by job name in the order first met, its longest step (ms) and how many steps returned over
--- a millisecond past their deadline; by what he did, ms spent in it, ms of work, the longest frame and how many
--- frames passed their share by over a millisecond.
-local jobNames, jobWorst, jobOver, jobN = {}, {}, {}, 0
--- Since the last tally (OTHERS): frames with work that took less for the add-on time used before it, those that
--- stood aside for it (no time left but the floor's), and the most used before the work in one such frame (ms).
-local lessFrames, asideFrames, usedMost = 0, 0, 0
-local doingMs, doingWork, doingWorst, doingOver = {}, {}, {}, {}
-local doingSince = nil          -- the clock as `doing` began (its first frame's, at a UI load)
-local tallyText = {}            -- the tally's parts, reused
-local DOINGS = { "world", "menu", "trading", "combat", "map" }
-for i = 1, #DOINGS do
-  doingMs[DOINGS[i]], doingWork[DOINGS[i]], doingWorst[DOINGS[i]], doingOver[DOINGS[i]] = 0, 0, 0, 0
-end
--- THE FRAMES' LENGTHS (above). SLOW_MS: a frame at the console's 57 to 60 a second is 16.7 to 17.5 ms, so one of 20
--- (50 a second) is longer than its own rate explains, and the add-on's 12 ms beside the game's own work made frames
--- of about 21 (47 a second, console.log 63578). HITCH_MS: three frames at 60 a second, a stutter the eye sees; the
--- "frames of 50 ms or more" Error Catcher counts, and the start Loop names as slow.
-local SLOW_MS, HITCH_MS = 20, 50
-local LEFT_MS = 5000            -- "the few seconds" after a trader's screen hides, where he felt the game chop
-local ASKED_MS = 1000           -- a tab's rows and card are drawn again within half a second (stand-in: +221 ms)
-local SETTLE_MS = 20000         -- the arrival: Loop.SETTLE_MS, and the 20 s Error Catcher leaves out of its frames
-local SAY_EVERY_MS = 60000      -- the line at a menu's opening: at most one a minute
-local LEFT, ASKED = "left", "asked"
-local WINDOWS = { "world", "menu", "trading", "combat", "map", LEFT, ASKED }
-local frames, slow, slowWith, slowWork, hitch, hitchWith = {}, {}, {}, {}, {}, {}
-local lastAt, lastDoing, lastWork, lastLeft, lastAsked = nil, nil, nil, false, false   -- the frame before
-local countFrom = 0             -- frames that began before this are the arrival's
-local arriving = true           -- the next frame is the first since a UI load or a loading screen
-local leftAt, askedAt, saidAt = nil, nil, nil   -- a menu left for the world; a screen's work asked; the last line
-local Say                       -- writes the tally's line (Work.Tally, below)
-local function Unframed()
-  for i = 1, #WINDOWS do
-    local w = WINDOWS[i]
-    frames[w], slow[w], slowWith[w], slowWork[w], hitch[w], hitchWith[w] = 0, 0, 0, 0, 0, 0
-  end
-end
-Unframed()
 
 local function Remove(job)
   local rank = job.life.rank
@@ -307,16 +233,6 @@ local function Remove(job)
   total = total - 1
 end
 
-local function SayLife(job, reason)
-  local life = job.life
-  local lived = Clock.Ms() - life.addedMs
-  if lived >= LIFE_LINE_MS or life.pastMs >= HITCH_MS then
-    Log.Add("work W01", "\"%s\" %s after %.1f s and %.0f frame(s): its own %.0f ms in all, %.0f ms in its longest frame%s",
-      job.name, reason, lived / 1000, life.frames, life.ownMs, life.longestMs, life.pastMs > 1
-        and string.format("; a step %.0f ms past its deadline at the most", life.pastMs) or "")
-  end
-end
-
 -- The one place a job ends.
 local function End(job, reason)
   local life = job.life
@@ -325,7 +241,6 @@ local function End(job, reason)
   end
   life.ended = reason
   Remove(job)
-  SayLife(job, reason)
   if job.done then
     Guard.Call(job.name, job.done, job, reason)
   end
@@ -345,13 +260,9 @@ function Work.Add(job)
     Collector.Began()
   end
   job.life = {
-    rank = job.rank, addedMs = Clock.Ms(), ended = nil, cancelling = false, steppedIn = 0,
-    frames = 0, ownMs = 0, longestMs = 0, ranMs = 0, pastMs = 0,
+    rank = job.rank, addedMs = Clock.Ms(), ended = nil, cancelling = false, steppedIn = 0, ranMs = 0,
   }
   job.life.ranMs, job.midway = job.life.addedMs, false
-  if job.rank == Work.SCREEN then
-    askedAt = job.life.addedMs
-  end
   local count = counts[job.rank] + 1
   queues[job.rank][count] = job
   counts[job.rank] = count
@@ -371,25 +282,13 @@ function Work.Count()
   return total
 end
 
--- Whether what he does is a menu of any kind: a trader's screen, the add-on's, or another of the game's.
-local function Menu(what)
-  return what == Work.MENU or what == Work.TRADING
-end
-
 function Work.Doing(what)
   if not SHARES[what] then
     error("Work.Doing: \"" .. tostring(what) .. "\" is none of Work.WORLD, Work.MENU, Work.TRADING, Work.COMBAT, Work.MAP", 2)
   end
   Work.WAITING.label = SHARES[what].waits or Work.WAITING.label
-  local now = Clock.Ms()
-  saidAt = saidAt or now          -- (the minute runs from the first word of what he does)
-  if Menu(doing) and what == Work.WORLD then
-    leftAt = now
-  elseif Menu(what) and not Menu(doing) and now - saidAt >= SAY_EVERY_MS then
-    Say()
-  end
   local was = doing
-  doingMs[doing], doing, doingSince = doingMs[doing] + now - (doingSince or now), what, now
+  doing = what
   if was ~= what then
     Signal.Emit(Work.DOING, what)
   end
@@ -575,32 +474,6 @@ local function Waited(now, first, to)
   return found
 end
 
--- Counts a step's time to its job, for its life and for the tally: its longest step, and a step past its deadline.
-local function CountStep(job, began, now, deadline)
-  local life = job.life
-  local spent = now - began
-  life.ranMs = now
-  life.frames = life.frames + 1
-  life.ownMs = life.ownMs + spent
-  if spent > life.longestMs then
-    life.longestMs = spent
-  end
-  local name = job.name
-  if not jobWorst[name] then
-    jobN = jobN + 1
-    jobNames[jobN], jobWorst[name], jobOver[name] = name, 0, 0
-  end
-  if spent > jobWorst[name] then
-    jobWorst[name] = spent
-  end
-  if now - deadline > 1 then
-    jobOver[name] = jobOver[name] + 1
-  end
-  if now - deadline > life.pastMs then
-    life.pastMs = now - deadline
-  end
-end
-
 -- A learned rate moved toward what a step showed: at once upward, by DOWN downward.
 local function Learn(was, saw)
   return (not was or saw > was) and saw or was + (saw - was) * DOWN
@@ -645,7 +518,7 @@ local function Step(job, began, deadline, share)
   if units and units > 0 and now > began then
     RATE[name] = Learn(RATE[name], (now - began) / units)
   end
-  CountStep(job, began, now, deadline)
+  life.ranMs = now
   if not ran then
     End(job, "failed")
   elseif life.cancelling then
@@ -656,67 +529,6 @@ local function Step(job, began, deadline, share)
     return now
   end
   return Clock.Ms()
-end
-
--- One window's frames in words: how many, the slow ones and the hitches, with the add-on's work and with none.
-local function Framed(w)
-  return string.format("%.0f frames, slow %.0f (%.0f with its work, %.0f ms of it; %.0f with none), hitches %.0f "
-    .. "(%.0f with its work; %.0f with none)", frames[w], slow[w], slowWith[w], slowWork[w], slow[w] - slowWith[w],
-    hitch[w], hitchWith[w], hitch[w] - hitchWith[w])
-end
-
--- Starts the count again, as a line is written.
-local function Restart()
-  for k = 1, jobN do
-    jobWorst[jobNames[k]], jobOver[jobNames[k]], jobNames[k] = nil, nil, nil
-  end
-  for k = 1, #tallyText do
-    tallyText[k] = nil
-  end
-  for i = 1, #DOINGS do
-    local d = DOINGS[i]
-    doingMs[d], doingWork[d], doingWorst[d], doingOver[d] = 0, 0, 0, 0
-  end
-  jobN, lessFrames, asideFrames, usedMost = 0, 0, 0, 0
-  Unframed()
-end
-
--- Writes the frames since the last line as one line, and starts the count again: by what he did, its time, the
--- work done in it, its longest frame, the frames over its share and the frames' lengths; the two windows' frames;
--- by job, its longest step and the steps over a millisecond past their deadline. Nothing where no step ran and no
--- frame was slow, or where the support log is off.
-function Say()
-  local now = Clock.Ms()
-  doingMs[doing], doingSince, saidAt = doingMs[doing] + now - (doingSince or now), now, now
-  local slowAny = slow.world + slow.menu + slow.trading + slow.combat + slow.map
-  if Log.On() and (jobN > 0 or slowAny > 0) then
-    for i = 1, #DOINGS do
-      local d = DOINGS[i]
-      tallyText[i] = string.format("%s %.0f s, %.0f ms of work, longest frame %.0f ms, %.0f over its share, %s", d,
-        doingMs[d] / 1000, doingWork[d], doingWorst[d], doingOver[d], Framed(d))
-    end
-    tallyText[#DOINGS + 1] = string.format("the %.0f s after a menu was left for the world: %s", LEFT_MS / 1000,
-      Framed(LEFT))
-    tallyText[#DOINGS + 2] = string.format("the %.0f s after a screen asked for its figures: %s", ASKED_MS / 1000,
-      Framed(ASKED))
-    local parts = #DOINGS + 2
-    for k = 1, jobN do
-      local name = jobNames[k]
-      tallyText[parts + k] = string.format("\"%s\" %.0f ms, %.0f", name, jobWorst[name], jobOver[name])
-    end
-    Log.Add("work W02", "frames (shares: trading %.0f ms, menu %.0f, world %.0f, combat 0, map 0, a screen's work %.0f; slow: %.0f ms or more, "
-      .. "a hitch: %.0f or more): %s; add-on time used before its work: %.0f frame(s) took less for it and %.0f stood "
-      .. "aside, the most used before it in one frame %.0f ms; by job, its longest step and its steps past their "
-      .. "deadline: %s", SHARES[Work.TRADING].rest, SHARES[Work.MENU].rest, SHARES[Work.WORLD].rest, SCREEN_MS, SLOW_MS, HITCH_MS,
-      table.concat(tallyText, "; ", 1, parts), lessFrames, asideFrames, usedMost,
-      jobN > 0 and table.concat(tallyText, "; ", parts + 1, parts + jobN) or "none")
-  end
-  Restart()
-end
-
-function Work.Tally()
-  Say()
-  lastAt, arriving = nil, true      -- (the world is left: the next frame's length is a loading screen's)
 end
 
 -- Looks at the room once in LOOK_FRAMES frames; the lowest rank that runs follows the room, whoever looked.
@@ -732,82 +544,21 @@ Signal.On("room changed", function(room)
   runTo = room == Room.FULL and Work.SCREEN or room == Room.TIGHT and Work.FRESH or Work.BACKGROUND
 end)
 
--- One frame's length counted in a window: slow or a hitch, with the add-on's work (its ms) or with none (nil).
-local function Count(w, took, work)
-  frames[w] = frames[w] + 1
-  if took >= SLOW_MS then
-    slow[w] = slow[w] + 1
-    if work then
-      slowWith[w], slowWork[w] = slowWith[w] + 1, slowWork[w] + work
-    end
-    if took >= HITCH_MS then
-      hitch[w], hitchWith[w] = hitch[w] + 1, hitchWith[w] + (work and 1 or 0)
-    end
-  end
-end
-
--- The frame before's whole length, from its start to this one's, counted where that frame began.
-local function Measure()
-  local now = Clock.Ms()
-  if not lastAt and arriving then
-    countFrom, arriving = now + SETTLE_MS, false
-  elseif lastAt and lastAt >= countFrom then
-    local took = now - lastAt
-    Count(lastDoing, took, lastWork)
-    if lastLeft then
-      Count(LEFT, took, lastWork)
-    end
-    if lastAsked then
-      Count(ASKED, took, lastWork)
-    end
-  end
-  lastAt, lastDoing, lastWork = now, doing, nil
-  lastLeft = leftAt ~= nil and now - leftAt < LEFT_MS
-  lastAsked = askedAt ~= nil and now - askedAt < ASKED_MS
-end
-
--- As a frame begins: its length measured while the support log is on, and the room looked at.
-local function Begins()
-  if Log.On() then
-    Measure()
-  else
-    lastAt = nil      -- (off: no frame is measured)
-  end
-  LookAtRoom()
-end
-
 -- A share less the add-on time already used in the frame (OTHERS), never below 0.
 local function Left(share, used)
   return share > used and share - used or 0
 end
 
--- The ms handed to the frame's first job and to the jobs below rank SCREEN, after OTHERS; counted for the tally.
+-- The ms handed to the frame's first job and to the jobs below rank SCREEN, after OTHERS.
 local function Handed(shares, screen, usedMs)
   local used = usedMs and usedMs > 0 and usedMs or 0
-  local handed = Left(screen and shares.screen or shares.rest, used)
-  if used > 0 then
-    lessFrames, asideFrames = lessFrames + (handed > 0 and 1 or 0), asideFrames + (handed > 0 and 0 or 1)
-    usedMost = used > usedMost and used or usedMost
-  end
-  return handed, Left(shares.rest, used)
-end
-
--- The frame's work counted by what he does: its ms, its longest frame, a frame over its share.
-local function Spent(began, screen, shares)
-  local spent = Clock.Ms() - began
-  doingWork[doing], lastWork = doingWork[doing] + spent, spent
-  if spent > doingWorst[doing] then
-    doingWorst[doing] = spent
-  end
-  if spent > (screen and shares.screen or shares.rest) + 1 then
-    doingOver[doing] = doingOver[doing] + 1
-  end
+  return Left(screen and shares.screen or shares.rest, used), Left(shares.rest, used)
 end
 
 function Work.Away(on)
   on = on == true
   if on ~= away then
-    away, lastAt = on, nil      -- (back, the first frame's length is not one frame's: it is not counted)
+    away = on
     Signal.Emit(Work.AWAY, on)
   end
 end
@@ -836,7 +587,7 @@ function Work.Frame(usedMs)
     end
     return
   end
-  Begins()
+  LookAtRoom()
   if total == 0 then
     if shownJob or activityTotal > 0 then
       TellShown()
@@ -849,19 +600,13 @@ function Work.Frame(usedMs)
     return
   end
   if doing == Work.TRADING then
-    local began = Clock.Ms()
     local ran, settled = Guard.Call(COLLECTOR, Collector.Settle)
     if ran and settled then
-      local spent = Clock.Ms() - began
-      doingWork[doing], doingWorst[doing], lastWork = doingWork[doing] + spent, math.max(spent, doingWorst[doing]), spent
-      doingOver[doing] = doingOver[doing] + (spent > SCREEN_MS + 1 and 1 or 0)
       return
     end
   end
   frameNumber, frameRan = frameNumber + 1, false
   local now = Clock.Ms()
-  local began = now
-  doingSince = doingSince or now
   local handed, restMs = Handed(shares, screen, usedMs)
   local deadline, rest = now + handed, now + restMs
   local waited = Floored(now, handed, shares, screen)
@@ -882,7 +627,6 @@ function Work.Frame(usedMs)
     end
   end
   Guard.Call(COLLECTOR, Collector.Pace)
-  Spent(began, screen, shares)
   TellShown()
 end
 

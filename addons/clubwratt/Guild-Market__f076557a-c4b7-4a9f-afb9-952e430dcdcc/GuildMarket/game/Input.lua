@@ -3,9 +3,8 @@
 --
 --   Input.BUTTONS                      a button's plain word -> the game's keybind
 --   Input.ORDER                        a button's plain word -> its place on the strip, the same on every page
---   Input.Buttons(label, specs, layer) puts a group of buttons on the strip; returns what takes it off, what
---                                      refreshes it (each button asks its name, shown and enabled again), and what says
---                                      whether the group is on the strip now, where a press reaches it. A spec:
+--   Input.Buttons(label, specs, layer) puts a group of buttons on the strip; returns what takes it off and what
+--                                      refreshes it (each button asks its name, shown and enabled again). A spec:
 --                                        button   a word of Input.BUTTONS
 --                                        name     text, or a function returning it; "back" left unnamed
 --                                                 takes the game's own word for Back
@@ -252,10 +251,7 @@ function Input.Buttons(label, specs, layer)
       KEYBIND_STRIP:UpdateKeybindButtonGroup(group, layer)
     end
   end
-  local function On()
-    return live and KEYBIND_STRIP.keybindGroups[group] ~= nil
-  end
-  return Undo, Refresh, On
+  return Undo, Refresh
 end
 
 function Input.Join(group, label, spec)

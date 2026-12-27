@@ -15,7 +15,7 @@
 --                 ticks       a list of any of "deals", "fast", "scalp": a row passes every one named
 --                 seenWithin  seconds: only what was last seen standing that lately
 --                 fresh       true: only an item whose listing that stands for it is likely still there at the
---                             reading's clock (engine/Relevance's Relevant: Still.There)
+--                             reading's clock (Relevance.Fresh)
 --                 categories  a list of names of Figures.CATEGORIES: only those (an empty list: none)
 --                 filed       a table by facts/Answers' filing code, true for each taken: only items a trader's
 --                             Browse tab files so (Figures' `filed`); an item whose filing was never asked, or that
@@ -140,7 +140,6 @@ local COLUMNS = { "item", "kind", "level", "quality", "each", "stack", "total", 
   "how", "margin", "percent", "deal", "why", "frame", "tier", "wait", "fast", "scalp", "count", "units", "traders",
   "lowEach", "lowTrader", "put", "seenAt", "soonest", "seen", "known", "outside", "outsideFits", "key" }
 local TICKS = { deals = "deal", fast = "fast", scalp = "scalp" }
-local FRESH = { relevant = true }   -- the Seen filter's Fresh: Relevance's Relevant alone
 
 local floor = math.floor
 local jobOf = {}          -- caller -> the job of its reading
@@ -362,14 +361,14 @@ local function Placed(M, F)
 end
 
 -- Whether what stands for an item was seen as lately as the filters by time ask, at the reading's clock.
-local function Lately(M, put, seenAt, trader)
+local function Lately(M, put, seenAt)
   return (M.seenAfter == 0 or seenAt >= M.seenAfter)
-    and (not M.fresh or Relevance.Listing(M.fresh, put, seenAt, M.R.now, trader, false))
+    and (not M.fresh or Relevance.Fresh(put, seenAt, M.R.now))
 end
 
 local function Passes(M, F, item)
   return F.has == 1 and (not M.deal or F.deal == 1) and (not M.fast or F.fast == 1) and (not M.scalp or F.scalp == 1)
-    and Placed(M, F) and Lately(M, F.put, F.seenAt, F.repTrader)
+    and Placed(M, F) and Lately(M, F.put, F.seenAt)
     and (not M.takes or M.takes(item, F) == true)
 end
 
@@ -468,7 +467,7 @@ local function Kept(M, item, key, now)
   end
   local R, from, slot = M.R, B.madeSlot[k], 0
   local A = B.R
-  if from > 0 and Lately(M, A.put[from], A.seenAt[from], A.trader[from]) then
+  if from > 0 and Lately(M, A.put[from], A.seenAt[from]) then
     slot = Rows.Slot(R)
     for i = 1, #COLUMNS do
       local column = COLUMNS[i]
@@ -619,7 +618,7 @@ local function Filters(M, spec, now)
     M.catOk, M.slotOk = M.cats, M.slots
   end
   M.fileOk, M.takes = spec.filed, spec.takes
-  M.fresh = spec.fresh and FRESH or nil
+  M.fresh = spec.fresh == true
   M.seenAfter = spec.seenWithin and now - spec.seenWithin or 0
   M.seenFrom = spec.seenWithin and Saved.Minutes(now - spec.seenWithin) or 0
 end

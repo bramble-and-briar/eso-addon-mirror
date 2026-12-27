@@ -1,12 +1,12 @@
 -- Default
 local strings =
 {
-    CBAR_SUBMENU_GENERAL = "|cFFFACDGeneral|r",
-    CBAR_SUBMENU_CUSTOMUI = "|cFFFACDUI Customization|r",
-    CBAR_SUBMENU_TIMER = "|cFFFACDTimer Display|r",
-    CBAR_SUBMENU_TIMERKB = "|cFFFACDKeyboard UI|r",
-    CBAR_SUBMENU_DECIMALS = "|cFFFACDTimer Decimals|r",
-    CBAR_SUBMENU_MISC = "|cFFFACDMiscellaneous|r",
+    CBAR_SUBMENU_GENERAL = "|cffdf80General|r",
+    CBAR_SUBMENU_CUSTOMUI = "|cffdf80UI Customization|r",
+    CBAR_SUBMENU_TIMER = "|cffdf80Timer Display|r",
+    CBAR_SUBMENU_TIMERKB = "|cffdf80Keyboard UI|r",
+    CBAR_SUBMENU_DECIMALS = "|cffdf80Timer Decimals|r",
+    CBAR_SUBMENU_MISC = "|cffdf80Miscellaneous|r",
 
     CBAR_SUBMENU_TIMER_DESC = "Here you can adjust size and postion of the timer, stacks, and target counts displays.\nThe settings are individual to the keyboard and gamepad UI's in their respective submenu, and can be changed regardless of which mode your UI is currently in.\nThe timer decimals options apply to both UI modes",
     CBAR_SUBMENU_TIMERKB_DESC = "Keyboard UI timer display settings",

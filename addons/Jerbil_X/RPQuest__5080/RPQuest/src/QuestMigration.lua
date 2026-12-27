@@ -8,6 +8,7 @@
 -- Ref: docs/adr/0022-pergaminos-desbloqueables-en-dialogos-npc.md
 -- Ref: docs/adr/0023-alternativa-vampirica-dialogos-feed-rastro-y-esquema-v10.md
 -- Ref: docs/adr/0024-pergaminos-desbloqueables-en-puntos-de-descubrimiento.md
+-- Ref: docs/adr/0026-flujo-ordenado-multi-mapa-y-resolucion-de-mapa-por-paso.md
 
 RPQuest = RPQuest or {}
 local Addon = RPQuest
@@ -290,6 +291,15 @@ QuestMigration.SCHEMA_MIGRATORS[10] = function(quest)
             end
         end
     end
+    return true
+end
+
+QuestMigration.SCHEMA_MIGRATORS[11] = function(quest)
+    if type(quest) ~= "table" then
+        return true
+    end
+    Addon.QuestDraftStore:BackfillMapMetadata(quest)
+    quest.flow = Addon.QuestDraftStore:NormalizeFlow(nil, quest.flow, quest.discoveries, quest.dialogues, quest.targets)
     return true
 end
 

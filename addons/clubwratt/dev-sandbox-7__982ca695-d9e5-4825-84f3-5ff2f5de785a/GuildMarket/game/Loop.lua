@@ -28,9 +28,8 @@
 --   Loop.Loaded()   true from the add-on's load event on
 --
 -- From the load event on, each frame runs Flow.Frame under its own guard and then Work.Frame, which guards each
--- job's step itself, under the job's name: so a throw in one leaves the other running, and the memory meter, which
--- hears the calls made directly inside a door, names each job that ran in the frame (a throw in the scheduler's
--- own code is caught by the frame's door, after the flows have run).
+-- job's step itself, under the job's name: so a throw in one leaves the other running (a throw in the scheduler's own
+-- code is caught by the frame's door, after the flows have run).
 --
 -- Layers start by hearing "add-on loaded" in the order their files load; a layer
 -- that hears it and emits a signal of its own (Vars' "saved ready") has that signal heard before any later
@@ -157,7 +156,6 @@ end
 local function OnGoes()
   Signal.Emit(Loop.GOES)
   Guard.Tally()          -- how often each error written came again, told before the saved data is written
-  Work.Tally()           -- and the steps that overran, by job
 end
 
 function Loop.FilesLoaded()

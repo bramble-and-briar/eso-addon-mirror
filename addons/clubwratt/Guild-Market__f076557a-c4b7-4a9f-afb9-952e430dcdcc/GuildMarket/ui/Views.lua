@@ -21,8 +21,8 @@
 --         about = "Shows only items with a deal." },          -- what the filter does, beside the page (below)
 --       { id = "seen",  kind = "choice", label = "Seen",  default = "week",
 --         options = { { id = "day", label = "1d" }, { id = "week", label = "7d" } } },
---       { id = "categories", kind = "set", label = "Category", stays = true,
---         options = { { id = "gear", label = "Craftable Gear" }, { id = "motif", label = "Motifs" } } },
+--       { id = "guilds", kind = "set", label = "Guild", stays = true,
+--         options = { { id = "1", label = "Blue Guild" }, { id = "2", label = "Red Guild" } } },
 --       Views.SEARCH,                           -- the search box, the last filter, where a view has one
 --     },
 --     stick   = "shoppingList",                 -- a tick of its own the left stick's click toggles (below)
@@ -30,10 +30,13 @@
 --     empty   = "Nothing listed",               -- or function(ask) return text end, asked once the reading
 --                                               -- has ended with no row: it can say why
 --     reading = "Reading...",
---     beside  = function(row, place) return link end,        -- or: return nil, title, text (below)
+--     beside  = function(row, place) return link, stack end, -- or: return nil, title, text (below)
 --     get     = function(row, name) return value end,        -- what Nav's "row.<name>" reads from a row
 --     status  = function(place) return line1, line2 end,     -- a view with no filters: two lines of words
---   })                                                       -- in the filter row's band (below)
+--                                                            -- in the filter row's band (below)
+--     left    = function() ... end,           -- its places were left a minute ago (ui/Left): nothing asks about its
+--                                             -- rows, so what was held for them alone is let go (ItemReadings: Let)
+--   })
 --
 -- A ROW is whatever value the feature chooses to stand for one line: an item's number, a listing's place, a
 -- small text. The table keeps rows in one flat list and never looks inside one; it words a row only while the
@@ -55,11 +58,14 @@
 --   rows:Remove(row)           a row that no longer belongs
 --   rows:Changed(row)          a row's figures moved: it is worded again if it is in sight
 --   rows:Land(row)             where the cursor should land (the cheapest listing, the held item)
+--   rows:Same(fn)              told before Final where the place is asked again and its rows are numbered anew: fn(row) is
+--                              what a row on show is numbered now (nil: none), so the cursor stays on it
 --   rows:Final()               the order is final: the marks on the rows go, and an empty table says so
 --   rows:Counted(id, text)     a count beside the filter of that id (below)
 --   rows:Live()                false once the next ask or the screen's hiding has dropped this reading
 -- Until rows:Final() every row is marked as not final. read may return a function: the shell calls it when the
--- next ask comes or the screen hides, so the reading's job is cancelled. Calls on rows after that do nothing.
+-- next ask comes (with true where the place is asked again, its rows on show standing: ask.kept) or the screen hides, so
+-- the reading's job is cancelled. Calls on rows after that do nothing.
 --
 -- A FILTER's about is one to three plain sentences for a player who has never used the add-on, saying what the
 -- filter shows or hides and how to read its count; the tooltip beside the table shows them, under the filter's
@@ -97,25 +103,34 @@
 --   group(row, place)    the group a row belongs to, any value: a line is drawn along the top of a row whose group
 --                        differs from the row's above, and the triggers jump from group to group as from heading to
 --                        heading (ui/TableSections.lua). No row is added for it
+--   span(row, place)     words across a row of another kind among the view's rows, and its icon: the row is drawn
+--                        as those words after the icon, no cell asked and no frame (ui/TableDraw.lua); nil for a
+--                        row of the view's own kind. The cursor stops on it, its actions and tooltip see it
 --   words(row, place, add)  the row's own words, each line through add(text): where beside gives a link, they are
 --                        written under the item's tooltip, after the features' lines
 --
 -- A TICK may declare short words for the row (short = "Fast" for the label "Fast Sellers"): the row draws them, and
--- the log and the view's own sentences keep the label. A tick declared alone = true chooses the rows by itself (the
--- Market's Buy List and Shopping List: a list of the player's): while it is on, the reading applies none of the
--- other filters but the words, and the row draws them dimmed, their values kept as they were, so turning it off
--- gives back the page as it was; two such ticks are one choice of rows, so one turned on turns the other off.
+-- the view's own sentences keep the label. A tick declared alone = true chooses the rows by itself (the
+-- Market's Buy List and Shopping List: a list of the player's, James 2026-12-20: "The shopping list should be kind of
+-- like a toggle that kind of ignores all the filters"): while it is on, the reading applies none of the other
+-- filters, the words neither, and the row draws them dimmed, the search box too, their values kept as they were, so
+-- turning it off gives back the page as it was; words typed while it is on turn it off, the search they ask for
+-- shown; two such ticks are one choice of rows, so one turned on turns the other off.
 -- A view may name one tick of its own as its STICK: the left stick's click (L3) toggles it from anywhere on the
 -- page, its label on the strip, as a press on it in the row does.
 -- A CHOICE declared with no label is drawn as its option alone ("All Categories"); with a label as "Seen: 1d".
 -- A SET is options the player leaves out, several at once: a press on it opens a list of its options under it,
 -- where a press leaves one out or puts it back (at least one stays in). It is drawn "Category: All", or with how
--- many are left out, "Category: -2" (its list and the log name them). Its value is text, so it is kept as any other
+-- many are left out, "Category: -2" (its list names them). Its value is text, so it is kept as any other
 -- choice is.
 --   Filters.LeftOut(value, id)   whether a set's value leaves the option of that id out; it makes nothing, so a
 --                                reading may ask it for each option
 -- An option of a set may name the id it was split from, was = "recipe": a value kept before the split that leaves
 -- that id out opens with this option left out too (the Market's Recipes and Furnishing Plans).
+-- A PANEL's filter (kind = "panel", with a label) is a value the view's own panel sets: kept, reset and
+-- handed in ask.filters as any filter, drawn nowhere on the row; its value is text, "" for none. An OPENER (kind =
+-- "open": open = function() ... end, words = function(values) return text end) is drawn on the row as a dropdown
+-- is, "Filters: 2", and a press on it runs open(); it holds no value (the Market's Filters).
 -- A row holds Filters.LABELS filters at the most, a set Filters.LINES options, and the words go last
 -- (the search box sits at the row's end).
 -- The right stick's click (Reset Search, as the game's own trader names it) puts every filter back to its default
@@ -131,7 +146,11 @@
 -- BESIDE: the tooltip at the right of the cursor's row. A row that is an item gives its link: the game's own
 -- tooltip of it, with the add-on's price lines (features/tooltip), then the row's own words where the view declares
 -- words(row, place, add), a line an add; so every page whose rows are items shows one tooltip, its figures and then
--- what that row is. A row that is no item (a trader, a guild) gives nil, a title and its words.
+-- what that row is. A row that stands for a count of the item (a listing's stack, a sale's quantity, a record's
+-- units) gives that count after the link: the tooltip's title says it ("Rosin (200)") and its prices are for it
+-- (James, 2026-12-18: "the tooltip needs to show the quantity and stuff for that listing"); a row of no one count
+-- (an item's whole market, a day's sales) gives the link alone. A row that is no item (a trader, a guild) gives
+-- nil, a title and its words.
 --
 -- STATUS: a view that declares no filters may declare status(place) -> line1, line2: two lines of plain words
 -- drawn where the filter row would be, with no cursor on them (the Scans: where his sales history and TSC's prices
@@ -150,7 +169,7 @@ Views.COLUMNS_MOST = 10
 Views.SEARCH = { id = "words", kind = "words", label = "Search",
   about = "Shows only items whose name holds every word you type; part of a word is enough. Click the right stick to empty it and put the filters back as they were; a filter whose own words say Reset Search leaves it keeps your choice." }
 
-local KINDS = { tick = true, choice = true, set = true, words = true }
+local KINDS = { tick = true, choice = true, set = true, words = true, panel = true, open = true }
 local COLUMN_KINDS = { name = true, words = true, figure = true, symbol = true, icon = true }
 
 local views = {}
@@ -217,8 +236,11 @@ end
 
 local function CheckFilters(view)
   local byId = {}
-  local count = #(view.filters or {})
-  if count > Filters.LABELS then
+  local count, drawn = #(view.filters or {}), 0
+  for i = 1, count do
+    drawn = drawn + (view.filters[i].kind ~= "panel" and 1 or 0)
+  end
+  if drawn > Filters.LABELS then
     Fault(view, "has more filters than the filter row has places")
   end
   for i = 1, count do
@@ -227,13 +249,16 @@ local function CheckFilters(view)
       Fault(view, "has a filter with no id, or an id twice")
     end
     if not KINDS[filter.kind] then
-      Fault(view, "has a filter \"" .. filter.id .. "\" that is no tick, choice, set or words")
+      Fault(view, "has a filter \"" .. filter.id .. "\" that is no tick, choice, set, words, panel or opener")
     end
     if (filter.kind == "choice" or filter.kind == "set") and not (type(filter.options) == "table" and filter.options[1]) then
       Fault(view, "has a " .. filter.kind .. " \"" .. filter.id .. "\" with no options")
     end
     if filter.kind == "set" and #filter.options > Filters.LINES then
       Fault(view, "has a set \"" .. filter.id .. "\" with more options than its list has lines")
+    end
+    if filter.kind == "open" and type(filter.open) ~= "function" then
+      Fault(view, "has an opener \"" .. filter.id .. "\" with no open function")
     end
     if filter.kind == "words" and i ~= count then
       Fault(view, "has its words \"" .. filter.id .. "\" before another filter: the search box goes last")
@@ -276,7 +301,7 @@ function Views.Declare(view)
   if view.status ~= nil and (type(view.status) ~= "function" or view.filters and view.filters[1]) then
     Fault(view, "has a status that is no function, or status and filters: they share the band above the table")
   end
-  for _, mark in ipairs({ "frame", "heading", "group", "words" }) do
+  for _, mark in ipairs({ "frame", "heading", "group", "span", "words", "left" }) do
     if view[mark] ~= nil and type(view[mark]) ~= "function" then
       Fault(view, "has a " .. mark .. " that is no function")
     end

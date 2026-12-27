@@ -35,7 +35,7 @@
 -- The Scans open on their first row however he comes to them, as every place does (ui/Shell.lua); Back from a
 -- guild's pages returns to the row pressed. While the Scans, the Districts or the Stalls are on show, a scan's beginning, each of its pages, its end, a trader opened, a
 -- guild's history read, its days read come whole (HistoryHeld.WHOLE: the timer after its name becomes the star),
--- his guilds' sums made whole anew (GuildSales.MADE) and a move of TSC's prices (Standing.MOVED) ask the reading and
+-- his guilds' sums made whole anew (GuildSales.MADE), a merge of the sales ended (Sales.MERGED: its sums are due) and a move of TSC's prices (Standing.MOVED) ask the reading and
 -- the status lines again, so the trader
 -- being scanned stays first, its cells follow the scan, and his guilds' sales a day show as soon as they are read.
 -- Asked again, the reading copies his guilds' kept sums (GuildSales) and walks no item. Once the add-on has
@@ -49,11 +49,13 @@ local GM = GuildMarket
 local Signal = GM.Signal
 local Loop = GM.Loop
 local GuildSales = GM.GuildSales
+local Sales = GM.Sales
 local Views = GM.Views
 local Actions = GM.Actions
 local Shell = GM.Shell
 local History = GM.History
 local HistoryHeld = GM.HistoryHeld
+local Housekeeping = GM.Housekeeping
 local Clock = GM.Clock
 local TraderRows = GM.TraderRows
 local Districts = GM.Districts
@@ -97,19 +99,11 @@ local MEMORY = { Stop(0, GREEN), Stop(GREEN_MB, GREEN), Stop(WARNED_MB, Colours.
 
 -- The two status lines, made as the page shows and at each ask again (Page: never a frame), and the gauge of the
 -- add-ons' memory drawn with them from the pool as the game gives it (Memory.Pool), in whole MB; no gauge where the
--- game gives none. One ui: line an opening says what the band showed.
-local told = nil
-local function Status(entry)
+-- game gives none.
+local function Status()
   local one, two, pool = Standing.Sales(), Standing.Prices(), Memory.Pool()
   local words = pool and ("Add-on memory: " .. Text.Whole(Text.Round(pool)) .. OF_POOL)
   Gauge.Draw(pool, POOL_MB, MEMORY, words)
-  if entry ~= told then
-    told = entry
-    local place = Shell.Place()
-    Log.Add("ui U08", "scans: the band on %s: %s | %s | %s%s", place and place.name or "none", one, two,
-      words or "no memory figure", Text.Format(" (its bar: textures, %.0f by %.0f, %s, %.0f part(s) of the fill shown)",
-      Gauge.Drawn()))
-  end
   return one, two
 end
 
@@ -229,7 +223,9 @@ Signal.On("scan ended", Again)
 Signal.On(History.READ, Again)
 Signal.On(HistoryHeld.WHOLE, Again)
 Signal.On(GuildSales.MADE, Again)
+Signal.On(Sales.MERGED, Again)
 Signal.On(Standing.MOVED, Again)
+Signal.On(Housekeeping.FORGOT, Again)
 Signal.On(Here.MOVED, Again)
 Loop.Needed("the guilds' sales", GuildSales.Prepare)
 -- Where "here" moves, the Scans show their top with the cursor on the first row, as a table opened anew (James:

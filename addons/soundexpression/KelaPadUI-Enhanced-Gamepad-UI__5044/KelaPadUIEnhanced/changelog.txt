@@ -1,3 +1,16 @@
+3.2.1 - 12/26/2026
+- Dashboard: the Events section now shows when a seasonal event such as the New Life Festival or the Night Market is active, with the time left when its dates are known.
+- Event dates: run DownloadEventDates.bat (Windows) or DownloadEventDates.sh (Mac and Linux) in the add-on folder to get newly announced event dates without waiting for an add-on update.
+- Tamriel Tomes: completed challenges are now claimed automatically, including each further level of the same challenge and any that were ready when you log in, so the claim prompt no longer stays on screen. A short colored [KPUI] line in your chat window says what was claimed, what it gave, how many levels you have claimed, and when you reach a new Tome level. The daily login challenge is collected too, after every reset. Turn it off with Auto-claim Tome challenges under Features.
+- Companions: the rapport sources are now a table of rapport amount, action and cooldown, translated into every language, with updated data. Cooldowns of 20 hours or more read Daily, and rapport lines in chat start with [KPUI].
+- Undaunted pledges: the dungeon finder and the dashboard now recognise pledges by quest and dungeon instead of by English names, so they work in every game language.
+- Fight Stats: the Infinite Archive has its own Record Infinite Archive fights setting, separate from Record PvE fights.
+- Guild store: guilds with a hired trader show the guild trader icon in the guild list, the ATT analysis period selector no longer shows stray digits over its label, and the guild store tooltip shows where the trader is instead of your funds and capacity, with the Sales/Offers table a line lower.
+- Global cooldown bar: it now runs for the whole cast or channel time of a skill that lasts longer than the global cooldown.
+- Dashboard: it scrolls with the right stick when it is taller than the screen, and the PvP rank has room for long rank names.
+- Sets: the set type always lists Light, Medium and Heavy in that order, the item shown and the links sent to chat are the same every time, and the request dialog no longer piles up handlers each time it opens.
+- Minor bug fixes
+
 3.2.0 - 12/09/2026
 - Dungeon finder: each dungeon now shows its monster mask and shoulder style pages, the monster set pieces (greyed out until collected), how many pieces of each armor set you have, and your achievements for it, all without scrolling. Dungeons you have a pledge for are colored: blue while the pledge is active, green when it is ready to turn in.
 - Crafting favorites and the alchemy and enchanting Products screen have their own setting under Features, so you can turn them off without losing the other gamepad filters.

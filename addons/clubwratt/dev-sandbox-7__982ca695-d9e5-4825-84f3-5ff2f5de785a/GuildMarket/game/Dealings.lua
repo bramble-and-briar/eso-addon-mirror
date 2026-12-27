@@ -61,7 +61,7 @@
 --                                          then, as the item was made pending (SetPendingItemPost, as the screen's
 --                                          confirmation opens). A post refused, never answered (the game's time-out)
 --                                          or never sent (the screen backed out of) tells nothing and leaves nothing
---                                          noted; one that went through with nothing seen sent writes one line
+--                                          noted; nor does one that went through with nothing seen sent
 --
 --   "listing cancelled" (guildId, link, stack, price, secondsLeft, quality, name)   the game said a listing he took
 --                                          down is gone (CANCEL_SALE_PENDING, SUCCESS), told before the "own listings
@@ -277,11 +277,8 @@ local function Cancelled()
     return
   end
   cancelling.live = false
-  if not cancelling.link then
-    Log.Add("capture C07", "a cancel went through and the listing sent could not be read: not caught")
-  elseif cancelling.id and Holds(cancelling.id) then
-    Log.Add("capture C07", "a cancel went through and the listing read as it was sent is still on his list: not caught")
-  else
+  -- (not caught: the listing sent could not be read, or the one read as it was sent is still on his list)
+  if cancelling.link and not (cancelling.id and Holds(cancelling.id)) then
     Signal.Emit("listing cancelled", cancelling.guildId, cancelling.link, cancelling.stack, cancelling.price,
       cancelling.left, cancelling.quality, cancelling.name)
   end
@@ -318,9 +315,6 @@ local function OnResponse(responseType, result)
   elseif responseType == TRADING_HOUSE_RESULT_POST_PENDING then
     if ok and posting.live and posting.link then
       Signal.Emit("listing posted", posting.guildId, posting.link, posting.stack, posting.price, posting.quality, posting.name)
-    elseif ok then
-      Log.Add("capture C07", "a posting went through and %s: not caught", posting.live and "the item sent could not be read"
-        or "no posting was seen sent")
     end
     posting.live = false
   elseif responseType == TRADING_HOUSE_RESULT_CANCEL_SALE_PENDING then

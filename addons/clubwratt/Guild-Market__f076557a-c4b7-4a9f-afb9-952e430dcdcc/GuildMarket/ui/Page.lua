@@ -31,6 +31,11 @@
 --                              default). Returns into
 --   Page.Keep(place, values)   keeps values[id] for each filter of the place's view as if he had chosen it there
 --                              (nil takes the choice back); the place's next opening shows them
+--   Page.Set(values, box)      on the place on show: each filter values names set to it as if he had chosen it
+--                              (a panel's own filters, the words, the ticks: the Market's Filters), kept, and
+--                              one reading asked, the table at its top. With `box`, the cursor to the search box
+--                              as Reset Search puts it there, so the search set reads as one typed (a saved
+--                              search's Show Items)
 --   Page.Vertical(n)           the pad, down for n over 0, one stop at a time: the rows, above them the headers,
 --   Page.Side(n)               above those the filters; down from the filters lands on the headers however the
 --                              cursor came there, and the next down on the row the table kept. Aside, a header or
@@ -48,8 +53,10 @@
 -- and the window where he left them (Table:Return), and reads it again behind it: the fresh list lands whole in its
 -- place, the cursor on its row ("kept"). Only where it is still the list he asked for: the same place, opened with
 -- the same, the same sort, filters and words; else the place is read as at any opening. Until the fresh list lands
--- no press acts on a row (Page.Row is nil, the row's buttons not on the strip, as before any list lands), so nothing
--- costs gold or changes his lists on a row the reading has not confirmed. Any other leaving lets the list go.
+-- no press acts on a row (Page.Row is nil, as before any list lands), so nothing costs gold or changes his lists on
+-- a row the reading has not confirmed: the primary button, the row's Actions list and the place's actions stand on
+-- the strip for the row drawn under the cursor, beside its tooltip, and a press of one is held and acted on that row
+-- once the fresh list lands (ui/Actions.lua: Held). Any other leaving lets the list go.
 -- (James, 2026-12-13: "Yes build the instant market".)
 --
 -- The sort is kept in Choices under the place's name as "sort" and "order"; a tick or a choice as "filter <id>".
@@ -63,6 +70,9 @@
 -- A reading that throws is caught: the table shows the view's empty text and the screen stays up.
 -- A view's status lines (Views: status) are drawn in the filter row's band (Screen.xml's Status), asked as the
 -- place shows and at each Page.Again, never per frame; the band is hidden on a view with none.
+-- Reading on. A view that declares more(place, left) hands a list a part at a time (the Market): each step of the
+-- cursor down, by the pad or a trigger, tells it how many rows stand below the cursor's, and it may hand more rows
+-- through the reading's handle, under the cursor and the window as any rows woven in.
 local GM = GuildMarket
 local Log = GM.Log
 local Guard = GM.Guard
@@ -70,12 +80,13 @@ local Input = GM.Input
 local Tooltips = GM.Tooltips
 local Choices = GM.Choices
 local Views = GM.Views
+local Left = GM.Left
 local Actions = GM.Actions
+local Nav = GM.Nav
 local Table = GM.Table
 local Filters = GM.Filters
 local Events = GM.Events
 local Controls = GM.Controls
-local Clock = GM.Clock
 
 local Page = {}
 
@@ -94,8 +105,11 @@ local laid, laidRow, laidHeader = false, nil, nil   -- what the page last laid b
 local listOff, listAgain = nil, nil       -- takes a set's list's buttons and layer off; refreshes its buttons
 local passing = false      -- the place is left for another (Page.Passing): the card beside stays for it
 local follow, unfollow = nil, nil   -- the place asked again once the reading under way has landed (Page.Again)
-local kept = { place = nil, given = nil, asked = nil, ms = 0 }   -- the list the table keeps (Kept, below): its ask
+local kept = { place = nil, given = nil, asked = nil }   -- the list the table keeps (Kept, below): its ask
 local unsure = false       -- the list on show is the one kept, its reading again not landed: no row is pressed
+
+-- The row drawn under the cursor, confirmed or not (Kept, above); nil with none, or off the table's band.
+local function Seen() return now and band == "table" and tbl:Row() or nil end
 
 local function Column(view, id)
   for i = 1, #view.columns do
@@ -114,18 +128,9 @@ local function EmptyText(view, ask)
   return view.empty or EMPTY
 end
 
--- A count a reading hands: drawn after its filter; where the filter is declared `told`, said in the log once more
--- as it changes (one ui U15 line, so an export shows the count beside the rows on screen).
-local told = {}
+-- A count a reading hands: drawn after its filter.
 local function Counted(id, text)
   filters:Counted(id, text)
-  local list = now.view.filters or {}
-  for i = 1, #list do
-    if list[i].id == id and list[i].told and text and told[now.place.name] ~= text then
-      told[now.place.name] = text
-      Log.Add("ui U15", "the filters at %s: %s on (%s), %s", now.place.name, list[i].label, text, filters:Said())
-    end
-  end
 end
 
 -- The sort the reading is asked in: the place's, unless that is a column the table orders by its text.
@@ -139,12 +144,12 @@ end
 
 -- Asks the view's reading; `cursor` is where the cursor stands as its rows come: "row" (a place opened), "top" (a
 -- new list: a sort, a filter, the words) or "kept" (Page.Again: the cursor and the window stay where they stand).
-local Landed
+local Landed, Near
 
 local function Ask(cursor)
   now.again = false             -- (this ask reads what an ask held back would have)
   if now.cancel then
-    Guard.Call("a reading's cancel", now.cancel)
+    Guard.Call("a reading's cancel", now.cancel, cursor == "kept")
     now.cancel = nil
   end
   local view, entry = now.view, now.entry
@@ -197,6 +202,21 @@ local function Sort(id)
   end
 end
 
+-- The press for a row: its kind's where the place names one (Nav: kinds), else the place's.
+local function Press(row)
+  return Nav.Press(now.place, row, now.view)
+end
+
+local function PrimaryName()
+  if band == "filters" then
+    return "Select"
+  elseif tbl:Header() then
+    return "Sort"
+  end
+  local press = Press(Seen())
+  return press and press.label or "Open"
+end
+
 local function Primary()
   if band == "filters" then
     filters:Press()
@@ -207,29 +227,24 @@ local function Primary()
     Sort(header)
     return
   end
-  local row = Page.Row()
-  if row ~= nil and now.place.press then
-    now.pressed(row)
-  end
-end
-
-local function PrimaryName()
-  if band == "filters" then
-    return "Select"
-  elseif tbl:Header() then
-    return "Sort"
-  end
-  return now.place.press and now.place.press.label or "Open"
+  Actions.Press(PrimaryName(), function(row) return row ~= nil and Press(row) ~= nil end, now.pressed)   -- (Kept, above)
 end
 
 local function PrimaryShown()
   if band == "filters" then
     return filters:Count() > 0
   end
-  return tbl:Header() ~= nil or (Page.Row() ~= nil and now.place.press ~= nil)
+  local row = Seen()
+  return tbl:Header() ~= nil or (row ~= nil and Press(row) ~= nil)
 end
 
 local Reset, Resorts, SetBand
+
+-- The cursor stepped down (Reading on, above): the view hears how many rows are left below it.
+function Near()
+  local left = now and now.view.more and tbl:Left()
+  if left then Guard.Call("the view's rows read on", now.view.more, now.entry, left) end
+end
 
 -- The left stick's click: the tick the view names as its stick (Views), by its label, toggled from anywhere on the
 -- page as a press on it in the row toggles it; nothing where the view names none or its row does not hold it.
@@ -248,18 +263,15 @@ end
 -- hotkey down there"): a button of the strip on D-pad Left, as the game's own zone story screen has one. The press
 -- has two doors, the strip's button and the pad's step left (Page.Side: the pad hears the left stick's push too),
 -- and whichever the console hands it by, or both, the list opens once (Actions.Menu).
-local function MenuRow()
-  return now ~= nil and now.place.menu ~= nil and Page.Row() or nil
-end
-
 local function MenuShown()
-  local row = MenuRow()
+  local row = now ~= nil and now.place.menu ~= nil and Seen() or nil   -- the row drawn (Kept, above)
   return row ~= nil and Actions.Offers(now.place.menu, now.entry, row)
 end
 
 local function OpenMenu()
-  local row = MenuRow()
-  return row ~= nil and Actions.Menu(now.place.menu, now.entry, row)
+  local menu, entry = now and now.place.menu, now and now.entry
+  return menu ~= nil and Actions.Press(Actions.MENU, function(row) return row ~= nil and Actions.Offers(menu, entry, row) end,
+    function(row) return Actions.Menu(menu, entry, row) end)
 end
 
 local SPECS = {
@@ -268,7 +280,7 @@ local SPECS = {
   { button = "right stick", name = "Reset Search",
     shown = function() return filters:Searches() or filters:Resets() or Resorts() end, run = function() Reset() end },
   { button = "left trigger", silent = true, run = function() tbl:Section(-1) end },
-  { button = "right trigger", silent = true, run = function() tbl:Section(1) end },
+  { button = "right trigger", silent = true, run = function() if tbl:Section(1) then Near() end end },
 }
 -- The same with the left stick's click, for a view that names a stick: only there is L3 taken.
 local STICK_SPECS = { { button = "left stick", name = function() return StickLabel() or "" end,
@@ -283,15 +295,16 @@ local function Beside(row)
     Tooltips.Clear()
     return
   end
-  local ran, link, title, text = Guard.Call("the tooltip of the view " .. view.name, view.beside, row, now.entry)
+  -- beside gives the item's link and the count its row stands for (a number, or nil), or nil, a title and words
+  local ran, link, second, text = Guard.Call("the tooltip of the view " .. view.name, view.beside, row, now.entry)
   besideRow, besideLink = nil, nil
   if ran and link then
     if view.words then
       besideRow, besideLink = row, link
     end
-    Tooltips.Beside(link)
-  elseif ran and title then
-    Tooltips.Words(title, text)
+    Tooltips.Beside(link, type(second) == "number" and second or nil)
+  elseif ran and second then
+    Tooltips.Words(second, text)
   else
     Tooltips.Clear()
   end
@@ -392,23 +405,21 @@ local function OnCursor(row, header, changed)
   end
 end
 
--- One line for the export at each change of the filters, and at each click of the right stick: the place, how,
--- and every filter's choice in words.
--- The rows it matches are the table's next "has its N rows" line (the ask is "top").
-local function Said(how)
-  Log.Add("ui U15", "the filters at %s %s: %s", now.place.name, how, filters:Said())
-end
-
-local function OnFilter(id, value, off)
-  Said("changed (" .. id .. ")")
+-- A filter's value kept as his choice at the place on show: the words for the session, any other in Choices; and `off`, a tick
+-- alone this one turned off (Filters: alone).
+local function KeepOne(id, value, off)
   if id == now.words then
     typed[now.place.name] = value
   else
     Choices.Set(now.place.name, "filter " .. id, value)
   end
   if off then
-    Choices.Set(now.place.name, "filter " .. off, false)   -- a tick alone this one turned off (Filters: alone)
+    Choices.Set(now.place.name, "filter " .. off, false)
   end
+end
+
+local function OnFilter(id, value, off)
+  KeepOne(id, value, off)
   Ask("top")
 end
 
@@ -428,9 +439,6 @@ local LIST = {
 
 local function OnList(open)
   if open and not listOff then
-    if Input.Layers() > 0 then
-      Log.Add("ui U15", "a filter's list opened while the strip's buttons are set aside by another (%s layers)", Input.Layers())
-    end
     local layer, pop = Input.Layer()
     local undo, again = Input.Buttons("a filter's list", LIST, layer)
     listOff, listAgain = function()
@@ -451,8 +459,7 @@ end
 -- nothing changed); then, from a row, a header or a filter alike, the cursor on the search box, where the page has
 -- one, the keyboard shut (James, 2026-12-11 16:49: "instead of actually focusing the search box, it should just set
 -- the hover position there. The problem is that when it focuses it, it actually opens a keyboard, but a lot of
--- times I'm just trying to clear everything"): a press there opens it. The table shows its top. One line: what
--- it reset and what it left, by id, where the cursor went from, and the filters as they now stand. On a page with a
+-- times I'm just trying to clear everything"): a press there opens it. The table shows its top. On a page with a
 -- search box the click is on the strip whatever is set, so with nothing to reset it still takes the cursor there
 -- (James, after 0.1.68: "Without additional filters, if I click R3, it needs to still focus the search box"); on
 -- one with none, only while it would change something. Where the view declares the order a reset puts it in
@@ -464,11 +471,11 @@ function Resorts()
 end
 
 function Reset()
-  local from = band == "filters" and "a filter" or tbl:Header() and "a header" or "a row"
-  local list, reset, left = now.view.filters or {}, {}, {}
+  local list, reset = now.view.filters or {}, {}
   for i = 1, #list do
-    local ids = list[i].stays and left or reset
-    ids[#ids + 1] = list[i].id
+    if not list[i].stays and list[i].kind ~= "open" then      -- (an opener holds no value)
+      reset[#reset + 1] = list[i].id
+    end
   end
   local changed = filters:Reset()
   if changed then
@@ -484,14 +491,7 @@ function Reset()
     Choices.Set(now.place.name, "order", now.order)
     tbl:Sorted(now.sort, now.order)
   end
-  local searching = filters:Search(false)
-  if searching then
-    SetBand("filters")
-  end
-  Said((changed and "reset (" .. table.concat(reset, ", ") .. ")" or "had nothing to reset")
-    .. (left[1] and ", left (" .. table.concat(left, ", ") .. ")" or "")
-    .. (sorted and ", the sort back to " .. now.sort .. " " .. now.order or "") .. ", the cursor from " .. from
-    .. (searching and " to the search box" or ", which stays: the page has no search box"))
+  if filters:Search(false) then SetBand("filters") end
   if changed or sorted then
     Ask("top")
   end
@@ -553,7 +553,6 @@ local function Kept(passing)
   elseif now and now.place.keep then
     local keeps = tbl:Keep(true)
     kept.place, kept.given, kept.asked = keeps and now.place.name or nil, now.entry.given, keeps and Asked() or nil
-    kept.ms = Clock.Ms()
   end
 end
 
@@ -562,16 +561,14 @@ local function Leave()
   if now and now.cancel then
     Guard.Call("a reading's cancel", now.cancel)
   end
-  besideRow, besideLink = nil, nil
-  laid, laidRow, laidHeader = false, nil, nil
+  besideRow, besideLink, laid, laidRow, laidHeader = nil, nil, false, nil, nil
   Kept(passing)
+  if now then Left.Gone(now.view) end
   now, refresh, unsure = nil, nil, false
   tbl:Stop()
   unfollow()
   StopRest()
-  if not passing then
-    Tooltips.Clear()
-  end
+  if not passing then Tooltips.Clear() end
   passing = false
 end
 
@@ -591,9 +588,7 @@ local function Status()
   end
 end
 
-function Page.Passing()
-  passing = true
-end
+function Page.Passing() passing = true end
 
 function Page.Start(screen)
   tbl = Table.New({ screen = screen, rows = ROWS })
@@ -618,15 +613,13 @@ local function Return(place, entry)
     return false
   end
   local back = kept.place == place.name and kept.given == entry.given and kept.asked == Asked()
-  local n = back and tbl:Return()
+  local returned = back and tbl:Return()
   kept.place = nil
-  if not n then
+  if not returned then
     tbl:Keep(false)
     return false
   end
   unsure = true
-  Log.Add("ui U20", "the place %s shows its kept list at once: %.0f rows, kept %.0f ms before", place.name, n,
-    Clock.Ms() - kept.ms)
   return true
 end
 
@@ -636,6 +629,7 @@ function Page.Enter(place, entry, take, pressed)
   if not view then
     error("the place \"" .. tostring(place.name) .. "\" shows a view nobody declared", 2)
   end
+  Left.Back(view)
   now = { place = place, entry = entry, view = view, cancel = nil, words = nil, first = true, pressed = pressed }
   local sort = Choices.Get(place.name, "sort", view.sort and view.sort.column)
   local column = sort and Column(view, sort)
@@ -657,11 +651,11 @@ function Page.Enter(place, entry, take, pressed)
   -- never asked about a row of another view. Where the place kept its list for this return, that list is on show
   -- at once and read again behind it (Kept, above).
   Ask(Return(place, entry) and "kept" or "row")
-  take(Actions.Show(place.actions, entry, Page.Row))
+  take(Actions.Show(place.actions, entry, Page.Row, Seen))
 end
 
 function Page.Row()
-  return now and band == "table" and not unsure and tbl:Row() or nil
+  return not unsure and Seen() or nil
 end
 
 function Page.Under()
@@ -722,6 +716,15 @@ function Page.Keep(place, values)
   end
 end
 
+function Page.Set(values, box)
+  if not now then return end
+  for id, value in pairs(values) do
+    KeepOne(id, value, filters:Set(id, value))
+  end
+  if box and filters:Search(false) then SetBand("filters") end
+  Ask("top")
+end
+
 function Page.Vertical(n)
   if not now then
     return false
@@ -742,6 +745,7 @@ function Page.Vertical(n)
     return false
   end
   if tbl:Step(n) then
+    if n > 0 then Near() end
     return true
   end
   if n < 0 and filters:Count() > 0 then

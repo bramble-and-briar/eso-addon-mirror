@@ -92,6 +92,23 @@ local function attach(c,p,offsetX,offsetY,point)
     if not c then return end
     remember(c);c:ClearAnchors();c:SetAnchor(point or TOPLEFT,p.root,point or TOPLEFT,offsetX or 0,offsetY or 0)
 end
+local function sellInventoryStatus()
+    if not TRADING_HOUSE or not TRADING_HOUSE:IsInSellMode() or not INVENTORY_FRAGMENT or not INVENTORY_FRAGMENT:IsShowing() then return end
+    local inv=PLAYER_INVENTORY and PLAYER_INVENTORY.inventories and PLAYER_INVENTORY.inventories[INVENTORY_BACKPACK]
+    local list=inv and inv.listView
+    if not list or not IsItemSellableOnTradingHouse then return end
+    local eligible=0
+    for slot=0,GetBagSize(BAG_BACKPACK)-1 do
+        if GetItemLink(BAG_BACKPACK,slot)~="" and IsItemSellableOnTradingHouse(BAG_BACKPACK,slot) then eligible=eligible+1 end
+    end
+    return eligible,#ZO_ScrollList_GetDataList(list)
+end
+local function refreshSellInventory()
+    local eligible,shown=sellInventoryStatus()
+    if eligible and eligible>0 and shown==0 and PLAYER_INVENTORY.UpdateList then
+        PLAYER_INVENTORY:UpdateList(INVENTORY_BACKPACK,true)
+    end
+end
 local function syncSecondary()
     if not active then return end
     local mode=TRADING_HOUSE and TRADING_HOUSE:GetCurrentMode()
@@ -104,20 +121,20 @@ local function syncSecondary()
             local divider=history:GetNamedChild("TitleDivider")
             if divider then remember(divider);divider:SetAlpha(0) end
         end)
-    else hideWindow(windows.History) end
-    local inv=ZO_PlayerInventory
-    if mode==ZO_TRADING_HOUSE_MODE_SELL and inv then
-        local p=makeWindow("Inventory")
-        local w,h=inv:GetWidth(),inv:GetHeight()
-        if w>200 and h>200 then
-            place(p,math.max(12,inv:GetLeft()),inv:GetTop(),w,h,tr("HAVOC / INVENTAR","HAVOC / INVENTORY"),function(root)
-                attach(inv,p,0,0)
-                hideTextures(ZO_SharedMediumLeftPanelBackground)
-                hideTextures(ZO_SharedWideLeftPanelBackground)
-                hideTextures(ZO_SharedLeftPanelBackground)
-            end)
+    else
+        hideWindow(windows.History)
+        local function restoreOne(c)
+            local saved=c and snapshots[c]
+            if saved then c:SetAlpha(saved.alpha);setAnchors(c,saved.anchors);snapshots[c]=nil end
         end
-    else hideWindow(windows.Inventory) end
+        if bg then
+            restoreOne(bg)
+            for _,name in ipairs({"Left","Right","Top","Bottom","Center","Label","Divider","BG"}) do restoreOne(bg:GetNamedChild(name)) end
+        end
+        if history then restoreOne(history:GetNamedChild("TitleDivider")) end
+    end
+    -- Keep the shared backpack and its search, category and sell controls native.
+    hideWindow(windows.Inventory)
 end
 local function sync()
     if not active then return end
@@ -162,17 +179,24 @@ local function init(_,name)
             elseif state==SCENE_HIDDEN then restore() end
         end)
     end
-    if ZO_PostHook and TRADING_HOUSE and TRADING_HOUSE.SetCurrentMode then
-        ZO_PostHook(TRADING_HOUSE,"SetCurrentMode",function() if active then zo_callLater(syncSecondary,60);zo_callLater(syncSecondary,180) end end)
-    end
     for _,name in ipairs({"TRADING_HOUSE_SEARCH_HISTORY_KEYBOARD_FRAGMENT","INVENTORY_FRAGMENT"}) do
         local fragment=_G[name]
-        if fragment then fragment:RegisterCallback("StateChange",function() if active then zo_callLater(syncSecondary,60) end end) end
+        if fragment then fragment:RegisterCallback("StateChange",function(_,state)
+            if active then
+                zo_callLater(syncSecondary,60)
+                if fragment==INVENTORY_FRAGMENT and state==SCENE_FRAGMENT_SHOWN then
+                    zo_callLater(function() if active then refreshSellInventory() end end,180)
+                end
+            end
+        end) end
     end
     if EVENT_GLOBAL_MOUSE_UP then EM:RegisterForEvent(A,EVENT_GLOBAL_MOUSE_UP,function(_,b) if b==MOUSE_BUTTON_INDEX_LEFT then stop() end end) end
     SLASH_COMMANDS["/havocgildenhandel"]=function(input)
         input=string.lower(input or "")
         if input=="reset" then sv.positions={};if active then sync() end
+        elseif input=="check" then
+            local eligible,shown=sellInventoryStatus()
+            if eligible then d("Havoc: "..eligible.." / "..shown.." (handelbar / Liste)");refreshSellInventory() else d(tr("Verkauf öffnen.","Open selling tab.")) end
         elseif input=="off" then sv.enabled=false;restore()
         elseif input=="on" then sv.enabled=true;if TRADING_HOUSE_SCENE and TRADING_HOUSE_SCENE:IsShowing() then show() end
         else d(tr("Gildenhaendler benutzen.","Interact with a guild trader.")) end

@@ -9,7 +9,6 @@
 --                              it, which a take-up's turn reads (capture/TakeUp)
 --   ScanBar.Stopped(c)         the scan stops short, before its read ends: where it has a range to write the bar says
 --                              so (below) and stays while that is written
---   ScanBar.Said(c)            the scan has ended: one line, scan S09, of what its bar showed (below)
 --   ScanBar.Hide(c)            the scan's activity taken off the bar (not while its read's end is being written)
 --
 -- The picture (pages-bar-design 4.1), worked out as the bar opens and handed to the drawing on the activity
@@ -37,7 +36,7 @@
 --   picture.target             the scan's target depth, the setting scanTarget (days, 0 unless he set it) as the bar
 --                              opened, in seconds of listing age: the bar marks it, the words say when it is passed;
 --                              0 is off (James, 2026-12-16: "0 means that it's off (it doesn't show)"): no mark, no
---                              words of it, and scan S09 says no target
+--                              words of it
 --   picture.hours              the hours of listing age the axis spans (HOURS): an end is kept to the hour, so an
 --                              hour is the finest the goings below can say
 --   picture.sold[1..hours], picture.gone[1..hours]
@@ -84,15 +83,6 @@
 --   its last page       "Scanning: finishing", the bar full, to the end of its read's writing
 -- A page read again shows as that page.
 --
--- In the log, as the scan ends, one line: how many days stood unscanned as the bar opened, how deep its pages
--- reached against the target, in how many pages, and the goings it drew: how many listings likely sold, in how many
--- slices of the bar and the most in one slice, and how many gone otherwise at how many hours of age, so an export
--- can hold the bar against the trader's kept reads (X04) and the S06 line's goings; and how many listings of
--- Shopping List items its pages showed, at how many hours of age:
---   scan S09: Harbingers of Dismay: bar opened 2 days unscanned; reached 1d of 7d in 10 pages: 12 listings likely
---   sold in 5 slices, the most in one 4; 3 gone otherwise at 3 ages; 2 listings of Shopping List items at 2 ages
--- ("reached 1d, no target, in 10 pages" where the target is off)
---
 -- The phase of the newest listings (c.fresh, which a take-up's turn reads: capture/TakeUp). At a trader read before,
 -- the pages are read newest first, so the listings put up since it was last read (c.since) lead the read; the phase
 -- ends at the first page with a listing put up before then (a listing runs RUN_S from when it was put up: the time
@@ -114,7 +104,6 @@ local Settings = GM.Settings
 local ShoppingList = GM.ShoppingList
 local TraderPage = GM.TraderPage
 local TakeUp = GM.TakeUp
-local Log = GM.Log
 
 local ScanBar = {}
 
@@ -309,28 +298,6 @@ function ScanBar.Begin(c, guildId)
   c.opening = c.never and "Scanning: first scan of this trader" or "Scanning: new since "
     .. Text.Span(picture.now - Still.Newest(trader)) .. ", whole " .. Text.Span(picture.now - Traders.Info(trader)) .. " ago"
   ScanBar.Show(c)
-end
-
-function ScanBar.Said(c)
-  if not c.shown or c.shown.picture ~= picture then
-    return
-  end
-  local days = 0
-  for day = 1, DAYS do
-    days = days + (unseen[day] and 1 or 0)
-  end
-  local likely, otherwise, otherwiseAt, onList, onListAt = 0, 0, 0, 0, 0
-  for h = 1, HOURS do
-    likely = likely + sold[h]
-    otherwise, otherwiseAt = otherwise + gone[h], otherwiseAt + (gone[h] > 0 and 1 or 0)
-    onList, onListAt = onList + listed[h], onListAt + (listed[h] > 0 and 1 or 0)
-  end
-  local depth = Depth()
-  Log.Add("scan S09", "%s: bar opened %s days unscanned; reached %s%s in %s pages: %s listings likely sold in %s "
-    .. "slices, the most in one %s; %s gone otherwise at %s ages; %s listings of Shopping List items at %s ages",
-    c.guildName or "a trader", days, depth and Text.Span(depth) or "none",
-    picture.target > 0 and " of " .. Text.Span(picture.target) or ", no target,", c.pages, likely, picture.slices,
-    picture.most, otherwise, otherwiseAt, onList, onListAt)
 end
 
 function ScanBar.Hide(c)

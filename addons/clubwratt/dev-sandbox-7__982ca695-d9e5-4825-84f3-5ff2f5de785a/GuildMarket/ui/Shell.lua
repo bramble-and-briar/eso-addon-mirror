@@ -2,8 +2,7 @@
 -- the inventory, anywhere a scene may be shown) or as a fragment inside a scene of the game's that must stay on
 -- show (a guild trader's: any scene shown over it ends the visit on the console). It holds the places open now
 -- (a press opens one more, Back returns; a place of the overlay on show takes its place: Nav's `overlay`), the
--- tabs, where he was, and everything the screen takes from the game. Each place shown writes "the place <name>
--- is shown at depth <n>": the same depth for a swap within an overlay, one more for a place opened over another.
+-- tabs, where he was, and everything the screen takes from the game.
 -- The line above the table is the tabs at the first place; in an overlay whose pages Nav lists (Nav.Lenses) it is
 -- those pages as tabs, each by its place's `lens`, the one on show lit, and the place's note at the line's right
 -- end (Nav.Note: the guild a guild's pages are of); there the shoulders move one page along the list and stop at its ends, the page moved to
@@ -37,10 +36,6 @@
 --   Shell.Row()                    the row under the cursor; nil with none
 --   Shell.Again(cursor)            asks the reading of the place on show again: the cursor and the window hold
 --                                  still, or with cursor "top" the table shows its top, the cursor on its first row
---   Shell.Down() -> words or nil   how the screen went down as its host's scene began to hide, once, for the line
---                                  the host's hiding writes (features/diag/Trail): "given back" or "still held:
---                                  ..."; nil where it was not up inside the host then. That way down writes no
---                                  line of its own
 --   Shell.Beside()                 lays again, at once, what the place on show last laid in the tooltip beside the
 --                                  screen (a header's sentence, a row's tooltip), after a host's own screen laid
 --                                  its own there; clears it where the place laid none
@@ -73,19 +68,13 @@
 -- the place on show its buttons, its filters' handlers and its reading. A change of place gives the place's things back early (Flow.Give) and takes
 -- the next place's. The flow ends at the HIDING of the scene on show (the add-on's own scene, the host's, or the
 -- fragment's own when the screen is closed inside a host), and Flow runs every undo still held, newest first,
--- each guarded. So no path out, and no throw, leaves anything held. As it goes down one line says by which path
--- and reads the game's own tables (Input.Held) for anything taken since the showing that is still there:
---   "ui: the screen is down (<path>): input, strip and layer given back" (or "still held: <what>")
--- but for the way down at its host's scene hiding, whose words go into that hiding's own line (Shell.Down).
--- and a press that reaches the screen while it is not in sight writes one line a UI load ("a press reached the
--- screen out of sight ...").
+-- each guarded. So no path out, and no throw, leaves anything held.
 --
 -- Leaving. Where Back leaves the scene (the first place, in the add-on's own scene) the button on the strip is
 -- the game's own default Back, and the game's code shows the scene under. The shell shows only its own scene
 -- (the Push in Shell.Open) and never hides one. Inside a host, Back at the first place takes the fragment off: no scene
 -- changes. Where the showing itself throws, everything is given back and the game's Back is left on the strip.
 local GM = GuildMarket
-local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Flow = GM.Flow
@@ -119,8 +108,6 @@ local offInside = nil           -- takes the fragment off the host's scene
 local rescue = nil              -- takes the game's Back off again, after a showing that threw
 local going = nil               -- the words of the way out the add-on asked for (Back, Shell.Close), until down
 local mark = nil                -- Input's mark as the showing began: what was taken since is the screen's
-local told = false              -- a press that reached the screen out of sight was written, this UI load
-local down = nil                -- how it went down at its host's scene hiding, until Shell.Down reads it
 local aside = nil               -- the screen out of sight for what stands in its place: { undo, ended }
 local warning = nil             -- Shell.Warn's text, nil with none
 
@@ -202,18 +189,6 @@ local function Tab(n)
   EnterPlace()
 end
 
--- A press that reaches the screen while it is not in sight: one line a UI load, the place and what stood up.
-local function Reached(what)
-  local control = Controls.Named(SCREEN)
-  if told or (flow and fragment:IsShowing() and not control:IsHidden()) then
-    return
-  end
-  told = true
-  Log.Add("ui U17", "a press reached the screen out of sight (%s): the place %s, its flow %s, the fragment %s, the control %s",
-    what, flow and tostring(stack[depth].name) or "none", flow and "up" or "down",
-    fragment:IsShowing() and "showing" or "hidden", control:IsHidden() and "hidden" or "in sight")
-end
-
 -- The page n along the list of the overlay on show (Nav.Lenses), in the place of the one on show: the same
 -- subject (what this page was given), on its first row. Nothing at an end of the list.
 local function Lens(n)
@@ -228,14 +203,14 @@ local function Lens(n)
   end
 end
 
-local BACK = { { button = "back", run = function() Reached("Back") Shell.Back() end } }
+local BACK = { { button = "back", run = function() Shell.Back() end } }
 local TABS = {
-  { button = "left shoulder", silent = true, run = function() Reached("a tab") Tab(-1) end },
-  { button = "right shoulder", silent = true, run = function() Reached("a tab") Tab(1) end },
+  { button = "left shoulder", silent = true, run = function() Tab(-1) end },
+  { button = "right shoulder", silent = true, run = function() Tab(1) end },
 }
 local LENSES = {
-  { button = "left shoulder", silent = true, run = function() Reached("a lens") Lens(-1) end },
-  { button = "right shoulder", silent = true, run = function() Reached("a lens") Lens(1) end },
+  { button = "left shoulder", silent = true, run = function() Lens(-1) end },
+  { button = "right shoulder", silent = true, run = function() Lens(1) end },
 }
 
 -- The words of a row of tabs: each name's place by its word under `word`, the one on show lit.
@@ -285,14 +260,11 @@ function EnterPlace()
     TakeForPlace((Input.Buttons("shell lenses", LENSES)))
   end
   Signal.Emit(PLACE, entry.name)
-  Log.Add("ui U17", "the place %s is shown at depth %s%s", entry.name, depth,
-    type(host) == "table" and " inside " .. tostring(host.name) or "")
   Guard.Call("the place " .. entry.name, Page.Enter, place, entry, TakeForPlace, Pressed)
 end
 
--- The one way down, whichever path took it: the flow ends and gives back all it took, newest first, and one line
--- says by which path and whether the game's own tables still hold anything the screen took.
-local function OnHiding(path, quiet)
+-- The one way down, whichever path took it: the flow ends and gives back all it took, newest first.
+local function OnHiding(path)
   if rescue then
     rescue()
     rescue = nil
@@ -314,13 +286,7 @@ local function OnHiding(path, quiet)
     offInside = nil
     off()
   end
-  local left = Input.Held(mark)
-  local words = #left == 0 and "input, strip and layer given back" or "still held: " .. table.concat(left, ", ")
-  if quiet then
-    down = words
-  else
-    Log.Add("ui U17", "the screen is down (%s): %s", path, words)
-  end
+  Input.Held(mark)              -- (Input lets go of the claims given back since the showing began)
   going = nil
 end
 
@@ -335,7 +301,6 @@ local function Step(move, n)
   if aside then
     return false
   end
-  Reached("a step")
   return move(n)
 end
 
@@ -353,7 +318,7 @@ local function TakeStep(started)
     local whose = "the " .. tostring(host.name) .. "'s"
     local unwatch = Scenes.Watch(host.scene, "the host's scene", function(state)
       if state == "hiding" then
-        OnHiding(SceneHiding(whose), true)
+        OnHiding(SceneHiding(whose))
       end
     end, host.first)
     if unwatch then
@@ -545,12 +510,6 @@ function Shell.Aside(ended)
       entry.undo()
     end
   end
-end
-
-function Shell.Down()
-  local words = down
-  down = nil
-  return words
 end
 
 function Shell.Beside()

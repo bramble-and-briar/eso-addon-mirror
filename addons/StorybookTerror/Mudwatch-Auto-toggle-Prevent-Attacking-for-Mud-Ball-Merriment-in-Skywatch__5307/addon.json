@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/StorybookTerror/Mudwatch-Auto-toggle-Prevent-Attacking-for-Mud-Ball-Merriment-in-Skywatch__5307",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "StorybookTerror",
+  "canonical_id": "esoui:5307",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5307",
+  "deleted": false,
+  "directories": [
+    "Mudwatch"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5307/",
+  "fingerprint": "ddfcf9aa113369e18a29ad2af7e8de1b9ed05a5925f103e028eea51b3d40f207",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5307",
+  "source_url": "https://www.esoui.com/downloads/info5307-MudwatchAuto-togglePreventAttackingforMudBallMerrimentinSkywatch.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Mudwatch: Auto-toggle Prevent Attacking for Mud Ball Merriment in Skywatch",
+  "updated_at": 1798352421000,
+  "version": "0.1"
+}

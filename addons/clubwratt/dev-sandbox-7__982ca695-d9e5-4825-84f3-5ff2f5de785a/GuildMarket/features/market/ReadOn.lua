@@ -13,7 +13,7 @@
 --                                 failed, or a match passed whole reads on no further
 --   ReadOn.Soon(S)                the step on kept in S.wants, asked at the next frame: out of the step of the
 --                                 reading or weave whose end it waited for, which is still under way
---   ReadOn.Ended(S, R)            a step on has ended: its line (R02)
+--   ReadOn.Ended(S)               a step on has ended. S.goesOn is true from its ask to here
 --
 -- The numbers. The pad held moves 8 units a step at 60 frames a second, four times as fast once it has accelerated
 -- (libraries/zo_movementcontroller: 30 rows a second at the most). A step on is a pass of the index and its rows
@@ -23,8 +23,6 @@
 -- the pad passes while STEP rows are read, AHEAD that lead. (Its rows come sooner where the reading's spares hold
 -- them: Readings.More places those at once.)
 local GM = GuildMarket
-local Clock = GM.Clock
-local Log = GM.Log
 local Events = GM.Events
 local Readings = GM.Readings
 
@@ -44,12 +42,11 @@ function ReadOn.Ask(S, left)
     S.wants = left
     return
   end
-  local n = S.R.n
   if not Readings.More(S.callers[S.side], S.spec.limit + STEP) then
     return                      -- (the match passed whole)
   end
   S.spec.limit, S.reading = S.spec.limit + STEP, true
-  S.onMs, S.onLeft, S.onN, S.onMade = Clock.Ms(), left, n, S.R.made
+  S.goesOn = true
 end
 
 function ReadOn.Soon(S)
@@ -62,11 +59,8 @@ function ReadOn.Soon(S)
   end
 end
 
-function ReadOn.Ended(S, R)
-  S.reading = false
-  Log.Add("reading R02", "the market at %s read on at the cursor %s rows from the end: %s rows of %s matched (%s before), %s ms after the ask, %s items priced; %s passes%s",
-    S.name, S.onLeft, R.n, R.matched, S.onN, Clock.Ms() - S.onMs, R.made - S.onMade, R.passes, R.failed and "; a step threw" or "")
-  S.onMs = nil
+function ReadOn.Ended(S)
+  S.reading, S.goesOn = false, false
 end
 
 GM.MarketReadOn = ReadOn

@@ -16,6 +16,7 @@ function TravelWheelState.Create()
             },
         },
         pendingAccepts = {},
+        cancelled = {},
         unstuckAsked = false,
     }
 end

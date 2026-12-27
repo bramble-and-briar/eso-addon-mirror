@@ -9,7 +9,7 @@
 --   KeyIndex.Add(K, digest, number) keeps a number under a digest
 --   KeyIndex.Seek(K, digest) -> n   how many numbers the digest has; the cursor is the index's, good for this step
 --   KeyIndex.Number(K, i)           the cursor's i-th number
---   KeyIndex.Remove(K, i)           takes the cursor's i-th number out
+--   KeyIndex.Drop(K, digest, from, to)  takes out every number of the digest from `from` to `to`; moves the cursor
 --   KeyIndex.Flush(K)               writes what Add and Remove gathered into the saved tree
 --   K.runs                          the store underneath, for whoever runs its merges
 --   KeyIndex.DIGESTS                729,000: how many digests there are
@@ -52,8 +52,13 @@ function KeyIndex.Number(K, i)
   return Digits.Get(text, at, K.width)
 end
 
-function KeyIndex.Remove(K, i)
-  Runs.Remove(K.runs, i)
+function KeyIndex.Drop(K, digest, from, to)
+  for i = 1, KeyIndex.Seek(K, digest) do
+    local number = KeyIndex.Number(K, i)
+    if number >= from and number <= to then
+      Runs.Remove(K.runs, i)
+    end
+  end
 end
 
 function KeyIndex.Flush(K)

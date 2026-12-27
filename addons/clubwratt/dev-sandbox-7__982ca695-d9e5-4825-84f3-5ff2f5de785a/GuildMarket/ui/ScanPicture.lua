@@ -57,7 +57,7 @@
 -- Each texture is made the first time it is needed and kept for the session, and set only where its place, size or
 -- colour differs from what is drawn; the picture is laid again only where it changed (picture.changes), the fraction
 -- moved or the bar shows anew, and the under-fill alone where only the work behind moved. The drawing tells the
--- picture how many slices hold a sale and the most in one (picture.slices, picture.most: scan S09 says them).
+-- picture how many slices hold a sale and the most in one (picture.slices, picture.most).
 local GM = GuildMarket
 local Clock = GM.Clock
 local Colours = GM.Colours

@@ -9,16 +9,23 @@
 --                               false returned. Nothing is thrown, whatever the tree holds
 --   Saved.World()               the world open (nothing where none is)
 --   Saved.Root()                the root it was opened under
---   Saved.Part(name, valid, attach [, flush])
+--   Saved.Part(name, valid, attach [, flush [, waits]])
 --                               a file of facts registers its part as the file loads: valid(world) says whether
 --                               the part as saved can be read, attach(world, root) reads it (making it where
---                               it is missing), flush() writes out what the part has gathered
---   Saved.Flush()               every part writes out what it gathered, and then "item touched" is emitted once
+--                               it is missing), flush() writes out what the part has gathered,
+--                               waits() says whether that may as well be written with what comes next (Runs.Waits)
+--   Saved.Flush([more])         every part writes out what it gathered, and then "item touched" is emitted once
 --                               for each item noted since the last flush. Whoever changed facts ends its step
 --                               with it, so the tree saved between two steps holds whole steps only, and a
---                               listener hears of an item when its facts are written
---   Saved.Store(name, runs)     a part names a `Runs` store of its own, for upkeep's merges
---   Saved.Stores()              those stores, a list of { name, runs }, emptied as a tree opens
+--                               listener hears of an item when its facts are written. `more`: the caller goes on in
+--                               this same step and flushes again before it returns (with no `more`), so where every part
+--                               can wait none is written yet; where one cannot, all are, so what one change wrote in two
+--                               parts reaches the tree together. The items are told either way
+--   Saved.Store(name, runs [, retain])
+--                               a part names a `Runs` store of its own, for upkeep's merges. A store whose records have an
+--                               age past which none is kept brings its retention with it: retain(now) sets what a merge
+--                               of it sheds as of `now` (nil: nothing), and upkeep asks it as it begins one
+--   Saved.Stores()              those stores, a list of { name, runs, retain }, emptied as a tree opens
 --   Saved.Whole(lastPageSaidNoMore, noPageSkipped, unfiltered, neverChanged) -> proof or nothing
 --                               the proof that a read of a trader was whole: made where all four are true and
 --                               in no other way. Only with it are a going, a lapse and a whole read's line written
@@ -72,14 +79,14 @@ local touched, isTouched, touchedCount = {}, {}, 0    -- the items noted since t
 
 Signal.Declare("item touched")
 
-function Saved.Part(name, valid, attach, flush)
+function Saved.Part(name, valid, attach, flush, waits)
   partCount = partCount + 1
-  parts[partCount] = { name = name, valid = valid, attach = attach, flush = flush }
+  parts[partCount] = { name = name, valid = valid, attach = attach, flush = flush, waits = waits }
 end
 
-function Saved.Store(name, runs)
+function Saved.Store(name, runs, retain)
   storeCount = storeCount + 1
-  stores[storeCount] = { name = name, runs = runs }
+  stores[storeCount] = { name = name, runs = runs, retain = retain }
 end
 
 function Saved.Stores()
@@ -127,12 +134,12 @@ local function Fault(root, worldName)
 end
 
 local function Attach(root, worldName)
-  root.layout = Saved.LAYOUT
   root.settings = root.settings or {}
   root.choices = root.choices or {}
   root.answers = root.answers or {}
   root.worlds = root.worlds or {}
   root.worlds[worldName] = root.worlds[worldName] or {}
+  root.layout = Saved.LAYOUT      -- (last: a tree refused memory before is read as new at the next load, not as one without worlds)
   local world = root.worlds[worldName]
   for i = 1, storeCount do
     stores[i] = nil
@@ -158,10 +165,14 @@ function Saved.Open(root, worldName)
   return false
 end
 
-function Saved.Flush()
+function Saved.Flush(more)
+  for i = 1, more and partCount or 0 do
+    local waits = parts[i].waits
+    more = more and not (waits and not waits())
+  end
   for i = 1, partCount do
     local flush = parts[i].flush
-    if flush then
+    if flush and not (more and parts[i].waits) then
       flush()
     end
   end

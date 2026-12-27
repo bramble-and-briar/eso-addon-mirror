@@ -87,7 +87,7 @@
 --                               standing listings, and where it went its going is written, in one step; then, whole,
 --                               the read's line, the trader's counts and items; a range, the trader's count, the
 --                               partial read it keeps (covering what it proved: put up at or after the range's
---                               lowest hour), the tally of what it took out (Traders.AddRanged) and one log line.
+--                               lowest hour), the tally of what it took out (Traders.AddRanged).
 --                               Saved between two steps, each listing stands or went, once. Emits "read ended"
 --                               (guildId, whole, new, went, lapsed, stayed, covered) as the read is over;
 --                               covered is true for a range (its tally and span moved), false for any other

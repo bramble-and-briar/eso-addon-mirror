@@ -13,7 +13,7 @@ local english={
     ["Taschengröße: "]="Bag scale: ",
     ["Währungsgröße: "]="Currency scale: ",
     ["Mausrad: Währungsgröße ändern"]="Mouse wheel: resize currency panel",
-    ["Gold pro Stapel · Rechtsklick verkauft · Geschützte ausgeblendet"]="Gold per stack · Right-click sells · Protected items hidden",
+    ["Gold pro Stapel · E / Rechtsklick verkauft · Geschützte ausgeblendet"]="Gold per stack · E / right-click sells · Protected items hidden",
     ["Gold pro Stapel · Anklicken für Rückkauf"]="Gold per stack · Select to buy back",
     ["Rückkauf"]="Buyback",
     ["RÜCKKAUF"]="BUYBACK",
@@ -289,6 +289,43 @@ local function protection(bag,slot,link)
     if IsItemPlayerLocked and IsItemPlayerLocked(bag,slot) then return "native" end
     if havocMarked(bag,slot,link) then return "marked" end
 end
+local function equipmentLockable(bag,slot)
+    if not (CanItemBePlayerLocked and SetItemIsPlayerLocked and IsItemPlayerLocked) then return false end
+    local itemType=GetItemType(bag,slot)
+    return typed(itemType,ITEMTYPE_WEAPON,ITEMTYPE_ARMOR,ITEMTYPE_JEWELRY) and CanItemBePlayerLocked(bag,slot)
+end
+local function forgetMark(bag,slot,link)
+    local id,ln=itemKeys(bag,slot,link)
+    if id then sv.savedIds[id]=nil end
+    sv.savedLinks[ln]=nil
+end
+local function savedOrNative(item)
+    return havocMarked(item.bag,item.slot,item.link) or item.protection=="native"
+end
+-- Upgrade existing Havoc marks to the server's real lock, without touching
+-- consumables. Never remove an existing native lock in this migration.
+local function syncMarkedEquipment(bag)
+    if not sv or not GetBagSize then return end
+    local queue={}
+    for slot=0,GetBagSize(bag)-1 do
+        local link=GetItemLink(bag,slot,LINK_STYLE_DEFAULT)
+        if link and link~="" and havocMarked(bag,slot,link) and equipmentLockable(bag,slot) and not IsItemPlayerLocked(bag,slot) then
+            queue[#queue+1]={slot=slot,link=link}
+        end
+    end
+    local i=0
+    local function step()
+        i=i+1
+        local e=queue[i]
+        if not e then return end
+        local link=GetItemLink(bag,e.slot,LINK_STYLE_DEFAULT)
+        if link==e.link and havocMarked(bag,e.slot,link) and equipmentLockable(bag,e.slot) and not IsItemPlayerLocked(bag,e.slot) then
+            SetItemIsPlayerLocked(bag,e.slot,true)
+        end
+        zo_callLater(step,150)
+    end
+    if #queue>0 then step() end
+end
 local function refreshSales()
     if LibFilters3 and LibFilters3.RequestUpdate then
         for _,id in ipairs(saleFilters) do pcall(LibFilters3.RequestUpdate,LibFilters3,id) end
@@ -305,7 +342,36 @@ local function visibleForSale(row,slot)
     local link=GetItemLink(bag,slot,LINK_STYLE_DEFAULT)
     return not protection(bag,slot,link)
 end
+-- Filter the data provider only on the two native gamepad selling lists.
+-- Leave buying, repairing, actions, inventory slots and the global data cache alone.
+local gamepadSaleProviders={}
+local function setupGamepadSales()
+    local components=STORE_WINDOW_GAMEPAD and STORE_WINDOW_GAMEPAD.components
+    if not components then return end
+    for _,mode in ipairs({ZO_MODE_STORE_SELL,ZO_MODE_STORE_SELL_STOLEN}) do
+        local component=components[mode]
+        local list=component and component.list
+        if list and type(list.updateFunc)=="function" and not gamepadSaleProviders[list] then
+            local originalProvider=list.updateFunc
+            local function filteredProvider(context)
+                local data=originalProvider(context)
+                if type(data)~="table" then return data end
+                local output={}
+                for _,entry in ipairs(data) do
+                    if type(entry)~="table" or visibleForSale(entry) then output[#output+1]=entry end
+                end
+                return output
+            end
+            gamepadSaleProviders[list]=filteredProvider
+            list.updateFunc=filteredProvider
+        end
+    end
+end
 local function setupSales()
+    setupGamepadSales()
+    EM:RegisterForEvent(A.."GamepadSaleInit",EVENT_PLAYER_ACTIVATED,setupGamepadSales)
+    EM:RegisterForEvent(A.."GamepadSaleStore",EVENT_OPEN_STORE,setupGamepadSales)
+    if EVENT_OPEN_FENCE then EM:RegisterForEvent(A.."GamepadSaleFence",EVENT_OPEN_FENCE,setupGamepadSales) end
     if LibFilters3 and LibFilters3.InitializeLibFilters and LibFilters3.RegisterFilter then
         local ready=pcall(LibFilters3.InitializeLibFilters,LibFilters3)
         if ready then
@@ -362,9 +428,17 @@ local function toggleHavocMark(item,wholeType)
     if not same(item,actual) then say(L("Der Gegenstand wurde verschoben. Bitte erneut auswählen."));rebuild();return end
     local b,s=actual.bag,actual.slot
     local id,ln=itemKeys(b,s,actual.link)
-    if havocMarked(b,s,ln) then
-        if id then sv.savedIds[id]=nil end
-        sv.savedLinks[ln]=nil
+    if equipmentLockable(b,s) then
+        if IsItemPlayerLocked(b,s) then
+            forgetMark(b,s,ln)
+            SetItemIsPlayerLocked(b,s,false)
+        else
+            -- Mark as before as well, so Havoc's own selling safeguard stays active.
+            sv.savedLinks[ln]=true
+            SetItemIsPlayerLocked(b,s,true)
+        end
+    elseif havocMarked(b,s,ln) then
+        forgetMark(b,s,ln)
     else
         if id and (wholeType or actual.cat=="Material" or actual.count>1) then sv.savedIds[id]=true else sv.savedLinks[ln]=true end
     end
@@ -380,10 +454,10 @@ local function setupHavocContextMenu()
         local bag,slot=ZO_Inventory_GetBagAndIndex(inventorySlot)
         if bag~=BAG_BACKPACK and bag~=BAG_WORN then return end
         local item=readSlot(bag,slot);if not item then return end
-        local marked=havocMarked(bag,slot,item.link)
+        local marked=savedOrNative(item)
         local caption=marked and SI_HAVOC_UNSAVE_ITEM or SI_HAVOC_SAVE_ITEM
         slotActions:AddCustomSlotAction(caption,function() toggleHavocMark(item) end,"")
-        if not marked then slotActions:AddCustomSlotAction(SI_HAVOC_SAVE_STACKS,function() toggleHavocMark(item,true) end,"") end
+        if not marked and not equipmentLockable(bag,slot) then slotActions:AddCustomSlotAction(SI_HAVOC_SAVE_STACKS,function() toggleHavocMark(item,true) end,"") end
     end,LibCustomMenu.CATEGORY_LATE)
 end
 local function changeProtection(item,wholeType)
@@ -392,7 +466,7 @@ local function changeProtection(item,wholeType)
     local b,s=actual.bag,actual.slot
     local id,ln=itemKeys(b,s,actual.link)
     if actual.protection=="native" then
-        if SetItemIsPlayerLocked then SetItemIsPlayerLocked(b,s,false) end
+        if SetItemIsPlayerLocked then forgetMark(b,s,ln);SetItemIsPlayerLocked(b,s,false) end
     elseif actual.protection=="marked" then
         if id then sv.savedIds[id]=nil end
         sv.savedLinks[ln]=nil
@@ -413,9 +487,9 @@ protectMenu=function(item,anchor)
     elseif item.bag==BAG_BACKPACK and GetItemEquipType and GetItemEquipType(item.bag,item.slot)~=EQUIP_TYPE_INVALID and (item.cat=="Waffen" or item.cat=="Rüstung" or GetItemEquipType(item.bag,item.slot)==EQUIP_TYPE_COSTUME or GetItemEquipType(item.bag,item.slot)==EQUIP_TYPE_POISON) then
         AddMenuItem(L("Ausrüsten"),function() primaryAction(item,anchor) end)
     end
-    local marked=havocMarked(item.bag,item.slot,item.link)
+    local marked=savedOrNative(item)
     AddMenuItem(marked and L("Havoc: Sicherung entfernen") or L("Havoc: Gegenstand sichern"),function() toggleHavocMark(item) end)
-    if not marked then AddMenuItem(L("Havoc: Alle Stapel sichern"),function() toggleHavocMark(item,true) end) end
+    if not marked and not equipmentLockable(item.bag,item.slot) then AddMenuItem(L("Havoc: Alle Stapel sichern"),function() toggleHavocMark(item,true) end) end
     if item.protection=="native" then AddMenuItem(L("ESO-Sperre entfernen"),function() changeProtection(item) end)
     elseif not marked and CanItemBePlayerLocked and CanItemBePlayerLocked(item.bag,item.slot) then
         AddMenuItem(L("Gegenstand mit ESO sperren"),function() changeProtection(item) end)
@@ -922,8 +996,12 @@ local function updateCellPercent(cell,item)
     local percent,isCharge=itemPercent(item)
     local value=percent~=nil and (percent.." %") or nil
     if cell.slotLabel then
-        local suffix=value and (isCharge and (L("  Lad. ")..value) or ("  "..value)) or ""
-        cell.slotLabel:SetText(L(cell.slotName)..suffix)
+        if cell.chargeOnly then
+            cell.slotLabel:SetText(value or "")
+        else
+            local suffix=value and (isCharge and (L("  Lad. ")..value) or ("  "..value)) or ""
+            cell.slotLabel:SetText(L(cell.slotName)..suffix)
+        end
     end
     local stackText=item and item.count>1 and tostring(item.count) or ""
     if not cell.slotLabel and stackText=="" and value then stackText=(isCharge and "✦ " or "")..percent.."%" end
@@ -2197,7 +2275,8 @@ local function createWindow()
         cell.emptyEquipIcon:SetMouseEnabled(false)
         cell.emptyEquipIcon:SetHidden(true)
         cell.slotName=v[2]
-        cell.slotLabel=rawLabel(gear.control,(cx-captionW/2)*sz,(y+gearCell)*sz,captionW*sz,16*sz,cell.slotName,"ZoFontGameSmall",color.dim,TEXT_ALIGN_CENTER)
+        cell.chargeOnly=v[1]==EQUIP_SLOT_MAIN_HAND or v[1]==EQUIP_SLOT_OFF_HAND or v[1]==EQUIP_SLOT_BACKUP_MAIN or v[1]==EQUIP_SLOT_BACKUP_OFF
+        cell.slotLabel=rawLabel(gear.control,(cx-captionW/2)*sz,(y+gearCell)*sz,captionW*sz,16*sz,cell.chargeOnly and "" or cell.slotName,"ZoFontGameSmall",color.dim,TEXT_ALIGN_CENTER)
         cell.slotLabel:SetMouseEnabled(false)
         equipped[#equipped+1]={cell=cell,slot=v[1]}
     end
@@ -2750,6 +2829,37 @@ local function createVendorGrid()
         end
     end
     local hoveredCell,shownTooltip,shownKey
+    -- Use ESO's normal primary shortcut (E by default), only while hovering a
+    -- sellable item in our visible keyboard vendor grid. The same act() path
+    -- revalidates the live item identity, protection, price and stack.
+    local function vendorKeyboardCell()
+        if mode~="sell" or phase()~="sell" or folded or panel:IsHidden() then return end
+        if IsInGamepadPreferredMode and IsInGamepadPreferredMode() then return end
+        if ZO_Dialogs_IsShowingDialog and ZO_Dialogs_IsShowingDialog() then return end
+        local cell=hoveredCell
+        if cell and cell.item and not cell.hit:IsHidden() and MouseIsOver and MouseIsOver(cell.hit) then return cell end
+    end
+    local vendorSellKeys={
+        alignment=KEYBIND_STRIP_ALIGN_CENTER,
+        {
+            name=function() return GetString(SI_ITEM_ACTION_SELL) end,
+            keybind="UI_SHORTCUT_PRIMARY",
+            order=500,
+            callback=function()
+                local cell=vendorKeyboardCell()
+                if cell then act(cell.item,cell.hit) end
+            end,
+        },
+    }
+    local function syncVendorSellKey()
+        if not KEYBIND_STRIP or not KEYBIND_STRIP.HasKeybindButtonGroup then return end
+        local registered=KEYBIND_STRIP:HasKeybindButtonGroup(vendorSellKeys)
+        if vendorKeyboardCell() then
+            if not registered then KEYBIND_STRIP:AddKeybindButtonGroup(vendorSellKeys) end
+        elseif registered then
+            KEYBIND_STRIP:RemoveKeybindButtonGroup(vendorSellKeys)
+        end
+    end
     local function clearVendorTooltip()
         if shownTooltip=="item" and ItemTooltip and ClearTooltip then ClearTooltip(ItemTooltip)
         elseif shownTooltip=="text" and ZO_Tooltips_HideTextTooltip then ZO_Tooltips_HideTextTooltip() end
@@ -2815,7 +2925,7 @@ local function createVendorGrid()
         shownTooltip="text";shownKey=vendorTooltipKey(item)
     end
     local function stopVendorHover()
-        hoveredCell=nil;clearVendorTooltip()
+        hoveredCell=nil;clearVendorTooltip();syncVendorSellKey()
     end
 
     local function wheel(_,delta)
@@ -2841,7 +2951,7 @@ local function createVendorGrid()
             elseif which==MOUSE_BUTTON_INDEX_LEFT then selected=cell.item;refresh() end
         end)
         cell.hit:SetHandler("OnMouseEnter",function()
-            hoveredCell=cell;showVendorTooltip(cell)
+            hoveredCell=cell;showVendorTooltip(cell);syncVendorSellKey()
         end)
         cell.hit:SetHandler("OnMouseExit",function()
             if hoveredCell==cell then stopVendorHover() end
@@ -2917,6 +3027,7 @@ local function createVendorGrid()
             if MouseIsOver and not MouseIsOver(hoveredCell.hit) then stopVendorHover()
             elseif vendorTooltipKey(hoveredCell.item)~=shownKey then showVendorTooltip(hoveredCell) end
         end
+        syncVendorSellKey()
         if selected then
             local current
             for _,item in ipairs(visible) do
@@ -2924,7 +3035,7 @@ local function createVendorGrid()
             end
             selected=current
         end
-        help:SetText(kind=="sell" and L("Gold pro Stapel · Rechtsklick verkauft · Geschützte ausgeblendet") or kind=="buyback" and L("Gold pro Stapel · Anklicken für Rückkauf") or L("Anklicken für Details · Kaufen öffnet die ESO-Bestätigung"))
+        help:SetText(kind=="sell" and L("Gold pro Stapel · E / Rechtsklick verkauft · Geschützte ausgeblendet") or kind=="buyback" and L("Gold pro Stapel · Anklicken für Rückkauf") or L("Anklicken für Details · Kaufen öffnet die ESO-Bestätigung"))
         pageLabel:SetText(#visible==0 and L(kind=="buyback" and "Keine verkauften Gegenstände zum Rückkauf" or "Keine Gegenstände") or (page*columns+1).."–"..math.min(#visible,page*columns+perPage)..L(" von ")..#visible..(maxPage>0 and L("  ·  Mausrad") or ""))
         prev:SetHidden(maxPage==0);nextPage:SetHidden(maxPage==0)
         itemLabel:SetText(selected and selected.name or "")
@@ -3268,6 +3379,21 @@ local function opened(_,name)
     if SafeAddString and SI_BINDING_NAME_HAVOC_INVENTORY then SafeAddString(SI_BINDING_NAME_HAVOC_INVENTORY,L("Havoc-Inventar öffnen"),1) end
     if not order[sv.sort] then sv.sort=1 end
     migrate();setupSales();setupHavocContextMenu();createHud();createWindow();createVendorGrid();createBankTheme()
+    EM:RegisterForEvent(A.."MarkedGearProtection",EVENT_PLAYER_ACTIVATED,function()
+        zo_callLater(function() syncMarkedEquipment(BAG_BACKPACK);syncMarkedEquipment(BAG_WORN) end,800)
+    end)
+    if EVENT_OPEN_BANK then
+        EM:RegisterForEvent(A.."MarkedBankProtection",EVENT_OPEN_BANK,function()
+            zo_callLater(function()
+                syncMarkedEquipment(BAG_BANK)
+                if BAG_SUBSCRIBER_BANK then syncMarkedEquipment(BAG_SUBSCRIBER_BANK) end
+            end,500)
+        end)
+    end
+    SLASH_COMMANDS["/havocschutz"]=function()
+        syncMarkedEquipment(BAG_BACKPACK);syncMarkedEquipment(BAG_WORN)
+        say("Havoc: ESO equipment lock sync")
+    end
     -- The standalone journal owns these scenes when installed. Retain the old theme as fallback.
     EM:RegisterForEvent(A.."JournalFallback",EVENT_PLAYER_ACTIVATED,function()
         EM:UnregisterForEvent(A.."JournalFallback",EVENT_PLAYER_ACTIVATED)

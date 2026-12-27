@@ -27,206 +27,264 @@ KelaPadUI.TrialsData = {
     ["VBRP"] = {NAME="Blackrose Prison",       ABBV="VBRP",  VET=2363, TRI=2368,  TRINAME="Unchained",          EXT=2372, EXTNAME="A Thrilling Trifecta",  DLC=false,   LBINDEX=11,  portID= 378,  TYPE="arena"},
 }
 
+-- Rapport sources per companion id, from UESP (Online:Companions, CC BY-SA 2.5). Each row is
+-- { amount = text, action = number, cooldown = value }. The action is the number of a
+-- KELA_COMPANION_ACT<n> string (the text, in every language). A cooldown value is "none",
+-- "unknown", "daily", "once", seconds, or a table: { seconds, approx }, { from, to, approx }, { daily, approx },
+-- { over, approx }, or { first, second } for rows whose first and later gains differ.
 KelaPadUI.CompanionData = {
-    -- Bastion Hallix
+    -- Bastian Hallix
     [1] = {
-        "+125:  Complete a Mages Guild daily offered by Alvur Baren",
-        "+10:  Visit or pass by a Mages Guild guildhall within Alliance zones [20 hours]",
-        "+10:  Visit Artaeum via portal in Keep of the Eleven Forces, the Grand Psijic Villa, quest specific zone, by stepping one meter away from the wayshrine, or Eyevea (cooldown shared across both) [20 hours]",
-        "+10:  Completing random Encounters that help people such as rescuing merchants from bandits, summoners from Daedra, and travelers during Ambushes. not sure about other encounters",
-        "+5:  Scry an Antiquity [5 minutes]",
-        "+5:  Loot a Psijic portal",
-        "+1:  Kill a Worm Cultist at the start of a Dark Anchor [5-10 minutes(?)]",
-        "+1:  Kill any Cultist [1 minute]",
-        "+1:  Killing bandits anywhere [1 minute]",
-        "+1:  Read a book [15 minutes]",
-        "-1:  Cooking food with cheese",
-        "-1:  Attempting to flee from guards",
-        "-5:  Killing passive animals",
-        "-5:  Stealing",
-        "-5:  Pickpocketing",
-        "-10:  Getting caught stealing or pickpocketing",
-        "-10:  Attacking innocents",
-        "-25:  Murder"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 2, cooldown = "none" },
+        { amount = "+10", action = 3, cooldown = 72000 },
+        { amount = "+10", action = 4, cooldown = 72000 },
+        { amount = "+10", action = 5, cooldown = "unknown" },
+        { amount = "+5", action = 6, cooldown = 300 },
+        { amount = "+5", action = 7, cooldown = "unknown" },
+        { amount = "+5", action = 8, cooldown = { from = 300, to = 600, approx = true } },
+        { amount = "+1", action = 9, cooldown = 60 },
+        { amount = "+1", action = 10, cooldown = 60 },
+        { amount = "+1", action = 11, cooldown = 900 },
+        { amount = "-25", action = 12, cooldown = "unknown" },
+        { amount = "-10", action = 13, cooldown = "unknown" },
+        { amount = "-10", action = 14, cooldown = "unknown" },
+        { amount = "-5", action = 15, cooldown = "unknown" },
+        { amount = "-5", action = 16, cooldown = "unknown" },
+        { amount = "-5", action = 17, cooldown = "unknown" },
+        { amount = "-1", action = 18, cooldown = "unknown" },
+        { amount = "-1", action = 19, cooldown = "unknown" },
     },
     -- Mirri Elendis
     [2] = {
-        "+125:  Returning Dark Anchor contract offered by Cardea Gallus in Fighters Guild",
-        "+125:  Returning Numani-Rasi relics daily in Vvardenfell while unmounted",
-        "+10:  Mirri commenting Clockwork City while visiting it.",
-        "+10:  Enter certain daedric delves and public dungeons, such as Ashalmawia, Broken Tusk, Mehrunes' Spite, Sanguine's Demesne, The Cave of Trophies and The Grotto of Depravity [30 minutes]",
-        "+10:  Talking to Sotha Sil",
-        "+5:  Excavate an Antiquity [5 minutes]",
-        "+75/+5:  View a completed Khajiit of the Moons [20 hours]",
-        "+75/+5:  View a completed Library of Vivec [20 hours]",
-        "+75/+5:  View a completed Kari's Hit List [20 hours]",
-        "+75/+5:  View a completed House of Orsimer Glories [20 hours]",
-        "+75/+5:  View a completed Vault of Moawita [20 hours]",
-        "+75/+5:  View a completed Rithana-di-Renada [20 hours]",
-        "+1:  Kill a goblin [5 minutes]",
-        "+1:  Kill a riekling [5 minutes]",
-        "+1:  Kill a snake. Includes passive snakes, giant snakes and others (cooldown shared across all snake types) [150 seconds]",
-        "+1:  Craft an alcoholic beverage [5 minutes]",
-        "+1:  Reading a book from a shelf [> 30 minutes]",
-        "+1:  Summoning a Daedric pet",
-        "-1:  Harvest a torchbug or butterfly",
-        "-10:  Enter the Dark Brotherhood Sanctuary",
-        "-25/-5:  Use the Blade of Woe, including against enemies"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 21, cooldown = "none" },
+        { amount = "+125", action = 22, cooldown = "daily" },
+        { amount = "+10", action = 23, cooldown = { from = 86400, to = 158400 } },
+        { amount = "+10", action = 24, cooldown = 1800 },
+        { amount = "+10", action = 25, cooldown = "unknown" },
+        { amount = "+10/+1", action = 26, cooldown = { first = 3600, second = "none" } },
+        { amount = "+5", action = 27, cooldown = 300 },
+        { amount = "+75/+5", action = 28, cooldown = 72000 },
+        { amount = "+75/+5", action = 29, cooldown = 72000 },
+        { amount = "+75/+5", action = 30, cooldown = 72000 },
+        { amount = "+75/+5", action = 31, cooldown = 72000 },
+        { amount = "+75/+5", action = 32, cooldown = 72000 },
+        { amount = "+75/+5", action = 33, cooldown = 72000 },
+        { amount = "+75/+5", action = 34, cooldown = 72000 },
+        { amount = "+1", action = 35, cooldown = 300 },
+        { amount = "+1", action = 36, cooldown = 300 },
+        { amount = "+1", action = 37, cooldown = 150 },
+        { amount = "+1", action = 38, cooldown = 300 },
+        { amount = "+1", action = 39, cooldown = { over = 1800, approx = true } },
+        { amount = "+1", action = 40, cooldown = "unknown" },
+        { amount = "-25/-5", action = 41, cooldown = { first = 300, second = "none" } },
+        { amount = "-10", action = 42, cooldown = "unknown" },
+        { amount = "-1", action = 43, cooldown = "unknown" },
     },
     -- Ember
     [5] = {
-        "+125:  Returning Thieves Guild heist with or without the time bonus [Daily]",
-        "+125:  Returning relic retrieving quest offered by Alvur Baren in Mages Guild [Daily]",
-        "+125:  Returning delve quest offered by Wayllod at High Isle [Daily]",
-        "+25/+5:  Fence a purple-quality stolen item [24 hours]",
-        "+10/+1:  Win a game of Tales of Tribute [1 hour]",
-        "+10/+1:  Pickpocket a guard [1 hour]",
-        "+10:  Using clemency [24 hours]",
-        "+5/+1:  Loot a thieves trove or safebox [1 hour]",
-        "+5:  Using a Counterfeit Pardon Edict",
-        "+5:  Returning a Thieves Guild job from a Tip Board [1 hour]",
-        "+1:  Visit outlaws refuges or Thieves Guild [1 hour]",
-        "+1:  Harvest a runestone [5 minutes]",
-        "+1:  Kill a werewolf [5 minutes]",
-        "+1:  Kill a wolf [5 minutes]",
-        "+1:  Summon the Big-Eared Ginger Kitten or Witch's Infernal Familiar pet [24 hours]",
-        "+1:  Sell a purple-quality item to a vendor",
-        "+1:  Successfully flee from the guard",
-        "+1:  Trespass a restricted area",
-        "-5/-1:  Start fishing [5 minutes]",
-        "-5:  Pay a bounty to a guard after being caught while the other bounty rapport cooldown is active",
-        "-10:  Get caught committing a crime",
-        "-10:  Get spotted while trespassing in a restricted area",
-        "-10:  Entering The Halls of Colossus",
-        "-25/-5:  Pay a bounty to a guard after being caught [1 hour]"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 45, cooldown = "daily" },
+        { amount = "+125", action = 46, cooldown = "daily" },
+        { amount = "+125", action = 47, cooldown = "daily" },
+        { amount = "+25/+5", action = 48, cooldown = 86400 },
+        { amount = "+10/+1", action = 49, cooldown = 3600 },
+        { amount = "+10/+1", action = 50, cooldown = 86400 },
+        { amount = "+10/+1", action = 51, cooldown = 3600 },
+        { amount = "+10", action = 52, cooldown = "none" },
+        { amount = "+5/+1", action = 53, cooldown = 3600 },
+        { amount = "+5", action = 54, cooldown = "unknown" },
+        { amount = "+5", action = 55, cooldown = 3600 },
+        { amount = "+1", action = 56, cooldown = 3600 },
+        { amount = "+1", action = 57, cooldown = 300 },
+        { amount = "+1", action = 58, cooldown = 300 },
+        { amount = "+1", action = 59, cooldown = 300 },
+        { amount = "+1", action = 60, cooldown = 86400 },
+        { amount = "+1", action = 61, cooldown = 86400 },
+        { amount = "+1", action = 62, cooldown = "unknown" },
+        { amount = "+1", action = 63, cooldown = "unknown" },
+        { amount = "+1", action = 64, cooldown = "unknown" },
+        { amount = "-25/-5", action = 65, cooldown = 3600 },
+        { amount = "-10", action = 66, cooldown = 300 },
+        { amount = "-10", action = 67, cooldown = "unknown" },
+        { amount = "-10", action = 68, cooldown = "unknown" },
+        { amount = "-5/-1", action = 69, cooldown = 300 },
     },
     -- Isobel Veloise
     [6] = {
-        "+125:  Return a Undaunted daily challenge offered by Bolgrul [Daily]",
-        "+125:  Return High Isle group boss daily offered by Parisse Plouff [Daily]",
-        "+25/+5:  Visit an Undaunted Enclave [20 hours]",
-        "+10/+5/+1:  Talk to an alliance leader (Emeric / Ayrenn / Jorunn) [1 hour]",
-        "+10:  Talk to Lyris Titanborn [1 hour]",
-        "+10:  Complete a volcanic vent",
-        "+5:  Craft sweet delicacies or fruit dishes [1 hour]",
-        "+5:  Craft an item at a blacksmithing station [1 hour]",
-        "+5:  Kill a world boss [1 hour]",
-        "+5:  Kill a delve boss or group dungeon boss",
-        "+5:  Kill a daedric boss [1 hour]",
-        "+1:  Kill a daedra [210 seconds]",
-        "+1:  Use a repair kit [Daily]",
-        "+1:  Accept a duel",
-        "+1:  Summoning a dog non-combat pet [1 hour]",
-        "-1:  Steal from container or loot a thieves trove",
-        "-1:  Enter an Outlaw's Refuge",
-        "-5:  Enter the Dark Brotherhood Sanctuary [20 hours]",
-        "-10/-1:  Murder"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 71, cooldown = "daily" },
+        { amount = "+125", action = 72, cooldown = "daily" },
+        { amount = "+25/+5", action = 73, cooldown = 72000 },
+        { amount = "+10", action = 217, cooldown = 3600 },
+        { amount = "+10", action = 75, cooldown = 3600 },
+        { amount = "+10", action = 76, cooldown = "unknown" },
+        { amount = "+10", action = 77, cooldown = 300 },
+        { amount = "+5", action = 218, cooldown = 3600 },
+        { amount = "+5", action = 78, cooldown = 3600 },
+        { amount = "+5", action = 79, cooldown = 3600 },
+        { amount = "+5", action = 80, cooldown = "unknown" },
+        { amount = "+5", action = 81, cooldown = 3600 },
+        { amount = "+1", action = 219, cooldown = 3600 },
+        { amount = "+1", action = 82, cooldown = 210 },
+        { amount = "+1", action = 83, cooldown = "daily" },
+        { amount = "+1", action = 84, cooldown = "unknown" },
+        { amount = "+1", action = 85, cooldown = 3600 },
+        { amount = "-10/-1", action = 12, cooldown = "none" },
+        { amount = "-5", action = 42, cooldown = 72000 },
+        { amount = "-1", action = 86, cooldown = "unknown" },
+        { amount = "-1", action = 87, cooldown = "unknown" },
     },
-    -- Azandar Al-Cybiades
+    -- Azandar al-Cybiades
     [9] = {
-        "+500:  Completing each part of his companion quest",
-        "+125:  Doing the Daily Enchanting crafting writ",
-        "+125:  Returning Daily Delve quest offered by Ordinator Tilena in Necrom",
-        "+10:  Visiting mundus stones",
-        "+10:  Destroying end mechanism in Blackwood portals",
-        "+10:  Going to Coldharbour / Fargrave / Brass Fortress",
-        "+5:  Master enchanting writ",
-        "+5:  Harvesting psijic portal",
-        "+5:  Scrying an antiquity",
-        "+5:  Finding a lead",
-        "+5:  Activating ayleid wells",
-        "+5:  Doing a regular (non-daily) enchanting writ",
-        "+5:  Stealing a ritual object / oddity / magical curiosity",
-        "+5:  Finding a new lorebook",
-        "+1:  Killing mudcrabs/dreughs/chaurus/ogres/trolls/harpies/nix-oxen/dunerippers",
-        "+1:  Crafting tea",
-        "+?:  Skills Respec at the respec shrine",
-        "-1:  Playing a ToT match",
-        "-1:  Crafting coffee",
-        "-1:  Harvesting mushrooms",
-        "-10:  Going to Artaeum or Eyevea"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 89, cooldown = "daily" },
+        { amount = "+125", action = 90, cooldown = "daily" },
+        { amount = "+15", action = 91, cooldown = { seconds = 900, approx = true } },
+        { amount = "+15", action = 92, cooldown = { seconds = 900, approx = true } },
+        { amount = "+10", action = 93, cooldown = { daily = true, approx = true } },
+        { amount = "+10", action = 94, cooldown = { daily = true, approx = true } },
+        { amount = "+5", action = 95, cooldown = "none" },
+        { amount = "+5", action = 96, cooldown = { seconds = 3600, approx = true } },
+        { amount = "+5", action = 97, cooldown = { seconds = 3600, approx = true } },
+        { amount = "+5", action = 98, cooldown = "unknown" },
+        { amount = "+5", action = 99, cooldown = "unknown" },
+        { amount = "+5", action = 100, cooldown = { seconds = 900, approx = true } },
+        { amount = "+5", action = 101, cooldown = { seconds = 3600, approx = true } },
+        { amount = "+5/+1", action = 102, cooldown = "unknown" },
+        { amount = "+5?/+1", action = 103, cooldown = { seconds = 3600, approx = true } },
+        { amount = "+5/+1", action = 104, cooldown = "unknown" },
+        { amount = "+1", action = 105, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 106, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 107, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 108, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 109, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 110, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 111, cooldown = { seconds = 900, approx = true } },
+        { amount = "+1", action = 112, cooldown = { seconds = 900, approx = true } },
+        { amount = "-10", action = 113, cooldown = 900 },
+        { amount = "-10", action = 114, cooldown = "unknown" },
+        { amount = "-10", action = 115, cooldown = "unknown" },
+        { amount = "-5", action = 116, cooldown = "unknown" },
+        { amount = "-1", action = 117, cooldown = { seconds = 900, approx = true } },
+        { amount = "-1", action = 118, cooldown = "unknown" },
+        { amount = "-1", action = 119, cooldown = "unknown" },
     },
-    -- Sharp-As-Night
+    -- Sharp-as-Night
     [8] = {
-        "+500:  Returning companion quests",
-        "+125:  Returning Daily Boss quest offered by Ordinator Nelyn in Necrom [Daily]",
-        "+125:  Completing an Ashlander daily quest offered by Huntmaster Sorim-Nakar or Numani-Rasi in Vvardenfell [Daily]",
-        "+10:  Obtain monster trophy",
-        "+10:  Visiting a Hist tree",
-        "+10:  Talking to M'aiq the Liar",
-        "+5:  Eat a meal [1 hour]",
-        "+5:  Craft a poison",
-        "+1/+5:  Find Treasure Map Chest",
-        "+1/+5:  Find Heavy Sack",
-        "+1/+5:  Catch a rare fish (green or better)",
-        "+1:  Kill a Ghost [5 minutes]",
-        "+1:  Kill a Fabricant or Dwarven Construct [5 minutes]",
-        "+1:  Repair Gear (Can be done at a merchant as well as repair kit) [Daily]",
-        "+1:  Recharge Weapon with Soul Gem",
-        "+1:  Travel via Wayshrine",
-        "+1:  Using soul gem to resurrect Sharp-as-Night",
-        "+1:  Go fishing",
-        "+1:  Harvest a material [1 hour]",
-        "-?:  Let your gear break",
-        "-1:  Change your outfit at an outfitting station",
-        "-5:  Destroy Item in Inventory",
-        "-5:  Pickpocket a beggar, laborer, or fisher",
-        "-10:  Pay a Bounty to a guard"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 121, cooldown = "daily" },
+        { amount = "+125", action = 122, cooldown = "daily" },
+        { amount = "+10", action = 123, cooldown = 600 },
+        { amount = "+10", action = 124, cooldown = 600 },
+        { amount = "+10", action = 125, cooldown = "unknown" },
+        { amount = "+5", action = 126, cooldown = 3600 },
+        { amount = "+5", action = 127, cooldown = 3600 },
+        { amount = "+5/+1", action = 128, cooldown = "none" },
+        { amount = "+5/+1", action = 129, cooldown = "none" },
+        { amount = "+5/+1", action = 130, cooldown = { first = 3600, second = "none" } },
+        { amount = "+1", action = 131, cooldown = 300 },
+        { amount = "+1", action = 132, cooldown = 300 },
+        { amount = "+1", action = 133, cooldown = "daily" },
+        { amount = "+1", action = 134, cooldown = "unknown" },
+        { amount = "+1", action = 135, cooldown = "unknown" },
+        { amount = "+1", action = 136, cooldown = "unknown" },
+        { amount = "+1", action = 137, cooldown = 600 },
+        { amount = "+1", action = 138, cooldown = 3600 },
+        { amount = "-10", action = 139, cooldown = "unknown" },
+        { amount = "-5", action = 140, cooldown = { over = 300 } },
+        { amount = "-5", action = 141, cooldown = "unknown" },
+        { amount = "-1", action = 142, cooldown = "unknown" },
+        { amount = "-1", action = 143, cooldown = "unknown" },
     },
     -- Tanlorin
     [12] = {
-        "+500:  Returning companion quests",
-        "+125 Complete a Fighters Guild Daily Quest",
-        "+125 Complete an Alchemy Crafting Writ Daily Quest",
-        "+5 Craft any Furnishing item",
-        "+5 Drink wine",
-        "+5 Successfully lockpick any container",
-        "+5 Use an Ayleid Well",
-        "+5 Visit Alinor",
-        "+5/+1 Harvest a flower",
-        "+5 Use the Antiquarian’s Eye Tool at a dig site",
-        "+5 Absorb a Skyshard",
-        "+1 Learn a Furnishing Recipe",
-        "+1 Craft a wine at a Provisioning Station",
-        "+1 Mount an Indrik",
-        "+1 Kill Daedra",
-        "+1 Kill Maormer",
-        "+1 Obtain a Verse in the Infinite Archive",
-        "+1 Obtain a Scribing Script (+5?)",
-        "-1 Enter a Mages Guildhall",
-        "-1 Read a Mages Guild Lorebook",
-        "-1 Harvest Nirnroot or Crimson Nirnroot",
-        "-1 Kill an Indrik (including World Bosses?)",
-        "-1 Kill a Gryphon (including World Bosses?)",
-        "-5 Visit Eyevea",
-        "-5 Visit Artaeum",
-        "-10/-1 Murder civilians"
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+125", action = 145, cooldown = "daily" },
+        { amount = "+125", action = 21, cooldown = "daily" },
+        { amount = "+25", action = 146, cooldown = "unknown" },
+        { amount = "+10", action = 94, cooldown = "daily" },
+        { amount = "+10", action = 147, cooldown = "unknown" },
+        { amount = "+10", action = 148, cooldown = "unknown" },
+        { amount = "+10/+1", action = 51, cooldown = { first = "unknown", second = "none" } },
+        { amount = "+10/+1", action = 149, cooldown = { first = "unknown", second = "none" } },
+        { amount = "+5", action = 150, cooldown = "unknown" },
+        { amount = "+5", action = 151, cooldown = "unknown" },
+        { amount = "+5", action = 152, cooldown = "unknown" },
+        { amount = "+5", action = 153, cooldown = 3600 },
+        { amount = "+5", action = 154, cooldown = 3600 },
+        { amount = "+5", action = 155, cooldown = "unknown" },
+        { amount = "+5", action = 156, cooldown = "unknown" },
+        { amount = "+5/+1", action = 157, cooldown = "unknown" },
+        { amount = "+5", action = 158, cooldown = "unknown" },
+        { amount = "+5", action = 159, cooldown = 3600 },
+        { amount = "+5", action = 160, cooldown = 300 },
+        { amount = "+5/+1", action = 161, cooldown = { first = 3600, second = "none" } },
+        { amount = "+5/+1", action = 162, cooldown = { first = 3600, second = "none" } },
+        { amount = "+5/+1", action = 163, cooldown = { first = "unknown", second = "none" } },
+        { amount = "+5/+1", action = 164, cooldown = { first = "unknown", second = "none" } },
+        { amount = "+5/+1", action = 165, cooldown = { first = "unknown", second = "unknown" } },
+        { amount = "+5/+1", action = 166, cooldown = { first = "unknown", second = "none" } },
+        { amount = "+5/+1", action = 167, cooldown = { first = 3600, second = "none" } },
+        { amount = "+1", action = 168, cooldown = 3600 },
+        { amount = "+1", action = 169, cooldown = 3600 },
+        { amount = "+1", action = 170, cooldown = 3600 },
+        { amount = "+1", action = 171, cooldown = "unknown" },
+        { amount = "+1", action = 63, cooldown = "unknown" },
+        { amount = "+1", action = 172, cooldown = 240 },
+        { amount = "+1", action = 173, cooldown = 300 },
+        { amount = "+1", action = 174, cooldown = "none" },
+        { amount = "+1", action = 175, cooldown = "unknown" },
+        { amount = "-10/-1", action = 12, cooldown = { first = 10800, second = "none" } },
+        { amount = "-10/-1", action = 41, cooldown = { first = 300, second = "none" } },
+        { amount = "-5", action = 176, cooldown = "unknown" },
+        { amount = "-1", action = 7, cooldown = "unknown" },
+        { amount = "-1", action = 177, cooldown = "unknown" },
+        { amount = "-1", action = 178, cooldown = 3600 },
+        { amount = "-1", action = 179, cooldown = 3600 },
+        { amount = "-1", action = 104, cooldown = "unknown" },
+        { amount = "-1", action = 180, cooldown = "unknown" },
     },
     -- Zerith-var
     [13] = {
-        "+500:  Returning companion quests",
-        "+125 Complete a Northern Elsweyr Defence Force Daily Quest (Elsweyr Prologue in Grahtwood)",
-        "+125 Complete a Tales of Tribute Daily Quest",
-        "+10 Complete a Tales of Tribute match (doesn’t matter if you win or lose)",
-        "+10 Consume a Purifying Bloody Mara",
-        "+10 Heal yourself while in a critical state",
-        "+10 Acquire the Werewolf Skill Line",
-        "+10 Destroy a Dark Anchor",
-        "+5 Defeat Tho’at Replicanum in the Infinite Archive",
-        "+5 Visit the Baandari Trading Post in Malabal Tor",
-        "+5 Harvest from a Water node",
-        "+5 Loot a Heavy Sack",
-        "+1 Kill a Vampire",
-        "+1 Defeat a Cycle Boss in the Infinite Archive",
-        "+1 Kill a Skeleton",
-        "+1 Kill a dro-m’Athra",
-        "-1 Fill a Soul Gem with Soul Trap or with the Oblivion’s Edge set",
-        "-1 Murder civilians",
-        "-1 Use the Blade of Woe on civilians",
-        "-5 Sell or Launder stolen items",
-        "-5 Get a bounty from using Necromancer ‘s Criminal Act skills",
-        "-5 Consume a Corrupting Bloody Mara"
-    }
+        { amount = "+500", action = 216, cooldown = "once" },
+        { amount = "+150", action = 182, cooldown = "unknown" },
+        { amount = "+125", action = 183, cooldown = "daily" },
+        { amount = "+125", action = 184, cooldown = "daily" },
+        { amount = "+25", action = 185, cooldown = 3600 },
+        { amount = "+10/+1", action = 186, cooldown = 3600 },
+        { amount = "+10/+1", action = 187, cooldown = 3600 },
+        { amount = "+10/+1", action = 188, cooldown = { seconds = 600, approx = true } },
+        { amount = "+10", action = 189, cooldown = "unknown" },
+        { amount = "+10", action = 190, cooldown = "unknown" },
+        { amount = "+10", action = 191, cooldown = "unknown" },
+        { amount = "+10", action = 192, cooldown = "unknown" },
+        { amount = "+10", action = 193, cooldown = 3600 },
+        { amount = "+10", action = 114, cooldown = "unknown" },
+        { amount = "+10", action = 194, cooldown = "unknown" },
+        { amount = "+5", action = 195, cooldown = "unknown" },
+        { amount = "+5", action = 196, cooldown = { from = 7200, to = 18000, approx = true } },
+        { amount = "+5", action = 197, cooldown = 3600 },
+        { amount = "+5", action = 198, cooldown = "unknown" },
+        { amount = "+5-10", action = 199, cooldown = "unknown" },
+        { amount = "+1", action = 200, cooldown = 180 },
+        { amount = "+1", action = 201, cooldown = 120 },
+        { amount = "+1", action = 202, cooldown = "unknown" },
+        { amount = "-50", action = 203, cooldown = "unknown" },
+        { amount = "-25", action = 204, cooldown = "unknown" },
+        { amount = "-10", action = 205, cooldown = "unknown" },
+        { amount = "-5/-1", action = 206, cooldown = { first = { seconds = 3600, approx = true }, second = "none" } },
+        { amount = "-5", action = 207, cooldown = "unknown" },
+        { amount = "-5", action = 208, cooldown = "unknown" },
+        { amount = "-5", action = 209, cooldown = "unknown" },
+        { amount = "-5", action = 210, cooldown = "unknown" },
+        { amount = "-5", action = 211, cooldown = "unknown" },
+        { amount = "-1", action = 212, cooldown = "unknown" },
+        { amount = "-1", action = 213, cooldown = "unknown" },
+        { amount = "-1", action = 214, cooldown = "unknown" },
+        { amount = "-1", action = 215, cooldown = "unknown" },
+    },
 }
 
 -- The arenas, by zone id (the ids other add-ons such as CrutchAlerts and
@@ -238,4 +296,68 @@ KelaPadUI.ArenaZoneIds =
     [677] = true,  -- Maelstrom Arena
     [1082] = true, -- Blackrose Prison
     [1227] = true, -- Vateshran Hollows
+}
+
+-- Undaunted pledge quest id -> the zone id of its dungeon. Quest and zone ids are the same in every
+-- language, so pledges match the dungeon finder (activity zone id) without comparing names. The quest
+-- ids are the game's own, read from the "Pledge: ..." quest names; zone ids are the finder dungeon zones.
+KelaPadUI.PledgeQuestZones = {
+	[5244] = 380, -- Banished Cells I
+	[5246] = 935, -- Banished Cells II
+	[5247] = 283, -- Fungal Grotto I
+	[5248] = 934, -- Fungal Grotto II
+	[5260] = 144, -- Spindleclutch I
+	[5273] = 936, -- Spindleclutch II
+	[5274] = 63, -- Darkshade Caverns I
+	[5275] = 930, -- Darkshade II
+	[5276] = 126, -- Elden Hollow I
+	[5277] = 931, -- Elden Hollow II
+	[5278] = 146, -- Wayrest Sewers I
+	[5282] = 933, -- Wayrest Sewers II
+	[5283] = 130, -- Crypt of Hearts I
+	[5284] = 932, -- Crypt of Hearts II
+	[5288] = 148, -- Arx Corinium
+	[5290] = 176, -- City of Ash I
+	[5291] = 449, -- Direfrost Keep
+	[5301] = 131, -- Tempest Island
+	[5303] = 22, -- Volenfell
+	[5305] = 38, -- Blackheart Haven
+	[5306] = 64, -- Blessed Crucible
+	[5307] = 31, -- Selene's Web
+	[5309] = 11, -- Vaults of Madness
+	[5381] = 681, -- City of Ash II
+	[5382] = 678, -- Imperial City Prison
+	[5431] = 688, -- White-Gold Tower
+	[5636] = 843, -- Ruins of Mazzatun
+	[5780] = 848, -- Cradle of Shadows
+	[6053] = 973, -- Bloodroot Forge
+	[6054] = 974, -- Falkreath Hold
+	[6154] = 1010, -- Scalecaller Peak
+	[6155] = 1009, -- Fang Lair
+	[6187] = 1052, -- Moon Hunter Keep
+	[6189] = 1055, -- March of Sacrifices
+	[6250] = 1080, -- Frostvault
+	[6252] = 1081, -- Depths of Malatar
+	[6350] = 1122, -- Moongrave Fane
+	[6352] = 1123, -- Lair of Maarselok
+	[6415] = 1152, -- Icereach
+	[6417] = 1153, -- Unhallowed Grave
+	[6506] = 1197, -- Stone Garden
+	[6508] = 1201, -- Castle Thorn
+	[6577] = 1228, -- Black Drake Villa
+	[6579] = 1229, -- The Cauldron
+	[6684] = 1267, -- Red Petal Bastion
+	[6686] = 1268, -- The Dread Cellar
+	[6741] = 1301, -- Coral Aerie
+	[6743] = 1302, -- Shipwright's Regret
+	[6836] = 1360, -- Earthen Root Enclave
+	[6838] = 1361, -- Graven Deep
+	[6897] = 1389, -- Bal Sunnar
+	[7028] = 1390, -- Scrivener's Hall
+	[7106] = 1470, -- Oathsworn Pit
+	[7156] = 1471, -- Bedlam Veil
+	[7236] = 1496, -- Exiled Redoubt
+	[7238] = 1497, -- Lep Seclusa
+	[7321] = 1551, -- Naj-Caldeesh
+	[7324] = 1552, -- Black Gem Foundry
 }

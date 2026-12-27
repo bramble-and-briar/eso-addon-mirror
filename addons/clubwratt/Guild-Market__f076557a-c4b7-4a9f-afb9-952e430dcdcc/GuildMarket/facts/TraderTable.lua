@@ -46,6 +46,9 @@
 --                                        `time` is of this week, or that week's place is not known, or it lies more
 --                                        than FAR weeks back. A going asks it at the middle of its window, so one
 --                                        astride a change takes the district of its longer part
+--   TraderTable.WeekAt(time) -> k, from, to   the trader week `time` falls in: 0 for this one (from its begin, or
+--                                        always where none is known), k for the k-th before it; and when that
+--                                        week began and ended (DistrictAt answers alike for any time in it)
 --   TraderTable.Sold(trader) -> figure, scale   what it sells a day as the Scans show it: its traffic, times its
 --                                        district's scale where it has one (below); `scale` nil where it was not
 --                                        scaled. An estimate either way; nothing with no traffic
@@ -118,12 +121,9 @@
 --                                        at `now`, so the tally and the figure, watch hours and items that read
 --                                        it move in one step, once a burst
 --   TraderTable.Version()                rises whenever any figure of the table moved
---   TraderTable.Moved(trader)            the version at which a figure an item reads of that trader last moved
---                                        (its rank, turnover, district, own flag, or the lines and open window its
---                                        watch hours come from): 0 never. What was derived from a trader's figures
---                                        before that is stale. Its traffic alone moves the version, not the stamp
---   TraderTable.SharedVersion()          the version at which a figure of Shared() last moved: what was derived
---                                        before that is stale whatever its traders
+--   TraderTable.His(trader) -> 1, 0 or nothing   whether the trader is one of his own guilds', once that is settled in this
+--                                        UI load: nothing until his guilds were named, and for a guild he has left
+--                                        while its cut is not known (it stands as his until then)
 --
 -- How each figure is made (the old add-on's two traffic figures, rule digest 2.5, without their clock):
 --   A line compares a whole read with the read before it. It compares two whole reads (Compares) where its flags
@@ -192,8 +192,6 @@
 -- no functions of its own.
 local GM = GuildMarket
 local Signal = GM.Signal
-local Log = GM.Log
-local Text = GM.Text
 local Saved = GM.Saved
 local Sales = GM.Sales
 local Traders = GM.Traders
@@ -201,7 +199,6 @@ local Reads = GM.Reads
 local Stands = GM.Stands
 local TraderOpen = GM.TraderOpen
 local TraderGuess = GM.TraderGuess
-local TraderTell = GM.TraderTell
 local TraderScale = GM.TraderScale
 
 local TraderTable = {}
@@ -231,7 +228,7 @@ local FAR = 5                -- the weeks before this one a going's district is 
 local floor, ceil, exp, sort, sub = math.floor, math.ceil, math.exp, table.sort, string.sub
 
 local rank, turn, place, watch3, watch28, own = {}, {}, {}, {}, {}, {}
-local traffic, newest, lines, moved, watchHour = {}, {}, {}, {}, {}
+local traffic, newest, lines, watchHour = {}, {}, {}, {}
 local source, measured = {}, {}       -- by trader: where its traffic came from; its lines' figure alone (Rescale)
 local openFrom, openAt, openShare = {}, {}, {}  -- by trader: its open window (TraderOpen), for its watch hours
 local lines3, lines28 = {}, {}        -- by trader: its watch hours of its lines alone (TraderTable.Open)
@@ -251,7 +248,7 @@ local newestOf = nil          -- TraderTable.Newest's function
 local tallied = false         -- a sale read moved a trader's tally since the making (TraderTable.SalesRead)
 local count = 0               -- traders the arrays hold
 local turnMid, watched, recent, ownGuilds = TURN_MID, 0, 0, 1
-local version, sharedVersion = 0, 0
+local version = 0
 local hour = nil              -- the hour the clock figures are for
 local made = false
 local began = nil             -- when the trader week the figures are of began (Stands.Began); nil: none known
@@ -260,7 +257,6 @@ local newPlace, newRank = {}, {}
 local since = {}                      -- by trader: from when its lines are taken; nil: every line (no week known)
 local past = {}                       -- (trader - 1) x FAR + k: its district k weeks before this one; -1 not known
 local weeks = {}                      -- scratch: Stands.Weeks
-local toldWeek = nil                  -- the trader week the line of who kept their place was told for
 local kinds, shifted = {}, {}         -- scratch, by trader: Stood's kind, and whether its weeks moved
 
 function TraderTable.Rank(trader)
@@ -292,6 +288,14 @@ function TraderTable.DistrictAt(trader, time)
   return district >= 0 and district or (place[trader] or 0)
 end
 
+function TraderTable.WeekAt(time)
+  if not began or time >= began then
+    return 0, began or -math.huge, math.huge
+  end
+  local k = ceil((began - time) / WEEK_S)
+  return k, began - k * WEEK_S, began - (k - 1) * WEEK_S
+end
+
 function TraderTable.Arrays()
   return rank, turn, place, watch3, watch28, own
 end
@@ -304,13 +308,6 @@ function TraderTable.Version()
   return version
 end
 
-function TraderTable.Moved(trader)
-  return moved[trader] or 0
-end
-
-function TraderTable.SharedVersion()
-  return sharedVersion
-end
 
 function TraderTable.Own(guildId, isOwn)
   if (named[guildId] or false) ~= (isOwn and true or false) or not told then
@@ -340,6 +337,14 @@ local function Owned(guildId)
     return 1, nil
   end
   return 0, cut
+end
+
+function TraderTable.His(trader)
+  local guildId = Traders.Guild(trader)
+  if not told or own[trader] == 1 and not named[guildId] and not select(2, Owned(guildId)) then
+    return nil
+  end
+  return own[trader]
 end
 
 -- The share of a line's window under watch: all of it, or what the known listings were of those it showed where
@@ -487,7 +492,6 @@ local function Count(mid, guilds)
   if mid ~= turnMid or guilds ~= ownGuilds or in28 ~= watched or in3 ~= recent then
     turnMid, ownGuilds, watched, recent = mid, guilds, in28, in3
     version = version + 1
-    sharedVersion = version
   end
 end
 
@@ -558,7 +562,7 @@ end
 -- Where trader t's guild stood in the weeks before this one, from `out` (Stands.Weeks' form; nil: no stand kept, or
 -- no week known): since[t], from when its lines are taken (the beginning of the first of the weeks, up to this one,
 -- it stood where it stands this week), and its district in each of the FAR weeks before (this week's numbers:
--- Districts ran first). shifted[t] true where either moved; kinds[t], for the line of who kept their place: 1 kept
+-- Districts ran first). shifted[t] true where either moved; kinds[t]: 1 kept its place (Kept)
 -- it, 2 moved, 3 its place this week or last not known.
 local function DistrictOf(words)
   local first = byPlace[#words > 60 and sub(words, 1, 60) or words]     -- (Traders.SetPlace cuts at 60 bytes)
@@ -618,42 +622,10 @@ local function AllStood(now)
   end
 end
 
--- One line a trader week and UI load, at the first making that knows where any guild stands this week and last:
--- how many kept their place (and their scans: those with a line from before the change it takes; those with a
--- traffic now), moved and start blank, or are not known either week.
-local function TellWeek(now)
-  local kept, older, figured, movedAway, unknown = 0, 0, 0, 0, 0
-  for t = 1, count do
-    if kinds[t] == 1 then
-      kept, figured = kept + 1, figured + (source[t] == MEASURED and 1 or 0)
-      for i = 1, Traders.Lines(t) do
-        local at, window = Traders.Line(t, i)
-        if at - window * 3600 < since[t] then
-          break
-        elseif at - window * 3600 < began then
-          older = older + 1
-          break
-        end
-      end
-    elseif kinds[t] == 2 then
-      movedAway = movedAway + 1
-    else
-      unknown = unknown + 1
-    end
-  end
-  if kept + movedAway > 0 then
-    toldWeek = began
-    Log.Add("scan S07", "the weekly change of traders %s: %.0f guild(s) kept their place and their scans (%.0f with a "
-      .. "scan from before the change taken, %.0f with an estimate now), %.0f moved and start blank, %.0f not known "
-      .. "this week or last", Text.Ago(now - began), kept, older, figured, movedAway, unknown)
-  end
-end
-
 -- A making's first pass over one trader: what it has of its own (its lines, its open window, its own flag, its
--- place), stamped where an item reads it, and its entries for its town's guesses and turnovers: its lines of this
--- stall for its town this week, its lines of the weeks before `since` for the place it stood in then. Returns
--- whether a figure moved, and its own flag.
-local function OwnFigures(t, stamp)
+-- place), and its entries for its town's guesses and turnovers: its lines of this stall for its town this week, its
+-- lines of the weeks before `since` for the place it stood in then. Returns whether a figure moved, and its own flag.
+local function OwnFigures(t)
   local guildId = Traders.Guild(t)
   local n = Traders.Lines(t)
   local turnOf, lineOf, hours, _, likely = OfLines(t, n)
@@ -677,21 +649,23 @@ local function OwnFigures(t, stamp)
   end
   local moves = lineOf ~= measured[t]
   measured[t] = lineOf
-  -- What an item's figures read of the trader: its rank and turnover (below), district, own flag, and the lines and
-  -- open window its watch hours are worked out from. Where one moved its items are made anew (engine/Index).
-  if newestAt ~= newest[t] or n ~= lines[t] or isOwn ~= own[t] or newPlace[t] ~= place[t] or shifted[t]
-      or oFrom ~= openFrom[t] or oAt ~= openAt[t] or oShare ~= openShare[t] or cut ~= cutAt[t] then
+  -- What an item's figures read of the trader beside its rank and turnover (below): its district, own flag, and the
+  -- lines and open window its watch hours are worked out from. No item reads the watch hours of his own trader (its
+  -- sales are known: engine/rule/Pace), so a sale his guild's history tells moves its window and no figure.
+  local moved = newestAt ~= newest[t] or n ~= lines[t] or isOwn ~= own[t] or newPlace[t] ~= place[t] or shifted[t]
+    or cut ~= cutAt[t]
+  if moved or oFrom ~= openFrom[t] or oAt ~= openAt[t] or oShare ~= openShare[t] then
     newest[t], lines[t], own[t], place[t], cutAt[t] = newestAt, n, isOwn, newPlace[t], cut
     openFrom[t], openAt[t], openShare[t] = oFrom, oAt, oShare
     watchHour[t] = nil
-    moved[t], moves = stamp, true
+    moves = moves or moved or isOwn ~= 1
   end
   return moves, isOwn
 end
 
 -- A town's median turnover as a trader with none of its own takes it: held to the nearest step of TURN_STEP (as a
 -- rank is held to twentieths), so a full scan of a measured trader there, which moves the median a little, moves
--- no step and re-queues none of their items; nothing where none.
+-- no step and no price; nothing where none.
 local function Stepped(mid)
   return mid and mid > 0 and exp(floor(math.log(mid) / TURN_STEP + 0.5) * TURN_STEP) or mid
 end
@@ -702,7 +676,7 @@ end
 -- an at-least figure, which then is what shows). Its
 -- turnover where it has none of its own: its town's median, else none (the median of all, turnMid, stands for it).
 -- Returns whether a figure moved.
-local function Guessed(t, stamp)
+local function Guessed(t)
   local trafficOf, src = newTraffic[t], newSource[t]
   local estimateOf, otherOf = trafficOf, nil
   local whole, _, listings = Traders.Info(t)
@@ -723,7 +697,7 @@ local function Guessed(t, stamp)
   local moves = trafficOf ~= traffic[t] or src ~= source[t] or estimateOf ~= estimate[t]
   traffic[t], source[t], estimate[t], other[t] = trafficOf, src, estimateOf, otherOf   -- (no item reads them)
   if turnOf ~= turn[t] then
-    turn[t], moved[t], moves = turnOf, stamp, true
+    turn[t], moves = turnOf, true
   end
   return moves
 end
@@ -735,10 +709,9 @@ function TraderTable.Make(now)
     SetHour(now)
   end
   count = Traders.Count()
-  local stamp = version + 1
   local any, guilds = false, 0
   for guildId in pairs(named) do
-    if not Traders.Number(guildId) and Sales.Ranges(guildId, ranges) == 0 then
+    if not Traders.Number(guildId) then         -- (one with a trader is counted with it, below)
       guilds = guilds + 1
     end
   end
@@ -747,29 +720,25 @@ function TraderTable.Make(now)
   TraderGuess.Clear(perListing)
   TraderGuess.Clear(turns)
   for t = 1, count do
-    local moves, isOwn = OwnFigures(t, stamp)
+    local moves, isOwn = OwnFigures(t)
     any, guilds = any or moves, guilds + isOwn
   end
   TraderGuess.Make(perListing)
   TraderGuess.Make(turns)
   for t = 1, count do
-    any = Guessed(t, stamp) or any
+    any = Guessed(t) or any
   end
   Ranks(newRank)
   for t = 1, count do
     if newRank[t] ~= rank[t] then
-      rank[t] = newRank[t]
-      moved[t], any = stamp, true
+      rank[t], any = newRank[t], true
     end
   end
   if any then
-    version = stamp
+    version = version + 1
   end
   Count(TraderGuess.All(turns) or TURN_MID, guilds > 1 and guilds or 1)
   TraderScale.Make(count)
-  if began and began ~= toldWeek and Log.On() then
-    TellWeek(now)
-  end
 end
 
 function TraderTable.Stale()
@@ -845,7 +814,7 @@ Saved.Part("traderTable", function()
 end, function()
   for t = 1, count do
     rank[t], turn[t], place[t], watch3[t], watch28[t], own[t] = nil, nil, nil, nil, nil, nil
-    traffic[t], newest[t], lines[t], moved[t], watchHour[t] = nil, nil, nil, nil, nil
+    traffic[t], newest[t], lines[t], watchHour[t] = nil, nil, nil, nil
     since[t], kinds[t], shifted[t] = nil, nil, nil
     source[t], measured[t], openFrom[t], openAt[t], openShare[t] = nil, nil, nil, nil, nil
     lines3[t], lines28[t], cutAt[t] = nil, nil, nil
@@ -857,11 +826,9 @@ end, function()
     past[k] = nil
   end
   TraderScale.Reset(count)
-  count, made, hour, began, toldWeek, madeAt, soonest = 0, false, nil, nil, nil, 0, math.huge
-  TraderTell.Reset()
+  count, made, hour, began, madeAt, soonest = 0, false, nil, nil, 0, math.huge
   turnMid, watched, recent, ownGuilds = TURN_MID, 0, 0, 1
   version = version + 1
-  sharedVersion = version
 end)
 
 -- A sale read from his guild's history that took a listing out moved its trader's tally and span (Reads, which

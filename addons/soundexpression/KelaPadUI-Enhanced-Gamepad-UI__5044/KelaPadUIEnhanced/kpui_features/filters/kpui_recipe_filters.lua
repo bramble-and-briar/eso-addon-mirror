@@ -104,7 +104,7 @@ end
 -- once per recipe.  Queues preserve the order even if recipes share a result ID.
 local function PrepareRecipeQueues(screen, manager, craftingType)
     queues = {}
-    if not GAMEPAD_PROVISIONER_CREATION_SCENE or not GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing()
+    if not GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing()
         or craftingType ~= GetCraftingInteractionType() then
         return
     end
@@ -170,7 +170,7 @@ local function RegisterDialog(screen)
     local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
     local function Refresh()
         zo_callLater(function()
-            if GAMEPAD_PROVISIONER_CREATION_SCENE and GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing() then
+            if GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing() then
                 screen:DirtyRecipeList()
                 KEYBIND_STRIP:UpdateKeybindButtonGroup(screen.mainKeybindStripDescriptor)
             end
@@ -269,9 +269,7 @@ function KelaPadUI.SetupRecipeFilters()
         return
     end
     local screen = GAMEPAD_PROVISIONER
-    if not screen or not screen.DoesRecipePassFilter or not screen.mainKeybindStripDescriptor
-        or not PROVISIONER_MANAGER or not PROVISIONER_MANAGER.GetRecipeListData
-        or not GAMEPAD_PROVISIONER_CREATION_SCENE then
+    if not screen or not screen.DoesRecipePassFilter or not screen.mainKeybindStripDescriptor then
         if not retryRegistered then
             retryRegistered = true
             EVENT_MANAGER:RegisterForEvent(RETRY_EVENT_NAME, EVENT_CRAFTING_STATION_INTERACT, function()

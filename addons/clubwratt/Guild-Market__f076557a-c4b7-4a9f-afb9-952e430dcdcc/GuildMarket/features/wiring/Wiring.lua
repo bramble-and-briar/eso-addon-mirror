@@ -3,7 +3,7 @@
 --
 --   "read history pressed" (the settings page's Read Now), "read history typed" (/gm read)
 --                               History.Wake for each of the player's guilds: what the game holds unread is read
---                               now, and one line says how far his guilds' history is (HistoryReader.Status)
+--                               now
 --   "forget scans pressed", "forget sales pressed" (each Forget pressed twice)
 --                               Housekeeping.Forget of the scans or of the sales; one alert says it was done, or
 --                               why the facts refused it. The sales' begun: HistoryHeld.Forgot (the days read
@@ -17,7 +17,7 @@
 --   History.READ (a pass of a guild's history read ended)
 --                               TraderTable.SalesRead: where its sales took listings out of a trader's tally, the
 --                               traders' table is made, so the figure reading the tally moves with it, once a pass
---   "ui goes"                   IndexKept.Write: the Market's order is kept in the saved data the game writes next
+--   "ui goes"                   Index.Goes: what orders the Market is saved with the data the game writes next
 --   as this file loads          Items.Wording(ItemInfo.Title): an item's name is kept as the game gives it and
 --                               worded for the player as the game's own tooltips word it; ShoppingList.Keyed: how
 --                               an entry of the Shopping List add-on's is known as an item (the facts' Items.Find,
@@ -37,9 +37,8 @@ local TraderTable = GM.TraderTable
 local GuildSales = GM.GuildSales
 local Items = GM.Items
 local Forget = GM.Forget
-local IndexKept = GM.IndexKept
+local Index = GM.Index
 local History = GM.History
-local HistoryReader = GM.HistoryReader
 local HistoryHeld = GM.HistoryHeld
 local Listed = GM.Listed
 local Housekeeping = GM.Housekeeping
@@ -74,13 +73,10 @@ local FORGETS = {
 
 local guilds, own = {}, {}
 
-local function ReadHistory(why)
-  local n = GuildHistory.Guilds(guilds)
-  for k = 1, n do
+local function ReadHistory()
+  for k = 1, GuildHistory.Guilds(guilds) do
     History.Wake(guilds[k])
   end
-  Log.Add("capture C04", "history: %s, %s guild(s) woken; %s", why or "asked for now", n,
-    HistoryReader.Status() or "he is in no guild")
 end
 
 local function Forgetting(forget)
@@ -126,13 +122,13 @@ local function GuildsChanged()
       HistoryHeld.Keep(Mine)
       Listed.Left(Mine)
     end
-    ReadHistory("his guilds changed")
+    ReadHistory()
   end)
 end
 
 Signal.On(Loop.LOADED, function()
-  Signal.On("read history pressed", function() ReadHistory() end)
-  Signal.On("read history typed", function() ReadHistory() end)
+  Signal.On("read history pressed", ReadHistory)
+  Signal.On("read history typed", ReadHistory)
   for signal, forget in pairs(FORGETS) do
     Signal.On(signal, function() Forgetting(forget) end)
   end
@@ -148,7 +144,7 @@ Loop.Settled("wiring: his listings in a guild left", function()
   end
 end)
 
-Signal.On(Loop.GOES, IndexKept.Write)
+Signal.On(Loop.GOES, Index.Goes)
 Signal.On(History.READ, function()
   TraderTable.SalesRead(GM.Clock.Seconds())
 end)

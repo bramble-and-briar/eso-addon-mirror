@@ -5939,6 +5939,7 @@ function CombatBar.BuildMenu(sv, cv, defaults)
     table.insert(options, 1, { type = "description", text = "バージョン " .. CombatBar.GetVersion(), width = "full" })
     for _, m in ipairs(CombatBar.GetReadyMenus()) do table.insert(options, m) end
     table.insert(options, CombatBar.GetPoisonMenu())
+    table.insert(options, CombatBar.GetHistoryMenu())
     options = CombatBar.TidyMenu(options)
     CombatBar.panel = CB_Panel
     CombatBar.PaintMenu(options)

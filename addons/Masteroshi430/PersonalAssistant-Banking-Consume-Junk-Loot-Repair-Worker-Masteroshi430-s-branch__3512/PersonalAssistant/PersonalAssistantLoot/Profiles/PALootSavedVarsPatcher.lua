@@ -21,7 +21,11 @@ end
 
 local function _setLocalProfileCounter(PASavedVars)
     local profileCounter = PASavedVars.General.profileCounter
-    PASavedVars.Loot.profileCounter = (type(profileCounter) == 'number' and profileCounter) or 0
+    if type(profileCounter) ~= 'number' then
+        -- counter missing: keep the 10 default profiles if some already exist
+        profileCounter = PASavedVars.Loot[1] and 10 or 0
+    end
+    PASavedVars.Loot.profileCounter = profileCounter
 end
 
 
@@ -33,18 +37,25 @@ local function _applyPatch_2_5_11(savedVarsVersion, isPatchingNeeded)
         -- copy the profileCounter value
         _setLocalProfileCounter(PASavedVars)
         -- then loop through all profiles
-        for profileNo = 1, PASavedVars.General.profileCounter do
+        for profileNo = 1, PASavedVars.Loot.profileCounter do
             if PA.HelperFunctions.istable(PASavedVars.Loot[profileNo]) then
                 -- 1) copy the profileName
-                PASavedVars.Loot[profileNo].name = PASavedVars.General[profileNo].name
-                -- 2 ) delete the iconPositionGrid
-                PASavedVars.Loot[profileNo].ItemIcons.iconPositionGrid = nil
-                -- 3) make sure iconXOffsetGrid and iconYOffsetGrid have valid values by resetting to default
-                PASavedVars.Loot[profileNo].ItemIcons.iconXOffsetGrid = PA.MenuDefaults.PALoot.ItemIcons.iconXOffsetGrid
-                PASavedVars.Loot[profileNo].ItemIcons.iconYOffsetGrid = PA.MenuDefaults.PALoot.ItemIcons.iconYOffsetGrid
-                -- 4) rename "iconSizeRow" to "iconSizeList"
-                PASavedVars.Loot[profileNo].ItemIcons.iconSizeList = PASavedVars.Loot[profileNo].ItemIcons.iconSizeRow
-                PASavedVars.Loot[profileNo].ItemIcons.iconSizeRow = nil
+                if PA.HelperFunctions.istable(PASavedVars.General[profileNo]) then
+                    PASavedVars.Loot[profileNo].name = PASavedVars.General[profileNo].name
+                end
+                local itemIcons = PASavedVars.Loot[profileNo].ItemIcons
+                if itemIcons then
+                    -- 2 ) delete the iconPositionGrid
+                    itemIcons.iconPositionGrid = nil
+                    -- 3) make sure iconXOffsetGrid and iconYOffsetGrid have valid values by resetting to default
+                    itemIcons.iconXOffsetGrid = PA.MenuDefaults.PALoot.ItemIcons.iconXOffsetGrid
+                    itemIcons.iconYOffsetGrid = PA.MenuDefaults.PALoot.ItemIcons.iconYOffsetGrid
+                    -- 4) rename "iconSizeRow" to "iconSizeList", only if the old value exists
+                    if itemIcons.iconSizeRow ~= nil then
+                        itemIcons.iconSizeList = itemIcons.iconSizeRow
+                        itemIcons.iconSizeRow = nil
+                    end
+                end
             end
         end
         _updateSavedVarsVersion(savedVarsVersion)

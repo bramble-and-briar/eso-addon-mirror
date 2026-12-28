@@ -1,5 +1,3 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.Data = AriesFurnitureCatalog.Data or {}
 local Data = AriesFurnitureCatalog.Data
 
 

@@ -1,11 +1,11 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.GUI = AriesFurnitureCatalog.GUI or {}
-AriesFurnitureCatalog.GUI.List = AriesFurnitureCatalog.GUI.List or {}
-local List = AriesFurnitureCatalog.GUI.List
+local AFC = AriesFurnitureCatalog
+local GUI, Data = AFC.GUI, AFC.Data
+local Inventory = AFC.Inventory
+local List = {}
+GUI.List = List
 
 List.SortColumn = "name"
 List.SortAscending = true
-
 
 -- XML anchors already reserve the filter bars, column headers and footer.
 local function VisibleRowCount()
@@ -14,14 +14,10 @@ local function VisibleRowCount()
 end
 
 function List.UpdateInventoryScroll()
-    List.updateLineVisibility()
+    List.UpdateLineVisibility()
 end
 
-function List.updateLineVisibility()
-  local hasInventory = AriesFurnitureCatalog.Inventory.IsEnabled()
-  local hovered = moc()
-  local hoveredParent = hovered and hovered:GetParent()
-  local function fillLine(curLine, curData, lineIndex)
+local function FillLine(curLine, curData, lineIndex, hasInventory, hovered, hoveredParent)
     local hidden = not curData or lineIndex > List.Holder.maxLines
     curLine:SetHidden(hidden)
     if hidden then
@@ -43,54 +39,58 @@ function List.updateLineVisibility()
         local text = string.gsub(curData.link, "H1", "H0")
         curLine.text:SetText(text)
         curLine.text.link = curData.link
-        curLine.favorite:SetText(AriesFurnitureCatalog.Data.IsFavorite(curData.id) and "*" or "")
+        curLine.favorite:SetText(Data.IsFavorite(curData.id) and "*" or "")
         if hasInventory then
-            local ownedCount = AriesFurnitureCatalog.Inventory.GetItemInfo(curData.id, curData.link)
+            local ownedCount = Inventory.GetItemInfo(curData.id, curData.link)
             curLine.owned:SetText(ownedCount ~= nil and tostring(ownedCount) or "-")
         end
         if curData.ttcPrice == nil or curData.ttcPrice < 0 then
             curLine.price:SetText("-")
         else
-            curLine.price:SetText(AriesFurnitureCatalog.Data.GenPrice(CURT_MONEY, curData.ttcPrice))
+            curLine.price:SetText(Data.GenPrice(CURT_MONEY, curData.ttcPrice))
         end
         local info = ""
-        if AriesFurnitureCatalog.savedVariables.DisplayShortSrcInfo then
-            info = AriesFurnitureCatalog.Data.GenItemLabelsInfo(curData.id)
+        if AFC.settings.sources.DisplayShortSrcInfo then
+            info = Data.GenItemLabelsInfo(curData.id)
         else
-            info = AriesFurnitureCatalog.Data.GenStringifiedItemSrcInfo(curData.id, 999)
+            info = Data.GenStringifiedItemSrcInfo(curData.id, 999)
         end
         curLine.info:SetText(info)
-        AriesFurnitureCatalog.GUI.CatalogAppearance.UpdateRowFill(curLine, hovered == curLine or hoveredParent == curLine)
+        GUI.CatalogAppearance.UpdateRowFill(curLine, hovered == curLine or hoveredParent == curLine)
     end
-  end
+end
 
-  local holder = List.Holder
-  local data = holder.dataLines
-  holder.maxLines = VisibleRowCount()
-  local total = math.max(0, #data - holder.maxLines)
-  holder.dataOffset = math.max(0, math.min(holder.dataOffset, total))
+function List.UpdateLineVisibility()
+    local hasInventory = Inventory.IsEnabled()
+    local hovered = moc()
+    local hoveredParent = hovered and hovered:GetParent()
+    local holder = List.Holder
+    local data = holder.dataLines
+    holder.maxLines = VisibleRowCount()
+    local total = math.max(0, #data - holder.maxLines)
+    holder.dataOffset = math.max(0, math.min(holder.dataOffset, total))
 
-  -- SetMinMax can fire OnValueChanged when the last page becomes shorter.
-  List.syncingSlider = true
-  List.Slider:SetMinMax(0, total)
-  List.Slider:SetValue(holder.dataOffset)
-  List.syncingSlider = false
-  List.Slider:SetHidden(total == 0)
-  holder:SetHidden(#data == 0)
-  if #data == 0 then return end
+    -- SetMinMax can fire OnValueChanged when the last page becomes shorter.
+    List.syncingSlider = true
+    List.Slider:SetMinMax(0, total)
+    List.Slider:SetValue(holder.dataOffset)
+    List.syncingSlider = false
+    List.Slider:SetHidden(total == 0)
+    holder:SetHidden(#data == 0)
+    if #data == 0 then return end
 
-  for i, line in ipairs(holder.lines) do
-      fillLine(line, data[holder.dataOffset + i], i)
-  end
-  ItemTooltip:SetHidden(true)
+    for i, line in ipairs(holder.lines) do
+        FillLine(line, data[holder.dataOffset + i], i, hasInventory, hovered, hoveredParent)
+    end
+    ItemTooltip:SetHidden(true)
 end
 
 function List.SortData(data)
     table.sort(data, function(a, b)
         local valA, valB
         if List.SortColumn == "name" then
-            valA = AriesFurnitureCatalog.Data.vars.ItemsNameSort[a.id] or 0
-            valB = AriesFurnitureCatalog.Data.vars.ItemsNameSort[b.id] or 0
+            valA = Data.vars.ItemsNameSort[a.id] or 0
+            valB = Data.vars.ItemsNameSort[b.id] or 0
         elseif List.SortColumn == "price" then
             valA = a.ttcPrice or 0
             valB = b.ttcPrice or 0
@@ -109,7 +109,7 @@ end
 function List.UpdateHeaderSortState()
     local nameIcon = AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_NameHeader_SortIcon
     local priceIcon = AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_PriceHeader_SortIcon
-    
+
     if nameIcon then
         if List.SortColumn == "name" then
             nameIcon:SetHidden(false)
@@ -132,7 +132,7 @@ function List.UpdateData(newData)
     List.Holder.dataLines = newData
     List.SortData(List.Holder.dataLines)
     List.UpdateHeaderSortState()
-    List.updateLineVisibility()
+    List.UpdateLineVisibility()
 end
 
 function List.SetSort(column)
@@ -145,7 +145,7 @@ function List.SetSort(column)
     if List.Holder and List.Holder.dataLines then
         List.SortData(List.Holder.dataLines)
         List.UpdateHeaderSortState()
-        List.updateLineVisibility()
+        List.UpdateLineVisibility()
     end
 end
 
@@ -153,8 +153,12 @@ function List.Init()
     List.Holder = AriesFurnitureCatalogGuiMainWindow_ListContainer_ListHolder
     List.Slider = AriesFurnitureCatalogGuiMainWindow_ListContainer_ListHolder_Slider
 
-    local function createLine(i, predecessor)
-        local line = WINDOW_MANAGER:CreateControlFromVirtual("AriesFurnitureCatalogGuiMainWindow_ListItem_" .. i, List.Holder, "AriesFurnitureCatalogGui_SlotTemplate")
+    local function CreateLine(i, predecessor)
+        local line = WINDOW_MANAGER:CreateControlFromVirtual(
+            "AriesFurnitureCatalogGuiMainWindow_ListItem_" .. i,
+            List.Holder,
+            "AriesFurnitureCatalogGui_SlotTemplate"
+        )
 
         line.icon = line:GetNamedChild("Button"):GetNamedChild("Icon")
         line.text = line:GetNamedChild("Name")
@@ -162,7 +166,7 @@ function List.Init()
         line.price = line:GetNamedChild("Price")
         line.owned = line:GetNamedChild("Owned")
         line.info = line:GetNamedChild("Info")
-        AriesFurnitureCatalog.GUI.CatalogAppearance.StyleRow(line, i)
+        GUI.CatalogAppearance.StyleRow(line, i)
 
         if not line.owned then
             line.owned = WINDOW_MANAGER:CreateControl(line:GetName() .. "Owned", line, CT_LABEL)
@@ -192,14 +196,14 @@ function List.Init()
 
     local predecessor
     for i = 1, List.Holder.maxLines do
-      List.Holder.lines[i] = createLine(i, predecessor)
-      predecessor = List.Holder.lines[i]
+        List.Holder.lines[i] = CreateLine(i, predecessor)
+        predecessor = List.Holder.lines[i]
     end
 
     -- setup slider
     List.Slider:SetValueStep(1)
     List.UpdateInventoryScroll()
-    
+
     -- Initialize header labels and click handlers
     local nameHeader = AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_NameHeader
     local priceHeader = AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_PriceHeader
@@ -217,7 +221,11 @@ function List.Init()
     favoriteLabel:SetText(GetString(SI_NAME__AFC__COLUMN_FAVORITE))
     infoLabel:SetText(GetString(SI_NAME__AFC__COLUMN_SOURCE))
     if not ownedHeader then
-        ownedHeader = WINDOW_MANAGER:CreateControl("AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_OwnedHeader", headers, CT_CONTROL)
+        ownedHeader = WINDOW_MANAGER:CreateControl(
+            "AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_OwnedHeader",
+            headers,
+            CT_CONTROL
+        )
         ownedHeader:SetDimensions(70, 24)
     end
     if not ownedHeaderLabel then
@@ -258,7 +266,7 @@ function List.Init()
     end
 
     function List.UpdateInventoryLayout()
-        local enabled = AriesFurnitureCatalog.Inventory.IsEnabled()
+        local enabled = Inventory.IsEnabled()
         ownedHeader:SetHidden(not enabled)
         FitNameColumn()
         infoHeader:ClearAnchors()
@@ -277,7 +285,7 @@ function List.Init()
     List.Holder:SetHandler("OnRectChanged", function()
         FitNameColumn()
         if VisibleRowCount() ~= List.Holder.maxLines then
-            List.updateLineVisibility()
+            List.UpdateLineVisibility()
         end
     end)
 
@@ -287,15 +295,79 @@ function List.Init()
 
     nameHeader:SetHandler("OnMouseUp", function(self, button)
         if button == MOUSE_BUTTON_INDEX_LEFT then
-            AriesFurnitureCatalog.GUI.List.SetSort(self.key)
+            List.SetSort(self.key)
         end
     end)
     priceHeader:SetHandler("OnMouseUp", function(self, button)
         if button == MOUSE_BUTTON_INDEX_LEFT then
-            AriesFurnitureCatalog.GUI.List.SetSort(self.key)
+            List.SetSort(self.key)
         end
     end)
-    
+
     -- Set initial sort state
     List.UpdateHeaderSortState()
+end
+
+-- Event handlers
+
+function List.OnScroll(control, delta)
+    if not delta or delta == 0 then return end
+    local holder = List.Holder
+    local offset =
+        math.max(0, math.min(math.floor(holder.dataOffset - delta + 0.5), #holder.dataLines - holder.maxLines))
+    if offset ~= holder.dataOffset then
+        holder.dataOffset = offset
+        List.UpdateInventoryScroll()
+    end
+end
+
+function List.OnSliderUpdate(slider, value)
+    if not value or List.syncingSlider then return end
+    local offset = math.floor(value + 0.5)
+    if offset ~= List.Holder.dataOffset then
+        List.Holder.dataOffset = offset
+        List.UpdateInventoryScroll()
+    end
+end
+
+function List.OnItemNameMouseEnter(element)
+    if AFC.settings.appearance.ShowListItemTooltip ~= false and element.link and element.link ~= "" then
+        local offset = GUI.AdvancedFilters.GetActiveState() and 425 or 125
+        InitializeTooltip(ItemTooltip, element, RIGHT, -offset, 0, 0)
+        ItemTooltip:SetLink(element.link)
+    end
+    List.OnItemMouseEnter(element:GetParent())
+end
+
+function List.OnItemNameMouseExit(element)
+    List.OnItemMouseExit(element:GetParent())
+end
+
+function List.OnItemMouseEnter(element)
+    GUI.CatalogAppearance.UpdateRowFill(element, true)
+end
+
+function List.OnItemMouseExit(element)
+    ItemTooltip:SetHidden(true)
+    GUI.CatalogAppearance.UpdateRowFill(element, false)
+end
+
+function List.OnItemMouseUp(element, button)
+    if button == MOUSE_BUTTON_INDEX_LEFT then
+        if element == nil or element.itemId == nil or element.itemId == 0 then
+            return
+        end
+        GUI.SetSelected(element.itemId)
+        return
+    end
+    if button ~= MOUSE_BUTTON_INDEX_RIGHT then
+        return
+    end
+    if element == nil or element.link == nil or element.link == "" then
+        return
+    end
+
+    ItemTooltip:SetHidden(true)
+    ClearMenu()
+    GUI.ContextMenu.ShowMenuForLink(element.link)
 end

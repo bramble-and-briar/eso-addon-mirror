@@ -7,3 +7,9 @@ EN: Native ESO skill icons and attribute data; LibAddonMenu-2.0 by Seerah, sirin
 Thanks to Baertram for the concrete review reports and technical feedback. ESO API and original UI source (ZeniMax Online Studios, publicly accessible at https://github.com/esoui/esoui, live API 101051) used as technical references.
 
 This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+
+DE/EN: Focus game-effect IDs verified against Toirealach's ESOUI report of 21 Aug 2023: https://www.esoui.com/downloads/fileinfo.php?id=1918&page=2&so=ASC (factual IDs only; no source code reused). Current skill tooltips: https://eso-hub.com/de/skills/nachtklinge/meuchelmord/unermudlicher-fokus.
+
+DE/EN: Native in-game ESO ouroboros, circular underlay and world map edge textures referenced by path only; no assets redistributed.
+
+DE/EN: ChainFrame.dds and CircleMask.dds are original procedural assets made for HavocHUD with AI assistance.

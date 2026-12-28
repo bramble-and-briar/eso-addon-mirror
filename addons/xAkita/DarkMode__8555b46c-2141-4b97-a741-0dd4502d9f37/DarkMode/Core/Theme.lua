@@ -1,16 +1,53 @@
 --[[
     DarkMode Theme
-    Shared colors and transparency values.
+    Defaults reproduce the verified DarkMode 1.5.4 test configuration.
 ]]
 
 DarkMode = DarkMode or {}
 DarkMode.Theme = DarkMode.Theme or {}
 
--- Semi-transparent black overlay preserves the original resource bar colors.
-DarkMode.Theme.ATTRIBUTE_OVERLAY = { 0, 0, 0, 0.20 }
+DarkMode.Theme.DEFAULTS =
+{
+    attributeBars =
+    {
+        enabled = true,
+        healthOverlay = { 0, 0, 0, 0.20 },
+        magickaOverlay = { 0, 0, 0, 0.20 },
+        staminaOverlay = { 0, 0, 0, 0.25 },
+        frameColor = { 0, 0, 0, 1 },
+        backgroundColor = { 0, 0, 0, 1 },
+    },
 
--- Shared charcoal tint for Gamepad panels, dividers and skill frames.
-DarkMode.Theme.MENU_PANEL_TINT = { 0.22, 0.22, 0.22, 0.78 }
+    shieldEffects =
+    {
+        hideGloss = true,
+    },
 
--- Attribute frames and backgrounds.
-DarkMode.Theme.BLACK = { 0, 0, 0, 1 }
+    menus =
+    {
+        enabled = true,
+        backgroundColor = { 0.22, 0.22, 0.22, 0.78 },
+        dialogColor = { 0.22, 0.22, 0.22, 0.78 },
+        tooltipColor = { 0.22, 0.22, 0.22, 0.78 },
+        mapLegendColor = { 0.22, 0.22, 0.22, 0.78 },
+        customPanelColor = { 0.22, 0.22, 0.22, 0.78 },
+        keybindBarColor = { 0.22, 0.22, 0.22, 0.78 },
+        dividerColor = { 0.22, 0.22, 0.22, 0.78 },
+        compassColor = { 0.22, 0.22, 0.22, 0.78 },
+    },
+
+    skillFrames =
+    {
+        enabled = true,
+        activeColor = { 0.22, 0.22, 0.22, 0.78 },
+        passiveColor = { 0.22, 0.22, 0.22, 0.78 },
+    },
+
+    buffDebuffFrames =
+    {
+        buffsEnabled = true,
+        buffFrameColor = { 0.12, 0.12, 0.12, 1 },
+        debuffsEnabled = true,
+        debuffFrameColor = { 0.561, 0.114, 0.196, 1 },
+    },
+}

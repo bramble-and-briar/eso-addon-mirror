@@ -2,6 +2,7 @@ local GUI = AriesFurnitureCatalog.GUI
 local Appearance = {}
 GUI.CatalogAppearance = Appearance
 local wm = WINDOW_MANAGER
+local SHOW_PLANNED_TABS = false
 
 local function Texture(parent, layer)
     local texture = wm:CreateControl(nil, parent, CT_TEXTURE)
@@ -73,8 +74,11 @@ local function CreateTab(parent, index, nameId, iconPath)
     line:SetAnchor(RIGHT, label, RIGHT, 2, 17)
     local function Highlight(on)
         icon:SetAlpha(on and 1 or 0.75)
-        if on then label:SetColor(1, 1, 1, 1)
-        else label:SetColor(0.79, 0.75, 0.59, 1) end
+        if on then
+            label:SetColor(1, 1, 1, 1)
+        else
+            label:SetColor(0.79, 0.75, 0.59, 1)
+        end
         line:SetHidden(not on)
     end
     if index == 1 then
@@ -126,9 +130,13 @@ local function StyleCombo(control, framed)
         edges[3] = Side(TOPLEFT, BOTTOMLEFT)
         edges[4] = Side(TOPRIGHT, BOTTOMRIGHT)
     end
-    for _, edge in ipairs(edges) do edge:SetColor(groupLine.r, groupLine.g, groupLine.b, groupLine.a) end
+    for _, edge in ipairs(edges) do
+        edge:SetColor(groupLine.r, groupLine.g, groupLine.b, groupLine.a)
+    end
     local function Highlight(on)
-        for _, edge in ipairs(edges) do edge:SetAlpha(on and 1 or groupLine.a) end
+        for _, edge in ipairs(edges) do
+            edge:SetAlpha(on and 1 or groupLine.a)
+        end
         panel:SetAlpha(on and 1 or 0.68)
     end
     ZO_PostHookHandler(control, "OnMouseEnter", function() Highlight(true) end)
@@ -137,7 +145,13 @@ end
 
 -- Ordered like the craft, currency and drop entries in AdvancedFilters.CheckLabels.
 local craftIcons = {
-    "alchemy", "enchanting", "provisioning", "blacksmithing", "clothing", "woodworking", "jewelrycrafting",
+    "alchemy",
+    "enchanting",
+    "provisioning",
+    "blacksmithing",
+    "clothing",
+    "woodworking",
+    "jewelrycrafting",
 }
 local currencies = { CURT_MONEY, CURT_WRIT_VOUCHERS, CURT_ALLIANCE_POINTS, CURT_TELVAR_STONES, CURT_ARCHIVAL_FORTUNES }
 local dropIcons = {
@@ -172,9 +186,19 @@ function Appearance.DropIcon(i)
 end
 
 local housingIcons = {
-    [2] = "suite", [3] = "parlor", [4] = "library", [5] = "dining", [6] = "courtyard",
-    [7] = "undercroft", [8] = "hearth", [9] = "gallery", [10] = "workshop",
-    [11] = "shrine", [12] = "conservatory", [13] = "structures", [14] = "miscellaneous",
+    [2] = "suite",
+    [3] = "parlor",
+    [4] = "library",
+    [5] = "dining",
+    [6] = "courtyard",
+    [7] = "undercroft",
+    [8] = "hearth",
+    [9] = "gallery",
+    [10] = "workshop",
+    [11] = "shrine",
+    [12] = "conservatory",
+    [13] = "structures",
+    [14] = "miscellaneous",
 }
 
 function Appearance.CategoryIcon(id)
@@ -206,8 +230,17 @@ local function StyleAdvancedFilters()
         local group = advanced.Groups[groupId]
         local header = advanced.GetControl("AFCFilterGroupHeader" .. group.controlName)
         local rule = Band(header, false, 1)
-        rule:SetGradientColors(ORIENTATION_HORIZONTAL, groupLine.r, groupLine.g, groupLine.b, groupLine.a,
-            groupLine.r, groupLine.g, groupLine.b, 0.12)
+        rule:SetGradientColors(
+            ORIENTATION_HORIZONTAL,
+            groupLine.r,
+            groupLine.g,
+            groupLine.b,
+            groupLine.a,
+            groupLine.r,
+            groupLine.g,
+            groupLine.b,
+            0.12
+        )
         header:GetNamedChild("Title"):SetColor(0.95, 0.92, 0.82, 1)
     end
     for i in ipairs(craftIcons) do
@@ -229,17 +262,26 @@ function Appearance.Initialize()
     TitleLine(title, "Aries Furniture Catalog", "$(BOLD_FONT)|22|soft-shadow-thin", -10, 24, 1, 0.99, 0.94)
     TitleLine(title, "& Housing Assistant tools", "ZoFontGame", 12, 20, 0.81, 0.79, 0.70)
 
-    -- local window = AriesFurnitureCatalogGuiMainWindow
-    -- CreateTab(window, 1, SI_NAME__AFC__TAB_CATALOG, "menubar/gamepad/gp_playermenu_icon_lorelibrary")
-    -- CreateTab(window, 2, SI_NAME__AFC__TAB_LISTS, "menubar/gamepad/gp_playermenu_icon_quests")
-    -- CreateTab(window, 3, SI_NAME__AFC__TAB_COLLECTION, "menubar/gamepad/gp_playermenu_icon_collections")
-    -- CreateTab(window, 4, SI_NAME__AFC__TAB_HOMES, "treeicons/gamepad/gp_collectionicon_housing")
+    if SHOW_PLANNED_TABS then
+        local window = AriesFurnitureCatalogGuiMainWindow
+        CreateTab(window, 1, SI_NAME__AFC__TAB_CATALOG, "menubar/gamepad/gp_playermenu_icon_lorelibrary")
+        CreateTab(window, 2, SI_NAME__AFC__TAB_LISTS, "menubar/gamepad/gp_playermenu_icon_quests")
+        CreateTab(window, 3, SI_NAME__AFC__TAB_COLLECTION, "menubar/gamepad/gp_playermenu_icon_collections")
+        CreateTab(window, 4, SI_NAME__AFC__TAB_HOMES, "treeicons/gamepad/gp_collectionicon_housing")
+    end
+
     local headerColor = { 0.83, 0.82, 0.76, 0.21 }
     local footerColor = { 0.78, 0.86, 0.87, 0.32 }
     Band(AriesFurnitureCatalogGuiMainWindow_Header_Bar1, false, 1):SetColor(unpack(headerColor))
     Band(AriesFurnitureCatalogGuiMainWindow_Footer, true, 1):SetColor(unpack(footerColor))
-    GUI.AdvancedFilters.panel:GetNamedChild("Divider"):SetGradientColors(ORIENTATION_VERTICAL,
-        headerColor[1], headerColor[2], headerColor[3], headerColor[4], unpack(footerColor))
+    GUI.AdvancedFilters.panel:GetNamedChild("Divider"):SetGradientColors(
+        ORIENTATION_VERTICAL,
+        headerColor[1],
+        headerColor[2],
+        headerColor[3],
+        headerColor[4],
+        unpack(footerColor)
+    )
 
     StyleCombo(AFCBasicFiltersGroupsBox)
     StyleCombo(AFCBasicFiltersCategoriesBox)

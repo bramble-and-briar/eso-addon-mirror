@@ -14,7 +14,6 @@ local INFO_W          = 464
 local INFO_PAD        = 24
 local MAIN_W          = FRAME_W - INFO_GAP - INFO_W
 local FRAME_TOP       = 16
-local HEADER_H        = 84
 local BODY_TOP        = 94
 local FRAME_H         = BODY_TOP + BODY_H
 local ICON_SIZE       = 60
@@ -96,14 +95,6 @@ local function NewIcon(name, parent, size)
     return icon
 end
 
-local function NewBox(name, parent)
-    local box = ME:CreateRoundBox(name, parent, 1)
-    local opacity = (ME.savedVariables and ME.savedVariables.settingsOpacity or 100) / 100
-    box:SetFillColor(0, 0, 0, 0.85 * opacity)
-    box:SetCorner(18)
-    return box
-end
-
 local function CreateInfoTip(parent)
     if not (ZO_ScrollTooltip_Gamepad and ZO_TOOLTIP_STYLES) then return nil end
     local ok, control = pcall(function()
@@ -147,24 +138,17 @@ function Shared.CreateOverview()
     frame:SetAnchor(TOP, root, TOP, 0, FRAME_TOP)
     Shared.overview.frame = frame
 
-    local header = NewBox(Shared.OVERVIEW_NAME .. "Header", frame)
-    header.control:SetAnchor(TOPLEFT, frame, TOPLEFT, 0, 0)
-    header.control:SetDimensions(FRAME_W, HEADER_H)
-    Shared.overview.header = header
-
     Shared.overview.title = NewLabel(Shared.OVERVIEW_NAME .. "Title", frame, 40)
     Shared.overview.title:SetAnchor(TOP, frame, TOP, 0, 6)
     Shared.overview.saved = NewLabel(Shared.OVERVIEW_NAME .. "Saved", frame, 22, "BFC7D6")
     Shared.overview.saved:SetAnchor(TOP, Shared.overview.title, BOTTOM, 0, 2)
 
-    local body = NewBox(Shared.OVERVIEW_NAME .. "Body", frame)
+    local body = ME:CreatePane(Shared.OVERVIEW_NAME .. "Body", frame, 1)
     body.control:SetAnchor(TOPLEFT, frame, TOPLEFT, 0, BODY_TOP)
     body.control:SetDimensions(MAIN_W, BODY_H)
     Shared.overview.body = body
 
-    local infoBox = ME:CreateRoundBox(Shared.OVERVIEW_NAME .. "InfoBox", frame, 0)
-    infoBox:SetFillColor(0, 0, 0, 0.85 * ((ME.savedVariables and ME.savedVariables.settingsOpacity or 100) / 100))
-    infoBox:SetCorner(18)
+    local infoBox = ME:CreatePane(Shared.OVERVIEW_NAME .. "InfoBox", frame, 0)
     infoBox.control:SetAnchor(TOPLEFT, frame, TOPLEFT, MAIN_W + INFO_GAP, BODY_TOP)
     infoBox.control:SetDimensions(INFO_W, BODY_H)
     Shared.overview.infoBox = infoBox
@@ -481,6 +465,7 @@ function Shared.CreateOverview()
     local fragment = ZO_SimpleSceneFragment:New(root)
     local scene = ZO_Scene:New(Shared.OVERVIEW_SCENE, SCENE_MANAGER)
     scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_NO_KEYBIND_BACKGROUND_WINDOW)
+    Shared.overview.glass = ME:CreateGlass(Shared.OVERVIEW_NAME .. "Glass", Shared.overview.root, Shared.overview.frame, scene)
     scene:AddFragment(fragment)
     Shared.overview.keybinds = {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
@@ -615,6 +600,7 @@ local function FitOverview()
     local rootW, rootH = GuiRoot:GetDimensions()
     local scale = math.min(1, (rootW - 40) / FRAME_W, (rootH - FRAME_TOP - 90) / (Shared.overview.frameH or FRAME_H))
     Shared.overview.frame:SetScale(scale)
+    ME:RefreshGlass(Shared.overview.glass, (Shared.overview.frameH or FRAME_H) * scale)
 end
 
 function Shared.FillOverview(build)

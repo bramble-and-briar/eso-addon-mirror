@@ -1,7 +1,7 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.GUI = AriesFurnitureCatalog.GUI or {}
-AriesFurnitureCatalog.GUI.ContextMenu = AriesFurnitureCatalog.GUI.ContextMenu or {}
-local ContextMenu = AriesFurnitureCatalog.GUI.ContextMenu
+local AFC = AriesFurnitureCatalog
+local GUI, Data = AFC.GUI, AFC.Data
+local ContextMenu = {}
+GUI.ContextMenu = ContextMenu
 
 local MENU_GROUP = GetString(SI_NAME__AFC__CONTEXT_MENU__GROUP)
 local MENU_POST_NAME = GetString(SI_NAME__AFC__CONTEXT_MENU__POST_NAME)
@@ -14,29 +14,29 @@ local LINK_STYLE = LINK_STYLE_DEFAULT
 local menuEventQueued = false
 
 local function AddMenuEntries(itemLink)
-    local fur_id = AriesFurnitureCatalog.Data.FurnitureId(itemLink)
-    if fur_id == nil then
+    local furnitureId = Data.FurnitureId(itemLink)
+    if furnitureId == nil then
         return
     end
-    local isFavorite = AriesFurnitureCatalog.Data.IsFavorite(fur_id)
+    local isFavorite = Data.IsFavorite(furnitureId)
     AddCustomSubMenuItem(MENU_GROUP, {
         {
             label = MENU_POST_NAME,
             callback = function()
-                AriesFurnitureCatalog.GUI.Chat.PostLink(fur_id)
+                GUI.Chat.PostLink(furnitureId)
             end,
         },
         {
             label = MENU_POST_SRC,
             callback = function()
-                AriesFurnitureCatalog.GUI.Chat.PostSource(fur_id)
+                GUI.Chat.PostSource(furnitureId)
             end,
         },
         {
             label = isFavorite and MENU_REMOVE_FAVORITE or MENU_ADD_FAVORITE,
             callback = function()
-                AriesFurnitureCatalog.Data.ToggleFavorite(fur_id)
-                AriesFurnitureCatalog.GUI.RefreshMainWindow()
+                Data.ToggleFavorite(furnitureId)
+                GUI.RefreshMainWindow()
             end,
         },
     })
@@ -83,7 +83,8 @@ function ContextMenu.OnInventorySlotShowContextMenu(control)
     local slotType = ZO_InventorySlot_GetType(control)
     local itemLink = nil
 
-    if slotType == SLOT_TYPE_ITEM
+    if
+        slotType == SLOT_TYPE_ITEM
         or slotType == SLOT_TYPE_CRAFT_BAG_ITEM
         or slotType == SLOT_TYPE_BANK_ITEM
         or slotType == SLOT_TYPE_GUILD_BANK_ITEM

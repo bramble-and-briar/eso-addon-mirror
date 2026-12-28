@@ -552,7 +552,7 @@ function UI:Init()
     searchBg:SetAnchor(RIGHT, self.factionBtn, LEFT, -8, 0)
     local edit = WM:CreateControlFromVirtual("PVPDataInsightSearch", searchBg, "ZO_DefaultEditForBackdrop")
     edit:SetMaxInputChars(40)
-    if ZO_EditDefaultText_Initialize then ZO_EditDefaultText_Initialize(edit, "Search...") end
+    ZO_EditDefaultText_Initialize(edit, "Search...")
     edit:SetHandler("OnTextChanged", function(c)
         UI.search = string.lower(c:GetText() or "")
         UI.list.offset = 0
@@ -657,7 +657,7 @@ function UI:Init()
         g.more = Label("PVPDataInsight" .. name .. "More", win, "ZoFontGameSmall", NORMAL)
         g.more:SetAnchor(TOPRIGHT, g.box, BOTTOMRIGHT, 0, 0)
         g.more:SetDimensions(HALF_W, 20)
-        g.more:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        g.more:SetHorizontalAlignment(R)
         g.empty = Label("PVPDataInsight" .. name .. "Empty", win, PANE_FONT, GREY)
         g.empty:SetAnchor(TOPLEFT, win, TOPLEFT, x + 6, GRID_Y + PANE_ROW_H + 10)
         g.empty:SetDimensions(HALF_W - 12, 90)
@@ -705,7 +705,7 @@ function UI:Init()
     self.resetBtn:SetAnchor(BOTTOMRIGHT, win, BOTTOMLEFT, PAD + LIST_W, -12)
 
     self.clearGroupBtn = Button("PVPDataInsightClearGroup", win, "Clear Group History", 200, function()
-        if ZO_Dialogs_ShowDialog then ZO_Dialogs_ShowDialog("PVPDI_CLEAR_GROUP") else UI:ClearGroup() end
+        ZO_Dialogs_ShowDialog("PVPDI_CLEAR_GROUP")
     end)
     self.clearGroupBtn:SetAnchor(BOTTOMRIGHT, win, BOTTOMLEFT, PAD + LIST_W, -12)
     if ESO_Dialogs then
@@ -868,11 +868,7 @@ function UI:ClearGroup()
 end
 
 function UI:ConfirmRemoveGroup(acct)
-    if ZO_Dialogs_ShowDialog then
-        ZO_Dialogs_ShowDialog("PVPDI_REMOVE_GROUP", { acct = acct }, { mainTextParams = { acct } })
-    else
-        self:RemoveGroup(acct)
-    end
+    ZO_Dialogs_ShowDialog("PVPDI_REMOVE_GROUP", { acct = acct }, { mainTextParams = { acct } })
 end
 
 function UI:RemoveGroup(acct)
@@ -2391,7 +2387,7 @@ function UI:CreateRecapWindow()
     title:SetDimensions(RW_W - 2 * PAD - 40, 34)
     title:SetText("Real Death Recap")
     local function hide()
-        if SCENE_MANAGER and SCENE_MANAGER.HideTopLevel then pcall(SCENE_MANAGER.HideTopLevel, SCENE_MANAGER, w) end
+        SCENE_MANAGER:HideTopLevel(w)
         if not w:IsHidden() then w:SetHidden(true) end
     end
     local close = WM:CreateControlFromVirtual("PVPDataInsightRecapWindowClose", w, "ZO_CloseButton")
@@ -2401,7 +2397,7 @@ function UI:CreateRecapWindow()
     local closeBtn = Button("PVPDataInsightRecapWindowCloseBtn", w, "Close", 110, hide)
     closeBtn:SetAnchor(RIGHT, close, LEFT, -12, 0)
     -- Esc closes it (a registered top-level window), and so does pressing Alt
-    if SCENE_MANAGER and SCENE_MANAGER.RegisterTopLevel then pcall(SCENE_MANAGER.RegisterTopLevel, SCENE_MANAGER, w, false) end
+    SCENE_MANAGER:RegisterTopLevel(w, false)
     local altWasDown = true
     w:SetHandler("OnUpdate", function()
         local down = IsAltKeyDown and IsAltKeyDown() or false
@@ -2434,7 +2430,7 @@ end
 -- the Real Death Recap key (Controls > Addon Keybinds): shows the last recap, or hides it when it is open
 function UI:ToggleRecap()
     if self.rw and not self.rw.win:IsHidden() then
-        if SCENE_MANAGER and SCENE_MANAGER.HideTopLevel then pcall(SCENE_MANAGER.HideTopLevel, SCENE_MANAGER, self.rw.win) end
+        SCENE_MANAGER:HideTopLevel(self.rw.win)
         if not self.rw.win:IsHidden() then self.rw.win:SetHidden(true) end
         return
     end
@@ -2469,7 +2465,7 @@ function UI:ShowRecap(r)
     rw.log:SetData(log)
     rw.log:Layout(COLUMNS.recapLog, nil)
     rw.log:Render()
-    if SCENE_MANAGER and SCENE_MANAGER.ShowTopLevel then pcall(SCENE_MANAGER.ShowTopLevel, SCENE_MANAGER, rw.win) end
+    SCENE_MANAGER:ShowTopLevel(rw.win)
     if rw.win:IsHidden() then rw.win:SetHidden(false) end
     rw.win:BringWindowToTop()
 end

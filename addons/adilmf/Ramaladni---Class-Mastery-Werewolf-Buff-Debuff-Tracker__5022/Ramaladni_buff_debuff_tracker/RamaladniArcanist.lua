@@ -126,7 +126,7 @@ local function ArcPrint(msg)
   d(M.Locale.pick('|c73D1FFRamaladni Арканист|r ','|c73D1FFRamaladni Arc|r ')..tostring(msg))
 end
 local function SnapshotCrux()
-  for i=1,(GetNumBuffs('player') or 0) do
+  for i=1,GetNumBuffs('player') do
     local _,_,finish,_,stacks,_,_,_,_,_,id=GetUnitBuffInfo('player',i)
     if id==CRUX_EFFECT_ID then
       arc.lastStacks=tonumber(stacks) or 1

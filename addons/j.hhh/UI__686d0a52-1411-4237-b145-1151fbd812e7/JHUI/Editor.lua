@@ -132,7 +132,11 @@ local function refresh()
             overlay.win:ClearAnchors()
             overlay.win:SetAnchor(TOPLEFT,frameEntry.control,TOPLEFT,-4,-4)
             overlay.win:SetAnchor(BOTTOMRIGHT,frameEntry.control,BOTTOMRIGHT,4,4)
-            overlay.label:SetText(getDisplayName(frameEntry.control, frameEntry.displayName))
+            if frameEntry.saveName=='JHUI_Samurai_TIMED_ALERT' or frameEntry.saveName=='JHUI_Samurai_NOTI_1' then
+                overlay.label:SetText('')
+            else
+                overlay.label:SetText(getDisplayName(frameEntry.control, frameEntry.displayName))
+            end
             if i==Editor.index then
                 overlay.backdrop:SetCenterColor(0.95,0.82,0.12,0.10)
                 overlay.backdrop:SetEdgeColor(1,0.85,0.10,1)
@@ -275,10 +279,14 @@ local function cleanup()
                 BUI.Vars.MyUI_ChatPosition={x-gx,y-gy}
                 saved=saved+1
             end
-        elseif entry.saveName and string.find(entry.saveName,'^MyUI_AltPosition_') then
-            local key=string.sub(entry.saveName,string.len('MyUI_AltPosition_')+1)
-            if BUI.AlternativeAttributes and BUI.AlternativeAttributes.SavePosition then
-                BUI.AlternativeAttributes.SavePosition(key,control)
+        elseif entry.saveName=='JHUI_LuiBossFrame' or entry.saveName=='JHUI_LuiPlayerDebuffs' then
+            -- Multi-row previews must not shift the fixed edge when row count changes.
+            local gx,gy=GuiRoot:GetCenter()
+            local isBoss=entry.saveName=='JHUI_LuiBossFrame'
+            local x,y=control:GetCenter()
+            if gx and gy and x and y then
+                if isBoss then y=control:GetTop() else y=control:GetBottom() end
+                BUI.Vars[entry.saveName]={isBoss and TOP or BOTTOM,CENTER,x-gx,y-gy}
                 saved=saved+1
             end
         elseif entry.saveName=='JHUI_JoGroup' then
@@ -287,6 +295,24 @@ local function cleanup()
             if BUI.Untaunted and BUI.Untaunted.SaveLoc then BUI.Untaunted.SaveLoc(); saved=saved+1 end
         elseif entry.saveName=='JHUI_SimpleOffBalance' then
             if BUI.SimpleOffBalance then BUI.SimpleOffBalance.SaveLoc(); saved=saved+1 end
+        elseif entry.saveName=='JHUI_Samurai_TIMED_ALERT' or entry.saveName=='JHUI_Samurai_NOTI_1' then
+            local timed=entry.saveName=='JHUI_Samurai_TIMED_ALERT'
+            local x,y=control:GetCenter()
+            local gx,gy=GuiRoot:GetCenter()
+            if x and y and gx and gy then
+                local point=timed and TOP or CENTER
+                if timed then y=control:GetTop() end
+                BUI.Vars[entry.saveName]={point,CENTER,x-gx,y-gy}
+                local sam=JHUI_Samurai
+                if sam and sam.savedVars then
+                    local prefix=timed and 'timed' or 'active'
+                    sam.savedVars[prefix..'Point']=point
+                    sam.savedVars[prefix..'RelPoint']=CENTER
+                    sam.savedVars[prefix..'OffsetX']=x-gx
+                    sam.savedVars[prefix..'OffsetY']=y-gy
+                end
+                saved=saved+1
+            end
         elseif entry.saveName=='MyUI_TrackerCombined' then
             local x,y=control:GetCenter()
             local gx,gy=GuiRoot:GetCenter()
@@ -299,6 +325,9 @@ local function cleanup()
             if ok then saved=saved+1 else log('SaveAnchor: '..tostring(err)) end
         end
     end
+    if BUI.SetCompassPreview then BUI.SetCompassPreview(false) end
+    if BUI.SetLuiFramesPreview then BUI.SetLuiFramesPreview(false) end
+    if JHUI_Samurai and JHUI_Samurai.UI and JHUI_Samurai.UI.hideMoverPreview then JHUI_Samurai.UI.hideMoverPreview() end
     if Editor.obtPreviewActive and BUI.SimpleOffBalance then
         BUI.SimpleOffBalance.SetPreview(false)
         Editor.obtPreviewActive=false
@@ -372,12 +401,15 @@ local function ensureScene()
     if BUI.Untaunted and BUI.Untaunted.fragment then scene:AddFragment(BUI.Untaunted.fragment) end
     Editor.scene=scene
     if BUI.AddStatTrackerEditorScene then BUI.AddStatTrackerEditorScene(scene) end
+    if BUI.AddLuiFramesEditorScene then BUI.AddLuiFramesEditorScene(scene) end
     return true
 end
 function Editor:Open()
     if self.active or self.closing then return end
     if BUI.ApplyLayout then BUI.ApplyLayout() end
     BUI.GamepadMode=BUI.IsGamepad()
+    if BUI.SetCompassPreview then BUI.SetCompassPreview(true) end
+    if BUI.SetLuiFramesPreview then BUI.SetLuiFramesPreview(true) end
     local list,seen={},{}
     local function include(control,saveName,anchorPoint,displayName)
         if hasGeometry(control) and not seen[control] then
@@ -431,6 +463,13 @@ function Editor:Open()
     else
         include(getPreviewControl('MyUI_TrackerCombined',420,-40),'MyUI_TrackerCombined',nil,'Quest / BG / Archive Tracker')
     end
+    -- Only Samurai gets the new live-style preview labels.
+    local sam=JHUI_Samurai
+    if sam and sam.savedVars and sam.UI and sam.UI.getMoverPreview then
+        local a,t=sam.UI.getMoverPreview()
+        include(a,'JHUI_Samurai_NOTI_1',nil,'Samurai Notifications')
+        include(t,'JHUI_Samurai_TIMED_ALERT',nil,'Samurai Timers')
+    end
     -- Pinned default HUD positions always have an editor-visible preview.
     -- If ESO has no active geometry, move a temporary preview instead.
     for _,item in ipairs(PINNED_DEFAULT_FRAMES) do
@@ -441,14 +480,7 @@ function Editor:Open()
     if BUI.DefaultFrames then
         for name,desc in pairs(BUI.DefaultFrames) do
             local control=rawget(_G,name)
-            if control and (name=='JHUI_Samurai_NOTI_1' or name=='JHUI_Samurai_TIMED_ALERT') and not hasGeometry(control) then
-                local sam=JHUI_Samurai
-                if sam and sam.savedVars then
-                    local timed=name=='JHUI_Samurai_TIMED_ALERT'
-                    control=getPreviewControl(name, timed and sam.savedVars.timedOffsetX or sam.savedVars.activeOffsetX, timed and sam.savedVars.timedOffsetY or sam.savedVars.activeOffsetY)
-                end
-            end
-            if name~='ZO_AlertTextNotification' and not TRACKER_NAMES[name] and not (BUI.Vars and BUI.Vars.MyUI_AlternativeActive and (name=='ZO_PlayerAttributeHealth' or name=='ZO_PlayerAttributeMagicka' or name=='ZO_PlayerAttributeStamina')) and control and not ((name=='ZO_LootHistoryControl_Keyboard' and BUI.GamepadMode) or (name=='ZO_LootHistoryControl_Gamepad' and not BUI.GamepadMode)) then
+            if name~='JHUI_Samurai_NOTI_1' and name~='JHUI_Samurai_TIMED_ALERT' and name~='ZO_AlertTextNotification' and not TRACKER_NAMES[name] and control and not ((name=='ZO_LootHistoryControl_Keyboard' and BUI.GamepadMode) or (name=='ZO_LootHistoryControl_Gamepad' and not BUI.GamepadMode)) then
                 include(control, name, SPECIAL_ANCHOR_POINTS[name], desc)
             end
         end

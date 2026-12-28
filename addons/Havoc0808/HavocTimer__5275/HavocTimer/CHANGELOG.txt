@@ -1,7 +1,12 @@
-HavocTimer 1.0.3 - 23.12.2026
-DE: Drei Crux-Symbole mit echtem 0-3-Stapelstand fuer Arkanisten. Separat verschiebbar und skalierbar, Position gespeichert, per /havoctimer crux abschaltbar.
-EN: Three Crux icons display the actual 0-3 stack count for Arcanists. Independently movable and scalable, with saved position and /havoctimer crux toggle.
+DE - 1.0.4
+- Kompakte vertikale Skill-Timer mit engerem Abstand.
+- Restzeit direkt im Skill-Symbol und goldener Ablaufkante, basierend auf der verfuegbaren Effekt- bzw. Kanalisierungsdauer.
+- Buffs, Krux und Set-Timer bleiben separat; Position und Groesse bleiben gespeichert.
 
-HavocTimer 1.0.2 - 23.12.2026
-DE: Fähigkeitsdauerabfragen auf dokumentierte API-Aufrufe umgestellt; redundante Ereignisprüfungen entfernt; API-Version 101051.
-EN: Used documented ability-duration API calls; removed redundant event-existence checks; API version 101051.
+EN - 1.0.4
+- Compact vertical skill timers with tighter spacing.
+- Countdown inside the skill icon and golden duration sweep, using available effect/channel durations.
+- Buffs, Crux and set timers remain separate; positions and scales are retained.
+
+DE: Von Havoc mit KI-Unterstuetzung entwickelt; keine Garantie fuer alle Kombinationen. Bitte Fehler mit Beschreibung und Spielversion melden.
+EN: Developed by Havoc with AI assistance; not every configuration is verified. Please report issues with reproduction steps and game version.

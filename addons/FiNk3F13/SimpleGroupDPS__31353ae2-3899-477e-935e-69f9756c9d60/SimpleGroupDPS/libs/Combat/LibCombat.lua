@@ -1987,7 +1987,7 @@ function FightHandler:GetBossTargetDamage() -- Gets Damage done to bosses and co
 
 	local bossTime
 	if starttime and starttime ~= endtime then
-		bossTime = zo_max((endtime - starttime) / 1000, 1)
+		bossTime = (endtime - starttime) / 1000
 	else
 		bossTime = self.dpstime
 	end
@@ -3688,6 +3688,15 @@ local function CombatEventHandler(
 	local timems = GetGameTimeMilliseconds()
 
 	local shieldHitValue = CheckForShield(timems, sourceUnitId, targetUnitId) or 0
+
+	-- A one-point wildlife hit must not open a meter fight outside combat.
+	-- Keep small hits during combat and damage absorbed by shields.
+	if not isheal and hitValue == 1 and shieldHitValue == 0
+		and (sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET)
+		and (targetType == COMBAT_UNIT_TYPE_OTHER or targetType == COMBAT_UNIT_TYPE_NONE) and not currentfight.dpsstart
+		and not data.inCombat and not IsUnitInCombat("player") then
+		return
+	end
 
 	if (hitValue + (overflow or 0) + shieldHitValue) <= 0 then
 		return
@@ -5779,11 +5788,12 @@ function lib:FinishUnenteredMeterFight(lastActivityMS)
     local ongoing = data.inCombat ~= false or IsUnitInCombat("player") or IsOngoingBossfight()
     if IsUnitGrouped("player") then
         local size = GetGroupSize and GetGroupSize()
-        if type(size) ~= "number" or size < 1 or not GetGroupUnitTag then
+        local groupTag = GetGroupUnitTagByIndex or GetGroupUnitTag
+        if type(size) ~= "number" or size < 1 or not groupTag then
             ongoing = true
         else
             for index = 1, size do
-                local tag = GetGroupUnitTag(index)
+                local tag = groupTag(index)
                 if not tag or IsUnitInCombat(tag) then ongoing = true; break end
             end
         end

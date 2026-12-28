@@ -83,7 +83,7 @@ function P.Attach(w,key,scroll)
  width(w:GetWidth());apply()
  return width
 end
--- Only controls owned by the three group windows enter this cache.
+-- Cache only persistent HUD controls.
 local cache={}
 local function state(c)
  local t=cache[c]
@@ -115,33 +115,50 @@ end
 function P.Color(c,r,g,b,a) color(c,r,g,b,a,false) end
 function P.Bar(c,r,g,b,a) color(c,r,g,b,a,true) end
 
-local ranks={}
+-- One shared row per account. Only P.Roster changes row order.
+local ranks,rows,present={},{},{}
+local changed=false
+local function byOrder(a,b)
+ if a.order~=b.order then return a.order<b.order end
+ return a.name<b.name
+end
 function P.PruneRoles(members)
  for name in pairs(ranks) do
-  if not members[name] then ranks[name]=nil end
+  if not members[name] then
+   ranks[name],present[name]=nil,nil
+   changed=true
+  end
+ end
+ if changed then
+  for i=#rows,1,-1 do
+   if not ranks[rows[i].name] then table.remove(rows,i) end
+  end
  end
 end
 function P.Roster()
- local rows,present={},{}
  local fighting=combat('player')
- if not fighting then ranks={} end
+ for name in pairs(present) do present[name]=nil end
  for i=1,min(nUnits(),12) do
   local tag=unitAt(i)
   local name=tag and display(tag)
-  if name and name~='' then
+  if name and name~='' and not present[name] then
    present[name]=true
-   local r=role and role(tag)
-   local rank=r and (r==tank and 1 or r==heal and 2 or r==dd and 3) or 4
-   if not ranks[name] then ranks[name]={order=rank,rank=rank} end
-   local v=ranks[name]
-   rows[#rows+1]={name=name,tag=tag,rank=v.rank,order=v.order}
+   local row=ranks[name]
+   if not row or not fighting then
+    local r=role and role(tag)
+    local rank=r and (r==tank and 1 or r==heal and 2 or r==dd and 3) or 4
+    if not row then
+     row={name=name}
+     ranks[name]=row
+     rows[#rows+1]=row
+    end
+    if row.rank~=rank then row.rank,row.order=rank,rank;changed=true end
+   end
+   row.tag,row.dim,row.own=tag,nil,nil
   end
  end
  P.PruneRoles(present)
- sort(rows,function(a,b)
-  if a.order~=b.order then return a.order<b.order end
-  return a.name<b.name
- end)
+ if changed then sort(rows,byOrder);changed=false end
  return rows
 end
 local demoNames={'@Aster','@Kibert','@Lyra','@Nightwish','@Ash','@Briar','@Crow','@Dawn','@Ember','@Frost','@Gale','@Iris'}

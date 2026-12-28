@@ -2,7 +2,7 @@
 GoldNation = GoldNation or {}
 
 GoldNation.name = "GoldNation"
-GoldNation.version = "1.2.4.4"
+GoldNation.version = "1.2.4.8"
 GoldNation.author = "SvlphvryVoid"
 GoldNation.initialized = false
 GoldNation.DebugMode = false
@@ -36,7 +36,6 @@ local defaultVariables = {
         RS_SellItem = "",
         RS_SellQty = 1,
         RS_SellPrice = 1,
-        RS_Vocals = true,
 
     GN_DebugMode = false,
 

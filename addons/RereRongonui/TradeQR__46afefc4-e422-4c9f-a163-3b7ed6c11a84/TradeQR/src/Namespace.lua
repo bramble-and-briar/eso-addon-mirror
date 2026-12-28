@@ -18,9 +18,6 @@ TradeQR = {
     defaults = {
         -- Only sales where the current account is the seller.
         onlyMySales = true,
-        -- Every scan re-reads this much recent history from the local cache (seen ids prevent duplicates),
-        -- so sales that reach the client late are still found. Must stay well below seenRetentionSeconds.
-        scanWindowSeconds = 48 * 60 * 60,
         -- Seen event ids are forgotten after this long (keeps SavedVariables small on console).
         seenRetentionSeconds = 30 * 24 * 60 * 60,
         -- "Later" button: how long the screen stays quiet.
@@ -46,6 +43,16 @@ TradeQR = {
     },
 
     pollIntervalMs = 5 * 60 * 1000,
+    -- Every scan re-reads this much history from the local cache (seen ids prevent duplicates), so sales that
+    -- reach the client late, or made while the player was away for days, are still found.
+    -- Must stay well below seenRetentionSeconds.
+    scanWindowSeconds = 14 * 24 * 60 * 60,
+    -- Most requests ask the server only for this much, so new sales are never stuck behind a long download;
+    -- one request per session covers the whole scan window.
+    recentRequestSeconds = 48 * 60 * 60,
+    -- "/tradeqr audit": how far back it looks and how many sales it lists without a number.
+    auditWindowSeconds = 30 * 24 * 60 * 60,
+    auditDefaultLines = 20,
     -- An unfinished (queued) history request is recreated only after this long.
     maxRequestAgeSeconds = 30 * 60,
     -- Prices shown while listing: how far back sales count, and how many events are read per guild at most

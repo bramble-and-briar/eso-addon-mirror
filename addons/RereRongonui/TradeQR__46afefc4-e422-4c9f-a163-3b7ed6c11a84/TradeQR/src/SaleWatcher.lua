@@ -45,7 +45,34 @@ function SaleWatcher:GetRequestId(guildId)
 end
 
 function SaleWatcher:GetScanWindow(nowS)
-    return nowS, nowS - self.savedVars.scanWindowSeconds
+    return nowS, nowS - TradeQR.scanWindowSeconds
+end
+
+-- The first request of a session asks for the recent sales; once it is complete, one request asks for the whole
+-- scan window (sales made while the player was away); all the following ones are recent again.
+function SaleWatcher:GetRequestWindow(guildId, nowS)
+    local stats = self:GetStats(guildId)
+    stats.isFullRequest = stats.isRecentRequestDone == true and not stats.isFullRequestDone
+    if stats.isFullRequest then
+        return self:GetScanWindow(nowS)
+    end
+    return nowS, nowS - TradeQR.recentRequestSeconds
+end
+
+function SaleWatcher:RememberRequestOutcome(guildId)
+    local requestId = self.requestIdByGuildId[guildId]
+    if not requestId then
+        return
+    end
+    local stats = self:GetStats(guildId)
+    local isComplete = IsGuildHistoryRequestComplete(requestId)
+    if stats.isFullRequest then
+        stats.isFullRequestDone = isComplete
+        -- Not served in time: ask for the recent sales again before retrying.
+        stats.isRecentRequestDone = isComplete
+    elseif isComplete then
+        stats.isRecentRequestDone = true
+    end
 end
 
 function SaleWatcher:PollAllGuilds()
@@ -67,9 +94,10 @@ function SaleWatcher:PollGuild(guildId)
         self:ScanGuild(guildId)
         return
     end
+    self:RememberRequestOutcome(guildId)
     self:DestroyRequest(guildId)
 
-    local newestS, oldestS = self:GetScanWindow(nowS)
+    local newestS, oldestS = self:GetRequestWindow(guildId, nowS)
     local requestId = CreateGuildHistoryRequest(guildId, GUILD_HISTORY_EVENT_CATEGORY_TRADER, newestS, oldestS)
     stats.lastRequestId = requestId
     stats.requestCreatedS = nowS
@@ -183,7 +211,8 @@ function SaleWatcher:NormalizeDisplayName(displayName)
 end
 
 function SaleWatcher:IsCurrentAccount(displayName)
-    return self:NormalizeDisplayName(displayName) == self:NormalizeDisplayName(GetDisplayName())
+    self.accountName = self.accountName or self:NormalizeDisplayName(GetDisplayName())
+    return self:NormalizeDisplayName(displayName) == self.accountName
 end
 
 TradeQR.SaleWatcher = SaleWatcher

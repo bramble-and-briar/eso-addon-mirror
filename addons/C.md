@@ -116,6 +116,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Chronic Collector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyoma/Chronic-Collector__2178) | Kyoma | PC / Mac | 1.2 |
 | [Chronicles of the Universe Guildhall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Standdarddeviations/Chronicles-of-the-Universe-Guildhall__3463) | Standdarddeviations | PC / Mac | 1.12 |
 | [Chronos - Clock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Niwasaka/Chronos---Clock__3325) | Niwasaka | PC / Mac | 1.4.0 |
+| [Cinematic Camera Immersion And Tweaks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vilgax/Cinematic-Camera-Immersion-And-Tweaks__2f647ef0-f8d6-4c68-9039-e66f5a74e416) | Vilgax | Console | — |
 | [Cinematic Dialogue - Immersive Interactions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YFNatey/Cinematic-Dialogue---Immersive-Interactions__86e3ebb8-3678-4256-b065-83832daa4159) | YFNatey | Console | — |
 | [Circonians BuffTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/circonian/Circonians-BuffTracker__1221) | circonian | PC / Mac | 1.8 |
 | [Circonians EmoteIt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/uladz/Circonians-EmoteIt__1011) | uladz | PC / Mac | 0.9 |
@@ -187,6 +188,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Combat Recap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/Combat-Recap__989b1df5-3c15-479c-b13d-a42ed8b45214) | TheGreyWolf98 | Console | — |
 | [Combat Reticle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aetheron/Combat-Reticle__660) | Aetheron | PC / Mac | 2.1.1 |
 | [Combat Reticle (by Aetheron, calia1120) - fix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/skawiaw/Combat-Reticle-by-Aetheron-calia1120---fix__3203) | skawiaw | PC / Mac | 2.1.1.1 |
+| [Combat Sound Picker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Combat-Sound-Picker__0f072636-5246-4224-9fc2-e0a016216f80) | Bucketmore | Console | — |
 | [Combat Stat Monitor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Combat-Stat-Monitor__a0ab5fa7-1bf9-45fa-9722-72d1292ebcbf) | Bucketmore | Console | — |
 | [Combat Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/yaasshaa/Combat-Tracker__4571) | yaasshaa | PC / Mac | 0.7 |
 | [CombatBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/CombatBar__b220ad35-e9d5-4e43-89b9-7461571a5bef) | Bucketmore | Console | — |
@@ -318,7 +320,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CrownCustomizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/triase/CrownCustomizer__1548) | triase | PC / Mac | 1.0.5 |
 | [CroZone](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Obijovi/CroZone__4641) | Obijovi | PC / Mac | 1.1.0 |
 | [CrutchAlerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/CrutchAlerts__21f0cc83-5ba3-4776-ac75-a5a266fde574) | Kyzeragon | Console | — |
-| [CrutchAlerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/CrutchAlerts__3137) | Kyzeragon | PC / Mac | 2.30.0 |
+| [CrutchAlerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/CrutchAlerts__3137) | Kyzeragon | PC / Mac | 2.31.0 |
 | [CrutchAlerts Extensions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/CrutchAlerts-Extensions__4693) | Kyzeragon | PC / Mac | 0.4.0 |
 | [CrutchAlerts-KR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ricci-Curvature/CrutchAlerts-KR__4517) | Ricci Curvature | PC / Mac | 1.0.0 |
 | [Crux Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/g4rr3t/Crux-Counter__3639) | g4rr3t | PC / Mac | 1.3.0 |
@@ -351,6 +353,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CustomEmotes - Create your own emotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/CustomEmotes---Create-your-own-emotes__3990) | Drako-Ei | PC / Mac | 1.1.2 |
 | [Customizable Bars (Discontinued)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beholder/Customizable-Bars-Discontinued__4472) | Beholder | PC / Mac | 1.3 |
 | [CustomKillFeed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/CustomKillFeed__3770) | Masteroshi430 | PC / Mac | 2026.07.06 |
+| [CustomUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xAkita/CustomUI__8a7b7ef0-1478-459d-ae13-2f2790e995e1) | xAkita- | Console | — |
 | [Cute Zodiac Icons - icon pack for OdySupportIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/def-venom/Cute-Zodiac-Icons---icon-pack-for-OdySupportIcons__3400) | def venom | PC / Mac | 1.001 |
 | [Cutthroat's Focus/MAJOR VULNERABILITY Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/Cutthroat-s-Focus-MAJOR-VULNERABILITY-Tracker__4820) | its_wifey | PC / Mac | 1.4 |
 | [CyrHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sasky/CyrHUD__559) | Sasky | PC / Mac | 2026.11.15 |
@@ -371,5 +374,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CyroQueueStatus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HUMILIATION115/CyroQueueStatus__5104) | HUMILIATION115 | PC / Mac | 1.4.6 |
 | [CyroQuickslots](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gerrit/CyroQuickslots__3134) | Gerrit | PC / Mac | 1.31.1 |
 | [Cyrotivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Cyrotivity__1996) | aldericon | PC / Mac | 11.0 |
-| [CZ Collection Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Collection-Assistant__5305) | Czminus | PC / Mac | 1.1.0 |
+| [CZ Collection Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Collection-Assistant__5305) | Czminus | PC / Mac | 1.2.2 |
+| [CZ Encounter Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Encounter-Guide__5309) | Czminus | PC / Mac | 1.1.0 |
+| [CZ Mini Games](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Mini-Games__5310) | Czminus | PC / Mac | 1.1.5 |
 | [CZ NPC Subtitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-NPC-Subtitles__5306) | Czminus | PC / Mac | 1.2.0 |

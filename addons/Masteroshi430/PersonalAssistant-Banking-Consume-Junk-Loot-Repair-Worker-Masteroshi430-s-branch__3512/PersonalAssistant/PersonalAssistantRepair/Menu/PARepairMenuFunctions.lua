@@ -148,23 +148,6 @@ local PARepairMenuFunctions = {
     getCyrodiilRepairKitsPriorityList = function() return { GetString(SI_ABANDON_HOME_CAMPAIGN_USE_ALLIANCE_POINTS).." -> "..GetString(SI_ABANDON_HOME_CAMPAIGN_USE_GOLD),GetString(SI_ABANDON_HOME_CAMPAIGN_USE_GOLD).." -> "..GetString(SI_ABANDON_HOME_CAMPAIGN_USE_ALLIANCE_POINTS) ,GetString(SI_ABANDON_HOME_CAMPAIGN_USE_ALLIANCE_POINTS), GetString(SI_ABANDON_HOME_CAMPAIGN_USE_GOLD) } end,
     getCyrodiilRepairKitsPriorityValues = function() return {"AP->GOLD","GOLD->AP","AP","GOLD"} end,
 	
-	-- Buy Cyrodiil Repair kits -- 
-    isBuyBridgeAndMilegateRepairKitsMenuDisabled = function() return isDisabled({"autoBuyRepairKitsEnabled"}, {"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKits"}) end,
-	
-	isBuyBridgeAndMilegateRepairKitsDisabled = function() return isDisabled({"autoBuyRepairKitsEnabled"}) end,
-	getBuyBridgeAndMilegateRepairKitsSetting = function() return getValue({"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKits"}) end,
-    setBuyBridgeAndMilegateRepairKitsSetting = function(value) setValueAndRefreshEvents(value, {"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKits"}) end,
-
-    isBuyBridgeAndMilegateRepairKitsThresholdDisabled = function() return isDisabled({"autoBuyRepairKitsEnabled"}, {"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKits"}) end,
-	getBuyBridgeAndMilegateRepairKitsThresholdSetting = function() return getValue({"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKitsThreshold"}) end,
-    setBuyBridgeAndMilegateRepairKitsThresholdSetting = function(value) setValueAndRefreshEvents(value, {"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKitsThreshold"}) end,
-
-    isBuyBridgeAndMilegateRepairKitsPriorityDisabled = function() return isDisabled({"autoBuyRepairKitsEnabled"}, {"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKits"}) end,
-	getBuyBridgeAndMilegateRepairKitsPrioritySetting = function() return getValue({"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKitsPriority"}) end,
-    setBuyBridgeAndMilegateRepairKitsPrioritySetting = function(value) setValueAndRefreshEvents(value, {"AutoBuyRepairKits", "buyBridgeAndMilegateRepairKitsPriority"}) end,
-    getBridgeAndMilegateRepairKitsPriorityList = function() return { GetString(SI_ABANDON_HOME_CAMPAIGN_USE_ALLIANCE_POINTS).." -> "..GetString(SI_ABANDON_HOME_CAMPAIGN_USE_GOLD),GetString(SI_ABANDON_HOME_CAMPAIGN_USE_GOLD).." -> "..GetString(SI_ABANDON_HOME_CAMPAIGN_USE_ALLIANCE_POINTS) ,GetString(SI_ABANDON_HOME_CAMPAIGN_USE_ALLIANCE_POINTS), GetString(SI_ABANDON_HOME_CAMPAIGN_USE_GOLD) } end,
-    getBridgeAndMilegateRepairKitsPriorityValues = function() return {"AP->GOLD","GOLD->AP","AP","GOLD"} end,	
-	
     -- -----------------------------------------------------------------------------------
     -- BUY SOUL GEMS & LOCKPICKS
     -- -----------------------------
@@ -222,7 +205,7 @@ local PARepairMenuFunctions = {
     -- -----------------------------------------------------------------------------------
     -- SILENT MODE
     -- -----------------------------
-    isSilentModeDisabled = function() return isDisabledAll({"autoRepairEnabled"}, {"autoRepairInventoryEnabled"}) end,
+    isSilentModeDisabled = function() return isDisabledAll({"autoRepairEnabled"}, {"autoRepairInventoryEnabled"}, {"autoBuyRepairKitsEnabled"}, {"autoBuySoulGemsEnabled"}, {"autoBuySiegeItemsEnabled"}) end,
     getSilentModeSetting = function() return getValue({"silentMode"}) end,
     setSilentModeSetting = function(value) setValue(value, {"silentMode"}) end,
 

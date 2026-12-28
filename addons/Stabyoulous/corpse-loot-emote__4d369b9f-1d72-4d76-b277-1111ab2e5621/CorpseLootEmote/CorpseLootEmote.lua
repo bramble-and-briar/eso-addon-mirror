@@ -416,8 +416,11 @@ local function IsGameplayScene()
     return (name == "hud" or name == "hudui") and scene:GetState() == SCENE_SHOWN
 end
 
+local pose = { internal = false }
 local function TryPlayEmote(index)
+    pose.internal = true
     local ok, result = pcall(PlayEmoteByIndex, index)
+    pose.internal = false
     return ok and result ~= false
 end
 
@@ -752,6 +755,118 @@ local function ResetFireIdle()
     fireTarget, fireLookSince, firePhase, firePhaseEndsAt = nil, nil, nil, nil
 end
 
+-- No duration field is exposed. Match the command and the display name.
+function pose.isHeld(key)
+    if key == "situps" or key == "situp" then return false end
+    return key == "sit" or key:match("^sit%d+$") or key:find("^sitground")
+        or key:find("^sitchair") or key:find("^sitting") or key:find("^siton")
+        or key:find("^sitcross") or key:find("^chair") or key:find("^lean")
+        or key:find("^walllean") or key:find("^kneel") or key:find("^sleep")
+        or key:find("^liedown") or key:find("^laydown") or key:find("^lounge")
+        or key:find("^dance") or key:find("^meditate") or key:find("^crouch")
+        or key == "armscrossed" or key == "crossarms" or key == "handsonhips"
+        or key == "flute" or key == "lute" or key == "drum"
+        or key == "talesoftributeidle" or key == "idletribute"
+end
+
+function pose.set(label)
+    pose.ticket = (pose.ticket or 0) + 1
+    pose.label = label
+    readinessDue, sneakStillSince, crouchStartedAt = nil, nil, nil
+    needsFirstReadinessEmote = false
+    swimExitTime = nil
+    ResetFireIdle()
+    -- Do not let the end of a timed loot animation cancel a new manual pose.
+    if label and (mode or pendingMode) then
+        revision = revision + 1
+        mode, activeIndex, pendingMode = nil, nil, nil
+    end
+end
+
+function pose.observe(index)
+    if pose.internal or type(index) ~= "number" then return end
+    local command, _, _, name = GetEmoteInfo(index)
+    local key = Normalize(command)
+    if pose.isHeld(key) or pose.isHeld(Normalize(name)) then
+        pose.set(command or name or "manual")
+    elseif pose.label and (key == "idle" or pose.label ~= "manual") then
+        pose.set(nil)
+    end
+end
+
+-- Use an explicit command when the client starts a pose outside the Lua emote path.
+function pose.lean()
+    local index = pose.leanIndex
+    if not index then
+        d("Wall Lean Back missing. Use /readiness hold and select your pose.")
+        return
+    end
+    if not CanPlay() or IsPlayerMoving() then
+        d("Stand still on foot outside combat before using /walllean.")
+        return
+    end
+    pose.set("manual")
+    local ticket = pose.ticket
+    local function play(left)
+        if ticket ~= pose.ticket then return end
+        if not CanPlay() or IsPlayerMoving() or IsLooting() or IsConversationActive() then
+            pose.set(nil)
+            return
+        end
+        if not IsGameplayScene() and left > 0 then
+            zo_callLater(function() play(left - 1) end, 200)
+            return
+        end
+        if not IsGameplayScene() or not TryPlayEmote(index) then
+            pose.set(nil)
+            d("Wall lean unavailable. Close chat or use /readiness hold before the wheel.")
+        end
+    end
+    zo_callLater(function() play(20) end, 250)
+end
+
+function pose.slot(slot, bar)
+    if pose.internal or not bar or type(slot) ~= "number" then return end
+    if bar ~= HOTBAR_CATEGORY_EMOTE_WHEEL and bar ~= HOTBAR_CATEGORY_QUICKSLOT_WHEEL then return end
+    if not ACTION_TYPE_EMOTE or GetSlotType(slot, bar) ~= ACTION_TYPE_EMOTE then return end
+    local index = GetEmoteIndex(GetSlotBoundId(slot, bar))
+    if index then pose.observe(index) end
+end
+
+function pose.install()
+    local function observe(index)
+        if not pose.internal then pcall(pose.observe, index) end
+    end
+    if type(SecurePostHook) == "function" then
+        local ok, result = pcall(SecurePostHook, "PlayEmoteByIndex", observe)
+        pose.hooked = ok and result ~= false
+    end
+    if not pose.hooked and type(ZO_PreHook) == "function" then
+        local ok, result = pcall(ZO_PreHook, "PlayEmoteByIndex", observe)
+        pose.hooked = ok and result ~= false
+    end
+    if SecurePostHook and GetSlotType and GetSlotBoundId and GetEmoteIndex then
+        local function used(slot, bar)
+            pcall(pose.slot, slot, bar)
+        end
+        if type(UseSlot) == "function" then pcall(SecurePostHook, "UseSlot", used) end
+        if type(UseHotbarSlot) == "function" then pcall(SecurePostHook, "UseHotbarSlot", used) end
+    end
+    if SLASH_COMMANDS then
+        SLASH_COMMANDS["/walllean"] = pose.lean
+        if ZO_PreHook then
+            for slash, callback in pairs(SLASH_COMMANDS) do
+                if type(slash) == "string" and type(callback) == "function" and (slash == "/leanback" or slash == "/leanbackcoin" or slash == "/sit" or slash:match("^/sitground%d*$")) then
+                    local label = slash
+                    pcall(ZO_PreHook, SLASH_COMMANDS, label, function()
+                        if not pose.internal then pose.set(label) end
+                    end)
+                end
+            end
+        end
+    end
+end
+
 local function StartFirePhase(now, warming)
     local index = warming and fireWarmHandsIndex or fireSitEmotes[math.random(#fireSitEmotes)]
     if TryPlayEmote(index) then
@@ -972,6 +1087,7 @@ local function SetupTownPersonality()
 end
 
 local function UpdateCharacterIdle()
+    if pose.label and (IsPlayerMoving() or not CanPlay()) then pose.set(nil) end
     local swimming = type(IsUnitSwimming) == "function" and IsUnitSwimming("player")
     if not IsGameplayScene() then
         -- Discard pending emotes while the UI owns the preview.
@@ -986,6 +1102,10 @@ local function UpdateCharacterIdle()
     local inPvP = IsPvP()
     if not inPvP then
         RememberCorpsePrompt(now)
+    end
+    if pose.label then
+        wasSwimming = swimming
+        return
     end
     if inPvP or swimming then
         swimExitTime = nil
@@ -1107,7 +1227,7 @@ local function StopEmote()
     revision = revision + 1
     pendingMode = nil
     if mode and not IsPvP() and CanPlay() and (mode == "menu" or IsGameplayScene()) then
-        pcall(PlayEmoteByIndex, idleIndex)
+        TryPlayEmote(idleIndex)
     end
     mode = nil
     activeIndex = nil
@@ -1233,6 +1353,7 @@ local function FindEmotes()
         end
     end
     dialogueGreetingIndex = byCommand.wave or byName.wave or byCommand.hello or dialogueGestures[1]
+    pose.leanIndex = byCommand.leanback or byName.wallleanback or byCommand.wallleanback or byName.leanback
     idleIndex = byCommand.idle
     crouchIndex = byCommand.crouch or byName.crouch
     dustOffIndex = byCommand.dustoff or byName.dustoff
@@ -1754,7 +1875,7 @@ local function ConfigureTavern(input)
         tavernRevision = tavernRevision + 1
         d("Corpse Loot Emote: Alabaster Honey Rum removed from the tavern list.")
     elseif arg == "status" or arg == "" then
-        d(string.format("Tavern 1.9.12: %s, white items %s, rum exception %s. Last result: %s.",
+        d(string.format("Tavern 1.9.14: %s, white items %s, rum exception %s. Last result: %s.",
             settings.tavern and "on" or "off", settings.tavernWhite and "on" or "off",
             settings.tavernRum and "approved" or "not approved", IsPvP() and "Paused in PvP" or tavernResult))
     elseif allow and tavernReview[allow] then
@@ -1784,17 +1905,20 @@ local function ReportReadiness()
             stealth = "API error"
         end
     end
-    local activity = not CanPlay() and "combat, mounted or dead"
+    local activity = pose.label and ("paused for " .. pose.label)
+        or not CanPlay() and "combat, mounted or dead"
         or (mode or pendingMode or IsLooting()) and "loot active"
         or not IsGameplayScene() and "paused in menu" or "clear"
-    d(string.format("Readiness 1.9.12: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
+    d(string.format("Readiness 1.9.14: loop %s (%d/%d), snow %s, crouch %s (%s), moving %s, stealth %s, activity %s.",
         settings.readiness and "on" or "off", #readinessSequence, #readinessCommands,
         snowReadiness and "on" or shiveringColdIndex and "off" or "unavailable",
         settings.sneakIdle and "on" or "off", crouchIndex and "found" or "missing",
         moving, stealth, activity))
+    if not pose.hooked then d("Automatic pose detection unavailable. Use /readiness hold.") end
 end
 
 local function ResetAutomaticFeatures(restoreDuringConversation)
+    pose.set(nil)
     contractGestureRevision = contractGestureRevision + 1
     ResetDialogueGestureSession()
     RestoreDialogueCamera(restoreDuringConversation)
@@ -1848,6 +1972,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
     })
     SetupTownPersonality()
     FindEmotes()
+    pose.install()
     dialogueCameraAvailable = EVENT_CHATTER_BEGIN ~= nil and EVENT_CHATTER_END ~= nil
         and type(SetInteractionUsingInteractCamera) == "function"
         and type(IsInteractionUsingInteractCamera) == "function"
@@ -1917,7 +2042,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 dialogueLastDpadDirection = 0
                 dialogueDpadPressCount = 0
             end
-            d(string.format("Dialogue navigation 1.9.12: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
+            d(string.format("Dialogue navigation 1.9.14: %s. D-pad presses seen: %d. Use /dialoguedpad off for stick navigation.",
                 not available and "D-pad mode unavailable"
                     or settings.dialogueDpadDirect and "D-pad mode on" or "stick navigation on",
                 dialogueDpadPressCount))
@@ -2016,7 +2141,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
                 count = count + #pins
             end
             local mapPins = settings.fireLocations[tostring(GetCurrentMapId())] or {}
-            d(string.format("Fire pins 1.9.12: %s, %d on current map, %d total. Last: %s.",
+            d(string.format("Fire pins 1.9.14: %s, %d on current map, %d total. Last: %s.",
                 settings.firePins and "on" or "off", #mapPins, count, firePinResult))
         end
         SLASH_COMMANDS["/firesit"] = function(input)
@@ -2039,7 +2164,16 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
         SLASH_COMMANDS["/readiness"] = function(input)
             local arg = (input or ""):match("^%s*(%S*)%s*$")
             arg = arg and arg:lower()
-            if arg == "on" then
+            if arg == "lean" then
+                pose.lean()
+            elseif arg == "hold" then
+                pose.set("manual")
+                d("Idle animations paused until movement or /readiness resume.")
+            elseif arg == "resume" then
+                pose.set(nil)
+                d("Manual pause cleared. The normal idle timer will restart.")
+            elseif arg == "on" then
+                pose.set(nil)
                 needsFirstReadinessEmote = true
                 settings.readiness = snowReadiness or #readinessSequence > 0
                 settings.sneakIdle = crouchIndex ~= nil
@@ -2094,7 +2228,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             elseif arg == "status" or arg == "" then
                 ReportReadiness()
             else
-                d("Corpse Loot Emote: use /readiness on, off, snow, normal, status, test, or crouch.")
+                d("Corpse Loot Emote: use /readiness on, off, lean, hold, resume, snow, normal, status, test, or crouch.")
             end
         end
         SLASH_COMMANDS["/sneakidle"] = function(input)
@@ -2123,7 +2257,7 @@ EVENT_MANAGER:RegisterForEvent(addonName, EVENT_ADD_ON_LOADED, function(_, loade
             local settingKey = "command"
             local override = first
             if first == "status" then
-                d(string.format("Corpse Loot Emote 1.9.12: Tribute emote %s. Last loot: %s.",
+                d(string.format("Corpse Loot Emote 1.9.14: Tribute emote %s. Last loot: %s.",
                     emotes.corpse and "found" or "missing", lootEmoteStatus))
                 if IsPvP() then
                     d("Corpse Loot Emote: only readiness and sneak idle are available in PvP.")

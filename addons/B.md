@@ -6,6 +6,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 
 | Add-on | Author | Platform | Version |
 | --- | --- | --- | --- |
+| [b](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/b__13454433-f26a-41eb-beb3-043975c3d184) | user562x | Console | — |
 | [Baandari Trading Post](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Baandari-Trading-Post__3007) | kawamonkey | PC / Mac | 1.0 |
 | [Baas-Writ-Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/D5rkSh5dow/Baas-Writ-Crafter__173a593f-d0c6-473b-a865-5c8961942c06) | D5rkSh5dow | Console | — |
 | [BackBarTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/BackBarTimer__ae6c1833-5a02-4baf-8bf6-d18c7c8d33d8) | SugaComa | Console | — |

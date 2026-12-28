@@ -363,7 +363,6 @@ local function OnIncoming(_, result, isError, abilityName, _, _, sourceName, sou
     if isError or not PDI.Collecting() then return end
     local ty = INCOMING[result]
     if not ty then return end
-    if sourceType ~= COMBAT_UNIT_TYPE_OTHER then return end -- ignore self, group, pets of ours
     local attacker = PDI.CleanName(sourceName)
     if not attacker or attacker == myChar then return end
     if not (PDI.LooksLikePlayerRaw(sourceName) or isKnownPlayer(attacker)) then return end
@@ -517,17 +516,14 @@ function Tracker:Init()
     myAccount = PDI.NormalizeAccount(GetDisplayName())
     myChar = PDI.CleanName(GetUnitName("player"))
 
-    if EVENT_PVP_KILL_FEED_DEATH then
-        EM:RegisterForEvent(NS .. "KillFeed", EVENT_PVP_KILL_FEED_DEATH, OnKillFeed)
-    else
-        PDI.Msg("Kill feed API not found - using combat-event fallback only.")
-    end
+    EM:RegisterForEvent(NS .. "KillFeed", EVENT_PVP_KILL_FEED_DEATH, OnKillFeed)
 
     EM:RegisterForEvent(NS .. "Out", EVENT_COMBAT_EVENT, OnOutgoing)
     EM:AddFilterForEvent(NS .. "Out", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 
     EM:RegisterForEvent(NS .. "In", EVENT_COMBAT_EVENT, OnIncoming)
-    EM:AddFilterForEvent(NS .. "In", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+    EM:AddFilterForEvent(NS .. "In", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_OTHER)      -- hits on you from others (not self / group / pets)
 
     for i, r in ipairs({ ACTION_RESULT_DIED, ACTION_RESULT_DIED_XP }) do
         EM:RegisterForEvent(NS .. "Died" .. i, EVENT_COMBAT_EVENT, OnDied)
@@ -535,7 +531,7 @@ function Tracker:Init()
     end
 
     EM:RegisterForEvent(NS .. "Reticle", EVENT_RETICLE_TARGET_CHANGED, ScanReticle)
-    if EVENT_DUEL_FINISHED then EM:RegisterForEvent(NS .. "Duel", EVENT_DUEL_FINISHED, OnDuelFinished) end
+    EM:RegisterForEvent(NS .. "Duel", EVENT_DUEL_FINISHED, OnDuelFinished)
     -- (health is read when you target someone; continuous power updates gave inflated values)
 
     EM:RegisterForUpdate(NS .. "Cleanup", 30000, cleanup)

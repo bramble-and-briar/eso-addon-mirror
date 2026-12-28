@@ -31,6 +31,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Dark Convergence Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Irreverend/Dark-Convergence-Tracker__4770) | Irreverend | PC / Mac | 1.0.3 |
 | [Dark Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/Dark-Mode__148076b2-9d29-46c7-aff5-da6dad6bc20d) | Rogue0rbit | Console | — |
 | [Dark Mode ESO](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/Dark-Mode-ESO__34dd2c26-eade-48fc-a1d0-4838faaeae0e) | Rogue0rbit | Console | — |
+| [DarkCon Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/DarkCon-Tracker__16279d31-4e3f-4df3-8261-44f2a9f49b09) | j3ss. | Console | — |
 | [Darker Tamriel Tomes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/Darker-Tamriel-Tomes__4523) | Masteroshi430 | PC / Mac | 2026.07.17 |
 | [Darker Tamriel Tomes for PerfectPixel (DarkTamrielTomesUI) & Total Points](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Trobo/Darker-Tamriel-Tomes-for-PerfectPixel-DarkTamrielTomesUI-Total-Points__4713) | Trobo | PC / Mac | 20261009 |
 | [DarkMode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xAkita/DarkMode__8555b46c-2141-4b97-a741-0dd4502d9f37) | xAkita- | Console | — |
@@ -108,6 +109,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [dev sandbox 19](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-19__16c44428-c94c-41f4-ad67-366592a90051) | clubwratt | Console | — |
 | [dev sandbox 2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-2__bc6b3b76-f701-4533-9492-c50acb1783bc) | clubwratt | Console | — |
 | [dev sandbox 21](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-21__7eea60a5-1703-4d74-9747-444313b7affc) | clubwratt | Console | — |
+| [dev sandbox 22](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-22__a6e6821a-5566-4623-b0ce-e9619806dedb) | clubwratt | Console | — |
 | [dev sandbox 3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-3__3a4024fc-1465-4e5e-a96f-6d6b6a781497) | clubwratt | Console | — |
 | [dev sandbox 4](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-4__f16394fb-891b-4101-b0ac-d3611ec1b527) | clubwratt | Console | — |
 | [dev sandbox 5](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/dev-sandbox-5__a981c79d-3b39-400d-94d1-e164bdd88393) | clubwratt | Console | — |

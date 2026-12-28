@@ -271,9 +271,11 @@ function GF:GetOptions()
                                     type       = "button",
                                     name       = "Send Layout",
                                     buttonText = "Send Layout",
-                                    tooltip    = "Sends your layout to everyone in your group who uses " .. ME:Brand("All In One") .. " with:\n"
-                                              .. ME:Bullets({ "Group Sharing on", ME:TipName("Order") .. " set to Crown's Layout" })
-                                              .. "\n\n" .. ME:TipWarn("You need crown to send it."),
+                                    tooltip    = function()
+                                        return "Sends your layout to everyone in your group who uses " .. ME:Title() .. " with:\n"
+                                            .. ME:Bullets({ "Group Sharing on", ME:TipName("Order") .. " set to Crown's Layout" })
+                                            .. "\n\n" .. ME:TipWarn("You need crown to send it.")
+                                    end,
                                     func       = function() GF:SendRaidLayout() end,
                                 },
                                 {

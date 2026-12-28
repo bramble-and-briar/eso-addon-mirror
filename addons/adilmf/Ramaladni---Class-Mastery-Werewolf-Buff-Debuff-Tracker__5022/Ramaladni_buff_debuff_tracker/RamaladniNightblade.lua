@@ -136,8 +136,8 @@ local function NBAboveOwned(force)
   -- do not guess mastery ownership from arbitrary buffs or class alone.
   local localized=NBPassiveName(GetAbilityName(meta.passiveId))
   if localized~='' then NB_ABOVE_NAMES[localized]=true end
-  for line=1,(GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
-    for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,line) or 0) do
+  for line=1,GetNumSkillLines(SKILL_TYPE_CLASS) do
+    for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,line) do
       local name,_,_,_,_,purchased=GetSkillAbilityInfo(SKILL_TYPE_CLASS,line,i)
       if NB_ABOVE_NAMES[NBPassiveName(name)] then
         local id=GetSkillAbilityId(SKILL_TYPE_CLASS,line,i,false)
@@ -212,8 +212,8 @@ local function NBNocturnalOwned(force)
   nbNocturnalSkill.owned=nil
   nbNocturnalSkill.method='unresolved'
   if not (GetUnitClassId('player')==3) then return nil end
-  for line=1,(GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
-    for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,line) or 0) do
+  for line=1,GetNumSkillLines(SKILL_TYPE_CLASS) do
+    for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,line) do
       local name,_,_,_,_,purchased=GetSkillAbilityInfo(SKILL_TYPE_CLASS,line,i)
       if NB_NOCTURNAL_NAMES[name] then
         do
@@ -256,8 +256,8 @@ local function NBShareOwned(force)
   nbShareSkillCache.owned=nil
   nbShareSkillCache.method='not found'
   if not (GetUnitClassId('player')==3) then return nil end
-  for line=1,(GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
-    for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,line) or 0) do
+  for line=1,GetNumSkillLines(SKILL_TYPE_CLASS) do
+    for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,line) do
       local name,_,_,_,_,purchased=GetSkillAbilityInfo(SKILL_TYPE_CLASS,line,i)
       if NB_SHARE_NAMES[name] then
         do
@@ -283,7 +283,7 @@ local function NBIsSiphoningAbility(id)
   end
 
   local actualName=GetAbilityName(id)
-  for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,3) or 0) do
+  for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,3) do
     local skillId=GetSkillAbilityId(SKILL_TYPE_CLASS,3,i,false)
     if skillId==id then return true end
     if type(actualName)=='string' and actualName~='' then
@@ -460,15 +460,15 @@ local function NBNocturnalEnergize(_,result,isError,abilityName,_,_,sourceName,s
   local now=LeadNow()
   local track=nb.nocturnal
   track.energyEvents=track.energyEvents+1
-  track.lastEnergyId=abilityId or 0
-  track.lastEnergyName=abilityName or ''
+  track.lastEnergyId=abilityId
+  track.lastEnergyName=abilityName
   track.lastEnergyAmount=hitValue
   track.lastEnergyPower=powerType
   track.lastEnergyAt=now
-  local shortName=type(abilityName)=='string' and abilityName:gsub('%^.*','') or ''
+  local shortName=abilityName:gsub('%^.*','')
   local valid=NB_NOCTURNAL_SOURCE_IDS[abilityId] or NB_NOCTURNAL_SOURCE_NAMES[shortName]
   if valid and NBNocturnalOwned()==true then
-    if NBConfirmed(NB_NOCTURNAL,abilityId or 0,now) and nb.lastGain and
+    if NBConfirmed(NB_NOCTURNAL,abilityId,now) and nb.lastGain and
        now-nb.lastGain.at<=0.65 and nb.lastGain.kind=='nocturnal-estimate' then
       nb.lastGain.kind='confirmed'
     end
@@ -510,7 +510,7 @@ local function NBIncomingDamage(_,result,isError,_,_,_,sourceName,sourceType,
   if isError or type(hitValue)~='number' or hitValue<=0 or
      not NBOwns(NB_EYE) then return end
   if targetName~=GetUnitName('player') then return end
-  nb.attacker={name=sourceName or '',id=tonumber(sourceId),at=LeadNow()}
+  nb.attacker={name=sourceName,id=tonumber(sourceId),at=LeadNow()}
 end
 local function NBDebug(input)
   local cmd=(input or ''):lower():match('^%s*(.-)%s*$')

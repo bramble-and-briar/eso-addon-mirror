@@ -14,8 +14,9 @@ local function spawnAlert(eventCode, result, isError, abilityName, abilityGraphi
 	local cur2, max2 = GetUnitPower("boss2", (COMBAT_MECHANIC_FLAGS_HEALTH or POWERTYPE_HEALTH))
 	if cur1 < max1 or cur2 < max2 then
 		unregisterSpawnAlert()
+        return
 	end
-	if targetType == 0 then
+	if targetType == COMBAT_UNIT_TYPE_NONE then
 		sam.debug("unit died, source: %s, target: %s, hitValue: %d", tostring(sourceType), tostring(targetType), hitValue)
 		kills = kills + 1
 	end

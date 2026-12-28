@@ -8,7 +8,7 @@ M.DefaultFrames={
 		ZO_HUDEquipmentStatus		="Equipment Status",
 		ZO_SynergyTopLevelContainer	="Synergy",
 		JHUI_CompassAnchor			="Compass Frame",
-		-- Target follows the compass/boss stack.
+		-- LUI target has its own movable anchor; native target is fallback only.
 		ZO_ActionBar1			="Action Bar",
 		ZO_FocusedQuestTrackerPanel	="Quest Tracker",
 		ZO_PlayerToPlayerAreaPromptContainer	="Player to Player prompt",
@@ -23,7 +23,6 @@ M.DefaultFrames={
 		ZO_EndDunHUDTrackerContainer="Endless Archive",
 		ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud="Battleground Score HUD",
 		}
--- Boss bar follows the compass; no independent saved anchor.
 M.DefaultFrames.JHUI_PenetrationTracker="Penetration"
 M.DefaultFrames.JHUI_CriticalDamageTracker="Critical Damage"
 M.DefaultFrames.ZO_LootHistoryControl_Gamepad="Loot History"
@@ -40,34 +39,29 @@ local function scale(c,s) if c and c.SetScale and c:GetScale()~=s then c:SetScal
 local function safe(fn,...) if fn then local ok,err=pcall(fn,...); if not ok and not M.lastError then M.lastError=err; if d then d("JH UI: "..tostring(err)) end end end end
 function M.ApplyLayout()
     if not M.Vars or (M.FrameEditor and M.FrameEditor.active) then return end
-    if not M.Vars.MyUI_AlternativeActive then safe(M.AttributeWidth and M.AttributeWidth.Apply) end
-    safe(M.HideNativeAttributes)
     if JHUI_JoGroup and JHUI_JoGroup.savedVars then safe(JHUI_JoGroup.ApplyNativeFrames) end
-    safe(M.ApplyTargetWidth)
-    safe(M.ApplyCompassWidth)
     for _,name in ipairs(trackerNames) do scale(_G[name],0.8) end
     scale(ZO_PlayerToPlayerAreaPromptContainer,0.8)
     safe(M.NPCInteraction and M.NPCInteraction.Apply)
     safe(M.MyUIChatLayout and M.MyUIChatLayout.Apply)
     for name in pairs(M.DefaultFrames) do
-        if not (M.Vars.MyUI_AlternativeActive and (name=="ZO_PlayerAttributeHealth" or name=="ZO_PlayerAttributeMagicka" or name=="ZO_PlayerAttributeStamina")) and name~="ZO_FocusedQuestTrackerPanel" and name~="ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud" and name~="ZO_EndDunHUDTrackerContainer" then safe(applyPosition,_G[name],M.Vars[name]) end
+        if name~="ZO_FocusedQuestTrackerPanel" and name~="ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud" and name~="ZO_EndDunHUDTrackerContainer" then safe(applyPosition,_G[name],M.Vars[name]) end
     end
     safe(applyPosition,ZO_ActiveCombatTips,M.Vars.ZO_ActiveCombatTips)
     local shared=ZO_HUDTrackers
     if shared then safe(applyPosition,shared,M.Vars.MyUI_TrackerCombined)
     else for _,name in ipairs(trackerNames) do safe(applyPosition,_G[name],M.Vars.MyUI_TrackerCombined) end end
-    safe(M.InstallValues)
-    safe(M.ApplyBossStackLayout)
+    safe(M.ApplyCompassLayout)
+    safe(M.ApplyLuiLayout)
 end
 local function initialize()
     local account=type(GetDisplayName)=="function" and tostring(GetDisplayName() or ""):lower():gsub("^@","") or ""
     if account~="jh20405270" then return end
     EVENT_MANAGER:UnregisterForEvent("MyUIMoverInit",EVENT_PLAYER_ACTIVATED)
     M.Vars=ZO_SavedVars:NewAccountWide("MyUIMoverVars",1,nil,{})
-    M.Vars.MyUI_AlternativeActive=false -- runtime flag; never trust the previous session
+    M.Vars.MyUI_AlternativeActive=nil -- retired runtime flag
     M.GamepadMode=M.IsGamepad()
     for _,fn in ipairs(M.modules) do safe(fn) end
-    safe(M.AttributeWidth and M.AttributeWidth.StartGuard)
     M.modulesReady=true
     safe(M.OnModulesReady)
     if SLASH_COMMANDS then SLASH_COMMANDS["/myuimover"]=function() M.StartMoveFramesFromChat() end end

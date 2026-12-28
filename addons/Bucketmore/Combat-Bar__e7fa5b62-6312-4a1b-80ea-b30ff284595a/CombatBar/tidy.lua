@@ -62,5 +62,17 @@ function CombatBar.TidyMenu(options)
     out[#out + 1] = subs["錬金毒"]
     Group("警告音", "その他")
     for _, c in ipairs(tail) do out[#out + 1] = c end
+    out[#out + 1] = subs["更新履歴"]
+
+    local proc = subs["通知：プロック"]
+    if CombatBar.procFirst and proc then
+        for i = #out, 1, -1 do
+            if out[i] == proc then table.remove(out, i) end
+        end
+        local top = { { type = "description", title = "[ |cffdf80通知：プロック|r ]", width = "full" } }
+        Flatten(top, proc.controls)
+        top[#top + 1] = { type = "divider" }
+        for i, c in ipairs(top) do table.insert(out, i, c) end
+    end
     return out
 end

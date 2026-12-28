@@ -126,6 +126,7 @@ Crutch.filter = {
 ---------------------------------------------------------------------
 -- Some abilities show up as immediately "stopped" even though they're not interruptible
 -- Or sometimes get "interrupted" for some reason?
+-- For V2, ignore these only if triggered by the automatic interrupt in Events.lua
 Crutch.uninterruptible = {
     [184540] = true, -- Chain Pull (Exarchanic Yaseyla)
     [ 94736] = true, -- Overheating Aura (Reducer)
@@ -146,15 +147,9 @@ Crutch.uninterruptible = {
     [168525] = true, -- Imminent Blister (duration before fragility, not initial cast)
     [168526] = true, -- Imminent Chill (duration before fragility, not initial cast)
     [170409] = true, -- Cinder Shot (DSR)
+    [213477] = true, -- Arcane Knot
 }
 
----------------------------------------------------------------------
--- Allow certain abilities (cast on other players) to be interrupted when the effect fades from them (this doesn't work :skull:)
-Crutch.fadedInterrupt = {
-    [236381] = true, -- True Shot (Coldharbour Sinewshot)
-    -- [236383] = true, -- True Shot (Coldharbour Sinewshot) (the effect?)
-    [184802] = true, -- True Shot (Contramagis Archer) -- TODO: this is the cast, not the effect. need to log
-}
 
 ---------------------------------------------------------------------
 -- Needs testing
@@ -199,6 +194,8 @@ Crutch.testing = {
     [237030] = true, -- Immolating Sphere
 
     [153561] = true, -- Ray of Hope
+
+    [103946] = true, -- Shadow Realm Cast
 }
 
 ---------------------------------------------------------------------
@@ -308,6 +305,8 @@ Crutch.others = {
         -- [104036] = true, -- Welkynar's Light (synergized with spear)
         -- [103980] = true, -- Grant Malevolent Core
         -- [104047] = true, -- Shadow Piercer Exit
+        -- [104108] = true, -- Grant Wind of Welk
+        [104238] = true, -- DarkDet Orb Apply Fx
     },
 
     -- Dreadsail Reef

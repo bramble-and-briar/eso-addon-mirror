@@ -1,3 +1,8 @@
+[COLOR="DeepSkyBlue"] 4.7.2 (162)[/COLOR]:
+[LIST]
+[*] Applied fix provided by montedono for intermittent UI error in ZO_ScrollList_UpdateScroll.
+[/LIST]
+
 [COLOR="DeepSkyBlue"] 4.7.1 (161)[/COLOR]:
 [LIST]
 [*] Removed debugging that was accidentally left in.

@@ -158,24 +158,6 @@ local SUBTITLE_TIMES = {
         [GetSubtitleStr(CRUTCH_DMG_TO_RESTORE_THE_NATURAL_ORDER_TO_RECLAIM)] = 22.2,
     },
 
--- VH
-    ["Shade of the Grove"] = {
-        -- Shade of the Grove - Position 1
-        ["You wish to challenge the Hunter's Grove? Very well—begin!"] = 3.8, -- Untested
-        ["Do not wilt from this challenge, hunter."] = 3.8, -- Untested
-        ["You face the full might of the hunt!"] = 3.8, -- Untested
-        ["Are you predator or prey, hunter?"] = 3.8, -- Untested
-        -- Shade of the Grove - Position 2
-        ["I embody life! I cannot be defeated!"] = 4.1, -- Untested
-        ["This shell brings your death!"] = 4.1, -- Untested
-        ["This new host serves me better!"] = 4.1, -- Untested
-    },
-    ["Aydolan"] = {
-        -- Maebroogha the Void Lich
-        ["You made it all the way to the end! Only one final challenge left. Me!"] = 12.7,
-        ["Ihr habt es ganz bis zum Ende geschafft! Nur noch eine letzte Herausforderung: Ich!"] = 12.7,
-    },
-
 -----------
 -- Dungeons
 
@@ -281,17 +263,17 @@ local SUBTITLE_TIMES = {
     },
 
 -- Icereach
-    ["Sister Gohlla"] = {
+    [GetNameStr(CRUTCH_DMG_SISTER_GOHLLA)] = {
         -- Kjarg the Tuskscraper
-        ["More intruders? Marvelous. On your feet, my sweet boy. Smash them for mother, won't you?"] = 8.8,
+        [GetSubtitleStr(CRUTCH_DMG_MORE_INTRUDERS_MARVELOUS_ON_YOUR_FEET_MY_SWEET)] = 8.8,
     },
-    ["Sister Maefyn"] = {
+    [GetNameStr(CRUTCH_DMG_SISTER_MAEFYN)] = {
         -- Stormborn Revenant
-        ["So simple, is it? Arise, and fight on, champion!"] = 5.7,
+        [GetSubtitleStr(CRUTCH_DMG_SO_SIMPLE_IS_IT_ARISE_AND_FIGHT_ON_CHAMPION)] = 5.7,
     },
-    ["Sister Bani"] = {
+    [GetNameStr(CRUTCH_DMG_SISTER_BANI)] = {
         -- Vearogh the Shambler
-        ["Disgusting intruders! I won't have it. I will not have it!"] = 9.2,
+        [GetSubtitleStr(CRUTCH_DMG_DISGUSTING_INTRUDERS_I_WONT_HAVE_IT_I_WILL_NOT)] = 9.2,
     },
 
 -- Lair of Maarselok
@@ -432,6 +414,24 @@ local SUBTITLE_TIMES = {
         ["Your strength knows no bounds. Rarely have I seen a group that works so well together. The last time must have been, oh, those poor Mages Guild members I found in the Dwemer ruins years ago."] = {time = 36.0, displayFormat = "Portal spawns in "},
         -- 10
         ["And so the final challenge begins. Those who would represent me as champion now stand in this arena, deep within my realm. Only those who remain standing will receive my highest honor."] = 40.1,
+    },
+
+-- VH
+    ["Shade of the Grove"] = {
+        -- Shade of the Grove - Position 1
+        ["You wish to challenge the Hunter's Grove? Very well—begin!"] = 3.8, -- Untested
+        ["Do not wilt from this challenge, hunter."] = 3.8, -- Untested
+        ["You face the full might of the hunt!"] = 3.8, -- Untested
+        ["Are you predator or prey, hunter?"] = 3.8, -- Untested
+        -- Shade of the Grove - Position 2
+        ["I embody life! I cannot be defeated!"] = 4.1, -- Untested
+        ["This shell brings your death!"] = 4.1, -- Untested
+        ["This new host serves me better!"] = 4.1, -- Untested
+    },
+    ["Aydolan"] = {
+        -- Maebroogha the Void Lich
+        ["You made it all the way to the end! Only one final challenge left. Me!"] = 12.7,
+        ["Ihr habt es ganz bis zum Ende geschafft! Nur noch eine letzte Herausforderung: Ich!"] = 12.7,
     },
 
 -----------

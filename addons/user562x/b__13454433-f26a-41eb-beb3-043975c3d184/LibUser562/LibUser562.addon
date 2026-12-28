@@ -1,0 +1,41 @@
+## Title: LibUser562
+## Author: user562
+## Version: 5.8
+## AddOnVersion: 49
+## APIVersion: 101048 101049 101050 101051
+## IsLibrary: true
+## OptionalDependsOn: LibGroupBroadcast LibRadialMenu
+
+LibUser562.lua
+Kit/Config.lua
+Kit/Text.lua
+Kit/Boxes.lua
+Kit/Glass.lua
+Kit/GlassBox.lua
+Kit/HUD.lua
+Kit/Scopes.lua
+Kit/Addon.lua
+Kit/Icons.lua
+Kit/Pages.lua
+Kit/Versions.lua
+Kit/Info.lua
+Kit/API.lua
+Group/GroupChannel.lua
+Move/Move.lua
+Window/Window.xml
+Window/Config.lua
+Window/Helpers.lua
+Window/Boxes.lua
+Window/Lists.lua
+Window/Pages.lua
+Window/Rows.lua
+Window/Tabs.lua
+Window/Visuals.lua
+Window/Details.lua
+Window/Input.lua
+Window/Dialogs.lua
+Window/Scene.lua
+Window/Notice.lua
+Window/API.lua
+Wheel/Wheel.lua
+MainMenu/MainMenu.lua

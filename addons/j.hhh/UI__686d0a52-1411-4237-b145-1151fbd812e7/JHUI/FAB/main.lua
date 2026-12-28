@@ -77,7 +77,7 @@ local defaultSettings = FancyActionBar.defaultSettings -- default settings varia
 local abilityConfig = {}                               -- parsed FancyActionBar.abilityConfig.
 local slots = {}
 local countdownState = {} -- keyed by data slot, not the physical overlay
-local lastQuickslot
+local radialSlot, radialDeadline, radialDuration, radialItemId
 local sourceAbilities = {}                             -- to track which abilities are currently slotting effects
 local slottedEffectIds = {}                            -- to match skills with their tracked effect
 local lastAreaTargets = {}                             -- unit id for 'offline' target when casting ground effects always change. check if it was the same target id before fading if before 0
@@ -281,6 +281,8 @@ function FancyActionBar.SlashCommand(str)
     local cmd = string.lower(str)
     if cmd == "mailcheck" then
         DiagnoseMailIcons()
+    elseif cmd == "scribe" or cmd:match("^scribe%s") then
+        FancyActionBar.ScribingCommand(cmd)
     elseif cmd == "dbg 0" then
         SV.debug = false
         SV.debugAll = false
@@ -1458,6 +1460,16 @@ local function GetOverlayIndex(slot, hotbarCategory)
     return hotbarCategory == HOTBAR_CATEGORY_BACKUP and slot + SLOT_INDEX_OFFSET or slot
 end
 
+local function IsPlayerSkillHotbar(category)
+    local active = GetActiveHotbarCategory()
+    if category == HOTBAR_CATEGORY_BACKUP then return true end
+    if category == HOTBAR_CATEGORY_PRIMARY then
+        return active == HOTBAR_CATEGORY_PRIMARY or active == HOTBAR_CATEGORY_BACKUP
+    end
+    return category == active and (category == HOTBAR_CATEGORY_WEREWOLF
+        or category == HOTBAR_CATEGORY_TEMPORARY or category == HOTBAR_CATEGORY_DAEDRIC_ARTIFACT)
+end
+
 local function GetSlotFromOverlayIndex(overlayIndex)
     return overlayIndex >= MIN_INDEX + SLOT_INDEX_OFFSET and overlayIndex - SLOT_INDEX_OFFSET or overlayIndex
 end
@@ -1819,6 +1831,7 @@ function FancyActionBar.ChanneledAbilityQueued(effectId, castDuration)
 end
 
 function FancyActionBar.ChanneledAbilityBegin(effectId, castEndTime)
+    if channeledAbility.id and channeledAbility.id ~= effectId then FancyActionBar.ChanneledAbilityEnd() end
     if channeledAbility.active and channeledAbility.id == effectId and channeledAbility.castEndTime == castEndTime then
         return
     end
@@ -1846,6 +1859,10 @@ function FancyActionBar.ChanneledAbilityEnd(effectId)
         channeledAbility.active = false
         channeledAbility.castEndTime = nil
         channeledAbility.castDuration = nil
+        channeledAbility.startedAt = nil
+        channeledAbility.nativeConfirmed = false
+        channeledAbility.cancelledAt = currentTime
+        channeledAbility.cancelledId = id
         if effect and effect.castEndTime and effect.castEndTime > currentTime then
             effect.castEndTime = 0
             if not effect.endTime or effect.endTime < currentTime then
@@ -1860,8 +1877,12 @@ local function IsChannelCancelFade(effect, currentTime)
     return effect.castEndTime == 0 and effect.endTime and effect.endTime + SV.fadeDelay > currentTime
 end
 
-local function IsPragmaticBeam(abilityId)
-    return abilityId == 186366 or abilityId == 193398
+local arcanistBeams = {
+    [185805]=true,[193331]=true,[183122]=true,[193397]=true,[186366]=true,[193398]=true,
+    [183537]=true,[198309]=true,[186193]=true,[198330]=true,[186200]=true,[198537]=true,
+}
+local function IsArcanistBeam(abilityId)
+    return arcanistBeams[abilityId] == true
 end
 
 
@@ -1878,7 +1899,7 @@ function FancyActionBar.IsChanneledAbilityActive(effect, currentTime)
         return false
     end
     local channelEnd = GetChannelEndTime(effect)
-    if channelEnd and channelEnd > currentTime then
+    if channeledAbility.id == effect.id and channelEnd and channelEnd > currentTime then
         return true
     end
     if channeledAbility.id == effect.id and channeledAbility.pending then
@@ -1895,20 +1916,54 @@ local function UpdateChanneledAbilityCastState(effect, currentTime)
     channeledAbility.wasBlockActive = isBlockActive
 
     if blockCancelled then
-        FancyActionBar.ChanneledAbilityEnd(effect and effect.id or nil)
+        FancyActionBar.ChanneledAbilityEnd()
         return false
     end
-    if effect and channeledAbility.id == effect.id and channeledAbility.active
-        and effect.castEndTime and effect.castEndTime <= currentTime then
-        FancyActionBar.ChanneledAbilityEnd(effect.id)
+    if channeledAbility.id and channeledAbility.active
+        and (not effect or (channeledAbility.castEndTime and channeledAbility.castEndTime <= currentTime)) then
+        FancyActionBar.ChanneledAbilityEnd(channeledAbility.id)
         return false
     end
     return true
 end
 
-local function IsAbilityConfigured(abilityId)
+local scribedStorage
+local lastPlayerSkillCast = -1
+local lastPlayerSkillId
+
+local function GetCraftedScriptKey(abilityId)
+    local craftedId = GetAbilityCraftedAbilityId(abilityId)
+    if not craftedId or craftedId == 0 then return nil, nil end
+    local primary, secondary, tertiary = GetCraftedAbilityActiveScriptIds(craftedId)
+    return (primary or 0) .. "_" .. (secondary or 0) .. "_" .. (tertiary or 0), craftedId
+end
+
+-- Original FAB configuration supports both global and per-three-script entries.
+-- Normalize the two formats (single ID / {ID}) and respect an explicit false.
+local function ResolveConfiguredEffect(abilityId, scriptKey)
     local cfg = abilityConfig[abilityId]
-    return cfg == false or (cfg ~= nil and cfg ~= false) or FancyActionBar.specialEffects[abilityId] ~= nil
+    if cfg == false then return nil, true end
+    scriptKey = scriptKey or GetCraftedScriptKey(abilityId)
+    if scriptKey then
+        local custom = scribedStorage and scribedStorage.fabScribedEffects
+        local override = type(custom) == "table" and custom[tostring(abilityId) .. "-" .. scriptKey]
+        if type(override) == "number" and override > 0 then return override, false, true end
+        local scripts = type(cfg) == "table" and cfg[2] or nil
+        local value
+        if type(scripts) == "table" then value = scripts[scriptKey] end
+        if value == false or (type(value) == "table" and value[1] == false) then return nil, true, true end
+        if type(value) == "table" then value = value[1] end
+        if type(value) == "number" and value > 0 then return value, false, true end
+    end
+    local value
+    if type(cfg) == "table" then value = cfg[1] end
+    if value == false then return nil, true end
+    return type(value) == "number" and value > 0 and value or nil, false, false
+end
+
+local function IsAbilityConfigured(abilityId)
+    local effectId, disabled = ResolveConfiguredEffect(abilityId)
+    return disabled or effectId ~= nil or abilityConfig[abilityId] ~= nil or FancyActionBar.specialEffects[abilityId] ~= nil
 end
 
 local function ResolveStackSources(abilityId, effectId, effectEntry, abilityEntry)
@@ -1925,7 +1980,7 @@ end
 
 local function ApplyEffectBind(effect, abilityId, effectId, overrideRank, casterUnitTag)
     local cfg = abilityConfig[abilityId]
-    local ignore = cfg == false
+    local _, ignore = ResolveConfiguredEffect(abilityId)
     local configured = IsAbilityConfigured(abilityId)
     local toggled, tickRate, passive, instantFade, dontFade
 
@@ -2027,33 +2082,12 @@ function FancyActionBar.GetEffect(id, opts)
 end
 
 function FancyActionBar.GetConfiguredEffectId(abilityId)
-    if not abilityId or abilityId == 0 then
-        return 0
-    end
-
-    local cfg = abilityConfig[abilityId]
-    if cfg == false then
-        return abilityId
-    end
-
-    if abilityId == 81420 and ultCosts.guardId > 0 then
-        return ultCosts.guardId
-    end
-
+    if not abilityId or abilityId == 0 then return 0 end
+    local configuredId, disabled = ResolveConfiguredEffect(abilityId)
+    if disabled then return abilityId end
+    if abilityId == 81420 and ultCosts.guardId > 0 then return ultCosts.guardId end
     local special = FancyActionBar.specialEffects[abilityId]
-    if cfg or special then
-        local craftedId = GetAbilityCraftedAbilityId(abilityId)
-        if craftedId ~= 0 then
-            local scripts = { GetCraftedAbilityActiveScriptIds(craftedId) }
-            local scriptKey = (scripts[1] or 0) .. "_" .. (scripts[2] or 0) .. "_" .. (scripts[3] or 0)
-            return (cfg and ((cfg[2] and cfg[2][scriptKey] and cfg[2][scriptKey][1]) or cfg[1]))
-                or (special and special.id)
-                or abilityId
-        end
-        return (cfg and cfg[1]) or (special and special.id) or abilityId
-    end
-
-    return abilityId
+    return configuredId or (special and special.id) or abilityId
 end
 
 function FancyActionBar.GetTrackedEffectId(abilityId)
@@ -2071,25 +2105,49 @@ function FancyActionBar.GetSlottedEffect(index)
     return slot.effectId, slot.abilityId
 end
 
+local function RebuildSlotLookups()
+    for k in pairs(sourceAbilities) do sourceAbilities[k] = nil end
+    for k in pairs(slottedEffectIds) do
+        slottedEffectIds[k] = nil
+    end
+    for _, slot in pairs(slots) do
+        sourceAbilities[slot.abilityId] = slot.effectId
+        if slot.effectId and slot.effectId ~= 0 then
+            slottedEffectIds[slot.effectId] = true
+        end
+        if slot.abilityId and slot.abilityId ~= 0 then
+            local members = FancyActionBar.GetStackMap(slot.abilityId).sources
+            for i = 1, #members do
+                slottedEffectIds[members[i]] = true
+            end
+        end
+    end
+end
+
+-- Cache the chosen secondary and affix scripts, never infer a buff purely from cast timing.
+local function ScriptText(craftedId)
+    if type(GetCraftedAbilityScriptDescription) ~= "function" then return nil end
+    local _, signature, affix = GetCraftedAbilityActiveScriptIds(craftedId)
+    local function description(script)
+        if not script or script == 0 then return "" end
+        local value = GetCraftedAbilityScriptDescription(craftedId, script) or ""
+        return value:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):lower()
+    end
+    return description(signature) .. "\n" .. description(affix)
+end
+
 function FancyActionBar.SetSlottedEffect(index, abilityId, effectId)
     local prev = slots[index]
-    if not prev or prev.abilityId ~= abilityId or prev.effectId ~= effectId then
-        countdownState[index] = nil
-    end
-
+    local scriptKey, craftedId
+    if abilityId and abilityId ~= 0 then scriptKey, craftedId = GetCraftedScriptKey(abilityId) end
+    if prev and prev.abilityId == abilityId and prev.effectId == effectId and prev.scriptKey == scriptKey then return end
+    countdownState[index] = nil
+    FancyActionBar.slotStateSpecialEffects[index] = nil
     if not abilityId or abilityId == 0 then
-        if prev and prev.abilityId then
-            sourceAbilities[prev.abilityId] = nil
-        end
         slots[index] = nil
+        RebuildSlotLookups()
         return
     end
-
-    if prev and prev.abilityId ~= abilityId then
-        sourceAbilities[prev.abilityId] = nil
-        FancyActionBar.slotStateSpecialEffects[index] = nil
-    end
-
     local showStacks = FancyActionBar.IsStackMapMember(abilityId)
     if effectId ~= 0 then
         local abilitySourceId = FancyActionBar.GetStackSourceId(abilityId)
@@ -2103,28 +2161,191 @@ function FancyActionBar.SetSlottedEffect(index, abilityId, effectId)
             or (FancyActionBar.debuffStackSourceIds and FancyActionBar.debuffStackSourceIds[effectId])
     end
 
-    slots[index] =
-    {
-        abilityId = abilityId,
-        effectId = effectId,
-        parentEndTime = nil,
-        showStacks = showStacks,
-    }
-    sourceAbilities[abilityId] = effectId
-
-    for k in pairs(slottedEffectIds) do
-        slottedEffectIds[k] = nil
-    end
-    for _, slot in pairs(slots) do
-        if slot.effectId and slot.effectId ~= 0 then
-            slottedEffectIds[slot.effectId] = true
+    local _, disabled, exact = ResolveConfiguredEffect(abilityId, scriptKey)
+    local isContingency = false
+    if craftedId and FancyActionBar.contingency then
+        for _, id in ipairs(FancyActionBar.contingency) do
+            if id == abilityId then isContingency = true; break end
         end
-        if slot.abilityId and slot.abilityId ~= 0 then
-            local members = FancyActionBar.GetStackMap(slot.abilityId).sources
-            for i = 1, #members do
-                slottedEffectIds[members[i]] = true
+    end
+    local focus, signature
+    if craftedId then focus, signature = GetCraftedAbilityActiveScriptIds(craftedId) end
+    slots[index] = {
+        abilityId = abilityId, effectId = effectId, showStacks = showStacks,
+        shieldFocus = focus == 20 or nil,
+        shieldSignature = signature == 33 or nil,
+        shieldSignatureName = signature == 33 and type(GetCraftedAbilityScriptDisplayName) == "function"
+            and GetCraftedAbilityScriptDisplayName(33) or nil,
+        craftedId = craftedId, scriptKey = scriptKey, trackingDisabled = disabled,
+        exactScribedEffect = exact, isContingency = isContingency,
+        scriptText = craftedId and not disabled and (not exact or focus == 20 or signature == 33) and ScriptText(craftedId) or nil,
+    }
+    RebuildSlotLookups()
+end
+
+-- Recorded real self-buff events can outlive the focus shield. A generic buff is
+-- accepted only if its name occurs in the selected signature/affix description
+-- and the player actually cast this particular grimoire recently.
+-- Damage Shield focus (20), Warmage's Defense signature (33).
+-- Track the specific shield independently from the affix, including exact FAB mappings.
+local shieldSampleTime, shieldSample
+local function PlayerShield(now)
+    if shieldSampleTime ~= now then
+        shieldSampleTime = now
+        shieldSample = nil
+        if type(GetUnitAttributeVisualizerEffectInfo) == "function" then
+            -- ESO returns value, maxValue and sequenceId. Capture only the current value:
+            -- passing all results to tonumber would interpret maxValue as a numeric base.
+            local value = GetUnitAttributeVisualizerEffectInfo("player", ATTRIBUTE_VISUAL_POWER_SHIELDING,
+                STAT_MITIGATION, ATTRIBUTE_HEALTH, COMBAT_MECHANIC_FLAGS_HEALTH)
+            shieldSample = math.abs(tonumber(value) or 0)
+        end
+    end
+    return shieldSample
+end
+
+function FancyActionBar.EndScribedShield(slot, now)
+    local shield = slot.scribedShield
+    if shield and not shield.endedAt then
+        shield.endedAt = now
+        if slot.nativeEndTime and math.abs(slot.nativeEndTime - shield.endTime) < 0.6 then
+            slot.nativeStartTime, slot.nativeEndTime = nil, nil
+        end
+    end
+end
+
+function FancyActionBar.TrackScribedShield(slot, change, name, beginTime, endTime, abilityId, now, abilityType)
+    if not slot.scribedCastTime or not (slot.shieldFocus or slot.shieldSignature) then return false end
+    local old = slot.scribedShield
+    local same = old and old.id == abilityId
+    local signatureName = slot.shieldSignatureName
+    local shieldType = ABILITY_TYPE_DAMAGESHIELD and abilityType == ABILITY_TYPE_DAMAGESHIELD
+    local craftedSource = shieldType and GetAbilityCraftedAbilityId(abilityId)
+    local sameCraft = craftedSource and craftedSource ~= 0 and craftedSource == slot.craftedId
+    local isShield = same or (slot.shieldFocus and slot.isContingency and abilityId == 217608)
+        or (slot.shieldFocus and not slot.isContingency
+            and (abilityId == slot.abilityId or name == GetAbilityName(slot.abilityId)))
+        or (signatureName and signatureName ~= "" and name == signatureName)
+        or (shieldType and sameCraft)
+    if not isShield then return false end
+    if change == EFFECT_RESULT_FADED then
+        if same and (not beginTime or beginTime >= old.beginTime - 0.1) then
+            FancyActionBar.EndScribedShield(slot, now)
+        end
+        return true
+    end
+    if (change ~= EFFECT_RESULT_GAINED and change ~= EFFECT_RESULT_UPDATED and change ~= EFFECT_RESULT_FULL_REFRESH)
+        or not beginTime or not endTime or endTime <= now or endTime <= beginTime
+        or endTime - beginTime > FancyActionBar.durationMax
+        or beginTime < slot.scribedCastTime - 0.2 or now < slot.scribedCastTime then return true end
+    if old and (beginTime < old.beginTime - 0.1 or (old.endedAt and beginTime <= old.beginTime + 0.1)) then return true end
+    local recent = now - slot.scribedCastTime <= 4 and slot.scribedCastTime == lastPlayerSkillCast
+        and slot.abilityId == lastPlayerSkillId
+    local triggered = slot.isContingency and abilityId == 217608 and now - beginTime <= 0.5
+        and now - slot.scribedCastTime <= FancyActionBar.durationMax
+    if not (recent or triggered or same) then return true end
+    if not old or old.endedAt or not same or beginTime > old.beginTime + 0.1 then
+        old = {id=abilityId, beginTime=beginTime, endTime=endTime, observedAt=now}
+        slot.scribedShield = old
+    else
+        old.endTime = endTime
+    end
+    if slot.scribedBuffs then slot.scribedBuffs[abilityId] = nil end
+    if triggered then slot.scribedTriggerTime = beginTime end
+    return true
+end
+
+-- Some scribing shields expose a native slot-effect timer rather than a named
+-- self buff. Use it only with a real shield increase and the selected shield script.
+function FancyActionBar.TryNativeScribedShield(slot, now)
+    local previous = slot.scribedShield
+    if not slot.scribedCastTime or (previous and (previous.endedAt or previous.id
+        or previous.beginTime >= slot.scribedCastTime - 0.2)) or not (slot.shieldFocus or slot.shieldSignature)
+        or slot.isContingency or not slot.nativeEndTime or slot.nativeEndTime <= now
+        or not slot.nativeStartTime or slot.nativeStartTime < slot.scribedCastTime - 0.2
+        or now - slot.scribedCastTime > 4
+        or slot.scribedCastTime ~= lastPlayerSkillCast or slot.abilityId ~= lastPlayerSkillId then return end
+    local amount = PlayerShield(now)
+    if not amount or not slot.shieldAtCast or amount <= slot.shieldAtCast then return end
+    for _, buff in pairs(slot.scribedBuffs or FancyActionBar.emptyScribedBuffs or {}) do
+        if math.abs(buff.endTime - slot.nativeEndTime) < 0.6 then return end
+    end
+    slot.scribedShield = {beginTime=slot.nativeStartTime, endTime=slot.nativeEndTime, observedAt=now, hadPower=true}
+end
+
+function FancyActionBar.GetScribedShield(slot, now)
+    if not slot then return nil end
+    FancyActionBar.TryNativeScribedShield(slot, now)
+    local shield = slot.scribedShield
+    if shield and not shield.endedAt then
+        if shield.endTime <= now then
+            FancyActionBar.EndScribedShield(slot, now)
+        else
+            local amount = PlayerShield(now)
+            if amount and amount > 0 then shield.hadPower = true
+            elseif amount == 0 and (shield.hadPower or now - shield.observedAt > 0.3) then
+                FancyActionBar.EndScribedShield(slot, now)
             end
         end
+    end
+    return shield
+end
+
+local function TrackScribedBuff(change, name, beginTime, endTime, abilityId, now, abilityType)
+    if type(name) ~= "string" then name = "" end
+    local needle = name:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%^.*$", ""):lower()
+    for _, slot in pairs(slots) do
+        local isShield = FancyActionBar.TrackScribedShield(slot, change, name, beginTime, endTime, abilityId, now, abilityType)
+        if not isShield and #needle >= 6 and slot.scriptText and slot.scribedCastTime then
+            local contingency = slot.isContingency
+            local trigger = abilityId == 217608 or abilityId == 217654
+            local known = slot.scribedBuffs and slot.scribedBuffs[abilityId]
+            if contingency and trigger and (abilityId == 217608 or abilityId == 217654)
+                and change == EFFECT_RESULT_GAINED and beginTime
+                and beginTime >= slot.scribedCastTime - 0.2 and now - beginTime <= 0.5 then
+                slot.scribedTriggerTime = beginTime
+            end
+            if change == EFFECT_RESULT_FADED then
+                if known and (not beginTime or beginTime >= known.beginTime - 0.1) then
+                    slot.scribedBuffs[abilityId] = nil
+                end
+            elseif (change == EFFECT_RESULT_GAINED or change == EFFECT_RESULT_UPDATED or change == EFFECT_RESULT_FULL_REFRESH)
+                and beginTime and endTime and endTime > now and endTime > beginTime
+                and endTime - beginTime <= FancyActionBar.durationMax
+                and beginTime >= slot.scribedCastTime - 0.2
+                and now >= slot.scribedCastTime
+                and (((now - slot.scribedCastTime <= 4 and slot.scribedCastTime == lastPlayerSkillCast
+                        and slot.abilityId == lastPlayerSkillId)
+                    or (slot.scribedTriggerTime and now - slot.scribedTriggerTime <= 1
+                        and beginTime >= slot.scribedTriggerTime - 0.2))
+                    and slot.scriptText:find(needle, 1, true)
+                    or (contingency and trigger and abilityId == 217654)) then
+                slot.scribedBuffs = slot.scribedBuffs or {}
+                slot.scribedBuffs[abilityId] = {beginTime=beginTime, endTime=endTime}
+            end
+        end
+    end
+end
+
+local function GetScribedBuffEnd(slot, now)
+    local latest
+    if slot and slot.scribedBuffs then
+        for id, buff in pairs(slot.scribedBuffs) do
+            if buff.endTime > now then
+                latest = not latest and buff.endTime or math.max(latest, buff.endTime)
+            else
+                slot.scribedBuffs[id] = nil
+            end
+        end
+    end
+    return latest
+end
+
+local function NativeFallbackEnd(slot, effect, now)
+    if slot and slot.nativeEndTime and slot.nativeEndTime > now
+        and not slot.trackingDisabled and not slot.exactScribedEffect
+        and effect and not effect.isChanneled and not effect.toggled and not effect.passive then
+        return slot.nativeEndTime
     end
 end
 
@@ -2575,6 +2796,8 @@ local function refreshPlayerUltTimer(currentTime)
             end
         end
 
+        local nativeEnd = NativeFallbackEnd(slot, effect, currentTime)
+        if not slotEnd and nativeEnd then slotEnd = nativeEnd end
         if not slotEnd and SV.allowParentTime and slot and slot.parentEndTime and slot.parentEndTime > currentTime then
             slotEnd = slot.parentEndTime
             slotInstantFade = effect and effect.instantFade
@@ -2611,7 +2834,7 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
     end
 
     if not isUlt then
-        if not slot or abilityConfig[slot.abilityId] == false or not slot.effectId or slot.effectId == 0 then
+        if not slot or slot.trackingDisabled or abilityConfig[slot.abilityId] == false or not slot.effectId or slot.effectId == 0 then
             countdownState[index] = nil
             FancyActionBar.ResetOverlayDuration(overlay)
             return false
@@ -2650,7 +2873,7 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
     local ultEndTime, instantFade
     local hasActiveCastWindow = FancyActionBar.IsChanneledAbilityActive(effect, currentTime)
 
-    if (SV.showCastDuration or IsPragmaticBeam(effect.id) or IsPragmaticBeam(slot and slot.abilityId)) and hasActiveCastWindow then
+    if (SV.showCastDuration or IsArcanistBeam(effect.id) or IsArcanistBeam(slot and slot.abilityId)) and hasActiveCastWindow then
         UpdateChanneledAbilityCastState(effect, currentTime)
         if effect.castEndTime and effect.castEndTime >= currentTime then
             duration = effect.castEndTime - currentTime
@@ -2659,6 +2882,7 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
     end
 
     if not isCastTime then
+        local beam = IsArcanistBeam(abilityId)
         local skipSharedDuration = useUltDisplay and isPlayerUlt
 
         if not skipSharedDuration then
@@ -2694,6 +2918,30 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
                     end
                 end
 
+                if beam then duration, hasDuration = 0, false end
+                local nativeEnd = NativeFallbackEnd(slot, effect, currentTime)
+                if duration <= 0 and nativeEnd then
+                    duration, hasDuration = nativeEnd - currentTime, true
+                end
+                local scribedEnd = GetScribedBuffEnd(slot, currentTime)
+                local shield = FancyActionBar.GetScribedShield(slot, currentTime)
+                if shield and not shield.endedAt then
+                    duration, hasDuration, isParentTime = shield.endTime - currentTime, true, false
+                else
+                    -- A consumed shield must not reappear via the old shared/native timer.
+                    if shield and (effect.id == shield.id
+                        or (not slot.exactScribedEffect and slot.isContingency
+                            and effect.id == slot.abilityId and duration > 0)
+                        or (shield.endTime > currentTime and not slot.exactScribedEffect and duration > 0
+                            and math.abs(currentTime + duration - shield.endTime) < 0.6)) then
+                        duration, hasDuration, isParentTime = 0, false, false
+                        parentEndTime = nil
+                    end
+                    if scribedEnd and (not slot.exactScribedEffect or duration <= 0
+                        or (shield and effect.id == shield.id)) then
+                        duration, hasDuration, isParentTime = scribedEnd - currentTime, true, false
+                    end
+                end
                 if SV.allowParentTime and duration <= 0 and parentEndTime then
                     duration = parentEndTime - currentTime
                     isParentTime = true
@@ -2815,7 +3063,7 @@ function FancyActionBar.UpdateStacksControl(slot, stacksControl, currentTime, in
         return false
     end
 
-    local activeEndTime = (effect.slotStateEndTime and effect.slotStateEndTime > currentTime and effect.slotStateEndTime) or effect.endTime
+    local activeEndTime = (effect.slotStateEndTime and effect.slotStateEndTime > currentTime and effect.slotStateEndTime) or effect.endTime or -1
     if effect.forceExpireStacks and (activeEndTime <= currentTime) then
         stacksControl:SetText("")
         return false
@@ -2940,9 +3188,11 @@ function FancyActionBar.SlotEffect(index, abilityId, overrideRank, casterUnitTag
         return
     end
 
+    local effectId = FancyActionBar.GetConfiguredEffectId(abilityId)
+    local scriptKey = GetCraftedScriptKey(abilityId)
     if not effectChanged then
         local existing = slots[index]
-        if existing and existing.abilityId == abilityId and existing.effectId then
+        if existing and existing.abilityId == abilityId and existing.effectId == effectId and existing.scriptKey == scriptKey then
             local existingEffect = FancyActionBar.effects[existing.effectId]
             if existingEffect then
                 return existingEffect
@@ -2966,7 +3216,6 @@ function FancyActionBar.SlotEffect(index, abilityId, overrideRank, casterUnitTag
         end
     end
 
-    local effectId = FancyActionBar.GetConfiguredEffectId(abilityId)
     FancyActionBar.SetSlottedEffect(index, abilityId, effectId)
 
     local effect = FancyActionBar.GetEffect(effectId,
@@ -2974,7 +3223,7 @@ function FancyActionBar.SlotEffect(index, abilityId, overrideRank, casterUnitTag
             abilityId = abilityId,
             overrideRank = overrideRank,
             casterUnitTag = casterUnitTag,
-            reset = effectChanged,
+            reset = false,
         })
 
     if not SV.advancedDebuff and effect.isDebuff then
@@ -2986,12 +3235,13 @@ function FancyActionBar.SlotEffect(index, abilityId, overrideRank, casterUnitTag
         if ownerId == abilityId then
             ownerId = FancyActionBar.GetStackOwnerId(effectId)
         end
-        local hasActiveEffect, activeDuration, activeStacks = FancyActionBar.CheckForActiveEffect(ownerId)
-        if hasActiveEffect then
-            effect.endTime = activeDuration == -1 and -1 or (time() + activeDuration)
-        else
+        local hasActiveEffect, activeDuration = FancyActionBar.CheckForActiveEffect(effectId)
+        if hasActiveEffect and activeDuration > 0 then
+            effect.endTime = time() + activeDuration
+        elseif not effect.endTime or effect.endTime <= time() then
             effect.endTime = -1
         end
+        local _, _, activeStacks = FancyActionBar.CheckForActiveEffect(ownerId)
         FancyActionBar.SetStacks(ownerId, activeStacks, true)
     end
 
@@ -3019,6 +3269,61 @@ function FancyActionBar.SlotEffect(index, abilityId, overrideRank, casterUnitTag
     return effect
 end
 
+-- Uses existing JH account settings only. No standalone FAB SavedVariables or menu.
+function FancyActionBar.SetScribedConfigStorage(settings)
+    scribedStorage = settings
+    if not scribedStorage or not FancyActionBar.constants then return end
+    for index, slot in pairs(slots) do
+        if slot.craftedId then slot.scriptKey = nil; FancyActionBar.SlotEffect(index, slot.abilityId) end
+    end
+end
+
+function FancyActionBar.ScribingCommand(cmd)
+    local skill, effect = cmd:match("^scribe%s+(%d+)%s+(%d+)$")
+    if cmd == "scribe buffs" then
+        if d then
+            local now = time()
+            for i = 1, GetNumBuffs("player") do
+                local name, _, finish, _, _, _, _, _, _, _, id, _, byPlayer = GetUnitBuffInfo("player", i)
+                if byPlayer and finish > now then d("JH buff: " .. tostring(name) .. " (" .. tostring(id) .. ") " .. tostring(math.ceil(finish-now)) .. "s") end
+            end
+        end
+        return
+    end
+    if cmd == "scribe" then
+        for index, slot in pairs(slots) do
+            if slot.craftedId then
+                local text = "JH Scribing: " .. tostring(index) .. " " .. GetAbilityName(slot.abilityId)
+                    .. " / " .. tostring(slot.abilityId) .. "-" .. tostring(slot.scriptKey)
+                    .. " -> " .. tostring(slot.effectId)
+                if slot.scribedBuffs then
+                    for id in pairs(slot.scribedBuffs) do text = text .. " | " .. GetAbilityName(id) .. " (" .. id .. ")" end
+                end
+                if d then d(text) end
+            end
+        end
+        if d then d("JH: /jhfab scribe <skill ID> <effect ID> (0 = reset).") end
+        return
+    end
+    skill, effect = tonumber(skill), tonumber(effect)
+    local key = skill and GetCraftedScriptKey(skill)
+    if not key or key == "0_0_0" or not effect or (effect > 0 and (GetAbilityName(effect) or "") == "") or not scribedStorage then
+        if d then d("JH: invalid Scribing ID, script combination or settings not available.") end
+        return
+    end
+    local map = scribedStorage.fabScribedEffects
+    if type(map) ~= "table" then map = {}; scribedStorage.fabScribedEffects = map end
+    map[tostring(skill) .. "-" .. key] = effect > 0 and effect or nil
+    for index, slot in pairs(slots) do
+        if slot.abilityId == skill then
+            -- Force an exact rebind even if the selected effect ID did not change.
+            slot.scriptKey = nil
+            FancyActionBar.SlotEffect(index, skill)
+        end
+    end
+    if d then d("JH: Scribing effect " .. skill .. "-" .. key .. " -> " .. (effect > 0 and tostring(effect) or "default")) end
+end
+
 function FancyActionBar.SlotEffects(hotbarCategory)
     local currentHotbarCategory = hotbarCategory or GetActiveHotbarCategory()
     if currentHotbarCategory == HOTBAR_CATEGORY_PRIMARY or currentHotbarCategory == HOTBAR_CATEGORY_BACKUP then
@@ -3040,33 +3345,71 @@ end
 --------------
 -- Quick Slot
 --------------
-function FancyActionBar.UpdateQuickSlotOverlay() -- upstream quickslot update, 500ms
-    local t = FancyActionBar.qsOverlay.timer
-    local slotIndex = GetCurrentQuickslot()
-    if slotIndex ~= lastQuickslot then
-        countdownState[QUICK_SLOT] = nil
-        lastQuickslot = slotIndex
+function FancyActionBar.UpdateQuickSlotOverlay()
+    local overlay = FancyActionBar.qsOverlay
+    if not overlay then return end
+    local radial = overlay:GetNamedChild("Radial")
+    if not radial then return end
+    local slot = GetCurrentQuickslot()
+    local category = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
+    local item = GetSlotType(slot, category) == ACTION_TYPE_ITEM
+    local itemId = item and GetSlotBoundId(slot, category) or nil
+    local remain, duration, isGlobal, globalType = GetSlotCooldownInfo(slot, category)
+    local now = GetGameTimeMilliseconds()
+    local itemIcon = overlay:GetNamedChild("ItemIcon")
+    local texture = item and GetSlotTexture(slot, category)
+    local itemBackground = overlay:GetNamedChild("ItemBackground")
+    if itemBackground then
+        local hideBackground = not (texture and texture ~= "")
+        if itemBackground:IsHidden() ~= hideBackground then itemBackground:SetHidden(hideBackground) end
+        itemBackground:SetAlpha(.8)
     end
-    local remain, duration = GetSlotCooldownInfo(slotIndex, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    local remaining = (type(duration) == "number" and duration > 5000 and type(remain) == "number" and remain > 0) and remain/1000 or 0
-    local formatted = ""
-    if remaining > 0 then
-        if remain > 86400000 then
-            formatted = strformat("%d d", zo_floor(remain / 86400000))
-        elseif remain > 6000000 then
-            formatted = strformat("%dh", zo_floor(remain / 3600000))
-        elseif remain > 600000 then
-            formatted = strformat("%dm", zo_floor(remain / 60000))
-        elseif remain > 60000 then
-            local m = zo_floor(remain / 60000)
-            local seconds = zo_floor(remain / 1000 - 60 * m)
-            formatted = strformat("%d:%.2d", m, seconds)
+    if itemIcon then
+        if texture and texture ~= "" then
+            if overlay.jhItemTexture ~= texture then
+                itemIcon:SetTexture(texture)
+                overlay.jhItemTexture = texture
+            end
+            itemIcon:SetColor(1,1,1,1)
+            itemIcon:SetDesaturation(0)
+            itemIcon:SetAlpha(1)
+            itemIcon:SetHidden(false)
         else
-            formatted = strformat("%d", zo_max(1,zo_floor(remaining)))
+            itemIcon:SetHidden(true)
         end
     end
-    if RenderCountdown(QUICK_SLOT,t,remaining,time(),formatted,0.75) then
-        t:SetHidden(false)
+    local sameItem = slot == radialSlot and itemId == radialItemId
+    local genuine = item and type(remain) == "number" and type(duration) == "number"
+        and remain > 0 and duration > 2500 and (not isGlobal or globalType == ACTION_TYPE_ITEM)
+    if genuine then
+        local deadline = now + remain
+        if not sameItem or duration ~= radialDuration or not radialDeadline or math.abs(deadline-radialDeadline) > 250 then
+            if radial.SetFillColor then radial:SetFillColor(25/255,25/255,25/255,102/255) end
+            radial:StartCooldown(remain, duration, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
+            radialSlot, radialDeadline, radialDuration, radialItemId = slot, deadline, duration, itemId
+        end
+        radial:SetHidden(false)
+    elseif item and sameItem and radialDeadline and radialDeadline > now
+        and ((isGlobal and globalType ~= ACTION_TYPE_ITEM) or (duration and duration > 0 and duration <= 2500)) then
+        -- A transient GCD must not restart or obscure the actual item cooldown.
+        radial:SetHidden(false)
+    else
+        radial:SetHidden(true)
+        radialSlot, radialDeadline, radialDuration, radialItemId = nil, nil, nil, nil
+    end
+    -- Suppress only the quickslot's native rectangular cooldown visuals.
+    -- Do not hide the icon, count, activation or readiness animation.
+    if QuickslotButton then
+        local icon = QuickslotButton:GetNamedChild("Icon")
+        if icon and item then icon:SetColor(1,1,1,1); icon:SetDesaturation(0); icon:SetAlpha(1) end
+        local count = QuickslotButton:GetNamedChild("CountText")
+        if count then count:SetColor(1,1,1,1) end
+        if count and count.SetDrawTier then count:SetDrawTier(DT_HIGH) end
+        if count and count.SetDrawLevel then count:SetDrawLevel(7) end
+        for _, name in ipairs({"Cooldown", "CooldownEdge", "CooldownIcon", "TimerOverlay"}) do
+            local control = QuickslotButton:GetNamedChild(name)
+            if control then control:SetAlpha(0) end
+        end
     end
 end
 
@@ -3571,19 +3914,16 @@ function FancyActionBar:ApplySettings() -- overlay fonts, frames, and timers (la
 
 end
 
-function FancyActionBar.ToggleQuickSlotDuration() -- enable / disable quickslot timer
-    local enable = FancyActionBar.constants.qs.show
+function FancyActionBar.ToggleQuickSlotDuration()
     EM:UnregisterForUpdate(NAME .. "UpdateQuickSlot")
-    if enable
-    then
-        EM:RegisterForUpdate(NAME .. "UpdateQuickSlot", 500, FancyActionBar.UpdateQuickSlotOverlay)
-    else
-        countdownState[QUICK_SLOT] = nil
-        lastQuickslot = nil
-        local timer = FancyActionBar.qsOverlay:GetNamedChild("Duration")
-        timer:SetText("")
-        timer:SetColor(1,1,1,1)
-    end
+    local overlay = FancyActionBar.qsOverlay
+    if not overlay then return end
+    local timer = overlay:GetNamedChild("Duration")
+    timer:SetText("")
+    timer:SetHidden(true)
+    radialSlot, radialDeadline, radialDuration = nil, nil, nil
+    FancyActionBar.UpdateQuickSlotOverlay()
+    EM:RegisterForUpdate(NAME .. "UpdateQuickSlot", 100, FancyActionBar.UpdateQuickSlotOverlay)
 end
 
 local function hideUltimateNumberIfNeeded()
@@ -3842,6 +4182,18 @@ local function SetupUltAndQuickslotOverlays()
     AnchorOverlayToSlot(QO, QSB)
     QO.timer = QO:GetNamedChild("Duration")
     QO.timer:SetColor(1,1,1,1)
+    local icon = QSB:GetNamedChild("Icon")
+    if icon then
+        for _, name in ipairs({"ItemBackground", "ItemIcon", "Radial"}) do
+            local layer = QO:GetNamedChild(name)
+            if layer then
+                layer:ClearAnchors()
+                local inset = name == "ItemBackground" and 5 or 0
+                layer:SetAnchor(TOPLEFT, icon, TOPLEFT, -inset, -inset)
+                layer:SetAnchor(BOTTOMRIGHT, icon, BOTTOMRIGHT, inset, inset)
+            end
+        end
+    end
 
     local qsFrame = FancyActionBar.qsOverlay:GetNamedChild("Frame")
     if qsFrame then
@@ -4014,12 +4366,22 @@ function FancyActionBar.UpdateWeaponSwapControlVisibility(lock)
     end
 end
 
+-- Native gamepad controls can retain dimensions after template changes.
+-- Enforce the physical slot size explicitly, without touching unrelated UI
+-- controls or resetting ongoing flip-card/bounce animations.
+local function ensureSlotSize(slot, dimension)
+    if not slot then return end
+    local w,h=slot:GetDimensions()
+    if w~=dimension or h~=dimension then slot:SetDimensions(dimension,dimension) end
+end
+
 --- Chain active and backbar slot rows from weapon swap.
 --- @param style table
 function FancyActionBar.SetupButtons(style)
     local lastButton = nil
     for i = MIN_INDEX, MAX_INDEX do
         local button = ZO_ActionBar_GetButton(i)
+        if style.sideGap then ensureSlotSize(button.slot,style.dimensions) end
         if lastButton then
             button:ApplyAnchor(lastButton.slot, FancyActionBar.constants.abilitySlot.offsetX)
         else
@@ -4031,6 +4393,7 @@ function FancyActionBar.SetupButtons(style)
     lastButton = nil
     for i = MIN_INDEX, MAX_INDEX do
         local button = FancyActionBar.buttons[i + SLOT_INDEX_OFFSET]
+        if style.sideGap then ensureSlotSize(button.slot,style.dimensions) end
         if i == MIN_INDEX then
             button.slot:ClearAnchors()
             button.slot:SetAnchor(TOPLEFT, weaponSwapControl, RIGHT, 0, 0)
@@ -4310,6 +4673,18 @@ end
 
 function FancyActionBar.ApplyActiveHotbarGeometry(activeHotbar, locked)
     activeHotbar = activeHotbar or GetActiveHotbarCategory()
+    local style=FancyActionBar.constants.style
+    if style.sideGap then
+        for slot=MIN_INDEX,MAX_INDEX do
+            local front=ZO_ActionBar_GetButton(slot)
+            local back=FancyActionBar.buttons[slot+SLOT_INDEX_OFFSET]
+            if front then ensureSlotSize(front.slot,style.dimensions) end
+            if back then ensureSlotSize(back.slot,style.dimensions) end
+        end
+        ensureSlotSize(QuickslotButton,style.dimensions)
+        ensureSlotSize(ActionButton8,style.ultSize)
+        ensureSlotSize(CompanionUltimateButton,style.ultSize)
+    end
     FancyActionBar.ClearAnchors()
     FancyActionBar.ApplyBarStackLayout(locked, activeHotbar)
 
@@ -4823,6 +5198,7 @@ local function InstallActionButtonHooks()
         ApplyTemplateToControl(self.slot, self.ultimateReadyBurstTimeline and style.ultButtonTemplate or style.buttonTemplate)
         FancyActionBar.ApplyJHSlotSkin(self)
         InvalidatePressBounceData(self)
+        if style.sideGap then ensureSlotSize(self.slot,style.dimensions) end
         local slot = GetActiveBarButtonContext(self)
         if slot and slot >= MIN_INDEX and slot <= MAX_INDEX then
             FancyActionBar.SetupButtonText(self, style, slot)
@@ -4942,22 +5318,8 @@ function FancyActionBar.IdentifyIndex(number, bar) -- public data-index API; int
 end
 
 function FancyActionBar.IdCheck(_index, id)
-    local cfg = abilityConfig[id]
-    if cfg == false then
-        return false
-    end
-
-    local craftedId = GetAbilityCraftedAbilityId(id)
-    if craftedId ~= 0 and type(cfg) == "table" then
-        local scripts = { GetCraftedAbilityActiveScriptIds(craftedId) }
-        local scriptKey = (scripts[1] or 0) .. "_" .. (scripts[2] or 0) .. "_" .. (scripts[3] or 0)
-        local scriptCfg = cfg[2] and cfg[2][scriptKey]
-        if scriptCfg and scriptCfg[1] == false then
-            return false
-        end
-    end
-
-    return true
+    local _, disabled = ResolveConfiguredEffect(id)
+    return not disabled
 end
 
 function FancyActionBar.PostAllChanges(e, change, eSlot, eName, tag, gain, fade, stacks, icon, bType, eType, aType, seType, uName, unitId, aId, sType, timestamp)
@@ -5395,6 +5757,11 @@ end
 -- Call this function after slot changes or bar swap
 local function OnSlotChanged(_, slotNum, hotbarCategory)
     if slotNum < MIN_INDEX or slotNum > ULT_INDEX then return end
+    if hotbarCategory == HOTBAR_CATEGORY_COMPANION then
+        if slotNum == ULT_INDEX then FancyActionBar.HandleCompanionUltimate() end
+        return
+    end
+    if not IsPlayerSkillHotbar(hotbarCategory) then return end
     local currentHotbarCategory = GetActiveHotbarCategory()
     local slotIndex = GetOverlayIndex(slotNum, hotbarCategory)
     local boundId = FancyActionBar.GetSlotBoundAbilityId(slotNum, hotbarCategory)
@@ -5436,15 +5803,13 @@ local function OnSlotChanged(_, slotNum, hotbarCategory)
     end
     FancyActionBar.UpdateBackbarButtonActionIds(slotNum <= MAX_INDEX and slotNum or nil)
 
-    if hotbarCategory == HOTBAR_CATEGORY_COMPANION and slotNum == ULT_INDEX then
-        FancyActionBar.HandleCompanionUltimate()
-    end
 end
 
 local groundTargetMode = { active = false, pending = {} }
 
 -- Button (usable) state changed.
 local function OnHotbarSlotStateUpdated(_, slot, hotbar)
+    if slot < MIN_INDEX or slot > ULT_INDEX or not IsPlayerSkillHotbar(hotbar) then return end
     if groundTargetMode.active then
         tableInsert(groundTargetMode.pending, { slot, hotbar })
         return
@@ -5462,7 +5827,7 @@ local function OnHotbarSlotStateUpdated(_, slot, hotbar)
         local barSlot = slots[index]
         if barSlot and barSlot.effectId == channeledAbility.id then
             local currentTime = time()
-            local latencyAdjust = zo_max(GetLatency(), 150) + 200
+            local latencyAdjust = (zo_max(GetLatency(), 150) + 200) / 1000
             effect = FancyActionBar.effects[channeledAbility.id]
             if not effect then
                 FancyActionBar.ChanneledAbilityEnd(channeledAbility.id)
@@ -5565,7 +5930,25 @@ local function OnEmbeddedActiveHotbarUpdated(event, changed, assignments, catego
                 local valid, _, relative = slot:GetAnchor(0)
                 return valid and relative == weaponSwapControl
             end
-            if layoutHotbarCategory ~= current or not correctlyAnchored(front) or not correctlyAnchored(back) then
+            local style=FancyActionBar.constants.style
+            local wrongSize=false
+            if style.sideGap then
+                local function wrongSlot(slot,dimension)
+                    if not slot then return false end
+                    local w,h=slot:GetDimensions()
+                    return w~=dimension or h~=dimension
+                end
+                for i=MIN_INDEX,MAX_INDEX do
+                    local f=ZO_ActionBar_GetButton(i)
+                    local b=FancyActionBar.buttons[i+SLOT_INDEX_OFFSET]
+                    if wrongSlot(f and f.slot,style.dimensions) or wrongSlot(b and b.slot,style.dimensions) then
+                        wrongSize=true;break
+                    end
+                end
+                wrongSize=wrongSize or wrongSlot(QuickslotButton,style.dimensions)
+                    or wrongSlot(ActionButton8,style.ultSize) or wrongSlot(CompanionUltimateButton,style.ultSize)
+            end
+            if wrongSize or layoutHotbarCategory ~= current or not correctlyAnchored(front) or not correctlyAnchored(back) then
                 FancyActionBar.SetupActionBar(FancyActionBar.constants.style)
                 FancyActionBar.SetupButtons(FancyActionBar.constants.style)
                 FancyActionBar.ApplyActiveHotbarGeometry(current, false)
@@ -5648,7 +6031,27 @@ local function OnAbilityUsed(_, n)
     if n < MIN_INDEX or n > ULT_INDEX then return end
     local currentHotbarCategory = GetActiveHotbarCategory()
     local id = FancyActionBar.GetSlotBoundAbilityId(n, currentHotbarCategory)
+    if not IsPlayerSkillHotbar(currentHotbarCategory) or not id or id == 0 then return end
     local index = GetOverlayIndex(n, currentHotbarCategory)
+    if not slots[index] or slots[index].abilityId ~= id or slots[index].scriptKey ~= GetCraftedScriptKey(id)
+        or slots[index].effectId ~= FancyActionBar.GetConfiguredEffectId(id) then FancyActionBar.SlotEffect(index, id) end
+    lastPlayerSkillCast, lastPlayerSkillId = time(), id
+    local bound = slots[index]
+    if bound and bound.craftedId and not bound.trackingDisabled then
+        local scriptText = bound.scriptText
+        local castTime = lastPlayerSkillCast
+        for _, other in pairs(slots) do
+            if other.abilityId == bound.abilityId and other.scriptKey == bound.scriptKey then
+                if other.scriptText ~= scriptText then other.scribedBuffs = nil end
+                other.scriptText = scriptText
+                other.scribedCastTime = castTime
+                other.scribedTriggerTime = nil
+                -- Retain a still-active shield until the new cast confirms its replacement.
+                if other.scribedShield and other.scribedShield.endedAt then other.scribedShield = nil end
+                if other.shieldFocus or other.shieldSignature then other.shieldAtCast = PlayerShield(castTime) end
+            end
+        end
+    end
     local name = GetAbilityName(id)
     local t = time()
     local slotStateSpecialEffect = FancyActionBar.specialEffects[id]
@@ -5698,21 +6101,27 @@ local function OnAbilityUsed(_, n)
         FancyActionBar.AddSystemMessage("3 [ActionButton%d]<%s> #%d: " .. O .. ".", index, name, effect.id)
     end
 
-    if (SV.showCastDuration or IsPragmaticBeam(id)) and slot and slot.abilityId == id and slot.effectId then
+    if (SV.showCastDuration or IsArcanistBeam(id)) and slot and slot.abilityId == id and slot.effectId then
         effect = effect or FancyActionBar.effects[slot.effectId] or FancyActionBar.SlotEffect(index, id)
         if effect then
             channeledAbility.wasBlockActive = IsBlockActive()
-            local isChannel, castTimeMs, channelTimeMs = GetAbilityCastInfo(id, nil, "player")
-            local durationMs = isChannel and channelTimeMs and channelTimeMs > 0 and channelTimeMs
-                or (castTimeMs and castTimeMs > 0) and castTimeMs or channelTimeMs
-            local castDuration = durationMs and durationMs > 1000 and (durationMs / 1000) or nil
+            local isChannel, durationMs = GetAbilityCastInfo(id, nil, "player")
+            local castDuration = type(durationMs) == "number" and durationMs > 1000 and (durationMs / 1000) or nil
             if castDuration then
                 effect.castDuration = castDuration
                 if effect.isChanneled or isChannel then
                     -- Restore the queued channel fallback only for the requested beam.
                     -- The native slot effect update supplies authoritative remaining time.
-                    if IsPragmaticBeam(id) and not FancyActionBar.IsChanneledAbilityActive(effect, t) then
-                        FancyActionBar.ChanneledAbilityQueued(effect.id, castDuration)
+                    if IsArcanistBeam(id) and not (channeledAbility.id == effect.id
+                        and channeledAbility.nativeConfirmed and channeledAbility.startedAt
+                        and t - channeledAbility.startedAt < 0.5) then
+                        if channeledAbility.id and channeledAbility.id ~= effect.id then FancyActionBar.ChanneledAbilityEnd() end
+                        local extra = (id == 183122 or id == 193397) and (FancyActionBar.GetStacks(184220) or 0) * 0.338 or 0
+                        channeledAbility.nativeConfirmed = false
+                        channeledAbility.startedAt = t
+                        channeledAbility.cancelledAt = nil
+                        channeledAbility.cancelledId = nil
+                        FancyActionBar.ChanneledAbilityBegin(effect.id, t + castDuration + extra)
                     end
                 else
                     FancyActionBar.ChanneledAbilityBegin(effect.id, time() + castDuration)
@@ -5730,7 +6139,7 @@ local function OnAbilityUsed(_, n)
         if FancyActionBar.effects[i] then
             FancyActionBar.AddSystemMessage("? [ActionButton%d]<%s> #%d: %0.1fs", index, name, FancyActionBar.effects[i].id, (FancyActionBar.GetAbilityDuration(FancyActionBar.effects[i].id) or -1) / 1000)
         else
-            FancyActionBar.AddSystemMessage("[ActionButton%d] #%d: %0.1fs", index, id, FancyActionBar.GetAbilityDuration(id))
+            FancyActionBar.AddSystemMessage("[ActionButton%d] #%d: %0.1fs", index, id, (FancyActionBar.GetAbilityDuration(id) or -1) / 1000)
         end
         return
     end
@@ -5739,7 +6148,14 @@ local function OnAbilityUsed(_, n)
     if specialEffect and specialEffect.onAbilityUsed then
         if FancyActionBar.traps[id] and SV.ignoreTrapPlacement then return end
         specialEffect = ZO_DeepTableCopy(specialEffect)
-        local duration = (specialEffect.setTime and specialEffect.duration) or effect.duration or specialEffect.duration or -1
+        local duration = (specialEffect.setTime and specialEffect.duration) or effect.duration or specialEffect.duration
+        if type(duration) ~= "number" or duration <= 0 then
+            duration = specialEffect.duration
+        end
+        if type(duration) ~= "number" or duration <= 0 then
+            local ms = FancyActionBar.GetAbilityDuration(id)
+            duration = type(ms) == "number" and ms > 0 and ms / 1000 or -1
+        end
         for k, v in pairs(specialEffect) do
             if k ~= "stackId" and k ~= "stackSources" then
                 if type(v) == "table" then
@@ -5776,9 +6192,14 @@ local function OnAbilityUsed(_, n)
 end
 
 local function OnActionSlotEffectUpdated(_, hotbarCategory, actionSlotIndex)
+    if actionSlotIndex < MIN_INDEX or actionSlotIndex > ULT_INDEX or not IsPlayerSkillHotbar(hotbarCategory) then return end
     local t = time()
     local abilityId = FancyActionBar.GetSlotBoundAbilityId(actionSlotIndex, hotbarCategory)
+    if not abilityId or abilityId == 0 or not FancyActionBar.IdCheck(actionSlotIndex, abilityId) then return end
     local index = GetOverlayIndex(actionSlotIndex, hotbarCategory)
+    if not slots[index] or slots[index].abilityId ~= abilityId
+        or slots[index].scriptKey ~= GetCraftedScriptKey(abilityId)
+        or slots[index].effectId ~= FancyActionBar.GetConfiguredEffectId(abilityId) then FancyActionBar.SlotEffect(index, abilityId) end
     local slot = slots[index]
     local slotStateEffect = FancyActionBar.slotStateSpecialEffects[index]
     local specialEffect = FancyActionBar.specialEffects[abilityId]
@@ -5869,15 +6290,38 @@ local function OnActionSlotEffectUpdated(_, hotbarCategory, actionSlotIndex)
     local usesConfiguredTracking = IsAbilityConfigured(abilityId) and effectId ~= abilityId
     local allowSlotTimerUpdate = (not IsAbilityConfigured(abilityId)) or SV.allowParentTime or (effect and effect.isChanneled)
 
-    if not allowSlotTimerUpdate then
+    local duration = (GetActionSlotEffectDuration(actionSlotIndex, hotbarCategory) or -1) / 1000
+    duration = duration > 0 and (IsArcanistBeam(abilityId) or duration >= FancyActionBar.durationMin)
+        and duration < FancyActionBar.durationMax and duration or -1
+
+    local remain = (GetActionSlotEffectTimeRemaining(actionSlotIndex, hotbarCategory) or 0) / 1000
+    local hasValidSlotEffect = duration > 0 and remain > 0 and remain <= duration + 0.5
+
+    if IsArcanistBeam(abilityId) and effect then
+        if hotbarCategory ~= GetActiveHotbarCategory() then return end
+        if hasValidSlotEffect then
+            if channeledAbility.cancelledId == effect.id then return end
+            if effect.castDuration and duration > effect.castDuration + ((abilityId == 183122 or abilityId == 193397) and 1.2 or 0.3) then return end
+            if channeledAbility.id and channeledAbility.id ~= effect.id and channeledAbility.active then return end
+            channeledAbility.nativeConfirmed = true
+            channeledAbility.startedAt = channeledAbility.startedAt or t
+            FancyActionBar.ChanneledAbilityBegin(effect.id, t + remain)
+        elseif channeledAbility.id == effect.id and channeledAbility.nativeConfirmed
+            and t - (channeledAbility.startedAt or t) > 0.15 then
+            FancyActionBar.ChanneledAbilityEnd(effect.id)
+        end
         return
     end
-
-    local duration = (GetActionSlotEffectDuration(actionSlotIndex, hotbarCategory) or -1) / 1000
-    duration = duration > FancyActionBar.durationMin and duration < FancyActionBar.durationMax and duration or -1
-
-    local remain = GetActionSlotEffectTimeRemaining(actionSlotIndex, hotbarCategory) / 1000
-    local hasValidSlotEffect = duration > 0 and remain > 0
+    if slot and (slot.craftedId or not allowSlotTimerUpdate) then
+        if slot.exactScribedEffect then return end
+        if hasValidSlotEffect then
+            slot.nativeStartTime = t - (duration - remain)
+            slot.nativeEndTime = t + remain
+        elseif hotbarCategory == GetActiveHotbarCategory() then
+            slot.nativeStartTime, slot.nativeEndTime = nil, nil
+        end
+        return
+    end
 
     if not hasValidSlotEffect then
         if slot and (hotbarCategory == GetActiveHotbarCategory() or not (slot.parentEndTime and slot.parentEndTime > t)) then
@@ -5935,9 +6379,12 @@ end
 local lastCW = 0 -- track when last crystal weapon debuff was applied
 local function OnEffectChanged(eventCode, change, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
     local t = time()
-    local isGain = (change == EFFECT_RESULT_GAINED or change == EFFECT_RESULT_UPDATED)
+    local isGain = (change == EFFECT_RESULT_GAINED or change == EFFECT_RESULT_UPDATED or change == EFFECT_RESULT_FULL_REFRESH)
     local isFade = (change == EFFECT_RESULT_FADED)
     local isTargetPlayer = AreUnitsEqual("player", unitTag)
+    if isTargetPlayer and sourceType == COMBAT_UNIT_TYPE_PLAYER and effectType ~= BUFF_EFFECT_TYPE_DEBUFF then
+        TrackScribedBuff(change, effectName, beginTime, endTime, abilityId, t, abilityType)
+    end
 
     if SV.debugAll then
         FancyActionBar.PostAllChanges(eventCode, change, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType, t)
@@ -6036,7 +6483,7 @@ local function OnEffectChanged(eventCode, change, effectSlot, effectName, unitTa
             end
         end
 
-        if willRecord then
+        if willRecord and endTime > t and endTime > beginTime then
             if targetUnitKey and targetUnitKey > 0 then
                 local activeTargets, soonest, maxEnd = FancyActionBar.RecordUnit(effect.id, effect, targetUnitKey, t, beginTime, endTime, "targets")
                 if activeTargets >= 1 and maxEnd and maxEnd > 0 then
@@ -6063,7 +6510,7 @@ local function OnEffectChanged(eventCode, change, effectSlot, effectName, unitTa
             FancyActionBar.UpdateStacksFromEvent(abilityId, stackCount, false)
         end
 
-        if (endTime > t + FancyActionBar.durationMin and endTime < t + FancyActionBar.durationMax) then
+        if (endTime > t and endTime - beginTime >= FancyActionBar.durationMin and endTime - beginTime < FancyActionBar.durationMax) then
             effect.duration = (beginTime and endTime and (endTime - beginTime) > 0) and (endTime - beginTime) or effect.duration
             effect.endTime = endTime
             if abilityType == ABILITY_TYPE_AREAEFFECT then
@@ -6087,6 +6534,8 @@ local function OnEffectChanged(eventCode, change, effectSlot, effectName, unitTa
         local hasActiveTargets = false
         if td and td.times then
             if targetUnitKey and td.times[targetUnitKey] then
+                local previous = td.times[targetUnitKey]
+                if previous.beginTime and beginTime and beginTime > 0 and previous.beginTime > beginTime + 0.1 then return end
                 local activeTargets, soonest, maxEnd = FancyActionBar.RemoveUnit(effect.id, targetUnitKey, t, "targets")
                 if activeTargets >= 1 and maxEnd and maxEnd > 0 then
                     effect.endTime = maxEnd
@@ -6266,6 +6715,15 @@ function FancyActionBar.SyncEffectState(scope)
             activeAbility[abilityId] = stackCount
             local trackedId = sourceAbilities[abilityId] or abilityId
             activeAbility[trackedId] = stackCount
+            local actual = FancyActionBar.effects[abilityId]
+            if actual and not actual.isDebuff and not actual.isChanneled and not actual.toggled and not actual.passive
+                and not specialEffects[abilityId] and FancyActionBar.IsEffectSlotted(abilityId)
+                and endTime > currentTime and endTime - beginTime >= FancyActionBar.durationMin
+                and endTime - beginTime < FancyActionBar.durationMax then
+                if not actual.endTime or actual.endTime <= endTime or (actual.beginTime and beginTime > actual.beginTime) then
+                    actual.beginTime, actual.endTime = beginTime, endTime
+                end
+            end
             local sbId = stackableBuff[abilityId]
             if sbId and beginTime ~= endTime and endTime > currentTime then
                 FancyActionBar.RecordUnit(sbId, nil, buffSlot, currentTime, beginTime, endTime, "sources", { castByPlayer = castByPlayer })
@@ -6345,9 +6803,10 @@ function FancyActionBar.SyncEffectState(scope)
 
             local stacks = (isStackable and FancyActionBar.effects[canonicalId] and FancyActionBar.effects[canonicalId].stacks) or effect.stacks or 0
             local isToggleActive = FancyActionBar.toggles[FancyActionBar.bannerBearer[effect.id] and "banner" or effect.id]
-            local stillActive = buffStacks ~= nil or (isStackable and stacks > 0) or isToggleActive
+            local stillActive = activeAbility[id] ~= nil or buffStacks ~= nil or (isStackable and stacks > 0) or isToggleActive
             if slottedOnly then
                 stillActive = stillActive or (FancyActionBar.RecomputeUnits(effect.id, currentTime, "targets") or 0) > 0
+                    or (effect.endTime and effect.endTime > currentTime)
             end
 
             if not stillActive then
@@ -6369,8 +6828,85 @@ function FancyActionBar.SyncEffectState(scope)
 end
 
 -- Update overlays.
+local nextBuffReconcile = 0
+FancyActionBar.emptyScribedBuffs = {}
 local function Update()
     local currentTime = time()
+    if currentTime >= nextBuffReconcile then
+        nextBuffReconcile = currentTime + 1
+        local needsScribedScan = false
+        for _, slot in pairs(slots) do
+            if slot.scribedCastTime and ((currentTime - slot.scribedCastTime <= 4)
+                or (slot.scribedTriggerTime and currentTime - slot.scribedTriggerTime <= 1)
+                or (slot.scribedBuffs and next(slot.scribedBuffs))
+                or (slot.scribedShield and not slot.scribedShield.endedAt)) then needsScribedScan = true; break end
+        end
+        local inCombat = IsUnitInCombat("player")
+        if inCombat then
+            local category = GetActiveHotbarCategory()
+            if IsPlayerSkillHotbar(category) then
+                for n = MIN_INDEX, ULT_INDEX do
+                    local index = GetOverlayIndex(n, category)
+                    local slot = slots[index]
+                    local effect = slot and FancyActionBar.effects[slot.effectId]
+                    -- Native slot-effect timers are not ability cooldowns. Only positive
+                    -- observations are reconciled here; a missing/zero sample is not a fade.
+                    if slot and effect and not FancyActionBar.specialEffects[slot.abilityId]
+                        and (not effect.isChanneled or channeledAbility.id == effect.id) then
+                        local remaining = GetActionSlotEffectTimeRemaining(n, category)
+                        if remaining and remaining > 0 then
+                            OnActionSlotEffectUpdated(nil, category, n)
+                        end
+                    end
+                end
+            end
+        end
+        if needsScribedScan or inCombat then
+            for i = 1, GetNumBuffs("player") do
+                local name, beginTime, endTime, _, _, _, _, _, abilityType, _, id, _, byPlayer = GetUnitBuffInfo("player", i)
+                if byPlayer and endTime > currentTime and endTime > beginTime then
+                    if needsScribedScan then
+                        TrackScribedBuff(EFFECT_RESULT_GAINED, name, beginTime, endTime, id, currentTime, abilityType)
+                        for _, slot in pairs(slots) do
+                            local shield = slot.scribedShield
+                            if shield and not shield.endedAt and shield.id == id and math.abs(shield.beginTime - beginTime) <= 0.2 then
+                                shield.seenAt = currentTime
+                                shield.endTime = endTime
+                            end
+                            local observed = slot.scribedBuffs and slot.scribedBuffs[id]
+                            if observed and math.abs(observed.beginTime - beginTime) <= 0.2 then
+                                observed.seenAt = currentTime
+                                observed.endTime = endTime
+                            end
+                        end
+                    end
+                    local effect = FancyActionBar.effects[id]
+                    if effect and slottedEffectIds[id] and FancyActionBar.IsEffectSlotted(id)
+                        and not effect.isDebuff and not effect.isChanneled and not effect.toggled and not effect.passive
+                        and not FancyActionBar.specialEffects[id] and endTime - beginTime >= FancyActionBar.durationMin
+                        and endTime - beginTime < FancyActionBar.durationMax then
+                        if not effect.endTime or effect.endTime <= endTime or (effect.beginTime and beginTime > effect.beginTime) then
+                            effect.beginTime, effect.endTime = beginTime, endTime
+                        end
+                    end
+                end
+            end
+            if needsScribedScan then
+                for _, slot in pairs(slots) do
+                    local shield = slot.scribedShield
+                    if shield and not shield.endedAt and shield.seenAt and shield.seenAt ~= currentTime then
+                        FancyActionBar.EndScribedShield(slot, currentTime)
+                    end
+                    for id, observed in pairs(slot.scribedBuffs or FancyActionBar.emptyScribedBuffs) do
+                        if observed.seenAt ~= currentTime then slot.scribedBuffs[id] = nil end
+                    end
+                end
+            end
+        end
+    end
+    if channeledAbility.id then
+        UpdateChanneledAbilityCastState(FancyActionBar.effects[channeledAbility.id], currentTime)
+    end
     tickOverlayTimers(currentTime)
     if companionOverlayActive then
         FancyActionBar.UpdateOverlay(ULT_INDEX + COMPANION_INDEX_OFFSET, currentTime)
@@ -6458,8 +6994,13 @@ local function OnDeath(eventId, unitTag, isDead)
         return
     end
 
-    -- Reset channeling states
+    -- Reset per-slot runtime timing data in addition to the shared effect state.
     FancyActionBar.ChanneledAbilityEnd()
+    for _, slot in pairs(slots) do
+        slot.nativeStartTime, slot.nativeEndTime, slot.parentEndTime = nil, nil, nil
+        slot.scribedCastTime, slot.scribedTriggerTime, slot.scribedBuffs = nil, nil, nil
+        slot.scribedShield, slot.shieldAtCast = nil, nil
+    end
 
     -- Update effects and tracking
     FancyActionBar.SyncEffectState()
@@ -6502,16 +7043,22 @@ local function OnCombatEvent(eventId, result, isError, abilityName, abilityGraph
     local useSpecialDebuffTracking = SV.advancedDebuff and specialEffect and specialEffect.isSpecialDebuff
 
     if specialEffect and not useSpecialDebuffTracking then
-        FancyActionBar.HandleSpecialEffect(abilityId, result, currentTime, currentTime, currentTime + FancyActionBar.GetAbilityDuration(abilityId), nil, nil, nil, targetUnitId, nil)
+        FancyActionBar.HandleSpecialEffect(abilityId, result, currentTime, currentTime, currentTime + (FancyActionBar.GetAbilityDuration(abilityId) or 0) / 1000, nil, nil, nil, targetUnitId, nil)
         return
     end
 
     -- Handle needed combat events
-    if FancyActionBar.needCombatEvent[abilityId] and result == FancyActionBar.needCombatEvent[abilityId].result then
+    local needed = FancyActionBar.needCombatEvent[abilityId]
+    if needed and needed.result ~= nil and result == needed.result then
         local effectId = FancyActionBar.GetTrackedEffectId(abilityId)
         effect = FancyActionBar.effects[effectId]
         if effect then
-            effect.endTime = currentTime + FancyActionBar.needCombatEvent[abilityId].duration
+            local duration = needed.duration
+            if type(duration) ~= "number" or duration <= 0 then
+                local ms = FancyActionBar.GetAbilityDuration(abilityId)
+                duration = type(ms) == "number" and ms > 0 and ms / 1000 or nil
+            end
+            if duration then effect.endTime = currentTime + duration end
             return
         end
     end
@@ -6559,8 +7106,10 @@ local function OnReflect(eventId, result, isError, abilityName, abilityGraphic, 
     end
 
     local specialEffect = FancyActionBar.specialEffects[abilityId]
-    local reflectSourceId = GetConfiguredStackSources(specialEffect)[1] or specialEffect.id
+    if not specialEffect then return end
     local effect = FancyActionBar.effects[specialEffect.id]
+    if not effect then return end
+    local reflectSourceId = GetConfiguredStackSources(specialEffect)[1] or specialEffect.id
 
     -- Prevent rapid updates
     if effect.beginTime and (currentTime - effect.beginTime < 0.3) then

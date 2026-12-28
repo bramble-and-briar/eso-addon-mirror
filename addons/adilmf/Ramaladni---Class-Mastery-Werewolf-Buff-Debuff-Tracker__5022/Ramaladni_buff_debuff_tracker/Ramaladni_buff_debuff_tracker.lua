@@ -380,6 +380,7 @@ local function UpdateHudSceneVisibility()
   R.hudSceneVisible=visible
   if visible then R.masteryDirty=true end
   local show=R.hudVisible and visible
+  MASTERY.Warmask.Visible(show)
   FOOD.SetVisible(show)
   MASTERY.Synergies.SetVisible(R.hudVisible and R.hudSceneVisible)
   GROUPFRENZY.SetVisible(show)
@@ -947,7 +948,13 @@ local function MasteryAmount(entry,state,now)
   end
   return nil
 end
+-- A regular tick or an immediate UI action also satisfies a pending redraw.
+local redrawKey=ADDON..'MasteryRedraw'
 local function UpdateWidgets()
+  if R.widgetsDirty then
+    R.widgetsDirty=false
+    EM:UnregisterForUpdate(redrawKey)
+  end
   local now=Now()
   for _,entry in ipairs(R.entries) do
     local w,s=R.widgets[entry.uid],R.states[entry.uid]
@@ -1061,7 +1068,7 @@ local function ScanUnit(kind,focusChanged,scheduled)
     return
   end
   local now=Now()
-  local count=GetNumBuffs(unitTag) or 0
+  local count=GetNumBuffs(unitTag)
   local seen=nil
   if kind=='buff' then
     for uid in pairs(buffSeen) do buffSeen[uid]=nil end
@@ -1183,6 +1190,7 @@ local function Tick()
   end
   ScanUnit('buff',false,true)
   if wolf and WEREWOLF.ConsumeChanges(Now()) then SyncAutoWerewolf() end
+  MASTERY.Warmask.Tick(Now())
   local members=MASTERY.Synergies.Tick(Now(),R.hudVisible and R.hudSceneVisible)
   GROUPFRENZY.Tick(Now(),R.hudVisible and R.hudSceneVisible,WEREWOLF.IsTransformed(),members)
   -- The live reticle selects Wildfire Embers, Malevolent Promise and Off Balance. Other debuffs
@@ -1226,6 +1234,11 @@ ApplyMastery=function(entry,change,start,finish,stacks,unitTag,unitName,unitId,s
     meta.title,tostring(state.observedId),tostring(state.stacks),tostring(finish),source)) end
   return true
 end
+local function RequestWidgets()
+  if R.widgetsDirty then return end
+  R.widgetsDirty=true
+  EM:RegisterForUpdate(redrawKey,0,UpdateWidgets)
+end
 local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,stacks,iconName,buffType,effectType,abilityType,statusEffectType,unitName,unitId,abilityId,sourceType)
   local entries=R.index.byId[abilityId]
   if not entries then return end
@@ -1267,7 +1280,7 @@ local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,sta
     end -- regular buff/debuff
   end
   -- Ordinary timers redraw on Tick so an immediate FADE + GAIN never flashes idle.
-  if immediate then UpdateWidgets() end
+  if immediate then RequestWidgets() end
 end
 local function OnBossRosterChanged()
   for uid in pairs(R.index.off) do
@@ -1288,7 +1301,7 @@ local function OnOwnMastery(_,change,slot,_,_,start,finish,stacks,_,_,_,_,_,_,un
     effect.restore=false
   end
   effect.observe(state,change,start,finish,stacks,Now(),unitId,slot)
-  UpdateWidgets()
+  RequestWidgets()
 end
 local syncEffectSet=MASTERY.NewEventSet()
 SyncEffectEvents=function()
@@ -1353,6 +1366,7 @@ local function RestoreEffects()
   Tick()
 end
 local function OnTargetChange()
+  MASTERY.Warmask.Target()
   if not (R.index.need.debuff or R.index.continuous.debuff) then return end
   -- Discard the previous reticle binding before reading the next unit.
   for uid in pairs(R.index.off) do
@@ -1814,7 +1828,7 @@ local function Config()
   local copyright=Label(win,'Copyright © 2026 Northknightwest (Ramaladni).',110,14,555,26,'$(MEDIUM_FONT)|16|soft-shadow-thin')
   copyright:SetColor(.83,.77,.59,1)
   copyright:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.7 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.7 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
+  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.8 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.8 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
   heading:SetColor(1,1,1,1)
   heading:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   Button('RamaladniCloseV3',win,'X',723,15,30,30,function()
@@ -1931,6 +1945,7 @@ end
 function Keybinds.ToggleHud()
   if not R.sv then return end
   R.hudVisible=not R.hudVisible
+  MASTERY.Warmask.Visible(R.hudVisible and R.hudSceneVisible)
   FOOD.SetVisible(R.hudVisible and R.hudSceneVisible)
   MASTERY.Synergies.SetVisible(R.hudVisible and R.hudSceneVisible)
   GROUPFRENZY.SetVisible(R.hudVisible and R.hudSceneVisible)
@@ -1942,11 +1957,11 @@ end
 local function Inspect(kind)
   local tag=kind=='buff' and 'player' or 'reticleover'
   if kind=='debuff' and not DoesUnitExist(tag) then Say(L('Нет цели под прицелом.','No reticle target.'));return end
-  local n=GetNumBuffs(tag) or 0
+  local n=GetNumBuffs(tag)
   Say(L('Скан ','Scanning ')..tag..': '..n..L(' эффектов; печатаем первые 30',' effects. Showing the first 30.'))
   for i=1,math.min(n,30) do
     local name,start,finish,_,_,icon,_,_,_,_,id=GetUnitBuffInfo(tag,i)
-    Say(string.format(L('%s осталось=%.1f','%s remaining=%.1f'),tostring(name),math.max(0,(finish or 0)-Now())))
+    Say(string.format(L('%s осталось=%.1f','%s remaining=%.1f'),tostring(name),math.max(0,finish-Now())))
   end
 end
 local function InspectOffBalance()
@@ -1958,7 +1973,7 @@ local function InspectOffBalance()
   local uid=next(R.index.off)
   Say(OB.Describe(uid and R.states[uid],Now()))
   if not DoesUnitExist(tag) then Say(L('Нет цели под прицелом.','No reticle target.'));return end
-  local n=GetNumBuffs(tag) or 0
+  local n=GetNumBuffs(tag)
   local found=0
   for i=1,n do
     local name,start,finish,_,_,_,_,effectType,_,_,id=GetUnitBuffInfo(tag,i)
@@ -2054,7 +2069,7 @@ local function OnLoaded(_,name)
         local name,_,finish,_,n,_,_,kind,_,_,id,_,own=GetUnitBuffInfo(tag,i)
         if R.index.reticleIds[id] or own then
           Say(string.format(L('%s ID=%s свой=%s тип=%s заряды=%s осталось=%.1f с','%s id=%s own=%s type=%s stacks=%s remaining=%.1fs'),
-            name,tostring(id),tostring(own),tostring(kind),tostring(n),(finish or 0)-Now()))
+            name,tostring(id),tostring(own),tostring(kind),tostring(n),finish-Now()))
         end
       end
     elseif arg=='offbalance' then InspectOffBalance()
@@ -2074,6 +2089,8 @@ local function OnLoaded(_,name)
   EM:RegisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED,function()
     EM:UnregisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED)
     FOOD.Init(R.sv)
+    MASTERY.Warmask.Init(R.sv)
+    MASTERY.Warmask.Visible(R.hudVisible and R.hudSceneVisible)
     GROUPFRENZY.Init(R.sv)
     MASTERY.Synergies.Init(R.sv)
     RegisterHudSceneCallbacks()

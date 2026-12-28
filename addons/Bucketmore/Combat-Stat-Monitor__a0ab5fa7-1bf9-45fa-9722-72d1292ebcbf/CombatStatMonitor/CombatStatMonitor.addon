@@ -1,11 +1,12 @@
 ## Title: CombatStatMonitor (ステータスモニター)
 ## Author: Bucketmore
-## Version: 1.2.8
-## AddOnVersion: 128
+## Version: 1.3.0
+## AddOnVersion: 130
 ## APIVersion: 101050
-## Description: 自分のステータスと、直近5秒のDPS・被ダメ、キル/デスを表示します(戦闘ログ枠は設定でON)。チャットで /csm と入力すると戦闘シートを開けます。
+## Description: 自分のステータスを表示します。/csm で戦闘シート、/csm p でビルド一覧表を開けます。
 ## SavedVariables: CombatStatMonitor_SV
 ## OptionalDependsOn: LibAddonMenu-2.0
 
 CombatStatMonitor.lua
 CombatStatMonitorLog.lua
+CombatStatMonitorProfile.lua

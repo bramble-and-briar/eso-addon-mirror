@@ -1,8 +1,8 @@
 ## Title: |cEFD08AHavoc Timer|r
 ## Description: Verschiebbare Buffs und Skill-Timer.
 ## Author: Havoc
-## Version: 1.0.3
-## AddOnVersion: 103
+## Version: 1.0.4
+## AddOnVersion: 104
 ## APIVersion: 101051
 ## SavedVariables: HavocTimerSettings
 

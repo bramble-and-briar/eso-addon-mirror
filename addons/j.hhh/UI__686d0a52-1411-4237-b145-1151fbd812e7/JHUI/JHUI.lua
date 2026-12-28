@@ -63,7 +63,7 @@ local function registerMenu()
     if lam and lam.RegisterAddonPanel and lam.RegisterOptionControls then
         lam:RegisterAddonPanel(NAME.."Options", {
             type="panel", name="JH UI", displayName="JH UI",
-            author="Satuve, j.hhh", version="1.0.72", registerForRefresh=true,
+            author="Satuve, j.hhh", version="1.0.92", registerForRefresh=true,
             registerForDefaults=true,
         })
         local options = {{
@@ -72,7 +72,6 @@ local function registerMenu()
             setFunc=selectStyle, default="Custom",
         }, {type="button", name="Move Frames", tooltip="UI-Editor öffnen", func=function() if MyUIMover.StartMoveFramesFromChat then MyUIMover.StartMoveFramesFromChat() end end}}
         for _,option in ipairs(MyUIMover.extraOptions) do options[#options+1]=option end
-        if MyUI_GetBossBarOptions then options[#options+1]={type="submenu",name="Alternative Boss Bar",controls=MyUI_GetBossBarOptions()} end
         lam:RegisterOptionControls(NAME.."Options",options)
     end
     if SLASH_COMMANDS then
@@ -109,6 +108,7 @@ local function initialize()
     eye=ZO_ReticleContainerStealthIconStealthEye
     settings=ZO_SavedVars:NewAccountWide("MyUIReticleVars",1,nil,{style="Custom"})
     if not paths[settings.style] then settings.style="Custom" end
+    if FancyActionBar and FancyActionBar.SetScribedConfigStorage then FancyActionBar.SetScribedConfigStorage(settings) end
     if MyUIMover.modulesReady then registerMenu()
     else MyUIMover.OnModulesReady=registerMenu end
     if IMPACT_ANIMATION and RETICLE and RETICLE.control then

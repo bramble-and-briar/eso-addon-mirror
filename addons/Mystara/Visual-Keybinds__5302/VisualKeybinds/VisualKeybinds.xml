@@ -1,0 +1,241 @@
+<GuiXml>
+    <Controls>
+        <!-- Virtual template for every interactive keyboard keycap and mouse button -->
+        <Control name="VisualKeybinds_KeycapTemplate" virtual="true" mouseEnabled="true">
+            <OnMouseEnter>
+                if VisualKeybinds and VisualKeybinds.OnInputMouseEnter then
+                    VisualKeybinds:OnInputMouseEnter(self)
+                end
+            </OnMouseEnter>
+            <OnMouseExit>
+                if VisualKeybinds and VisualKeybinds.OnInputMouseExit then
+                    VisualKeybinds:OnInputMouseExit(self)
+                end
+            </OnMouseExit>
+            <Controls>
+                <Texture name="$(parent)Border">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Fill">
+                    <Anchor point="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
+                </Texture>
+                <Texture name="$(parent)Glow" hidden="true" alpha="0.22" color="FFD54F">
+                    <Anchor point="TOPLEFT" offsetX="2" offsetY="2" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-2" offsetY="-2" />
+                </Texture>
+                <Label name="$(parent)Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="TRUNCATE">
+                    <Anchor point="TOPLEFT" offsetX="2" offsetY="2" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-2" offsetY="-2" />
+                </Label>
+                <Label name="$(parent)Badge" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="BOTTOM" hidden="true" color="A8E6FF">
+                    <Anchor point="BOTTOMRIGHT" offsetX="-3" offsetY="-1" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- Virtual template for modifier filter toggle buttons -->
+        <Button name="VisualKeybinds_ModifierButtonTemplate" inherits="ZO_DefaultButton" virtual="true">
+            <Dimensions x="86" y="28" />
+            <OnClicked>
+                if VisualKeybinds and VisualKeybinds.OnModifierButtonClicked then
+                    VisualKeybinds:OnModifierButtonClicked(self)
+                end
+            </OnClicked>
+            <Controls>
+                <Backdrop name="$(parent)ActiveHighlight" hidden="true">
+                    <AnchorFill />
+                </Backdrop>
+            </Controls>
+        </Button>
+
+        <!-- Main passive informational overlay window -->
+        <TopLevelControl name="VisualKeybinds_Window" movable="true" mouseEnabled="true" clampedToScreen="true" hidden="true" tier="HIGH">
+            <Dimensions x="1226" y="408" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <OnMoveStop>
+                if VisualKeybinds and VisualKeybinds.OnWindowMoveStop then
+                    VisualKeybinds:OnWindowMoveStop(self)
+                end
+            </OnMoveStop>
+            <OnShow>
+                if VisualKeybinds and VisualKeybinds.OnWindowShow then
+                    VisualKeybinds:OnWindowShow()
+                end
+            </OnShow>
+            <OnHide>
+                if VisualKeybinds and VisualKeybinds.OnWindowHide then
+                    VisualKeybinds:OnWindowHide()
+                end
+            </OnHide>
+            <Controls>
+                <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill />
+                </Backdrop>
+
+                <!-- Header bar: Title, Layout selector, Search input, Status, Close -->
+                <Control name="$(parent)Header">
+                    <Dimensions y="34" />
+                    <Anchor point="TOPLEFT" offsetX="16" offsetY="12" />
+                    <Anchor point="TOPRIGHT" offsetX="-16" offsetY="12" />
+                    <Controls>
+                        <Label name="$(parent)Title" font="ZoFontWinH3" color="E8D8A8" text="VisualKeybinds" verticalAlignment="CENTER">
+                            <Dimensions x="136" y="30" />
+                            <Anchor point="LEFT" />
+                        </Label>
+
+                        <Control name="$(parent)LayoutDropdown" inherits="ZO_ComboBox">
+                            <Dimensions x="250" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="12" />
+                        </Control>
+
+                        <Backdrop name="$(parent)SearchBg" inherits="ZO_EditBackdrop">
+                            <Dimensions x="240" y="30" />
+                            <Anchor point="LEFT" relativeTo="$(parent)LayoutDropdown" relativePoint="RIGHT" offsetX="12" />
+                            <Controls>
+                                <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="64">
+                                    <Anchor point="TOPLEFT" offsetX="8" offsetY="4" />
+                                    <Anchor point="BOTTOMRIGHT" offsetX="-28" offsetY="-4" />
+                                    <OnTextChanged>
+                                        if VisualKeybinds and VisualKeybinds.OnSearchTextChanged then
+                                            VisualKeybinds:OnSearchTextChanged(self)
+                                        end
+                                    </OnTextChanged>
+                                    <OnEscape>
+                                        if VisualKeybinds and VisualKeybinds.OnSearchEscape then
+                                            VisualKeybinds:OnSearchEscape(self)
+                                        else
+                                            self:LoseFocus()
+                                        end
+                                    </OnEscape>
+                                </EditBox>
+                                <Label name="$(parent)Placeholder" font="ZoFontGameSmall" color="3A362E" text="Search actions or addons..." verticalAlignment="CENTER">
+                                    <Anchor point="TOPLEFT" offsetX="10" offsetY="2" />
+                                    <Anchor point="BOTTOMRIGHT" offsetX="-28" offsetY="-2" />
+                                </Label>
+                                <Button name="$(parent)Clear" inherits="ZO_DefaultButton" text="X" hidden="true">
+                                    <Dimensions x="22" y="22" />
+                                    <Anchor point="RIGHT" offsetX="-4" />
+                                    <OnClicked>
+                                        if VisualKeybinds and VisualKeybinds.ClearSearch then
+                                            VisualKeybinds:ClearSearch()
+                                        end
+                                    </OnClicked>
+                                </Button>
+                            </Controls>
+                        </Backdrop>
+
+                        <Button name="$(parent)CloseButton" inherits="ZO_DefaultButton" text="X">
+                            <Dimensions x="28" y="28" />
+                            <Anchor point="RIGHT" />
+                            <OnClicked>
+                                if VisualKeybinds and VisualKeybinds.Hide then
+                                    VisualKeybinds:Hide()
+                                end
+                            </OnClicked>
+                        </Button>
+
+                        <Label name="$(parent)StatusLabel" font="ZoFontGameSmall" color="9FB2C7" horizontalAlignment="RIGHT" verticalAlignment="CENTER" text="">
+                            <Dimensions x="170" y="28" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)CloseButton" relativePoint="LEFT" offsetX="-10" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <!-- Thin divider below header -->
+                <Texture name="$(parent)HeaderDivider" color="485260" alpha="0.7">
+                    <Dimensions y="1" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMLEFT" offsetY="8" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)Header" relativePoint="BOTTOMRIGHT" offsetY="8" />
+                </Texture>
+
+                <!-- Modifier filter buttons & color state legend -->
+                <Control name="$(parent)ModifierBar">
+                    <Dimensions y="32" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)HeaderDivider" relativePoint="BOTTOMLEFT" offsetY="8" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)HeaderDivider" relativePoint="BOTTOMRIGHT" offsetY="8" />
+                    <Controls>
+                        <Label name="$(parent)Label" font="ZoFontGameSmall" color="C5C29E" text="Modifier:" verticalAlignment="CENTER">
+                            <Dimensions x="66" y="28" />
+                            <Anchor point="LEFT" />
+                        </Label>
+
+                        <Button name="$(parent)BtnNone" inherits="VisualKeybinds_ModifierButtonTemplate" text="None">
+                            <Anchor point="LEFT" relativeTo="$(parent)Label" relativePoint="RIGHT" offsetX="4" />
+                        </Button>
+                        <Button name="$(parent)BtnShift" inherits="VisualKeybinds_ModifierButtonTemplate" text="Shift">
+                            <Anchor point="LEFT" relativeTo="$(parent)BtnNone" relativePoint="RIGHT" offsetX="6" />
+                        </Button>
+                        <Button name="$(parent)BtnCtrl" inherits="VisualKeybinds_ModifierButtonTemplate" text="Ctrl">
+                            <Anchor point="LEFT" relativeTo="$(parent)BtnShift" relativePoint="RIGHT" offsetX="6" />
+                        </Button>
+                        <Button name="$(parent)BtnAlt" inherits="VisualKeybinds_ModifierButtonTemplate" text="Alt">
+                            <Anchor point="LEFT" relativeTo="$(parent)BtnCtrl" relativePoint="RIGHT" offsetX="6" />
+                        </Button>
+                        <Button name="$(parent)BtnCtrlShift" inherits="VisualKeybinds_ModifierButtonTemplate" text="Ctrl+Shift">
+                            <Dimensions x="98" y="28" />
+                            <Anchor point="LEFT" relativeTo="$(parent)BtnAlt" relativePoint="RIGHT" offsetX="6" />
+                        </Button>
+
+                        <!-- Compact legend on the right side -->
+                        <Label name="$(parent)LegendMatchLabel" font="ZoFontGameSmall" color="FFD54F" text="Search Match" verticalAlignment="CENTER">
+                            <Anchor point="RIGHT" />
+                        </Label>
+                        <Texture name="$(parent)LegendMatchSwatch" color="FFD54F">
+                            <Dimensions x="10" y="10" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)LegendMatchLabel" relativePoint="LEFT" offsetX="-5" />
+                        </Texture>
+
+                        <Label name="$(parent)LegendUnassignedLabel" font="ZoFontGameSmall" color="8A939E" text="Unassigned" verticalAlignment="CENTER">
+                            <Anchor point="RIGHT" relativeTo="$(parent)LegendMatchSwatch" relativePoint="LEFT" offsetX="-14" />
+                        </Label>
+                        <Texture name="$(parent)LegendUnassignedSwatch" color="3A4048">
+                            <Dimensions x="10" y="10" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)LegendUnassignedLabel" relativePoint="LEFT" offsetX="-5" />
+                        </Texture>
+
+                        <Label name="$(parent)LegendAssignedLabel" font="ZoFontGameSmall" color="7FD8FF" text="Assigned" verticalAlignment="CENTER">
+                            <Anchor point="RIGHT" relativeTo="$(parent)LegendUnassignedSwatch" relativePoint="LEFT" offsetX="-14" />
+                        </Label>
+                        <Texture name="$(parent)LegendAssignedSwatch" color="3DA6DE">
+                            <Dimensions x="10" y="10" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)LegendAssignedLabel" relativePoint="LEFT" offsetX="-5" />
+                        </Texture>
+                    </Controls>
+                </Control>
+
+                <!-- Diagram stage: keyboard + graphical mouse panel -->
+                <Control name="$(parent)DiagramContainer">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)ModifierBar" relativePoint="BOTTOMLEFT" offsetY="14" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-16" />
+                    <Controls>
+                        <Control name="$(parent)KeyboardArea">
+                            <Dimensions x="1008" y="276" />
+                            <Anchor point="TOPLEFT" />
+                        </Control>
+
+                        <Control name="$(parent)MouseArea">
+                            <Dimensions x="168" y="246" />
+                            <Anchor point="LEFT" relativeTo="$(parent)KeyboardArea" relativePoint="RIGHT" offsetX="18" />
+                            <Controls>
+                                <Backdrop name="$(parent)ShellBg">
+                                    <Anchor point="TOPLEFT" offsetX="30" offsetY="4" />
+                                    <Anchor point="BOTTOMRIGHT" offsetX="0" offsetY="-4" />
+                                </Backdrop>
+                                <Backdrop name="$(parent)PalmRest">
+                                    <Dimensions x="128" y="108" />
+                                    <Anchor point="TOPLEFT" offsetX="36" offsetY="126" />
+                                    <Controls>
+                                        <Label name="$(parent)Label" font="ZoFontGameSmall" color="6E7B8B" text="MOUSE" horizontalAlignment="CENTER">
+                                            <Anchor point="BOTTOM" offsetY="-10" />
+                                        </Label>
+                                    </Controls>
+                                </Backdrop>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

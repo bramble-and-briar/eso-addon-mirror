@@ -428,11 +428,14 @@ local function initHooksOnBags()
     end
 end
 
--- this function needs to be initialized everytime the TradeHouse is opened
+local _hooksOnTradeHouseInitialized = false
+
+-- called on every TradeHouse response, but the hooks only need to be added ONCE
 local function initHooksOnTradeHouse()
     local isAlwaysKeyboardMode = PAHF.isAlwaysKeyboardMode()
     PA.Loot.debugln("initHooksOnTradeHouse | gamepadModeSetting = %d | isAlwaysKeyboardMode = %s", gamepadModeSetting, tostring(isAlwaysKeyboardMode))
-    if isAlwaysKeyboardMode then
+    if isAlwaysKeyboardMode and not _hooksOnTradeHouseInitialized then
+        _hooksOnTradeHouseInitialized = true
         ZO_PreHook(TRADING_HOUSE.searchResultsList.dataTypes[1], "setupCallback", function(...)
             local control = ...
             if control.slotControlType and control.slotControlType == 'listSlot' and control.dataEntry.data.slotIndex then

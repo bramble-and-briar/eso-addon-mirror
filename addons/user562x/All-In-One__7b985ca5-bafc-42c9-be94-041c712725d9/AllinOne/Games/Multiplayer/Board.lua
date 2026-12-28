@@ -295,15 +295,7 @@ function Board:CreateScreen()
     self.messageLabel:SetDimensionConstraints(0, 0, AREA_W - 160, 0)
     self.messageLabel:SetAnchor(CENTER, area, CENTER, 0, 0)
 
-    local shade = Solid(self.uiName .. "Shade", area, 600)
-    shade:SetCenterColor(0, 0, 0, 0.85)
-    shade:SetAnchor(TOPLEFT, self.messageLabel, TOPLEFT, -30, -16)
-    shade:SetAnchor(BOTTOMRIGHT, self.messageLabel, BOTTOMRIGHT, 30, 16)
-    self.shade = shade
-    if self.frameOptions and self.frameOptions.noSky then
-        shade:SetDrawLayer(DL_OVERLAY)
-        self.messageLabel:SetDrawLayer(DL_OVERLAY)
-    end
+    self.shade = GF.MessageBox(self.uiName .. "Shade", area, self.messageLabel, frame.noSky)
 
     if self.OnCreate then self:OnCreate() end
 end
@@ -312,9 +304,8 @@ end
 -- Panels
 --------------------------------------------------
 local function PanelBox(name, parent, left, top, width, height)
-    local box = ME:CreateRoundBox(name, parent, PANEL_LEVEL)
-    box:SetCorner(16)
-    box:SetFillColor(0.02, 0.02, 0.03, 0.78)
+    local box = ME:CreateScreenBox(name, parent, PANEL_LEVEL)
+    ME:StyleScreenBox(box, 0.78, 16)
     box.control:SetAnchor(TOPLEFT, parent, TOPLEFT, left, top)
     box.control:SetDimensions(width, height)
     return box
@@ -413,7 +404,7 @@ function Board:RefreshPanels()
         if turn then
             panel.box:SetEdgeColor(r, g, b, 1)
         else
-            panel.box:SetEdgeColor(0.75, 0.75, 0.75, 0.35)
+            ME:ClearScreenEdge(panel.box, 0.75, 0.75, 0.75, 0.35)
         end
     end
     if self.middlePanel then

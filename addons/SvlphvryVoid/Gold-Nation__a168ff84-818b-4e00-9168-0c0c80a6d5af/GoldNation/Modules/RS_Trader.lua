@@ -7,7 +7,6 @@ local inventoryQuantities = {}
 local inventoryRefreshed = false
 local autoTrade = nil
 local EVENT_NAMESPACE = "GoldNationRS_Trader"
-local ANNOUNCEMENT_INTERVAL_MS = 30000
 
 local function IsTradeableSlot(bagId, slotIndex)
     return not IsItemBound(bagId, slotIndex)
@@ -172,62 +171,6 @@ local function GetTradeableStacks(itemName)
     end
 
     return stacks, totalQuantity
-end
-
-local function FormatSellAmount(amount)
-    if amount < 1000 then
-        return tostring(amount)
-    end
-
-    local divisor = 1000
-    local suffix = "k"
-    if amount >= 1000000 then
-        divisor = 1000000
-        suffix = "m"
-    end
-
-    local abbreviatedAmount = math.floor(amount / divisor * 10 + 0.5) / 10
-    if suffix == "k" and abbreviatedAmount >= 1000 then
-        divisor = 1000000
-        suffix = "m"
-        abbreviatedAmount = math.floor(amount / divisor * 10 + 0.5) / 10
-    end
-
-    local formattedAmount = string.format("%.1f", abbreviatedAmount):gsub("%.0$", "")
-    return formattedAmount .. suffix
-end
-
-local function GetColoredItemLink(itemLink)
-    return GoldNation.Automation.ItemQualityToRGB(GetItemLinkQuality(itemLink), itemLink)
-end
-
-local function AnnounceSaleListing()
-    if savedVariables and savedVariables.RS_Vocals and savedVariables.GN_RSTrader then
-        local itemName = savedVariables.RS_SellItem
-        local quantity = math.floor(tonumber(savedVariables.RS_SellQty) or 0)
-        local sellAmount = tonumber(savedVariables.RS_SellPrice)
-
-        if itemName and itemName ~= "" and quantity > 0 and sellAmount and sellAmount >= 0 then
-            sellAmount = math.floor(sellAmount)
-            local stacks, availableQuantity = GetTradeableStacks(itemName)
-            if availableQuantity >= quantity and stacks[1] then
-                local itemLink = GetItemLink(BAG_BACKPACK, stacks[1].slotIndex)
-                if itemLink and itemLink ~= "" then
-                    local coloredItemLink = GetColoredItemLink(itemLink)
-                    d(
-                        string.format(
-                            "Selling %d %s for %s",
-                            quantity,
-                            coloredItemLink,
-                            FormatSellAmount(sellAmount)
-                        )
-                    )
-                end
-            end
-        end
-    end
-
-    zo_callLater(AnnounceSaleListing, ANNOUNCEMENT_INTERVAL_MS)
 end
 
 local function FindFreeBackpackSlot()
@@ -526,7 +469,6 @@ local function OnTradeInviteConsidering()
     autoTrade = {
         phase = "waiting_for_trade",
         itemName = itemName,
-        itemLink = GetItemLink(BAG_BACKPACK, plan[1].slotIndex),
         quantity = quantity,
         expectedGold = math.floor(expectedGold),
     }
@@ -593,20 +535,12 @@ local function OnTradeSucceeded()
         )
         local _, remainingQuantity = GetTradeableStacks(completedTrade.itemName)
         if remainingQuantity < requiredQuantity then
-            if remainingQuantity == 0 and savedVariables.RS_Vocals then
-                d(string.format(
-                    "All %ss have been sold",
-                    GetColoredItemLink(completedTrade.itemLink)
-                ))
-            end
             savedVariables.GN_RSTrader = false
         end
     end
 end
 
 function GoldNation.RS_Trader.Initialize()
-    zo_callLater(AnnounceSaleListing, ANNOUNCEMENT_INTERVAL_MS)
-
     SecurePostHook(ZO_InventorySlotActions, "AddSlotAction", OnInventorySlotActionAdded)
     SecurePostHook(ZO_InventorySlotActions, "Clear", OnInventorySlotActionsCleared)
     if ZO_ItemSlotActionsController then

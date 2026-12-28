@@ -239,11 +239,9 @@ function Link:InsertSelected()
     local b = self:FromSelection(s, UI:SelectedLog())
     if not b then return end
     local link = self:Create(s.who, b)
-    if CHAT_SYSTEM and CHAT_SYSTEM.textEntry then
-        if CHAT_SYSTEM.Maximize and CHAT_SYSTEM.IsMinimized and CHAT_SYSTEM:IsMinimized() then CHAT_SYSTEM:Maximize() end
-        StartChatInput("")
-        CHAT_SYSTEM.textEntry:InsertLink(link)
-    end
+    if CHAT_SYSTEM:IsMinimized() then CHAT_SYSTEM:Maximize() end
+    StartChatInput("")
+    CHAT_SYSTEM.textEntry:InsertLink(link)
 end
 
 ---------------------------------------------------------------------------
@@ -279,7 +277,7 @@ end
 -- Chat: let the link through (custom link types are dropped/escaped otherwise)
 ---------------------------------------------------------------------------
 function Link:Init()
-    if ZO_VALID_LINK_TYPES_CHAT then ZO_VALID_LINK_TYPES_CHAT[self.TYPE] = true end
+    ZO_VALID_LINK_TYPES_CHAT[self.TYPE] = true
     local lcm = LibChatMessage
     if lcm and lcm.RegisterCustomChatLink then
         lcm:RegisterCustomChatLink(self.TYPE, function(linkStyle, linkType, data, displayText)
@@ -291,17 +289,15 @@ function Link:Init()
             function(_, _, _, text, _, fromDisplayName)
                 if type(text) ~= "string" then return end
                 local data, shown = text:match("|+H%d:" .. Link.TYPE .. ":([^|]+)|+h([^|]*)|+h")
-                if data and CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
+                if data then
                     local name = shown:gsub("^%[", ""):gsub("%]$", "")
                     CHAT_ROUTER:AddSystemMessage(string.format("%s linked %s", fromDisplayName or "?",
                         ZO_LinkHandler_CreateLink(name, LINK_COLOR, Link.TYPE, data)))
                 end
             end)
     end
-    if LINK_HANDLER then
-        LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, onLink)
-        LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_CLICKED_EVENT, onLink)
-    end
+    LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, onLink)
+    LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_CLICKED_EVENT, onLink)
 end
 
 -- for tests

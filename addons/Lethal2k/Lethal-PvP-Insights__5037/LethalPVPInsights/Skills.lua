@@ -542,10 +542,9 @@ local passiveNames = {}
 local function buildSkillNames()
     skillNames = {}
     passiveNames = {}
-    if not GetNumSkillTypes then return end
     for st = 1, GetNumSkillTypes() do
-        for line = 1, (GetNumSkillLines(st) or 0) do
-            for idx = 1, (GetNumSkillAbilities(st, line) or 0) do
+        for line = 1, GetNumSkillLines(st) do
+            for idx = 1, GetNumSkillAbilities(st, line) do
                 local name, _, _, passive, ultimate = GetSkillAbilityInfo(st, line, idx)
                 if passive then
                     if name and name ~= "" then passiveNames[norm(name)] = true end

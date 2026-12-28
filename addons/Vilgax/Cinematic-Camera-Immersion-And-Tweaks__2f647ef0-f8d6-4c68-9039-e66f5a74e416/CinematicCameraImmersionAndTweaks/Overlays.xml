@@ -1,0 +1,58 @@
+<GuiXml>
+    <Controls>
+        <!-- Fullscreen Background Layer for 2D Color Grading, Vignette & Depth of Field -->
+        <TopLevelControl name="CCIT_OverlayRoot" layer="BACKGROUND" tier="LOW" mouseEnabled="false" hidden="false">
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" />
+            <Anchor point="BOTTOMRIGHT" relativeTo="GuiRoot" relativePoint="BOTTOMRIGHT" />
+            <Controls>
+                <!-- Day/Night Color Grade Wash -->
+                <Texture name="$(parent)ColorGrade" color="FFAA55" alpha="0.0" blendMode="ALPHA">
+                    <AnchorFill />
+                </Texture>
+
+                <!-- Radial / Full Vignette -->
+                <Texture name="$(parent)Vignette" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="000000" alpha="0.0">
+                    <AnchorFill />
+                </Texture>
+
+                <!-- Depth of Field Blur Left/Right/Top/Bottom Panels (Simulated Focus Mask) -->
+                <Texture name="$(parent)DoFLeft" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="050508" alpha="0.0">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
+                </Texture>
+                <Texture name="$(parent)DoFRight" textureFile="EsoUI/Art/ScreenEffects/vignette.dds" color="050508" alpha="0.0">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
+                </Texture>
+
+                <!-- 2.39:1 Letterbox Bars (Sits below Lorebooks/Menus on DL_BACKGROUND) -->
+                <Texture name="$(parent)LetterboxTop" color="000000" alpha="1.0">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" />
+                </Texture>
+                <Texture name="$(parent)LetterboxBottom" color="000000" alpha="1.0">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" />
+                </Texture>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- Micro-Dot Reticle & Tamrielic Lore Clock Layer -->
+        <TopLevelControl name="CCIT_HUDRoot" layer="OVERLAY" tier="LOW" mouseEnabled="false" hidden="false">
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" />
+            <Anchor point="BOTTOMRIGHT" relativeTo="GuiRoot" relativePoint="BOTTOMRIGHT" />
+            <Controls>
+                <!-- Micro-Dot Reticle -->
+                <Texture name="$(parent)MicroReticle" textureFile="EsoUI/Art/Miscellaneous/gamepad/gp_bullet.dds" color="FFFFFF" alpha="0.25">
+                    <Dimensions x="4" y="4" />
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" />
+                </Texture>
+
+                <!-- Tamrielic Calendar & 6-Hour Clock -->
+                <Label name="$(parent)LoreClock" font="ZoFontGamepad34" color="E8DEC8" alpha="0.0" horizontalAlignment="CENTER">
+                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetY="115" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

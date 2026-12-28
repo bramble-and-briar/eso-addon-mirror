@@ -233,7 +233,7 @@ function GF:SubmenuOption()
                         getFunc = function() return Shared.SV().groupFinderBackground end,
                         setFunc = function(val)
                             Shared.SV().groupFinderBackground = val
-                            GF:ApplyBox()
+                            GF:Render()
                         end,
                     }),
                     ME:BackgroundOpacityOption({

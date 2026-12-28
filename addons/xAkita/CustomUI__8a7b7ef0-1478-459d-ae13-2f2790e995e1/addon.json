@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/xAkita/CustomUI__8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "xAkita-",
+  "canonical_id": "bethesda:8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "content_id": "8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "deleted": false,
+  "fingerprint": "6d6085216f33f6e6548e9235ca55364a126e7d6e8d0591f68eca8b760e71a57c",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "title": "CustomUI"
+}

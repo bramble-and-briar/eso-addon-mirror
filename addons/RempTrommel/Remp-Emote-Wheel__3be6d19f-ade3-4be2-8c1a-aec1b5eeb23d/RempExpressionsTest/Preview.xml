@@ -1,0 +1,16 @@
+<GuiXml>
+    <Controls>
+        <Control name="RempExpressionsTestPreviewEntry" virtual="true" mouseEnabled="false" hidden="true">
+            <Dimensions x="54" y="54" />
+            <Controls>
+                <Texture name="$(parent)Icon">
+                    <Anchor point="TOPLEFT" offsetX="3" offsetY="3" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-3" offsetY="-3" />
+                </Texture>
+                <Texture name="$(parent)Frame" textureFile="EsoUI/Art/ActionBar/abilityFrame64_up.dds">
+                    <AnchorFill />
+                </Texture>
+            </Controls>
+        </Control>
+    </Controls>
+</GuiXml>

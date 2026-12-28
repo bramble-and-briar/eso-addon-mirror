@@ -17,10 +17,10 @@
 			<DimensionConstraints minX="992" minY="480" maxX="2000" maxY="1200"/>
 			<Dimensions x="992" y="610" />
 			<OnMoveStop>
-				AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnMoveStop()
+				AriesFurnitureCatalog.GUI.OnMoveStop()
 			</OnMoveStop>
 			<OnResizeStop>
-				AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnResizeStop()
+				AriesFurnitureCatalog.GUI.OnResizeStop()
 			</OnResizeStop>
 			<Controls>
 				<Backdrop name="$(parent)Backdrop" inherits="ZO_DefaultBackdrop">
@@ -87,7 +87,7 @@
 									<Anchor point="LEFT" relativeTo="$(parent)_FilterToggle" relativePoint="RIGHT"
 										offsetX="15"  />
 									<Dimensions y="28" x="355"/>
-									<OnTextChanged>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnSearch(self)</OnTextChanged>
+									<OnTextChanged>AriesFurnitureCatalog.GUI.UpdateSearch()</OnTextChanged>
 									<Controls>
 										<Backdrop name="$(parent)Backdrop" inherits="ZO_SingleLineEditBackdrop_Keyboard">
 											<Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" />
@@ -274,7 +274,7 @@
 							<Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetY="-40" />
 							<OnInitialized>ZO_Scroll_Initialize(self)</OnInitialized>
 							<Controls>
-								<Texture name="$(parent)Divider" mouseEnabled="false" drawLayer="OVERLAY">
+								<Texture name="$(parent)Divider" mouseEnabled="false" layer="OVERLAY">
 									<Dimensions x="1" />
 									<Anchor point="TOPRIGHT" offsetX="-1" />
 									<Anchor point="BOTTOMRIGHT" offsetX="-1" />
@@ -869,26 +869,26 @@
 						<Control name="$(parent)_ListHolder" mouseEnabled="true">
 							<Anchor point="TOPLEFT" relativeTo="$(parent)_Headers_FiltersHeader" relativePoint="BOTTOMRIGHT" />
 							<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-22" />
-							<OnMouseWheel>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnScroll(self, delta)</OnMouseWheel>
+							<OnMouseWheel>AriesFurnitureCatalog.GUI.List.OnScroll(self, delta)</OnMouseWheel>
 							<Controls>
 								<Slider name="$(parent)_Slider" mouseEnabled="true" step="1" inherits="ZO_VerticalScrollbarBase">
 									<Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="20" />
 									<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT"
 									offsetX="20" offsetY="-25" />
-									<OnValueChanged>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnSliderUpdate(self, value)</OnValueChanged>
+									<OnValueChanged>AriesFurnitureCatalog.GUI.List.OnSliderUpdate(self, value)</OnValueChanged>
 								</Slider>
 								<Button name="$(parent)_Up" >
 									<Dimensions x="20" y="20" />
 									<Anchor point="TOPRIGHT" relativeTo="$(parent)_Slider" relativePoint="TOPRIGHT" offsetY="-20" />
 									<OnClicked>
-										AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnScroll(self.parent, 1)
+										AriesFurnitureCatalog.GUI.List.OnScroll(self.parent, 1)
 									</OnClicked>
 								</Button>
 								<Button name="$(parent)_Down" >
 									<Dimensions x="20" y="20" />
 									<Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Slider" relativePoint="BOTTOMRIGHT" offsetY="20" />
 									<OnClicked>
-										AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnScroll(self.parent, -1)
+										AriesFurnitureCatalog.GUI.List.OnScroll(self.parent, -1)
 									</OnClicked>
 								</Button>
 							</Controls>
@@ -1007,9 +1007,9 @@
 		</TopLevelControl>
 		<Control name="AriesFurnitureCatalogGui_SlotTemplate" inherits="ZO_ListInventorySlotBehavior" virtual="true" mouseEnabled="true">
 			<Dimensions x="300" y="50" />
-			<OnMouseEnter>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseEnter(self)</OnMouseEnter>
-			<OnMouseExit>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseExit(self)</OnMouseExit>
-			<OnMouseUp>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseUp(self, button)</OnMouseUp>
+			<OnMouseEnter>AriesFurnitureCatalog.GUI.List.OnItemMouseEnter(self)</OnMouseEnter>
+			<OnMouseExit>AriesFurnitureCatalog.GUI.List.OnItemMouseExit(self)</OnMouseExit>
+			<OnMouseUp>AriesFurnitureCatalog.GUI.List.OnItemMouseUp(self, button)</OnMouseUp>
 			<Controls>
 				<Label name="$(parent)Favorite" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" horizontalAlignment="CENTER" maxLineCount="1">
 				    <Dimensions y="50" x="40" />
@@ -1025,9 +1025,9 @@
 				</Button>
 				<Label name="$(parent)Name" font="ZoFontGameBold" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1" mouseEnabled="true">
 				    <Dimensions y="50" x="294" />
-					<OnMouseEnter>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemNameMouseEnter(self)</OnMouseEnter>
-					<OnMouseExit>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemNameMouseExit(self)</OnMouseExit>
-					<OnMouseUp>AriesFurnitureCatalog.GUI.Callbacks.MainWindow.OnItemMouseUp(self:GetParent(), button)</OnMouseUp>
+					<OnMouseEnter>AriesFurnitureCatalog.GUI.List.OnItemNameMouseEnter(self)</OnMouseEnter>
+					<OnMouseExit>AriesFurnitureCatalog.GUI.List.OnItemNameMouseExit(self)</OnMouseExit>
+					<OnMouseUp>AriesFurnitureCatalog.GUI.List.OnItemMouseUp(self:GetParent(), button)</OnMouseUp>
 				    <Anchor point="LEFT" relativeTo="$(parent)Button" relativePoint="RIGHT" offsetX="16" />
 				</Label>
 				<Label name="$(parent)Price" font="ZoFontGame" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="1">

@@ -136,7 +136,7 @@ PAEM.RegisterForEvent(PA.AddonName, EVENT_PLAYER_ACTIVATED, PASVP.applyLegacyPat
 -- =====================================================================================================================
 -- Dev-Debug --
 function PA.cursorPickup(type, param1, bagId, slotIndex, param4, param5, param6, itemSoundCategory)
-    if PA.debug then
+    if PA.debug and param1 == MOUSE_CONTENT_INVENTORY_ITEM then
         local itemType, specializedItemType = GetItemType(bagId, slotIndex)
         local strItemType = GetString("SI_ITEMTYPE", itemType)
         local strSpecializedItemType = GetString("SI_SPECIALIZEDITEMTYPE", specializedItemType)

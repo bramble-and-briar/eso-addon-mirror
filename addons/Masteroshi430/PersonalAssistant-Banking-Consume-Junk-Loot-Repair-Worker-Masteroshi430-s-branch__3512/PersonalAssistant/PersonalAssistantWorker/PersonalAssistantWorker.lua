@@ -24,7 +24,7 @@ end
 
 -- wrapper method that prefixes the addon shortname
 local function debugln(text, ...)
-    PAHF.debugln(PAC.ADDON.NAME_RAW.Worker, PAC.COLORED_TEXTS_DEBUG.PAW, text, ...)
+    PAHF.debugln(PAC.ADDON.NAME_RAW.WORKER, PAC.COLORED_TEXTS_DEBUG.PAW, text, ...)
 end
 
 -- init saved variables and register Addon

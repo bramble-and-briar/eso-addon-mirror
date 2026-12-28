@@ -49,13 +49,13 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HarvestPins - Hidden Stash Addon (Khajiit Paw)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Craziux/HarvestPins---Hidden-Stash-Addon-Khajiit-Paw__2803) | Craziux | PC / Mac | 1.0 |
 | [HarvestRoute for HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/generic/HarvestRoute-for-HarvestMap__3356) | generic | PC / Mac | 1.1.0 |
 | [HavocCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocCombat__5282) | Havoc0808 | PC / Mac | 0.2.6 |
-| [HavocHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocHUD__5274) | Havoc0808 | PC / Mac | 0.2.1 |
-| [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.2 |
+| [HavocHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocHUD__5274) | Havoc0808 | PC / Mac | 0.2.12 |
+| [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.5 |
 | [HavocKillZaeler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocKillZaeler__5279) | Havoc0808 | PC / Mac | 0.1.2 |
-| [HavocMinimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocMinimap__5276) | Havoc0808 | PC / Mac | 0.1.19 |
+| [HavocMinimap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocMinimap__5276) | Havoc0808 | PC / Mac | 0.1.27 |
 | [HavocQuest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocQuest__5277) | Havoc0808 | PC / Mac | 0.1.8 |
 | [HavocRessourcen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocRessourcen__5280) | Havoc0808 | PC / Mac | 0.3.2 |
-| [HavocTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocTimer__5275) | Havoc0808 | PC / Mac | 1.0.3 |
+| [HavocTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocTimer__5275) | Havoc0808 | PC / Mac | 1.0.4 |
 | [HavocWaehrungen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocWaehrungen__5278) | Havoc0808 | PC / Mac | 0.1.9 |
 | [Haze Charswap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/haze068/Haze-Charswap__4588) | haze068 | PC / Mac | 2.0 |
 | [Hazel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheGreyWolf98/Hazel__cf1db8e3-57a8-40a1-b6ff-000333801e4c) | TheGreyWolf98 | Console | — |
@@ -76,7 +76,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hedning Quotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Hedning-Quotes__2622) | Parietic | PC / Mac | 1.0.1 |
 | [HeistMute](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DavidJCobb/HeistMute__2438) | DavidJCobb | PC / Mac | 3 |
 | [Helix Rotations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Helix-Rotations__3181) | helixanon | PC / Mac | v0.6.1 |
-| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.6.5 |
+| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.7.3 |
 | [Hello Tamriel - Travel Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Travel-Tools__4229) | Dharan-Empire | PC / Mac | 1.0 |
 | [Hello Tamriel! - Chat Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Chat-Assistant__4180) | Dharan-Empire | PC / Mac | 5.0 |
 | [Hello, goodbye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Hello-goodbye__80a0dbcb-9e84-4f98-8d1d-d2fd78129f82) | murphyx | Console | — |
@@ -88,6 +88,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hermes - Tools, Tomes & more](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Niwasaka/Hermes---Tools-Tomes-more__3499) | Niwasaka | PC / Mac | 1.7.0 |
 | [Hero's Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Hero-s-Compass__282169ec-5b28-4744-bed7-c866d07adb4a) | murphyx | Console | — |
 | [Heroism Potions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saenic/Heroism-Potions__3568) | Saenic | PC / Mac | 1.0.1 |
+| [hescan](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Stabyoulous/hescan__6413c71c-5200-4987-ac71-e6237ecd231a) | Stabyoulous | Console | — |
 | [Hidden Rolls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Akardra/Hidden-Rolls__3197) | Akardra | PC / Mac | 1.00 |
 | [Hide Action Bar Labels (Lost Depths)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CodeStripper/Hide-Action-Bar-Labels-Lost-Depths__3475) | CodeStripper | PC / Mac | 1.0.1 |
 | [Hide Antiquarian's Eye Prompt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Hide-Antiquarian-s-Eye-Prompt__9d18decc-c49a-447c-afad-03a243ddfc6a) | code65536 | Console | — |
@@ -129,6 +130,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HodorReflexes - DPS & ULT tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/HodorReflexes---DPS-ULT-tracker__2311) | andy.s | PC / Mac | 2026-10-25 |
 | [HodorReflexesIconExtension](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/HodorReflexesIconExtension__3520) | sshogrin | PC / Mac | 1.4.2 |
 | [HOF Swap Notifier](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/HOF-Swap-Notifier__1848) | Dolgubon | PC / Mac | 1 |
+| [holdl2](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/holdl2__0c400cbb-3214-4b64-9432-2053d6aba57f) | j3ss. | Console | — |
 | [Home Storage Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thurderan/Home-Storage-Tracker__4196) | Thurderan | PC / Mac | 15.3 |
 | [HomeHR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TERAFIM/HomeHR__3022) | TERAFIM | PC / Mac | 0.2 |
 | [HomeStationMarker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ziggr/HomeStationMarker__2396) | ziggr | PC / Mac | 7.2.1 |

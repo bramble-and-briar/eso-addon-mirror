@@ -1,0 +1,28 @@
+<Bindings>
+    <!-- 0.11.82 ultra spam mode: only the three native weapon-swap actions,
+         only while the centre card's skill is on the active bar. -->
+    <Layer name="RotationHelperSwapGuard" allowFallthrough="true">
+        <Category>
+            <BlockAction name="SPECIAL_MOVE_WEAPON_SWAP" />
+            <BlockAction name="SPECIAL_MOVE_WEAPON_SWAP_TO_SET_1" />
+            <BlockAction name="SPECIAL_MOVE_WEAPON_SWAP_TO_SET_2" />
+        </Category>
+    </Layer>
+    <!-- 0.11.83 ultra spam mode: only the dedicated Bash key, only outside
+         Pummeling Goliath for a character that has it slotted. -->
+    <Layer name="RotationHelperBashGuard" allowFallthrough="true">
+        <Category>
+            <BlockAction name="SPECIAL_MOVE_INTERRUPT" />
+        </Category>
+    </Layer>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Rotation Helper">
+            <Action name="ROTATION_HELPER_TOGGLE_PANEL">
+                <Down>RotationHelper.Panel.Toggle()</Down>
+            </Action>
+            <Action name="ROTATION_HELPER_TOGGLE_ADDON">
+                <Down>RotationHelper.ToggleEnabled()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

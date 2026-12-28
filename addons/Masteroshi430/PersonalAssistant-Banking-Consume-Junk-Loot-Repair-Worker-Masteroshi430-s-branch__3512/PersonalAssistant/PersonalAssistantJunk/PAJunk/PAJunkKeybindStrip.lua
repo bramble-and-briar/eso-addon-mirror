@@ -68,7 +68,9 @@ local function _isDestroyItemEnabled()
     if PAJSV.KeyBindings.destroyExcludeUnknownItems then
         local itemType, specializedItemType = GetItemType(_mouseOverBagId, _mouseOverSlotIndex)
         local itemLink = GetItemLink(_mouseOverBagId, _mouseOverSlotIndex)
-        if itemType == ITEMTYPE_RECIPE then
+        if IsItemLinkSetCollectionPiece(itemLink) and not IsItemSetCollectionPieceUnlocked(GetItemLinkItemId(itemLink)) then
+            return false -- uncollected set piece
+        elseif itemType == ITEMTYPE_RECIPE then
             -- check for unknown recipes
             if not PAHF.IsRecipeKnown(itemLink) then return false end
         elseif itemType == ITEMTYPE_RACIAL_STYLE_MOTIF then
@@ -234,10 +236,11 @@ local function toggleItemMarkedAsPermanentJunk()
                 else
                     -- create new permanent junk rule
                     PA.Junk.Custom.addItemLinkToPermanentJunk(itemLinkPlain)
-                    -- if a junked item is marked as perm-junk, the keybind strip needs to be updated
-                    _updateKeybindStripButtonNames()
-                    KEYBIND_STRIP:UpdateKeybindButtonGroup(PAJunkButtonGroup)
                 end
+                -- the junk state and the rule changed, so the keybind strip needs to be updated
+                _mouseOverIsJunk = IsItemJunk(_mouseOverBagId, _mouseOverSlotIndex)
+                _updateKeybindStripButtonNames()
+                KEYBIND_STRIP:UpdateKeybindButtonGroup(PAJunkButtonGroup)
             else
                 PAHF.debuglnAuthor("Item cannot be marked as permanent junk")
             end

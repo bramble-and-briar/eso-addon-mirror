@@ -333,17 +333,6 @@ local function loadAddonMenu()
                     end,
                     textType = TEXT_TYPE_NUMERIC_UNSIGNED_INT,
                 },
-                [6] = {
-                    type = "divider",
-                    width = "half",
-                },
-                [7] = {
-                    type = "checkbox",
-                    name = "Enable RS Trader chat adverts",
-                    tooltip = "Display your RS Trader listing in chat every 30 seconds while RS Trader is enabled.",
-                    getFunc = function() return savedVariables.RS_Vocals end,
-                    setFunc = function(value) savedVariables.RS_Vocals = value end,
-                },
             }
         },
         [5] = {

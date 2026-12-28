@@ -1,7 +1,12 @@
 AI DISCLOSURE
 AI assistance was used for Lua development, API research, refactoring and automated testing. The author contributed code and tested the addon in ESO. Automated tests use a simulated ESO API.
 
-RAMALADNI 1.0.7-Stable
+RAMALADNI 1.0.8-Stable
+
+Huntsman's Warmask
+Equipping the helm adds an independent HUD icon. The center shows seconds left on the player effect. The upper right shows +15% against the marked enemy and the lower left shows -50% against other enemies. Both values appear together. Minor Berserk and the reapplication cooldown are omitted.
+A green border indicates your mark on the current enemy. Red indicates another enemy. Gold means there is no living enemy under the reticle. The icon dims when inactive and disappears when unequipped.
+Drag with the left mouse button in cursor mode. Ctrl + mouse wheel adjusts scale from 50% to 150%. Each character profile stores its own position and scale.
 
 Timers are keyed by account name and synergy group. Events without a resolved group member are discarded immediately. Later identification does not reconstruct skipped activations.
 

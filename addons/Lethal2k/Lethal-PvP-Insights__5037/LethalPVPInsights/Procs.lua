@@ -50,6 +50,7 @@ local function cfg()
     end
     if c.alert == nil then c.alert = "screen" end   -- off | screen | chat | both
     if c.locked == nil then c.locked = false end
+    if c.alertSize == nil then c.alertSize = 36 end    -- font size of the on-screen "READY" alert
     return c
 end
 
@@ -298,15 +299,15 @@ function P:CreateWindow()
     -- shown with the normal HUD only (not in menus)
     local frag = ZO_SimpleSceneFragment:New(win)
     self.fragment = frag
-    if HUD_SCENE then HUD_SCENE:AddFragment(frag) end
-    if HUD_UI_SCENE then HUD_UI_SCENE:AddFragment(frag) end
+    HUD_SCENE:AddFragment(frag)
+    HUD_UI_SCENE:AddFragment(frag)
 end
 
 local function alert(text)
     local m = cfg().alert
     if m == "off" then return end
     if m ~= "chat" and PDI.PvPTools and PDI.PvPTools.ShowScreenAlert then
-        pcall(PDI.PvPTools.ShowScreenAlert, text, 0.4, 1, 0.4, 1.5)
+        PDI.PvPTools.ShowScreenAlert(text, 0.4, 1, 0.4, 1.5, cfg().alertSize)
     end
     if m == "chat" or m == "both" then PDI.Msg("|c66FF66" .. text .. "|r") end
 end
@@ -353,7 +354,13 @@ function P:Refresh()
             row.name:SetHidden(true); row.val:SetHidden(true)
         end
     end
-    self.win:SetHeight(8 + math.min(#self.items, MAX_ROWS) * 22)
+    -- as wide as the longest name + its value ("Black Gem Monstrosity  ready"), so they never overlap
+    local w = 0
+    for i = 1, math.min(#self.items, MAX_ROWS) do
+        local row = self.rows[i]
+        w = math.max(w, row.name:GetTextWidth() + row.val:GetTextWidth())
+    end
+    self.win:SetDimensions(math.max(160, w + 36), 8 + math.min(#self.items, MAX_ROWS) * 22)
 end
 
 ---------------------------------------------------------------------------
@@ -362,9 +369,8 @@ function P:Init()
     self:CreateWindow()
     local rebuildSoon = function() zo_callLater(function() P:Rebuild() end, 300) end
     EM:RegisterForEvent(NS, EVENT_PLAYER_ACTIVATED, rebuildSoon)
-    EM:RegisterForEvent(NS .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId)
-        if bagId == BAG_WORN then rebuildSoon() end
-    end)
+    EM:RegisterForEvent(NS .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, rebuildSoon)
+    EM:AddFilterForEvent(NS .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)   -- worn gear only
     for _, ev in ipairs({ "EVENT_ACTION_SLOTS_FULL_UPDATE", "EVENT_ACTION_SLOT_UPDATED", "EVENT_ACTIVE_WEAPON_PAIR_CHANGED",
                           "EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED", "EVENT_SKILL_BUILD_SELECTION_UPDATED" }) do
         if _G[ev] then EM:RegisterForEvent(NS .. ev, _G[ev], rebuildSoon) end
@@ -414,6 +420,19 @@ function P:GetOptions()
             getFunc = function() return cfg().alert end,
             setFunc = function(v) cfg().alert = v end,
             disabled = function() return cfg().mode == "off" end,
+        },
+        {
+            type = "slider", name = "Ready alert text size", min = 14, max = 72, step = 2,
+            tooltip = "Size of the on-screen \"... READY\" text.",
+            getFunc = function() return cfg().alertSize end,
+            setFunc = function(v) cfg().alertSize = v end,
+            disabled = function() return cfg().mode == "off" or cfg().alert == "off" or cfg().alert == "chat" end,
+        },
+        {
+            type = "button", name = "Show a preview", width = "half",
+            tooltip = "Shows the on-screen ready alert at this size.",
+            func = function() PDI.PvPTools.ShowScreenAlert("Maarselok READY", 0.4, 1, 0.4, 2, cfg().alertSize) end,
+            disabled = function() return cfg().mode == "off" or cfg().alert == "off" or cfg().alert == "chat" end,
         },
         {
             type = "checkbox", name = "Lock the list in place",

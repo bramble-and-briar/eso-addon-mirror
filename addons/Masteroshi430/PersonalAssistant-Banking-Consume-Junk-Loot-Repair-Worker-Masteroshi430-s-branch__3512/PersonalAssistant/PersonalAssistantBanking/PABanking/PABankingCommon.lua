@@ -44,7 +44,8 @@ local function _findFirstEmptySlotAndTargetBagFromSourceBag(sourceBagId)
             targetSlotIndex = FindFirstEmptySlotInBag(targetBagId)
         end
 		
-		if PAB.currentBankBag and IsHouseBankBag(PAB.currentBankBag) then
+		local isVaultDump = PAB.currentBankBag and IsFurnitureVault(PAB.currentBankBag) and IsESOPlusSubscriber() and PAB.SavedVars.Advanced.FurnitureVaultDump
+		if PAB.currentBankBag and (IsHouseBankBag(PAB.currentBankBag) or isVaultDump) then
 		    targetBagId = PAB.currentBankBag
             targetSlotIndex = FindFirstEmptySlotInBag(targetBagId)
 		end
@@ -522,10 +523,6 @@ local function FurnitureVaultDump()
 
         -- trigger the itemTransactions
         PA.Banking.doGenericItemTransactions(toDepositBagCache, toFillUpDepositBagCache, toWithdrawBagCache, toFillUpWithdrawBagCache)
-        
-        if #toDepositBagCache > 1 and GetNumBagFreeSlots(BAG_FURNITURE_VAULT) > 0 then
-            zo_callLater(FurnitureVaultDump, 100)
-        end
     else
         -- else, continue with the next function in queue
         PAEM.executeNextFunctionInQueue(PAB.AddonName)

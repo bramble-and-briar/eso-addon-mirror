@@ -1,0 +1,11 @@
+## Title: Combat Watch
+## Description: Small icons on the enemy you look at: stunned, snared, CC immune, and an X through effects that just dropped.
+## Author: YourNameHere
+## Version: 1.3.0
+## AddOnVersion: 10300
+## APIVersion: 101051
+## SavedVariables: CombatWatch_SV
+## DependsOn: LibHarvensAddonSettings
+
+CombatWatch.lua
+Settings.lua

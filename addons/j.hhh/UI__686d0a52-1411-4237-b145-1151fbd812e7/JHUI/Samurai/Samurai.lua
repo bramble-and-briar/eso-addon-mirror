@@ -13,6 +13,10 @@ sam.LUNITS = JHUI_SamuraiUnits
 
 sam.defaults = {
 	["debug"] = false,
+    ["accountMigrated"] = false,
+    ["crutchAlerts"] = true,
+    ["crutchPredictions"] = true,
+    ["crutchPersonal"] = true,
 	["bossTimers"] = true,
     ["showSubtitles"] = true,
 	["subtitlesIgnoredZones"] = {},
@@ -134,6 +138,12 @@ end
 
 function sam.playerActivated()
 	local zoneID = GetZoneId(GetUnitZoneIndex("player"))
+    if sam.zoneID ~= zoneID then
+        if sam.clearNotifications then sam.clearNotifications() end
+        if sam.clearSpawnTimer then sam.clearSpawnTimer() end
+        if sam.clearApoc then sam.clearApoc() end
+        sam.zoneID = zoneID
+    end
 	for k,v in pairs(sam.instances) do
 		if v:getZoneID() == zoneID then
 			sam.debug("loading zone %d", zoneID)
@@ -493,9 +503,16 @@ local function HandleChat(_, channelType, fromName, text, isCustomerService, fro
 
 	-- Dialogue NPC matches
 	local lines = bossLines[name]
-	if type(lines) ~= "table" then
-		return
-	end
+    if type(lines) ~= "table" then
+        -- Legacy dungeon entries are not nested under a speaker.
+        for line, seconds in pairs(bossLines) do
+            if type(seconds) == "number" and string.find(text, line, 1, true) then
+                sam.spawnTimer(seconds)
+                return
+            end
+        end
+        return
+    end
 
 	local time = lines[text]
 	if (time) then
@@ -503,7 +520,7 @@ local function HandleChat(_, channelType, fromName, text, isCustomerService, fro
 	else
 		-- Check each one using string.find
 		for line, t in pairs(lines) do
-			if (string.find(text, line, 1, true)) then
+			if (string.find(text, line:gsub("%%([%.%?])", "%1"), 1, true)) then
 				time = t
 
 			end
@@ -521,7 +538,29 @@ end
 function sam.init()
 	if sam.savedVars then return end
 	sam.LUNITS.Load()
-	sam.savedVars = ZO_SavedVars:NewCharacterIdSettings("SamuraiSavedVars", 1, "Samurai", sam.defaults, GetWorldName())
+	sam.savedVars = ZO_SavedVars:NewAccountWide("SamuraiSavedVars", 1, "Samurai", sam.defaults, GetWorldName())
+    if not sam.savedVars.accountMigrated then
+        local legacy = ZO_SavedVars:NewCharacterIdSettings("SamuraiSavedVars", 1, "Samurai", sam.defaults, GetWorldName())
+        local function copySettings(dst, src, defaults)
+            for key, default in pairs(defaults) do
+                if key ~= "accountMigrated" and src[key] ~= nil then
+                    if type(default) == "table" and type(src[key]) == "table" then
+                        if next(default) == nil then
+                            dst[key] = {}
+                            for k, v in pairs(src[key]) do dst[key][k] = v end
+                        else
+                            if type(dst[key]) ~= "table" then dst[key] = {} end
+                            copySettings(dst[key], src[key], default)
+                        end
+                    elseif type(src[key]) == type(default) then
+                        dst[key] = src[key]
+                    end
+                end
+            end
+        end
+        copySettings(sam.savedVars, legacy, sam.defaults)
+        sam.savedVars.accountMigrated = true
+    end
 	sam.dbug = sam.savedVars.debug
 	if SLASH_COMMANDS then SLASH_COMMANDS["/samurai"] = slash end
 	sam.buildDisplay()
@@ -531,6 +570,7 @@ function sam.init()
 	sam.registerCombatCheck()
 	EM:RegisterForEvent(sam.name.."playerActivate", EVENT_PLAYER_ACTIVATED, sam.playerActivated)
 	sam.generalAlerts:Register()
+    if sam.initCrutch then sam.initCrutch() end
 
 	EM:RegisterForEvent(sam.name.."ChatHandler", EVENT_CHAT_MESSAGE_CHANNEL, HandleChat)
 	EM:RegisterForEvent(sam.name.."CombatHandlers", EVENT_PLAYER_COMBAT_STATE, sam.fireInstanceCombatHandlers)

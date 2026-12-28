@@ -89,6 +89,12 @@ local function ShowNumber(digits, unit)
 	return Trim(value)
 end
 
+-- In Cyrodiil these are keeps wherever they stand, unless the word in front makes them a thing
+-- ("the car", "my fare"). Outside, and for the rest of the vague names, the neighbours decide.
+local OURS, THING = {}, {}
+for word in ("brin carm car fare bm blk crops farr nike bb"):gmatch("%a+") do OURS[word] = true end
+for word in ("the a an my your ur his her their our this that new bus taxi"):gmatch("%a+") do THING[word] = true end
+
 -- Cuts text into words and separators, looks the longest term up at each word.
 local function MaskTerms(text, masks)
 	local terms = T.NeuralTerms
@@ -131,10 +137,16 @@ local function MaskTerms(text, masks)
 						-- an everyday word that is also a keep's nickname ("ash", "king", "fare")
 						local prev = i > 2 and words[i - 2].word and lower(words[i - 2].word) or ""
 						local after = words[last + 1] and words[last + 1].sep == " " and words[last + 2] and words[last + 2].word
-						if not (cyrodiil and place and (terms.before[prev] or after and terms.after and terms.after[lower(after)]
+						local ours = OURS[name] and not (THING[prev] and name ~= "brin" and name ~= "carm" and name ~= "bm") and not (name == "bb" and i == 1)
+						if not (cyrodiil and place and (ours or terms.before[prev] or after and terms.after and terms.after[lower(after)]
 							or terms.alone and terms.alone[name] and (n == 1 or n == 2 and words[2].sep and find(words[2].sep, "^%?")
 								or terms.near and (terms.near[prev] or prev ~= "the" and prev ~= "a" and prev ~= "my" and prev ~= "your" and after and (terms.near[lower(after)] or find(after, "^%d+$")))))) then place = nil end
 						item = nil
+					end
+					if name == "crops" and place and i > 2 and find(out[#out - 1] or "", "^\226\159\166P") then
+						out[#out + 1] = "farm"
+						i, done = last + 1, true
+						break
 					end
 					local mark
 					if own then mark = masks.Add("I", own, name)
@@ -180,15 +192,17 @@ local function MaskNumbers(text, masks)
 			-- "h1", "lf2m", "rank5": part of a word
 			out[#out + 1] = sub(text, at, b)
 		else
-			local digits, unit = sub(text, a, b), ""
+			local digits, unit, gap = sub(text, a, b), "", 0
 			local tail = lower(sub(text, b + 1, b + 4))
 			if find(tail, "^mil%f[^a-z]") then unit = "mil"
+			elseif find(lower(sub(text, b + 1, b + 8)), "^ mil%f[^a-z]") or find(lower(sub(text, b + 1, b + 9)), "^ million%f[^a-z]") then
+				unit, gap = "mil", find(lower(sub(text, b + 1, b + 9)), "^ million") and 5 or 1
 			elseif find(tail, "^[km]%f[^A-Za-z0-9]") or find(tail, "^[km]$") then unit = sub(tail, 1, 1) end
 			local shown = ShowNumber(digits, unit)
 			local mark = masks.Add("#", shown)
 			if not mark then ok = false; break end
 			out[#out + 1] = sub(text, at, a - 1) .. mark
-			b = b + #unit
+			b = b + #unit + gap
 		end
 		at = b + 1
 	end
@@ -420,9 +434,7 @@ local function Search(model, memory, choices, limit, width, need, marker, bad)
 	return beams[1] and beams[1].ids, beams[1] and beams[1].sum / limit - 1 or -99
 end
 
--- English line in, Japanese line and confidence out; nil when the model has no business with it.
--- Runs inside a coroutine when N.budget is finite.
-function N.Translate(text, width)
+local function One(text, width)
 	local model, vocab = N.Load(), N.LoadVocab()
 	if not model or not vocab then return nil, "no model" end
 	local pieces, masks, plain = N.Prepare(text)
@@ -447,6 +459,77 @@ function N.Translate(text, width)
 	ja = gsub(ja, SPACE, " ")
 	local missing = masks.Missing(ja)
 	return N.Restore(ja, masks), confidence, missing, plain
+end
+
+-- A long line, or one that is half call and half sentence ("2 dc hitting carm, im on a healer"),
+-- is easier sentence by sentence. Returns the pieces, or nil when the line is best left whole.
+local MOST, LONG = 6, 13
+local function Cut(text, commas)
+	local parts, at, from = {}, 1, 1
+	while true do
+		local a, b = find(text, commas and "[%.!%?,]+[%)\"]* +" or "[%.!%?]+[%)\"]* +", from)
+		if not a then break end
+		local piece = sub(text, at, b)
+		-- "e.g. ", "1. ", "vs. " and dots of hesitation do not end a sentence
+		if find(piece, "%a%a") and not find(piece, "%.%.%.* *$") and not find(lower(piece), "%f[a-z]vs%. *$") and not find(lower(piece), "%f[a-z]mr%. *$") then
+			parts[#parts + 1] = match(piece, "^ *(.-) *$"); at = b + 1
+		end
+		from = b + 1
+	end
+	local rest = match(sub(text, at), "^ *(.-) *$")
+	if find(rest, "%w") then parts[#parts + 1] = rest elseif #parts > 0 then parts[#parts] = parts[#parts] .. rest end
+	return parts
+end
+
+function N.Parts(text)
+	if find(text, "|", 1, true) or not find(text, "[%.!%?,]+[%)\"]* ") then return nil end
+	local calls = T.cyrodiilPriority and T.NeuralCalls
+	if calls then
+		for _, commas in ipairs({ false, true }) do
+			local parts = Cut(text, commas)
+			if #parts > 1 and #parts <= MOST then
+				local read, any = {}, false
+				for i, part in ipairs(parts) do read[i] = calls.Read(part); any = any or read[i] ~= nil end
+				if any then return parts, read end
+			end
+		end
+	end
+	local _, words = gsub(text, "%S+", "")
+	if words < LONG then return nil end
+	local parts = Cut(text, false)
+	if #parts < 2 then return nil end
+	-- a crowd of short exclamations: neighbours share a turn
+	while #parts > MOST do
+		local best, size
+		for i = 1, #parts - 1 do local n = #parts[i] + #parts[i + 1]; if not size or n < size then best, size = i, n end end
+		parts[best] = parts[best] .. " " .. table.remove(parts, best + 1)
+	end
+	return parts, {}
+end
+
+-- English line in, Japanese line and confidence out; nil when the model has no business with it.
+-- Runs inside a coroutine when N.budget is finite.
+function N.Translate(text, width)
+	-- ":)))" at the end came back as a lone bracket
+	local bare = gsub(text, "%s+[:;=]%-?[%)%(DP]+%s*$", "")
+	if find(bare, "%w") then text = bare end
+	local parts, read = N.Parts(text)
+	if not parts then return One(text, width) end
+	local out, sum, weight, lost, plains = {}, 0, 0, 0, {}
+	for i, part in ipairs(parts) do
+		local ja, confidence, missing, plain = read[i], 0, 0, part
+		if not ja then
+			ja, confidence, missing, plain = One(part, width)
+			if not ja then return nil, confidence end
+			sum, weight = sum + confidence * #part, weight + #part
+			lost = lost + missing
+		end
+		ja = gsub(ja, " +$", "")
+		while sub(ja, -3) == "。" or sub(ja, -3) == "、" do ja = sub(ja, 1, -4) end
+		if i < #parts and not find(ja, "[%?!]$") and sub(ja, -3) ~= "？" and sub(ja, -3) ~= "！" then ja = ja .. "。" end
+		out[i], plains[i] = ja, plain
+	end
+	return concat(out), weight > 0 and sum / weight or 0, lost, concat(plains, " ")
 end
 
 -- The word lists arrive as text and are only cut up once, when the model is first needed.

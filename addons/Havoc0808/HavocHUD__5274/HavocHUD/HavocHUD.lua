@@ -8,7 +8,7 @@ local mountPower=COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA or POWERTYPE_MOUNT_STAMINA
 local originalScale,appliedScale
 local nativeAlpha={}
 local GOLD={.94,.76,.41,1}
-local defaults={scale=100,dual=true,resources=true,x=38,y=240,barX=-1,barY=-1,effectTimers=true,cooldownTimers=true,styleIcons=true,xp=true,mount=true}
+local defaults={scale=100,dual=true,resources=true,x=38,y=240,barX=-1,barY=-1,effectTimers=true,cooldownTimers=true,styleIcons=true,xp=true,mount=true,dragonFrame=true}
 local powerTypes={COMBAT_MECHANIC_FLAGS_HEALTH or POWERTYPE_HEALTH,COMBAT_MECHANIC_FLAGS_MAGICKA or POWERTYPE_MAGICKA,COMBAT_MECHANIC_FLAGS_STAMINA or POWERTYPE_STAMINA}
 
 local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
@@ -59,7 +59,7 @@ local function showNative(hide,hideMount)
     end
 end
 local function isHud()
-    if IsInGamepadPreferredMode and IsInGamepadPreferredMode() then return false end
+    -- The same native action bar is used by both input modes.
     return (SCENE_MANAGER and (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui"))) or false
 end
 local function updateXP()
@@ -146,39 +146,65 @@ local function sizeBadges(c,s)
     for _,badge in ipairs({c.effect,c.cool}) do
         badge.label:SetFont(font)
     end
+    c.stack:SetFont("$(BOLD_FONT)|"..math.max(12,math.floor(15*s+.5)).."|soft-shadow-thick")
+    c.stack:ClearAnchors()
+    c.stack:SetAnchor(TOPRIGHT,c.bg,TOPRIGHT,-2*s,1*s)
+    c.stack:SetDimensions(math.floor(22*s+.5),math.floor(16*s+.5))
     c.badgeHeight,c.badgeWidth=math.floor(16*s+.5),math.floor(32*s+.5)
     layoutBadges(c)
 end
 local function alignMirror()
     local s=settings.scale/100
+    local decorated=settings.dragonFrame~=false
+    local width,height=decorated and 396 or 360,decorated and 206 or 110
+    local padding=decorated and 8 or 4
     if settings.barX>=0 and settings.barY>=0 then
         local w,h=screen()
-        settings.barX=clamp(settings.barX,4,math.max(4,w-360*s-4))
-        settings.barY=clamp(settings.barY,4,math.max(4,h-110*s-4))
-        rect(mirror,GuiRoot,settings.barX,settings.barY,360*s,110*s)
+        settings.barX=clamp(settings.barX,padding,math.max(padding,w-width*s-padding))
+        settings.barY=clamp(settings.barY,padding,math.max(padding,h-height*s-padding))
+        rect(mirror,GuiRoot,settings.barX,settings.barY,width*s,height*s)
     else
         mirror:ClearAnchors()
-        mirror:SetAnchor(BOTTOM,ZO_ActionBar1,BOTTOM,0,0)
-        mirror:SetDimensions(360*s,110*s)
+        mirror:SetAnchor(BOTTOM,ZO_ActionBar1,BOTTOM,0,decorated and -8*s or 0)
+        mirror:SetDimensions(width*s,height*s)
     end
     for n,row in ipairs(slots) do
-        local y=(n-1)*53*s
-        rect(row.number,mirror,55*s,y+1*s,25*s,38*s)
+        local y=((decorated and 94 or 0)+(n-1)*(decorated and 50 or 53))*s
+        rect(row.number,mirror,(decorated and 69 or 55)*s,y+1*s,18*s,38*s)
         for i,c in ipairs(row.buttons) do
-            local x=(81+(i-1)*41)*s
+            local x=((decorated and 97 or 81)+(i-1)*41)*s
             local d=38*s
             rect(c.bg,mirror,x,y,d,d)
             rect(c.key,mirror,x,y+d,d,12*s)
             sizeBadges(c,s)
         end
     end
-    local sideY=23*s
-    for _,side in ipairs({{mirror.quick,5},{mirror.ultimate,295}}) do
-        rect(side[1].bg,mirror,side[2]*s,sideY,45*s,45*s)
-        rect(side[1].key,mirror,side[2]*s,sideY+45*s,45*s,14*s)
-        sizeBadges(side[1],s)
+    mirror.chain:SetHidden(not decorated)
+    rect(mirror.chain,mirror,86*s,75*s,224*s,128*s)
+    for _,side in ipairs({{mirror.quick,5,0},{mirror.ultimate,295,2}}) do
+        local c=side[1]
+        local center=side[1]==mirror.quick and 63 or 333
+        c.round=decorated
+        c.ring:SetHidden(not decorated)
+        c.disc:SetHidden(true)
+        if decorated then
+            rect(c.bg,mirror,(center-19)*s,33*s,38*s,38*s)
+            rect(c.disc,mirror,(center-25)*s,26*s,50*s,50*s)
+            rect(c.ring,mirror,(center-39)*s,13*s,78*s,78*s)
+            rect(c.key,mirror,(center-16)*s,90*s,32*s,14*s)
+            c.bg:SetCenterColor(0,0,0,0);c.bg:SetEdgeColor(0,0,0,0)
+            if c.icon.SetMaskTexture then c.icon:SetMaskTexture("HavocHUD/Art/CircleMask.dds") end
+        else
+            rect(c.bg,mirror,side[2]*s,23*s,45*s,45*s)
+            rect(c.key,mirror,side[2]*s,68*s,45*s,14*s)
+            c.bg:SetCenterColor(.047,.052,.079,.88);c.bg:SetEdgeColor(unpack(GOLD))
+            if c.icon.SetMaskTexture then c.icon:SetMaskTexture("") end
+        end
+        sizeBadges(c,s)
     end
-    rect(mirror.grip,mirror,0,0,360*s,110*s)
+    rect(mirror.ultimate.ready,mirror,(decorated and 293.5 or 278)*s,(decorated and 0 or 4)*s,79*s,18*s)
+    mirror.ultimate.ready:SetFont("$(BOLD_FONT)|"..math.floor(13*s+.5).."|soft-shadow-thick")
+    rect(mirror.grip,mirror,0,0,width*s,height*s)
 end
 local function scaleBar(enabled)
     local action=ZO_ActionBar1
@@ -314,6 +340,150 @@ local function renderTimers(c,slot,category,valid,allowEffect)
     paintTimer(c,c.coolFill,c.coolSweep,cdLeft,cdFull,"coolPeak",.26,.65,1,effect~="")
 end
 
+-- ESO supplies the actual skill stack count per slot and per hotbar.
+-- Keep it separate from cooldown/effect duration, including after a weapon swap.
+-- Crux is a player resource effect, not an ordinary action-slot stack.
+-- Effect ID is the same in HavocTimer; no dependency on that addon.
+local CRUX_ID=184220
+local cruxCount=0
+local cruxSkills={}
+local buffById,buffByName,stackInfo={},{},{}
+local buffDirty,nextBuffScan=true,0
+-- Documented game-effect identifiers for the three Focus morphs.
+-- Reference: ESOUI Toirealach's 2023-08-21 effect ID report (not addon code).
+local FOCUS_EFFECTS={122585,122586,122587}
+local function plain(s)
+    return (s or ""):gsub("|c%x%x%x%x%x%x",""):gsub("|r",""):lower()
+end
+local function rememberBuff(map,key,count,showSingle)
+    if not key or key=="" then return end
+    local old=map[key]
+    if not old or count>old.count then map[key]={count=count,showSingle=showSingle} end
+end
+local function seedCrux()
+    cruxCount=0;buffById,buffByName={},{}
+    for i=1,GetNumBuffs("player") do
+        local name,_,_,_,stack,_,_,_,_,_,id,_,own=GetUnitBuffInfo("player",i)
+        local count=math.floor(tonumber(stack) or 0)
+        if id==CRUX_ID then cruxCount=math.max(cruxCount,clamp(count,0,3)) end
+        if id and count>0 then
+            -- Only exact IDs or exact names are eligible for a general stack.
+            -- Native stack metadata allows a one-stack display.
+            local single=ShouldAbilityShowStacks and ShouldAbilityShowStacks(id)
+            rememberBuff(buffById,id,count,single)
+            if own or single or count>1 then rememberBuff(buffByName,plain(name),count,single) end
+        end
+    end
+    buffDirty=false;nextBuffScan=clockMs()+200
+end
+local function refreshBuffStacks()
+    if buffDirty and clockMs()>=nextBuffScan then seedCrux() end
+end
+local function onPlayerBuffChange()
+    buffDirty=true
+end
+local function stackMeta(id)
+    if not id then return nil end
+    if stackInfo[id] then return stackInfo[id] end
+    local name=plain(GetAbilityName(id,"player"))
+    local desc=plain(GetAbilityDescription(id,nil,"player"))
+    local focus=name:find("grimmiger fokus",1,true) or name:find("unermüdlicher fokus",1,true)
+        or name:find("gnadenlose entschlossenheit",1,true) or name:find("grim focus",1,true)
+        or name:find("relentless focus",1,true) or name:find("merciless resolve",1,true)
+        or id==61902 or id==61919 or id==61927
+    local baseName=""
+    local skillType,line,index=GetSpecificSkillAbilityKeysByAbilityId(id)
+    if type(skillType)=="number" and skillType>0 and type(line)=="number" and line>0 and type(index)=="number" and index>0 then
+        baseName=plain(GetSkillAbilityInfo(skillType,line,index))
+        if not focus then
+            focus=baseName:find("grimmiger fokus",1,true) or baseName:find("grim focus",1,true)
+                or baseName:find("unermüdlicher fokus",1,true) or baseName:find("relentless focus",1,true)
+                or baseName:find("gnadenlose entschlossenheit",1,true) or baseName:find("merciless resolve",1,true)
+        end
+    end
+    local hasStacks=desc:find("kumulation",1,true)~=nil or desc:find("stack",1,true)~=nil
+    local ready=tonumber(desc:match("bei%s+(%d+)%s+oder%s+mehr%s+kumulationen") or desc:match("when at%s+(%d+)%s+or%s+more%s+stacks"))
+    if focus and not ready then
+        ready=(name:find("unermüdlicher fokus",1,true) or name:find("relentless focus",1,true) or id==61927) and 4 or 5
+    end
+    local meta={name=name,baseName=baseName,focus=not not focus,hasStacks=hasStacks,ready=ready}
+    stackInfo[id]=meta
+    return meta
+end
+local function matchedBuffStack(id,meta)
+    if not id or not meta then return 0 end
+    local exact=buffById[id]
+    local named=buffByName[meta.name]
+    local base=buffByName[meta.baseName]
+    local n=0
+    for _,v in pairs({exact,named,base}) do
+        if v.count>1 or v.showSingle or meta.hasStacks or meta.focus then n=math.max(n,v.count) end
+    end
+    if meta.focus then
+        for _,effectId in ipairs(FOCUS_EFFECTS) do
+            local buff=buffById[effectId]
+            if buff then n=math.max(n,buff.count) end
+        end
+    end
+    return n
+end
+local function onCruxEffect(_,changeType,_,_,unitTag,_,_,stack,_,_,_,_,_,_,_,abilityId)
+    if unitTag~="player" or abilityId~=CRUX_ID then return end
+    if changeType==EFFECT_RESULT_FADED then cruxCount=0
+    else cruxCount=clamp(tonumber(stack) or 0,0,3) end
+end
+local function usesCrux(id)
+    if not id then return false end
+    if cruxSkills[id]~=nil then return cruxSkills[id] end
+    local name=(GetAbilityName(id,"player") or ""):lower()
+    local desc=(GetAbilityDescription(id,nil,"player") or ""):lower()
+    -- Fatecarver and all morphs, plus other skills whose native tooltip
+    -- states that Crux is spent or increases their power (DE/EN).
+    local found=name:find("fatecarver",1,true)~=nil or name:find("schicksalsschnitzer",1,true)~=nil
+    if not found and desc:find("crux",1,true) then
+        local phrases={"consumes all crux","consume all crux","consumes up to","consuming crux",
+            "per crux","for each active crux","for every crux","for each crux",
+            "verbraucht alle crux","verbraucht bis zu","crux verbraucht",
+            "pro crux","pro aktiver crux","je crux","für jede aktive crux"}
+        for _,phrase in ipairs(phrases) do
+            if desc:find(phrase,1,true) then found=true;break end
+        end
+    end
+    cruxSkills[id]=found
+    return found
+end
+local function renderStack(c,slot,category,valid,allowEffect)
+    local count,crux,readyAt=0,false,nil
+    if valid and allowEffect and slot and category then
+        local id=slotAbility(slot,category)
+        crux=usesCrux(id)
+        if crux then
+            count=cruxCount;readyAt=3
+        else
+            local native=GetActionSlotEffectStackCount and GetActionSlotEffectStackCount(slot,category)
+            if type(native)=="number" and native>0 then count=math.floor(native) end
+            local meta=stackMeta(id)
+            if meta then
+                local actual=matchedBuffStack(id,meta)
+                count=math.max(count,actual)
+                if meta.focus then count=clamp(count,0,10) end
+                readyAt=meta.ready
+            end
+        end
+    end
+    local colorKey=readyAt and count>=readyAt and "full" or crux and "crux" or "native"
+    if c.stackColor~=colorKey then
+        c.stackColor=colorKey
+        if colorKey=="full" then c.stack:SetColor(.38,1,.48,1)
+        elseif colorKey=="crux" then c.stack:SetColor(.68,.95,.70,1)
+        else c.stack:SetColor(220/255,216/255,34/255,1) end
+    end
+    if count~=c.lastStack then
+        c.lastStack=count
+        c.stack:SetText(count>0 and tostring(count) or "")
+        c.stack:SetHidden(count<=0)
+    end
+end
 local function renderSlot(c,icon,live,slot,category,allowEffect)
     if icon~=c.lastIcon or category~=c.lastCategory then
         c.effectPeak,c.coolPeak=0,0;c.lastIcon,c.lastCategory=icon,category
@@ -323,8 +493,11 @@ local function renderSlot(c,icon,live,slot,category,allowEffect)
     else c.icon:SetHidden(true) end
     c.icon:SetAlpha(live and 1 or .57)
     if c.icon.SetDesaturation then c.icon:SetDesaturation(live and 0 or .86) end
-    if live then c.bg:SetEdgeColor(unpack(GOLD)) else c.bg:SetEdgeColor(.53,.56,.63,.72) end
-    renderTimers(c,slot,category,type(icon)=="string" and icon~="",allowEffect)
+    if c.round then c.bg:SetEdgeColor(0,0,0,0)
+    elseif live then c.bg:SetEdgeColor(unpack(GOLD)) else c.bg:SetEdgeColor(.53,.56,.63,.72) end
+    local valid=type(icon)=="string" and icon~=""
+    renderTimers(c,slot,category,valid,allowEffect)
+    renderStack(c,slot,category,valid,allowEffect)
 end
 -- Visual skill-style overrides only. The hotbar action, keybind and timers remain unchanged.
 local styleCache={}
@@ -402,7 +575,35 @@ local function styledSlotTexture(slot,cat)
     return styleForAbility(id) or original
 end
 
+local function refreshUltimateReady(category)
+    local c=mirror.ultimate
+    local power=COMBAT_MECHANIC_FLAGS_ULTIMATE or POWERTYPE_ULTIMATE
+    local equipped=power and IsSlotUsed and IsSlotUsed(8,category)
+    local cost=equipped and GetSlotAbilityCost and GetSlotAbilityCost(8,power,category)
+    local amount=equipped and GetUnitPower("player",power)
+    local valid=type(cost)=="number" and cost>0 and type(amount)=="number" and amount>=0
+    local ready=valid and amount>=cost
+    c.ready:SetHidden(not valid)
+    if valid then
+        local value=ready and (GetCVar("language.2")=="de" and "BEREIT" or "READY") or string.format("%d/%d",amount,cost)
+        if c.lastReadyText~=value then c.lastReadyText=value;c.ready:SetText(value) end
+        if ready then
+            c.ready:SetColor(1,.84,.30,1)
+            if not c.round then c.bg:SetEdgeColor(1,.84,.30,1) end
+        else
+            c.ready:SetColor(.82,.83,.86,1)
+        end
+    end
+    if c.wasUltimateReady~=ready then
+        c.wasUltimateReady=ready
+        c.bg:SetEdgeTexture("",1,1,ready and 2 or 1,0)
+        if c.ring then
+            if ready then c.ring:SetColor(1,.88,.48,1) else c.ring:SetColor(.83,.69,.43,1) end
+        end
+    end
+end
 local function refreshIcons(first)
+    refreshBuffStacks()
     for n,row in ipairs(slots) do
         local cat=n==1 and HOTBAR_CATEGORY_PRIMARY or HOTBAR_CATEGORY_BACKUP
         local live=n==first
@@ -419,16 +620,59 @@ local function refreshIcons(first)
     renderSlot(mirror.quick,icon,true,q,qcat,false)
     local current=first==1 and HOTBAR_CATEGORY_PRIMARY or HOTBAR_CATEGORY_BACKUP
     renderSlot(mirror.ultimate,styledSlotTexture(8,current),true,8,current,true)
+    refreshUltimateReady(current)
+end
+local lastBindingMode,nextBindingRefresh
+local function refreshBindingLabels(gamepad)
+    local now=GetFrameTimeMilliseconds()
+    if lastBindingMode==gamepad and nextBindingRefresh and now<nextBindingRefresh then return end
+    lastBindingMode,nextBindingRefresh=gamepad,now+500
+    local function binding(slot,fallback)
+        if not gamepad then return fallback end
+        local get=ZO_Keybindings_GetHighestPriorityBindingStringFromAction
+        if not get then return "" end
+        local ok,value=pcall(get,"GAMEPAD_ACTION_BUTTON_"..slot,KEYBIND_TEXT_OPTIONS_ABBREVIATED_NAME,KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP,true,false,85)
+        if not ok or not value or value=="" then
+            ok,value=pcall(get,"ACTION_BUTTON_"..slot,KEYBIND_TEXT_OPTIONS_ABBREVIATED_NAME,KEYBIND_TEXTURE_OPTIONS_EMBED_MARKUP,true,false,85)
+        end
+        if ok and type(value)=="string" and value~="" then return value end
+        if slot==8 and ZO_Keybindings_GenerateIconKeyMarkup and KEY_GAMEPAD_LEFT_SHOULDER and KEY_GAMEPAD_RIGHT_SHOULDER then
+            return ZO_Keybindings_GenerateIconKeyMarkup(KEY_GAMEPAD_LEFT_SHOULDER,70).."+"..ZO_Keybindings_GenerateIconKeyMarkup(KEY_GAMEPAD_RIGHT_SHOULDER,70)
+        end
+        return ""
+    end
+    for i=1,5 do
+        local value=binding(i+2,tostring(i))
+        for _,row in ipairs(slots) do row.buttons[i].key:SetText(value) end
+    end
+    mirror.quick.key:SetText(binding(9,"Q"))
+    mirror.ultimate.key:SetText(binding(8,"R"))
+end
+-- Only the player's positive effects, never target effects or negative effects.
+local nativeBuffAlpha=nil
+local function hideNativeGamepadBuffs(hide)
+    local selfContainer=ZO_BuffDebuffTopLevel and ZO_BuffDebuffTopLevel:GetNamedChild("SelfContainer")
+    local buffs=selfContainer and selfContainer:GetNamedChild("Container1")
+    if not buffs then return end
+    if hide then
+        if nativeBuffAlpha==nil then nativeBuffAlpha=buffs:GetAlpha() end
+        if buffs:GetAlpha()~=0 then buffs:SetAlpha(0) end
+    elseif nativeBuffAlpha~=nil then
+        if buffs:GetAlpha()==0 then buffs:SetAlpha(nativeBuffAlpha) end
+        nativeBuffAlpha=nil
+    end
 end
 local function update()
     if not settings then return end
     local hud=isHud()
-    syncDragMode(hud and SCENE_MANAGER:IsShowing("hudui"))
-    scaleBar(hud)
+    local gamepad=IsInGamepadPreferredMode and IsInGamepadPreferredMode() or false
+    hideNativeGamepadBuffs(hud and gamepad)
+    syncDragMode(hud and not gamepad and SCENE_MANAGER:IsShowing("hudui"))
+    scaleBar(hud and not gamepad)
     if mirror then
         local a=fourState()
         local shown=hud and settings.dual and a~=nil and GetSlotTexture and (moving or not ZO_ActionBar1:IsHidden())
-        if shown then refreshIcons(a) end
+        if shown then refreshBindingLabels(gamepad);refreshIcons(a) end
         mirror:SetHidden(not shown);showNativeActionBar(shown and true or false)
     end
     updateStats(hud)
@@ -525,6 +769,12 @@ local function build()
     if not ZO_ActionBar1 then return end
     mirror=wm:CreateTopLevelWindow(NAME.."Backup")
     mirror:SetDrawLayer(DL_OVERLAY);mirror:SetMouseEnabled(false);mirror:SetHidden(true)
+    -- Original procedural chain mesh as a static transparent DDS; no update work.
+    mirror.chain=wm:CreateControl(nil,mirror,CT_TEXTURE)
+    mirror.chain:SetTexture("HavocHUD/Art/ChainFrame.dds")
+    mirror.chain:SetTextureCoords(0,448/512,0,1)
+    mirror.chain:SetDrawTier(DT_LOW);mirror.chain:SetDrawLayer(DL_OVERLAY);mirror.chain:SetDrawLevel(1)
+    mirror.chain:SetMouseEnabled(false)
     local function cell(key,large)
         local bg=backdrop(mirror,nil,.047,.052,.079,.88)
         local icon=wm:CreateControl(nil,bg,CT_TEXTURE)
@@ -551,10 +801,28 @@ local function build()
             number:SetAnchorFill(strip);number:SetDrawTier(DT_HIGH);number:SetDrawLayer(DL_OVERLAY);number:SetDrawLevel(7);number:SetHorizontalAlignment(TEXT_ALIGN_CENTER);number:SetColor(r,g,b,1)
             return {bg=strip,label=number}
         end
-        return {bg=bg,icon=icon,key=label,fill=fill,sweep=sweep,coolFill=coolFill,coolSweep=coolSweep,cool=badge(.55,.84,1),effect=badge(1,.82,.39)}
+        local stack=text(bg,nil,"","ZoFontGameBold")
+        stack:SetDrawTier(DT_HIGH);stack:SetDrawLayer(DL_OVERLAY);stack:SetDrawLevel(9)
+        stack:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+        stack:SetColor(220/255,216/255,34/255,1)
+        stack:SetHidden(true)
+        return {bg=bg,icon=icon,key=label,fill=fill,sweep=sweep,coolFill=coolFill,coolSweep=coolSweep,cool=badge(.55,.84,1),effect=badge(1,.82,.39),stack=stack,lastStack=0}
     end
     mirror.quick=cell("Q",true)
     mirror.ultimate=cell("R",true)
+    for _,c in ipairs({mirror.quick,mirror.ultimate}) do
+        c.disc=wm:CreateControl(nil,mirror,CT_TEXTURE)
+        c.disc:SetTexture("EsoUI/Art/Crafting/blackcircle.dds")
+        c.disc:SetDrawTier(DT_LOW);c.disc:SetDrawLevel(0);c.disc:SetMouseEnabled(false)
+        c.ring=wm:CreateControl(nil,mirror,CT_TEXTURE)
+        c.ring:SetTexture("EsoUI/Art/Screens_App/Gamepad/Ouroboros_Loading-128.dds")
+        c.ring:SetColor(.83,.69,.43,1)
+        c.ring:SetDrawTier(DT_HIGH);c.ring:SetDrawLayer(DL_OVERLAY);c.ring:SetDrawLevel(8)
+        c.ring:SetMouseEnabled(false)
+    end
+    mirror.ultimate.ready=text(mirror,nil,"","ZoFontGameSmall")
+    mirror.ultimate.ready:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    mirror.ultimate.ready:SetHidden(true)
     mirror.grip=wm:CreateControl(NAME.."BarGrip",mirror,CT_CONTROL)
     mirror.grip:SetMouseEnabled(false)
     mirror.grip:SetHidden(true)
@@ -574,7 +842,7 @@ end
 local function options()
     local lam=LibAddonMenu2
     if not lam then return end
-    lam:RegisterAddonPanel(NAME.."Settings",{type="panel",name="Havoc HUD",displayName="Havoc HUD",author="Havoc",version="0.1.9",registerForRefresh=true})
+    lam:RegisterAddonPanel(NAME.."Settings",{type="panel",name="Havoc HUD",displayName="Havoc HUD",author="Havoc",version="0.2.12",registerForRefresh=true})
     lam:RegisterOptionControls(NAME.."Settings",{
         {type="slider",name="Größe der Waffenleisten",min=70,max=300,step=5,default=100,getFunc=function()return settings.scale end,
             setFunc=function(n)saveScale(n);update() end},
@@ -584,6 +852,8 @@ local function options()
             setFunc=function(v)settings.cooldownTimers=v;update() end},
         {type="checkbox",name="Aktive Skill-Stile als Symbole anzeigen",default=true,getFunc=function()return settings.styleIcons~=false end,
             setFunc=function(v)settings.styleIcons=v;styleCache={};update()end},
+        {type="checkbox",name="Drachenringe und Kettenrahmen",default=true,getFunc=function()return settings.dragonFrame~=false end,
+            setFunc=function(v)settings.dragonFrame=v;if mirror then alignMirror() end;update()end},
         {type="checkbox",name="Havoc-Waffenleisten statt ESO anzeigen",default=true,getFunc=function()return settings.dual end,
             setFunc=function(v)settings.dual=v;update()end},
         {type="checkbox",name="Leben, Magicka und Ausdauer als Stapel anzeigen",default=true,getFunc=function()return settings.resources end,
@@ -629,6 +899,8 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
     end
     saveScale(tonumber(settings.scale) or 100)
     local function init()
+        seedCrux();cruxSkills={};stackInfo={}
+        zo_callLater(seedCrux,300)
         if stats then return end
         build();options()
         em:RegisterForUpdate(NAME,90,update)
@@ -638,6 +910,10 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         em:RegisterForEvent(NAME.."Used",EVENT_ACTION_SLOT_ABILITY_USED,onAbilityUsed)
         em:RegisterForEvent(NAME.."Effects",EVENT_ACTION_SLOT_EFFECT_UPDATE,update)
         em:RegisterForEvent(NAME.."EffectClear",EVENT_ACTION_SLOT_EFFECTS_CLEARED,update)
+        em:RegisterForEvent(NAME.."Crux",EVENT_EFFECT_CHANGED,onCruxEffect)
+        em:AddFilterForEvent(NAME.."Crux",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player",REGISTER_FILTER_ABILITY_ID,CRUX_ID)
+        em:RegisterForEvent(NAME.."SkillBuffStacks",EVENT_EFFECT_CHANGED,onPlayerBuffChange)
+        em:AddFilterForEvent(NAME.."SkillBuffStacks",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player")
         update()
     end
     em:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,init)
@@ -649,6 +925,7 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         elseif arg=="effekte" then settings.effectTimers=not settings.effectTimers;update()
         elseif arg=="cooldowns" then settings.cooldownTimers=not settings.cooldownTimers;update()
         elseif arg=="skillskins" then settings.styleIcons=settings.styleIcons==false;styleCache={};update();message(settings.styleIcons and "Skill-Stile an." or "Skill-Stile aus.")
+        elseif arg=="rahmen" then settings.dragonFrame=settings.dragonFrame==false;if mirror then alignMirror() end;update();message(settings.dragonFrame and "Drachenrahmen an." or "Drachenrahmen aus.")
         elseif arg=="xp" then settings.xp=settings.xp==false;nextXP=0;positionStats();update()
         elseif arg=="reittier" then settings.mount=settings.mount==false;update()
         elseif arg=="werte" then settings.resources=not settings.resources;update()

@@ -97,7 +97,7 @@ local function ScanLandslide(now)
   if now-landslide.scanAt<0.65 then return end
   landslide.scanAt=now
 
-  local count=GetNumBuffs('player') or 0
+  local count=GetNumBuffs('player')
   landslide.scanCount=count
   local matchId,matchStacks,matchName
   for i=1,count do
@@ -134,7 +134,7 @@ local function BuildLandslideDebug(input)
   d(string.format(M.Locale.pick('Ramaladni — Оползень: мастерство=%s, заряды=%s, ID=%s, источник=%s, эффектов на игроке=%d','Ramaladni Landslide: mastery=%s, stacks=%s, observedID=%s, source=%s, playerAuras=%d'),
         tostring(learned),tostring(landslide.stacks),tostring(landslide.abilityId),
         tostring(landslide.source),landslide.scanCount))
-  local count=GetNumBuffs('player') or 0
+  local count=GetNumBuffs('player')
   for i=1,count do
     local name,_,_,_,stacks,_,_,_,_,_,id=GetUnitBuffInfo('player',i)
     if LANDSLIDE_AURA_IDS[id] or LandslideName(name) then

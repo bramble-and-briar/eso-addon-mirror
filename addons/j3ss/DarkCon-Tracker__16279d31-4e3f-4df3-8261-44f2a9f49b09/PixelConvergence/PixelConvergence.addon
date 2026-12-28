@@ -1,0 +1,11 @@
+## Title: Pixel Convergence
+## Description: A movable pixel-art timer bar for the Dark Convergence set: your own cooldown, plus a pull and blast countdown when an enemy catches you in one.
+## Author: YOUR NAME HERE
+## Version: 1.1.0
+## AddOnVersion: 110
+## APIVersion: 101051 101052
+## SavedVariables: PixelConvergence_SV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+Sprites.lua
+PixelConvergence.lua

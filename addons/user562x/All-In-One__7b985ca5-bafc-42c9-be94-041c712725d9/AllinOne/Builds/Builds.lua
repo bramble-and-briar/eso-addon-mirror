@@ -311,8 +311,10 @@ local function BuildPage(build)
                 name       = "Share",
                 buttonText = "Share",
                 disabled   = IsOff,
-                tooltip    = "Sends this build to everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
-                    .. "They find it in " .. ME:TipName("Builds > Shared Builds") .. ".",
+                tooltip    = function()
+                    return "Sends this build to everyone in your group who has " .. ME:Title() .. ".\n\n"
+                        .. "They find it in " .. ME:TipName("Builds > Shared Builds") .. "."
+                end,
                 func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
             },
         },
@@ -374,8 +376,10 @@ local function OtherBuildPage(character, build)
                 name       = "Share",
                 buttonText = "Share",
                 disabled   = IsOff,
-                tooltip    = "Sends this build to everyone in your group who has " .. ME:Brand("All In One") .. ".\n\n"
-                    .. "They find it in " .. ME:TipName("Builds > Shared Builds") .. ".",
+                tooltip    = function()
+                    return "Sends this build to everyone in your group who has " .. ME:Title() .. ".\n\n"
+                        .. "They find it in " .. ME:TipName("Builds > Shared Builds") .. "."
+                end,
                 func       = function() if ME.SharedBuilds then ME.SharedBuilds:ShareBuild(build) end end,
             },
         },

@@ -1,0 +1,49 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Dr_Z/ESO-Font-Explorer__5148",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Dr_Z",
+  "canonical_id": "esoui:5148",
+  "category_id": "27",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5148",
+  "deleted": false,
+  "directories": [
+    "ESOFontExplorer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5148/",
+  "fingerprint": "1ad90cf5c17dfb377cf783554609654e02937eb8a58b498a9f6efed31a1c11b8",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19001.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19002.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19003.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19004.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19005.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19006.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19007.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19008.jpg"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5148",
+  "source_url": "https://www.esoui.com/downloads/info5148-ESOFontExplorer.html",
+  "stats": {
+    "downloads": 54,
+    "favorites": 1,
+    "monthly_downloads": 54
+  },
+  "title": "ESO Font Explorer",
+  "updated_at": 1796100192000,
+  "version": "1.0.1"
+}

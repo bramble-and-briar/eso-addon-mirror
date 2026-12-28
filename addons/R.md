@@ -38,7 +38,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rakkis Guild Points](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/arkais_troumaan/Rakkis-Guild-Points__2605) | arkais_troumaan | PC / Mac | 1.15 |
 | [Rally Group](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/evainefaye/Rally-Group__4658) | evainefaye | PC / Mac | 1.02 |
 | [Rallying Cry Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Rallying-Cry-Tracker__cec19621-d3f2-4b43-b391-5d028918cfb4) | codeWarrior82 | Console | — |
-| [Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/adilmf/Ramaladni---Class-Mastery-Werewolf-Buff-Debuff-Tracker__5022) | adilmf | PC / Mac | v1.0.7-Stable |
+| [Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/adilmf/Ramaladni---Class-Mastery-Werewolf-Buff-Debuff-Tracker__5022) | adilmf | PC / Mac | v1.0.8-Stable |
 | [Ranckor's Baggage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ranckor90/Ranckor-s-Baggage__a17836b4-17ec-478f-91a6-f0c59e123e2a) | Ranckor90 | Console | — |
 | [Ranckors Baggage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ranckor90/Ranckors-Baggage__3933) | Ranckor90 | PC / Mac | v3.1.2 |
 | [Ranckors Leaderboard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ranckor90/Ranckors-Leaderboard-Tracker__4047) | Ranckor90 | PC / Mac | v1.0.3 |
@@ -102,8 +102,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Remove Animation Cancel - ESO Attack Commitment](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Remove-Animation-Cancel---ESO-Attack-Commitment__4576) | Nickxon | PC / Mac | 1.3 |
 | [Remove Learnable Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Remove-Learnable-Indicator__4129) | code65536 | PC / Mac | 1.0.1 |
 | [Remove Potion Sound](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eymix/Remove-Potion-Sound__2851) | Eymix | PC / Mac | 1.4 |
-| [Remp Clean Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remp_trommel/Remp-Clean-Compass__c066437d-42eb-4850-a564-c71975802347) | remp_trommel | Console | — |
-| [Remp Expressions Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/remp_trommel/Remp-Expressions-Test__3be6d19f-ade3-4be2-8c1a-aec1b5eeb23d) | remp_trommel | Console | — |
+| [Remp Clean Compass](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Clean-Compass__c066437d-42eb-4850-a564-c71975802347) | RempTrommel | Console | — |
+| [Remp Emote Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Emote-Wheel__3be6d19f-ade3-4be2-8c1a-aec1b5eeb23d) | RempTrommel | Console | — |
+| [Remp Furniture Stock](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RempTrommel/Remp-Furniture-Stock__0f4cab92-6e08-41b7-a64c-1196ec0512a7) | RempTrommel | Console | — |
 | [Rengaru's Antiquarian's Eye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rengaru/Rengaru-s-Antiquarian-s-Eye__3493) | Rengaru | PC / Mac | 1 |
 | [Rengaru's Oakensoul Swap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rengaru/Rengaru-s-Oakensoul-Swap__3513) | Rengaru | PC / Mac | 1.1 |
 | [Rengaru's Status Display](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rengaru/Rengaru-s-Status-Display__3868) | Rengaru | PC / Mac | 0.97 |
@@ -142,7 +143,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rhythmos - ESO Combat Overhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Rhythmos---ESO-Combat-Overhaul__4586) | Nickxon | PC / Mac | 1.0 |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Ride-Along__e6c08a97-e33e-4716-83c6-a46ad3c43fbb) | clubwratt | Console | — |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Ride-Along__5092) | Schrodi | PC / Mac | 2.0.0 |
-| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.26 |
+| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.27 |
 | [Riding School](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Riding-School__2491) | Shadowfen | PC / Mac | 1.4.22 |
 | [Riding Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Riding-Trainer__5285) | mawneer | PC / Mac | 1.0.0 |
 | [RipFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/RipFilter__1844) | kadeer | PC / Mac | 0.75 |
@@ -178,6 +179,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RootBreak](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Solaris-Lorica/RootBreak__2595) | Solaris Lorica | PC / Mac | 1 |
 | [Rose Guilds - Guildhalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kay.Cee/Rose-Guilds---Guildhalls__3345) | Kay.Cee | PC / Mac | 09.19.26 |
 | [Roster Comparison](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Roster-Comparison__29a889a4-0634-42a0-94dc-c57f06a3e4aa) | Scribe_Rob | Console | — |
+| [Rotation Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dr_breuer/Rotation-Helper__5313) | dr_breuer | PC / Mac | 0.11.126 |
 | [Rotation Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/Rotation-Helper__183094f4-334c-48ea-abb9-14add7fbbbd7) | RipleyZepher | Console | — |
 | [Rotation Trainer v1](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/satuve/Rotation-Trainer-v1__dc853c4f-c4b9-4948-9774-c0093a25d836) | satuve | Console | — |
 | [RoW Auto-Manager by Animosity - Total Count Edition](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Animosiityy/RoW-Auto-Manager-by-Animosity---Total-Count-Edition__1895bf85-64fc-4684-af2d-11387935836a) | Animosiityy | Console | — |
@@ -189,7 +191,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RP Profile Viewer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheBobbyLlama/RP-Profile-Viewer__2959) | TheBobbyLlama | PC / Mac | 1.7 |
 | [RP Target Frame](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/RP-Target-Frame__1371) | Phinix | PC / Mac | 1.05 |
 | [RPFlagger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwontsay/RPFlagger__1644) | iwontsay | PC / Mac | 1.1.0 |
-| [RPQuest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jerbil_X/RPQuest__5080) | Jerbil_X | PC / Mac | 2.1.0 |
+| [RPQuest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jerbil_X/RPQuest__5080) | Jerbil_X | PC / Mac | 2.2.0 |
 | [RSS Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/vendetta1672/RSS-Map__13b7c120-6cfa-462b-b22a-d8eb5fb5389c) | vendetta1672 | Console | — |
 | [RSS Theme Bars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/RSS-Theme-Bars__4957) | its_wifey | PC / Mac | 1.4.1 |
 | [RU Client Fix Font](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marvellous-Chester/RU-Client-Fix-Font__3829) | Marvellous Chester | PC / Mac | 1.2.0 |

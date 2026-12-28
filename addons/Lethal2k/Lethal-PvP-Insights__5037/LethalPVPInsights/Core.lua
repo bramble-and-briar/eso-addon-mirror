@@ -10,7 +10,7 @@ function PDI.OpenCompanionPage()
     else PDI.Msg("Get the LPI Companion at |cFFFFFF" .. PDI.COMPANION_URL .. "|r") end
 end
 PDI.displayName = "Lethal PVP Insights"
-PDI.version = "1.13.13"
+PDI.version = "1.14.1"
 
 -- Retention
 PDI.OPPONENT_RETENTION_DAYS = 7    -- combat/opponent data (feature 3)
@@ -219,19 +219,25 @@ function PDI.SwitchServerData()
     end, 3000)
 end
 
--- The Companion's files share one global table: PVPDataInsight_Companion (its status fields),
--- PVPDataInsight_Companion.Imported (gear & bars from the encounter log) and .Shared (data from esopvp.com).
--- Companion 2.4.0 and older wrote separate globals: they are moved in here and removed.
+-- The Companion's files are part of the addon's one global table: PVPDataInsight.Companion (its status
+-- fields), PVPDataInsight.Companion.Imported (gear & bars from the encounter log) and .Shared (esopvp.com).
+-- Files written by older Companion versions (2.5.0 and before) still used globals of their own: they are read
+-- once here, moved into PVPDataInsight.Companion and removed (only for those old files; new ones need none of this).
+local LEGACY = { status = "PVPDataInsight_Companion", Imported = "PVPDataInsight_Imported", Shared = "PVPDataInsight_Shared" }
 function PDI.AdoptCompanionData()
-    local c = PVPDataInsight_Companion
-    if type(c) ~= "table" then c = {}; PVPDataInsight_Companion = c end
-    if PVPDataInsight_Imported ~= nil then
-        if c.Imported == nil then c.Imported = PVPDataInsight_Imported end
-        PVPDataInsight_Imported = nil
+    local c = PDI.Companion
+    if type(c) ~= "table" then c = {}; PDI.Companion = c end
+    local old = rawget(_G, LEGACY.status)
+    if type(old) == "table" then
+        for k, v in pairs(old) do if c[k] == nil then c[k] = v end end
+        rawset(_G, LEGACY.status, nil)
     end
-    if PVPDataInsight_Shared ~= nil then
-        if c.Shared == nil then c.Shared = PVPDataInsight_Shared end
-        PVPDataInsight_Shared = nil
+    for _, sub in ipairs({ "Imported", "Shared" }) do
+        local t = rawget(_G, LEGACY[sub])
+        if t ~= nil then
+            if c[sub] == nil then c[sub] = t end
+            rawset(_G, LEGACY[sub], nil)
+        end
     end
     return c
 end
@@ -266,15 +272,10 @@ end
 
 function PDI.Num(n)
     if not n then return "0" end
-    if ZO_CommaDelimitNumber then return ZO_CommaDelimitNumber(n) end
-    return tostring(n)
+    return ZO_CommaDelimitNumber(n)
 end
 
 function PDI.Msg(text)
     local line = "|c66CCFF[LPI]|r " .. text
-    if CHAT_ROUTER and CHAT_ROUTER.AddSystemMessage then
-        CHAT_ROUTER:AddSystemMessage(line)
-    else
-        d(line)
-    end
+    CHAT_ROUTER:AddSystemMessage(line)
 end

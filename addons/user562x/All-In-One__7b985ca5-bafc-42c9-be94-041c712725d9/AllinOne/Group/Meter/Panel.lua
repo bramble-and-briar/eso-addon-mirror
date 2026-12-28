@@ -9,13 +9,15 @@ local function CreateRow(name, parent)
     local row = {}
     row.control = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
 
-    row.bg = ME:CreateRoundBox(name .. "Bg", row.control, 0)
+    row.bg = ME:CreateScreenBox(name .. "Bg", row.control, 2)
     row.bg.control:SetAnchorFill(row.control)
     row.bg:SetFillColor(0, 0, 0, 0.55)
+    if row.bg.SetGlow then row.bg:SetGlow(0) end
     for i = 1, #row.bg.edge do row.bg.edge[i]:SetDrawLevel(3) end
 
-    row.bar = ME:CreateRoundBox(name .. "Bar", row.control, 1)
-    row.bar:SetEdgeColor(0, 0, 0, 0)
+    row.bar = ME:CreateScreenBox(name .. "Bar", row.control, 3)
+    if row.bar.SetGlow then row.bar:SetGlow(0) end
+    ME:ClearScreenEdge(row.bar, 0, 0, 0, 0)
 
     row.icon = WINDOW_MANAGER:CreateControl(name .. "Icon", row.control, CT_TEXTURE)
     row.icon:SetDrawLevel(5)
@@ -45,7 +47,7 @@ function MT:CreatePanel()
     panel:SetHidden(true)
     self.panel = panel
 
-    local box = ME:CreateRoundBox("AllinOne_MeterBox", panel, 0)
+    local box = ME:CreateScreenBox("AllinOne_MeterBox", panel, 0)
     box:SetHidden(true)
     self.box = box
 
@@ -180,7 +182,7 @@ function MT:ApplyBox()
     local size = sv.meterSize or Shared.DEFAULTS.meterSize
     local pad = zo_max(4, zo_floor(size * Shared.BOX_PAD))
     local opacity = tonumber(sv.meterBackgroundOpacity) or Shared.DEFAULTS.meterBackgroundOpacity
-    self.box:SetFillColor(0, 0, 0, opacity / 100)
+    ME:StyleScreenBox(self.box, opacity / 100)
     self.box:SetCorner(zo_max(6, zo_floor(size * Shared.ROW_HEIGHT / 2) + pad))
     self.box.control:ClearAnchors()
     self.box.control:SetAnchor(TOPLEFT, self.panel, TOPLEFT, -pad, -pad)

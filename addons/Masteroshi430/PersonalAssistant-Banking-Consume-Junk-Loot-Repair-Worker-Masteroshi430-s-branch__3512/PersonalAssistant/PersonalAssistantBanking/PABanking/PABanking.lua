@@ -67,6 +67,16 @@ local function hasLazyWritCrafterAndShouldGrabEnabled()
 end
 
 local function executeBankingItemTransfers()
+    -- only one transfer run at a time (bank, house chest and furnishing vault)
+    if PAB.isBankItemTransferBlocked then
+        PAB.debugln("PAB.isBankItemTransferBlocked = TRUE - parallel execution BLOCKED")
+        return
+    end
+    -- block other item transfers (unblocked by _finishBankingItemTransfer or when the bank is closed)
+    PAB.isBankItemTransferBlocked = true
+    -- update/hide the Keybind Strip
+    PAB.KeybindStrip.updateBankKeybindStrip()
+
     PAB.startGameTime = GetGameTimeMilliseconds()
     
     if IsFurnitureVault(PAB.currentBankBag) and IsESOPlusSubscriber() and PAB.SavedVars.Advanced.FurnitureVaultDump then --Furnishing Vault
@@ -100,12 +110,7 @@ local function executeBankingItemTransfers()
       -- Execute the function queue
       PAEM.executeNextFunctionInQueue(PAB.AddonName)
       
-    elseif not PAB.isBankItemTransferBlocked then
-            -- block other item transfers
-            PAB.isBankItemTransferBlocked = true
-            -- update/hide the Keybind Strip
-            PAB.KeybindStrip.updateBankKeybindStrip()
-
+    else -- regular bank
             -- before queueing up the transactions, ensure that the SHARED_INVENTORY is updated
           SHARED_INVENTORY:RefreshInventory(BAG_BACKPACK)
           SHARED_INVENTORY:RefreshInventory(BAG_BANK)
@@ -130,9 +135,7 @@ local function executeBankingItemTransfers()
 
           -- Execute the function queue
           PAEM.executeNextFunctionInQueue(PAB.AddonName)
-        
-    else
-        PAB.debugln("PAB.isBankItemTransferBlocked = TRUE - parallel execution BLOCKED")
+
     end
 end
 

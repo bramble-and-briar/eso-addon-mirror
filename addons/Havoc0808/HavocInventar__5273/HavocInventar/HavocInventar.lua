@@ -950,7 +950,7 @@ local function activateNativeCell(cell,item)
     if not slot then return end
     local ready=false
     if item and not item.protection and type(item.bag)=="number" and type(item.slot)=="number" then
-        local key=table.concat({item.bag,item.slot,item.link or "",item.count or 0},"|")
+        local key=table.concat({item.bag,item.slot,item.link or "",item.count or 0,GetItemUniqueId and Id64ToString and Id64ToString(GetItemUniqueId(item.bag,item.slot)) or ""},"|")
         if cell.nativeKey==key then ready=true
         else
             local ok,result=pcall(function()
@@ -1291,14 +1291,21 @@ local function itemGroupSortKey(item)
     end
     return kind*1000+sub
 end
-rebuild=function()
+-- Cached display records only. Actions always use readSlot() to verify the live item and protection.
+local bagSnapshot={}
+rebuild=function(incremental)
+    if not incremental then bagSnapshot={} end
     current={}
     local listSize=GetBagSize(BAG_BACKPACK)
     bagCapacity=listSize
     local used, protected=0,0
     local allItems={}
     for i=0,listSize-1 do
-        local item=readSlot(BAG_BACKPACK,i)
+        local item=bagSnapshot[i]
+        if item==nil then
+            item=readSlot(BAG_BACKPACK,i) or false
+            bagSnapshot[i]=item
+        end
         if item then
             used=used+1
             if sv.sort==5 then allItems[#allItems+1]=item end
@@ -2649,22 +2656,28 @@ toggle=function()
     else ensureMouse();SCENE_MANAGER:Show(SCENE) end
 end
 function addon.Toggle() if scene then toggle() end end
-local function refreshIfOpen()
-    if not SCENE_MANAGER:IsShowing(SCENE) then return end
-    EM:UnregisterForUpdate(A.."Refresh")
-    EM:RegisterForUpdate(A.."Refresh",85,function()
-        EM:UnregisterForUpdate(A.."Refresh")
-        if SCENE_MANAGER:IsShowing(SCENE) then rebuild() end
-    end)
+local inventoryRefreshPending,craftRefreshPending=false,false
+local function refreshIfOpen(event,bag,slot)
+    if event==EVENT_INVENTORY_SINGLE_SLOT_UPDATE and bag==BAG_BACKPACK and type(slot)=="number" then
+        bagSnapshot[slot]=nil
+    elseif event~=EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
+        bagSnapshot={}
+    end
+    if not SCENE_MANAGER:IsShowing(SCENE) or inventoryRefreshPending then return end
+    inventoryRefreshPending=true
+    zo_callLater(function()
+        inventoryRefreshPending=false
+        if SCENE_MANAGER:IsShowing(SCENE) then rebuild(true) end
+    end,0)
 end
 
 local function refreshCraftBagIfOpen()
-    if not SCENE_MANAGER:IsShowing(SCENE) or not win.craftBag or not win.craftBag.showing() then return end
-    EM:UnregisterForUpdate(A.."CraftBagRefresh")
-    EM:RegisterForUpdate(A.."CraftBagRefresh",85,function()
-        EM:UnregisterForUpdate(A.."CraftBagRefresh")
+    if craftRefreshPending or not SCENE_MANAGER:IsShowing(SCENE) or not win.craftBag or not win.craftBag.showing() then return end
+    craftRefreshPending=true
+    zo_callLater(function()
+        craftRefreshPending=false
         if SCENE_MANAGER:IsShowing(SCENE) and win.craftBag.showing() then win.craftBag.refresh() end
-    end)
+    end,0)
 end
 
 local function createVendorGrid()
@@ -2766,12 +2779,16 @@ local function createVendorGrid()
         if not d or d.bagId~=BAG_BACKPACK or type(d.slotIndex)~="number" or not IsItemPlayerLocked then return end
         local s=d.slotIndex
         if IsItemPlayerLocked(BAG_BACKPACK,s) or (IsItemStolen and IsItemStolen(BAG_BACKPACK,s)) then return end
-        local item=readSlot(BAG_BACKPACK,s)
-        if not item or item.protection or item.count<=0 then return end
-        local _,_,price,_,locked=GetItemInfo(BAG_BACKPACK,s)
-        if locked or type(price)~="number" or price<=0 then return end
-        item.id=unique(BAG_BACKPACK,s);item.price=price
-        return item
+        local link=GetItemLink(BAG_BACKPACK,s,LINK_STYLE_DEFAULT)
+        if not link or link=="" or protection(BAG_BACKPACK,s,link) then return end
+        local icon,count,price,_,locked=GetItemInfo(BAG_BACKPACK,s)
+        if locked or type(count)~="number" or count<=0 or type(price)~="number" or price<=0 then return end
+        -- Native list already supplies display names/quality. Do not query full item details for every grid row.
+        local name=d.name or GetItemLinkName(link) or GetItemName(BAG_BACKPACK,s)
+        if not name or name=="" then name=GetItemName(BAG_BACKPACK,s) end
+        local quality=d.displayQuality or d.quality or (GetItemLinkDisplayQuality and GetItemLinkDisplayQuality(link)) or 0
+        return {bag=BAG_BACKPACK,slot=s,link=link,icon=icon or "",count=count,quality=quality,
+            name=name or "",nameKey=low(name or ""),id=unique(BAG_BACKPACK,s),price=price}
     end
     local function buyItem(d)
         if not d or type(d.slotIndex)~="number" or not d.stack or d.stack<=0 or type(d.name)~="string" then return end
@@ -3044,9 +3061,26 @@ local function createVendorGrid()
         if kind=="buyback" and selected and not selected.available then hint:SetText(tostring(selected.price).." Gold - "..L("Nicht genug Gold")) end
         buy:SetHidden((kind~="buy" and kind~="buyback") or not selected or not selected.available)
     end
+    local vendorPending=false
+    local function queueVendorRefresh()
+        if vendorPending or not SCENE_MANAGER:IsShowing("store") then return end
+        vendorPending=true
+        zo_callLater(function()
+            vendorPending=false
+            if SCENE_MANAGER:IsShowing("store") then refresh() end
+        end,0)
+    end
+    for _,event in ipairs({EVENT_SELL_RECEIPT,EVENT_BUY_RECEIPT,EVENT_BUYBACK_RECEIPT,EVENT_CURRENCY_UPDATE,EVENT_INVENTORY_FULL_UPDATE}) do
+        EM:RegisterForEvent(A.."VendorChanges",event,queueVendorRefresh)
+    end
+    EM:RegisterForEvent(A.."VendorBagChanges",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,queueVendorRefresh)
+    EM:AddFilterForEvent(A.."VendorBagChanges",EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,BAG_BACKPACK)
+    -- Do not hook the global native scroll-list commit. Protected outfit and collectible
+    -- controls can be created through that shared path. Receipts, bag events and the
+    -- store-only fallback are sufficient for our display.
     store:RegisterCallback("StateChange",function(_,state)
         if state==SCENE_SHOWING or state==SCENE_SHOWN then
-            EM:RegisterForUpdate(A.."VendorGrid",350,refresh)
+            EM:RegisterForUpdate(A.."VendorGrid",350,refresh) -- fallback; purchase/sale events refresh next frame
             refresh()
         elseif state==SCENE_HIDING or state==SCENE_HIDDEN then
             stopVendorHover()
@@ -3056,6 +3090,10 @@ local function createVendorGrid()
             panel:SetHidden(true);mode=nil;selected=nil
         end
     end)
+    -- Native fragment switches must not wait for the fallback tick.
+    for _,fragment in pairs({STORE_FRAGMENT,BUY_BACK_FRAGMENT,BACKPACK_STORE_LAYOUT_FRAGMENT,REPAIR_FRAGMENT}) do
+        if fragment and fragment.RegisterCallback then fragment:RegisterCallback("StateChange",queueVendorRefresh) end
+    end
 end
 local function createBankTheme()
     local bank=SCENE_MANAGER:GetScene("bank")
@@ -3340,17 +3378,20 @@ local function createBankTheme()
     end)
     local pending=false
     local function bankUpdated()
-        if not hiddenList or pending or not zo_callLater then return end
+        if pending or not SCENE_MANAGER:IsShowing("bank") then return end
         pending=true
         zo_callLater(function()
             pending=false
-            local list,_,kind=currentList()
-            if list and hiddenList==list and kind and PLAYER_INVENTORY and PLAYER_INVENTORY.UpdateList then
-                PLAYER_INVENTORY:UpdateList(kind)
-                safeRefresh()
-            end
-        end,90)
+            if SCENE_MANAGER:IsShowing("bank") then safeRefresh() end
+        end,0)
     end
+    -- Native secure list creation must remain untouched. Local inventory and fragment
+    -- events plus the fallback update the bank display after user actions.
+    for _,fragment in pairs({BACKPACK_BANK_LAYOUT_FRAGMENT,BANK_FRAGMENT,INVENTORY_FRAGMENT}) do
+        if fragment and fragment.RegisterCallback then fragment:RegisterCallback("StateChange",bankUpdated) end
+    end
+    -- Refresh immediately when a dragged item is released (native slot handlers own the transfer).
+    EM:RegisterForEvent(A.."BankDragRelease",EVENT_GLOBAL_MOUSE_UP,bankUpdated)
     -- ESO inventory.lua: the bank uses BAG_BANK and BAG_SUBSCRIBER_BANK;
     -- its deposit tab is backed by BAG_BACKPACK.
     for _,bag in ipairs({BAG_BACKPACK,BAG_BANK,BAG_SUBSCRIBER_BANK}) do

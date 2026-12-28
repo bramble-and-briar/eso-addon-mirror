@@ -16,6 +16,8 @@ local QR_CANVAS_SIZE = 620
 local PADDING = 40
 -- luaqrcode error correction levels: 1 = L, 2 = M, 3 = Q, 4 = H. M survives TV glare well enough.
 local QR_ERROR_CORRECTION = 2
+-- What the guild store keeps when an item is sold. The 1% listing fee is paid apart, when listing.
+local GUILD_FEE_PERCENTAGE = 7
 
 function SaleScreen:Initialize(saleQueue, salePayload, savedVars, activityTracker)
     self.saleQueue = saleQueue
@@ -112,9 +114,11 @@ function SaleScreen:CreateScene(sceneName, fragmentGroup, fragment)
         if newState == SCENE_SHOWING then
             KEYBIND_STRIP:AddKeybindButtonGroup(self.keybindDescriptor)
             self:StartInputLock()
+            self.saleQueue:HoldFirst()
             self:Refresh()
         elseif newState == SCENE_HIDDEN then
             self:StopInputLock()
+            self.saleQueue:ReleaseFirst()
             KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybindDescriptor)
         end
     end)
@@ -270,10 +274,9 @@ function SaleScreen:BuildDetailsText(sale)
         string.format("%s: %d", GetString(TRADEQR_LABEL_QUANTITY), sale.quantity),
         string.format("%s: %s |t32:32:EsoUI/Art/currency/currency_gold.dds|t", GetString(TRADEQR_LABEL_PRICE), ZO_CommaDelimitNumber(sale.price)),
     }
-    -- Net = what reaches the mail: price minus the store tax (guild + house cut). Records queued before tax was read have none.
-    if sale.tax then
-        table.insert(lines, string.format("%s: %s |t32:32:EsoUI/Art/currency/currency_gold.dds|t", GetString(TRADEQR_LABEL_NET), ZO_CommaDelimitNumber(sale.price - sale.tax)))
-    end
+    -- Net = what reaches the mail. Not price - sale.tax: the guild history only reports the share that goes to the guild (10 on 300).
+    local net = sale.price - math.floor(sale.price * GUILD_FEE_PERCENTAGE / 100)
+    table.insert(lines, string.format("%s: %s |t32:32:EsoUI/Art/currency/currency_gold.dds|t", GetString(TRADEQR_LABEL_NET), ZO_CommaDelimitNumber(net)))
     table.insert(lines, string.format("%s: %s", GetString(TRADEQR_LABEL_BUYER), sale.buyer))
     table.insert(lines, string.format("%s: %s", GetString(TRADEQR_LABEL_DATE), GetDateStringFromTimestamp(sale.timestamp)))
     return table.concat(lines, "\n")

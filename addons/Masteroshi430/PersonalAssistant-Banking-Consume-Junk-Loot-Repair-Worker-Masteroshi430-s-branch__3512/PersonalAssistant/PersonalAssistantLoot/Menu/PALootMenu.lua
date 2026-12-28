@@ -458,7 +458,7 @@ local function _createPALLootScribingScriptsSubmenuTable()
         getFunc = PALMenuFunctions.getUnknownScribingScriptsMsgSetting,
         setFunc = PALMenuFunctions.setUnknownScribingScriptsMsgSetting,
         disabled = PALMenuFunctions.isUnknownScribingScriptsMsgDisabled,
-        default = PALMenuDefaults.LootEvents.LootStyles.unknownScribingScriptsMsg,
+        default = PALMenuDefaults.LootEvents.LootStyles.unknownScribingScriptMsg,
     })
 	
     PALLootScribingScriptsSubmenuTable:insert({
@@ -468,7 +468,7 @@ local function _createPALLootScribingScriptsSubmenuTable()
         getFunc = PALMenuFunctions.getAutoLearnScribingScriptsSetting,
         setFunc = PALMenuFunctions.setAutoLearnScribingScriptsSetting,
         disabled = PALMenuFunctions.isAutoLearnScribingScriptsDisabled,
-        default = PALMenuDefaults.LootEvents.LootStyles.autoLearnScribingScripts,
+        default = PALMenuDefaults.LootEvents.LootStyles.autoLearnScribingScript,
     })
 	
 	PALLootScribingScriptsSubmenuTable:insert({
@@ -478,7 +478,7 @@ local function _createPALLootScribingScriptsSubmenuTable()
         getFunc = PALMenuFunctions.getAutoMarkAsJunkScribingScriptsSetting,
         setFunc = PALMenuFunctions.setAutoMarkAsJunkScribingScriptsSetting,
         disabled = PALMenuFunctions.isAutoMarkAsJunkScribingScriptsDisabled,
-        default = PALMenuDefaults.LootEvents.LootStyles.autoMarkAsJunkScribingScripts,
+        default = PALMenuDefaults.LootEvents.LootStyles.autoMarkAsJunkScribingScript,
     })
 	
     PALLootScribingScriptsSubmenuTable:insert({
@@ -488,7 +488,7 @@ local function _createPALLootScribingScriptsSubmenuTable()
         getFunc = PALMenuFunctions.getAutoLearnScribingGrimoiresSetting,
         setFunc = PALMenuFunctions.setAutoLearnScribingGrimoiresSetting,
         disabled = PALMenuFunctions.isAutoLearnScribingGrimoiresDisabled,
-        default = PALMenuDefaults.LootEvents.LootStyles.autoLearnScribingGrimoires,
+        default = PALMenuDefaults.LootEvents.LootStyles.autoLearnScribingGrimoire,
     })
 	
 	PALLootScribingScriptsSubmenuTable:insert({
@@ -498,7 +498,7 @@ local function _createPALLootScribingScriptsSubmenuTable()
         getFunc = PALMenuFunctions.getAutoMarkAsJunkScribingGrimoiresSetting,
         setFunc = PALMenuFunctions.setAutoMarkAsJunkScribingGrimoiresSetting,
         disabled = PALMenuFunctions.isAutoMarkAsJunkScribingGrimoiresDisabled,
-        default = PALMenuDefaults.LootEvents.LootStyles.autoMarkAsJunkScribingGrimoires,
+        default = PALMenuDefaults.LootEvents.LootStyles.autoMarkAsJunkScribingGrimoire,
     })
 end
 
@@ -627,7 +627,7 @@ local function _createPALLootAutoFilletSubmenuTable()
         getFunc = PALMenuFunctions.getAutoFilletSetting,
         setFunc = PALMenuFunctions.setAutoFilletSetting,
         disabled = PALMenuFunctions.isAutoFilletDisabled,
-        default = PALMenuDefaults.ItemIcons.Recipes.showUnknownIcon,
+        default = PALMenuDefaults.LootEvents.Fishing.AutoFillet,
     })
 end
 
@@ -642,7 +642,7 @@ local function _createPALLootAutoCombineSubmenuTable()
         getFunc = PALMenuFunctions.getAutoCombineSetting,
         setFunc = PALMenuFunctions.setAutoCombineSetting,
         disabled = PALMenuFunctions.isAutoCombineDisabled,
-        default = PALMenuDefaults.ItemIcons.Recipes.showUnknownIcon,
+        default = PALMenuDefaults.LootEvents.Collectibles.AutoCombine,
     })
 end
 

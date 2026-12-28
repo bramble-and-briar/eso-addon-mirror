@@ -9,6 +9,10 @@ local PAEM = PA.EventManager
 
 local _lastNoRepairKitWarningGameTime = 0
 
+-- a Crown or Group kit repairs everything, but item conditions only update a moment later
+local REPAIR_ALL_DELAY_MS = 2000
+local _lastRepairAllMs
+
 local _repairKitItemIds = {
     --[44874] = function() return GetUnitLevel("player") < 10 end,  -- Petty Repair Kit             < lvl 10 REMOVED IN UPDATE 41
 	--[44875] = function() return GetUnitLevel("player") < 20 end,  -- Minor Repair Kit             < lvl 20 REMOVED IN UPDATE 41 
@@ -88,6 +92,10 @@ end
 local function RepairEquippedItemWithRepairKit(bagId, slotIndex)
     -- only proceed if player is not dead (since repairKits cannot be used then)
     if not PAHF.isPlayerDeadOrReincarnating() then
+        if _lastRepairAllMs and GetGameTimeMilliseconds() - _lastRepairAllMs < REPAIR_ALL_DELAY_MS then
+            return
+        end
+
         -- check if it is enabled
         local PARepairSavedVars = PAR.SavedVars
         if bagId == BAG_WORN and PARepairSavedVars.RepairEquipped.repairWithRepairKit then
@@ -125,6 +133,7 @@ local function RepairEquippedItemWithRepairKit(bagId, slotIndex)
                             else
                                 -- actually repair all items with a crown repair kit
                                 if PAHF.attemptToUseItem(firstRepairKit.bagId, firstRepairKit.slotIndex) then
+                                    _lastRepairAllMs = GetGameTimeMilliseconds()
                                     -- reduce repairKit count and play repair sound
                                     totalRepairKitCount = totalRepairKitCount - 1
                                     PlaySound(SOUNDS.INVENTORY_ITEM_REPAIR)

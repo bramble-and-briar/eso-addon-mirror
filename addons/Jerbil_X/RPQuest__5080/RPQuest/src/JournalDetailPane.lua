@@ -676,7 +676,9 @@ local function UpdateDetailActionButtons(tab, selectedQuest, isOffered, isPrepar
 
     local needsMigration = isPrepared and (selectedQuest.needsMigration == true)
     local isTutorial = (selectedQuest.isTutorial == true)
-    local canCopy = (isPrepared and not needsMigration) or isTutorial
+    local isCompleted = (selectedQuest.completed == true)
+        or (selectedQuest.resolution == Addon.Constants.QUEST_RESOLUTION.COMPLETED)
+    local canCopy = (isPrepared and not needsMigration) or isTutorial or isCompleted
     local canReadParchment = (not isOffered) and (not needsMigration) and (selectedQuest.parchmentEnabled == true)
 
     if tab.btnAcceptOffered then tab.btnAcceptOffered:SetHidden(not isOffered) end

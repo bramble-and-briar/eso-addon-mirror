@@ -58,7 +58,11 @@ local function UnlockUI(value)
     CrutchAlertsContainer:SetMouseEnabled(value)
     CrutchAlertsContainerBackdrop:SetHidden(not value)
     if (value) then
-        Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(47898, "Example Alert", 5000)
+        else
+            Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+        end
     end
 
     CrutchAlertsDamageable:SetMovable(value)
@@ -114,6 +118,13 @@ local function UnlockUI(value)
     CrutchAlertsCCUIObnoxious:SetHidden(not showObnoxious)
     if (showMin or showObnoxious) then
         Crutch.ShowCCProgressAll(85214, ACTION_RESULT_STUNNED, 10000, "Kimbrudhil the Songbird")
+    end
+
+    CrutchAlertsRadialContainer:SetMovable(value)
+    CrutchAlertsRadialContainer:SetMouseEnabled(value)
+    CrutchAlertsRadialContainer:SetHidden(not value)
+    if (value) then
+        Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976))
     end
 end
 Crutch.UnlockUI = UnlockUI
@@ -242,7 +253,11 @@ function Crutch:CreateSettingsMenu()
                     getFunc = function() return Crutch.savedOptions.general.alertScale end,
                     setFunc = function(value)
                         Crutch.savedOptions.general.alertScale = value
-                        Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+                        if (Crutch.useCoreV2) then
+                            Crutch.Core.DisplayGenericAlert(47898, "Example Alert", 5000)
+                        else
+                            Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+                        end
                     end,
                 },
                 {
@@ -1461,6 +1476,7 @@ function Crutch:CreateSettingsMenu()
                     getFunc = function() return Crutch.savedOptions.general.showSpeshul end,
                     setFunc = function(value)
                         Crutch.savedOptions.general.showSpeshul = value
+                        Crutch.Drawing.Model.InitializePresent()
                     end,
                     width = "full",
                 },
@@ -1932,6 +1948,18 @@ function Crutch:CreateSettingsMenu()
                     setFunc = function(value)
                         Crutch.savedOptions.dreadsailreef.showArcingCleave = value
                         Crutch.TryEnablingTaleriaCleave()
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
+                    name = "Show Crashing Wave telegraphs",
+                    tooltip = "Draws big ugly rectangles approximating where Crashing Wave targeted on players (usually tanks) will hit, since the ones that follow players only have watery effects and are not highlighted by base-game telegraphs",
+                    default = false,
+                    getFunc = function() return Crutch.savedOptions.dreadsailreef.telegraphCrashingWave end,
+                    setFunc = function(value)
+                        Crutch.savedOptions.dreadsailreef.telegraphCrashingWave = value
+                        Crutch.OnPlayerActivated()
                     end,
                     width = "full",
                 },
@@ -2448,9 +2476,12 @@ function Crutch:CreateSettingsMenu()
                     setFunc = function(value)
                         if (value == "None") then
                             Crutch.savedOptions.osseincage.showTwinsIcons = false
+                            Crutch.savedOptions.osseincage.useAOCHIcons = false
                         elseif (value == "Asquart's OC Helper") then
+                            Crutch.savedOptions.osseincage.showTwinsIcons = true
                             Crutch.savedOptions.osseincage.useAOCHIcons = true
                         else
+                            Crutch.savedOptions.osseincage.showTwinsIcons = true
                             Crutch.savedOptions.osseincage.useAOCHIcons = false
                         end
                         Crutch.OnPlayerActivated()
@@ -3335,6 +3366,19 @@ function Crutch:CreateSettingsMenu()
                     getFunc = function() return Crutch.savedOptions.endlessArchive.potionIcon end,
                     setFunc = function(value)
                         Crutch.savedOptions.endlessArchive.potionIcon = value
+                        Crutch.OnPlayerActivated()
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
+                    name = "Show meteor timer",
+                    tooltip = "When a Fabled Mystic spawns a Meteor, shows a radial timer for when it would explode, colored according to the debuffs on it: |cFF0000None|r, |cFFFF00Minor Cowardice|r, |c00FF00Major Cowardice|r, |c00FFFFMajor + Minor Cowardice|r",
+                    default = true,
+                    getFunc = function() return Crutch.savedOptions.endlessArchive.showMeteorRadial end,
+                    setFunc = function(value)
+                        Crutch.savedOptions.endlessArchive.showMeteorRadial = value
+                        Crutch.OnPlayerActivated()
                     end,
                     width = "full",
                 },
@@ -3362,12 +3406,42 @@ function Crutch:CreateSettingsMenu()
                 },
                 {
                     type = "checkbox",
+                    name = "Print verses and visions",
+                    tooltip = "Prints a message in chat when you obtain a verse or vision buff. This can be spammy when reentering the arena or interacting with the quests",
+                    default = false,
+                    getFunc = function() return Crutch.savedOptions.endlessArchive.printBuffs end,
+                    setFunc = function(value)
+                        Crutch.savedOptions.endlessArchive.printBuffs = value
+                        Crutch.OnPlayerActivated()
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
                     name = "Print puzzle solution",
                     tooltip = "In the Corridor Puzzle room, when you get close to a switch, prints to chat the solution, if known, numbered from left to right. Works only for highest difficulty",
                     default = true,
                     getFunc = function() return Crutch.savedOptions.endlessArchive.printPuzzleSolution end,
                     setFunc = function(value)
                         Crutch.savedOptions.endlessArchive.printPuzzleSolution = value
+                        Crutch.OnPlayerActivated()
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "description",
+                    title = "|c08BD1DInfo Panel|r",
+                    text = "Shows other info in a consolidated panel. Unlock the UI or |c99FF99/crutch unlock|r to reposition the info panel.",
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
+                    name = "Track last marauder",
+                    tooltip = "Tracks the arc-cycle-stage where you last encountered a marauder, displaying in green if it happened already during your current arc, or red if the marauder is still at large. Also shows a chat message when you encounter the marauder",
+                    default = true,
+                    getFunc = function() return Crutch.savedOptions.endlessArchive.showMarauder end,
+                    setFunc = function(value)
+                        Crutch.savedOptions.endlessArchive.showMarauder = value
                         Crutch.OnPlayerActivated()
                     end,
                     width = "full",

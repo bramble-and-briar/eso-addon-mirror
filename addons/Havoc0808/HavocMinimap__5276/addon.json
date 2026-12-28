@@ -18,7 +18,7 @@
     "HavocMinimap"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5276/",
-  "fingerprint": "99efd86b74c69ea35e69dd717bce1f69092247fde9d056984aaa3df62472b64c",
+  "fingerprint": "857bf65ba27a659618aada095e0d0fc02058c67772fb33791f2d99649533b457",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19686.png",
     "https://cdn-eso.mmoui.com/preview/pvw19687.png"
@@ -29,11 +29,11 @@
   "source_id": "5276",
   "source_url": "https://www.esoui.com/downloads/info5276-HavocMinimap.html",
   "stats": {
-    "downloads": 77,
+    "downloads": 193,
     "favorites": 0,
-    "monthly_downloads": 52
+    "monthly_downloads": 181
   },
   "title": "HavocMinimap",
-  "updated_at": 1798027606000,
-  "version": "0.1.19"
+  "updated_at": 1798413855000,
+  "version": "0.1.27"
 }

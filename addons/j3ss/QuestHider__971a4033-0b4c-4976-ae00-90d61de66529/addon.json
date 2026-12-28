@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/QuestHider__971a4033-0b4c-4976-ae00-90d61de66529",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:971a4033-0b4c-4976-ae00-90d61de66529",
+  "content_id": "971a4033-0b4c-4976-ae00-90d61de66529",
+  "deleted": false,
+  "fingerprint": "f8a0efcb259475e9e1c6f50ad3dd087cc8d79521517d473029a55530af3cc647",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "971a4033-0b4c-4976-ae00-90d61de66529",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/971a4033-0b4c-4976-ae00-90d61de66529",
+  "title": "QuestHider"
+}

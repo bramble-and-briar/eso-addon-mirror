@@ -1,14 +1,14 @@
 AllinOne = {}
 AllinOne.name = "AllinOne"
-AllinOne.version = "25.7"
+AllinOne.version = "26"
 AllinOne.savedVariables = nil
 AllinOne.charVariables = nil
 AllinOne.defaults = {
     settingsFontSize       = 30,
     settingsFont           = "EsoUI/Common/Fonts/FTN57.otf",
     settingsOpacity        = 100,
-    settingsHighlight      = "Default",
-    settingsHighlightColor = { r = 214 / 255, g = 90 / 255, b = 214 / 255, a = 1 },
+    settingsHighlight      = "Alliance",
+    settingsHighlightColor = { r = 1, g = 1, b = 1, a = 1 },
     settingsRemember       = true,
 }
 AllinOne.charDefaults = {}
@@ -16,9 +16,6 @@ AllinOne.features = {}
 AllinOne.settingsVersion = 1
 AllinOne.pendingKeys = {}
 AllinOne.displayName = "All In One"
-AllinOne.brandColor = "D65AD6"
-AllinOne.brandLightColor = "EBA0EB"
-AllinOne.brandColorName = "pink"
 
 local CORE_KEYS = {}
 for key in pairs(AllinOne.defaults) do CORE_KEYS[#CORE_KEYS + 1] = key end
@@ -79,6 +76,82 @@ local FRAME_GREY = { r = 0.55, g = 0.55, b = 0.55 }
 --------------------------------------------------
 local function CallFeatures(method, ...)
     AllinOne:CallFeatures(method, ...)
+end
+
+--------------------------------------------------
+-- Windows
+--------------------------------------------------
+local GLASS_SIDE   = 16
+local GLASS_TOP    = 10
+local GLASS_BOTTOM = 14
+local PANE_CORNER  = 18
+
+function AllinOne:CreatePane(name, parent, level)
+    if LibUser562.CreateCard then return { control = LibUser562:CreateCard(name, parent, level) } end
+    local box = self:CreateRoundBox(name, parent, level)
+    box:SetFillColor(0, 0, 0, 0.85 * (self.savedVariables.settingsOpacity or 100) / 100)
+    box:SetCorner(PANE_CORNER)
+    return box
+end
+
+function AllinOne:CreateGlass(name, root, frame, scene)
+    if not LibUser562.CreateGlass then return nil end
+    local glass = LibUser562:CreateGlass(name, frame, GLASS_SIDE, GLASS_TOP, GLASS_BOTTOM)
+    glass.window:SetDrawTier(DT_HIGH)
+    root:SetDrawLevel(1)
+    scene:AddFragment(UNIFORM_BLUR_FRAGMENT)
+    scene:AddFragment(ZO_SimpleSceneFragment:New(glass.window))
+    return glass
+end
+
+function AllinOne:RefreshGlass(glass, height)
+    if not glass then return end
+    glass:SetGlowLimit(height)
+    glass:SetAccent(self:AccentRGB())
+    glass:SetOpacity((self.savedVariables.settingsOpacity or 100) / 100)
+end
+
+--------------------------------------------------
+-- Screen Boxes
+--------------------------------------------------
+local SCREEN_CORNER = 1.4
+
+function AllinOne:CreateScreenBox(name, parent, level)
+    if self.CreateGlassBox then return self:CreateGlassBox(name, parent, level) end
+    return self:CreateRoundBox(name, parent, level)
+end
+
+function AllinOne:StyleScreenBox(box, opacity, corner)
+    if box.SetGlow then
+        box:SetOpacity(opacity)
+        if corner then box:SetCorner(corner * SCREEN_CORNER) end
+    else
+        box:SetFillColor(0, 0, 0, opacity)
+        if corner then box:SetCorner(corner) end
+    end
+end
+
+function AllinOne:LayerScreenBox(box, layer, level)
+    if box.SetLayer then
+        box:SetLayer(layer, level)
+        return
+    end
+    for i = 1, #box.fill do
+        box.fill[i]:SetDrawLayer(layer)
+        box.fill[i]:SetDrawLevel(level)
+    end
+    for i = 1, #box.edge do
+        box.edge[i]:SetDrawLayer(layer)
+        box.edge[i]:SetDrawLevel(level + 1)
+    end
+end
+
+function AllinOne:ClearScreenEdge(box, r, g, b, a)
+    if box.HideEdge then
+        box:HideEdge()
+    else
+        box:SetEdgeColor(r, g, b, a)
+    end
 end
 
 --------------------------------------------------
@@ -287,6 +360,7 @@ local function OnAddonLoaded(event, addonName)
     )
 
     AllinOne:CheckSavedVersions()
+    if AllinOne.savedVariables.settingsHighlight == "Default" then AllinOne.savedVariables.settingsHighlight = "Alliance" end
 
     CallFeatures("Init")
 

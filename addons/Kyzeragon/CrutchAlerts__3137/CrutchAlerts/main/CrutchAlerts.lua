@@ -9,9 +9,10 @@ CrutchAlerts = {
     },
     Constants = {},
     InfoPanel = {},
+    Radial = {},
 
     name = "CrutchAlerts",
-    version = "2.30.0",
+    version = "2.31.0",
 
     unlock = false,
 }
@@ -30,7 +31,7 @@ Crutch.registered = {
 -- Defaults
 local defaultOptions = {
     installationWide = false,
-    display = {
+    display = { -- center relative to top
         x = 0,
         y = GuiRoot:GetHeight() / 3,
     },
@@ -57,6 +58,10 @@ local defaultOptions = {
     infoPanelDisplay = {
         x = GuiRoot:GetWidth() / 4,
         y = -GuiRoot:GetHeight() * 3 / 8,
+    },
+    radialDisplay = { -- center relative to center
+        x = 0,
+        y = -GuiRoot:GetHeight() / 6 - 64,
     },
     debugLine = false,
     debugChatSpam = false,
@@ -96,6 +101,10 @@ local defaultOptions = {
 
         -- Custom IDs
         blacklist = {}, -- {[1234] = true,}
+
+        -- Core V2
+        closeGaps = false,
+        anchor = TOP,
     },
     drawing = {
         useLevels = true, -- Whether to avoid clipping / appearing out of order
@@ -391,6 +400,9 @@ local defaultOptions = {
         dingDangerous = true,
         potionIcon = true,
         printPuzzleSolution = true,
+        printBuffs = false,
+        showMeteorRadial = true,
+        showMarauder = true,
     },
     vateshran = {
         showMissedAdds = false,
@@ -450,6 +462,10 @@ function CrutchAlerts:SavePosition()
     x, y = CrutchAlertsCCUIObnoxious:GetCenter()
     Crutch.savedOptions.cc.obnoxiousPositionX = x - oX
     Crutch.savedOptions.cc.obnoxiousPositionY = y - oY
+
+    x, y = CrutchAlertsRadialContainer:GetCenter()
+    Crutch.savedOptions.radialDisplay.x = x - oX
+    Crutch.savedOptions.radialDisplay.y = y - oY
 end
 
 ---------------------------------------------------------------------
@@ -711,6 +727,12 @@ local function Initialize()
     PrintTime("present done")
     Crutch.Drawing.Trail.Initialize()
     PrintTime("trail done")
+    Crutch.Radial.Initialize()
+    PrintTime("radial done")
+
+    Crutch.useCoreV2 = Crutch.savedOptions.experimental -- TODO
+    Crutch.Core.Initialize()
+    PrintTime("core2 done")
 
     -- Boss health bar
     Crutch.BossHealthBar.Initialize()

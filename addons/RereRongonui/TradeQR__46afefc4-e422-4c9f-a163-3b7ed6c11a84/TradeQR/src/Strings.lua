@@ -29,6 +29,13 @@ local strings = {
     TRADEQR_CHAT_SCAN_STARTED = "TradeQR: checking for sales, try /tradeqr diag again in a minute.",
     TRADEQR_CHAT_QR_ON = "TradeQR: QR codes are ON. Turn them off with /tradeqr qr off.",
     TRADEQR_CHAT_QR_OFF = "TradeQR: QR codes are OFF. Turn them on with /tradeqr qr on.",
+    -- "/tradeqr audit" lines (string.format placeholders).
+    TRADEQR_AUDIT_HEADER = "TradeQR audit: your sales in the game history, last %d days: %d. Waiting to be scanned %d, done %d, never shown %d.",
+    TRADEQR_AUDIT_GUILD = "[%s] your sales %d, oldest guild sale known %s",
+    TRADEQR_AUDIT_LINE = "  %s: %s, %s x%d, %s gold, %s",
+    TRADEQR_AUDIT_STATE_PENDING = "waiting",
+    TRADEQR_AUDIT_STATE_DONE = "done",
+    TRADEQR_AUDIT_STATE_MISSED = "NEVER SHOWN",
     -- Settings panel.
     TRADEQR_SETTINGS_TITLE = "TradeQR",
     TRADEQR_SETTINGS_PRICES = "Show Guild Prices",
@@ -51,7 +58,7 @@ local strings = {
     TRADEQR_PRICES_AGE_TODAY = "<1d ago",
     TRADEQR_PRICES_AGE_DAYS = "%dd ago",
     -- "/tradeqr diag" lines (string.format placeholders).
-    TRADEQR_DIAG_HEADER = "TradeQR diag: account %s, guilds %d, queued %d, seen ids %d, window %d hours",
+    TRADEQR_DIAG_HEADER = "TradeQR diag: account %s, guilds %d, queued %d, seen ids %d, window %d days",
     TRADEQR_DIAG_GUILD = "[%s] store events in cache %d, up to date %s, last index without gaps %s",
     TRADEQR_DIAG_SCAN = "  scan: events %d, sales %d, mine %d, new %d (%s)",
     TRADEQR_DIAG_REQUEST = "  request: %s, flags %s, complete %s, created %s, updates received %d (flags %s), last poll %s",

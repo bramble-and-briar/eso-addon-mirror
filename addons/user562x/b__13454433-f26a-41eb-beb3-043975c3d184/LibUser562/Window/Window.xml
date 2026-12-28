@@ -1,0 +1,271 @@
+<GuiXml>
+    <Controls>
+        <Control name="LibUser562_WindowTab" virtual="true">
+            <Dimensions x="68" y="64" />
+            <Controls>
+                <Backdrop name="$(parent)Bg">
+                    <AnchorFill />
+                    <Controls>
+                        <Control name="$(parent)Round">
+                            <AnchorFill />
+                        </Control>
+                    </Controls>
+                </Backdrop>
+                <Texture name="$(parent)Icon">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetX="0" offsetY="0" />
+                    <Dimensions x="46" y="46" />
+                </Texture>
+            </Controls>
+        </Control>
+
+        <Control name="LibUser562_WindowRow" virtual="true">
+            <Dimensions x="843" y="58" />
+            <Controls>
+                <Backdrop name="$(parent)Bg">
+                    <AnchorFill />
+                    <Controls>
+                        <Control name="$(parent)Round">
+                            <AnchorFill />
+                        </Control>
+                    </Controls>
+                </Backdrop>
+                <Texture name="$(parent)RowIcon" hidden="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="24" offsetY="0" />
+                    <Dimensions x="38" y="38" />
+                </Texture>
+                <Label name="$(parent)Label" font="ZoFontGamepad34" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="24" offsetY="0" />
+                    <Dimensions x="470" y="58" />
+                </Label>
+                <Backdrop name="$(parent)Line" hidden="true">
+                    <Dimensions x="10" y="2" />
+                </Backdrop>
+                <Texture name="$(parent)Chevron" textureFile="EsoUI/Art/Buttons/Gamepad/gp_menu_rightArrow.dds" hidden="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-12" offsetY="0" />
+                    <Dimensions x="36" y="36" />
+                </Texture>
+                <Texture name="$(parent)Left" textureFile="EsoUI/Art/Buttons/Gamepad/gp_spinnerLR.dds" hidden="true">
+                    <TextureCoords left="1" right="0" top="0" bottom="1" />
+                    <Dimensions x="20" y="40" />
+                </Texture>
+                <Texture name="$(parent)Right" textureFile="EsoUI/Art/Buttons/Gamepad/gp_spinnerLR.dds" hidden="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-14" offsetY="0" />
+                    <Dimensions x="20" y="40" />
+                </Texture>
+                <Backdrop name="$(parent)Box" hidden="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-44" offsetY="0" />
+                    <Dimensions x="120" y="44" />
+                    <Controls>
+                        <Control name="$(parent)Round">
+                            <AnchorFill />
+                        </Control>
+                        <Label name="$(parent)Text" font="ZoFontGamepad34" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                            <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER" offsetX="0" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Backdrop>
+                <Backdrop name="$(parent)Track" hidden="true">
+                    <Dimensions x="220" y="12" />
+                    <Controls>
+                        <Backdrop name="$(parent)Fill">
+                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
+                            <Dimensions x="1" y="12" />
+                        </Backdrop>
+                    </Controls>
+                </Backdrop>
+                <Backdrop name="$(parent)Swatch" inherits="ZO_GamepadWhiteOutlineThin" hidden="true">
+                    <Dimensions x="96" y="36" />
+                </Backdrop>
+                <Texture name="$(parent)Preview" hidden="true">
+                    <Dimensions x="48" y="48" />
+                </Texture>
+            </Controls>
+        </Control>
+
+        <TopLevelControl name="LibUser562_WindowRoot" hidden="true" mouseEnabled="false" clampedToScreen="true" tier="LOW" layer="BACKGROUND">
+            <AnchorFill />
+            <Controls>
+                <Control name="$(parent)Frame">
+                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="34" />
+                    <Dimensions x="1792" y="876" />
+                    <Controls>
+                        <Control name="$(parent)Header">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                            <Dimensions x="1792" y="116" />
+                            <Controls>
+                                <Label name="$(parent)Title" font="ZoFontGamepad42" color="FFFFFF" horizontalAlignment="CENTER">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="26" offsetY="12" />
+                                </Label>
+                                <Label name="$(parent)Version" font="ZoFontGamepad22" color="BFC7D6" horizontalAlignment="CENTER">
+                                    <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetX="0" offsetY="0" />
+                                </Label>
+                                <Label name="$(parent)AuthorTitle" font="ZoFontGamepad22" color="BFC7D6" text="By" horizontalAlignment="RIGHT">
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-26" offsetY="18" />
+                                </Label>
+                                <Label name="$(parent)Author" font="ZoFontGamepad27" color="FFFFFF" horizontalAlignment="RIGHT">
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)AuthorTitle" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="2" />
+                                </Label>
+                                <Control name="$(parent)Tabs">
+                                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="10" />
+                                    <Dimensions x="200" y="64" />
+                                    <Controls>
+                                        <Label name="$(parent)LB" font="ZoFontGamepad42" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
+                                            <Dimensions x="64" y="64" />
+                                        </Label>
+                                        <Label name="$(parent)RB" font="ZoFontGamepad42" verticalAlignment="CENTER" horizontalAlignment="CENTER">
+                                            <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="0" offsetY="0" />
+                                            <Dimensions x="64" y="64" />
+                                        </Label>
+                                    </Controls>
+                                </Control>
+                                <Label name="$(parent)TabName" font="ZoFontGamepad27" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="1" horizontalAlignment="CENTER" />
+                            </Controls>
+                        </Control>
+
+                        <Control name="$(parent)Settings">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="134" />
+                            <Dimensions x="885" y="760" />
+                            <Controls>
+                                <Label name="$(parent)Title" font="ZoFontGamepad27" color="BFC7D6" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="LEFT" hidden="true">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="28" offsetY="14" />
+                                    <Dimensions x="820" />
+                                </Label>
+                                <Control name="$(parent)List">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="12" />
+                                    <Dimensions x="843" y="680" />
+                                </Control>
+                                <Backdrop name="$(parent)ScrollTrack" hidden="true">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)List" relativePoint="TOPRIGHT" offsetX="22" offsetY="0" />
+                                    <Dimensions x="6" y="680" />
+                                </Backdrop>
+                                <Backdrop name="$(parent)ScrollThumb" hidden="true">
+                                    <Dimensions x="6" y="60" />
+                                </Backdrop>
+                            </Controls>
+                        </Control>
+
+                        <Control name="$(parent)Details">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)Settings" relativePoint="TOPRIGHT" offsetX="22" offsetY="0" />
+                            <Dimensions x="885" y="760" />
+                            <Controls>
+                                <Control name="$(parent)Title">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="30" offsetY="8" />
+                                    <Dimensions x="825" y="1" />
+                                </Control>
+                                <Label name="$(parent)Name" font="ZoFontGamepad42" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="2" verticalAlignment="TOP" horizontalAlignment="LEFT">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="14" />
+                                    <Dimensions x="825" />
+                                </Label>
+                                <Label name="$(parent)Number" font="ZoFontGamepad42" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="TOP" horizontalAlignment="LEFT" hidden="true">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="14" />
+                                </Label>
+                                <Label name="$(parent)Now" font="ZoFontGamepad34" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="2" verticalAlignment="TOP" horizontalAlignment="LEFT" hidden="true">
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMLEFT" offsetX="16" offsetY="12" />
+                                    <Dimensions x="793" />
+                                </Label>
+                                <Texture name="$(parent)Preview" hidden="true">
+                                    <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
+                                    <Dimensions x="128" y="128" />
+                                </Texture>
+                                <Backdrop name="$(parent)Swatch" inherits="ZO_GamepadWhiteOutlineThin" hidden="true">
+                                    <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
+                                    <Dimensions x="160" y="64" />
+                                </Backdrop>
+                                <Control name="$(parent)Bar" hidden="true">
+                                    <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
+                                    <Dimensions x="380" y="40" />
+                                    <Controls>
+                                        <Texture name="$(parent)Icon">
+                                            <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="0" offsetY="0" />
+                                            <Dimensions x="40" y="40" />
+                                        </Texture>
+                                        <Backdrop name="$(parent)Bg">
+                                            <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="0" offsetY="0" />
+                                            <Dimensions x="340" y="18" />
+                                        </Backdrop>
+                                        <StatusBar name="$(parent)Fill">
+                                            <Anchor point="TOPLEFT" relativeTo="$(parent)Bg" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
+                                            <Dimensions x="338" y="16" />
+                                        </StatusBar>
+                                        <Label name="$(parent)Left" verticalAlignment="CENTER" horizontalAlignment="LEFT">
+                                            <Anchor point="LEFT" relativeTo="$(parent)Bg" relativePoint="LEFT" offsetX="3" offsetY="2" />
+                                            <Dimensions x="170" y="24" />
+                                        </Label>
+                                        <Label name="$(parent)Right" verticalAlignment="CENTER" horizontalAlignment="RIGHT">
+                                            <Anchor point="RIGHT" relativeTo="$(parent)Bg" relativePoint="RIGHT" offsetX="-3" offsetY="2" />
+                                            <Dimensions x="337" y="24" />
+                                        </Label>
+                                    </Controls>
+                                </Control>
+                                <Control name="$(parent)BarHolder" hidden="true">
+                                    <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
+                                    <Dimensions x="40" y="380" />
+                                </Control>
+                                <Label name="$(parent)Sample" font="ZoFontGamepad34" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="TOP" horizontalAlignment="CENTER" hidden="true">
+                                    <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
+                                </Label>
+                                <Label name="$(parent)Body" font="ZoFontGamepad34" color="D9E0EB" wrapMode="WORD" verticalAlignment="TOP" horizontalAlignment="LEFT">
+                                    <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
+                                    <Dimensions x="825" />
+                                </Label>
+                                <Label name="$(parent)Default" font="ZoFontGamepad34" color="7FD16B" wrapMode="WORD" verticalAlignment="BOTTOM" horizontalAlignment="LEFT" hidden="true">
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="30" offsetY="-22" />
+                                    <Dimensions x="825" />
+                                </Label>
+                                <Backdrop name="$(parent)DefaultLine" hidden="true">
+                                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Default" relativePoint="TOPLEFT" offsetX="0" offsetY="-12" />
+                                    <Dimensions x="825" y="2" />
+                                </Backdrop>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+        <TopLevelControl name="LibUser562_Notice" hidden="true" mouseEnabled="false" clampedToScreen="true" tier="LOW" layer="BACKGROUND">
+            <AnchorFill />
+            <Controls>
+                <Control name="$(parent)Frame">
+                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="34" />
+                    <Dimensions x="1792" y="876" />
+                    <Controls>
+                        <Control name="$(parent)Header">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                            <Dimensions x="1792" y="98" />
+                            <Controls>
+                                <Label name="$(parent)Title" font="ZoFontGamepad42" color="FFFFFF" horizontalAlignment="CENTER">
+                                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="12" />
+                                </Label>
+                                <Label name="$(parent)Version" font="ZoFontGamepad22" color="BFC7D6" horizontalAlignment="CENTER">
+                                    <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetX="0" offsetY="2" />
+                                </Label>
+                                <Label name="$(parent)AuthorTitle" font="ZoFontGamepad22" color="BFC7D6" text="By" horizontalAlignment="RIGHT">
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-24" offsetY="18" />
+                                </Label>
+                                <Label name="$(parent)Author" font="ZoFontGamepad27" color="FFFFFF" horizontalAlignment="RIGHT">
+                                    <Anchor point="TOPRIGHT" relativeTo="$(parent)AuthorTitle" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="4" />
+                                </Label>
+                            </Controls>
+                        </Control>
+
+                        <Control name="$(parent)Body">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="124" />
+                            <Dimensions x="1792" y="760" />
+                            <Controls>
+                                <Label name="$(parent)Heading" font="ZoFontGamepad42" color="FFFFFF" wrapMode="WORD" horizontalAlignment="CENTER">
+                                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="60" />
+                                    <Dimensions x="1700" />
+                                </Label>
+                                <Label name="$(parent)Text" font="ZoFontGamepad34" color="FFFFFF" wrapMode="WORD" horizontalAlignment="CENTER">
+                                    <Anchor point="TOP" relativeTo="$(parent)Heading" relativePoint="BOTTOM" offsetX="0" offsetY="36" />
+                                    <Dimensions x="1600" />
+                                </Label>
+                            </Controls>
+                        </Control>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

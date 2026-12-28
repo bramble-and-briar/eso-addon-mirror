@@ -39,7 +39,7 @@
     "HavocWohnen"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5273/",
-  "fingerprint": "0342b6e4524c936ac065664e9ca051f919811fe10c01d1054e3bc6072d22afec",
+  "fingerprint": "29eb0fb761a5decf43fd3c13a005a9d624c863561773c91acdf975c57e86b8b5",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19718.png",
     "https://cdn-eso.mmoui.com/preview/pvw19716.png",
@@ -58,11 +58,11 @@
   "source_id": "5273",
   "source_url": "https://www.esoui.com/downloads/info5273-HavocInventar.html",
   "stats": {
-    "downloads": 79,
+    "downloads": 88,
     "favorites": 1,
-    "monthly_downloads": 75
+    "monthly_downloads": 81
   },
   "title": "HavocInventar",
-  "updated_at": 1798275710000,
-  "version": "1.0.2"
+  "updated_at": 1798413755000,
+  "version": "1.0.5"
 }

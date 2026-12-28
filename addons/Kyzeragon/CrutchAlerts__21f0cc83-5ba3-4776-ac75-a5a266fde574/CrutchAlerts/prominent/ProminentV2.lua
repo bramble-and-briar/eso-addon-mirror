@@ -94,6 +94,26 @@ local prominentData = {
                 default = true,
             },
         },
+        -- Wind of Welkynar (elevator)
+        [104107] = {
+            event = EVENT_COMBAT_EVENT,
+            filters = {
+                [REGISTER_FILTER_COMBAT_RESULT] = ACTION_RESULT_BEGIN,
+                filterFunction = function() return GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN end,
+            },
+            text = "ELEVATOR",
+            color = {1, 1, 0.2},
+            slot = 2,
+            playSound = true,
+            millis = 1000,
+            settings = {
+                name = "prominentWindOfWelk",
+                title = "Alert Dark Detonation",
+                description = "Shows a prominent alert for Dark Detonation / elevators spawning in Z'Maja portal, only on veteran difficulty",
+                checkOldForDefault = false,
+                default = false,
+            },
+        },
     },
 
     -----------------

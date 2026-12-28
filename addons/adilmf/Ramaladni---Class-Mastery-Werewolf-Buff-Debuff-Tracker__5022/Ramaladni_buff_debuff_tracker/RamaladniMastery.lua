@@ -376,14 +376,14 @@ end
 -- COMBAT_MECHANIC_FLAGS_ULTIMATE. The latter is mandatory to confirm the trigger.
 local function OnUltimateUsed(_,slot)
   if type(slot)~='number' then return end
-  local cost=tonumber(GetSlotAbilityCost(slot,COMBAT_MECHANIC_FLAGS_ULTIMATE)) or 0
+  local cost=GetSlotAbilityCost(slot,COMBAT_MECHANIC_FLAGS_ULTIMATE)
   if cost<=0 then return end
   local dk=GetUnitClassId('player')==1
   local arc=GetUnitClassId('player')==117
   local storm2=dk and M.modules.Dragonknight.HasStormVoiceRank2(true) or false
   local leadBought=dk and storm2==true and SkillState(M.byKey[LEAD_FROM_FRONT],true)==true
   local boomBought=dk and storm2==true and SkillState(M.byKey[BOOMING_VOICE],true)==true
-  local abilityId=GetSlotBoundId(slot) or 0
+  local abilityId=GetSlotBoundId(slot)
   local abyssBought=arc and M.modules.Arcanist.IsClassUltimate(abilityId) and
     SkillState(M.byKey[ABYSSAL_EMERGENCE],true)==true
   lead.passiveOwned=leadBought

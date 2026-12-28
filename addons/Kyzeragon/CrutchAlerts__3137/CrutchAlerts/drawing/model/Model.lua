@@ -69,7 +69,7 @@ local function CreateLabelRenderSpace(x, y, z, pitch, yaw, roll, width, height, 
     control:SetFont("$(STONE_TABLET_FONT)|" .. fontSize)
     control:SetText(text)
     control:SetColor(.1, .1, .1, 1)
-    Crutch.dbgSpam(text .. " - $(STONE_TABLET_FONT)|" .. fontSize)
+    -- Crutch.dbgSpam(text .. " - $(STONE_TABLET_FONT)|" .. fontSize)
 
     control:SetScale(0.01)
 
@@ -133,22 +133,22 @@ local function CreateControlFromElement(rect, rectTable, labelTable, x, y, z, ui
 
         -- /script CrutchAlertsDrawingCrutchAlertsModelLabel2:SetFont("$(STONE_TABLET_FONT)|10") d(CrutchAlertsDrawingCrutchAlertsModelLabel2:GetTextWidth())
         if (textWidth > allowedTextWidth) then
-            Crutch.dbgSpam(string.format("adjusting font size for \"%s\" because textWidth %f and width %f", text, textWidth, width))
+            -- Crutch.dbgSpam(string.format("adjusting font size for \"%s\" because textWidth %f and width %f", text, textWidth, width))
             local newFontSize = scaledFontSize
 
             while (textWidth > allowedTextWidth and newFontSize > 0) do
                 newFontSize = newFontSize - 1
                 control:SetFont("$(STONE_TABLET_FONT)|" .. newFontSize)
                 textWidth = control:GetTextWidth()
-                Crutch.dbgSpam("trying newFontSize " .. newFontSize .. " = " .. textWidth)
+                -- Crutch.dbgSpam("trying newFontSize " .. newFontSize .. " = " .. textWidth)
             end
 
-            Crutch.dbgSpam("newFontSize: " .. newFontSize)
+            -- Crutch.dbgSpam("newFontSize: " .. newFontSize)
             control:SetFont("$(STONE_TABLET_FONT)|" .. newFontSize)
             textWidth = control:GetTextWidth()
-            Crutch.dbgSpam("new textWidth: " .. textWidth)
+            -- Crutch.dbgSpam("new textWidth: " .. textWidth)
         else
-            Crutch.dbgSpam(string.format("NOT adjusting font size for \"%s\" because textWidth %f and width %f", text, textWidth, width))
+            -- Crutch.dbgSpam(string.format("NOT adjusting font size for \"%s\" because textWidth %f and width %f", text, textWidth, width))
         end
 
         -- Adjust location to re-center it
@@ -173,7 +173,7 @@ local function CreateControlFromElement(rect, rectTable, labelTable, x, y, z, ui
         labelControls[key].targetY = newY
         labelControls[key].targetZ = newZ
         control:Set3DRenderSpaceOrigin(WorldPositionToGuiRender3DPosition(newX, newY - animationOffset, newZ))
-        Crutch.dbgSpam("^^^ " .. control:GetName() .. " ^^^")
+        -- Crutch.dbgSpam("^^^ " .. control:GetName() .. " ^^^")
     else
         local control, key = CreateRectRenderSpace(
             x + oX * scale,
@@ -212,7 +212,7 @@ local function UpdateGraveAnimations()
             -- animation reached end, remove animation but do 1 last update to the end target
             graveAnimations[unitTag] = nil
             if (ZO_IsTableEmpty(graveAnimations)) then
-                Crutch.dbgSpam("end animation " .. unitTag)
+                -- Crutch.dbgSpam("end animation " .. unitTag)
                 EVENT_MANAGER:UnregisterForUpdate(Crutch.name .. "GraveUpdate")
             end
 

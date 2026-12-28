@@ -1,0 +1,17 @@
+## Title: CZ Encounter Guide
+## Author: @CZminus
+## Version: 1.1.0
+## AddOnVersion: 1100
+## APIVersion: 101051 101052
+## Description: Bilingual dungeon, trial and arena guide; optional encounter reference cards and local TTC prices.
+## SavedVariables: CZEncounterGuide_SavedVariables
+## DependsOn: LibAddonMenu-2.0 LibMainMenu-2.0
+## OptionalDependsOn: TamrielTradeCentre LibCharacterKnowledge
+Localization.lua
+Data.lua
+ExpandedData.lua
+Motifs.lua
+Core.lua
+UI.lua
+Settings.lua
+Bindings.xml

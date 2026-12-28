@@ -298,7 +298,9 @@ local function _addCustomRuleClicked(isUpdate)
     local amountEditControl = amountEditBgControl:GetNamedChild("AmountEdit")
 
     local bankingOperator = _getBankingOperator()
-    local targetAmount = amountEditControl:GetText()
+    local targetAmount = tonumber(amountEditControl:GetText())
+    -- never save a rule without an amount
+    if targetAmount == nil then return end
     local paItemId = PAHF.getPAItemLinkIdentifier(_selectedItemLink)
 
     local PABCustomPAItemIds = PA.Banking.SavedVars.Custom.PAItemIds
@@ -306,14 +308,14 @@ local function _addCustomRuleClicked(isUpdate)
     if not PAHF.isKeyInTable(PABCustomPAItemIds, paItemId) then
         PABCustomPAItemIds[paItemId] = {
             operator = bankingOperator,
-            bagAmount = tonumber(targetAmount),
+            bagAmount = targetAmount,
             itemLink = _selectedItemLink,
             ruleEnabled = true,
         }
         PAB.println(SI_PA_CHAT_BANKING_RULES_ADDED, _selectedItemLink:gsub("%|H0", "|H1"))
     elseif isUpdate then
         PABCustomPAItemIds[paItemId].operator = bankingOperator
-        PABCustomPAItemIds[paItemId].bagAmount = tonumber(targetAmount)
+        PABCustomPAItemIds[paItemId].bagAmount = targetAmount
         PABCustomPAItemIds[paItemId].itemLink = _selectedItemLink
         PAB.println(SI_PA_CHAT_BANKING_RULES_UPDATED, _selectedItemLink:gsub("%|H0", "|H1"))
     else

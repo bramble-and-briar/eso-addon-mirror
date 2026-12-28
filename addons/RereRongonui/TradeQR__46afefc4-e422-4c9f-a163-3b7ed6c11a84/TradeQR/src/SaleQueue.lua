@@ -1,9 +1,32 @@
 -- Persistent queue of records (sales, listings, guild traders) waiting to be scanned, backed by SavedVariables.
 -- Fires "Changed" whenever the pending list changes.
+--
+-- Records are kept oldest first, but while the screen is open the first one is held in place: a record that
+-- arrives in the meantime, even an older one, waits behind it. Otherwise "Done" could remove a QR code that
+-- replaced the scanned one a moment before.
 local SaleQueue = ZO_InitializingCallbackObject:Subclass()
 
 function SaleQueue:Initialize(savedVars)
     self.savedVars = savedVars
+    self.isFirstHeld = false
+end
+
+function SaleQueue:HoldFirst()
+    self.isFirstHeld = true
+end
+
+function SaleQueue:ReleaseFirst()
+    self.isFirstHeld = false
+    self:SortPending()
+end
+
+function SaleQueue:SortPending()
+    local pendingSales = self.savedVars.pendingSales
+    local held = self.isFirstHeld and table.remove(pendingSales, 1) or nil
+    table.sort(pendingSales, function(a, b) return a.timestamp < b.timestamp end)
+    if held then
+        table.insert(pendingSales, 1, held)
+    end
 end
 
 function SaleQueue:HasSeen(eventId)
@@ -11,14 +34,14 @@ function SaleQueue:HasSeen(eventId)
 end
 
 -- With the QR codes off the record is not even marked as seen: once they are turned on, the next scan
--- still finds the sales of the last 48 hours.
+-- still finds the sales of the whole scan window.
 function SaleQueue:Add(sale)
     if not self.savedVars.isQrEnabled or self:HasSeen(sale.eventId) then
         return false
     end
     self.savedVars.seenEventIds[sale.eventId] = sale.timestamp
     table.insert(self.savedVars.pendingSales, sale)
-    table.sort(self.savedVars.pendingSales, function(a, b) return a.timestamp < b.timestamp end)
+    self:SortPending()
     self:FireCallbacks("Changed")
     return true
 end
@@ -30,7 +53,7 @@ function SaleQueue:AddUnlessPending(record)
         return false
     end
     table.insert(self.savedVars.pendingSales, record)
-    table.sort(self.savedVars.pendingSales, function(a, b) return a.timestamp < b.timestamp end)
+    self:SortPending()
     self:FireCallbacks("Changed")
     return true
 end
@@ -81,7 +104,7 @@ function SaleQueue:RestoreRecentlyDone(count)
         restored = restored + 1
     end
     if restored > 0 then
-        table.sort(self.savedVars.pendingSales, function(a, b) return a.timestamp < b.timestamp end)
+        self:SortPending()
         self:FireCallbacks("Changed")
     end
     return restored

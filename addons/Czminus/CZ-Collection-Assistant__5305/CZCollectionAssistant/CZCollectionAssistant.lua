@@ -3,7 +3,7 @@
 local A = {
     name = "CZCollectionAssistant",
     title = "CZ Collection Assistant",
-    version = "1.1.0",
+    version = "1.4.0",
     defaults = {
         language = "auto", -- independent per-addon preference
         autoEnabled = false, -- user enables after reading irreversible-action warning
@@ -18,9 +18,41 @@ local A = {
         writs = false,
         sealedWrits = false, -- optional: open the quest prompt, never auto-accept
         showButton = true,
+        showLinkButton = true,
+        showCategoryLinks = false,
+        showLinkGearCategory = true,
+        showLinkMotifCategory = true,
+        showLinkStyleCategory = true,
+        showLinkRecipeCategory = true,
+        showLinkFurnitureCategory = true,
+        showLinkCompanionCategory = true,
+        showLinkDungeonCategory = false,
+        showLinkOtherSetCategory = false,
+        showLinkNonSetCategory = false,
+        linkNewestFirst = true,
+        linkUnlimited = true,
+        linkMaxCount = 3,
+        linkPagination = true,
+        linkDungeonSet = true,
+        linkOtherSet = true,
+        linkNonSet = true,
+        linkCompanion = true,
+        linkNoTrait = true,
+        linkWhite = true,
+        linkGreen = true,
+        linkBlue = true,
+        linkPurple = true,
+        linkGold = true,
+        linkPlans = true,
+        linkFurnishingPlans = true,
+        linkMotifs = true,
+        linkStylePages = true,
+        linkRecipes = true,
+        linkHistoryByCharacter = {},
         confirmManual = true,
         protectTradeWindow = false,
-        chat = true,
+        chatEnabled = true, -- master switch for local chat notices
+        chat = true, -- existing preference for successful actions
         xOffset = -10,
         yOffset = 54,
     },
@@ -33,6 +65,21 @@ local A = {
 }
 CZCollectionAssistant = A
 local function L(s) return A.L(s) end
+
+-- Independent shortcut visibility settings; all shortcuts keep the shared filters.
+A.linkCategories = {
+    {id="gear", setting="showLinkGearCategory", title="一键链接装备", short="装备"},
+    {id="motif", setting="showLinkMotifCategory", title="一键链接样式图纸", short="样式图纸"},
+    {id="style", setting="showLinkStyleCategory", title="一键链接外观样式页", short="外观样式"},
+    {id="recipe", setting="showLinkRecipeCategory", title="一键链接食谱", short="食谱"},
+    {id="furnishing", setting="showLinkFurnitureCategory", title="一键链接家具图纸", short="家具图纸"},
+    {id="companion", setting="showLinkCompanionCategory", title="一键链接伙伴装备", short="伙伴装备"},
+    {id="dungeon", setting="showLinkDungeonCategory", title="一键链接副本套装", short="副本套装"},
+    {id="otherSet", setting="showLinkOtherSetCategory", title="一键链接其他套装", short="其他套装"},
+    {id="nonSet", setting="showLinkNonSetCategory", title="一键链接非套装", short="非套装"},
+}
+local categoryInfo = {}
+for _, definition in ipairs(A.linkCategories) do categoryInfo[definition.id] = definition end
 
 local function api(name, ...)
     local fn = _G[name]
@@ -52,8 +99,12 @@ local function idText(id)
     return str
 end
 
+function A:ChatEnabled()
+    return not self.saved or self.saved.chatEnabled ~= false
+end
+
 local function log(text, always)
-    if always or (A.saved and A.saved.chat) then
+    if A:ChatEnabled() and (always or (A.saved and A.saved.chat)) then
         if type(d) == "function" then d(L("|c73D8B1[CZ 图鉴助手]|r ") .. tostring(text)) end
     end
 end
@@ -381,7 +432,9 @@ function A:Tick()
 end
 
 function A:OnSlotUpdate(_, bag, slot, isNew, _, reason, countChange)
-    if not self.saved or not self.saved.autoEnabled or not self.isActive or bag ~= BAG_BACKPACK then return end
+    if not self.saved or not self.isActive or bag ~= BAG_BACKPACK then return end
+    self:TrackLinkAcquisition(slot, isNew, reason, countChange)
+    if not self.saved.autoEnabled then return end
     -- Only newly added items: exclude removal, binding updates or unrelated inventory refreshes.
     local opts = self.saved
     if not (opts.unknownGear or opts.knownGear or opts.companionGear or opts.motifs or opts.styles or
@@ -459,13 +512,372 @@ function A:Preview()
     log(L("预览（仅检查，不执行）：") .. (total == 0 and L("无符合条件的物品") or table.concat(entries, " | ")), true)
 end
 
+-- Linking is read-only and independent of automatic binding/learning.
+local function linkCategory(link)
+    local itemType, specialized = api("GetItemLinkItemType", link)
+    if isGear(itemType) then return "gear" end
+    if equals(itemType, "ITEMTYPE_RACIAL_STYLE_MOTIF") then return "motif" end
+    if equals(specialized, "SPECIALIZED_ITEMTYPE_CONTAINER_STYLE_PAGE") or
+       equals(specialized, "SPECIALIZED_ITEMTYPE_COLLECTIBLE_STYLE_PAGE") then return "style" end
+    if equals(api("GetItemLinkItemUseType", link), "ITEM_USE_TYPE_COLLECTIBLE_GRANT") then
+        local _, category = collectible(link)
+        if equals(category, "COLLECTIBLE_CATEGORY_TYPE_OUTFIT_STYLE") then return "style" end
+    end
+    if equals(itemType, "ITEMTYPE_RECIPE") then
+        return isFurnishingPlan(specialized) and "furnishing" or "recipe"
+    end
+end
+
+local function itemKey(s)
+    return s.uid and ("u:" .. s.uid) or ("s:" .. s.slot .. ":" .. s.link)
+end
+
+-- Acquisition sequence is per character and survives reloads; existing items with
+-- no observed acquisition event are deliberately left at sequence 0 (unknown).
+function A:InitLinkHistory()
+    local char = idText(api("GetCurrentCharacterId"))
+    if not char then char = api("GetUnitName", "player") or "current" end
+    local byChar = self.saved.linkHistoryByCharacter
+    if type(byChar) ~= "table" then byChar = {}; self.saved.linkHistoryByCharacter = byChar end
+    if type(byChar[char]) ~= "table" then byChar[char] = {nextSeq=0, entries={}} end
+    local h = byChar[char]
+    if type(h.entries) ~= "table" then h.entries = {} end
+    h.nextSeq = tonumber(h.nextSeq) or 0
+    self.linkHistory = h
+    self:ReconcileLinkHistory()
+end
+
+function A:ReconcileLinkHistory()
+    local h = self.linkHistory
+    if not h then return end
+    local present = {}
+    for slot = 0, GetBagSize(BAG_BACKPACK)-1 do
+        local s = snapshot(slot)
+        if s and linkCategory(s.link) then
+            local key = itemKey(s)
+            local r = h.entries[key]
+            if type(r) ~= "table" then r = {seq=0} end
+            r.seq = tonumber(r.seq) or 0
+            r.count = s.count
+            present[key] = r
+            h.nextSeq = math.max(h.nextSeq, r.seq)
+        end
+    end
+    h.entries = present
+end
+
+function A:TrackLinkAcquisition(slot, isNew, reason, countChange)
+    local h = self.linkHistory
+    if not h then return end
+    local s = snapshot(slot)
+    if not s or not linkCategory(s.link) then return end
+    local key = itemKey(s)
+    local r = h.entries[key]
+    local gain = tonumber(countChange) or 0
+    local realUpdate = reason == nil or _G.INVENTORY_UPDATE_REASON_DEFAULT == nil or
+        equals(reason, "INVENTORY_UPDATE_REASON_DEFAULT")
+    -- A moved or refreshed existing unique ID keeps its sequence. A stack gain
+    -- updates the stack's recency; a stack is shared as a single item link.
+    local acquired = realUpdate and (gain > 0 or (isNew == true and countChange == nil))
+    if acquired and (not r or s.count > (tonumber(r.count) or 0)) then
+        h.nextSeq = h.nextSeq + 1
+        r = {seq=h.nextSeq}
+    elseif not r then
+        r = {seq=0}
+    end
+    r.count = s.count
+    h.entries[key] = r
+end
+
+local QUALITY_FILTERS = {
+    {"ITEM_DISPLAY_QUALITY_NORMAL", "ITEM_QUALITY_NORMAL", "linkWhite"},
+    {"ITEM_DISPLAY_QUALITY_MAGIC", "ITEM_QUALITY_MAGIC", "linkGreen"},
+    {"ITEM_DISPLAY_QUALITY_ARCANE", "ITEM_QUALITY_ARCANE", "linkBlue"},
+    {"ITEM_DISPLAY_QUALITY_ARTIFACT", "ITEM_QUALITY_ARTIFACT", "linkPurple"},
+    {"ITEM_DISPLAY_QUALITY_LEGENDARY", "ITEM_QUALITY_LEGENDARY", "linkGold"},
+}
+local function qualityAllowed(slot, link, opts)
+    local quality = api("GetItemDisplayQuality", BAG_BACKPACK, slot)
+    if quality == nil then quality = api("GetItemLinkDisplayQuality", link) end
+    local display = quality ~= nil
+    if not display then quality = api("GetItemQuality", BAG_BACKPACK, slot) end
+    if quality == nil then return false end
+    for _, q in ipairs(QUALITY_FILTERS) do
+        if equals(quality, display and q[1] or q[2]) then return opts[q[3]] ~= false end
+    end
+    return false -- unknown, trash and mythic quality are not white/green/blue/purple/gold
+end
+
+local function linkCandidate(slot)
+    local bag, opts = BAG_BACKPACK, A.saved
+    local s = snapshot(slot)
+    if not s or api("IsItemPlayerLocked", bag, slot) ~= false
+        or api("IsItemStolen", bag, slot) ~= false then return end
+    local category = linkCategory(s.link)
+    if not category then return end
+    local bound, groupTrade = bindState(slot)
+    if type(bound) ~= "boolean" or type(groupTrade) ~= "boolean" then return end
+
+    -- Group-tradable bind-on-pickup drops are eligible while their window lasts,
+    -- including clients reporting them as bound. Never share permanently bound items.
+    if groupTrade then
+        local seconds = api("GetItemBoPTimeRemainingSeconds", bag, slot)
+        local eligible = api("GetItemBoPTradeableNumEligibleNames", bag, slot)
+        if (seconds and seconds <= 0) or (eligible and eligible <= 0) then return end
+    else
+        if bound then return end
+        local bindType = api("GetItemBindType", bag, slot)
+        if bindType == nil or equals(bindType, "BIND_TYPE_ON_PICKUP") or
+            equals(bindType, "BIND_TYPE_ON_PICKUP_BACKPACK") then return end
+    end
+
+    if category == "gear" then
+        local actor = api("GetItemActorCategory", bag, slot)
+        if actor == nil then return end
+        if equals(actor, "GAMEPLAY_ACTOR_CATEGORY_COMPANION") then
+            if not opts.linkCompanion then return end
+            category = "companion"
+        else
+            local hasSet = api("GetItemLinkSetInfo", s.link, false)
+            if type(hasSet) ~= "boolean" then return end
+            if hasSet then
+                if groupTrade and not opts.linkDungeonSet then return end
+                if not groupTrade and not opts.linkOtherSet then return end
+                category = groupTrade and "dungeon" or "otherSet"
+            else
+                if not opts.linkNonSet then return end
+                category = "nonSet"
+            end
+        end
+        if not qualityAllowed(slot, s.link, opts) then return end
+        local trait = api("GetItemTrait", bag, slot)
+        if trait == nil then trait = api("GetItemLinkTraitInfo", s.link) end
+        if not opts.linkNoTrait and (trait == nil or equals(trait, "ITEM_TRAIT_TYPE_NONE")) then return end
+    else
+        if category == "furnishing" and (not opts.linkPlans or not opts.linkFurnishingPlans) then return end
+        if category == "motif" and (not opts.linkPlans or not opts.linkMotifs) then return end
+        if category == "style" and (not opts.linkPlans or not opts.linkStylePages) then return end
+        if category == "recipe" and (not opts.linkPlans or not opts.linkRecipes) then return end
+    end
+    local link = GetItemLink(bag, slot, LINK_STYLE_BRACKETS or LINK_STYLE_DEFAULT)
+    if not link or link == "" then return end
+    local key = itemKey(s)
+    local history = A.linkHistory and A.linkHistory.entries[key]
+    return { key=key, link=link, seq=history and history.seq or 0, slot=slot, category=category }
+end
+
+local function matchesScope(item, scope)
+    if scope == "all" then return true end
+    if scope == "gear" then
+        return item.category == "dungeon" or item.category == "otherSet" or item.category == "nonSet"
+    end
+    return item.category == scope
+end
+
+local function collectLinks(pending, scope)
+    local rows = {}
+    for slot = 0, GetBagSize(BAG_BACKPACK)-1 do
+        local item = linkCandidate(slot)
+        if item and matchesScope(item, scope) and (not pending or pending[item.key]) then rows[#rows+1] = item end
+    end
+    local newest = A.saved.linkNewestFirst ~= false
+    table.sort(rows, function(a,b)
+        if a.seq ~= b.seq then
+            if newest then return a.seq > b.seq else return a.seq < b.seq end
+        end
+        return a.slot < b.slot
+    end)
+    return rows
+end
+
+local function chatEdit()
+    local chat = api("ZO_GetChatSystem") or CHAT_SYSTEM
+    if chat and chat.GetEditControl then
+        local edit = chat:GetEditControl()
+        if edit then return edit end
+    end
+    return ZO_ChatWindowTextEntryEditBox
+end
+
+local function chatLimit(edit)
+    local limit = edit.GetMaxInputChars and edit:GetMaxInputChars()
+    local gameLimit = tonumber(MAX_TEXT_CHAT_INPUT_CHARACTERS)
+    if not gameLimit or gameLimit <= 0 then gameLimit = nil end
+    if type(limit) ~= "number" or limit <= 0 then return gameLimit or 350 end
+    return gameLimit and math.min(limit, gameLimit) or limit
+end
+
+local function makeDraft(rows, limit, maxCount)
+    local links, used = {}, 0
+    for i, row in ipairs(rows) do
+        if maxCount and i > maxCount then break end
+        local n = (api("ZoUTF8StringLength", row.link) or #row.link) + (i > 1 and 1 or 0)
+        if used + n > limit then break end
+        used = used + n
+        links[i] = row.link
+    end
+    return table.concat(links, " "), #links
+end
+
+-- The edit control may resolve localized display labels inside an item link.
+-- Compare the complete item data, order and count without accepting a cut-off link.
+local function draftMatches(actual, draft)
+    if actual == draft then return true end
+    if type(actual) ~= "string" or not draft:find("|H", 1, true) then return false end
+    local function normalized(text)
+        return (text:gsub("|H%d+:(item:[^|]+)|h[^|]*|h", "|H1:%1|h|h"))
+    end
+    return normalized(actual) == normalized(draft)
+end
+
+local function linkState(scope)
+    A.linkStates = A.linkStates or {}
+    local state = A.linkStates[scope]
+    if not state then state = {}; A.linkStates[scope] = state end
+    return state
+end
+
+function A:RefreshLinkCaption(scope)
+    local function update(id, button)
+        if not button then return end
+        local state = linkState(id)
+        local definition = categoryInfo[id]
+        local title = definition and L(definition.title) or L("一键链接")
+        local caption = state.flash
+        if not caption and state.left then
+            if definition then
+                caption = string.format(L("%s · 剩 %d"), L(definition.short), state.left)
+            else
+                caption = string.format(L("下一批 · 剩 %d"), state.left)
+            end
+        end
+        button:SetText(caption or title)
+    end
+    if scope then
+        update(scope, scope == "all" and self.linkButton or (self.categoryButtons and self.categoryButtons[scope]))
+    else
+        update("all", self.linkButton)
+        for _, definition in ipairs(self.linkCategories) do
+            update(definition.id, self.categoryButtons and self.categoryButtons[definition.id])
+        end
+    end
+end
+
+local function linkStatus(scope, short, message)
+    local state = linkState(scope)
+    state.flash = short
+    state.revision = (state.revision or 0) + 1
+    local revision = state.revision
+    A:RefreshLinkCaption(scope)
+    if short then
+        zo_callLater(function()
+            if linkState(scope) == state and state.revision == revision then
+                state.flash = nil
+                A:RefreshLinkCaption(scope)
+            end
+        end, 2400)
+    end
+    if message then log(message, true) end
+end
+
+function A:ResetLinks(scope)
+    self.linkStates = self.linkStates or {}
+    if scope then self.linkStates[scope] = {}
+    else self.linkStates = {} end
+    self:RefreshLinkCaption(scope)
+end
+
+function A:LinkGear(restart, scope)
+    if not self.isActive or not self.saved then return end
+    scope = scope or "all"
+    if scope ~= "all" and not categoryInfo[scope] then return end
+    if api("IsInGamepadPreferredMode") or api("IsChatSystemAvailableForCurrentPlatform") == false
+        or type(StartChatInput) ~= "function" then
+        return linkStatus(scope, L("聊天不可用"), L("请在键鼠模式下打开可用的聊天框再试。"))
+    end
+    local edit = chatEdit()
+    if not edit or not edit.GetText then
+        return linkStatus(scope, L("聊天不可用"), L("请在键鼠模式下打开可用的聊天框再试。"))
+    end
+    -- Do not erase a message, a command, or the previous batch waiting for Enter.
+    if edit:GetText() ~= "" then
+        return linkStatus(scope, L("已有草稿"), L("聊天框已有内容，请先发送或清空。原草稿和链接进度均已保留。"))
+    end
+    if restart or not self.saved.linkPagination then self:ResetLinks(scope) end
+    if not self.linkHistory then self:InitLinkHistory() else self:ReconcileLinkHistory() end
+    local state = linkState(scope)
+    local rows = collectLinks(state.pending, scope)
+    if #rows == 0 then
+        self:ResetLinks(scope)
+        return linkStatus(scope, L("无可链接物品"), L("没有符合筛选条件的可交易物品。"))
+    end
+    local maxCount
+    if not self.saved.linkUnlimited then
+        maxCount = math.max(1, math.min(250, math.floor(tonumber(self.saved.linkMaxCount) or 3)))
+    end
+    local draft, n = makeDraft(rows, chatLimit(edit), maxCount)
+    if n == 0 then
+        return linkStatus(scope, L("链接过长"), L("单件物品的链接超过聊天框长度限制，未填入。"))
+    end
+
+    -- No channel override. Read back the draft before advancing the remaining item IDs.
+    local ok = pcall(StartChatInput, draft)
+    local actual = edit:GetText()
+    if not ok or not draftMatches(actual, draft) then
+        if type(actual) == "string" and actual ~= "" and draft:sub(1, #actual) == actual and edit.SetText then
+            edit:SetText("")
+        end
+        return linkStatus(scope, L("请检查聊天框"), L("未能完整填入链接，请检查聊天框后重试。本批未跳过。"))
+    end
+    if self.saved.linkPagination and n < #rows then
+        local remaining = {}
+        for i = n + 1, #rows do remaining[rows[i].key] = true end
+        state.pending, state.left = remaining, #rows - n
+        linkStatus(scope, nil, string.format(L("已填入 %d 件，还剩 %d 件。请确认频道，按回车发送后再点“下一批”。"), n, state.left))
+    else
+        self:ResetLinks(scope)
+        local message = L("物品链接已填入聊天框，请确认频道后按回车发送。")
+        if n < #rows then
+            message = string.format(L("已填入 %d 件（共 %d 件符合筛选）。翻页已关闭，再次点击将重新取同一顺序的第一批。"), n, #rows)
+        end
+        linkStatus(scope, string.format(L("已填入 %d 件"), n), message)
+    end
+end
+
 function A:RefreshButton()
     if not self.button or not self.saved then return end
-    local shown = self.saved.showButton and not api("IsInGamepadPreferredMode")
+    local shown = not api("IsInGamepadPreferredMode")
     if SCENE_MANAGER and SCENE_MANAGER.IsShowing then shown = shown and SCENE_MANAGER:IsShowing("inventory") end
-    self.button:SetHidden(not shown)
-    self.button:ClearAnchors()
-    self.button:SetAnchor(TOPRIGHT, ZO_PlayerInventory, TOPLEFT, self.saved.xOffset, self.saved.yOffset)
+    local buttons = {}
+    local function register(button, enabled)
+        if not button then return end
+        button:SetHidden(not (shown and enabled))
+        button:ClearAnchors()
+        if enabled then buttons[#buttons+1] = button end
+    end
+    register(self.button, self.saved.showButton)
+    register(self.linkButton, self.saved.showLinkButton)
+    for _, definition in ipairs(self.linkCategories) do
+        register(self.categoryButtons and self.categoryButtons[definition.id],
+            self.saved.showLinkButton and self.saved.showCategoryLinks and self.saved[definition.setting])
+    end
+    -- Keep the established inventory-left anchor. Compact consecutive rows;
+    -- wrap left when the stack would reach the bottom of the GUI.
+    local x, y = self.saved.xOffset, self.saved.yOffset
+    local rows = math.max(1, #buttons)
+    if self.saved.showCategoryLinks and GuiRoot and GuiRoot.GetBottom and ZO_PlayerInventory.GetTop then
+        local available = GuiRoot:GetBottom() - ZO_PlayerInventory:GetTop() - y - 8
+        if available < 32 then
+            y = math.max(0, y + available - 32)
+            available = GuiRoot:GetBottom() - ZO_PlayerInventory:GetTop() - y - 8
+        end
+        rows = math.max(1, math.min(rows, math.floor((available + 6) / 38)))
+    end
+    for i, button in ipairs(buttons) do
+        local row, col = (i-1) % rows, math.floor((i-1) / rows)
+        button:SetAnchor(TOPRIGHT, ZO_PlayerInventory, TOPLEFT, x - col * 180, y + row * 38)
+    end
+    self:RefreshLinkCaption()
 end
 
 function A:CreateButton()
@@ -476,6 +888,21 @@ function A:CreateButton()
     b:SetMouseEnabled(true)
     b:SetHandler("OnClicked", function() self:ManualBind(false) end)
     self.button = b
+    local share = WINDOW_MANAGER:CreateControlFromVirtual("CZCA_BackpackLinkButton", ZO_PlayerInventory, "ZO_DefaultButton")
+    share:SetDimensions(152, 32)
+    share:SetMouseEnabled(true)
+    share:SetHandler("OnClicked", function() self:LinkGear(api("IsShiftKeyDown") == true) end)
+    self.linkButton = share
+    self.categoryButtons = {}
+    for _, definition in ipairs(self.linkCategories) do
+        local id = definition.id
+        local button = WINDOW_MANAGER:CreateControlFromVirtual("CZCA_BackpackLink_" .. id, ZO_PlayerInventory, "ZO_DefaultButton")
+        button:SetDimensions(174, 32)
+        button:SetMouseEnabled(true)
+        button:SetHidden(true)
+        button:SetHandler("OnClicked", function() self:LinkGear(api("IsShiftKeyDown") == true, id) end)
+        self.categoryButtons[id] = button
+    end
     local scene = SCENE_MANAGER and SCENE_MANAGER:GetScene("inventory")
     if scene then scene:RegisterCallback("StateChange", function() self:RefreshButton() end) end
     if EVENT_GAMEPAD_PREFERRED_MODE_CHANGED then
@@ -486,6 +913,7 @@ end
 
 function A:OnActivated()
     self.isActive = true
+    self:InitLinkHistory()
     if not self.button then self:CreateButton() end
     self:RefreshButton()
 end
@@ -531,7 +959,7 @@ local function init(_, addonName)
     EVENT_MANAGER:RegisterForEvent(A.name .. "_Activated", EVENT_PLAYER_ACTIVATED, function() A:OnActivated() end)
     if EVENT_PLAYER_DEACTIVATED then
         EVENT_MANAGER:RegisterForEvent(A.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, function()
-            A.isActive = false; A:ClearQueue()
+            A.isActive = false; A:ClearQueue(); A:ResetLinks()
         end)
     end
     EVENT_MANAGER:RegisterForUpdate(A.name .. "_Queue", 350, function() A:Tick() end)
@@ -540,10 +968,12 @@ local function init(_, addonName)
         args = (args or ""):match("^%s*(.-)%s*$"):lower()
         if args == "" or args == "settings" then A:OpenSettings()
         elseif args == "bind" then A:ManualBind(false)
+        elseif args == "link" then A:LinkGear(false)
+        elseif args == "relink" then A:LinkGear(true)
         elseif args == "use" then A:ManualUse()
         elseif args == "preview" then A:Preview()
         elseif args == "stop" then A:Stop()
-        else log(L("命令：/czbind settings | bind | use | preview | stop"), true) end
+        else log(L("命令：/czbind settings | bind | link | relink | use | preview | stop"), true) end
     end
     SLASH_COMMANDS["/czbind"] = slash
     SLASH_COMMANDS["/rxbind"] = slash -- legacy alias

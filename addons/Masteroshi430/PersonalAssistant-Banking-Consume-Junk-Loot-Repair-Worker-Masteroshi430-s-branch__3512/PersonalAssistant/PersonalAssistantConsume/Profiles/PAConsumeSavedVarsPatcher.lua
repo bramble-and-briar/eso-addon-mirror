@@ -7,7 +7,7 @@ local PAHF = PA.HelperFunctions
 
 local function _updateSavedVarsVersion(savedVarsVersion)
     local PACOSavedVars = PA.SavedVars.Consume
-    if tonumber(PARSavedVars.savedVarsVersion) < savedVarsVersion then
+    if tonumber(PACOSavedVars.savedVarsVersion) < savedVarsVersion then
         PAHF.debuglnAuthor(table.concat({ PAC.COLORED_TEXTS.PA, " - Patched PAConsume from [", tostring(PACOSavedVars.savedVarsVersion), "] to [", tostring(savedVarsVersion), "]"}))
         PACOSavedVars.savedVarsVersion = savedVarsVersion
     end
@@ -21,7 +21,11 @@ end
 
 local function _setLocalProfileCounter(PASavedVars)
     local profileCounter = PASavedVars.General.profileCounter
-    PASavedVars.Consume.profileCounter = (type(profileCounter) == 'number' and profileCounter) or 0
+    if type(profileCounter) ~= 'number' then
+        -- counter missing: keep the 10 default profiles if some already exist
+        profileCounter = PASavedVars.Consume[1] and 10 or 0
+    end
+    PASavedVars.Consume.profileCounter = profileCounter
 end
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -32,8 +36,8 @@ local function _applyPatch_2_5_11(savedVarsVersion, isPatchingNeeded)
         -- copy the profileCounter value
         _setLocalProfileCounter(PASavedVars)
         -- then loop through all profiles and copy the profileName
-        for profileNo = 1, PASavedVars.General.profileCounter do
-            if PA.HelperFunctions.istable(PASavedVars.Consume[profileNo]) then
+        for profileNo = 1, PASavedVars.Consume.profileCounter do
+            if PA.HelperFunctions.istable(PASavedVars.Consume[profileNo]) and PA.HelperFunctions.istable(PASavedVars.General[profileNo]) then
                 PASavedVars.Consume[profileNo].name = PASavedVars.General[profileNo].name
             end
         end

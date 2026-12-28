@@ -62,7 +62,7 @@ local function showStaticDebugInformationWindow()
     if PA.ProfileManager.PAIntegration then
         debugEditControl:InsertLine("PA.Integration.activeProfile="..tostring(PA.ProfileManager.PAIntegration.hasActiveProfile()).." ("..tostring(PA.ProfileManager.PAIntegration.getActiveProfile())..")")
     end
-    if PA.ProfileManager.PAJun then
+    if PA.ProfileManager.PAJunk then
         debugEditControl:InsertLine("PA.Junk.activeProfile="..tostring(PA.ProfileManager.PAJunk.hasActiveProfile()).." ("..tostring(PA.ProfileManager.PAJunk.getActiveProfile())..")")
     end
     if PA.ProfileManager.PALoot then
@@ -111,7 +111,7 @@ local function showStaticDebugInformationWindow()
     debugEditControl:InsertBreak()
 
     -- PARepair
-    local PARepairSavedVars = PA.Repair.SavedVars
+    local PARepairSavedVars = PA.Repair and PA.Repair.SavedVars
     if PARepairSavedVars ~= nil then
         debugEditControl:InsertLine("autoRepairEnabled="..tostring(PARepairSavedVars.autoRepairEnabled))
         debugEditControl:InsertLine(table.concat({"RepairEquipped.repairWithGold=", tostring(PARepairSavedVars.RepairEquipped.repairWithGold), " - ", tostring(PARepairSavedVars.RepairEquipped.repairWithGoldDurabilityThreshold)}))
@@ -119,10 +119,12 @@ local function showStaticDebugInformationWindow()
     end
     local PARMenuFunctions = PA.MenuFunctions.PARepair
     debugEditControl:InsertLine("PARMenuFunctions="..tostring(PA.HelperFunctions.istable(PARMenuFunctions)))
-    debugEditControl:InsertLine("getAutoRepairEquippedEnabledSetting="..tostring(PARMenuFunctions.getAutoRepairEquippedEnabledSetting() or ""))
-    debugEditControl:InsertLine("getRepairEquippedWithGoldSetting="..tostring(PARMenuFunctions.getRepairEquippedWithGoldSetting() or ""))
-    debugEditControl:InsertLine("getAutoRepairInventoryEnabledSetting="..tostring(PARMenuFunctions.getAutoRepairInventoryEnabledSetting() or ""))
-    debugEditControl:InsertLine("getRepairInventoryWithGoldSetting="..tostring(PARMenuFunctions.getRepairInventoryWithGoldSetting() or ""))
+    if PARMenuFunctions then
+        debugEditControl:InsertLine("getAutoRepairEquippedEnabledSetting="..tostring(PARMenuFunctions.getAutoRepairEquippedEnabledSetting() or ""))
+        debugEditControl:InsertLine("getRepairEquippedWithGoldSetting="..tostring(PARMenuFunctions.getRepairEquippedWithGoldSetting() or ""))
+        debugEditControl:InsertLine("getAutoRepairInventoryEnabledSetting="..tostring(PARMenuFunctions.getAutoRepairInventoryEnabledSetting() or ""))
+        debugEditControl:InsertLine("getRepairInventoryWithGoldSetting="..tostring(PARMenuFunctions.getRepairInventoryWithGoldSetting() or ""))
+    end
     debugEditControl:InsertBreak()
 
     local PAJMenuFunctions = PA.MenuFunctions.PAJunk
@@ -186,7 +188,7 @@ local function showDebugOutputWindow()
     printToDebugOutputWindow("DEBUG-START", table.concat({"|cFFA500", "PersonalAssistant Debug Output - ", os.date(), "|r"}))
     -- empty the queue if something was added
     while #_preInitTextQueue > 0 do
-        local text = table.remove(_preInitTextQueue)
+        local text = table.remove(_preInitTextQueue, 1)
         printToDebugOutputWindow("PRE-INIT-QUEUE", text)
     end
 end

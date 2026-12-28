@@ -1,0 +1,41 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/IdolaDeus/Outfit-Styles-FavoritesPlus__5312",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "IdolaDeus",
+  "canonical_id": "esoui:5312",
+  "category_id": "17",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5312",
+  "deleted": false,
+  "directories": [
+    "OutfitStylesFavoritesPlus"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5312/",
+  "fingerprint": "5edfd9b21eb85d6189cdafe770dab91be81f35697ef851071cfd8c5d831cb403",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19853.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19854.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19855.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19856.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5312",
+  "source_url": "https://www.esoui.com/downloads/info5312-OutfitStylesFavoritesPlus.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Outfit Styles FavoritesPlus",
+  "updated_at": 1798457201000,
+  "version": "1.0.0"
+}

@@ -1,6 +1,6 @@
 -- ItemAccount: the account of one item's price in the log, written as the item's pages open, for one question: does the Fair
--- Price stand where the cheapest asks at busy traders and what sold last put it (James, 2026-12-26: Columbine's "proven
--- sales are way over")? Everything the answer needs is in one export: what was asked at each trader, what sold, what each
+-- Price stand at what the busy traders ask now, where buyers pay it (James, 2026-12-27: Columbine read 375 with the busy
+-- traders at 495: "cannot be right")? Everything the answer needs is in one export: what was asked at each trader, what sold, what each
 -- weighed, and what the rule before this one made of the same facts.
 --
 --   ItemAccount.Open(item)   asks for the item's account: a job of the queue (rank BACKGROUND), a piece of a walk at a time,
@@ -9,9 +9,12 @@
 --
 -- The lines, all of the level shown but the first's counts, twenty-two at the most:
 --   the item, and how many facts of it there are, of every level; the cheapest standing
---   the Fair Price, its confidence, the one record it stands on, whether its sales held it down; THE RULE BEFORE (1.0.105's)
---     on the same facts: every listing by its trader's rank, every sale aged alike, held under the sales' quarter mark; the
+--   the Fair Price, its confidence, the one record it stands on, whether its sales held it down; THE RULE BEFORE (1.0.108's)
+--     on the same facts: nothing set aside, an unseen listing fading by its trader's pace alone, whatever its stack; the
 --     outside figure; what his guilds' sales of the days counted averaged
+--   the floor: the price at which a shopper more likely than not finds his purchase, and the three asks that do most to make it, each with the chance that it is the one he buys; what
+--     of the sales seen (as they weighed before any was set aside) paid that or more; what was set aside as of
+--     a market that is over, and the dearest of it; the units of a usual purchase
 --   what weighs: each kind of evidence; how fast the sales age; of the sales' and goings' weight, the shares by age (the last
 --     day, to three days, to a week, older), by this rule and by the one before
 --   each trader's cheapest ask, cheapest first: price x stack, trader, what it sells a day (~, by scans), its reach and rank,
@@ -38,11 +41,13 @@ local ItemAccount = {}
 local WALK = 256                -- the facts a piece walks: about a millisecond of the console's
 local DAY, WEEK = 86400, 7 * 86400
 -- By list: the records written at the most, and how many a line holds.
-local ASKS, SALES, GOINGS = { most = 40, line = 5 }, { most = 60, line = 10 }, { most = 24, line = 6 }
+local ASKS, SALES, GOINGS = { most = 35, line = 5 }, { most = 60, line = 10 }, { most = 24, line = 6 }
 local AGES = { DAY, 3 * DAY, WEEK, math.huge }
 local HOW = { [0] = "nothing", "an ask", "a sale", "a listing that went", "the outside figure" }
--- The rule before: its mark, its doubt, its unknown trader (engine/rule/Price at 1.0.105).
-local WAS_SHARE, WAS_DOUBT, WAS_RANK = 0.25, 1, 0.5
+-- The rule before: its marks, its doubt, its unknown trader (engine/rule/Price at 1.0.108).
+local WAS_SHARE, WAS_SOLD_SHARE, WAS_DOUBT, WAS_REACH = 0.25, 0.5, 0.5, 0.5
+local FOUND = 0.5               -- the floor: more likely found than not, a definition
+local MAKERS = 3                -- the asks named beside it
 
 local In, Out, order = Evidence.In, Evidence.Out, Sorted.order
 local exp, floor = math.exp, math.floor
@@ -59,31 +64,59 @@ local function Share(n)
   return Format("%.2f", n)
 end
 
+-- What sale i weighs before it ages by the item's own pace.
+local function SaleSlow(i)
+  local days = (In.now - In.saleTime[i]) / DAY
+  return In.saleCount[i] * exp(-In.turnMid * (days > 0 and days or 0))
+end
+
+-- What sale i, and going i, weighed by the rule before, which is what they weigh by this one before any is set aside.
+local function SaleWas(i)
+  local days = (In.now - In.saleTime[i]) / DAY
+  return In.saleCount[i] * exp(-In.turnMid * Out.faster * (days > 0 and days or 0))
+end
+
+local function GoingWas(i)
+  local days = (In.now - In.goingTime[i] + In.goingWindow[i] / 2) / DAY
+  return Out.goingChance[i] * exp(-In.turnMid * Out.faster * (days > 0 and days or 0))
+end
+
+-- What listing i weighed by the rule before: its trader's voice, less what the cheaper ones there took (`left`, by trader, for
+-- a walk from the cheapest up).
+local function ListingWas(left, i)
+  local trader, put, now = In.listingTrader[i], In.listingEnds[i] - Evidence.LISTING_S, In.now
+  if In.listingEnds[i] <= now then
+    return 0
+  end
+  local unseen, days = floor((now - math.max(put, Figures.Seen(i))) / 3600) / 24, (now - put) / DAY
+  local fresh = exp(-(In.traderTurn[trader] or In.turnMid) * ((days > 0 and days or 0) + (unseen > 0 and unseen or 0)))
+  local voice = left[trader] or 1
+  left[trader] = voice * (1 - fresh)
+  return (In.traderReach[trader] or WAS_REACH) * voice * fresh
+end
+
 -- Fact p of the item in the price's own numbering (engine/rule/Price: listings, sales, goings, outside figures): its kind and
 -- place there, its price for one, and what it weighs by this rule and by the one before; nothing where it is of another level.
-local function Fact(p)
-  local g, now, mid = Out.group, In.now, In.turnMid
+-- `left`: ListingWas's, for a walk from the cheapest up.
+local function Fact(p, left)
+  local g, now = Out.group, In.now
   if p <= In.listings then
-    local trader, days = In.listingTrader[p], (now - In.listingEnds[p] + Evidence.LISTING_S) / DAY
     if Out.listingGroup[p] == g then
-      return 1, p, In.listingEach[p], Out.listingWeight[p], In.listingEnds[p] > now
-        and (In.traderRank[trader] or WAS_RANK) * exp(-(In.traderTurn[trader] or mid) * (days > 0 and days or 0)) or 0
+      return 1, p, In.listingEach[p], Out.listingWeight[p], ListingWas(left, p)
     end
     return nil
   end
   p = p - In.listings
   if p <= In.sales then
-    local days = (now - In.saleTime[p]) / DAY
     if Out.saleGroup[p] == g then
-      return 2, p, In.saleEach[p], Out.saleWeight[p], In.saleCount[p] * exp(-mid * (days > 0 and days or 0)), now - In.saleTime[p]
+      return 2, p, In.saleEach[p], Out.saleWeight[p], SaleWas(p), now - In.saleTime[p]
     end
     return nil
   end
   p = p - In.sales
   if p <= In.goings then
-    local age = now - In.goingTime[p] + In.goingWindow[p] / 2
     if Out.goingGroup[p] == g then
-      return 3, p, In.goingEach[p], Out.goingWeight[p], Out.goingChance[p] * exp(-mid * (age > 0 and age / DAY or 0)), age
+      return 3, p, In.goingEach[p], Out.goingWeight[p], GoingWas(p), now - In.goingTime[p] + In.goingWindow[p] / 2
     end
     return nil
   end
@@ -97,14 +130,16 @@ local function Points()
   return In.listings + In.sales + In.goings + In.outsides
 end
 
--- THE WALKS, each over places from..to of its facts, what it finds kept in J.
+-- THE WALKS, each over places from..to of its facts, what it finds kept in J; the first two from the cheapest up.
 local function Weigh(J, from, to)
-  for p = from, to do
-    local kind, _, _, weight, was, age = Fact(p)
+  for k = from, to do
+    local kind, p, each, weight, was, age = Fact(order[k], J.left)
     if kind then
       J.was = J.was + was
       if age then
         J.wasSold = J.wasSold + was
+        J.asideTo = was - weight > 0.005 and each or J.asideTo
+        J.slow = J.slow + (kind == 2 and SaleSlow(p) or 0)
         local band = 1
         while age >= AGES[band] do band = band + 1 end
         J.aged[band], J.wasAged[band] = J.aged[band] + weight, J.wasAged[band] + was
@@ -113,14 +148,47 @@ local function Weigh(J, from, to)
   end
 end
 
--- From the cheapest up: the price of the rule before, and each trader's cheapest ask.
+-- Ask i met from the cheapest up: the chance that it is what a shopper buys (engine/rule/Price: A market that is over), and the
+-- floor once those come to more than FOUND, with the MAKERS that do most of it.
+local function Meet(J, i, each)
+  local trader = In.listingTrader[i]
+  if In.listingEnds[i] <= In.now then
+    return
+  end
+  local reach, held = In.traderReach[trader] or WAS_REACH, J.stock[trader] or 0
+  local backed = (J.slow - J.slowUnder) / (J.slow + 1)
+  local holds = math.min(1, held + Price.Recency(In, i, backed, Out.faster) * math.min(1, In.listingStack[i] / Out.usual))
+  local bare = reach * held < 1 and J.bare * (1 - reach * holds) / (1 - reach * held) or 0
+  local buys, at = J.bare - bare, #J.makers + 1
+  J.stock[trader], J.bare = holds, bare
+  if J.floor or buys <= 0 then
+    return
+  end
+  J.floor = bare <= 1 - FOUND and each or nil
+  while at > 1 and J.makes[at - 1] < buys do
+    at = at - 1
+  end
+  if at <= MAKERS then
+    table.insert(J.makers, at, i)
+    table.insert(J.makes, at, buys)
+    J.makers[MAKERS + 1], J.makes[MAKERS + 1] = nil, nil
+  end
+end
+
+-- The price of the rule before, the floor and what paid it, and each trader's cheapest ask.
 local function Climb(J, from, to)
   for k = from, to do
-    local kind, i, each, weight, was, age = Fact(order[k])
+    local kind, i, each, weight, was, age = Fact(order[k], J.leftAgain)
     if kind then
+      if kind == 1 then
+        Meet(J, i, each)
+      elseif kind == 2 then
+        J.slowUnder = J.slowUnder + SaleSlow(i)
+        J.seen, J.paid = J.seen + was, J.paid + (J.floor and was or 0)
+      end
       J.run, J.runSold = J.run + was, J.runSold + (age and was or 0)
       J.mark = J.mark or was > 0 and J.run >= WAS_SHARE * J.was and each or nil
-      J.bound = J.bound or age and was > 0 and J.runSold >= WAS_SHARE * (J.wasSold + WAS_DOUBT) and each or nil
+      J.bound = J.bound or age and was > 0 and J.runSold >= WAS_SOLD_SHARE * (J.wasSold + WAS_DOUBT) and each or nil
       if kind == 1 and weight > 0 and not J.met[In.listingTrader[i]] then
         J.met[In.listingTrader[i]], J.traders = true, J.traders + 1
         if #J.asks < ASKS.most then
@@ -156,7 +224,7 @@ end
 
 local function Went(J, from, to)
   for i = from, to do
-    if Out.goingGroup[i] == Out.group and Out.goingWeight[i] > 0 and In.now - In.goingTime[i] < WEEK then
+    if Out.goingGroup[i] == Out.group and Out.goingChance[i] > 0 and In.now - In.goingTime[i] < WEEK then
       J.went = J.went + 1
       Put(J.goings, GOINGS.most, i, In.goingTime)
     end
@@ -209,19 +277,35 @@ local function HeadLines(J, F)
     Format("%.3f", In.turnMid), Bands(J.aged), Bands(J.wasAged))
 end
 
+local function FloorLine(J)
+  local makers = {}
+  for m, i in ipairs(J.makers) do
+    makers[m] = Format("%s x%s %s (%s)", Whole(In.listingEach[i]), Whole(In.listingStack[i]), Name(In.listingTrader[i]), Share(J.makes[m]))
+  end
+  Log.Add("item I01", "%s: the floor, where a shopper more likely than not finds a usual purchase: %s, by %s; that any is found: %s; of the sales seen, "
+    .. "weighing %s, %s paid it or more; set aside as of a market that is over: %s, up to a price of %s; a usual purchase: %s unit(s)", J.called,
+    J.floor and Whole(J.floor) or "none", #makers > 0 and table.concat(makers, ", ") or "no ask", Share(1 - J.bare), Share(J.seen),
+    Share(J.paid), Share(Out.aside), Whole(J.asideTo), Whole(floor(Out.usual + 0.5)))
+end
+
 local function AskWords(i)
   return Format("%s x%s %s %s, seen %s: %s", Whole(In.listingEach[i]), Whole(In.listingStack[i]), At(In.listingTrader[i]),
     Span(In.now - In.listingEnds[i] + Evidence.LISTING_S), Span(In.now - Figures.Seen(i)), Share(Out.listingWeight[i]))
 end
 
+-- A sale's or a going's weight, and what it was where some of it was set aside.
+local function Kept(weight, was)
+  return was - weight > 0.005 and Share(weight) .. " of " .. Share(was) or Share(weight)
+end
+
 local function SaleWords(i)
   return Format("%s x%s %s%s (%s)", Whole(In.saleEach[i]), Whole(In.saleUnits[i]), Span(In.now - In.saleTime[i]),
-    In.saleCount[i] > 1 and " " .. Whole(In.saleCount[i]) .. " sales" or "", Share(Out.saleWeight[i]))
+    In.saleCount[i] > 1 and " " .. Whole(In.saleCount[i]) .. " sales" or "", Kept(Out.saleWeight[i], SaleWas(i)))
 end
 
 local function GoingWords(i)
   return Format("%s x%s %s %s, chance %s (%s)", Whole(In.goingEach[i]), Whole(In.goingStack[i]), Name(In.goingTrader[i]),
-    Span(In.now - In.goingTime[i]), Share(Out.goingChance[i]), Share(Out.goingWeight[i]))
+    Span(In.now - In.goingTime[i]), Share(Out.goingChance[i]), Kept(Out.goingWeight[i], GoingWas(i)))
 end
 
 -- A line of a list from its place J.at on; true once the list is written.
@@ -244,6 +328,7 @@ local STAGES = {
   { walk = Sold, n = function() return In.sales end },
   { walk = Went, n = function() return In.goings end },
   { lines = function(J, F) HeadLines(J, F) return true end },
+  { lines = function(J) FloorLine(J) return true end },
   { lines = function(J) return ListLine(J, J.asks, ASKS, "each trader's cheapest ask (its sales a day, reach, rank, place this week), age, last seen: weight", AskWords) end },
   { lines = function(J) return ListLine(J, J.sales, SALES, "sold in 7 days (weight)", SaleWords) end },
   { lines = function(J) return ListLine(J, J.goings, GOINGS, "gone in 7 days, counted as sold (weight)", GoingWords) end },
@@ -259,6 +344,8 @@ local function Begin(J)
   J.stage, J.at = 1, 1
   J.was, J.wasSold, J.run, J.runSold, J.mark, J.bound = 0, 0, 0, 0, nil, nil
   J.aged, J.wasAged = { 0, 0, 0, 0 }, { 0, 0, 0, 0 }
+  J.left, J.leftAgain, J.asideTo, J.floor, J.bare, J.paid, J.seen, J.makers, J.makes = {}, {}, 0, nil, 1, 0, 0, {}, {}
+  J.slow, J.slowUnder, J.stock = 0, 0, {}
   J.met, J.traders, J.sold, J.soldRecords, J.went = {}, 0, 0, 0, 0
   J.asks, J.sales, J.goings = {}, {}, {}
 end

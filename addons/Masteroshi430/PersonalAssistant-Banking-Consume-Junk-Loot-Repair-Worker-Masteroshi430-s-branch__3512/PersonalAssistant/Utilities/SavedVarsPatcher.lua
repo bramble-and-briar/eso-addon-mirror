@@ -398,7 +398,7 @@ end
 
 
 local function _applyPatch_2_4_18(savedVarsVersion, patchPAG, patchPAB, patchPAI, patchPAJ, patchPAL, patchPAR, patchPACO, patchPAW)
-    if patchPAG or patchPAB or patchPAI or patchPAJ or patchPAL or patchPAR then
+    if patchPAG or patchPAB or patchPAI or patchPAJ or patchPAL or patchPAR or patchPACO or patchPAW then
         local PASavedVars = PA.SavedVars
         -- 1) initialize two new profiles with default values
         local PAMenuDefaults = PA.MenuDefaults
@@ -419,7 +419,7 @@ local function _applyPatch_2_4_18(savedVarsVersion, patchPAG, patchPAB, patchPAI
                 end
             end
         end
-        _updateSavedVarsVersion(savedVarsVersion, patchPAG, patchPAB, patchPAI, patchPAJ, patchPAL, patchPAR)
+        _updateSavedVarsVersion(savedVarsVersion, patchPAG, patchPAB, patchPAI, patchPAJ, patchPAL, patchPAR, patchPACO, patchPAW)
     end
 end
 
@@ -665,7 +665,7 @@ local function _applyPatch_2026_04_20(savedVarsVersion, _, patchPAB, _, _, _, _)
                     PASavedVars.Banking[profileNo]["Advanced"]["LearnableItemTypes"][ITEMTYPE_CRAFTED_ABILITY] = nil
                 end
                 
-                if PASavedVars.Banking[profileNo]["Advanced"]["LearnableSpecializedItemTypes"][ITEMTYPE_CRAFTED_ABILITY] ~= nil then
+                if PASavedVars.Banking[profileNo]["Advanced"]["LearnableSpecializedItemTypes"] and PASavedVars.Banking[profileNo]["Advanced"]["LearnableSpecializedItemTypes"][ITEMTYPE_CRAFTED_ABILITY] ~= nil then
                     PASavedVars.Banking[profileNo]["Advanced"]["LearnableSpecializedItemTypes"][ITEMTYPE_CRAFTED_ABILITY] = nil
                 end
                

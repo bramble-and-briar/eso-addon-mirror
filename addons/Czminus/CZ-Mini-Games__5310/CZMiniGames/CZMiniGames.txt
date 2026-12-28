@@ -1,0 +1,23 @@
+## Title: |cDAB477CZ Mini Games|r / CZ 桌游厅
+## Author: @CZminus
+## Description: Play board games or Rock Paper Scissors with your group or the computer. / 组队桌游与单机练习
+## Version: 1.1.5
+## AddOnVersion: 10105
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibGroupBroadcast>=95 LibCustomMenu LibAddonMenu-2.0>=43
+## SavedVariables: CZMiniGames_Saved
+
+Rules.lua
+RulesGuide.lua
+DouDiZhu.lua
+Chess.lua
+Commit.lua
+Wire.lua
+Room.lua
+DDZTable.lua
+Observer.lua
+Fleet.lua
+Recovery.lua
+Interface.lua
+HUD.lua
+Main.lua

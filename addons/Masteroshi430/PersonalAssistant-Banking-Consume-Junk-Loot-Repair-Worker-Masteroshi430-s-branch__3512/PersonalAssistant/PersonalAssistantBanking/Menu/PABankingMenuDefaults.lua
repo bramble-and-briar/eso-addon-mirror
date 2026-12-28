@@ -303,10 +303,6 @@ local PABankingMenuDefaults = {
                 operator = PAC.OPERATOR.NONE,
                 bagAmount = 0,
             },
-            [142133] = {    -- [Bridge and Milegate Repair Kit]
-                operator = PAC.OPERATOR.NONE,
-                bagAmount = 0,
-            },
             [141731] = {     -- [Keep Recall Stone]
                 operator = PAC.OPERATOR.NONE,
                 bagAmount = 0,

@@ -11,7 +11,6 @@ local function GetNoSubtitlesZoneIdsAndNames()
 end
 
 function sam.buildMenu()
-	local lockUI = true
 	local ignoredIds, ignoredNames = GetNoSubtitlesZoneIdsAndNames()
 	local generalNotis = {
 		{
@@ -718,16 +717,19 @@ function sam.buildMenu()
 			type = "header",
 			name = "General Display Options",
 		},
-		{
-			type = "checkbox",
-			name = "Lock Frames",
-			tooltip = "Unlock to position frames in desired location (notifications grow upwards, timed alerts grow downwards)",
-			getFunc = function() return lockUI end,
-			setFunc = function(value)
-				sam.UI.setHudDisplay(value)
-				lockUI = value
-			end,
-		},
+        {type="description",text="All Samurai settings are account-wide. Open JH UI Move Frames to preview both notification types."},
+        {type="checkbox",name="Additional CrutchAlerts Mechanics",
+         tooltip="Zone-specific mechanics from CrutchAlerts, with Samurai's existing display.",
+         getFunc=function() return sam.savedVars.crutchAlerts end,
+         setFunc=function(v) sam.savedVars.crutchAlerts=v;sam.clearNotifications();sam.refreshCrutch() end},
+        {type="checkbox",name="Additional Personal Enemy Casts",
+         tooltip="Also show hostile casts and selected timed effects targeting you.",
+         getFunc=function() return sam.savedVars.crutchPersonal end,
+         setFunc=function(v) sam.savedVars.crutchPersonal=v;sam.clearNotifications();sam.refreshCrutch() end},
+        {type="checkbox",name="Predictive Mechanic Timers",
+         tooltip="Estimated next mechanic times from CrutchAlerts; not guaranteed exact boss cast times.",
+         getFunc=function() return sam.savedVars.crutchPredictions end,
+         setFunc=function(v) sam.savedVars.crutchPredictions=v;sam.clearNotifications();sam.refreshCrutch() end},
 		{
 			type = "divider",
 		},

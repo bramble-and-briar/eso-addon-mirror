@@ -1,7 +1,14 @@
-HavocHUD 0.2.1 - 23.12.2026
-DE: Erfahrungsleiste mit Stufe und XP-Prozent oberhalb Leben; auf Stufe 50 Championfortschritt. Reittier-Ausdauer unter Ausdauer, nur beim Reiten. Beide mit dem Attributblock verschiebbar und optional abschaltbar (/havocleisten xp, /havocleisten reittier).
-EN: XP bar with level and percentage above health; champion progression at level 50. Mount stamina below stamina while mounted only. Both move with the resource panel and can be toggled (/havocleisten xp, /havocleisten reittier).
+DE - 0.2.12
+- Zwei uebersichtliche Waffenleisten mit goldenen ESO-Drachenringen fuer Schnellzugriff/Ultimate und eigener Metallkette.
+- Native Stapel, Krux und passende Spielerbuff-Stapel auf beiden Leisten; Bereitschaft entsprechend der Fertigkeit.
+- Vorhandene Effekt-/Abklingzeitanzeigen und verschiebbare Positionen bleiben erhalten.
+- /havocleisten rahmen schaltet die neue Optik um.
 
-HavocHUD 0.2.0 - 23.12.2026
-DE: Eigene, zuverlässig registrierte Einstellungsdatei mit Migration ohne Schreibzugriff auf HavocInventar; direkte dokumentierte Zeit-API; veralteten LibStub-Fallback entfernt; API-Version 101051.
-EN: Registered independent settings with migration without writing to HavocInventar; direct documented timing API; removed deprecated LibStub fallback; API version 101051.
+EN - 0.2.12
+- Two weapon bars with native gold ESO dragon rings for quickslot/ultimate and an original metal chain border.
+- Native stacks, Crux and matching player-buff stacks on both bars; readiness follows each skill.
+- Existing effect/cooldown displays and adjustable positions remain intact.
+- /havocleisten rahmen toggles the new appearance.
+
+DE: Von Havoc mit KI-Unterstuetzung entwickelt; keine Garantie fuer alle Kombinationen. Bitte Fehler mit Beschreibung und Spielversion melden.
+EN: Developed by Havoc with AI assistance; not every configuration is verified. Please report issues with reproduction steps and game version.

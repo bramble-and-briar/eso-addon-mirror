@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelGroup__0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1",
+  "content_id": "0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1",
+  "deleted": false,
+  "fingerprint": "17b7c3633a69edbe8fbd6854987e7ae142307823980d3fac2c05fe4d10bbf4ab",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1",
+  "title": "PixelGroup"
+}

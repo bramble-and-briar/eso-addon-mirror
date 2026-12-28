@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.26",
+	version = "2026.12.27",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -32,6 +32,7 @@ local LTGREY_DEF = ZO_ColorDef:New(0.75,0.75,0.75,1)
 local DKGREY_DEF = ZO_ColorDef:New(0.4,0.4,0.4,1)
 local RED_DEF = ZO_ColorDef:New(1,0,0,1)
 local LTRED_DEF = ZO_ColorDef:New(1,0.5,0.5,1)
+local DKRED_DEF = ZO_ColorDef:New(0.5,0,0,1)
 local YELLOW_DEF = ZO_ColorDef:New(1,1,0,1)
 local GREEN_DEF = ZO_ColorDef:New(0,1,0,1)
 local LTGREEN_DEF = ZO_ColorDef:New(0.4,0.8,0.4,1)
@@ -50,6 +51,9 @@ local REASON_INFO = nil
 local Travel, HousingWindow, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDTradeableItems, CUS_WTD_SLT
 local BANK_BAGS, HOUSE_BAGS, DEPO_CACHE, TRAVEL_TAB, DPS_STATS, SKP_DLG_TAB, TRD_LNK_TAB, CRAFT_TAB = { BAG_BANK, BAG_SUBSCRIBER_BANK }, {}, {}, {}, {}, {}, {}, {}, {}
 local AVP_DATA = { apGain = 0, telvDiff = 0, vetGain = 0 }
+local TELEPORT_FILTER = {
+    ["reach"] = "the reach",--Blackwood & Blackwood Borderlands issue
+}
 --|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
 local LOOT_TABLE = {
 	[56862] = true,--fortified nirncrux
@@ -125,6 +129,29 @@ local function InPvpZone()
 	if IsPlayerInAvAWorld() or IsActiveWorldBattleground() then
 		return true
 	end
+	return false
+end
+
+local function GetTotalHouses()
+	return GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 5
+end
+
+local function HasPrimaryHouse()
+    local houseId = GetHousingPrimaryHouse()
+    return houseId ~= nil and houseId > 0
+end
+
+--local isUnlocked = IsCollectibleUnlocked(collectibleId)
+local function GetHouseID(search)
+    local search = string.lower(search)
+	for index = 1, GetTotalHouses() do
+		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
+        local houseName = string.lower(GetCollectibleName(collectibleId))
+        if string.find(houseName, search, 1, true) ~= nil then
+            local houseId = GetCollectibleReferenceId(collectibleId)
+            return houseId ~= nil and houseId > 0, houseId
+        end
+    end
 	return false
 end
 --IsCollectibleUnlocked(GetCollectibleIdFromLink(itemLink))--if itemType == ITEMTYPE_COLLECTIBLE
@@ -509,7 +536,7 @@ function RD.MountPlayer()-->> Global Keybind
 		--displayNamePref = zo_strformat("<<1>>", displayNamePref)--<< Strip genders
 		if playerName ~= USER_NAME and IsUnitOnline(playerID) and hasFreeSeat and DistanceToUnit(playerID) < 5.01 then
 			if IsMounted() then CallSecureProtected("ToggleMount") end
-			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "New_Mail", LTBROWN_DEF:Colorize(string.upper(zo_strformat("Mounting " .. playerName))), nil, nil, nil, nil, nil, 5000, nil)
+			CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "New_Mail", LTBROWN_DEF:Colorize(string.upper(zo_strformat("MOUNTING " .. playerName))), nil, nil, nil, nil, nil, 5000, nil)
 			UseMountAsPassenger(playerName)
 			return
 		end
@@ -552,20 +579,20 @@ end
 local function PopulateHousingWindow()
 	local housingList = {}
 	local counter = 0
-	local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
-	for i = 1, totalHouses do
+	for i = 1, GetTotalHouses() do
 		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, i)
         local houseId = GetCollectibleReferenceId(collectibleId)
 		local houseName = GetCollectibleName(collectibleId)
 		local zoneId = GetHouseFoundInZoneId(houseId)
 		local zoneName = GetZoneNameById(zoneId)
-        if houseId ~= nil and houseId > 0 and IsCollectibleUnlocked(collectibleId) then
+        if houseId ~= nil and houseId > 0 then
 			counter = counter + 1
 			housingList[counter] = {
 				index = i,
 				id = houseId,
 				name = houseName,
 				zone = zoneName,
+				owned = IsCollectibleUnlocked(collectibleId),
 			}
 		end
     end
@@ -587,10 +614,14 @@ end
 local function HousingWindowLayoutRow(rowControl, data, scrollList)
 	rowControl:SetFont("ZoFontWinH4")
 	rowControl:SetMaxLineCount(1)
+	rowControl:SetMouseEnabled(true)
 	local zoneId = GetHouseFoundInZoneId(data.id)
 	local zoneName = GetZoneNameById(zoneId)
 	if RD.worldVars["Teleport Housing"][data.id] then
 		rowControl:SetText(zoneName .. " - " .. data.name)
+	elseif not data.owned then
+		rowControl:SetText(DKRED_DEF:Colorize(zoneName .. " - " .. data.name))
+		rowControl:SetMouseEnabled(false)
 	else
 		rowControl:SetText(DKGREY_DEF:Colorize(zoneName .. " - " .. data.name))
 	end
@@ -599,12 +630,11 @@ local function HousingWindowLayoutRow(rowControl, data, scrollList)
 			PlaySound("Click")
 			if RD.worldVars["Teleport Housing"][data.id] then
 				RD.worldVars["Teleport Housing"][data.id] = nil
-				local ownedHousing = PopulateHousingWindow()
-				UpdateHousingWindow(HousingWindow.list, ownedHousing, 1)
+				local housingList = PopulateHousingWindow()
+				UpdateHousingWindow(HousingWindow.list, housingList, 1)
 			else
 				RD.worldVars["Teleport Housing"][data.id] = true
-				local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
-				for i = 1, totalHouses do
+				for i = 1, GetTotalHouses() do
 					local cId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, i)
 					local hId = GetCollectibleReferenceId(cId)
 					local zId = GetHouseFoundInZoneId(hId)
@@ -613,8 +643,8 @@ local function HousingWindowLayoutRow(rowControl, data, scrollList)
 						RD.worldVars["Teleport Housing"][hId] = nil
 					end
 				end
-				local ownedHousing = PopulateHousingWindow()
-				UpdateHousingWindow(HousingWindow.list, ownedHousing, 1)
+				local housingList = PopulateHousingWindow()
+				UpdateHousingWindow(HousingWindow.list, housingList, 1)
 			end
 		end
 	end)
@@ -640,7 +670,7 @@ local function TravelQueueOn()
 	EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, TravelQueueOff)
 	EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_TravelQueue", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "player")
 	PlaySound("GuildRoster_Added")
-	HourGlass.label:SetText(string.upper("WAITING FOR COMBAT"))
+	HourGlass.label:SetText("WAITING FOR COMBAT")
 	HourGlass:SetAlpha(1)
 	HourGlass.animation:PlayForward()
 	if SCENE_MANAGER:GetCurrentScene() == HUD_SCENE and GetUnitGender("player") == GENDER_MALE then
@@ -650,28 +680,10 @@ local function TravelQueueOn()
 	end
 end
 
-local function HasPrimaryHouse()
-    local houseId = GetHousingPrimaryHouse()
-    return houseId ~= nil and houseId > 0, houseId
-end
---local isUnlocked = IsCollectibleUnlocked(collectibleId)
-local function GetHouseID(search)
-    local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
-	local search = string.lower(search)
-	for index = 1, totalHouses do
-		local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, index)
-        local houseName = string.lower(GetCollectibleName(collectibleId))
-        if string.find(houseName, search, 1, true) ~= nil then
-            local houseId = GetCollectibleReferenceId(collectibleId)
-            return houseId ~= nil and houseId > 0, houseId
-        end
-    end
-	return false
-end
-
 function Travel()--> pre-declared local
-	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not travel from this location.")) return end
 	if IsUnitDeadOrReincarnating("player") then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You are dead and can not travel.")) return end
+	if InPvpZone() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("You can not travel from this location.")) return end
+	if TRAVEL_TAB.isPrimaryHome and not HasPrimaryHouse() then ZO_Alert(UI_ALERT_CATEGORY_ALERT, "PlayerAction_NotEnoughMoney", ("No primary home set.")) return end
 	local isKeybind = (not TRAVEL_TAB.isPrimaryHome and not TRAVEL_TAB.isOtherHome and not TRAVEL_TAB.isPlayerHome and not TRAVEL_TAB.isZone)
 	local houseExists, houseID = GetHouseID(TRAVEL_TAB.word2)
 	local savedPlayer = RD.acctVars.savedPlayer
@@ -826,15 +838,13 @@ function Travel()--> pre-declared local
 				end
 			end
 			if RD.acctVars.useDwellings then
-				local totalHouses = GetTotalCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE) + 10
-				--for index = 1, totalHouses do --for index = totalHouses, 1, -1 do
-				for houseIndex = 1, totalHouses do
-					--local index = RD.acctVars.reverseOrder and (totalHouses - i + 1) or i
+				for houseIndex = 1, GetTotalHouses() do
+					--local houseIndex = (GetTotalHouses() - i + 1) or i
 					local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, houseIndex)
 					local houseId = GetCollectibleReferenceId(collectibleId)
 					local zoneId = GetHouseFoundInZoneId(houseId)
 					local zoneName = GetZoneNameById(zoneId)
-					--local isFavorite = (IsCollectibleUnlocked(GetCollectibleIdForHouse(houseId)) and GetCollectibleUserFlags(collectibleId) == COLLECTIBLE_USER_FLAG_FAVORITE)
+					--local isFavorite = GetCollectibleUserFlags(collectibleId) == COLLECTIBLE_USER_FLAG_FAVORITE
 					if string.find(string.lower(zoneName), string.lower(targetZone), 1, true) ~= nil and RD.worldVars["Teleport Housing"][houseId] then
 						if IsUnitInCombat("player") then
 							if HourGlass:GetAlpha() == 1 then
@@ -2000,7 +2010,7 @@ end
 local function CompanionDeathState(eventCode, unitTag, isDead)
 	if isDead then
 		local companionName = zo_strformat("<<1>>", GetUnitName(unitTag))--<< Strip Genders
-		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", LTRED_DEF:Colorize(string.upper(zo_strformat("WARNING! " .. companionName .. " DIED!"))), nil, nil, nil, nil, nil, 5000, nil)
+		CENTER_SCREEN_ANNOUNCE:AddMessage( 0, CSA_CATEGORY_LARGE_TEXT, "Console_Game_Enter", LTRED_DEF:Colorize(string.upper(zo_strformat("WARNING " .. companionName .. " DIED!"))), nil, nil, nil, nil, nil, 5000, nil)
 		if ALPHA_LIST[USER_NAME] and not IsUnitDeadOrReincarnating("player") then--<< TESTING
 			ASSISTANT_ID = GetUnlockedAssistant()
 			if ASSISTANT_ID then
@@ -2094,21 +2104,20 @@ end
 ---------------------------------------------
 ------ AUTO ACCEPT QUEUES --
 ---------------------------------------------
-local function AutoQueue(eventCode, queueStatus)
-	if queueStatus ~= ACTIVITY_FINDER_STATUS_READY_CHECK then
+local function AutoQueue(eventCode, queueStat)
+	if queueStat ~= ACTIVITY_FINDER_STATUS_READY_CHECK then
 		return
-	elseif InPvpZone() then-- was IsActiveWorldBattleground()--<< TESTING
+	elseif InPvpZone() then
 		return
 	elseif HasLFGReadyCheckNotification() then
 		AcceptLFGReadyCheckNotification()
-		return
 	end
 end
 
 local function PvPAutoQueue(eventCode, id, isGroup, state)
 	if state == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING then
 		PlaySound("GuildRoster_Added")
-		HourGlass.label:SetText(string.upper(zo_strformat("Entering " .. GetCampaignName(id))))
+		HourGlass.label:SetText(string.upper(zo_strformat("ENTERING " .. GetCampaignName(id))))
 		HourGlass:SetAlpha(1)
 		HourGlass.animation:PlayForward()
 		ConfirmCampaignEntry(id, isGroup, true)
@@ -2276,7 +2285,7 @@ end
 local function CombatState(eventCode, inCombat)
 	if inCombat and not IsUnitDead("player") then
 		if not InPvpZone() then
-			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_CombatReticle", 1000, CombatReticle)
+			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME .. "_CombatReticle", 900, CombatReticle)
 			EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CombatReticle", EVENT_RETICLE_TARGET_CHANGED, CombatReticle)
 			EVENT_MANAGER:UnregisterForUpdate(ADDON_NAME .. "_DpsMeterOff")
 			DPSMeter.label:SetText("")
@@ -2956,8 +2965,8 @@ local function InitializeSettingsPanel()
 	CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(panel)
 		if panel ~= RD.settingsPanel then return end
 		UpdateSettingsSavedPlayer(RD.acctVars.savedPlayer)
-		local ownedHousing = PopulateHousingWindow()
-		UpdateHousingWindow(HousingWindow.list, ownedHousing, 1)
+		local housingList = PopulateHousingWindow()
+		UpdateHousingWindow(HousingWindow.list, housingList, 1)
 		local junkMemory = PopulateJunkMemory()
 		UpdateJunkMemoryList(JunkMemoryWindow.list, junkMemory, 1)
 	end)
@@ -2982,7 +2991,7 @@ local function InitializeSettingsPanel()
 	HousingWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	HousingWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	HousingWindow.label:SetFont("ZoFontWinH1")
-	HousingWindow.label:SetColor(CREAM_DEF:UnpackRGBA())
+	HousingWindow.label:SetColor(LTBROWN_DEF:UnpackRGBA())
 	HousingWindow.label:SetText("HOUSING FALLBACK SELECT")
 	HousingWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_HousingWindowBG", HousingWindow, "ZO_DefaultBackdrop")
 	HousingWindow.BG:SetCenterColor(0, 0, 0, 0.9)
@@ -3009,7 +3018,7 @@ local function InitializeSettingsPanel()
 	JunkMemoryWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	JunkMemoryWindow.label:SetFont("ZoFontWinH1")
-	JunkMemoryWindow.label:SetColor(CREAM_DEF:UnpackRGBA())
+	JunkMemoryWindow.label:SetColor(LTBROWN_DEF:UnpackRGBA())
 	JunkMemoryWindow.label:SetText("JUNK MEMORY")
 	JunkMemoryWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_JunkMemoryWindowBG", JunkMemoryWindow, "ZO_DefaultBackdrop")
 	JunkMemoryWindow.BG:SetCenterColor(0, 0, 0, 0.9)
@@ -3288,8 +3297,12 @@ end
 ----------- SLASH COMMAND STUFF --
 ---------------------------------------------
 local function TravelInstructions()
-	df(RD_LOGO .. " /tp partialzonename => desired destination") df(RD_LOGO .. " /tp home => your primary home")
-	df(RD_LOGO .. " /tp home partialhousename => owned or preview home") df(RD_LOGO .. " /tp exact@name partialhousename => player houses")
+	df(RD_LOGO .. "/tp partialzonename => desired destination") df(RD_LOGO .. "/tp home => your primary home")
+	df(RD_LOGO .. "/tp home partialhousename => owned or preview home") df(RD_LOGO .. "/tp exact@name partialhousename => other player home")
+	df(RD_LOGO .. "----- SPECIAL ZONE FILTERS -----")
+	for k, v in pairs(TELEPORT_FILTER) do
+		df(RD_LOGO .. '"' .. k .. '"' .. " ==> " .. v)
+	end
 end
 
 local function TradeLinkWait()
@@ -3415,8 +3428,10 @@ local function InitializeSlashCommands()
 				-- if #TP_WORDS == 2 then break end
 			-- end
 			local option1, option2 = string.match(options, "^%s*(%S+)%s*(%S*)")
+			option1 = TELEPORT_FILTER[string.lower(option1)] or option1
 			if option2 == "" then option2 = nil end
 			if not option1 then TravelInstructions() return end
+			if not option2 then option1 = TELEPORT_FILTER[string.lower(option1)] or option1 end
 			TRAVEL_TAB.word1 = option1
 			TRAVEL_TAB.word2 = option2
 			TRAVEL_TAB.isPrimaryHome = (string.lower(option1) == "home" and option2 == nil)

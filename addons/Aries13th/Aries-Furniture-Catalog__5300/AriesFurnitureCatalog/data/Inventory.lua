@@ -1,13 +1,14 @@
 local AFC = AriesFurnitureCatalog
 local Data = AFC.Data
 local Inventory = {}
+local decoTrack, inventoryInsight
 AFC.Inventory = Inventory
 
 local excludedHouseNames, excludedHouseIds = {}, {}
 
 function Inventory.RefreshHouseExclusions()
     excludedHouseNames, excludedHouseIds = {}, {}
-    for _, id in ipairs(AFC.savedVariables.ExcludedHouseIds or {}) do
+    for _, id in ipairs(AFC.serverSettings.excludedHouses or {}) do
         if IsCollectibleUnlocked(id) and GetCollectibleCategoryType(id) == COLLECTIBLE_CATEGORY_TYPE_HOUSE then
             -- IIfA reports raw collectible names, DecoTrack stores housing IDs.
             local name = GetCollectibleName(id)
@@ -22,7 +23,7 @@ local function GetDecoTrackInfo(itemId)
     local total, locations = 0, {}
     -- Interop.GetCountsByItemId loses the container IDs needed for exclusions.
     -- BAG-prefixed keys are storage, not placed furniture. Items already includes bound items.
-    for key, container in pairs(DecoTrack.Data.Houses) do
+    for key, container in pairs(decoTrack.Data.Houses) do
         local count = container.Items and container.Items[itemId]
         if count and count > 0 and not excludedHouseIds[tonumber(container.HouseId or key)] then
             total = total + count
@@ -35,9 +36,8 @@ end
 local indexedDB, indexTime, itemLinkIndex
 
 local function GetInventoryInsightInfo(itemId, itemLink)
-    local inventoryInsight = IIfA
     itemLink = itemLink or Data.GetItemLink(itemId)
-    local function queryInventory(link, normalize)
+    local function QueryInventory(link, normalize)
         if normalize and type(inventoryInsight.CheckLevelAndSubType) == "function" then
             local normalizeOk, normalizedLink = pcall(function()
                 return inventoryInsight:CheckLevelAndSubType(link)
@@ -52,7 +52,7 @@ local function GetInventoryInsightInfo(itemId, itemLink)
         return queryOk and type(result) == "table" and result or nil
     end
 
-    local function addQueryResults(info, total, locations)
+    local function AddQueryResults(info, total, locations)
         for _, location in ipairs(info and info.locations or {}) do
             local count = tonumber(location.itemsFound) or 0
             local excluded = IIFA_HOUSING_BAG_LOCATION ~= nil
@@ -77,7 +77,7 @@ local function GetInventoryInsightInfo(itemId, itemLink)
         return total
     end
 
-    local itemInfo = queryInventory(itemLink, true)
+    local itemInfo = QueryInventory(itemLink, true)
     -- IIfA's database can use a fully-qualified link as its key. A link
     -- synthesized from the base ItemId may therefore miss that entry. Index
     -- its stored links by ItemId and ask IIfA for every exact matching link.
@@ -91,11 +91,9 @@ local function GetInventoryInsightInfo(itemId, itemLink)
 
     if type(database) == "table" then
         local now = GetFrameTimeSeconds()
-        if indexedDB ~= database
-            or indexTime == nil
-            or now - indexTime >= 60 then
+        if indexedDB ~= database or indexTime == nil or now - indexTime >= 60 then
             local index = {}
-            local function addLink(link)
+            local function AddLink(link)
                 if type(link) ~= "string" then return end
                 local storedItemId = tonumber(link:match(":item:(%d+):"))
                 if storedItemId then
@@ -104,8 +102,8 @@ local function GetInventoryInsightInfo(itemId, itemLink)
                 end
             end
             for key, storedItem in pairs(database) do
-                addLink(type(storedItem) == "table" and storedItem.itemLink or nil)
-                addLink(key)
+                AddLink(type(storedItem) == "table" and storedItem.itemLink or nil)
+                AddLink(key)
             end
             indexedDB = database
             itemLinkIndex = index
@@ -117,11 +115,11 @@ local function GetInventoryInsightInfo(itemId, itemLink)
         for _, storedLink in ipairs((itemLinkIndex or {})[tonumber(itemId)] or {}) do
             if not seenLinks[storedLink] then
                 seenLinks[storedLink] = true
-                local storedItemInfo = queryInventory(storedLink, false)
+                local storedItemInfo = QueryInventory(storedLink, false)
                 if not storedItemInfo then
-                    storedItemInfo = queryInventory(string.gsub(storedLink, "H0", "H1", 1), false)
+                    storedItemInfo = QueryInventory(string.gsub(storedLink, "H0", "H1", 1), false)
                 end
-                total = addQueryResults(storedItemInfo, total, locations)
+                total = AddQueryResults(storedItemInfo, total, locations)
             end
         end
         if total > 0 then
@@ -130,12 +128,12 @@ local function GetInventoryInsightInfo(itemId, itemLink)
     end
 
     local total, locations = 0, {}
-    total = addQueryResults(itemInfo, total, locations)
+    total = AddQueryResults(itemInfo, total, locations)
     if total == 0 and itemInfo then
         -- If the generated link resolved to an empty result, retry using H1.
         local alternateLink = string.gsub(itemLink, "H0", "H1", 1)
-        local alternateInfo = queryInventory(alternateLink, true)
-        total = addQueryResults(alternateInfo, total, locations)
+        local alternateInfo = QueryInventory(alternateLink, true)
+        total = AddQueryResults(alternateInfo, total, locations)
     end
     return total, locations
 end
@@ -145,15 +143,16 @@ local providers = {
     {
         name = "DecoTrack",
         available = function()
-            return type(DecoTrack) == "table" and type(DecoTrack.Data) == "table"
-                and type(DecoTrack.Data.Houses) == "table"
+            return type(decoTrack) == "table"
+                and type(decoTrack.Data) == "table"
+                and type(decoTrack.Data.Houses) == "table"
         end,
         query = GetDecoTrackInfo,
     },
     {
         name = "Inventory Insight",
         available = function()
-            return type(IIfA) == "table" and type(IIfA.QueryAccountInventory) == "function"
+            return type(inventoryInsight) == "table" and type(inventoryInsight.QueryAccountInventory) == "function"
         end,
         query = GetInventoryInsightInfo,
     },
@@ -163,6 +162,8 @@ local available, choices, active = {}, {}, nil
 local OFF = "off"
 
 function Inventory.Init()
+    decoTrack = rawget(_G, "DecoTrack")
+    inventoryInsight = rawget(_G, "IIfA")
     Inventory.RefreshHouseExclusions()
     available, choices = {}, {}
     for _, provider in ipairs(providers) do
@@ -171,7 +172,7 @@ function Inventory.Init()
             choices[#choices + 1] = provider.name
         end
     end
-    local saved = AFC.savedVariables.InventorySource
+    local saved = AFC.settings.inventory.InventorySource
     if saved ~= OFF then
         active = available[saved] or available[choices[1]]
     else
@@ -179,9 +180,9 @@ function Inventory.Init()
     end
 
     -- Preserve the existing safeguard for IIfA versions that scan visitors' homes.
-    if available["Inventory Insight"] and type(IIfA.RescanHouse) == "function" then
-        local rescan = IIfA.RescanHouse
-        function IIfA:RescanHouse(...)
+    if available["Inventory Insight"] and type(inventoryInsight.RescanHouse) == "function" then
+        local rescan = inventoryInsight.RescanHouse
+        function inventoryInsight:RescanHouse(...)
             if active ~= available["Inventory Insight"] or IsOwnerOfCurrentHouse() then
                 return rescan(self, ...)
             end
@@ -204,7 +205,7 @@ end
 
 function Inventory.SetSource(value)
     active = available[value]
-    AFC.savedVariables.InventorySource = Inventory.GetSource()
+    AFC.settings.inventory.InventorySource = Inventory.GetSource()
 end
 
 function Inventory.IsEnabled()

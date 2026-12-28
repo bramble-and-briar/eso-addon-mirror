@@ -499,7 +499,7 @@ function GS:GetOptions()
             preset  = "YES_NO",
             default = GS.defaults.groupShareEnabled,
             tooltip = function()
-                return "Sends your info to group members who use " .. ME:Brand("All In One") .. ", and shows theirs:\n"
+                return "Sends your info to group members who use " .. ME:Title() .. ", and shows theirs:\n"
                     .. ME:Bullets({ ME:GameIcon("ultimate") .. "Ult", "Magicka and stamina", "DPS and HPS", "Camp lock", "Name color" })
                     .. "\n\n" .. ME:TipName("Group Frames") .. ", the " .. ME:TipName("DPS / HPS Meter") .. ", the multiplayer games and build sharing need it.\n\n"
                     .. GS:StatusText() .. "\n\n"

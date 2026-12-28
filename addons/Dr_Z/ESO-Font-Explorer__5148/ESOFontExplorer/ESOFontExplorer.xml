@@ -1,0 +1,219 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="ESOFontExplorerWindow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="1100" y="740"/>
+            <Anchor point="CENTER" relativeTo="GuiRoot"/>
+            <OnMoveStop>ESOFontExplorer.SavePosition()</OnMoveStop>
+            <Controls>
+                <Button name="$(parent)ClearBGColor" mouseEnabled="true" hidden="true" excludeFromResizeToFitExtents="true">
+                    <Dimensions x="28" y="28"/>
+                    <OnClicked>ESOFontExplorer.ClearBGColor()</OnClicked>
+                    <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, TOP, "Clear BG Color")</OnMouseEnter>
+                    <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
+                    <Controls>
+                        <Button name="$(parent)ResetButton" mouseEnabled="true">
+                            <Anchor point="LEFT" relativePoint="RIGHT" offsetX="10"/>
+                            <Dimensions x="54" y="28"/>
+                            <OnClicked>ESOFontExplorer.ClearBGColor()</OnClicked>
+                            <Controls>
+                                <Label name="$(parent)Label" font="ZoFontDialogKeybindDescription" text="Reset" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL">
+                                    <Anchor point="LEFT"/>
+                                </Label>
+                            </Controls>
+                        </Button>
+                        <Texture name="$(parent)Border" textureFile="EsoUI/Art/Miscellaneous/colorPicker_swatchFrame.dds" layer="OVERLAY">
+                            <Anchor point="CENTER"/>
+                            <Dimensions x="32" y="32"/>
+                        </Texture>
+                        <Texture name="$(parent)Swatch" color="AAAAAA">
+                            <AnchorFill/>
+                        </Texture>
+                        <Line name="$(parent)Slash" color="FF3333" thickness="3" layer="OVERLAY">
+                            <Anchor point="TOPLEFT" offsetX="2" offsetY="2"/>
+                            <Anchor point="BOTTOMRIGHT" offsetX="-2" offsetY="-2"/>
+                        </Line>
+                    </Controls>
+                </Button>
+                <Backdrop name="$(parent)Background" inherits="ZO_DefaultBackdrop">
+                    <AnchorFill/>
+                </Backdrop>
+                <Texture name="$(parent)PreviewSurroundTop" textureFile="EsoUI/Art/Tooltips/UI-TooltipCenter.dds" layer="BACKGROUND" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="0" offsetY="0"/>
+                    <Dimensions x="1100" y="110"/>
+                </Texture>
+                <Texture name="$(parent)PreviewSurroundBottom" textureFile="EsoUI/Art/Tooltips/UI-TooltipCenter.dds" layer="BACKGROUND" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="0" offsetY="580"/>
+                    <Dimensions x="1100" y="160"/>
+                </Texture>
+                <Texture name="$(parent)PreviewSurroundLeft" textureFile="EsoUI/Art/Tooltips/UI-TooltipCenter.dds" layer="BACKGROUND" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="0" offsetY="110"/>
+                    <Dimensions x="260" y="470"/>
+                </Texture>
+                <Texture name="$(parent)PreviewSurroundRight" textureFile="EsoUI/Art/Tooltips/UI-TooltipCenter.dds" layer="BACKGROUND" hidden="true">
+                    <Anchor point="TOPLEFT" offsetX="1040" offsetY="110"/>
+                    <Dimensions x="60" y="470"/>
+                </Texture>
+                <Label name="$(parent)Title" font="ZoFontWinH1" text="ESO Font Explorer" color="4DA6FF">
+                    <Anchor point="TOPLEFT" offsetX="24" offsetY="16"/>
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <OnClicked>ESOFontExplorer.CloseWindow()</OnClicked>
+                </Button>
+                <Label name="$(parent)Subtitle" font="ZoFontGame" text="Choose a Category below. Then change the Sample Text and it's -> Color, Size, and Background">
+                    <Anchor point="TOPLEFT" offsetX="24" offsetY="55"/>
+                </Label>
+
+				<Label name="$(parent)CategorHeader" font="$(ANTIQUE_FONT)|30|" styleColor="eeeeee" text="Categories" color="4DA6FF">
+				    <Anchor point="TOPLEFT" offsetX="65" offsetY="100"/>
+				</Label>
+
+                <Control name="$(parent)Categories">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="150"/>
+                    <Dimensions x="225" y="450"/>
+                </Control>
+                <Label name="$(parent)Count" font="ZoFontGameSmall">
+                    <Anchor point="TOPRIGHT" offsetX="-35" offsetY="75"/>
+                </Label>
+                <Texture name="$(parent)PreviewBackgroundColor" layer="BACKGROUND" level="1" hidden="true" color="000000">
+                    <Anchor point="TOPLEFT" offsetX="260" offsetY="110"/>
+                    <Dimensions x="780" y="470"/>
+                </Texture>
+                <Texture name="$(parent)PreviewBackgroundImage" layer="BACKGROUND" level="2" hidden="true" addressMode="WRAP" autoAdjustTextureCoords="false">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PreviewBackgroundColor"/>
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)PreviewBackgroundColor"/>
+                </Texture>
+                <Control name="$(parent)List" inherits="ZO_ScrollContainer">
+                    <Anchor point="TOPLEFT" offsetX="260" offsetY="110"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="-24" offsetY="-160"/>
+                </Control>
+
+                <Texture name="$(parent)DividerTop" color="4DA6FF" alpha="0.5">
+                    <Anchor point="TOPLEFT" offsetX="60" offsetY="105"/>
+                    <Anchor point="TOPRIGHT" offsetX="-900" offsetY="137"/>
+                    <Dimensions y="1"/>
+                </Texture>
+
+                <Texture name="$(parent)Divider" color="4DA6FF" alpha="0.5">
+                    <Anchor point="BOTTOMLEFT" offsetX="24" offsetY="-143"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="-24" offsetY="-143"/>
+                    <Dimensions y="1"/>
+                </Texture>
+                <Label name="$(parent)SampleLabel" font="ZoFontGameBold" text="Sample Text:">
+                    <Anchor point="BOTTOMLEFT" offsetX="24" offsetY="-104"/>
+                </Label>
+                <Backdrop name="$(parent)SampleBox" inherits="ZO_EditBackdrop">
+                    <Anchor point="BOTTOMLEFT" offsetX="140" offsetY="-100"/>
+                    <Dimensions x="480" y="32"/>
+                    <Controls>
+                        <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="300" />
+                    </Controls>
+                </Backdrop>
+                <Label name="$(parent)ColorLabel" font="ZoFontGameBold" text="Font Color:">
+                    <Anchor point="BOTTOMLEFT" offsetX="24" offsetY="-59"/>
+                </Label>
+                <Button name="$(parent)Color" inherits="ZO_DefaultButton" text="Choose Color">
+                    <Anchor point="BOTTOMLEFT" offsetX="140" offsetY="-56"/>
+                    <Dimensions x="120" y="30"/>
+                    <OnClicked>ESOFontExplorer.ChooseColor()</OnClicked>
+                </Button>
+                <Texture name="$(parent)Swatch" color="FFFFFF">
+                    <Anchor point="LEFT" relativeTo="$(parent)Color" relativePoint="RIGHT" offsetX="10"/>
+                    <Dimensions x="24" y="24"/>
+                </Texture>
+                <Texture name="$(parent)SwatchBorder" textureFile="EsoUI/Art/Miscellaneous/colorPicker_swatchFrame.dds" layer="OVERLAY">
+                    <Anchor point="CENTER" relativeTo="$(parent)Swatch"/>
+                    <Dimensions x="28" y="28"/>
+                </Texture>
+                <Label name="$(parent)BGColorLabel" font="ZoFontGameBold" text="BG Color:">
+                    <Anchor point="BOTTOMLEFT" offsetX="350" offsetY="-59"/>
+                </Label>
+                <Button name="$(parent)BGColor" inherits="ZO_DefaultButton" text="Choose Color">
+                    <Anchor point="BOTTOMLEFT" offsetX="440" offsetY="-56"/>
+                    <Dimensions x="120" y="30"/>
+                    <OnClicked>ESOFontExplorer.ChooseBGColor()</OnClicked>
+                </Button>
+                <Texture name="$(parent)BGSwatch" color="FFFFFF">
+                    <Anchor point="LEFT" relativeTo="$(parent)BGColor" relativePoint="RIGHT" offsetX="10"/>
+                    <Dimensions x="24" y="24"/>
+                </Texture>
+                <Texture name="$(parent)BGSwatchBorder" textureFile="EsoUI/Art/Miscellaneous/colorPicker_swatchFrame.dds" layer="OVERLAY">
+                    <Anchor point="CENTER" relativeTo="$(parent)BGSwatch"/>
+                    <Dimensions x="28" y="28"/>
+                </Texture>
+                <Line name="$(parent)BGSwatchLine" color="CC3333" thickness="2" layer="OVERLAY">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)BGSwatch" relativePoint="TOPLEFT" offsetX="2" offsetY="2"/>
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)BGSwatch" relativePoint="BOTTOMRIGHT" offsetX="-2" offsetY="-2"/>
+                </Line>
+                <Label name="$(parent)SizeLabel" font="ZoFontGameBold" text="Font Size:">
+                    <Anchor point="BOTTOMLEFT" offsetX="630" offsetY="-59"/>
+                </Label>
+                <Backdrop name="$(parent)SizeBox" inherits="ZO_EditBackdrop">
+                    <Anchor point="BOTTOMLEFT" offsetX="720" offsetY="-55"/>
+                    <Dimensions x="48" y="32"/>
+                    <Controls>
+                        <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" maxInputCharacters="2" textType="NUMERIC_UNSIGNED_INT"/>
+                    </Controls>
+                </Backdrop>
+                <Backdrop name="$(parent)FaceControlsBorder" inherits="ZO_DefaultBackdrop" hidden="true" layer="BACKGROUND">
+                    <Anchor point="BOTTOMLEFT" offsetX="632" offsetY="-94"/>
+                    <Dimensions x="452" y="43"/>
+                </Backdrop>
+                <Label name="$(parent)StyleLabel" font="ZoFontGameBold" text="Font Style:" hidden="true">
+                    <Anchor point="BOTTOMLEFT" offsetX="788" offsetY="-104"/>
+                </Label>
+                <Control name="$(parent)StyleChoice" inherits="ZO_ComboBox" hidden="true">
+                    <Anchor point="BOTTOMLEFT" offsetX="875" offsetY="-100"/>
+                    <Dimensions x="201" y="32"/>
+                </Control>
+                <Label name="$(parent)StyleColorLabel" font="ZoFontGameBold" text="Style Color:">
+                    <Anchor point="BOTTOMLEFT" offsetX="640" offsetY="-59"/>
+                </Label>
+                <Button name="$(parent)StyleColor" inherits="ZO_DefaultButton" text="Choose Color">
+                    <Anchor point="BOTTOMLEFT" offsetX="740" offsetY="-56"/>
+                    <Dimensions x="120" y="30"/>
+                    <OnClicked>ESOFontExplorer.ChooseStyleColor()</OnClicked>
+                </Button>
+                <Texture name="$(parent)StyleSwatch" color="000000">
+                    <Anchor point="LEFT" relativeTo="$(parent)StyleColor" relativePoint="RIGHT" offsetX="10"/>
+                    <Dimensions x="24" y="24"/>
+                </Texture>
+                <Texture name="$(parent)StyleSwatchBorder" textureFile="EsoUI/Art/Miscellaneous/colorPicker_swatchFrame.dds" layer="OVERLAY">
+                    <Anchor point="CENTER" relativeTo="$(parent)StyleSwatch"/>
+                    <Dimensions x="28" y="28"/>
+                </Texture>
+                <Button name="$(parent)Original" inherits="ZO_CheckButton">
+                    <Anchor point="BOTTOMLEFT" offsetX="650" offsetY="-108"/>
+                </Button>
+                <Button name="$(parent)AllCaps" inherits="ZO_CheckButton">
+                    <Anchor point="BOTTOMLEFT" offsetX="900" offsetY="-108"/>
+                </Button>
+                <Button name="$(parent)Reset" mouseEnabled="true">
+                    <Anchor point="BOTTOMRIGHT" offsetX="-24" offsetY="-8"/>
+                    <Dimensions x="40" y="40"/>
+                    <Textures normal="/esoui/art/help/help_tabicon_feedback_up.dds" pressed="/esoui/art/help/help_tabicon_feedback_over.dds" mouseOver="/esoui/art/help/help_tabicon_feedback_down.dds"/>
+                    <OnMouseEnter>ZO_Tooltips_ShowTextTooltip(self, TOP, "Reset Preview")</OnMouseEnter>
+                    <OnMouseExit>ZO_Tooltips_HideTextTooltip()</OnMouseExit>
+                    <OnClicked>ESOFontExplorer.ResetPreview()</OnClicked>
+                </Button>
+                <Label name="$(parent)BackgroundLabel" font="ZoFontGameBold" text="Background:">
+                    <Anchor point="BOTTOMLEFT" offsetX="24" offsetY="-18"/>
+                </Label>
+                <Backdrop name="$(parent)BackgroundPath" inherits="ZO_EditBackdrop">
+                    <Anchor point="BOTTOMLEFT" offsetX="455" offsetY="-12"/>
+                    <Anchor point="BOTTOMRIGHT" offsetX="-84" offsetY="-12"/>
+                    <Dimensions y="28"/>
+                    <Controls>
+                        <EditBox name="$(parent)Edit" inherits="ZO_DefaultEditForBackdrop" font="ZoFontGameSmall" maxInputCharacters="512">
+                            <OnEnter>self:LoseFocus()</OnEnter>
+                            <OnEscape>self:LoseFocus()</OnEscape>
+                        </EditBox>
+                    </Controls>
+                </Backdrop>
+                <Control name="$(parent)BackgroundChoice" inherits="ZO_ComboBox">
+                    <Anchor point="BOTTOMLEFT" offsetX="140" offsetY="-12"/>
+                    <Dimensions x="300" y="28"/>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

@@ -1,4 +1,4 @@
-HavocInventar 1.0.2 | Complete UI package | PC keyboard and mouse | Free
+HavocInventar 1.0.5 | Complete UI package | PC keyboard and mouse | Free
 ENGLISH
 HavocInventar has grown into a modular dark-and-gold user interface for ESO. One archive contains the inventory plus 21 independently enableable modules. No paid component is required. Native ESO actions, values, trade confirmations and crafting mechanics remain in use.
 
@@ -66,3 +66,22 @@ Version 1.0.2 / Aenderungen:
 - Inventar: die Havoc-Sicherung nutzt bei sperrbaren Waffen, Ruestung und Schmuck die ESO-Gegenstandssperre. Vorhandene Markierungen werden soweit unterstuetzt abgeglichen; Schutz bewusst aufheben.
 - Controller: markierte Gegenstaende wie Dietriche und Verbrauchsgegenstaende werden in den nativen Haendler- und Hehler-Verkaufslisten gefiltert. Controller-Verkauf im Spiel getestet; das eigene Inventar bleibt fuer Maus/Tastatur.
 - Eigene Markierungen fuer nicht nativ sperrbare Gegenstaende sind Verkaufsfilter, keine universelle ESO-Sperre. Fuer den Zerlegungsschutz bei Ausruestung wird die native Sperre verwendet.
+
+DE - 1.0.5
+- Inventar und Handwerksbeutel aktualisieren auf ESO-Aenderungen, ohne die vorige feste Wartezeit.
+- Bank und Haendler reagieren auf native Listen- und Transaktionsereignisse; weniger redundante Abfragen.
+- Vor dem Verkauf werden Identitaet, Stapel, Preis und Schutz weiterhin erneut geprueft. Keine automatische Verkaufsfunktion.
+- Nachrichten: abdeckende Zeilenstreifen entfernt, native Scroll-Skalierung und Darstellung korrigiert.
+- Geschuetzte native Listenfunktionen bleiben unveraendert. Monturstil-Ziehen und schneller Verkauf im Spiel bestaetigt.
+- Das Paket enthaelt weiterhin dieselben 22 separat aktivierbaren Module.
+
+EN - 1.0.5
+- Inventory and craft bag now refresh on native ESO changes without the previous fixed delay.
+- Bank and merchant grids respond to native list and transaction events with fewer redundant queries.
+- Sale actions still revalidate item identity, stack, price and protection. No automatic selling.
+- Mail: removed obstructing row stripes and corrected native scrolling/scaling.
+- Protected native list functions remain untouched. Outfit-style dragging and faster selling confirmed in-game.
+- The package retains its original 22 independently enableable modules.
+
+DE: Von Havoc mit KI-Unterstuetzung entwickelt; keine Garantie fuer alle Kombinationen. Bitte Fehler mit Beschreibung und Spielversion melden.
+EN: Developed by Havoc with AI assistance; not every configuration is verified. Please report issues with reproduction steps and game version.

@@ -1,5 +1,7 @@
 local Crutch = CrutchAlerts
 local C = Crutch.Constants
+Crutch.Core = {}
+local Core = Crutch.Core
 
 
 ---------------------------------------------------------------------
@@ -26,7 +28,7 @@ key using abilityid + source unit id?
 ]]
 local alerts = {}
 
-local displaySlots = {} -- {[1] = nil, [2] = ?}
+local displaySlots = {} -- {[1] = alertKey, [2] = ?}
 
 
 ---------------------------------------------------------------------
@@ -49,6 +51,9 @@ local function GetScale()
     return Crutch.savedOptions.general.alertScale
 end
 
+local function StartsWith(str, prefix)
+    return string.sub(str, 1, #prefix) == prefix
+end
 
 ---------------------------------------------------------------------
 -- Update
@@ -56,7 +61,46 @@ end
 local isPolling = false
 local controlPool
 
+-- Update anchors if in closeGaps mode to move everything up
 local function UpdateAllAnchors()
+    local gap = GetScale() * 4 / 9
+    local anchorPoint = Crutch.savedOptions.general.anchor
+    for i, alertKey in ipairs(displaySlots) do
+        local control = alerts[alertKey].control
+        control:ClearAnchors()
+        control:SetAnchor(anchorPoint, CrutchAlertsContainer, anchorPoint, 0, (GetScale() + gap) * (i - 1))
+    end
+end
+
+-- Remove a single line. Polling will stop on the next tick of UpdateDisplay.
+local function RemoveControl(alertKey)
+    local data = alerts[alertKey]
+    local expiredTimer = data.endTime - GetGameTimeMilliseconds()
+    data.control:ClearAnchors() -- TODO: put this in cleanup prob
+    controlPool:ReleaseObject(data.controlKey)
+    alerts[alertKey] = nil
+
+    for k, v in pairs(displaySlots) do
+        if (v == alertKey) then
+            if (Crutch.savedOptions.general.closeGaps) then
+                table.remove(displaySlots, k)
+                UpdateAllAnchors()
+            else
+                displaySlots[k] = nil
+            end
+            break
+        end
+    end
+
+    UpdateAllAnchors()
+    return expiredTimer
+end
+
+-- Called from settings when the display mode changes, so we don't end up with noncontiguous displaySlots if in closeGaps mode (unlikely but still)
+function Core.RemoveAllAlerts()
+    for alertKey, _ in pairs(alerts) do
+        RemoveControl(alertKey)
+    end
 end
 
 local function UpdateDisplay()
@@ -64,15 +108,14 @@ local function UpdateDisplay()
     for key, data in pairs(alerts) do
         local timer = data.endTime - GetGameTimeMilliseconds()
         if (timer < 0) then
-            control:SetHidden(true)
-            controlPool:ReleaseObject(data.controlKey)
-            alerts[key] = nil
-            UpdateAllAnchors()
+            RemoveControl(key)
         else
             numActive = numActive + 1
             local timerLabel = data.control:GetNamedChild("Timer")
             if (not timerLabel:IsHidden()) then
+                timerLabel:SetWidth(1000)
                 timerLabel:SetText(string.format("%.1f", timer / 1000))
+                timerLabel:SetWidth(timerLabel:GetTextWidth())
                 timerLabel:SetColor(unpack(GetTimerColor(timer)))
             end
         end
@@ -87,18 +130,17 @@ end
 
 local function CreateAlertControl()
     local control, key = controlPool:AcquireObject()
-    -- TODO: anchor
     return control, key
-end
-
-local function Poll()
 end
 
 
 ---------------------------------------------------------------------
 -- Mostly model
 ---------------------------------------------------------------------
-local function SetInitialUI(control, customColor, alertType, resultFilter, dingInIA, customText, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
+local resultStrings = C.ACTION_RESULTS
+local unitTypeStrings = C.UNIT_TYPES
+
+local function SetInitialUI(control, customColor, alertType, resultFilter, dingInIA, textLabel, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
     -- Keyboard vs gamepad fonts
     local styles = Crutch.GetStyles()
     local scale = GetScale()
@@ -136,7 +178,7 @@ local function SetInitialUI(control, customColor, alertType, resultFilter, dingI
             targetTypeString = " " .. (unitTypeStrings[targetType] or tostring(targetType))
         end
 
-        debugControl:SetText(zo_strformat("<<1>> (<<2>>) [<<3>><<4>>] [<<5>><<6>>]<<7>>", abilityId, timer, sourceIdAndName, sourceTypeString, targetIdAndName, targetTypeString, resultString)))
+        debugControl:SetText(zo_strformat("<<1>> (<<2>>) [<<3>><<4>>] [<<5>><<6>>]<<7>>", abilityId, timer, sourceIdAndName, sourceTypeString, targetIdAndName, targetTypeString, resultString))
     else
         debugControl:SetText("")
     end
@@ -175,8 +217,9 @@ local function PlaySoundIfApplicable(dingInIA)
     end
 end
 
--- preventOverwrite might be used by Roaring Flare and Bahsei portal, but could probably just specify that from format?
-local function DisplayAlertCommon(key, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+------------------
+-- @param priority - if true, this alert will take precedence over others of the same key. This applies to existing alerts and future alerts, as long as this one is still active
+local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, priority)
     -- Check for special format
     local customTime, customColor, hideTimer, alertType, resultFilter, dingInIA, customText = Crutch.GetFormatInfo(abilityId)
     if (customText) then
@@ -207,8 +250,8 @@ local function DisplayAlertCommon(key, abilityId, textLabel, timer, sourceUnitId
     end
 
     -- Normally, we overwrite existing casts of the same ability, if the source is the same. But source
-    -- can sometimes be unknown (0), or it's multiple projectiles, etc. If preventOverwrite is specified,
-    -- do nothing. If "always display" is specified, make a new alert line.
+    -- can sometimes be unknown (0), or it's multiple projectiles, etc. If "always display" is specified,
+    -- make a new alert line.
     local existing
     for key, data in pairs(alerts) do
         if (data.sourceUnitId == sourceUnitId and data.abilityId == abilityId) then
@@ -216,16 +259,17 @@ local function DisplayAlertCommon(key, abilityId, textLabel, timer, sourceUnitId
             break
         end
     end
-    if (preventOverwrite and existing) then return end
-    if (alertType == 2 and existing) then return end -- preventOverwrite
-    if (alertType == 3 and existing) then
-        key = key .. "I"
+    if (existing and existing.priority) then return end -- if existing one is priority, don't overwrite
+    if (alertType == 2 and existing) then return end -- if existing and this alert has preventOverwrite
+    if (alertType == 3 and existing) then -- always display (multiple)
+        alertKey = alertKey .. "I"
     end
 
-    local data = alerts[key]
+    local data = alerts[alertKey]
     if (not data) then
-        alerts[key] = {}
-        data = alerts[key]
+        -- Most alerts should be new. Existing ones could happen if overwriting them, so the control will already exist
+        alerts[alertKey] = {}
+        data = alerts[alertKey]
     end
 
     -- Set or update the stuff
@@ -233,16 +277,29 @@ local function DisplayAlertCommon(key, abilityId, textLabel, timer, sourceUnitId
     data.sourceUnitId = sourceUnitId
     data.targetUnitId = targetUnitId
     data.endTime = GetGameTimeMilliseconds() + timer
+    data.priority = priority
 
     if (not data.control) then
         local control, controlKey = CreateAlertControl()
         data.control = control
         data.controlKey = controlKey
+
+        -- Find free display slot
+        local i = 1
+        while (displaySlots[i]) do
+            i = i + 1
+        end
+
+        displaySlots[i] = alertKey
+
+        local gap = GetScale() * 4 / 9
+        local anchorPoint = Crutch.savedOptions.general.anchor
+        control:SetAnchor(anchorPoint, CrutchAlertsContainer, anchorPoint, 0, (GetScale() + gap) * (i - 1))
     end
 
     -----------------------------------
     -- UI things that are only set once
-    SetInitialUI(data.control, customColor, alertType, resultFilter, dingInIA, customText, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
+    SetInitialUI(data.control, customColor, alertType, resultFilter, dingInIA, textLabel, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
 
     -- Dings in IA
     PlaySoundIfApplicable(dingInIA)
@@ -256,33 +313,160 @@ local function DisplayAlertCommon(key, abilityId, textLabel, timer, sourceUnitId
     end
 end
 
+
+---------------------------------------------------------------------
+-- Alert Keys
+---------------------------------------------------------------------
 -- ["e" .. unitTag .. abilityId] -- effects
-local function DisplayEffectAlert()
-    local key = zo_strformat("e_<<1>>_<<2>>", unitTag, abilityId)
+local function GetEffectKey(unitTag, abilityId)
+    return string.format("e_%s_%d", unitTag, abilityId)
 end
 
 -- ["c" .. abilityId] -- channels (only need self)
-local function DisplayChannelAlert()
-    local key = zo_strformat("c_<<1>>", abilityId)
+local function GetChannelKey(abilityId)
+    return string.format("c_%d", abilityId)
 end
 
--- ["g" .. source .. ability .. target] -- general alert. most likely to need interrupting based on source unit id. there shouldn't be many in total tho, so iterating is probably ok
-local function DisplayGeneralAlert(abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
-    local key = zo_strformat("g_<<1>>_<<2>>_<<3>>", sourceUnitId, abilityId, targetUnitId)
-    -- TODO: return a key?
+-- general alert. most likely to need interrupting based on source unit id. there shouldn't be many in total tho, so iterating is probably ok
+local function GetGeneralKey(sourceUnitId, abilityId)
+    return string.format("g_%d_%d", sourceUnitId, abilityId)
 end
 
-local function InterruptAlert()
-    -- TODO
+local genericIndex = 0
+local function GetGenericKey(abilityId)
+    genericIndex = genericIndex + 1
+    return string.format("r_%d_%d", abilityId, genericIndex)
 end
 
-local function RemoveAlert(showStopped)
+
+---------------------------------------------------------------------
+-- Display
+---------------------------------------------------------------------
+function Core.DisplayEffectAlert(unitTag, abilityId, textLabel, timer, unitId)
+    local alertKey = GetEffectKey(unitTag, abilityId)
+    DisplayAlertCommon(
+        alertKey,
+        abilityId,
+        textLabel,
+        timer,
+        unitId,
+        0, -- sourceName,
+        0, -- sourceType,
+        0, -- targetUnitId,
+        0, -- targetName,
+        0, -- targetType,
+        0, -- result,
+        false -- priority
+        )
+    return alertKey
+end
+
+function Core.DisplayChannelAlert(abilityId, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+    local alertKey = GetChannelKey(abilityId)
+    DisplayAlertCommon(
+        alertKey,
+        abilityId,
+        Crutch.FormatAbilityName(abilityId),
+        timer,
+        sourceUnitId,
+        sourceName,
+        sourceType,
+        targetUnitId,
+        targetName,
+        targetType,
+        result,
+        false -- priority
+        )
+    return alertKey
+end
+
+-- TODO: old DisplayNotification only took into account sourceUnitId and abilityId when deduping alerts. Things like RG Bloodseeker which causes Taking Aim gained on multiple targets didn't use to show multiple; with targetUnitId as part of the key it gets spammed. Removing targetUnitId for now, but if it's needed in the future, consider a curated list that passes the same value in?
+function Core.DisplayGeneralAlert(abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, priority)
+    local alertKey = GetGeneralKey(sourceUnitId, abilityId, targetUnitId)
+    DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, priority)
+    return alertKey -- TODO: do something with return value?
+end
+
+-- Generic alerts will never overwrite; unique keys are generated. So they also cannot be interrupted by key... probably. Unless using return value, TBD
+function Core.DisplayGenericAlert(abilityId, textLabel, timer)
+    local alertKey = GetGenericKey(abilityId)
+    DisplayAlertCommon(alertKey, abilityId, textLabel, timer, 0, 0, 0, 0, 0, 0, 0, false)
+    return alertKey
+end
+
+
+---------------------------------------------------------------------
+-- Interrupt / Stop
+---------------------------------------------------------------------
+local function InterruptAlert(alertKey, showStopped)
+    if (not showStopped) then
+        return RemoveControl(alertKey)
+    end
+
+    local data = alerts[alertKey]
+    if (data and not data.interrupted) then
+        local expiredTimer = data.endTime - GetGameTimeMilliseconds()
+
+        if (expiredTimer < 100) then
+            -- Don't show " - stopped" if it expired naturally (or close enough to naturally)
+            return RemoveControl(alertKey)
+        else
+            -- Otherwise say interrupted
+            data.endTime = GetGameTimeMilliseconds() + 1000
+            local labelControl = data.control:GetNamedChild("Label")
+            labelControl:SetWidth(1200)
+            labelControl:SetText(labelControl:GetText() .. " |cA8FFBD- stopped|r")
+            labelControl:SetWidth(labelControl:GetTextWidth())
+            data.control:GetNamedChild("Timer"):SetHidden(true)
+            data.interrupted = true
+            return expiredTimer
+        end
+    end
+    return 0
+end
+
+function Core.InterruptEffect(unitTag, abilityId, showStopped)
+    local alertKey = GetEffectKey(unitTag, abilityId)
+    Crutch.dbgSpam(zo_strformat("|cFF0000[V2]|r InterruptEffect <<1>> <<2>> <<3>>", unitTag, abilityId, showStopped))
+    return InterruptAlert(alertKey, showStopped)
+end
+
+function Core.InterruptChannel(abilityId, showStopped)
+    local alertKey = GetChannelKey(abilityId)
+    Crutch.dbgSpam(zo_strformat("|cFF0000[V2]|r InterruptChannel <<1>> <<2>>", abilityId, showStopped))
+    return InterruptAlert(alertKey, showStopped)
+end
+
+-- Only returns 1 expired timer
+-- checkUninterruptible: if true, only interrupt if the ability is not blacklisted in Crutch.uninterruptible. probably called from Events.lua only
+function Core.InterruptSource(unitId, showStopped, checkUninterruptible)
+    local expiredTimer = 0
+    for alertKey, data in pairs(alerts) do
+        -- Also don't allow effect alerts to be interrupted by source
+        if (data.sourceUnitId == unitId and (not checkUninterruptible or not Crutch.uninterruptible[data.abilityId]) and not StartsWith(alertKey, "e_")) then
+            Crutch.dbgSpam(zo_strformat("|cFF0000[V2]|r InterruptSource actual <<1>> <<2>> <<3>> <<4>>", unitId, showStopped, data.abilityId, GetAbilityName(data.abilityId)))
+            expiredTimer = InterruptAlert(alertKey, showStopped)
+        end
+    end
+    return expiredTimer
+end
+
+-- Only returns 1 expired timer
+function Core.InterruptAbility(abilityId, showStopped)
+    local expiredTimer = 0
+    for alertKey, data in pairs(alerts) do
+        if (data.abilityId == abilityId) then
+            Crutch.dbgSpam(zo_strformat("|cFF0000[V2]|r InterruptAbility actual <<1>> <<2>>", abilityId, showStopped))
+            expiredTimer = InterruptAlert(alertKey, showStopped)
+        end
+    end
+    return expiredTimer
 end
 
 
 ---------------------------------------------------------------------
 -- Init
 ---------------------------------------------------------------------
-function Crutch.InitializeCore()
+function Core.Initialize()
     controlPool = ZO_ControlPool:New("CrutchAlerts_Line_Template", CrutchAlertsContainer)
 end

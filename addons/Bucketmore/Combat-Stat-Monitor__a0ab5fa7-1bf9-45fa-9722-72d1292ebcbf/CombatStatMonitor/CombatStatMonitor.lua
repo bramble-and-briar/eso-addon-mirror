@@ -1,11 +1,11 @@
--- CombatStatMonitor v1.2.8
+-- CombatStatMonitor v1.3.0
 -- 自分のステータス(ダメージ・防御・貫通・クリティカル等)を変化した時だけ更新して表示する軽量アドオン。
 -- 常時ループ(OnUpdate)は使わない。色変化の演出中だけ短い更新タイマーを動かし、終わると自動で止める。
 
 CombatStatMonitor = CombatStatMonitor or {}
 local SM = CombatStatMonitor
 SM.name = "CombatStatMonitor"
-SM.version = "1.2.8"
+SM.version = "1.3.0"
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
@@ -169,6 +169,28 @@ local function ComputeItem(item)
     else
         return GetStat(item.stat), T(item.name), false
     end
+end
+
+-- フレンド用一覧表に出す能力値(開いた時点の値。バフ込み)
+function SM.ProfileStats()
+    local list = {}
+    local function add(label, v, isPercent)
+        list[#list + 1] = { label, v == nil and "--" or (isPercent and FormatPercent(v) or FormatNumber(v)) }
+    end
+    add("武器ダメージ", GetStat("STAT_POWER"))
+    add("魔法ダメージ", GetStat("STAT_SPELL_POWER"))
+    add("クリティカル率", (GetCritChance()), true)
+    local cd = GetCritDamage()
+    if cd then add("クリダメ", cd, true) end
+    add("物理貫通", GetStat("STAT_PHYSICAL_PENETRATION"))
+    add("魔法貫通", GetStat("STAT_SPELL_PENETRATION"))
+    add("物理防御", GetStat("STAT_PHYSICAL_RESIST"))
+    add("魔法防御", GetStat("STAT_SPELL_RESIST"))
+    add("クリ耐性", GetStat("STAT_CRITICAL_RESISTANCE"))
+    add("HP再生", GetStat("STAT_HEALTH_REGEN_COMBAT"))
+    add("マジカ再生", GetStat("STAT_MAGICKA_REGEN_COMBAT"))
+    add("スタミナ再生", GetStat("STAT_STAMINA_REGEN_COMBAT"))
+    return list
 end
 
 ---------------------------------------------------------------------------
@@ -557,7 +579,6 @@ local function SetPreview(on)
     UpdateRootVisibility()
     ApplyAlpha()
     if on then Refresh() end
-    if SM.LogSetPreview then SM.LogSetPreview(on) end
 end
 
 local function InHudScene()
@@ -579,6 +600,7 @@ local function HookSceneClose()
         if scene and scene.RegisterCallback then
             scene:RegisterCallback("StateChange", function(_, newState)
                 if newState == SCENE_SHOWN and SM.SheetHideFromScene then SM.SheetHideFromScene() end
+                if newState == SCENE_SHOWN and SM.ProfileHideFromScene then SM.ProfileHideFromScene() end
                 if newState == SCENE_SHOWN and previewOpen then
                     SM.sig.scene = SM.sig.scene + 1
                     SetPreview(false)
@@ -622,7 +644,7 @@ local function PrintDiag()
         local ok, a, b, c = pcall(GetAdvancedStatValue, critDmg.enum)
         d("クリダメ: 定数=" .. tostring(critDmg.name) .. " 戻り値=" .. tostring(a) .. ", " .. tostring(b) .. ", " .. tostring(c) .. (ok and "" or " (エラー)"))
     else
-        d("クリダメ: 取得できる定数が見つかりません(この項目は -- 表示になります)")
+        d("クリダメ: 取得できる定数が見つかりません(この項目の枠は表示しません)")
     end
     if SM.LogDiag then SM.LogDiag() end
     if ui then
@@ -703,7 +725,6 @@ local function BuildMenu()
                 end
                 UpdateRootVisibility()
                 ApplyAlpha()
-                if SM.LogRefreshPreview then SM.LogRefreshPreview() end
                 d("[CombatStatMonitor] 設定中のHUD表示: " .. (sv.previewShow and "ON" or "OFF"))
             end,
         }
@@ -723,7 +744,7 @@ local function BuildMenu()
         ShowCheck("クリティカル率", "showCrit"),
         ShowCheck("貫通", "showPen"),
         ModeDrop("貫通の種類", "modePen"),
-        ShowCheck("クリティカルダメージ (PS5未確認)", "showCritDmg", "取得できない場合は -- と表示されます。下の「取得確認」で確認できます。"),
+        ShowCheck("クリティカルダメージ (PS5未確認)", "showCritDmg", "取得できない場合は枠ごと表示されません。下の「取得確認」で確認できます。"),
         ShowCheck("クリティカル耐性", "showCritRes"),
 
         { type = "header", name = "ステータス枠: 見た目と位置" },
@@ -806,18 +827,14 @@ local function BuildMenu()
         },
     }
 
-    -- 並び: 戦闘シート → HUD表示切替 → ステータス枠 → 戦闘ログ枠 → 確認用
-    if SM.LogMenuOptions then
-        local at = #options - 1
-        for _, o in ipairs(SM.LogMenuOptions()) do
-            table.insert(options, at, o)
-            at = at + 1
-        end
-    end
+    -- 並び: 戦闘シート → HUD表示切替 → ステータス枠 → 確認用
     local top = SM.SheetMenuOptions and SM.SheetMenuOptions() or {}
     top[#top + 1] = { type = "header", name = "位置調整" }
     top[#top + 1] = hudToggle
     for i, o in ipairs(top) do table.insert(options, i, o) end
+    if SM.ProfileMenuOptions then
+        for i, o in ipairs(SM.ProfileMenuOptions()) do table.insert(options, i, o) end
+    end
 
     -- 設定項目の「値を読む/変える」操作も、設定画面が開いている合図にする
     for _, o in ipairs(options) do
@@ -848,7 +865,6 @@ local function BuildMenu()
             zo_callLater(function()
                 if previewOpen then
                     UpdateRootVisibility()
-                    if SM.LogRefreshPreview then SM.LogRefreshPreview() end
                 end
             end, 300)
         end
@@ -857,6 +873,7 @@ local function BuildMenu()
         if PanelIsOurs(panel) then
             SetPreview(false)
             if SM.SheetHideFromScene then SM.SheetHideFromScene() end
+            if SM.ProfileHideFromScene then SM.ProfileHideFromScene() end
         end
     end)
 end

@@ -1,9 +1,9 @@
 ## SavedVariables: HavocMonturtischSavedVars
 ## Title: |cEFD08AHavoc Monturtisch|r
-## Description: Verschiebbare Ausruestungs- und Monturtisch-Ansichten.
+## Description: Original-ESO-Monturtisch mit zwei verschiebbaren Fenstern.
 ## Author: Havoc
-## Version: 0.1.1
-## AddOnVersion: 101
+## Version: 0.1.7
+## AddOnVersion: 107
 ## APIVersion: 101051
 
 HavocMonturtisch.lua

@@ -1,18 +1,77 @@
 local Crutch = CrutchAlerts
 
 ---------------------------------------------------------------------
+-- Meteor
+---------------------------------------------------------------------
+local SCALING_ID = 227772
+local meteorRadials = {}
+
+local function OnScalingGained(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    if (meteorRadials[targetUnitId]) then return end -- there's hitvalue 0 and 1, but we don't want dupe displays anyway
+    local index = Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976), 1, 0, 0)
+    meteorRadials[targetUnitId] = index
+    Crutch.dbgOther(zo_strformat("meteor scaling <<1>> on index <<2>>", targetUnitId, index))
+end
+
+local function UpdateMeteorColor(unitId)
+    local index = meteorRadials[unitId]
+    if (not index) then return end
+
+    local hasMajor = Crutch.majorCowardiceUnitIds[unitId]
+    local hasMinor = Crutch.minorCowardiceUnitIds[unitId]
+    local r, g, b = 1, 0, 0
+    if (hasMajor and hasMinor) then
+        r, g, b = 0, 1, 1
+    elseif (hasMajor) then
+        r, g, b = 0, 1, 0
+    elseif (hasMinor) then
+        r, g, b = 1, 1, 0
+    end
+
+    Crutch.Radial.SetColor(index, r, g, b)
+end
+
+local function OnMeteorDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    local index = meteorRadials[targetUnitId]
+    if (not index) then return end
+
+    Crutch.dbgOther(zo_strformat("meteor <<1>> index <<2>> died", targetUnitId, index))
+    Crutch.Radial.RemoveCooldown(index)
+
+    -- TODO: interrupt luminous eruption alert too?
+end
+
+
+---------------------------------------------------------------------
 -- Track Major Cowardice to decide whether to display prominent alert
 ---------------------------------------------------------------------
 Crutch.majorCowardiceUnitIds = {}
+Crutch.minorCowardiceUnitIds = {}
 
 local function OnMajorCowardice(_, changeType, _, _, _, _, _, _, _, _, _, _, _, unitName, unitId)
     if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
         Crutch.majorCowardiceUnitIds[unitId] = true
         Crutch.dbgSpam(zo_strformat("|c00FF00<<1>> (<<2>>) got major cowardice|r", unitName, unitId))
+        UpdateMeteorColor(unitId)
     elseif (changeType == EFFECT_RESULT_FADED) then
         Crutch.majorCowardiceUnitIds[unitId] = nil
+        Crutch.dbgSpam(zo_strformat("|c00FF00<<1>> (<<2>>) lost major cowardice|r", unitName, unitId))
+        UpdateMeteorColor(unitId)
     end
 end
+
+local function OnMinorCowardice(_, changeType, _, _, _, _, _, _, _, _, _, _, _, unitName, unitId)
+    if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
+        Crutch.minorCowardiceUnitIds[unitId] = true
+        Crutch.dbgSpam(zo_strformat("|c00FF00<<1>> (<<2>>) got minor cowardice|r", unitName, unitId))
+        UpdateMeteorColor(unitId)
+    elseif (changeType == EFFECT_RESULT_FADED) then
+        Crutch.minorCowardiceUnitIds[unitId] = nil
+        Crutch.dbgSpam(zo_strformat("|c00FF00<<1>> (<<2>>) lost minor cowardice|r", unitName, unitId))
+        UpdateMeteorColor(unitId)
+    end
+end
+
 
 ---------------------------------------------------------------------
 -- Automatic Fabled markers
@@ -132,6 +191,7 @@ local function OnCombatStateChanged(_, inCombat)
         usedMarkers = {}
         Crutch.dbgSpam("Cleared usedMarkers")
         Crutch.majorCowardiceUnitIds = {}
+        Crutch.minorCowardiceUnitIds = {}
     end
 end
 
@@ -223,6 +283,67 @@ local function OnPuzzleSolution(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
     end
 end
 
+
+---------------------------------------------------------------------
+-- Boogers interrupt/die
+---------------------------------------------------------------------
+local SEEKING_SPHERES_ID = 192517
+local function OnSeekingSpheresFaded()
+    if (Crutch.useCoreV2) then
+        Crutch.Core.InterruptAbility(SEEKING_SPHERES_ID, true)
+    else
+        Crutch.InterruptAbility(SEEKING_SPHERES_ID)
+    end
+end
+
+
+---------------------------------------------------------------------
+-- Chat Messages
+---------------------------------------------------------------------
+-- * EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED (*[EndlessDungeonBuffType|#EndlessDungeonBuffType]* _buffType_, *integer* _abilityId_, *integer* _stackCount_)
+local function OnBuffUpdated(_, buffType, abilityId, stackCount)
+    if (stackCount == 0) then return end
+    local type = (buffType == ENDLESS_DUNGEON_BUFF_TYPE_VERSE) and "verse" or ((buffType == ENDLESS_DUNGEON_BUFF_TYPE_VISION) and "vision" or "???")
+    Crutch.msg(zo_strformat("Obtained <<1>>: |t100%:100%:<<2>>|t|r |cFFFFFF<<C:3>>|r |cAAAAAAx<<4>> (<<5>>)", type, GetAbilityIcon(abilityId), GetAbilityName(abilityId), stackCount, abilityId))
+end
+
+
+---------------------------------------------------------------------
+-- Marauder encountered
+---------------------------------------------------------------------
+local MARAUDER_PANEL_INDEX = 5
+local function UpdateMarauderPanel()
+    local lastMarauder = Crutch.savedOptions.endlessArchive.lastMarauder
+    if (not lastMarauder) then
+        Crutch.InfoPanel.RemoveLine(MARAUDER_PANEL_INDEX)
+    else
+        local currentArc = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
+        local color = "3bdb5e"
+        if (currentArc > lastMarauder[1]) then
+            color = "d63a3a"
+        end
+        Crutch.InfoPanel.SetLine(MARAUDER_PANEL_INDEX, string.format("|c%sLast Marauder: %d-%d-%d", color, lastMarauder[1], lastMarauder[2], lastMarauder[3]), 0.7)
+    end
+end
+
+local function OnBossChanged()
+    if (not DoesUnitExist("boss1")) then return end
+    local stage = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_STAGE)
+    if (stage == 1 or stage == 2) then
+        local arc = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
+        local cycle = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_CYCLE)
+        Crutch.msg(zo_strformat("Encountered |cFF00FF<<C:1>>|r |cAAAAAAat <<2>>-<<3>>-<<4>>", GetUnitName("boss1"), arc, cycle, stage))
+        Crutch.savedOptions.endlessArchive.lastMarauder = {arc, cycle, stage}
+        UpdateMarauderPanel()
+    end
+end
+
+local function ResetLastMarauder()
+    Crutch.savedOptions.endlessArchive.lastMarauder = nil
+    UpdateMarauderPanel()
+end
+
+
 ---------------------------------------------------------------------
 -- Register/Unregister
 ---------------------------------------------------------------------
@@ -232,6 +353,7 @@ function Crutch.RegisterEndlessArchive()
     EVENT_MANAGER:RegisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
 
     Crutch.RegisterForEffectChanged("IAMajorCowardice", OnMajorCowardice, 147643)
+    Crutch.RegisterForEffectChanged("IAMinorCowardice", OnMinorCowardice, 79867)
 
     if (Crutch.savedOptions.endlessArchive.markFabled or Crutch.savedOptions.endlessArchive.markNegate) then
         EVENT_MANAGER:RegisterForEvent(Crutch.name .. "EAReticle", EVENT_RETICLE_TARGET_CHANGED, OnReticleChanged)
@@ -245,15 +367,44 @@ function Crutch.RegisterEndlessArchive()
         Crutch.RegisterForCombatEvent("Puzzle", OnPuzzleSolution, ACTION_RESULT_EFFECT_GAINED_DURATION)
     end
 
+    if (Crutch.savedOptions.endlessArchive.printBuffs) then
+        EVENT_MANAGER:RegisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, OnBuffUpdated)
+    end
+
+    if (Crutch.savedOptions.endlessArchive.showMarauder) then
+        Crutch.RegisterBossChangedListener("CrutchIABossCreated", OnBossChanged)
+        EVENT_MANAGER:RegisterForEvent("CrutchIAStarted", EVENT_ENDLESS_DUNGEON_STARTED, ResetLastMarauder)
+        EVENT_MANAGER:RegisterForEvent("CrutchIAEnded", EVENT_ENDLESS_DUNGEON_COMPLETED, ResetLastMarauder)
+        UpdateMarauderPanel()
+    end
+
+    if (Crutch.savedOptions.endlessArchive.showMeteorRadial) then
+        Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)
+        Crutch.RegisterForCombatEvent("IAMeteorDied", OnMeteorDied, ACTION_RESULT_DIED) -- TODO: filter unit type?
+    end
+
+    -- Interrupt Seeking Spheres (Tho'at Shard)
+    Crutch.RegisterForCombatEvent("SeekingSpheresFaded", OnSeekingSpheresFaded, ACTION_RESULT_EFFECT_FADED, SEEKING_SPHERES_ID)
+
     Crutch.dbgOther("|c88FFFF[CT]|r Registered Endless Archive")
 end
 
 function Crutch.UnregisterEndlessArchive()
-    EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
+    EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE)
     Crutch.UnregisterForEffectChanged("IAMajorCowardice")
+    Crutch.UnregisterForEffectChanged("IAMinorCowardice")
     EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EAReticle", EVENT_RETICLE_TARGET_CHANGED)
     Crutch.UnregisterForCombatEvent("IAElixir")
     Crutch.UnregisterForCombatEvent("Puzzle")
+    Crutch.UnregisterForCombatEvent("SeekingSpheresFaded")
+    EVENT_MANAGER:UnregisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED)
+    EVENT_MANAGER:UnregisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED)
+    EVENT_MANAGER:UnregisterForEvent("CrutchIAStarted", EVENT_ENDLESS_DUNGEON_STARTED)
+    EVENT_MANAGER:UnregisterForEvent("CrutchIAEnded", EVENT_ENDLESS_DUNGEON_COMPLETED)
+    Crutch.UnregisterForCombatEvent("IAMeteorScaling")
+    Crutch.UnregisterForCombatEvent("IAMeteorDied")
+
+    Crutch.InfoPanel.RemoveLine(MARAUDER_PANEL_INDEX)
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end

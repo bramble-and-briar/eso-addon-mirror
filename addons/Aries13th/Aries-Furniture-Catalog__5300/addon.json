@@ -18,14 +18,16 @@
     "AriesFurnitureCatalog"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5300/",
-  "fingerprint": "802fd1e88bf08b854ea9f7c1f8a6ac931213b8d78becb027a5a1b7e8df6dc2bd",
+  "fingerprint": "1179aaaf31d45dcbdcc19c176279b9fad92b5f44514fc68cb5c2f8fe254221cc",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19822.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19823.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19857.png",
     "https://cdn-eso.mmoui.com/preview/pvw19824.png",
     "https://cdn-eso.mmoui.com/preview/pvw19825.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19827.png",
     "https://cdn-eso.mmoui.com/preview/pvw19826.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19827.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19858.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19823.png"
   ],
   "platform": "pc",
   "published": true,
@@ -33,11 +35,11 @@
   "source_id": "5300",
   "source_url": "https://www.esoui.com/downloads/info5300-AriesFurnitureCatalog.html",
   "stats": {
-    "downloads": 13,
+    "downloads": 24,
     "favorites": 0,
-    "monthly_downloads": 3
+    "monthly_downloads": 23
   },
   "title": "Aries Furniture Catalog",
-  "updated_at": 1798317014000,
-  "version": "0.8.1"
+  "updated_at": 1798463021000,
+  "version": "0.8.2"
 }

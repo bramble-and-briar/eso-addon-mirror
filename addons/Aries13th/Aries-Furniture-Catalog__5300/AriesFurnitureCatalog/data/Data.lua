@@ -1,17 +1,27 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.Data = AriesFurnitureCatalog.Data or {}
 local AFC = AriesFurnitureCatalog
-local Data = AriesFurnitureCatalog.Data
+local Data = AFC.Data
 local LCK = LibCharacterKnowledge
+local ttc, ttcPrice, lmaa
+local localizedStrings = {}
 
 Data.vars = {}
+
+local function GetLocalizedString(key)
+    local text = localizedStrings[key]
+    if text ~= nil then return text end
+
+    local stringId = rawget(_G, key)
+    if not stringId then return "" end
+    text = GetString(stringId)
+    localizedStrings[key] = text
+    return text
+end
 
 function Data.IsAchievementComplete(achievementId)
     if type(achievementId) ~= "number" or achievementId <= 0 then
         return false
     end
 
-    local lmaa = LibMultiAccountAchievements
     if lmaa and type(lmaa.IsAchievementComplete) == "function" then
         if type(lmaa.GetCharacters) == "function" then
             local success, characters = pcall(lmaa.GetCharacters, true, true)
@@ -46,7 +56,6 @@ Data.MainLabels = {
     CRATES = 6,
     HOUSES = 7,
 }
-
 
 local getItemTag = GetItemLinkItemTagInfo or GetItemLinkItemTagDescription
 
@@ -98,7 +107,7 @@ local function CollectFurnitureStyles(item, names)
             local id = style.group_id * 1000 + styleId
             item.styles[#item.styles + 1] = id
             if not names[id] then
-                names[id] = "[" .. GetString(_G[style.group_name]) .. "] " .. GetString(_G[style.name])
+                names[id] = "[" .. GetLocalizedString(style.group_name) .. "] " .. GetLocalizedString(style.name)
             end
         end
     end
@@ -106,7 +115,7 @@ end
 
 function Data.InitFinish()
     for itemId, v in pairs(Data.Craft) do
-        if ((itemId ~= 189498)) then
+        if (itemId ~= 189498) then
             if Data.vars.AllItems[itemId] == nil then
                 local link = Data.GetItemLink(itemId)
                 Data.vars.AllItems[itemId] = {
@@ -136,8 +145,8 @@ function Data.InitFinish()
         Data.vars.AllItems[itemId].unknown = false
         Data.vars.AllItems[itemId].labels[Data.MainLabels.REQUIREMENT] = true
     end
-    for dt, dt_v in pairs(Data.Drop) do
-        for itemId, v in pairs(dt_v) do
+    for dropType, dropsByItem in pairs(Data.Drop) do
+        for itemId, v in pairs(dropsByItem) do
             if Data.vars.AllItems[itemId] == nil then
                 local link = Data.GetItemLink(itemId)
                 Data.vars.AllItems[itemId] = {
@@ -149,7 +158,7 @@ function Data.InitFinish()
             if Data.vars.AllItems[itemId].drop == nil then
                 Data.vars.AllItems[itemId].drop = {}
             end
-            Data.vars.AllItems[itemId].drop[dt] = v
+            Data.vars.AllItems[itemId].drop[dropType] = v
             Data.vars.AllItems[itemId].labels[Data.MainLabels.DROP] = true
             Data.vars.AllItems[itemId].unknown = false
         end
@@ -167,8 +176,8 @@ function Data.InitFinish()
         Data.vars.AllItems[itemId].labels[Data.MainLabels.ANTIQUITY] = true
         Data.vars.AllItems[itemId].unknown = false
     end
-    for st, st_v in pairs(Data.Sell) do
-        for itemId, v in pairs(st_v) do
+    for saleType, salesByItem in pairs(Data.Sell) do
+        for itemId, v in pairs(salesByItem) do
             if Data.vars.AllItems[itemId] == nil then
                 local link = Data.GetItemLink(itemId)
                 Data.vars.AllItems[itemId] = {
@@ -180,10 +189,10 @@ function Data.InitFinish()
             if Data.vars.AllItems[itemId].sell == nil then
                 Data.vars.AllItems[itemId].sell = {}
             end
-            Data.vars.AllItems[itemId].sell[st] = v
-            if st == "crowns" then
+            Data.vars.AllItems[itemId].sell[saleType] = v
+            if saleType == "crowns" then
                 Data.vars.AllItems[itemId].labels[Data.MainLabels.CROWNS] = true
-            elseif st == "trade_bars" then
+            elseif saleType == "trade_bars" then
                 Data.vars.AllItems[itemId].labels[Data.MainLabels.CRATES] = true
             else
                 Data.vars.AllItems[itemId].labels[Data.MainLabels.TRADERS] = true
@@ -229,8 +238,8 @@ function Data.InitFinish()
         end
         Data.vars.AllItems[itemId].bundles = {}
         Data.vars.AllItems[itemId].unknown = false
-        for i, bundle_id in pairs(v) do
-            local b = Data.Consts.Bundles[bundle_id]
+        for i, bundleId in pairs(v) do
+            local b = Data.Consts.Bundles[bundleId]
             if b.src_type == "crowns" then
                 Data.vars.AllItems[itemId].labels[Data.MainLabels.CROWNS] = true
             elseif b.src_type == "gold" then
@@ -246,11 +255,11 @@ function Data.InitFinish()
             if bundles[b.src_type][itemId] == nil then
                 bundles[b.src_type][itemId] = {}
             end
-            table.insert(bundles[b.src_type][itemId], bundle_id)
+            table.insert(bundles[b.src_type][itemId], bundleId)
             if Data.vars.AllItems[itemId].bundles[b.src_type] == nil then
                 Data.vars.AllItems[itemId].bundles[b.src_type] = {}
             end
-            table.insert(Data.vars.AllItems[itemId].bundles[b.src_type], bundle_id)
+            table.insert(Data.vars.AllItems[itemId].bundles[b.src_type], bundleId)
         end
     end
     Data.Bundles = bundles
@@ -273,7 +282,9 @@ function Data.InitFinish()
         end
         CollectFurnitureStyles(item, styleNames)
         item.tags = item.tags or ReadFurnitureTags(item.link)
-        for tag in pairs(item.tags) do tagNames[tag] = true end
+        for tag in pairs(item.tags) do
+            tagNames[tag] = true
+        end
 
         -- req_a == 1 is the ESO Plus sentinel, not an achievement ID.
         if item.req_a and item.req_a > 1 then
@@ -289,7 +300,9 @@ function Data.InitFinish()
     end
     Data.vars.FurnitureStyles = styleNames
     Data.vars.FurnitureTags = {}
-    for tag in pairs(tagNames) do table.insert(Data.vars.FurnitureTags, tag) end
+    for tag in pairs(tagNames) do
+        table.insert(Data.vars.FurnitureTags, tag)
+    end
     table.sort(Data.vars.FurnitureTags)
 
     -- presort
@@ -308,40 +321,39 @@ function Data.InitFinish()
     CALLBACK_MANAGER:FireCallbacks("AriesFurnitureCatalog_DataReady")
 end
 
+local function CreateFurnitureItem(itemId, link, name, unknown)
+    local info = Data.GetFurnitureDetails(GetItemLinkFurnitureDataId(link), link)
+    return {
+        name = name,
+        link = link,
+        id = itemId,
+        labels = {},
+        unknown = unknown,
+        limitType = info.limitType,
+        categoryId = info.categoryId,
+        subcategoryId = info.subcategoryId,
+        category = info.category,
+        subcategory = info.subcategory,
+        tags = info.tags,
+        styles = { info.theme },
+        ttcPrice = Data.GetTTCPrice(link) or -1,
+    }
+end
 
 function Data.InitStep()
     local max = math.min(Data.vars.InitScannedItems + 1000, Data.vars.InitMaxScannedItems)
     for itemId = Data.vars.InitScannedItems + 1, max do
-        local itemLink = Data.GetItemLink(itemId)
-        local name = GetItemLinkName(itemLink)
-        if name ~= "" then
-            if IsItemLinkPlaceableFurniture(itemLink) then
-                local info = Data.GetFurnitureDetails(GetItemLinkFurnitureDataId(itemLink), itemLink)
-                local itemPrice = Data.GetTTCPrice(itemLink) or -1
-                Data.vars.AllItems[itemId] = {
-                    name = name,
-                    link = itemLink,
-                    id = itemId,
-                    labels = {},
-                    unknown = true,
-                    limitType = info['limitType'],
-                    categoryId = info['categoryId'],
-                    subcategoryId = info['subcategoryId'],
-                    category = info['category'],
-                    subcategory = info['subcategory'],
-                    tags = info.tags,
-                    styles = { info.theme },
-                    ttcPrice = itemPrice,
-                }
-            end
+        local link = Data.GetItemLink(itemId)
+        local name = GetItemLinkName(link)
+        if name ~= "" and IsItemLinkPlaceableFurniture(link) then
+            Data.vars.AllItems[itemId] = CreateFurnitureItem(itemId, link, name, true)
         end
     end
     Data.vars.InitScannedItems = max
     if max == Data.vars.InitMaxScannedItems then
-        AriesFurnitureCatalog.savedVariables.Data.LastUpdateVersion = GetAPIVersion()
-        AriesFurnitureCatalog.savedVariables.Data.ItemsScanResult = {}
+        local scanResult = {}
         for itemId, item in pairs(Data.vars.AllItems) do
-            AriesFurnitureCatalog.savedVariables.Data.ItemsScanResult[itemId] = {
+            scanResult[itemId] = {
                 name = item.name,
                 link = item.link,
                 id = item.id,
@@ -353,41 +365,31 @@ function Data.InitStep()
                 subcategory = item.subcategory,
             }
         end
+        AFC.cache.ItemsScanResult = scanResult
+        AFC.cache.LastUpdateVersion = GetAPIVersion()
         zo_callLater(Data.InitFinish, 10)
     else
         zo_callLater(Data.InitStep, 10)
     end
 end
 
-
 function Data.Init()
+    ttc = rawget(_G, "TamrielTradeCentre")
+    ttcPrice = rawget(_G, "TamrielTradeCentrePrice")
+    if type(ttcPrice) ~= "table" or type(ttcPrice.GetPriceInfo) ~= "function" then ttcPrice = nil end
+    lmaa = rawget(_G, "LibMultiAccountAchievements")
+    Data.InitLeadList()
+
     Data.vars.FurnitureTags = nil
     Data.vars.FurnitureStyles = nil
     Data.vars.InitScannedItems = 0
     Data.vars.InitMaxScannedItems = 350000
-    AriesFurnitureCatalog.savedVariables.Data = AriesFurnitureCatalog.savedVariables.Data or {}
     local apiVersion = GetAPIVersion()
-    if (AriesFurnitureCatalog.savedVariables.Data.LastUpdateVersion and (AriesFurnitureCatalog.savedVariables.Data.LastUpdateVersion == apiVersion)) then
+    if AFC.cache.LastUpdateVersion == apiVersion and type(AFC.cache.ItemsScanResult) == "table" then
         Data.vars.AllItems = {}
-        for itemId, item in pairs(AriesFurnitureCatalog.savedVariables.Data.ItemsScanResult) do
+        for itemId, item in pairs(AFC.cache.ItemsScanResult) do
             local link = item.link or Data.GetItemLink(itemId)
-            local info = Data.GetFurnitureDetails(GetItemLinkFurnitureDataId(link), link)
-            local itemPrice = Data.GetTTCPrice(link) or -1
-            Data.vars.AllItems[itemId] = {
-                name = item.name,
-                link = link,
-                id = item.id,
-                labels = {},
-                unknown = item.unknown,
-                limitType = info['limitType'],
-                categoryId = info['categoryId'],
-                subcategoryId = info['subcategoryId'],
-                category = info['category'],
-                subcategory = info['subcategory'],
-                tags = info.tags,
-                styles = { info.theme },
-                ttcPrice = itemPrice,
-            }
+            Data.vars.AllItems[itemId] = CreateFurnitureItem(item.id, link, item.name, item.unknown)
         end
         Data.vars.InitScannedItems = Data.vars.InitMaxScannedItems
         zo_callLater(Data.InitFinish, 10)
@@ -401,8 +403,8 @@ function Data.GetAllItems()
     if Data.IsDataReady() then
         local t = {}
         for itemId, item in pairs(Data.vars.AllItems) do
-            if (item.unknown == false) then
-                item['id'] = itemId
+            if item.unknown == false then
+                item["id"] = itemId
                 table.insert(t, item)
             end
         end
@@ -420,8 +422,7 @@ function Data.CheckItemUnderFilter(item, filters)
 end
 
 function Data.GetFavorites()
-    AriesFurnitureCatalog.savedVariables.favorites = AriesFurnitureCatalog.savedVariables.favorites or {}
-    return AriesFurnitureCatalog.savedVariables.favorites
+    return AFC.userData.favorites
 end
 
 function Data.IsFavorite(itemId)
@@ -545,15 +546,19 @@ function Data.GetFilteredItems(filters)
     filters.searchLower = filters.Search and string.lower(filters.Search)
     local advanced = filters.advancedFilters
     local controls = advanced and (advanced.appliedControls or advanced.controls)
+    local advancedMatch = advanced and AFC.GUI.AdvancedFilters.BuildMatcher(controls)
     local sourceMatch = not advanced and filters.sourceMatch
     -- Visit each item once even if it has several of the selected sources.
     local candidates = sourceMatch and filters.craftOnly and Data.Craft or Data.vars.AllItems
     for itemId in pairs(candidates) do
         local item = Data.vars.AllItems[itemId]
-        if item and (sourceMatch or item.unknown == false)
+        if
+            item
+            and (sourceMatch or item.unknown == false)
             and Data.CheckItemUnderFilter(item, filters)
             and (not sourceMatch or sourceMatch(item))
-            and (not advanced or AFC.GUI.AdvancedFilters.MatchesAdvancedFilters(item, controls)) then
+            and (not advancedMatch or advancedMatch(item))
+        then
             result[#result + 1] = item
         end
     end
@@ -582,12 +587,11 @@ function Data.OnAchievementAwarded(eventCode, achievementName, points, achieveme
         if AFC.GUI and AFC.GUI.RefreshMainWindow then
             AFC.GUI.RefreshMainWindow()
         end
-        if AFC.GUI and AFC.GUI.UpdateRightPanelVisibility then
-            AFC.GUI.UpdateRightPanelVisibility()
+        if AFC.GUI and AFC.GUI.ItemCard then
+            AFC.GUI.ItemCard.Refresh()
         end
     end
 end
-
 
 -- UTILS
 
@@ -608,10 +612,10 @@ function Data.GenRequirementLabel(item, printable)
         labelId = SI_NAME__AFC__SOURCES_TEXT__LABEL_QUEST
     end
     local text = GetString(labelId)
-    local color = AFC.savedVariables.DisplayedSourceRequirementColor
-    if item.req_a and item.req_a > 1 and item.req_a_completed and AFC.savedVariables.DisplayAchievementStatus then
+    local color = AFC.settings.sources.DisplayedSourceRequirementColor
+    if item.req_a and item.req_a > 1 and item.req_a_completed and AFC.settings.sources.DisplayAchievementStatus then
         text = text .. " " .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_DONE) .. " "
-        color = AFC.savedVariables.DisplayedSourceRequirementDoneColor
+        color = AFC.settings.sources.DisplayedSourceRequirementDoneColor
     end
     return Data.GenTextWithColor(text, color, printable)
 end
@@ -652,13 +656,13 @@ function Data.GetFurnitureDetails(itemDataId, itemLink)
     local result = {}
     if itemLink then result.tags = ReadFurnitureTags(itemLink) end
     local categoryId, subcategoryId, furnitureTheme, placementLimitType = GetFurnitureDataInfo(itemDataId)
-    result['categoryId'] = categoryId
-    result['subcategoryId'] = subcategoryId
-    result['category'] = GetFurnitureCategoryName(categoryId)
-    result['subcategory'] = GetFurnitureCategoryName(subcategoryId)
-    result['limitType'] = placementLimitType
-    result['limitTypeName'] = GetString("SI_HOUSINGFURNISHINGLIMITTYPE", placementLimitType)
-    result['theme'] = furnitureTheme
+    result["categoryId"] = categoryId
+    result["subcategoryId"] = subcategoryId
+    result["category"] = GetFurnitureCategoryName(categoryId)
+    result["subcategory"] = GetFurnitureCategoryName(subcategoryId)
+    result["limitType"] = placementLimitType
+    result["limitTypeName"] = GetString("SI_HOUSINGFURNISHINGLIMITTYPE", placementLimitType)
+    result["theme"] = furnitureTheme
     return result
 end
 
@@ -668,15 +672,15 @@ function Data.GetStyleText(item, theme)
     if cacheable and item.styleText then return item.styleText end
 
     local styles = {}
-    local function addStyle(name)
+    local function AddStyle(name)
         if name then styles[#styles + 1] = name:gsub("^%b[]%s*", "") end
     end
     if cacheable then
         for _, id in ipairs(item.styles) do
-            addStyle(names[id])
+            AddStyle(names[id])
         end
     else
-        addStyle((names and names[theme]) or BaseStyleName(theme))
+        AddStyle((names and names[theme]) or BaseStyleName(theme))
     end
     local text = #styles > 0 and zo_strformat(GetString(SI_NAME__AFC__STYLE_LIST), table.concat(styles, ", ")) or ""
     if cacheable then item.styleText = text end
@@ -694,7 +698,9 @@ function Data.GenIngameFurnitureInfo(itemId)
     if item and item.tags then
         if not item.tagText then
             local tags = {}
-            for tag in pairs(item.tags) do tags[#tags + 1] = tag end
+            for tag in pairs(item.tags) do
+                tags[#tags + 1] = tag
+            end
             table.sort(tags)
             item.tagText = table.concat(tags, ", ")
         end
@@ -703,15 +709,13 @@ function Data.GenIngameFurnitureInfo(itemId)
     return result
 end
 
+function Data.IsTTCAvailable()
+    return ttcPrice ~= nil
+end
+
 function Data.GetTTCPriceInfo(itemLink)
-    if TamrielTradeCentrePrice == nil then
-        return nil
-    end
-    local priceInfo = TamrielTradeCentrePrice:GetPriceInfo(itemLink)
-    if priceInfo == nil then
-        return nil
-    end
-    return priceInfo
+    if not ttcPrice then return nil end
+    return ttcPrice:GetPriceInfo(itemLink)
 end
 
 function Data.GetTTCPrice(itemLink)
@@ -731,26 +735,51 @@ function Data.GenTTCTooltipText(itemLink)
         return nil
     end
 
-    local function fmt(value)
+    local function FormatNumber(value)
         value = math.floor(value + 0.5)
-        if TamrielTradeCentre ~= nil and type(TamrielTradeCentre.FormatNumber) == "function" then
-            return TamrielTradeCentre:FormatNumber(value, 0)
+        if ttc and type(ttc.FormatNumber) == "function" then
+            return ttc:FormatNumber(value, 0)
         end
         return tostring(value)
     end
 
     local lines = {}
     if priceInfo.SuggestedPrice ~= nil and priceInfo.SuggestedPrice > 0 then
-        table.insert(lines, zo_strformat(GetString(SI_NAME__AFC__GUI__TTC_SUGGESTED), fmt(priceInfo.SuggestedPrice), fmt(priceInfo.SuggestedPrice * 1.25)))
+        table.insert(
+            lines,
+            zo_strformat(
+                GetString(SI_NAME__AFC__GUI__TTC_SUGGESTED),
+                FormatNumber(priceInfo.SuggestedPrice),
+                FormatNumber(priceInfo.SuggestedPrice * 1.25)
+            )
+        )
     end
     if priceInfo.Avg ~= nil then
-        table.insert(lines, zo_strformat(GetString(SI_NAME__AFC__GUI__TTC_AGGREGATE), fmt(priceInfo.Avg), fmt(priceInfo.Min), fmt(priceInfo.Max)))
+        table.insert(
+            lines,
+            zo_strformat(
+                GetString(SI_NAME__AFC__GUI__TTC_AGGREGATE),
+                FormatNumber(priceInfo.Avg),
+                FormatNumber(priceInfo.Min),
+                FormatNumber(priceInfo.Max)
+            )
+        )
     end
     if priceInfo.EntryCount ~= nil then
         if priceInfo.AmountCount ~= nil and priceInfo.EntryCount ~= priceInfo.AmountCount then
-            table.insert(lines, zo_strformat(GetString(SI_NAME__AFC__GUI__TTC_LISTINGS_ITEMS), fmt(priceInfo.EntryCount), fmt(priceInfo.AmountCount)))
+            table.insert(
+                lines,
+                zo_strformat(
+                    GetString(SI_NAME__AFC__GUI__TTC_LISTINGS_ITEMS),
+                    FormatNumber(priceInfo.EntryCount),
+                    FormatNumber(priceInfo.AmountCount)
+                )
+            )
         else
-            table.insert(lines, zo_strformat(GetString(SI_NAME__AFC__GUI__TTC_LISTINGS), fmt(priceInfo.EntryCount)))
+            table.insert(
+                lines,
+                zo_strformat(GetString(SI_NAME__AFC__GUI__TTC_LISTINGS), FormatNumber(priceInfo.EntryCount))
+            )
         end
     end
 
@@ -769,29 +798,46 @@ function Data.FurnitureId(itemIdOrLink)
     return nil
 end
 
-function Data.GenItemSrcInfo_InGame(item, printable, view)
+function Data.GenItemSrcInfoInGame(item, printable, view)
     local text = ""
-    local trader_prefix = Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS), AFC.savedVariables.DisplayedSourceTradersColor, printable)
-    local req_prefix = ""
+    local traderPrefix = Data.GenTextWithColor(
+        GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS),
+        AFC.settings.sources.DisplayedSourceTradersColor,
+        printable
+    )
+    local requirementPrefix = ""
 
-    if (item.req_a or item.req_q) then
-        req_prefix = req_prefix .. "["
+    if item.req_a or item.req_q then
+        requirementPrefix = requirementPrefix .. "["
         if item.req_a then
             if item.req_a == 1 then
-                req_prefix = req_prefix .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ESO_PLUS)
+                requirementPrefix = requirementPrefix .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ESO_PLUS)
             else
-                req_prefix = req_prefix .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ACHIEVEMENT) .. ": " .. GetAchievementLink(item.req_a)
+                requirementPrefix = requirementPrefix
+                    .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ACHIEVEMENT)
+                    .. ": "
+                    .. GetAchievementLink(item.req_a)
             end
         else
-            req_prefix = req_prefix .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_QUEST) .. ": \"" .. GetString(_G[Data.Consts.Quests[item.req_q].name]) .. "\""
+            requirementPrefix = requirementPrefix
+                .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_QUEST)
+                .. ': "'
+                .. GetLocalizedString(Data.Consts.Quests[item.req_q].name)
+                .. '"'
         end
-        req_prefix = req_prefix .. "] "
-        local requirementColor = AFC.savedVariables.DisplayedSourceRequirementColor
-        if view ~= "chat" and item.req_a and item.req_a > 1 and item.req_a_completed and AFC.savedVariables.DisplayAchievementStatus then
-            req_prefix = req_prefix .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_DONE) .. " "
-            requirementColor = AFC.savedVariables.DisplayedSourceRequirementDoneColor
+        requirementPrefix = requirementPrefix .. "] "
+        local requirementColor = AFC.settings.sources.DisplayedSourceRequirementColor
+        if
+            view ~= "chat"
+            and item.req_a
+            and item.req_a > 1
+            and item.req_a_completed
+            and AFC.settings.sources.DisplayAchievementStatus
+        then
+            requirementPrefix = requirementPrefix .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_DONE) .. " "
+            requirementColor = AFC.settings.sources.DisplayedSourceRequirementDoneColor
         end
-        req_prefix = Data.GenTextWithColor(req_prefix, requirementColor, printable)
+        requirementPrefix = Data.GenTextWithColor(requirementPrefix, requirementColor, printable)
     end
 
     if item.sell then
@@ -801,9 +847,9 @@ function Data.GenItemSrcInfo_InGame(item, printable, view)
                     text = text .. " + "
                 end
                 local price = Data.GenPrice(CURT_MONEY, v[1], printable)
-                text = text .. GetString(_G[Data.Consts.Sellers[v[2]].name]) .. " (" .. price .. ")"
-                if AFC.savedVariables.DisplayOnlyFirstTrader then
-                    return trader_prefix .. req_prefix .. text
+                text = text .. GetLocalizedString(Data.Consts.Sellers[v[2]].name) .. " (" .. price .. ")"
+                if AFC.settings.sources.DisplayOnlyFirstTrader then
+                    return traderPrefix .. requirementPrefix .. text
                 end
             end
             text = text .. " + "
@@ -811,64 +857,81 @@ function Data.GenItemSrcInfo_InGame(item, printable, view)
         if item.sell.vouchers then
             local price = Data.GenPrice(CURT_WRIT_VOUCHERS, item.sell.vouchers, printable)
             text = text .. GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS_VOUCHERS) .. " (" .. price .. ")"
-            if AFC.savedVariables.DisplayOnlyFirstTrader then
-                return trader_prefix .. req_prefix .. text
+            if AFC.settings.sources.DisplayOnlyFirstTrader then
+                return traderPrefix .. requirementPrefix .. text
             end
             text = text .. " + "
         end
         if item.sell.fortunes then
             local price = Data.GenPrice(CURT_ARCHIVAL_FORTUNES, item.sell.fortunes, printable)
             text = text .. GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS_IA) .. " (" .. price .. ")"
-            if AFC.savedVariables.DisplayOnlyFirstTrader then
-                return trader_prefix .. req_prefix .. text
+            if AFC.settings.sources.DisplayOnlyFirstTrader then
+                return traderPrefix .. requirementPrefix .. text
             end
             text = text .. " + "
         end
         if item.sell.ap then
             local price = Data.GenPrice(CURT_ALLIANCE_POINTS, item.sell.ap, printable)
             text = text .. GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS_CYRODIIL) .. " (" .. price .. ")"
-            if AFC.savedVariables.DisplayOnlyFirstTrader then
-                return trader_prefix .. req_prefix .. text
+            if AFC.settings.sources.DisplayOnlyFirstTrader then
+                return traderPrefix .. requirementPrefix .. text
             end
             text = text .. " + "
         end
         if item.sell.telvars then
             local price = Data.GenPrice(CURT_TELVAR_STONES, item.sell.telvars, printable)
             text = text .. GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS_TELVAR) .. " (" .. price .. ")"
-            if AFC.savedVariables.DisplayOnlyFirstTrader then
-                return trader_prefix .. req_prefix .. text
+            if AFC.settings.sources.DisplayOnlyFirstTrader then
+                return traderPrefix .. requirementPrefix .. text
             end
             text = text .. " + "
         end
     end
     if item.bundles then
         if item.bundles.gold then
-            for i, b_id in pairs(item.bundles.gold) do
-                local price = Data.GenPrice(CURT_MONEY, Data.Consts.Bundles[b_id].price, printable)
-                text = text .. GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLE) .. " \"" .. GetString(_G[Data.Consts.Bundles[b_id].name]) .. "\" (" .. price .. " - " .. GetString(_G[Data.Consts.Bundles[b_id].src]) .. ") + "
+            for i, bundleId in pairs(item.bundles.gold) do
+                local price = Data.GenPrice(CURT_MONEY, Data.Consts.Bundles[bundleId].price, printable)
+                text = text
+                    .. GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLE)
+                    .. ' "'
+                    .. GetLocalizedString(Data.Consts.Bundles[bundleId].name)
+                    .. '" ('
+                    .. price
+                    .. " - "
+                    .. GetLocalizedString(Data.Consts.Bundles[bundleId].src)
+                    .. ") + "
             end
         end
     end
 
     if text ~= "" then
-        text = trader_prefix .. req_prefix .. string.sub(text, 1, -3)
-    elseif req_prefix ~= "" then
-        text = req_prefix
+        text = traderPrefix .. requirementPrefix .. string.sub(text, 1, -3)
+    elseif requirementPrefix ~= "" then
+        text = requirementPrefix
     end
     return text
 end
 
-function Data.GenItemSrcInfo_Craft(item, printable, view)
+function Data.GenItemSrcInfoCraft(item, printable, view)
     if item.bp == nil then
         return ""
     end
-    local settings = AFC.savedVariables
-    local text = Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__CRAFT), settings.DisplayedSourceCraftColor, printable)
+    local settings = AFC.settings.sources
+    local text = Data.GenTextWithColor(
+        GetString(SI_NAME__AFC__SOURCES_TEXT__CRAFT),
+        settings.DisplayedSourceCraftColor,
+        printable
+    )
     local names, currentKnows
     if view ~= "chat" and settings.DisplayRecipeStatus then
         names, currentKnows = Data.GetItemLinkRecipeKnown(item.bp)
         if not names then
-            text = text .. Data.GenTextWithColor("[" .. GetString(SI_NAME__AFC__SOURCES_TEXT__CRAFT_UNKNOWN) .. "] ", settings.DisplayedSourceCraftUnknownColor, printable)
+            text = text
+                .. Data.GenTextWithColor(
+                    "[" .. GetString(SI_NAME__AFC__SOURCES_TEXT__CRAFT_UNKNOWN) .. "] ",
+                    settings.DisplayedSourceCraftUnknownColor,
+                    printable
+                )
         elseif settings.DisplayRecipeCharacters and view == "tooltip" and not currentKnows then
             text = text .. "[" .. names[1] .. "] "
         end
@@ -883,11 +946,28 @@ function Data.GenItemSrcInfo_Craft(item, printable, view)
     local recipe = Data.Recipes and Data.Recipes[item.bp]
     if recipe ~= nil then
         if recipe.price_type == "gold" then
-            text = text .. " (" .. Data.GenPrice(CURT_MONEY, recipe.price, printable) .. ", " .. tostring(recipe.seller[GetString(SI_NAME__AFC__LOCALE)]) .. ")"
+            text = text
+                .. " ("
+                .. Data.GenPrice(CURT_MONEY, recipe.price, printable)
+                .. ", "
+                .. tostring(recipe.seller[GetString(SI_NAME__AFC__LOCALE)])
+                .. ")"
         elseif recipe.price_type == "voucher" then
-            text = text .. " (" .. Data.GenPrice(CURT_WRIT_VOUCHERS, recipe.price, printable) .. ", " .. tostring(recipe.seller[GetString(SI_NAME__AFC__LOCALE)]) .. ")"
+            text = text
+                .. " ("
+                .. Data.GenPrice(CURT_WRIT_VOUCHERS, recipe.price, printable)
+                .. ", "
+                .. tostring(recipe.seller[GetString(SI_NAME__AFC__LOCALE)])
+                .. ")"
         elseif recipe.price_type == "voucher_bundle" then
-            text = text .. " (" .. Data.GenPrice(CURT_WRIT_VOUCHERS, recipe.price, printable) .. ", " .. tostring(recipe.seller[GetString(SI_NAME__AFC__LOCALE)]) .. " " .. GetString(SI_NAME__AFC__SOURCES_TEXT__FAUSTINA) .. ")"
+            text = text
+                .. " ("
+                .. Data.GenPrice(CURT_WRIT_VOUCHERS, recipe.price, printable)
+                .. ", "
+                .. tostring(recipe.seller[GetString(SI_NAME__AFC__LOCALE)])
+                .. " "
+                .. GetString(SI_NAME__AFC__SOURCES_TEXT__FAUSTINA)
+                .. ")"
         end
     end
     if settings.DisplayRecipeCharacters and view == "card" and names then
@@ -896,22 +976,27 @@ function Data.GenItemSrcInfo_Craft(item, printable, view)
     return text
 end
 
-function Data.GenItemSrcInfo_Drop(item, printable)
+function Data.GenItemSrcInfoDrop(item, printable)
     if item.drop == nil then
         return ""
     end
     local text = ""
-    local drop_mentioned = false
+    local dropMentioned = false
     for i, drops in pairs(item.drop) do
         for j, drop in pairs(drops) do
-            if drop_mentioned == true then
+            if dropMentioned == true then
                 text = text .. " + "
             else
-                text = text .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__DROP), AFC.savedVariables.DisplayedSourceDropColor, printable)
+                text = text
+                    .. Data.GenTextWithColor(
+                        GetString(SI_NAME__AFC__SOURCES_TEXT__DROP),
+                        AFC.settings.sources.DisplayedSourceDropColor,
+                        printable
+                    )
             end
-            drop_mentioned = true
-            text = text .. GetString(_G[Data.Consts.Drops[drop].name])
-            if AFC.savedVariables.DisplayOnlyFirstDropSrc then
+            dropMentioned = true
+            text = text .. GetLocalizedString(Data.Consts.Drops[drop].name)
+            if AFC.settings.sources.DisplayOnlyFirstDropSrc then
                 return text
             end
         end
@@ -919,52 +1004,74 @@ function Data.GenItemSrcInfo_Drop(item, printable)
     return text
 end
 
-function Data.GenItemSrcInfo_DropBundles(item, printable)
+function Data.GenItemSrcInfoDropBundles(item, printable)
     if (item.bundles == nil) or (item.bundles.drop == nil) then
         return ""
     end
     local text = ""
-    for i, b_id in pairs(item.bundles.drop) do
+    for i, bundleId in pairs(item.bundles.drop) do
         if i > 1 then
             text = text .. " + "
         end
-        text = text .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES), AFC.savedVariables.DisplayedSourceDropColor, printable)
-        text = text .. GetString(_G[Data.Consts.Bundles[b_id].name]) .. " (" .. GetString(_G[Data.Consts.Bundles[b_id].src]) .. ")"
-        if AFC.savedVariables.DisplayOnlyFirstDropSrc then
+        text = text
+            .. Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES),
+                AFC.settings.sources.DisplayedSourceDropColor,
+                printable
+            )
+        text = text
+            .. GetLocalizedString(Data.Consts.Bundles[bundleId].name)
+            .. " ("
+            .. GetLocalizedString(Data.Consts.Bundles[bundleId].src)
+            .. ")"
+        if AFC.settings.sources.DisplayOnlyFirstDropSrc then
             return text
         end
     end
     return text
 end
 
-function Data.GenItemSrcInfo_TradeBars_Tomes_Crates(item, printable)
+function Data.GenItemSrcInfoTradeBarsTomesCrates(item, printable)
     local res = {}
     if item.sell then
         if item.sell.trade_bars then
             local text = Data.GenPrice(CURT_TRADE_BARS, item.sell.trade_bars[1], printable)
             if item.sell.trade_bars[2] == true then
-                text = Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__IMPRESARIO), AFC.savedVariables.DisplayedSourceTradeBarsColor, printable) .. text
+                text = Data.GenTextWithColor(
+                    GetString(SI_NAME__AFC__SOURCES_TEXT__IMPRESARIO),
+                    AFC.settings.sources.DisplayedSourceTradeBarsColor,
+                    printable
+                ) .. text
             else
-                text = Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__BAZAR), AFC.savedVariables.DisplayedSourceTradeBarsColor, printable) .. text
+                text = Data.GenTextWithColor(
+                    GetString(SI_NAME__AFC__SOURCES_TEXT__BAZAR),
+                    AFC.settings.sources.DisplayedSourceTradeBarsColor,
+                    printable
+                ) .. text
             end
             table.insert(res, text)
         end
     end
     if item.bundles then
-        local bundle_mentioned = false
+        local bundleMentioned = false
         local text = ""
         if item.bundles.tomes then
-            for i, b_id in pairs(item.bundles.tomes) do
-                if bundle_mentioned == true then
+            for i, bundleId in pairs(item.bundles.tomes) do
+                if bundleMentioned == true then
                     text = text .. " + "
                 else
-                    text = text .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES), AFC.savedVariables.DisplayedSourceTomesColor, printable)
+                    text = text
+                        .. Data.GenTextWithColor(
+                            GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES),
+                            AFC.settings.sources.DisplayedSourceTomesColor,
+                            printable
+                        )
                 end
-                bundle_mentioned = true
-                local price = Data.GenPrice(CURT_TOME_POINTS, Data.Consts.Bundles[b_id].price, printable)
-                text = text .. GetString(_G[Data.Consts.Bundles[b_id].name]) .. " (" .. price .. ")"
+                bundleMentioned = true
+                local price = Data.GenPrice(CURT_TOME_POINTS, Data.Consts.Bundles[bundleId].price, printable)
+                text = text .. GetLocalizedString(Data.Consts.Bundles[bundleId].name) .. " (" .. price .. ")"
                 if onlyFirst then
-                    return {text}
+                    return { text }
                 end
             end
         end
@@ -979,36 +1086,54 @@ function Data.GenItemSrcInfo_TradeBars_Tomes_Crates(item, printable)
                 text = text .. " + "
             end
             local price = Data.GenPrice(CURT_CROWN_GEMS, crate[1], printable)
-            text = text .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__CRATES), AFC.savedVariables.DisplayedSourceCratesColor, printable) .. GetString(_G[Data.Consts.Crates[crate[2]].name]) .. " (" .. price .. ")"
+            text = text
+                .. Data.GenTextWithColor(
+                    GetString(SI_NAME__AFC__SOURCES_TEXT__CRATES),
+                    AFC.settings.sources.DisplayedSourceCratesColor,
+                    printable
+                )
+                .. GetLocalizedString(Data.Consts.Crates[crate[2]].name)
+                .. " ("
+                .. price
+                .. ")"
         end
         table.insert(res, text)
     end
     return res
 end
 
-function Data.GenItemSrcInfo_Crowns(item, printable)
+function Data.GenItemSrcInfoCrowns(item, printable)
     local res = {}
     if item.sell then
         if item.sell.crowns then
             local text = Data.GenPrice(CURT_CROWNS, item.sell.crowns, printable)
-            text = Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__CROWN_STORE), AFC.savedVariables.DisplayedSourceCrownsColor, printable) .. text
+            text = Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__CROWN_STORE),
+                AFC.settings.sources.DisplayedSourceCrownsColor,
+                printable
+            ) .. text
             table.insert(res, text)
         end
     end
 
     if item.bundles then
-        local bundle_mentioned = false
+        local bundleMentioned = false
         local text = ""
         if item.bundles.crowns then
-            for i, b_id in pairs(item.bundles.crowns) do
-                if bundle_mentioned == true then
+            for i, bundleId in pairs(item.bundles.crowns) do
+                if bundleMentioned == true then
                     text = text .. " + "
                 else
-                    text = text .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES), AFC.savedVariables.DisplayedSourceCrownsColor, printable)
+                    text = text
+                        .. Data.GenTextWithColor(
+                            GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES),
+                            AFC.settings.sources.DisplayedSourceCrownsColor,
+                            printable
+                        )
                 end
-                bundle_mentioned = true
-                local price = Data.GenPrice(CURT_CROWNS, Data.Consts.Bundles[b_id].price, printable)
-                text = text .. GetString(_G[Data.Consts.Bundles[b_id].name]) .. " (" .. price .. ")"
+                bundleMentioned = true
+                local price = Data.GenPrice(CURT_CROWNS, Data.Consts.Bundles[bundleId].price, printable)
+                text = text .. GetLocalizedString(Data.Consts.Bundles[bundleId].name) .. " (" .. price .. ")"
             end
         end
         if text ~= "" then
@@ -1018,38 +1143,70 @@ function Data.GenItemSrcInfo_Crowns(item, printable)
     return res
 end
 
-function Data.GenItemSrcInfo_Houses(item, printable)
+function Data.GenItemSrcInfoHouses(item, printable)
     if item.houses == nil then
         return ""
     end
     local text = ""
     local displayed = 0
-    for i, house_info in pairs(item.houses) do
+    for i, houseInfo in pairs(item.houses) do
         if i > 1 then
             text = text .. " + "
         else
-            text = text .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__HOUSES), AFC.savedVariables.DisplayedSourceHousesColor, printable)
+            text = text
+                .. Data.GenTextWithColor(
+                    GetString(SI_NAME__AFC__SOURCES_TEXT__HOUSES),
+                    AFC.settings.sources.DisplayedSourceHousesColor,
+                    printable
+                )
         end
-        local collectibleId = GetCollectibleIdForHouse(house_info[1])
+        local collectibleId = GetCollectibleIdForHouse(houseInfo[1])
         local name = GetCollectibleName(collectibleId)
         text = text .. name
-        if house_info[2] == 1 then
+        if houseInfo[2] == 1 then
             text = text .. GetString(SI_NAME__AFC__SOURCES_TEXT__HOUSES_FURNISHED)
         end
         displayed = displayed + 1
-        if displayed == AFC.savedVariables.DisplayedHousesSourcesMaxCount then
+        if displayed == AFC.settings.sources.DisplayedHousesSourcesMaxCount then
             return text
         end
     end
     return text
 end
 
+local function FormatAntiquity(item, printable, view, itemId)
+    if item.ant then
+        local text = Data.GenTextWithColor(
+            GetString(SI_NAME__AFC__SOURCES_TEXT__ANTIQUITY),
+            AFC.settings.sources.DisplayedSourceAntiquityColor,
+            printable
+        )
+        if (view == "tooltip" or view == "card") and AFC.settings.sources.DisplayLeadLocations then
+            local locations = Data.GetLeadLocations(itemId)
+            if locations then return text .. "\n" .. locations end
+        end
+        return text
+    end
+    return nil
+end
+
+local sourceFormatters = {
+    antiquity = FormatAntiquity,
+    traders = Data.GenItemSrcInfoInGame,
+    craft = Data.GenItemSrcInfoCraft,
+    drop = Data.GenItemSrcInfoDrop,
+    drop_bundles = Data.GenItemSrcInfoDropBundles,
+    trade_bars_tomes_crates = Data.GenItemSrcInfoTradeBarsTomesCrates,
+    crowns = Data.GenItemSrcInfoCrowns,
+    houses = Data.GenItemSrcInfoHouses,
+}
+
 function Data.GenItemSrcInfo(itemId, displayedSourcesCount, printable, view)
     local item = Data.vars.AllItems[itemId]
     local res = {}
     local displayed = 0
     if displayedSourcesCount == nil then
-        displayedSourcesCount = AFC.savedVariables.DisplayedSourcesCount
+        displayedSourcesCount = AFC.settings.sources.DisplayedSourcesCount
     end
 
     if item == nil then
@@ -1057,53 +1214,18 @@ function Data.GenItemSrcInfo(itemId, displayedSourcesCount, printable, view)
     end
     if item.unknown then
         if printable then
-            return {GetString(SI_NAME__AFC__SOURCES_TEXT__UNKNOWN)}
+            return { GetString(SI_NAME__AFC__SOURCES_TEXT__UNKNOWN) }
         else
-            return {"|cff4444" .. GetString(SI_NAME__AFC__SOURCES_TEXT__UNKNOWN) .. "|r"}
+            return { "|cff4444" .. GetString(SI_NAME__AFC__SOURCES_TEXT__UNKNOWN) .. "|r" }
         end
     end
 
-    local sourceFunctions = {
-        antiquity = function()
-            if item.ant then
-                local text = Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__ANTIQUITY), AFC.savedVariables.DisplayedSourceAntiquityColor, printable)
-                if (view == "tooltip" or view == "card") and AFC.savedVariables.DisplayLeadLocations then
-                    local locations = Data.GetLeadLocations(itemId)
-                    if locations then return text .. "\n" .. locations end
-                end
-                return text
-            end
-            return nil
-        end,
-        traders = function()
-            return Data.GenItemSrcInfo_InGame(item, printable, view)
-        end,
-        craft = function()
-            return Data.GenItemSrcInfo_Craft(item, printable, view)
-        end,
-        drop = function()
-            return Data.GenItemSrcInfo_Drop(item, printable)
-        end,
-        drop_bundles = function()
-            return Data.GenItemSrcInfo_DropBundles(item, printable)
-        end,
-        trade_bars_tomes_crates = function()
-            return Data.GenItemSrcInfo_TradeBars_Tomes_Crates(item, printable)
-        end,
-        crowns = function()
-            return Data.GenItemSrcInfo_Crowns(item, printable)
-        end,
-        houses = function()
-            return Data.GenItemSrcInfo_Houses(item, printable)
-        end,
-    }
-
-    local orderedItems = AFC.savedVariables.OrderedItems or AFC.defaults.OrderedItems
+    local orderedItems = AFC.settings.sources.OrderedItems or AFC.defaults.settings.sources.OrderedItems
 
     for _, sourceId in ipairs(orderedItems) do
-        local func = sourceFunctions[sourceId]
+        local func = sourceFormatters[sourceId]
         if func then
-            local result = func()
+            local result = func(item, printable, view, itemId)
             if result then
                 if type(result) == "table" then
                     for _, v in ipairs(result) do
@@ -1128,102 +1250,122 @@ function Data.GenItemSrcInfo(itemId, displayedSourcesCount, printable, view)
 end
 
 function Data.GenStringifiedItemSrcInfo(itemId, displayedSourcesCount, printable, view)
-    local data = Data.GenItemSrcInfo(itemId, displayedSourcesCount, printable, view)
-    local res = ""
-    local divider = ",  "
-    for i, v in pairs(data) do
-        if i > 1 then
-            res = res .. divider
-        end
-        res = res .. v
-    end
-    return res
+    return table.concat(Data.GenItemSrcInfo(itemId, displayedSourcesCount, printable, view), ",  ")
 end
+
+local labelFormatters = {
+    antiquity = function(item)
+        if item.labels[Data.MainLabels.ANTIQUITY] then
+            return Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_ANTIQUITY),
+                AFC.settings.sources.DisplayedSourceAntiquityColor,
+                false
+            )
+        end
+        return nil
+    end,
+    traders = function(item)
+        local res = ""
+        if item.labels[Data.MainLabels.REQUIREMENT] then
+            res = res .. Data.GenRequirementLabel(item, false)
+        end
+        if item.labels[Data.MainLabels.TRADERS] then
+            return res
+                .. Data.GenTextWithColor(
+                    GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_TRADERS),
+                    AFC.settings.sources.DisplayedSourceTradersColor,
+                    false
+                )
+        end
+        return nil
+    end,
+    craft = function(item)
+        if item.labels[Data.MainLabels.CRAFT] then
+            return Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_CRAFT),
+                AFC.settings.sources.DisplayedSourceCraftColor,
+                false
+            )
+        end
+        return nil
+    end,
+    drop = function(item)
+        local res = ""
+        if item.labels[Data.MainLabels.REQUIREMENT] and item.drop then
+            local hasAchievement = false
+            for i, drops in pairs(item.drop) do
+                for j, drop in pairs(drops) do
+                    if drop == 161 then
+                        hasAchievement = true
+                    end
+                end
+            end
+            if hasAchievement then
+                res = res .. Data.GenRequirementLabel(item, false)
+            end
+        end
+        if item.labels[Data.MainLabels.DROP] then
+            return res
+                .. Data.GenTextWithColor(
+                    GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_DROP),
+                    AFC.settings.sources.DisplayedSourceDropColor,
+                    false
+                )
+        end
+        return nil
+    end,
+    trade_bars_tomes_crates = function(item)
+        if item.labels[Data.MainLabels.CRATES] then
+            return Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_CRATES),
+                AFC.settings.sources.DisplayedSourceTradeBarsColor,
+                false
+            )
+        end
+        return nil
+    end,
+    crowns = function(item)
+        if item.labels[Data.MainLabels.CROWNS] then
+            return Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_CROWNS),
+                AFC.settings.sources.DisplayedSourceCrownsColor,
+                false
+            )
+        end
+        return nil
+    end,
+    houses = function(item)
+        if item.labels[Data.MainLabels.HOUSES] then
+            return Data.GenTextWithColor(
+                GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_HOUSES),
+                AFC.settings.sources.DisplayedSourceHousesColor,
+                false
+            )
+        end
+        return nil
+    end,
+}
 
 function Data.GenItemLabelsInfo(itemId)
     local item = Data.vars.AllItems[itemId]
     local res = ""
     local divider = ",  "
-    local printable = false
 
     if item == nil then
         return ""
     end
 
-    local sourceFunctions = {
-        antiquity = function()
-            if item.labels[Data.MainLabels.ANTIQUITY] then
-                return Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_ANTIQUITY), AFC.savedVariables.DisplayedSourceAntiquityColor, printable)
-            end
-            return nil
-        end,
-        traders = function()
-            local res = ""
-            if item.labels[Data.MainLabels.REQUIREMENT] then
-                res = res .. Data.GenRequirementLabel(item, printable)
-            end
-            if item.labels[Data.MainLabels.TRADERS] then
-                return res .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_TRADERS), AFC.savedVariables.DisplayedSourceTradersColor, printable)
-            end
-            return nil
-        end,
-        craft = function()
-            if item.labels[Data.MainLabels.CRAFT] then
-                return Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_CRAFT), AFC.savedVariables.DisplayedSourceCraftColor, printable)
-            end
-            return nil
-        end,
-        drop = function()
-            local res = ""
-            if item.labels[Data.MainLabels.REQUIREMENT] and item.drop then
-                local is_ach = false
-                for i, drops in pairs(item.drop) do
-                    for j, drop in pairs(drops) do
-                        if drop == 161 then
-                            is_ach = true
-                        end
-                    end
-                end
-                if is_ach then
-                    res = res .. Data.GenRequirementLabel(item, printable)
-                end
-            end
-            if item.labels[Data.MainLabels.DROP] then
-                return res .. Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_DROP), AFC.savedVariables.DisplayedSourceDropColor, printable)
-            end
-            return nil
-        end,
-        trade_bars_tomes_crates = function()
-            if item.labels[Data.MainLabels.CRATES] then
-                return Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_CRATES), AFC.savedVariables.DisplayedSourceTradeBarsColor, printable)
-            end
-            return nil
-        end,
-        crowns = function()
-            if item.labels[Data.MainLabels.CROWNS] then
-                return Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_CROWNS), AFC.savedVariables.DisplayedSourceCrownsColor, printable)
-            end
-            return nil
-        end,
-        houses = function()
-            if item.labels[Data.MainLabels.HOUSES] then
-                return Data.GenTextWithColor(GetString(SI_NAME__AFC__SOURCES_TEXT__LABEL_HOUSES), AFC.savedVariables.DisplayedSourceHousesColor, printable)
-            end
-            return nil
-        end,
-    }
-
-    local orderedItems = AFC.savedVariables.OrderedItems or AFC.defaults.OrderedItems
+    local orderedItems = AFC.settings.sources.OrderedItems or AFC.defaults.settings.sources.OrderedItems
 
     for _, sourceId in ipairs(orderedItems) do
-        local func = sourceFunctions[sourceId]
+        local func = labelFormatters[sourceId]
         if func then
-            local f_res = func()
-            if f_res then
+            local sourceText = func(item)
+            if sourceText then
                 if res ~= "" then
                     res = res .. divider
                 end
-                res = res .. f_res
+                res = res .. sourceText
             end
         end
     end

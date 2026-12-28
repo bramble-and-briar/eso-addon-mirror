@@ -159,15 +159,28 @@ refreshGrid=function(p)
     -- Keep the native list logically visible; ESO skips sorting/filtering hidden lists.
     list:SetAlpha(0)
 end
+local function reflowInbox(p)
+    if not p or p.id~="Inbox" or not p.original then return end
+    local tree=MAIL_INBOX and MAIL_INBOX.navigationTree
+    if tree and tree.OnScreenResized then tree:OnScreenResized() end
+end
 local function layout(p,save)
     local c,o=p.c,p.original
     if not o then return end
     local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
     local base=o.scale or 1
-    local factor=math.max(.5,math.min(1.7,(sw-36)/(o.width*base),(sh-125)/(660*base),tonumber(sv.scale) or .90))
+    local maxFactor=math.min(1.7,(sw-36)/(o.width*base),(sh-125)/(660*base))
+    -- Nested native Scroll controls can clip their children after root scaling.
+    -- Keep Inbox at native scale whenever the display can accommodate it.
+    local factor=math.max(.5,math.min(maxFactor,p.id=="Inbox" and 1 or (tonumber(sv.scale) or .90)))
     local scale=factor*base
     local h=math.max(math.min(660,(sh-120)/scale),math.min(tonumber(sv.height) or 760,(sh-120)/scale))
+    local resized=c:GetHeight()~=h or c:GetScale()~=scale
     c:SetHeight(h);c:SetScale(scale)
+    if resized and p.id=="Inbox" then
+        reflowInbox(p)
+        zo_callLater(function() if active==p and p.original then reflowInbox(p) end end,0)
+    end
     local x=math.max(18,math.min(tonumber(sv.x) or sw-(o.width+20)*scale-16,math.max(18,sw-(o.width+20)*scale)))
     local y=math.max(55*scale+25,math.min(tonumber(sv.y) or math.max(115,(sh-h*scale)/2),math.max(55*scale+25,sh-(h+15)*scale)))
     c:ClearAnchors();c:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x,y)
@@ -178,7 +191,7 @@ local function layout(p,save)
     end
     for _,extra in ipairs(p.extraScales or {}) do extra.c:SetScale(scale) end
     if p.id=="Send" then attachGrid(p) end
-    if save then sv.x,sv.y,sv.scale,sv.height=x,y,factor,h end
+    if save then sv.x,sv.y,sv.height=x,y,h;if p.id~="Inbox" then sv.scale=factor end end
     return x,y,scale,h
 end
 local function stop()
@@ -214,7 +227,7 @@ local function makeFrame(p)
     end)
     p.header:SetHandler("OnMouseUp",function(_,b) if b==MOUSE_BUTTON_INDEX_LEFT then stop() end end)
     p.header:SetHandler("OnMouseWheel",function(_,d)
-        if p.original and not drag and d~=0 then sv.scale=(tonumber(sv.scale) or .90)+(d>0 and .05 or -.05);layout(p,true) end
+        if p.original and p.id~="Inbox" and not drag and d~=0 then sv.scale=(tonumber(sv.scale) or .90)+(d>0 and .05 or -.05);layout(p,true) end
     end)
     p.grip:SetHandler("OnMouseDown",function(_,b)
         if b~=MOUSE_BUTTON_INDEX_LEFT or not p.original then return end
@@ -243,10 +256,27 @@ local function hideNative(p)
         end end
     end
 end
+-- ESO creates the alternating list stripes after its mail rows.
+-- On the scaled Havoc window their native draw order can cover subject text.
+-- Suppress only these decorative textures, including newly recycled stripes.
+local function hideInboxStripes(p)
+    if not p or p.id~="Inbox" or not p.original then return end
+    local pool=MAIL_INBOX and MAIL_INBOX.nodeBGControlPool
+    if not pool or not pool.GetActiveObjects then return end
+    p.stripes=p.stripes or {}
+    for _,stripe in pairs(pool:GetActiveObjects()) do
+        if p.stripes[stripe]==nil then p.stripes[stripe]=stripe:GetAlpha() end
+        stripe:SetAlpha(0)
+    end
+end
+local function restoreInboxStripes(p)
+    for stripe,alpha in pairs(p.stripes or {}) do stripe:SetAlpha(alpha) end
+    p.stripes=nil
+end
 local function restore(p)
     if not p or not p.original then return end
     if drag and drag.p==p then stop() end
-    hideGrid(p)
+    hideGrid(p);restoreInboxStripes(p)
     if p.bar then
         local b=p.bar;b.c:SetScale(b.scale);setAnchors(b.c,b.anchors)
         b.c:SetDrawTier(b.tier);b.c:SetDrawLayer(b.layer)
@@ -313,6 +343,8 @@ local function apply(p)
         end
     end
     layout(p,false)
+    hideInboxStripes(p)
+    reflowInbox(p)
     p.frame:SetHidden(false);p.header:SetHidden(false);p.grip:SetHidden(false)
     if p.divider then p.divider:SetHidden(false) end
     if p.id=="Send" then
@@ -336,6 +368,11 @@ local function init(_,name)
     en=GetCVar("language.2")~="de"
     sv=ZO_SavedVars:NewAccountWide("HavocNachrichtenSavedVars",1,nil,{enabled=true,scale=.90,height=760})
     add("Inbox",ZO_MailInbox,MAIL_INBOX_FRAGMENT,"POSTEINGANG","INBOX")
+    if MAIL_INBOX and MAIL_INBOX.RefreshData then
+        ZO_PostHook(MAIL_INBOX,"RefreshData",function()
+            hideInboxStripes(active);reflowInbox(active)
+        end)
+    end
     add("Send",ZO_MailSend,MAIL_SEND_FRAGMENT,"VERFASSEN","SEND")
     HavocNachrichtenActive=#panels>0
     if EVENT_GLOBAL_MOUSE_UP then EM:RegisterForEvent(A,EVENT_GLOBAL_MOUSE_UP,function(_,b) if b==MOUSE_BUTTON_INDEX_LEFT then stop() end end) end

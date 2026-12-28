@@ -22,17 +22,20 @@ MyUIMover.Register(function()
         return false
     end
     local function chatter()
-        if not sv.enabled or paused or not GetNumChatterOptions or not GetChatterOption then return end
-        local count=tonumber(GetNumChatterOptions()) or 0
+        local getCount=GetChatterOptionCount or GetNumChatterOptions
+        if not sv.enabled or paused or not getCount or not GetChatterOption then return end
+        local count=tonumber((getCount())) or 0
         if count<=0 then return end
         if sv.writ and hasWrit() then paused=true;return end
-        local vet=sv.hardmode and IsUnitInDungeon and GetCurrentDifficultySetting and IsUnitInDungeon("player") and GetCurrentDifficultySetting()==DUNGEON_DIFFICULTY_VETERAN
+        local getDifficulty=GetCurrentZoneDungeonDifficulty or GetCurrentDifficultySetting
+        local vet=sv.hardmode and IsUnitInDungeon and getDifficulty and IsUnitInDungeon("player") and getDifficulty()==DUNGEON_DIFFICULTY_VETERAN
         local choice,special,allChosen=nil,nil,true
         for i=1,count do
             local txt,kind,_,important,chosen=GetChatterOption(i)
             if type(txt)~="string" then return end
             local lower=txt:lower()
             if vet and (lower:find("hard",1,true) or lower:find("suffer",1,true) or lower:find("prove",1,true) or lower:find("schwer",1,true) or lower:find("beweis",1,true)) then paused=true;return end
+            if sv.cost and kind~=nil and (kind==CHATTER_TALK_CHOICE_MONEY or kind==CHATTER_TALK_CHOICE_PAY_BOUNTY or kind==CHATTER_START_PAY_BOUNTY) then paused=true;return end
             if sv.cost and GetChatterOptionCurrency then
                 local ok,cost,_,amount=pcall(GetChatterOptionCurrency,i)
                 if not ok or (cost and (tonumber(amount) or 0)>0) then paused=true;return end

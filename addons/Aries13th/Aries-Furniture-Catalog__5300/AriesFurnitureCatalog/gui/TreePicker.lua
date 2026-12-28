@@ -19,7 +19,8 @@ local function ReadSelection(nodes, setChecked)
             local children, childCount, childName, all, activeChildren = ReadSelection(node.children, setChecked)
             node.checked = all
             -- Prefix the count so it stays visible even when the name is truncated.
-            local prefix = activeChildren > 0 and string.format("|cEBD6A3%d/%d|r  ", activeChildren, #node.children) or ""
+            local prefix = activeChildren > 0 and string.format("|cEBD6A3%d/%d|r  ", activeChildren, #node.children)
+                or ""
             node.entry[node.labelField] = node.indent .. prefix .. node.name
             if not all and childCount > 0 then
                 selected[node.key] = children
@@ -56,12 +57,19 @@ function GUI.CreateTreePicker(box, tree, all, countText, onChange, options)
         end
     end
     local restoring = false
-    local nested = type(AddCustomScrollableComboBoxDropdownMenu) == "function"
+    local addDropdown = rawget(_G, "AddCustomScrollableComboBoxDropdownMenu")
+    local refreshMenu = rawget(_G, "RefreshCustomScrollableMenu")
+    local updateBoth = rawget(_G, "LSM_UPDATE_MODE_BOTH")
+    local updateSubmenu = rawget(_G, "LSM_UPDATE_MODE_SUBMENU")
+    local nested = type(addDropdown) == "function"
     if nested then
-        AddCustomScrollableComboBoxDropdownMenu(box:GetParent(), box, {
-            enableMultiSelect = true, sortEntries = false, noSelectionText = all,
+        addDropdown(box:GetParent(), box, {
+            enableMultiSelect = true,
+            sortEntries = false,
+            noSelectionText = all,
             minDropdownWidth = minDropdownWidth,
-            visibleRowsDropdown = options.visibleRows or 10, visibleRowsSubmenu = 12,
+            visibleRowsDropdown = options.visibleRows or 10,
+            visibleRowsSubmenu = 12,
             useDefaultHighlightForSubmenuWithCallback = true,
         })
         -- LibScrollableMenu reuses one submenu and does not inherit the parent's minWidth.
@@ -81,15 +89,15 @@ function GUI.CreateTreePicker(box, tree, all, countText, onChange, options)
         combo:SetMultiSelectionTextFormatter(text)
         combo:RefreshSelectedItemText()
         if combo:IsDropdownVisible() then
-            if nested and RefreshCustomScrollableMenu then
+            if nested and type(refreshMenu) == "function" then
                 local control = moc()
-                RefreshCustomScrollableMenu(control, LSM_UPDATE_MODE_BOTH, combo)
+                refreshMenu(control, updateBoth, combo)
                 -- A third-level click also changes the middle menu's counters.
                 local owner = control and control.m_owner
                 while owner and owner.isSubmenu and owner.openingControl do
                     local parent = owner.openingControl
                     if not parent.dataEntry then break end
-                    RefreshCustomScrollableMenu(parent, LSM_UPDATE_MODE_SUBMENU, combo)
+                    refreshMenu(parent, updateSubmenu, combo)
                     owner = parent.m_owner
                 end
             else
@@ -105,7 +113,9 @@ function GUI.CreateTreePicker(box, tree, all, countText, onChange, options)
         if node then
             SetBranch(node, not node.checked)
         else
-            for _, root in ipairs(tree) do SetBranch(root, false) end
+            for _, root in ipairs(tree) do
+                SetBranch(root, false)
+            end
             SetChecked(allEntry, false)
         end
         onChange(SyncSelection())
@@ -136,7 +146,11 @@ function GUI.CreateTreePicker(box, tree, all, countText, onChange, options)
                 entry.entries = {}
                 AddEntries(node.children, entry.entries, "")
             end
-            if entries then entries[#entries + 1] = entry else combo:AddItem(entry) end
+            if entries then
+                entries[#entries + 1] = entry
+            else
+                combo:AddItem(entry)
+            end
             if not nested and node.children then
                 AddEntries(node.children, nil, indent .. "     ")
             end
@@ -151,14 +165,18 @@ function GUI.CreateTreePicker(box, tree, all, countText, onChange, options)
     Populate()
     if next(deferredIcons) then
         CALLBACK_MANAGER:RegisterCallback("AriesFurnitureCatalog_DataReady", function()
-            for node, indent in pairs(deferredIcons) do SetIcon(node, indent) end
+            for node, indent in pairs(deferredIcons) do
+                SetIcon(node, indent)
+            end
         end)
     end
     combo:SetSelectedItem(all)
 
     local function Restore(selected)
         restoring = true
-        for _, root in ipairs(tree) do SetBranch(root, selected[root.key]) end
+        for _, root in ipairs(tree) do
+            SetBranch(root, selected[root.key])
+        end
         local current = SyncSelection()
         restoring = false
         return current

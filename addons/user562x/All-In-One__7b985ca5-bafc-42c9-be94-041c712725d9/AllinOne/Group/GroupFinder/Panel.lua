@@ -115,9 +115,8 @@ function GF:CreatePanel()
     frame:SetAnchor(TOP, panel, TOP, 0, 0)
     self.frame = frame
 
-    local box = ME:CreateRoundBox("AllinOne_GroupFinderBox", frame, 0)
+    local box = ME:CreateScreenBox("AllinOne_GroupFinderBox", frame, 0)
     box.control:SetAnchorFill(frame)
-    box:SetCorner(Shared.BOX_CORNER)
     self.box = box
 
     self.title = CreateLabel(frame)
@@ -143,9 +142,10 @@ local function GetRowControl(index)
     local frame = GF.frame
     local row = {}
     row.control = WINDOW_MANAGER:CreateControl(nil, frame, CT_CONTROL)
-    row.box = ME:CreateRoundBox("AllinOne_GroupFinderRow" .. index, row.control, 3)
+    row.box = ME:CreateScreenBox("AllinOne_GroupFinderRow" .. index, row.control, 3)
     row.box.control:SetAnchorFill(row.control)
     row.box:SetCorner(Shared.ROW_CORNER)
+    if row.box.SetGlow then row.box:SetGlow(0) end
     row.eyebrow = CreateLabel(row.control)
     row.activity = CreateLabel(row.control)
     row.details = CreateLabel(row.control)
@@ -178,6 +178,8 @@ local function ChampionText(cp)
     return icon .. cp
 end
 
+local ROW_ALPHA = 0.07
+
 local function RenderRow(row, data, width, y)
     local accent = RowAccent(data)
     row.control:ClearAnchors()
@@ -187,8 +189,12 @@ local function RenderRow(row, data, width, y)
         row.box:SetFillColor(0.46, 0.025, 0.025, 0.92)
         row.box:SetEdgeColor(Shared.ALARM_COLOR[1], Shared.ALARM_COLOR[2], Shared.ALARM_COLOR[3], 0.9)
     else
-        row.box:SetFillColor(0.035, 0.075, 0.11, 0.78)
-        row.box:SetEdgeColor(accent[1], accent[2], accent[3], 0.55)
+        if row.box.SetGlow and Shared.SV().groupFinderBackground then
+            row.box:SetFillColor(1, 1, 1, ROW_ALPHA)
+        else
+            row.box:SetFillColor(0.035, 0.075, 0.11, 0.78)
+        end
+        ME:ClearScreenEdge(row.box, accent[1], accent[2], accent[3], 0.55)
     end
 
     local inner = width - Shared.PADDING * 2 - 24
@@ -342,7 +348,7 @@ function GF:ApplyBox()
     self.box:SetHidden(not show)
     if not show then return end
     local opacity = tonumber(sv.groupFinderBackgroundOpacity) or Shared.DEFAULTS.groupFinderBackgroundOpacity
-    self.box:SetFillColor(0.018, 0.035, 0.052, opacity / 100)
+    ME:StyleScreenBox(self.box, opacity / 100, Shared.BOX_CORNER)
 end
 
 function GF:ApplyPosition()

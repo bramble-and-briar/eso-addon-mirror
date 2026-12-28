@@ -1,0 +1,18 @@
+## Title: Pull Warning
+## Description: Tells you to hold block for Rush of Agony, Dark Convergence and charm. Settings are under Add-Ons (with LibHarvensAddonSettings) or type /pull in chat.
+## Author: PullWarning
+## Version: 2.5.0
+## AddOnVersion: 20500
+## APIVersion: 101051 101052
+## OptionalDependsOn: LibHarvensAddonSettings LibVotans
+## SavedVariables: PullWarningSV
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+Core.lua
+Display.lua
+Marker.lua
+Rainbow.lua
+Detection.lua
+Panel.lua
+Settings.lua

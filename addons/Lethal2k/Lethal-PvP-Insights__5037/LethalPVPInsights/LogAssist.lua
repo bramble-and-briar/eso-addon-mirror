@@ -185,9 +185,7 @@ function LA:Evaluate()
     if mode == "ask" then
         if PDI.Now() - self.lastPrompt < PROMPT_COOLDOWN_SEC then return end
         self.lastPrompt = PDI.Now()
-        if ZO_Dialogs_ShowDialog then
-            ZO_Dialogs_ShowDialog("PVPDI_ENCOUNTER_LOG", nil, { mainTextParams = { missing } })
-        end
+        ZO_Dialogs_ShowDialog("PVPDI_ENCOUNTER_LOG", nil, { mainTextParams = { missing } })
     else -- "auto" (default; "always" is accepted as an alias)
         self:Enable("auto")
     end
@@ -397,7 +395,7 @@ end
 -- file on each UI load. So this answers "was it running at the last UI load" - addons can't check live.
 LA.COMPANION_FRESH_SEC = 150
 function LA:CompanionState()
-    local c = PVPDataInsight_Companion
+    local c = PDI.Companion
     if not c or (c.seen or 0) == 0 then return "never" end
     local age = (self.loadedAt or PDI.Now()) - c.seen
     if c.running and age <= self.COMPANION_FRESH_SEC then return "running" end
@@ -496,8 +494,6 @@ function LA:Init()
     EM:RegisterForEvent(NS .. "Update", EVENT_GROUP_UPDATE, evaluateSoon)
     EM:RegisterForEvent(NS .. "Activated", EVENT_PLAYER_ACTIVATED, evaluateSoon)
     EM:RegisterForEvent(NS .. "Left", EVENT_GROUP_MEMBER_LEFT, OnMemberLeft)
-    if EVENT_GROUP_MEMBER_CONNECTED_STATUS then
-        EM:RegisterForEvent(NS .. "Online", EVENT_GROUP_MEMBER_CONNECTED_STATUS, evaluateSoon)
-    end
+    EM:RegisterForEvent(NS .. "Online", EVENT_GROUP_MEMBER_CONNECTED_STATUS, evaluateSoon)
     EM:RegisterForUpdate(NS .. "Tick", 30000, function() LA:Evaluate() end)
 end

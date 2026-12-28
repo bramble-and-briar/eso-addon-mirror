@@ -127,6 +127,7 @@ local effectData = {
             filters = {
                 [REGISTER_FILTER_UNIT_TAG_PREFIX] = "group",
             },
+            ignoreUpdated = true, -- ignore effect updated, because it sends 60s when dunking knot
             gainedCallback = function(atName)
                 if (Crutch.savedOptions.general.showRaidDiag) then
                     Crutch.msg(zo_strformat("<<1>> picked up the knot", atName))
@@ -134,7 +135,11 @@ local effectData = {
             end,
             fadedCallback = function(atName, expiredTimer)
                 if (Crutch.savedOptions.general.showRaidDiag) then
-                    Crutch.msg(zo_strformat("<<1>> dropped the knot with <<2>>s remaining", atName, expiredTimer))
+                    if (Crutch.useCoreV2) then
+                        Crutch.msg(zo_strformat("<<1>> dropped the knot with <<2>>s remaining", atName, math.max(0, expiredTimer / 1000)))
+                    else
+                        Crutch.msg(zo_strformat("<<1>> dropped the knot with <<2>>s remaining", atName, expiredTimer))
+                    end
                 end
             end,
             settings = {
@@ -209,7 +214,7 @@ local function GetGroupTagNumberForDisplayName(displayName)
     end
 end
 
-local function OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityId, abilityData)
+local function OnEffectChanged(changeType, unitTag, unitId, beginTime, endTime, abilityId, abilityData)
     local atName = GetUnitDisplayName(unitTag)
     local tagId
     if (unitTag == "player") then
@@ -228,9 +233,13 @@ local function OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityI
     local fakeSourceUnitId = 88800000 + abilityId*100 + tagId -- There is potential for collision... but it's probably fiiiiiiine
 
     -- Effect gained, add a fake alert
-    if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
+    if (changeType == EFFECT_RESULT_GAINED or (changeType == EFFECT_RESULT_UPDATED and not abilityData.ignoreUpdated)) then
         local label = zo_strformat(abilityData.format, GetAbilityName(abilityId), atName)
-        Crutch.DisplayNotification(abilityId, label, abilityData.duration or (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayEffectAlert(unitTag, abilityId, label, abilityData.duration or (endTime - beginTime) * 1000, unitId)
+        else
+            Crutch.DisplayNotification(abilityId, label, abilityData.duration or (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        end
 
         if (abilityData.gainedCallback) then
             abilityData.gainedCallback(atName)
@@ -238,7 +247,12 @@ local function OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityI
 
     -- Effect faded, "interrupt" the alert
     elseif (changeType == EFFECT_RESULT_FADED) then
-        local expiredTimer = Crutch.Interrupted(fakeSourceUnitId)
+        local expiredTimer
+        if (Crutch.useCoreV2) then
+            expiredTimer = Crutch.Core.InterruptEffect(unitTag, abilityId, true)
+        else
+            expiredTimer = Crutch.Interrupted(fakeSourceUnitId)
+        end
 
         if (abilityData.fadedCallback) then
             abilityData.fadedCallback(atName, expiredTimer)
@@ -265,24 +279,18 @@ function Crutch.RegisterEffects(zoneId)
         local settingsData = abilityData.settings
         if (type(abilityId) == "number" and Crutch.savedOptions[zoneData.settingsSubcategory][settingsData.name]) then
             -- EVENT_EFFECT_CHANGED (number eventCode, MsgEffectResult changeType, number effectSlot, string effectName, string unitTag, number beginTime, number endTime, number stackCount, string iconName, string buffType, BuffEffectType effectType, AbilityType abilityType, StatusEffectType statusEffectType, string unitName, number unitId, number abilityId, CombatUnitType sourceType)
-            local function EffectCallback(_, changeType, _, _, unitTag, beginTime, endTime)
+            local function EffectCallback(_, changeType, _, _, unitTag, beginTime, endTime, _, _, _, _, _, _, _, unitId)
                 if (abilityData.filters and abilityData.filters.filterFunction) then
                     if (not abilityData.filters.filterFunction()) then
                         return
                     end
                 end
 
-                Crutch.dbgSpam(zo_strformat("|cFF5555<<1>>: <<2>> (<<3>>) on <<4>> (<<5>>) for <<6>> (<<7>> to <<8>>)",
-                    effectResults[changeType],
-                    GetAbilityName(abilityId),
-                    abilityId,
-                    GetUnitDisplayName(unitTag),
-                    unitTag,
-                    (endTime - beginTime) * 1000,
-                    beginTime,
-                    endTime))
+                Crutch.dbgSpam(
+                    zo_strformat("|cFF5555<<1>>: <<2>> (<<3>>) on <<4>> ", effectResults[changeType], GetAbilityName(abilityId), abilityId, GetUnitDisplayName(unitTag))
+                    .. zo_strformat("(<<1>>) for <<2>> (<<3>> to <<4>>)", unitTag, (endTime - beginTime) * 1000, beginTime, endTime))
 
-                OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityId, abilityData)
+                OnEffectChanged(changeType, unitTag, unitId, beginTime, endTime, abilityId, abilityData)
             end
 
             -- Register event

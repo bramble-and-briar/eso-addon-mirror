@@ -138,7 +138,7 @@ function Streamer:CreatePanel()
     panel:SetHidden(true)
     self.panel = panel
 
-    local box = ME:CreateRoundBox("AllinOne_StreamerBox", panel)
+    local box = ME:CreateScreenBox("AllinOne_StreamerBox", panel)
     box:SetHidden(true)
     self.box = box
 
@@ -169,8 +169,7 @@ function Streamer:ApplyBox()
     local padX = math.max(4, zo_floor(size * BOX_PAD_X))
     local padY = math.max(2, zo_floor(size * BOX_PAD_Y))
     local opacity = tonumber(sv.streamerBackgroundOpacity) or self.defaults.streamerBackgroundOpacity
-    self.box:SetFillColor(0, 0, 0, opacity / 100)
-    self.box:SetCorner(math.max(6, size * BOX_CORNER))
+    ME:StyleScreenBox(self.box, opacity / 100, math.max(6, size * BOX_CORNER))
     self.box.control:ClearAnchors()
     self.box.control:SetAnchor(TOPLEFT, self.label, TOPLEFT, -padX, -padY)
     self.box.control:SetAnchor(BOTTOMRIGHT, self.label, BOTTOMRIGHT, padX, padY)

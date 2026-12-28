@@ -1,6 +1,6 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.GUI = AriesFurnitureCatalog.GUI or {}
-local GUI = AriesFurnitureCatalog.GUI
+local AFC = AriesFurnitureCatalog
+local GUI, Data = AFC.GUI, AFC.Data
+local selectedItemId
 
 GUI.Header = nil
 GUI.Footer = nil
@@ -13,17 +13,24 @@ function GUI.Init()
     GUI.Footer = AriesFurnitureCatalogGuiMainWindow_Footer
     GUI.Footer.FooterLabel = AriesFurnitureCatalogGuiMainWindow_FooterLabel
 
+    GUI.ItemCard.Init()
     SCENE_MANAGER:RegisterTopLevel(AriesFurnitureCatalogGuiMainWindow, false)
-	AriesFurnitureCatalogGuiMainWindow:SetHandler("OnHide", GUI.OnMainWindowHidden)
-	AriesFurnitureCatalogGuiMainWindow:ClearAnchors()
-    if (AriesFurnitureCatalog.savedVariables.MainWindowLeft == -666) and (AriesFurnitureCatalog.savedVariables.MainWindowTop == -666) then
+    AriesFurnitureCatalogGuiMainWindow:SetHandler("OnHide", GUI.OnMainWindowHidden)
+    AriesFurnitureCatalogGuiMainWindow:ClearAnchors()
+    if (AFC.settings.appearance.MainWindowLeft == -666) and (AFC.settings.appearance.MainWindowTop == -666) then
         AriesFurnitureCatalogGuiMainWindow:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)
     else
-        AriesFurnitureCatalogGuiMainWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, AriesFurnitureCatalog.savedVariables.MainWindowLeft, AriesFurnitureCatalog.savedVariables.MainWindowTop)
+        AriesFurnitureCatalogGuiMainWindow:SetAnchor(
+            TOPLEFT,
+            GuiRoot,
+            TOPLEFT,
+            AFC.settings.appearance.MainWindowLeft,
+            AFC.settings.appearance.MainWindowTop
+        )
     end
-    if AriesFurnitureCatalog.savedVariables.MainWindowWidth then
-        AriesFurnitureCatalogGuiMainWindow:SetWidth(AriesFurnitureCatalog.savedVariables.MainWindowWidth)
-        AriesFurnitureCatalogGuiMainWindow:SetHeight(AriesFurnitureCatalog.savedVariables.MainWindowHeight)
+    if AFC.settings.appearance.MainWindowWidth then
+        AriesFurnitureCatalogGuiMainWindow:SetWidth(AFC.settings.appearance.MainWindowWidth)
+        AriesFurnitureCatalogGuiMainWindow:SetHeight(AFC.settings.appearance.MainWindowHeight)
     end
     GUI.BasicFilters.Initialize()
     GUI.AdvancedFilters.Initialize()
@@ -38,133 +45,20 @@ function GUI.Init()
     GUI.AdvancedFilters.UpdateVisibility()
 end
 
-local function GetOwnedText(selected, link)
-    local inventory = AriesFurnitureCatalog.Inventory
-    if not inventory.IsEnabled() then return end
-
-    local count, locations = inventory.GetItemInfo(selected, link)
-    if count == nil or not locations or #locations == 0 then
-        return zo_strformat(GetString(SI_NAME__AFC__OWNED_DETAIL_COUNT), count or "-")
-    end
-
-    local lines = {}
-    for _, location in ipairs(locations) do
-        table.insert(lines, string.format("%s: %d", location.name, location.count))
-    end
-    return table.concat(lines, "\n")
-end
-
--- Reuse controls when switching items. Only visible rows contribute to scroll height.
-local labels, dividers = {}, {}
-
-local function UpdateCardDetails(selected, item)
-    local scroll = AriesFurnitureCatalogGuiSecondWindow_Details
-    local child = AriesFurnitureCatalogGuiSecondWindow_DetailsScrollChild
-    local width = math.max(1, scroll:GetWidth() - 24)
-    child:SetWidth(width)
-    local y, labelCount, dividerCount = 0, 0, 0
-
-    local function AddDivider()
-        dividerCount = dividerCount + 1
-        local divider = dividers[dividerCount]
-        if not divider then
-            divider = WINDOW_MANAGER:CreateControlFromVirtual(child:GetName() .. "Divider" .. dividerCount, child, "ZO_HorizontalDivider")
-            divider:SetMouseEnabled(false)
-            dividers[dividerCount] = divider
-        end
-        divider:ClearAnchors()
-        divider:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
-        divider:SetWidth(width)
-        divider:SetHidden(false)
-        y = y + divider:GetHeight() + 12
-    end
-
-    local function AddLabel(text, font, inset)
-        labelCount = labelCount + 1
-        local label = labels[labelCount]
-        if not label then
-            label = WINDOW_MANAGER:CreateControl(nil, child, CT_LABEL)
-            label:SetMouseEnabled(false)
-            label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-            labels[labelCount] = label
-        end
-        label:ClearAnchors()
-        label:SetAnchor(TOPLEFT, child, TOPLEFT, inset, y)
-        label:SetFont(font)
-        label:SetWidth(math.max(1, width - 2 * inset))
-        label:SetText(text)
-        label:SetHidden(false)
-        y = y + label:GetTextHeight() + 12
-    end
-
-    local function AddSection(text, font, inset)
-        if not text or text == "" then return end
-        AddDivider()
-        AddLabel(text, font or "ZoFontGame", inset or 0)
-    end
-
-    local data = AriesFurnitureCatalog.Data
-    AddSection(item.tagText, "ZoFontWinH5", 20)
-    AddSection(item.styleText, "ZoFontWinH5", 20)
-    AddSection(data.GenTTCTooltipText(item.link))
-    AddSection(GetOwnedText(selected, item.link))
-
-    local sources = data.GenItemSrcInfo(selected, 999, false, "card")
-    if #sources > 0 then
-        AddDivider()
-        for _, source in ipairs(sources) do
-            AddLabel(source, "ZoFontGame", 0)
-        end
-    end
-
-    for i = labelCount + 1, #labels do labels[i]:SetHidden(true) end
-    for i = dividerCount + 1, #dividers do dividers[i]:SetHidden(true) end
-    child:SetHeight(math.max(1, y))
-    if scroll._afcItemId ~= selected then
-        ZO_Scroll_ResetToTop(scroll)
-        scroll._afcItemId = selected
-    end
-end
-
-function GUI.UpdateRightPanelVisibility()
-    if AriesFurnitureCatalogGuiMainWindow:IsHidden() then return end
-    local selected = GUI.GetSelectedId()
-    AriesFurnitureCatalogGuiSecondWindow:SetHidden(selected == nil)
-    if not selected then return end
-
-    local item = AriesFurnitureCatalog.Data.GenIngameFurnitureInfo(selected)
-    local icon = AriesFurnitureCatalogGuiSecondWindow_Ico:GetNamedChild("Icon")
-    icon:SetTexture(GetItemLinkIcon(item.link))
-    icon:SetAlpha(1)
-    AriesFurnitureCatalogGuiSecondWindow_Category:SetText(item.category)
-    AriesFurnitureCatalogGuiSecondWindow_SubCategory:SetText(item.subcategory or "")
-    AriesFurnitureCatalogGuiSecondWindow_LimitType:SetText(item.limitTypeName)
-    AriesFurnitureCatalogGuiSecondWindow_Name:SetText((string.gsub(item.link, "H1", "H0")))
-    UpdateCardDetails(selected, item)
-end
-
 function GUI.GetSelectedId()
-    return AriesFurnitureCatalog.savedVariables.selectedItemId
+    return selectedItemId
 end
 
 function GUI.IsSelected(itemId)
-    if itemId == nil or itemId == 0 then
-        return false
-    end
-    return GUI.GetSelectedId() == itemId
+    return itemId ~= nil and selectedItemId == itemId
 end
 
 function GUI.SetSelected(itemId)
-    if itemId == nil or itemId == 0 or GUI.GetSelectedId() == itemId then
-        AriesFurnitureCatalog.savedVariables.selectedItemId = nil
-        GUI.UpdateRightPanelVisibility()
-        GUI.List.updateLineVisibility()
-        return false
-    end
-    AriesFurnitureCatalog.savedVariables.selectedItemId = itemId
-    GUI.UpdateRightPanelVisibility()
-    GUI.List.updateLineVisibility()
-    return true
+    if itemId == 0 or GUI.IsSelected(itemId) then itemId = nil end
+    selectedItemId = itemId
+    GUI.ItemCard.Refresh()
+    GUI.List.UpdateLineVisibility()
+    return selectedItemId ~= nil
 end
 
 function GUI.RefreshMainWindowFooter()
@@ -183,10 +77,15 @@ function GUI.RefreshMainWindow()
         GUI.CurrentFilters.craftOnly = GUI.SourceFilters.craftOnly
         GUI.CurrentFilters.basicMatch = GUI.BasicFilters.BuildMatcher()
     end
-    if GUI.CurrentFilters.Search or GUI.CurrentFilters.sourceMatch or GUI.CurrentFilters.advancedFilters or GUI.CurrentFilters.basicMatch then
-        GUI.CurrentData = AriesFurnitureCatalog.Data.GetFilteredItems(GUI.CurrentFilters)
+    if
+        GUI.CurrentFilters.Search
+        or GUI.CurrentFilters.sourceMatch
+        or GUI.CurrentFilters.advancedFilters
+        or GUI.CurrentFilters.basicMatch
+    then
+        GUI.CurrentData = Data.GetFilteredItems(GUI.CurrentFilters)
     else
-        GUI.CurrentData = AriesFurnitureCatalog.Data.GetAllItems()
+        GUI.CurrentData = Data.GetAllItems()
     end
     -- draw data (sorting is handled by List.UpdateData)
     GUI.List.UpdateData(GUI.CurrentData)
@@ -199,7 +98,7 @@ function GUI.UpdateSearch()
         GUI.CurrentFilters.Search = text
         GUI.RefreshMainWindow()
     else
-        if ((text ~= GUI.CurrentFilters.Search) and GUI.CurrentFilters.Search) then
+        if (text ~= GUI.CurrentFilters.Search) and GUI.CurrentFilters.Search then
             GUI.CurrentFilters.Search = nil
             GUI.RefreshMainWindow()
         end
@@ -208,14 +107,27 @@ end
 
 function GUI.ToggleMainWindow()
     SCENE_MANAGER:ToggleTopLevel(AriesFurnitureCatalogGuiMainWindow)
-    AriesFurnitureCatalogGuiSecondWindow:SetHeight(AriesFurnitureCatalogGuiMainWindow:GetHeight())
-    if AriesFurnitureCatalogGuiMainWindow:IsHidden() then
-        AriesFurnitureCatalogGuiSecondWindow:SetHidden(true)
-    else
-        AriesFurnitureCatalogGuiSecondWindow:SetHidden(AriesFurnitureCatalog.GUI.GetSelectedId() == nil)
+    if not AriesFurnitureCatalogGuiMainWindow:IsHidden() then
+        GUI.ItemCard.SetHeight(AriesFurnitureCatalogGuiMainWindow:GetHeight())
+        GUI.ItemCard.Refresh()
         GUI.AdvancedFilters.UpdateVisibility()
         GUI.RefreshMainWindow()
     end
+end
+
+-- Event handlers
+
+function GUI.OnMoveStop()
+    AFC.settings.appearance.MainWindowLeft = AriesFurnitureCatalogGuiMainWindow:GetLeft()
+    AFC.settings.appearance.MainWindowTop = AriesFurnitureCatalogGuiMainWindow:GetTop()
+end
+
+function GUI.OnResizeStop()
+    -- The window's XML constraints already include both filter rows.
+    AFC.settings.appearance.MainWindowWidth = AriesFurnitureCatalogGuiMainWindow:GetWidth()
+    AFC.settings.appearance.MainWindowHeight = AriesFurnitureCatalogGuiMainWindow:GetHeight()
+    GUI.ItemCard.SetHeight(AFC.settings.appearance.MainWindowHeight)
+    GUI.List.UpdateInventoryScroll()
 end
 
 function GUI.OnMainWindowHidden()
@@ -230,14 +142,12 @@ function GUI.OnMainWindowHidden()
         end
         GUI.AdvancedFilters.renameTemplateId = nil
     end
-    if AriesFurnitureCatalogGuiSecondWindow then
-        AriesFurnitureCatalogGuiSecondWindow:SetHidden(true)
-    end
+    GUI.ItemCard.Hide()
 end
 
 function GUI.ToggleSettings()
     local LAM = LibAddonMenu2
     if LAM then
-        LAM:OpenToPanel(AriesFurnitureCatalog.Menu.panel)
+        LAM:OpenToPanel(AFC.Menu.panel)
     end
 end

@@ -309,7 +309,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Arena - 1v1 Ranked & Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeyJensen/Arena---1v1-Ranked-Unranked-Duels__5246) | HeyJensen | PC / Mac | 0.3.0 |
 | [Arena - 1v1 Ranked and Unranked Duels](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hey-Jensen/Arena---1v1-Ranked-and-Unranked-Duels__8d586c14-a6bd-4b95-8693-82e79cb64129) | Hey-Jensen | Console | — |
 | [AreYouSlow? (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Th3rtythr33/AreYouSlow-Beta__11615176-cc74-452d-a5b3-cd3fe5272a2a) | Th3rtythr33 | Console | — |
-| [Aries Furniture Catalog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Furniture-Catalog__5300) | Aries13th | PC / Mac | 0.8.1 |
+| [Aries Furniture Catalog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Furniture-Catalog__5300) | Aries13th | PC / Mac | 0.8.2 |
 | [Aries Logs Encounter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aries13th/Aries-Logs-Encounter__4633) | Aries13th | PC / Mac | 1.0.1 |
 | [ArkaCruX - pour Arcaniste](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Takadol/ArkaCruX---pour-Arcaniste__4467) | Takadol | PC / Mac | 1.6 |
 | [Arkadium's Extended Guild Notes (EGN)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Carter_DC/Arkadium-s-Extended-Guild-Notes-EGN__1689) | Carter_DC | PC / Mac | 1.4 |
@@ -374,7 +374,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Auto Accept Duel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GhostGat/Auto-Accept-Duel__3468) | GhostGat | PC / Mac | 1.0 |
 | [Auto Accept Next Writ](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Auto-Accept-Next-Writ__5085) | Schrodi | PC / Mac | 1.2.1 |
 | [Auto Banish Pets/Assistants/Companions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/Auto-Banish-Pets-Assistants-Companions__3099) | tdenc | PC / Mac | 0.8.0 |
-| [Auto Category - Revised](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Auto-Category---Revised__2300) | Shadowfen | PC / Mac | 4.7.1 |
+| [Auto Category - Revised](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Auto-Category---Revised__2300) | Shadowfen | PC / Mac | 4.7.2 |
 | [Auto Category - Revised plugin for CraftStore FoA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/rufusredbeard/Auto-Category---Revised-plugin-for-CraftStore-FoA__2535) | rufusredbeard | PC / Mac | 2.17 |
 | [Auto Category - Revised plugin for Research Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saenic/Auto-Category---Revised-plugin-for-Research-Assistant__2742) | Saenic | PC / Mac | 1.0 |
 | [Auto Complete](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dolgubon/Auto-Complete__e1ed5f61-10b6-43bf-baaf-3da81a8c26a3) | Dolgubon | Console | — |

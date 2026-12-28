@@ -1,8 +1,6 @@
-2026.12.26
-- Merry Christmas! Added the ultimate housing fallback tool.
-- You can now select the specific owned house(1 per zone) you want to fallback to if no players are found from the settings panel.
-- That being said I have removed the previous 2 new but now pointless teleport options "Only Favorites" & "Reverse Search Order".
-- Fixed a daily reset issue if your time or perhaps the server time if off by a couple seconds.
-- Few other minor output changes.
+2026.12.27
+- Enhanced teleport fallback window to list all existing homes, unowned in red & unselectable, unselected in grey and selected in cream.
+- Working on a teleport search correction filter to provide more control for specific problem searches for example "reach" resolving to multiple zones etc. Type /tp for details.
+- The teleport correction filter will take some time and play to find these special locations again to add to the list, but for now we got the reach!
 ** POSSIBLE FUTURE OPTIONS **
 - none

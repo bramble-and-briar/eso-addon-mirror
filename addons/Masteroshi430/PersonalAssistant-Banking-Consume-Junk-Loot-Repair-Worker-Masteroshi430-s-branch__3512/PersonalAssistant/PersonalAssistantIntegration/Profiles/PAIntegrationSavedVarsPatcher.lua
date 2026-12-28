@@ -21,7 +21,11 @@ end
 
 local function _setLocalProfileCounter(PASavedVars)
     local profileCounter = PASavedVars.General.profileCounter
-    PASavedVars.Integration.profileCounter = (type(profileCounter) == 'number' and profileCounter) or 0
+    if type(profileCounter) ~= 'number' then
+        -- counter missing: keep the 10 default profiles if some already exist
+        profileCounter = PASavedVars.Integration[1] and 10 or 0
+    end
+    PASavedVars.Integration.profileCounter = profileCounter
 end
 
 -- ---------------------------------------------------------------------------------------------------------------------
@@ -32,8 +36,8 @@ local function _applyPatch_2_5_11(savedVarsVersion, isPatchingNeeded)
         -- copy the profileCounter value
         _setLocalProfileCounter(PASavedVars)
         -- then loop through all profiles and copy the profileName
-        for profileNo = 1, PASavedVars.General.profileCounter do
-            if PA.HelperFunctions.istable(PASavedVars.Integration[profileNo]) then
+        for profileNo = 1, PASavedVars.Integration.profileCounter do
+            if PA.HelperFunctions.istable(PASavedVars.Integration[profileNo]) and PA.HelperFunctions.istable(PASavedVars.General[profileNo]) then
                 PASavedVars.Integration[profileNo].name = PASavedVars.General[profileNo].name
             end
         end

@@ -278,7 +278,11 @@ local function OnBleeding(_, changeType, _, _, unitTag, beginTime, endTime)
         or atName == GetUnitDisplayName("player")
         or GetSelectedLFGRole() == LFG_ROLE_HEAL) then
         local label = zo_strformat("|cfff1ab<<C:1>>|cAAAAAA on <<2>>|r", GetAbilityName(153179), atName)
-        Crutch.DisplayNotification(153179, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(153179, label, (endTime - beginTime) * 1000)
+        else
+            Crutch.DisplayNotification(153179, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        end
     end
 end
 
@@ -320,9 +324,11 @@ end
 ---------------------------------------------------------------------
 -- Abom spoofing
 ---------------------------------------------------------------------
+local ABOM_SUMMONED_ID = 150030
 local trackedAboms = {} -- {unitId = index}
 local lastAbomEvents = {} -- {unitId = timeMs}
 local numAboms = 0
+
 local ABOM_MAX_HP = {
     [123882576] = 7044070, -- HM
     [65201356] = 3234192, -- vet
@@ -333,22 +339,49 @@ local function GetAbomMaxHp()
     return ABOM_MAX_HP[maxHp] or 100
 end
 
-local ABOM_SUMMONED_ID = 150030
+-- If no relevant combat events have been received for an abom id for X seconds, treat it as abom died
+local function OnAbomCombatEvent(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    if (trackedAboms[targetUnitId]) then
+        lastAbomEvents[targetUnitId] = GetGameTimeMilliseconds()
+    end
+end
+
+local function UntrackAbom(targetUnitId)
+    Crutch.UntrackUnitForSpoofing(targetUnitId)
+    if (trackedAboms[targetUnitId]) then
+        Crutch.BossHealthBar.StopExtraInfoCount(trackedAboms[targetUnitId])
+        Crutch.dbgOther("abom " .. trackedAboms[targetUnitId] .. " died " .. targetUnitId)
+    end
+    trackedAboms[targetUnitId] = nil
+    lastAbomEvents[targetUnitId] = nil
+end
+
+local function MaybeStopUpdatingAboms()
+    if (not next(lastAbomEvents)) then
+        EVENT_MANAGER:UnregisterForUpdate("CrutchAlertsAbomUpdate")
+    end
+end
+
+-- Run every 5 seconds, check if aboms expired
+local function UpdateAboms()
+    local now = GetGameTimeMilliseconds()
+    for unitId, lastTime in pairs(lastAbomEvents) do
+        if (now - lastTime > 8000) then
+            Crutch.dbgOther("|cFF0000abom expired " .. unitId)
+            UntrackAbom(unitId)
+        end
+    end
+    MaybeStopUpdatingAboms()
+end
+
 local function OnAbomSummoned(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
     numAboms = numAboms + 1
     Crutch.TrackUnitForSpoofing(targetUnitId, "Abomination " .. numAboms, "boss" .. (numAboms + 1), GetAbomMaxHp())
     trackedAboms[targetUnitId] = numAboms + 1
+    lastAbomEvents[targetUnitId] = GetGameTimeMilliseconds()
     Crutch.BossHealthBar.CountDownExtraInfoDuration(numAboms + 1, 0)
     Crutch.dbgOther("abom " .. numAboms .. " summoned " .. targetUnitId)
-end
-
-local function UntrackAbom(targetUnitId)
-    if (trackedAboms[targetUnitId]) then
-        Crutch.UntrackUnitForSpoofing(targetUnitId)
-        Crutch.BossHealthBar.StopExtraInfoCount(trackedAboms[targetUnitId])
-        Crutch.dbgOther("abom " .. trackedAboms[targetUnitId] .. " died " .. targetUnitId)
-        trackedAboms[targetUnitId] = nil
-    end
+    EVENT_MANAGER:RegisterForUpdate("CrutchAlertsAbomUpdate", 5000, UpdateAboms)
 end
 
 local function OnUnitDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
@@ -357,9 +390,9 @@ end
 
 local function UntrackAllAboms()
     for unitId, _ in pairs(trackedAboms) do
-        Crutch.UntrackUnitForSpoofing(unitId)
-        trackedAboms[unitId] = nil
+        UntrackAbom(unitId)
     end
+    ZO_ClearTable(lastAbomEvents)
 end
 
 -- TODO: 19.416, 21.471, 20.681
@@ -372,20 +405,24 @@ local function OnAbomSlam(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUni
     Crutch.BossHealthBar.CountDownExtraInfoDuration(trackedAboms[targetUnitId], 19400)
 end
 
--- If no relevant combat events have been received for an abom id for X seconds, treat it as abom died
-local function OnAbomCombatEvent(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
-    if (trackedAboms[targetUnitId]) then
-        lastAbomEvents[targetUnitId] = GetGameTimeMilliseconds()
-    end
-end
 
--- Run every 5 seconds, check if aboms expired
-local function UpdateAboms()
-    local now = GetGameTimeMilliseconds()
-    for unitId, lastTime in pairs(lastAbomEvents) do
-        if (now - lastTime > 8000) then
-            Crutch.dbgOther("|cFF0000abom expired " .. unitId)
-            UntrackAbom(unitId)
+---------------------------------------------------------------------
+---------------------------------------------------------------------
+-- This seems to work fine enough for upstairs. When already in portal or when going into portal with buttons active, this procs the event. So I guess the ID is the same for portal pads, which is probably fine to have an alert for the buttons being ready?
+-- But it also re-procs when exiting portal (after successful beaming), need to check that
+local RAY_OF_HOPE_ID = 153561
+local function OnRayOfHope(_, result, _, _, _, _, sourceName, sourceType, targetName, targetType, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId)
+    if (result == ACTION_RESULT_EFFECT_GAINED) then
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(RAY_OF_HOPE_ID, Crutch.FormatAbilityName(RAY_OF_HOPE_ID), 10000, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+        else
+            Crutch.DisplayNotification(RAY_OF_HOPE_ID, zo_strformat("<<1>>", GetAbilityName(RAY_OF_HOPE_ID)), 10000, sourceUnitId, 0, 0, targetUnitId, 0, 0, 0, false)
+        end
+    elseif (result == ACTION_RESULT_EFFECT_FADED) then
+        if (Crutch.useCoreV2) then
+            Crutch.Core.InterruptAbility(RAY_OF_HOPE_ID, true)
+        else
+            Crutch.InterruptAbility(RAY_OF_HOPE_ID, true)
         end
     end
 end
@@ -455,6 +492,11 @@ function Crutch.RegisterRockgrove()
         Crutch.RegisterForCombatEvent("AbomSlam", OnAbomSlam, ACTION_RESULT_BEGIN, 149922)
         Crutch.RegisterForCombatEvent("AbomCombat", OnAbomCombatEvent, nil, nil, nil, COMBAT_UNIT_TYPE_NONE)
     end
+
+    -- Synergy
+    if (Crutch.savedOptions.experimental) then
+        Crutch.RegisterForCombatEvent("RayOfHope", OnRayOfHope, nil, RAY_OF_HOPE_ID)
+    end
 end
 
 function Crutch.UnregisterRockgrove()
@@ -482,6 +524,7 @@ function Crutch.UnregisterRockgrove()
     Crutch.UnregisterForCombatEvent("AbomDied")
     Crutch.UnregisterForCombatEvent("AbomSlam")
     Crutch.UnregisterForCombatEvent("AbomCombat")
+    Crutch.UnregisterForCombatEvent("RayOfHope")
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Rockgrove")
 end

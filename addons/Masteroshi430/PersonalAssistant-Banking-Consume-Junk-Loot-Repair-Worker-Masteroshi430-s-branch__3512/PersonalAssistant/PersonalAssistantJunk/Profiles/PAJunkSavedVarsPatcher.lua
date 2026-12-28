@@ -21,10 +21,30 @@ end
 
 local function _setLocalProfileCounter(PASavedVars)
     local profileCounter = PASavedVars.General.profileCounter
-    PASavedVars.Junk.profileCounter = (type(profileCounter) == 'number' and profileCounter) or 0
+    if type(profileCounter) ~= 'number' then
+        -- counter missing: keep the 10 default profiles if some already exist
+        profileCounter = PASavedVars.Junk[1] and 10 or 0
+    end
+    PASavedVars.Junk.profileCounter = profileCounter
 end
 
 -- ---------------------------------------------------------------------------------------------------------------------
+
+-- old settings are only converted when they exist, so a missing one never turns an option on
+local function _migrateStolenTable(stolen, oldKey, newKey)
+    local oldTable = stolen[oldKey]
+    if oldTable ~= nil and oldTable.action ~= nil then
+        stolen[newKey] = (oldTable.action ~= PAC.ITEM_ACTION.NOTHING)
+    end
+    stolen[oldKey] = nil
+end
+
+local function _migrateStolenAction(stolen, oldKey, newKey)
+    if stolen[oldKey] ~= nil then
+        stolen[newKey] = (stolen[oldKey] ~= PAC.ITEM_ACTION.NOTHING)
+        stolen[oldKey] = nil
+    end
+end
 
 local function _applyPatch_2_5_11(savedVarsVersion, isPatchingNeeded)
     if isPatchingNeeded then
@@ -32,38 +52,35 @@ local function _applyPatch_2_5_11(savedVarsVersion, isPatchingNeeded)
         -- copy the profileCounter value
         _setLocalProfileCounter(PASavedVars)
         -- then loop through all profiles and copy the profileName
-        for profileNo = 1, PASavedVars.General.profileCounter do
+        for profileNo = 1, PASavedVars.Junk.profileCounter do
             if PA.HelperFunctions.istable(PASavedVars.Junk[profileNo]) then
+                local profile = PASavedVars.Junk[profileNo]
                 -- 1) Copy profile name
-                PASavedVars.Junk[profileNo].name = PASavedVars.General[profileNo].name
+                if PA.HelperFunctions.istable(PASavedVars.General[profileNo]) then
+                    profile.name = PASavedVars.General[profileNo].name
+                end
                 -- 2) Migrate 'destroyWorthlessJunk' to 'destroyJunk'
-                PASavedVars.Junk[profileNo].AutoDestroy.destroyJunk = PASavedVars.Junk[profileNo].AutoDestroy.destroyWorthlessJunk
-                PASavedVars.Junk[profileNo].AutoDestroy.destroyWorthlessJunk = nil
+                local autoDestroy = profile.AutoDestroy
+                if autoDestroy and autoDestroy.destroyWorthlessJunk ~= nil then
+                    autoDestroy.destroyJunk = autoDestroy.destroyWorthlessJunk
+                    autoDestroy.destroyWorthlessJunk = nil
+                end
                 -- 3) Migrate Stolen section
-                PASavedVars.Junk[profileNo].Stolen.weapons = (PASavedVars.Junk[profileNo].Stolen.Weapons.action ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.Weapons = nil
-                PASavedVars.Junk[profileNo].Stolen.apparels = (PASavedVars.Junk[profileNo].Stolen.Armor.action ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.Armor = nil
-                PASavedVars.Junk[profileNo].Stolen.jewelries = (PASavedVars.Junk[profileNo].Stolen.Jewelry.action ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.Jewelry = nil
-                PASavedVars.Junk[profileNo].Stolen.trash = (PASavedVars.Junk[profileNo].Stolen.trashAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.trashAction = nil
-                PASavedVars.Junk[profileNo].Stolen.styleMaterials = (PASavedVars.Junk[profileNo].Stolen.styleMaterialAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.styleMaterialAction = nil
-                PASavedVars.Junk[profileNo].Stolen.traitItems = (PASavedVars.Junk[profileNo].Stolen.traitItemAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.traitItemAction = nil
-                PASavedVars.Junk[profileNo].Stolen.lures = (PASavedVars.Junk[profileNo].Stolen.lureAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.lureAction = nil
-                PASavedVars.Junk[profileNo].Stolen.ingredients = (PASavedVars.Junk[profileNo].Stolen.ingredientAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.ingredientAction = nil
-                PASavedVars.Junk[profileNo].Stolen.food = (PASavedVars.Junk[profileNo].Stolen.foodAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.foodAction = nil
-                PASavedVars.Junk[profileNo].Stolen.drinks = (PASavedVars.Junk[profileNo].Stolen.drinkAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.drinkAction = nil
-                PASavedVars.Junk[profileNo].Stolen.solvents = (PASavedVars.Junk[profileNo].Stolen.solventAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.solventAction = nil
-                PASavedVars.Junk[profileNo].Stolen.treasures = (PASavedVars.Junk[profileNo].Stolen.treasureAction ~= PAC.ITEM_ACTION.NOTHING)
-                PASavedVars.Junk[profileNo].Stolen.treasureAction = nil
+                local stolen = profile.Stolen
+                if stolen then
+                    _migrateStolenTable(stolen, "Weapons", "weapons")
+                    _migrateStolenTable(stolen, "Armor", "apparels")
+                    _migrateStolenTable(stolen, "Jewelry", "jewelries")
+                    _migrateStolenAction(stolen, "trashAction", "trash")
+                    _migrateStolenAction(stolen, "styleMaterialAction", "styleMaterials")
+                    _migrateStolenAction(stolen, "traitItemAction", "traitItems")
+                    _migrateStolenAction(stolen, "lureAction", "lures")
+                    _migrateStolenAction(stolen, "ingredientAction", "ingredients")
+                    _migrateStolenAction(stolen, "foodAction", "food")
+                    _migrateStolenAction(stolen, "drinkAction", "drinks")
+                    _migrateStolenAction(stolen, "solventAction", "solvents")
+                    _migrateStolenAction(stolen, "treasureAction", "treasures")
+                end
             end
         end
         _updateSavedVarsVersion(savedVarsVersion)

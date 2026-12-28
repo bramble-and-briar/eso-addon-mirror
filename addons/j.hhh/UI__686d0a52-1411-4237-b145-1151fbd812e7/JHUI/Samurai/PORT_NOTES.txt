@@ -1,20 +1,33 @@
-Samurai 3.0 - embedded in JH UI 1.0.69
+Samurai 3.0 - embedded in JH UI 1.0.74
 Original authors: Wheels, @kabs12, @Lord_Drad, @B7TxSpeed.
 Bundled LibUnits2: andy.s (original AddOnVersion 100).
-Original sources supplied by the user. No new license is asserted.
+Additional mechanics adapted from user-supplied CrutchAlerts 2.30.0 (Kyzeragon).
+No new license is asserted.
 
-Only the original manifest's runtime files and bundled LibUnits2 are included.
-Unlisted experiments (Blackrose, HRC, Lucent, todo, language files) were not
-loaded by Samurai 3.0 and are not activated in this port. All original
-manifest-loaded alert definitions, module options and debug commands remain.
-The original Lucent menu option is retained; the original manifest did not
-load its experimental alert module.
+Samurai's original manifest-loaded alert definitions remain. Unlisted
+experiments from the original Samurai distribution are not loaded.
+CrutchData.lua contains the 242 distinct ability IDs from the source
+"others" registrations (40 zone IDs and a global set), plus result,
+duration, blacklist, interruption and display-format tables.
+CrutchMechanics.lua maps these to Samurai's own alert list, with the
+source filters and a separate option for personal enemy casts.
+Original Samurai handler registrations take priority on matching IDs,
+event results and target scope. Countdown rows use real millisecond
+deadlines instead of subtracting a fixed amount per update.
 
-Samurai is initialized via JH UI's existing player-activation gate; it uses
-its original character saved-variable namespace and private control/event
-names. Options are in JH UI's two Samurai sections; the central Move Frames
-editor supports the two notification positions. No standalone Samurai,
-LibUnits2 or extra mandatory dependency is needed. The target-health label
-remains enabled by default as in Samurai 3.0.
+Additional source-based estimate timers cover selected Cloudrest,
+Sunspire, Rockgrove, Dreadsail Reef, Sanity's Edge, Lucent Citadel and
+Opulent Ordeal mechanics; estimates are explicitly labeled "(next)".
+The source's full boss-specific state machines, world-space icons and
+drawings, raid diagrams, group synchronization, boss HUD panels,
+mechanic-specific ability-overlay changes and damageability panel have
+not been transplanted. This is not a full replacement for CrutchAlerts.
+
+Account-wide SavedVariables retain the original namespace name and
+migrate settings from the first logged-in character once. Subsequent
+characters share these settings. The mover owns account-wide positions.
+Independent preview labels use the same notification template and font,
+without dispatching live events or changing live timer state. All other
+Mover behavior and basegame handling remain as in JH UI 1.0.72.
 
 Static Lua/XML checks and simulated events are not an ESO console runtime test.

@@ -84,6 +84,8 @@ function SettingsPanel:BuildSwitch(switch)
         onInitializeFunction = function(control)
             ZO_CheckButton_SetToggleFunction(control:GetNamedChild("Checkbox"), function(_, isChecked)
                 switch.setOn(isChecked)
+                -- The row is repainted by the game only when one of its own settings changes.
+                ZO_Options_UpdateOption(control)
             end)
         end,
         -- "Defaults" pressed on the main Settings list resets every panel of the game: ours is left alone.

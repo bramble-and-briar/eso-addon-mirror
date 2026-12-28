@@ -1,0 +1,12 @@
+## Title: Pixel Attributes
+## Description: Movable 32-bit pixel panel with live character stats, pick the ones you want.
+## Author: Your name
+## Version: 1.4.0
+## AddOnVersion: 140
+## APIVersion: 101051 101052
+## SavedVariables: PixelAttributesSV
+## DependsOn: LibHarvensAddonSettings
+
+PixelArt.lua
+PixelAttributes.lua
+Settings.lua

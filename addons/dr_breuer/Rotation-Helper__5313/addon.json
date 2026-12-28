@@ -1,0 +1,39 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/dr_breuer/Rotation-Helper__5313",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "dr_breuer",
+  "canonical_id": "esoui:5313",
+  "category_id": "149",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5313",
+  "deleted": false,
+  "directories": [
+    "Rotation Helper"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5313/",
+  "fingerprint": "3293a8ea93040c7fea42b58776e938ec020a64d3377fdd6f53b58249cf932958",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19859.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19860.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5313",
+  "source_url": "https://www.esoui.com/downloads/info5313-RotationHelper.html",
+  "stats": {
+    "downloads": 3,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "Rotation Helper",
+  "updated_at": 1798463411000,
+  "version": "0.11.126"
+}

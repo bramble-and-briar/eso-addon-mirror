@@ -8,7 +8,7 @@ local C = Crutch.Constants
 -- 
 -- DingIA: 0 = no ding, 1 = Uppercut/Power Bash ding in IA only, 2 = ding in IA only
 -- Result: 0 = any, 1 = BEGIN only, 2 = GAINED only, 3 = NOT DURATION
--- Type: 0 = normal alert, 1 = secondary (unused), 2 = prevent overwrite, 3 = always display even if already displaying (show multiple)
+-- Type: 0 = normal alert, 1 = secondary (unused), 2 = prevent overwrite (do not overwrite if existing), 3 = always display even if already displaying (show multiple)
 -- HideTimer: 0 = false, 1 = true
 -- Color: 0 = white, 1 = ...
 -- Timer: actual number, or 0 for auto detect
@@ -59,6 +59,7 @@ Crutch.format = {
     [104019] =  31003, -- Olorime Spears
     [103946] =    500, -- Shadow Realm Cast
     [105291] =    600, -- SUM Shadow Beads
+    [104238] =    506.9, -- DarkDet Orb Apply Fx
 
 -- Dreadsail Reef
     [166522] = 100, -- Imminent Blister
@@ -152,6 +153,7 @@ Crutch.format = {
     [157466] = 30800, -- Soul Remnant
     [153517] = 1110, -- CW
     [153518] = 1210, -- CCW
+    [153561] = 1910, -- Ray of Hope
 
 -- Sanctum Ophidia
     [ 56857] = 200, -- Emerald Eclipse (The Serpent)

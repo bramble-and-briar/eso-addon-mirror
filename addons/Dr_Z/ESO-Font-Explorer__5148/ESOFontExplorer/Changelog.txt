@@ -1,0 +1,84 @@
+v1.0.1
+-First upload
+
+v1.0.0
+-Added a workaround for ESO's Markuptype |s to fix Copyable Font Faces missing chars
+
+v0.1.11 beta
+- Added Style Color beside Font Size in all seven font-name categories to recolor their existing outlines and shadows.
+
+v0.1.10 beta
+- Added NO Texture below Default to show the game behind the sample area without a background color or texture.
+
+v0.1.09 beta
+- Limited the blue border to Font Size and Font Style.
+
+v0.1.08 beta
+- Added borders to the Font Color, BG Color, and Style Color swatches so dark colors stay visible.
+
+v0.1.07 beta
+- Adjusted BG reset spacing and made the Reset word clickable.
+
+v0.1.06 beta
+- Fixed the BG Color button to call the renamed ChooseBGColor function.
+- Placed Reset to the right of its swatch using the same font as Accept.
+
+v0.1.05 beta
+- Moved the BG reset swatch left and added a border and Reset label.
+
+v0.1.04 beta
+- Fixed the BG color picker stretching and anchor errors caused by the clear-color swatch.
+
+v0.1.03 beta
+- Added a crossed-out swatch beside Accept in the BG color picker to clear / reset the background color.
+
+v0.1.02 beta
+- Widened Font Faces copy fields to show the complete font string.
+- Grouped Font Size, Font Style, and Style Color inside one blue border.
+- Aligned Style Color below Font Size and removed individual blue input borders.
+
+v0.1.01 beta
+- Added Font Faces with copyable font strings, size and style choices, and effect colors.
+
+v0.0.12 a
+- Listed book background DDS paths directly in BGCatalog; removed automatic page cropping.
+
+v0.0.11 a
+- BG Color now switches to Default and replaces the texture with a solid color.
+
+v0.0.10 a
+- Added a diagonal BG swatch line for non-color backgrounds.
+- Moved the BG Color controls 20 pixels right.
+
+v0.0.9 a
+- Added BG Color picker and swatch, with colors saved for each background.
+- Rearranged bottom controls and replaced Reset Preview with an icon button.
+
+v0.0.8 a
+- Added more space for font names as they were being clipped.
+
+v0.0.7 a
+- Added the Font Names in an EditBox so users can copy to clipboard.
+
+v0.0.6 a
+- Replaced six backgrounds with Tamriel, Aurbis and four zone maps at the bottom of the list.
+- Enlarged Tamriel Tome. The list still has 30 choices.
+
+v0.0.5 a
+- Improved book background fitting and expanded the background list to 30 choices.
+- Added Green, Blue, Yellow and Brown, plus a texture path field you can copy.
+
+v0.0.4 a
+- Replaced bottom help text with ten preview backgrounds in BGCatalog.lua.
+- Added spacing after the color swatch and moved ALL CAPS closer to Original Font Sizes.
+
+v0.0.3 a
+- Centered font samples and moved the size controls left.
+- Added ALL CAPS Checkbox for previews.
+
+v0.0.2 a
+- Moved the font previews and count up to align with the first category.
+- Removed the repeated category heading above previews; kept the font count.
+
+v0.0.1 a
+- First Build 6.4.26: category pages for ESO fonts, editable previews, color picker and font-size controls.

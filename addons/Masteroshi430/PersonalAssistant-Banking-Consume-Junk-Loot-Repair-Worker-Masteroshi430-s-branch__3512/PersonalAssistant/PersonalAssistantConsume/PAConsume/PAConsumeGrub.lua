@@ -26,7 +26,8 @@ local update_sound = SOUNDS.DIALOG_ACCEPT
 -- flags
 local isEatOnNextUpdate = false
 local isConsumeEXPOnNextUpdate = false
-local lastOutOfInventoryWarningTime = GetFrameTimeSeconds()
+local lastOutOfFoodWarningTime = GetFrameTimeSeconds()
+local lastOutOfEXPWarningTime = GetFrameTimeSeconds()
 local outOfFoodWarningCounter = 0
 local outOfEXPWarningCounter = 0
 
@@ -73,7 +74,7 @@ end
 -- --------------------------------------------------------------------------------------------------------------------
 
 local function ShowEXPSettingsInChat()
-	local EXPBufferMinutes = math.floor(PASavedVars.ConsumeCharacter.EXPBufferSeconds / 60)
+	local EXPBufferMinutes = math.floor(math.abs(PASavedVars.ConsumeCharacter.EXPBufferSeconds) / 60)
 	
 	if PASavedVars.ConsumeCharacter.EXPLink == "" then
 		PACO.println(GetString(SI_PA_CHAT_CONSUME_NO_EXP))
@@ -86,7 +87,7 @@ local function ShowEXPSettingsInChat()
 	else
 		PACO.println(zo_strformat(GetString(SI_PA_CHAT_CONSUME_LOOKS_LIKE),PASavedVars.ConsumeCharacter.EXPLink)) 
 
-		if PASavedVars.ConsumeCharacter.EXPBufferSeconds > 60 then
+		if math.abs(PASavedVars.ConsumeCharacter.EXPBufferSeconds) > 60 then
 			PACO.println(zo_strformat(GetString(SI_PA_CHAT_CONSUME_THIS_EXP_WILL_BE_MINUTES), math.abs(EXPBufferMinutes)))
 		else
 			PACO.println(zo_strformat(GetString(SI_PA_CHAT_CONSUME_THIS_EXP_WILL_BE_SECONDS), math.abs(PASavedVars.ConsumeCharacter.EXPBufferSeconds)))
@@ -425,6 +426,7 @@ end
 -- --------------------------------------------------------------------------------------------------------------------
 
 local function TryUseEXPItem(bagId, slotIndex) -- Returns: boolean success
+	if IsCurrentCampaignVengeanceRuleset() then return false end
 	-- make sure that what we're about to use really is a valid exp item and is usable
 	if IsExperienceDrink(bagId, slotIndex) or (IsAPDrink(bagId, slotIndex) and (IsPlayerInAvAWorld() or IsActiveWorldBattleground())) or (IsFFDrink(bagId, slotIndex) and IsInAdventureZone()) then
 		if CanUseItem(bagId, slotIndex) then
@@ -503,6 +505,7 @@ local function EatFood() -- Returns: boolean success
 	for slotIndex, _ in pairs(bagCache) do
 		local slotItemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_BRACKETS)
 		if slotItemLink == PASavedVars.ConsumeCharacter.foodLink then
+		    outOfFoodWarningCounter = 0
 			local success = TryUseFoodItem(BAG_BACKPACK, slotIndex)
 			if success then
 				-- doesn't seem to update inventory quickly enough to get a correct low inventory count, so call the message with a delay
@@ -518,8 +521,8 @@ local function EatFood() -- Returns: boolean success
 	-- get the player's current food buff status and warn in chat
 	-- don't want to warn on every timer loop, so check the last warning time flag and the frequency first
 	local currentFrameTimeSecs = GetFrameTimeSeconds()
-	if currentFrameTimeSecs - lastOutOfInventoryWarningTime > 60 then
-		lastOutOfInventoryWarningTime = currentFrameTimeSecs
+	if currentFrameTimeSecs - lastOutOfFoodWarningTime > 60 then
+		lastOutOfFoodWarningTime = currentFrameTimeSecs
 	
 	    LFDB = LFDB or LIB_FOOD_DRINK_BUFF
 		-- load the LibFoodDrinkBuff library and get the player's current food buff status
@@ -551,6 +554,7 @@ local function ConsumeEXP() -- Returns: boolean success
 	for slotIndex, _ in pairs(bagCache) do
 		local slotItemLink = GetItemLink(BAG_BACKPACK, slotIndex, LINK_STYLE_BRACKETS)
 		if slotItemLink == PASavedVars.ConsumeCharacter.EXPLink then
+		    outOfEXPWarningCounter = 0
 			local success = TryUseEXPItem(BAG_BACKPACK, slotIndex)
 			if success then
 				-- doesn't seem to update inventory quickly enough to get a correct low inventory count, so call the message with a delay
@@ -566,8 +570,8 @@ local function ConsumeEXP() -- Returns: boolean success
 	-- get the player's current exp buff status and warn in chat
 	-- don't want to warn on every timer loop, so check the last warning time flag and the frequency first
 	local currentFrameTimeSecs = GetFrameTimeSeconds()
-	if currentFrameTimeSecs - lastOutOfInventoryWarningTime > 60 then
-		lastOutOfInventoryWarningTime = currentFrameTimeSecs
+	if currentFrameTimeSecs - lastOutOfEXPWarningTime > 60 then
+		lastOutOfEXPWarningTime = currentFrameTimeSecs
 	
 		-- load the LibFoodDrinkBuff library and get the player's current food buff status
 		local isBuffActive, timeLeftInSeconds = IsEXPBuffActiveAndGetTimeLeft(player_unit_tag)

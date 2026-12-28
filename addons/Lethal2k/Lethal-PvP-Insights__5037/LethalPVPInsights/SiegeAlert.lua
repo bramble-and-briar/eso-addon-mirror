@@ -33,7 +33,7 @@ local function attackingSieges(keepId, ctx, owner)
     local total, parts = 0, {}
     for _, al in ipairs({ ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }) do
         if al ~= owner then
-            local n = GetNumSieges(keepId, ctx, al) or 0
+            local n = GetNumSieges(keepId, ctx, al)
             if n > 0 then
                 total = total + n
                 parts[#parts + 1] = n .. " " .. PDI.FactionText(al, true)
@@ -104,7 +104,7 @@ function SA:CheckKeep(keepId, ctx, mine, t)
     if friendly then
         n, who = attackingSieges(keepId, ctx, owner)
     else
-        n = GetNumSieges(keepId, ctx, mine) or 0
+        n = GetNumSieges(keepId, ctx, mine)
         who = n .. " " .. PDI.FactionText(mine, true)
     end
     if n == 0 then
@@ -172,7 +172,7 @@ function SA:Diagnose()
         if ty == KEEPTYPE_KEEP or ty == KEEPTYPE_OUTPOST then
             local parts, total = {}, 0
             for _, al in ipairs({ ALLIANCE_ALDMERI_DOMINION, ALLIANCE_EBONHEART_PACT, ALLIANCE_DAGGERFALL_COVENANT }) do
-                local n = GetNumSieges(keepId, ctx, al) or 0
+                local n = GetNumSieges(keepId, ctx, al)
                 total = total + n
                 parts[#parts + 1] = PDI.FactionText(al, true) .. " " .. n
             end

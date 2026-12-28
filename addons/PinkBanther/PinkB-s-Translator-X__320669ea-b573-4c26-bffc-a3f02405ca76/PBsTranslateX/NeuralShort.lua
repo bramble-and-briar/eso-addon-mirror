@@ -17,11 +17,11 @@ local FOR_BEFORE = Set([[go going goin gone went wait waiting waitin w8 thx than
 run running come coming came stay staying fight fighting push pushing good bad great best better group grp raid open here there up sorry
 pay paying paid ask asking asked save saving saved use hold holding care scroll camp heals healer siege party gg not much cheap free
 work works working play playing fun nice perfect prep prepped head heading leave leaving left calling call vote port build gear set
-keep need_ search hunting farming farm hungry luck room is_ ok fine down worth enough voting try trying shoot]])
+keep check checking need_ search hunting farming farm hungry luck room is_ ok fine down worth enough voting try trying shoot]])
 -- after these it is "for" whatever comes before
 local FOR_AFTER = Set([[me my our the a an us u you your ur his her their them him it this that these those everyone everybody someone
 anyone real sure free now today tonight fun scroll scrolls emp ap tick good ever life once pvp pve cyro cyrodiil lunch dinner bed work
-def defense offense defending attacking sale help backup reinforcements glory honor victory]])
+def defense offense defending attacking sale hammer help backup reinforcements glory honor victory]])
 -- after these it counts: "20 ep", "4 min", "4 more"
 local COUNTED = Set([[min mins minute minutes sec secs second seconds hr hrs hour hours day days week weeks month months more of ppl people
 person man men dps dd tank healer heal heals guy ep dc ad pact covenant dominion red blue yellow vs v x to or k m am pm percent pct left
@@ -50,6 +50,21 @@ local WHOLE = {
 	g1 = "first group", g2 = "second group", g3 = "third group", grp1 = "first group", grp2 = "second group", grp3 = "third group",
 	["4ever"] = "forever", ["4get"] = "forget", ["4got"] = "forgot", ["4u"] = "for you", ["4me"] = "for me",
 }
+
+-- Letters left out, as people type them in the middle of a fight. Only spellings that are no other word.
+local SPELL = {}
+for short, full in ([[nt=not dnt=dont dont't=dont rght=right rite=right lft=left knw=know kno=know bck=back fght=fight fghting=fighting figth=fight
+hlp=help hv=have hav=have abt=about jst=just cn=can cnt=cant wnt=want frm=from whn=when thn=then tht=that ths=this wht=what whts=whats whr=where
+whos=whos gd=good gud=good nxt=next evry=every evryone=everyone evry1=everyone any1=anyone some1=someone sm1=someone sum1=someone no1=nobody
+fer=for ded=dead pushin=pushing lockin=locking goin=going comin=coming sayin=saying doin=doing gettin=getting takin=taking runnin=running
+fightin=fighting holdin=holding hittin=hitting lookin=looking tryin=trying playin=playing waitin=waiting killin=killing losin=losing winnin=winning
+farmin=farming sittin=sitting standin=standing talkin=talking helpin=helping defendin=defending attackin=attacking campin=camping hidin=hiding
+nothin=nothing somethin=something evrything=everything theyll=they'll itll=it'll youll=you'll prolly=probably probs=probably prob=probably
+defo=definitely ppls=people peeps=people grps=groups grp=group resses=resources]]):gmatch("(%S-)=(%S+)") do SPELL[short] = full end
+-- in Cyrodiil only
+local THERE = { pk = "ep", hk = "home keep", hks = "home keeps", ["1b"] = "1 bar", ["2b"] = "2 bars", ["3b"] = "3 bars", ["4b"] = "4 bars", ress = "rss", bw = "back wall" }
+-- "op" is an outpost in "sej op" and too strong in "so op"
+local STRONG = Set("be is are was were so an super too pretty kinda how still really very the_ thats that's its it's im i'm ur youre u r pure just real as")
 
 -- "gm" is good morning everywhere else; in Cyrodiil it is also Fort Glademist.
 local PLACE_BEFORE = Set([[at to from near by inc def defend defending push pushing take taking took retake hit hitting hold holding lost lose
@@ -106,8 +121,25 @@ function T.KeepShorthand(text)
 	return Join(list)
 end
 
+local BE_AFTER = Set("should will would could can cant wont shouldnt must might may gonna gotta to itll theyll ill well youll it'll they'll i'll we'll you'll dont never always")
+
+local function Respell(text)
+	local list, changed = Split(text), false
+	for i, w in ipairs(list) do
+		local prev, after = list[i - 1] and list[i - 1].low or "", list[i + 1]
+		local full = SPELL[w.low] or T.cyrodiilPriority and THERE[w.low]
+		if w.low == "n" and i > 1 and after and w.z == "" then full = "and"
+		elseif w.low == "js" and w.z == "" and not after and (prev == "im" or prev == "i'm" or prev == "just") then full = "just saying"; if prev == "just" then full = "saying" end
+		elseif w.low == "b" and i > 1 and after and BE_AFTER[prev] then full = "be"
+		elseif w.low == "op" and i > 1 and not Place(list, i - 1) and (after and w.z == "" and (after.low == "group" or after.low == "grp") or STRONG[prev] or not after and prev ~= "the" and prev ~= "at" and prev ~= "our" and prev ~= "this" and prev ~= "that") then full = "overpowered" end
+		if full then w.core, w.low, changed = full, full, true end
+	end
+	return changed and Join(list) or text
+end
+
 -- What the model reads instead of the digit or sign.
 function T.Neural.Shorthand(text)
+	if not text:find("|", 1, true) then text = Respell(text) end
 	if not text:find("[248]") and not text:find("<3", 1, true) and not Lower(text):find("%f[a-z]imm?a%f[^a-z]")
 		and not Lower(text):find("%a[13]%f[^a-z0-9]") then return text end
 	if text:find("|", 1, true) then return text end

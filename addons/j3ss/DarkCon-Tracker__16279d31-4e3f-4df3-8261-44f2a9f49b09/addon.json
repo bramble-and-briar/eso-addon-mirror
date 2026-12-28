@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/DarkCon-Tracker__16279d31-4e3f-4df3-8261-44f2a9f49b09",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:16279d31-4e3f-4df3-8261-44f2a9f49b09",
+  "content_id": "16279d31-4e3f-4df3-8261-44f2a9f49b09",
+  "deleted": false,
+  "fingerprint": "40ca3ed554560c29b922342ebf71e24b361a610941c2ead85fb2ac0d1386ae1d",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "16279d31-4e3f-4df3-8261-44f2a9f49b09",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/16279d31-4e3f-4df3-8261-44f2a9f49b09",
+  "title": "DarkCon Tracker"
+}

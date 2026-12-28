@@ -1,0 +1,13 @@
+## Title: |cFF69B4PB's Sound Song|r 0.3.0
+## Author: |cFF69B4PinkBanther|r
+## Description: Prototype. Plays short tunes by sequencing the game's built-in UI sounds. /pbs
+## Version: 0.3.0
+## AddOnVersion: 300
+## APIVersion: 101050 101051
+## SavedVariables: PBsSoundSongSavedVariables
+
+Songs.lua
+Player.lua
+Main.lua
+
+## This Add-On is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

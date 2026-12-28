@@ -1,0 +1,20 @@
+DE - 1.0.5
+- Inventar und Handwerksbeutel aktualisieren auf ESO-Aenderungen, ohne die vorige feste Wartezeit.
+- Bank und Haendler reagieren auf native Listen- und Transaktionsereignisse; weniger redundante Abfragen.
+- Vor dem Verkauf werden Identitaet, Stapel, Preis und Schutz weiterhin erneut geprueft. Keine automatische Verkaufsfunktion.
+- Nachrichten: abdeckende Zeilenstreifen entfernt, native Scroll-Skalierung und Darstellung korrigiert.
+- Geschuetzte native Listenfunktionen bleiben unveraendert. Monturstil-Ziehen und schneller Verkauf im Spiel bestaetigt.
+- Monturtisch: Original-ESO-Bedienung, zwei verschiebbare Fenster mit Goldrahmen, korrigierte Position der Stilauswahl und kein ueberstehender linker Schatten. Keine Eingriffe in Stil- oder Farbaktionen.
+- Das Paket enthaelt weiterhin dieselben 22 separat aktivierbaren Module.
+
+EN - 1.0.5
+- Inventory and craft bag now refresh on native ESO changes without the previous fixed delay.
+- Bank and merchant grids respond to native list and transaction events with fewer redundant queries.
+- Sale actions still revalidate item identity, stack, price and protection. No automatic selling.
+- Mail: removed obstructing row stripes and corrected native scrolling/scaling.
+- Protected native list functions remain untouched. Outfit-style dragging and faster selling confirmed in-game.
+- Outfit station: native ESO interactions, two movable gold-framed panels, corrected style panel alignment and no oversized left background. No changes to style or dye actions.
+- The package retains its original 22 independently enableable modules.
+
+DE: Von Havoc mit KI-Unterstuetzung entwickelt; keine Garantie fuer alle Kombinationen. Bitte Fehler mit Beschreibung und Spielversion melden.
+EN: Developed by Havoc with AI assistance; not every configuration is verified. Please report issues with reproduction steps and game version.

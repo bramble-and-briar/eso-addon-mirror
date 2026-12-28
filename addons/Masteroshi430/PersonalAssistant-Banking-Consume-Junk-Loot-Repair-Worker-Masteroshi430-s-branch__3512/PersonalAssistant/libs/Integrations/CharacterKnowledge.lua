@@ -60,27 +60,13 @@ end
 local function DoesCharacterNeed(itemLink)
      if LCK == nil then LCK = LibCharacterKnowledge end -- workaround 27/11/2022
      local characters = LCK.GetItemKnowledgeList(itemLink)
-     local inList = false
-     local needed = false
+     -- only the current character counts, whatever the order of the tracked characters
      for i, character in ipairs(characters) do
-         local knowledge = LCK.GetItemKnowledgeForCharacter(itemLink, nil, character.id)
-         -- Fail fast if it's us
          if character.name == GetUnitName("player") then
-             if knowledge == LCK.KNOWLEDGE_UNKNOWN and needed == false then
-                 inList = true
-                 needed = true
-                 break
-             end
-         end
-         if knowledge == LCK.KNOWLEDGE_UNKNOWN then
-             needed = true
+             return LCK.GetItemKnowledgeForCharacter(itemLink, nil, character.id) == LCK.KNOWLEDGE_UNKNOWN
          end
      end
-     if inList == true and needed == true then
-         return true
-     else
-         return false
-     end
+     return false
 end
 
 local function RegisterForInitializationCallback(executableFunction)

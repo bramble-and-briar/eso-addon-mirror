@@ -21,7 +21,7 @@ local function NextPotion()
    if smallStacksFirst then
      for i, itemData in pairs(bagCache) do
         if itemData.itemType == ITEMTYPE_POTION then
-          local usable = playerLevel >= GetItemRequiredLevel(BAG_BACKPACK, i)
+          local usable = playerLevel >= GetItemRequiredLevel(BAG_BACKPACK, i) and GetPlayerChampionPointsEarned() >= GetItemRequiredChampionPoints(BAG_BACKPACK, i)
           if usable then
              local itemStacks = itemData.stackCount
              if itemStacks < minPotionStacks and itemStacks ~= 0 then
@@ -34,7 +34,7 @@ local function NextPotion()
   else
      for i, itemData in pairs(bagCache) do
         if itemData.itemType == ITEMTYPE_POTION then
-          local usable = playerLevel >= GetItemRequiredLevel(BAG_BACKPACK, i)
+          local usable = playerLevel >= GetItemRequiredLevel(BAG_BACKPACK, i) and GetPlayerChampionPointsEarned() >= GetItemRequiredChampionPoints(BAG_BACKPACK, i)
           if usable then
              local itemStacks = itemData.stackCount
              if itemStacks > maxedPotionStacks then

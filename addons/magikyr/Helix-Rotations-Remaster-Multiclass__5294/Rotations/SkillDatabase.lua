@@ -1,5 +1,5 @@
 -- SkillDatabase.lua
--- Sprachunabhängige Ability-, Gruppen- & Metadaten-Datenbank (Helix Rotations v2.6.5)
+-- Sprachunabhängige Ability-, Gruppen- & Metadaten-Datenbank 
 -- Rein ID-basiert ohne Namens-Fallbacks.
 
 HelixSkillDB = HelixSkillDB or {}
@@ -68,6 +68,9 @@ HelixSkillDB.Groups = {
         priority         = 55,
         stackRole        = "whip",
     },
+    -- ---- Drachenritter (ergänzt) ----
+    dk_engulfing_flames   = { ids = { 20917, 20930, 31874 }, type = "DOT", defaultDotOrder = 5 }, -- Feuriger Odem, Einhüllende Flammen, Giftiger Odem
+    dk_molten_weapons     = { ids = { 20319, 20323, 20328 }, type = "DOT", duration = 60, defaultDotOrder = 34 }, -- Geschmolzene Waffen & Morphs
 
     -- ---- Drachenritter / Krallen ----
     dk_talons = {
@@ -109,14 +112,17 @@ HelixSkillDB.Groups = {
     nb_twisting_path     = { ids = { 33195, 36049, 36028 }, type = "DOT",  dropHp = 0.05, defaultDotOrder = 10 },
     nb_dark_shade        = { ids = { 33211, 35434, 35441 }, type = "DOT",  dropHp = 0.05, defaultDotOrder = 18 },
     nb_debilitate        = { ids = { 33326, 36957, 36943 }, type = "DOT",  dropHp = 0.25, defaultDotOrder = 25 },
-    nb_siphoning_attacks = { ids = { 33319, 36935, 36908 }, type = "DOT",  dropHp = 0.25, defaultDotOrder = 30 },
+    nb_siphoning_attacks = { ids = { 33319, 36935, 36908 }, type = "IGNORE", priority = 95 }, -- Auslaugende Schläge & Morphs (rein passiver Leisten-Effekt)
+    nb_shadow_cloak      = { ids = { 25375, 25377 }, type = "IGNORE", priority = 95 }, -- Schattenmantel, Dunkler Mantel (Utility/Stealth/Heal)
+    nb_shadowy_disguise  = { ids = { 25380 }, buffIds = { 234617 }, type = "DOT", duration = 15, defaultDotOrder = 12 }, -- Schattenkleid (Aus Schatten geboren: +15% NSC-Schaden für 15s)
+    nb_piercing_mark     = { ids = { 33357, 36967, 36968 }, type = "DOT", duration = 20, dropHp = 0.05, defaultDotOrder = 29 }, -- Mal des Schnitters, Durchdringende Markierung
     nb_concealed_weapon  = { ids = { 25255, 25260, 25267 }, type = "SPAM", dropHp = 0.25, defaultSpamOrder = 1 },
     nb_swallow_soul      = { ids = { 33291, 34838, 34835 }, type = "SPAM", dropHp = 0.25, defaultSpamOrder = 2 },
 
     sorc_daedric_prey      = { ids = { 24326, 24328, 24330 }, type = "DOT", defaultDotOrder = 11 },
     sorc_volatile_familiar = { ids = { 23304, 77182, 23316 }, type = "DOT", duration = 10, defaultDotOrder = 26 },
 
-    dk_engulfing_flames   = { ids = { 20917, 20930, 20944 }, type = "DOT", defaultDotOrder = 5 },
+    
     dk_flames_of_oblivion = { ids = { 20546, 35823, 32853 }, type = "DOT", defaultDotOrder = 6 },
     dk_burning_embers     = { ids = { 20657, 20668, 20660 }, type = "DOT", defaultDotOrder = 7 },
     dk_eruption           = { ids = { 20697, 32710, 34534 }, type = "DOT", defaultDotOrder = 23 },
@@ -124,14 +130,14 @@ HelixSkillDB.Groups = {
     templar_solar_barrage     = { ids = { 21726, 22095, 21732 }, type = "DOT",  dropHp = 0.20, defaultDotOrder = 8 },
     templar_blazing_spear     = { ids = { 26188, 26869, 26858 }, type = "DOT",  dropHp = 0.05, defaultDotOrder = 9 },
     templar_ritual            = { ids = { 22259, 22262, 22265 }, type = "DOT",  dropHp = 0.05, defaultDotOrder = 29 },
-    templar_channeled_focus   = { ids = { 22234, 22240, 22237 }, type = "DOT",  dropHp = 0.05, defaultDotOrder = 31 },
+    templar_channeled_focus   = { ids = { 22234, 22240, 22237 }, type = "DOT", duration = 20, dropHp = 0.05, defaultDotOrder = 31 },
     templar_purifying_light   = { ids = { 21761, 21765, 21763 }, type = "DOT",  dropHp = 0.05, defaultDotOrder = 33 },
     templar_puncturing_sweeps = { ids = { 26114, 26797, 26792 }, type = "SPAM", dropHp = 0.25, defaultSpamOrder = 4 },
 
     warden_deep_fissure      = { ids = { 85982, 86009, 86015 }, type = "DOT", defaultDotOrder = 14 },
     warden_winters_revenge   = { ids = { 86161, 86169, 86165 }, type = "DOT", defaultDotOrder = 15 },
     warden_fetcher_infection = { ids = { 86019, 86027, 86031 }, type = "DOT", defaultDotOrder = 27 },
-    warden_blue_betty        = { ids = { 86050, 86054, 86058 }, type = "DOT", defaultDotOrder = 32 },
+    warden_blue_betty        = { ids = { 86050, 86054, 86058 }, type = "DOT", duration = 25, defaultDotOrder = 32 },
 
     necro_flame_skull       = {
         ids              = { 114108, 117624, 117637, 123699, 123704, 123718 }, -- Flammenschädel, Giftschädel, Querschläger-Schädel
@@ -346,9 +352,12 @@ HelixSkillDB.Groups = {
         priority = 5,
     },
     bitter_harvest = {
-        ids        = { 115238, 118623, 118639 }, -- Bittere Ernte & Morphs
+        ids        = { 115238, 118623, 118639 }, -- Bittere Ernte & Morphs (situativer Leichen-Verbraucher)
+        type       = "IGNORE",
+        priority   = 95,
         noAutoHeal = true,
     },
+
 
     -- ---- Schriftlehre / Bannerträger (Toggle-Aura: einmalig aktivieren, solange aus) ----
     scribing_banner_bearer = {
@@ -381,7 +390,7 @@ HelixSkillDB.Groups = {
         vampire  = "SPAM",
     },
     vampire_drain = {
-        ids      = { 32850, 38944, 38947 }, -- Vampirisches Entziehen & Morphs
+        ids      = { 32850, 38945, 38947 }, -- Vampirisches Entziehen, Entkräftendes Entziehen, Berauschendes Entziehen
         type     = "DOT",
         priority = 28,
         vampire  = "DRAIN",
@@ -389,13 +398,23 @@ HelixSkillDB.Groups = {
 
     -- ---- Werwolf ----
     ww_pounce = {
-        ids              = { 32633, 137184, 39104 }, -- Anspringen, Brutales Anspringen, Wildes Anspringen
+        ids              = { 32633, 39104, 39105 }, -- Anspringen, Wildes Anspringen, Brutales Anspringen
         family           = "family:ww_pounce",
         type             = "DOT",
         priority         = 3,
-        durationOverride = 30,
+        duration         = 12,
         werewolf         = true,
     },
+    ww_bloodthirst = {
+        ids      = { 137164, 137184 }, -- Wildes Blutbad, Brutales Blutbad (Anspringen-Folgeangriff)
+        buffIds  = { 137184 },
+        type     = "DOT",
+        priority = 3,
+        duration = 12,
+        werewolf = true,
+    },
+
+
     ww_claws = {
         ids      = { 58850, 58855, 58864 }, -- Zerfleischende Krallen, Krallenwut
         type     = "DOT",
@@ -518,9 +537,13 @@ function HelixSkillDB.ExportLegacyTables()
                 table.insert(spamEntries, { order = grp.defaultSpamOrder, id = primaryId })
             end
         end
+        local effectiveDur = (type(grp.durationOverride) == "number" and grp.durationOverride > 0)
+            and grp.durationOverride
+            or grp.duration
+
         for _, id in ipairs(grp.ids or {}) do
-            if type(grp.duration) == "number" and grp.duration > 0 then
-                durations[id] = grp.duration
+            if type(effectiveDur) == "number" and effectiveDur > 0 then
+                durations[id] = effectiveDur
             end
             if type(grp.dropHp) == "number" and grp.dropHp > 0 then
                 dropHp[id] = grp.dropHp

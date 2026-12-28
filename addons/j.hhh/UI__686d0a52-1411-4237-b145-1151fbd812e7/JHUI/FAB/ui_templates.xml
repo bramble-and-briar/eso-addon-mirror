@@ -89,16 +89,16 @@
     </Control>
     <Control name="FAB_ActionButton_Gamepad_Template"
              virtual="true">
-      <Dimensions x="62"
-                  y="62" />
+      <Dimensions x="73"
+                  y="73" />
       <Controls>
         <Control name="$(parent)FlipCard">
-          <Dimensions x="59"
-                      y="59" />
+          <Dimensions x="70"
+                      y="70" />
         </Control>
         <Texture name="$(parent)Icon">
-          <Dimensions x="59"
-                      y="59" />
+          <Dimensions x="70"
+                      y="70" />
         </Texture>
         <Texture name="$(parent)CooldownIcon"
                  hidden="true" />
@@ -132,8 +132,8 @@
                   offsetY="ACTION_BUTTON_TIMER_TEXT_OFFSET_Y_DEFAULT_GAMEPAD" />
         </Label>
         <Texture name="$(parent)TimerOverlay">
-          <Dimensions x="59"
-                      y="59" />
+          <Dimensions x="70"
+                      y="70" />
         </Texture>
         <Texture name="$(parent)Glow"
                  hidden="false"
@@ -310,13 +310,13 @@
     <Control name="FAB_UltimateActionButton_Gamepad_Template"
              virtual="true"
              inherits="FAB_ActionButton_Gamepad_Template">
-      <Dimensions x="62"
-                  y="62" />
+      <Dimensions x="73"
+                  y="73" />
       <Controls>
         <Control name="$(parent)FlipCard"
                  override="true">
-          <Dimensions x="59"
-                      y="59" />
+          <Dimensions x="70"
+                      y="70" />
         </Control>
         <Texture name="$(parent)Icon"
                  override="true"
@@ -502,6 +502,17 @@
       <Dimensions x="50"
                   y="50" />
       <Controls>
+        <Texture name="$(parent)ItemBackground" tier="HIGH" level="1" inheritAlpha="false" hidden="true"
+                 textureFile="/JHUI/FAB/texture/CustomCenter.dds">
+          <AnchorFill />
+        </Texture>
+        <Texture name="$(parent)ItemIcon" tier="HIGH" level="2" inheritAlpha="false" hidden="true">
+          <AnchorFill />
+        </Texture>
+        <Cooldown name="$(parent)Radial" radialCooldownClockwise="true"
+                  tier="HIGH" level="3" fillColor="66191919" hidden="true">
+          <AnchorFill />
+        </Cooldown>
         <Texture name="$(parent)Frame"
                  alpha="1"
                  tier="HIGH"
@@ -539,9 +550,20 @@
              virtual="true"
              tier="HIGH"
              inheritAlpha="false">
-      <Dimensions x="62"
-                  y="62" />
+      <Dimensions x="73"
+                  y="73" />
       <Controls>
+        <Texture name="$(parent)ItemBackground" tier="HIGH" level="1" inheritAlpha="false" hidden="true"
+                 textureFile="/JHUI/FAB/texture/CustomCenter.dds">
+          <AnchorFill />
+        </Texture>
+        <Texture name="$(parent)ItemIcon" tier="HIGH" level="2" inheritAlpha="false" hidden="true">
+          <AnchorFill />
+        </Texture>
+        <Cooldown name="$(parent)Radial" radialCooldownClockwise="true"
+                  tier="HIGH" level="3" fillColor="66191919" hidden="true">
+          <AnchorFill />
+        </Cooldown>
         <Label name="$(parent)Duration"
                font="$(BOLD_FONT)|$(KB_34)|thick-outline"
                tier="HIGH"
@@ -608,7 +630,7 @@
                   offsetY="-3" />
         </Label>
         <Label name="$(parent)Stacks"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_20)|thick-outline"
                tier="HIGH"
                level="5"
@@ -622,7 +644,7 @@
                   offsetY="-1" />
         </Label>
         <Label name="$(parent)Targets"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_20)|thick-outline"
                tier="HIGH"
                level="5"
@@ -659,8 +681,8 @@
              virtual="true"
              tier="HIGH"
              inheritAlpha="false">
-      <Dimensions x="62"
-                  y="62" />
+      <Dimensions x="73"
+                  y="73" />
       <Controls>
         <Texture name="$(parent)BG"
                  alpha="1"
@@ -687,7 +709,7 @@
                   offsetY="-3" />
         </Label>
         <Label name="$(parent)Stacks"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_20)|thick-outline"
                tier="HIGH"
                level="5"
@@ -701,7 +723,7 @@
                   offsetY="-1" />
         </Label>
         <Label name="$(parent)Targets"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_20)|thick-outline"
                tier="HIGH"
                level="5"
@@ -777,7 +799,7 @@
                   relativePoint="BOTTOM" />
         </Label>
         <Label name="$(parent)Stacks"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_22)|thick-outline"
                tier="HIGH"
                level="5"
@@ -791,7 +813,7 @@
                   offsetY="-1" />
         </Label>
         <Label name="$(parent)Targets"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_22)|thick-outline"
                tier="HIGH"
                level="5"
@@ -809,8 +831,8 @@
     <!-- Action Button Gamepad -->
     <Control name="FAB_ActionButtonOverlay_Gamepad_Template"
              virtual="true">
-      <Dimensions x="62"
-                  y="62" />
+      <Dimensions x="73"
+                  y="73" />
       <Controls>
         <Texture name="$(parent)BG"
                  color="00FF00"
@@ -836,7 +858,7 @@
         </Label>
         <Label name="$(parent)Stacks"
                tier="HIGH"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_22)|thick-outline"
                wrapMode="TRUNCATE"
                inheritAlpha="true"
@@ -849,7 +871,7 @@
         </Label>
         <Label name="$(parent)Targets"
                tier="HIGH"
-               color="FFCC00"
+               color="FFFFFF"
                font="$(BOLD_FONT)|$(KB_22)|thick-outline"
                wrapMode="TRUNCATE"
                inheritAlpha="true"

@@ -77,8 +77,6 @@ PAEM.RegisterForEvent(AddonName, EVENT_ADD_ON_LOADED, initAddon)
 -- ---------------------------------------------------------------------------------------------------------------------
 
 -- Export
-PA.Junk = {
-    AddonName = AddonName,
-    println = println,
-    debugln = debugln
-}
+PA.Junk.AddonName = AddonName
+PA.Junk.println = println
+PA.Junk.debugln = debugln

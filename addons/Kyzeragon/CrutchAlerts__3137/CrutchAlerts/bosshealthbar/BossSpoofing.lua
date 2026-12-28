@@ -210,6 +210,7 @@ end
 Crutch.TrackUnitForReticleSyncing = TrackUnitForReticleSyncing
 
 local function UntrackUnitForReticleSyncing(name)
+    if (not name) then return end
     Crutch.dbgOther("Stopping reticle tracking for " .. name)
     reticleTrackingUnits[name] = nil
 

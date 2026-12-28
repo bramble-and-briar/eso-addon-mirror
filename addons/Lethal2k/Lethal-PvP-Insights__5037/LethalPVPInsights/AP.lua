@@ -462,23 +462,15 @@ function AP:Init()
     pcall(self.FixPlaces, self)
     pcall(self.FixBRK, self)
     self:Prune()
-    if EVENT_KEEP_ALLIANCE_OWNER_CHANGED then
-        EM:RegisterForEvent(NS .. "Keep", EVENT_KEEP_ALLIANCE_OWNER_CHANGED, function(_, keepId, _, owner)
-            if owner and owner == GetUnitAlliance("player") then noteKeep(keepId, "capture") end
-        end)
-    end
-    if EVENT_KEEP_UNDER_ATTACK_CHANGED then
-        EM:RegisterForEvent(NS .. "Attack", EVENT_KEEP_UNDER_ATTACK_CHANGED, function(_, keepId, _, underAttack)
-            if not underAttack then noteKeep(keepId, "defense") end
-        end)
-    end
-    if EVENT_CURRENCY_UPDATE and CURT_ALLIANCE_POINTS then
-        EM:RegisterForEvent(NS, EVENT_CURRENCY_UPDATE, function(_, currencyType, location, newAmount, oldAmount, reason)
-            if currencyType ~= CURT_ALLIANCE_POINTS then return end
-            if not self:IsReal(location, newAmount, oldAmount, reason) then return end
-            self:Record((newAmount or 0) - (oldAmount or 0), reason)
-        end)
-    elseif EVENT_ALLIANCE_POINT_UPDATE then
-        EM:RegisterForEvent(NS, EVENT_ALLIANCE_POINT_UPDATE, function(_, _, _, diff, reason) self:Record(diff, reason) end)
-    end
+    EM:RegisterForEvent(NS .. "Keep", EVENT_KEEP_ALLIANCE_OWNER_CHANGED, function(_, keepId, _, owner)
+        if owner == GetUnitAlliance("player") then noteKeep(keepId, "capture") end
+    end)
+    EM:RegisterForEvent(NS .. "Attack", EVENT_KEEP_UNDER_ATTACK_CHANGED, function(_, keepId, _, underAttack)
+        if not underAttack then noteKeep(keepId, "defense") end
+    end)
+    EM:RegisterForEvent(NS, EVENT_CURRENCY_UPDATE, function(_, currencyType, location, newAmount, oldAmount, reason)
+        if currencyType ~= CURT_ALLIANCE_POINTS then return end
+        if not self:IsReal(location, newAmount, oldAmount, reason) then return end
+        self:Record(newAmount - oldAmount, reason)
+    end)
 end

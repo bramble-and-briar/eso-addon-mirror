@@ -233,16 +233,16 @@ local function ClonePreparedQuestRecord(repo, source)
         t.currentCount = 0
     end
 
-    local isTutorialSource = (source.isTutorial == true)
-    local senderChar = (not isTutorialSource and type(source.senderCharacterName) == "string" and source.senderCharacterName ~= "")
+    local isPreparedSource = repo:IsPreparedQuest(source) and (source.isTutorial ~= true)
+    local senderChar = (isPreparedSource and type(source.senderCharacterName) == "string" and source.senderCharacterName ~= "")
         and source.senderCharacterName
         or repo:GetPlayerCharacterName()
 
     local questData = {
-        senderDisplayName = isTutorialSource and nil or source.senderDisplayName,
+        senderDisplayName = isPreparedSource and source.senderDisplayName or nil,
         senderCharacterName = senderChar,
-        recipientAccount = isTutorialSource and "" or source.recipientAccount,
-        recipientCharacterName = isTutorialSource and nil or source.recipientCharacterName,
+        recipientAccount = isPreparedSource and source.recipientAccount or "",
+        recipientCharacterName = isPreparedSource and source.recipientCharacterName or nil,
         clue = source.clue,
         completionMessage = source.completionMessage,
         discoveries = Addon.QuestDraftStore:CloneDiscoveriesList(source.discoveries, false),
@@ -294,7 +294,9 @@ function QuestRecord:DuplicateQuest(repo, questId)
     if not repo.savedVars then return nil end
     local source = repo:GetQuestById(questId)
     if not source then return nil end
-    if not repo:IsPreparedQuest(source) and source.isTutorial ~= true then
+    local isCompleted = (source.completed == true)
+        or (source.resolution == Addon.Constants.QUEST_RESOLUTION.COMPLETED)
+    if not repo:IsPreparedQuest(source) and source.isTutorial ~= true and not isCompleted then
         return nil, Addon.Locale:Get("ERR_CANNOT_COPY_RECEIVED")
     end
     return ClonePreparedQuestRecord(repo, source)

@@ -1,0 +1,9 @@
+## Title: CombatSoundPicker
+## Author: Bucketmore
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101050 101051
+## SavedVariables: CombatSoundPicker_SV
+## DependsOn: LibAddonMenu-2.0
+
+CombatSoundPicker.lua

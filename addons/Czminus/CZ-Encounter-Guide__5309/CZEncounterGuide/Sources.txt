@@ -1,0 +1,349 @@
+CZ Encounter Guide 1.1.0    /    @CZminus
+各活动的查阅资料。机制说明与短提示为独立整理，游戏版本变化可能改变数值与阶段。
+Reference index by activity. Timings are approximate. The live client takes priority.
+
+Fungal Grotto I • 真菌岩洞 I   (5)
+https://alcasthq.com/eso-fungal-grotto-1-dungeon-guide/
+
+Fungal Grotto II • 真菌岩洞 II   (6)
+https://alcasthq.com/eso-fungal-grotto-2-dungeon-guide/
+
+Spindleclutch I • 蛛丝之握洞穴 I   (5)
+https://alcasthq.com/eso-spindleclutch-1-dungeon-guide/
+
+Spindleclutch II • 蛛丝之握洞穴 II   (6)
+https://alcasthq.com/eso-spindleclutch-2-dungeon-guide/
+
+Banished Cells I • 放逐地牢 I   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-i/
+https://arzyelbuilds.com/banished-cells-1-dungeon-guide-eso/
+
+Banished Cells II • 放逐地牢 II   (6)
+https://arzyelbuilds.com/banished-cells-2-dungeon-guide-eso/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-ii/
+
+Darkshade Caverns I • 暗影洞穴 I   (6)
+https://alcasthq.com/eso-darkshade-caverns-1-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/
+
+Darkshade Caverns II • 暗影洞穴 II   (6)
+https://arzyelbuilds.com/darkshade-caverns-2-dungeon-guide-eso/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-ii/
+
+Elden Hollow I • 艾尔登洞穴 I   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/canonreeve-oraneth/
+
+Elden Hollow II • 艾尔登洞穴 II   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/bogdan-the-nightflame/
+
+Wayrest Sewers I • 途歇城下水道 I   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/allene-pellingare/
+
+Wayrest Sewers II • 途歇城下水道 II   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/
+https://www.drcokergaming.com/eso/dungeons/Wayrest%20Sewers%20II
+
+Crypt of Hearts I • 心灵地穴 I   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-I/
+
+Crypt of Hearts II • 心灵地穴 II   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/
+https://www.drcokergaming.com/eso/dungeons/Crypt%20of%20Hearts%20II
+
+City of Ash I • 灰烬之城 I   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/
+https://alcasthq.com/eso-city-of-ash-dungeon-guide/
+
+City of Ash II • 灰烬之城 II   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-II/
+https://alcasthq.com/eso-city-of-ash-2-dungeon-guide/
+
+Arx Corinium • 科林涅姆堡垒   (6)
+https://alcasthq.com/eso-arx-corinium-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/matron-ixniaa/
+
+Blackheart Haven • 黑心港口   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/captain-blackheart/
+
+Blessed Crucible • 受佑熔炉   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/the-lava-queen/
+
+Direfrost Keep • 恐霜要塞   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/teethnasher-the-frostbound/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/
+
+Selene's Web • 夕月之网   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/selene/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/
+
+Tempest Island • 风暴岛   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/commodore-ohmanil/
+
+Vaults of Madness • 疯狂密室   (8)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/ulguna-soul-reaver/
+
+Volenfell • 沃伦费尔   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/guardian-council/
+
+Imperial City Prison • 帝都监狱   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/
+
+White-Gold Tower • 白金塔   (6)
+https://alcasthq.com/eso-white-gold-tower-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/
+
+Cradle of Shadows • 暗影摇篮   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/cradle-of-shadows/
+https://www.drcokergaming.com/eso/dungeons/Cradle%20of%20Shadows
+
+Ruins of Mazzatun • 马扎顿遗迹   (4)
+https://www.drcokergaming.com/eso/dungeons/Ruins%20of%20Mazzatun
+
+Bloodroot Forge • 血根熔炉   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/
+https://alcasthq.com/eso-bloodroot-forge-guide/
+
+Falkreath Hold • 佛克瑞斯领地   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/
+
+Fang Lair • 獠牙巢穴   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/Fang-Lair/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/fang-lair/
+
+Scalecaller Peak • 唤鳞者之巅   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scalecaller-peak/
+https://alcasthq.com/eso-scalecaller-peak-guide/
+
+Moon Hunter Keep • 月狩要塞   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+https://hyperioxes.com/eso/solo-dungeon/moon-hunter-keep
+https://hyperioxes.com/eso/solo-dungeon/moon-hunter-keep
+
+March of Sacrifices • 献祭之境   (5)
+https://alcasthq.com/eso-march-of-sacrifices-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/march-of-sacrifices/
+https://hyperioxes.com/eso/solo-dungeon/march-of-sacrifices
+
+Frostvault • 冰霜宝库   (5)
+https://alcasthq.com/eso-frostvault-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+
+Depths of Malatar • 马拉塔深渊   (5)
+https://alcasthq.com/eso-depths-of-malatar-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+
+Moongrave Fane • 月幕古庙   (5)
+https://alcasthq.com/eso-moongrave-fane-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+
+Lair of Maarselok • 马尔塞洛克巢穴   (5)
+https://alcasthq.com/eso-lair-of-maarselok-dungeon-guide/
+
+Icereach • 冰境   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+https://alcasthq.com/eso-icereach-dungeon-guide/
+
+Unhallowed Grave • 亵渎之墓   (8)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+https://alcasthq.com/eso-unhallowed-grave-dungeon-guide/
+
+Stone Garden • 石园   (3)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/stone-garden/
+https://alcasthq.com/eso-stone-garden-dungeon-guide/
+
+Castle Thorn • 荆棘城堡   (5)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/castle-thorn/
+https://alcasthq.com/eso-castle-thorn-dungeon-guide/
+
+Black Drake Villa • 黑龙别墅   (7)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+https://alcasthq.com/eso-black-drake-villa-dungeon-guide/
+
+The Cauldron • 大锅   (5)
+https://alcasthq.com/eso-the-cauldron-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-cauldron/
+
+Red Petal Bastion • 红花堡垒   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/red-petal-bastion/
+https://alcasthq.com/eso-red-petal-bastion-dungeon-guide/
+
+The Dread Cellar • 恐惧地窖   (3)
+https://alcasthq.com/eso-the-dread-cellar-dungeon-guide/
+
+Shipwright's Regret • 船匠的遗憾   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+https://eso-hub.com/en/guides/shipwrights-regret-guide
+
+Coral Aerie • 珊瑚巢穴   (8)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+
+Earthen Root Enclave • 土根飞地   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/earthen-root-enclave/
+https://thetankclub.com/eso-earthen-root-enclave-guide/
+
+Graven Deep • 墓穴深处   (6)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+https://alcasthq.com/eso-graven-deep-dungeon-guide/
+
+Bal Sunnar • 巴尔桑纳   (4)
+https://eso-hub.com/en/guides/bal-sunnar-guide
+
+Scrivener's Hall • 书记员大厅   (4)
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scriveners-hall/
+https://alcasthq.com/eso-scriveners-hall-dungeon-guide/
+
+Oathsworn Pit • 誓约深坑   (6)
+https://alcasthq.com/eso-oathsworn-pit-dungeon-guide/
+https://eso-hub.com/en/zones/oathsworn-pit
+
+Bedlam Veil • 混乱帷幕   (6)
+https://alcasthq.com/eso-bedlam-veil-dungeon-guide/
+https://eso-hub.com/en/zones/bedlam-veil
+
+Exiled Redoubt • 流亡哨所   (6)
+https://hyperioxes.com/eso/dungeon/exiled-redoubt
+
+Lep Seclusa • 莱普隐所   (6)
+https://alcasthq.com/eso-lep-seclusa-dungeon-guide/
+
+Naj-Caldeesh • Naj-Caldeesh   (3)
+https://alcasthq.com/eso-naj-caldeesh-dungeon-guide/
+
+Black Gem Foundry • 黑宝石铸造厂   (6)
+https://alcasthq.com/eso-black-gem-foundry-dungeon-guide/
+
+Aetherian Archive • 以太档案馆   (4)
+https://eso.justlootit.com/trials-eso/aetherian-archive-trial-eso/
+https://xynodegaming.com/aetherian-archive/
+
+Hel Ra Citadel • 赫尔拉堡垒   (4)
+https://eso.justlootit.com/trials-eso/hel-ra-citadel-eso-trial-guide/
+https://eso-mechanics.github.io/trials/hel-ra-citadel/
+
+Sanctum Ophidia • 蛇之圣所   (4)
+https://eso.justlootit.com/trials-eso/sanctum-ophidia-trial-guide-eso/
+https://eso-mechanics.github.io/trials/sanctum-ophidia/
+
+Maw of Lorkhaj • 洛卡吉之喉   (3)
+https://eso.justlootit.com/trials-eso/maw-of-lorkhaj/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/maw-of-lorkhaj/
+
+Halls of Fabrication • 制造大厅   (5)
+https://eso.justlootit.com/trials-eso/halls-of-fabrication-trial-guide-eso/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/halls-of-fabrication/
+
+Asylum Sanctorium • 庇护圣所   (3)
+https://eso-mechanics.github.io/trials/asylum-sanctorium/
+https://alcasthq.com/eso-asylum-sanctorium-guide/
+
+Cloudrest • 云栖城   (4)
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+
+Sunspire • 太阳尖塔   (3)
+https://eso.justlootit.com/trials-eso/sunspire-trial-guide-eso/
+
+Kyne's Aegis • 凯恩之盾   (3)
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/kynes-aegis/
+https://alcasthq.com/eso-kynes-aegis-trial-guide/
+
+Rockgrove • 石林   (3)
+https://alcasthq.com/eso-rockgrove-trial-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/rockgrove/
+
+Dreadsail Reef • 恐帆礁   (3)
+https://alcasthq.com/eso-dreadsail-reef-trial-guide/
+https://eso-hub.com/en/guides/Dreadsail-Reef-Guide
+
+Sanity's Edge • 理智边缘   (3)
+https://alcasthq.com/eso-sanitys-edge-trial-guide/
+
+Lucent Citadel • 卢晶堡垒   (5)
+https://alcasthq.com/eso-lucent-citadel-trial-guide/
+https://www.enterthedominion.com/raidguides/lucent-citadel
+
+Ossein Cage • Ossein Cage   (6)
+https://alcasthq.com/eso-ossein-cage-trial-guide/
+https://www.enterthedominion.com/raidguides/ossien-cage
+https://eso-hub.com/en/achievements/tormented-slayer
+
+Opulent Ordeal • Opulent Ordeal   (3)
+https://hyperioxes.com/eso/trial/opulent-ordeal
+
+Dragonstar Arena • 龙星竞技场   (10)
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/dragonstar-arena/
+
+Maelstrom Arena • 漩涡竞技场   (9)
+https://alcasthq.com/eso-maelstrom-guide/
+
+Blackrose Prison • 黑玫瑰监狱   (5)
+https://alcasthq.com/eso-blackrose-prison-guide/
+
+Vateshran Hollows • 瓦特什兰洞穴   (10)
+https://alcasthq.com/eso-vateshran-hollows-solo-arena-guide/
+
+Infinite Archive • 无限档案馆   (5)
+https://alcasthq.com/eso-endless-archive-guide/
+
+Timeless Wallow • 永恒泥潭   (1)
+https://alcasthq.com/eso-night-market-guide/
+
+Gossamer Crypt • 蛛丝墓穴   (1)
+https://alcasthq.com/eso-night-market-guide/
+
+Mournful Catacomb • 哀悼陵墓   (1)
+https://alcasthq.com/eso-night-market-guide/
+
+https://eso-hub.com/en/styles
+https://tianlein.de/en/eso/guide/style
+
+CHALLENGES / 挑战条件与称号
+
+Fleet Queen's Foil   https://eso-hub.com/en/achievements/fleet-queens-foil
+Zero Regrets   https://eso-hub.com/en/achievements/zero-regrets
+Land, Air, and Sea Supremacy   https://eso-hub.com/en/achievements/land-air-and-sea-supremacy
+Invaders' Bane   https://eso-hub.com/en/achievements/invaders-bane
+Fist of Tava   https://eso-hub.com/en/achievements/fist-of-tava
+Temporal Tempest   https://eso-hub.com/en/achievements/temporal-tempest
+Magnastylus in the Making   https://eso-hub.com/en/achievements/magnastylus-in-the-making
+Lighting the Embers   https://eso-hub.com/en/achievements/lighting-the-embers
+Unshakeable Fervor   https://eso-hub.com/en/achievements/unshakeable-fervor
+Revenge Breaker   https://eso-hub.com/en/achievements/revenge-breaker
+Sic Semper   https://eso-hub.com/en/achievements/sic-semper
+Key to the Stone   https://eso-hub.com/en/achievements/key-to-the-stone
+Cut Above the Rest   https://eso-hub.com/en/achievements/cut-above-the-rest
+Ardent Bibliophile   https://eso-hub.com/en/achievements/ardent-bibliophile
+Subterranean Smasher   https://eso-hub.com/en/achievements/subterranean-smasher
+Bastion Breaker   https://eso-hub.com/en/achievements/bastion-breaker
+Lord of Suffering   https://eso-hub.com/en/achievements/lord-of-suffering
+Perfect Purification   https://eso-hub.com/en/achievements/perfect-purification
+Like Clockwork   https://eso-hub.com/en/achievements/like-clockwork
+Stainless Siege-breaker   https://eso-hub.com/en/achievements/stainless-siege-breaker
+True Genius   https://eso-hub.com/en/achievements/true-genius
+Bane of Thorns   https://eso-hub.com/en/achievements/bane-of-thorns
+No Rest for the Wicked   https://eso-hub.com/en/achievements/no-rest-for-the-wicked
+In Defiance of Death   https://eso-hub.com/en/achievements/in-defiance-of-death
+Nature's Wrath   https://eso-hub.com/en/achievements/natures-wrath
+Defanged the Devourer   https://eso-hub.com/en/achievements/defanged-the-devourer
+Relentless Raider   https://eso-hub.com/en/achievements/relentless-raider
+Depths Defier   https://eso-hub.com/en/achievements/depths-defier
+Pure Lunacy   https://eso-hub.com/en/achievements/pure-lunacy
+Apex Predator   https://eso-hub.com/en/achievements/apex-predator
+Leave No Bone Unbroken   https://eso-hub.com/en/achievements/leave-no-bone-unbroken
+Mountain God   https://eso-hub.com/en/achievements/mountain-god
+Godslayer of Sunspire   https://eso-hub.com/en/achievements/godslayer-of-sunspire
+The Path to Alaxon   https://eso-hub.com/en/achievements/the-path-to-alaxon
+Arcane Stabilizer   https://eso-hub.com/en/achievements/arcane-stabilizer
+Master of the Mind   https://eso-hub.com/en/achievements/master-of-the-mind
+Battlespire's Best   https://eso-hub.com/en/achievements/battlespires-best
+God of the Gauntlet   https://eso-hub.com/en/achievements/god-of-the-gauntlet
+Soul Savior   https://eso-hub.com/en/achievements/soul-savior
+Knot Worthy   https://eso-hub.com/en/achievements/knot-worthy

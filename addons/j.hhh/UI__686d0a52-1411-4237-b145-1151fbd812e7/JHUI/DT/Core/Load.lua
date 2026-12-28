@@ -68,7 +68,7 @@ function Load.Slotted()
                         ids[crafted] = true
                         if type(GetCraftedAbilityDisplayName) == "function" then AddName(GetCraftedAbilityDisplayName(crafted)) end
                         if type(GetCraftedAbilityRepresentativeAbilityId) == "function" then
-                            local base = GetCraftedAbilityRepresentativeAbilityId(crafted)
+                            local base = GetCraftedAbilityRepresentativeAbilityId(crafted, "player")
                             if base and base > 0 then ids[base] = true; AddName(GetAbilityName(base)) end
                         end
                         id = type(GetAbilityIdForCraftedAbilityId) == "function" and GetAbilityIdForCraftedAbilityId(crafted) or 0

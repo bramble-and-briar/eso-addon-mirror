@@ -1,5 +1,11 @@
 Ramaladni — Changelog
 
+v1.0.8-Stable — 2026-12-28
+- Added a draggable, scalable Huntsman's Warmask icon with a player timer, both damage modifiers and a target-aware border.
+- Reuse group rows by account. Keep roles stable in combat and sort only when membership or role order changes.
+- Batch Class Mastery redraws while processing each effect event immediately.
+- Removed redundant fallbacks for documented ESO API return values and event fields. Retained guards for optional data.
+
 v1.0.7-Stable — 2026-12-23
 - Added optional Healer Synergies and All Synergies panels. Enable either or both in /ramaladni.
 - Active cooldowns appear in activation order beside each player. Orb and Shards share one timer.

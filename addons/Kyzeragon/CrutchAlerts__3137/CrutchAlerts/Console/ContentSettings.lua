@@ -1916,7 +1916,53 @@ function Crutch.CreateConsoleContentSettingsMenu()
             getFunction = function() return Crutch.savedOptions.endlessArchive.potionIcon end,
             setFunction = function(value)
                 Crutch.savedOptions.endlessArchive.potionIcon = value
+                Crutch.OnPlayerActivated()
             end,
+        },
+        {
+            type = LibHarvensAddonSettings.ST_CHECKBOX,
+            label = "Show meteor timer",
+            tooltip = "When a Fabled Mystic spawns a Meteor, shows a radial timer for when it would explode, colored according to the debuffs on it: |cFF0000None|r, |cFFFF00Minor Cowardice|r, |c00FF00Major Cowardice|r, |c00FFFFMajor + Minor Cowardice|r",
+            default = true,
+            getFunction = function() return Crutch.savedOptions.endlessArchive.showMeteorRadial end,
+            setFunction = function(value)
+                Crutch.savedOptions.endlessArchive.showMeteorRadial = value
+                Crutch.OnPlayerActivated()
+            end,
+        },
+        {
+            type = LibHarvensAddonSettings.ST_SLIDER,
+            label = "Meteor timer position X",
+            tooltip = "The horizontal position of the meteor timers",
+            min = - GuiRoot:GetWidth() / 2,
+            max = GuiRoot:GetWidth() / 2,
+            step = GuiRoot:GetWidth() / 64,
+            default = Crutch.defaultOptions.radialDisplay.x,
+            getFunction = function() return Crutch.savedOptions.radialDisplay.x end,
+            setFunction = function(value)
+                Crutch.savedOptions.radialDisplay.x = value
+                CrutchAlertsRadialContainer:ClearAnchors()
+                CrutchAlertsRadialContainer:SetAnchor(CENTER, GuiRoot, CENTER, Crutch.savedOptions.radialDisplay.x, Crutch.savedOptions.radialDisplay.y)
+                Crutch.UnlockUI(true)
+            end,
+            disable = function() return not Crutch.savedOptions.endlessArchive.showMeteorRadial end,
+        },
+        {
+            type = LibHarvensAddonSettings.ST_SLIDER,
+            label = "Meteor timer position Y",
+            tooltip = "The vertical position of the meteor timers",
+            min = - GuiRoot:GetHeight() / 2,
+            max = GuiRoot:GetHeight() / 2,
+            step = GuiRoot:GetHeight() / 64,
+            default = Crutch.defaultOptions.radialDisplay.y,
+            getFunction = function() return Crutch.savedOptions.radialDisplay.y end,
+            setFunction = function(value)
+                Crutch.savedOptions.radialDisplay.y = value
+                CrutchAlertsRadialContainer:ClearAnchors()
+                CrutchAlertsRadialContainer:SetAnchor(CENTER, GuiRoot, CENTER, Crutch.savedOptions.radialDisplay.x, Crutch.savedOptions.radialDisplay.y)
+                Crutch.UnlockUI(true)
+            end,
+            disable = function() return not Crutch.savedOptions.endlessArchive.showMeteorRadial end,
         },
         {
             type = LibHarvensAddonSettings.ST_CHECKBOX,
@@ -1940,12 +1986,39 @@ function Crutch.CreateConsoleContentSettingsMenu()
         },
         {
             type = LibHarvensAddonSettings.ST_CHECKBOX,
+            label = "Print verses and visions",
+            tooltip = "Prints a message in chat when you obtain a verse or vision buff. This can be spammy when reentering the arena or interacting with the quests",
+            default = false,
+            getFunction = function() return Crutch.savedOptions.endlessArchive.printBuffs end,
+            setFunction = function(value)
+                Crutch.savedOptions.endlessArchive.printBuffs = value
+                Crutch.OnPlayerActivated()
+            end,
+        },
+        {
+            type = LibHarvensAddonSettings.ST_CHECKBOX,
             label = "Print puzzle solution",
             tooltip = "In the Corridor Puzzle room, when you get close to a switch, prints to chat the solution, if known, numbered from left to right. Works only for highest difficulty",
             default = true,
             getFunction = function() return Crutch.savedOptions.endlessArchive.printPuzzleSolution end,
             setFunction = function(value)
                 Crutch.savedOptions.endlessArchive.printPuzzleSolution = value
+                Crutch.OnPlayerActivated()
+            end,
+        },
+        DIVIDER,
+        {
+            type = LibHarvensAddonSettings.ST_LABEL,
+            label = "Info Panel",
+        },
+        {
+            type = LibHarvensAddonSettings.ST_CHECKBOX,
+            label = "Track last marauder",
+            tooltip = "Tracks the arc-cycle-stage where you last encountered a marauder, displaying in green if it happened already during your current arc, or red if the marauder is still at large. Also shows a chat message when you encounter the marauder",
+            default = true,
+            getFunction = function() return Crutch.savedOptions.endlessArchive.showMarauder end,
+            setFunction = function(value)
+                Crutch.savedOptions.endlessArchive.showMarauder = value
                 Crutch.OnPlayerActivated()
             end,
         },

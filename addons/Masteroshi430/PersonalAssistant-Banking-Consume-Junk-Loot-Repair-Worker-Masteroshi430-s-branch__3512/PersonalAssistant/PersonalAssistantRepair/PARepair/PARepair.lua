@@ -321,8 +321,7 @@ end
 
 local function RequiredPoints(championSkillId)
 	if not DoesChampionSkillHaveJumpPoints(championSkillId) then return 1 end
-	local firstJumpPoint
-	_, firstJumpPoint = GetChampionSkillJumpPoints(championSkillId)
+	local _, firstJumpPoint = GetChampionSkillJumpPoints(championSkillId)
 	return firstJumpPoint
 end
 

@@ -1,0 +1,13 @@
+## Title: Cinematic Camera Immersion and Tweaks
+## Author: THUNDARRMONKEY
+## Version: 1.0.2
+## AddOnVersion: 102
+## APIVersion: 101050 101051
+## SavedVariables: CCIT_SavedVars
+## DependsOn: LibAddonMenu-2.0 LibRadialMenu
+
+Overlays.xml
+Core.lua
+Visuals.lua
+CameraAndHUD.lua
+SettingsAndRadial.lua

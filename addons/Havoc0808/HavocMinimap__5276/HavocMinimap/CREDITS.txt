@@ -7,3 +7,7 @@ EN: Seven exploration location tables (Bosses, SkyShards, Lorebooks, TreasureMap
 Thanks to Baertram for the concrete review reports and technical feedback. ESO API and original UI source (ZeniMax Online Studios, publicly accessible at https://github.com/esoui/esoui, live API 101051) used as technical references.
 
 This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+
+DE/EN: Native ESO Ouroboros texture referenced by path only; not copied or redistributed.
+
+DE/EN: DragonAnnulus.dds is an original procedural mask created for HavocMinimap.

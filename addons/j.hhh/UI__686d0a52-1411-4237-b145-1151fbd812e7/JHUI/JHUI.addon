@@ -1,8 +1,8 @@
 ## Title: JH UI
-## Description: Combat reticle, HUD editor, boss bar, JoGroup, Untaunted, stat trackers, Simple Off Balance, Samurai and utility modules
+## Description: Combat reticle, HUD editor, Elden compass, lightweight LUI frames, JoGroup, Untaunted, stat trackers, Simple Off Balance, Samurai and utility modules
 ## Author: Satuve, j.hhh
-## Version: 1.0.72
-## SavedVariables: MyUIReticleVars MyUIMoverVars JHUISimpleOBVars AltBossBarSavedVariables AutoClaimTomePointsSavedVariables BASV JHUIAttributeVars JHUIDialogVars JHUIJoGroupVars JHUIUntauntedVars SamuraiSavedVars
+## Version: 1.0.92
+## SavedVariables: MyUIReticleVars MyUIMoverVars JHUISimpleOBVars AutoClaimTomePointsSavedVariables BASV JHUIDialogVars JHUIJoGroupVars JHUIUntauntedVars SamuraiSavedVars
 ## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts FCOItemSaver
 ## APIVersion: 101050 101051
 
@@ -22,14 +22,12 @@
 
 Bootstrap.lua
 Editor.lua
-AttributeWidth.lua
-AlternativeAttributes.lua
-AlternativeAttributes.xml
-CompassWidth.lua
+LuiDebuffData.lua
+LuiLite.lua
+EldenCompass.lua
+DefaultAlerts.lua
 ChatLayout.lua
 NPCInteraction.lua
-TargetWidth.lua
-Values.lua
 SimpleOffBalance/SimpleOffBalance.xml
 SimpleOffBalance/SimpleOffBalance.lua
 JoGroup/lang/en.lua
@@ -42,8 +40,6 @@ JoGroup/JoGroup_Buffs.lua
 JoGroup/JoGroup_Notifications.lua
 JoGroup/JoGroup.lua
 JoGroup/JoGroup_Settings.lua
-MOR_AltBossBar.lua
-MOR_AltBossBar.xml
 DT/Core/Namespace.lua
 DT/Core/Localization.lua
 DT/Core/Util.lua
@@ -96,6 +92,8 @@ Samurai/instances/hof.lua
 Samurai/instances/dreadsail.lua
 Samurai/instances/sanitysedge.lua
 Samurai/instances/sanity.lua
+Samurai/src/CrutchData.lua
+Samurai/src/CrutchMechanics.lua
 Samurai/testHarness.lua
 Initialize.lua
 JHUI.lua

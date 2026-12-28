@@ -14,6 +14,7 @@ if not addon or not N or not Q then return end
 local em = EVENT_MANAGER
 local TIMER = "PBsTranslateXNeuralTimer"
 local PATIENCE = 8000                 -- ms a line may wait before the rule engine's text is shown
+local PER_PART = 1000                 -- and this much longer for every further sentence in it
 
 local box = {}                        -- lines in arrival order: { ready, ja, emit, at }
 addon.neuralBox = box
@@ -95,7 +96,7 @@ end
 local function OnTimer()
 	local now = Now()
 	for _, line in ipairs(box) do
-		if not line.ready and now - line.at > PATIENCE then
+		if not line.ready and now - line.at > PATIENCE + (line.extra or 0) then
 			line.ready, line.expired = true, true
 			stats.late = stats.late + 1
 		end
@@ -111,6 +112,8 @@ function addon:TranslateInOrder(text, ruleJa, ruleStats, emit)
 	local line = { ready = not ask, ja = ruleJa, emit = emit, at = Now(), late = true }
 	if ask then
 		stats.asked = stats.asked + 1
+		local parts = N.Parts(text)
+		line.extra = parts and (#parts - 1) * PER_PART or 0
 		local accepted = Q.Submit(text, function(ja, confidence, missing)
 			if line.expired then return end
 			local chosen, fromModel, why = T.NeuralChoose(text, ruleJa, ruleStats, ja, confidence, missing)

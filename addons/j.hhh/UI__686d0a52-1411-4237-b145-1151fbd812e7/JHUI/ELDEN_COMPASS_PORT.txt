@@ -1,0 +1,8 @@
+Compass presentation adapted from the supplied EldenRingUI 2.1.1 by Geldis1306.
+Original inputs: Compass.lua, SimpleImage.lua, Textures/ERCompass.dds, Textures/CompassMark.dds.
+Original texture files retained unchanged. No other EldenRingUI modules, global RedirectTexture calls, SafeAddString overrides, or per-frame updates included.
+Native compass labels, distance, quest area information, hostile/group/target pins, native scene policy retained. Native boss is suppressed with COMPASS_FRAME:SetBossBarHiddenForReason while the independent lightweight LUI boss frame is active. The native boss remains the fallback if the new module cannot initialize.
+The compass has fixed visual dimensions 800 x 25 UI units, marks 10 x 45 at +/-204.8, +/-123.2, +/-41.6, native pin area 730 x 10, scale 0.90. Default top center 135; existing JH mover saved position takes precedence.
+Requires no separate EldenRingUI addon.
+
+Default alerts: the source hides the entire ZO_AlertTextNotification. JHUI filters only item/ability/collectible cooldowns and busy result text through the existing ESO handler table (one-time, no new event listeners or timers). Existing sounds, other warnings, and addon notifications are unchanged.

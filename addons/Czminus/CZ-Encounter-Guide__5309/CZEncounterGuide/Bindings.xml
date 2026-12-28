@@ -1,0 +1,15 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="CZ Encounter Guide">
+            <Action name="CZEG_OPEN">
+                <Down>CZEncounterGuide:Toggle()</Down>
+            </Action>
+            <Action name="CZEG_CURRENT">
+                <Down>CZEncounterGuide:OpenCurrent()</Down>
+            </Action>
+            <Action name="CZEG_REPLAY">
+                <Down>CZEncounterGuide:Replay()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

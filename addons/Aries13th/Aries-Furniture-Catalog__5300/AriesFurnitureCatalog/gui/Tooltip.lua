@@ -1,20 +1,19 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.GUI = AriesFurnitureCatalog.GUI or {}
-AriesFurnitureCatalog.GUI.Tooltip = AriesFurnitureCatalog.GUI.Tooltip or {}
-local MyTooltip = AriesFurnitureCatalog.GUI.Tooltip
-
+local AFC = AriesFurnitureCatalog
+local Data = AFC.Data
+local MyTooltip = {}
+AFC.GUI.Tooltip = MyTooltip
 
 function MyTooltip.ShowUITooltip(control, tooltiptext)
-  InitializeTooltip(InformationTooltip, control, TOPRIGHT, 0, 20, TOPLEFT)
-  SetTooltipText(InformationTooltip, tooltiptext)
+    InitializeTooltip(InformationTooltip, control, TOPRIGHT, 0, 20, TOPLEFT)
+    SetTooltipText(InformationTooltip, tooltiptext)
 end
 
 function MyTooltip.HideUITooltip()
-  ClearTooltip(InformationTooltip)
+    ClearTooltip(InformationTooltip)
 end
 
 function MyTooltip.GetSourceLines(itemId)
-    local lines = AriesFurnitureCatalog.Data.GenItemSrcInfo(itemId, nil, false, "tooltip")
+    local lines = Data.GenItemSrcInfo(itemId, nil, false, "tooltip")
     for i, line in ipairs(lines) do
         lines[i] = zo_strformat("<<C:1>>", line)
     end
@@ -22,7 +21,7 @@ function MyTooltip.GetSourceLines(itemId)
 end
 
 function MyTooltip.UpdateTooltip(control, itemLink)
-    if itemLink == nil  or itemLink == "" then
+    if itemLink == nil or itemLink == "" then
         return
     end
     local itemId = GetItemLinkItemId(itemLink)
@@ -37,26 +36,26 @@ function MyTooltip.UpdateTooltip(control, itemLink)
     end
 end
 
-function MyTooltip.GetPlacedFurnitureLink( id )
-	local link, collectibleLink = GetPlacedFurnitureLink(id, LINK_STYLE_BRACKETS)
-	if nil == link or "" == link then
-		return collectibleLink
-	end
-	return link
+function MyTooltip.GetPlacedFurnitureLink(id)
+    local link, collectibleLink = GetPlacedFurnitureLink(id, LINK_STYLE_BRACKETS)
+    if nil == link or "" == link then
+        return collectibleLink
+    end
+    return link
 end
 
 function MyTooltip.HookTooltips()
     local function TooltipHook(control, functionName, linkFunction)
         local original = control[functionName]
-		control[functionName] = function( control, ... )
-			if original then
-				original( control, ... )
-			end
-			local link = linkFunction( ... )
-			if link then
-				MyTooltip.UpdateTooltip( control, link )
-			end
-		end
+        control[functionName] = function(control, ...)
+            if original then
+                original(control, ...)
+            end
+            local link = linkFunction(...)
+            if link then
+                MyTooltip.UpdateTooltip(control, link)
+            end
+        end
     end
 
     local function ItemLinkPassthrough(itemLink)
@@ -72,7 +71,7 @@ function MyTooltip.HookTooltips()
     TooltipHook(ItemTooltip, "SetLootItem", GetLootItemLink)
     TooltipHook(ItemTooltip, "SetTradingHouseItem", GetTradingHouseSearchResultItemLink)
     TooltipHook(ItemTooltip, "SetTradingHouseListing", GetTradingHouseListingItemLink)
-    TooltipHook(ItemTooltip, "SetPlacedFurniture", function( id ) return MyTooltip.GetPlacedFurnitureLink(id) end)
+    TooltipHook(ItemTooltip, "SetPlacedFurniture", function(id) return MyTooltip.GetPlacedFurnitureLink(id) end)
     TooltipHook(ItemTooltip, "SetLink", ItemLinkPassthrough)
     TooltipHook(PopupTooltip, "SetLink", ItemLinkPassthrough)
 end

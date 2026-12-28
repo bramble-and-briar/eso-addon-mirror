@@ -158,11 +158,13 @@ function MT:GetOptions()
                     name     = "Show Group",
                     preset   = "YES_NO",
                     default  = Shared.SCOPED.meterGroup,
-                    tooltip  = "Also shows group members who use " .. ME:Brand("All In One") .. ", ranked by DPS and HPS:\n" .. ME:Bullets({
+                    tooltip  = function()
+                        return "Also shows group members who use " .. ME:Title() .. ", ranked by DPS and HPS:\n" .. ME:Bullets({
                                 "Anyone who heals more than they hit shows under HPS",
                                 "Everyone else shows under DPS",
                                 "The icon shows the role they picked",
-                            }) .. "\n\n" .. ME:TipWarn("Needs Group Sharing on for you and them.") .. "\n\n" .. ME:DefaultTip("No"),
+                            }) .. "\n\n" .. ME:TipWarn("Needs Group Sharing on for you and them.") .. "\n\n" .. ME:DefaultTip("No")
+                    end,
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterGroup end,
                     setFunc  = function(val)

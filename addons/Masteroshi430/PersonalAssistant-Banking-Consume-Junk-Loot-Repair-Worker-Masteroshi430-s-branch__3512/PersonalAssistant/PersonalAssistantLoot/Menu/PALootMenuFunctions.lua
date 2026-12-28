@@ -65,7 +65,8 @@ local function isPALootIconsKnownUnknownMenuDisabled()
     if isDisabled({"ItemIcons", "itemIconsEnabled"}) then return true end
     if isDisabledAll({"ItemIcons", "Recipes", "showKnownIcon"}, {"ItemIcons", "Recipes", "showUnknownIcon"}) and
             isDisabledAll({"ItemIcons", "Motifs", "showKnownIcon"}, {"ItemIcons", "Motifs", "showUnknownIcon"}, {"ItemIcons", "StylePageContainers", "showKnownIcon"}, {"ItemIcons", "StylePageContainers", "showUnknownIcon"}) and
-            isDisabledAll({"ItemIcons", "ApparelWeapons", "showKnownIcon"}, {"ItemIcons", "ApparelWeapons", "showUnknownIcon"}) then
+            isDisabledAll({"ItemIcons", "ApparelWeapons", "showKnownIcon"}, {"ItemIcons", "ApparelWeapons", "showUnknownIcon"}) and
+            isDisabledAll({"ItemIcons", "Scribing", "showKnownIcon"}, {"ItemIcons", "Scribing", "showUnknownIcon"}) then
         return true
     end
     return false
@@ -92,9 +93,7 @@ end
 
 local function isPALootAutoFilletMenuDisabled()
     if isDisabled({"LootEvents", "lootEventsEnabled"}) then return true end
-    if getValue({"LootEvents", "Fishing", "AutoFillet"}) == PAC.ITEM_QUALITY.DISABLED then
-        return true
-    end
+    if isDisabled({"LootEvents", "Fishing", "AutoFillet"}) then return true end
     -- if no 'true' returned so far, return false now
     return false
 end
@@ -113,7 +112,7 @@ local PALootMenuFunctions = {
     -- ----------------------------------------------------------------------------------
     -- RECIPES SETTINGS
     -- -----------------------------
-    isLootRecipesMenuDisabled = function() return isDisabled({"LootEvents", "lootEventsEnabled"}) or isDisabledAll({"LootEvents", "lootEventsEnabled"}, {"LootEvents", "LootRecipes", "unknownRecipeMsg"}, {"LootEvents", "LootStyles", "autoLearnRecipe"}, {"LootEvents", "LootStyles", "autoMarkAsJunkRecipes"}) end,
+    isLootRecipesMenuDisabled = function() return isDisabled({"LootEvents", "lootEventsEnabled"}) or isDisabledAll({"LootEvents", "LootRecipes", "unknownRecipeMsg"}, {"LootEvents", "LootStyles", "autoLearnRecipe"}, {"LootEvents", "LootStyles", "autoLearnFurnishingPlan"}, {"LootEvents", "LootStyles", "autoMarkAsJunkRecipes"}) end,
     isUnknownRecipeMsgDisabled = function() return isDisabled({"LootEvents", "lootEventsEnabled"}) end,
     getUnknownRecipeMsgSetting = function() return getValue({"LootEvents", "LootRecipes", "unknownRecipeMsg"}) end,
     setUnknownRecipeMsgSetting = function(value) setValue(value, {"LootEvents", "LootRecipes", "unknownRecipeMsg"}) end,
@@ -214,7 +213,7 @@ local PALootMenuFunctions = {
     -- ----------------------------------------------------------------------------------
     -- AUTO COMBINE COLLECTIBLES
     -- -----------------------------
-    isLootAutoCombineMenuDisabled = function() return isDisabled({"LootEvents", "lootEventsEnabled"}) end,
+    isLootAutoCombineMenuDisabled = function() return isDisabled({"LootEvents", "lootEventsEnabled"}) or isDisabled({"LootEvents", "Collectibles", "AutoCombine"}) end,
     isAutoCombineDisabled = function() return isDisabled({"LootEvents", "lootEventsEnabled"}) end,
     getAutoCombineSetting = function() return getValue({"LootEvents", "Collectibles", "AutoCombine"}) end,
     setAutoCombineSetting = function(value) setValue(value, {"LootEvents", "Collectibles", "AutoCombine"}) end,

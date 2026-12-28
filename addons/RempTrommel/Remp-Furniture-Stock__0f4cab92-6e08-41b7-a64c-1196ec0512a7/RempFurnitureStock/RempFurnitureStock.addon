@@ -1,0 +1,8 @@
+## Title: Remp Furniture Stock 0.3.1
+## Author: RempTrommel
+## Version: 0.3.1
+## AddOnVersion: 301
+## APIVersion: 101051
+## Description: Show furnishing stock in gamepad crafting, merchant, inventory, banking and housing screens. Furnishing plan, vault and other character bag support (test build).
+## SavedVariables: RempFurnitureStockSaved
+RempFurnitureStock.lua

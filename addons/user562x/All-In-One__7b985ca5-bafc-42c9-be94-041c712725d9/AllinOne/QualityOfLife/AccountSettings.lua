@@ -13,7 +13,6 @@ local SYNC_DELAY_MS = 2000
 local SAVE_DELAY_MS = 200
 local FRAME_W       = 1760
 local FRAME_TOP     = 40
-local HEADER_H      = 120
 local BODY_TOP      = 130
 local BODY_H        = 800
 local PAD           = 26
@@ -509,14 +508,6 @@ local function Font(size)
     return string.format("%s|%d|soft-shadow-thick", face, size)
 end
 
-local function NewBox(name, parent)
-    local box = ME:CreateRoundBox(name, parent, 1)
-    local opacity = (ME.savedVariables and ME.savedVariables.settingsOpacity or 100) / 100
-    box:SetFillColor(0, 0, 0, 0.85 * opacity)
-    box:SetCorner(18)
-    return box
-end
-
 local function NewLabel(name, parent, size)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
     label:SetFont(Font(size))
@@ -566,10 +557,6 @@ function AS:CreateWindow()
     frame:SetDimensions(FRAME_W, BODY_TOP + BODY_H)
     frame:SetAnchor(TOP, root, TOP, 0, FRAME_TOP)
 
-    local header = NewBox(WINDOW .. "Header", frame)
-    header.control:SetAnchor(TOPLEFT, frame, TOPLEFT, 0, 0)
-    header.control:SetDimensions(FRAME_W, HEADER_H)
-
     self.title = NewLabel(WINDOW .. "Title", frame, 38)
     self.title:SetAnchor(TOP, frame, TOP, 0, 8)
     self.subtitle = NewLabel(WINDOW .. "Subtitle", frame, 24)
@@ -577,7 +564,7 @@ function AS:CreateWindow()
     self.counts = NewLabel(WINDOW .. "Counts", frame, 24)
     self.counts:SetAnchor(TOP, self.subtitle, BOTTOM, 0, 2)
 
-    local body = NewBox(WINDOW .. "Body", frame)
+    local body = ME:CreatePane(WINDOW .. "Body", frame, 1)
     body.control:SetAnchor(TOPLEFT, frame, TOPLEFT, 0, BODY_TOP)
     body.control:SetDimensions(FRAME_W, BODY_H)
     self.list = CreateList(body.control)
@@ -591,6 +578,7 @@ function AS:CreateWindow()
     local fragment = ZO_SimpleSceneFragment:New(root)
     local scene = ZO_Scene:New(SCENE_NAME, SCENE_MANAGER)
     scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_NO_KEYBIND_BACKGROUND_WINDOW)
+    self.glass = ME:CreateGlass(WINDOW .. "Glass", root, frame, scene)
     scene:AddFragment(fragment)
     self.keybinds = {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
@@ -714,6 +702,7 @@ function AS:ShowReport(report)
     end
     if self.list and self.list.tooltip then self.list:ClearLines(true) end
     self:FillColumns(report)
+    ME:RefreshGlass(self.glass, BODY_TOP + BODY_H)
     SCENE_MANAGER:Push(SCENE_NAME)
 end
 

@@ -31,6 +31,7 @@ end
 
 function T.NeuralWants(text, ruleJa, stats)
 	stats = stats or {}
+	if stats.call then return false end		-- read word by word already, nothing to guess
 	local words = Words(text)
 	if #words == 0 then return false end
 	if T.NeuralUserOther then

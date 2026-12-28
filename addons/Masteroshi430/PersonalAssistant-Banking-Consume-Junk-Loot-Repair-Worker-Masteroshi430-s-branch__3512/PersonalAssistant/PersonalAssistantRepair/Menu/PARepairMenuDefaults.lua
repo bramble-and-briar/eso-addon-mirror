@@ -53,9 +53,6 @@ local PARepairMenuDefaults = {
 		buyCyrodiilRepairKitsThreshold = 20,
 		buyCyrodiilRepairKitsPriority = "AP->GOLD",
 		
-	    buyBridgeAndMilegateRepairKits = false,
-		buyBridgeAndMilegateRepairKitsThreshold = 20,
-		buyBridgeAndMilegateRepairKitsPriority = "AP->GOLD",
 	}, 
 	
     -- ---------------------------------------------

@@ -75,15 +75,7 @@ function Arcade:CreateScreen()
     message:SetAnchor(CENTER, frame.area, CENTER, 0, self.messageY or 0)
     self.messageLabel = message
 
-    local shade = GF.Solid(self.uiName .. "Shade", frame.area, 600)
-    shade:SetCenterColor(0, 0, 0, 0.8)
-    shade:SetAnchor(TOPLEFT, message, TOPLEFT, -30, -16)
-    shade:SetAnchor(BOTTOMRIGHT, message, BOTTOMRIGHT, 30, 16)
-    self.shade = shade
-    if self.frameOptions and self.frameOptions.noSky then
-        shade:SetDrawLayer(DL_OVERLAY)
-        message:SetDrawLayer(DL_OVERLAY)
-    end
+    self.shade = GF.MessageBox(self.uiName .. "Shade", frame.area, message, frame.noSky)
 end
 
 function Arcade:LivesText()

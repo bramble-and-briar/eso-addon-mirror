@@ -1,5 +1,5 @@
 -- StackData.lua
--- Zentrale Tabelle für Skill-Stack-Regeln (Helix Rotations v2.6.5)
+-- Zentrale Tabelle für Skill-Stack-Regeln
 -- Wird VOR Rotations.lua geladen. Overrides & neue Regeln lassen sich ingame
 -- unter /hr -> "StackData.lua: Overrides & Export (Sync)" anlegen und per
 -- Sync_StackData.bat gezielt hierher übernehmen.
@@ -7,7 +7,6 @@
 HelixStackDB = HelixStackDB or {}
 
 HelixStackDB.Rules = {
-    -- ---- Nachtklinge: Fokus-Reihe (alle 3 Morphs mit eigener Buff-ID) ----
      -- ---- Nachtklinge: Fokus-Reihe (alle 3 Morphs mit eigener Buff-ID) ----
     [122585] = {
         name = "Grimmiger Fokus",
@@ -95,5 +94,32 @@ HelixStackDB.Rules = {
         matchNames = {},
         note = "3. Wirken (+50% Schaden + Leichnam) ab 3 Stacks priorisieren, bei 0-2 Stacks normaler Füller",
     },
+
+    -- ---- Werwolf: Wildes & Brutales Blutbad (auf 3 Stacks hochziehen) ----
+    [137164] = {
+        name = "Wildes Blutbad",
+        threshold = 3,
+        operator = "<",
+        target = "player",
+        kind = "BUFF",
+        only = false,
+        procPriority = 2,
+        skillIds = { 137164 },
+        matchNames = {},
+        note = "Wildes Blutbad bis 3 Stacks priorisieren, danach verlängerten DoT auf dem Ziel auslaufen lassen",
+    },
+    [137184] = {
+        name = "Brutales Blutbad",
+        threshold = 3,
+        operator = "<",
+        target = "player",
+        kind = "BUFF",
+        only = false,
+        procPriority = 2,
+        skillIds = { 137184 },
+        matchNames = {},
+        note = "Brutales Blutbad bis 3 Stacks priorisieren, danach verlängerten DoT auf dem Ziel auslaufen lassen",
+    },
 }
+
 

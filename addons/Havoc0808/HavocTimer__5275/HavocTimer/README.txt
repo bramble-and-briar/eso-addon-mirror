@@ -1,4 +1,4 @@
-HAVOC TIMER | Version 1.0.3 | Author: Havoc
+HAVOC TIMER | Version 1.0.4 | Author: Havoc
 PC / Keyboard & Mouse
 
 Two independent, movable displays for player buffs and timed skill effects.
@@ -17,3 +17,17 @@ This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc
 The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
 https://account.elderscrollsonline.com/add-on-terms
 Three Crux icons display the actual 0-3 stack count for Arcanists. Independently movable and scalable, with saved position and /havoctimer crux toggle.
+
+
+DE - 1.0.4
+- Kompakte vertikale Skill-Timer mit engerem Abstand.
+- Restzeit direkt im Skill-Symbol und goldener Ablaufkante, basierend auf der verfuegbaren Effekt- bzw. Kanalisierungsdauer.
+- Buffs, Krux und Set-Timer bleiben separat; Position und Groesse bleiben gespeichert.
+
+EN - 1.0.4
+- Compact vertical skill timers with tighter spacing.
+- Countdown inside the skill icon and golden duration sweep, using available effect/channel durations.
+- Buffs, Crux and set timers remain separate; positions and scales are retained.
+
+DE: Von Havoc mit KI-Unterstuetzung entwickelt; keine Garantie fuer alle Kombinationen. Bitte Fehler mit Beschreibung und Spielversion melden.
+EN: Developed by Havoc with AI assistance; not every configuration is verified. Please report issues with reproduction steps and game version.

@@ -1,6 +1,7 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.Menu = {}
-local Menu = AriesFurnitureCatalog.Menu
+local AFC = AriesFurnitureCatalog
+local GUI, Data = AFC.GUI, AFC.Data
+local Menu = {}
+AFC.Menu = Menu
 
 local SOURCE_TYPES = {
     { id = "antiquity", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__ANTIQUITY) },
@@ -8,7 +9,10 @@ local SOURCE_TYPES = {
     { id = "craft", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__CRAFT) },
     { id = "drop", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__DROP) },
     { id = "drop_bundles", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__DROP_BUNDLES) },
-    { id = "trade_bars_tomes_crates", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__TRADE_BARS_TOMES_CRATES) },
+    {
+        id = "trade_bars_tomes_crates",
+        name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__TRADE_BARS_TOMES_CRATES),
+    },
     { id = "crowns", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__CROWNS) },
     { id = "houses", name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__HOUSES) },
 }
@@ -24,7 +28,7 @@ end
 
 local function CreateOrderListControl(parent)
     parent.elems = parent.elems or {}
-    local orderedItems = AriesFurnitureCatalog.savedVariables.OrderedItems
+    local orderedItems = AFC.settings.sources.OrderedItems
     local parentWidth = parent:GetWidth()
 
     for idx, sourceId in ipairs(orderedItems) do
@@ -32,11 +36,7 @@ local function CreateOrderListControl(parent)
             parent.elems[idx] = {}
 
             -- Number label
-            local numLabel = WINDOW_MANAGER:CreateControl(
-                "AFC_OrderList_NumLabel_" .. idx,
-                parent,
-                CT_LABEL
-            )
+            local numLabel = WINDOW_MANAGER:CreateControl("AFC_OrderList_NumLabel_" .. idx, parent, CT_LABEL)
             numLabel:SetFont("ZoFontGame")
             numLabel:SetDimensions(30, 30)
             numLabel:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, (idx - 1) * 35)
@@ -44,11 +44,7 @@ local function CreateOrderListControl(parent)
             parent.elems[idx].numLabel = numLabel
 
             -- Name label
-            local nameLabel = WINDOW_MANAGER:CreateControl(
-                "AFC_OrderList_NameLabel_" .. idx,
-                parent,
-                CT_LABEL
-            )
+            local nameLabel = WINDOW_MANAGER:CreateControl("AFC_OrderList_NameLabel_" .. idx, parent, CT_LABEL)
             nameLabel:SetFont("ZoFontGame")
             nameLabel:SetDimensions(250, 30)
             nameLabel:SetAnchor(LEFT, numLabel, RIGHT, 10, 0)
@@ -56,38 +52,30 @@ local function CreateOrderListControl(parent)
             parent.elems[idx].nameLabel = nameLabel
 
             -- Move Up button
-            local btnUp = WINDOW_MANAGER:CreateControlFromVirtual(
-                "AFC_OrderList_BtnUp_" .. idx,
-                parent,
-                "ZO_DefaultButton"
-            )
-btnUp:SetDimensions(30, 30)
+            local btnUp =
+                WINDOW_MANAGER:CreateControlFromVirtual("AFC_OrderList_BtnUp_" .. idx, parent, "ZO_DefaultButton")
+            btnUp:SetDimensions(30, 30)
             btnUp:SetAnchor(LEFT, nameLabel, RIGHT, 10, 0)
             btnUp:SetText("↑")
             btnUp:SetHandler("OnClicked", function()
                 if idx > 1 then
-                    local items = AriesFurnitureCatalog.savedVariables.OrderedItems
+                    local items = AFC.settings.sources.OrderedItems
                     items[idx], items[idx - 1] = items[idx - 1], items[idx]
-                    AriesFurnitureCatalog.savedVariables.OrderedItems = items
                     Menu.RefreshOrderList(parent)
                 end
             end)
             parent.elems[idx].btnUp = btnUp
 
             -- Move Down button
-            local btnDown = WINDOW_MANAGER:CreateControlFromVirtual(
-                "AFC_OrderList_BtnDown_" .. idx,
-                parent,
-                "ZO_DefaultButton"
-            )
+            local btnDown =
+                WINDOW_MANAGER:CreateControlFromVirtual("AFC_OrderList_BtnDown_" .. idx, parent, "ZO_DefaultButton")
             btnDown:SetDimensions(30, 30)
             btnDown:SetAnchor(LEFT, btnUp, RIGHT, 5, 0)
             btnDown:SetText("↓")
             btnDown:SetHandler("OnClicked", function()
                 if idx < #orderedItems then
-                    local items = AriesFurnitureCatalog.savedVariables.OrderedItems
+                    local items = AFC.settings.sources.OrderedItems
                     items[idx], items[idx + 1] = items[idx + 1], items[idx]
-                    AriesFurnitureCatalog.savedVariables.OrderedItems = items
                     Menu.RefreshOrderList(parent)
                 end
             end)
@@ -104,18 +92,16 @@ btnUp:SetDimensions(30, 30)
 
             parent.elems[idx].btnUp:SetHandler("OnClicked", function()
                 if idx > 1 then
-                    local items = AriesFurnitureCatalog.savedVariables.OrderedItems
+                    local items = AFC.settings.sources.OrderedItems
                     items[idx], items[idx - 1] = items[idx - 1], items[idx]
-                    AriesFurnitureCatalog.savedVariables.OrderedItems = items
                     Menu.RefreshOrderList(parent)
                 end
             end)
 
             parent.elems[idx].btnDown:SetHandler("OnClicked", function()
                 if idx < #orderedItems then
-                    local items = AriesFurnitureCatalog.savedVariables.OrderedItems
+                    local items = AFC.settings.sources.OrderedItems
                     items[idx], items[idx + 1] = items[idx + 1], items[idx]
-                    AriesFurnitureCatalog.savedVariables.OrderedItems = items
                     Menu.RefreshOrderList(parent)
                 end
             end)
@@ -136,18 +122,18 @@ function Menu.RefreshOrderList(parent)
 end
 
 local function AddLeadListOption(rules)
-    if AriesFurnitureCatalog.Data.IsLeadListAvailable() then
+    if Data.IsLeadListAvailable() then
         -- Place the option after the two source limit sliders.
         table.insert(rules, 3, {
             type = "checkbox",
             name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_LEAD_LOCATIONS),
             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_LEAD_LOCATIONS_TOOLTIP),
-            default = AriesFurnitureCatalog.defaults.DisplayLeadLocations,
-            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayLeadLocations end,
+            default = AFC.defaults.settings.sources.DisplayLeadLocations,
+            getFunc = function() return AFC.settings.sources.DisplayLeadLocations end,
             setFunc = function(value)
-                AriesFurnitureCatalog.savedVariables.DisplayLeadLocations = value
-                AriesFurnitureCatalog.GUI.UpdateRightPanelVisibility()
-                AriesFurnitureCatalog.GUI.HousingInfo.Refresh()
+                AFC.settings.sources.DisplayLeadLocations = value
+                GUI.ItemCard.Refresh()
+                GUI.HousingInfo.Refresh()
             end,
         })
     end
@@ -170,33 +156,31 @@ local function GetOwnedHouseChoices()
 end
 
 local function RefreshInventoryViews()
-    local addon = AriesFurnitureCatalog
-    if not AriesFurnitureCatalogGuiMainWindow:IsHidden() and addon.Data.IsDataReady() then
-        addon.GUI.RefreshMainWindow()
-        addon.GUI.UpdateRightPanelVisibility()
+    if not AriesFurnitureCatalogGuiMainWindow:IsHidden() and Data.IsDataReady() then
+        GUI.RefreshMainWindow()
+        GUI.ItemCard.Refresh()
     end
-    addon.GUI.HousingInfo.Refresh()
+    GUI.HousingInfo.Refresh()
 end
 
 local function SetExcludedHouses(ids)
-    AriesFurnitureCatalog.savedVariables.ExcludedHouseIds = ids
-    AriesFurnitureCatalog.Inventory.RefreshHouseExclusions()
+    AFC.serverSettings.excludedHouses = ids
+    AFC.Inventory.RefreshHouseExclusions()
     RefreshInventoryViews()
 end
 
 local function SetInventorySource(source)
-    local gui = AriesFurnitureCatalog.GUI
-    AriesFurnitureCatalog.Inventory.SetSource(source)
-    gui.List.UpdateInventoryLayout()
-    gui.BasicFilters.UpdateAvailability()
-    gui.AdvancedFilters.UpdateInventoryLayout()
-    gui.AdvancedFilters.LayoutGroups()
+    AFC.Inventory.SetSource(source)
+    GUI.List.UpdateInventoryLayout()
+    GUI.BasicFilters.UpdateAvailability()
+    GUI.AdvancedFilters.UpdateInventoryLayout()
+    GUI.AdvancedFilters.LayoutGroups()
     RefreshInventoryViews()
 end
 
 local function CreateHousePicker(control)
     local wm = WINDOW_MANAGER
-    local eventName = AriesFurnitureCatalog.Name .. "HousePicker"
+    local eventName = AFC.Name .. "HousePicker"
     local title = wm:CreateControl(nil, control, CT_LABEL)
     title:SetFont("ZoFontGame")
     title:SetAnchor(LEFT, control, LEFT)
@@ -206,9 +190,9 @@ local function CreateHousePicker(control)
     button:SetDimensions(control:GetWidth() * 0.48, 30)
     button:SetAnchor(RIGHT, control, RIGHT)
     button:SetHandler("OnMouseEnter", function()
-        AriesFurnitureCatalog.GUI.Tooltip.ShowUITooltip(button, GetString(SI_NAME__AFC__MENU__EXCLUDED_HOUSES_TOOLTIP))
+        GUI.Tooltip.ShowUITooltip(button, GetString(SI_NAME__AFC__MENU__EXCLUDED_HOUSES_TOOLTIP))
     end)
-    button:SetHandler("OnMouseExit", AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip)
+    button:SetHandler("OnMouseExit", GUI.Tooltip.HideUITooltip)
 
     local popup = wm:CreateTopLevelWindow("AFC_HousePickerPopup")
     popup:SetHidden(true)
@@ -240,11 +224,15 @@ local function CreateHousePicker(control)
 
     local function Refresh()
         local selected = {}
-        local ids = AriesFurnitureCatalog.savedVariables.ExcludedHouseIds
-        for _, id in ipairs(ids) do selected[id] = true end
-        button:SetText(#ids == 0 and GetString(SI_NAME__AFC__MENU__NO_EXCLUDED_HOUSES)
-            or zo_strformat(GetString(SI_NAME__AFC__MENU__EXCLUDED_HOUSE_COUNT), #ids))
-        local enabled = AriesFurnitureCatalog.Inventory.IsEnabled()
+        local ids = AFC.serverSettings.excludedHouses
+        for _, id in ipairs(ids) do
+            selected[id] = true
+        end
+        button:SetText(
+            #ids == 0 and GetString(SI_NAME__AFC__MENU__NO_EXCLUDED_HOUSES)
+                or zo_strformat(GetString(SI_NAME__AFC__MENU__EXCLUDED_HOUSE_COUNT), #ids)
+        )
+        local enabled = AFC.Inventory.IsEnabled()
         button:SetEnabled(enabled)
         if not enabled then Close() end
         for _, row in ipairs(rows) do
@@ -254,8 +242,12 @@ local function CreateHousePicker(control)
 
     local function ToggleHouse(row)
         local ids, found = {}, false
-        for _, id in ipairs(AriesFurnitureCatalog.savedVariables.ExcludedHouseIds) do
-            if id == row.houseId then found = true else ids[#ids + 1] = id end
+        for _, id in ipairs(AFC.serverSettings.excludedHouses) do
+            if id == row.houseId then
+                found = true
+            else
+                ids[#ids + 1] = id
+            end
         end
         if not found then ids[#ids + 1] = row.houseId end
         SetExcludedHouses(ids)
@@ -284,7 +276,7 @@ local function CreateHousePicker(control)
         if not popup:IsHidden() then return Close() end
         local houses = GetOwnedHouseChoices()
         if #houses == 0 then return end
-        AriesFurnitureCatalog.GUI.Tooltip.HideUITooltip()
+        GUI.Tooltip.HideUITooltip()
         local height = math.min(#houses, 10) * rowHeight + 20
         popup:SetDimensions(control:GetWidth(), height)
         popup:ClearAnchors()
@@ -300,7 +292,9 @@ local function CreateHousePicker(control)
             row.label:SetText(house.name)
             row:SetHidden(false)
         end
-        for i = #houses + 1, #rows do rows[i]:SetHidden(true) end
+        for i = #houses + 1, #rows do
+            rows[i]:SetHidden(true)
+        end
         Refresh()
         popup:SetHidden(false)
         popup:BringWindowToTop()
@@ -316,16 +310,138 @@ local function GroupDescription(stringId)
     return { type = "description", text = GetString(stringId) }
 end
 
+local function CreateSourceColorControls()
+    local controls = {}
+    local function AddColor(key, labelId, example, reference, onChanged)
+        controls[#controls + 1] = {
+            type = "colorpicker",
+            width = "half",
+            name = GetString(labelId),
+            default = function() return AFC.defaults.settings.sources[key] end,
+            getFunc = function() return AFC.settings.sources[key]:UnpackRGBA() end,
+            setFunc = function(...)
+                AFC.settings.sources[key] = ZO_ColorDef:New(...)
+                _G[reference]:UpdateValue()
+                if onChanged then onChanged() end
+            end,
+        }
+        controls[#controls + 1] = {
+            type = "description",
+            width = "half",
+            text = function()
+                local text = type(example) == "function" and example() or GetString(example)
+                return "|c" .. AFC.settings.sources[key]:ToHex() .. text .. "|r"
+            end,
+            reference = reference,
+        }
+    end
+
+    AddColor(
+        "DisplayedSourceRequirementColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_COLOR,
+        function()
+            return "["
+                .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ACHIEVEMENT)
+                .. ": "
+                .. GetAchievementLink(2026)
+                .. " ]"
+        end,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceRequirementDoneColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_DONE_COLOR,
+        function()
+            return "["
+                .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ACHIEVEMENT)
+                .. ": "
+                .. GetAchievementLink(2026)
+                .. "] "
+                .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_DONE)
+        end,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_DONE_COLOR_EXAMPLE",
+        function()
+            if GUI.RefreshMainWindow then
+                GUI.RefreshMainWindow()
+                GUI.ItemCard.Refresh()
+            end
+        end
+    )
+    AddColor(
+        "DisplayedSourceTradersColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__TRADERS_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__TRADERS,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TRADERS_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceAntiquityColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ANTIQUITY_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__ANTIQUITY,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__ANTIQUITY_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceCraftColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CRAFT_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__CRAFT,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRAFT_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceCraftUnknownColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CRAFT_UNKNOWN_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__CRAFT_UNKNOWN,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRAFT_UNKNOWN_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceDropColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__DROP_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__DROP,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__DROP_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceTradeBarsColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__TRADE_BARS_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__BAZAR,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TRADE_BARS_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceTomesColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__TOMES_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__BUNDLES,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TOMES_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceCratesColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CRATES_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__CRATES,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRATES_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceCrownsColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CROWNS_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__CROWN_STORE,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CROWNS_COLOR_EXAMPLE"
+    )
+    AddColor(
+        "DisplayedSourceHousesColor",
+        SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__HOUSES_COLOR,
+        SI_NAME__AFC__SOURCES_TEXT__HOUSES,
+        "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__HOUSES_COLOR_EXAMPLE"
+    )
+    return controls
+end
+
 function Menu.Init()
-    local inventory = AriesFurnitureCatalog.Inventory
+    local sources = AFC.settings.sources
+    local sourceDefaults = AFC.defaults.settings.sources
+    local inventory = AFC.Inventory
     local sourceNames, sourceValues, defaultSource = inventory.GetChoices()
     local menuOptions = {
-        type         = "panel",
-        name         = "Aries Furniture Catalog",
-        displayName  = "|cFF4500Aries Furniture Catalog|r",
-        author       = AriesFurnitureCatalog.author,
-        version      = AriesFurnitureCatalog.version,
-        registerForRefresh  = true,
+        type = "panel",
+        name = "Aries Furniture Catalog",
+        displayName = "|cFF4500Aries Furniture Catalog|r",
+        author = AFC.Author,
+        version = AFC.Version,
+        registerForRefresh = true,
         registerForDefaults = true,
     }
     local dataTable = {
@@ -336,7 +452,6 @@ function Menu.Init()
         {
             type = "header",
             name = GetString(SI_NAME__AFC__MENU__MAIN_SETTINGS),
-            reference = "mainsettings"
         },
         {
             type = "divider",
@@ -350,9 +465,9 @@ function Menu.Init()
                     type = "checkbox",
                     name = GetString(SI_NAME__AFC__MENU__SHOW_LIST_ITEM_TOOLTIP),
                     tooltip = GetString(SI_NAME__AFC__MENU__SHOW_LIST_ITEM_TOOLTIP__DESC),
-                    default = AriesFurnitureCatalog.defaults.ShowListItemTooltip,
-                    getFunc = function() return AriesFurnitureCatalog.savedVariables.ShowListItemTooltip ~= false end,
-                    setFunc = function(value) AriesFurnitureCatalog.savedVariables.ShowListItemTooltip = value end,
+                    default = AFC.defaults.settings.appearance.ShowListItemTooltip,
+                    getFunc = function() return AFC.settings.appearance.ShowListItemTooltip ~= false end,
+                    setFunc = function(value) AFC.settings.appearance.ShowListItemTooltip = value end,
                 },
             },
         },
@@ -361,326 +476,150 @@ function Menu.Init()
         },
         GroupDescription(SI_NAME__AFC__MENU__SOURCES_DISPLAY__DESC),
         {
-            type      = "submenu",
-            name      = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY),
-            controls  = {
+            type = "submenu",
+            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY),
+            controls = {
                 GroupDescription(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__DESC),
                 {
-                    type      = "submenu",
-                    name      = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES),
-                    controls  = AddLeadListOption({
+                    type = "submenu",
+                    name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES),
+                    controls = AddLeadListOption({
 
                         -- SLIDERS
 
                         {
-                            type    = "slider",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__COUNT_OF_SHOWN_SOURCES),
+                            type = "slider",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__COUNT_OF_SHOWN_SOURCES),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__COUNT_OF_SHOWN_SOURCES),
                             min = 2,
                             max = 10,
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourcesCount end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourcesCount end,
-                            setFunc = function(newValue) AriesFurnitureCatalog.savedVariables.DisplayedSourcesCount = newValue end,
+                            default = function() return sourceDefaults.DisplayedSourcesCount end,
+                            getFunc = function() return sources.DisplayedSourcesCount end,
+                            setFunc = function(newValue) sources.DisplayedSourcesCount = newValue end,
                         },
                         {
-                            type    = "slider",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__COUNT_OF_HOUSES_SOURCES),
+                            type = "slider",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__COUNT_OF_HOUSES_SOURCES),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__COUNT_OF_HOUSES_SOURCES),
                             min = 1,
                             max = 50,
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedHousesSourcesMaxCount end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedHousesSourcesMaxCount end,
-                            setFunc = function(newValue) AriesFurnitureCatalog.savedVariables.DisplayedHousesSourcesMaxCount = newValue end,
+                            default = function() return sourceDefaults.DisplayedHousesSourcesMaxCount end,
+                            getFunc = function() return sources.DisplayedHousesSourcesMaxCount end,
+                            setFunc = function(newValue) sources.DisplayedHousesSourcesMaxCount = newValue end,
                         },
 
                         -- CHECKBOXES
 
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ACHIEVEMENT_STATUS),
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ACHIEVEMENT_STATUS),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ACHIEVEMENT_STATUS),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayAchievementStatus end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayAchievementStatus end,
+                            default = function() return sourceDefaults.DisplayAchievementStatus end,
+                            getFunc = function() return sources.DisplayAchievementStatus end,
                             setFunc = function(newValue)
-                                AriesFurnitureCatalog.savedVariables.DisplayAchievementStatus = newValue
-                                if AriesFurnitureCatalog.GUI.RefreshMainWindow then
-                                    AriesFurnitureCatalog.GUI.RefreshMainWindow()
-                                    AriesFurnitureCatalog.GUI.UpdateRightPanelVisibility()
+                                sources.DisplayAchievementStatus = newValue
+                                if GUI.RefreshMainWindow then
+                                    GUI.RefreshMainWindow()
+                                    GUI.ItemCard.Refresh()
                                 end
                             end,
                         },
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_STATUS),
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_STATUS),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_STATUS),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayRecipeStatus end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayRecipeStatus end,
+                            default = function() return sourceDefaults.DisplayRecipeStatus end,
+                            getFunc = function() return sources.DisplayRecipeStatus end,
                             setFunc = function(newValue)
-                                AriesFurnitureCatalog.savedVariables.DisplayRecipeStatus = newValue
-                                if AriesFurnitureCatalog.GUI.RefreshMainWindow then
-                                    AriesFurnitureCatalog.GUI.RefreshMainWindow()
-                                    AriesFurnitureCatalog.GUI.UpdateRightPanelVisibility()
+                                sources.DisplayRecipeStatus = newValue
+                                if GUI.RefreshMainWindow then
+                                    GUI.RefreshMainWindow()
+                                    GUI.ItemCard.Refresh()
                                 end
-                                AriesFurnitureCatalog.GUI.HousingInfo.Refresh()
+                                GUI.HousingInfo.Refresh()
                             end,
                         },
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_CHARACTERS),
-                            tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_CHARACTERS_TOOLTIP),
-                            default = AriesFurnitureCatalog.defaults.DisplayRecipeCharacters,
-                            disabled = function() return not AriesFurnitureCatalog.savedVariables.DisplayRecipeStatus end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayRecipeCharacters end,
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_CHARACTERS),
+                            tooltip = GetString(
+                                SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_RECIPE_CHARACTERS_TOOLTIP
+                            ),
+                            default = sourceDefaults.DisplayRecipeCharacters,
+                            disabled = function() return not sources.DisplayRecipeStatus end,
+                            getFunc = function() return sources.DisplayRecipeCharacters end,
                             setFunc = function(newValue)
-                                AriesFurnitureCatalog.savedVariables.DisplayRecipeCharacters = newValue
-                                AriesFurnitureCatalog.GUI.UpdateRightPanelVisibility()
-                                AriesFurnitureCatalog.GUI.HousingInfo.Refresh()
+                                sources.DisplayRecipeCharacters = newValue
+                                GUI.ItemCard.Refresh()
+                                GUI.HousingInfo.Refresh()
                             end,
                         },
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ONLY_FIRST_TRADER),
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ONLY_FIRST_TRADER),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ONLY_FIRST_TRADER),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayOnlyFirstTrader end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayOnlyFirstTrader end,
-                            setFunc = function(newValue) AriesFurnitureCatalog.savedVariables.DisplayOnlyFirstTrader = newValue end,
+                            default = function() return sourceDefaults.DisplayOnlyFirstTrader end,
+                            getFunc = function() return sources.DisplayOnlyFirstTrader end,
+                            setFunc = function(newValue) sources.DisplayOnlyFirstTrader = newValue end,
                         },
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ONLY_FIRST_DROP_SRC),
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ONLY_FIRST_DROP_SRC),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ONLY_FIRST_DROP_SRC),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayOnlyFirstDropSrc end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayOnlyFirstDropSrc end,
-                            setFunc = function(newValue) AriesFurnitureCatalog.savedVariables.DisplayOnlyFirstDropSrc = newValue end,
+                            default = function() return sourceDefaults.DisplayOnlyFirstDropSrc end,
+                            getFunc = function() return sources.DisplayOnlyFirstDropSrc end,
+                            setFunc = function(newValue) sources.DisplayOnlyFirstDropSrc = newValue end,
                         },
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ONE_TIME_DROPS),
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ONE_TIME_DROPS),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ONE_TIME_DROPS_TOOLTIP),
-                            default = AriesFurnitureCatalog.defaults.ShowOneTimeDrops,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.ShowOneTimeDrops ~= false end,
+                            default = sourceDefaults.ShowOneTimeDrops,
+                            getFunc = function() return sources.ShowOneTimeDrops ~= false end,
                             setFunc = function(newValue)
-                                AriesFurnitureCatalog.savedVariables.ShowOneTimeDrops = newValue
-                                AriesFurnitureCatalog.GUI.SourceFilters.RefreshDropOptions()
+                                sources.ShowOneTimeDrops = newValue
+                                GUI.SourceFilters.RefreshDropOptions()
                             end,
                         },
                         {
-                            type    = "checkbox",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ONLY_LABELS_IN_SRC),
+                            type = "checkbox",
+                            name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ONLY_LABELS_IN_SRC),
                             tooltip = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__SHOW_ONLY_LABELS_IN_SRC),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayShortSrcInfo end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayShortSrcInfo end,
-                            setFunc = function(newValue) AriesFurnitureCatalog.savedVariables.DisplayShortSrcInfo = newValue end,
+                            default = function() return sourceDefaults.DisplayShortSrcInfo end,
+                            getFunc = function() return sources.DisplayShortSrcInfo end,
+                            setFunc = function(newValue) sources.DisplayShortSrcInfo = newValue end,
                         },
-                    })
+                    }),
                 },
                 GroupDescription(SI_NAME__AFC__MENU__SOURCES_DISPLAY_COLORS__DESC),
                 {
-                    type      = "submenu",
-                    name      = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_COLORS),
-                    controls  = {
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceRequirementColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceRequirementColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceRequirementColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceRequirementColor:ToHex() .. "[" .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ACHIEVEMENT) .. ": " .. GetAchievementLink(2026) .. " ]|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_DONE_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceRequirementDoneColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceRequirementDoneColor:UnpackRGBA() end,
-                            setFunc = function(...)
-                                AriesFurnitureCatalog.savedVariables.DisplayedSourceRequirementDoneColor = ZO_ColorDef:New(...)
-                                AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_DONE_COLOR_EXAMPLE:UpdateValue()
-                                if AriesFurnitureCatalog.GUI.RefreshMainWindow then
-                                    AriesFurnitureCatalog.GUI.RefreshMainWindow()
-                                    AriesFurnitureCatalog.GUI.UpdateRightPanelVisibility()
-                                end
-                            end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceRequirementDoneColor:ToHex() .. "[" .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_ACHIEVEMENT) .. ": " .. GetAchievementLink(2026) .. "] " .. GetString(SI_NAME__AFC__SOURCES_TEXT__REQUIREMENT_DONE) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__REQUIREMENT_DONE_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__TRADERS_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceTradersColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceTradersColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceTradersColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TRADERS_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceTradersColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__TRADERS) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TRADERS_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__ANTIQUITY_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceAntiquityColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceAntiquityColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceAntiquityColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__ANTIQUITY_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceAntiquityColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__ANTIQUITY) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__ANTIQUITY_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CRAFT_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceCraftColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceCraftColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceCraftColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRAFT_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceCraftColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__CRAFT) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRAFT_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CRAFT_UNKNOWN_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceCraftUnknownColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceCraftUnknownColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceCraftUnknownColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRAFT_UNKNOWN_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceCraftUnknownColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__CRAFT_UNKNOWN) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRAFT_UNKNOWN_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__DROP_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceDropColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceDropColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceDropColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__DROP_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceDropColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__DROP) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__DROP_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__TRADE_BARS_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceTradeBarsColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceTradeBarsColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceTradeBarsColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TRADE_BARS_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceTradeBarsColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__BAZAR) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TRADE_BARS_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__TOMES_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceTomesColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceTomesColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceTomesColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TOMES_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceTomesColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__BUNDLES) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__TOMES_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CRATES_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceCratesColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceCratesColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceCratesColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRATES_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceCratesColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__CRATES) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CRATES_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__CROWNS_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceCrownsColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceCrownsColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceCrownsColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CROWNS_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceCrownsColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__CROWN_STORE) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__CROWNS_COLOR_EXAMPLE"
-                        },
-                        {
-                            type    = "colorpicker",
-                            width   = "half",
-                            name    = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_RULES__HOUSES_COLOR),
-                            default = function() return AriesFurnitureCatalog.defaults.DisplayedSourceHousesColor end,
-                            getFunc = function() return AriesFurnitureCatalog.savedVariables.DisplayedSourceHousesColor:UnpackRGBA() end,
-                            setFunc = function(...) AriesFurnitureCatalog.savedVariables.DisplayedSourceHousesColor = ZO_ColorDef:New(...); AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__HOUSES_COLOR_EXAMPLE:UpdateValue(); end,
-                        },
-                        {
-                            type      = "description",
-                            width     = "half",
-                            text      = function() return "|c" .. AriesFurnitureCatalog.savedVariables.DisplayedSourceHousesColor:ToHex() .. GetString(SI_NAME__AFC__SOURCES_TEXT__HOUSES) .. "|r" end,
-                            reference = "AriesFurnitureCatalog__MENU__SOURCES_DISPLAY_RULES__HOUSES_COLOR_EXAMPLE"
-                        },
-                    }
+                    type = "submenu",
+                    name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_COLORS),
+                    controls = CreateSourceColorControls(),
                 },
                 GroupDescription(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__DESC),
                 {
-                    type      = "submenu",
-                    name      = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER),
-                    controls  = {
+                    type = "submenu",
+                    name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER),
+                    controls = {
                         {
                             type = "button",
                             name = GetString(SI_NAME__AFC__MENU__SOURCES_DISPLAY_ORDER__RESET),
                             func = function()
-                                AriesFurnitureCatalog.savedVariables.OrderedItems = ZO_DeepTableCopy(AriesFurnitureCatalog.defaults.OrderedItems)
-                                AriesFurnitureCatalog.savedVariables.OrderedItems = AriesFurnitureCatalog.savedVariables.OrderedItems
+                                sources.OrderedItems = ZO_DeepTableCopy(sourceDefaults.OrderedItems)
                             end,
                             width = "half",
                         },
                         {
                             type = "custom",
-                            reference = "AFC_OrderList",
                             minHeight = 26,
                             maxHeight = 1000,
                             createFunc = function(customControl) CreateOrderListControl(customControl) end,
                             refreshFunc = function(customControl) Menu.RefreshOrderList(customControl) end,
                         },
-                    }
+                    },
                 },
-            }
+            },
         },
         {
             type = "divider",
@@ -703,7 +642,6 @@ function Menu.Init()
             controls = {
                 {
                     type = "custom",
-                    reference = "AFC_ExcludedHouses",
                     minHeight = 32,
                     createFunc = CreateHousePicker,
                     refreshFunc = function(control) control.RefreshHouses() end,
@@ -726,20 +664,20 @@ function Menu.Init()
                     type = "checkbox",
                     name = GetString(SI_NAME__AFC__MENU__SHOW_HOUSING_INFO),
                     tooltip = GetString(SI_NAME__AFC__MENU__SHOW_HOUSING_INFO),
-                    default = AriesFurnitureCatalog.defaults.ShowHousingInfo,
-                    getFunc = function() return AriesFurnitureCatalog.savedVariables.ShowHousingInfo end,
+                    default = AFC.defaults.settings.housingEditor.ShowHousingInfo,
+                    getFunc = function() return AFC.settings.housingEditor.ShowHousingInfo end,
                     setFunc = function(value)
-                        AriesFurnitureCatalog.savedVariables.ShowHousingInfo = value
-                        AriesFurnitureCatalog.GUI.HousingInfo.Refresh()
+                        AFC.settings.housingEditor.ShowHousingInfo = value
+                        GUI.HousingInfo.Refresh()
                     end,
                 },
             },
         },
     }
 
-    LAM = LibAddonMenu2
-    local panel = LAM:RegisterAddonPanel(AriesFurnitureCatalog.Name .. "Options", menuOptions)
-    LAM:RegisterOptionControls(AriesFurnitureCatalog.Name .. "Options", dataTable)
+    local LAM = LibAddonMenu2
+    local panel = LAM:RegisterAddonPanel(AFC.Name .. "Options", menuOptions)
+    LAM:RegisterOptionControls(AFC.Name .. "Options", dataTable)
 
     Menu.panel = panel
 end

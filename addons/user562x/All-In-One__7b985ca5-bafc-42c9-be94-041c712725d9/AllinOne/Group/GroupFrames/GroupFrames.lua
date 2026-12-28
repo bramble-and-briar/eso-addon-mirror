@@ -27,6 +27,7 @@ Shared.SIDE_PAD      = 3
 Shared.CARD_H        = 36
 Shared.CARD_GAP      = 4
 Shared.CARD_CORNER   = 6
+Shared.CARD_GLOW     = 0.15
 Shared.CROWN_SIZE    = 20
 Shared.COVER_ALPHA   = 200 / 255
 Shared.EFFECT_MS     = 33

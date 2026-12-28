@@ -26,6 +26,7 @@ local function OnQRCommand(parameter)
 end
 
 -- "/tradeqr" opens the screen, "/tradeqr diag" prints the watcher state, "/tradeqr scan" polls now,
+-- "/tradeqr audit [n]" lists the own sales in the game history and whether each one got its QR code,
 -- "/tradeqr trader" queues the guild traders hired this week,
 -- "/tradeqr restore [n]" puts back the last n records marked as done (all the remembered ones without n).
 local function RestoreRecentlyDone(countText)
@@ -53,6 +54,8 @@ local function OnSlashCommand(arguments)
         PrintQRState()
     elseif command == "restore" then
         RestoreRecentlyDone(parameter)
+    elseif command == "audit" then
+        TradeQR.saleAudit:Print(tonumber(parameter))
     elseif command == "trader" then
         if TradeQR.traderReporter:QueueCurrentTraders() > 0 then
             TradeQR.saleScreen:Show()
@@ -71,6 +74,8 @@ local function OnAddOnLoaded(_, addonName)
     local savedVars = ZO_SavedVars:NewAccountWide(TradeQR.savedVariablesName, TradeQR.savedVariablesVersion, nil, TradeQR.defaults)
     -- Left over by 0.1.0 (time-window scanning), no longer used.
     savedVars.lastScanTimestampByGuildId = nil
+    -- Saved as a default up to 0.9.0, a constant (TradeQR.scanWindowSeconds) since 0.10.0.
+    savedVars.scanWindowSeconds = nil
     local salePayload = TradeQR.SalePayload:New(TradeQR.JsonEncoder:New())
 
     TradeQR.qrSwitch = TradeQR.QRSwitch:New(savedVars)
@@ -84,6 +89,7 @@ local function OnAddOnLoaded(_, addonName)
     TradeQR.pricePanel = TradeQR.PricePanel:New(TradeQR.priceHistory, savedVars)
     TradeQR.settingsPanel = TradeQR.SettingsPanel:New(savedVars, TradeQR.qrSwitch)
     TradeQR.diagnostics = TradeQR.Diagnostics:New(TradeQR.saleWatcher, TradeQR.listingWatcher, TradeQR.saleQueue, savedVars, TradeQR.priceHistory)
+    TradeQR.saleAudit = TradeQR.SaleAudit:New(TradeQR.saleWatcher, TradeQR.saleQueue)
 
     -- Queues the recent sales right away instead of at the next poll.
     TradeQR.qrSwitch:RegisterCallback("TurnedOn", function()

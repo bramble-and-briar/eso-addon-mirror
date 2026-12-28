@@ -1,7 +1,8 @@
 
 -- part of the addon's one global table (PVPDataInsight.PvPTools)
+local PDI = PVPDataInsight
 local PvPFPSLimiter = {}
-PVPDataInsight.PvPTools = PvPFPSLimiter
+PDI.PvPTools = PvPFPSLimiter
 local ADDON_NAME = "LPI_PvPTools"
 local LPI_ADDON = "LethalPVPInsights"
 local ADDON_VERSION = "7.31.0"
@@ -337,9 +338,16 @@ local function ShowCriticalAlert(message, r, g, b, mode, durationSecondsOverride
         end
     end
 end
--- on-screen text for other LPI alerts; small = the size of the normal PvP notifications instead of the big critical one
-function PvPFPSLimiter.ShowScreenAlert(message, r, g, b, seconds, small)
-    local size = small and ClampNumber(PvPFPSLimiter.savedVars.notifyTextSize, MIN_NOTIFY_TEXT_SIZE, MAX_NOTIFY_TEXT_SIZE) or nil
+-- on-screen text for other LPI alerts. size: a font size, true = the size of the normal PvP notifications,
+-- nil = the big critical-alert size
+function PvPFPSLimiter.ShowScreenAlert(message, r, g, b, seconds, size)
+    if size == true then
+        size = ClampNumber(PvPFPSLimiter.savedVars.notifyTextSize, MIN_NOTIFY_TEXT_SIZE, MAX_NOTIFY_TEXT_SIZE)
+    elseif type(size) == "number" then
+        size = ClampNumber(size, MIN_NOTIFY_TEXT_SIZE, MAX_CRITICAL_TEXT_SIZE)
+    else
+        size = nil
+    end
     ShowCriticalAlert(message, r, g, b, NOTIFY_MODE_NOTIFICATION, seconds, size)
 end
 local function StripIndirectSourceAsterisk(name)
@@ -2033,7 +2041,7 @@ local function RegisterSlashCommands()
             d(string.format("|c33cc33[LPI]|r Quickslot Keybinds: %s.",
                 PvPFPSLimiter.savedVars.quickslotKeybindsEnabled and "ON" or "OFF"))
         elseif arg == "open" then
-            PVPDataInsight.Settings:Open()
+            PDI.Settings:Open()
         elseif arg == "status" or arg == "" then
             d(string.format("|c33cc33[LPI]|r Zone FPS Limits: %s | Zone: %s | PvP limit: %d | PvE limit: %d | BG counts as PvP: %s | CVar currently reads: %s",
                 PvPFPSLimiter.savedVars.zoneFpsLimitsEnabled and "ON" or "OFF",

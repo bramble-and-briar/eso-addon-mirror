@@ -3,7 +3,7 @@ TDAddon.name = "TDAddon"
 -- Reused color constants (avoid allocating a new ZO_ColorDef per group member on every UI refresh)
 TDAddon.GreenColor = ZO_ColorDef:New("2FC821")
 TDAddon.RedColor = ZO_ColorDef:New("FF0000")
-TDAddon.version = "2026.12.23"
+TDAddon.version = "2026.12.27"
 TDAddon.defaults = {
   UltiWindowSelfPoint = CENTER, 
   UltiWindowAnchPoint = CENTER,
@@ -349,9 +349,7 @@ function TDAddon.ForwardCamploop()
 		    for index = 1, campaignQueueEntries do
 		        local campaignId, groupedQueue = GetCampaignQueueEntry(index)
 				local queuePosition = GetCampaignQueuePosition(campaignId, groupedQueue)
-				local selectionIndex = TDAddon.GetCampaignSelectionIndex(campaignId)
-				local waitTime = selectionIndex and GetSelectionCampaignQueueWaitTime(selectionIndex) or 0
-				local secondsToCampaign = (waitTime * 3) + (queuePosition * 60)
+				local secondsToCampaign = (GetSelectionCampaignQueueWaitTime(index)*3) + (queuePosition * 60) or -1
 				local timeToCampaign = ZO_GetSimplifiedTimeEstimateText((secondsToCampaign*1000), TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT, nil, ZO_TIME_ESTIMATE_STYLE.ARITHMETIC) or ""
 				local campaignName = GetCampaignName(campaignId) or ""
         

@@ -1,0 +1,40 @@
+## Title: VisualKeybinds
+## Author: Mystara
+## Version: 1.0.1
+## AddOnVersion: 101
+## APIVersion: 101051 101052
+## IsLibrary: false
+## OptionalDependsOn: PerfectPixel
+## SavedVariables: VisualKeybindsSavedVars
+## Description: Strictly passive, read-only visual keybind overlay showing assigned keyboard and mouse bindings grouped by game mode (Standard, Mounted, Siege, Housing, UI, Dialogue, Battlegrounds). Features 6 keyboard layouts (ANSI Full/TKL/60%, ISO UK/FR/DE), modifier layer filters (None, Shift, Ctrl, Alt, Ctrl+Shift), live action search, hover tooltips, and optional PerfectPixel styling. Toggle with /vk, /vkb, or /visualkeybinds.
+
+# ==============================================================================
+# VisualKeybinds - ESO Add-on Manifest
+# ==============================================================================
+# Usage:
+#   /vk, /vkb, or /visualkeybinds  - Toggle the VisualKeybinds overlay window
+#
+# Key Features:
+#   - Strictly read-only: never modifies your keybindings or game state
+#   - Zero required dependencies (optional PerfectPixel theme integration)
+#   - 6 regional keyboard layouts (ANSI Full, ANSI TKL, ANSI 60%, ISO UK/FR/DE)
+#     plus an interactive graphical mouse panel
+#   - Modifier filtering (None, Shift, Ctrl, Alt, Ctrl+Shift) & live search
+#   - Mode-grouped hover tooltips & automatic refresh when bindings change
+#   - Remembers your preferred keyboard layout and window position account-wide
+#
+# Load Order:
+#   1. Layouts.lua        - Keyboard/mouse geometry & ESO KEY_* definitions
+#   2. VisualKeybinds.xml - Native ZO_* UI controls & overlay window layout
+#   3. VisualKeybinds.lua - Read-only binding scanner, filters, search & events
+# ==============================================================================
+
+Layouts.lua
+VisualKeybinds.xml
+VisualKeybinds.lua
+
+# This Add-on is not created by, affiliated with or sponsored by ZeniMax Media
+# Inc. or its affiliates. The Elder Scrolls® and related logos are registered
+# trademarks or trademarks of ZeniMax Media Inc. in the United States and/or
+# other countries. All rights reserved.
+# You can read the full terms at https://account.elderscrollsonline.com/add-on-terms

@@ -10,8 +10,9 @@ function Shared.CreateFrame(index, parent)
     local f = { index = index }
     f.control = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
 
-    f.box = ME:CreateRoundBox(name .. "Box", f.control, 0)
+    f.box = ME:CreateScreenBox(name .. "Box", f.control, 0)
     f.box.control:SetAnchorFill(f.control)
+    if f.box.SetGlow then f.box:SetGlow(Shared.CARD_GLOW) end
 
     f.icon1 = Shared.Texture(name .. "Icon1", f.control, 2)
     f.icon2 = Shared.Texture(name .. "Icon2", f.control, 2)
@@ -25,11 +26,11 @@ function Shared.CreateFrame(index, parent)
     f.name = Shared.Label(name .. "Name", f.control, TEXT_ALIGN_LEFT)
     f.text = Shared.Label(name .. "Text", f.control, TEXT_ALIGN_RIGHT)
 
-    f.healthBg = Shared.Solid(name .. "HealthBg", f.control, 1, { 0.08, 0.08, 0.08, 0.9 })
-    f.health = Shared.Solid(name .. "Health", f.control, 2, { 1, 1, 1, 1 })
+    f.healthBg = Shared.Solid(name .. "HealthBg", f.control, 2, { 0.08, 0.08, 0.08, 0.9 })
+    f.health = Shared.Solid(name .. "Health", f.control, 3, { 1, 1, 1, 1 })
     f.rainbow = {}
     for i = 1, Shared.RAINBOW_SLICES do
-        local slice = Shared.Texture(name .. "Rainbow" .. i, f.control, 2)
+        local slice = Shared.Texture(name .. "Rainbow" .. i, f.control, 3)
         slice:SetTexture("")
         slice:SetHidden(true)
         f.rainbow[i] = slice
@@ -106,7 +107,7 @@ function Shared.LayoutFrame(f, size, magStam, numbers, left)
     local width = pad * 2 + barW + icon * 2
 
     f.control:SetDimensions(width, height)
-    f.box:SetCorner(zo_max(3, zo_floor(Shared.CARD_CORNER * k + 0.5)))
+    f.corner = zo_max(3, zo_floor(Shared.CARD_CORNER * k + 0.5))
     f.crownSize = zo_max(10, zo_floor(Shared.CROWN_SIZE * k + 0.5))
     f.crown:SetDimensions(f.crownSize, f.crownSize)
 
@@ -253,8 +254,12 @@ function GF:FillFrame(f, d)
     end
 
     local edge = d.camp and Shared.EDGE_CAMP or Shared.EDGE_NORMAL
-    f.box:SetEdgeColor(edge[1], edge[2], edge[3], 1)
-    f.box:SetFillColor(0, 0, 0, (tonumber(sv.gfOpacity) or Shared.DEFAULTS.gfOpacity) / 100)
+    if d.camp then
+        f.box:SetEdgeColor(edge[1], edge[2], edge[3], 1)
+    else
+        ME:ClearScreenEdge(f.box, edge[1], edge[2], edge[3], 1)
+    end
+    ME:StyleScreenBox(f.box, (tonumber(sv.gfOpacity) or Shared.DEFAULTS.gfOpacity) / 100, f.corner)
 
     local alpha = 1
     if d.offline then alpha = 0.7 elseif d.outOfRange then alpha = 0.4 end

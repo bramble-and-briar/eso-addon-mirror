@@ -3,8 +3,8 @@ local mapData=HavocMapData -- Manifest loads HavocMapData.lua first.
 local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
 local sv,ui,update,drag
 local GOLD={.94,.76,.41,1}
-local defaults={size=300,zoom=3,language="auto",x=-1,y=45,visible=true,markers=true,pinScale=135,explore=true,exploreSize=30,explorePlaces=true,exploreSky=true,exploreBosses=true,exploreBooks=false,exploreTreasures=false,exploreChests=false,exploreFishing=false,exploreAchievements=false,played={}}
-local map={tiles={},pins={},poi={},travel={},resources={},nextResources=0,id=nil,nx=0,ny=0,nextMap=0,nextPins=0,nextClock=0,nextTravel=0,travelIndex=0,lastX=nil,lastY=nil}
+local defaults={size=300,zoom=3,zoomCity=2,zoomDungeon=1.5,language="auto",x=-1,y=45,visible=true,markers=true,pinScale=135,explore=true,exploreSize=30,explorePlaces=true,exploreSky=true,exploreBosses=true,exploreBooks=false,exploreTreasures=false,exploreChests=false,exploreFishing=false,exploreAchievements=false,played={}}
+local map={tiles={},pins={},questDots={},questAreas={},poi={},travel={},resources={},nextResources=0,id=nil,nx=0,ny=0,nextMap=0,nextPins=0,nextClock=0,nextTravel=0,travelIndex=0,lastX=nil,lastY=nil}
 local function clamp(v,lo,hi) return math.max(lo,math.min(hi,v)) end
 local function tr(de,en)
     local l=sv and sv.language or "auto"
@@ -31,58 +31,6 @@ local function texture(parent,path,layer,level)
     if path then c:SetTexture(path) end
     c:SetHidden(true);return c
 end
-local function solid(parent,r,g,b,a)
-    local c=panel(parent,r,g,b,a);c:SetEdgeColor(0,0,0,0)
-    return c
-end
-local function button(parent,title,fn)
-    local c=WM:CreateControl(nil,parent,CT_CONTROL)
-    c:SetDrawLayer(DL_OVERLAY);c:SetDrawLevel(8)
-    c.outer={};c.inner={}
-    for i=1,3 do c.outer[i]=solid(c,unpack(GOLD));c.inner[i]=solid(c,.045,.055,.075,.94);c.outer[i]:SetDrawLevel(1);c.inner[i]:SetDrawLevel(2) end
-    local l=label(c,title,GOLD,"ZoFontGameBold");l:SetAnchorFill(c);l:SetDrawLevel(3)
-    c:SetMouseEnabled(true)
-    c:SetHandler("OnMouseUp",function(_,key,up) if key==MOUSE_BUTTON_INDEX_LEFT and up~=false then fn() end end)
-    local function shade(r,g,b,a) for _,v in ipairs(c.inner) do v:SetCenterColor(r,g,b,a) end end
-    c:SetHandler("OnMouseEnter",function() shade(.23,.18,.09,.98) end)
-    c:SetHandler("OnMouseExit",function() shade(.045,.055,.075,.94) end)
-    c.text=l;return c
-end
-local function pill(c,parent,x,y,w,h)
-    pos(c,parent,x,y,w,h)
-    local function shape(parts,inset)
-        local d=h-2*inset
-        pos(parts[1],c,inset,inset,d,d)
-        pos(parts[2],c,h/2,inset,math.max(1,w-h),d)
-        pos(parts[3],c,w-h+inset,inset,d,d)
-        for _,i in ipairs({1,3}) do
-            local piece=parts[i];local cx,cy=piece:GetCenter()
-            if cx and cy and piece.SetCircularClip then piece:SetCircularClip(cx,cy,d/2) end
-        end
-    end
-    shape(c.outer,0);shape(c.inner,1.5)
-end
-local function arcTab(c,parent,pad,w,path,x1,y1,x2,y2,angle)
-    if not c.art then
-        for _,list in ipairs({c.inner,c.outer}) do for _,part in ipairs(list) do part:SetHidden(true) end end
-        c.art=texture(c,path,DL_OVERLAY,1);c.art:SetHidden(false)
-        c:SetHandler("OnMouseEnter",function() c.art:SetColor(1,1,.85,1);c.text:SetColor(1,1,.9,1) end)
-        c:SetHandler("OnMouseExit",function() c.art:SetColor(1,1,1,1);c.text:SetColor(unpack(GOLD)) end)
-    end
-    pos(c,parent,pad+(.5+x1)*w,pad+(.5+y1)*w,(x2-x1)*w,(y2-y1)*w)
-    pos(c.art,c,0,0,(x2-x1)*w,(y2-y1)*w)
-    local a=math.rad(angle)
-    local tx=(.535*math.cos(a)-x1)*w
-    local ty=(.535*math.sin(a)-y1)*w
-    local font=clamp(math.floor(w*.05),11,20)
-    c.text:SetFont("$(BOLD_FONT)|"..font.."|soft-shadow-thick")
-    c.text:SetDrawLayer(DL_OVERLAY);c.text:SetDrawLevel(3)
-    pos(c.text,c,tx-48,ty-13,96,26)
-    if c.text.SetTransformNormalizedOriginPoint and c.text.SetTransformRotationZ then
-        c.text:SetTransformNormalizedOriginPoint(.5,.5)
-        c.text:SetTransformRotationZ(-math.rad(angle+90))
-    end
-end
 local function hud()
     if not SCENE_MANAGER then return false end
     if ZO_WorldMap_IsWorldMapShowing and ZO_WorldMap_IsWorldMapShowing() then return false end
@@ -99,15 +47,15 @@ local function clip()
 end
 local function layout()
     if not ui then return end
-    local pad=60
-    local limit=math.max(180,math.min(650,GuiRoot:GetWidth()-2*pad,GuiRoot:GetHeight()-120))
+    local limit=math.max(180,math.min(650,(GuiRoot:GetWidth()-16)/1.16,(GuiRoot:GetHeight()-90)/1.16))
     sv.size=clamp(tonumber(sv.size) or 300,180,limit)
-    local w=sv.size;pad=math.max(32,math.ceil(w*.085))
+    local w=sv.size;local pad=math.max(32,math.ceil(w*.085))
     local x=sv.x<0 and GuiRoot:GetWidth()-w-pad or sv.x
     x=clamp(x,pad,math.max(pad,GuiRoot:GetWidth()-w-pad))
-    local y=clamp(tonumber(sv.y) or 45,pad,math.max(pad,GuiRoot:GetHeight()-w-86))
+    local y=clamp(tonumber(sv.y) or 45,pad,math.max(pad,GuiRoot:GetHeight()-w-pad-86))
     sv.x,sv.y=x,y
-    pos(ui.win,GuiRoot,x-pad,y-pad,w+2*pad,w+pad+86)
+    pos(ui.win,GuiRoot,x-pad,y-pad,w+2*pad,w+2*pad+86)
+    pos(ui.ringGrip,ui.win,pad-w*.05,pad-w*.05,w*1.10,w*1.10)
     pos(ui.ring,ui.win,pad,pad,w,w);pos(ui.view,ui.win,pad+3,pad+3,w-6,w-6)
     pos(ui.bg,ui.view,0,0,w-6,w-6)
     pos(ui.north,ui.win,pad+w/2-12,pad+4,24,20)
@@ -119,24 +67,32 @@ local function layout()
     ui.zone:SetFont("$(BOLD_FONT)|"..fs.."|soft-shadow-thick")
     ui.clock:SetFont("$(BOLD_FONT)|"..(fs+1).."|soft-shadow-thick")
     ui.played:SetFont("$(BOLD_FONT)|"..fs.."|soft-shadow-thick")
-    local h=26
-    arcTab(ui.buttons[3],ui.win,pad,w,"HavocMinimap/TabLanguage.dds",-.22,-.58,.22,-.47,-90)
-    arcTab(ui.buttons[4],ui.win,pad,w,"HavocMinimap/TabMove.dds",.17,-.57,.56,-.19,-48)
-    local r=w/2+11
-    local function arc(c,angle)
-        local a=math.rad(angle)
-        pill(c,ui.win,pad+w/2+math.cos(a)*r-14,pad+w/2+math.sin(a)*r-14,28,28)
-    end
-    arc(ui.buttons[1],151)
-    arc(ui.buttons[2],133)
-    ui.buttons[3].text:SetText(tr("DE / EN","EN / DE"))
-    ui.buttons[4].text:SetText(tr("Ziehen","Move"))
     clip();map.lastX=nil;map.nextClock=0
 end
-local function resize(delta) sv.size=(tonumber(sv.size) or 300)+delta;layout();if update then update() end end
-local function zoom(delta)
-    sv.zoom=clamp((tonumber(sv.zoom) or 3)*((delta>0) and 1.18 or (1/1.18)),1,18)
-    map.lastX=nil;if update then update() end
+
+-- Keep the existing zoom value as the open-world profile.
+local function zoomKeyForMap(mapType,contentType,inDungeon)
+    if contentType==MAP_CONTENT_DUNGEON or inDungeon then return "zoomDungeon" end
+    if mapType==MAPTYPE_SUBZONE then return "zoomCity" end
+    return "zoom"
+end
+local function activeZoomKey()
+    return map.zoomKey or "zoom"
+end
+local function getZoom(key)
+    key=key or activeZoomKey()
+    return clamp(tonumber(sv[key]) or defaults[key],1,18)
+end
+local function setZoom(key,value)
+    sv[key]=clamp(tonumber(value) or defaults[key],1,18)
+    if activeZoomKey()==key then map.lastX=nil end
+end
+local function refreshZoomContext()
+    local key=zoomKeyForMap(GetMapType(),GetMapContentType(),IsUnitInDungeon("player"))
+    if map.zoomKey~=key then
+        map.zoomKey=key
+        map.lastX=nil
+    end
 end
 local function stopDrag() drag=nil;EM:UnregisterForUpdate(NAME.."Drag") end
 local function startDrag()
@@ -237,17 +193,17 @@ local function explorationPins()
     if not sv or not sv.explore then return pins end
     local typ=GetMapType()
     if typ~=MAPTYPE_ZONE and typ~=MAPTYPE_SUBZONE then return pins end
-    local function put(x,y,icon)
+    local function put(x,y,icon,name)
         if type(icon)=="string" and icon~="" and valid(x,y) and x>0 and y>0 and x<1 and y<1 then
             local key=string.format("%.3f:%.3f:%s",x,y,icon)
-            if not seen[key] then seen[key]=true;pins[#pins+1]={x=x,y=y,icon=icon} end
+            if not seen[key] then seen[key]=true;pins[#pins+1]={x=x,y=y,icon=icon,name=type(name)=="string" and name or ""} end
         end
     end
     local zone=GetCurrentMapZoneIndex()
     if zone and zone>0 and sv.explorePlaces then
         for i=1,GetNumPOIs(zone) do
             local x,y,_,icon,shown,locked,discovered,nearby=GetPOIMapInfo(zone,i)
-            if (shown or typ==MAPTYPE_ZONE) and not locked and not discovered and not nearby and GetPOIType(zone,i)~=POI_TYPE_HOUSE then put(x,y,icon) end
+            if (shown or typ==MAPTYPE_ZONE) and not locked and not discovered and not nearby and GetPOIType(zone,i)~=POI_TYPE_HOUSE then put(x,y,icon,GetPOIInfo(zone,i)) end
         end
     end
     local skyIcon="EsoUI/Art/MapPins/skyshard_seen.dds"
@@ -266,7 +222,7 @@ local function explorationPins()
                 local shard=GetZoneSkyshardId(id,i)
                 if shard~=tracked and GetSkyshardDiscoveryStatus(shard)==SKYSHARD_DISCOVERY_STATUS_UNDISCOVERED then
                     local x,y,shown=GetNormalizedPositionForSkyshardId(shard)
-                    if shown then put(x,y,skyIcon) end
+                    if shown then put(x,y,skyIcon,GetSkyshardHint(shard)) end
                 end
             end
         end
@@ -278,7 +234,7 @@ local function explorationPins()
     local function group(name) return db[name] and db[name][key] or {} end
     if sv.exploreSky then
         for _,p in ipairs(group("SkyShards")) do
-            if p[5] and p[5]~=tracked and GetSkyshardDiscoveryStatus(p[5])==SKYSHARD_DISCOVERY_STATUS_UNDISCOVERED then put(p[1],p[2],skyIcon) end
+            if p[5] and p[5]~=tracked and GetSkyshardDiscoveryStatus(p[5])==SKYSHARD_DISCOVERY_STATUS_UNDISCOVERED then put(p[1],p[2],skyIcon,GetSkyshardHint(p[5])) end
         end
     end
     if sv.exploreBosses then
@@ -304,7 +260,7 @@ local function explorationPins()
                 end
                 if book<=bookCounts[collection] then
                     local title,icon,known=GetLoreBookInfo(1,collection,book)
-                    if title~="" and not known then put(p[1],p[2],icon) end
+                    if title~="" and not known then put(p[1],p[2],icon,title) end
                 end
             end
         end
@@ -342,11 +298,30 @@ local function setupExploration()
     local manager=ZO_WorldMap_GetPinManager()
     if not manager then return end
     manager:AddCustomPin("HavocExplorationPin",function(pm)
-        for i,p in ipairs(exploreRefreshPins or explorationPins()) do pm:CreatePin(HavocExplorationPin,{icon=p.icon,id=i},p.x,p.y) end
+        for i,p in ipairs(exploreRefreshPins or explorationPins()) do pm:CreatePin(HavocExplorationPin,{icon=p.icon,id=i,name=p.name},p.x,p.y) end
     end,nil,{level=18,size=clamp(tonumber(sv.exploreSize) or 30,16,50),texture=function(pin)
         local tag=pin.m_PinTag
         return type(tag)=="table" and tag.icon or ""
-    end})
+    end},{
+        tooltip=ZO_MAP_TOOLTIP_MODE.INFORMATION,
+        categoryId=ZO_MapPin.PIN_ORDERS.DESTINATIONS,
+        entryName=function(pin)
+            local _,tag=pin:GetPinTypeAndTag()
+            return type(tag)=="table" and tag.name or ""
+        end,
+        hasTooltip=function(pin)
+            local _,tag=pin:GetPinTypeAndTag()
+            return not IsInGamepadPreferredMode() and type(tag)=="table" and type(tag.name)=="string" and tag.name~=""
+        end,
+        creator=function(pin)
+            local _,tag=pin:GetPinTypeAndTag()
+            if type(tag)~="table" or type(tag.name)~="string" or tag.name=="" then return end
+            local tip=ZO_WorldMap_GetTooltipForMode(ZO_MAP_TOOLTIP_MODE.INFORMATION)
+            if tip and tip.AddLine then
+                tip:AddLine(zo_strformat(SI_UNIT_NAME,tag.name),"",ZO_TOOLTIP_DEFAULT_COLOR:UnpackRGB())
+            end
+        end,
+    })
     manager:SetCustomPinEnabled(HavocExplorationPin,true)
     exploreManager=manager
     EM:RegisterForUpdate(NAME.."Explore",1200,function()
@@ -355,7 +330,7 @@ local function setupExploration()
         if exploreStable~=id then exploreStable=id;return end
         local keys={tostring(id),tostring(sv.explore)}
         local pins=explorationPins()
-        for _,p in ipairs(pins) do keys[#keys+1]=string.format("%.6f:%.6f:%s",p.x,p.y,p.icon) end
+        for _,p in ipairs(pins) do keys[#keys+1]=string.format("%.6f:%.6f:%s:%s",p.x,p.y,p.icon,p.name or "") end
         local signature=table.concat(keys,";")
         if signature~=exploreSignature then
             exploreSignature=signature
@@ -404,7 +379,7 @@ local function travelBatch(now)
 end
 local function setMap(id,nx,ny)
     map.id,map.nx,map.ny=id,nx,ny;map.lastX=nil;map.nextPins=0;map.quest={};map.nextQuest=GetFrameTimeMilliseconds()+800
-    map.poi={};map.travel={};map.resources={};map.nextResources=0;map.travelIndex=0;map.nextTravel=0
+    map.poi={};map.travel={};map.resources={};map.ava={};map.nextAvA=0;map.nextResources=0;map.travelIndex=0;map.nextTravel=0
     for i=1,nx*ny do
         local c=map.tiles[i]
         if not c then c=texture(ui.view,nil,DL_CONTROLS,1);map.tiles[i]=c end
@@ -413,7 +388,7 @@ local function setMap(id,nx,ny)
     for i=nx*ny+1,#map.tiles do map.tiles[i]:SetHidden(true) end
 end
 local function drawTiles(x,y,s)
-    local zoom=clamp(tonumber(sv.zoom) or 3,1,18);local n=math.min(map.nx,map.ny)
+    local zoom=getZoom();local n=math.min(map.nx,map.ny)
     local tile=s*zoom/n
     local mw,mh=map.nx*tile,map.ny*tile
     local left=clamp(s/2-x*mw,s-mw,0)
@@ -440,7 +415,12 @@ local function rebuildQuestPins(now,px,py)
     if not pm or not pm.GetActiveObjects then return end
     for _,pin in pairs(pm:GetActiveObjects()) do
         if pin.IsQuest and pin:IsQuest() and pin.GetNormalizedPosition and pin.GetQuestIndex then
-            local q=pin:GetQuestIndex();local x,y=pin:GetNormalizedPosition()
+            local q=pin:GetQuestIndex()
+            -- GetNormalizedPosition can contain the native world-map overlap offset.
+            -- Prefer the original condition position, not the visually displaced pin.
+            local x,y
+            if pin.GetOriginalPosition then x,y=pin:GetOriginalPosition() end
+            if not valid(x,y) then x,y=pin:GetNormalizedPosition() end
             if q and IsValidQuestIndex(q) and valid(x,y) then
                 local paused=HavocQuest and HavocQuest.IsQuestPaused and HavocQuest.IsQuestPaused(q)
                 local tracked=not paused and pin.IsAssisted and pin:IsAssisted()
@@ -449,29 +429,135 @@ local function rebuildQuestPins(now,px,py)
                     if not tex or tex=="" then
                         tex=pin.backgroundControl and pin.backgroundControl.GetTextureFileName and pin.backgroundControl:GetTextureFileName()
                     end
-                    add(map.quest,x,y,tex,paused and {.3,.3,.34,1} or nil,nil,tracked)
+                    if type(tex)=="string" and tex~="" then
+                        local symbolic=pin.IsSymbolicPosition and pin:IsSymbolicPosition() or false
+                        local area=not symbolic and tonumber(pin.radius) or 0
+                        local _,step,condition
+                        if pin.GetQuestData then _,step,condition=pin:GetQuestData() end
+                        local breadcrumbs=WORLD_MAP_QUEST_BREADCRUMBS
+                        if not symbolic and breadcrumbs and breadcrumbs.GetQuestConditionPosition and step and condition then
+                            local data=breadcrumbs:GetQuestConditionPosition(q,step,condition)
+                            if data and type(data.areaRadius)=="number" then area=data.areaRadius end
+                        end
+                        map.quest[#map.quest+1]={x=x,y=y,icon=tex,color=paused and {.3,.3,.34,1} or (tracked and {.08,1,.84,1} or {.35,.80,1,1}),
+                            edge=tracked,quest=true,symbolic=symbolic,area=math.max(0,area or 0)}
+                    end
                 end
             end
         end
     end
 end
+local function rebuildAvAPins(now)
+    if now<(map.nextAvA or 0) then return end
+    map.nextAvA=now+2000
+    map.ava={}
+    if not sv.markers or not DoesCurrentMapMatchMapForPlayerLocation() then return end
+    if not GetMapFilterType or GetMapFilterType()~=MAP_FILTER_TYPE_AVA_CYRODIIL then return end
+    if not (ZO_MapPin and ZO_MapPin.GetStaticPinTexture) then return end
+    local pins={}
+    local function addPin(pinType,x,y,factor)
+        if not valid(x,y) or x<=0 or x>=1 or y<=0 or y>=1 or pinType==MAP_PIN_TYPE_INVALID then return end
+        local icon=ZO_MapPin.GetStaticPinTexture(pinType)
+        if type(icon)=="string" and icon~="" then
+            pins[#pins+1]={x=x,y=y,icon=icon,sizeFactor=factor}
+        end
+    end
+    local function filter(kind)
+        return not kind or not ZO_WorldMap_IsPinGroupShown or ZO_WorldMap_IsPinGroupShown(kind)
+    end
+    -- Read only the live, local campaign map data used by ESO's own world map.
+    if GetNumKeeps and GetKeepKeysByIndex and GetKeepPinInfo and IsLocalBattlegroundContext then
+        local keepPins,attackPins={},{}
+        for i=1,GetNumKeeps() do
+            local keepId,context=GetKeepKeysByIndex(i)
+            if keepId and context and IsLocalBattlegroundContext(context) then
+                local kind=GetKeepType and GetKeepType(keepId)
+                local resource=kind==KEEPTYPE_RESOURCE
+                if kind~=KEEPTYPE_IMPERIAL_CITY_DISTRICT and (not resource or filter(MAP_FILTER_RESOURCE_KEEPS)) then
+                    local pinType,x,y=GetKeepPinInfo(keepId,context)
+                    if pinType and pinType~=MAP_PIN_TYPE_INVALID and valid(x,y) and x>0 and x<1 and y>0 and y<1 then
+                        local icon=ZO_MapPin.GetStaticPinTexture(pinType)
+                        if icon and icon~="" then
+                            keepPins[#keepPins+1]={pinType=pinType,x=x,y=y,factor=resource and 1.0 or 1.5}
+                            if GetKeepUnderAttack and GetKeepUnderAttack(keepId,context) then
+                                attackPins[#attackPins+1]={pinType=resource and MAP_PIN_TYPE_KEEP_ATTACKED_SMALL or MAP_PIN_TYPE_KEEP_ATTACKED_LARGE,x=x,y=y,factor=resource and 1.5 or 2.0}
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        for _,p in ipairs(attackPins) do addPin(p.pinType,p.x,p.y,p.factor) end
+        for _,p in ipairs(keepPins) do addPin(p.pinType,p.x,p.y,p.factor) end
+    end
+    if filter(MAP_FILTER_KILL_LOCATIONS) and GetNumKillLocations and GetKillLocationPinInfo then
+        for i=1,GetNumKillLocations() do
+            local pinType,x,y=GetKillLocationPinInfo(i)
+            addPin(pinType,x,y,1.1)
+        end
+    end
+    -- Additional public markers from the native map manager (scrolls, camps and respawn points).
+    local pm=ZO_WorldMap_GetPinManager and ZO_WorldMap_GetPinManager()
+    if pm and pm.GetActiveObjects then
+        for _,pin in pairs(pm:GetActiveObjects()) do
+            if pin.GetNormalizedPosition and pin.GetPinTypeAndTag and
+                ((pin.IsAvAObjective and pin:IsAvAObjective()) or
+                 (pin.IsForwardCamp and pin:IsForwardCamp()) or
+                 (pin.IsAvARespawn and pin:IsAvARespawn())) then
+                local pinType=pin:GetPinTypeAndTag()
+                local x,y=pin:GetNormalizedPosition()
+                addPin(pinType,x,y,1.15)
+            end
+        end
+    end
+    map.ava=pins
+end
 local function drawPins(left,top,mw,mh,s)
-    local count=0;local iconSize=18*clamp(tonumber(sv.pinScale) or 135,75,300)/100;local radius=math.max(1,s/2-iconSize/2-2)
+    local count,dotCount,areaCount=0,0,0
+    local iconSize=18*clamp(tonumber(sv.pinScale) or 135,75,300)/100;local radius=math.max(1,s/2-iconSize/2-2)
     local function draw(p)
-        local x,y=left+p.x*mw,top+p.y*mh;local drawSize=p.size or iconSize
+        local x,y=left+p.x*mw,top+p.y*mh;local drawSize=p.size or iconSize*(p.sizeFactor or 1)
         local pinRadius=math.max(1,s/2-drawSize/2-2)
         local dx,dy=x-s/2,y-s/2;local distance=math.sqrt(dx*dx+dy*dy)
+        if p.quest and p.area and p.area>0 then
+            local ar=p.area*mh
+            if distance<=s/2+ar and SHADER_EFFECT_TYPE_HALO then
+                areaCount=areaCount+1
+                local area=map.questAreas[areaCount]
+                if not area then
+                    area=texture(ui.view,nil,DL_OVERLAY,1);map.questAreas[areaCount]=area
+                    area:SetShaderEffectType(SHADER_EFFECT_TYPE_HALO)
+                end
+                area:SetColor(1,.82,.40,.32)
+                pos(area,ui.view,x-ar,y-ar,ar*2,ar*2);area:SetHidden(false)
+            end
+        end
         if distance>s/2 and not p.edge then return end
-        if distance>pinRadius then x=s/2+dx*pinRadius/distance;y=s/2+dy*pinRadius/distance end
+        local offMap=distance>s/2
+        if distance>pinRadius and (not p.quest or offMap) then x=s/2+dx*pinRadius/distance;y=s/2+dy*pinRadius/distance end
+        -- A visible quest uses its true center even close to the map edge.
+        -- For a pinpoint objective, the small gold dot is the actual coordinate;
+        -- a search radius or symbolic doorway never pretends to be a pinpoint.
+        local pinpoint=p.quest and not offMap and not p.symbolic and (p.area or 0)==0
+        if pinpoint then
+            dotCount=dotCount+1
+            local dot=map.questDots[dotCount]
+            if not dot then
+                dot=panel(ui.view,1,.85,.4,1);dot:SetEdgeColor(.10,.06,.02,1)
+                dot:SetDrawLayer(DL_OVERLAY);dot:SetDrawLevel(3);map.questDots[dotCount]=dot
+            end
+            pos(dot,ui.view,x-3,y-3,6,6);dot:SetHidden(false)
+        end
         count=count+1
         local c=map.pins[count]
         if not c then c=texture(ui.view,nil,DL_OVERLAY,2);map.pins[count]=c end
         if c.lastTexture~=p.icon then c:SetTexture(p.icon);c.lastTexture=p.icon end
         local color=p.color;if type(color)=="table" then c:SetColor(color[1] or 1,color[2] or 1,color[3] or 1,color[4] or 1) else c:SetColor(1,1,1,1) end
-        pos(c,ui.view,x-drawSize/2,y-drawSize/2,drawSize,drawSize);c:SetHidden(false)
+        local iconY=pinpoint and y-drawSize*.42 or y
+        pos(c,ui.view,x-drawSize/2,iconY-drawSize/2,drawSize,drawSize);c:SetHidden(false)
     end
     if sv.markers then
-        for _,list in ipairs({map.poi,map.travel,map.resources,map.quest or {}}) do for _,p in ipairs(list) do draw(p) end end
+        for _,list in ipairs({map.poi,map.travel,map.resources,map.quest or {},map.ava or {}}) do for _,p in ipairs(list) do draw(p) end end
         if GetGroupSize and GetGroupUnitTagByIndex then
             for i=1,GetGroupSize() do
                 local tag=GetGroupUnitTagByIndex(i)
@@ -483,6 +569,8 @@ local function drawPins(left,top,mw,mh,s)
         end
     end
     for i=count+1,#map.pins do map.pins[i]:SetHidden(true) end
+    for i=dotCount+1,#map.questDots do map.questDots[i]:SetHidden(true) end
+    for i=areaCount+1,#map.questAreas do map.questAreas[i]:SetHidden(true) end
     local wx,wy=GetMapPlayerWaypoint()
     if valid(wx,wy) and (wx~=0 or wy~=0) then
         local x,y=left+wx*mw,top+wy*mh
@@ -492,9 +580,19 @@ local function drawPins(left,top,mw,mh,s)
         local size=iconSize*1.25;pos(ui.waypoint,ui.view,x-size/2,y-size/2,size,size);ui.waypoint:SetHidden(false)
     else ui.waypoint:SetHidden(true) end
 end
+-- Only the player's heading needs frame-rate updates. Map/POI work stays throttled.
+local function rotatePlayer()
+    if not ui or not sv.visible or ui.win:IsHidden() or ui.view:IsHidden() or ui.player:IsHidden() then return end
+    local rotation=map.playerSymbolic and 0 or (GetPlayerCameraHeading and GetPlayerCameraHeading() or map.playerHeading or 0)
+    if type(rotation)=="number" and rotation~=map.lastRotation then
+        map.lastRotation=rotation
+        ui.player:SetTextureRotation(rotation)
+    end
+end
 update=function()
     if not ui then return end
     local visible=sv.visible and hud()
+    ui.ringGrip:SetMouseEnabled(visible and SCENE_MANAGER:IsShowing("hudui"))
     ui.win:SetHidden(not visible)
     if not visible then if drag then stopDrag() end;return end
     local now=GetFrameTimeMilliseconds()
@@ -515,11 +613,14 @@ update=function()
     local id=GetCurrentMapId();local nx,ny=GetMapNumTiles()
     if not nx or not ny or nx<1 or ny<1 or nx*ny>400 then ui.view:SetHidden(true);return end
     ui.view:SetHidden(false)
-    if map.id~=id or map.nx~=nx or map.ny~=ny then setMap(id,nx,ny) end
+    if map.id~=id or map.nx~=nx or map.ny~=ny then
+        setMap(id,nx,ny)
+        refreshZoomContext()
+    end
     if map.startupRefresh and now>=map.startupRefresh and DoesCurrentMapMatchMapForPlayerLocation() then
         local stage=map.startupStage or 1
         if stage==1 and CALLBACK_MANAGER then CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged") end
-        map.lastX=nil;map.nextPins=0;map.nextTravel=0;map.nextQuest=now+700;map.nextResources=0
+        map.lastX=nil;map.nextPins=0;map.nextTravel=0;map.nextQuest=now+700;map.nextResources=0;map.nextAvA=0
         clip()
         if stage<3 then map.startupStage=stage+1;map.startupRefresh=now+(stage==1 and 1500 or 2500)
         else map.startupRefresh=nil;map.startupStage=nil end
@@ -533,15 +634,16 @@ update=function()
     travelBatch(now)
     syncResourcePins(now)
     rebuildQuestPins(now,x,y)
+    if not pcall(rebuildAvAPins,now) then map.ava={} end
     local s=sv.size-6;local l,t,mw,mh=drawTiles(x,y,s)
     drawPins(l,t,mw,mh,s)
     local px,py=l+x*mw,t+y*mh
     local dx,dy=px-s/2,py-s/2;local r=math.sqrt(dx*dx+dy*dy)
     if r>s/2-12 then px=s/2+dx*(s/2-12)/r;py=s/2+dy*(s/2-12)/r end
     pos(ui.player,ui.view,px-13,py-13,26,26)
-    local rotation=symbolic and 0 or (GetPlayerCameraHeading and GetPlayerCameraHeading() or tonumber(heading) or 0)
-    ui.player:SetTextureRotation(rotation);ui.player:SetHidden(false)
-    local mapName=GetMapName();if zo_strformat then mapName=zo_strformat("<<1>>",mapName) end;ui.zone:SetText(mapName.."  |  "..string.format("%.1fx",sv.zoom))
+    map.playerSymbolic=symbolic;map.playerHeading=tonumber(heading) or 0
+    ui.player:SetHidden(false);rotatePlayer()
+    local mapName=GetMapName();if zo_strformat then mapName=zo_strformat("<<1>>",mapName) end;ui.zone:SetText(mapName.."  |  "..string.format("%.1fx",getZoom()))
 end
 local function rememberExplore(key,value)
     sv[key]=value
@@ -575,8 +677,25 @@ local function initExploreSettings()
     if explorePanel then return end
     local LAM=LibAddonMenu2
     if not LAM then return end
-    explorePanel=LAM:RegisterAddonPanel(NAME.."Settings",{type="panel",name="HavocMinimap",displayName="|cEFD08AHavocMinimap|r",author="Havoc",version="0.1.17",registerForRefresh=true,registerForDefaults=true})
-    local options={{type="header",name=tr("Erkundungsmarker","Exploration markers")}}
+    explorePanel=LAM:RegisterAddonPanel(NAME.."Settings",{type="panel",name="HavocMinimap",displayName="|cEFD08AHavocMinimap|r",author="Havoc",version="0.1.27",registerForRefresh=true,registerForDefaults=true})
+    local options={{type="header",name=tr("Minimap-Darstellung","Minimap appearance")}}
+    options[#options+1]={type="slider",name=tr("Kartengroesse","Minimap size"),min=180,max=650,step=10,default=300,
+        getFunc=function()return sv.size end,setFunc=function(v) sv.size=v;layout();if update then update() end end}
+    options[#options+1]={type="dropdown",name=tr("Sprache","Language"),choices={"Deutsch","English",tr("Automatisch","Automatic")},choicesValues={"de","en","auto"},
+        default="auto",getFunc=function()return sv.language or "auto" end,setFunc=function(v)sv.language=v;layout();if update then update() end end}
+    options[#options+1]={type="slider",name=tr("Minimap-Symbolgroesse","Minimap icon size"),min=75,max=300,step=15,default=135,
+        getFunc=function()return sv.pinScale or 135 end,setFunc=function(v)sv.pinScale=v;if update then update() end end}
+    options[#options+1]={type="header",name=tr("Minimap-Zoom","Minimap zoom")}
+    local function zoomSlider(key,de,en)
+        options[#options+1]={type="slider",name=tr(de,en),min=1,max=18,step=.1,decimals=1,
+            getFunc=function() return getZoom(key) end,
+            setFunc=function(v) setZoom(key,v);if update then update() end end,
+            default=defaults[key]}
+    end
+    zoomSlider("zoom","Offene Welt","Open world")
+    zoomSlider("zoomCity","Stadt / Unterzone","City / subzone")
+    zoomSlider("zoomDungeon","Verlies / Gewoelbe","Dungeon / delve")
+    options[#options+1]={type="header",name=tr("Erkundungsmarker","Exploration markers")}
     local function checkbox(key,de,en)
         options[#options+1]={type="checkbox",name=tr(de,en),getFunc=function()return sv[key] end,setFunc=function(v)rememberExplore(key,v);map.nextPins=0;exploreSignature=nil end,default=defaults[key]}
     end
@@ -596,27 +715,33 @@ local function initialize()
     if ui then return end
     ui={};ui.win=WM:CreateTopLevelWindow(NAME.."Window")
     ui.win:SetDrawTier(DT_MEDIUM);ui.win:SetMouseEnabled(false);ui.win:SetHidden(true)
-    ui.ring=panel(ui.win,unpack(GOLD))
-    ui.view=WM:CreateControl(nil,ui.win,CT_CONTROL);ui.view:SetMouseEnabled(true)
-    ui.view:SetHandler("OnMouseWheel",function(_,delta) if delta==0 then return end;if IsShiftKeyDown and IsShiftKeyDown() then sv.pinScale=clamp((tonumber(sv.pinScale) or 135)+(delta>0 and 15 or -15),75,300);update() else zoom(delta) end end)
+    ui.ring=panel(ui.win,.045,.05,.065,1);ui.ring:SetEdgeColor(.045,.05,.065,1)
+    ui.view=WM:CreateControl(nil,ui.win,CT_CONTROL);ui.view:SetMouseEnabled(false)
+    ui.ringGrip=WM:CreateControl(nil,ui.win,CT_CONTROL)
+    ui.ringGrip:SetDrawTier(DT_HIGH);ui.ringGrip:SetDrawLayer(DL_OVERLAY);ui.ringGrip:SetMouseEnabled(false)
+    ui.ringGrip:SetHandler("OnMouseDown",function(_,key)
+        if key~=MOUSE_BUTTON_INDEX_LEFT or not GetUIMousePosition then return end
+        local x,y=GetUIMousePosition();local cx,cy=ui.ring:GetCenter()
+        if not x or not y or not cx or not cy then return end
+        local dx,dy=x-cx,y-cy;local rr=dx*dx+dy*dy
+        if rr>=(sv.size*.42)^2 and rr<=(sv.size*.55)^2 then startDrag() end
+    end)
+    ui.ringGrip:SetHandler("OnMouseUp",stopDrag)
     ui.bg=panel(ui.view,.045,.05,.065,1);ui.bg:SetEdgeColor(.045,.05,.065,1)
     ui.waypoint=texture(ui.view,"EsoUI/Art/MapPins/UI_Worldmap_pin_customDestination_white.dds",DL_OVERLAY,3)
     ui.waypoint:SetColor(.3,.75,1,1)
     ui.player=texture(ui.view,"EsoUI/Art/MapPins/UI-WorldMapPlayerPip.dds",DL_OVERLAY,4)
+    ui.view:SetHandler("OnUpdate",rotatePlayer)
     ui.north=label(ui.win,"N",GOLD);ui.north:SetDrawLayer(DL_OVERLAY);ui.north:SetDrawLevel(6)
     ui.footer=WM:CreateControl(nil,ui.win,CT_CONTROL);ui.footer:SetMouseEnabled(false)
     ui.zone=label(ui.footer,"",GOLD,"ZoFontGameSmall")
     ui.clock=label(ui.footer,"",{.43,.78,1,1},"ZoFontGameBold")
     ui.played=label(ui.footer,"",{1,.88,.57,1},"ZoFontGameBold")
-    ui.buttons={
-        button(ui.win,"-",function() resize(-20) end),
-        button(ui.win,"+",function() resize(20) end),
-        button(ui.win,"",function() sv.language=tr("en","de");layout();update() end),
-        button(ui.win,"",function() end)
-    }
-    ui.buttons[4]:SetHandler("OnMouseDown",function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then startDrag() end end)
-    ui.buttons[4]:SetHandler("OnMouseUp",stopDrag)
     EM:RegisterForEvent(NAME,EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)
+    -- Native event notifications invalidate only the local cache; no extra map or server requests.
+    for _,event in ipairs({EVENT_QUEST_POSITION_REQUEST_COMPLETE,EVENT_QUEST_ADVANCED,EVENT_QUEST_REMOVED,EVENT_QUEST_ADDED}) do
+        EM:RegisterForEvent(NAME.."QuestPins",event,function()map.nextQuest=0 end)
+    end
     ui.ring:SetHandler("OnRectChanged",clip);ui.view:SetHandler("OnRectChanged",clip)
     layout()
     setupExploration()
@@ -636,7 +761,7 @@ EM:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         arg=(arg or ""):lower()
         if arg=="de" or arg=="en" or arg=="auto" then sv.language=arg;layout()
         elseif arg=="settings" and explorePanel then local LAM=LibAddonMenu2;if LAM then LAM:OpenToPanel(explorePanel) end
-        elseif arg=="reset" then sv.x=-1;sv.y=45;sv.zoom=3;sv.size=300;sv.pinScale=135;layout()
+        elseif arg=="reset" then sv.x=-1;sv.y=45;sv.zoom=defaults.zoom;sv.zoomCity=defaults.zoomCity;sv.zoomDungeon=defaults.zoomDungeon;sv.size=300;sv.pinScale=135;layout()
         elseif arg:match("^exploresize%s+%d+$") then
             rememberExplore("exploreSize",clamp(tonumber(arg:match("%d+")) or 30,16,50))
             say("Kartensymbolgroesse gespeichert. Bitte /reloadui.","World map icon size saved. Please /reloadui.")
@@ -649,12 +774,11 @@ EM:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         elseif arg=="hide" or arg=="show" then sv.visible=arg=="show"
         elseif arg:match("^icons%s+%d+$") then sv.pinScale=clamp(tonumber(arg:match("%d+")) or 135,75,300)
         elseif arg:match("^size%s+%d+$") then sv.size=tonumber(arg:match("%d+"));layout()
-        elseif arg:match("^zoom%s+[%d%.]+$") then sv.zoom=clamp(tonumber(arg:match("[%d%.]+")) or 3,1,18);map.lastX=nil
+        elseif arg:match("^zoom%s+[%d%.]+$") then setZoom(activeZoomKey(),tonumber(arg:match("[%d%.]+")))
         else
             sv.visible=true
             SCENE_MANAGER:SetInUIMode(true)
-            say("Mausrad: Zoom; Umschalt+Mausrad: Symbolgroesse; +/- Größe; Ziehen: Position; DE/EN: Sprache.",
-                "Wheel over map: zoom; Shift+wheel: icon size; +/- size; Move: position; EN/DE: language.")
+            say("Kartenrand ziehen; Groesse, Sprache und Zoom: /havocmap settings.","Drag map edge; size, language and zoom: /havocmap settings.")
         end
         update()
     end

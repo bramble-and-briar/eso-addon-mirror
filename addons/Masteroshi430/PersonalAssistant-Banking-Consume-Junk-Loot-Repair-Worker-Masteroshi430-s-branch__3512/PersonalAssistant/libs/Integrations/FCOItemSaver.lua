@@ -56,6 +56,14 @@ end
 -- == COMPARATORS == --
 -- -----------------------------------------------------------------------------------------------------------------
 
+-- companion items cannot be marked as junk, so they are matched by the quality threshold
+local function _isCompanionItemToSell(bagId, slotIndex)
+    local threshold = PA.Junk.SavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold
+    if threshold == PA.Constants.ITEM_QUALITY.DISABLED then return false end
+    return PAHF.isItemForCompanion(bagId, slotIndex) and not IsItemPlayerLocked(bagId, slotIndex)
+            and GetItemFunctionalQuality(bagId, slotIndex) <= threshold
+end
+
 local function _getDynamicSellJunkIncludingFCOISComparator(mustBeStolen)
     -- init flags
     local autoSellMarked, lockedPreventsAutoSell = getCurrentFCOISFlags()
@@ -75,6 +83,9 @@ local function _getDynamicSellJunkIncludingFCOISComparator(mustBeStolen)
             local isMarkedForSelling = FCOIS.IsMarked(bagId, slotIndex, FCOIS_CON_ICON_SELL)
             if isMarkedForSelling and autoSellMarked then return true end
         end
+
+        -- stolen items go to the fence, which keeps its own rules
+        if not mustBeStolen and _isCompanionItemToSell(bagId, slotIndex) then return true end
 
         -- if FCOIS is NOT running, or if there was no match with the markings, just return true if the item is junk
         local isJunk = IsItemJunk(bagId, slotIndex)
@@ -155,7 +166,7 @@ local function getSellFCOISComparator()
 end
 
 local function getItemMoveFCOISComparator(fcoisFlagList)
-    return _getDynamicItemMoveFCOISComparator(fcoisFlagList, true, true)
+    return _getDynamicItemMoveFCOISComparator(fcoisFlagList, PA.Banking.SavedVars.excludeJunk, true)
 end
 
 -- -----------------------------------------------------------------------------------------------------------------

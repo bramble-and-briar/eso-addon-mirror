@@ -60,11 +60,13 @@ local function BuildMatcher(selected)
     local rewards = currency == true or (currency and currency.rewards)
     local shops = Advanced.ShopSources
     local dropTypes
-    if drops and (drops ~= true or AFC.savedVariables.ShowOneTimeDrops == false) then
+    if drops and (drops ~= true or AFC.settings.sources.ShowOneTimeDrops == false) then
         dropTypes = {}
         for index, types in ipairs(Advanced.DropCheckTypes) do
             if (drops == true or drops[index]) and Advanced.IsDropTypeVisible(index) then
-                for kind in pairs(types) do dropTypes[kind] = true end
+                for kind in pairs(types) do
+                    dropTypes[kind] = true
+                end
             end
         end
     end
@@ -103,15 +105,25 @@ local function SourceTree()
     local icons = GUI.CatalogAppearance
     local craft = {
         Node("known", SI_NAME__AFC__MAIN_GROUPS__CRAFT_KNOWN, "/esoui/art/cadwell/check.dds"),
-        Node("unknown", SI_NAME__AFC__MAIN_GROUPS__CRAFT_UNKNOWN, "/esoui/art/icons/u26_unknown_antiquity_questionmark.dds"),
+        Node(
+            "unknown",
+            SI_NAME__AFC__MAIN_GROUPS__CRAFT_UNKNOWN,
+            "/esoui/art/icons/u26_unknown_antiquity_questionmark.dds"
+        ),
     }
-    for i, label in ipairs(Data.CraftProfessionLabels) do craft[#craft + 1] = Node(i, label, icons.CraftIcon(i)) end
+    for i, label in ipairs(Data.CraftProfessionLabels) do
+        craft[#craft + 1] = Node(i, label, icons.CraftIcon(i))
+    end
     local drops = {}
     for i, label in ipairs(Advanced.CheckLabels.drops) do
         if Advanced.IsDropTypeVisible(i) then drops[#drops + 1] = Node(i, label, icons.DropIcon(i)) end
     end
     local traders = {
-        Node("requirement", SI_NAME__AFC__MAIN_GROUPS__REQUIREMENT, "/esoui/art/menubar/gamepad/gp_playermenu_icon_achievements.dds"),
+        Node(
+            "requirement",
+            SI_NAME__AFC__MAIN_GROUPS__REQUIREMENT,
+            "/esoui/art/menubar/gamepad/gp_playermenu_icon_achievements.dds"
+        ),
         Node("zanil", SI_NAME__AFC__MAIN_GROUPS__ZANIL, "/esoui/art/guild/gamepad/gp_guild_menuicon_trader.dds"),
     }
     for i, currency in ipairs(Advanced.MerchantCurrencies) do
@@ -125,20 +137,43 @@ local function SourceTree()
     local currency = {
         Node("traders", SI_NAME__AFC__MAIN_GROUPS__IN_GAME, icons.CurrencyIcon(1), traders),
         Node("crowns", SI_NAME__AFC__MAIN_GROUPS__CROWNS, crownIcon, {
-            Node("direct", SI_NAME__AFC__MAIN_GROUPS__DIRECT, "/esoui/art/menubar/gamepad/gp_playermenu_icon_store.dds"),
-            Node("bundle", SI_NAME__AFC__MAIN_GROUPS__BUNDLE, "/esoui/art/treeicons/gamepad/gp_store_indexicon_bundles.dds"),
+            Node(
+                "direct",
+                SI_NAME__AFC__MAIN_GROUPS__DIRECT,
+                "/esoui/art/menubar/gamepad/gp_playermenu_icon_store.dds"
+            ),
+            Node(
+                "bundle",
+                SI_NAME__AFC__MAIN_GROUPS__BUNDLE,
+                "/esoui/art/treeicons/gamepad/gp_store_indexicon_bundles.dds"
+            ),
         }),
-        Node("rewards", SI_NAME__AFC__MAIN_GROUPS__CRATES, "/esoui/art/treeicons/gamepad/gp_store_indexicon_lootcrates.dds", {
-            Node("crates", SI_NAME__AFC__MAIN_GROUPS__CROWN_CRATES, gemIcon),
-            Node("bars", SI_NAME__AFC__MAIN_GROUPS__TRADE_BARS, tradeBarIcon),
-            Node("tomes", SI_NAME__AFC__MAIN_GROUPS__TOMES, tomeIcon),
-        }),
+        Node(
+            "rewards",
+            SI_NAME__AFC__MAIN_GROUPS__CRATES,
+            "/esoui/art/treeicons/gamepad/gp_store_indexicon_lootcrates.dds",
+            {
+                Node("crates", SI_NAME__AFC__MAIN_GROUPS__CROWN_CRATES, gemIcon),
+                Node("bars", SI_NAME__AFC__MAIN_GROUPS__TRADE_BARS, tradeBarIcon),
+                Node("tomes", SI_NAME__AFC__MAIN_GROUPS__TOMES, tomeIcon),
+            }
+        ),
     }
     return {
         Node("favorites", SI_NAME__AFC__MAIN_GROUPS__FAVORITES, "/esoui/art/collections/favorite_staronly.dds"),
-        Node("craft", SI_NAME__AFC__MAIN_GROUPS__CRAFT_ALL, "/esoui/art/treeicons/gamepad/achievement_categoryicon_crafting.dds", craft),
+        Node(
+            "craft",
+            SI_NAME__AFC__MAIN_GROUPS__CRAFT_ALL,
+            "/esoui/art/treeicons/gamepad/achievement_categoryicon_crafting.dds",
+            craft
+        ),
         Node("drops", SI_NAME__AFC__MAIN_GROUPS__DROP, "/esoui/art/tooltips/icon_bag.dds", drops),
-        Node("currency", SI_NAME__AFC__MAIN_GROUPS__CURRENCY, "/esoui/art/inventory/gamepad/gp_inventory_icon_currencies.dds", currency),
+        Node(
+            "currency",
+            SI_NAME__AFC__MAIN_GROUPS__CURRENCY,
+            "/esoui/art/inventory/gamepad/gp_inventory_icon_currencies.dds",
+            currency
+        ),
         Node("antiquity", SI_NAME__AFC__MAIN_GROUPS__ANTIQUITY, "/esoui/art/compass/antiquity_digsite_icon.dds"),
         Node("unavailable", SI_NAME__AFC__MAIN_GROUPS__UNAVAILABLE, "/esoui/art/miscellaneous/status_locked.dds"),
     }
@@ -154,7 +189,7 @@ function Sources.RefreshDropOptions()
     Advanced.LayoutGroups()
     if not AriesFurnitureCatalogGuiMainWindow:IsHidden() and Data.IsDataReady() then
         GUI.RefreshMainWindow()
-        GUI.UpdateRightPanelVisibility()
+        GUI.ItemCard.Refresh()
     end
 end
 
@@ -164,10 +199,14 @@ function Sources.Reset()
 end
 
 function Sources.Initialize()
-    restoreSources, rebuildSources = GUI.CreateTreePicker(AFCBasicFiltersGroupsBox, SourceTree(),
-        GetString(SI_NAME__AFC__MAIN_GROUPS__ALL), GetString(SI_NAME__AFC__MAIN_GROUPS__COUNT),
+    restoreSources, rebuildSources = GUI.CreateTreePicker(
+        AFCBasicFiltersGroupsBox,
+        SourceTree(),
+        GetString(SI_NAME__AFC__MAIN_GROUPS__ALL),
+        GetString(SI_NAME__AFC__MAIN_GROUPS__COUNT),
         function(selected)
             Sources.match, Sources.craftOnly = BuildMatcher(selected)
             GUI.RefreshMainWindow()
-        end)
+        end
+    )
 end

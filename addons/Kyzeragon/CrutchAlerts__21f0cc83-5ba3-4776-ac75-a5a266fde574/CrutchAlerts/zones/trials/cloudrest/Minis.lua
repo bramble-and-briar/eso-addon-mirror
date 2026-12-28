@@ -48,7 +48,7 @@ local MINI_DATA = {
 }
 
 local totalMinis = 0
-local knownMinis = {} -- {"Shade of Siroria" = "boss2"}
+local knownMinis = {} -- {"boss2" = "Shade of Siroria"}
 
 local trackedUnits = {} -- for cleanup {[id] = unitTag}
 
@@ -66,8 +66,10 @@ local function GetMiniNumber(name)
     else
         -- Rele
         if (totalMinis == 1) then return 2 end -- If +1
-        if (knownMinis[GetBossName(CRUTCH_BHB_SHADE_OF_SIRORIA)]) then return 3 end -- If +2 and Siroria has already been found
-        return 2
+        if (totalMinis == 3) then return 3 end -- If +3 always middle
+        -- +2
+        if (knownMinis["boss2"]) then return 3 end -- Siroria has already been found, so Siroria+Rele
+        return 2 -- Rele+Galenwe
     end
 end
 
@@ -118,8 +120,55 @@ end
 
 
 ---------------------------------------------------------------------
+-- Mini "death" / expiry
+---------------------------------------------------------------------
+local lastMiniEvent = {}
+
+local function StopTrackingMini(unitId)
+    local unitTag = trackedUnits[unitId]
+    Crutch.UntrackUnitForSpoofing(unitId)
+    Crutch.UntrackUnitForReticleSyncing(knownMinis[unitTag])
+    trackedUnits[unitId] = nil
+    lastMiniEvent[unitId] = nil
+end
+
+local OLO_SHACKLE_ID = 107490
+local function OnOlorimeShackles(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    if (trackedUnits[targetUnitId]) then
+        local unitTag = trackedUnits[targetUnitId]
+        Crutch.dbgOther(zo_strformat("|cFF0000olorime shackles <<1>> <<2>> <<3>>", targetUnitId, unitTag, knownMinis[unitTag]))
+
+        StopTrackingMini(targetUnitId)
+    end
+end
+
+-- Expire minis after 8 seconds of no relevant combat events, checked every 5s
+local function OnMiniEvent(_, result, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId, abilityId)
+    if (not trackedUnits[targetUnitId]) then return end
+    if (result == ACTION_RESULT_EFFECT_FADED or abilityId == 90624) then return end -- some "Randomize Base Attack" thing
+    lastMiniEvent[targetUnitId] = GetGameTimeMilliseconds()
+end
+
+local function CheckMiniEvents()
+    local now = GetGameTimeMilliseconds()
+    for unitId, lastTime in pairs(lastMiniEvent) do
+        if (now - lastTime > 8000) then
+            Crutch.dbgOther("|cFF0000Expiring mini " .. unitId)
+            StopTrackingMini(unitId)
+        end
+    end
+
+    if (not next(lastMiniEvent)) then
+        EVENT_MANAGER:UnregisterForUpdate("CrutchAlertsMiniUpdate")
+        Crutch.UnregisterForCombatEvent("MiniEvent")
+    end
+end
+
+
+---------------------------------------------------------------------
 -- BHB spoofing start
 ---------------------------------------------------------------------
+-- TODO: if in portal at the time of mini spawn, the bhb doesn't get spoofed, and then the next mini ends up in the first one's place
 local function MaybeStartTracking(unitName, unitId, abilityId)
     if (trackedUnits[unitId]) then return end -- this one already being tracked
     local MINI_MAX_HEALTH = (GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN) and 13971720 or 6816516
@@ -139,16 +188,43 @@ local function MaybeStartTracking(unitName, unitId, abilityId)
     if (numMinisToSpoof <= 0) then
         Crutch.UnregisterForCombatEvent("CRMiniSpoofDetect")
     end
+
+    lastMiniEvent[unitId] = GetGameTimeMilliseconds()
+    Crutch.RegisterForCombatEvent("MiniEvent", OnMiniEvent)
+    EVENT_MANAGER:RegisterForUpdate("CrutchAlertsMiniUpdate", 5000, CheckMiniEvents)
 end
 
-local function OnMiniCombatEvent(_, _, _, _, _, _, sourceName, _, targetName, _, _, _, _, _, sourceUnitId, targetUnitId, abilityId)
+-- Gained by mini when spawning, does not fire in portal
+local function OnMiniDynamicDspn(_, _, _, _, _, _, sourceName, _, targetName, _, _, _, _, _, sourceUnitId, targetUnitId, abilityId)
     if (not IsZmaja() or numMinisToSpoof <= 0) then
         Crutch.dbgOther("not Z'Maja")
         Crutch.UnregisterForCombatEvent("CRMiniSpoofDetect")
+        Crutch.UnregisterForEffectChanged("CRMiniCorrectionEffect")
         return
     end
 
     MaybeStartTracking("Mini", targetUnitId, abilityId)
+end
+
+
+---------------------------------------------------------------------
+-- Effect matching ID / correction
+---------------------------------------------------------------------
+local function OnCorrectionEffect(_, changeType, _, _, unitTag, beginTime, endTime, stackCount, _, _, _, _, _, unitName, unitId, abilityId)
+    if (MINI_DATA[unitName]) then
+        local spoofedTag = trackedUnits[unitId]
+        if (not spoofedTag) then
+            -- Mini could've spawned while player in portal so it didn't get tracked. Correct for it
+            Crutch.dbgSpam(zo_strformat("|cFF0000Missing unitId <<1>> on <<2>> (<<3>>)", unitId, unitName, unitTag))
+            MaybeStartTracking("Mini", unitId, abilityId)
+        else
+            local trackedName = knownMinis[spoofedTag]
+            if (trackedName ~= unitName) then
+                Crutch.dbgSpam(zo_strformat("|cFF0000Name mismatch on <<1>> <<2>> - is: <<3>> tracked: <<4>> (spoofedTag <<5>>)", unitTag, unitId, unitName, trackedName, spoofedTag))
+                -- TODO
+            end
+        end
+    end
 end
 
 
@@ -179,7 +255,9 @@ local function OverrideBHBThresholds()
     if (not Crutch.savedOptions.experimental) then return end
     -- TODO: setting
     OnNumMinisDetected()
-    Crutch.RegisterForCombatEvent("CRMiniSpoofDetect", OnMiniCombatEvent, ACTION_RESULT_EFFECT_GAINED, 105541)
+    Crutch.RegisterForCombatEvent("CRMiniSpoofShackles", OnOlorimeShackles, nil, OLO_SHACKLE_ID)
+    Crutch.RegisterForCombatEvent("CRMiniSpoofDetect", OnMiniDynamicDspn, ACTION_RESULT_EFFECT_GAINED, 105541)
+    Crutch.RegisterForEffectChanged("CRMiniCorrectionEffect", OnCorrectionEffect, nil, "reticleover")
 end
 
 local function OnMiniBoss(_, _, _, _, _, _, _, _, _, _, _, _, _, _, sourceUnitId, targetUnitId)
@@ -201,6 +279,7 @@ local function UntrackAll()
     for unitId, _ in pairs(trackedUnits) do
         Crutch.UntrackUnitForSpoofing(unitId)
         trackedUnits[unitId] = nil
+        lastMiniEvent[unitId] = nil
     end
 
     for _, name in ipairs(MINI_NAMES) do
@@ -219,6 +298,12 @@ local function CleanUp()
     totalMinis = 0
     UntrackAll()
     ZO_ClearTable(knownMinis)
+
+    Crutch.UnregisterForCombatEvent("CRMiniSpoofShackles")
+    Crutch.UnregisterForCombatEvent("CRMiniSpoofDetect")
+    Crutch.UnregisterForEffectChanged("CRMiniCorrectionEffect")
+    Crutch.UnregisterForCombatEvent("MiniEvent")
+    EVENT_MANAGER:UnregisterForUpdate("CrutchAlertsMiniUpdate")
 
     for name, data in pairs(MINI_DATA) do
         for _, id in ipairs(data.detectIds) do

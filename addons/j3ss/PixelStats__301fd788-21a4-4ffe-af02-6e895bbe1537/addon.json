@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelStats__301fd788-21a4-4ffe-af02-6e895bbe1537",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:301fd788-21a4-4ffe-af02-6e895bbe1537",
+  "content_id": "301fd788-21a4-4ffe-af02-6e895bbe1537",
+  "deleted": false,
+  "fingerprint": "2f0d4b718650f9c764608d74481b035f98a97ee06f7a36fa2e6594c2f834a2e3",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "301fd788-21a4-4ffe-af02-6e895bbe1537",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/301fd788-21a4-4ffe-af02-6e895bbe1537",
+  "title": "PixelStats"
+}

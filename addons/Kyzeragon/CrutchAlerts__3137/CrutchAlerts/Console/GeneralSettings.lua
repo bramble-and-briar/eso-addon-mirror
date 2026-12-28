@@ -16,7 +16,11 @@ local function UnlockUI(value)
     Crutch.unlock = value
     CrutchAlertsContainerBackdrop:SetHidden(not value)
     if (value) then
-        Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(47898, "Example Alert", 5000)
+        else
+            Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+        end
     end
 
     CrutchAlertsDamageableBackdrop:SetHidden(not value)
@@ -58,6 +62,12 @@ local function UnlockUI(value)
     CrutchAlertsCCUIObnoxious:SetHidden(not showObnoxious)
     if (showMin or showObnoxious) then
         Crutch.ShowCCProgressAll(85214, ACTION_RESULT_STUNNED, 10000, "Kimbrudhil the Songbird")
+    end
+
+    CrutchAlertsRadialContainer:SetHidden(not value)
+    if (value) then
+        Crutch.Radial.RemoveCooldown(1)
+        Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976))
     end
 end
 Crutch.UnlockUI = UnlockUI

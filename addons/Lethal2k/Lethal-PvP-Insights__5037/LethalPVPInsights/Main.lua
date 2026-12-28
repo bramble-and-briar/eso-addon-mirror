@@ -179,7 +179,7 @@ local function Slash(arg)
             count(PDI.Import.builds), PDI.Import.generated > 0 and PDI.FormatTime(PDI.Import.generated) or "never"))
         PDI.Msg("LPI Companion at the last UI load: " .. PDI.LogAssist:CompanionState())
         do
-            local comp = PVPDataInsight_Companion or {}
+            local comp = PDI.Companion or {}
             local up = type(comp.upload) == "table" and comp.upload or {}
             PDI.Msg(string.format("Companion: %s edition, last upload %s (%s: %s) | server reset: %s | reset applied here: %s",
                 tostring(comp.edition or "?"), (tonumber(up.t) or 0) > 0 and PDI.FormatTime(up.t) or "never",
@@ -262,9 +262,8 @@ local function OnLoaded(_, addonName)
     pcall(PDI.Data.MigrateFollows, PDI.Data)
     pcall(PDI.Data.PruneFollows, PDI.Data)
     EM:RegisterForUpdate(PDI.name .. "Follows", 60000, function() pcall(PDI.Data.SyncFollows, PDI.Data) end)
-    if EVENT_PLAYER_DEACTIVATED then        -- logout / reload: write the last minute too before the game saves
-        EM:RegisterForEvent(PDI.name .. "Follows", EVENT_PLAYER_DEACTIVATED, function() pcall(PDI.Data.SyncFollows, PDI.Data) end)
-    end
+    -- logout / reload: write the last minute too before the game saves
+    EM:RegisterForEvent(PDI.name .. "Follows", EVENT_PLAYER_DEACTIVATED, function() pcall(PDI.Data.SyncFollows, PDI.Data) end)
     if not PDI.sv.settings.fixedDoubleAssists then
         local ok, n = pcall(PDI.Data.FixDoubleAssists, PDI.Data)
         PDI.sv.settings.fixedDoubleAssists = true

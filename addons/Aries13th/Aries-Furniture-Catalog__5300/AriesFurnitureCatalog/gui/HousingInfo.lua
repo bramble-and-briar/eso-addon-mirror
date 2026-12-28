@@ -22,17 +22,21 @@ local function CreateWindow()
     window:SetClampedToScreen(true)
     window:SetMouseEnabled(true)
     window:SetMovable(true)
-    local position = AFC.savedVariables.housingInfoPosition
+    local position = AFC.settings.housingEditor.housingInfoPosition
     if position then
         window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, position.left, position.top)
     else
         window:SetAnchor(LEFT, GuiRoot, LEFT, 10, 0)
     end
     window:SetHandler("OnMoveStop", function(self)
-        AFC.savedVariables.housingInfoPosition = { left = self:GetLeft(), top = self:GetTop() }
+        AFC.settings.housingEditor.housingInfoPosition = { left = self:GetLeft(), top = self:GetTop() }
     end)
 
-    local backdrop = WINDOW_MANAGER:CreateControlFromVirtual("AriesFurnitureCatalogHousingInfoBackdrop", window, "ZO_DefaultBackdrop")
+    local backdrop = WINDOW_MANAGER:CreateControlFromVirtual(
+        "AriesFurnitureCatalogHousingInfoBackdrop",
+        window,
+        "ZO_DefaultBackdrop"
+    )
     backdrop:SetAnchorFill(window)
     backdrop:SetMouseEnabled(false)
 
@@ -52,7 +56,8 @@ local function CreateWindow()
     divider:SetDimensions(WIDTH - 2 * PAD, 1)
     divider:SetColor(0.85, 0.77, 0.58, 0.5)
     divider:SetAnchor(TOPLEFT, category, BOTTOMLEFT, 0, 8)
-    scroll = WINDOW_MANAGER:CreateControlFromVirtual("AriesFurnitureCatalogHousingSources", window, "ZO_ScrollContainer")
+    scroll =
+        WINDOW_MANAGER:CreateControlFromVirtual("AriesFurnitureCatalogHousingSources", window, "ZO_ScrollContainer")
     scroll:SetAnchor(TOPLEFT, divider, BOTTOMLEFT, 0, 8)
     scroll:SetWidth(WIDTH - 2 * PAD)
     local child = scroll:GetNamedChild("ScrollChild")
@@ -104,7 +109,7 @@ end
 
 function HousingInfo.Refresh()
     if not window then return end
-    if not AFC.savedVariables.ShowHousingInfo then return Hide() end
+    if not AFC.settings.housingEditor.ShowHousingInfo then return Hide() end
 
     local mode = GetHousingEditorMode()
     local id

@@ -1,8 +1,12 @@
 local Data = AriesFurnitureCatalog.Data
-local leadsByItem
+local leadList, leadsByItem
+
+function Data.InitLeadList()
+    leadList = rawget(_G, "ILeadList")
+end
 
 function Data.IsLeadListAvailable()
-    return type(ILeadList) == "table" and type(ILeadList.Locations) == "table"
+    return type(leadList) == "table" and type(leadList.Locations) == "table"
 end
 
 local function GetRewardItemId(antiquityId)
@@ -37,22 +41,22 @@ local function IndexLeads()
 end
 
 local function GetDropZone(id)
-    local zoneId = ILeadList.FindScryDifferentZones and ILeadList.FindScryDifferentZones[id]
+    local zoneId = leadList.FindScryDifferentZones and leadList.FindScryDifferentZones[id]
     zoneId = zoneId or GetAntiquityZoneId(id)
-    if not zoneId or zoneId == 0 or zoneId == ILeadList.ZONEID_UNKNOWN then return "" end
-    if ILeadList.ZONEID_ALLZONES and zoneId >= ILeadList.ZONEID_ALLZONES then
-        return ILeadList.ZONENAME_SPECIAL and ILeadList.ZONENAME_SPECIAL[zoneId] or ""
+    if not zoneId or zoneId == 0 or zoneId == leadList.ZONEID_UNKNOWN then return "" end
+    if leadList.ZONEID_ALLZONES and zoneId >= leadList.ZONEID_ALLZONES then
+        return leadList.ZONENAME_SPECIAL and leadList.ZONENAME_SPECIAL[zoneId] or ""
     end
     return zo_strformat("<<C:1>>", GetZoneNameById(zoneId))
 end
 
 local function GetLocationHint(id)
-    local location = ILeadList.Locations[id]
+    local location = leadList.Locations[id]
     if not location then return end
     -- Lead List stores the full hint at [1] and the short list text at [3].
     local hint = location[1]
-    if not hint or hint == "" or hint == ILeadList.UNKNOWN then hint = location[3] end
-    if hint and hint ~= "" and hint ~= ILeadList.UNKNOWN then return hint end
+    if not hint or hint == "" or hint == leadList.UNKNOWN then hint = location[3] end
+    if hint and hint ~= "" and hint ~= leadList.UNKNOWN then return hint end
 end
 
 function Data.GetLeadLocations(itemId)

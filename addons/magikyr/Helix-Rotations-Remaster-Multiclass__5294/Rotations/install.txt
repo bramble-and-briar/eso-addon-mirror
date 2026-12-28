@@ -1,5 +1,8 @@
+
 =============================================================================
-HELIX ROTATIONS Remaster v2.6.5 (Multiclass) - Installation & User Guide (EN)
+HELIX ROTATIONS Remaster v2.7.3 (Multiclass) - Installation & User Guide (EN)
+Improved and updated version of the original add-on 
+by @helixanon: https://www.esoui.com/downloads/info3181-HelixRotations.html
 =============================================================================
 
 0. WHAT IS HELIX ROTATIONS & WHAT IS IT GOOD FOR?
@@ -82,6 +85,106 @@ Key Mechanics in Detail:
 
 2. CHANGELOG & WHAT'S NEW
 --------------------------------------------------------------------
+[v2.7.3]
+- Nightblade Shadowy Disguise Support:
+  - Separated Shadowy Disguise (ID 25380) from Shadow Cloak / Dark Cloak
+    (IDs 25375, 25377) in SkillDatabase.lua and configured it as a 15s DOT
+    (tracking "Born from Shadow" Buff ID 234617 for +15% damage to monsters).
+
+[v2.7.2]
+- SkillDatabase & Stack Sorting Fixes:
+  - Fixed Vampire Drain (vampire_drain) Ability ID collision by replacing
+    erroneous Flame Clench ID 38944 with Excruciating Drain ID 38945.
+  - Added missing base Buff ID 137164 to Werewolf Brutal/Feral Carnage
+    (ww_bloodthirst) for consistent buff tracking across morphs.
+  - Updated ExportLegacyTables() to also apply durationOverride values
+    (e.g. Werewolf Roar 20s) when reapplying smart defaults.
+  - Fixed /hr stacks chat output to sort buff IDs numerically instead
+    of lexicographically.
+
+[v2.7.1]
+- Settings Menu (/hr) Skill Description Fix:
+  - Fixed a forward-declaration bug (UpdateSlotInfoText) that caused skill
+    info lines (Ability ID, duration, cost, stack tags) and descriptions
+    to stay blank when expanding a skill submenu in /hr while only
+    appearing in the hover tooltip.
+
+[v2.7.0]
+Versions Fix
+
+[v2.6.9]
+- New Button ("Overwrite profile from database"): Added a new button right next
+  to "Refresh menu & bars" in the Skill Settings header to cleanly reload all
+  equipped skills from SkillDatabase.lua & StackData.lua and overwrite old
+  saved profile values on demand.
+- Smart Skill Detection Fix: Fixed SkillDatabase.lua type & priority lookup so
+  morphed abilities (such as Swallow Soul, Siphoning Attacks, and Shadow
+  Cloak) always apply their configured database type instead of falling back
+  to generic API duration guesses.
+- Werewolf (Pounce / Carnage): Added automatic 3-stack tracking for Feral &
+  Brutal Carnage (137164 / 137184) and synced extended target DoT timers so
+  stacks build up cleanly without premature switching.
+- Nightblade: Set Siphoning Strikes & morphs (33319, 36935, 36908) and Shadow
+  Cloak & morphs (25375, 25377, 25380) to IGNORE by default, and added Mark
+  Target / Piercing Mark (33357, 36967, 36968) as a 20s DOT debuff.
+- Class Database Timers & Cleanup: Set Bitter Harvest & morphs to IGNORE, and
+  fixed default durations for Templar Rune Focus (20s) and Warden Betty Netch
+  (25s).
+- Note for existing users: Click "Overwrite profile from database" in /hr once
+  to apply the new v2.6.9 defaults to existing profiles.
+
+[v2.6.8]
+- Heavy Attack Build Mode (/hr habuild [on|off]):
+  - Added a per-profile "Heavy Attack Build Mode (HA as Main Attack)"
+    option in /hr and slash command /hr habuild [on|off].
+  - Recommends Heavy Attack (cyan HA border) as your default main attack
+    instead of spammables and automatically hides the Light Attack
+    weaving cue, while still surfacing expired DoTs, buffs, procs and
+    executes so you can queue them during a Heavy Attack.
+- Settings Menu (/hr) Performance & Instant Opening:
+  - Capped the skill menu pool at 18 slots (MAX_MENU_SKILLS = 18 for
+    Frontbar, Backbar & Werewolf) and reduced the stack export pool to 8,
+    eliminating ~150 unnecessary LibAddonMenu UI controls.
+  - Added lazy-loading for skill descriptions (parsed only when expanding
+    a skill submenu) and eliminated duplicate LAM-RefreshPanel passes
+    when opening /hr.
+
+[v2.6.7]
+- Combat Loop Memory & CPU Optimization (Trials & Raids):
+  - Implemented table pooling for the buff/debuff scanner (CollectUnitBuffs)
+    and priority buckets in OnUpdate(), eliminating hundreds of temporary
+    table allocations per second and reducing Lua garbage-collection
+    micro-stutters in 12-player trials.
+  - Added per-scan caching for lowercased ability names
+    (GetCachedLowerAbilityName), avoiding redundant string formatting
+    across multiple evaluation passes per tick.
+
+[v2.6.6]
+- Werewolf Hotbar & Dynamic Skill Morph Fix (Pounce / Bloodthirst):
+  - Saved Werewolf skills (knownWerewolfSkills) are now only merged while
+    in human form for the /hr settings menu, preventing stale or swapped
+    morphs (such as Feral/Brutal Pounce -> Carnage/Bloodthirst) from
+    blocking the live Werewolf rotation.
+  - Automatically cleans up outdated morph entries on the same Werewolf
+    slot during hotbar scans.
+- Cross-Bar Blastbones & Grayed-Out Slot Protection:
+  - Restored GetSlotAbilityInUse and active slot cooldown checks (> 1.1s)
+    across both Frontbar and Backbar so summoned or grayed-out abilities
+    like Blastbones are never recommended prematurely after a bar swap.
+- Faster Buff Expiry Re-Cast & Refresh Buffer Protection:
+  - Reduced the active-buff grace window from 500 ms to 150 ms while
+    respecting the configured refreshBuffer, and excluded Stone Giant
+    charges from self-buff blocking.
+- Dragonknight & Werewolf SkillDatabase Expansion:
+  - Added Noxious Breath (ID 31874), Molten Weapons & morphs (IDs 20319 /
+    20323 / 20328, 60s duration), Brutal Pounce (ID 39105) and separated
+    Bloodthirst follow-up morphs (IDs 137164 / 137184).
+- Heavy Attack Resource Detection & Stack Override Cleanup Fix:
+  - Fixed variable scoping for bar/slot cost lookups when an ability is
+    unaffordable so Heavy Attack prompts trigger reliably, and included
+    procPriority in StackRulesAreEqual() override comparisons.
+
+
 [v2.6.5]
 - Weapon-Aware Heavy Attack Hint, Threshold Slider & Bar-Swap Guidance:
   - Added a configurable Heavy Attack resource threshold slider (0-50%,
@@ -203,24 +306,27 @@ them to StackData.lua (e.g. for sharing):
 - Weapon skills prioritized ahead of class skills (Tier priority)
 - Resource check & DK Talons sustain protection (Reserve / LOW / HA)
 - Opener sequence (1-12), built-in procs, Werewolf & Vampire support
+
 5. SLASH COMMANDS
 --------------------------------------------------------------------
-/hr                     - Opens the settings menu
-/hr ? | /hr help        - Shows this command list in chat
-/hr on | /hr off        - Enables / disables Helix Rotations for the current character
-/hr lock                - Unlocks / locks skill, LA & ulti icons for dragging
-/hr test                - Preview mode (shows skill + LA + dual ulti without target)
-/hr scan                - Rescans front, back, werewolf bars & equipped rings
-/hr reset               - Resets UI position back to center defaults
-/hr opener [reset]      - Prints opener sequence (/hr opener reset to clear)
-/hr stacks [ID/Name]    - Shows StackData.lua, overrides, export queue & live status
-/hr buffs [Filter]      - Lists active buffs/debuffs on player/target with IDs & stacks
-                          (optional: player, target, or search term/ID)
-/hr diag                - Prints compact system, profile, rate & active status
-/hr diag analyse        - Prints detailed per-skill breakdown (without ID dump)
-/hr diag iddump         - Exports all ESO ability IDs into SavedVariables
-/hr diag iddump clear   - Clears the saved ID dump from SavedVariables
-/hr debug               - Toggles skill & group IDs in tooltips on/off
+/hr                                - Opens the settings menu
+/hr ? | /hr help | /hr hilfe       - Shows this command list in chat
+/hr on | /hr off (or an | aus)     - Enables / disables Helix Rotations for the current character
+/hr habuild [on|off] (or /hr ha)   - Toggles Heavy Attack Build Mode (supports on/off/an/aus/1/0)
+/hr lock | /hr unlock              - Unlocks / locks skill, LA & ulti icons for dragging
+/hr test                           - Preview mode (shows skill + LA + dual ulti without target)
+/hr scan                           - Rescans front, back, werewolf bars & equipped rings
+/hr reset                          - Resets UI position back to center defaults
+/hr opener [reset|clear]           - Prints opener sequence (/hr opener reset or clear to reset)
+/hr stacks [ID/Name]               - Shows StackData.lua, overrides, export queue & live status
+/hr buffs [Filter]                 - Lists active buffs/debuffs on player/target with IDs & stacks
+                                     (optional: player/p, target/t/ziel, or search term/ID)
+/hr diag                           - Prints compact system, profile, rate & active status
+/hr diag analyse | analysis        - Prints detailed per-skill breakdown (without ID dump)
+/hr diag iddump | idump            - Exports all ESO ability IDs into SavedVariables
+/hr diag iddump clear | idump clear - Clears the saved ID dump from SavedVariables
+/hr debug | /hr skilldebug         - Toggles skill & group IDs in tooltips on/off
+
 
 6. ADDING CUSTOM SKILLS & BUFFS TO SkillDatabase.lua & StackData.lua
 --------------------------------------------------------------------
@@ -276,7 +382,9 @@ C) Template for StackData.lua (inside HelixStackDB.Rules):
   
   
 ============================================================================
-HELIX ROTATIONS Remaster v2.6.5 (Multiclass) - Installation & Bedienung (DE)
+HELIX ROTATIONS Remaster v2.7.3 (Multiclass) - Installation & Bedienung (DE)
+Verbesserte und aktualisierte Version des Original-Add-ons 
+von @helixanon: https://www.esoui.com/downloads/info3181-HelixRotations.html
 ============================================================================
 
 0. WAS IST HELIX ROTATIONS & WOZU IST ES GUT?
@@ -361,6 +469,112 @@ Wichtige Mechaniken im Detail (Überblick):
 
 2. CHANGELOG & NEUERUNGEN
 --------------------------------------------------------------------
+[v2.7.3]
+- Nachtklinge Schattenkleid-Unterstützung:
+  - Schattenkleid (ID 25380) in SkillDatabase.lua von Schattenmantel /
+    Dunkler Mantel (IDs 25375, 25377) getrennt und als 15s-DOT hinterlegt
+    (inkl. Buff-ID 234617 „Aus Schatten geboren“ für +15 % Schaden an NSCs).
+
+[v2.7.2]
+- SkillDatabase- & Stack-Sortierungs-Fixes:
+  - ID-Kollision bei Vampirisches Entziehen (vampire_drain) behoben:
+    Falsche Flammengriff-ID 38944 durch Entkräftendes Entziehen (38945)
+    ersetzt.
+  - Fehlende Basis-Buff-ID 137164 bei Werwolf Wildes/Brutales Blutbad
+    (ww_bloodthirst) ergänzt, damit beide Morphs sauber erkannt werden.
+  - ExportLegacyTables() berücksichtigt nun auch durationOverride-Werte
+    (z. B. Werwolf-Brüllen 20s) beim erneuten Anwenden der Smart-Defaults.
+  - Chat-Ausgabe von /hr stacks sortiert Buff-IDs jetzt sauber numerisch
+    statt lexikografisch.
+
+[v2.7.1]
+- Einstellungsmenü (/hr) Fix für Skill-Beschreibungen:
+  - Vorwärtsdeklaration von UpdateSlotInfoText korrigiert, wodurch
+    Skill-Infozeilen (Ability-ID, Dauer, Kosten, Stack-Tags) und
+    Beschreibungen beim Aufklappen eines Skills in /hr wieder normal
+    angezeigt werden statt nur im Mouseover-Tooltip.
+
+[v2.7.0]
+Versions Fix
+
+[v2.6.9]
+- Neuer Button („Profildaten aus Datenbank überschreiben“): Direkt neben
+  „Menü & Leisten aktualisieren“ ergänzt, um alle ausgerüsteten Skills auf
+  Knopfdruck frisch aus SkillDatabase.lua & StackData.lua auszulesen und
+  veraltete Profilwerte sauber zu überschreiben.
+- Fix für Morph-Erkennung aus SkillDatabase.lua: Alle gemorphten Fähigkeiten
+  (z. B. Seelenschlingen, Auslaugende Angriffe, Schattenkleid) übernehmen jetzt
+  zuverlässig ihren hinterlegten Datenbank-Typ samt Priorität statt auf die
+  allgemeine API-Erkennung zurückzufallen.
+- Werwolf (Anspringen / Blutbad): Automatische 3-Stack-Erkennung für Wildes &
+  Brutales Blutbad (137164 / 137184) sowie Abgleich der verlängerten
+  DoT-Restzeit auf dem Ziel ergänzt, damit Stacks sauber aufgebaut werden.
+- Nachtklinge: Auslaugende Schläge/Angriffe (33319, 36935, 36908) sowie
+  Schattenmantel/Schattenkleid (25375, 25377, 25380) standardmäßig auf
+  IGNORE gesetzt; Mal des Schnitters / Durchdringende Markierung (33357,
+  36967, 36968) als 20s-DOT ergänzt.
+- Klassen-Datenbank (Laufzeiten & Bereinigung): Bittere Ernte & Morphs auf
+  IGNORE gesetzt sowie die Standard-Dauer für Runenfokus (20s) und
+  Netchkuh (25s) korrigiert.
+- Hinweis für bestehende Nutzer: Einmalig im /hr-Menü auf „Profildaten aus
+  Datenbank überschreiben“ klicken, damit bestehende Profile die neuen
+  v2.6.9-Regeln übernehmen.
+
+[v2.6.8]
+- Heavy-Attack-Build-Modus (/hr habuild [on|off]):
+  - Neue Profil-Option „Heavy-Attack-Build-Modus (HA als Hauptangriff)“
+    im Menü /hr sowie neuer Slash-Befehl /hr habuild [on|off].
+  - Empfiehlt Heavy Attack (türkiser HA-Rahmen) als Standard-Hauptangriff
+    anstelle von Spammables und blendet die Light-Attack-Erinnerung aus,
+    während fällige DoTs, Buffs, Procs und Executes weiter normal
+    angezeigt werden, um sie während der Heavy Attack einzureihen.
+- Einstellungsmenü (/hr) Performance & Schnelleres Öffnen:
+  - Skill-Menü-Pool fest auf maximal 18 Plätze begrenzt
+    (MAX_MENU_SKILLS = 18 für Front-, Back- & Werwolf-Leiste) und
+    Stack-Export-Pool auf 8 verkleinert (~150 überflüssige UI-Controls
+    eingespart).
+  - Lazy-Loading für Skill-Beschreibungen eingeführt (werden erst beim
+    Aufklappen eines Skills geladen) sowie doppelte LAM-RefreshPanel-
+    Durchläufe beim Öffnen von /hr verhindert.
+
+[v2.6.7]
+- Speicher- & CPU-Optimierung der Kampfschleife (Dungeons & Raids):
+  - Table-Pooling für den Buff-/Debuff-Scanner (CollectUnitBuffs) und die
+    Prioritäts-Buckets in OnUpdate() eingeführt, wodurch Hunderte temporäre
+    Tabellen-Allokationen pro Sekunde entfallen und Lua-Garbage-Collection-
+    Mikroruckler in 12er-Raids spürbar reduziert werden.
+  - Caching für kleingeschriebene Skill-Namen (GetCachedLowerAbilityName)
+    ergänzt, um wiederholte String-Formatierungen innerhalb eines Ticks zu
+    vermeiden.
+
+[v2.6.6]
+- Werwolf-Leisten- & Morph-Wechsel-Fix (Anspringen / Blutbad):
+  - Gespeicherte Werwolf-Skills (knownWerewolfSkills) werden nur noch in
+    Menschengestalt für das /hr-Menü eingemischt. In Werwolf-Gestalt wird
+    ausschließlich die echte Live-Leiste ausgewertet, sodass dynamische
+    Slot-Wechsel (z. B. Anspringen -> Blutbad) die Rotation nicht mehr
+    blockieren.
+  - Bereinigt veraltete Morph-Einträge auf demselben Werwolf-Slot beim
+    Scannen automatisch.
+- Leistenübergreifender Sprengknochen- & Sperr-Schutz:
+  - Prüft GetSlotAbilityInUse, IsSlotBlocked und aktive Slot-Abklingzeiten
+    (> 1,1 Sek.) jetzt auf der tatsächlichen Skill-Leiste (Front- &
+    Backbar), damit beschworene oder ausgegraute Skills wie Sprengknochen
+    auch nach einem Waffenwechsel nicht zu früh vorgeschlagen werden.
+- Schnellere Skill-Vorschläge nach Buff-Ablauf & Refresh-Buffer-Schutz:
+  - Toleranzzeit für ausgelaufene Spieler-Buffs von 500 ms auf 150 ms
+    verkürzt, den eingestellten refreshBuffer wieder sauber berücksichtigt
+    und Steinriesen-Ladungen von der Selbst-Buff-Sperre ausgenommen.
+- Drachenritter- & Werwolf-Erweiterungen in SkillDatabase.lua:
+  - Giftiger Odem (ID 31874), Geschmolzene Waffen & Morphs (IDs 20319 /
+    20323 / 20328, 60s Dauer), Brutales Anspringen (ID 39105) sowie die
+    Folge-Morphs Wildes/Brutales Blutbad (IDs 137164 / 137184) ergänzt.
+- Heavy-Attack-Ressourcenerkennung & Stack-Override-Vergleich:
+  - Variablen-Scope für die Kostenabfrage bei unbezahlbaren Skills
+    korrigiert, damit der Heavy-Attack-Hinweis zuverlässig erscheint, und
+    procPriority in StackRulesAreEqual() ergänzt.
+
+
 [v2.6.5]
 - Waffenabhängiger Heavy-Attack-Hinweis, Prozent-Slider & Bar-Swap-Steuerung:
   - Neuer Prozent-Slider für die Heavy-Attack-Schwelle (0-50%, Standard: 15%)
@@ -487,24 +701,26 @@ dauerhaft (z. B. zur Weitergabe) in StackData.lua übernehmen willst:
 - Waffenskills allgemein vor Klassenskills (Tier-Prio)
 - Ressourcen-Check & DK-Krallen-Sustain-Schutz (Reserve / LOW / HA)
 - Opener-Sequenz (1-12), Built-in Procs, Werwolf & Vampir
+
 5. SLASH-BEFEHLE
 --------------------------------------------------------------------
-/hr                     - Öffnet das Einstellungsmenü
-/hr ? | /hr help        - Zeigt diese Befehlsübersicht im Chat
-/hr on | /hr off        - Aktiviert / deaktiviert Helix Rotations für den aktuellen Charakter
-/hr lock                - Entsperrt / sperrt Skill-, LA- & Ulti-Icons zum Verschieben
-/hr test                - Vorschau-Modus (zeigt Skill + LA + Dual-Ulti ohne Gegner)
-/hr scan                - Liest Front-, Back-, Werwolf-Leiste & Ringe sofort neu ein
-/hr reset               - Setzt die UI-Position wieder auf die Standardmitte zurück
-/hr opener [reset]      - Zeigt die Opener-Reihenfolge (/hr opener reset zum Zurücksetzen)
-/hr stacks [ID/Name]    - Zeigt StackData.lua, Overrides, Export-Status & Live-Treffer
-/hr buffs [Filter]      - Listet aktive Buffs/Debuffs auf Spieler/Ziel inkl. IDs & Stacks
-                          (optional: player, target oder Suchbegriff/ID)
-/hr diag                - Zeigt kompakte System-, Profil-, Rate- & Aktiv-Diagnose
-/hr diag analyse        - Zeigt detaillierte Skill-Analyse (ohne ID-Dump)
-/hr diag iddump         - Exportiert alle ESO-Ability-IDs in SavedVariables
-/hr diag iddump clear   - Löscht den gespeicherten ID-Dump aus SavedVariables
-/hr debug               - Schaltet Skill- & Gruppen-IDs in Tooltips temporär an/aus
+/hr                                - Öffnet das Einstellungsmenü
+/hr ? | /hr help | /hr hilfe       - Zeigt diese Befehlsübersicht im Chat
+/hr on | /hr off (bzw. an | aus)   - Aktiviert / deaktiviert Helix Rotations für den aktuellen Charakter
+/hr habuild [on|off] (bzw. /hr ha) - Schaltet den Heavy-Attack-Build-Modus um (on/off/an/aus/1/0)
+/hr lock | /hr unlock              - Entsperrt / sperrt Skill-, LA- & Ulti-Icons zum Verschieben
+/hr test                           - Vorschau-Modus (zeigt Skill + LA + Dual-Ulti ohne Gegner)
+/hr scan                           - Liest Front-, Back-, Werwolf-Leiste & Ringe sofort neu ein
+/hr reset                          - Setzt die UI-Position wieder auf die Standardmitte zurück
+/hr opener [reset|clear]           - Zeigt die Opener-Reihenfolge (/hr opener reset bzw. clear zum Zurücksetzen)
+/hr stacks [ID/Name]               - Zeigt StackData.lua, Overrides, Export-Status & Live-Treffer
+/hr buffs [Filter]                 - Listet aktive Buffs/Debuffs auf Spieler/Ziel inkl. IDs & Stacks
+                                     (optional: player/p, target/t/ziel oder Suchbegriff/ID)
+/hr diag                           - Zeigt kompakte System-, Profil-, Rate- & Aktiv-Diagnose
+/hr diag analyse | analysis        - Zeigt detaillierte Skill-Analyse (ohne ID-Dump)
+/hr diag iddump | idump            - Exportiert alle ESO-Ability-IDs in SavedVariables
+/hr diag iddump clear | idump clear - Löscht den gespeicherten ID-Dump aus SavedVariables
+/hr debug | /hr skilldebug         - Schaltet Skill- & Gruppen-IDs in Tooltips temporär an/aus
 
 6. EIGENE SKILLS & BUFFS IN SkillDatabase.lua & StackData.lua PFLEGEN
 --------------------------------------------------------------------

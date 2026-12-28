@@ -33,8 +33,8 @@ PersonalAssistant.Constants = {
 			WORKER = table.concat({"|cFFD700", "P", "|r", "|cFFFFFF", "ersonal", "|r", "|cFFD700", "A", "|r", "|cFFFFFF", "ssistant ", "|r", "|cFFD700", "W", "|r", "|cFFFFFF", "orker", "|r"}),
         },
         AUTHOR = "Klingo, |c3CB371@Masteroshi430|r",
-        VERSION_ADDON = 20260417,
-        VERSION_DISPLAY = "2026.04.17",
+        VERSION_ADDON = 20261227,
+        VERSION_DISPLAY = "2026.12.27",
         WEBSITE = "https://www.esoui.com/downloads/info3512-PersonalAssistantBankingJunkLootRepairMasteroshi430sbranch.html",
         FEEDBACK = "https://www.esoui.com/downloads/info3512-PersonalAssistantBankingJunkLootRepairMasteroshi430sbranch.html#comments",
         KEYWORDS = {
@@ -318,10 +318,10 @@ PersonalAssistant.Constants = {
                 PATH = "/esoui/art/inventory/inventory_tabicon_craftbag_itemtrait_up.dds",
             },
             [ITEMFILTERTYPE_WOODWORKING] = {
-                PATH = "/esoui/art/inventory/inventory_tabicon_weapons_up.dds",
+                PATH = "/esoui/art/inventory/inventory_tabicon_craftbag_woodworking_up.dds",
             },
             [ITEMFILTERTYPE_WEAPONS] = {
-                PATH = "/esoui/art/inventory/inventory_tabicon_craftbag_woodworking_up.dds",
+                PATH = "/esoui/art/inventory/inventory_tabicon_weapons_up.dds",
             },
             [ITEMTYPE_CRAFTED_ABILITY_SCRIPT] = {
                 PATH = "/esoui/art/crafting/scribing_tabicon_scribing_up.dds",
@@ -904,7 +904,6 @@ PersonalAssistant.Constants = {
             27962,  -- [Keep Door Woodwork Repair Kit]
             27138,  -- [Keep Wall Masonry Repair Kit]
             27112,  -- [Siege Repair Kit]
-            142133, -- [Bridge and Milegate Repair Kit]
 
         },
         OTHER = {

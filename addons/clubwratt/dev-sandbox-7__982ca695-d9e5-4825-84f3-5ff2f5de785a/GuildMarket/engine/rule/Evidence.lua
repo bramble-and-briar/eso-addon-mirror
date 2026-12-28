@@ -185,7 +185,7 @@ local BY = {
   -- Price
   "level", "quality", "price", "conf", "how", "bound", "voices", "spread", "markLow", "markHigh",
   "weightListings", "weightSeen", "weightGuessed", "weightOutside", "outside", "outsideFits", "from", "weightAt",
-  "lowWeight", "faster",
+  "lowWeight", "faster", "usual", "finds", "aside",
   -- Pace
   "rate", "proven", "sold", "wait", "tier", "days", "offer", "known", "seen", "seenEach", "fast",
 }

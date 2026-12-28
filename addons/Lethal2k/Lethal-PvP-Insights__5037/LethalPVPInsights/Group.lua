@@ -211,7 +211,7 @@ function Group:Scan()
                             if maxHp and maxHp > (e.hp or 0) then e.hp = maxHp end
                             scanBuffs(tag, e)
                         end
-                        e.zone = zo_strformat("<<1>>", GetUnitZone(tag) or "")
+                        e.zone = zo_strformat("<<1>>", GetUnitZone(tag))
                     end
                 end
             end
@@ -255,9 +255,7 @@ function Group:Init()
     EM:RegisterForEvent(NS .. "Joined", EVENT_GROUP_MEMBER_JOINED, scanSoon)
     EM:RegisterForEvent(NS .. "Left", EVENT_GROUP_MEMBER_LEFT, scanSoon)
     EM:RegisterForEvent(NS .. "Update", EVENT_GROUP_UPDATE, scanSoon)
-    if EVENT_GROUP_MEMBER_ROLE_CHANGED then
-        EM:RegisterForEvent(NS .. "Role", EVENT_GROUP_MEMBER_ROLE_CHANGED, scanSoon)
-    end
+    EM:RegisterForEvent(NS .. "Role", EVENT_GROUP_MEMBER_ROLE_CHANGED, scanSoon)
     EM:RegisterForEvent(NS .. "Activated", EVENT_PLAYER_ACTIVATED, scanSoon)
 
     EM:RegisterForEvent(NS .. "Combat", EVENT_COMBAT_EVENT, OnGroupCombat)

@@ -93,7 +93,7 @@ Crutch.SpamEventDebug = SpamDebug
 -- EVENT_EFFECT_CHANGED caching
 ---------------------------------------------------------------------
 local function CacheUnitTag(_, _, _, _, unitTag, _, _, _, _, _, _, _, _, _, unitId)
-    if (GetUnitDisplayName(unitTag) == GetUnitDisplayName("player")) then
+    if (AreUnitsEqual(unitTag, "player")) then
         Crutch.playerGroupTag = unitTag
     end
 
@@ -178,7 +178,11 @@ local function OnCombatEventAll(_, result, isError, abilityName, _, _, sourceNam
 
     -- Actual display
     if (Crutch.savedOptions.general.showGeneralAlerts) then
-        Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+        else
+            Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        end
     end
 end
 
@@ -254,6 +258,7 @@ local interruptedResults = {
     [ACTION_RESULT_FEARED] = "FEARED",
     [ACTION_RESULT_STUNNED] = "STUNNED",
     [ACTION_RESULT_INTERRUPT] = "INTERRUPT",
+    [ACTION_RESULT_CHARMED] = "CHARMED",
     [ACTION_RESULT_DIED] = "DIED",
     [ACTION_RESULT_DIED_XP] = "DIED_XP",
     -- TODO: effect ended
@@ -285,7 +290,22 @@ local function OnInterrupted(_, result, isError, abilityName, _, _, sourceName, 
             resultString))
     end
 
-    Crutch.Interrupted(targetUnitId)
+    if (Crutch.useCoreV2) then
+        if (targetUnitId == 0 or isError) then return end
+        local resultString = ""
+        if (result) then
+            resultString = (interruptedResults[result] or tostring(result))
+        end
+        if (targetName == "" and Crutch.groupIdToTag[targetUnitId]) then
+            targetName = "=" .. GetUnitName(Crutch.groupIdToTag[targetUnitId])
+        end
+
+        Crutch.dbgSpam(string.format("try interrupting %s (%d) due to result %s isError %s", targetName, targetUnitId, resultString, isError and "true" or "false"))
+
+        Crutch.Core.InterruptSource(targetUnitId, true, true)
+    else
+        Crutch.Interrupted(targetUnitId)
+    end
 end
 
 function Crutch.RegisterInterrupts()
@@ -297,11 +317,6 @@ function Crutch.RegisterInterrupts()
         EVENT_MANAGER:AddFilterForEvent(Crutch.name .. name, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_NONE) -- interrupted enemies only
         EVENT_MANAGER:AddFilterForEvent(Crutch.name .. name, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result)
     end
-
-    -- Interrupt Seeking Spheres (Tho'at Shard) -- TODO: stop putting code everywhere ffs
-    EVENT_MANAGER:RegisterForEvent(Crutch.name .. "SeekingSpheresFaded", EVENT_COMBAT_EVENT, function() Crutch.InterruptAbility(192517) end) -- TODO: this probably removes all of them
-    EVENT_MANAGER:AddFilterForEvent(Crutch.name .. "SeekingSpheresFaded", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
-    EVENT_MANAGER:AddFilterForEvent(Crutch.name .. "SeekingSpheresFaded", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 192517)
 
     Crutch.registered.interrupts = true
 end
@@ -439,14 +454,10 @@ end
 
 -- EVENT_COMBAT_EVENT (number eventCode, number ActionResult result, boolean isError, string abilityName, number abilityGraphic, number ActionSlotType abilityActionSlotType, string sourceName, number CombatUnitType sourceType, string targetName, number CombatUnitType targetType, number hitValue, number CombatMechanicType powerType, number DamageType damageType, boolean log, number sourceUnitId, number targetUnitId, number abilityId, number overflow)
 local function OnStackCombat(_, result, _, _, _, _, _, _, targetName, _, stackCount, _, _, _, _, targetUnitId, abilityId)
-    if (result ~= ACTION_RESULT_EFFECT_GAINED and result ~= ACTION_RESULT_EFFECT_FADED) then
-        return
-    end
-    local stacks = result == ACTION_RESULT_EFFECT_FADED and 0 or stackCount
     Crutch.dbgSpam(string.format("|ca182ff%s(%d) has %d stacks of %s(%d)|r",
         targetName,
         targetUnitId,
-        stacks,
+        stackCount,
         FormatAbilityName(abilityId),
         abilityId))
 end
@@ -514,9 +525,14 @@ local function OnCombatEventOthers(_, result, isError, abilityName, _, _, source
     end
 
     if (Crutch.savedOptions.general.showGeneralAlerts) then
-        Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+        else
+            Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        end
     end
 end
+-- Crutch.OnCombatEventOthers = OnCombatEventOthers
 
 local othersCurrentlyRegistered = {}
 
@@ -543,23 +559,6 @@ local function RegisterOthersByZone(zoneData)
     end
 end
 
-local function OnFadedInterrupt(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId, abilityId)
-    Crutch.InterruptAbilityOnTarget(abilityId, targetUnitId)
-end
-
-local function RegisterFadedInterrupt(register)
-    for abilityId, _ in pairs(Crutch.fadedInterrupt) do
-        local eventName = Crutch.name .. "OthersFaded" .. tostring(abilityId)
-        if (register) then
-            EVENT_MANAGER:RegisterForEvent(eventName, EVENT_COMBAT_EVENT, OnFadedInterrupt)
-            EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, abilityId)
-            EVENT_MANAGER:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
-        else
-            EVENT_MANAGER:UnregisterForEvent(eventName, EVENT_COMBAT_EVENT)
-        end
-    end
-end
-
 function Crutch.RegisterOthers()
     Crutch.dbgOther("Registering Others")
 
@@ -570,7 +569,6 @@ function Crutch.RegisterOthers()
         EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "OthersGainedDuration" .. tostring(id), EVENT_COMBAT_EVENT)
     end
     ZO_ClearTable(othersCurrentlyRegistered)
-    RegisterFadedInterrupt(false)
 
     -- Do not continue if others off (can be called from settings turning off)
     if (not Crutch.savedOptions.general.showOthers) then return end
@@ -585,9 +583,6 @@ function Crutch.RegisterOthers()
 
     -- And also register global. There really shouldn't be many here
     RegisterOthersByZone(Crutch.others["*"])
-
-    -- Register combat effect faded for certain abilities
-    RegisterFadedInterrupt(true)
 end
 
 

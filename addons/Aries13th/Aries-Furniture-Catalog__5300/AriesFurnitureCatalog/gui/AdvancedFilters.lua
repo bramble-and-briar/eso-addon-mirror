@@ -1,11 +1,8 @@
-AriesFurnitureCatalog = AriesFurnitureCatalog or {}
-AriesFurnitureCatalog.GUI = AriesFurnitureCatalog.GUI or {}
-AriesFurnitureCatalog.GUI.AdvancedFilters = AriesFurnitureCatalog.GUI.AdvancedFilters or {}
-
-local GUI = AriesFurnitureCatalog.GUI
-local AdvancedFilters = GUI.AdvancedFilters
-local Data = AriesFurnitureCatalog.Data
-local Inventory = AriesFurnitureCatalog.Inventory
+local AFC = AriesFurnitureCatalog
+local GUI, Data = AFC.GUI, AFC.Data
+local Inventory = AFC.Inventory
+local AdvancedFilters = {}
+GUI.AdvancedFilters = AdvancedFilters
 
 local TEMPLATE_RENAME_LABEL = GetString(SI_NAME__AFC__ADVANCED_FILTER__TEMPLATE__RENAME)
 local TEMPLATE_DELETE_LABEL = GetString(SI_NAME__AFC__ADVANCED_FILTER__TEMPLATE__DELETE)
@@ -24,7 +21,16 @@ AdvancedFilters.Groups = {
     shops = { controlName = "Shops", open = false },
     houses = { controlName = "Houses", open = false },
 }
-AdvancedFilters.LegacyGroupIds = { ["1"] = "basic", ["2"] = "craft", ["3"] = "antiquity", ["4"] = "traders", ["5"] = "drops", ["6"] = "shops", ["7"] = "houses", ["8"] = "categories" }
+AdvancedFilters.LegacyGroupIds = {
+    ["1"] = "basic",
+    ["2"] = "craft",
+    ["3"] = "antiquity",
+    ["4"] = "traders",
+    ["5"] = "drops",
+    ["6"] = "shops",
+    ["7"] = "houses",
+    ["8"] = "categories",
+}
 
 local rangeModes = {
     { "ignore", SI_NAME__AFC__ADVANCED_FILTER__MODE__IGNORE_RANGE },
@@ -144,7 +150,7 @@ AdvancedFilters.ConditionalGroups = {
     houses = true,
 }
 
-AdvancedFilters.CopyFilterValues = function(values)
+function AdvancedFilters.CopyFilterValues(values)
     local copy = {}
     for key, value in pairs(values or {}) do
         copy[key] = value
@@ -152,21 +158,21 @@ AdvancedFilters.CopyFilterValues = function(values)
     return copy
 end
 
-AdvancedFilters.ClampRangeValue = function(value, minimum, maximum, fallback)
+function AdvancedFilters.ClampRangeValue(value, minimum, maximum, fallback)
     value = tonumber(value)
     if value == nil then value = fallback end
     value = math.floor(value)
     return math.max(minimum, math.min(maximum, value))
 end
 
-AdvancedFilters.GetControl = function(name)
-	if name == "ScrollChild" then
-		return _G["AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild"]
-	end
-	return _G[name]
+function AdvancedFilters.GetControl(name)
+    if name == "ScrollChild" then
+        return _G["AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanelScrollChild"]
+    end
+    return _G[name]
 end
 
-AdvancedFilters.SortGroupOrderByXmlAnchors = function()
+function AdvancedFilters.SortGroupOrderByXmlAnchors()
     local positions = {}
     for fallbackIndex, groupId in ipairs(AdvancedFilters.GroupOrder) do
         local group = AdvancedFilters.Groups[groupId]
@@ -180,25 +186,25 @@ AdvancedFilters.SortGroupOrderByXmlAnchors = function()
     end)
 end
 
-AdvancedFilters.GetSavedState = function()
+function AdvancedFilters.GetSavedState()
     return AdvancedFilters.saved or { controls = {} }
 end
 
-AdvancedFilters.GetActiveState = function()
-    return AriesFurnitureCatalog.savedVariables.advancedFilter
+function AdvancedFilters.GetActiveState()
+    if AdvancedFilters.active then return AdvancedFilters.saved end
 end
 
-AdvancedFilters.FindTemplateIndex = function(templateId)
+function AdvancedFilters.FindTemplateIndex(templateId)
     for index, template in ipairs(AdvancedFilters.templates or {}) do
         if template.id == templateId then return index end
     end
 end
 
-AdvancedFilters.GetNextTemplateName = function()
+function AdvancedFilters.GetNextTemplateName()
     local suffix = 1
     local existingNames = {}
     for _, template in ipairs(AdvancedFilters.templates or {}) do
-        existingNames[template.name] = true
+        if template.name then existingNames[template.name] = true end
     end
     while existingNames[zo_strformat(GetString(SI_NAME__AFC__ADVANCED_FILTER__TEMPLATE__DEFAULT_NAME), suffix)] do
         suffix = suffix + 1
@@ -206,7 +212,7 @@ AdvancedFilters.GetNextTemplateName = function()
     return zo_strformat(GetString(SI_NAME__AFC__ADVANCED_FILTER__TEMPLATE__DEFAULT_NAME), suffix)
 end
 
-AdvancedFilters.CreateTemplateRow = function(index)
+function AdvancedFilters.CreateTemplateRow(index)
     local child = AdvancedFilters.templateScrollChild
     local row = WINDOW_MANAGER:CreateControl("AFCFilterTemplateRow" .. index, child, CT_BUTTON)
     row:SetHeight(51)
@@ -215,11 +221,12 @@ AdvancedFilters.CreateTemplateRow = function(index)
     background:SetTexture("EsoUI/Art/Miscellaneous/listItem_backdrop.dds")
     background:SetTextureCoords(0, 1, 0, 0.8125)
     background:SetAnchorFill()
-    local background_static = WINDOW_MANAGER:CreateControl("AFCFilterTemplateRow" .. index .. "BackgroundStatic", row, CT_TEXTURE)
-    background_static:SetTexture("EsoUI/Art/Miscellaneous/listItem_backdrop.dds")
-    background_static:SetTextureCoords(0, 1, 0, 0.8125)
-    background_static:SetAlpha(0.8)
-    background_static:SetAnchorFill()
+    local staticBackground =
+        WINDOW_MANAGER:CreateControl("AFCFilterTemplateRow" .. index .. "BackgroundStatic", row, CT_TEXTURE)
+    staticBackground:SetTexture("EsoUI/Art/Miscellaneous/listItem_backdrop.dds")
+    staticBackground:SetTextureCoords(0, 1, 0, 0.8125)
+    staticBackground:SetAlpha(0.8)
+    staticBackground:SetAnchorFill()
     local highlight = WINDOW_MANAGER:CreateControl("AFCFilterTemplateRow" .. index .. "Highlight", row, CT_TEXTURE)
     highlight:SetTexture("EsoUI/Art/Miscellaneous/listItem_highlight.dds")
     highlight:SetTextureCoords(0, 1, 0, 0.6)
@@ -309,7 +316,7 @@ local function InitializeTemplateArrows(panel)
     UpdateArrows()
 end
 
-AdvancedFilters.UpdateTemplateList = function()
+function AdvancedFilters.UpdateTemplateList()
     if not AdvancedFilters.templateScrollChild then return end
     local templates = AdvancedFilters.templates or {}
     local rowHeight = TEMPLATE_ROW_HEIGHT
@@ -331,7 +338,7 @@ AdvancedFilters.UpdateTemplateList = function()
             row.templateName = template.name
             row.isAddRow = false
             row.label:SetText(template.name or AdvancedFilters.GetNextTemplateName())
-            local selected = template.id == AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate
+            local selected = template.id == AFC.userData.advancedFilters.activeTemplateId
             row.background:SetAlpha(selected and 1 or 0.1)
             row.label:SetColor((selected and ZO_SELECTED_TEXT or ZO_NORMAL_TEXT):UnpackRGBA())
         else
@@ -349,7 +356,7 @@ AdvancedFilters.UpdateTemplateList = function()
     AdvancedFilters.templateScrollChild:SetHeight(math.max(1, needed * rowHeight))
 end
 
-AdvancedFilters.MoveTemplate = function(templateId, direction)
+function AdvancedFilters.MoveTemplate(templateId, direction)
     local index = AdvancedFilters.FindTemplateIndex(templateId)
     if not index then return end
 
@@ -361,7 +368,7 @@ AdvancedFilters.MoveTemplate = function(templateId, direction)
     AdvancedFilters.UpdateTemplateList()
 end
 
-AdvancedFilters.ShowTemplateMenu = function(row)
+function AdvancedFilters.ShowTemplateMenu(row)
     ClearMenu()
     local index = AdvancedFilters.FindTemplateIndex(row.templateId)
     local templateId = row.templateId
@@ -386,7 +393,7 @@ AdvancedFilters.ShowTemplateMenu = function(row)
     ShowMenu(row)
 end
 
-AdvancedFilters.RaiseRenameDialog = function()
+function AdvancedFilters.RaiseRenameDialog()
     local dialog = AriesFurnitureCatalogTemplateRenameDialog
     local editBox = AriesFurnitureCatalogTemplateRenameDialogEditBox
     local controls = {
@@ -423,7 +430,7 @@ AdvancedFilters.RaiseRenameDialog = function()
     end
 end
 
-AdvancedFilters.OpenRenameDialog = function(templateId)
+function AdvancedFilters.OpenRenameDialog(templateId)
     local index = AdvancedFilters.FindTemplateIndex(templateId)
     if not index then return end
 
@@ -444,7 +451,7 @@ AdvancedFilters.OpenRenameDialog = function(templateId)
     end, 50)
 end
 
-AdvancedFilters.SaveRenameDialog = function()
+function AdvancedFilters.SaveRenameDialog()
     local index = AdvancedFilters.FindTemplateIndex(AdvancedFilters.renameTemplateId)
     local name = AriesFurnitureCatalogTemplateRenameDialogEditBox:GetText()
     if not index or not name or not name:match("%S") then return end
@@ -456,7 +463,7 @@ AdvancedFilters.SaveRenameDialog = function()
     AdvancedFilters.UpdateTemplateList()
 end
 
-AdvancedFilters.CancelRenameDialog = function()
+function AdvancedFilters.CancelRenameDialog()
     AdvancedFilters.renameTemplateId = nil
     AriesFurnitureCatalogTemplateRenameDialog:SetHidden(true)
     AriesFurnitureCatalogTemplateRenameDialogEditBox:LoseFocus()
@@ -474,30 +481,77 @@ local function InitializeCraftCharacters()
     end
 end
 
-local function ValidateCraftCharacter(state)
-    local key = "craft:combo:3"
-    local function validate(controls)
-        if not controls or not controls[key] then return end
-        for _, option in ipairs(AdvancedFilters.ComboChoices.craft[3]) do
-            if option[1] == controls[key] then return end
+local CHARACTER_KEY = "craft:combo:3"
+
+local function LoadCraftCharacter(template, state)
+    local characters = AFC.serverSettings.craftCharacters
+    local selection = characters[template.id] or {}
+    local pending = template.pendingCharacters or {}
+
+    local function Restore(field, controls)
+        -- A legacy ID can belong to another world. Claim it only when its character is present.
+        if controls and controls[CHARACTER_KEY] then
+            local id = controls[CHARACTER_KEY]
+            if id ~= "all" then pending[field] = id end
+            controls[CHARACTER_KEY] = nil
         end
-        controls[key] = "all"
+        for _, option in ipairs(AdvancedFilters.ComboChoices.craft[3]) do
+            local id = option[1]
+            if pending[field] and tostring(id) == tostring(pending[field]) then
+                pending[field] = nil
+                return id
+            end
+            if selection[field] and tostring(id) == tostring(selection[field]) then return id end
+        end
+        return "all"
     end
-    validate(state.controls)
-    validate(state.appliedControls)
+
+    selection.selected = Restore("selected", state.controls)
+    if state.appliedControls then
+        selection.applied = Restore("applied", state.appliedControls)
+    else
+        selection.applied = selection.selected
+        pending.applied = pending.selected
+    end
+    template.pendingCharacters = next(pending) and pending or nil
+    characters[template.id] = selection
+    AdvancedFilters.character = selection
+end
+
+local function GetComboValue(key, fallback)
+    if key == CHARACTER_KEY then return AdvancedFilters.character.selected end
+    return AdvancedFilters.saved.controls[key] or fallback
+end
+
+local function SetComboValue(key, value)
+    if key == CHARACTER_KEY then
+        AdvancedFilters.character.selected = value
+    else
+        AdvancedFilters.saved.controls[key] = value
+    end
 end
 
 local TAG_KEY = "basic:tags"
 local STYLE_KEY = "basic:styles"
 local STYLE_GROUP_COLORS = {
-    "D5B77A", "86BDD9", "A6CB95", "C4A5E0", "E6A58E",
-    "80CAC3", "D6ABBE", "B4BCE6", "C6C88A", "D6B294",
+    "D5B77A",
+    "86BDD9",
+    "A6CB95",
+    "C4A5E0",
+    "E6A58E",
+    "80CAC3",
+    "D6ABBE",
+    "B4BCE6",
+    "C6C88A",
+    "D6B294",
 }
 local multiSelects, basicSelects = {}, {}
 
 local function SortStyles(combo)
     local selected = {}
-    for _, entry in ipairs(combo:GetSelectedItemData() or {}) do selected[entry.afcValue] = true end
+    for _, entry in ipairs(combo:GetSelectedItemData() or {}) do
+        selected[entry.afcValue] = true
+    end
     table.sort(combo:GetItems(), function(a, b)
         local aSelected = selected[a.afcValue] == true
         local bSelected = selected[b.afcValue] == true
@@ -531,7 +585,7 @@ local function RestoreMultiSelects()
     local state = AdvancedFilters.saved
     for key, combo in pairs(multiSelects) do
         if combo.afcValues then
-            local function validate(controls)
+            local function Validate(controls)
                 if not controls or not controls[key] then return end
                 local selected = {}
                 for value in pairs(controls[key]) do
@@ -539,8 +593,8 @@ local function RestoreMultiSelects()
                 end
                 controls[key] = next(selected) and selected or nil
             end
-            validate(state.controls)
-            validate(state.appliedControls)
+            Validate(state.controls)
+            Validate(state.appliedControls)
             combo.afcRestoring = true
             combo:ClearAllSelections()
             for value in pairs(state.controls[key] or {}) do
@@ -556,7 +610,7 @@ local function PopulateMultiSelect(key, values, names, basic)
     local combo = basic and basicSelects[key] or multiSelects[key]
     combo:SetEnabled(values ~= nil)
     if not values then return end
-    local function onChanged()
+    local function OnChanged()
         if combo.afcRestoring then return end
         -- Replace the selection so pending edits never change the applied filter.
         local selected = {}
@@ -590,7 +644,7 @@ local function PopulateMultiSelect(key, values, names, basic)
             local color = STYLE_GROUP_COLORS[groupId % #STYLE_GROUP_COLORS + 1]
             name = name:gsub("^(%b[])%s*", "|c" .. color .. "%1|r  ")
         end
-        local entry = combo:CreateItemEntry(name, onChanged)
+        local entry = combo:CreateItemEntry(name, OnChanged)
         entry.afcValue = value
         entry.afcOrder = index
         combo.afcValues[value] = true
@@ -606,7 +660,9 @@ local function PopulateMultiSelects()
     local ids
     if names then
         ids = {}
-        for id in pairs(names) do ids[#ids + 1] = id end
+        for id in pairs(names) do
+            ids[#ids + 1] = id
+        end
         table.sort(ids, function(a, b)
             local groupA, groupB = math.floor(a / 1000), math.floor(b / 1000)
             if groupA ~= groupB then return groupA < groupB end
@@ -630,14 +686,14 @@ local function RestoreOpenGroups(state)
     end
 end
 
-AdvancedFilters.LoadTemplateState = function(template)
+function AdvancedFilters.LoadTemplateState(template)
     local state = template.state or { controls = {} }
     state.controls = state.controls or {}
     AdvancedFilters.MigrateSavedGroupKeys(state.controls)
     AdvancedFilters.MigrateSavedGroupKeys(state.appliedControls)
-    ValidateCraftCharacter(state)
+    LoadCraftCharacter(template, state)
     AdvancedFilters.saved = state
-    AriesFurnitureCatalog.savedVariables.advancedFilter = state
+    AdvancedFilters.active = true
     if AdvancedFilters.panel then AdvancedFilters.panel._afcSavedFilters = state end
     AdvancedFilters.initializing = true
     RestoreMultiSelects()
@@ -654,10 +710,13 @@ AdvancedFilters.LoadTemplateState = function(template)
     for groupIndex, choices in pairs(AdvancedFilters.ComboChoices) do
         for comboIndex, options in ipairs(choices) do
             local key = groupIndex .. ":combo:" .. comboIndex
-            local selectedValue = state.controls[key] or options[1][1]
+            local selectedValue = GetComboValue(key, options[1][1])
             local selectedText = GetString(options[1][2])
             for _, option in ipairs(options) do
-                if option[1] == selectedValue then selectedText = GetChoiceText(option) break end
+                if option[1] == selectedValue then
+                    selectedText = GetChoiceText(option)
+                    break
+                end
             end
             if AdvancedFilters.combos[key] then
                 AdvancedFilters.combos[key].control:SetSelectedItem(selectedText)
@@ -666,9 +725,21 @@ AdvancedFilters.LoadTemplateState = function(template)
     end
     for rangeIndex, definition in ipairs(AdvancedFilters.RangeDefinitions) do
         local key = definition.group .. ":range:1"
-        local minValue = AdvancedFilters.ClampRangeValue(state.controls[key .. ":min"], definition.minimum, definition.maximum, definition.minimum)
-        local maxValue = AdvancedFilters.ClampRangeValue(state.controls[key .. ":max"], definition.minimum, definition.maximum, definition.maximum)
-        if minValue > maxValue then minValue, maxValue = maxValue, minValue end
+        local minValue = AdvancedFilters.ClampRangeValue(
+            state.controls[key .. ":min"],
+            definition.minimum,
+            definition.maximum,
+            definition.minimum
+        )
+        local maxValue = AdvancedFilters.ClampRangeValue(
+            state.controls[key .. ":max"],
+            definition.minimum,
+            definition.maximum,
+            definition.maximum
+        )
+        if minValue > maxValue then
+            minValue, maxValue = maxValue, minValue
+        end
         state.controls[key .. ":min"], state.controls[key .. ":max"] = minValue, maxValue
         AdvancedFilters.rangeWidgets[rangeIndex].minEdit:SetText(tostring(minValue))
         AdvancedFilters.rangeWidgets[rangeIndex].maxEdit:SetText(tostring(maxValue))
@@ -689,19 +760,19 @@ AdvancedFilters.LoadTemplateState = function(template)
     GUI.RefreshMainWindow()
 end
 
-AdvancedFilters.SetActiveTemplate = function(templateId)
+function AdvancedFilters.SetActiveTemplate(templateId)
     local index = AdvancedFilters.FindTemplateIndex(templateId)
     if not index then return end
-    local currentId = AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate
+    local currentId = AFC.userData.advancedFilters.activeTemplateId
     local currentIndex = AdvancedFilters.FindTemplateIndex(currentId)
     if currentIndex then AdvancedFilters.templates[currentIndex].state = AdvancedFilters.saved end
-    AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate = templateId
+    AFC.userData.advancedFilters.activeTemplateId = templateId
     AdvancedFilters.LoadTemplateState(AdvancedFilters.templates[index])
     AdvancedFilters.UpdateVisibility()
 end
 
-AdvancedFilters.AddTemplate = function()
-    local savedVariables = AriesFurnitureCatalog.savedVariables
+function AdvancedFilters.AddTemplate()
+    local filters = AFC.userData.advancedFilters
     local defaultControls = AdvancedFilters.GetDefaultFilterControls()
     local state = {
         controls = defaultControls,
@@ -711,62 +782,42 @@ AdvancedFilters.AddTemplate = function()
     for groupId in pairs(AdvancedFilters.Groups) do
         state.openGroups[groupId] = groupId == "basic"
     end
-    local templateId = tonumber(savedVariables.nextAdvancedFilterTemplateId) or 1
-    savedVariables.nextAdvancedFilterTemplateId = templateId + 1
+    local templateId = tonumber(filters.nextTemplateId) or 1
+    filters.nextTemplateId = templateId + 1
     local template = { id = templateId, name = AdvancedFilters.GetNextTemplateName(), state = state }
     table.insert(AdvancedFilters.templates, template)
     AdvancedFilters.SetActiveTemplate(templateId)
     PlaySound(SOUNDS.POSITIVE_CLICK)
 end
 
-AdvancedFilters.DeleteTemplate = function(templateId)
+function AdvancedFilters.DeleteTemplate(templateId)
     if #AdvancedFilters.templates <= 1 then return end
     local index = AdvancedFilters.FindTemplateIndex(templateId)
     if not index then return end
-    local wasActive = AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate == templateId
+    local wasActive = AFC.userData.advancedFilters.activeTemplateId == templateId
     table.remove(AdvancedFilters.templates, index)
+    for _, serverSettings in pairs(AFC.savedVariables.servers) do
+        if serverSettings.craftCharacters then serverSettings.craftCharacters[templateId] = nil end
+    end
     if wasActive then
         local nextTemplate = AdvancedFilters.templates[math.min(index, #AdvancedFilters.templates)]
-        AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate = nextTemplate.id
+        AFC.userData.advancedFilters.activeTemplateId = nextTemplate.id
         AdvancedFilters.LoadTemplateState(nextTemplate)
         AdvancedFilters.UpdateVisibility()
     else
-        local activeIndex = AdvancedFilters.FindTemplateIndex(AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate)
+        local activeIndex = AdvancedFilters.FindTemplateIndex(AFC.userData.advancedFilters.activeTemplateId)
         if not activeIndex then
-            AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate = AdvancedFilters.templates[1].id
+            AFC.userData.advancedFilters.activeTemplateId = AdvancedFilters.templates[1].id
         end
         AdvancedFilters.UpdateTemplateList()
     end
 end
 
-AdvancedFilters.InitializeTemplateList = function()
-    local savedVariables = AriesFurnitureCatalog.savedVariables
+function AdvancedFilters.InitializeTemplateList()
     AdvancedFilters.templatePanel = AriesFurnitureCatalogSavedFilterTemplates
     AdvancedFilters.templateScrollChild = AriesFurnitureCatalogSavedFilterTemplatesScrollChild
     AdvancedFilters.templateScrollChild:SetResizeToFitDescendents(true)
     InitializeTemplateArrows(AdvancedFilters.templatePanel)
-    AdvancedFilters.templates = savedVariables.advancedFilterTemplates or {}
-    savedVariables.advancedFilterTemplates = AdvancedFilters.templates
-
-    if #AdvancedFilters.templates == 0 then
-        local initialState = savedVariables.advancedFilter or { controls = {} }
-        AdvancedFilters.templates[1] = { id = 1, name = AdvancedFilters.GetNextTemplateName(), state = initialState }
-        savedVariables.activeAdvancedFilterTemplate = 1
-    end
-    local maxId = 0
-    for index, template in ipairs(AdvancedFilters.templates) do
-        template.id = tonumber(template.id) or index
-        template.name = template.name or AdvancedFilters.GetNextTemplateName()
-        template.state = template.state or { controls = {} }
-        maxId = math.max(maxId, template.id)
-    end
-    local activeIndex = AdvancedFilters.FindTemplateIndex(savedVariables.activeAdvancedFilterTemplate)
-    if not activeIndex then
-        activeIndex = 1
-        savedVariables.activeAdvancedFilterTemplate = AdvancedFilters.templates[activeIndex].id
-    end
-    savedVariables.nextAdvancedFilterTemplateId = math.max(tonumber(savedVariables.nextAdvancedFilterTemplateId) or 1, maxId + 1)
-
     local renameEditBox = AriesFurnitureCatalogTemplateRenameDialogEditBox
     renameEditBox:SetTextType(TEXT_TYPE_ALL)
     renameEditBox:SetMaxInputChars(40)
@@ -785,15 +836,15 @@ AdvancedFilters.InitializeTemplateList = function()
     AdvancedFilters.UpdateTemplateList()
 end
 
-AdvancedFilters.IsOrdinaryFurniture = function(item)
+function AdvancedFilters.IsOrdinaryFurniture(item)
     return item.limitType == 0
 end
 
-AdvancedFilters.IsSpecialFurniture = function(item)
+function AdvancedFilters.IsSpecialFurniture(item)
     return item.limitType == 1
 end
 
-AdvancedFilters.IsHouseInCollection = function(houseId)
+function AdvancedFilters.IsHouseInCollection(houseId)
     if type(GetCollectibleIdForHouse) ~= "function" or type(IsCollectibleUnlocked) ~= "function" then
         return nil
     end
@@ -804,7 +855,7 @@ AdvancedFilters.IsHouseInCollection = function(houseId)
     return IsCollectibleUnlocked(collectibleId)
 end
 
-AdvancedFilters.IsFurnitureAvailableFromOwnedHouse = function(item)
+function AdvancedFilters.IsFurnitureAvailableFromOwnedHouse(item)
     if item.houses == nil then return false end
     local ownershipCouldBeChecked = false
     for _, houseInfo in pairs(item.houses) do
@@ -818,7 +869,7 @@ AdvancedFilters.IsFurnitureAvailableFromOwnedHouse = function(item)
     return false
 end
 
-AdvancedFilters.UpdateCheck = function(groupIndex, checkIndex)
+function AdvancedFilters.UpdateCheck(groupIndex, checkIndex)
     if groupIndex == "basic" then return end -- The header owns quality and type.
     local group = AdvancedFilters.Groups[groupIndex]
     local key = groupIndex .. ":check:" .. checkIndex
@@ -832,7 +883,7 @@ AdvancedFilters.UpdateCheck = function(groupIndex, checkIndex)
     label:SetColor((enabled and ZO_DEFAULT_ENABLED_COLOR or ZO_DEFAULT_DISABLED_COLOR):UnpackRGBA())
 end
 
-AdvancedFilters.ToggleCheckbox = function(groupIndex, checkIndex)
+function AdvancedFilters.ToggleCheckbox(groupIndex, checkIndex)
     local key = groupIndex .. ":check:" .. checkIndex
     local controls = AdvancedFilters.saved.controls
     controls[key] = controls[key] == false
@@ -841,7 +892,7 @@ AdvancedFilters.ToggleCheckbox = function(groupIndex, checkIndex)
     AdvancedFilters.UpdateGroupModified(groupIndex)
 end
 
-AdvancedFilters.GetDefaultFilterControls = function()
+function AdvancedFilters.GetDefaultFilterControls()
     local defaults = {}
     for groupIndex, labels in pairs(AdvancedFilters.CheckLabels) do
         for checkIndex in ipairs(labels) do
@@ -850,7 +901,8 @@ AdvancedFilters.GetDefaultFilterControls = function()
     end
     for groupIndex, choices in pairs(AdvancedFilters.ComboChoices) do
         for comboIndex, options in ipairs(choices) do
-            defaults[groupIndex .. ":combo:" .. comboIndex] = options[1][1]
+            local key = groupIndex .. ":combo:" .. comboIndex
+            if key ~= CHARACTER_KEY then defaults[key] = options[1][1] end
         end
     end
     for rangeIndex, definition in ipairs(AdvancedFilters.RangeDefinitions) do
@@ -869,7 +921,7 @@ AdvancedFilters.GetDefaultFilterControls = function()
 end
 
 function AdvancedFilters.IsDropTypeVisible(index)
-    return not AdvancedFilters.DropCheckTypes[index].ones or AriesFurnitureCatalog.savedVariables.ShowOneTimeDrops ~= false
+    return not AdvancedFilters.DropCheckTypes[index].ones or AFC.settings.sources.ShowOneTimeDrops ~= false
 end
 
 local function IsGroupModified(groupIndex, controls)
@@ -888,7 +940,7 @@ local function IsGroupModified(groupIndex, controls)
     return false
 end
 
-AdvancedFilters.UpdateGroupModified = function(groupIndex)
+function AdvancedFilters.UpdateGroupModified(groupIndex)
     if not AdvancedFilters.saved or not AdvancedFilters.saved.controls then return end
     local modified = IsGroupModified(groupIndex, AdvancedFilters.saved.controls)
     local header = AdvancedFilters.GetControl("AFCFilterGroupHeader" .. AdvancedFilters.Groups[groupIndex].controlName)
@@ -896,13 +948,13 @@ AdvancedFilters.UpdateGroupModified = function(groupIndex)
     if marker then marker:SetHidden(not modified) end
 end
 
-AdvancedFilters.UpdateAllGroupModifiedMarkers = function()
+function AdvancedFilters.UpdateAllGroupModifiedMarkers()
     for _, groupIndex in ipairs(AdvancedFilters.GroupOrder) do
         AdvancedFilters.UpdateGroupModified(groupIndex)
     end
 end
 
-AdvancedFilters.UpdateConditionalGroup = function(groupIndex)
+function AdvancedFilters.UpdateConditionalGroup(groupIndex)
     local choices = AdvancedFilters.ComboChoices[groupIndex]
     if not AdvancedFilters.ConditionalGroups[groupIndex] or not choices then return end
 
@@ -954,7 +1006,7 @@ AdvancedFilters.UpdateConditionalGroup = function(groupIndex)
     AdvancedFilters.Groups[groupIndex].contentHeight = y + 10
 end
 
-AdvancedFilters.MigrateSavedGroupKeys = function(values)
+function AdvancedFilters.MigrateSavedGroupKeys(values)
     if not values then return end
     local pending = {}
     for key, value in pairs(values or {}) do
@@ -983,13 +1035,13 @@ AdvancedFilters.MigrateSavedGroupKeys = function(values)
     end
 end
 
-AdvancedFilters.GetCategoryControlKey = function(kind, categoryId, subcategoryId)
+function AdvancedFilters.GetCategoryControlKey(kind, categoryId, subcategoryId)
     if kind == "all" then return "categories:category:all" end
     if kind == "category" then return "categories:category:" .. tostring(categoryId) end
     return "categories:subcategory:" .. tostring(categoryId) .. ":" .. tostring(subcategoryId)
 end
 
-AdvancedFilters.BuildFurnitureCategories = function()
+function AdvancedFilters.BuildFurnitureCategories()
     local tree = {}
     local allKey = AdvancedFilters.GetCategoryControlKey("all")
     if AdvancedFilters.saved.controls[allKey] == nil then AdvancedFilters.saved.controls[allKey] = true end
@@ -1012,10 +1064,12 @@ AdvancedFilters.BuildFurnitureCategories = function()
         [157] = true,
         [184] = true,
     }
-    if type(GetNumFurnitureCategories) ~= "function"
+    if
+        type(GetNumFurnitureCategories) ~= "function"
         or type(GetFurnitureCategoryId) ~= "function"
         or type(GetNumFurnitureSubcategories) ~= "function"
-        or type(GetFurnitureSubcategoryId) ~= "function" then
+        or type(GetFurnitureSubcategoryId) ~= "function"
+    then
         AdvancedFilters.FurnitureCategories = tree
         return
     end
@@ -1028,7 +1082,12 @@ AdvancedFilters.BuildFurnitureCategories = function()
             for subcategoryIndex = 1, GetNumFurnitureSubcategories(categoryIndex) do
                 local subcategoryId = GetFurnitureSubcategoryId(categoryIndex, subcategoryIndex)
                 local subcategoryName = subcategoryId and GetFurnitureCategoryName(subcategoryId)
-                if subcategoryId and not ignoredCategoryIds[subcategoryId] and subcategoryName and subcategoryName ~= "" then
+                if
+                    subcategoryId
+                    and not ignoredCategoryIds[subcategoryId]
+                    and subcategoryName
+                    and subcategoryName ~= ""
+                then
                     category.subcategories[subcategoryId] = { id = subcategoryId, name = subcategoryName }
                 end
             end
@@ -1084,9 +1143,9 @@ function AdvancedFilters.SetCategories(selected)
     end
 end
 
-AdvancedFilters.SetComboChoice = function(groupIndex, comboIndex, value)
+function AdvancedFilters.SetComboChoice(groupIndex, comboIndex, value)
     local key = groupIndex .. ":combo:" .. comboIndex
-    AdvancedFilters.saved.controls[key] = value
+    SetComboValue(key, value)
     if comboIndex == 1 and AdvancedFilters.ConditionalGroups[groupIndex] and not AdvancedFilters.initializing then
         AdvancedFilters.UpdateConditionalGroup(groupIndex)
         AdvancedFilters.LayoutGroups()
@@ -1128,7 +1187,7 @@ AdvancedFilters.CheckLabels = {
     },
 }
 
-AdvancedFilters.LayoutGroups = function()
+function AdvancedFilters.LayoutGroups()
     local child = AdvancedFilters.scrollChild
     local y = 0
     for _, groupIndex in ipairs(AdvancedFilters.GroupOrder) do
@@ -1142,10 +1201,13 @@ AdvancedFilters.LayoutGroups = function()
         content:ClearAnchors()
         content:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 12, 0)
         content:SetAnchor(TOPRIGHT, header, BOTTOMRIGHT, -10, 0)
-		content:SetHeight(group.contentHeight)
+        content:SetHeight(group.contentHeight)
         header:SetHidden(group.hidden == true)
         content:SetHidden(group.hidden or not group.open)
-        arrow:SetTexture(group.open and "EsoUI\\Art\\Miscellaneous\\list_sortup.dds" or "EsoUI\\Art\\Miscellaneous\\list_sortdown.dds")
+        arrow:SetTexture(
+            group.open and "EsoUI\\Art\\Miscellaneous\\list_sortup.dds"
+                or "EsoUI\\Art\\Miscellaneous\\list_sortdown.dds"
+        )
         if not group.hidden then
             y = y + 30
             if group.open then y = y + group.contentHeight end
@@ -1154,7 +1216,7 @@ AdvancedFilters.LayoutGroups = function()
     child:SetHeight(math.max(1, y))
 end
 
-AdvancedFilters.ToggleGroup = function(groupIndex)
+function AdvancedFilters.ToggleGroup(groupIndex)
     local group = AdvancedFilters.Groups[groupIndex]
     group.open = not group.open
     AdvancedFilters.saved.openGroups = AdvancedFilters.saved.openGroups or {}
@@ -1162,13 +1224,25 @@ AdvancedFilters.ToggleGroup = function(groupIndex)
     AdvancedFilters.LayoutGroups()
 end
 
-AdvancedFilters.NormalizeRange = function(rangeIndex)
+function AdvancedFilters.NormalizeRange(rangeIndex)
     local definition = AdvancedFilters.RangeDefinitions[rangeIndex]
     local key = definition.group .. ":range:1"
     local widget = AdvancedFilters.rangeWidgets[rangeIndex]
-    local minimum = AdvancedFilters.ClampRangeValue(widget.minEdit:GetText(), definition.minimum, definition.maximum, definition.minimum)
-    local maximum = AdvancedFilters.ClampRangeValue(widget.maxEdit:GetText(), definition.minimum, definition.maximum, definition.maximum)
-    if minimum > maximum then minimum, maximum = maximum, minimum end
+    local minimum = AdvancedFilters.ClampRangeValue(
+        widget.minEdit:GetText(),
+        definition.minimum,
+        definition.maximum,
+        definition.minimum
+    )
+    local maximum = AdvancedFilters.ClampRangeValue(
+        widget.maxEdit:GetText(),
+        definition.minimum,
+        definition.maximum,
+        definition.maximum
+    )
+    if minimum > maximum then
+        minimum, maximum = maximum, minimum
+    end
     widget.minEdit:SetText(tostring(minimum))
     widget.maxEdit:SetText(tostring(maximum))
     AdvancedFilters.saved.controls[key .. ":min"] = minimum
@@ -1176,34 +1250,33 @@ AdvancedFilters.NormalizeRange = function(rangeIndex)
     AdvancedFilters.UpdateGroupModified(definition.group)
 end
 
-AdvancedFilters.OnRangeTextChanged = function(edit, key, definition)
+function AdvancedFilters.OnRangeTextChanged(edit, key, definition)
     local value = tonumber(edit:GetText())
     AdvancedFilters.saved.controls[key] = value ~= nil
-        and AdvancedFilters.ClampRangeValue(value, definition.minimum, definition.maximum, definition.minimum)
+            and AdvancedFilters.ClampRangeValue(value, definition.minimum, definition.maximum, definition.minimum)
         or nil
     AdvancedFilters.UpdateGroupModified(definition.group)
 end
 
-AdvancedFilters.UpdateInventoryLayout = function()
+function AdvancedFilters.UpdateInventoryLayout()
     AdvancedFilters.Groups.owned.hidden = not Inventory.IsEnabled()
 end
 
-AdvancedFilters.Initialize = function()
+function AdvancedFilters.Initialize()
     local panel = AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterPanel
     AdvancedFilters.panel = panel
     AdvancedFilters.scrollChild = AdvancedFilters.GetControl("ScrollChild")
     AdvancedFilters.scrollChild:SetResizeToFitDescendents(true)
     AdvancedFilters.SortGroupOrderByXmlAnchors()
-    local savedVariables = AriesFurnitureCatalog.savedVariables
-    AdvancedFilters.templates = savedVariables.advancedFilterTemplates or {}
-    savedVariables.advancedFilterTemplates = AdvancedFilters.templates
+    local filters = AFC.userData.advancedFilters
+    AdvancedFilters.templates = filters.templates
     if #AdvancedFilters.templates == 0 then
         AdvancedFilters.templates[1] = {
             id = 1,
             name = AdvancedFilters.GetNextTemplateName(),
-            state = savedVariables.advancedFilter or { controls = {} },
+            state = { controls = {} },
         }
-        savedVariables.activeAdvancedFilterTemplate = 1
+        filters.activeTemplateId = 1
     end
     local maxTemplateId = 0
     for index, template in ipairs(AdvancedFilters.templates) do
@@ -1212,19 +1285,19 @@ AdvancedFilters.Initialize = function()
         template.state = template.state or { controls = {} }
         maxTemplateId = math.max(maxTemplateId, template.id)
     end
-    local activeTemplateIndex = AdvancedFilters.FindTemplateIndex(savedVariables.activeAdvancedFilterTemplate)
+    local activeTemplateIndex = AdvancedFilters.FindTemplateIndex(filters.activeTemplateId)
     if not activeTemplateIndex then
         activeTemplateIndex = 1
-        savedVariables.activeAdvancedFilterTemplate = AdvancedFilters.templates[1].id
+        filters.activeTemplateId = AdvancedFilters.templates[1].id
     end
-    savedVariables.nextAdvancedFilterTemplateId = math.max(tonumber(savedVariables.nextAdvancedFilterTemplateId) or 1, maxTemplateId + 1)
+    filters.nextTemplateId = math.max(tonumber(filters.nextTemplateId) or 1, maxTemplateId + 1)
     AdvancedFilters.saved = AdvancedFilters.templates[activeTemplateIndex].state
-    savedVariables.advancedFilter = nil
+    AdvancedFilters.active = false
     AdvancedFilters.saved.controls = AdvancedFilters.saved.controls or {}
     AdvancedFilters.MigrateSavedGroupKeys(AdvancedFilters.saved.controls)
     AdvancedFilters.MigrateSavedGroupKeys(AdvancedFilters.saved.appliedControls)
     InitializeCraftCharacters()
-    ValidateCraftCharacter(AdvancedFilters.saved)
+    LoadCraftCharacter(AdvancedFilters.templates[activeTemplateIndex], AdvancedFilters.saved)
     AdvancedFilters.initializing = true
     panel._afcSavedFilters = AdvancedFilters.saved
     AdvancedFilters.FilterApplyButton = AriesFurnitureCatalogGuiMainWindow_ListContainer_FilterApply
@@ -1245,11 +1318,13 @@ AdvancedFilters.Initialize = function()
         for comboIndex, options in ipairs(choices) do
             local thisGroupIndex, thisComboIndex = groupIndex, comboIndex
             local key = groupIndex .. ":combo:" .. comboIndex
-            local comboControl = AdvancedFilters.GetControl("AFCFilterCombo" .. AdvancedFilters.Groups[groupIndex].controlName .. "_" .. comboIndex .. "Control")
+            local comboControl = AdvancedFilters.GetControl(
+                "AFCFilterCombo" .. AdvancedFilters.Groups[groupIndex].controlName .. "_" .. comboIndex .. "Control"
+            )
             local combo = ZO_ComboBox_ObjectFromContainer(comboControl)
             combo:SetSortsItems(false)
             local defaultValue = options[1][1]
-            local selectedValue = AdvancedFilters.saved.controls[key] or defaultValue
+            local selectedValue = GetComboValue(key, defaultValue)
             local selectedText = GetString(options[1][2])
             for _, option in ipairs(options) do
                 local choice = option
@@ -1259,10 +1334,15 @@ AdvancedFilters.Initialize = function()
                     AdvancedFilters.SetComboChoice(thisGroupIndex, thisComboIndex, choice[1])
                 end))
             end
-            AdvancedFilters.saved.controls[key] = selectedValue
+            SetComboValue(key, selectedValue)
             combo:SetSelectedItem(selectedText)
             AdvancedFilters.combos = AdvancedFilters.combos or {}
-            AdvancedFilters.combos[key] = { control = combo, container = comboControl, defaultValue = defaultValue, defaultText = GetString(options[1][2]) }
+            AdvancedFilters.combos[key] = {
+                control = combo,
+                container = comboControl,
+                defaultValue = defaultValue,
+                defaultText = GetString(options[1][2]),
+            }
         end
     end
 
@@ -1273,9 +1353,21 @@ AdvancedFilters.Initialize = function()
         local key = definition.group .. ":range:1"
         local minKey, maxKey = key .. ":min", key .. ":max"
         local thisMinKey, thisMaxKey = minKey, maxKey
-        local minValue = AdvancedFilters.ClampRangeValue(AdvancedFilters.saved.controls[minKey], definition.minimum, definition.maximum, definition.minimum)
-        local maxValue = AdvancedFilters.ClampRangeValue(AdvancedFilters.saved.controls[maxKey], definition.minimum, definition.maximum, definition.maximum)
-        if minValue > maxValue then minValue, maxValue = maxValue, minValue end
+        local minValue = AdvancedFilters.ClampRangeValue(
+            AdvancedFilters.saved.controls[minKey],
+            definition.minimum,
+            definition.maximum,
+            definition.minimum
+        )
+        local maxValue = AdvancedFilters.ClampRangeValue(
+            AdvancedFilters.saved.controls[maxKey],
+            definition.minimum,
+            definition.maximum,
+            definition.maximum
+        )
+        if minValue > maxValue then
+            minValue, maxValue = maxValue, minValue
+        end
         AdvancedFilters.saved.controls[minKey], AdvancedFilters.saved.controls[maxKey] = minValue, maxValue
         local minBackdrop = row:GetNamedChild("MinBackdrop")
         local maxBackdrop = row:GetNamedChild("MaxBackdrop")
@@ -1310,21 +1402,39 @@ AdvancedFilters.Initialize = function()
         local group = AdvancedFilters.Groups[groupId]
         group.contentHeight = AdvancedFilters.GetControl("AFCFilterGroupContent" .. group.controlName):GetHeight()
     end
-    AdvancedFilters.Groups.price.hidden = TamrielTradeCentrePrice == nil
+    AdvancedFilters.Groups.price.hidden = not Data.IsTTCAvailable()
     AdvancedFilters.UpdateInventoryLayout()
     for groupIndex in pairs(AdvancedFilters.ConditionalGroups) do
         AdvancedFilters.UpdateConditionalGroup(groupIndex)
     end
     AdvancedFilters.BuildFurnitureCategories()
     GUI.BasicFilters.InitCategories(AdvancedFilters.FurnitureCategories)
-    InitMultiSelect(TAG_KEY, "AFCFilterTagsBasic",
-        SI_NAME__AFC__ADVANCED_FILTER__BASIC__TAG_COUNT, SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_TAGS)
-    InitMultiSelect(STYLE_KEY, "AFCFilterStylesBasic",
-        SI_NAME__AFC__ADVANCED_FILTER__BASIC__STYLE_COUNT, SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_STYLES)
-    InitMultiSelect(TAG_KEY, "AFCBasicFiltersTags",
-        SI_NAME__AFC__ADVANCED_FILTER__BASIC__TAG_COUNT, SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_TAGS, true)
-    InitMultiSelect(STYLE_KEY, "AFCBasicFiltersStyles",
-        SI_NAME__AFC__ADVANCED_FILTER__BASIC__STYLE_COUNT, SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_STYLES, true)
+    InitMultiSelect(
+        TAG_KEY,
+        "AFCFilterTagsBasic",
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__TAG_COUNT,
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_TAGS
+    )
+    InitMultiSelect(
+        STYLE_KEY,
+        "AFCFilterStylesBasic",
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__STYLE_COUNT,
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_STYLES
+    )
+    InitMultiSelect(
+        TAG_KEY,
+        "AFCBasicFiltersTags",
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__TAG_COUNT,
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_TAGS,
+        true
+    )
+    InitMultiSelect(
+        STYLE_KEY,
+        "AFCBasicFiltersStyles",
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__STYLE_COUNT,
+        SI_NAME__AFC__ADVANCED_FILTER__BASIC__ALL_STYLES,
+        true
+    )
     CALLBACK_MANAGER:RegisterCallback("AriesFurnitureCatalog_DataReady", PopulateMultiSelects)
     PopulateMultiSelects()
     AdvancedFilters.initializing = false
@@ -1338,19 +1448,22 @@ AdvancedFilters.Initialize = function()
     AdvancedFilters.InitializeTemplateList()
 end
 
-AdvancedFilters.ApplyChanges = function()
-    for rangeIndex = 1, #AdvancedFilters.RangeDefinitions do
-        AdvancedFilters.NormalizeRange(rangeIndex)
-    end
+local function ApplyCurrentState()
     AdvancedFilters.saved.appliedControls = AdvancedFilters.CopyFilterValues(AdvancedFilters.saved.controls)
-    local activeIndex = AdvancedFilters.FindTemplateIndex(AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate)
-    if activeIndex then AdvancedFilters.templates[activeIndex].state = AdvancedFilters.saved end
-    AriesFurnitureCatalog.savedVariables.advancedFilter = AdvancedFilters.saved
+    AdvancedFilters.character.applied = AdvancedFilters.character.selected
+    AdvancedFilters.active = true
     AdvancedFilters.UpdateAllGroupModifiedMarkers()
     GUI.RefreshMainWindow()
 end
 
-AdvancedFilters.Reset = function()
+function AdvancedFilters.ApplyChanges()
+    for rangeIndex = 1, #AdvancedFilters.RangeDefinitions do
+        AdvancedFilters.NormalizeRange(rangeIndex)
+    end
+    ApplyCurrentState()
+end
+
+function AdvancedFilters.Reset()
     AdvancedFilters.saved.controls[TAG_KEY] = nil
     AdvancedFilters.saved.controls[STYLE_KEY] = nil
     RestoreMultiSelects()
@@ -1362,7 +1475,7 @@ AdvancedFilters.Reset = function()
     end
     for key, widget in pairs(AdvancedFilters.combos or {}) do
         widget.control:SetSelectedItem(widget.defaultText)
-        AdvancedFilters.saved.controls[key] = widget.defaultValue
+        SetComboValue(key, widget.defaultValue)
     end
     for groupIndex in pairs(AdvancedFilters.ConditionalGroups) do
         AdvancedFilters.UpdateConditionalGroup(groupIndex)
@@ -1384,16 +1497,11 @@ AdvancedFilters.Reset = function()
         AdvancedFilters.saved.controls[definition.group .. ":range:1:min"] = definition.minimum
         AdvancedFilters.saved.controls[definition.group .. ":range:1:max"] = definition.maximum
     end
-    AdvancedFilters.saved.appliedControls = AdvancedFilters.CopyFilterValues(AdvancedFilters.saved.controls)
-    local activeIndex = AdvancedFilters.FindTemplateIndex(AriesFurnitureCatalog.savedVariables.activeAdvancedFilterTemplate)
-    if activeIndex then AdvancedFilters.templates[activeIndex].state = AdvancedFilters.saved end
-    AriesFurnitureCatalog.savedVariables.advancedFilter = AdvancedFilters.saved
-    AdvancedFilters.UpdateAllGroupModifiedMarkers()
-    GUI.RefreshMainWindow()
+    ApplyCurrentState()
 end
 
-AdvancedFilters.UpdateVisibility = function()
-    local hidden = AriesFurnitureCatalog.savedVariables.advancedFilter == nil
+function AdvancedFilters.UpdateVisibility()
+    local hidden = not AdvancedFilters.active
     local filterHeader = AriesFurnitureCatalogGuiMainWindow_ListContainer_Headers_FiltersHeader
     GUI.BasicFilters.SetVisible(hidden)
     AdvancedFilters.panel:SetHidden(hidden)
@@ -1415,32 +1523,20 @@ AdvancedFilters.UpdateVisibility = function()
     AdvancedFilters.scrollChild:SetWidth(math.max(1, AdvancedFilters.panel:GetWidth() - 24))
 end
 
-AdvancedFilters.TogglePanel = function()
-    if AriesFurnitureCatalog.savedVariables.advancedFilter == nil then
-        AriesFurnitureCatalog.savedVariables.advancedFilter = AdvancedFilters.saved
-    else
-        AdvancedFilters.saved = AriesFurnitureCatalog.savedVariables.advancedFilter
-        AriesFurnitureCatalog.savedVariables.advancedFilter = nil
-    end
+function AdvancedFilters.TogglePanel()
+    AdvancedFilters.active = not AdvancedFilters.active
     AdvancedFilters.UpdateVisibility()
     AdvancedFilters.UpdateTemplateList()
     GUI.RefreshMainWindow()
 end
 
-
-AdvancedFilters.GetAdvancedControl = function(controls, group, controlType, index, defaultValue)
-    local value = controls and controls[tostring(group) .. ":" .. controlType .. ":" .. tostring(index)]
-    if value == nil then return defaultValue end
-    return value
-end
-
-AdvancedFilters.IsAdvancedChecked = function(controls, group, index, defaultValue)
+function AdvancedFilters.IsAdvancedChecked(controls, group, index, defaultValue)
     local value = controls and controls[tostring(group) .. ":check:" .. tostring(index)]
     if value == nil then return defaultValue end
     return value == true
 end
 
-AdvancedFilters.GetAdvancedRange = function(controls, group, index, minimum, maximum)
+function AdvancedFilters.GetAdvancedRange(controls, group, index, minimum, maximum)
     local key = tostring(group) .. ":range:" .. tostring(index)
     local rangeMinimum = tonumber(controls and controls[key .. ":min"]) or minimum
     local rangeMaximum = tonumber(controls and controls[key .. ":max"]) or maximum
@@ -1452,28 +1548,9 @@ AdvancedFilters.GetAdvancedRange = function(controls, group, index, minimum, max
     return rangeMinimum, rangeMaximum
 end
 
-AdvancedFilters.IsWithinAdvancedRange = function(value, rangeMinimum, rangeMaximum)
+function AdvancedFilters.IsWithinAdvancedRange(value, rangeMinimum, rangeMaximum)
     value = tonumber(value) or 0
     return value >= rangeMinimum and value <= rangeMaximum
-end
-
-AdvancedFilters.MatchGroupMode = function(mode, matches)
-    if mode == "include" then return matches end
-    if mode == "exclude" then return not matches end
-    return true
-end
-
-local function MatchesRange(controls, index, mode, value)
-    local def = AdvancedFilters.RangeDefinitions[index]
-    local low, high = AdvancedFilters.GetAdvancedRange(controls, def.group, 1, def.minimum, def.maximum)
-    return AdvancedFilters.MatchGroupMode(mode, AdvancedFilters.IsWithinAdvancedRange(value, low, high))
-end
-
-AdvancedFilters.HasAnySelectedCheckbox = function(controls, group, firstIndex, lastIndex)
-    for index = firstIndex, lastIndex do
-        if AdvancedFilters.IsAdvancedChecked(controls, group, index, true) then return true end
-    end
-    return false
 end
 
 local QUALITY_CHECKS = {
@@ -1499,104 +1576,6 @@ AdvancedFilters.DropCheckTypes = {
     [12] = { ones = true },
 }
 
-AdvancedFilters.GetItemDropTypes = function(item)
-    local result = {}
-    if item.drop then
-        for dataType, dropIds in pairs(item.drop) do
-            for _, dropId in pairs(dropIds) do
-                local drop = Data.Consts.Drops[dropId]
-                local dropType = drop and drop.type or dataType
-                if dropType then result[dropType] = true end
-            end
-        end
-    end
-    if item.bundles and item.bundles.drop then
-        result.quest_ach = true
-    end
-    return result
-end
-
-AdvancedFilters.MatchesCraftFilter = function(item, controls)
-    if item.bp == nil then return false end
-
-    local recipeMode = AdvancedFilters.GetAdvancedControl(controls, "craft", "combo", 2, "all")
-    if recipeMode ~= "all" then
-        local characterId = AdvancedFilters.GetAdvancedControl(controls, "craft", "combo", 3, "all")
-        local known = Data.IsRecipeKnown(item.bp, characterId)
-        if known == nil or known ~= (recipeMode == "known") then return false end
-    end
-
-    if not AdvancedFilters.HasAnySelectedCheckbox(controls, "craft", 1, 7) then return true end
-
-    local allProfessionsSelected = true
-    for i = 1, 7 do
-        if not AdvancedFilters.IsAdvancedChecked(controls, "craft", i, true) then
-            allProfessionsSelected = false
-            break
-        end
-    end
-    if allProfessionsSelected then return true end
-
-    local profession = Data.GetFurnitureCraftProfession(item.id)
-    if profession then
-        if profession and AdvancedFilters.IsAdvancedChecked(controls, "craft", profession, true) then return true end
-    end
-    return false
-end
-
-AdvancedFilters.MatchesAntiquityFilter = function(item, controls)
-    if item.ant ~= true then return false end
-    local acquisition = AdvancedFilters.GetAdvancedControl(controls, "antiquity", "combo", 2, "all")
-    if acquisition == "all" then return true end
-    local purchasable = item.sell ~= nil
-    if purchasable == nil then return false end
-    if acquisition == "purchasable" then return purchasable end
-    if acquisition == "not_purchasable" then return not purchasable end
-    return true
-end
-
-AdvancedFilters.MerchantCurrencies = { "gold", "vouchers", "ap", "telvars", "fortunes" }
-AdvancedFilters.MatchesMerchantFilter = function(item, controls)
-    local hasSelectedCurrency = false
-    local hasMatchingCurrency = false
-    for index, currency in ipairs(AdvancedFilters.MerchantCurrencies) do
-        if AdvancedFilters.IsAdvancedChecked(controls, "traders", index, true) then
-            hasSelectedCurrency = true
-            if item.sell and item.sell[currency] ~= nil then hasMatchingCurrency = true end
-            if currency == "gold" and item.bundles and item.bundles.gold then hasMatchingCurrency = true end
-        end
-    end
-    if hasSelectedCurrency and not hasMatchingCurrency then return false end
-
-    local requirement = AdvancedFilters.GetAdvancedControl(controls, "traders", "combo", 2, "all")
-    local hasRequirement = item.req_a ~= nil or item.req_q ~= nil
-    if requirement == "has_requirement" and not hasRequirement then return false end
-    if requirement == "no_requirement" and hasRequirement then return false end
-    if requirement == "achievement_completed" and not (item.req_a and item.req_a > 1 and item.req_a_completed == true) then return false end
-    if requirement == "achievement_not_completed" and not (item.req_a and item.req_a > 1 and item.req_a_completed ~= true) then return false end
-    if requirement == "quest" and item.req_q == nil then return false end
-    return true
-end
-
-AdvancedFilters.MatchesDropFilter = function(item, controls)
-    if item.drop == nil and (item.bundles == nil or item.bundles.drop == nil) then return false end
-    local dropTypes = AdvancedFilters.GetItemDropTypes(item)
-    if AriesFurnitureCatalog.savedVariables.ShowOneTimeDrops == false then
-        dropTypes.ones = nil
-        if not next(dropTypes) then return false end
-    end
-    local hasSelection = false
-    for index, types in pairs(AdvancedFilters.DropCheckTypes) do
-        if AdvancedFilters.IsDropTypeVisible(index) and AdvancedFilters.IsAdvancedChecked(controls, "drops", index, true) then
-            hasSelection = true
-            for dropType in pairs(types) do
-                if dropTypes[dropType] then return true end
-            end
-        end
-    end
-    return not hasSelection
-end
-
 AdvancedFilters.ShopSources = {
     function(item) return item.sell and item.sell.crowns ~= nil or item.bundles and item.bundles.crowns ~= nil end,
     function(item) return item.sell and item.sell.trade_bars ~= nil end,
@@ -1604,163 +1583,243 @@ AdvancedFilters.ShopSources = {
     function(item) return item.bundles and item.bundles.tomes ~= nil end,
 }
 
-AdvancedFilters.MatchesShopFilters = function(item, controls)
-    local hasIncludedSource = false
-    local hasAnyIncludedMode = false
-    local hasOrIncludedSource = false
-    local hasAnyOrIncludeMode = false
-    for index, sourceCheck in ipairs(AdvancedFilters.ShopSources) do
-        local mode = AdvancedFilters.GetAdvancedControl(controls, "shops", "combo", index, "ignore")
-        local hasSource = sourceCheck(item) == true
-        if mode == "include" then
-            hasAnyIncludedMode = true
-            if hasSource then hasIncludedSource = true end
-        elseif mode == "or_include" then
-            hasAnyOrIncludeMode = true
-            if hasSource then hasOrIncludedSource = true end
-        elseif mode == "exclude" and hasSource then
-            return false, hasAnyOrIncludeMode, hasOrIncludedSource
+local function BuildCraftMatcher(controls)
+    local recipe = controls["craft:combo:2"] or "all"
+    local characterId = AdvancedFilters.character.applied
+    local selected, count = {}, 0
+    for i = 1, 7 do
+        if AdvancedFilters.IsAdvancedChecked(controls, "craft", i, true) then
+            selected[i] = true
+            count = count + 1
         end
     end
-    local passesRequiredIncludes = not hasAnyIncludedMode or hasIncludedSource
-    return passesRequiredIncludes, hasAnyOrIncludeMode, hasOrIncludedSource
+    local restrictProfession = count > 0 and count < 7
+    return function(item)
+        if item.bp == nil then return false end
+        if restrictProfession and not selected[Data.GetFurnitureCraftProfession(item.id)] then return false end
+        if recipe == "all" then return true end
+        return Data.IsRecipeKnown(item.bp, characterId) == (recipe == "known")
+    end
 end
 
-AdvancedFilters.MatchesHouseFilter = function(item, controls)
-    if item.houses == nil then return false end
-    local ownership = AdvancedFilters.GetAdvancedControl(controls, "houses", "combo", 2, "all")
-    if ownership == "all" then return true end
-    local inOwnedHouse = AdvancedFilters.IsFurnitureAvailableFromOwnedHouse(item)
-    if inOwnedHouse == nil then return false end
-    if ownership == "in_collection" then return inOwnedHouse end
-    if ownership == "not_in_collection" then return not inOwnedHouse end
-    return true
+local function BuildAntiquityMatcher(controls)
+    local acquisition = controls["antiquity:combo:2"]
+    return function(item)
+        if item.ant ~= true then return false end
+        if acquisition == "purchasable" then return item.sell ~= nil end
+        if acquisition == "not_purchasable" then return item.sell == nil end
+        return true
+    end
 end
 
-AdvancedFilters.MatchesStylesAndTags = function(item, controls)
-    local selectedStyles = controls[STYLE_KEY]
-    if selectedStyles and next(selectedStyles) then
-        local matched = false
-        for _, id in ipairs(item.styles or {}) do
-            if selectedStyles[id] then
-                matched = true
-                break
+AdvancedFilters.MerchantCurrencies = { "gold", "vouchers", "ap", "telvars", "fortunes" }
+
+local function BuildMerchantMatcher(controls)
+    local currencies = {}
+    local includeGold = false
+    for index, currency in ipairs(AdvancedFilters.MerchantCurrencies) do
+        if AdvancedFilters.IsAdvancedChecked(controls, "traders", index, true) then
+            currencies[#currencies + 1] = currency
+            if currency == "gold" then includeGold = true end
+        end
+    end
+    local requirement = controls["traders:combo:2"]
+    return function(item)
+        local hasRequirement = item.req_a ~= nil or item.req_q ~= nil
+        if requirement == "has_requirement" and not hasRequirement then return false end
+        if requirement == "no_requirement" and hasRequirement then return false end
+        if requirement == "quest" and item.req_q == nil then return false end
+        if requirement == "achievement_completed" or requirement == "achievement_not_completed" then
+            if not item.req_a or item.req_a <= 1 then return false end
+            if (item.req_a_completed == true) ~= (requirement == "achievement_completed") then return false end
+        end
+        if #currencies == 0 then return true end
+        if includeGold and item.bundles and item.bundles.gold then return true end
+        if not item.sell then return false end
+        for i = 1, #currencies do
+            if item.sell[currencies[i]] ~= nil then return true end
+        end
+        return false
+    end
+end
+
+local function BuildDropMatcher(controls)
+    local types = {}
+    for index, group in ipairs(AdvancedFilters.DropCheckTypes) do
+        if AdvancedFilters.IsDropTypeVisible(index)
+            and AdvancedFilters.IsAdvancedChecked(controls, "drops", index, true) then
+            for kind in pairs(group) do types[kind] = true end
+        end
+    end
+    local anyType = not next(types)
+    local showOneTime = AFC.settings.sources.ShowOneTimeDrops ~= false
+    local definitions = Data.Consts.Drops
+    return function(item)
+        if item.bundles and item.bundles.drop and (anyType or types.quest_ach) then return true end
+        if not item.drop then return false end
+        if anyType and showOneTime then return true end
+        for kind, ids in pairs(item.drop) do
+            for _, id in pairs(ids) do
+                local drop = definitions[id]
+                local actual = drop and drop.type or kind
+                if types[actual] or (anyType and actual ~= "ones") then return true end
             end
         end
-        if not matched then return false end
+        return false
     end
-    local selectedTags = controls[TAG_KEY]
-    if selectedTags and next(selectedTags) then
-        local matched = false
-        for tag in pairs(item.tags or {}) do
-            if selectedTags[tag] then
-                matched = true
-                break
-            end
-        end
-        if not matched then return false end
-    end
-    return true
 end
 
-AdvancedFilters.MatchesAdvancedFilters = function(item, controls)
+local function BuildHouseMatcher(controls)
+    local ownership = controls["houses:combo:2"] or "all"
+    return function(item)
+        if item.houses == nil then return false end
+        if ownership == "all" then return true end
+        local owned = AdvancedFilters.IsFurnitureAvailableFromOwnedHouse(item)
+        if owned == nil then return false end
+        if ownership == "in_collection" then return owned end
+        if ownership == "not_in_collection" then return not owned end
+        return true
+    end
+end
+
+local function BuildCategorySelection(controls)
+    local key = AdvancedFilters.GetCategoryControlKey
+    if controls[key("all")] == true then return end
+    local selected = {}
+    for _, category in pairs(AdvancedFilters.FurnitureCategories or {}) do
+        local id = category.id
+        if controls[key("category", id)] == true then
+            local children = {}
+            for _, sub in pairs(category.subcategories) do
+                if controls[key("subcategory", id, sub.id)] ~= false then children[sub.id] = true end
+            end
+            -- A category with no checked children includes all its furniture.
+            selected[id] = next(children) and children or true
+        end
+    end
+    if next(selected) then return selected end
+end
+
+local function BuildQualitySelection(controls)
+    local allowed = {}
+    for quality, index in pairs(QUALITY_CHECKS) do
+        if AdvancedFilters.IsAdvancedChecked(controls, "basic", index, true) then allowed[quality] = true end
+    end
+    if next(allowed) then return allowed end
+end
+
+local function HasStyle(item, styles)
+    if not item.styles then return false end
+    for _, id in ipairs(item.styles) do
+        if styles[id] then return true end
+    end
+    return false
+end
+
+local function HasTag(item, tags)
+    if not item.tags then return false end
+    for tag in pairs(item.tags) do
+        if tags[tag] then return true end
+    end
+    return false
+end
+
+function AdvancedFilters.BuildStylesAndTagsMatcher(controls)
+    local styles, tags = controls[STYLE_KEY], controls[TAG_KEY]
+    if styles and not next(styles) then styles = nil end
+    if tags and not next(tags) then tags = nil end
+    if not styles and not tags then return end
+    return function(item)
+        return (not styles or HasStyle(item, styles)) and (not tags or HasTag(item, tags))
+    end
+end
+
+local function BuildRangeMatcher(controls, index)
+    local def = AdvancedFilters.RangeDefinitions[index]
+    local mode = controls[def.group .. ":combo:1"]
+    if mode ~= "include" and mode ~= "exclude" then return end
+    local low, high = AdvancedFilters.GetAdvancedRange(controls, def.group, 1, def.minimum, def.maximum)
+    return function(value)
+        return AdvancedFilters.IsWithinAdvancedRange(value, low, high) == (mode == "include")
+    end
+end
+
+local function MatchesAny(item, checks)
+    for i = 1, #checks do
+        if checks[i](item) then return true end
+    end
+    return false
+end
+
+local function BuildSourceMatcher(controls)
+    local required, excluded, alternatives = {}, {}, {}
+    local groups = { include = required, exclude = excluded, or_include = alternatives }
+    local function AddSource(group, build)
+        local checks = groups[controls[group .. ":combo:1"]]
+        if checks then checks[#checks + 1] = build(controls) end
+    end
+
+    AddSource("antiquity", BuildAntiquityMatcher)
+    AddSource("traders", BuildMerchantMatcher)
+    AddSource("drops", BuildDropMatcher)
+    AddSource("houses", BuildHouseMatcher)
+    AddSource("craft", BuildCraftMatcher)
+
+    -- Included shop sources form one OR group. "or_include" joins the other groups' alternatives.
+    local shops = {}
+    for index, check in ipairs(AdvancedFilters.ShopSources) do
+        local mode = controls["shops:combo:" .. index]
+        local checks = mode == "include" and shops or groups[mode]
+        if checks then checks[#checks + 1] = check end
+    end
+    if #shops > 0 then
+        required[#required + 1] = function(item) return MatchesAny(item, shops) end
+    end
+    if #required == 0 and #excluded == 0 and #alternatives == 0 then return end
+
+    return function(item)
+        for i = 1, #required do
+            if not required[i](item) then return false end
+        end
+        if MatchesAny(item, excluded) then return false end
+        return #alternatives == 0 or MatchesAny(item, alternatives)
+    end
+end
+
+-- Build once per refresh. Keep inventory and price queries after the inexpensive checks.
+function AdvancedFilters.BuildMatcher(controls)
     controls = controls or {}
-    if not AdvancedFilters.MatchesStylesAndTags(item, controls) then return false end
-    local hasOrIncludeMode = false
-    local matchesAnyOrIncludeMode = false
-    local function applyMode(mode, matchFunction)
-        if mode == "ignore" then return true end
-        local matches = matchFunction()
-        if mode == "or_include" then
-            hasOrIncludeMode = true
-            if matches then matchesAnyOrIncludeMode = true end
-            return true
-        end
-        return AdvancedFilters.MatchGroupMode(mode, matches)
-    end
-
+    local categories = BuildCategorySelection(controls)
     local ordinary = AdvancedFilters.IsAdvancedChecked(controls, "basic", 6, true)
     local special = AdvancedFilters.IsAdvancedChecked(controls, "basic", 7, true)
+    local typeMatch
     if ordinary ~= special then
-        local matchesType = ordinary and AdvancedFilters.IsOrdinaryFurniture(item) == true
-            or special and AdvancedFilters.IsSpecialFurniture(item) == true
-        if not matchesType then return false end
+        typeMatch = ordinary and AdvancedFilters.IsOrdinaryFurniture or AdvancedFilters.IsSpecialFurniture
     end
+    local qualities = BuildQualitySelection(controls)
+    local appearance = AdvancedFilters.BuildStylesAndTagsMatcher(controls)
+    local sources = BuildSourceMatcher(controls)
+    local price = Data.IsTTCAvailable() and BuildRangeMatcher(controls, 1)
+    local owned = Inventory.IsEnabled() and BuildRangeMatcher(controls, 2)
 
-    local selectedAnyQuality = false
-    for _, checkboxIndex in pairs(QUALITY_CHECKS) do
-        if AdvancedFilters.IsAdvancedChecked(controls, "basic", checkboxIndex, true) then
-            selectedAnyQuality = true
-            break
+    return function(item)
+        if categories then
+            local allowed = categories[item.categoryId]
+            if not allowed or (allowed ~= true and not allowed[item.subcategoryId]) then return false end
         end
-    end
-    if selectedAnyQuality then
-        local quality = item.link and GetItemLinkQuality(item.link)
-        local qualityCheckbox = quality and QUALITY_CHECKS[quality]
-        if qualityCheckbox and not AdvancedFilters.IsAdvancedChecked(controls, "basic", qualityCheckbox, true) then
-            return false
-        elseif qualityCheckbox == nil then
-            return false
+        if typeMatch and not typeMatch(item) then return false end
+        if appearance and not appearance(item) then return false end
+        if qualities then
+            item.quality = item.quality or (item.link and GetItemLinkQuality(item.link))
+            if not qualities[item.quality] then return false end
         end
-    end
-
-    local priceMode = controls["price:combo:1"]
-    if priceMode and priceMode ~= "ignore" and TamrielTradeCentrePrice then
-        local price = tonumber(item.ttcPrice)
-        if not price or price < 0 then price = tonumber(Data.GetTTCPrice(item.link)) or 0 end
-        if not MatchesRange(controls, 1, priceMode, price) then return false end
-    end
-
-    local ownedMode = controls["owned:combo:1"]
-    if ownedMode and ownedMode ~= "ignore" and Inventory.IsEnabled() then
-        local count = Inventory.GetItemInfo(item.id, item.link)
-        if not MatchesRange(controls, 2, ownedMode, count) then return false end
-    end
-
-    local craftMode = AdvancedFilters.GetAdvancedControl(controls, "craft", "combo", 1, "ignore")
-    if not applyMode(craftMode, function() return AdvancedFilters.MatchesCraftFilter(item, controls) end) then return false end
-    local antiquityMode = AdvancedFilters.GetAdvancedControl(controls, "antiquity", "combo", 1, "ignore")
-    if not applyMode(antiquityMode, function() return AdvancedFilters.MatchesAntiquityFilter(item, controls) end) then return false end
-    local merchantMode = AdvancedFilters.GetAdvancedControl(controls, "traders", "combo", 1, "ignore")
-    if not applyMode(merchantMode, function() return AdvancedFilters.MatchesMerchantFilter(item, controls) end) then return false end
-    local dropMode = AdvancedFilters.GetAdvancedControl(controls, "drops", "combo", 1, "ignore")
-    if not applyMode(dropMode, function() return AdvancedFilters.MatchesDropFilter(item, controls) end) then return false end
-    local shopMatches, shopHasOrMode, shopMatchesOrMode = AdvancedFilters.MatchesShopFilters(item, controls)
-    if not shopMatches then return false end
-    if shopHasOrMode then
-        hasOrIncludeMode = true
-        if shopMatchesOrMode then matchesAnyOrIncludeMode = true end
-    end
-    local houseMode = AdvancedFilters.GetAdvancedControl(controls, "houses", "combo", 1, "ignore")
-    if not applyMode(houseMode, function() return AdvancedFilters.MatchesHouseFilter(item, controls) end) then return false end
-
-    local allCategoriesKey = AdvancedFilters.GetCategoryControlKey("all")
-    if controls[allCategoriesKey] ~= true then
-        local selectedCategoryCount = 0
-        local categoryMatched = false
-        for _, category in pairs(AdvancedFilters.FurnitureCategories or {}) do
-            local categoryKey = AdvancedFilters.GetCategoryControlKey("category", category.id)
-            if controls[categoryKey] == true then
-                selectedCategoryCount = selectedCategoryCount + 1
-                if item.categoryId == category.id then
-                    if next(category.subcategories) == nil then
-                        categoryMatched = true
-                    else
-                        local hasSelectedSubcategory = false
-                        for _, subcategory in pairs(category.subcategories) do
-                            local subcategoryKey = AdvancedFilters.GetCategoryControlKey("subcategory", category.id, subcategory.id)
-                            if controls[subcategoryKey] ~= false and item.subcategoryId == subcategory.id then
-                                categoryMatched = true
-                            end
-                            if controls[subcategoryKey] ~= false then hasSelectedSubcategory = true end
-                        end
-                        if not hasSelectedSubcategory then categoryMatched = true end
-                    end
-                end
-            end
+        if sources and not sources(item) then return false end
+        if price then
+            local value = tonumber(item.ttcPrice)
+            if not value or value < 0 then value = tonumber(Data.GetTTCPrice(item.link)) or 0 end
+            if not price(value) then return false end
         end
-        if selectedCategoryCount > 0 and not categoryMatched then return false end
+        if owned and not owned(Inventory.GetItemInfo(item.id, item.link)) then return false end
+        return true
     end
-    if hasOrIncludeMode and not matchesAnyOrIncludeMode then return false end
-    return true
 end

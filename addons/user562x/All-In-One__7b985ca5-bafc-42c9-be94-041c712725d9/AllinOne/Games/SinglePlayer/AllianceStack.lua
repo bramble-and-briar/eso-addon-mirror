@@ -139,9 +139,8 @@ local function PaintCell(cell, value)
 end
 
 local function SideBox(name, area, left)
-    local box = ME:CreateRoundBox(name, area, 2)
-    box:SetCorner(16)
-    box:SetFillColor(0.02, 0.02, 0.03, 0.78)
+    local box = ME:CreateScreenBox(name, area, 2)
+    ME:StyleScreenBox(box, 0.78, 16)
     box.control:SetAnchor(TOPLEFT, area, TOPLEFT, left, BOARD_Y)
     box.control:SetDimensions(SIDE_W, BOARD_H)
 end

@@ -1,8 +1,8 @@
 ## Title: Ramaladni - Buff & Debuff Tracker
 ## Description: Track buffs, debuffs, Class Mastery, werewolf effects and group synergy cooldowns with movable panels and Russian/English search.
 ## Author: Northknightwest (Ramaladni)
-## Version: 1.0.7-Stable
-## AddOnVersion: 10078
+## Version: 1.0.8-Stable
+## AddOnVersion: 10080
 ## APIVersion: 101051 101052
 ## SavedVariables: RamaladniTrackerSaved
 
@@ -17,6 +17,7 @@ RamaladniArcanist.lua
 RamaladniWerewolf.lua
 RamaladniFood.lua
 RamaladniPanels.lua
+RamaladniWarmask.lua
 RamaladniGroupFrenzy.lua
 RamaladniOffBalance.lua
 RamaladniEffectGroups.lua

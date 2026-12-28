@@ -515,13 +515,11 @@ end
 
 function G:NewPanel(side, area)
     local name = self.uiName .. "Panel" .. side
-    local box = ME:CreateRoundBox(name, area, 3)
-    box:SetCorner(16)
-    box:SetFillColor(0.02, 0.02, 0.03, 0.78)
+    local box = ME:CreateScreenBox(name, area, 3)
+    ME:StyleScreenBox(box, 0.78, 16)
     box.control:SetAnchor(TOPLEFT, area, TOPLEFT, side == 1 and 24 or AREA_W - 24 - PANEL_W, 24)
     box.control:SetDimensions(PANEL_W, PANEL_H)
-    for i = 1, #box.fill do Layer(box.fill[i], DL_CONTROLS, 20) end
-    for i = 1, #box.edge do Layer(box.edge[i], DL_CONTROLS, 21) end
+    ME:LayerScreenBox(box, DL_CONTROLS, 20)
     local panel = { box = box }
     panel.badge = Layer(GF.Picture(name .. "Badge", box.control, 22), DL_CONTROLS, 22)
     panel.badge:SetDimensions(52, 52)
@@ -720,7 +718,7 @@ function G:RefreshPanels()
         if side == 1 then
             panel.box:SetEdgeColor(ME:AccentRGB())
         else
-            panel.box:SetEdgeColor(0.75, 0.75, 0.75, 0.35)
+            ME:ClearScreenEdge(panel.box, 0.75, 0.75, 0.75, 0.35)
         end
     end
 end

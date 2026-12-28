@@ -104,7 +104,7 @@ function Gear:CreatePanel()
     panel:SetHidden(true)
     self.panel = panel
 
-    local box = ME:CreateRoundBox("AllinOne_GearBox", panel)
+    local box = ME:CreateScreenBox("AllinOne_GearBox", panel)
     box:SetHidden(true)
     self.box = box
 
@@ -143,8 +143,7 @@ function Gear:ApplyBox(width, height)
     local padX = math.max(4, zo_floor(size * Shared.BOX_PAD_X))
     local padY = math.max(2, zo_floor(size * Shared.BOX_PAD_Y))
     local opacity = tonumber(sv.gearBackgroundOpacity) or self.defaults.gearBackgroundOpacity
-    self.box:SetFillColor(0, 0, 0, opacity / 100)
-    self.box:SetCorner(math.max(6, size * Shared.BOX_CORNER))
+    ME:StyleScreenBox(self.box, opacity / 100, math.max(6, size * Shared.BOX_CORNER))
     self.box.control:ClearAnchors()
     self.box.control:SetAnchor(TOPLEFT, self.panel, TOPLEFT, -padX, -padY)
     self.box.control:SetDimensions(zo_ceil(width) + padX * 2, zo_ceil(height) + padY * 2)

@@ -65,7 +65,8 @@
 --   he can still buy it      it is likely still there (Still.There), and its guild not likely without a trader this week
 --                            (TraderTable.Placeless), or one of his own, whose store he opens at any banker
 --   its price is one people pay   it asks no more for one than the mark nine in ten of the item's sales went for or under, seen
---                            and guessed, each at its weight in the Fair Price. One sale's doubt stands among them at half again the Fair Price, so with few sales or none that is the
+--                            and guessed, each at its weight in the Fair Price. One sale's doubt (less by what the price set aside of them) stands
+--                            among them at half again the Fair Price, so with few sales or none that is the
 --                            bound, and the more sales are known the more they alone say. With no Fair Price, none is too dear
 --   a buyer has a reason to go there   at a trader that is not busy (TraderTable.Busy) it is cheaper for one than the busy ones
 --                            ask for as many: their listings that pass the first two, taken from the cheapest up until they
@@ -210,11 +211,14 @@ local function Turn(J, k, g, each)
   if g ~= J.group then
     J.group, J.run, J.units, J.isDoubted = g, 0, 0, false
     J.fair, J.bounds[g], J.lows[g] = Out.by.price[g], 0, 0
-    J.most = PAID_SHARE * (Out.by.weightSeen[g] + Out.by.weightGuessed[g] + DOUBT) - 1e-9
+    -- (where sales were set aside as of a market that is over, the doubt is less by as much: it stands among them as before)
+    local left, aside = Out.by.weightSeen[g] + Out.by.weightGuessed[g], Out.by.aside[g]
+    J.doubt = left > 0 and DOUBT * left / (left + aside) or DOUBT
+    J.most = PAID_SHARE * (left + J.doubt) - 1e-9
   end
   J.from, J.each, J.met = k, each, false      -- (met: whether a listing of this price was)
   if not J.isDoubted and each > J.fair * DOUBT_AT then
-    J.isDoubted, J.run = true, J.run + DOUBT
+    J.isDoubted, J.run = true, J.run + J.doubt
     if J.run >= J.most and J.bounds[g] == 0 then
       J.bounds[g] = J.fair * DOUBT_AT
     end
@@ -242,7 +246,7 @@ end
 
 function Relevance.Begin(J, trader, isPage)
   J.trader, J.isPage, J.at, J.from, J.group, J.each, J.first, J.units = trader, isPage, 1, 1, 0, nil, 0, 0
-  J.met = false
+  J.met, J.doubt = false, DOUBT
   J.bounds, J.lows = J.bounds or {}, J.lows or {}
 end
 

@@ -28,3 +28,56 @@ Original FAB mechanics and JH mover preserved. Only presentation settings and ic
 1.0.63: gamepad ability duration moved down 7 UI units (both rows), Quickslot duration moved up 5 UI units; no other display or tracking changes.
 
 1.0.64: default frames explicitly enabled; one-time identity restore of the four original FAB frame texture routes at initialization when the API is available. JH slot skin unchanged. Mail fix requires console confirmation.
+
+1.0.73: Quickslot uses a native radial cooldown overlay instead of numerical duration. Item quantity remains white and visible. Normal skill and ultimate countdowns retain the 1.0.72 white / one-second red zero behavior. No global texture changes.
+
+JH UI 1.0.75: native item cooldown radial filters short/global skill cooldowns,
+dedicated full-color quickslot artwork, isolated player hotbar event indexing,
+per-slot native effect fallback and positive self-buff reconciliation, all
+Fatecarver and Remedy Cascade channels, and selected-script self-buff tracking
+for Scribing. Actual self-buff events or positive buff scans are required;
+unmatched signature/affix names are not guessed. No new settings or feature
+modules are enabled. All non-FAB modules are unchanged.
+
+JH UI 1.0.76 - original FAB+ 2.19.9 configuration audit:
+config.lua retains all original entries (line-ending normalized comparison).
+Restores original showStacks calculation; exact script-key resolution and
+rebind when scripts change without changing representative ID; honors disabled
+script keys, numeric or nested ID entries, and fallback duration after mapped
+effect expires. Observed Scribing buffs are kept only with real player buff
+data; automatic description matching cannot prove every source combination.
+Optional exact per-combination mapping uses existing JH account settings:
+ /jhfab scribe                 lists slotted Scribing IDs + current mapping
+ /jhfab scribe buffs           lists actual active player-cast buff IDs
+ /jhfab scribe <skill> <effect> sets exact source for the current three scripts
+ /jhfab scribe <skill> 0        restores original/default tracking
+No extra widget, panel, or SavedVariables name. The original guide explicitly
+says many Scribing skills are not preconfigured; exact custom mapping is
+deliberate where automatic matching cannot establish the effect.
+
+JH UI 1.0.77 - shield-first Scribing and quickslot radial:
+Restores the 1.0.74 black AA000000 radial fill while keeping the separate
+full-color item icon and GCD exclusion. Shield focus 20 and Warmage's Defense
+signature 33 have independent shield timing. The Warding Contingency effect
+217608, same-grimoire damage-shield effects and matching shield names are
+tracked before observed affix/signature buffs or exact mapped effects. A
+specific fade, loss from a previously confirmed self-buff scan, or a zero
+aggregate shield removes the shield timer; remaining buffs continue immediately.
+Native-only fallback requires a matching recent cast and actual shield increase,
+and rejects a native duration matching an observed buff. Aggregate power cannot
+identify an individual consumed shield when other shields remain and ESO
+provides no specific effect/fade. No new update loop, SavedVariables or menu.
+
+JH UI 1.0.78 - console shield query crash hotfix:
+GetUnitAttributeVisualizerEffectInfo returns current value, maximum and
+sequence ID. Capture the current value in a local before tonumber to avoid
+passing the maximum as tonumber's second (numeric base) argument. Verified
+with three-return mocks, including zero and nonzero maximum and nilable
+shield values, plus prior shield and bar-swap regression cases.
+
+JH UI 1.0.79 - API 101051 audit:
+- Guard nil ability duration; retry real duration at cast/effect event, no invented fallback.
+- Channel cast info uses the two documented API returns. Guard reflect events for unslotted skills.
+- Boss attribute visual update reads newValue, preserves shield under immunity.
+- AutoInteract uses current chatter count and dungeon difficulty APIs; paid choices protected.
+- Samurai avoids nil combat-result filters; DT supplies player caster for crafted abilities.

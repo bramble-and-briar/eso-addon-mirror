@@ -2,11 +2,12 @@ local NAME="HavocTimer"
 local em,wm=EVENT_MANAGER,WINDOW_MANAGER
 local settings,panels,editing,drag,update
 local uses,lastUsed={},nil
+local effectPeaks={}
 -- ESO Crux effect ID 184220; corroborated by public ESOUI Combat Metronome and LUI Extended effect reports. No third-party implementation or art is used.
 local CRUX_ID=184220
 local cruxIcon,cruxClass
 local GOLD={.94,.76,.41,1}
-local defaults={buffX=420,buffY=160,skillX=420,skillY=260,buffs=true,skills=true,mundus=true,buffScale=100,skillScale=100,crux=true,cruxX=510,cruxY=260,cruxScale=100}
+local defaults={buffX=420,buffY=160,skillX=420,skillY=260,buffs=true,skills=true,mundus=true,buffScale=100,skillScale=100,crux=true,cruxX=510,cruxY=260,cruxScale=100,sets=true,setX=620,setY=260,setScale=100}
 local function positive(n) return type(n)=="number" and n>0 end
 local function clock() return GetFrameTimeMilliseconds() end
 local function pos(control,parent,x,y,w,h)
@@ -98,11 +99,23 @@ local function skillEntries()
                         effect=rec.duration-math.max(0,elapsed-rec.cast)
                     end
                 end
+                local key=cat..":"..slot
                 if positive(effect) then
+                    local full=GetActionSlotEffectDuration and GetActionSlotEffectDuration(slot,cat) or 0
+                    if rec and rec.channeled and rec.cast>elapsed then full=rec.cast end
+                    if not positive(full) and rec then
+                        if rec.channeled and rec.cast>elapsed then full=rec.cast else full=rec.duration end
+                    end
+                    local peak=effectPeaks[key]
+                    if not peak or peak.id~=id then peak={id=id,max=effect};effectPeaks[key]=peak end
+                    peak.max=math.max(peak.max,effect,positive(full) and full or 0)
+                    local fraction=math.max(0,math.min(1,effect/peak.max))
                     local icon=iconFor(slot,cat,id)
                     if type(icon)=="string" and icon~="" then
-                        items[#items+1]={icon=icon,main=fmt(effect),second="",id=id,name=GetSlotName(slot,cat),sort=slot+(cat==HOTBAR_CATEGORY_BACKUP and 10 or 0)}
+                        items[#items+1]={icon=icon,main=fmt(effect),second="",id=id,name=GetSlotName(slot,cat),sort=slot+(cat==HOTBAR_CATEGORY_BACKUP and 10 or 0),fraction=fraction}
                     end
+                else
+                    effectPeaks[key]=nil
                 end
             end
         end
@@ -135,6 +148,77 @@ local function buffEntries(skillIds)
     table.sort(items,function(a,b) if a.sort==b.sort then return tostring(a.name)<tostring(b.name) end return a.sort<b.sort end)
     return items,cruxCount
 end
+local setTimers={}
+local setDebugUntil=0
+local setDebugSeen={}
+local AGONY_MS=8000
+local function agonyName(s)
+    s=type(s)=="string" and string.lower(s) or ""
+    return s:find("auftreibende agonie",1,true)~=nil or s:find("rush of agony",1,true)~=nil
+end
+local function agonyGear()
+    for _,slot in ipairs({EQUIP_SLOT_CHEST,EQUIP_SLOT_SHOULDERS,EQUIP_SLOT_HAND,EQUIP_SLOT_RING1,EQUIP_SLOT_RING2,EQUIP_SLOT_HEAD,EQUIP_SLOT_LEGS,EQUIP_SLOT_FEET,EQUIP_SLOT_WAIST,EQUIP_SLOT_NECK,EQUIP_SLOT_MAIN_HAND,EQUIP_SLOT_OFF_HAND,EQUIP_SLOT_BACKUP_MAIN,EQUIP_SLOT_BACKUP_OFF}) do
+        local link=GetItemLink(BAG_WORN,slot)
+        if link and link~="" then
+            local has,name,_,equipped=GetItemLinkSetInfo(link,true)
+            if has and agonyName(name) and (tonumber(equipped) or 0)>=5 then
+                return GetItemLinkIcon(link)
+            end
+        end
+    end
+end
+local function setTrace(name,id,result,kind)
+    if clock()>setDebugUntil then return end
+    local key=tostring(kind)..":"..tostring(id)..":"..tostring(result)
+    if not setDebugSeen[key] then
+        setDebugSeen[key]=true
+        if d then d("|cEFD08AHavoc Set|r "..tostring(kind).." "..tostring(name).." ID="..tostring(id).." Ergebnis="..tostring(result)) end
+    end
+end
+local function startAgony(id,delay,icon)
+    local equipped=agonyGear()
+    if not equipped then return end
+    local now=clock()
+    local prev=setTimers.agony
+    if prev and prev.ending>now then return end
+    local abilityIcon=positive(id) and GetAbilityIcon(id)
+    setTimers.agony={ending=now+AGONY_MS-(delay or 0),icon=(icon and icon~="" and icon) or (abilityIcon and abilityIcon~="" and abilityIcon) or equipped}
+end
+local function setCombat(_,result,isError,name,_,_,_,sourceType,_,_,_,_,_,_,_,_,id)
+    if isError or sourceType~=COMBAT_UNIT_TYPE_PLAYER then return end
+    if not agonyName(name) and positive(id) and GetAbilityName then name=GetAbilityName(id,"player") end
+    setTrace(name,id,result,"Kampf")
+    if not agonyName(name) then return end
+    if result==ACTION_RESULT_DAMAGE or result==ACTION_RESULT_CRITICAL_DAMAGE or result==ACTION_RESULT_BLOCKED_DAMAGE or result==ACTION_RESULT_DAMAGE_SHIELDED or result==ACTION_RESULT_PRECISE_DAMAGE then
+        startAgony(id,2000)
+    elseif result==ACTION_RESULT_KNOCKBACK or result==ACTION_RESULT_STUNNED or result==ACTION_RESULT_STAGGERED then
+        startAgony(id,800)
+    end
+end
+local function setEffect(_,change,_,name,unit,beginTime,endTime,_,icon,_,_,abilityType,_,_,_,id,sourceType)
+    if unit~="player" or change~=EFFECT_RESULT_GAINED then return end
+    setTrace(name,id,change,"Effekt")
+    if not agonyName(name) and positive(id) and GetAbilityName then name=GetAbilityName(id,"player") end
+    if not agonyName(name) then return end
+    if sourceType~=COMBAT_UNIT_TYPE_PLAYER and sourceType~=COMBAT_UNIT_TYPE_NONE then return end
+    local duration=(tonumber(endTime) or 0)-(tonumber(beginTime) or 0)
+    if abilityType==ABILITY_TYPE_SETCOOLDOWN or (duration>=7.5 and duration<=8.5) then
+        startAgony(id,math.max(0,(GetFrameTimeSeconds()-(tonumber(beginTime) or GetFrameTimeSeconds()))*1000),icon)
+    end
+end
+local function setEntries()
+    local now=clock()
+    local items={}
+    local item=setTimers.agony
+    if item and item.ending>now and settings.sets then
+        items[1]={icon=item.icon,main=fmt(item.ending-now),second="CD"}
+    elseif item then setTimers.agony=nil end
+    if editing and #items==0 and settings.sets then
+        local icon=agonyGear() or GetSlotTexture(3,GetActiveHotbarCategory()) or cruxIcon
+        items[1]={icon=icon,main="8",second="CD"}
+    end
+    return items
+end
 local function label(parent,text,r,g,b)
     local l=wm:CreateControl(nil,parent,CT_LABEL)
     l:SetFont("ZoFontGameBold");l:SetText(text or "");l:SetColor(r,g,b,1)
@@ -154,7 +238,17 @@ local function newCell(panel)
     local second=label(bg,"",.55,.84,1)
     second:SetAnchor(TOP, bg,TOP,0,1);second:SetDimensions(50,17)
     second:SetDrawTier(DT_HIGH);second:SetDrawLayer(DL_OVERLAY);second:SetDrawLevel(3)
-    return {bg=bg,icon=icon,main=main,second=second}
+    local cell={bg=bg,icon=icon,main=main,second=second}
+    if panel.key=="skill" then
+        local function sweepPart()
+            local bar=frame(bg)
+            bar:SetEdgeColor(0,0,0,0);bar:SetDrawTier(DT_MEDIUM);bar:SetDrawLayer(DL_OVERLAY);bar:SetDrawLevel(2)
+            bar:SetHidden(true);return bar
+        end
+        cell.fill=sweepPart();cell.sweep=sweepPart()
+        main:SetDrawTier(DT_HIGH);main:SetDrawLayer(DL_OVERLAY);main:SetDrawLevel(5)
+    end
+    return cell
 end
 local function placePanel(panel,w,h)
     local x,y=settings[panel.key.."X"],settings[panel.key.."Y"]
@@ -210,15 +304,16 @@ local function render(panel,items)
     local scale=percent/100
     -- Skill effects grow vertically; buff icons still flow horizontally.
     local vertical=panel.key=="skill"
+    local stepY=vertical and 48 or 66
     if vertical and #items>0 then
-        scale=math.min(scale,math.max(.25,(GuiRoot:GetHeight()-(editing and 26 or 0))/(66*#items)))
+        scale=math.min(scale,math.max(.25,(GuiRoot:GetHeight()-(editing and 26 or 0))/(stepY*#items)))
     end
     local cols=vertical and 1 or math.max(1,math.min(8,math.floor(GuiRoot:GetWidth()/(56*scale))))
     local columns=math.min(cols,math.max(1,#items))
     local width=math.max(editing and 220 or 0,columns*56*scale)
     local rows=math.max(1,math.ceil(#items/cols))
     local shift=editing and 26 or 0
-    placePanel(panel,width,rows*66*scale+shift)
+    placePanel(panel,width,rows*stepY*scale+shift)
     pos(panel.header,panel.win,0,0,width,23)
     pos(panel.name,panel.header,0,0,width-58,23)
     panel.name:SetText(panel.title.."  "..percent.."%")
@@ -229,9 +324,23 @@ local function render(panel,items)
     for i,item in ipairs(items) do
         local c=panel.cells[i]
         if not c then c=newCell(panel);panel.cells[i]=c end
-        local x,y=((i-1)%cols)*56*scale,math.floor((i-1)/cols)*66*scale+shift
+        local x,y=((i-1)%cols)*56*scale,math.floor((i-1)/cols)*stepY*scale+shift
         pos(c.bg,panel.win,x,y,50*scale,45*scale)
-        pos(c.main,panel.win,x,y+44*scale,50*scale,21*scale)
+        if vertical then
+            pos(c.main,panel.win,x,y,50*scale,45*scale)
+            local fraction=item.fraction or 0
+            local innerW,innerH=46*scale,41*scale
+            local top=innerH*(1-fraction)
+            local visibleFill=fraction>0
+            c.fill:SetHidden(not visibleFill);c.sweep:SetHidden(not visibleFill)
+            if visibleFill then
+                pos(c.fill,c.bg,2*scale,2*scale+top,innerW,math.max(1,innerH-top))
+                pos(c.sweep,c.bg,2*scale,2*scale+math.min(top,innerH-1),innerW,math.max(1,2*scale))
+                c.fill:SetCenterColor(1,.69,.19,.32);c.sweep:SetCenterColor(1,.78,.28,1)
+            end
+        else
+            pos(c.main,panel.win,x,y+44*scale,50*scale,21*scale)
+        end
         c.second:SetDimensions(50*scale,17*scale)
         c.main:SetFont(font);c.second:SetFont(font)
         c.icon:SetTexture(item.icon)
@@ -251,16 +360,17 @@ end
 
 update=function()
     if not panels then return end
-    if not hud() then panels.buffs.win:SetHidden(true);panels.skills.win:SetHidden(true);panels.crux.win:SetHidden(true);return end
+    if not hud() then panels.buffs.win:SetHidden(true);panels.skills.win:SetHidden(true);panels.crux.win:SetHidden(true);panels.sets.win:SetHidden(true);return end
     local skills,ids=skillEntries()
     local buffs,cruxCount=buffEntries(ids)
     render(panels.buffs,settings.buffs and buffs or {})
     render(panels.skills,settings.skills and skills or {})
-    if settings.crux and (cruxClass or cruxCount>0 or editing) and cruxIcon and cruxIcon~="" then
+    render(panels.sets,setEntries())
+    if settings.crux and (cruxCount>0 or editing) and cruxIcon and cruxIcon~="" then
         local cruxItems={}
         local shownCount=editing and 3 or cruxCount
-        for i=1,3 do
-            cruxItems[i]={icon=cruxIcon,main=i==2 and tostring(shownCount).."/3" or "",second="",filled=i<=shownCount}
+        for i=1,shownCount do
+            cruxItems[i]={icon=cruxIcon,main="",second="",filled=true}
         end
         render(panels.crux,cruxItems)
     else panels.crux.win:SetHidden(true) end
@@ -282,9 +392,15 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         if panels then return end
         cruxClass=GetUnitClassId("player")==117
         cruxIcon=GetAbilityIcon(CRUX_ID)
-        panels={buffs=newPanel("buff","BUFFS"),skills=newPanel("skill","SKILL-TIMER"),crux=newPanel("crux","CRUX")}
+        panels={buffs=newPanel("buff","BUFFS"),skills=newPanel("skill","SKILL-TIMER"),crux=newPanel("crux","CRUX"),sets=newPanel("set","SET-COOLDOWN")}
         em:RegisterForUpdate(NAME,100,update)
         em:RegisterForEvent(NAME,EVENT_ACTION_SLOT_ABILITY_USED,used)
+        em:RegisterForEvent(NAME.."SetCombat",EVENT_COMBAT_EVENT,setCombat)
+        if REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE then
+            em:AddFilterForEvent(NAME.."SetCombat",EVENT_COMBAT_EVENT,REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+        end
+        em:RegisterForEvent(NAME.."SetEffect",EVENT_EFFECT_CHANGED,setEffect)
+        if REGISTER_FILTER_UNIT_TAG then em:AddFilterForEvent(NAME.."SetEffect",EVENT_EFFECT_CHANGED,REGISTER_FILTER_UNIT_TAG,"player") end
         em:RegisterForEvent(NAME,EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)
         if EVENT_COMBAT_EVENT and ACTION_RESULT_INTERRUPT and COMBAT_UNIT_TYPE_PLAYER then
             em:RegisterForEvent(NAME,EVENT_COMBAT_EVENT,function(_,result,_,_,_,_,_,_,targetType)
@@ -294,7 +410,7 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
             end)
             if REGISTER_FILTER_COMBAT_RESULT then em:AddFilterForEvent(NAME,EVENT_COMBAT_EVENT,REGISTER_FILTER_COMBAT_RESULT,ACTION_RESULT_INTERRUPT) end
         end
-        em:RegisterForEvent(NAME,EVENT_PLAYER_DEAD,function() uses={};lastUsed=nil end)
+        em:RegisterForEvent(NAME,EVENT_PLAYER_DEAD,function() uses={};effectPeaks={};lastUsed=nil;setTimers={} end)
         update()
     end
     em:RegisterForEvent(NAME,EVENT_PLAYER_ACTIVATED,init)
@@ -302,10 +418,17 @@ em:RegisterForEvent(NAME,EVENT_ADD_ON_LOADED,function(_,addon)
         if not panels then return end
         arg=(arg or ""):lower()
         if arg=="reset" then
-            stopDrag();for _,key in ipairs({"buffX","buffY","skillX","skillY","buffScale","skillScale","cruxX","cruxY","cruxScale"}) do settings[key]=defaults[key] end;update();message("Positionen zurueckgesetzt.")
+            stopDrag();for _,key in ipairs({"buffX","buffY","skillX","skillY","buffScale","skillScale","cruxX","cruxY","cruxScale","setX","setY","setScale"}) do settings[key]=defaults[key] end;update();message("Positionen zurueckgesetzt.")
         elseif arg=="buffs" then settings.buffs=not settings.buffs;update();message(settings.buffs and "Buffs an." or "Buffs aus.")
         elseif arg=="skills" then settings.skills=not settings.skills;update();message(settings.skills and "Skills an." or "Skills aus.")
         elseif arg=="crux" then settings.crux=not settings.crux;update();message(settings.crux and "Crux an." or "Crux aus.")
+        elseif arg=="sets" then settings.sets=not settings.sets;update();message(settings.sets and "Set-Timer an." or "Set-Timer aus.")
+        elseif arg=="settest" then
+            local icon=agonyGear() or GetSlotTexture(3,GetActiveHotbarCategory()) or cruxIcon
+            setTimers.agony={ending=clock()+AGONY_MS,icon=icon}
+            update();message("8 Sekunden Vorschau.")
+        elseif arg=="setdebug" then
+            setDebugSeen={};setDebugUntil=clock()+15000;message("Set-Diagnose 15 Sekunden aktiv. Bitte Agonie ausloesen.")
         elseif arg=="mundus" then settings.mundus=not settings.mundus;update();message(settings.mundus and "Mundus an." or "Mundus aus.")
         else setEdit(not editing) end
     end

@@ -5,7 +5,6 @@ local Shared = Builds.share
 --------------------------------------------------
 -- Armory
 --------------------------------------------------
-local BUTTON_NAME   = "Equip and Save to |cD65AD6All In One|r"
 local CONFIRM_NAME  = "ARMORY_BUILD_RESTORE_CONFIRM_DIALOG"
 local EVENT_NAME    = ME.name .. "_BuildsArmory"
 local SAVE_DELAY_MS = 1000
@@ -79,7 +78,7 @@ local function AddButton(descriptor, keybind, getIndex, isVisible)
     added[descriptor] = true
     descriptor[#descriptor + 1] = {
         keybind  = keybind,
-        name     = BUTTON_NAME,
+        name     = function() return "Equip and Save to " .. ME:Title() end,
         visible  = function() return Shared.IsOn() and isVisible() end,
         enabled  = CanUse,
         callback = function() EquipAndSave(getIndex()) end,

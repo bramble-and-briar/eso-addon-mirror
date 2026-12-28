@@ -1,0 +1,32 @@
+## Title: Rotation Helper
+## APIVersion: 101051
+## Author: |c0054ebD|c0075ccr_|c009fa4Br|c00ca7beu|c00ff48er|r
+## Version: 0.11.126
+## AddOnVersion: 1205
+## Description: Shows the skill, key and prebuff for your next GCD above the reticle. /rh
+## SavedVariables: RotationHelperSaved RotationHelperSkillDump
+## OptionalDependsOn: LibAddonMenu-2.0
+
+Locale.lua
+Engine.lua
+SkillCatalogData.lua
+SkillCatalog.lua
+Catalog.lua
+Profile.lua
+Weave.lua
+Corpses.lua
+State.lua
+TraceLog.lua
+CruxForecast.lua
+Sets.lua
+CorpseProbe.lua
+ToggleGuard.lua
+UltraSpam.lua
+Damage.lua
+UI.lua
+Panel.lua
+Settings.lua
+Queue.lua
+SkillDump.lua
+RotationHelper.lua
+Bindings.xml

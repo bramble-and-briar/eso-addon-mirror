@@ -83,10 +83,9 @@ function AR:CreatePopup()
     popup:SetDimensions(Shared.POPUP_WIDTH, Shared.POPUP_HEIGHT)
     popup:SetAnchor(CENTER, root, CENTER, 0, 0)
 
-    local bg = ME:CreateRoundBox("AllinOne_AntiquityPopupBg", popup)
+    local bg = ME:CreateScreenBox("AllinOne_AntiquityPopupBg", popup)
     bg.control:SetAnchorFill(popup)
-    bg:SetFillColor(0.02, 0.02, 0.03, 0.85)
-    bg:SetCorner(Shared.POPUP_CORNER)
+    ME:StyleScreenBox(bg, 0.85, Shared.POPUP_CORNER)
 
     local icon = wm:CreateControl("AllinOne_AntiquityPopupIcon", popup, CT_TEXTURE)
     icon:SetDrawLevel(2)

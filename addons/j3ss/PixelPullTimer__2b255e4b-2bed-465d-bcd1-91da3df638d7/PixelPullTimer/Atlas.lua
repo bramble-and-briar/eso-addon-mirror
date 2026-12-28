@@ -1,0 +1,32 @@
+-- Generated: where each piece sits in textures/pixelpull.dds (x, y, width, height)
+PixelPullTimer = PixelPullTimer or {}
+PixelPullTimer.atlas = {
+    width = 256, height = 128,
+    pieces = {
+        openLight = { 0, 0, 126, 16 },
+        openDark = { 0, 17, 126, 16 },
+        openBlack = { 0, 34, 126, 16 },
+        capLight = { 0, 51, 126, 16 },
+        capDark = { 0, 68, 126, 16 },
+        capBlack = { 0, 85, 126, 16 },
+        stripeA = { 127, 0, 129, 10 },
+        stripeB = { 127, 11, 129, 10 },
+        gloss = { 127, 22, 129, 10 },
+        nameDC = { 127, 33, 94, 10 },
+        nameRoA = { 127, 44, 73, 10 },
+        ready = { 127, 55, 31, 10 },
+        d0 = { 127, 66, 8, 9 },
+        d1 = { 136, 66, 8, 9 },
+        d2 = { 145, 66, 8, 9 },
+        d3 = { 154, 66, 8, 9 },
+        d4 = { 163, 66, 8, 9 },
+        d5 = { 172, 66, 8, 9 },
+        d6 = { 181, 66, 8, 9 },
+        d7 = { 190, 66, 8, 9 },
+        d8 = { 199, 66, 8, 9 },
+        d9 = { 208, 66, 8, 9 },
+        iconBorder = { 130, 80, 41, 39 },
+        iconArt = { 172, 80, 41, 39 },
+        iconGlow = { 214, 80, 41, 39 },
+    },
+}

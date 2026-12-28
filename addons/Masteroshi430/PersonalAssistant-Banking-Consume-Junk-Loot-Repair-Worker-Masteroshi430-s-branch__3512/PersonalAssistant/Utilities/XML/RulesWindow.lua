@@ -298,7 +298,7 @@ function PABankingRulesList:FilterScrollList()
                     bagName = bagName,
                     operator = moveConfig.operator, -- required to edit the rule
                     mathOperator = operatorText, -- required to display the rule
-                    bagAmount = moveConfig.bagAmount,
+                    bagAmount = moveConfig.bagAmount or 0, -- a rule saved without an amount must not break the list
                     itemIcon = GetItemLinkInfo(moveConfig.itemLink),
                     itemLink = moveConfig.itemLink,
                     itemName = GetItemLinkName(moveConfig.itemLink),

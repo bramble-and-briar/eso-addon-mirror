@@ -104,9 +104,53 @@ local BRAND_SPOTS = {
     [2] = {x = 69510, y = 36075, z = 85172, displayName = "2 / center"},
 }
 
--- Just take them in the order they come. Match Qcell's Dreadsail Reef Helper, 1 entrance 2 center.
+local function IsTwinsHM()
+    local _, powerMax, _ = GetUnitPower("boss1", COMBAT_MECHANIC_FLAGS_HEALTH)
+    return powerMax == 55886880
+end
+
+-- Match Qcell's Dreadsail Reef Helper, 1 entrance 2 center.
 local lastStacks = 0
 local function StackBrands(abilityId, hitValue, sourceUnitId)
+    -- Non-HM: just display the other person's name
+    if (#firebrands == 1 and #frostbrands == 1 and not IsTwinsHM()) then
+        -- For some reason, most of the time the same events fire twice, second time only milliseconds after
+        -- the first. So just don't display again if it already happened recently.
+        if (GetGameTimeMilliseconds() - lastStacks < 3000) then
+            ZO_ClearTable(firebrands)
+            ZO_ClearTable(frostbrands)
+            return
+        end
+        lastStacks = GetGameTimeMilliseconds()
+
+        local partner
+        if (AreUnitsEqual("player", firebrands[1])) then
+            partner = frostbrands[1]
+        elseif (AreUnitsEqual("player", frostbrands[1])) then
+            partner = firebrands[1]
+        end
+
+        if (Crutch.savedOptions.general.showRaidDiag) then
+            Crutch.msg(string.format("|cFF00FFBrands|r|cAAAAAA: |cff6600%s|r |cAAAAAA&|r |c8ef5f5%s",
+                GetUnitDisplayName(firebrands[1]),
+                GetUnitDisplayName(frostbrands[1])))
+        end
+
+        if (partner) then
+            local label = string.format("|cAAAAAABrand stack: |cff00ff%s", GetUnitDisplayName(partner))
+            if (Crutch.useCoreV2) then
+                Crutch.Core.DisplayGenericAlert(abilityId, label, hitValue)
+            else
+                Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            end
+        end
+
+        ZO_ClearTable(firebrands)
+        ZO_ClearTable(frostbrands)
+        return
+    end
+
+    -- HM start
     if (#firebrands ~= 2 or #frostbrands ~= 2) then return end
 
     -- For some reason, most of the time the same events fire twice, second time only milliseconds after
@@ -134,7 +178,7 @@ local function StackBrands(abilityId, hitValue, sourceUnitId)
         end
 
         if (Crutch.savedOptions.general.showRaidDiag) then
-            Crutch.msg(string.format("Brands: %s & %s (%s)",
+            Crutch.msg(string.format("|cFF00FFBrands|r|cAAAAAA: |cff6600%s|r |cAAAAAA&|r |c8ef5f5%s|r |cAAAAAA(%s)",
                 GetUnitDisplayName(firebrands[i]),
                 GetUnitDisplayName(frostbrands[i]),
                 BRAND_SPOTS[i].displayName))
@@ -144,7 +188,11 @@ local function StackBrands(abilityId, hitValue, sourceUnitId)
     -- If player has brand, show alert and pin
     if (mySpot) then
         local label = string.format("|cAAAAAASuggested stack: |cff00ff%s — %s", GetUnitDisplayName(partner), BRAND_SPOTS[mySpot].displayName)
-        Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(abilityId, label, hitValue)
+        else
+            Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        end
 
         -- Put an icon on the ground
         local key = Crutch.Drawing.CreatePlacedIcon("/esoui/art/actionbar/stateoverlay_vulnerable.dds",

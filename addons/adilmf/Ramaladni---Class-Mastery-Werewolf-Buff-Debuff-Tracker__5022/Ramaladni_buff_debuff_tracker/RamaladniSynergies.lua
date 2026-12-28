@@ -105,7 +105,7 @@ local function onCombat(_,result,err,_,_,_,sn,st,tn,tt,h,_,_,_,sid,tid,aid)
  if not name or not roster[name] then return end
  if result~=fade then remember(id,name) end
  if trace and clock()<=traceUntil and (result==duration or result==fade or item.seconds and result==gain) then
-  trace(format('%.2f ID%d R%d %d>%d H%d %s',clock(),aid,result,sid or 0,tid or 0,h or 0,name))
+  trace(format('%.2f ID%d R%d %d>%d H%d %s',clock(),aid,result,sid,tid,h,name))
  end
  local key=name..':'..item.key
  local old=live[key]

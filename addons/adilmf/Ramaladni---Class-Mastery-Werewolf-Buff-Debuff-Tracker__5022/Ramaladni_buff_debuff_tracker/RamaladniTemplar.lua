@@ -170,8 +170,8 @@ local function TemplarLearned(key)
   if cached and now-cached.time<3 then return cached.state end
   local owned=nil
   do
-    for line=1,(GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
-      for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,line) or 0) do
+    for line=1,GetNumSkillLines(SKILL_TYPE_CLASS) do
+      for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,line) do
         local name,_,_,_,_,purchased=GetSkillAbilityInfo(SKILL_TYPE_CLASS,line,i)
         local candidates=TEM_PASSIVE_NAMES[key]
         if candidates and candidates[TemplarName(name)] then
@@ -191,8 +191,8 @@ end
 -- Does not mistake Illuminate rank 1 or a group aura for own rank 2.
 local function TemplarIlluminate2()
 
-  for line=1,(GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
-    for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,line) or 0) do
+  for line=1,GetNumSkillLines(SKILL_TYPE_CLASS) do
+    for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,line) do
       local name,_,earnedRank,_,_,purchased,_,rank=GetSkillAbilityInfo(SKILL_TYPE_CLASS,line,i)
       if TEM_ILLUMINATE_NAMES[name] or TEM_ILLUMINATE_NAMES[TemplarName(name)] then
         local n=tonumber(rank) or tonumber(earnedRank)
@@ -236,7 +236,7 @@ local function TemplarReadPlayerAuras(now)
   local brandEnd=0
   local shieldId,brightId,brandId=0,0,0
   do
-    local num=GetNumBuffs('player') or 0
+    local num=GetNumBuffs('player')
     for i=1,math.min(num,128) do
       local name,started,finish,_,_,_,_,effectType,_,_,abilityId,_,castByPlayer=GetUnitBuffInfo('player',i)
       if effectType~=BUFF_EFFECT_TYPE_DEBUFF then
@@ -290,8 +290,8 @@ local function TemplarAbilityLine(id)
 
   -- The core Templar skill line layout is Aedric Spear (1), Dawn Wrath (2),
   -- Restoring Light (3). Some morph IDs do not equal the base line ID.
-  for line=1,(GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
-    for i=1,(GetNumSkillAbilities(SKILL_TYPE_CLASS,line) or 0) do
+  for line=1,GetNumSkillLines(SKILL_TYPE_CLASS) do
+    for i=1,GetNumSkillAbilities(SKILL_TYPE_CLASS,line) do
       for _,morph in ipairs({false,true}) do
         if GetSkillAbilityId(SKILL_TYPE_CLASS,line,i,morph)==id then return line end
       end
@@ -304,7 +304,7 @@ local function TemplarCast(_,slot)
   local id=GetSlotBoundId(slot)
   if type(id)~='number' or id<=0 then return end
   templar.lastCastId=id
-  local name=GetAbilityName(id) or ''
+  local name=GetAbilityName(id)
   local dawn=TEM_DAWN_NAMES[TemplarName(name)] or (TemplarAbilityLine(id)==2)
   if dawn then
     templar.lastDawnId=id;templar.lastDawnAt=TemplarNow()
@@ -324,13 +324,13 @@ local function TemplarEffect(_,change,_,name,unitTag,start,finish,stacks,
   -- and Sacred Ground is a self status; never activate off group aura ID.
   if not (TemplarOwnSource(sourceType) or TemplarIs(name,'sacred')) then return end
   local now=TemplarNow()
-  templar.lastEffectId=abilityId or 0;templar.lastEffectName=name or ''
+  templar.lastEffectId=abilityId;templar.lastEffectName=name
   local gained=change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED or
     change==EFFECT_RESULT_FULL_REFRESH
   if TemplarIs(name,'shield') and TemplarLearned(TEM_DEVOUT)~=false then
     local p=templar.shield
     if gained and type(finish)=='number' and finish>now then
-      p.untilTime=finish;p.observed=true;p.abilityId=abilityId or 0
+      p.untilTime=finish;p.observed=true;p.abilityId=abilityId
       p.nextAt=math.max(p.nextAt,now+6)
     elseif change==EFFECT_RESULT_FADED then
       -- Only early fade can be a broken shield; natural expiration does not
@@ -341,14 +341,14 @@ local function TemplarEffect(_,change,_,name,unitTag,start,finish,stacks,
   elseif TemplarIs(name,'bright') and TemplarLearned(TEM_BRIGHT)~=false then
     local p=templar.bright
     if gained and type(finish)=='number' and finish>now then
-      p.untilTime=finish;p.observed=true;p.abilityId=abilityId or 0
+      p.untilTime=finish;p.observed=true;p.abilityId=abilityId
     elseif change==EFFECT_RESULT_FADED and p.observed and p.abilityId==abilityId then
       p.untilTime=0
     end
   elseif TemplarIs(name,'brand') and TemplarLearned(TEM_JUDGMENT)~=false then
     local p=templar.brand
     if gained and type(finish)=='number' and finish>now then
-      p.untilTime=finish;p.observed=true;p.abilityId=abilityId or 0
+      p.untilTime=finish;p.observed=true;p.abilityId=abilityId
     elseif change==EFFECT_RESULT_FADED and p.observed and p.abilityId==abilityId then
       p.untilTime=0
     end
@@ -367,9 +367,9 @@ local function TemplarCombat(_,result,isError,abilityName,graphic,slotType,
      type(hitValue)=='number' and hitValue>0 then
     if TemplarLearned(TEM_JUDGMENT)==true then
       local p=templar.brand
-      p.untilTime=now+3.1;p.observed=false;p.abilityId=abilityId or 0;p.lastHit=now
+      p.untilTime=now+3.1;p.observed=false;p.abilityId=abilityId;p.lastHit=now
     end
-    templar.lastDamageId=abilityId or 0
+    templar.lastDamageId=abilityId
     if templar.debug then TemplarLog('Burning Light damage id='..tostring(abilityId)) end
   end
   -- Bastion healing is an *instant tick* without a timer. Count actual

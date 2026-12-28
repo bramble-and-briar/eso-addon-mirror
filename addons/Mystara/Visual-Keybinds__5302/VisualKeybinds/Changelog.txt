@@ -1,0 +1,15 @@
+VisualKeybinds Changelog
+========================
+
+v1.0.1
+- Updated Author in VisualKeybinds.txt to Mystara.
+- Added missing ESO manifest directives (AddOnVersion, IsLibrary).
+- Expanded manifest Description with full feature summary and slash commands (/vk, /vkb, /visualkeybinds).
+- Added in-file manifest documentation (usage, features, load order) and the standard ZeniMax Media Inc. add-on disclaimer.
+
+v1.0.0
+- Initial release of VisualKeybinds.
+- Strictly passive, read-only visual overlay displaying assigned keyboard and mouse bindings grouped by game mode.
+- Added 6 regional keyboard layouts (ANSI Full, ANSI TKL, ANSI 60%, ISO UK, ISO FR, ISO DE) and an interactive graphical mouse panel.
+- Added modifier layer filters (None, Shift, Ctrl, Alt, Ctrl+Shift), live action search, and mode-grouped hover tooltips.
+- Added slash commands (/vk, /vkb, /visualkeybinds), account-wide saved layout/position preferences, and optional PerfectPixel theme support.

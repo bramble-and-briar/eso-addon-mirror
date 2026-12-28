@@ -210,17 +210,17 @@ local function CheckStacks(visible, keepList)
     end
     for kind in pairs(KINDS) do
         local on = slotted[kind] ~= nil and (stacks[kind] or 0) >= RS[kind]
-        Sound(kind, on, RS.skillSound, RS.skillSoundName, "skillSoundName")
+        Sound(kind, on and visible and SV.stack, RS.skillSound, RS.skillSoundName, "skillSoundName")
         Edge(kind, on and visible and SV.stack, "stack", slotted[kind] or "", keepList)
     end
     for id, c in pairs(SV.custom) do
         local key = "custom" .. id
         local ready = (custom[id] or 0) >= c.need
-        Sound(key, ready, RS.skillSound, RS.skillSoundName, "skillSoundName")
+        Sound(key, ready and visible and SV.stack, RS.skillSound, RS.skillSoundName, "skillSoundName")
         Edge(key, ready and visible and SV.stack, "stack", c.name, keepList)
     end
     local on = RS.set and gStacks >= 10
-    Sound("set", on, RS.setSound, RS.setSoundName, "setSoundName")
+    Sound("set", on and visible and SV.stack, RS.setSound, RS.setSoundName, "setSoundName")
     Edge("set", on and visible and SV.stack, "stack", gName or "流血の盗賊", keepList)
 end
 
@@ -347,6 +347,7 @@ local function Init(sv)
     sv.float = Fill(sv.float or {}, DEF)
     sv.ready = Fill(sv.ready or {}, RDEF)
     SV, RS = sv.float, sv.ready
+    CombatBar.procFirst = SV.reopen == true -- 再読み込み直後だけプロックを一番上に並べる
     SV.slot = SV.slot or {}
     SV.custom = SV.custom or {}
     SV.procs = SV.procs or {}
@@ -570,7 +571,7 @@ local function ProcControls()
         { type = "divider" },
         { type = "dropdown", name = "登録済み", choices = ProcRegList(), reference = "CombatBarFloatProcReg", scrollable = 15,
           getFunc = function() return regProc end, setFunc = function(v) regProc = v end },
-        { type = "checkbox", name = "かけ直しでも通知(登録済みで選んだ効果)",
+        { type = "checkbox", name = "かけ直しでも通知(バフ・デバフのみ。敵の通知には使えません)",
           tooltip = "効果が残ったまま発動し直した時も出します(3秒以内の連続は出しません)。",
           getFunc = function()
               local r = regKeys[regProc]
@@ -602,10 +603,12 @@ local function SlotName(i)
 end
 
 local function ResetFloat()
-    for k, v in pairs(DEF) do
-        SV[k] = type(v) == "table" and { unpack(v) } or v
+    for _, k in ipairs({ "x", "y", "size", "dir", "distance", "lx", "ly", "ldir", "rx", "ry", "rdir" }) do
+        SV[k] = DEF[k]
     end
-    for i = 1, 10 do SV.slot[i] = true end
+    for k, v in pairs(DEF) do
+        if type(v) == "table" then SV[k] = { unpack(v) } end -- 色
+    end
     Apply()
 end
 
@@ -626,12 +629,6 @@ function CombatBar.GetReadyMenus()
     }
     for i = 1, 10 do basic[#basic + 1] = Opt(SV.slot, "checkbox", SlotName(i), i) end
 
-    basic[#basic + 1] = { type = "divider" }
-    basic[#basic + 1] = { type = "description", title = "[ 更新履歴 ]", text =
-        "v3.7.5：通知の重なり対策、場所の説明、文字色、再読み込み後に設定を開く\n" ..
-        "v3.7.4：通知を上・左・右に分割、敵に与えた攻撃の発動通知\n" ..
-        "v3.7.3：再読み込みボタン、「発動／終了」表示\n" ..
-        "v3.7.2：デバフのプロック登録、通知設定を4分割、ウルトMAX音" }
 
     local look = {}
     if CombatBar.barToggleOption then
@@ -698,6 +695,26 @@ function CombatBar.GetReadyMenus()
         Sub("通知：スタックと音", "スタックの必要数と通知音を設定します。", stack),
         Sub("通知：プロック", "登録したバフ・デバフが付いた時に知らせます。", ProcControls()),
     }
+end
+
+-- 更新履歴は1行=1項目(項目名の表示は説明文より大きい)
+local HISTORY = {
+    { "v3.7.6", "初期化は位置と見た目だけ", "通知OFF中はスタック音なし", "敵のかけ直し説明を追加",
+      "再読み込み後プロックを上に", "更新履歴を独立" },
+    { "v3.7.5", "通知の重なり対策", "場所の説明と文字色", "再読み込み後に設定を開く" },
+    { "v3.7.4", "通知を上・左・右に分割", "敵への攻撃の発動通知" },
+    { "v3.7.3", "再読み込みボタン", "「発動／終了」表示" },
+    { "v3.7.2", "デバフのプロック登録", "通知設定を4分割", "ウルトMAX音" },
+}
+function CombatBar.GetHistoryMenu()
+    local controls = {}
+    for _, v in ipairs(HISTORY) do
+        controls[#controls + 1] = { type = "header", name = v[1] }
+        for i = 2, #v do
+            controls[#controls + 1] = { type = "button", name = v[i], func = function() end }
+        end
+    end
+    return { type = "submenu", name = "更新履歴", controls = controls }
 end
 
 -- 項目名と説明文は白、見出しは金。色指定済みと無効化される項目は触らない

@@ -53,6 +53,8 @@ end
 local bossHealths = {}
 local prevTotalValue
 local function OnTwinsHealth(_, unitTag, _, _, powerValue, powerMax)
+    if (not Crutch.groupInCombat) then return end -- Could happen when watching the banner turn on
+
     if (not bossHealths[unitTag]) then
         bossHealths[unitTag] = {}
     end
@@ -252,9 +254,17 @@ local function OnRadiance(_, changeType, _, _, _, _, _, _, _, _, _, _, _, unitNa
         -- [234680] = true, -- Radiance (Sparking Cold-Flame Atronach)
 
         -- TODO: only show if it's a relevant portal
-        Crutch.DisplayNotification(abilityId, GetAbilityName(abilityId), 3, unitId, unitName, sourceType, unitId, unitName, sourceType, changeType, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, Crutch.FormatAbilityName(abilityId), 3, unitId, unitName, sourceType, unitId, unitName, sourceType, changeType, true)
+        else
+            Crutch.DisplayNotification(abilityId, GetAbilityName(abilityId), 3, unitId, unitName, sourceType, unitId, unitName, sourceType, changeType, true)
+        end
     elseif (changeType == EFFECT_RESULT_FADED) then
-        Crutch.DisplayNotification(C.ID.SEEKING_SURGE_DROPPED, "|cff00ffSeeking Surge dropped!|r", 5, unitId, unitName, sourceType, unitId, unitName, sourceType, changeType, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, "|cff00ffSeeking Surge dropped!|r", 5000, unitId, unitName, sourceType, unitId, unitName, sourceType, changeType, true)
+        else
+            Crutch.DisplayNotification(C.ID.SEEKING_SURGE_DROPPED, "|cff00ffSeeking Surge dropped!|r", 5, unitId, unitName, sourceType, unitId, unitName, sourceType, changeType, true)
+        end
         atros[unitId] = nil
     end
 end

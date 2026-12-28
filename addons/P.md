@@ -192,6 +192,10 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Pithka Localizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Soul_Hagans/Pithka-Localizer__4258) | Soul_Hagans | PC / Mac | 4.0.4 |
 | [Pithka's Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pithka/Pithka-s-Achievement-Tracker__2892) | pithka | PC / Mac | 9.17 |
 | [Pithka's Viewer Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Pithka-s-Viewer-Sync__5154) | sshogrin | PC / Mac | 1.0.3 |
+| [PixelBuffs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelBuffs__e3b9e3c5-5966-4d5f-877f-84c638204516) | j3ss. | Console | — |
+| [PixelGroup](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelGroup__0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1) | j3ss. | Console | — |
+| [PixelPullTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelPullTimer__2b255e4b-2bed-465d-bcd1-91da3df638d7) | j3ss. | Console | — |
+| [PixelStats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelStats__301fd788-21a4-4ffe-af02-6e895bbe1537) | j3ss. | Console | — |
 | [PL Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Arkadius-Trade-Tools__3863) | EmiruTegryfon | PC / Mac | 2.0.0 |
 | [PL Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__1868) | EmiruTegryfon | PC / Mac | 36.23PL |
 | [PL Patch for Inventory Grid View](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Inventory-Grid-View__1892) | EmiruTegryfon | PC / Mac | 2.0.9.2.c |

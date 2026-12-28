@@ -14,12 +14,12 @@ local eventName = "AriesFurnitureCatalogBasicRange"
 
 -- Compile only the active conditions once per list refresh.
 function Basic.BuildMatcher()
-    local price = TamrielTradeCentrePrice and ranges[1]
+    local price = AFC.Data.IsTTCAvailable() and ranges[1]
     local owned = AFC.Inventory.IsEnabled() and ranges[2]
     local quality = next(excluded) ~= nil
-    local hasSelection = next(selection) ~= nil
+    local appearance = Advanced.BuildStylesAndTagsMatcher(selection)
     local hasCategories = next(categories) ~= nil
-    if not (hasCategories or typeFilter or quality or hasSelection or price or owned) then return end
+    if not (hasCategories or typeFilter or quality or appearance or price or owned) then return end
 
     return function(item)
         if hasCategories then
@@ -27,7 +27,7 @@ function Basic.BuildMatcher()
             if not allowed or (allowed ~= true and not allowed[item.subcategoryId]) then return false end
         end
         if typeFilter and not typeFilter(item) then return false end
-        if hasSelection and not Advanced.MatchesStylesAndTags(item, selection) then return false end
+        if appearance and not appearance(item) then return false end
         if quality then
             item.quality = item.quality or GetItemLinkQuality(item.link)
             if excluded[item.quality] then return false end
@@ -81,9 +81,14 @@ local function CategoryNodes(tree, parentIcon)
 end
 
 local function CreateCategoryPicker(box, tree, onChange)
-    return GUI.CreateTreePicker(box, CategoryNodes(tree),
-        GetString(SI_NAME__AFC__BASIC_ALL_CATEGORIES), GetString(SI_NAME__AFC__BASIC_CATEGORY_COUNT), onChange,
-        { minDropdownWidth = 200, visibleRows = 15, flatHeight = 660 })
+    return GUI.CreateTreePicker(
+        box,
+        CategoryNodes(tree),
+        GetString(SI_NAME__AFC__BASIC_ALL_CATEGORIES),
+        GetString(SI_NAME__AFC__BASIC_CATEGORY_COUNT),
+        onChange,
+        { minDropdownWidth = 200, visibleRows = 15, flatHeight = 660 }
+    )
 end
 
 local restoreBasicCategories, restoreCategories, basicType, advancedType
@@ -143,9 +148,17 @@ local function CreateQualityButton(index, quality)
             return channel + (1 - channel) * (k - 1) * (on and 1 or 0.18)
         end
         local function Gradient(t, a, z)
-            t:SetGradientColors(ORIENTATION_VERTICAL,
-                Shade(r, a), Shade(g, a), Shade(b, a), 1,
-                Shade(r, z), Shade(g, z), Shade(b, z), 1)
+            t:SetGradientColors(
+                ORIENTATION_VERTICAL,
+                Shade(r, a),
+                Shade(g, a),
+                Shade(b, a),
+                1,
+                Shade(r, z),
+                Shade(g, z),
+                Shade(b, z),
+                1
+            )
         end
         local light = hover and 1 or (on and 0.78 or 0.38)
         rim:SetGradientColors(ORIENTATION_VERTICAL, light, light * 0.94, light * 0.78, 1, 0.28, 0.24, 0.17, 1)
@@ -172,7 +185,11 @@ local function CreateQualityButton(index, quality)
             Paint(true)
             return
         end
-        if excluded[quality] then excluded[quality] = nil else excluded[quality] = true end
+        if excluded[quality] then
+            excluded[quality] = nil
+        else
+            excluded[quality] = true
+        end
         Paint(true)
         Refresh()
     end)
@@ -203,7 +220,9 @@ local function InitTypes(box, advanced)
 end
 
 function Basic.SyncHeader()
-    for _, paint in ipairs(qualityPainters) do paint(false) end
+    for _, paint in ipairs(qualityPainters) do
+        paint(false)
+    end
     if not Advanced.GetActiveState() then return end
     local controls = Advanced.saved.controls
     local ordinary = controls["basic:check:6"] ~= false
@@ -227,9 +246,13 @@ local function PaintRangeButton(button)
     local enabled = button.rangeEnabled
     local bright = button.rangeHover or activeRange == button.rangeIndex
     local function Paint(label)
-        if not enabled then label:SetColor(0.79, 0.75, 0.59, 0.37)
-        elseif bright then label:SetColor(1, 1, 1, 1)
-        else label:SetColor(0.79, 0.75, 0.59, 1) end
+        if not enabled then
+            label:SetColor(0.79, 0.75, 0.59, 0.37)
+        elseif bright then
+            label:SetColor(1, 1, 1, 1)
+        else
+            label:SetColor(0.79, 0.75, 0.59, 1)
+        end
     end
     Paint(button.rangeText)
     Paint(button.rangeIcon)
@@ -289,7 +312,9 @@ local function ApplyRange(reset)
     if not reset then
         low = Advanced.ClampRangeValue(popup.min:GetText(), def.minimum, def.maximum, def.minimum)
         high = Advanced.ClampRangeValue(popup.max:GetText(), def.minimum, def.maximum, def.maximum)
-        if low > high then low, high = high, low end
+        if low > high then
+            low, high = high, low
+        end
     end
     ranges[index] = nil
     if low ~= def.minimum or high ~= def.maximum then
@@ -373,7 +398,7 @@ end
 
 function Basic.UpdateAvailability()
     local enabled = AFC.Inventory.IsEnabled()
-    buttons[1].rangeEnabled = TamrielTradeCentrePrice ~= nil
+    buttons[1].rangeEnabled = AFC.Data.IsTTCAvailable()
     buttons[2].rangeEnabled = enabled
     for _, button in ipairs(buttons) do
         button:SetEnabled(button.rangeEnabled)
@@ -392,7 +417,9 @@ function Basic.Reset()
     basicType:SetSelectedItem(GetString(SI_NAME__AFC__BASIC_ALL_TYPES))
     Advanced.ClearBasicMultiSelects()
     Basic.SyncHeader()
-    for i = 1, #buttons do UpdateRangeButton(i) end
+    for i = 1, #buttons do
+        UpdateRangeButton(i)
+    end
     -- Clear the filter first so OnTextChanged does not refresh the list twice.
     GUI.CurrentFilters.Search = nil
     GUI.Header.SearchBox:SetText("")
@@ -406,17 +433,26 @@ function Basic.SetVisible(visible)
     Basic.SyncHeader()
     AriesFurnitureCatalogGuiMainWindow_Header_Bar3:SetHeight(visible and 57 or 10)
     AFCBasicFilters:SetHidden(not visible)
-    if visible then Basic.UpdateAvailability() else Basic.CloseRange() end
+    if visible then
+        Basic.UpdateAvailability()
+    else
+        Basic.CloseRange()
+    end
 end
 
 function Basic.Initialize()
-    local qualities = { ITEM_QUALITY_NORMAL, ITEM_QUALITY_MAGIC, ITEM_QUALITY_ARCANE, ITEM_QUALITY_ARTIFACT, ITEM_QUALITY_LEGENDARY }
-    for i, quality in ipairs(qualities) do CreateQualityButton(i, quality) end
+    local qualities =
+        { ITEM_QUALITY_NORMAL, ITEM_QUALITY_MAGIC, ITEM_QUALITY_ARCANE, ITEM_QUALITY_ARTIFACT, ITEM_QUALITY_LEGENDARY }
+    for i, quality in ipairs(qualities) do
+        CreateQualityButton(i, quality)
+    end
     basicType = InitTypes(AFCBasicFiltersType, false)
     advancedType = InitTypes(AFCAdvancedHeaderType, true)
     buttons = { AFCBasicFiltersPrice, AFCBasicFiltersOwned }
-    titles = { GetString(SI_NAME__AFC__ADVANCED_FILTER__BASIC__TTC_PRICE_RANGE),
-        GetString(SI_NAME__AFC__ADVANCED_FILTER__BASIC__OWNED_COUNT_RANGE) }
+    titles = {
+        GetString(SI_NAME__AFC__ADVANCED_FILTER__BASIC__TTC_PRICE_RANGE),
+        GetString(SI_NAME__AFC__ADVANCED_FILTER__BASIC__OWNED_COUNT_RANGE),
+    }
     for i, button in ipairs(buttons) do
         local index = i
         button.rangeIndex = index

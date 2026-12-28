@@ -76,6 +76,12 @@ end
 
 -- =================================================================================================================
 
+-- include sets / known / unknown traits only apply to the quality threshold
+local function isQualityThresholdOptionDisabled(group)
+    if isDisabled({"autoDeconstructEnabled"}) then return true end
+    return getValue({group, "autoMarkQualityThreshold"}) == PAC.ITEM_QUALITY.DISABLED
+end
+
 local PAWorkerMenuFunctions = {
 
     getMeticulousDisassemblySetting = function() return getValue({"CheckMeticulousDisassembly"}) end,
@@ -90,11 +96,11 @@ local PAWorkerMenuFunctions = {
     getAutoDeconstructSetting = function() return getValue({"autoDeconstructEnabled"}) end,
     setAutoDeconstructSetting = function(value) setValueAndRefreshEvents(value, {"autoDeconstructEnabled"}) end,
 	
-	isProtectBankDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
+	isProtectBankDisabled = function() return isDisabledAll({"autoDeconstructEnabled"}, {"autoResearchTraitEnabled"}) end,
 	getProtectBankSetting = function() return getValue({"ProtectBank"}) end,
     setProtectBankSetting = function(value) setValue(value, {"ProtectBank"}) end,
 	
-	isProtectUncollectedSetItemsDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
+	isProtectUncollectedSetItemsDisabled = function() return isDisabledAll({"autoDeconstructEnabled"}, {"autoResearchTraitEnabled"}) end,
 	getProtectUncollectedSetItemsSetting = function() return getValue({"ProtectUncollectedSetItems"}) end,
     setProtectUncollectedSetItemsSetting = function(value) setValue(value, {"ProtectUncollectedSetItems"}) end,
 	
@@ -105,16 +111,16 @@ local PAWorkerMenuFunctions = {
     isWeaponsAutoMarkQualityThresholdDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
     getWeaponsAutoMarkQualityThresholdSetting = function() return getValue({"Weapons", "autoMarkQualityThreshold"}) end,
     setWeaponsAutoMarkQualityThresholdSetting = function(value) setValue(value, {"Weapons", "autoMarkQualityThreshold"}) end,
-    isWeaponsIncludeSetItemsDisabled = isPAWorkerWeaponsMenuDisabled,
+    isWeaponsIncludeSetItemsDisabled = function() return isQualityThresholdOptionDisabled("Weapons") end,
     getWeaponsIncludeSetItemsSetting = function() return getValue({"Weapons", "autoMarkIncludingSets"}) end,
     setWeaponsIncludeSetItemsSetting = function(value) setValue(value, {"Weapons", "autoMarkIncludingSets"}) end,
     isWeaponsIncludeIntricateTraitDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
     getWeaponsIncludeIntricateTraitSetting = function() return getValue({"Weapons", "autoMarkIntricateTrait"}) end,
     setWeaponsIncludeIntricateTraitSetting = function(value) setValue(value, {"Weapons", "autoMarkIntricateTrait"}) end,
-    isWeaponsIncludeKnownTraitsDisabled = isPAWorkerWeaponsMenuDisabled,
+    isWeaponsIncludeKnownTraitsDisabled = function() return isQualityThresholdOptionDisabled("Weapons") end,
     getWeaponsIncludeKnownTraitsSetting = function() return getValue({"Weapons", "autoMarkKnownTraits"}) end,
     setWeaponsIncludeKnownTraitsSetting = function(value) setValue(value, {"Weapons", "autoMarkKnownTraits"}) end,
-    isWeaponsIncludeUnknownTraitsDisabled = isPAWorkerWeaponsMenuDisabled,
+    isWeaponsIncludeUnknownTraitsDisabled = function() return isQualityThresholdOptionDisabled("Weapons") end,
     getWeaponsIncludeUnknownTraitsSetting = function() return getValue({"Weapons", "autoMarkUnknownTraits"}) end,
     setWeaponsIncludeUnknownTraitsSetting = function(value) setValue(value, {"Weapons", "autoMarkUnknownTraits"}) end,
 	
@@ -125,16 +131,16 @@ local PAWorkerMenuFunctions = {
     isArmorAutoMarkQualityThresholdDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
     getArmorAutoMarkQualityThresholdSetting = function() return getValue({"Armor", "autoMarkQualityThreshold"}) end,
     setArmorAutoMarkQualityThresholdSetting = function(value) setValue(value, {"Armor", "autoMarkQualityThreshold"}) end,
-    isArmorIncludeSetItemsDisabled = isPAWorkerArmorMenuDisabled,
+    isArmorIncludeSetItemsDisabled = function() return isQualityThresholdOptionDisabled("Armor") end,
     getArmorIncludeSetItemsSetting = function() return getValue({"Armor", "autoMarkIncludingSets"}) end,
     setArmorIncludeSetItemsSetting = function(value) setValue(value, {"Armor", "autoMarkIncludingSets"}) end,
     isArmorIncludeIntricateTraitDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
     getArmorIncludeIntricateTraitSetting = function() return getValue({"Armor", "autoMarkIntricateTrait"}) end,
     setArmorIncludeIntricateTraitSetting = function(value) setValue(value, {"Armor", "autoMarkIntricateTrait"}) end,
-    isArmorIncludeKnownTraitsDisabled = isPAWorkerArmorMenuDisabled,
+    isArmorIncludeKnownTraitsDisabled = function() return isQualityThresholdOptionDisabled("Armor") end,
     getArmorIncludeKnownTraitsSetting = function() return getValue({"Armor", "autoMarkKnownTraits"}) end,
     setArmorIncludeKnownTraitsSetting = function(value) setValue(value, {"Armor", "autoMarkKnownTraits"}) end,
-    isArmorIncludeUnknownTraitsDisabled = isPAWorkerArmorMenuDisabled,
+    isArmorIncludeUnknownTraitsDisabled = function() return isQualityThresholdOptionDisabled("Armor") end,
     getArmorIncludeUnknownTraitsSetting = function() return getValue({"Armor", "autoMarkUnknownTraits"}) end,
     setArmorIncludeUnknownTraitsSetting = function(value) setValue(value, {"Armor", "autoMarkUnknownTraits"}) end,
 	
@@ -145,16 +151,16 @@ local PAWorkerMenuFunctions = {
     isJewelryAutoMarkQualityThresholdDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
     getJewelryAutoMarkQualityThresholdSetting = function() return getValue({"Jewelry", "autoMarkQualityThreshold"}) end,
     setJewelryAutoMarkQualityThresholdSetting = function(value) setValue(value, {"Jewelry", "autoMarkQualityThreshold"}) end,
-    isJewelryIncludeSetItemsDisabled = isPAWorkerJewelryMenuDisabled,
+    isJewelryIncludeSetItemsDisabled = function() return isQualityThresholdOptionDisabled("Jewelry") end,
     getJewelryIncludeSetItemsSetting = function() return getValue({"Jewelry", "autoMarkIncludingSets"}) end,
     setJewelryIncludeSetItemsSetting = function(value) setValue(value, {"Jewelry", "autoMarkIncludingSets"}) end,
     isJewelryIncludeIntricateTraitDisabled = function() return isDisabled({"autoDeconstructEnabled"}) end,
     getJewelryIncludeIntricateTraitSetting = function() return getValue({"Jewelry", "autoMarkIntricateTrait"}) end,
     setJewelryIncludeIntricateTraitSetting = function(value) setValue(value, {"Jewelry", "autoMarkIntricateTrait"}) end,
-    isJewelryIncludeKnownTraitsDisabled = isPAWorkerJewelryMenuDisabled,
+    isJewelryIncludeKnownTraitsDisabled = function() return isQualityThresholdOptionDisabled("Jewelry") end,
     getJewelryIncludeKnownTraitsSetting = function() return getValue({"Jewelry", "autoMarkKnownTraits"}) end,
     setJewelryIncludeKnownTraitsSetting = function(value) setValue(value, {"Jewelry", "autoMarkKnownTraits"}) end,
-    isJewelryIncludeUnknownTraitsDisabled = isPAWorkerJewelryMenuDisabled,
+    isJewelryIncludeUnknownTraitsDisabled = function() return isQualityThresholdOptionDisabled("Jewelry") end,
     getJewelryIncludeUnknownTraitsSetting = function() return getValue({"Jewelry", "autoMarkUnknownTraits"}) end,
     setJewelryIncludeUnknownTraitsSetting = function(value) setValue(value, {"Jewelry", "autoMarkUnknownTraits"}) end,
 	
@@ -194,7 +200,7 @@ local PAWorkerMenuFunctions = {
     -- -----------------------------------------------------------------------------------
     -- SILENT MODE
     -- -----------------------------
-    isSilentModeDisabled = function() return isDisabledAll({"autoRefineEnabled"}, {"autoDeconstructEnabled"}) end,
+    isSilentModeDisabled = function() return isDisabledAll({"autoRefineEnabled"}, {"autoDeconstructEnabled"}, {"autoResearchTraitEnabled"}) end,
     getSilentModeSetting = function() return getValue({"silentMode"}) end,
     setSilentModeSetting = function(value) setValue(value, {"silentMode"}) end,
 

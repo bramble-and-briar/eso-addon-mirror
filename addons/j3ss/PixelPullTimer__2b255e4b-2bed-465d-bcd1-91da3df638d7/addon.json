@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelPullTimer__2b255e4b-2bed-465d-bcd1-91da3df638d7",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:2b255e4b-2bed-465d-bcd1-91da3df638d7",
+  "content_id": "2b255e4b-2bed-465d-bcd1-91da3df638d7",
+  "deleted": false,
+  "fingerprint": "ffebfba7f992ca40345564ea74e0f48965971a7d11b342d357c3a9117907a1bf",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "2b255e4b-2bed-465d-bcd1-91da3df638d7",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/2b255e4b-2bed-465d-bcd1-91da3df638d7",
+  "title": "PixelPullTimer"
+}

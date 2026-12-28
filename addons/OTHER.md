@@ -6,6 +6,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 
 | Add-on | Author | Platform | Version |
 | --- | --- | --- | --- |
+| [!Maxxessibility](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MaxxData/Maxxessibility__a2d2e635-c499-4bf8-8b25-9123363516a9) | MaxxData | Console | — |
 | [(Discontinued) Carrion Blocker - Ossein Cage Shield Synergy Blocker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Discontinued-Carrion-Blocker---Ossein-Cage-Shield-Synergy-Blocker__4201) | Duesentrieb | PC / Mac | 20250827-1519 |
 | [(Discontinued) FancyTitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/haze068/Discontinued-FancyTitles__4355) | haze068 | PC / Mac | 5.5 |
 | [(Discontinued) KayzarUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/haze068/Discontinued-KayzarUI__4387) | haze068 | PC / Mac | 1.2 |

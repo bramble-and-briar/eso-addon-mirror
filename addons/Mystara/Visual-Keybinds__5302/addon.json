@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Mystara/Visual-Keybinds__5302",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Mystara",
+  "canonical_id": "esoui:5302",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5302",
+  "deleted": false,
+  "directories": [
+    "VisualKeybinds"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5302/",
+  "fingerprint": "b2b194d2eaa4ea67384b75d06df42e3c33c4901ecf2149cff335bf8f26e8f078",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19832.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5302",
+  "source_url": "https://www.esoui.com/downloads/info5302-VisualKeybinds.html",
+  "stats": {
+    "downloads": 37,
+    "favorites": 0,
+    "monthly_downloads": 34
+  },
+  "title": "Visual Keybinds",
+  "updated_at": 1798432313000,
+  "version": "1.0.1"
+}

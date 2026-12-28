@@ -19,7 +19,7 @@ local function cfg()
 end
 
 local function cleanName(id)
-    return zo_strformat("<<1>>", GetAbilityName(id) or "")
+    return zo_strformat("<<1>>", GetAbilityName(id))
 end
 
 local function key(name) return zo_strlower(name or "") end
@@ -53,7 +53,7 @@ function B:IsSlotBlocked(slot)
     local name = key(cleanName(id))
     if c.blocked[id] or self.blockNames[name] then return true end
     if c.recast[id] or self.recastNames[name] then
-        local left = GetActionSlotEffectTimeRemaining(slot) or 0
+        local left = GetActionSlotEffectTimeRemaining(slot)
         return left > c.recastSeconds * 1000
     end
     return false
@@ -71,7 +71,7 @@ end
 
 function B:Init()
     self:Rebuild()
-    if ZO_ActionBar_CanUseActionSlots then ZO_PreHook("ZO_ActionBar_CanUseActionSlots", canUseHook) end
+    ZO_PreHook("ZO_ActionBar_CanUseActionSlots", canUseHook)
 end
 
 -- ---------------------------------------------------------------- picking a skill

@@ -134,7 +134,7 @@ local function BuildText(info, size)
     if sv.perfPing then
         local ping = zo_floor((info.ping or 0) + 0.5)
         local iconSize = zo_floor(size * ICON_SCALE)
-        parts[#parts + 1] = zo_iconFormat(PingIcon(ping), iconSize, iconSize) .. " " .. Paint(ping .. " ms", PingColor(ping))
+        parts[#parts + 1] = zo_iconFormat(PingIcon(ping), iconSize, iconSize) .. " " .. Paint(ping .. " PING", PingColor(ping))
     end
     if sv.perfMemory and info.memory then
         local used = string.format("%.1f", info.memory)
@@ -179,7 +179,7 @@ function PF:CreatePanel()
     panel:SetHidden(true)
     self.panel = panel
 
-    local box = ME:CreateRoundBox("AllinOne_PerformanceBox", panel)
+    local box = ME:CreateScreenBox("AllinOne_PerformanceBox", panel)
     box:SetHidden(true)
     self.box = box
 
@@ -210,8 +210,7 @@ function PF:ApplyBox()
     local padX = zo_max(4, zo_floor(size * BOX_PAD_X))
     local padY = zo_max(2, zo_floor(size * BOX_PAD_Y))
     local opacity = tonumber(sv.perfBackgroundOpacity) or DEFAULTS.perfBackgroundOpacity
-    self.box:SetFillColor(0, 0, 0, opacity / 100)
-    self.box:SetCorner(zo_max(6, size * BOX_CORNER))
+    ME:StyleScreenBox(self.box, opacity / 100, zo_max(6, size * BOX_CORNER))
     self.box.control:ClearAnchors()
     self.box.control:SetAnchor(TOPLEFT, self.label, TOPLEFT, -padX, -padY)
     self.box.control:SetAnchor(BOTTOMRIGHT, self.label, BOTTOMRIGHT, padX, padY)

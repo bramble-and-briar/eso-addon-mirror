@@ -1,0 +1,10 @@
+## Title: Tiny Quests
+## Description: Hides the quest tracker, or shrinks it to one tiny line you can put anywhere.
+## Author: Your name here
+## Version: 1.0.1
+## AddOnVersion: 2
+## APIVersion: 101051 101052
+## SavedVariables: TinyQuestsSV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+TinyQuests.lua

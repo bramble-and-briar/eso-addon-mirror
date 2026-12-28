@@ -193,7 +193,7 @@ local function _createPAWorkerMenu()
         getFunc = PAWMenuFunctions.getAutoExitCraftingSetting,
         setFunc = PAWMenuFunctions.setAutoExitCraftingSetting,
         disabled = PAWProfileManager.isNoProfileSelected,
-        default = PAWMenuDefaults.autoexitcrafting,
+        default = PAWMenuDefaults.autoExitCrafting,
     })
 	
     -- ---------------------------------------------------------------------------------------------------------
@@ -627,7 +627,7 @@ local function _createPAWArmorSubMenu()
         getFunc = PAWMenuFunctions.getArmorAutoMarkOrnateSetting,
         setFunc = PAWMenuFunctions.setArmorAutoMarkOrnateSetting,
         disabled = PAWMenuFunctions.isArmorAutoMarkOrnateDisabled,
-        default = PAWMenuDefaults.Weapons.autoMarkOrnate,
+        default = PAWMenuDefaults.Armor.autoMarkOrnate,
     })
 	
     PAWArmorSubMenu:insert({
@@ -703,7 +703,7 @@ local function _createPAWJewelrySubMenu()
         getFunc = PAWMenuFunctions.getJewelryAutoMarkOrnateSetting,
         setFunc = PAWMenuFunctions.setJewelryAutoMarkOrnateSetting,
         disabled = PAWMenuFunctions.isJewelryAutoMarkOrnateDisabled,
-        default = PAWMenuDefaults.Weapons.autoMarkOrnate,
+        default = PAWMenuDefaults.Jewelry.autoMarkOrnate,
     })
 	
     PAWJewelrySubMenu:insert({
@@ -816,6 +816,7 @@ local function _createPAWBlacksmithingResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_ON),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_BLACKSMITHING, true) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
       
@@ -823,6 +824,7 @@ local function _createPAWBlacksmithingResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_OFF),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_BLACKSMITHING, false) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
 
@@ -834,6 +836,7 @@ local function _createPAWClothingResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_ON),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_CLOTHIER, true) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
       
@@ -841,6 +844,7 @@ local function _createPAWClothingResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_OFF),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_CLOTHIER, false) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
 
@@ -852,6 +856,7 @@ local function _createPAWWoodworkingResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_ON),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_WOODWORKING, true) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
       
@@ -859,6 +864,7 @@ local function _createPAWWoodworkingResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_OFF),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_WOODWORKING, false) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
 
@@ -870,6 +876,7 @@ local function _createPAWJewelryResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_ON),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_JEWELRYCRAFTING, true) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
       
@@ -877,6 +884,7 @@ local function _createPAWJewelryResearchTraitSubMenu()
         type = "button",
         name = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED).." "..GetString(SI_CHECK_BUTTON_OFF),
         func = function() toggleAllResearchTraitSettings(CRAFTING_TYPE_JEWELRYCRAFTING, false) end,
+        disabled = PAWMenuFunctions.isTraitDisabled,
         width = "half",
 			})
 

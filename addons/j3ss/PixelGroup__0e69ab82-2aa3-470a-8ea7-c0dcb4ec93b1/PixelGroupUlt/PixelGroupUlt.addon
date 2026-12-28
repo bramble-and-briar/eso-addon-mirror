@@ -1,0 +1,27 @@
+## Title: |cC77DFFPixel|r Group Ult
+## Description: 32-bit pixel group frames: health, both ultimates with % ready, ultimate points, stamina and magicka, a crown for the leader, metres from crown and a get-to-crown warning. Movable and fully recolourable.
+## Author: @YourName
+## Version: 1.14.0
+## AddOnVersion: 240
+## APIVersion: 101051 101052
+## SavedVariables: PixelGroupUltSV
+## OptionalDependsOn: LibGroupBroadcast LibGroupCombatStats LibGroupResources LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls(R) and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+Core.lua
+Notice.lua
+Glyphs.lua
+Pixel.lua
+Card.lua
+Data.lua
+Warning.lua
+World.lua
+Counters.lua
+Looks.lua
+Main.lua
+Mover.lua
+Settings.lua

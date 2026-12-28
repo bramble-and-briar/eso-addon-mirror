@@ -24,7 +24,7 @@ end
 function sam.UI.spawnNotificationFrame()
 	local newFrameNum = #sam.UI.activeAlerts + 1
 	sam.UI.activeAlerts[newFrameNum] = WM:CreateControlFromVirtual("JHUI_Samurai_NOTI_" .. newFrameNum, sam.UI.window, "JHUI_SamuraiNotificationTemplate")
-	sam.UI.activeAlerts[newFrameNum]:SetAnchor(BOTTOM, sam.UI.activeAlerts[newFrameNum - 1], TOP, 0, 10)
+	sam.UI.activeAlerts[newFrameNum]:SetAnchor(BOTTOM, sam.UI.activeAlerts[newFrameNum - 1], TOP, 0, -10)
 	sam.UI.activeAlerts[newFrameNum]:SetText("Notification #" .. tostring(newFrameNum))
 	return newFrameNum
 end
@@ -101,3 +101,41 @@ function sam.buildDisplay()
 	sam.UI.setHudDisplay(true)
 end
 
+
+-- Mover-only controls: use the same label template and timer font as live HUD.
+-- Nothing here reserves an active-alert frame or fires a sound/combat event.
+function sam.UI.getMoverPreview()
+    if not sam.UI.previewWindow then
+        local window=WM:CreateTopLevelWindow("JHUI_Samurai_MoverPreview")
+        window:SetAnchorFill(GuiRoot)
+        window:SetMouseEnabled(false)
+        window:SetDrawTier(DT_HIGH)
+        local a=WM:CreateControlFromVirtual("JHUI_Samurai_PreviewAlert",window,"JHUI_SamuraiNotificationTemplate")
+        local t=WM:CreateControlFromVirtual("JHUI_Samurai_PreviewTimer",window,"JHUI_SamuraiNotificationTemplate")
+        t:SetFont("$(BOLD_FONT)|$(KB_40)|thick-outline")
+        t:SetColor(1,1,.25)
+        a:SetText("|cFFCB30Interrupt!|r")
+        t:SetText("Snipe: |cffcb304.8|r / |cFF00000.7|r\nPortal (next): |c88FFFF28.5|r")
+        a:SetHidden(false);t:SetHidden(false)
+        sam.UI.previewWindow=window
+        sam.UI.previewAlert,sam.UI.previewTimer=a,t
+    end
+    local vars=MyUIMover.Vars or {}
+    local function anchor(preview,live,name,point,rel,x,y)
+        local saved=vars[name]
+        preview:ClearAnchors()
+        if type(saved)=="table" then
+            preview:SetAnchor(saved[1],GuiRoot,saved[2],saved[3],saved[4])
+        else
+            preview:SetAnchor(point,GuiRoot,rel,x,y)
+        end
+    end
+    local sv=sam.savedVars
+    anchor(sam.UI.previewAlert,sam.UI.activeAlerts[1],"JHUI_Samurai_NOTI_1",sv.activePoint,sv.activeRelPoint,sv.activeOffsetX,sv.activeOffsetY)
+    anchor(sam.UI.previewTimer,sam.UI.timedAlert,"JHUI_Samurai_TIMED_ALERT",sv.timedPoint,sv.timedRelPoint,sv.timedOffsetX,sv.timedOffsetY)
+    sam.UI.previewWindow:SetHidden(false)
+    return sam.UI.previewAlert,sam.UI.previewTimer
+end
+function sam.UI.hideMoverPreview()
+    if sam.UI.previewWindow then sam.UI.previewWindow:SetHidden(true) end
+end

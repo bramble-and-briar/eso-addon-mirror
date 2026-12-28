@@ -16,7 +16,7 @@ end
 
 function Diagnostics:Print()
     local nowS = GetTimeStamp()
-    d(string.format(GetString(TRADEQR_DIAG_HEADER), GetDisplayName(), GetNumGuilds(), self.saleQueue:GetCount(), self:CountSeen(), self.savedVars.scanWindowSeconds / 3600))
+    d(string.format(GetString(TRADEQR_DIAG_HEADER), GetDisplayName(), GetNumGuilds(), self.saleQueue:GetCount(), self:CountSeen(), TradeQR.scanWindowSeconds / SECONDS_PER_DAY))
     local listingStats = self.listingWatcher:GetStats()
     d(string.format(GetString(TRADEQR_DIAG_LISTINGS), listingStats.requested, listingStats.confirmed, listingStats.failed))
     local lastListing = self.listingWatcher:GetLastListing()

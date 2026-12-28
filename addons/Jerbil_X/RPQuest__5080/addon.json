@@ -18,7 +18,7 @@
     "RPQuest"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5080/",
-  "fingerprint": "0792c4cafa79de05c331830b84c65042dcbbfdd279b958bcd293693f7f5268c5",
+  "fingerprint": "a14d8d8441d25059f5d7c3732951edf8900e04b1b7cba7f2ab8546c395333ac2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18649.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5080",
   "source_url": "https://www.esoui.com/downloads/info5080-RPQuest.html",
   "stats": {
-    "downloads": 240,
+    "downloads": 246,
     "favorites": 0,
-    "monthly_downloads": 135
+    "monthly_downloads": 131
   },
   "title": "RPQuest",
-  "updated_at": 1798346457000,
-  "version": "2.1.0"
+  "updated_at": 1798459401000,
+  "version": "2.2.0"
 }

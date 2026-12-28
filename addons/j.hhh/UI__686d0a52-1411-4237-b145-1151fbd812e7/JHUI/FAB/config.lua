@@ -2,6 +2,12 @@
 local FancyActionBar = FancyActionBar
 local GetAbilityDuration = FancyActionBar.GetAbilityDuration
 
+-- API duration is nilable, including during initial character/skill loading.
+local function ConfigDuration(id)
+    local ms = GetAbilityDuration(id)
+    if type(ms) == "number" and ms > 0 then return ms / 1000 end
+end
+
 --- @return integer
 local function GetSummonShade()
     local summonShade = 38517
@@ -1020,9 +1026,9 @@ FancyActionBar.specialClassEffects =
         [86139] = { id = 86139, stackId = { 86139 }, stacks = 3, handler = "reflect", onAbilityUsed = true, },                             -- Crystallized Slab
         [86143] = { id = 86143, stackId = { 86143 }, stacks = 3, handler = "reflect", onAbilityUsed = true, },                             -- Shimmering Shield
 
-        [86175] = { id = 86175, stackId = { 86175 }, duration = GetAbilityDuration(86175) / 1000, handler = "device", allowMulti = true }, -- Frozen Gate
-        [86179] = { id = 86179, stackId = { 86179 }, duration = GetAbilityDuration(86179) / 1000, handler = "device", allowMulti = true }, -- Frozen Device
-        [86183] = { id = 86183, stackId = { 86183 }, duration = GetAbilityDuration(86183) / 1000, handler = "device", allowMulti = true }, -- Frozen Retreat
+        [86175] = { id = 86175, stackId = { 86175 }, duration = ConfigDuration(86175), handler = "device", allowMulti = true }, -- Frozen Gate
+        [86179] = { id = 86179, stackId = { 86179 }, duration = ConfigDuration(86179), handler = "device", allowMulti = true }, -- Frozen Device
+        [86183] = { id = 86183, stackId = { 86183 }, duration = ConfigDuration(86183), handler = "device", allowMulti = true }, -- Frozen Retreat
     },
 
     -- Necromancer
@@ -1045,9 +1051,9 @@ FancyActionBar.specialClassEffects =
     -- [27] = {}, -- Dawn's Wrath
     [28] =
     {                                                                                                                     -- Restoring Light
-        [22265] = { id = 22265, stackId = { 22265 }, duration = GetAbilityDuration(22265) / 1000, onAbilityUsed = true }, -- Cleansing Ritual
-        [22259] = { id = 22259, stackId = { 22259 }, duration = GetAbilityDuration(22259) / 1000, onAbilityUsed = true }, -- Ritual of Retribution
-        [22262] = { id = 22262, stackId = { 22262 }, duration = GetAbilityDuration(22262) / 1000, onAbilityUsed = true }, -- Extended Ritual
+        [22265] = { id = 22265, stackId = { 22265 }, duration = ConfigDuration(22265), onAbilityUsed = true }, -- Cleansing Ritual
+        [22259] = { id = 22259, stackId = { 22259 }, duration = ConfigDuration(22259), onAbilityUsed = true }, -- Ritual of Retribution
+        [22262] = { id = 22262, stackId = { 22262 }, duration = ConfigDuration(22262), onAbilityUsed = true }, -- Extended Ritual
     },
 
     -- Arcanist
@@ -1120,10 +1126,10 @@ FancyActionBar.specialClassEffectProcs =
 
 FancyActionBar.needCombatEvent =
 {
-    [28297] = { duration = GetAbilityDuration(28297) / 1000, result = ACTION_RESULT_EFFECT_GAINED_DURATION, skillLine = false },                                                                              -- momentum
-    [38794] = { duration = GetAbilityDuration(38794) / 1000, result = ACTION_RESULT_EFFECT_GAINED_DURATION, skillLine = false },                                                                              -- forward momentum
-    -- [38802] = { duration = GetAbilityDuration(38802) / 1000; result = ACTION_RESULT_EFFECT_GAINED_DURATION; skillLine = false  }; -- rally
-    [222370] = { duration = GetAbilityDuration(222370) / 1000, result = ACTION_RESULT_EFFECT_GAINED_DURATION, skillLine = false, --[[stackId = {222370}; stacks = select(3,GetSoulGemInfo(1, 50, false))]] }, -- Soul Burst, Anchorite's Potency
+    [28297] = { duration = ConfigDuration(28297), result = ACTION_RESULT_EFFECT_GAINED_DURATION, skillLine = false },                                                                              -- momentum
+    [38794] = { duration = ConfigDuration(38794), result = ACTION_RESULT_EFFECT_GAINED_DURATION, skillLine = false },                                                                              -- forward momentum
+    -- [38802] = { duration = ConfigDuration(38802); result = ACTION_RESULT_EFFECT_GAINED_DURATION; skillLine = false  }; -- rally
+    [222370] = { duration = ConfigDuration(222370), result = ACTION_RESULT_EFFECT_GAINED_DURATION, skillLine = false, --[[stackId = {222370}; stacks = select(3,GetSoulGemInfo(1, 50, false))]] }, -- Soul Burst, Anchorite's Potency
     [217512] = { duration = 5, result = ACTION_RESULT_POWER_ENERGIZE, skillLine = false },                                                                                                                    -- Soul Burst (Potent Burst), Anchorite's Potency Alt Id??
     [216940] = { duration = 5, result = ACTION_RESULT_POWER_ENERGIZE, skillLine = false },                                                                                                                    -- Leashing Soul (Potent Soul), Anchorite's Potency
 

@@ -1,0 +1,16 @@
+## Title: dev sandbox 22
+## Author: clubwratt
+## Version: 0.1.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## Description: Dev Sandbox 22
+## OptionalDependsOn: LibConsoleLogger
+## DevId: a6e6821a-5566-4623-b0ce-e9619806dedb
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+ReconstructedGearFix.lua
+ReconstructedGearFixLog.lua
+ReconstructedGearFixJunkUtils.lua
+ReconstructedGearFixJunkActions.lua
+Main.lua

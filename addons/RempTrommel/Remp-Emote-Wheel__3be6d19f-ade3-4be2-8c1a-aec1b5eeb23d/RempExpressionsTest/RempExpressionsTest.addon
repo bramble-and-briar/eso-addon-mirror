@@ -1,0 +1,12 @@
+## Title: Remp Emote Wheel
+## Description: LibRadialMenuの追加ホイールでエモートを登録・管理。 / Assign and manage emotes on LibRadialMenu's extra wheel.
+## Author: RempTrommel
+## Version: 1.0.1
+## AddOnVersion: 21
+## APIVersion: 101050 101051
+## DependsOn: LibRadialMenu
+## SavedVariables: RempExpressionsTestSettings
+
+Preview.xml
+RempExpressionsTest.lua
+Bindings.xml

@@ -276,6 +276,8 @@ local function RefreshPAJunkEventRegistration()
     end
 end
 
+local _lootPanelCallbacksRegistered = false
+
 local function RefreshPALootEventRegistration()
     -- Check if the Addon 'PAloot' is even enabled
     local PAL = PA.Loot
@@ -324,15 +326,18 @@ local function RefreshPALootEventRegistration()
             UnregisterForEvent(PAL.AddonName, EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, "TradeHouseHook")
         end
 
-        -- Register LAM-Callback to show Inventory fragment when PALoot settings are opened
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
-            if panel.data.name ~= PA.Constants.ADDON.NAME_RAW.LOOT then return end
-            PAL.ShowInventoryFragment()
-        end)
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
-            if panel.data.name ~= PA.Constants.ADDON.NAME_RAW.LOOT then return end
-            PAL.HideInventoryFragment()
-        end)
+        if not _lootPanelCallbacksRegistered then
+            _lootPanelCallbacksRegistered = true
+            -- Register LAM-Callback to show Inventory fragment when PALoot settings are opened
+            CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
+                if panel.data.name ~= PA.Constants.ADDON.NAME_RAW.LOOT then return end
+                PAL.ShowInventoryFragment()
+            end)
+            CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
+                if panel.data.name ~= PA.Constants.ADDON.NAME_RAW.LOOT then return end
+                PAL.HideInventoryFragment()
+            end)
+        end
     end
 end
 
@@ -384,13 +389,14 @@ local function RefreshPARepairEventRegistration()
             -- Register for GoldRepair
             if (autoRepairEquipped and PARMenuFunctions.getRepairEquippedWithGoldSetting()) or
                (autoRepairInventory and PARMenuFunctions.getRepairInventoryWithGoldSetting()) or
-				(autoBuyRepairKits and (PARMenuFunctions.getBuyEquipmentRepairKitsSetting() or PARMenuFunctions.getBuyCyrodiilRepairKitsSetting() or PARMenuFunctions.getBuyBridgeAndMilegateRepairKitsSetting())) or 
+				(autoBuyRepairKits and (PARMenuFunctions.getBuyEquipmentRepairKitsSetting() or PARMenuFunctions.getBuyCyrodiilRepairKitsSetting())) or 
 				(autoBuySoulGems and (PARMenuFunctions.getBuyFullSoulGemsSetting() or PARMenuFunctions.getBuyEmptySoulGemsSetting() or PARMenuFunctions.getBuyLockpicksSetting())) or
                  (autoBuySiegeItems and anyAutoBuySiegeItem) then
                 -- check if AutoSellJunk is also enabled
                 if PA.Junk and PA.MenuFunctions.PAJunk and PA.MenuFunctions.PAJunk.getAutoSellJunkSetting() then
                     -- if yes, only register a callback instead of the event, since repairing should be done once all junk is sold
                     RegisterForCallback(PAR.AddonName, EVENT_OPEN_STORE, PAR.OnShopOpen, "OpenStore")
+                    UnregisterForEvent(PAR.AddonName, EVENT_OPEN_STORE, "OpenStore")
                 else
                     -- if not, we can register the PARepair Open Store Event
                     RegisterForEvent(PAR.AddonName, EVENT_OPEN_STORE, PAR.OnShopOpen, "OpenStore")
@@ -486,7 +492,7 @@ local function RefreshPAWorkerEventRegistration()
 		
 		
 		if autoDeconstruct or autoRefine or autoResearchTrait then
-		    RegisterForEvent(PAW.AddonName, EVENT_CRAFTING_STATION_INTERACT, function( _, craftSkill, sameStation, craftMode) PAW.StartCraftingInterraction(craftSkill, sameStation, craftMode, autoDeconstruct, autoRefine, autoResearchTrait) end)
+		    RegisterForEvent(PAW.AddonName, EVENT_CRAFTING_STATION_INTERACT, function( _, craftSkill, sameStation, craftMode) PAW.StartCraftingInterraction(craftSkill, sameStation, craftMode, PAWMenuFunctions.getAutoDeconstructSetting(), PAWMenuFunctions.getAutoRefineSetting(), PAWMenuFunctions.getAutoResearchTraitSetting()) end)
 			RegisterForEvent(PAW.AddonName, EVENT_END_CRAFTING_STATION_INTERACT, function() PAW.StartCraftingInterraction() end)
 		else
 		    UnregisterForEvent(PAW.AddonName, EVENT_CRAFTING_STATION_INTERACT)

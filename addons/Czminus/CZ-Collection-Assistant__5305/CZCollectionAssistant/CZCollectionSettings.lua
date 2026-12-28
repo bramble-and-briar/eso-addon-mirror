@@ -8,7 +8,7 @@ function A:OpenSettings()
     local lam = getLAM()
     if lam and self.panel then
         lam:OpenToPanel(self.panel)
-    elseif type(d) == "function" then
+    elseif self:ChatEnabled() and type(d) == "function" then
         d(L("[CZ 图鉴助手] LibAddonMenu-2.0 设置面板尚未加载。"))
     end
 end
@@ -35,7 +35,7 @@ function A:RegisterSettings()
             getFunc=function() return A.saved[key] end,
             setFunc=function(value)
                 A.saved[key]=value
-                if not value and key ~= "chat" and key ~= "showButton" and key ~= "confirmManual" then
+                if not value and key ~= "chatEnabled" and key ~= "chat" and key ~= "showButton" and key ~= "showLinkButton" and key ~= "confirmManual" then
                     A:ClearQueue()
                 end
                 if key == "protectTradeWindow" then A:ClearQueue() end
@@ -51,6 +51,11 @@ function A:RegisterSettings()
     header(L("赞助与反馈"))
     desc(L("如果你喜欢本插件，欢迎自愿赞助游戏内金币，或提出建议、反馈问题。请在游戏内发送邮件至 @CZminus（PC/NA）。插件完全免费，赞助不会解锁额外功能。"))
     opts[#opts+1] = A:LanguageOption()
+
+    header(L("聊天框提示"))
+    checkbox("chatEnabled",L("启用聊天框提示"),L("关闭后隐藏本插件的全部聊天提示，包括成功、失败、预览和手动操作反馈。不会关闭绑定确认框，也不会改变处理队列。"))
+    checkbox("chat",L("显示处理成功的消息"),L("只在启用聊天框提示时生效。关闭此项仍可看到失败、预览和手动操作提示。"))
+    opts[#opts].disabled = function() return not A:ChatEnabled() end
 
     header(L("自动处理总开关"))
     desc(L("首次安装默认暂停。先选择功能，再开启自动处理。仅检查新进入背包的物品；不会主动扫描银行、仓库或已穿戴装备。绑定和学习不可撤销。"))
@@ -84,6 +89,64 @@ function A:RegisterSettings()
 
     header(L("背包按钮与手动操作"))
     checkbox("showButton",L("在背包显示“一键绑定”按钮"),L("按钮仅绑定符合三个装备选项的现有背包装备；不会学习图纸或打开容器。"),nil,function() A:RefreshButton() end)
+    checkbox("showLinkButton",L("在背包显示“一键链接”按钮"),L("将筛选后的可交易物品链接填入当前聊天框，不自动发送。链接筛选不影响绑定和学习。"),nil,function() A:RefreshButton() end)
+    desc(L("先选聊天频道，再点“一键链接”，确认后按回车发送。按住 Shift 可重新扫描；已有草稿会保留。"))
+    header(L("一键链接设置"))
+    desc(L("筛选独立于自动绑定和学习。默认按进入背包的时间倒序；安装前的物品没有历史时间，排在已记录的新物品之后。"))
+    local function linkToggle(key, name, tip, disabled)
+        opts[#opts+1] = {
+            type="checkbox", name=L(name), tooltip=tip and L(tip),
+            getFunc=function() return A.saved[key] end,
+            setFunc=function(value) A.saved[key]=value; A:ResetLinks() end,
+            disabled=disabled, default=A.defaults[key],
+        }
+    end
+    linkToggle("linkNewestFirst", "最新获得的优先", "关闭则按最旧到最新排列。")
+    linkToggle("linkUnlimited", "不设单次物品数量上限", "仍受游戏聊天框长度限制，不会自动发送。")
+    opts[#opts+1] = {
+        type="slider", name=L("单次链接数量上限"), min=1, max=250, step=1,
+        getFunc=function() return A.saved.linkMaxCount end,
+        setFunc=function(v) A.saved.linkMaxCount=v; A:ResetLinks() end,
+        default=A.defaults.linkMaxCount,
+        disabled=function() return A.saved.linkUnlimited end,
+    }
+    linkToggle("linkPagination", "允许翻页链接", "开启：发送或清空草稿后点击下一批；关闭：每次重新筛选并链接同一批最新物品。")
+    header(L("分类一键链接按钮"))
+    desc(L("打开后在原一键链接下方显示所选分类快捷按钮。各按钮独立翻页，沿用上面的排序、数量和下面的筛选设置；只影响按钮显示，不改变筛选。"))
+    local function displayToggle(key, name, tooltip, disabled)
+        opts[#opts+1] = {
+            type="checkbox", name=name, tooltip=tooltip,
+            getFunc=function() return A.saved[key] end,
+            setFunc=function(value) A.saved[key]=value; A:RefreshButton() end,
+            disabled=disabled, default=A.defaults[key],
+        }
+    end
+    displayToggle("showCategoryLinks", L("启用分类一键链接按钮"), L("默认关闭。关闭后只显示原一键链接。"),
+        function() return not A.saved.showLinkButton end)
+    for _, definition in ipairs(A.linkCategories) do
+        displayToggle(definition.setting, string.format(L("显示：%s"), L(definition.title)), nil,
+            function() return not A.saved.showLinkButton or not A.saved.showCategoryLinks end)
+    end
+    header(L("链接筛选：装备类别"))
+    linkToggle("linkDungeonSet", "副本/团队限时可交易套装", "按游戏提供的限时队友交易资格判断；仅能交易给有资格的队友。")
+    linkToggle("linkOtherSet", "其他可交易套装", "包括世界掉落、可交易制作套装等。")
+    linkToggle("linkNonSet", "非套装装备")
+    linkToggle("linkCompanion", "伙伴装备", "伙伴装备独立分类，仍受品质及无特性筛选。")
+    linkToggle("linkNoTrait", "不带特性的装备", "关闭则跳过没有特性的装备；有特性的装备仍可链接。")
+    header(L("链接筛选：装备品质"))
+    linkToggle("linkWhite", "白色装备")
+    linkToggle("linkGreen", "绿色装备")
+    linkToggle("linkBlue", "蓝色装备")
+    linkToggle("linkPurple", "紫色装备")
+    linkToggle("linkGold", "金色装备")
+    header(L("链接筛选：图纸与食谱"))
+    linkToggle("linkPlans", "链接图纸及食谱（总开关）")
+    local function plansDisabled() return not A.saved.linkPlans end
+    linkToggle("linkFurnishingPlans", "家具图纸", nil, plansDisabled)
+    linkToggle("linkMotifs", "制作样式图纸", nil, plansDisabled)
+    linkToggle("linkStylePages", "外观样式书页", nil, plansDisabled)
+    linkToggle("linkRecipes", "食谱与饮品配方", nil, plansDisabled)
+    header(L("其他背包与手动设置"))
     checkbox("confirmManual",L("一键绑定前弹出确认"),L("关闭后，点按钮就会直接加入绑定队列。"),L("绑定不可撤销。"))
     local function slider(key,name,min,max)
         opts[#opts+1] = {
@@ -98,7 +161,7 @@ function A:RegisterSettings()
     button(L("预览背包"),L("只统计当前符合设置的候选物品，不执行任何操作。"),function() A:Preview() end)
     button(L("立即一键绑定"),L("与背包按钮相同；总开关关闭时也能手动执行所选装备类别。"),function() A:ManualBind(false) end)
     button(L("手动使用下一件物品"),L("按当前样式、家具、藏宝图或委托设置，仅手动处理一件符合条件的物品，不绑定装备。"),function() A:ManualUse() end,L("可能消耗物品，请确认已选择正确类别。"))
-    checkbox("chat",L("在聊天栏显示处理结果"),L("关闭后仅保留失败等重要提示及手动操作反馈。"))
+    desc(L("链接命令：/czbind link（按设置链接） · /czbind relink（重新扫描）"))
     desc(L("快捷命令：/czbind（设置） · /czbind bind（一键绑定） · /czbind use（手动使用一件） · /czbind preview（预览） · /czbind stop（暂停并清空队列）"))
     lam:RegisterOptionControls("CZCA_Options",opts)
 end

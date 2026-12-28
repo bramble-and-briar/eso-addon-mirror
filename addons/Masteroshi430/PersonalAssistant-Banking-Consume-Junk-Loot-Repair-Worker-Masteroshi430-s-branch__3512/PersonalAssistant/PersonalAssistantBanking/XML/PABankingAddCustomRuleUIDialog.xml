@@ -32,12 +32,16 @@
                     <Controls>
                         <EditBox name="$(parent)AmountEdit" inherits="ZO_DefaultEditForBackdrop ZO_EditDefaultText" maxInputCharacters="4" textType="NUMERIC">
                             <OnTextChanged>
-                                local addRuleButtonControl = self:GetParent():GetParent():GetNamedChild("AddRuleButton")
+                                local window = self:GetParent():GetParent()
+                                local addRuleButtonControl = window:GetNamedChild("AddRuleButton")
+                                local updateRuleButtonControl = window:GetNamedChild("UpdateRuleButton")
                                 local text = self:GetText()
                                 if text and string.len(text) > 0 then
                                     addRuleButtonControl:SetState(BSTATE_NORMAL, false)
+                                    updateRuleButtonControl:SetState(BSTATE_NORMAL, false)
                                 else
                                     addRuleButtonControl:SetState(BSTATE_DISABLED, true)
+                                    updateRuleButtonControl:SetState(BSTATE_DISABLED, true)
                                 end
                             </OnTextChanged>
                         </EditBox>

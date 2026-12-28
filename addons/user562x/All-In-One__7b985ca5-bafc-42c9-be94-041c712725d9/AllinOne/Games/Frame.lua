@@ -15,6 +15,7 @@ local SIDE_MARGIN = 32
 local FOOTER_GAP  = 25
 local CORNER      = 20
 local INSET       = 6
+local EDGE_ALPHA  = 0.14
 
 GF.WORLD_H   = 680
 GF.SCALE     = (BODY_H - INSET * 2) / GF.WORLD_H
@@ -57,9 +58,9 @@ local ALLIANCE_BADGES = {
 -- Helpers
 --------------------------------------------------
 local function Box(name, parent, level, fillAlpha)
-    local box = ME:CreateRoundBox(name, parent, level)
+    local box = ME:CreateScreenBox(name, parent, level)
+    ME:StyleScreenBox(box, fillAlpha)
     box:SetCorner(CORNER)
-    box:SetFillColor(0, 0, 0, fillAlpha)
     return box
 end
 
@@ -70,6 +71,18 @@ function GF.NewLabel(name, parent, font, level)
     return label
 end
 local NewLabel = GF.NewLabel
+
+function GF.MessageBox(name, area, label, noSky)
+    local box = Box(name, area, 599, 0.88)
+    ME:ClearScreenEdge(box, 0, 0, 0, 0)
+    box.control:SetAnchor(TOPLEFT, label, TOPLEFT, -30, -16)
+    box.control:SetAnchor(BOTTOMRIGHT, label, BOTTOMRIGHT, 30, 16)
+    if noSky then
+        ME:LayerScreenBox(box, DL_OVERLAY, 599)
+        label:SetDrawLayer(DL_OVERLAY)
+    end
+    return box
+end
 
 function GF.Solid(name, parent, level)
     local c = WINDOW_MANAGER:CreateControl(name, parent, CT_BACKDROP)
@@ -166,6 +179,8 @@ local function CreateShell()
 
     local edge = Box(name .. "BodyEdge", body, 30, 0)
     edge.control:SetAnchorFill(body)
+    if edge.HideEdge then edge:SetEdgeColor(1, 1, 1, EDGE_ALPHA) end
+    shell.edge = edge
 
     shell.title = NewLabel(name .. "HeadTitle", panel, FONT_TITLE)
     shell.title:SetAnchor(LEFT, panel, TOPLEFT, 30, HEADER_H / 2)
@@ -218,6 +233,7 @@ end
 function GF:Use(frame)
     for i = 1, #shell.areas do shell.areas[i]:SetHidden(shell.areas[i] ~= frame.area) end
     shell.back:SetHidden(frame.noSky)
+    if shell.edge.HideEdge then shell.edge:SetHidden(not frame.noSky) end
     shell.sky:SetHidden(frame.noSky)
     shell.cloud:SetHidden(frame.noSky)
     GF:SetSky()

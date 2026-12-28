@@ -1,8 +1,8 @@
 ## Title: |cEFD08AHavocInventar|r
 ## Description: Dunkel-goldenes, modulares ESO-Oberflaechen-Komplettpaket.
 ## Author: Havoc
-## Version: 1.0.2
-## AddOnVersion: 10002
+## Version: 1.0.5
+## AddOnVersion: 10005
 ## APIVersion: 101051
 ## OptionalDependsOn: ItemSaverLite LibFilters-3.0 LibCustomMenu
 ## SavedVariables: HavocInventarSettings

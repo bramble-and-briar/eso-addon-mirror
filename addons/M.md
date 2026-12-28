@@ -135,6 +135,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Mirelda's CraftAutoLoot Upgrade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-CraftAutoLoot-Upgrade__4299) | Mirelda | PC / Mac | 1.0 |
 | [Mirelda's QuickWheelAssist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-QuickWheelAssist__3963) | Mirelda | PC / Mac | 1.0 |
 | [Mirelda's RogAllyPerformanceOptimization](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Mirelda/Mirelda-s-RogAllyPerformanceOptimization__3964) | Mirelda | PC / Mac | 2.0.2 |
+| [mirr0r](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lmimosa/mirr0r__fa0c5b21-e125-42e8-b605-809e9003dcfd) | lmimosa | Console | — |
 | [MirrorLand GuildHalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/t.vicson/MirrorLand-GuildHalls__3016) | t.vicson | PC / Mac | 2.0.0 |
 | [Missing Food/Drink Buff CSA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dack.Janiels/Missing-Food-Drink-Buff-CSA__a8df6914-51e2-4059-8c77-a773a30bee81) | Dack.Janiels | Console | — |
 | [Missing Map Textures Patch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Missing-Map-Textures-Patch__1203) | CaptainBlagbird | PC / Mac | 1.2.13 |

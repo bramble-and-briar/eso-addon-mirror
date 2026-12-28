@@ -25,7 +25,7 @@ local reconcile=M.NewEventSet()
 local function Name(tag)
   local name=GetUnitDisplayName(tag)
   if not name or name=='' then name=GetUnitName(tag) end
-  return name or ''
+  return name
 end
 local function OnEffect(_,change,_,_,tag,_,finish)
   if not active then return end
@@ -73,7 +73,7 @@ local function Scan(tag,r,now)
   local own=AreUnitsEqual(tag,'player')
   if not DoesUnitExist(tag) or (IsUnitOnline and not IsUnitOnline(tag)) or (not own and IsUnitInGroupSupportRange and not IsUnitInGroupSupportRange(tag)) then r.slot=nil;r.finish=0;r.known=false;return end
   local scanTag=own and 'player' or tag
-  local n=GetNumBuffs(scanTag) or 0
+  local n=GetNumBuffs(scanTag)
   -- An index is a hint only. The effect list can change order at any time.
   local old=r.slot
   if old and old<=n then
@@ -96,7 +96,7 @@ local function Scan(tag,r,now)
   elseif not r.known or r.finish<=now then r.finish=0;r.known=false end
 end
 function G.Tick(now,show,form,shared)
-  local wanted=form==true and IsUnitGrouped('player')==true and (GetGroupSize() or 0)>0
+  local wanted=form==true and IsUnitGrouped('player')==true and GetGroupSize()>0
   if wanted~=active then
     active=wanted;records={};nextScan=0
     if not active and not IsUnitGrouped('player') then P.PruneRoles({}) end

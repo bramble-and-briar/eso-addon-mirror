@@ -2,31 +2,25 @@ local sam = JHUI_Samurai
 
 local EM = sam.EM
 
-local spawnTimerFrame = nil
-local spawnTimerTime = 0
+local spawnTimerFrame, spawnDeadline
 sam.spawnTimerText = "|cE100FFGaming:|r"
-
-local function spawnCountDown()
-	spawnTimerTime = spawnTimerTime - 0.1
-	if spawnTimerTime < 0 then
-		EM:UnregisterForUpdate(sam.name.."Prebuff")
-		spawnTimerTime = 0
-		sam.UI.displayAlert(spawnTimerFrame, string.format("%s %.1f", sam.spawnTimerText, spawnTimerTime))
-
-		sam.UI.hideAlert(spawnTimerFrame)
-		spawnTimerFrame = nil
-		sam.spawnTimerText = "|cE100FFGaming:|r"
-	else
-		sam.UI.displayAlert(spawnTimerFrame, string.format("%s %.1f", sam.spawnTimerText, spawnTimerTime))
-	end
+function sam.clearSpawnTimer()
+    EM:UnregisterForUpdate(sam.name.."Prebuff")
+    if spawnTimerFrame then sam.UI.hideAlert(spawnTimerFrame) end
+    spawnTimerFrame, spawnDeadline = nil, nil
+    sam.spawnTimerText = "|cE100FFGaming:|r"
 end
-
+local function spawnCountDown()
+    local remaining = spawnDeadline and spawnDeadline - GetGameTimeMilliseconds() or 0
+    if remaining <= 0 then sam.clearSpawnTimer(); return end
+    sam.UI.displayAlert(spawnTimerFrame, string.format("%s %.1f", sam.spawnTimerText, math.max(0.1, remaining/1000)))
+end
 function sam.spawnTimer(seconds)
-	if not sam.savedVars.bossTimers then return end
-	if spawnTimerFrame ~= nil then return end
-	spawnTimerFrame = sam.UI.getAvailableNotificationFrame()
-	spawnTimerTime = seconds
-	EM:RegisterForUpdate(sam.name.."Prebuff", 100, spawnCountDown)
+    if not sam.savedVars.bossTimers or spawnTimerFrame or type(seconds) ~= "number" or seconds <= 0 then return end
+    spawnTimerFrame = sam.UI.getAvailableNotificationFrame()
+    spawnDeadline = GetGameTimeMilliseconds() + seconds*1000
+    spawnCountDown()
+    EM:RegisterForUpdate(sam.name.."Prebuff", 100, spawnCountDown)
 end
 
 local gen = sam.Instance:New(-1, nil, nil)

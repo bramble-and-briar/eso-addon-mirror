@@ -74,7 +74,7 @@
     "AutoCategory"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2300/",
-  "fingerprint": "9debed543ab5ac4399022468dd0147994d6a1c997b65b533bec4bf67fba5dd04",
+  "fingerprint": "d051431bc315aa2d60be47a6161f499848b5092b87e67923e408b55d8de67e93",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw8077.png",
     "https://cdn-eso.mmoui.com/preview/pvw8078.png",
@@ -92,11 +92,11 @@
   "source_id": "2300",
   "source_url": "https://www.esoui.com/downloads/info2300-AutoCategory-Revised.html",
   "stats": {
-    "downloads": 1234473,
-    "favorites": 417,
-    "monthly_downloads": 21021
+    "downloads": 1246795,
+    "favorites": 419,
+    "monthly_downloads": 2638
   },
   "title": "Auto Category - Revised",
-  "updated_at": 1792033221000,
-  "version": "4.7.1"
+  "updated_at": 1798405648000,
+  "version": "4.7.2"
 }

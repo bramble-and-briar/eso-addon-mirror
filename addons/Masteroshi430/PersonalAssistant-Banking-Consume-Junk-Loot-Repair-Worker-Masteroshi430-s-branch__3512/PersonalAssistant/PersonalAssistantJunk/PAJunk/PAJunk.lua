@@ -365,6 +365,9 @@ local function _OnShopOpenInternal(dynamicComparator)
     PAJ.debugln("_OnShopOpenInternal.#bagCache = " .. tostring(#bagCache))
     if #bagCache > 0 then
         _sellItemToMerchant(bagCache, 1, 0, 0) -- startIndex = 1, totalSellPrice = 0, totalSellCount = 0
+    elseif PA.Repair then
+        -- nothing to sell: still trigger the PARepair callback (if registered)
+        PAEM.FireCallbacks(PA.Repair.AddonName, EVENT_OPEN_STORE, "OpenStore")
     end
 end
 
@@ -715,7 +718,7 @@ local function SellCompanionItems()
     if PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold ~= PAC.ITEM_QUALITY.DISABLED then
         local bagpack = SHARED_INVENTORY.bagCache[BAG_BACKPACK]
         for _, slotData in pairs(bagpack) do
-            if PAHF.isItemForCompanion(slotData.bagId, slotData.slotIndex) then
+            if PAHF.isItemForCompanion(slotData.bagId, slotData.slotIndex) and not IsItemPlayerLocked(slotData.bagId, slotData.slotIndex) then
                 local itemQuality = GetItemFunctionalQuality(slotData.bagId, slotData.slotIndex)
                 if itemQuality <= PAJunkSavedVars.Miscellaneous.autoMarkCompanionItemsQualityThreshold then
                     local quantity = GetSlotStackSize(slotData.bagId, slotData.slotIndex) or 1
@@ -730,9 +733,12 @@ end
 
 -- -----------------------------------------------
 
+-- launders/gold already requested in this visit; the game does not reflect them until the server answers
+local _pendingLaunders, _pendingLaunderCost = 0, 0
+
 local function CheckAndLaunderItem(bagId, slotIndex, quantity) 
     local totalLaunders, laundersUsed = GetFenceLaunderTransactionInfo()
-	local remainingLaunders = totalLaunders - laundersUsed
+	local remainingLaunders = totalLaunders - laundersUsed - _pendingLaunders
 	if totalLaunders == 0 or remainingLaunders <= 0 then
 	    return
 	end
@@ -745,14 +751,17 @@ local function CheckAndLaunderItem(bagId, slotIndex, quantity)
 	
 	local totalPrice = GetItemLaunderPrice(bagId, slotIndex) * quantity
 	local money = PAHF.getFormattedCurrency(totalPrice)
-	if GetCurrentMoney() >= totalPrice then
+	if GetCurrentMoney() - _pendingLaunderCost >= totalPrice then
 	    LaunderItem(bagId, slotIndex, quantity)
+	    _pendingLaunders = _pendingLaunders + quantity
+	    _pendingLaunderCost = _pendingLaunderCost + totalPrice
 		PAJ.println(SI_PA_CHAT_JUNK_AUTO_LAUNDERED, quantity, itemLink, money)
 	end
 end
 
 -- auto launder
 local function AutoLaunder()
+     _pendingLaunders, _pendingLaunderCost = 0, 0
      local unitName = GetUnitName("interact")
      local isPirharri = string.find(unitName, "Pirharri", 1, true) ~= nil
 	 if isPirharri then
@@ -825,7 +834,9 @@ local function OnFenceOpen(eventCode, allowSell, allowLaunder)
         PA.WindowStates.isFenceClosed = false
 		
 		-- Do all the autolaunder checks
-		AutoLaunder()
+		if allowLaunder then
+		    AutoLaunder()
+		end
 		
         -- check if auto-sell is enabled
         if allowSell then

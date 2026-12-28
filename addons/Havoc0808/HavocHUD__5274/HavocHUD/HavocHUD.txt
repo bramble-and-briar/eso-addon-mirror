@@ -2,8 +2,8 @@
 ## Title: |cEFD08AHavoc HUD|r
 ## Description: Zwei Waffenleisten und verschiebbare Attributanzeigen.
 ## Author: Havoc
-## Version: 0.2.1
-## AddOnVersion: 201
+## Version: 0.2.12
+## AddOnVersion: 212
 ## APIVersion: 101051
 ## OptionalDependsOn: LibAddonMenu-2.0 HavocInventar
 

@@ -1,0 +1,20 @@
+## Title: Outfit Styles Favorites+
+## Description: Extended Outfit Styles favorites with custom tag grouping, batch editing, and selectable shared profiles. Developed by @IdolaDeus via vibe coding (AI-assisted), based on Outfit Styles Favorites by @timere-nemo (MIT License).
+## Author: @IdolaDeus (based on @timere-nemo)
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## SavedVariables: OutfitStylesFavoritesPlus_SavedVars
+
+OutfitStylesFavoritesPlus.lua
+strings.lua
+lang/$(language).lua
+src/DefaultPreset.lua
+src/Favorites.lua
+src/Dialogs.lua
+src/Filter.lua
+src/Checkbox.lua
+src/BatchEdit.lua
+src/Toolbar.lua
+src/ContextMenu.lua
+src/Highlight.lua

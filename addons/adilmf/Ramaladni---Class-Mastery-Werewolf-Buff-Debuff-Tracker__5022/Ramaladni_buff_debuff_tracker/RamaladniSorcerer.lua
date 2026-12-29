@@ -38,7 +38,6 @@ local REGISTER_FILTER_ABILITY_ID = REGISTER_FILTER_ABILITY_ID
 local REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE = REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
-local SLASH_COMMANDS = SLASH_COMMANDS
 local WINDOW_MANAGER = WINDOW_MANAGER
 local shared=M.shared
 local SkillState,LeadNow,HideState=shared.SkillState,shared.LeadNow,shared.HideState
@@ -91,7 +90,7 @@ local SORC_STATIC='Sorcerer:Static Reverberation'
 local SORC_DEFENSE='Sorcerer:Calculated Defense'
 local SORC_SPHERE='Sorcerer:Sphere of Influence'
 local SORC_KEYS={SORC_CONSERVATION,SORC_FONT,SORC_STATIC,SORC_DEFENSE,SORC_SPHERE}
-local sorc={initialized=false,debug=false,casts=0,paid=0,classCasts=0,
+local sorc={debug=false,casts=0,paid=0,classCasts=0,
   conservation={at=-100,count=0,lastId=0},font={untilTime=0,observed=false,lastId=0},
   static={at=-100,count=0,lastId=0},
   defense={ [264991]={finish=0}, [268274]={finish=0} },
@@ -451,19 +450,18 @@ runtime.SyncEvents=function(selected)
     end
   end)
 end
-local function InitSorc()
-  if sorc.initialized then return end
-  sorc.initialized=true
-  SLASH_COMMANDS['/rmsorc']=SorcDebug
-end
 
-runtime.Init=InitSorc
+
+runtime.DebugCommand=SorcDebug
 runtime.Display=SorcDisplay
 runtime.UpdateWidgetExtras=function(entry,widget,now)
   local active=entry and entry.kind=='mastery' and
                entry.masteryKey==SORC_SPHERE
   if not active then
-    if widget.sphereShieldLabel then widget.sphereShieldLabel:SetHidden(true) end
+    if widget.sphereShieldLabel and widget.sphereHidden~=true then
+      widget.sphereShieldLabel:SetHidden(true)
+      widget.sphereHidden=true
+    end
     if widget.sphereSmallFont then
       widget.amount:SetFont('$(BOLD_FONT)|19|soft-shadow-thick')
       widget.sphereSmallFont=false
@@ -492,9 +490,13 @@ runtime.UpdateWidgetExtras=function(entry,widget,now)
       widget.sphereShieldLabel:SetText(value)
       widget.sphereLastShieldText=value
     end
-    widget.sphereShieldLabel:SetHidden(false)
-  else
+    if widget.sphereHidden~=false then
+      widget.sphereShieldLabel:SetHidden(false)
+      widget.sphereHidden=false
+    end
+  elseif widget.sphereHidden~=true then
     widget.sphereShieldLabel:SetHidden(true)
+    widget.sphereHidden=true
     widget.sphereLastShieldText=nil
   end
 end

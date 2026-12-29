@@ -18,7 +18,7 @@
     "DKCorrosiveAlert"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4444/",
-  "fingerprint": "e7029575adb273b04361f00972fb5f8d499cda4aa91ba5282691884b80f0eb74",
+  "fingerprint": "b583a48975acd3cbe84d584038777c3e6a3ec9a9d8affb32c04884106d6022c5",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw15470.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "4444",
   "source_url": "https://www.esoui.com/downloads/info4444-DKcorrosiveAlert.html",
   "stats": {
-    "downloads": 6693,
+    "downloads": 8242,
     "favorites": 3,
-    "monthly_downloads": 2745
+    "monthly_downloads": 317
   },
   "title": "DKcorrosiveAlert",
-  "updated_at": 1791917645000,
-  "version": "1.10"
+  "updated_at": 1798549433000,
+  "version": "1.11"
 }

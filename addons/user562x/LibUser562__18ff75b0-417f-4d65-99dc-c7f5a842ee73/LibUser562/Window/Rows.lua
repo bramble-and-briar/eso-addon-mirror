@@ -43,7 +43,8 @@ local ICON_GAP      = 14
 local PART_GAP      = 14
 local BOX_MAX_WIDTH = 420
 local SWATCH_WIDTH  = 96
-local LINE_GAP      = 18
+local LINE_HEIGHT   = 2
+local ROW_LINE_ALPHA = 0.07
 
 local function RowParts(control)
     local parts = control.libParts
@@ -52,7 +53,6 @@ local function RowParts(control)
     local track = control:GetNamedChild("Track")
     parts = {
         bg      = control:GetNamedChild("Bg"),
-        bar     = control:GetNamedChild("Bar"),
         icon    = control:GetNamedChild("RowIcon"),
         name    = control:GetNamedChild("Label"),
         line    = control:GetNamedChild("Line"),
@@ -69,9 +69,8 @@ local function RowParts(control)
     parts.track:SetCenterColor(TRACK_CENTER[1], TRACK_CENTER[2], TRACK_CENTER[3], TRACK_CENTER[4])
     parts.track:SetEdgeColor(0, 0, 0, 0)
     parts.fill:SetEdgeColor(0, 0, 0, 0)
-    parts.bar:SetEdgeColor(0, 0, 0, 0)
     parts.line:SetEdgeColor(0, 0, 0, 0)
-    parts.line:SetCenterColor(LINE_COLOR[1], LINE_COLOR[2], LINE_COLOR[3], LINE_COLOR[4])
+    parts.line:SetCenterColor(LINE_COLOR[1], LINE_COLOR[2], LINE_COLOR[3], ROW_LINE_ALPHA)
     parts.swatch:SetEdgeColor(1, 1, 1, 0.9)
     control:SetWidth(LIST_WIDTH)
     control.libParts = parts
@@ -107,7 +106,7 @@ local function ShowBox(parts, text, data, focused)
     label:SetColor(c[1], c[2], c[3], c[4])
     local boxW = width + VALUE_PAD * 2
     parts.box:SetWidth(boxW)
-    SetBoxColors(parts.box, VALUE_CORNER, BOX_COLOR[1], BOX_COLOR[2], BOX_COLOR[3], BOX_COLOR[4], 0, 0, 0, 0)
+    SetBoxColors(parts.box, VALUE_CORNER, BOX_COLOR[1], BOX_COLOR[2], BOX_COLOR[3], BOX_COLOR[4])
     parts.box:SetHidden(false)
     return boxW
 end
@@ -184,28 +183,25 @@ local function SetupHeader(control, parts, data)
         control.libFont = nil
         parts.name:SetFont(font)
     end
-    ApplyRowBackdrop(parts.bg, false, false, ACCENT)
-    parts.bar:SetHidden(true)
+    ApplyRowBackdrop(parts.bg, false)
     parts.icon:SetHidden(true)
     parts.name:ClearAnchors()
     parts.name:SetAnchor(BOTTOMLEFT, control, BOTTOMLEFT, NAME_LEFT, -4)
     control.libNameAnchored = nil
     parts.name:SetWidth(LIST_WIDTH - NAME_LEFT * 2)
     parts.name:SetText(data.libName)
-    local width = math.ceil(parts.name:GetTextWidth() or 0) + 2
-    if width > LIST_WIDTH - NAME_LEFT * 2 then width = LIST_WIDTH - NAME_LEFT * 2 end
-    parts.name:SetWidth(width)
     parts.name:SetHeight(control:GetHeight())
     parts.name:SetVerticalAlignment(TEXT_ALIGN_BOTTOM)
     parts.name:SetColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
-    local lineLeft = NAME_LEFT + width + LINE_GAP
-    if lineLeft < LIST_WIDTH - 40 then
-        parts.line:ClearAnchors()
-        parts.line:SetAnchor(BOTTOMLEFT, control, BOTTOMLEFT, lineLeft, -math.floor(control:GetHeight() * 0.3))
-        parts.line:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -10, -math.floor(control:GetHeight() * 0.3))
-        parts.line:SetHeight(2)
-        parts.line:SetHidden(false)
-    end
+end
+
+local function ShowRowLine(control, gap)
+    local parts = control.libParts
+    local left = NAME_LEFT + (control.libIconShown and (parts.icon.libSize + ICON_GAP) or 0)
+    parts.line:ClearAnchors()
+    parts.line:SetAnchor(TOPLEFT, control, BOTTOMLEFT, left, (gap - LINE_HEIGHT) / 2)
+    parts.line:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, -NAME_LEFT, (gap + LINE_HEIGHT) / 2)
+    parts.line:SetHidden(false)
 end
 
 local function SettingRowSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
@@ -241,14 +237,7 @@ local function SettingRowSetup(control, data, selected, reselectingDuringRebuild
         parts.swatch:SetHeight(boxH - 8)
     end
 
-    ApplyRowBackdrop(parts.bg, selected, active, ACCENT)
-    if focused then
-        parts.bar:SetCenterColor(ACCENT[1], ACCENT[2], ACCENT[3], 1)
-        parts.bar:SetHeight(math.floor(control:GetHeight() * 0.6))
-        parts.bar:SetHidden(false)
-    else
-        parts.bar:SetHidden(true)
-    end
+    ApplyRowBackdrop(parts.bg, focused)
 
     local iconTexture = data.libIcon
     local hasIcon = iconTexture ~= nil
@@ -345,3 +334,4 @@ end
 P.RowParts = RowParts
 P.RowCache = RowCache
 P.SettingRowSetup = SettingRowSetup
+P.ShowRowLine = ShowRowLine

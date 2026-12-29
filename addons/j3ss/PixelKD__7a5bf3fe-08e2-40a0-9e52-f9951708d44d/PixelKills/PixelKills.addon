@@ -1,0 +1,12 @@
+## Title: Pixel Kills
+## Author: You
+## Description: Small pixel kill and death counter with hype words for multi kills and streaks.
+## APIVersion: 101051 101052
+## Version: 1.0.1
+## AddOnVersion: 101
+## DependsOn: LibHarvensAddonSettings
+## SavedVariables: PixelKillsSavedVars
+
+PixelFont.lua
+PixelKills.lua
+Settings.lua

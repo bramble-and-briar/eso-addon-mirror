@@ -1,0 +1,14 @@
+1.0.127
+LUI: value/percent and compact boss label font 20 (was 22);
+DEAD status 18 (was 16). Names remain 24. No bar size, spacing,
+colors, alignment, shield, debuff or auxiliary changes.
+Compass: use exact unmodified EldenRingUI 2.1.1 source DDS (1024x32
+ERCompass, 8x64 CompassMark), source RGB and alpha intact. Restore
+original SimpleImage AddImg master/image structure and HUD scene
+visibility, with JH mover anchor. Existing dimensions: 880 x 17,
+six 5 x 45 marks at existing offsets, 730 x 10 native pins, 95%
+icon scale. Direct verified DDS on PC; PS5 uses the visibly
+working 1.0.125 composite renderer of the same original texels
+before trying verified DDS, not the experimental canvas-first
+or coverage-filtering path from 1.0.126. If both unavailable,
+restore native compass. Full standalone single-addon replacement.

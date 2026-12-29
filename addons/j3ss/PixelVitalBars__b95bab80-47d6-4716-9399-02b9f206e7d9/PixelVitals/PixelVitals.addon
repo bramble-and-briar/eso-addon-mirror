@@ -1,0 +1,10 @@
+## Title: Pixel Vitals
+## Description: Cute rounded pixel health, magicka and stamina bars that glide exactly like the game's own.
+## Version: 1.6.0
+## AddOnVersion: 160
+## APIVersion: 101051 101052
+## SavedVariables: PixelVitalsSV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+PixelVitals.lua
+Settings.lua

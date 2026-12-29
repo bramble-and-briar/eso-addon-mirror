@@ -1,5 +1,22 @@
 Ramaladni — Changelog
 
+v1.0.9-Stable — 2026-12-29
+- Simplify group availability and combat state checks. Validate saved and resolved effect names consistently.
+- Avoid writing an anonymous character profile when both the character ID and name are unavailable.
+- Use local references for Warmask UI and events, group row removal and class command setup.
+- Simplify group role and effect name lookups. Keep the fallback for missing or blank names.
+- Simplify Werewolf Fury lookup and diagnostics. Keep all three resource paths and validate the returned pool.
+- Synchronize credits in both README files. Thanks to dante_sumrak for help with Huntsman's Warmask.
+
+v1.0.8a-Stable — 2026-12-29
+- Fixed repeated timer and font changes for Nightblade indicators, including Share the Spoils.
+- Cache Share the Spoils group rewards and Sorcerer shield label visibility across HUD updates.
+- Remove obsolete learned effect lists from legacy and server profiles on load. Preserve food discovery data, selected effects and HUD layouts.
+- Check the inventory bag in Lua only if the Warmask equipment filter fails.
+- Resolve missing or blank saved effect names and handle empty API names.
+- Register all slash commands during EVENT_ADD_ON_LOADED. Keep class event setup at player activation.
+- Added LibSets and ESO Toolkit reference credits.
+
 v1.0.8-Stable — 2026-12-28
 - Added a draggable, scalable Huntsman's Warmask icon with a player timer, both damage modifiers and a target-aware border.
 - Reuse group rows by account. Keep roles stable in combat and sort only when membership or role order changes.

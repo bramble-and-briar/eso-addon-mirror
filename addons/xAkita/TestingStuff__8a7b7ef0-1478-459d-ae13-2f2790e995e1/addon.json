@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/xAkita/TestingStuff__8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "xAkita-",
+  "canonical_id": "bethesda:8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "content_id": "8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "deleted": false,
+  "fingerprint": "5af1b52581ad7cbe0a9627cdc3d69720d6bcfedd96f182a9ae58053a7a2dec3a",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/8a7b7ef0-1478-459d-ae13-2f2790e995e1",
+  "title": "TestingStuff"
+}

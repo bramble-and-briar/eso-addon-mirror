@@ -1,5 +1,29 @@
 # Fury's Healer Toolset changelog
 
+## 2026.12.28.01
+- Fixed: "What you kept up" in a kept fight read a little low, because the few seconds after combat ended were counted as part of the fight.
+- Fixed: with fights kept and no box shown, a kept fight had no charges part. It has it now.
+
+## 2026.12.27.02
+- Healer Toolset is now in beta. It is still being worked on, and feedback from healers is still welcome in the comments.
+
+## 2026.12.27.01
+- **What to fix** now covers Crux: how often a skill that spends Crux (Remedy Cascade, Tidal Chakram and the like) went off below 3, with how many each time, and how much Crux you held on average. An early cast in an emergency can be the right one, so read it as information. Only shows when a Crux skill is on your bars.
+- **What you keep up** has a new line, **Charges** ("Crux 2 / 3"). It starts unticked.
+- Needs LibFury 2026.12.27.01.
+
+## 2026.12.26.02
+- **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.
+
+## 2026.12.26.01
+- **The numbers stop when the boss dies.** Adds that keep you in combat after that are no longer part of the boss's fight: not its length, not your healing, casts or uptimes. When the boss comes back or another boss joins, the same fight goes on. Needs LibFury 2026.12.26.06 or newer; with an older one everything counts as before.
+- Fights saved before this version keep their old numbers.
+
+## 2026.12.25.02
+- **Casts per minute counts real casts.** A cast counts when the skill goes off, not with every press. Pressing a skill again while it waited for the one before it added casts, so the number was too high. Early recasts, skills with a light attack before them, casts of each skill and the test count the same way.
+- Fights and cards saved before this version keep their old numbers.
+- Size: one more game event tells when a skill goes off, and three count your shields since 2026.12.24.05.
+
 ## 2026.12.25.01
 - **New Start here guide.** Seven short steps in plain words, about 2 minutes: where you play, the boxes that tell you when to act, the boxes for a quick look, your fights, the test, and a list of what you turned on. It was 15 steps long.
 - Every switch and button has a small line under it that says what it does. **See them and place them** shows your boxes right from the step where you turned them on, and brings you back to that step. So does the Fights tab, the test and My cards.

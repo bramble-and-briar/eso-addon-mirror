@@ -1,0 +1,90 @@
+## Title: JH UI
+## Description: HUD editor, Elden compass, lightweight LUI frames, Untaunted, stat trackers, Samurai and utility modules
+## Author: Satuve, j.hhh
+## Version: 1.0.127
+## SavedVariables: MyUIReticleVars MyUIMoverVars AutoClaimTomePointsSavedVariables BASV JHUIUntauntedVars SamuraiSavedVars
+## OptionalDependsOn: LibAddonMenu-2.0 LibStub LibGamepad CrutchAlerts FCOItemSaver
+## APIVersion: 101050 101051
+
+; My UI is a modified adaptation of Bandits User Interface.
+;
+; Permission is hereby granted, free of charge, to any person obtaining a copy
+; of this software and associated documentation files (the "Software"), to deal
+; in the Software without restriction, including without limitation the rights
+; to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+; copies of the Software, and to permit persons to whom the Software is
+; furnished to do so, subject to the following conditions:
+;
+; The above copyright notice and this permission notice shall be included in
+; all copies or substantial portions of the Software.
+;
+; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Bootstrap.lua
+HudArt.lua
+Editor.lua
+LuiDebuffData.lua
+LuiLite.lua
+EldenCompass.lua
+DefaultAlerts.lua
+SynergyImprover.lua
+ChatLayout.lua
+NPCInteraction.lua
+DT/Core/Namespace.lua
+DT/Core/Localization.lua
+DT/Core/Util.lua
+DT/Core/Constants.lua
+DT/Core/Schema.lua
+DT/Core/Serializer.lua
+DT/Core/Units.lua
+DT/Core/Effects.lua
+DT/Core/Load.lua
+DT/Core/Stats.lua
+DT/Display/Style.lua
+DT/Display/Displays.lua
+DT/ExportedTrackers.lua
+DT/JHUI_Trackers.lua
+AutoClaimTomePoints.lua
+BindAll.lua
+BindAllMenu.lua
+Bindings.xml
+Untaunted/lang/en.lua
+Untaunted/lang/ru.lua
+Untaunted/lang/jp.lua
+Untaunted/lang/fr.lua
+Untaunted/lang/de.lua
+Untaunted/Untaunted.lua
+Untaunted/Untaunted.xml
+FAB/init.lua
+FAB/ui_templates.xml
+FAB/main.lua
+FAB/config.lua
+FAB/debuffs.lua
+FAB/menu.lua
+FAB/ui.xml
+Samurai/libs/LibUnits2/LibUnits2.lua
+Samurai/Samurai.lua
+Samurai/src/BossTimersEN.lua
+Samurai/src/BossTimersDE.lua
+Samurai/src/NotificationObj.lua
+Samurai/src/InstanceObj.lua
+Samurai/src/SamuraiMenu.lua
+Samurai/modules/PotionUtils.lua
+Samurai/modules/TargetHealth.lua
+Samurai/UI/SamuraiUI.xml
+Samurai/UI/SamuraiUI.lua
+Samurai/instances/general.lua
+Samurai/instances/kynes.lua
+Samurai/instances/cloudrest.lua
+Samurai/instances/sunspire.lua
+Samurai/instances/maw.lua
+Samurai/instances/asylum.lua
+Samurai/instances/hof.lua
+Samurai/instances/dreadsail.lua
+Samurai/instances/sanitysedge.lua
+Samurai/instances/sanity.lua
+Samurai/src/CrutchData.lua
+Samurai/src/CrutchMechanics.lua
+Samurai/testHarness.lua
+Initialize.lua
+JHUI.lua

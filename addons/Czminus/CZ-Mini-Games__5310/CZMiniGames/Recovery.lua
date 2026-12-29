@@ -2,7 +2,7 @@
 -- ordered transport queue; do not claim to recover from a process crash.
 local C=CZMiniGames
 local R=C.Room
-local fields={"phase","peer","id","ai","host","game","clock","series","first","firstSeat","lastFirst","seat","rev","ready","board","stack","rps","fleet","scores","roundHistory","target","began","clockEnd","cpuAt","ask","askSeq","nextAskAt","result","reason","settlement","localScore","remoteScore","recorded","reviewUntil","remoteView","starting","waitEnd","sent","heard","now","open","mini","notice"}
+local fields={"phase","peer","id","ai","host","game","clock","series","first","firstSeat","lastFirst","seat","rev","ready","board","stack","rps","fleet","scores","roundHistory","target","began","finishedAt","clockEnd","cpuAt","ask","askSeq","nextAskAt","result","reason","settlement","localScore","remoteScore","recorded","reviewUntil","remoteView","starting","waitEnd","sent","heard","now","open","mini","notice"}
 local function key(o) return (GetWorldName and GetWorldName() or "PC")..":"..o.me end
 function R:checkpoint()
     local active=self.sv.active or {};self.sv.active=active

@@ -63,7 +63,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Otter Icons For Ody's](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mr_coops/Otter-Icons-For-Ody-s__3540) | mr_coops | PC / Mac | 2 |
 | [Outfit Hotkeys](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thyreos/Outfit-Hotkeys__2053) | Thyreos | PC / Mac | 1.2 |
 | [Outfit Styles Favorites](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/timere-nemo/Outfit-Styles-Favorites__4521) | timere-nemo | PC / Mac | 1.1.3 |
-| [Outfit Styles FavoritesPlus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IdolaDeus/Outfit-Styles-FavoritesPlus__5312) | IdolaDeus | PC / Mac | 1.0.0 |
+| [Outfit Styles FavoritesPlus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IdolaDeus/Outfit-Styles-FavoritesPlus__5312) | IdolaDeus | PC / Mac | 1.0.1 |
 | [Outfit Switcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kreksar-gmail.com/Outfit-Switcher__4712) | kreksar@gmail.com | PC / Mac | 1.2.6 |
 | [OutfitDropdown](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/manavortex/OutfitDropdown__1961) | manavortex | PC / Mac | 1.0 |
 | [Outkasted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Flightkick/Outkasted__2881) | Flightkick | PC / Mac | 1.5 |
@@ -72,4 +72,5 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Overload Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wheels/Overload-Timer__2018) | Wheels | PC / Mac | 1.2 |
 | [OverloadIndicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PUYO/OverloadIndicator__4949) | PUYO | PC / Mac | 1.8.2 |
 | [Overview - Show your Build](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Graham/Overview---Show-your-Build__1778) | Graham | PC / Mac | 1.5 |
+| [owliqx's Bound Armaments Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/owliqx/owliqx-s-Bound-Armaments-Tracker__5328) | owliqx | PC / Mac | 0.1.0 |
 | [OwoSpeak](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DakJaniels/OwoSpeak__4375) | DakJaniels | PC / Mac | 1.1 |

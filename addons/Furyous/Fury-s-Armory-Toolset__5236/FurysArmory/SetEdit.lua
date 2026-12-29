@@ -5,16 +5,15 @@
 local A = FurysArmory
 
 local ROW_H, ROWS_Y, MAX_MENU = 32, 196, 30
-local win, built
+local win
 local nameBox, nameHint, kindLabel, filterBox, note
 local tagButtons, kindButtons, rows = {}, {}, {}
 local st     -- { id, tags, on = { [slot] = true }, pick = { [slot] = { u, link, how, where } }, none = { [slot] = true } }
 local pool   -- the pieces you own, read when the editor opens
 
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(SI_FURYSARMORY_HEAL) },
-    { key = "tank", text = GetString(SI_LIBFURY_W_TANK) } }
 local KIND_ORDER = { "armor", "jewelry", "monster", "custom" }   -- as the buttons show them
 
+local Edit = A.EditWindow
 local function T() return A.Theme end
 
 local function IsTwoHanded(pick)
@@ -50,16 +49,7 @@ local function SuggestName(gear)
     local kind = A.KindOf(Ticked())
     local single = #gear == 1 and A.PieceInfo(gear[1].link).mythic
     local name = (kind == "armor" or single) and best or zo_strformat(GetString(SI_FURYSARMORY_SET_NAME_WITH_KIND), best, A.KindName(kind))
-    local taken = {}
-    for id, other in pairs(A.Sets()) do
-        if id ~= st.id then taken[zo_strlower(other.name)] = true end
-    end
-    local try, n = name, 1
-    while taken[zo_strlower(try)] do
-        n = n + 1
-        try = name .. " " .. n
-    end
-    return try
+    return Edit.FreeName(name, A.Sets(), st.id)
 end
 
 -- A new set's name fills in from its pieces and follows them while you pick. Once you type a name of
@@ -84,9 +74,7 @@ local function Draw()
         kindButtons[k]:SetText(T().Pick(A.KindName(k), #slots > 0 and kind == k))
     end
     kindLabel:SetText(zo_strformat(GetString(SI_FURYSARMORY_OF_14_SLOTS_TICKED), #slots))
-    for _, tag in ipairs(TAGS) do
-        tagButtons[tag.key]:SetText(T().Pick(tag.text, st.tags[tag.key] == true))
-    end
+    Edit.PaintTags(tagButtons, st.tags)
     for _, row in ipairs(rows) do
         local e, on = row.e, st.on[row.e] == true
         local taken = st.taken[e]
@@ -290,7 +278,7 @@ local function Save()
     local id = st.id or A.NewSetId()
     local kind = A.KindOf(slots)
     sets[id] = { id = id, name = name, kind = kind, slots = slots, gear = gear, at = os.time(),
-                 tags = { dps = st.tags.dps == true, heal = st.tags.heal == true, tank = st.tags.tank == true } }
+                 tags = Edit.CopyTags(st.tags) }
     A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SAVED_THE_GEAR_SET_2), tostring(name), tostring(A.KindName(kind))))
     local onSaved = st.onSaved
     A.HideSetEdit()
@@ -299,40 +287,6 @@ local function Save()
 end
 
 -- Building the editor
-local function Caption(name, text, y)
-    local label = WINDOW_MANAGER:CreateControl(name, win, CT_LABEL)
-    label:SetFont(T().FONT_BODY)
-    label:SetColor(T().SUB:UnpackRGBA())
-    label:SetText(text)
-    label:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
-    return label
-end
-
-local function MakeNameBox()
-    local back = WINDOW_MANAGER:CreateControlFromVirtual("FurysArmorySetEditName", win, "ZO_EditBackdrop")
-    back:SetDimensions(360, 30)
-    back:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 54)
-    local edit = WINDOW_MANAGER:CreateControlFromVirtual("FurysArmorySetEditNameEdit", back, "ZO_DefaultEditForBackdrop")
-    T().SkinEdit(back, edit, T().VIOLET)
-    edit:ClearAnchors()
-    edit:SetAnchor(TOPLEFT, back, TOPLEFT, 8, 5)
-    edit:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -8, -4)
-    edit:SetMaxInputChars(50)
-    nameHint = WINDOW_MANAGER:CreateControl("FurysArmorySetEditNameHint", back, CT_LABEL)
-    nameHint:SetFont(T().FONT_BODY)
-    nameHint:SetColor(T().MUTED:UnpackRGBA())
-    nameHint:SetText(GetString(SI_FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A))
-    nameHint:SetAnchor(LEFT, back, LEFT, 10, 0)
-    nameHint:SetDrawLayer(DL_CONTROLS)
-    nameHint:SetDrawLevel(10)
-    edit:SetHandler("OnTextChanged", function(self) nameHint:SetHidden(self:GetText() ~= "") end)
-    edit:SetHandler("OnEnter", function(self) self:LoseFocus() end)
-    edit:SetHandler("OnEscape", function(self) self:LoseFocus() end)
-    T().Tip(back, GetString(SI_FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE))
-    back.edit = edit
-    nameBox = back
-end
-
 local function MakeRow(i, e)
     local y = ROWS_Y + (i - 1) * ROW_H
     local row = { e = e }
@@ -364,52 +318,34 @@ local KIND_TIPS = {
 }
 
 local function MakeSteps()
-    local prev
     local list = {}
     list[#list + 1] = function()
         win = FurysArmorySetEdit
         T().Window(win)
         T().CloseTip(win:GetNamedChild("Close"))
-        Caption("FurysArmorySetEditCapName", GetString(SI_FURYSARMORY_NAME), 58)
-        MakeNameBox()
+        Edit.Caption(win, "FurysArmorySetEditCapName", GetString(SI_FURYSARMORY_NAME), 58)
+        nameBox, nameHint = Edit.NameBox(win, { name = "FurysArmorySetEditName", width = 360, x = 150, y = 54, max = 50,
+            hint = GetString(SI_FURYSARMORY_FILLS_IN_WHEN_YOU_PICK_A), tip = GetString(SI_FURYSARMORY_THE_SET_S_NAME_FOR_EXAMPLE) })
     end
     list[#list + 1] = function()
-        Caption("FurysArmorySetEditCapKind", GetString(SI_FURYSARMORY_SLOTS), 92)
-        for _, kind in ipairs(KIND_ORDER) do
-            local b = T().Button("FurysArmorySetEditKind" .. kind, win, A.KindName(kind), function() A.SetEditKind(kind) end,
-                KIND_TIPS[kind])
-            b:SetDimensions(110, 28)
-            if prev then
-                b:SetAnchor(LEFT, prev, RIGHT, 6, 0)
-            else
-                b:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 89)
-            end
-            prev = b
-            kindButtons[kind] = b
+        Edit.Caption(win, "FurysArmorySetEditCapKind", GetString(SI_FURYSARMORY_SLOTS), 92)
+        local kinds, last = {}, nil
+        for i, kind in ipairs(KIND_ORDER) do
+            kinds[i] = { key = kind, text = A.KindName(kind), tip = KIND_TIPS[kind], fn = function() A.SetEditKind(kind) end }
         end
+        kindButtons, last = Edit.ButtonRow(win, "FurysArmorySetEditKind", 89, 110, kinds)
         kindLabel = WINDOW_MANAGER:CreateControl("FurysArmorySetEditKindCount", win, CT_LABEL)
         kindLabel:SetFont(T().FONT_SMALL)
         kindLabel:SetColor(T().MUTED:UnpackRGBA())
-        kindLabel:SetAnchor(LEFT, prev, RIGHT, 12, 0)
+        kindLabel:SetAnchor(LEFT, last, RIGHT, 12, 0)
     end
     list[#list + 1] = function()
-        Caption("FurysArmorySetEditCapTags", GetString(SI_FURYSARMORY_TAGS_2), 126)
-        prev = nil
-        for _, tag in ipairs(TAGS) do
-            local b = T().Button("FurysArmorySetEditTag" .. tag.key, win, tag.text, function()
-                st.tags[tag.key] = not st.tags[tag.key]
-                Draw()
-            end, zo_strformat(GetString(SI_FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR), tostring(tag.text)))
-            b:SetDimensions(100, 28)
-            if prev then
-                b:SetAnchor(LEFT, prev, RIGHT, 6, 0)
-            else
-                b:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 123)
-            end
-            prev = b
-            tagButtons[tag.key] = b
-        end
-        Caption("FurysArmorySetEditCapFind", GetString(SI_FURYSARMORY_FIND_A_PIECE), 160)
+        Edit.Caption(win, "FurysArmorySetEditCapTags", GetString(SI_FURYSARMORY_TAGS_2), 126)
+        tagButtons = Edit.TagButtons(win, "FurysArmorySetEditTag", 123, function(key)
+            st.tags[key] = not st.tags[key]
+            Draw()
+        end, SI_FURYSARMORY_LISTS_THE_SET_UNDER_ON_THE_GEAR)
+        Edit.Caption(win, "FurysArmorySetEditCapFind", GetString(SI_FURYSARMORY_FIND_A_PIECE), 160)
         filterBox = T().SearchBox("FurysArmorySetEditFind", win, 360, GetString(SI_FURYSARMORY_PART_OF_A_PIECE_OR_SET),
             function() A.SetEditFound() end,
             GetString(SI_FURYSARMORY_TYPE_PART_OF_A_PIECE_S))
@@ -425,18 +361,11 @@ local function MakeSteps()
         win:SetHeight(ROWS_Y + #A.SET_SLOTS * ROW_H + 8 + 44 + 60)
     end
     list[#list + 1] = function()
-        local worn = T().Button("FurysArmorySetEditWorn", win, GetString(SI_FURYSARMORY_FILL_FROM_WHAT_I_WEAR), FillFromWorn,
-            GetString(SI_FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW))
-        worn:SetDimensions(200, 30)
-        worn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-        local cancel = T().Button("FurysArmorySetEditCancel", win, GetString(SI_CANCEL), function() A.HideSetEdit() end,
-            GetString(SI_FURYSARMORY_CLOSES_WITHOUT_SAVING))
-        cancel:SetDimensions(110, 30)
-        cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
-        local save = T().Button("FurysArmorySetEditSave", win, GetString(SI_SAVE), Save,
-            GetString(SI_FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR), "main")
-        save:SetDimensions(110, 30)
-        save:SetAnchor(RIGHT, cancel, LEFT, -8, 0)
+        Edit.BottomRow(win, "FurysArmorySetEdit", { wornWidth = 200, width = 110,
+            worn = { text = GetString(SI_FURYSARMORY_FILL_FROM_WHAT_I_WEAR), fn = FillFromWorn,
+                tip = GetString(SI_FURYSARMORY_PUTS_THE_PIECE_YOU_WEAR_NOW) },
+            cancel = { fn = function() A.HideSetEdit() end, tip = GetString(SI_FURYSARMORY_CLOSES_WITHOUT_SAVING) },
+            save = { fn = Save, tip = GetString(SI_FURYSARMORY_SAVES_THE_SET_FOR_ALL_YOUR) } })
         T().SkinAll(win)
     end
     return list
@@ -444,31 +373,9 @@ end
 
 -- The window used to be built on the first click (~260 ms). Opening the Gear sets page now builds it
 -- in the background, one piece per frame; a click before that is done builds the rest at once.
-local steps, nextStep, prebuilding = nil, 1, false
-local function Build()
-    if built then return end
-    steps = steps or MakeSteps()
-    while nextStep <= #steps do
-        local step = steps[nextStep]
-        nextStep = nextStep + 1
-        step()
-    end
-    built = true
-end
-
-function A.PrebuildSetEdit()
-    if built or prebuilding then return end
-    prebuilding = true
-    steps = steps or MakeSteps()
-    local function Next()
-        if built then return end
-        local step = steps[nextStep]
-        nextStep = nextStep + 1
-        step()
-        if nextStep > #steps then built = true else zo_callLater(function() Next() end, 0) end
-    end
-    zo_callLater(function() Next() end, 0)
-end
+local builder = Edit.Builder(MakeSteps)
+local Build = builder.Build
+A.PrebuildSetEdit = builder.Prebuild
 
 -- id = the set to change, or nil for a new one. ticks (optional, new set): the slots to start
 -- with. onSaved(id) (optional): runs after a save, for the set list that opened the editor.
@@ -481,7 +388,7 @@ function A.ShowSetEdit(id, ticks, onSaved, taken)
     local set = id and A.Sets()[id]
     pool = A.SetPool()
     if set then
-        st = { id = id, tags = { dps = set.tags and set.tags.dps, heal = set.tags and set.tags.heal, tank = set.tags and set.tags.tank },
+        st = { id = id, tags = Edit.CopyTags(set.tags),
             on = {}, pick = {}, none = {} }
         for _, e in ipairs(A.SetSlots(set)) do st.on[e] = true end
         for _, g in ipairs(set.gear or {}) do
@@ -505,6 +412,6 @@ function A.ShowSetEdit(id, ticks, onSaved, taken)
 end
 
 function A.HideSetEdit()
-    if built then win:SetHidden(true) end
+    if builder.built then win:SetHidden(true) end
     ClearMenu()
 end

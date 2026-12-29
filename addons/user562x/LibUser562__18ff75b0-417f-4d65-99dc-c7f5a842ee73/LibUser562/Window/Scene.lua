@@ -12,6 +12,7 @@ local FRAME_WIDTH = P.FRAME_WIDTH
 local FRAME_TOP = P.FRAME_TOP
 local FRAME_SIDE_MARGIN = P.FRAME_SIDE_MARGIN
 local WIN_FOOTER_GAP = P.WIN_FOOTER_GAP
+local WIN_BOTTOM_PAD = P.WIN_BOTTOM_PAD
 local WIN_PANE_TOP = P.WIN_PANE_TOP
 local WIN_MIN_HEIGHT = P.WIN_MIN_HEIGHT
 local SUPPORTED = P.SUPPORTED
@@ -23,6 +24,11 @@ local ReleaseTexture = P.ReleaseTexture
 local FixedList = P.FixedList
 local RowParts = P.RowParts
 local SettingRowSetup = P.SettingRowSetup
+local ShowRowLine = P.ShowRowLine
+local NewCard = P.NewCard
+local NewGlass = P.NewGlass
+local VALUE_LEVEL = P.VALUE_LEVEL
+local VALUE_CORNER = P.VALUE_CORNER
 local HideItemTip = P.HideItemTip
 local RegisterSelectDialog = P.RegisterSelectDialog
 local RegisterChecklistDialog = P.RegisterChecklistDialog
@@ -200,15 +206,16 @@ function S.ApplyLayout()
 
     local scale = 1
     if availW < FRAME_WIDTH then scale = availW / FRAME_WIDTH end
-    if availH < (WIN_PANE_TOP + WIN_MIN_HEIGHT) * scale then
-        scale = availH / (WIN_PANE_TOP + WIN_MIN_HEIGHT)
+    if availH < (WIN_PANE_TOP + WIN_MIN_HEIGHT + WIN_BOTTOM_PAD) * scale then
+        scale = availH / (WIN_PANE_TOP + WIN_MIN_HEIGHT + WIN_BOTTOM_PAD)
     end
 
     local frameH = availH / scale
-    local paneH = frameH - WIN_PANE_TOP
+    local paneH = frameH - WIN_PANE_TOP - WIN_BOTTOM_PAD
 
     frame:SetScale(scale)
     frame:SetDimensions(FRAME_WIDTH, frameH)
+    S.glass:SetGlowLimit(availH)
 
     LibUser562_WindowRootFrameSettings:SetHeight(paneH)
     LibUser562_WindowRootFrameDetails:SetHeight(paneH)
@@ -224,6 +231,10 @@ local function CreateLists()
     S.settingsList:SetCanSelect(function(data)
         return data.libOption == nil or data.libOption.type ~= "header"
     end)
+    S.settingsList:SetIsPage(function(data)
+        return data ~= nil and data.libOption ~= nil and data.libOption.type == "submenu"
+    end)
+    S.settingsList:SetShowLine(ShowRowLine)
     S.settingsList:SetOnRowCreated(function(row)
         local parts = RowParts(row)
         SetReleasable(parts.icon)
@@ -239,12 +250,24 @@ local function CreateLists()
     SetReleasable(LibUser562_WindowRootFrameDetailsPreview)
 end
 
+local function CreateGlass()
+    S.glass = NewGlass("LibUser562_WindowGlass", LibUser562_WindowRoot, LibUser562_WindowRootFrame)
+    S.glassFragment = ZO_FadeSceneFragment:New(S.glass.window)
+    local details = LibUser562_WindowRootFrameDetails
+    NewCard("LibUser562_WindowDetailsCard", details):SetAnchorFill(details)
+    local label = LibUser562_WindowRootFrameDetailsNow
+    S.nowBox = NewCard("LibUser562_WindowNowBox", details, VALUE_LEVEL, VALUE_CORNER)
+    S.nowBox:SetAnchor(TOPLEFT, label, TOPLEFT, -16, -5)
+    S.nowBox:SetHidden(true)
+end
+
 local function EnsureShared()
     if S.registered then return end
     S.registered = true
     S.horizontal = ZO_MovementController:New(MOVEMENT_CONTROLLER_DIRECTION_HORIZONTAL)
     S.vertical = ZO_MovementController:New(MOVEMENT_CONTROLLER_DIRECTION_VERTICAL)
     S.fragment = ZO_FadeSceneFragment:New(LibUser562_WindowRoot)
+    CreateGlass()
     CreateLists()
     RegisterSelectDialog()
     RegisterChecklistDialog()
@@ -282,6 +305,8 @@ local function CreateScene(panel)
     scene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_OPTIONS)
     scene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
     scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+    scene:AddFragment(UNIFORM_BLUR_FRAGMENT)
+    scene:AddFragment(S.glassFragment)
     scene:AddFragment(S.fragment)
     scene:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_SHOWING then

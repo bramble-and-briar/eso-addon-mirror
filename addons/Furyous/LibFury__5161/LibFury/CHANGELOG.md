@@ -1,5 +1,116 @@
 # LibFury changelog
 
+## 2026.12.28.02
+- The welcome of a newly installed Fury addon is now a small pop-up at the top right with a button that opens the addon, in place of a line in chat. It shows once, waits until you are out of combat and out of menus, and closes by itself after 30 seconds. Several new addons share one pop-up.
+- Size: the pop-up's 13 window parts are made only on the one login where a new addon says hello, never after.
+
+## 2026.12.28.01
+- Fixed: the line about charges that ran out unused could read "1 times (2 charges)". It now reads "1x (charges lost: 2)".
+- Three timers that run on every frame for a short while now say why in the code. Nothing works differently.
+
+## 2026.12.27.13
+- Tank Toolset's numbers for the damage you take now multiply every reduction, as the game does. Before, Major/Minor Protection and the champion stars were added together, which made a tank look a little tougher than they are.
+- They also count Major/Minor Aegis and the 10% less damage that every character takes. Aegis works against the monsters of dungeons, trials and arenas only, so a fight elsewhere leaves it out of "If base only".
+- Fixed: Minor Slayer was looked up under Minor Aegis's number, so in the other languages the role toolsets read one as the other.
+
+## 2026.12.27.12
+- Fury's addons have a website: toolset.furyous.me, with guides, videos and what's new. A button for it is under **More from Fury** at the end of every Fury addon's settings and on the last step of every Start here guide. It opens the page of the addon you are in; the game asks first.
+
+## 2026.12.27.11
+- The bright button that does the main job of a window now looks grey like the others while it can't be pressed. Before, its grey word could not be read.
+- Settings windows: a group heading on the left that needs two lines no longer runs into the row above it.
+
+## 2026.12.27.10
+- Fixed: a charge skill such as Stampede was counted as an interrupted cast by the role toolsets, so its casts, the casting time and the missed weaves were wrong. Only an answer of the game that was seen to stop a cast counts as one now (a stagger).
+
+## 2026.12.27.09
+- The one-time note of an addon that is still being tested is now called "Beta test". Healer Toolset and DPS Toolset use it.
+
+## 2026.12.27.08
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.07
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
+- Code that several Fury addons each had a copy of is now here once: putting a saved look back on, free trips to a trader, guild trader weeks, the lists and the export text of the big windows, pop-up frames, the slow glow around a button. Nothing looks or works differently, and a fix now reaches every addon at once.
+
+## 2026.12.27.06
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
+- The skill that starts a fight now counts as a cast. The game only says you are in combat after that skill's first hit, so it was missed before. It is counted with the Crux or charges you held when you pressed it, and never as a missed light attack.
+- Size: 2 more listeners outside a fight (your presses and your hits), only while a role toolset reads fights.
+- Code tidy: LibFury's biggest file, 5,800 lines, is now 39 small ones, one per job. Nothing looks or works differently. Which file holds what is in docs/CODE-NOTES.md on GitHub.
+
+## 2026.12.27.05
+- A cast the game stopped before it went off (a stagger, a stun, an interrupt) no longer counts as a cast in the charge lines of **What to fix**. A Fatecarver beam that an enemy staggered used to count as one more cast at full Crux. If the charges did go with it, it still counts.
+
+## 2026.12.27.04
+- Rows of numbers in the role toolset windows (Your numbers, Enemy debuffs, Damage you take and the like) now have every second row shaded, so a name is easy to follow across to its number.
+
+## 2026.12.27.03
+- **Damage you take** now counts skills that cut damage taken for each Crux you hold, such as Runic Jolt and its morphs (2% per Crux while slotted). Each one is its own multiplier on top of Protection and champion stars, and it follows the Crux you hold at that moment. This changes the damage stopped and effective health numbers and "If base only" in the tank fight numbers. English game only for now.
+
+## 2026.12.27.02
+- **What to fix** now says what the Crux you held was worth, for tanks and healers. Each skill on your bars and each passive you bought that counts the Crux you hold gets its own line, for example "Runic Sunder: 3.6% of a possible 6% (Crux held: 1.8 of 3 on average)", with the game's own sentence about it underneath. Runic Jolt, Runemend, Runeblades and their morphs and the Healing Tides passive are found this way. English game only for now: in other languages the line still says how much Crux you held.
+
+## 2026.12.27.01
+- **Charges.** Tank, Healer and DPS Toolset now read the charges you build up and then spend on a skill: Crux, Molten Whip (Seething Fury), Bound Armaments and Grim Focus with its morphs. Nothing is read unless one of these skills is on your bars.
+- **What you keep up** has a new line, **Charges**: one row for each of these skills on your bars with how many you have ("Crux 2 / 3"), green when there are enough for a full cast. It starts unticked.
+- **What to fix** after a fight says how often a skill went off below full charges, with how many charges each time. For Fatecarver, Tentacular Dread and Molten Whip it also says about how much damage the missing charges would have added, worked out from the hits of those casts. It counts only the weaker casts, not the time it takes to make the last charge.
+- **What to fix** also says when charges ran out unused, when Bound Armaments or Grim Focus sat full for more than a fifth of the fight, and, for tanks and healers, how much Crux you held on average.
+- **Your trackers**: an effect that stacks shows its count after its name ("x3").
+- Size: one more file, and a fight with one of these skills on your bars looks at your charges twice a second.
+
+## 2026.12.26.07
+- **Hits blocked** counts the right hits. A blocked hit that your shields soaked up whole now counts, and attacks you have never blocked since you logged in are left out, because most of them can't be blocked. A tank who blocked nearly everything could read 40%.
+- A big hit of an attack that you had only blocked behind a full shield can now show as a late block in Missed blocks.
+
+## 2026.12.26.06
+- **A boss fight's numbers stop when the boss dies.** Adds that keep you in combat after that no longer count: not in the time, the damage, the healing, the taunts or the share of time an effect was up, in Tank, Healer and DPS Toolset. Before, they made a boss fight look longer and every per-second number lower. With several bosses the last one counts. A boss that only leaves for a phase is not dead. When a boss comes back or another one joins, the same fight goes on.
+- **What you keep up** no longer lists a set as "off 0%" when what the set gives has a name of its own. Spell Power Cure shows as Major Courage. "What to fix" does not name such a set any more either.
+- **What you keep up** and the "drops in" alert use the game's own end of an effect when that is later than the time in the skill's text. Minor Vulnerability and Minor Brittle could say 3 seconds with 20 left.
+- **Group buffs**: long names fit, and the short names above the columns no longer touch.
+- Size: a boss fight now looks at its bosses 5 times a second until it ends.
+
+## 2026.12.26.05
+- The encounter log switch is now two: **Encounter log in dungeons** (group dungeons and arenas) and **Encounter log in trials**. If you had the old switch on, both are on. Each is the same for all your role toolsets.
+- A trial counts as a trial with a small group too.
+
+## 2026.12.26.04
+- The **All role toolsets** box has three more settings under Fights. **Shortest fight to keep** and **How many fights** each set Tank, Healer and DPS Toolset at once; the sliders in a toolset's own Fights box still change only that toolset.
+- **Encounter log in dungeons and trials** is now one switch for all your role toolsets, shown in the same box and in each toolset's Fights box. The game has only one log, so one toolset with it on already logged every role. If it was on in any of them, it stays on.
+
+## 2026.12.26.03
+- **Open the fight when it ends** is now in the **All role toolsets** box too, under Fights: tick Tank, Healer or DPS to pick the roles in which the Fights tab opens after a fight. The switch in each toolset's own Fights box is the same list. What you had on stays on.
+
+## 2026.12.26.02
+- **No hitch at the start of a fight.** The rows of the role boxes (Battle Box, Group buffs, Enemy debuffs and the others) were made the first time a fight needed them. LibFury now remembers how many each box used and makes them ahead, a few at a time, while you are out of combat. The first fight after this update still makes them once.
+- Rows without a tip no longer get mouse handlers.
+
+## 2026.12.26.01
+- **Less work while you play.** The boxes of Tank, Healer and DPS Toolset that are not on the screen, outside a fight or because they belong to a role you are not in, did small checks many times a second. Most of those are gone. What a box shows, and how often it updates, stays the same.
+- The first time you switch to another role after login, its boxes can come up to a second later than before.
+
+## 2026.12.25.09
+- **Boss fights start fresh.** When a boss joins while you still fight trash, the trash ends there as its own fight and the boss gets a new one, in Tank, Healer and DPS Toolset. Before, the time and the percentages of the trash counted in the boss's fight. A boss that leaves for a phase and comes back, a second boss and adds stay in the same fight. A Qualification test is never cut.
+- A boss that only stands nearby no longer makes a trash fight a boss fight ("Boss fights only", "Only in boss fights").
+- What you keep up and the taunts that still run carry over into the boss's fight. With **Share my fight numbers** on, each player's totals start at the boss too.
+- **Boxes make room for each other.** When a box grows over the one below it, like a long Enemy debuffs list over Set timers, the lower one slides down and goes back up when there is room. Your saved places stay as they are, and nothing slides while you move your boxes.
+- Size: the watch for a boss and the sliding are new.
+
+## 2026.12.25.08
+- Tank Toolset keeps its fights again. With .07 a fight ended in a Lua error and did not get onto the Fights tab, because the fight record could not read the three new Battle Box lines.
+- **Other tanks**, **Other healers** and **Other damage dealers** now stand under their own heading, **Your group**, at the end of the list of lines and of the box.
+
+## 2026.12.25.07
+- **Share your fight numbers with your group**, the same way in Tank, Healer and DPS Toolset. Turn on **Share my fight numbers** in the settings of your toolset (Share with your group). Group members who share too show up in your Battle Box during the fight, and the Fights tab gets a **Your group** part. A tank sends damage taken and how long the taunts held, a healer sends healing, shields and overheal, a damage dealer sends damage and boss damage. Nobody is ranked.
+- It needs LibGroupBroadcast. With LibGroupCombatStats you also see the healing and damage that players share from other addons, with no switch to turn on, and with the switch on they see yours. Both are optional: without them everything else works as before.
+- Restart the game once after this update: there is a new file.
+- Size: the message, its reader, the lines and the texts in 7 languages.
+
+## 2026.12.25.06
+- A cast counts once, when the skill goes off. Until now every press the game reported counted, so pressing a skill again while it waited for the one before it added casts. Skills a minute, light attacks between skills and time casting in the Rhythm box, and what you keep up, now go by real casts.
+- For addon authors, the fight reader has a new feed `cast` (slot, bar, ability id, slot name).
+
 ## 2026.12.25.05
 - For addon authors, `LibFury.Cut(text, size, tail)` shortens a text between two letters, never inside one (a Russian letter is 2 bytes, a Japanese one 3).
 

@@ -7,17 +7,98 @@ local A = FurysArmory
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
+-- Mundus stones are kept by the game's own number. Names differ per game language, and the name of the
+-- boon you carry need not hold the name of its stone.
+local FIRST_BOON, LAST_BOON = 13900, 14000   -- every boon's ability id sits in this block
+
+-- The game's name of a mundus stone ("The Thief"), the same words the armory uses.
+function A.StoneName(stone) return Clean(GetString("SI_MUNDUSSTONE", stone)) end
+
+-- The stone a boon comes from, or nil.
+function A.BoonStone(abilityId)
+    local stone = GetAbilityMundusStoneType(abilityId)
+    return stone ~= MUNDUS_STONE_INVALID and stone or nil
+end
+
+local boonIds   -- [stone] = the boon's ability id
+function A.BoonIds()
+    if boonIds then return boonIds end
+    boonIds = {}
+    for id = FIRST_BOON, LAST_BOON do
+        local stone = A.BoonStone(id)
+        if stone and not boonIds[stone] then boonIds[stone] = id end
+    end
+    return boonIds
+end
+
+-- Earlier versions saved a name: the stone's, or the boon's when no stone name was found in it.
+local stoneByName
+local function StoneByName(name)
+    if not stoneByName then
+        stoneByName = {}
+        for stone, id in pairs(A.BoonIds()) do
+            stoneByName[Clean(GetAbilityName(id))] = stone
+            stoneByName[A.StoneName(stone)] = stone
+        end
+    end
+    return stoneByName[name]
+end
+
+-- A name nothing is known about (saved in another game language) stays as it is.
+local function StoneNumbers(list)
+    for i, stone in ipairs(list or {}) do
+        if type(stone) == "string" then list[i] = StoneByName(stone) or stone end
+    end
+end
+
+-- Saved builds of earlier versions: names to numbers, once per store (a character or the shared builds).
+function A.StonesToNumbers(store)
+    if store.stoneNumbers then return end
+    store.stoneNumbers = true
+    local snaps = { store.undo and store.undo.snap }
+    for _, var in pairs(store.vars or {}) do snaps[#snaps + 1] = var.snap end
+    for _, snap in ipairs(snaps) do
+        StoneNumbers(snap.mundus)
+        StoneNumbers(snap.hubMundus)
+    end
+end
+
+-- The mundus stones you have on now: one, or two with the Twice-Born Star.
+function A.LiveMundus()
+    local stones = {}
+    for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
+        stones[#stones + 1] = A.BoonStone((select(11, GetUnitBuffInfo("player", index))))
+    end
+    return stones
+end
+
+-- The mundus stones an armory slot holds.
+function A.SlotMundus(b)
+    local stones = {}
+    for _, stone in ipairs({ GetArmoryBuildPrimaryMundusStone(b), GetArmoryBuildSecondaryMundusStone(b) }) do
+        if stone ~= MUNDUS_STONE_INVALID then stones[#stones + 1] = stone end
+    end
+    return stones
+end
+
+-- The stones' names in a fixed order, so two lists compare by this text.
+function A.MundusText(list)
+    if not list or #list == 0 then return GetString(SI_FURYSARMORY_NO_MUNDUS) end
+    local names = {}
+    for i, stone in ipairs(list) do
+        stone = type(stone) == "string" and StoneByName(stone) or stone
+        names[i] = type(stone) == "number" and A.StoneName(stone) or stone
+    end
+    table.sort(names)
+    return table.concat(names, " + ")
+end
+
 function A.ArmoryBases()
     local list = {}
     for b = 1, GetNumUnlockedArmoryBuilds() do
-        local mundus = {}
-        for _, stone in ipairs({ GetArmoryBuildPrimaryMundusStone(b), GetArmoryBuildSecondaryMundusStone(b) }) do
-            if stone and stone ~= MUNDUS_STONE_INVALID then mundus[#mundus + 1] = A.StoneName(stone) end
-        end
-        table.sort(mundus)
         local name = Clean(GetArmoryBuildName(b))
         list[#list + 1] = { slot = b, name = name ~= "" and name or (GetString(SI_FURYSARMORY_ARMORY) .. b),
-            curse = GetArmoryBuildCurseType(b), mundus = mundus }
+            curse = GetArmoryBuildCurseType(b), mundus = A.SlotMundus(b) }
     end
     return list
 end
@@ -140,6 +221,10 @@ function A.ZeroBaseAdvice()
         LibFury.Num(GetChampionRespecCost()))
 end
 
+-- Skill points spent in an armory build. The game answered -2147483648 for one slot holding only a
+-- Werewolf base; below zero counts as none.
+function A.SlotSkillPoints(slot) return zo_max(0, GetArmoryBuildSkillsTotalSpentPoints(slot)) end
+
 -- Champion points spent in an armory build, all trees.
 function A.ArmoryCpSpent(slot)
     local total = 0
@@ -152,7 +237,7 @@ end
 -- What else an armory build holds, as short phrases ({} when only curse + mundus).
 function A.ArmoryExtras(slot)
     local out = {}
-    local skills = GetArmoryBuildSkillsTotalSpentPoints(slot)
+    local skills = A.SlotSkillPoints(slot)
     if skills > 0 then
         out[#out + 1] = zo_strformat(GetString(SI_FURYSARMORY_SKILL_POINTS_4), tostring(skills))
     end

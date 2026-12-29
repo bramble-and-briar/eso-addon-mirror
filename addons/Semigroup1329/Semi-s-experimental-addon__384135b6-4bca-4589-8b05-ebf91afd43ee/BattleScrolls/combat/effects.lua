@@ -25,6 +25,19 @@ BattleScrolls = BattleScrolls or {}
 ---@field playerAliveState UnitAliveState|nil Tracks player alive/dead state
 ---@field unitAliveState table<string, UnitAliveState> Keyed by unitTag (bosses) or displayName (group)
 ---@field bossNames table<string, string> Maps unitTag to boss name (captured proactively)
+---@field bossesByTag table<string, BossData>
+---@field bossesByUnitId table<number, BossData>
+---@field enemies table<number, TrackedEnemy|boolean> Enemies without a boss tag, by unitId; false once known to be a plain one or dead
+---@field enemyStats table<string, table<number, EffectStats>> Their effects while they live, keyed by TrackedEnemy.key
+---@field plainEnemyNames table<string, boolean> Names seen on a plain enemy
+
+---An enemy without a boss tag. Its effects are kept from the first debuff on, and dropped unless it turns
+---out to be an elite or a target dummy
+---@class TrackedEnemy
+---@field key string Key in activeEffects and enemyStats
+---@field name string
+---@field sinceMs number When it was first seen
+---@field isShown boolean Whether it is an elite or a target dummy
 
 ---@class BattleScrollsEffects
 local effects = {}
@@ -65,6 +78,19 @@ local PATTERN_GROUP = "^group"
 
 -- Local alias to constants (performance)
 local BOSS_TAGS = BattleScrolls.constants.BOSS_TAGS
+
+local effectSources = BattleScrolls.effectSources
+local PLAYER_KEY = effectSources.PLAYER_KEY
+
+-- The client keeps the merged Major/Minor entries in these slots. Hidden effects have no slot in the
+-- client; here they get their negated ability ID
+local FIRST_MERGED_SLOT, LAST_MERGED_SLOT = 9, 73
+
+-- In place of a unitTag for enemies that have none
+local NO_TAG = ""
+
+-- Copies that overlap for less than this are one replacing the other
+local COPY_OVERLAP_MS = 50
 
 -- ============================================================================
 -- Reconciliation Table Pooling (avoid allocations in periodic reconciliation)
@@ -140,6 +166,7 @@ function effects.newInstance(abilityId, effectType, stackCount, appliedByPlayer,
     instance.unitTag = unitTag
     instance.storageKey = storageKey  -- Key for storage lookup (unitTag for bosses, displayName for group)
     instance.beginTime = beginTime  -- ESO's begin time, used to detect reapplications on UPDATED
+    instance.resumed = false  -- Read from the list on FADED, before any event of its own arrived
     return instance
 end
 
@@ -171,6 +198,8 @@ local function getGroupDisplayName(unitTag)
     end
     return displayName
 end
+
+effects.getGroupDisplayName = getGroupDisplayName
 
 ---Gets the storage key for a unit and captures boss name if needed
 ---@param ctx EffectContext
@@ -234,6 +263,34 @@ local function finalizeStatsWithAttribution(stats, instance, endTimeMs)
     end
 end
 
+---Takes back time booked after the fight's end: a stat may have been finalized mid-combat with a timestamp
+---after it (e.g., an effect faded after the last damage event). This is an approximation - if an effect was
+---both gained and faded entirely after the end, we may slightly over-correct.
+---@param stats EffectStats
+---@param endTimeMs number
+local function trimToEnd(stats, endTimeMs)
+    local excess = stats.lastFinalizedMs - endTimeMs
+    if excess > 0 then
+        stats.totalActiveTimeMs = zo_max(0, stats.totalActiveTimeMs - excess)
+        stats.lastFinalizedMs = endTimeMs
+    end
+    local playerExcess = stats.lastFinalizedPlayerMs - endTimeMs
+    if playerExcess > 0 then
+        stats.playerActiveTimeMs = zo_max(0, stats.playerActiveTimeMs - playerExcess)
+        stats.lastFinalizedPlayerMs = endTimeMs
+    end
+    local maxStacksExcess = stats.lastFinalizedMaxStacksMs - endTimeMs
+    if maxStacksExcess > 0 then
+        stats.timeAtMaxStacksMs = zo_max(0, stats.timeAtMaxStacksMs - maxStacksExcess)
+        stats.lastFinalizedMaxStacksMs = endTimeMs
+    end
+    local playerMaxStacksExcess = stats.lastFinalizedPlayerMaxStacksMs - endTimeMs
+    if playerMaxStacksExcess > 0 then
+        stats.playerTimeAtMaxStacksMs = zo_max(0, stats.playerTimeAtMaxStacksMs - playerMaxStacksExcess)
+        stats.lastFinalizedPlayerMaxStacksMs = endTimeMs
+    end
+end
+
 ---Counts current active instances of an ability for a storage key
 ---@param ctx EffectContext
 ---@param storageKey string "player" for player effects, unitTag for bosses, displayName for group
@@ -252,22 +309,58 @@ local function countActiveInstances(ctx, storageKey, abilityId)
     return count
 end
 
+---Counts how many copies of an ability the game lists on a unit right now
+---@param unitTag string
+---@param abilityId number
+---@return number count
+local function countListedInstances(unitTag, abilityId)
+    local count = 0
+    for i = 1, GetNumBuffs(unitTag) do
+        local _, _, _, _, _, _, _, _, _, _, listedId = GetUnitBuffInfo(unitTag, i)
+        if listedId == abilityId then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+---@type table<number, number>
+local copiesByAbility = {}
+
+---Updates peak concurrent instances where the game has no list to ask: enemies without a tag. Call BEFORE
+---instances are closed. A copy that has only just started is replacing the one that ends.
+---@param stats table<number, EffectStats>
+---@param slots table<number, EffectInstance>
+---@param nowMs number
+local function settlePeaks(stats, slots, nowMs)
+    ZO_ClearTable(copiesByAbility)
+    for _, instance in pairs(slots) do
+        if nowMs - instance.startTimeMs >= COPY_OVERLAP_MS then
+            local count = (copiesByAbility[instance.abilityId] or 0) + 1
+            copiesByAbility[instance.abilityId] = count
+            local abilityStats = stats[instance.abilityId]
+            if abilityStats and count > abilityStats.peakConcurrentInstances then
+                abilityStats.peakConcurrentInstances = count
+            end
+        end
+    end
+end
+
 ---Updates peak concurrent instances if current count is higher
 ---Call AFTER adding the new instance to activeEffects
----When about to increase peak above 1, triggers a full reconciliation first to catch out-of-order events
 ---@param ctx EffectContext
 ---@param stats EffectStats
 ---@param storageKey string
 ---@param abilityId number
----@param unitTag string Unit tag for reconciliation (e.g., "player", "boss1", "group3")
----@param skipReconcile boolean|nil If true, skip reconciliation (used when called from reconcileEffects)
-local function updatePeakConcurrentInstances(ctx, stats, storageKey, abilityId, unitTag, skipReconcile)
+---@param unitTag string Unit tag to read the game's list from (e.g., "player", "boss1", "group3"), NO_TAG for none
+local function updatePeakConcurrentInstances(ctx, stats, storageKey, abilityId, unitTag)
+    if unitTag == NO_TAG then return end -- settlePeaks does it
     local currentCount = countActiveInstances(ctx, storageKey, abilityId)
+    if currentCount <= stats.peakConcurrentInstances then return end
 
-    -- About to record peak > 1? Reconcile first to catch out-of-order events
-    if not skipReconcile and currentCount > stats.peakConcurrentInstances and currentCount > 1 then
-        effects.handleUnitFullRefresh(ctx, unitTag)
-        currentCount = countActiveInstances(ctx, storageKey, abilityId)
+    -- A GAINED can arrive before the FADED of the copy it replaces, so above 1 the game's list has the last word
+    if currentCount > 1 then
+        currentCount = zo_min(currentCount, countListedInstances(unitTag, abilityId))
     end
 
     if currentCount > stats.peakConcurrentInstances then
@@ -301,7 +394,8 @@ local function updateStatsOnUpdated(stats, instance, stackCount, appliedByPlayer
     -- Check if this is a reapplication (beginTime changed)
     if instance.beginTime < beginTime then
         stats.applications = stats.applications + 1
-        if appliedByPlayer then
+        -- A merged Major/Minor keeps naming the player as its source after the player's own one has ended
+        if appliedByPlayer and instance.appliedByPlayer then
             stats.playerApplications = stats.playerApplications + 1
         end
         instance.beginTime = beginTime
@@ -372,6 +466,7 @@ local function finalizeEffectsForUnit(ctx, storageKey, storage, endTimeMs)
     local slots = ctx.activeEffects[storageKey]
     if not slots then return end
 
+    if storage == ctx.enemyStats then settlePeaks(storage[storageKey], slots, endTimeMs) end
     for effectSlot, instance in pairs(slots) do
         if storage[storageKey] and storage[storageKey][instance.abilityId] then
             finalizeStatsWithAttribution(storage[storageKey][instance.abilityId], instance, endTimeMs)
@@ -379,6 +474,21 @@ local function finalizeEffectsForUnit(ctx, storageKey, storage, endTimeMs)
         recycleInstance(instance)
         slots[effectSlot] = nil
     end
+end
+
+---Whether a listed effect is the player's. For a merged Major/Minor the client can be wrong once two players
+---have had a source of it, so what the combat events said about his own sources goes first
+---@param storageKey string "player", unitTag for bosses, displayName for group
+---@param effectSlot number
+---@param abilityId number
+---@param castByPlayer boolean
+---@return boolean
+local function isPlayersOwn(storageKey, effectSlot, abilityId, castByPlayer)
+    if effectSlot > LAST_MERGED_SLOT then return castByPlayer end
+    local unitKey = effectSources.GetUnitKey(storageKey)
+    local isOwn = unitKey and effectSources.HasOwnSource(unitKey, effectSources.GetBuffType(abilityId))
+    if isOwn == nil then return castByPlayer end
+    return isOwn
 end
 
 ---Backfills effects for a unit tag (used when unit becomes alive or combat starts)
@@ -389,6 +499,7 @@ end
 ---@param storageKey string|nil Storage key for instance (unitTag for bosses, displayName for group, nil for player)
 local function backfillEffectsForUnitTag(ctx, unitTag, storage, effectTypeFilter, storageKey)
     local nowMs = GetGameTimeMilliseconds()
+    local slotsKey = storageKey or "player"
 
     for i = 1, GetNumBuffs(unitTag) do
         local _, beginTime, _, buffSlot, stackCount, _,
@@ -396,6 +507,8 @@ local function backfillEffectsForUnitTag(ctx, unitTag, storage, effectTypeFilter
               abilityId, _, castByPlayer = GetUnitBuffInfo(unitTag, i)
 
         if abilityId and abilityId > 0 and (not effectTypeFilter or effectType == effectTypeFilter) then
+            castByPlayer = isPlayersOwn(slotsKey, buffSlot, abilityId, castByPlayer)
+
             -- Initialize stats if first time seeing this effect
             if not storage[abilityId] then
                 storage[abilityId] = BattleScrolls.structures.newEffectStats(abilityId, effectType)
@@ -416,21 +529,54 @@ local function backfillEffectsForUnitTag(ctx, unitTag, storage, effectTypeFilter
             if (stackCount or 0) > 1 then
                 instance.maxStacksStartMs = nowMs
             end
-            getOrCreateSlots(ctx.activeEffects, storageKey or "player")[buffSlot] = instance
+            getOrCreateSlots(ctx.activeEffects, slotsKey)[buffSlot] = instance
 
             -- Update peak concurrent instances (after adding to activeEffects)
-            -- skipReconcile=true because backfill reads current game state, so data is fresh
-            updatePeakConcurrentInstances(ctx, stats, storageKey or "player", abilityId, unitTag, true)
+            updatePeakConcurrentInstances(ctx, stats, slotsKey, abilityId, unitTag)
         end
     end
 end
 
+---The client reports FADED for a merged Major/Minor when the player's own source ends, even while somebody
+---else's keeps the effect up. The unit's list then still has it. An enemy without a tag has no list, so there
+---the effect stays closed until its next UPDATED.
+local function resumeIfStillListed(ctx, unitTag, slotsKey, storageKey, effectSlot, abilityId, countedBeginTime)
+    if effectSlot > LAST_MERGED_SLOT then return end
+    for i = 1, GetNumBuffs(unitTag) do
+        local _, beginTime, _, buffSlot, stackCount, _, _, effectType, _, _, id, _, castByPlayer = GetUnitBuffInfo(unitTag, i)
+        if buffSlot == effectSlot and id == abilityId then
+            local instance = effects.newInstance(id, effectType, stackCount or 0,
+                isPlayersOwn(slotsKey, effectSlot, id, castByPlayer), unitTag, storageKey, beginTime)
+            -- Same begin time as the instance just closed: a refresh has already counted it
+            instance.resumed = beginTime ~= countedBeginTime
+            getOrCreateSlots(ctx.activeEffects, slotsKey)[effectSlot] = instance
+            return
+        end
+    end
+    local unitKey = effectSources.GetUnitKey(slotsKey)
+    if unitKey then effectSources.ForgetSources(unitKey, effectSources.GetBuffType(abilityId)) end
+end
+
+---Books the time so far under the old owner and goes on under the new one
+---@param stats EffectStats
+---@param instance EffectInstance
+---@param appliedByPlayer boolean
+local function setAppliedByPlayer(stats, instance, appliedByPlayer)
+    if instance.appliedByPlayer == appliedByPlayer then return end
+    local nowMs = GetGameTimeMilliseconds()
+    finalizeStatsWithAttribution(stats, instance, nowMs)
+    instance.startTimeMs = nowMs
+    if instance.maxStacksStartMs then instance.maxStacksStartMs = nowMs end
+    instance.appliedByPlayer = appliedByPlayer
+    if appliedByPlayer then stats.playerApplications = stats.playerApplications + 1 end
+end
+
 ---Handles GAINED/FADED/UPDATED for unit effects (boss or group)
 ---@param ctx EffectContext
----@param storage table<string, table<number, EffectStats>> The storage table (effectsOnBosses or effectsOnGroup)
----@param storageKey string Key in storage (unitTag for bosses, displayName for group)
+---@param storage table<string, table<number, EffectStats>> The storage table (effectsOnBosses, effectsOnGroup or enemyStats)
+---@param storageKey string Key in storage (unitTag for bosses, displayName for group, TrackedEnemy.key)
 ---@param effectSlot number The effect slot number
----@param unitTag string
+---@param unitTag string NO_TAG for an enemy without one
 ---@param changeType number
 ---@param abilityId number
 ---@param effectType number
@@ -456,6 +602,14 @@ local function handleUnitEffectChange(ctx, storage, storageKey, effectSlot, unit
 
         if existingInstance and existingInstance.beginTime >= beginTime then
             -- Ignore duplicate GAINED with same or older beginTime
+            if existingInstance.resumed then
+                existingInstance.resumed = false
+                existingInstance.appliedByPlayer = appliedByPlayer
+                updateStatsOnGained(storage[storageKey][abilityId], stackCount, appliedByPlayer)
+            else
+                -- The client sends a second GAINED when the player's own source joins somebody else's
+                setAppliedByPlayer(storage[storageKey][abilityId], existingInstance, appliedByPlayer or existingInstance.appliedByPlayer)
+            end
             return
         end
 
@@ -481,7 +635,9 @@ local function handleUnitEffectChange(ctx, storage, storageKey, effectSlot, unit
 
     elseif changeType == EFFECT_RESULT_FADED then
         local instance = slots and slots[effectSlot]
+        local countedBeginTime = instance and instance.beginTime
         if instance then
+            if unitTag == NO_TAG then settlePeaks(storage[storageKey], slots, GetGameTimeMilliseconds()) end
             local instanceKey = instance.storageKey or storageKey
             if storage[instanceKey] and storage[instanceKey][instance.abilityId] then
                 finalizeStatsWithAttribution(storage[instanceKey][instance.abilityId], instance, GetGameTimeMilliseconds())
@@ -489,16 +645,189 @@ local function handleUnitEffectChange(ctx, storage, storageKey, effectSlot, unit
             recycleInstance(instance)
         end
         if slots then slots[effectSlot] = nil end
+        if instance then resumeIfStillListed(ctx, unitTag, storageKey, storageKey, effectSlot, abilityId, countedBeginTime) end
 
     elseif changeType == EFFECT_RESULT_UPDATED then
         local instance = slots and slots[effectSlot]
         if instance then
+            instance.resumed = false
             local instanceKey = instance.storageKey or storageKey
             if storage[instanceKey] and storage[instanceKey][instance.abilityId] then
                 updateStatsOnUpdated(storage[instanceKey][instance.abilityId], instance, stackCount, appliedByPlayer, beginTime, GetGameTimeMilliseconds())
             end
+        elseif unitTag == NO_TAG then
+            -- An effect from before the enemy was tracked, or a merged one that outlived the player's source
+            if not storage[storageKey][abilityId] then
+                storage[storageKey][abilityId] = BattleScrolls.structures.newEffectStats(abilityId, effectType)
+            end
+            local stats = storage[storageKey][abilityId]
+            stats.maxStacks = zo_max(stats.maxStacks, stackCount)
+            instance = effects.newInstance(abilityId, effectType, stackCount,
+                isPlayersOwn(storageKey, effectSlot, abilityId, appliedByPlayer and effectSlot > LAST_MERGED_SLOT), unitTag, storageKey, beginTime)
+            if stackCount > 1 then
+                instance.maxStacksStartMs = instance.startTimeMs
+            end
+            getOrCreateSlots(ctx.activeEffects, storageKey)[effectSlot] = instance
         end
     end
+end
+
+-- ============================================================================
+-- Hidden Effects And The Player's Own Sources (from effect_sources.lua)
+-- ============================================================================
+
+---@param ctx EffectContext
+---@param storageKey string
+---@return UnitAliveState|nil
+local function getAliveState(ctx, storageKey)
+    if storageKey == "player" then return ctx.playerAliveState end
+    return ctx.unitAliveState[storageKey]
+end
+
+---@param storage table<string, table<number, EffectStats>>
+---@param storageKey string
+---@return table<number, EffectStats>
+local function getOrCreateStats(storage, storageKey)
+    local stats = storage[storageKey]
+    if not stats then
+        stats = {}
+        storage[storageKey] = stats
+    end
+    return stats
+end
+
+---Finds where the effects of a unit from a combat event are kept
+---@param ctx EffectContext
+---@param unitKey number unitId, or PLAYER_KEY
+---@return string|nil storageKey nil if the unit is not tracked, or not known yet
+---@return table<number, EffectStats>|nil stats nil too while nothing was recorded on the unit
+---@return string|nil kind "player", "boss", "group" or "enemy", as effects.isTracked takes it
+local function findTrackedUnit(ctx, unitKey)
+    if unitKey == PLAYER_KEY then return "player", ctx.effectsOnPlayer, "player" end
+
+    local bossData = ctx.bossesByUnitId[unitKey]
+    if bossData and ctx.bossesByTag[bossData.unitTag] == bossData then
+        return bossData.unitTag, ctx.effectsOnBosses[bossData.unitTag], "boss"
+    end
+
+    local member = effectSources.GetMember(unitKey)
+    if member then return member, ctx.effectsOnGroup[member], "group" end
+
+    local enemy = ctx.enemies[unitKey]
+    if enemy then return enemy.key, ctx.enemyStats[enemy.key], "enemy" end
+end
+
+---Brings the instance of a hidden effect in line with what the combat events said
+---@param ctx EffectContext
+---@param unitKey number
+---@param abilityId number
+---@param isRunning boolean|nil Whether it may have started earlier: the unit has only just been found or revived
+function effects.syncHidden(ctx, unitKey, abilityId, isRunning)
+    if not ctx.initialized then return end
+    local storageKey, stats, kind = findTrackedUnit(ctx, unitKey)
+    if not storageKey then return end
+    local effectType = effectSources.HIDDEN_EFFECTS[abilityId]
+    if not effects.isTracked(kind, effectType) then return end
+    local aliveState = getAliveState(ctx, storageKey)
+    if aliveState and aliveState.isDead then return end
+
+    local nowMs = GetGameTimeMilliseconds()
+    local hidden = effectSources.GetHidden(abilityId, unitKey)
+    local slots = getOrCreateSlots(ctx.activeEffects, storageKey)
+    local instance = slots[-abilityId]
+
+    if instance and hidden then
+        local wasOwn = instance.appliedByPlayer
+        setAppliedByPlayer(stats[abilityId], instance, hidden.isOwn)
+        updateStatsOnUpdated(stats[abilityId], instance, 1, wasOwn, hidden.appliedMs, nowMs)
+    elseif instance then
+        finalizeStatsWithAttribution(stats[abilityId], instance, nowMs)
+        recycleInstance(instance)
+        slots[-abilityId] = nil
+    elseif hidden then
+        stats = stats or getOrCreateStats(kind == "boss" and ctx.effectsOnBosses or ctx.effectsOnGroup, storageKey)
+        if not stats[abilityId] then
+            stats[abilityId] = BattleScrolls.structures.newEffectStats(abilityId, effectType)
+        end
+        updateStatsOnGained(stats[abilityId], 1, hidden.isOwn)
+        instance = effects.newInstance(abilityId, effectType, 1, hidden.isOwn, NO_TAG, storageKey, hidden.appliedMs)
+        if isRunning then
+            instance.startTimeMs = zo_max(hidden.sinceMs, aliveState and aliveState.lastAliveStartMs or nowMs)
+        end
+        slots[-abilityId] = instance
+    end
+end
+
+---@param ctx EffectContext
+---@param storageKey string
+local function syncAllHidden(ctx, storageKey)
+    local unitKey = effectSources.GetUnitKey(storageKey)
+    if not unitKey then return end
+    for abilityId in pairs(effectSources.HIDDEN_EFFECTS) do
+        effects.syncHidden(ctx, unitKey, abilityId, true)
+    end
+end
+
+---Moves a visible Major/Minor to or from the player when his own source of it starts or ends
+---@param ctx EffectContext
+---@param unitKey number
+---@param buffType number
+function effects.syncOwnSource(ctx, unitKey, buffType)
+    if not ctx.initialized then return end
+    local storageKey, stats = findTrackedUnit(ctx, unitKey)
+    local slots = storageKey and ctx.activeEffects[storageKey]
+    if not slots then return end
+    for effectSlot = FIRST_MERGED_SLOT, LAST_MERGED_SLOT do
+        local instance = slots[effectSlot]
+        if instance and effectSources.GetBuffType(instance.abilityId) == buffType then
+            setAppliedByPlayer(stats[instance.abilityId], instance, effectSources.HasOwnSource(unitKey, buffType) == true)
+            return
+        end
+    end
+end
+
+---Ends the hidden effects of a unit whose effects will not be reported as ended
+---@param ctx EffectContext
+---@param unitKey number
+function effects.forgetSources(ctx, unitKey)
+    effectSources.ForgetUnit(unitKey)
+    for abilityId in pairs(effectSources.HIDDEN_EFFECTS) do
+        effects.syncHidden(ctx, unitKey, abilityId)
+    end
+end
+
+---Connects a boss tag or group member to the unitId in its effect events, which combat events use as well
+---@param ctx EffectContext
+---@param storageKey string unitTag for bosses, displayName for group
+---@param unitId number
+---@param isMember boolean
+function effects.linkUnit(ctx, storageKey, unitId, isMember)
+    local previousId = effectSources.GetUnitKey(storageKey)
+    if previousId == unitId then return end
+    -- A boss that had the tag before can still be alive
+    if previousId and isMember then
+        -- The unit was created anew. What ran on the old one will not be reported as ended
+        BattleScrolls.groupMembers.OnUnitReplaced(storageKey, previousId)
+        effects.forgetSources(ctx, previousId)
+    end
+    effectSources.LinkUnit(storageKey, unitId, isMember)
+    if not ctx.initialized then return end
+
+    -- It got its tag only now; from here on its effects are kept under the tag
+    effects.dropEnemy(ctx, unitId)
+    ctx.enemies[unitId] = nil
+
+    -- What it already had was credited without knowing the player's own sources
+    local _, stats = findTrackedUnit(ctx, unitId)
+    local slots = ctx.activeEffects[storageKey]
+    for effectSlot = FIRST_MERGED_SLOT, LAST_MERGED_SLOT do
+        local instance = slots and slots[effectSlot]
+        if instance and not instance.appliedByPlayer and isPlayersOwn(storageKey, effectSlot, instance.abilityId, false) then
+            stats[instance.abilityId].playerApplications = stats[instance.abilityId].playerApplications + 1
+            instance.appliedByPlayer = true
+        end
+    end
+    syncAllHidden(ctx, storageKey)
 end
 
 -- ============================================================================
@@ -541,18 +870,10 @@ function effects.retireBossTag(ctx, unitTag, retiredUnitId)
 
     -- Finalize any remaining active effects under this unitTag (safety: should be empty
     -- since the old boss died, but handles edge cases)
-    local slots = ctx.activeEffects[unitTag]
-    if slots then
-        local nowMs = GetGameTimeMilliseconds()
-        for effectSlot, instance in pairs(slots) do
-            if ctx.effectsOnBosses[retiredKey] and ctx.effectsOnBosses[retiredKey][instance.abilityId] then
-                finalizeStatsWithAttribution(ctx.effectsOnBosses[retiredKey][instance.abilityId], instance, nowMs)
-            end
-            recycleInstance(instance)
-            slots[effectSlot] = nil
-        end
-        ctx.activeEffects[unitTag] = nil
-    end
+    ctx.activeEffects[retiredKey] = ctx.activeEffects[unitTag]
+    ctx.activeEffects[unitTag] = nil
+    finalizeEffectsForUnit(ctx, retiredKey, ctx.effectsOnBosses, GetGameTimeMilliseconds())
+    ctx.activeEffects[retiredKey] = nil
 end
 
 -- ============================================================================
@@ -580,18 +901,25 @@ local function isPlayerDebuffsEnabled()
     return not (settings and settings.trackPlayerDebuffs == false)
 end
 
----Check if group buff tracking is enabled
+---Check if tracking effects on group members is enabled (the setting is older than debuff tracking)
 ---@return boolean
-local function isGroupBuffsEnabled()
+local function isGroupEffectsEnabled()
     local settings = BattleScrolls.storage and BattleScrolls.storage.savedVariables and BattleScrolls.storage.savedVariables.settings
     return not (settings and settings.trackGroupBuffs == false)
 end
 
----Check if boss debuff tracking is enabled
+---Check if tracking effects on bosses is enabled (the setting is older than buff tracking)
 ---@return boolean
-local function isBossDebuffsEnabled()
+local function isBossEffectsEnabled()
     local settings = BattleScrolls.storage and BattleScrolls.storage.savedVariables and BattleScrolls.storage.savedVariables.settings
     return not (settings and settings.trackBossDebuffs == false)
+end
+
+---Check if tracking effects on elites and target dummies is enabled
+---@return boolean
+local function isEliteEffectsEnabled()
+    local settings = BattleScrolls.storage and BattleScrolls.storage.savedVariables and BattleScrolls.storage.savedVariables.settings
+    return not (settings and settings.trackEliteEffects == false)
 end
 
 ---Check if a player effect should be tracked based on its type
@@ -604,6 +932,18 @@ local function shouldTrackPlayerEffect(effectType)
         return isPlayerDebuffsEnabled()
     end
     return true -- Track unknown types by default
+end
+
+---Whether effects of this type are tracked on this unit under the current settings
+---@param unitTag string "enemy" for one without a boss tag
+---@param effectType number BUFF_EFFECT_TYPE_BUFF or BUFF_EFFECT_TYPE_DEBUFF
+---@return boolean
+function effects.isTracked(unitTag, effectType)
+    if not effects.isEnabled() then return false end
+    if unitTag == "player" then return shouldTrackPlayerEffect(effectType) end
+    if unitTag:find(PATTERN_BOSS) then return isBossEffectsEnabled() end
+    if unitTag == "enemy" then return isEliteEffectsEnabled() end
+    return isGroupEffectsEnabled()
 end
 
 -- ============================================================================
@@ -645,10 +985,21 @@ function effects.handlePlayerEffect(ctx, changeType, effectSlot, effectType, sta
         end
 
         local stats = ctx.effectsOnPlayer[abilityId]
+        local existingInstance = playerSlots and playerSlots[effectSlot]
+        if existingInstance and existingInstance.abilityId == abilityId and existingInstance.beginTime >= beginTime then
+            if existingInstance.resumed then
+                existingInstance.resumed = false
+                existingInstance.appliedByPlayer = appliedByPlayer
+                updateStatsOnGained(stats, stackCount, appliedByPlayer)
+            else
+                -- The client sends a second GAINED when the player's own source joins somebody else's
+                setAppliedByPlayer(stats, existingInstance, appliedByPlayer or existingInstance.appliedByPlayer)
+            end
+            return
+        end
         updateStatsOnGained(stats, stackCount, appliedByPlayer)
 
         -- Finalize old instance if exists (rapid reapplication case)
-        local existingInstance = playerSlots and playerSlots[effectSlot]
         if existingInstance then
             if ctx.effectsOnPlayer[existingInstance.abilityId] then
                 finalizeStatsWithAttribution(ctx.effectsOnPlayer[existingInstance.abilityId], existingInstance, GetGameTimeMilliseconds())
@@ -668,18 +1019,20 @@ function effects.handlePlayerEffect(ctx, changeType, effectSlot, effectType, sta
 
     elseif changeType == EFFECT_RESULT_FADED then
         local instance = playerSlots and playerSlots[effectSlot]
+        local countedBeginTime = instance and instance.beginTime
         if instance then
             if ctx.effectsOnPlayer[instance.abilityId] then
                 finalizeStatsWithAttribution(ctx.effectsOnPlayer[instance.abilityId], instance, GetGameTimeMilliseconds())
             end
             recycleInstance(instance)
         end
-        -- If no instance found, we missed the GAINED event - periodic reconciliation will catch sync issues
         if playerSlots then playerSlots[effectSlot] = nil end
+        if instance then resumeIfStillListed(ctx, "player", "player", nil, effectSlot, abilityId, countedBeginTime) end
 
     elseif changeType == EFFECT_RESULT_UPDATED then
         local instance = playerSlots and playerSlots[effectSlot]
         if instance and ctx.effectsOnPlayer[instance.abilityId] then
+            instance.resumed = false
             updateStatsOnUpdated(ctx.effectsOnPlayer[instance.abilityId], instance, stackCount, appliedByPlayer, beginTime, GetGameTimeMilliseconds())
         end
     else
@@ -699,13 +1052,13 @@ end
 ---@param effectType number
 ---@param stackCount number
 ---@param abilityId number
----@param _unitId number (unused - we store by unitTag instead)
+---@param unitId number
 ---@param sourceType number
 ---@param beginTime number ESO effect begin time
-function effects.handleBossEffect(ctx, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, _unitId, sourceType, beginTime)
+function effects.handleBossEffect(ctx, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, unitId, sourceType, beginTime)
     if not ctx.initialized then return end
     if not effects.isEnabled() then return end
-    if not isBossDebuffsEnabled() then return end
+    if not isBossEffectsEnabled() then return end
 
     -- Capture boss name and initialize alive state
     if not ctx.bossNames[unitTag] then
@@ -720,9 +1073,6 @@ function effects.handleBossEffect(ctx, changeType, effectSlot, unitTag, effectTy
         return
     end
 
-    -- Only track debuffs on bosses
-    if effectType ~= BUFF_EFFECT_TYPE_DEBUFF and changeType ~= EFFECT_RESULT_FADED then return end
-
     -- Handle unexpected change types with full refresh
     if changeType ~= EFFECT_RESULT_GAINED and changeType ~= EFFECT_RESULT_FADED and changeType ~= EFFECT_RESULT_UPDATED then
         -- BattleScrolls.log.Info(function()
@@ -732,14 +1082,15 @@ function effects.handleBossEffect(ctx, changeType, effectSlot, unitTag, effectTy
         return
     end
 
+    if changeType ~= EFFECT_RESULT_FADED then effects.linkUnit(ctx, unitTag, unitId, false) end
+
     local appliedByPlayer = (sourceType == COMBAT_UNIT_TYPE_PLAYER)
 
     -- Store by unitTag (e.g., "boss1")
-    -- If FADED without tracked instance, periodic reconciliation will catch sync issues
     handleUnitEffectChange(ctx, ctx.effectsOnBosses, unitTag, effectSlot, unitTag, changeType, abilityId, effectType, stackCount, appliedByPlayer, beginTime)
 end
 
----Handles effect changes on group members (only tracks effects cast by player)
+---Handles effect changes on group members
 ---@param ctx EffectContext
 ---@param changeType number EFFECT_RESULT_GAINED, EFFECT_RESULT_FADED, or EFFECT_RESULT_UPDATED
 ---@param effectSlot number
@@ -747,16 +1098,16 @@ end
 ---@param effectType number
 ---@param stackCount number
 ---@param abilityId number
----@param _unitId number (unused - we store by displayName instead)
+---@param unitId number
 ---@param sourceType number
 ---@param beginTime number
 ---@param _endTime number (unused)
-function effects.handleGroupEffect(ctx, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, _unitId, sourceType, beginTime, _endTime)
+function effects.handleGroupEffect(ctx, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, unitId, sourceType, beginTime, _endTime)
     if not ctx.initialized then return end
     if AreUnitsEqual("player", unitTag) then return end
     if IsGroupCompanionUnitTag(unitTag) then return end
     if not effects.isEnabled() then return end
-    if not isGroupBuffsEnabled() then return end
+    if not isGroupEffectsEnabled() then return end
 
     local displayName = getGroupDisplayName(unitTag)
 
@@ -770,9 +1121,6 @@ function effects.handleGroupEffect(ctx, changeType, effectSlot, unitTag, effectT
         return
     end
 
-    -- Only track buffs on group members (we provide buffs, not debuffs)
-    if effectType ~= BUFF_EFFECT_TYPE_BUFF and changeType ~= EFFECT_RESULT_FADED then return end
-
     -- Handle unexpected change types with full refresh
     if changeType ~= EFFECT_RESULT_GAINED and changeType ~= EFFECT_RESULT_FADED and changeType ~= EFFECT_RESULT_UPDATED then
         -- BattleScrolls.log.Info(function()
@@ -782,12 +1130,229 @@ function effects.handleGroupEffect(ctx, changeType, effectSlot, unitTag, effectT
         return
     end
 
+    if changeType ~= EFFECT_RESULT_FADED then effects.linkUnit(ctx, displayName, unitId, true) end
+
     -- Use displayName as storageKey to ensure stability across unitTag changes
     local appliedByPlayer = (sourceType == COMBAT_UNIT_TYPE_PLAYER)
 
     -- Store by displayName (e.g., "PlayerName")
-    -- If FADED without tracked instance, periodic reconciliation will catch sync issues
     handleUnitEffectChange(ctx, ctx.effectsOnGroup, displayName, effectSlot, unitTag, changeType, abilityId, effectType, stackCount, appliedByPlayer, beginTime)
+end
+
+-- ============================================================================
+-- Enemies Without A Boss Tag
+-- ============================================================================
+-- Their effect events come with an empty tag, or with "reticleover" for the one under the crosshair, and
+-- with a unitId either way. Which of them are elites is known only for the one under the crosshair, so
+-- everything on an unknown enemy is kept until it dies or gets looked at.
+
+local RETICLE_TAG = "reticleover"
+
+---@param ctx EffectContext
+---@param unitId number
+---@param name string
+---@return TrackedEnemy
+local function trackEnemy(ctx, unitId, name)
+    ---@type TrackedEnemy
+    local enemy = { key = "enemy#" .. unitId, name = name, sinceMs = GetGameTimeMilliseconds(), isShown = false }
+    ctx.enemies[unitId] = enemy
+    ctx.enemyStats[enemy.key] = {}
+    effectSources.LinkUnit(enemy.key, unitId, false)
+    syncAllHidden(ctx, enemy.key)
+    return enemy
+end
+
+---Forgets an enemy without keeping its effects
+---@param ctx EffectContext
+---@param unitId number
+function effects.dropEnemy(ctx, unitId)
+    local enemy = ctx.enemies[unitId]
+    if not enemy then return end
+    finalizeEffectsForUnit(ctx, enemy.key, ctx.enemyStats, enemy.sinceMs)
+    ctx.activeEffects[enemy.key] = nil
+    ctx.enemyStats[enemy.key] = nil
+    ctx.enemies[unitId] = false
+    effectSources.UnlinkUnit(enemy.key)
+end
+
+---Adds up the same effect on two enemies of one name
+---@param target EffectStats
+---@param stats EffectStats
+local function addStats(target, stats)
+    if stats.maxStacks > target.maxStacks then
+        target.maxStacks = stats.maxStacks
+        target.timeAtMaxStacksMs = 0
+        target.playerTimeAtMaxStacksMs = 0
+    end
+    if stats.maxStacks == target.maxStacks then
+        target.timeAtMaxStacksMs = target.timeAtMaxStacksMs + stats.timeAtMaxStacksMs
+        target.playerTimeAtMaxStacksMs = target.playerTimeAtMaxStacksMs + stats.playerTimeAtMaxStacksMs
+    end
+    target.totalActiveTimeMs = target.totalActiveTimeMs + stats.totalActiveTimeMs
+    target.playerActiveTimeMs = target.playerActiveTimeMs + stats.playerActiveTimeMs
+    target.applications = target.applications + stats.applications
+    target.playerApplications = target.playerApplications + stats.playerApplications
+    target.peakConcurrentInstances = zo_max(target.peakConcurrentInstances, stats.peakConcurrentInstances)
+end
+
+---Moves an enemy that is to be shown into effectsOnBosses, at its death or the end of the fight. Enemies of
+---one name are kept as one: effects and alive time both add up, so the uptime is their average
+---@param ctx EffectContext
+---@param unitId number
+---@param endTimeMs number
+local function closeEnemy(ctx, unitId, endTimeMs)
+    local enemy = ctx.enemies[unitId]
+    if not enemy or not enemy.isShown then return end
+    local stats = ctx.enemyStats[enemy.key]
+    if not next(stats) then return end
+
+    finalizeEffectsForUnit(ctx, enemy.key, ctx.enemyStats, endTimeMs)
+    local key = "enemy#" .. enemy.name
+    local shown = getOrCreateStats(ctx.effectsOnBosses, key)
+    for abilityId, abilityStats in pairs(stats) do
+        trimToEnd(abilityStats, endTimeMs)
+        if shown[abilityId] then
+            addStats(shown[abilityId], abilityStats)
+        else
+            shown[abilityId] = abilityStats
+        end
+    end
+    ctx.bossNames[key] = enemy.name
+    local aliveState = ctx.unitAliveState[key]
+    if not aliveState then
+        aliveState = BattleScrolls.structures.newUnitAliveState(false)
+        ctx.unitAliveState[key] = aliveState
+    end
+    aliveState.aliveTimeMs = aliveState.aliveTimeMs + zo_max(0, endTimeMs - enemy.sinceMs)
+end
+
+---Keeps an enemy if it has the ornate health bar, drops it if it is a plain one
+---@param ctx EffectContext
+---@param unitId number
+---@param enemy TrackedEnemy
+local function applyReticleDifficulty(ctx, unitId, enemy)
+    local difficulty = GetUnitDifficulty(RETICLE_TAG)
+    if difficulty >= MONSTER_DIFFICULTY_NORMAL then
+        enemy.isShown = true
+    elseif difficulty == MONSTER_DIFFICULTY_EASY then
+        ctx.plainEnemyNames[enemy.name] = true
+        effects.dropEnemy(ctx, unitId)
+    end
+    -- MONSTER_DIFFICULTY_NONE also stands for target dummies and players, so it settles nothing
+end
+
+---Whether the enemy under the crosshair has this very effect. The event about it is a frame older than the
+---crosshair, which may have moved on.
+---@param effectSlot number
+---@param abilityId number
+---@param beginTime number
+---@return boolean
+local function isOnReticleUnit(effectSlot, abilityId, beginTime)
+    for i = 1, GetNumBuffs(RETICLE_TAG) do
+        local _, listedBegin, _, buffSlot, _, _, _, _, _, _, listedId = GetUnitBuffInfo(RETICLE_TAG, i)
+        if buffSlot == effectSlot then
+            return listedId == abilityId and listedBegin == beginTime
+        end
+    end
+    return false
+end
+
+---Handles effect changes on enemies without a boss tag
+---@param ctx EffectContext
+---@param changeType number
+---@param effectSlot number
+---@param unitTag string "" or "reticleover"
+---@param effectType number
+---@param stackCount number
+---@param abilityId number
+---@param unitName string
+---@param unitId number
+---@param sourceType number
+---@param beginTime number
+function effects.handleEnemyEffect(ctx, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, unitName, unitId, sourceType, beginTime)
+    if not ctx.initialized then return end
+    local enemy = ctx.enemies[unitId]
+    if enemy == false then return end
+
+    if not enemy then
+        -- Friendly players and NPCs send these events too, but few of them ever get a debuff
+        if effectType ~= BUFF_EFFECT_TYPE_DEBUFF or changeType == EFFECT_RESULT_FADED then return end
+        -- Nearly every name stands for enemies of one difficulty. The one under the crosshair is judged anyway
+        if ctx.plainEnemyNames[unitName] and unitTag ~= RETICLE_TAG then return end
+        -- Bosses and group members have events under their own tag as well
+        if findTrackedUnit(ctx, unitId) then return end
+        enemy = trackEnemy(ctx, unitId, unitName)
+    end
+
+    if not enemy.isShown and unitTag == RETICLE_TAG and changeType ~= EFFECT_RESULT_FADED
+        and isOnReticleUnit(effectSlot, abilityId, beginTime) then
+        applyReticleDifficulty(ctx, unitId, enemy)
+        if not ctx.enemies[unitId] then return end
+    end
+
+    handleUnitEffectChange(ctx, ctx.enemyStats, enemy.key, effectSlot, NO_TAG, changeType, abilityId, effectType, stackCount,
+        sourceType == COMBAT_UNIT_TYPE_PLAYER, beginTime)
+end
+
+---Whether everything tracked on an enemy is on the one under the crosshair too
+---@param ctx EffectContext
+---@param enemy TrackedEnemy
+---@return boolean
+local function matchesReticleUnit(ctx, enemy)
+    local slots = ctx.activeEffects[enemy.key]
+    if not slots then return false end
+    local tracked = 0
+    for effectSlot, instance in pairs(slots) do
+        if effectSlot > 0 then
+            if not isOnReticleUnit(effectSlot, instance.abilityId, instance.beginTime) then return false end
+            tracked = tracked + 1
+        end
+    end
+    return tracked > 0
+end
+
+---Looks at a newly targeted enemy: if its effects fit exactly one tracked enemy of that name, that is the one
+---@param ctx EffectContext
+function effects.handleReticleTarget(ctx)
+    if not ctx.initialized or GetNumBuffs(RETICLE_TAG) == 0 then return end
+    local name = GetRawUnitName(RETICLE_TAG)
+    if ctx.plainEnemyNames[name] then return end
+
+    local matchedId
+    for unitId, enemy in pairs(ctx.enemies) do
+        if enemy and enemy.name == name and matchesReticleUnit(ctx, enemy) then
+            if matchedId then return end
+            matchedId = unitId
+        end
+    end
+    if matchedId and not ctx.enemies[matchedId].isShown then
+        applyReticleDifficulty(ctx, matchedId, ctx.enemies[matchedId])
+    end
+end
+
+---Handles damage on a target dummy: it is always shown
+---@param ctx EffectContext
+---@param unitId number
+---@param name string
+function effects.handleDummy(ctx, unitId, name)
+    local enemy = ctx.enemies[unitId]
+    if enemy and enemy.isShown then return end
+    if not effects.isEnabled() or not isEliteEffectsEnabled() then return end
+    if not enemy then
+        if findTrackedUnit(ctx, unitId) then return end
+        enemy = trackEnemy(ctx, unitId, name)
+    end
+    enemy.isShown = true
+end
+
+---Handles the death of a unit from a combat event
+---@param ctx EffectContext
+---@param unitId number
+function effects.handleEnemyDeath(ctx, unitId)
+    if not ctx.initialized or ctx.enemies[unitId] == nil then return end
+    closeEnemy(ctx, unitId, GetGameTimeMilliseconds())
+    effects.dropEnemy(ctx, unitId)
+    effectSources.ForgetUnit(unitId)
 end
 
 -- ============================================================================
@@ -811,6 +1376,8 @@ function effects.handleUnitDeath(ctx, unitTag)
         -- First time seeing this unit and it's already dead — initialize as dead
         ensureUnitAliveState(ctx, storageKey, false)
     end
+    local unitKey = effectSources.GetUnitKey(storageKey)
+    if unitKey then effectSources.ForgetHiddenDebuffs(unitKey) end
 
     -- Finalize all active effects for this unit (only if effect tracking enabled)
     if not effects.isEnabled() then return end
@@ -826,7 +1393,8 @@ function effects.handleUnitDeath(ctx, unitTag)
 end
 
 ---Handles a unit becoming alive - resumes alive time tracking and backfills effects
----Only resets alive time tracking if unit was actually dead (not just changing unitTag positions)
+---Does nothing for a unit already tracked as alive: a refresh can notice the revive before its event
+---arrives, and a second backfill would count every effect again
 ---@param ctx EffectContext
 ---@param unitTag string
 function effects.handleUnitAlive(ctx, unitTag)
@@ -834,39 +1402,27 @@ function effects.handleUnitAlive(ctx, unitTag)
 
     local storageKey, isBoss = getUnitStorageKey(ctx, unitTag)
 
-    -- Check if this unit was actually dead (vs just changing unitTag position)
-    local wasActuallyDead = ctx.unitAliveState[storageKey] and ctx.unitAliveState[storageKey].isDead
-
     -- Resume alive time tracking (always, regardless of effect tracking)
-    if ctx.unitAliveState[storageKey] then
-        -- Only reset lastAliveStartMs if unit was actually dead (resurrection)
-        -- If unit wasn't dead, this is just a unitTag change - don't reset alive tracking
-        if wasActuallyDead then
-            ctx.unitAliveState[storageKey].isDead = false
-            ctx.unitAliveState[storageKey].lastAliveStartMs = GetGameTimeMilliseconds()
-        end
-        -- else: unit wasn't dead, keep existing alive tracking
+    local aliveState = ctx.unitAliveState[storageKey]
+    if aliveState then
+        if not aliveState.isDead then return end
+        aliveState.isDead = false
+        aliveState.lastAliveStartMs = GetGameTimeMilliseconds()
     else
         ensureUnitAliveState(ctx, storageKey, true)
     end
 
     -- Backfill effects (only if effect tracking + granular setting enabled)
     if not effects.isEnabled() then return end
-    if isBoss and not isBossDebuffsEnabled() then return end
-    if not isBoss and not isGroupBuffsEnabled() then return end
+    if isBoss and not isBossEffectsEnabled() then return end
+    if not isBoss and not isGroupEffectsEnabled() then return end
 
     local storage = isBoss and ctx.effectsOnBosses or ctx.effectsOnGroup
-    local effectTypeFilter = isBoss and BUFF_EFFECT_TYPE_DEBUFF or BUFF_EFFECT_TYPE_BUFF
-
-    if not storage[storageKey] then
-        storage[storageKey] = {}
-    end
-
-    backfillEffectsForUnitTag(ctx, unitTag, storage[storageKey], effectTypeFilter, storageKey)
+    backfillEffectsForUnitTag(ctx, unitTag, getOrCreateStats(storage, storageKey), nil, storageKey)
+    syncAllHidden(ctx, storageKey)
 
     -- BattleScrolls.log.Debug(function()
-    --     return string.format("[ALIVE] Unit alive: key=%s tag=%s wasActuallyDead=%s (backfilled effects)",
-    --         storageKey, unitTag, tostring(wasActuallyDead))
+    --     return string.format("[ALIVE] Unit alive: key=%s tag=%s (backfilled effects)", storageKey, unitTag)
     -- end)
 end
 
@@ -887,6 +1443,7 @@ function effects.handlePlayerDeath(ctx)
     if healthRecovery and healthRecovery.OnPlayerDeathState then
         healthRecovery:OnPlayerDeathState(true)
     end
+    effectSources.ForgetHiddenDebuffs(PLAYER_KEY)
 
     -- Finalize all active player effects (only if effect tracking enabled)
     if not effects.isEnabled() then return end
@@ -909,9 +1466,11 @@ function effects.handlePlayerDeath(ctx)
 end
 
 ---Handles player becoming alive - resumes alive time tracking and backfills effects
+---Does nothing while already tracked as alive, for the same reason as handleUnitAlive
 ---@param ctx EffectContext
 function effects.handlePlayerAlive(ctx)
     if not ctx.initialized then return end
+    if ctx.playerAliveState and not ctx.playerAliveState.isDead then return end
 
     -- Resume alive time tracking (always, regardless of effect tracking)
     if ctx.playerAliveState then
@@ -941,6 +1500,7 @@ function effects.handlePlayerAlive(ctx)
         backfillEffectsForUnitTag(ctx, "player", ctx.effectsOnPlayer, BUFF_EFFECT_TYPE_DEBUFF, nil)
     end
     -- If neither enabled, skip backfill entirely
+    syncAllHidden(ctx, "player")
 
     -- BattleScrolls.log.Debug(function()
     --     return "[ALIVE] Player alive (backfilled effects)"
@@ -1081,7 +1641,7 @@ local function reconcileEffects(ctx, unitTag, storage, storageKey, effectTypeFil
             info.beginTime = beginTime
             info.stackCount = stackCount or 0
             info.effectType = effectType
-            info.appliedByPlayer = castByPlayer
+            info.appliedByPlayer = isPlayersOwn(effectiveStorageKey, buffSlot, abilityId, castByPlayer)
             reconCurrentEffects[buffSlot] = info
         end
     end
@@ -1090,7 +1650,7 @@ local function reconcileEffects(ctx, unitTag, storage, storageKey, effectTypeFil
     local slots = ctx.activeEffects[effectiveStorageKey]
     if slots then
         for effectSlot in pairs(slots) do
-            reconTrackedKeys[effectSlot] = true
+            if effectSlot > 0 then reconTrackedKeys[effectSlot] = true end
         end
     end
 
@@ -1129,8 +1689,7 @@ local function reconcileEffects(ctx, unitTag, storage, storageKey, effectTypeFil
             slots[effectSlot] = newInstance
 
             -- Update peak concurrent instances (after adding to activeEffects)
-            -- skipReconcile=true because we're already inside reconciliation
-            updatePeakConcurrentInstances(ctx, storage[newAbilityId], effectiveStorageKey, newAbilityId, unitTag, true)
+            updatePeakConcurrentInstances(ctx, storage[newAbilityId], effectiveStorageKey, newAbilityId, unitTag)
         elseif current.beginTime > instance.beginTime then
             -- Same ability but different beginTime → reapplication
             if storage[instance.abilityId] then
@@ -1152,8 +1711,7 @@ local function reconcileEffects(ctx, unitTag, storage, storageKey, effectTypeFil
             slots[effectSlot] = newInstance
 
             -- Update peak concurrent instances (after adding to activeEffects)
-            -- skipReconcile=true because we're already inside reconciliation
-            updatePeakConcurrentInstances(ctx, storage[abilityId], effectiveStorageKey, abilityId, unitTag, true)
+            updatePeakConcurrentInstances(ctx, storage[abilityId], effectiveStorageKey, abilityId, unitTag)
         else
             -- Same ability, same beginTime - just update unitTag in case it changed
             instance.unitTag = unitTag
@@ -1177,8 +1735,7 @@ local function reconcileEffects(ctx, unitTag, storage, storageKey, effectTypeFil
             getOrCreateSlots(ctx.activeEffects, effectiveStorageKey)[effectSlot] = instance
 
             -- Update peak concurrent instances (after adding to activeEffects)
-            -- skipReconcile=true because we're already inside reconciliation
-            updatePeakConcurrentInstances(ctx, storage[abilityId], effectiveStorageKey, abilityId, unitTag, true)
+            updatePeakConcurrentInstances(ctx, storage[abilityId], effectiveStorageKey, abilityId, unitTag)
         end
     end
 end
@@ -1237,13 +1794,9 @@ function effects.handleBossFullRefresh(ctx, unitTag)
     -- Effect reconciliation (only if enabled and boss is alive)
     if not isAlive then return end
     if not effects.isEnabled() then return end
-    if not isBossDebuffsEnabled() then return end
+    if not isBossEffectsEnabled() then return end
 
-    if not ctx.effectsOnBosses[unitTag] then
-        ctx.effectsOnBosses[unitTag] = {}
-    end
-
-    reconcileEffects(ctx, unitTag, ctx.effectsOnBosses[unitTag], unitTag, BUFF_EFFECT_TYPE_DEBUFF)
+    reconcileEffects(ctx, unitTag, getOrCreateStats(ctx.effectsOnBosses, unitTag), unitTag, nil)
 end
 
 ---Handles full effect refresh for a group member
@@ -1262,13 +1815,9 @@ function effects.handleGroupFullRefresh(ctx, unitTag)
     -- Effect reconciliation (only if enabled and member is alive)
     if not isAlive then return end
     if not effects.isEnabled() then return end
-    if not isGroupBuffsEnabled() then return end
+    if not isGroupEffectsEnabled() then return end
 
-    if not ctx.effectsOnGroup[displayName] then
-        ctx.effectsOnGroup[displayName] = {}
-    end
-
-    reconcileEffects(ctx, unitTag, ctx.effectsOnGroup[displayName], displayName, BUFF_EFFECT_TYPE_BUFF)
+    reconcileEffects(ctx, unitTag, getOrCreateStats(ctx.effectsOnGroup, displayName), displayName, nil)
 end
 
 ---Handles full effect refresh for a specific unit tag (dispatches to appropriate handler)
@@ -1284,20 +1833,33 @@ function effects.handleUnitFullRefresh(ctx, unitTag)
     end
 end
 
----Handles full effect refresh for all tracked units
----Called on EVENT_EFFECTS_FULL_UPDATE or unexpected change types
+---Refreshes every boss tag: a boss that got a tag is picked up with the effects already on it, and one
+---that lost its tag without dying is closed like a death
 ---@param ctx EffectContext
-function effects.handleFullRefreshAll(ctx)
+function effects.handleBossListRefresh(ctx)
     if not ctx.initialized then return end
-
-    effects.handlePlayerFullRefresh(ctx)
 
     for i = BOSS_RANK_ITERATION_BEGIN, BOSS_RANK_ITERATION_END do
         local bossTag = BOSS_TAGS[i]
         if GetRawUnitName(bossTag) ~= "" then
             effects.handleBossFullRefresh(ctx, bossTag)
+        elseif ctx.unitAliveState[bossTag] then
+            effects.handleUnitDeath(ctx, bossTag)
+            -- If the same unit comes back, everything on it is reported as gained again
+            local unitKey = effectSources.GetUnitKey(bossTag)
+            if unitKey then effects.forgetSources(ctx, unitKey) end
         end
     end
+end
+
+---Handles full effect refresh for all tracked units
+---Called on EVENT_EFFECTS_FULL_UPDATE and after a loading screen
+---@param ctx EffectContext
+function effects.handleFullRefreshAll(ctx)
+    if not ctx.initialized then return end
+
+    effects.handlePlayerFullRefresh(ctx)
+    effects.handleBossListRefresh(ctx)
 
     for i = 1, GetGroupSize() do
         local groupTag = GetGroupUnitTagByIndex(i)
@@ -1330,26 +1892,20 @@ function effects.finalize(ctx, endTimeMs)
         end
     end
 
-    for _, slots in pairs(ctx.activeEffects) do
-        for _, instance in pairs(slots) do
-            local unitTag = instance.unitTag
+    for unitId in pairs(ctx.enemies) do
+        closeEnemy(ctx, unitId, nowMs)
+    end
 
-            if unitTag == "player" then
-                if ctx.effectsOnPlayer[instance.abilityId] then
-                    finalizeStatsWithAttribution(ctx.effectsOnPlayer[instance.abilityId], instance, nowMs)
-                end
-            elseif unitTag:find(PATTERN_BOSS) then
-                -- Bosses use unitTag as storageKey
-                local effectStorageKey = instance.storageKey or unitTag
-                if ctx.effectsOnBosses[effectStorageKey] and ctx.effectsOnBosses[effectStorageKey][instance.abilityId] then
-                    finalizeStatsWithAttribution(ctx.effectsOnBosses[effectStorageKey][instance.abilityId], instance, nowMs)
-                end
-            elseif unitTag:find(PATTERN_GROUP) then
-                -- Group members use displayName as storageKey
-                local effectStorageKey = instance.storageKey
-                if effectStorageKey and ctx.effectsOnGroup[effectStorageKey] and ctx.effectsOnGroup[effectStorageKey][instance.abilityId] then
-                    finalizeStatsWithAttribution(ctx.effectsOnGroup[effectStorageKey][instance.abilityId], instance, nowMs)
-                end
+    for storageKey, slots in pairs(ctx.activeEffects) do
+        local stats
+        if storageKey == "player" then
+            stats = ctx.effectsOnPlayer
+        else
+            stats = ctx.effectsOnBosses[storageKey] or ctx.effectsOnGroup[storageKey]
+        end
+        for _, instance in pairs(slots) do
+            if stats and stats[instance.abilityId] then
+                finalizeStatsWithAttribution(stats[instance.abilityId], instance, nowMs)
             end
             recycleInstance(instance)
         end
@@ -1357,42 +1913,18 @@ function effects.finalize(ctx, endTimeMs)
 
     ctx.activeEffects = {}
 
-    -- Retroactive correction: if any stat was finalized mid-combat with a timestamp
-    -- after endTimeMs (e.g., an effect faded after the last damage event), subtract
-    -- the excess. This is an approximation — if an effect was both gained and faded
-    -- entirely after endTimeMs, we may slightly over-correct.
     if endTimeMs then
-        ---@param stats EffectStats
-        local function correctExcess(stats)
-            local excess = stats.lastFinalizedMs - nowMs
-            if excess > 0 then
-                stats.totalActiveTimeMs = math.max(0, stats.totalActiveTimeMs - excess)
-            end
-            local playerExcess = stats.lastFinalizedPlayerMs - nowMs
-            if playerExcess > 0 then
-                stats.playerActiveTimeMs = math.max(0, stats.playerActiveTimeMs - playerExcess)
-            end
-            local maxStacksExcess = stats.lastFinalizedMaxStacksMs - nowMs
-            if maxStacksExcess > 0 then
-                stats.timeAtMaxStacksMs = math.max(0, stats.timeAtMaxStacksMs - maxStacksExcess)
-            end
-            local playerMaxStacksExcess = stats.lastFinalizedPlayerMaxStacksMs - nowMs
-            if playerMaxStacksExcess > 0 then
-                stats.playerTimeAtMaxStacksMs = math.max(0, stats.playerTimeAtMaxStacksMs - playerMaxStacksExcess)
-            end
-        end
-
         for _, stats in pairs(ctx.effectsOnPlayer) do
-            correctExcess(stats)
+            trimToEnd(stats, nowMs)
         end
         for _, bossEffects in pairs(ctx.effectsOnBosses) do
             for _, stats in pairs(bossEffects) do
-                correctExcess(stats)
+                trimToEnd(stats, nowMs)
             end
         end
         for _, memberEffects in pairs(ctx.effectsOnGroup) do
             for _, stats in pairs(memberEffects) do
-                correctExcess(stats)
+                trimToEnd(stats, nowMs)
             end
         end
     end
@@ -1421,14 +1953,17 @@ function effects.backfill(ctx)
     end
 
     -- Initialize alive state for existing group members
+    local members = {}
     for i = 1, GetGroupSize() do
         local groupTag = GetGroupUnitTagByIndex(i)
         if groupTag and not AreUnitsEqual("player", groupTag) and not IsGroupCompanionUnitTag(groupTag) then
             local displayName = getGroupDisplayName(groupTag)
             local isAlive = not IsUnitDead(groupTag) and IsUnitOnline(groupTag)
             ensureUnitAliveState(ctx, displayName, isAlive)
+            members[displayName] = true
         end
     end
+    effectSources.KeepMembers(members)
 
     -- Effect backfill (only if effect tracking enabled)
     if not effects.isEnabled() then return end
@@ -1444,31 +1979,27 @@ function effects.backfill(ctx)
     elseif playerDebuffsEnabled then
         backfillEffectsForUnitTag(ctx, "player", ctx.effectsOnPlayer, BUFF_EFFECT_TYPE_DEBUFF, nil)
     end
+    syncAllHidden(ctx, "player")
 
     -- Backfill boss effects directly (keyed by unitTag)
-    if isBossDebuffsEnabled() then
+    if isBossEffectsEnabled() then
         for i = BOSS_RANK_ITERATION_BEGIN, BOSS_RANK_ITERATION_END do
             local bossTag = BOSS_TAGS[i]
             if ctx.bossNames[bossTag] and not IsUnitDead(bossTag) then
-                if not ctx.effectsOnBosses[bossTag] then
-                    ctx.effectsOnBosses[bossTag] = {}
-                end
-                backfillEffectsForUnitTag(ctx, bossTag, ctx.effectsOnBosses[bossTag], BUFF_EFFECT_TYPE_DEBUFF, bossTag)
+                backfillEffectsForUnitTag(ctx, bossTag, getOrCreateStats(ctx.effectsOnBosses, bossTag), nil, bossTag)
             end
         end
     end
 
     -- Backfill group member effects directly (keyed by displayName)
-    if isGroupBuffsEnabled() then
+    if isGroupEffectsEnabled() then
         for i = 1, GetGroupSize() do
             local groupTag = GetGroupUnitTagByIndex(i)
             if groupTag and not AreUnitsEqual("player", groupTag) and not IsGroupCompanionUnitTag(groupTag) then
                 if not IsUnitDead(groupTag) then
                     local displayName = getGroupDisplayName(groupTag)
-                    if not ctx.effectsOnGroup[displayName] then
-                        ctx.effectsOnGroup[displayName] = {}
-                    end
-                    backfillEffectsForUnitTag(ctx, groupTag, ctx.effectsOnGroup[displayName], BUFF_EFFECT_TYPE_BUFF, displayName)
+                    backfillEffectsForUnitTag(ctx, groupTag, getOrCreateStats(ctx.effectsOnGroup, displayName), nil, displayName)
+                    syncAllHidden(ctx, displayName)
                 end
             end
         end
@@ -1485,6 +2016,9 @@ function effects.clear(ctx)
     ctx.playerAliveState = nil
     ctx.unitAliveState = {}
     ctx.bossNames = {}
+    ctx.enemies = {}
+    ctx.enemyStats = {}
+    ctx.plainEnemyNames = {}
 
     -- Request GC after clearing (old tables now garbage)
     BattleScrolls.gc:RequestGC()

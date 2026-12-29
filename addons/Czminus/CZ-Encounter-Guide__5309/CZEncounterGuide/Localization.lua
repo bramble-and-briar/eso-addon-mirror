@@ -1,4 +1,4 @@
-CZEncounterGuide = { name = "CZEncounterGuide", version = "1.1.0", sceneName = "CZEncounterGuideScene" }
+CZEncounterGuide = { name = "CZEncounterGuide", version = "1.2.1", sceneName = "CZEncounterGuideScene" }
 local A = CZEncounterGuide
 A.strings = {
   mechanicsShort={"Mechanics","机制"},lootShort={"Rewards","奖励"},stylesShort={"Styles","图纸"},notesShort={"Notes","笔记"},
@@ -18,8 +18,12 @@ A.strings = {
   unknown={"HM status unconfirmed","HM 状态未确认"}, modeAuto={"Auto / unknown","自动 / 未确认"},
   notIn={"You are not inside a known dungeon, trial or arena.","你当前不在已识别的地下城、试炼或竞技场中。"},
   noBoss={"No active documented boss was detected.","未识别到有攻略的当前首领。"},
+  unmatchedBoss={"Boss name not matched","首领名称尚未匹配"},
+  cardFilter={"Automatic card disabled by current filters","当前设置筛选已关闭自动提示"},
+  unmatchedHelp={"Open /czguide to select the correct guide entry. In Notes, match the active boss only after confirming its identity. /czguide boss shows the active slot and name.","输入 /czguide 查看攻略，确认实际首领后在笔记中建立名称关联。输入 /czguide boss 可查看当前首领名称和槽位。"},
   noData={"This activity was added from the game directory. Check Rewards or use your notes.","游戏目录自动识别的新活动。可先查阅奖励或记录自己的打法。"},
   noHM={"No separate HM mechanic is documented for this encounter.","此首领暂无独立 HM 机制资料。"},
+  baseMechanics={"Veteran (non-HM) mechanics · Normal shares many but may be less strict","老兵（非 HM）基础机制 · 普通模式共享多数机制但通常更宽松"},
   hmExtra={"Hard Mode changes","困难模式 · HM 变化"},
   hmConditional={"If HM is active:","若已开启 HM："},
 
@@ -86,6 +90,6 @@ function A:T(pair)
 end
 function A:ResolveLanguage()
   local selected=self.sv and self.sv.language or "auto"
-  local game=(GetCVar("language.2") or ""):lower()
+  local game=GetCVar("language.2"):lower()
   self.language = (selected=="zh" or (selected=="auto" and (game:sub(1,2)=="zh" or game=="cn"))) and "zh" or "en"
 end

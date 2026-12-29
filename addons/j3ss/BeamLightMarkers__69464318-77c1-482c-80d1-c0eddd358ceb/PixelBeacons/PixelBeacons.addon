@@ -1,0 +1,12 @@
+## Title: Pixel Beacons
+## Author: YourNameHere
+## APIVersion: 101051 101052
+## Version: 2.0.1
+## AddOnVersion: 201
+## Description: Low-lag beams of light on your group, with a big crown beam on the leader. Works as soon as you group up.
+## SavedVariables: PixelBeaconsSV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+PixelBeacons.xml
+PixelBeacons.lua
+Settings.lua

@@ -111,7 +111,7 @@ SI_FURYSHEALERTOOLSET_DISCORD_HEALING = "Soins %s par seconde, surplus de soins 
 SI_FURYSHEALERTOOLSET_VERIFY_CPM = "Lancements par minute %d",
 SI_FURYSHEALERTOOLSET_VERIFY_NOTE = "Si la carte qu'on vous a montrée dit autre chose, elle a été modifiée. Un code ne peut détecter qu'une image retouchée ; le journal des rencontres est la vraie preuve.",
 -- Heavy-hit sound choices (same words as Tank Toolset)
--- Alpha test pop-up (before Start here the first time)
+-- Beta test pop-up (before Start here the first time)
 SI_FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolset est encore en développement. Il a besoin de vrais retours de soigneurs pour s'affiner.\n\nSi quelque chose est faux, manque ou vous gêne, dites-le-moi dans les commentaires.",
 -- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)
 SI_FURYSHEALERTOOLSET_HELP_IDS = "/fheal ids  vérifier les identifiants des effets (client anglais)",

@@ -1,6 +1,6 @@
 -- Original UI-only ESO addon. No game actions, external software or game setting changes.
 local A = {
-    name="CZNPCSubtitles", title="CZ NPC Subtitles", version="1.2.0",
+    name="CZNPCSubtitles", title="CZ NPC Subtitles", version="1.2.2",
     defaults={
         language="auto", -- independent per-addon preference
         enabled=true, mode="screen", fallback=true, approximate=true, showName=true,
@@ -15,17 +15,10 @@ local A = {
 CZNPCSubtitles = A
 local function L(s) return A.L(s) end
 local unpack=unpack or table.unpack
-local function safe(name,...)
-    local f=_G[name]
-    if type(f)=="function" then
-        local ok,a,b,c,d,e=pcall(f,...)
-        if ok then return a,b,c,d,e end
-    end
-end
 local function number(n) return type(n)=="number" and n==n and math.abs(n)<1e15 end
 local function clamp(x,a,b) return math.max(a,math.min(b,x)) end
 local function now() return GetFrameTimeMilliseconds()/1000 end
-local function message(t) if type(d)=="function" then d(L("|cC9E9FF[CZ NPC字幕助手]|r ")..t) end end
+local function message(t) d(L("|cC9E9FF[CZ NPC字幕助手]|r ")..t) end
 local function trim(s)
     if type(s)~="string" then return "" end
     return (s:gsub("^%s+",""):gsub("%s+$",""))
@@ -39,9 +32,7 @@ end
 local function displayName(s)
     s=clean(s)
     if s=="" then return "" end
-    if SI_UNIT_NAME and type(zo_strformat)=="function" then
-        s=safe("zo_strformat", SI_UNIT_NAME, s) or s
-    end
+    s=zo_strformat(SI_UNIT_NAME,s)
     return trim((s:gsub("%^[%a]+$","")))
 end
 local function keyName(s)
@@ -54,15 +45,15 @@ local function countChars(s)
     return n
 end
 local function npcChannel(c)
-    return (CHAT_CHANNEL_MONSTER_SAY~=nil and c==CHAT_CHANNEL_MONSTER_SAY)
-        or (CHAT_CHANNEL_MONSTER_YELL~=nil and c==CHAT_CHANNEL_MONSTER_YELL)
-        or (CHAT_CHANNEL_MONSTER_WHISPER~=nil and c==CHAT_CHANNEL_MONSTER_WHISPER)
-        or (CHAT_CHANNEL_MONSTER_EMOTE~=nil and c==CHAT_CHANNEL_MONSTER_EMOTE)
+    return (c==CHAT_CHANNEL_MONSTER_SAY)
+        or (c==CHAT_CHANNEL_MONSTER_YELL)
+        or (c==CHAT_CHANNEL_MONSTER_WHISPER)
+        or (c==CHAT_CHANNEL_MONSTER_EMOTE)
 end
-local function npcEmote(c) return CHAT_CHANNEL_MONSTER_EMOTE~=nil and c==CHAT_CHANNEL_MONSTER_EMOTE end
+local function npcEmote(c) return c==CHAT_CHANNEL_MONSTER_EMOTE end
 local function matches(tag,k)
-    if k=="" or safe("DoesUnitExist",tag)~=true or safe("IsUnitPlayer",tag)~=false then return false end
-    return keyName(safe("GetUnitName",tag))==k
+    if k=="" or DoesUnitExist(tag)~=true or IsUnitPlayer(tag)~=false then return false end
+    return keyName(GetUnitName(tag))==k
 end
 
 -- Only named, currently exposed unit tags. No NPC enumeration or inaccessible position reconstruction.
@@ -81,17 +72,14 @@ local function allowedType(kind)
     return A.saved[kind]~=false
 end
 local function isPvp()
-    return safe("IsPlayerInAvAWorld")==true or safe("IsActiveWorldBattleground")==true
+    return IsPlayerInAvAWorld()==true or IsActiveWorldBattleground()==true
 end
 local function showScene()
     if not A.active then return false end
-    if not A.saved.inCombat and safe("IsUnitInCombat","player")==true then return false end
-    if SCENE_MANAGER and type(SCENE_MANAGER.IsShowing)=="function" then
-        -- Dialogue optional; normal gameplay only, not inventory/map/settings or loading screen.
-        return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
-            or (A.saved.interactive and (SCENE_MANAGER:IsShowing("interact") or SCENE_MANAGER:IsShowing("gamepad_interact")))
-    end
-    return true
+    if not A.saved.inCombat and IsUnitInCombat("player")==true then return false end
+    -- Dialogue optional; normal gameplay only, not inventory/map/settings or loading screen.
+    return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+        or (A.saved.interactive and (SCENE_MANAGER:IsShowing("interact") or SCENE_MANAGER:IsShowing("gamepad_interact")))
 end
 
 local function newBubble(i)
@@ -99,8 +87,8 @@ local function newBubble(i)
     root:SetHidden(true)
     root:SetMouseEnabled(false)
     root:SetMovable(false)
-    if DL_OVERLAY then root:SetDrawLayer(DL_OVERLAY) end
-    if DT_HIGH then root:SetDrawTier(DT_HIGH) end
+    root:SetDrawLayer(DL_OVERLAY)
+    root:SetDrawTier(DT_HIGH)
     root:SetDimensions(400,90)
     root:SetAutoRectClipChildren(true)
     root:SetClampedToScreen(true)
@@ -150,7 +138,7 @@ function A:Receive(source,channel,speaker,text)
     if source=="subtitle" and not self.saved.useSubtitle then return end
     if source=="dialogue" and not self.saved.interactive then return end
     if npcEmote(channel) and not self.saved.emote then return end
-    if not self.saved.inCombat and safe("IsUnitInCombat","player")==true then return end
+    if not self.saved.inCombat and IsUnitInCombat("player")==true then return end
     speaker=displayName(speaker); text=clean(text)
     if text=="" then return end
     local k=keyName(speaker)
@@ -207,38 +195,41 @@ local function normalized(v)
     return {v[1]/length,v[2]/length,v[3]/length}
 end
 local function position(tag)
-    local zone,x,y,z=safe("GetUnitRawWorldPosition",tag)
+    if not DoesUnitExist(tag) then return nil end
+    local zone,x,y,z=GetUnitRawWorldPosition(tag)
     if not number(zone) or zone<=0 or not number(x) or not number(y) or not number(z)
         or (x==0 and y==0 and z==0) then return nil end
     return zone,{x,y,z}
 end
+-- The only protected call is isolated to the optional experimental render-space
+-- probe. Native 3D control initialization/camera sampling is not required for
+-- ordinary subtitles; if the rendering context rejects it, disable that probe
+-- for this session and continue with reticle/fixed subtitles. Never retry a
+-- failed native probe on every update. Other documented APIs are called directly.
+local function sampleCamera(self)
+    if not self.cameraProbe then
+        local c=WINDOW_MANAGER:CreateTopLevelWindow("CZNPCameraProbe")
+        c:SetHidden(true)
+        c:SetMouseEnabled(false)
+        c:Create3DRenderSpace()
+        self.cameraProbe=c
+    end
+    local c=self.cameraProbe
+    Set3DRenderSpaceToCurrentCamera(c:GetName())
+    return vec(c:Get3DRenderSpaceOrigin()),
+        normalized(vec(c:Get3DRenderSpaceRight())),
+        normalized(vec(c:Get3DRenderSpaceUp())),
+        normalized(vec(c:Get3DRenderSpaceForward()))
+end
 function A:Camera()
-    if self.cameraUnsupported or isPvp() or safe("IsGameCameraActive")==false then return nil end
-    if type(Set3DRenderSpaceToCurrentCamera)~="function" or
-       type(GetWorldDimensionsOfViewFrustumAtDepth)~="function" or
-       type(WorldPositionToGuiRender3DPosition)~="function" then return nil end
-    local ok,camera=pcall(function()
-        if not self.cameraProbe then
-            local c=WINDOW_MANAGER:CreateTopLevelWindow("CZNPCameraProbe")
-            c:SetHidden(true)
-            c:SetMouseEnabled(false)
-            c:Create3DRenderSpace()
-            self.cameraProbe=c
-        end
-        local c=self.cameraProbe
-        Set3DRenderSpaceToCurrentCamera(c:GetName())
-        local origin=vec(c:Get3DRenderSpaceOrigin())
-        local right=normalized(vec(c:Get3DRenderSpaceRight()))
-        local up=normalized(vec(c:Get3DRenderSpaceUp()))
-        local forward=normalized(vec(c:Get3DRenderSpaceForward()))
-        if not origin or not right or not up or not forward then return nil end
-        if math.abs(dot(right,up))>0.05 or math.abs(dot(right,forward))>0.05 or math.abs(dot(up,forward))>0.05 then return nil end
-        local zone,player=position("player")
-        if not player then return nil end
-        return {origin=origin,right=right,up=up,forward=forward,zone=zone,player=player}
-    end)
+    if self.cameraUnsupported or isPvp() or not IsGameCameraActive() then return nil end
+    local zone,player=position("player")
+    if not player then return nil end
+    local ok,origin,right,up,forward=pcall(sampleCamera,self)
     if not ok then self.cameraUnsupported=true; return nil end
-    return camera
+    if not origin or not right or not up or not forward then return nil end
+    if math.abs(dot(right,up))>0.05 or math.abs(dot(right,forward))>0.05 or math.abs(dot(up,forward))>0.05 then return nil end
+    return {origin=origin,right=right,up=up,forward=forward,zone=zone,player=player}
 end
 function A:Project(tag,camera,w,h)
     if not camera or not tag then return nil end
@@ -248,12 +239,12 @@ function A:Project(tag,camera,w,h)
     local distance=dot(delta,delta)
     if distance<400 or distance>3500*3500 then return nil end
     -- World Y is vertical, raw values in cm; height is adjustable, not exact model height.
-    local xyz=vec(safe("WorldPositionToGuiRender3DPosition",p[1],p[2]+self.saved.headHeight,p[3]))
+    local xyz=vec(WorldPositionToGuiRender3DPosition(p[1],p[2]+self.saved.headHeight,p[3]))
     if not xyz then return nil end
     local ray=sub(xyz,camera.origin)
     local depth=dot(ray,camera.forward)
     if depth<=0.15 or depth>60 then return nil end
-    local fw,fh=safe("GetWorldDimensionsOfViewFrustumAtDepth",depth)
+    local fw,fh=GetWorldDimensionsOfViewFrustumAtDepth(depth)
     if not number(fw) or not number(fh) or fw<=0 or fh<=0 then return nil end
     local x=w*(0.5+dot(ray,camera.right)/fw)
     local y=h*(0.5-dot(ray,camera.up)/fh)
@@ -270,9 +261,9 @@ local function glyphs(text)
 end
 local function textWidth(label,text,fontSize)
     if text=="" then return 0 end
-    local ok,v=pcall(function() return label:GetStringWidth(text) end)
-    if ok and number(v) and v>0 then return v end
-    -- Only a fallback for older UI builds with unavailable measurement.
+    local v=label:GetStringWidth(text)
+    if number(v) and v>0 then return v end
+    -- Fallback if the measured glyph width is zero or invalid.
     local width=0
     for _,ch in ipairs(glyphs(text)) do width=width+(#ch>1 and fontSize or fontSize*0.62) end
     return width
@@ -624,15 +615,15 @@ function A:Status()
 end
 local function onChatter(event)
     if not A.saved or not A.saved.interactive then return end
-    local speaker=safe("GetUnitName","interact")
-    if not speaker or speaker=="" then speaker=safe("GetUnitName","reticleover") end
-    local text=safe("GetChatterGreeting")
+    local speaker=GetUnitName("interact")
+    if not speaker or speaker=="" then speaker=GetUnitName("reticleover") end
+    local text=GetChatterGreeting()
     A:Receive("dialogue",nil,speaker,text)
 end
 local function onConversation(event,text)
     if not A.saved or not A.saved.interactive then return end
-    local speaker=safe("GetUnitName","interact")
-    if not speaker or speaker=="" then speaker=safe("GetUnitName","reticleover") end
+    local speaker=GetUnitName("interact")
+    if not speaker or speaker=="" then speaker=GetUnitName("reticleover") end
     A:Receive("dialogue",nil,speaker,text)
 end
 
@@ -669,23 +660,17 @@ local function init(_,name)
         A.saved.positionVersion=2
     end
     A:EnsureUI()
-    if A.RegisterSettings then A:RegisterSettings() end
+    A:RegisterSettings()
     EVENT_MANAGER:RegisterForEvent(A.name.."_Active",EVENT_PLAYER_ACTIVATED,function() A.active=true; A:Clear() end)
-    if EVENT_PLAYER_DEACTIVATED then
-        EVENT_MANAGER:RegisterForEvent(A.name.."_Inactive",EVENT_PLAYER_DEACTIVATED,function() A.active=false; A:Clear() end)
-    end
-    if EVENT_CHAT_MESSAGE_CHANNEL then
-        EVENT_MANAGER:RegisterForEvent(A.name.."_NPCChat",EVENT_CHAT_MESSAGE_CHANNEL,function(_,channel,speaker,text)
-            A:Receive("chat",channel,speaker,text)
-        end)
-    end
-    if EVENT_SHOW_SUBTITLE then
-        EVENT_MANAGER:RegisterForEvent(A.name.."_Subtitle",EVENT_SHOW_SUBTITLE,function(_,channel,speaker,text)
-            A:Receive("subtitle",channel,speaker,text)
-        end)
-    end
-    if EVENT_CHATTER_BEGIN then EVENT_MANAGER:RegisterForEvent(A.name.."_Chatter",EVENT_CHATTER_BEGIN,onChatter) end
-    if EVENT_CONVERSATION_UPDATED then EVENT_MANAGER:RegisterForEvent(A.name.."_Conversation",EVENT_CONVERSATION_UPDATED,onConversation) end
+    EVENT_MANAGER:RegisterForEvent(A.name.."_Inactive",EVENT_PLAYER_DEACTIVATED,function() A.active=false; A:Clear() end)
+    EVENT_MANAGER:RegisterForEvent(A.name.."_NPCChat",EVENT_CHAT_MESSAGE_CHANNEL,function(_,channel,speaker,text)
+        A:Receive("chat",channel,speaker,text)
+    end)
+    EVENT_MANAGER:RegisterForEvent(A.name.."_Subtitle",EVENT_SHOW_SUBTITLE,function(_,channel,speaker,text)
+        A:Receive("subtitle",channel,speaker,text)
+    end)
+    EVENT_MANAGER:RegisterForEvent(A.name.."_Chatter",EVENT_CHATTER_BEGIN,onChatter)
+    EVENT_MANAGER:RegisterForEvent(A.name.."_Conversation",EVENT_CONVERSATION_UPDATED,onConversation)
     EVENT_MANAGER:RegisterForUpdate(A.name.."_Display",40,function() A:Update() end)
     local function slash(args)
         local arg=trim(args):lower()
@@ -703,7 +688,7 @@ local function init(_,name)
         elseif arg=="screen" or arg=="smart" or arg=="reticle" then
             A.saved.mode=arg; A:Refresh(); message(L("模式已切换：")..L(({smart="智能头顶定位（实验）",reticle="准星上方气泡",screen="固定屏幕字幕"})[arg]))
         elseif arg=="" or arg=="settings" then
-            if A.OpenSettings then A:OpenSettings() else message(L("请安装 LibAddonMenu-2.0；/cznpc on|off|toggle|move|lock|preview|status")) end
+            A:OpenSettings()
         else message(L("命令：/cznpc [on|off|toggle|move|lock|center|smart|reticle|screen|preview|status|clear]")) end
     end
     SLASH_COMMANDS["/cznpc"]=slash

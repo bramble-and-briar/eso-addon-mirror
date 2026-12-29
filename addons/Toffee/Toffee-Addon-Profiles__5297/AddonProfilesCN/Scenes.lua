@@ -125,12 +125,8 @@ function A.zoneActivated()
 end
 function A.registerZones()
     local ns=A.name.."Zones"
-    if EVENT_PLAYER_DEACTIVATED then
-        EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_DEACTIVATED,A.dismissZone)
-    end
-    if EVENT_PLAYER_COMBAT_STATE then
-        EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_COMBAT_STATE,function(_,fighting)
-            if fighting then A.dismissZone() end
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_DEACTIVATED,A.dismissZone)
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_COMBAT_STATE,function(_,fighting)
+        if fighting then A.dismissZone() end
+    end)
 end

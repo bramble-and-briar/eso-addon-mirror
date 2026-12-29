@@ -2,12 +2,13 @@
 ## Title: !Maxxessibility
 ## Description: Accessibility aids for The Elder Scrolls Online.
 ## Author: MaxxData
-## Version: 0.1.4
+## Version: 0.4.0
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: MaxxessibilitySavedVariables
 
 ; Confirm the API target against the current official ESO API version before upload.
 MapIcons.lua
+Reticle.lua
 Settings.lua
 Maxxessibility.lua

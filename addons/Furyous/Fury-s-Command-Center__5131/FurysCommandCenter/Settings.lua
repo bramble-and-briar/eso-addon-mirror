@@ -364,8 +364,14 @@ function CC.ShowWalkthrough()
         G = T.Guide
         walk = T.SettingsWindow(nil, {
             title = GetString(SI_FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER_START_HERE), version = CC.version, dots = true,
+            video = "https://youtube.com/live/1C1KLd0rbt4",
             steps = { StepWelcome(), StepTry(), StepStrip(), StepPick(), StepWindow(), StepDone() },
         })
     end
     walk:Show(1)
 end
+
+-- The Command Center hands itself to LibFury as the addon that lists the others (CC:Register,
+-- CC:TitleIcons, CC.Clock24). Keep this at the end of the last file: LibFury registers every Fury addon
+-- that loaded earlier right here, and that needs CC.Rebuild (Strip.lua) and CC.RefreshView (View.lua).
+LibFury:SetHost(CC)

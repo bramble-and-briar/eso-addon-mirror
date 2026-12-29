@@ -92,9 +92,14 @@
 ---@field nextId integer
 ---@field accept table<TravelWheelQueueKind, integer> Per kind of queue: seconds to wait before accepting a ready one; -1 never, 9999 the last moment
 
+---@class TravelWheelPrompt A ready prompt, kept until the game has taken it away
+---@field answer "waiting"|"accepted"|"closed"|nil What was done with it; closed gets nothing more
+---@field endsAt number|nil ready check: when it ends, by the game's frame time in seconds
+---@field givenBack boolean|nil ready check: the accept was not taken and the game's own dialog asks
+
 ---@class TravelWheelState
 ---@field savedVars TravelWheelSavedVars
----@field pendingAccepts table<string, table> Ready prompts being waited on or already dealt with, by prompt
+---@field pendingAccepts table<string, TravelWheelPrompt> Ready prompts by key: the finder's ready check, each campaign and solo/group pair
 ---@field cancelled table<string, table|boolean> Queues the player asked to leave, until the game has let go of them
 ---@field trip TravelWheelTrip|nil The free trip asked for last
 ---@field unstuckAsked boolean The game's Get Me Unstuck prompt was opened from the wheel and the game has not begun it yet

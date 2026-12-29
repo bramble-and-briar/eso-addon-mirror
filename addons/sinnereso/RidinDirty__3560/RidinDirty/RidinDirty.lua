@@ -1,7 +1,7 @@
 RidinDirty = {
 	name = "RidinDirty",
 	author = "@sinnereso",
-	version = "2026.12.27",
+	version = "2026.12.28",
 	svName = "RidinDirtyVars",
 	svVersion = 1,
 }
@@ -52,7 +52,8 @@ local Travel, HousingWindow, JunkMemoryWindow, WithdrawTake, ArmoryUnlock, RDTra
 local BANK_BAGS, HOUSE_BAGS, DEPO_CACHE, TRAVEL_TAB, DPS_STATS, SKP_DLG_TAB, TRD_LNK_TAB, CRAFT_TAB = { BAG_BANK, BAG_SUBSCRIBER_BANK }, {}, {}, {}, {}, {}, {}, {}, {}
 local AVP_DATA = { apGain = 0, telvDiff = 0, vetGain = 0 }
 local TELEPORT_FILTER = {
-    ["reach"] = "the reach",--Blackwood & Blackwood Borderlands issue
+    ["reach"] = "the reach",
+	--Blackwood & Blackwood Borderlands issue,
 }
 --|H1:item:190013:1:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h
 local LOOT_TABLE = {
@@ -68,12 +69,12 @@ local LOOT_TABLE = {
 	[139414] = true,--slaughterstone
 	[166045] = true,--indeko
 	------
-	[114889] = false,--regulas
-	[114890] = false,--bast
-	[114891] = false,--clean pelt
-	[114893] = false,--alchemical resin
-	[135161] = false,--ochre
-	[204881] = false,--luminous ink
+	-- [114889] = true,--regulas
+	-- [114890] = true,--bast
+	-- [114891] = true,--clean pelt
+	-- [114893] = true,--alchemical resin
+	-- [135161] = true,--ochre
+	-- [204881] = true,--luminous ink
 	------
 	[29533] = true,--ald forward camp
 	[29534] = true,--pact forward camp
@@ -103,10 +104,10 @@ local LOOT_TABLE = {
 	[224302] = true,--Wondrous Nowhere Keys
 	[227312] = true,--Sack of Pirate Gold
 	------
-	[187909] = false,--Tribute Roister Purse
-	[134583] = false,--Trans Geode 1
-	[171531] = false,--Trans Geode 3
-	[134622] = false,--Uncracked Trans Geode 1-3
+	-- [187909] = true,--Tribute Roister Purse
+	-- [134583] = true,--Trans Geode 1
+	-- [171531] = true,--Trans Geode 3
+	-- [134622] = true,--Uncracked Trans Geode 1-3
 }
 ---------------------------------------------
 --------- HELPER FUNCTIONS --
@@ -585,14 +586,13 @@ local function PopulateHousingWindow()
 		local houseName = GetCollectibleName(collectibleId)
 		local zoneId = GetHouseFoundInZoneId(houseId)
 		local zoneName = GetZoneNameById(zoneId)
-        if houseId ~= nil and houseId > 0 then
+        if houseId ~= nil and houseId > 0 and IsCollectibleUnlocked(collectibleId) then
 			counter = counter + 1
 			housingList[counter] = {
 				index = i,
 				id = houseId,
 				name = houseName,
 				zone = zoneName,
-				owned = IsCollectibleUnlocked(collectibleId),
 			}
 		end
     end
@@ -607,23 +607,24 @@ local function UpdateHousingWindow(control, data, rowType)
 		local entry = ZO_ScrollList_CreateDataEntry(rowType, value)
 		table.insert(dataList, entry)
 	end
-	table.sort(dataList, function(a,b) return a.data.zone < b.data.zone end)
+	table.sort(dataList, function(a,b)
+		if a.data.zone ~= b.data.zone then
+			return a.data.zone < b.data.zone
+		end
+		return a.data.name < b.data.name
+	end)
 	ZO_ScrollList_Commit(control)
 end
 
 local function HousingWindowLayoutRow(rowControl, data, scrollList)
 	rowControl:SetFont("ZoFontWinH4")
 	rowControl:SetMaxLineCount(1)
-	rowControl:SetMouseEnabled(true)
 	local zoneId = GetHouseFoundInZoneId(data.id)
 	local zoneName = GetZoneNameById(zoneId)
 	if RD.worldVars["Teleport Housing"][data.id] then
-		rowControl:SetText(zoneName .. " - " .. data.name)
-	elseif not data.owned then
-		rowControl:SetText(DKRED_DEF:Colorize(zoneName .. " - " .. data.name))
-		rowControl:SetMouseEnabled(false)
+		rowControl:SetText(zoneName .. " ~ " .. data.name)
 	else
-		rowControl:SetText(DKGREY_DEF:Colorize(zoneName .. " - " .. data.name))
+		rowControl:SetText(DKGREY_DEF:Colorize(zoneName .. " ~ " .. data.name))
 	end
 	rowControl:SetHandler("OnMouseUp", function(control, button, upInside)
 		if button == 1 and upInside then
@@ -839,12 +840,10 @@ function Travel()--> pre-declared local
 			end
 			if RD.acctVars.useDwellings then
 				for houseIndex = 1, GetTotalHouses() do
-					--local houseIndex = (GetTotalHouses() - i + 1) or i
 					local collectibleId = GetCollectibleIdFromType(COLLECTIBLE_CATEGORY_TYPE_HOUSE, houseIndex)
 					local houseId = GetCollectibleReferenceId(collectibleId)
 					local zoneId = GetHouseFoundInZoneId(houseId)
 					local zoneName = GetZoneNameById(zoneId)
-					--local isFavorite = GetCollectibleUserFlags(collectibleId) == COLLECTIBLE_USER_FLAG_FAVORITE
 					if string.find(string.lower(zoneName), string.lower(targetZone), 1, true) ~= nil and RD.worldVars["Teleport Housing"][houseId] then
 						if IsUnitInCombat("player") then
 							if HourGlass:GetAlpha() == 1 then
@@ -1673,20 +1672,20 @@ local function OutputAVPData()
 			tickReason = (GetKeepName(REASON_INFO) .. " Repair: ")
 		end
 		tickReason = tickReason:gsub("Castle ", ""):gsub("Fort ", ""):gsub(" Keep", ""):gsub(" Outpost", ""):gsub(" District", "")
-		fText = tostring(RD_LOGO .. tickReason .. AP_ICON .. AP_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.apGain))))
+		fText = tostring(RD_LOGO .. tickReason .. AP_ICON .. AP_DEF:Colorize(ZO_LocalizeDecimalNumber(AVP_DATA.apGain)))
 	end
 	if dataReady and AVP_DATA.telvDiff ~= 0 then
 		if fText == "" then
 			if AVP_DATA.telvDiff > 0 then
-				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
+				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. TELV_DEF:Colorize(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff)))
 			else
-				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
+				fText = tostring(RD_LOGO .. tickReason .. TELVAR_ICON .. LTRED_DEF:Colorize(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff)))
 			end
 		else
 			if AVP_DATA.telvDiff > 0 then
-				fText = tostring(fText .. " " .. TELVAR_ICON .. TELV_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
+				fText = tostring(fText .. " " .. TELVAR_ICON .. TELV_DEF:Colorize(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff)))
 			else
-				fText = tostring(fText .. " " .. TELVAR_ICON .. LTRED_DEF:Colorize(zo_strformat(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff))))
+				fText = tostring(fText .. " " .. TELVAR_ICON .. LTRED_DEF:Colorize(ZO_LocalizeDecimalNumber(AVP_DATA.telvDiff)))
 			end
 		end
 	end
@@ -1698,10 +1697,10 @@ local function OutputAVPData()
 		local percent = (currProgress / totalNeeded) * 100
 		if fText == "" then
 			if percent > 100 then percent = percent - (math.floor(percent / 100) * 100) end
-			fText = tostring(RD_LOGO .. tickReason .. VETERANCY_ICON .. LTGREY_DEF:Colorize(zo_strformat(zo_roundToNearest(percent, 0.01) .. "%%")))
+			fText = tostring(RD_LOGO .. tickReason .. VETERANCY_ICON .. LTGREY_DEF:Colorize(zo_roundToNearest(percent, 0.01) .. "%%"))
 		else
 			if percent > 100 then percent = percent - (math.floor(percent / 100) * 100) end
-			fText = tostring(fText .. " " .. VETERANCY_ICON .. LTGREY_DEF:Colorize(zo_strformat(zo_roundToNearest(percent, 0.01) .. "%%")))
+			fText = tostring(fText .. " " .. VETERANCY_ICON .. LTGREY_DEF:Colorize(zo_roundToNearest(percent, 0.01) .. "%%"))
 		end
 	end
 	if fText ~= "" then
@@ -1739,7 +1738,7 @@ local function CollectAVPData(apGain, telvDiff, vetGain)
 	end
 	if not AVP_PROCESSING then
         AVP_PROCESSING = true
-		zo_callLater(function() OutputAVPData() end, RD.acctVars.bombSensitivity)
+		zo_callLater(function() OutputAVPData() end, RD.acctVars.bombSens)
     end
 end
 
@@ -2818,8 +2817,8 @@ local function InitializeSettingsPanel()
 				min = 100,
 				max = 2000,
 				step = 100,
-				getFunc = function() return RD.acctVars.bombSensitivity end,
-				setFunc = function(value) RD.acctVars.bombSensitivity = (value) end,
+				getFunc = function() return RD.acctVars.bombSens end,
+				setFunc = function(value) RD.acctVars.bombSens = (value) end,
 				disabled = function() return not RD.acctVars.avtLog end,
 				width = "full",
 			},
@@ -2985,14 +2984,14 @@ local function InitializeSettingsPanel()
 	HousingWindow = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HousingWindow", LAMAddonSettingsWindow, CT_CONTROL)-->> pre-declared local
 	HousingWindow:SetAnchor(LEFT, LAMAddonSettingsWindow, RIGHT, 0, 0)
 	HousingWindow:SetParent(LAMAddonSettingsWindow)
-	HousingWindow:SetDimensions(450, 700)
+	HousingWindow:SetDimensions(420, 700)
 	HousingWindow.label = WINDOW_MANAGER:CreateControl(ADDON_NAME .. "_HousingWindowLabel", HousingWindow, CT_LABEL)
 	HousingWindow.label:SetAnchor(CENTER, HousingWindow, TOP, 0, 0)
 	HousingWindow.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	HousingWindow.label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	HousingWindow.label:SetFont("ZoFontWinH1")
 	HousingWindow.label:SetColor(LTBROWN_DEF:UnpackRGBA())
-	HousingWindow.label:SetText("HOUSING FALLBACK SELECT")
+	HousingWindow.label:SetText("SELECT FALLBACK HOUSING")
 	HousingWindow.BG = WINDOW_MANAGER:CreateControlFromVirtual(ADDON_NAME .. "_HousingWindowBG", HousingWindow, "ZO_DefaultBackdrop")
 	HousingWindow.BG:SetCenterColor(0, 0, 0, 0.9)
 	HousingWindow.BG:SetEdgeColor(0, 0, 0, 0)
@@ -3550,7 +3549,7 @@ local function AddOnLoaded(eventCode, addOnName)
 		traderEnhance = false,
 		avtLog = false,
 		minimumAVT = 100,
-		bombSensitivity = 500,
+		bombSens = 500,
 		pvpKillFeed = false,
 		pvpKillsReset = GetLastDailyReset(),
 		pvpKills = 0,
@@ -3589,6 +3588,7 @@ local function AddOnLoaded(eventCode, addOnName)
 	RD.junkMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Junk Memory", defJunkVars )
 	RD.addonMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, "Addon Memory", defAddonVars )
 	--RD.bankMemory = ZO_SavedVars:NewAccountWide( RD.svName, RD.svVersion, GetWorldName() .. " Bank Memory", defBankedVars )
+	if RD.acctVars.bombSensitivity then RD.acctVars.bombSens = RD.acctVars.bombSensitivity RD.acctVars.bombSensitivity = nil end
 	RD.acctVars[GetWorldName() .. " Bank Memory"] = nil
 	RD.acctVars[GetCurrentCharacterId()] = nil
 	RD.acctVars[GetUnitName("player")] = nil

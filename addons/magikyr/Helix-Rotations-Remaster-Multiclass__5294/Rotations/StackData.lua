@@ -1,10 +1,13 @@
 -- StackData.lua
 -- Zentrale Tabelle für Skill-Stack-Regeln
 -- Wird VOR Rotations.lua geladen. Overrides & neue Regeln lassen sich ingame
--- unter /hr -> "StackData.lua: Overrides & Export (Sync)" anlegen und per
--- Sync_StackData.bat gezielt hierher übernehmen.
+-- unter /hr -> "StackData.lua: Overrides & Export (Sync)" anlegen und
+-- aus den SavedVariables gezielt hierher übernehmen.
 
-HelixStackDB = HelixStackDB or {}
+
+Rotations = Rotations or {}
+Rotations.StackDB = Rotations.StackDB or {}
+local HelixStackDB = Rotations.StackDB
 
 HelixStackDB.Rules = {
      -- ---- Nachtklinge: Fokus-Reihe (alle 3 Morphs mit eigener Buff-ID) ----
@@ -104,6 +107,7 @@ HelixStackDB.Rules = {
         kind = "BUFF",
         only = false,
         procPriority = 2,
+		refreshLead = 2.5,
         skillIds = { 137164 },
         matchNames = {},
         note = "Wildes Blutbad bis 3 Stacks priorisieren, danach verlängerten DoT auf dem Ziel auslaufen lassen",
@@ -116,6 +120,7 @@ HelixStackDB.Rules = {
         kind = "BUFF",
         only = false,
         procPriority = 2,
+		refreshLead = 2.5,
         skillIds = { 137184 },
         matchNames = {},
         note = "Brutales Blutbad bis 3 Stacks priorisieren, danach verlängerten DoT auf dem Ziel auslaufen lassen",

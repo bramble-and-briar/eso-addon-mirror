@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Build-specific coverage. Recognition and live verification are separate.
-CombatCueRegistry = {}
-local R = CombatCueRegistry
+CombatCue.Registry = {}
+local R = CombatCue.Registry
 local skillSource = "https://esoitem.uesp.net/viewSkills.php?version=51"
 local statusSource = "https://hyperioxes.com/eso/guides/status-effects"
 local traitSource = "https://eso-hub.com/en/guides/trait-research-guide"
@@ -308,7 +310,8 @@ local abilityTests = {
     [40382] = "tests/traps.lua", [24165] = "tests/bound_armaments.lua",
     [183165] = "tests/runic_taunts.lua", [183430] = "tests/runic_taunts.lua",
     [186531] = "tests/runic_taunts.lua",
-    [38989] = "tests/taunts.lua", [30343] = "tests/mages_fury.lua",
+    [38989] = "tests/taunts.lua", [30343] = "tests/mages_fury.lua",
+
     [28882] = "tests/snipe.lua", [40890] = "tests/snipe.lua", [40891] = "tests/snipe.lua",
     [40892] = "tests/snipe.lua", [38685] = "tests/snipe.lua", [40893] = "tests/snipe.lua",
     [40895] = "tests/snipe.lua", [40897] = "tests/snipe.lua", [38687] = "tests/snipe.lua",
@@ -370,22 +373,27 @@ function R.Build(gear, passives, actions, championRows, glyphs, english, champio
     for bar, data in pairs(gear and gear.bars or {}) do
         for _, set in pairs(data.sets or {}) do
             for _, bonus in pairs(set.bonuses or {}) do
+                local count = bonus.perfected and set.perfected or set.total
                 if bonus.active then
-                    local status = CombatCueBonuses.BonusStatus(set, bonus, english)
-                    local source = CombatCueBonuses.SetSource(set.name)
+                    local status = CombatCue.Bonuses.BonusStatus(set, bonus, english)
+                    local source = CombatCue.Bonuses.SetSource(set.name)
                     local state = status == "unknown" and "unsupported" or
                         (status == "static" and "modeled" or "estimated")
                     local name = normalized(set.name)
                     local required = onePieceTests[name] and 1 or ((twoPieceTests[name] or name == "merciless charge" or name == "perfected merciless charge"
                         or name == "spectral cloak" or name == "perfected spectral cloak") and 2 or 5)
-                    local permanent = english and CombatCueBuild.PermanentSetRule(bonus.description)
+                    local permanent = english and CombatCue.Build.PermanentSetRule(bonus.description)
                     local heartland = english and name == "heartland conqueror" and bonus.required == 5
-                        and CombatCueBuild.HeartlandRule(bonus.description)
+                        and CombatCue.Build.HeartlandRule(bonus.description)
                     local test = permanent and "tests/permanent_sets.lua" or (status == "estimated proc" or status == "partial proc"
                         or (status == "conditional" and setTests[name] ~= nil)
                         or (status == "estimated arena" and setTests[name] ~= nil))
                         and bonus.required == required and setTests[name] or nil
                     if heartland then test = "tests/heartland.lua" end
+                    if set.suppressionUnknown then
+                        if state == "modeled" then state = "estimated" end
+                        status = status .. " · suppression unverified"
+                    end
                     add("sets", (set.name or set.id) .. " " .. bonus.required .. "pc · bar " .. bar,
                         state, source and source.url, status, test)
                 end
@@ -393,37 +401,46 @@ function R.Build(gear, passives, actions, championRows, glyphs, english, champio
         end
         for _, item in ipairs(data.items or {}) do
             if item.trait and item.traitDescription then
-                local description = english and not CombatCueEquipment.Suppressed(item.traitSuppression)
+                local description = english and CombatCue.Equipment.BonusUsable(item.traitSuppression, "trait")
                     and item.traitDescription or nil
-                local stat = CombatCueBuild.ParseStatic(description)
+                local stat = CombatCue.Build.ParseStatic(description)
                 local jewelry = item.slotName == "NECK" or item.slotName == "RING1" or item.slotName == "RING2"
-                local jewelryResources = jewelry and CombatCueBuild.JewelryResources(description)
-                local jewelryInfused = jewelry and CombatCueBuild.JewelryEnchantBonus(description)
-                local conditional = CombatCueBuild.Bloodthirsty(description) or CombatCueBuild.Charged(description)
-                    or (item.bar and CombatCueBuild.Decisive(description)) or CombatCueBuild.ArmorTrait(description)
+                local jewelryResources = jewelry and CombatCue.Build.JewelryResources(description)
+                local jewelryInfused = jewelry and CombatCue.Build.JewelryEnchantBonus(description)
+                local conditional = CombatCue.Build.Bloodthirsty(description) or CombatCue.Build.Charged(description)
+                    or (item.bar and CombatCue.Build.Decisive(description)) or CombatCue.Build.ArmorTrait(description)
                 local infused = false
                 if description and item.bar and ITEM_TRAIT_TYPE_WEAPON_INFUSED and item.trait == ITEM_TRAIT_TYPE_WEAPON_INFUSED then
-                    local effect, cooldown = CombatCueEnchants.Infused(item)
+                    local effect, cooldown = CombatCue.Enchants.Infused(item)
                     infused = effect > 1 or cooldown < 1
                 end
-                local status = CombatCueEquipment.Suppressed(item.traitSuppression) and "inactive"
+                local status = CombatCue.Equipment.Suppressed(item.traitSuppression, "trait") and "inactive"
+                    or nil
                     or ((stat or conditional or infused or jewelryResources or jewelryInfused) and "estimated" or "unsupported")
                 add("traits", item.slotName .. " · bar " .. bar, status, traitSource,
-                    infused and "Scales recognized weapon enchantments" or item.traitDescription,
+                    (infused and "Scales recognized weapon enchantments" or item.traitDescription)
+                        .. (CombatCue.Equipment.SuppressionState(item.traitSuppression, "trait") == "unknown" and " · suppression unverified" or ""),
                     (jewelryResources or jewelryInfused) and "tests/jewelry_traits.lua" or nil)
             end
             if item.enchantDescription and item.enchantDescription ~= "" then
                 local proc = item.bar and glyphs and glyphs["enchant:" .. item.slotName]
-                local static = not item.bar and english and (CombatCueBuild.ParseStatic(item.enchantDescription)
-                    or CombatCueBuild.CostGlyph(item.enchantDescription))
-                add("enchants", item.slotName .. " · bar " .. bar, (proc or static) and "estimated" or "unsupported",
-                    glyphSource, item.enchantDescription)
+                local static = not item.bar and english and (CombatCue.Build.ParseStatic(item.enchantDescription)
+                    or CombatCue.Build.CostGlyph(item.enchantDescription))
+                local status = CombatCue.Equipment.Suppressed(item.enchantSuppression, "enchant") and "inactive"
+                    or nil
+                    or ((proc or static) and "estimated" or "unsupported")
+                add("enchants", item.slotName .. " · bar " .. bar, status, glyphSource, item.enchantDescription
+                    .. (CombatCue.Equipment.SuppressionState(item.enchantSuppression, "enchant") == "unknown" and " · suppression unverified" or ""))
             end
             if item.poison and item.poison.present then
-                local modeled = english and CombatCueEnchants.Poison(item.poison.description)
-                add("enchants", item.slotName .. " poison · bar " .. bar, modeled and "estimated" or "unsupported",
+                local modeled = english and CombatCue.Enchants.Poison(item.poison.description)
+                local status = CombatCue.Equipment.Suppressed(item.poison.suppression, "poison") and "inactive"
+                    or nil
+                    or (modeled and "estimated" or "unsupported")
+                add("enchants", item.slotName .. " poison · bar " .. bar, status,
                     "https://forums.elderscrollsonline.com/en/discussion/263662/pts-patch-notes-v2-4-1/p1",
-                    item.poison.description or "Poison effect unmodeled")
+                    (item.poison.description or "Poison effect unmodeled")
+                        .. (CombatCue.Equipment.SuppressionState(item.poison.suppression, "poison") == "unknown" and " · suppression unverified" or ""))
             end
         end
     end
@@ -443,7 +460,7 @@ function R.Build(gear, passives, actions, championRows, glyphs, english, champio
     for _, action in ipairs(actions or {}) do
         if action.key then seenSlots[action.key] = true end
         local source = not action.localDefinition and action.source == "update51 template"
-            and CombatCuePatch51.Source(action.id) or nil
+            and CombatCue.Patch51.Source(action.id) or nil
         local origin = action.localDefinition and "Local definition" or (source and source.url or "ESO live tooltip")
         local name = action.name or action.key or action.id
         local test = not action.localDefinition and not action.scripts and action.source == "update51 template"
@@ -457,13 +474,13 @@ function R.Build(gear, passives, actions, championRows, glyphs, english, champio
             add("scribing", tostring(name) .. " · " .. identity, "estimated", origin,
                 "Active base / primary / secondary / tertiary IDs · " .. tostring(action.source or "unknown model"))
         end
-        local class = CombatCuePatch51.Class(action.id)
+        local class = CombatCue.Patch51.Class(action.id)
         local structured = action.requires or action.mechanics or action.mechanicsAtStart
             or action.stackScaling or action.variants or action.stackVolley or action.slottedCruxMitigation
         for _, effect in ipairs(action.effects or {}) do
             structured = structured or effect.onHitMechanic or effect.onHitEffect or effect.onHitGrants
             local damageType = effect.damageType
-            local status = damageType and CombatCueEffects.StatusNames[damageType]
+            local status = damageType and CombatCue.Effects.StatusNames[damageType]
             if status and not seenStatuses[status] and effect.statusEligible ~= false
                 and not effect.statusEffect and not effect.lightAttack and not effect.heavyAttack
                 and (effect.kind == "direct" or effect.kind == "dot" or effect.kind == "channel") then

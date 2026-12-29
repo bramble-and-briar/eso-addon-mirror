@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Baelrin/Dye-Palette-Navigator__5314",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Baelrin",
+  "canonical_id": "esoui:5314",
+  "category_id": "18",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5314",
+  "deleted": false,
+  "directories": [
+    "DyePaletteNavigator"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5314/",
+  "fingerprint": "e1a23f3baba19ada0febfe221cccad7ebb8d5ca168edcf6f7d139bfd00b8a68c",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19861.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5314",
+  "source_url": "https://www.esoui.com/downloads/info5314-DyePaletteNavigator.html",
+  "stats": {
+    "downloads": 13,
+    "favorites": 0,
+    "monthly_downloads": 11
+  },
+  "title": "Dye Palette Navigator",
+  "updated_at": 1798475823000,
+  "version": "1.0.1"
+}

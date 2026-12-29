@@ -1,12 +1,14 @@
-CombatCueOptions = {}
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
+CombatCue.Options = {}
 
-function CombatCueOptions.Init(saved, changed, getAbility)
+function CombatCue.Options.Init(saved, changed, getAbility)
     local lam = LibAddonMenu2
     if not lam then return end
     local slot = "1"
     local function weightSlider(name, key)
         return { type = "slider", name = name, min = 0, max = 300, step = 5,
-            getFunc = function() return saved.customWeights[key] or CombatCueRules.customDefaults[key] end,
+            getFunc = function() return saved.customWeights[key] or CombatCue.Rules.customDefaults[key] end,
             setFunc = function(value) saved.customWeights[key] = value; changed() end }
     end
     local function id()
@@ -327,7 +329,7 @@ function CombatCueOptions.Init(saved, changed, getAbility)
                 end
                 if saved.models then
                     saved.models[abilityId] = nil
-                    local identity = CombatCueLive and CombatCueLive.Identity(abilitySlot, category, abilityId)
+                    local identity = CombatCue.Live and CombatCue.Live.Identity(abilitySlot, category, abilityId)
                     if identity then saved.models[identity] = nil end
                 end
                 changed()

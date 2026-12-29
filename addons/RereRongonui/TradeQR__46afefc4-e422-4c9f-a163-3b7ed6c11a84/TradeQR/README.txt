@@ -3,10 +3,11 @@ by LineaContinua
 
 An add-on for The Elder Scrolls Online (PC and console).
 
-- Shows the prices paid in your guilds in the last 30 days while you list an item on a guild store.
+- Shows the prices paid in the last 30 days in the guild where you are listing an item.
 - Optional: shows a QR code for every item you list or sell, to be scanned with a phone app.
+- Optional, off by default: when you mark a sale as done, takes its gold from the guild store mail and deletes the mail.
 
-Settings: Settings > TradeQR (gamepad UI), or type /tradeqr qr on and /tradeqr qr off in chat.
+Settings: Add-Ons > TradeQR in the main menu (gamepad UI), or type /tradeqr qr on and /tradeqr qr off in chat.
 
 
 DISCLAIMER

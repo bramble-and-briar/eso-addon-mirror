@@ -21,7 +21,7 @@ local SIDE_OTHERS = FilterConstants.SIDE_OTHERS
 
 local filters = {}
 
----@type table<number|string, boolean> Temporary filter state while dialog is open (unitId/displayName -> selected)
+---@type table<number|string, boolean> Temporary filter state while dialog is open (unitId/displayName/effectsOnBosses key -> selected)
 local pendingFilterState = {}
 ---@type table<number|string, boolean> Temporary source filter state (sourceUnitId or Group Damage side -> selected)
 local pendingSourceFilterState = {}
@@ -45,7 +45,7 @@ function filters.getDialogTitle(journalUI)
         return GetString(BATTLESCROLLS_FILTER_GROUP_DAMAGE)
     elseif selectedTab == StatsTab.DAMAGE_TAKEN then
         return GetString(BATTLESCROLLS_FILTER_BY_SOURCE)
-    elseif selectedTab == StatsTab.HEALING_OUT then
+    elseif selectedTab == StatsTab.HEALING_OUT or selectedTab == StatsTab.EFFECTS_BOSS then
         return GetString(BATTLESCROLLS_FILTER_BY_TARGET)
     elseif selectedTab == StatsTab.HEALING_IN then
         return GetString(BATTLESCROLLS_FILTER_BY_SOURCE)
@@ -69,6 +69,7 @@ function filters.initializePending(journalUI)
     local currentTargetFilter = tabFilters.targetFilter
     local currentSourceFilter = tabFilters.sourceFilter
     local currentGroupFilter = tabFilters.groupFilter
+    local currentBossFilter = tabFilters.bossFilter or filters.defaultTargets(journalUI)
 
     local units = filters.getFilterableUnits(journalUI)
 
@@ -78,9 +79,11 @@ function filters.initializePending(journalUI)
         currentMainFilter = currentSourceFilter
     elseif journalUI.selectedTab == StatsTab.EFFECTS_GROUP then
         currentMainFilter = currentGroupFilter
+    elseif journalUI.selectedTab == StatsTab.EFFECTS_BOSS then
+        currentMainFilter = currentBossFilter
     elseif journalUI.selectedTab == StatsTab.GROUP_DAMAGE then
         -- No stored filter means the tab's own default (bosses only), not everything
-        currentMainFilter = currentTargetFilter or filters.defaultGroupDamageTargets(journalUI)
+        currentMainFilter = currentTargetFilter or filters.defaultTargets(journalUI)
     else
         currentMainFilter = currentTargetFilter
     end
@@ -118,11 +121,10 @@ function filters.initializePending(journalUI)
 end
 
 ---Resets all pending filters to the tab's default: everything selected, except
----the Group Damage targets, which default to bosses only
+---the targets of Group Damage and Enemy Effects, which default to bosses only
 ---@param journalUI BattleScrolls_Journal_Gamepad
 function filters.resetPending(journalUI)
-    local defaultTargets = journalUI.selectedTab == StatsTab.GROUP_DAMAGE
-        and filters.defaultGroupDamageTargets(journalUI) or nil
+    local defaultTargets = filters.defaultTargets(journalUI)
     for id in pairs(pendingFilterState) do
         pendingFilterState[id] = defaultTargets == nil or defaultTargets[id] == true
     end
@@ -131,15 +133,19 @@ function filters.resetPending(journalUI)
     end
 end
 
----The Group Damage tab's default target selection: the encounter's bosses, or
----nil (everything) when it has none. Shared by the dialog and the renderer so
----an unset filter and a freshly reset one mean the same thing.
+---The default target selection of the selected tab, nil for everything. Group Damage and Enemy Effects
+---start with the encounter's bosses when it has any. Shared by the dialog and the renderers so an unset
+---filter and a freshly reset one mean the same thing.
 ---@param journalUI BattleScrolls_Journal_Gamepad
----@return table<number, boolean>|nil
-function filters.defaultGroupDamageTargets(journalUI)
+---@return table<number|string, boolean>|nil
+function filters.defaultTargets(journalUI)
     local encounter = journalUI.decodedEncounter
     if not encounter then return nil end
-    return journal.renderers.damage.defaultGroupDamageTargets(encounter)
+    if journalUI.selectedTab == StatsTab.GROUP_DAMAGE then
+        return journal.renderers.damage.defaultGroupDamageTargets(encounter)
+    elseif journalUI.selectedTab == StatsTab.EFFECTS_BOSS then
+        return journal.utils.getDefaultEffectTargets(encounter)
+    end
 end
 
 ---Applies pending filter state to journal
@@ -163,25 +169,23 @@ function filters.applyPending(journalUI)
         end
     end
 
-    -- Group Damage: an unset filter means bosses only, so "everything" has to be
-    -- stored explicitly and a selection equal to the default is stored as unset
-    if journalUI.selectedTab == StatsTab.GROUP_DAMAGE then
-        local defaultTargets = filters.defaultGroupDamageTargets(journalUI)
-        if defaultTargets then
-            local matchesDefault = true
-            for id, selected in pairs(pendingFilterState) do
-                if selected ~= (defaultTargets[id] == true) then
-                    matchesDefault = false
-                    break
-                end
+    -- Where an unset filter means bosses only, "everything" has to be stored
+    -- explicitly and a selection equal to the default is stored as unset
+    local defaultTargets = filters.defaultTargets(journalUI)
+    if defaultTargets then
+        local matchesDefault = true
+        for id, selected in pairs(pendingFilterState) do
+            if selected ~= (defaultTargets[id] == true) then
+                matchesDefault = false
+                break
             end
-            if matchesDefault then
-                mainFilter = nil
-            elseif allMainSelected then
-                mainFilter = {}
-                for id in pairs(pendingFilterState) do
-                    mainFilter[id] = true
-                end
+        end
+        if matchesDefault then
+            mainFilter = nil
+        elseif allMainSelected then
+            mainFilter = {}
+            for id in pairs(pendingFilterState) do
+                mainFilter[id] = true
             end
         end
     end
@@ -223,9 +227,12 @@ function filters.applyPending(journalUI)
         end
     elseif journalUI.selectedTab == StatsTab.EFFECTS_GROUP then
         tabFilters.groupFilter = mainFilter
+    elseif journalUI.selectedTab == StatsTab.EFFECTS_BOSS then
+        tabFilters.bossFilter = mainFilter
     end
 
-    local hasFilters = tabFilters.targetFilter or tabFilters.sourceFilter or tabFilters.groupFilter or tabFilters.sourceSides
+    local hasFilters = tabFilters.targetFilter or tabFilters.sourceFilter or tabFilters.groupFilter
+        or tabFilters.bossFilter or tabFilters.sourceSides
     journalUI:SetFiltersForTab(journalUI.selectedTab, hasFilters and tabFilters or nil)
     BattleScrolls.gc:RequestGC(2)
 end
@@ -375,6 +382,22 @@ local function groupUnitsByName(unitIdToName, selfId, selfName)
     return units
 end
 
+---Moves the tab's default targets, its bosses, to the front of a list sorted by name
+---@param journalUI BattleScrolls_Journal_Gamepad
+---@param units FilterableUnit[]
+---@return FilterableUnit[] units
+local function defaultTargetsFirst(journalUI, units)
+    local defaultTargets = filters.defaultTargets(journalUI) or {}
+    table.sort(units, function(a, b)
+        local aDefault, bDefault = defaultTargets[a.ids[1]] == true, defaultTargets[b.ids[1]] == true
+        if aDefault ~= bDefault then
+            return aDefault
+        end
+        return a.name < b.name
+    end)
+    return units
+end
+
 ---@param journalUI BattleScrolls_Journal_Gamepad
 ---@return FilterableUnit[]
 function filters.getFilterableUnits(journalUI)
@@ -415,20 +438,7 @@ function filters.getFilterableUnits(journalUI)
                 end
             end
         end
-        -- Bosses lead the list: they are the default selection
-        local units = groupUnitsByName(targets, nil, nil)
-        local bossTargets = journal.renderers.damage.defaultGroupDamageTargets(encounter) or {}
-        local function isBossUnit(unit)
-            return bossTargets[unit.ids[1]] == true
-        end
-        table.sort(units, function(a, b)
-            local aBoss, bBoss = isBossUnit(a), isBossUnit(b)
-            if aBoss ~= bBoss then
-                return aBoss
-            end
-            return a.name < b.name
-        end)
-        return units
+        return defaultTargetsFirst(journalUI, groupUnitsByName(targets, nil, nil))
 
     elseif selectedTab == StatsTab.DAMAGE_TAKEN then
         local sources = {}
@@ -479,6 +489,16 @@ function filters.getFilterableUnits(journalUI)
             members[displayName] = displayName
         end
         return groupUnitsByName(members, SELF_DISPLAY_NAME, members[SELF_DISPLAY_NAME])
+
+    elseif selectedTab == StatsTab.EFFECTS_BOSS then
+        local enemies = {}
+        for key, effects in pairs(encounter.effectsOnBosses or {}) do
+            -- An enemy without effects is in no row, so there is nothing to filter
+            if not ZO_IsTableEmpty(effects) then
+                enemies[key] = journal.renderers.effects.getEnemyName(encounter, key)
+            end
+        end
+        return defaultTargetsFirst(journalUI, groupUnitsByName(enemies, nil, nil))
     end
 
     return {}

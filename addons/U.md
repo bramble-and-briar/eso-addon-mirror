@@ -15,6 +15,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/UI__686d0a52-1411-4237-b145-1151fbd812e7) | j.hhh | Console | — |
 | [UI Tweaks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/UI-Tweaks__4524) | atharti | PC / Mac | 2.8 |
 | [UL LootLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ulceratio/UL-LootLog__2606) | Ulceratio | PC / Mac | 0.1.1 |
+| [UltBorderCustomizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/UltBorderCustomizer__136e5ee9-5fe9-4d17-bbfa-141dccb72622) | j3ss. | Console | — |
 | [Ultibomb](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ghostbane/Ultibomb__2163) | ghostbane | PC / Mac | 0.7.5 |
 | [Ultimate Buff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Agade/Ultimate-Buff-Tracker__971) | Agade | PC / Mac | 1.0 |
 | [Ultimate Charge Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Razor1980/Ultimate-Charge-Tracker__3631) | Razor1980 | PC / Mac | 1.0 |

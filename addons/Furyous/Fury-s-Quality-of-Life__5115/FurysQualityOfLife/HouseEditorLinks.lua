@@ -1,5 +1,5 @@
 -- Fury's Quality of Life - House editor, linked furnishings: what is linked to an item moves along with it
--- and keeps its place in the group. Also Snap, which takes the linked items along.
+-- and keeps its place in the group. Also Snap, which takes the linked items along, and Helpers, which leaves them where they are.
 
 local QOL = FurysQualityOfLife
 local HE = QOL.HE
@@ -78,6 +78,24 @@ function HE.WithLinked(moves)
         end
     end
     return all, tilted
+end
+
+-- The moves, plus the spot where every item linked to a moved one stands now: the game takes it along, and
+-- this puts it back.
+function HE.HoldLinked(moves)
+    local all, seen = {}, {}
+    for i, m in ipairs(moves) do
+        all[i] = m
+        seen[HE.Key(m.id)] = true
+    end
+    for _, m in ipairs(moves) do
+        EachLinked(m.id, seen, function(child)
+            local spot = HE.Spot(child)
+            spot.holds = true
+            all[#all + 1] = spot
+        end)
+    end
+    return all
 end
 
 -- Snap: the item, with all that is linked to it, slides straight until it touches the nearest other item

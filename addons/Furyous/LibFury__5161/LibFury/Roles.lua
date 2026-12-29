@@ -8,15 +8,14 @@ L.Roles = Roles
 Roles.ENEMY_ARMOR = 18200   -- an instanced (dungeon and trial) enemy's resistance
 local ROLE_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
 
+local count = 0
 function Roles.Register(role, def)
-    if ROLE_LFG[role] and type(def) == "table" then Roles.list[role] = def end
+    if not ROLE_LFG[role] or type(def) ~= "table" then return end
+    if not Roles.list[role] then count = count + 1 end
+    Roles.list[role] = def
 end
 
-function Roles.Count()
-    local count = 0
-    for _ in pairs(Roles.list) do count = count + 1 end
-    return count
-end
+function Roles.Count() return count end
 
 -- The game's own word for a role: "tank", "healer" or "dps".
 function Roles.Name(key) return GetString("SI_LFGROLE", ROLE_LFG[key]) end

@@ -84,6 +84,26 @@ local function filterToBossTargets(damageByUnitId, bossTagSeqByUnitId)
     return filtered
 end
 
+---Filter an effects table to one effect type
+---@param effectsByUnit table<string, table<number, EffectStatsStorage>>
+---@param effectType number
+---@param units table<string, boolean>|nil Units to keep, nil for all
+---@return table<string, table<number, EffectStatsStorage>>
+local function filterToEffectType(effectsByUnit, effectType, units)
+    local filtered = {}
+    for unitKey, effects in pairs(effectsByUnit) do
+        if not units or units[unitKey] then
+            filtered[unitKey] = {}
+            for abilityId, stats in pairs(effects) do
+                if stats.effectType == effectType then
+                    filtered[unitKey][abilityId] = stats
+                end
+            end
+        end
+    end
+    return filtered
+end
+
 ---Appends every per-ability breakdown of a nested damage map to a flat list
 ---@param damageTable table<number, table<number, DamageDoneStorage>>|nil
 ---@param into DamageBreakdown[]
@@ -842,6 +862,16 @@ function engine.runDecodeQueryAsync(query, scopedEncounters, onProgress)
                         decoded.damageByUnitIdGroup = filterToBossTargets(
                             decoded.damageByUnitIdGroup, decoded.bossTagSeqByUnitId)
                     end
+                end
+
+                -- Newer fights hold buffs and debuffs on enemies and group members alike, and elites next to
+                -- the bosses; older ones only debuffs on bosses and buffs on the group. These domains average
+                -- over whole tables, so they keep to what every fight has.
+                if query.domain == pivot.Domain.EFFECTS_BOSS and decoded.effectsOnBosses then
+                    decoded.effectsOnBosses = filterToEffectType(decoded.effectsOnBosses, BUFF_EFFECT_TYPE_DEBUFF,
+                        BattleScrolls.journal.utils.getDefaultEffectTargets(decoded))
+                elseif query.domain == pivot.Domain.EFFECTS_GROUP and decoded.effectsOnGroup then
+                    decoded.effectsOnGroup = filterToEffectType(decoded.effectsOnGroup, BUFF_EFFECT_TYPE_BUFF)
                 end
 
                 local durationS = decoded.durationMs / 1000

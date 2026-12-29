@@ -66,7 +66,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Persona](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/Persona__a3bda6e6-a854-4387-825a-dccb05d706d8) | SugaComa | Console | — |
 | [Personal Assistant + Companions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/Personal-Assistant-Companions__1296) | Ayantir | PC / Mac | 19 |
 | [Personal Dps Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shienar/Personal-Dps-Tracker__c9b85989-bab6-4000-a3fc-80ed49e25e87) | Shienar | Console | — |
-| [PersonalAssistant (Banking, Consume, Junk, Loot, Repair, Worker) \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/PersonalAssistant-Banking-Consume-Junk-Loot-Repair-Worker-Masteroshi430-s-branch__3512) | Masteroshi430 | PC / Mac | 2026.12.27 |
+| [PersonalAssistant (Banking, Consume, Junk, Loot, Repair, Worker) \[Masteroshi430's branch\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/PersonalAssistant-Banking-Consume-Junk-Loot-Repair-Worker-Masteroshi430-s-branch__3512) | Masteroshi430 | PC / Mac | 2026.12.29 |
 | [Personality Designer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Atronyx/Personality-Designer__2695) | Atronyx | PC / Mac | 2.1.1 |
 | [Personality Designer - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beacze/Personality-Designer---Updated__5014) | Beacze | PC / Mac | 3.1.0 |
 | [pet](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/satuve/pet__25a0aeff-e8df-4458-bc72-f5a8319dbade) | satuve | Console | — |
@@ -193,9 +193,15 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Pithka's Achievement Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/pithka/Pithka-s-Achievement-Tracker__2892) | pithka | PC / Mac | 9.17 |
 | [Pithka's Viewer Sync](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Pithka-s-Viewer-Sync__5154) | sshogrin | PC / Mac | 1.0.3 |
 | [PixelBuffs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelBuffs__e3b9e3c5-5966-4d5f-877f-84c638204516) | j3ss. | Console | — |
+| [PixelChatLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelChatLog__b2b59a7e-2213-4b59-9ccf-91b727c69da6) | j3ss. | Console | — |
+| [PixelCyroLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelCyroLog__a7f16cc3-6e7b-4b4b-97b0-7b6f4a554765) | j3ss. | Console | — |
 | [PixelGroup](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelGroup__0e69ab82-2aa3-470a-8ea7-c0dcb4ec93b1) | j3ss. | Console | — |
+| [PixelKD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelKD__7a5bf3fe-08e2-40a0-9e52-f9951708d44d) | j3ss. | Console | — |
+| [PixelKillFeed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelKillFeed__93d373d0-4c20-41d3-b820-fc9f99d6f969) | j3ss. | Console | — |
 | [PixelPullTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelPullTimer__2b255e4b-2bed-465d-bcd1-91da3df638d7) | j3ss. | Console | — |
+| [PixelSkillBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelSkillBar__d3f1275d-0be6-41ef-829b-1a663a97e036) | j3ss. | Console | — |
 | [PixelStats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelStats__301fd788-21a4-4ffe-af02-6e895bbe1537) | j3ss. | Console | — |
+| [PixelVitalBars](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/PixelVitalBars__b95bab80-47d6-4716-9399-02b9f206e7d9) | j3ss. | Console | — |
 | [PL Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Arkadius-Trade-Tools__3863) | EmiruTegryfon | PC / Mac | 2.0.0 |
 | [PL Patch for Dolgubon's Lazy Writ Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Dolgubon-s-Lazy-Writ-Crafter__1868) | EmiruTegryfon | PC / Mac | 36.23PL |
 | [PL Patch for Inventory Grid View](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Inventory-Grid-View__1892) | EmiruTegryfon | PC / Mac | 2.0.9.2.c |

@@ -32,6 +32,11 @@ local function PerResult(unitFilter, unitType, ...)
     return filters
 end
 
+-- What the game answers, as a failure that names your skill, when something stops a cast before it goes off.
+-- Only what was seen in the game is in here: staggered. A charge skill gets the same kind of answer with "knocked back"
+-- while it moves you and goes off all the same (seen with Stampede), so an answer nobody has seen stop a cast stays out.
+local STOP_RESULTS = { [ACTION_RESULT_STAGGERED] = true }
+
 -- The eight status effects: the ids the game gives their effect on an enemy.
 FR.STATUS = {
     [18084] = true, [21929] = true, [95134] = true, [95136] = true,         -- Burning, Poisoned, Concussion, Chill
@@ -62,6 +67,7 @@ local FEEDS = {
         filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, DAMAGE_RESULTS) },
     combat = { event = EVENT_PLAYER_COMBAT_STATE },
     slotUsed = { event = EVENT_ACTION_SLOT_ABILITY_USED },
+    cooldowns = { event = EVENT_ACTION_UPDATE_COOLDOWNS },
     death = { event = EVENT_UNIT_DEATH_STATE_CHANGED },
     bars = { event = EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED },
     worn = { event = EVENT_INVENTORY_SINGLE_SLOT_UPDATE, filters = { { REGISTER_FILTER_BAG_ID, BAG_WORN } } },
@@ -74,6 +80,14 @@ local FEEDS = {
     } },
     playerHit = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
+    ownBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
+    -- all you did that the game did not refuse. Read only outside a fight, to see an opener land.
+    ownDone = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_IS_ERROR, false,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
+    -- what the game refused you: a handful an action at most, so one registration reads them all
+    ownFailed = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_IS_ERROR, true,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
     playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
     groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
     ownEffect = { event = EVENT_EFFECT_CHANGED, filters = {
@@ -122,29 +136,125 @@ local function Unregister(feed)
 end
 
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
--- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms).
-local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true }
+-- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms). With a third true it is
+-- the last boss that died, or a boss that came back.
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true, pressOut = true }
 local fightStart, outToken = nil, 0
+
+-- A boss that joins trash you still fight starts a fight of its own. Once a boss is in, nothing cuts the fight again:
+-- not a phase, a boss that leaves and returns, or a second boss.
+local BOSS_MS = 200         -- how often a fight without a boss looks for one
+local TRASH_MS = 5000       -- a boss that joins sooner than this was in the fight from its start
+local boss                  -- the first boss in this fight, by name
+local whole = false
+local Watch                 -- set below
+
+-- The bosses of this fight by name: true = lives, false = died. While every one is dead the fight's numbers wait:
+-- what is left are adds. One that only went away for a phase still counts as living.
+local foes = {}
+local downAt                -- when the last boss died, or nil
+
+-- A boss that only stands there has all its health and is not in combat.
+local function Fights(tag)
+    if not DoesUnitExist(tag) or IsUnitDead(tag) then return false end
+    local health, max = GetUnitPower(tag, POWERTYPE_HEALTH)
+    return health > 0 and (health < max or IsUnitInCombat(tag))
+end
+
+local function BossIn()
+    for _, tag in ipairs(FR.BOSSES) do
+        if Fights(tag) then return LF.Text.Clean(GetUnitName(tag)) end
+    end
+end
+
+-- Two bosses can share a name: one that lives is enough.
+local function LookAtFoes()
+    local seen = {}
+    for _, tag in ipairs(FR.BOSSES) do
+        if DoesUnitExist(tag) then
+            local name = LF.Text.Clean(GetUnitName(tag))
+            if Fights(tag) then
+                seen[name] = true
+            elseif IsUnitDead(tag) and foes[name] ~= nil and seen[name] == nil then
+                seen[name] = false
+            end
+        end
+    end
+    for name, lives in pairs(seen) do foes[name] = lives end
+end
+
+local function AllDown()
+    for _, lives in pairs(foes) do
+        if lives then return false end
+    end
+    return next(foes) ~= nil
+end
+
+local function WatchFoes()
+    if whole or not IsUnitInCombat("player") then return end
+    LookAtFoes()
+    local down = AllDown()
+    if down == (downAt ~= nil) then return end
+    local now = GetFrameTimeMilliseconds()
+    downAt = down and now or nil
+    Dispatch("fightBreak", down, now, true)
+end
+
+-- on = the fights from now on are never cut (a test runs).
+function FR.KeepWhole(on) whole = on end
 
 function FR.InFight() return fightStart ~= nil end
 function FR.StartMs() return fightStart end
 
+local Opener        -- set below: tells the cast that started this fight
+local OpenerWatch   -- set below: on = look for the next opener (outside a fight only)
+
+local function Begin(startMs, name)
+    fightStart, boss, foes, downAt = startMs, name, {}, nil
+    Watch(true)
+    Dispatch("fight", "start", startMs)
+    Opener(startMs)
+    OpenerWatch(false)
+end
+
+-- The trash ends now. The boss's fight begins two frames later, because a toolset may finish its record one frame on.
+local function BeginAtBoss(name, now)
+    Watch(false)
+    local start = fightStart
+    fightStart, outToken = nil, outToken + 1
+    Dispatch("fight", "end", start, now, true)
+    local function Go()
+        if not fightStart and next(subs.fight) and IsUnitInCombat("player") then Begin(now, name) end
+    end
+    zo_callLater(function() zo_callLater(Go, 0) end, 0)
+end
+
+local function LookForBoss()
+    if boss then return WatchFoes() end
+    local name = IsUnitInCombat("player") and BossIn()
+    if not name then return end
+    local now = GetFrameTimeMilliseconds()
+    if whole or now - fightStart < TRASH_MS then
+        boss = name
+    else
+        BeginAtBoss(name, now)
+    end
+end
+
 local function OnCombat(inCombat)
     outToken = outToken + 1
     local now = GetFrameTimeMilliseconds()
-    if inCombat and not fightStart then
-        fightStart = now
-        Dispatch("fight", "start", now)
-        return
-    end
-    if fightStart then Dispatch("fightBreak", not inCombat, now) end
+    if inCombat and not fightStart then return Begin(now, BossIn()) end
+    if fightStart and not downAt then Dispatch("fightBreak", not inCombat, now) end
     if inCombat then return end
     local token, leftAt = outToken, now
     zo_callLater(function()
         if token ~= outToken or IsUnitInCombat("player") or not fightStart then return end
         local start = fightStart
         fightStart = nil
-        Dispatch("fight", "end", start, leftAt)
+        Watch(false)
+        OpenerWatch(true)
+        Dispatch("fight", "end", start, downAt or leftAt, nil, leftAt)
     end, OUT_GRACE)
 end
 
@@ -186,6 +296,100 @@ end
 local SHIELD_FEEDS = { ownEffect = OnOwnEffect, absorbed = OnAbsorbed, fight = DropEnded }
 local SHIELDS = NAME .. "Shields"
 
+-- The "cast" feed: a skill of yours that went off. The game's own event comes with every press, also of a skill that
+-- then waits for the one before it. A skill that goes off starts the short pause all skills share.
+local PRESS_MS = 2000       -- a press older than this did nothing
+local SAME_PAUSE_MS = 300   -- two readings of one pause can end this far apart
+local STOP_MS = 500         -- the game says this soon after the pause begins that the cast was stopped
+local press                 -- the last press that has not gone off yet
+local went                  -- the last cast told, while it can still turn out stopped
+local pauseEnds = 0
+
+local function OnPause()
+    if not press then return end
+    local now = GetFrameTimeMilliseconds()
+    if now - press.at > PRESS_MS then
+        press = nil
+        return
+    end
+    local remain, _, shared = GetSlotCooldownInfo(press.slot, press.bar)
+    if not shared or remain <= 0 or now + remain - pauseEnds < SAME_PAUSE_MS then return end
+    pauseEnds = now + remain
+    local cast = press
+    press = nil
+    cast.at, went = now, cast
+    Dispatch("cast", cast.slot, cast.bar, cast.id, cast.name)
+end
+
+-- The "castStopped" feed: the cast just told did not go off after all (a stagger, a stun, an interrupt). The game
+-- starts the shared pause first and then answers with a failure that names the skill. A skill that began is past
+-- that point: what stops it later cuts it short, and it stays a cast. Comes only to readers of "cast".
+local function OnBegin(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
+    if went and abilityId == went.id then went = nil end
+end
+
+local function OnFailed(result, isError, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
+    local cast = went
+    if not cast or not isError or not STOP_RESULTS[result] or abilityId ~= cast.id then return end
+    went = nil
+    if GetFrameTimeMilliseconds() - cast.at > STOP_MS then return end
+    Dispatch("castStopped", cast.slot, cast.bar, cast.id, cast.name)
+end
+
+local function OnPress(slot)
+    if slot < LF.FIRST_SKILL_SLOT or slot > LF.ULT_SLOT then return end
+    local bar = GetActiveHotbarCategory()
+    local id = LF.Loadout.Slot(slot, bar)
+    if id == 0 then return end
+    press = { slot = slot, bar = bar, id = id, name = GetSlotName(slot, bar), at = GetFrameTimeMilliseconds() }
+    OnPause()
+end
+
+local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownFailed = OnFailed }
+local CASTS = NAME .. "Casts"
+
+-- The opener: a skill that starts a fight is over before a fight's readers listen, because the game tells the hit
+-- first. So the last press outside a fight is kept ("pressOut"), and a fight that starts within OPENER_MS of one
+-- whose damage landed gets it as a "cast" right after its "start", with the time of the press as fifth value.
+local OPENER_MS = 1500
+local OPENER = NAME .. "Opener"
+local IS_DAMAGE = {}
+for _, result in ipairs(DAMAGE_RESULTS) do IS_DAMAGE[result] = true end
+local opener                -- the last press outside a fight: { slot, bar, id, name, at, hit }
+
+local function OnPressOut(slot)
+    if fightStart or slot < LF.FIRST_SKILL_SLOT or slot > LF.ULT_SLOT then return end
+    local bar = GetActiveHotbarCategory()
+    local id = LF.Loadout.Slot(slot, bar)
+    if id == 0 then return end
+    opener = { slot = slot, bar = bar, id = id, name = GetSlotName(slot, bar), at = GetFrameTimeMilliseconds() }
+    Dispatch("pressOut", slot, bar, id, opener.name)
+end
+
+local function OnDoneOut(result, _, abilityName, _, _, _, _, _, targetType)
+    local cast = opener
+    if not cast or cast.hit or fightStart then return end
+    if not IS_DAMAGE[result] or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    cast.hit = abilityName == cast.name
+        or zo_strformat(SI_ABILITY_NAME, abilityName) == zo_strformat(SI_ABILITY_NAME, cast.name)
+end
+
+Opener = function(startMs)
+    local cast = opener
+    opener = nil
+    if not cast or not cast.hit or startMs - cast.at > OPENER_MS then return end
+    Dispatch("cast", cast.slot, cast.bar, cast.id, cast.name, cast.at)
+end
+
+OpenerWatch = function(on)
+    if on then
+        FR.On(OPENER, "slotUsed", OnPressOut)
+        FR.On(OPENER, "ownDone", OnDoneOut)
+    else
+        FR.Off(OPENER, "ownDone")
+    end
+end
+
 -- Subscribe and unsubscribe
 function FR.On(owner, feed, fn)
     if not OWN_FEEDS[feed] and not FEEDS[feed] then return false end
@@ -202,6 +406,7 @@ function FR.On(owner, feed, fn)
     end
     subs[feed][owner] = fn
     if feed == "fight" then
+        if new and #order.fight == 1 and not fightStart then OpenerWatch(true) end
         FR.On(NAME, "combat", OnCombat)
         -- Subscribed mid-fight: the fight starts now for this reader.
         if not fightStart and IsUnitInCombat("player") then
@@ -213,6 +418,8 @@ function FR.On(owner, feed, fn)
         end
     elseif feed == "shieldGiven" and new then
         for name, handler in pairs(SHIELD_FEEDS) do FR.On(SHIELDS, name, handler) end
+    elseif feed == "cast" and new then
+        for name, handler in pairs(CAST_FEEDS) do FR.On(CASTS, name, handler) end
     elseif FEEDS[feed] and not live[feed] then
         Register(feed)
     end
@@ -231,11 +438,17 @@ function FR.Off(owner, feed)
     if #list > 0 then return end
     if feed == "fight" then
         FR.Off(NAME, "combat")
-        fightStart = nil
+        FR.Off(OPENER, "slotUsed")
+        FR.Off(OPENER, "ownDone")
+        fightStart, opener = nil, nil
         outToken = outToken + 1
+        Watch(false)
     elseif feed == "shieldGiven" then
         for name in pairs(SHIELD_FEEDS) do FR.Off(SHIELDS, name) end
         given = {}
+    elseif feed == "cast" then
+        for name in pairs(CAST_FEEDS) do FR.Off(CASTS, name) end
+        press, went = nil, nil
     elseif live[feed] then
         Unregister(feed)
     end
@@ -335,8 +548,9 @@ function FR.BossNamed(name)
     end
 end
 
--- The name of the boss in front of you (the first boss unit), or nil.
+-- The name of the boss you fight, or nil. Out of a fight: the first boss unit in front of you.
 function FR.BossName()
+    if fightStart then return boss end
     for i = 1, #BOSSES do
         if DoesUnitExist(BOSSES[i]) then return LF.Text.Clean(GetUnitName(BOSSES[i])) end
     end
@@ -346,6 +560,7 @@ end
 function FR.Record(rec, ms, zone, boss)
     rec.ended, rec.ms, rec.zone, rec.boss = GetTimeStamp(), ms, zone, boss
     rec.build = LF.Roles.Build()
+    rec.charges = LF.Roles.Charges.Report()
     return rec
 end
 
@@ -374,17 +589,25 @@ end
 local TIMER = NAME .. "Loops"
 local running = {}         -- the loops that are on: a new list with every change
 local turn = 0             -- the place in that list of the loop that ran last
+local soonest = 0          -- no loop has anything to do before this time
 
 local function Step()
-    local now, start, list = GetFrameTimeMilliseconds(), GetGameTimeMilliseconds(), running
+    local now = GetFrameTimeMilliseconds()
+    if now < soonest then return end
+    local start, list = GetGameTimeMilliseconds(), running
+    soonest = math.huge
     for _ = 1, #list do
         turn = turn % #list + 1
         local loop = list[turn]
         if loop.on and now >= loop.due then
             loop.due = math.max(loop.due + loop.ms, now)
             loop.fn()
-            if GetGameTimeMilliseconds() > start then return end
+            if GetGameTimeMilliseconds() > start then
+                soonest = now   -- the rest go on in the next frame
+                return
+            end
         end
+        if loop.on then soonest = math.min(soonest, loop.due) end
     end
 end
 
@@ -395,16 +618,20 @@ function FR.Every(ms, fn)
         on = on and true or false
         if on == loop.on then return end
         loop.on, loop.due = on, GetFrameTimeMilliseconds() + ms
+        if on then soonest = math.min(soonest, loop.due) end
         local list = {}
         for _, other in ipairs(running) do
             if other ~= loop then list[#list + 1] = other end
         end
         if on then list[#list + 1] = loop end
+        -- check-ok timer-every-frame: one shared clock for every loop of a fight; it is taken off when no loop runs
         if #running == 0 then EVENT_MANAGER:RegisterForUpdate(TIMER, 0, Step) end
         if #list == 0 then EVENT_MANAGER:UnregisterForUpdate(TIMER) end
         running = list
     end
 end
+
+Watch = FR.Every(BOSS_MS, LookForBoss)
 
 -- How many feeds are live now (for tests and /script checks).
 function FR.LiveCount()

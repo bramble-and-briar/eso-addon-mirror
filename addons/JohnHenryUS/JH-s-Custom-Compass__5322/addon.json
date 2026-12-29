@@ -1,0 +1,100 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/JohnHenryUS/JH-s-Custom-Compass__5322",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "JohnHenryUS",
+  "canonical_id": "esoui:5322",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    },
+    {
+      "name": "Season Zero",
+      "version": "11.3.0"
+    },
+    {
+      "name": "Seasons of the Worm Cult Pt2",
+      "version": "11.2.0"
+    },
+    {
+      "name": "Feast of Shadows",
+      "version": "11.1.0"
+    },
+    {
+      "name": " Seasons of the Worm Cult Pt1",
+      "version": "11.0.0"
+    },
+    {
+      "name": "Fallen Banners",
+      "version": "10.3.5"
+    },
+    {
+      "name": "Update 44",
+      "version": "10.2.0"
+    },
+    {
+      "name": "Update 43",
+      "version": "10.1.0"
+    },
+    {
+      "name": "Gold Road",
+      "version": "10.0.0"
+    },
+    {
+      "name": "Scions of Ithelia",
+      "version": "9.3.0"
+    },
+    {
+      "name": "Endless Archive",
+      "version": "9.2.5"
+    },
+    {
+      "name": "base-game patch",
+      "version": "9.1.5"
+    },
+    {
+      "name": "Necrom",
+      "version": "9.0.0"
+    },
+    {
+      "name": "Scribes of Fate",
+      "version": "8.3.5"
+    }
+  ],
+  "content_id": "esoui:5322",
+  "deleted": false,
+  "directories": [
+    "JHCustomCompass"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5322/",
+  "fingerprint": "6aaf5cd9a3b4d8f01e3d13386aa42f39538b8daf497937b85c3f934c0a9c2d79",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19892.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19893.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19894.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5322",
+  "source_url": "https://www.esoui.com/downloads/info5322-JHsCustomCompass.html",
+  "stats": {
+    "downloads": 14,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "JH's Custom Compass",
+  "updated_at": 1798503656000,
+  "version": "1.0.0"
+}

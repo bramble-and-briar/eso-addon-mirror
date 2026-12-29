@@ -34,6 +34,8 @@ local defaults = {
 local alertWindow = nil
 local alertLabel = nil
 local alertBackdrop = nil
+local progressTrack, progressFill
+local progressWidth = 0
 
 -- Corrosive
 local corrosiveEndTimeMs = 0
@@ -92,6 +94,8 @@ local function ApplyAlertLayout()
     alertWindow:ClearAnchors()
     alertWindow:SetAnchor(CENTER, GuiRoot, CENTER, sv.offsetX or 0, sv.offsetY or -220)
     alertWindow:SetDimensions(sv.width or 420, sv.height or 90)
+    progressWidth = (sv.width or 420) - 8
+    progressTrack:SetWidth(progressWidth)
     alertWindow:SetScale(sv.scale or 1.0)
 end
 
@@ -107,6 +111,7 @@ local function UpdateDisplayedAlert()
 
     -- Mode test prioritaire
     if DKCorrosiveAlert.savedVariables and DKCorrosiveAlert.savedVariables.showTestAlert then
+        progressTrack:SetHidden(true)
         alertLabel:SetText("TEST ALERT")
         alertWindow:SetHidden(false)
         return
@@ -123,10 +128,15 @@ local function UpdateDisplayedAlert()
         alertLabel:SetColor(0, 0, 0, 1)
         alertBackdrop:SetCenterColor(1, 1, 1, 0.95)
         alertBackdrop:SetEdgeColor(0, 0, 0, 1)
+        local elapsedMs = now - (rollDodgeEndTimeMs - ROLL_DODGE_DURATION_MS)
+        progressFill:SetWidth(progressWidth * elapsedMs / ROLL_DODGE_DURATION_MS)
+        progressTrack:SetHidden(false)
         alertLabel:SetText("Fossilize")
         alertWindow:SetHidden(false)
         return
     end
+
+    progressTrack:SetHidden(true)
 
     -- Reprendre les alertes encore actives après Fossilize.
     -- Priorité à Corrosive
@@ -174,14 +184,20 @@ local function StopAllAlertsIfNeeded()
     end
 end
 
-local function UpdateAlert()
-    StopAllAlertsIfNeeded()
-    UpdateDisplayedAlert()
-end
+local UpdateAlert
 
 local function EnsureUpdateLoop()
     EVENT_MANAGER:UnregisterForUpdate(TIMER_NAME)
-    EVENT_MANAGER:RegisterForUpdate(TIMER_NAME, 100, UpdateAlert)
+    EVENT_MANAGER:RegisterForUpdate(TIMER_NAME, rollDodgeActive and 10 or 100, UpdateAlert)
+end
+
+UpdateAlert = function()
+    local wasFossilizeActive = rollDodgeActive
+    StopAllAlertsIfNeeded()
+    if wasFossilizeActive and not rollDodgeActive and (corrosiveActive or onslaughtActive) then
+        EnsureUpdateLoop()
+    end
+    UpdateDisplayedAlert()
 end
 
 local function StartOrRefreshCorrosiveAlert()
@@ -247,6 +263,21 @@ local function CreateUI()
     bg:SetCenterColor(0, 0, 0, 0.75)
     bg:SetEdgeColor(1, 0, 0, 1)
     bg:SetEdgeTexture(nil, 2, 2, 2, 0)
+
+    progressTrack = WINDOW_MANAGER:CreateControl(nil, alertWindow, CT_TEXTURE)
+    progressTrack:SetAnchor(BOTTOMLEFT, alertWindow, BOTTOMLEFT, 4, -4)
+    progressTrack:SetHeight(6)
+    progressTrack:SetColor(0.75, 0.75, 0.75, 1)
+    progressTrack:SetDrawLayer(DL_OVERLAY)
+    progressTrack:SetDrawLevel(1)
+    progressTrack:SetHidden(true)
+
+    progressFill = WINDOW_MANAGER:CreateControl(nil, progressTrack, CT_TEXTURE)
+    progressFill:SetAnchor(LEFT, progressTrack, LEFT, 0, 0)
+    progressFill:SetDimensions(0, 6)
+    progressFill:SetColor(0, 0, 0, 1)
+    progressFill:SetDrawLayer(DL_OVERLAY)
+    progressFill:SetDrawLevel(2)
 
     alertLabel = WINDOW_MANAGER:CreateControl(nil, alertWindow, CT_LABEL)
     alertLabel:SetFont("ZoFontWinH1")
@@ -406,13 +437,8 @@ function DKCorrosiveAlert:CreateSettings()
 
                 if value then
                     EnsureUpdateLoop()
-                    if alertWindow and alertLabel then
-                        alertLabel:SetText("TEST ALERT")
-                        alertWindow:SetHidden(false)
-                    end
-                else
-                    UpdateDisplayedAlert()
                 end
+                UpdateDisplayedAlert()
             end,
             default = defaults.showTestAlert,
         },

@@ -7,16 +7,21 @@ A.defaults={language="auto",bookOpacity=.81,art=true,diagrams=true, enabled=true
 function A:Print(msg) d("|cD5B56C[CZ]|r "..msg) end
 function A:Clean(s)
     if type(s)~="string" then return "" end
-    return (s:gsub("|c%x%x%x%x%x%x",""):gsub("|r",""):gsub("%^.*$",""):gsub("’","'"):gsub("‘","'"):gsub("^%s+",""):gsub("%s+$",""))
+    return (s:gsub("|[cC]%x%x%x%x%x%x",""):gsub("|[rR]",""):gsub("%^.*$",""):gsub("’","'"):gsub("‘","'"):gsub("^%s+",""):gsub("%s+$",""))
 end
 function A:Norm(s)
     s=self:Clean(s):lower()
     s=s:gsub("^the%s+",""):gsub(" ii$"," 2"):gsub(" i$"," 1")
+    -- Ignore typography differences without fuzzy matching/translating NPC names.
+    -- Lua patterns treat UTF-8 byte-wise, so strip each full-width glyph separately.
+    for _,punct in ipairs({"·","・","•","’","‘","＇","－","—","–","，","。","：","　","（","）"}) do
+        s=s:gsub(punct,"")
+    end
     return (s:gsub("[%s%p]",""))
 end
 function A:CurrentZone()
     local index=GetUnitZoneIndex("player")
-    if index and index>0 then return GetZoneId(index) end
+    if index and index>0 then return tonumber(GetZoneId(index)) or 0 end
     return 0
 end
 function A:ZoneName(v)
@@ -25,7 +30,7 @@ function A:ZoneName(v)
         local n=self:Clean(GetZoneNameById(v.zoneId))
         if n~="" and n~="NAME IS MISSING" then
             -- Preserve selected language even if game differs; search still includes actual localized name.
-            local game=(GetCVar("language.2") or ""):lower()
+            local game=GetCVar("language.2"):lower()
             local gameZH=game:sub(1,2)=="zh" or game=="cn"
             if (self.language=="zh" and gameZH) or (self.language=="en" and game:sub(1,2)=="en") or v.dynamic then return n end
         end
@@ -46,6 +51,20 @@ function A:MatchesName(v,name,allowBase)
     end
     return false
 end
+-- Alternate instance IDs (e.g. new versions) must not create empty cards
+-- for an already documented activity. Only a unique exact localized name,
+-- within the matching activity type when known, is sufficient to alias it.
+function A:FindGuideName(name,kind)
+    local found
+    if self:Norm(name)=="" then return end
+    for _,v in ipairs(self.catalog) do
+        if not v.dynamic and #v.bosses>0 and (not kind or v.kind==kind) and self:MatchesName(v,name,false) then
+            if found then return end
+            found=v
+        end
+    end
+    return found
+end
 function A:BuildCatalog()
     self.byZone={}
     for _,v in ipairs(self.catalog) do if v.zoneId then self.byZone[v.zoneId]=v end end
@@ -61,19 +80,16 @@ function A:BuildCatalog()
                         v.activityId=v.activityId or id
                     elseif type(zone)=="number" and zone>0 then
                         local name=self:Clean(GetZoneNameById(zone))
-                        if name=="" then name=self:Clean(GetActivityName(id)) end
+                        if (name=="" or name=="NAME IS MISSING") and GetActivityName then name=self:Clean(GetActivityName(id)) end
                         if name~="" and name~="NAME IS MISSING" then
-                            local found
-                            for _,v in ipairs(self.catalog) do
-                                if v.kind==spec[2] and not v.zoneId and self:MatchesName(v,name) then found=v;break end
-                            end
-                            if found then found.zoneId=zone
+                            local found=self:FindGuideName(name,spec[2])
+                            if found then found.zoneId=found.zoneId or zone
                             else
                                 local key="zone"..zone
                                 found={key=key,kind=spec[2],zoneId=zone,name={name,name},dynamic=true,bosses={},sets={},motifs={}}
                                 self.catalog[#self.catalog+1]=found;self.byKey[key]=found
                             end
-                            found.activityId=id
+                            found.activityId=found.activityId or id
                             self.byZone[zone]=found
                         end
                     end
@@ -85,27 +101,50 @@ end
 function A:Current()
     if not self.byZone then return end
     local z=self:CurrentZone()
-    if self.byZone[z] then return self.byZone[z] end
+    local known=self.byZone[z]
+    if known and not known.dynamic then return known end
     if z>0 and GetZoneNameById then
-        if z==self.lastUnidentified then return end
+        local instanced=IsUnitInDungeon and IsUnitInDungeon("player")
+        -- Some scripted rooms report a child zone rather than the activity's
+        -- canonical ID. Respect the game's reported direct parent only for
+        -- an instanced room and an already documented activity.
+        if instanced and GetParentZoneId then
+            local parent=GetParentZoneId(z)
+            local guide=self.byZone[parent]
+            if guide and not guide.dynamic and #guide.bosses>0 then
+                self.byZone[z]=guide;return guide
+            end
+        end
         local name=self:Clean(GetZoneNameById(z))
-        if name=="" then return end
+        if name=="" or name=="NAME IS MISSING" then return known end
+        -- Never freeze a cache on transient metadata: retry when the instance
+        -- flag or actual name changes, even if the unit zone ID stays the same.
+        if z==self.lastUnidentified and instanced==self.lastUnidentifiedInstance and name==self.lastUnidentifiedName then return known end
+        if instanced or known then
+            local guide=self:FindGuideName(name,known and known.kind or nil)
+            if guide then
+                guide.zoneId=guide.zoneId or z;self.byZone[z]=guide;return guide
+            end
+        end
         for _,k in ipairs({"nmg","nmm","nmw"}) do
             local v=self.byKey[k]
-            if v and self:MatchesName(v,name) then v.zoneId=z;self.byZone[z]=v;return v end
+            if v and self:MatchesName(v,name) then v.zoneId=v.zoneId or z;self.byZone[z]=v;return v end
         end
-        self.lastUnidentified=z
+        self.lastUnidentified=z;self.lastUnidentifiedInstance=instanced;self.lastUnidentifiedName=name
     end
+    return known
 end
 function A:ActiveBosses()
     local out={}
-    for slot=1,6 do
+    for slot=1,tonumber(MAX_BOSSES) or 6 do
         local tag="boss"..slot
         if DoesUnitExist(tag) and not IsUnitDead(tag) then
             local name=self:Clean(GetUnitName(tag))
             if name~="" then
                 local _,max=GetUnitPower(tag,COMBAT_MECHANIC_FLAGS_HEALTH or POWERTYPE_HEALTH)
-                out[#out+1]={tag=tag,slot=slot,name=name,hp=tonumber(max) or 0}
+                if name~="NAME IS MISSING" then
+                    out[#out+1]={tag=tag,slot=slot,name=name,hp=tonumber(max) or 0}
+                end
             end
         end
     end
@@ -123,7 +162,7 @@ function A:MatchBoss(v,active)
     local found
     for i,b in ipairs(v.bosses) do
         local match=self:Norm(b.name[1])==key or self:Norm(b.name[2])==key
-        for _,alias in ipairs(b.aliases) do if self:Norm(alias)==key then match=true end end
+        for _,alias in ipairs(b.aliases or {}) do if self:Norm(alias)==key then match=true end end
         if match then if found then return nil end; found=i end
     end
     return found
@@ -152,8 +191,8 @@ function A:CanShow(v,mode)
     if mode=="unknown" then return self.sv.unknown and self.sv.hm and self.sv.nonHM end
     return self.sv.nonHM
 end
-function A:BossMatch(v)
-    local list=self:ActiveBosses()
+function A:BossMatch(v,list)
+    list=list or self:ActiveBosses()
     local priority=({cr=4,["as"]=3,mgf=4,lc=3})[v.key]
     if priority then
         for _,active in ipairs(list) do if self:MatchBoss(v,active)==priority then return priority,active end end
@@ -163,49 +202,135 @@ function A:BossMatch(v)
         if i then return i,active end
     end
 end
-function A:Scan()
-    if not self.inCombat or self.dragging then return end
-    local v=self:Current()
-    if not v or not self.sv.enabled or not self.sv[v.kind] then return end
-    local index,active=self:BossMatch(v)
+-- Encounter detection is deliberately independent of combat-event and zone-name timing.
+-- Only the existing, local boss unit tags are examined; no combat log listener,
+-- remote data, or polling of arbitrary players/NPCs is required.
+local function nowMs()
+    return GetFrameTimeMilliseconds()
+end
+function A:ResetEncounter()
+    self.lastStamp=nil;self.missed=0;self.override=nil;self.transientMap=nil
+    if not self.dragging then self:HideCard() end
+end
+function A:SyncZone()
+    local zone=self:CurrentZone()
+    -- A zero zone can be returned briefly during activation. Never retain a
+    -- previous-zone card in the meantime; refresh as soon as an ID arrives.
+    if self.lastZone~=zone then
+        self.lastZone=zone
+        self.lastUnidentified=nil
+        self.lastCard=nil
+        self:ResetEncounter()
+    end
+    return self:Current()
+end
+function A:SyncCombat(now)
+    now=not not now
+    if now~=self.inCombat then
+        self.inCombat=now
+        self.lastStamp=nil;self.missed=0
+        if not now then
+            self.override=nil;self.transientMap=nil
+            if not self.dragging then self:HideCard() end
+        end
+    end
+end
+function A:UpdateMonitor(v)
+    local name=self.name.."Encounter"
+    -- Poll only inside a documented activity, in combat, or for five seconds
+    -- after activation/zone changes. Outside an activity this polls only
+    -- zone/combat state, never a combat log or all units.
+    local warm=(self.zoneRefreshUntil or 0)>nowMs()
+    local needed=self.worldActive and self.sv.enabled and
+        (self.inCombat or warm or (v and #v.bosses>0 and self.sv[v.kind]))
+    if needed and not self.monitoring then
+        self.monitoring=true
+        EM:RegisterForUpdate(name,700,function() self:Monitor() end)
+    elseif not needed and self.monitoring then
+        self.monitoring=false
+        EM:UnregisterForUpdate(name)
+    end
+end
+function A:Monitor()
+    if not self.worldActive then return end
+    local v=self:SyncZone()
+    -- The event's boolean can arrive before IsUnitInCombat updates, and
+    -- polling can repair a missed event once its brief grace time has passed.
+    if nowMs()>=(self.combatGraceUntil or 0) then
+        self:SyncCombat(IsUnitInCombat("player"))
+    end
+    self:Scan(v)
+    self:UpdateMonitor(v)
+end
+function A:Scan(v)
+    if not self.worldActive or not self.inCombat or self.dragging then return end
+    v=v or self:SyncZone()
+    if not v or #v.bosses==0 or not self.sv.enabled or not self.sv[v.kind] then return end
+    local list=self:ActiveBosses()
+    local index,active=self:BossMatch(v,list)
     if not index then
-        self.missed=(self.missed or 0)+1
-        if self.missed>=4 and self.lastStamp then self.lastStamp=nil;self:HideCard() end
+        if #list>0 then
+            -- Known zone + real boss unit, but no exact unique guide match.
+            -- Show the actual client name and mapping instructions, not a guess.
+            self.missed=0
+            self.lastCard=nil
+            active=list[1]
+            local mode=self:IsVeteran() and (v.noHardMode and "vet" or "unknown") or
+                (GetCurrentZoneDungeonDifficulty()==DUNGEON_DIFFICULTY_NORMAL and "normal" or "unknown")
+            local stamp=v.key..":unmatched:"..self:Norm(active.name)..":"..mode
+            if self.lastStamp~=stamp then
+                if self:CanShow(v,mode) then
+                    if self:ShowUnmatchedCard(v,active,mode) then self.lastStamp=stamp end
+                else self.lastStamp=stamp;self:HideCard() end
+            end
+        else
+            self.missed=(self.missed or 0)+1
+            if self.missed>=4 and self.lastStamp then self.lastStamp=nil;self:HideCard() end
+        end
         return
     end
     self.missed=0
     local mode=self:ResolveMode(v,active,index)
     local stamp=v.key..":"..index..":"..mode
     if self.lastStamp==stamp then return end
-    self.lastStamp=stamp
     if self:CanShow(v,mode) then
-        self.lastCard={v=v,index=index,mode=mode}
-        self:ShowCard(v,index,mode,false)
+        -- Stamp only after successful layout: a temporary hidden/loading card
+        -- must not suppress the next attempt.
+        if self:ShowCard(v,index,mode,false) then
+            self.lastStamp=stamp
+            self.lastCard={v=v,index=index,mode=mode}
+        end
     else
+        self.lastStamp=stamp
         self:HideCard()
     end
 end
-function A:StartCombat()
-    local now=IsUnitInCombat("player")
-    self.inCombat=now
-    self.lastStamp=nil
-    if now then
-        local v=self:Current()
-        self:Scan()
-        if v and #v.bosses>0 then EM:RegisterForUpdate(self.name.."Encounter",700,function() self:Scan() end) else EM:UnregisterForUpdate(self.name.."Encounter") end
+function A:StartCombat(eventState)
+    if not self.worldActive then return end
+    if type(eventState)=="boolean" then
+        self.combatGraceUntil=nowMs()+1400
+        self:SyncCombat(eventState)
     else
-        EM:UnregisterForUpdate(self.name.."Encounter")
-        self.override=nil;self.transientMap=nil
-        if not self.dragging then self:HideCard() end
+        self:SyncCombat(IsUnitInCombat("player"))
     end
+    local v=self:SyncZone()
+    self:Scan(v)
+    self:UpdateMonitor(v)
 end
-function A:ZoneChange()
-    local zone=self:CurrentZone()
-    if self.lastZone~=zone then
-        self.lastZone=zone;self.missed=0;self.override=nil;self.transientMap=nil;self.lastStamp=nil;self.lastCard=nil
-        if not self.dragging then self:HideCard() end
+function A:ZoneChange(activated)
+    if activated then
+        self.worldActive=true
+        self.combatGraceUntil=nil
     end
-    self:StartCombat()
+    if not self.worldActive then return end
+    self.zoneRefreshUntil=nowMs()+5000
+    -- A zone event may precede the new player zone/difficulty. Monitor()
+    -- handles the late data, and will stop when the warm-up expires.
+    self:Monitor()
+end
+function A:EncounterSettingChanged()
+    self:HideCard();self.lastStamp=nil
+    if self.worldActive then self:Monitor() end
 end
 function A:SetOverride(mode)
     local v=self:Current()
@@ -250,7 +375,12 @@ end
 function A:Diagnostic()
     local v=self:Current()
     self:Print(self:L("diag").." "..tostring(self:CurrentZone()).." • "..(v and self:ZoneName(v) or "?"))
-    for _,b in ipairs(self:ActiveBosses()) do self:Print("boss"..b.slot.." | "..b.name.." | "..b.hp) end
+    for _,b in ipairs(self:ActiveBosses()) do
+        local index=v and self:MatchBoss(v,b)
+        local detail=index and (self:T(v.bosses[index].name).." / "..self:L(self:ResolveMode(v,b,index))) or self:L("unmatchedBoss")
+        if index and not self:CanShow(v,self:ResolveMode(v,b,index)) then detail=detail.." / "..self:L("cardFilter") end
+        self:Print("boss"..b.slot.." | "..b.name.." | "..b.hp.." | "..detail)
+    end
 end
 function A:Replay()
     if not self.lastCard then self:Print(self:L("noBoss"));return end
@@ -360,8 +490,9 @@ function A:OpenCollectible(id)
     else self:Print(self:L("navFail").." "..GetCollectibleName(id)) end
 end
 function A:TTCPrice(link)
-    if not TamrielTradeCentrePrice or not TamrielTradeCentrePrice.GetPriceInfo then return nil,"missing" end
-    -- Third-party optional API: protect UI from incompatible library versions.
+    if not TamrielTradeCentrePrice or type(TamrielTradeCentrePrice.GetPriceInfo)~="function" then return nil,"missing" end
+    -- Optional third-party API only: incompatible/missing-price-table errors
+    -- must not prevent opening the guide. No native API calls under pcall.
     local ok,info=pcall(TamrielTradeCentrePrice.GetPriceInfo,TamrielTradeCentrePrice,link)
     if ok and type(info)=="table" and type(info.Avg)=="number" and info.Avg>0 then
         return info.Avg,info.EntryCount
@@ -393,13 +524,17 @@ function A:Init()
         if not v then self:Print(self:L("notIn"));return end
         if self:AddWatch(v,link) then self:Print(self:L("saved")) end
     end
-    EM:RegisterForEvent(self.name,EVENT_PLAYER_ACTIVATED,function() self:ZoneChange() end)
+    EM:RegisterForEvent(self.name,EVENT_PLAYER_ACTIVATED,function() self:ZoneChange(true) end)
     EM:RegisterForEvent(self.name,EVENT_PLAYER_DEACTIVATED,function()
-        EM:UnregisterForUpdate(self.name.."Encounter");self.inCombat=false;self.lastStamp=nil;self.override=nil;self.transientMap=nil;self:HideCard()
+        self.worldActive=false;self.zoneRefreshUntil=nil;self.combatGraceUntil=nil
+        EM:UnregisterForUpdate(self.name.."Encounter");self.monitoring=false;self.inCombat=false
+        self.lastZone=nil;self.lastCard=nil
+        self:ResetEncounter()
     end)
-    EM:RegisterForEvent(self.name,EVENT_PLAYER_COMBAT_STATE,function() self:StartCombat() end)
-    EM:RegisterForEvent(self.name,EVENT_BOSSES_CHANGED,function() self:Scan() end)
-    self:ZoneChange()
+    EM:RegisterForEvent(self.name,EVENT_PLAYER_COMBAT_STATE,function(_,inCombat) self:StartCombat(inCombat) end)
+    EM:RegisterForEvent(self.name,EVENT_BOSSES_CHANGED,function() self:Monitor() end)
+    EM:RegisterForEvent(self.name,EVENT_ZONE_CHANGED,function() self:ZoneChange(false) end)
+    self:ZoneChange(true)
 end
 EM:RegisterForEvent(A.name,EVENT_ADD_ON_LOADED,function(_,addon)
     if addon~=A.name then return end

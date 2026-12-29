@@ -1,5 +1,7 @@
 # Fury's Command Center
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/commandcenter.html)
+
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.
 
 <!-- md-only -->
@@ -9,6 +11,8 @@
 Guild applications waiting, bank alerts, writs still open, a bag that is almost full: how do you see all of it without opening five windows? The Command Center puts it on one small strip of icons and one window. Click an icon and the right addon opens, right at that thing.
 
 It works with any Fury addon you have. Fury's addons also work fine without it.
+
+**Video tutorial:** see how everything works in my video. [Watch it on YouTube](https://youtube.com/live/1C1KLd0rbt4).
 
 ## What you need
 
@@ -37,6 +41,7 @@ Start here is a short guide with the addon's real switches in it. What you set i
 - **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Switches marked **(suggested)** are only a hint. They stay off until you click them.
 - The last step shows what is on and what is off.
+- The first and the last step have a button for the intro video.
 - Want it again? Click **Start here** in the window's title bar, or type `/fury start`.
 
 The 6 steps:

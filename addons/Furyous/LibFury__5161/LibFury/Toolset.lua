@@ -7,6 +7,7 @@ local Roles, RoleBox = L.Roles, L.RoleBox
 
 local MINUTE = 60000             -- ms
 local STAY_CLOSED = 99           -- the drop-down's value for "until I close it"
+local ROLE_MS = 1000             -- how often a box that is not made yet asks if your role needs it
 
 -- Text, boxes and windows in the toolset's own look.
 local function AddLook(A)
@@ -209,8 +210,8 @@ local function AddRule(A, o)
         -- Made the first time it is on in your role, so a login makes no boxes for the roles you don't play.
         -- Not only when it shows: that can be the start of a fight.
         local function May() return A.SV().moving == true or A.RoleOk(key .. o.only) end
-        local Loop = L.Fight.Every(ms, function()
-            if b then return Fill() end
+        local Loop = L.Fight.Every(ms, Fill)
+        local AskRole = L.Fight.Every(ROLE_MS, function()
             if May() then Refresh() end
         end)
         function Refresh()
@@ -218,7 +219,8 @@ local function AddRule(A, o)
             if on and not b and May() then b = Build() end
             if b then b.Place() end
             if Also then Also(on) end
-            Loop(on)
+            Loop(on and b ~= nil)
+            AskRole(on and b == nil)
             if on and b then
                 Fill()
             elseif b then
@@ -322,7 +324,7 @@ local function AddGuide(A, o)
 end
 
 -- The toolset's window. The first time it opens, Start here opens over it; in an addon that is still
--- being tested the Alpha note comes before that, once.
+-- being tested the Beta note comes before that, once.
 local function AddFirstOpen(A, o)
     local function StartHere()
         if A.SV().walkthroughPending then A.ShowWalkthrough() end
@@ -421,6 +423,7 @@ local function AddLoad(A, o)
                 sv[key] = value
             end
         end
+        Roles.Share.Load(A, o)
         sv.moving = false
         A.Theme.AddMover(A.SetMoving)
         if o.loaded then o.loaded() end
@@ -465,51 +468,8 @@ function Roles.BoxDefaults(A, key, more)
     end
 end
 
--- The options of the settings page. Each is also kept by its saved field, so Start here shows the same.
-local function AddOptions(A, o)
-    local options = {}
-    function A.WalkOption(field) return options[field] end
-
-    function A.Option(field, option)
-        options[field] = option
-        if option.type == "button" then return option end
-        option.getFunc = option.getFunc or function() return A.SV()[field] end
-        option.setFunc = option.setFunc or function(value)
-            A.SV()[field] = value
-            A.RefreshAll()
-        end
-        if option.default == nil then option.default = A.defaults[field] end
-        return option
-    end
-
-    function A.Switch(field, name, tooltip, disabled)
-        return A.Option(field, { type = "checkbox", name = name, tooltip = tooltip, disabled = disabled })
-    end
-
-    function A.Slider(field, name, tooltip, low, high, step, disabled)
-        return A.Option(field, { type = "slider", name = name, tooltip = tooltip, min = low, max = high, step = step, disabled = disabled })
-    end
-
-    function A.Choice(field, name, tooltip, names, values, disabled)
-        return A.Option(field, { type = "dropdown", name = name, tooltip = tooltip, choices = names, choicesValues = values,
-            disabled = disabled })
-    end
-
-    function A.Off(field) return function() return not A.SV()[field] end end
-
-    function A.BoxOff(key) return A.Off(key .. "On") end
-
-    function A.StayChoice(key)
-        local field = key .. "Stay"
-        local option = Roles.StayOption(o.slash, function() return A.SV()[field] end, function(stay)
-            A.SV()[field] = stay
-            A.RefreshAll()
-        end)
-        local Off = A.BoxOff(key)
-        option.disabled = function() return Off() or not A.SV()[key .. "CombatOnly"] end
-        return A.Option(field, option)
-    end
-
+-- The options every box has.
+local function AddBoxOptions(A, o)
     -- "Only when my group role is Tank", in the game's own word for the role. tip = another tip than a box has.
     function A.RoleSwitch(key, disabled, tip)
         local role = GetString("SI_LFGROLE", o.role)
@@ -558,6 +518,53 @@ local function AddOptions(A, o)
             state = type(state) == "string" and function() return A.SV()[state] == true end or state,
             tooltip = string.format(GetString(SI_LIBFURY_TOOL_BOX_TIP), name, tip) }
     end
+end
+
+-- The options of the settings page. Each is also kept by its saved field, so Start here shows the same.
+local function AddOptions(A, o)
+    local options = {}
+    function A.WalkOption(field) return options[field] end
+
+    function A.Option(field, option)
+        options[field] = option
+        if option.type == "button" then return option end
+        option.getFunc = option.getFunc or function() return A.SV()[field] end
+        option.setFunc = option.setFunc or function(value)
+            A.SV()[field] = value
+            A.RefreshAll()
+        end
+        if option.default == nil then option.default = A.defaults[field] end
+        return option
+    end
+
+    function A.Switch(field, name, tooltip, disabled)
+        return A.Option(field, { type = "checkbox", name = name, tooltip = tooltip, disabled = disabled })
+    end
+
+    function A.Slider(field, name, tooltip, low, high, step, disabled)
+        return A.Option(field, { type = "slider", name = name, tooltip = tooltip, min = low, max = high, step = step, disabled = disabled })
+    end
+
+    function A.Choice(field, name, tooltip, names, values, disabled)
+        return A.Option(field, { type = "dropdown", name = name, tooltip = tooltip, choices = names, choicesValues = values,
+            disabled = disabled })
+    end
+
+    function A.Off(field) return function() return not A.SV()[field] end end
+
+    function A.BoxOff(key) return A.Off(key .. "On") end
+
+    function A.StayChoice(key)
+        local field = key .. "Stay"
+        local option = Roles.StayOption(o.slash, function() return A.SV()[field] end, function(stay)
+            A.SV()[field] = stay
+            A.RefreshAll()
+        end)
+        local Off = A.BoxOff(key)
+        option.disabled = function() return Off() or not A.SV()[key .. "CombatOnly"] end
+        return A.Option(field, option)
+    end
+    AddBoxOptions(A, o)
 
     -- "Move my boxes" and "Reset places".
     function A.PlaceButtons()
@@ -607,12 +614,8 @@ local function AddOptions(A, o)
     end
 end
 
--- Start here: a walkthrough with the real switches in it, one part a step (T.SettingsWindow). A.Walk has
--- what a step is made of; A.WALK is { where, steps }: each of steps is a function that returns a step.
-local function AddWalk(A, o)
-    local W, walk = {}, nil
-    A.Walk = W
-
+-- What a step of Start here is made of.
+local function AddWalkPieces(A, o, W, P)
     -- The settings page's own option for a saved field, as a copy. suggested = it always says
     -- (suggested); if not, it does when the step you picked has it.
     function W.Option(field, suggested)
@@ -651,14 +654,14 @@ local function AddWalk(A, o)
     -- A button that closes the guide and opens something else.
     function W.Leave(name, tip, fn)
         return W.Button(name, tip, function()
-            walk:Hide()
+            P.walk:Hide()
             fn()
         end)
     end
     -- A button that needs the screen: fn(back) runs with the guide away, and back() brings it back on the
     -- same step. So does closing `window` (T.WalkAway). The first argument is not used any more.
     function W.Away(_, name, tip, fn, window)
-        return W.Button(name, tip, function() A.Theme.WalkAway(walk, fn, window) end)
+        return W.Button(name, tip, function() A.Theme.WalkAway(P.walk, fn, window) end)
     end
 
     -- The switches of a box: on, its own ones, when it shows, and its size.
@@ -670,6 +673,16 @@ local function AddWalk(A, o)
     function W.BoxEnd(key)
         return { W.Option(key .. "CombatOnly"), W.Option(key .. "Stay"), W.Option(key .. o.only, true), W.Option(key .. "Scale") }
     end
+end
+
+-- Start here: a walkthrough with the real switches in it, one part a step (T.SettingsWindow). A.Walk has
+-- what a step is made of; A.WALK is { where, steps }: each of steps is a function that returns a step.
+local function AddWalk(A, o)
+    local P = {}
+    local W = {}
+    P.walk = nil
+    A.Walk = W
+    AddWalkPieces(A, o, W, P)
 
     -- "Where are you?": a button and a line for each of the three steps.
     function W.Where()
@@ -723,14 +736,14 @@ local function AddWalk(A, o)
         A.SV().walkthroughPending = false
         A.HideGuide()
         A.HidePage()
-        if not walk then
+        if not P.walk then
             local steps = {}
             for place, Step in ipairs(A.WALK.steps) do steps[place] = Step() end
             local title = string.format(GetString(SI_LIBFURY_TOOL_WALK_TITLE), A.title)
-            walk = A.Theme.SettingsWindow(nil, { title = title, version = A.version, steps = steps, dots = A.WALK.dots,
+            P.walk = A.Theme.SettingsWindow(nil, { title = title, version = A.version, steps = steps, dots = A.WALK.dots,
                 video = A.about.video })
         end
-        walk:Show(1)
+        P.walk:Show(1)
     end
 end
 

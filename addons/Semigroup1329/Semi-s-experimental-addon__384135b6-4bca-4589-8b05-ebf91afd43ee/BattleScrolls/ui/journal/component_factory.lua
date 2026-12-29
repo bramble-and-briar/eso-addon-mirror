@@ -671,7 +671,7 @@ function ColumnBuilder:EffectBar(abilityId, percent, stats, isFavorite)
 
     local nameLabel = bar:GetNamedChild("Name")
     initFontAdjusting(nameLabel, NAME_LABEL_FONTS)
-    local abilityName = utils.GetScribeAwareAbilityDisplayName(abilityId)
+    local abilityName = journal.utils.getEffectDisplayName(abilityId)
     if stats and stats.suffix then
         nameLabel:SetText(abilityName .. " " .. stats.suffix)
     else
@@ -729,7 +729,7 @@ function ColumnBuilder:EffectRow(abilityId, percent, stats, isFavorite)
 
     local nameLabel = row:GetNamedChild("Name")
     initFontAdjusting(nameLabel, NAME_LABEL_FONTS)
-    local abilityName = utils.GetScribeAwareAbilityDisplayName(abilityId)
+    local abilityName = journal.utils.getEffectDisplayName(abilityId)
     if stats and stats.suffix then
         nameLabel:SetText(abilityName .. " " .. stats.suffix)
     else

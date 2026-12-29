@@ -19,6 +19,10 @@ end
 
 function A.StorageOn() return A.IsOn() and A.Storage().on == true end
 
+-- Does the bank ask before it moves gear, also while the load checklist is open?
+function A.AskAtBank() return A.Storage().askAtBank == true end
+function A.SetAskAtBank(on) A.Storage().askAtBank = on end
+
 A.ItemNear, A.ItemSig = G.ItemNear, G.ItemSig
 A.OpenBags, A.RememberOpenChest = G.OpenBags, G.RememberOpenChest
 A.BagSlot, A.DepositSlot, A.RunMoves = G.BagSlot, G.DepositSlot, G.RunMoves
@@ -262,9 +266,9 @@ local function BankOpened()
     end
     local back = A.Storage().putBack and #A.BackMoves(pending.back, target, pending.id) or 0
     if out + back == 0 then return end
-    -- Asks first. This used to start by itself at every bank open, even days later. The checklist
-    -- already asked you to open the bank: no second question
-    if A.ChecklistWantsBank and A.ChecklistWantsBank() and not pending.gear then
+    -- Asks first, because the load can be days old by now. An open checklist already asked you to
+    -- open the bank: no second question, unless you want one
+    if not pending.gear and not A.AskAtBank() and A.ChecklistWantsBank(pending.id) then
         A.LoadGear(pending.id)
         return
     end

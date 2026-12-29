@@ -1,10 +1,10 @@
-TAMRIEL CHRONICLE SYNC  |  0.6.1  |  Deutsche Testfassung
-Stand 27.12.2026  ·  ESO-API 101051  ·  3.068 Quest-IDs  ·  Setdaten aus ESO
+TAMRIEL CHRONICLE SYNC  |  0.7.0  |  Deutsche Testfassung
+Stand 29.12.2026  ·  ESO-API 101051  ·  3.068 Quest-IDs  ·  Setdaten aus ESO
 
 ZWECK
 
 Übertrage deinen Charakterbogen, das Stickerbuch für den aktuellen Server
-sowie Questabschlüsse und Puppentests getrennt per QR-Code.
+sowie Sammlungen, Questabschlüsse und Puppentests getrennt per QR-Code.
 Du startest jede Abfrage selbst. Keine weiteren Add-ons erforderlich.
 
 Das Add-on liest nur im Spiel. Es erstellt keine SavedVariables, enthält
@@ -12,26 +12,53 @@ keinen Webzugang und schickt keine Nachrichten an andere Spieler.
 Du überträgst die Daten selbst per QR-Code. Die bisherigen Scans laufen nur
 außerhalb des Kampfes. Nur der Puppentest zeichnet Kampfdaten auf.
 
+SAMMLUNGEN   ·   NEU IN 0.7.0
+
+  1. Außerhalb des Kampfes /tcsync collect eingeben. Die Abfrage dauert
+     einen Moment. Der Export enthält Objektnamen aus der Spielsprache,
+     Kategorien und ESO-IDs. Eigene Spitznamen werden nicht abgefragt.
+  2. In der Chronik „Sammlung“ und „PS5-Import“ öffnen. Konto und Server
+     prüfen. Die Kamera bleibt beim Blättern aktiv. Erst nach der Bestätigung
+     mit R2 weiterblättern. L2 geht zurück. „Ansicht“ wechselt die Größe.
+  3. Anzahl und Vorschau prüfen, dann bestätigen. Bei großen Sammlungen
+     kannst du die Kamera beenden und einen Teil übernehmen. Für die
+     automatische Zuordnung empfiehlt sich ein vollständiger Durchlauf.
+
+TCO1 erfasst die unterstützten Kategorien aus den ESO-Sammlungen. Es zählen
+eigene Freischaltungen, bekannte Farben und mindestens einmal geborgene
+Antiquitäten. Ein Hinweis oder eine Spur allein genügt nicht. Bei Fragmenten
+zählt der aktuell gemeldete Besitz. Der Import entfernt keine Häkchen, auch wenn
+ein Fragment später verbraucht wird. Abo- und Testfreischaltungen sind ausgeschlossen.
+Hausgäste zählen nur bei passender Unterart. Andere Einrichtungsgegenstände,
+Häuser, DLCs und Monturstile sind nicht Teil dieses Exports.
+
+Die Chronik unterscheidet ESO-IDs und Wiki-Seitenzahlen. Bei abweichenden
+Übersetzungen können zwei Einträge dasselbe Objekt beschreiben. Die Auswahl
+„PS5 · Nicht verknüpft“ zeigt separate Objekte. In ihren Details kannst du
+den passenden Katalogeintrag auswählen. Die Zuordnung bleibt gespeichert.
+
+Die Befehle /tcsync qr und /tcsync dps mit ihren Zusätzen bleiben gültig.
+
 PUPPENTEST   ·   BETA
 
   1. Stelle dich allein vor eine Übungspuppe mit vollem Leben. Gib vor dem
-     Kampf /tcsync dps ein. Warte auf „Bereit“. Greife innerhalb von zwei
+     Kampf /tcsync battle ein. Warte auf „Bereit“. Greife innerhalb von zwei
      Minuten an. „Messung gestartet“ bestätigt die erkannte Puppe.
   2. Die erste erkannte Puppe bleibt das einzige Ziel der Messung. Kämpfe
-     bis zum Ende oder beende einen Teiltest mit /tcsync dps stop.
+     bis zum Ende oder beende einen Teiltest mit /tcsync battle stop.
      Gemessen wird vom ersten bis zum letzten erfassten Schadenstreffer.
      Die Wartezeit bis zur Abschlussmeldung zählt nicht dazu.
-  3. Öffne außerhalb des Kampfes mit /tcsync dps qr die letzte Messung.
+  3. Öffne außerhalb des Kampfes mit /tcsync battle qr die letzte Messung.
      Mit R2 und L2 blätterst du, „Ansicht“ ändert die Größe. Wähle in
      der Chronik den passenden Charakter, dann „Builder“, „Kampfanalyse“
      und „Kampf importieren“. Scanne alle Seiten und prüfe die Vorschau.
      Der Bericht verändert weder den Charakterbogen noch den Buildplan.
   4. Übertrage das Ergebnis vor dem nächsten Start. Das Add-on hält nur
      den letzten Bericht im Arbeitsspeicher. Ein neuer Test, ein Neuladen
-     der Oberfläche oder /tcsync dps aus löscht ihn. Gebietswechsel
+     der Oberfläche oder /tcsync battle aus löscht ihn. Gebietswechsel
      brechen eine laufende Messung ab.
 
-Während der Messung zeigt /tcsync dps den Status. Fehlt „Messung gestartet“,
+Während der Messung zeigt /tcsync battle den Status. Fehlt „Messung gestartet“,
 prüfe die Meldung zu Puppenkennung oder Ziel-ID. Ohne eindeutige Erkennung
 entsteht kein Bericht. Nach erkanntem Zielende läuft eine Sekunde nach.
 Sonst endet die Messung nach vier Sekunden Trefferpause außerhalb des
@@ -184,7 +211,7 @@ ein separates Projekt. Unbekannte IDs werden beim Import angezeigt und
 QUESTS   ·   EIN CODE PRO CHARAKTER
 
   1. Mit dem gewünschten Charakter außerhalb eines Kampfs im Chat
-     /tcsync qr eingeben. Alternativ /tcsync starten und mit „Ansicht“
+     /tcsync quests eingeben. Alternativ /tcsync starten und mit „Ansicht“
      zu „QR-Export“ wechseln. Für den grafischen Export ist der
      Gamepad-Modus erforderlich.
   2. Warte, bis du ein schwarz-weißes Muster mit weißem Rand und drei
@@ -246,16 +273,17 @@ KURZTEST FÜR QUESTS
 
 BEFEHLE
 
-  /tcsync qr             QR-Code für den aktuellen Charakter (Ansicht A)
+  /tcsync quests         Questabschlüsse zeigen, auch /tcsync qr
   /tcsync qr2            QR-Code mittig anzeigen (Ansicht B)
   R2 oder L2             Beim Questexport zwischen A und B wechseln
   /tcsync char           Charakterbogen mit gemessenem Waffenwechsel
   /tcsync char1          Nur die Werte der gerade aktiven Leiste messen
-  /tcsync dps            Puppentest vorbereiten oder Status lesen
-  /tcsync dps stop       Mit bisherigem Schaden beenden
-  /tcsync dps qr         Letzten Bericht nach Kampfende öffnen
-  /tcsync dps aus        Abbrechen und den letzten Bericht löschen
+  /tcsync battle         Puppentest vorbereiten oder Status lesen
+  /tcsync battle stop    Mit bisherigem Schaden beenden
+  /tcsync battle qr      Letzten Bericht nach Kampfende öffnen
+  /tcsync battle aus     Abbrechen und den letzten Bericht löschen
   /tcsync sets           QR-Export des Stickerbuchs auf diesem Server
+  /tcsync collect        Sammlungen dieses Servers
   /tcsync sets2          Stickerbuch mit großer Anzeige öffnen
   R2 oder L2             Bei mehrseitigen Exporten blättern
   Ansicht                Bei mehrseitigen Exporten die Größe wechseln
@@ -263,7 +291,7 @@ BEFEHLE
   /tcsync 1799           Eine Stadt in Schwarz
   /tcsync 1799 4887      Eigene Stichprobe mit bis zu sechs regulären IDs
   /tcsync kurz 1799      Textausgabe im eigenen Chatfenster
-  /tcsync hilfe          Kurzinfo
+  /tcsync help           Kurzinfo, auch hilfe oder ?
   /tcsync aus            Schließen oder Abbrechen
 
   /chronik funktioniert als Kurzname, sofern er frei ist. Ist /tcsync durch
@@ -304,8 +332,12 @@ Der Puppentest mit 0.6.0 wurde auf PS5 genutzt.
 Die zusätzliche Statusmessung in 0.6.1 wurde mit simulierten Spieldaten
 geprüft. Ein Praxistest der neuen Messung auf PS5 steht noch aus.
 
+Für den Sammlungsimport 0.7.0 wurden Testdaten und QR-Bilder geprüft.
+Die Bestätigung direkt im PS5-Spiel steht noch aus.
+
 QUELLEN
 
+Sammlungs-, Farb- und Antiquitätenabfragen gemäß ESO-UI, API 101051.
 Fertigkeitsabfragen gemäß ESO-UI, API-Version 101051.
 Namens- und ID-Abgleich für die Kurzschreibweise mit deutschen Spieldaten
 aus LibMultilingualName und dem Tamriel-Almanach. Keine Installation nötig.

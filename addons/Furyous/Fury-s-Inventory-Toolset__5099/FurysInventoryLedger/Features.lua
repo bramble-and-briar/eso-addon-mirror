@@ -79,6 +79,11 @@ local function EachContainer(fn, allAccounts, withGuild)
 end
 FIL.EachContainer = EachContainer
 
+-- The same for the accounts the Summary shows now (SummaryAccounts.lua).
+local function EachViewed(view, fn)
+    for _, acctKey in ipairs(view.keys) do AccountContainers(FIL.GetAllAccounts()[acctKey], acctKey, fn) end
+end
+
 -- "@Name: " in front of places that belong to another account on this PC.
 local function AccountPrefix(acctKey)
     if acctKey == FIL.accountKey then return "" end
@@ -235,25 +240,26 @@ function FIL.FindToChat(text)
     end
 end
 
--- Split stacks: the same stackable item sitting in two or more places on this account.
-function FIL.SplitStacks()
+-- Split stacks: the same stackable item sitting in two or more places on one account. With several
+-- accounts on the page each one has its own row, because stacks on two accounts can't be put together.
+function FIL.SplitStacks(view)
     local found, list = {}, {}
-    EachContainer(function(cont)
+    EachViewed(view, function(cont, acctKey)
         if cont.container == "Equipped" or cont.location == "Companion" or cont.location == "Placed in House"
             or WALLETS[cont.container] then return end
-        local label = PlaceLabel(cont)
+        local label = FIL.SummaryView.Prefix(view, acctKey) .. PlaceLabel(cont)
         for _, it in ipairs(FIL.Items(cont)) do
             if it.l and IsItemLinkStackable(it.l) then
-                local key = it.l .. (it.b and "#b" or "") .. (it.s and "#s" or "")
+                local key = acctKey .. it.l .. (it.b and "#b" or "") .. (it.s and "#s" or "")
                 local entry = found[key]
                 if not entry then
-                    entry = NewEntry(FIL.LinkInfo(it.l).name or "", "")
+                    entry = NewEntry(FIL.LinkBase(it.l).name or "", "")
                     found[key] = entry
                 end
                 AddPlace(entry, label, it.q)
             end
         end
-    end, false)
+    end)
     for _, entry in pairs(found) do
         if #entry.places > 1 then list[#list + 1] = entry end
     end
@@ -264,13 +270,13 @@ function FIL.SplitStacks()
     return list
 end
 
--- Sets: how many pieces of each set this account owns, and who holds them.
-function FIL.Sets()
+-- Sets: how many pieces of each set the accounts on the page own, and who holds them.
+function FIL.Sets(view)
     local found, list = {}, {}
-    EachContainer(function(cont)
-        local label = PlaceLabel(cont)
+    EachViewed(view, function(cont, acctKey)
+        local label = FIL.SummaryView.Prefix(view, acctKey) .. PlaceLabel(cont)
         for _, it in ipairs(FIL.Items(cont)) do
-            local info = it.l and FIL.LinkInfo(it.l)
+            local info = it.l and FIL.LinkBase(it.l)
             if info and info.set and info.set ~= "" then
                 local entry = found[info.set]
                 if not entry then
@@ -281,7 +287,7 @@ function FIL.Sets()
                 AddPlace(entry, label, it.q)
             end
         end
-    end, false)
+    end)
     table.sort(list, ByQtyThenName)
     return list
 end

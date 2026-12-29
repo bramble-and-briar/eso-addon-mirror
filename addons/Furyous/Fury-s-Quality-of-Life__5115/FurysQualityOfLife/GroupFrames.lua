@@ -22,6 +22,7 @@ local ROW_GAP = 4
 local COL_GAP = 14
 local FAR_ALPHA = 0.4            -- out of support range, or offline
 local LATER_MS = 200             -- group changes come in bursts; lay out once they settle
+local COMPANION_CHECK_MS = 500   -- how often a companion's row is read again
 local SKULL = "EsoUI/Art/TargetMarkers/Target_White_Skull_64.dds"
 local DEATH_SOUND = SOUNDS.DEATH_RECAP_KILLING_BLOW_SHOWN
 
@@ -485,6 +486,22 @@ local function LayoutGroup()
     groupPiece.Show(#list > 0)
 end
 
+-- A companion's row kept an old value in a fight, so it doesn't rely on the game's events alone:
+-- the rows are read again on a slow timer, only while a companion is shown.
+local function CheckCompanions()
+    for _, row in ipairs(companionRows) do
+        local tag = row.tag
+        if tag and DoesUnitExist(tag) then
+            if IsUnitDead(tag) == row.dead then PaintHealth(row) else PaintRow(row) end
+        end
+    end
+end
+
+local function WatchCompanions(on)
+    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Check")
+    if on then EVENT_MANAGER:RegisterForUpdate(NAME .. "Check", COMPANION_CHECK_MS, CheckCompanions) end
+end
+
 local function LayoutCompanions()
     local sv = QOL.SV()
     if not sv.groupCompanions then return end
@@ -520,6 +537,7 @@ local function LayoutCompanions()
     companionPiece.win:SetDimensions(COMPANION_W, zo_max(#list, 1) * (COMPANION_H + ROW_GAP) - ROW_GAP)
     companionPiece.Place()
     companionPiece.Show(#list > 0)
+    WatchCompanions(#list > 0 and not companionPiece.Moving())
 end
 
 -- The game's own frames: group frames only while you are in a group (the game's solo companion
@@ -599,16 +617,35 @@ end
 -- it is watched (once, the first time this turns on; it does nothing while off).
 local roleHooked = false
 
--- The unit events, each with the tags it is filtered to
+-- The unit events, each with the tags it is filtered to. Solo, your own row is "player" and your
+-- companion "companion"; in a group both have a group tag.
+local EVERYONE = { "group", "player", "companion" }
 local UNIT_EVENTS = {
+    { event = EVENT_POWER_UPDATE, suffix = "Power", callback = OnPower, tags = EVERYONE, power = COMBAT_MECHANIC_FLAGS_HEALTH },
+    { event = EVENT_UNIT_DEATH_STATE_CHANGED, suffix = "Death", callback = OnDeath, tags = EVERYONE },
     { event = EVENT_GROUP_SUPPORT_RANGE_UPDATE,       suffix = "Range",   callback = OnRange,       tags = { "group" } },
     { event = EVENT_GROUP_MEMBER_CONNECTED_STATUS,    suffix = "Online",  callback = OnUnitChanged, tags = { "group" } },
     { event = EVENT_GROUP_MEMBER_ACCOUNT_NAME_UPDATED, suffix = "Account", callback = OnUnitChanged, tags = { "group" } },
-    { event = EVENT_LEVEL_UPDATE,          suffix = "Level", callback = OnUnitChanged, tags = { "group", "player", "companion" } },
+    { event = EVENT_LEVEL_UPDATE,          suffix = "Level", callback = OnUnitChanged, tags = EVERYONE },
     { event = EVENT_CHAMPION_POINT_UPDATE, suffix = "CP",    callback = OnUnitChanged, tags = { "group", "player" } },
     { event = EVENT_UNIT_CREATED,   suffix = "Created",   callback = OnUnitCreatedOrDestroyed, tags = { "group", "companion" } },
     { event = EVENT_UNIT_DESTROYED, suffix = "Destroyed", callback = OnUnitCreatedOrDestroyed, tags = { "group", "companion" } },
 }
+-- After any of these the rows are laid out again
+local LAYOUT_EVENTS = {
+    EVENT_GROUP_MEMBER_ROLE_CHANGED, EVENT_GROUP_UPDATE, EVENT_LEADER_UPDATE, EVENT_GROUP_MEMBER_JOINED,
+    EVENT_GROUP_MEMBER_LEFT, EVENT_ACTIVE_COMPANION_STATE_CHANGED, EVENT_PLAYER_ACTIVATED,
+}
+
+local function ListenToUnit(entry, tag)
+    local name = NAME .. entry.suffix .. tag
+    local filter = tag == "group" and REGISTER_FILTER_UNIT_TAG_PREFIX or REGISTER_FILTER_UNIT_TAG
+    EVENT_MANAGER:RegisterForEvent(name, entry.event, entry.callback)
+    EVENT_MANAGER:AddFilterForEvent(name, entry.event, filter, tag)
+    if entry.power then
+        EVENT_MANAGER:AddFilterForEvent(name, entry.event, REGISTER_FILTER_POWER_TYPE, entry.power)
+    end
+end
 
 local function Listen(on)
     if on == listening then return end
@@ -621,35 +658,9 @@ local function Listen(on)
         end)
     end
     if on then
-        E:RegisterForEvent(NAME .. "Power", EVENT_POWER_UPDATE, OnPower)
-        E:AddFilterForEvent(NAME .. "Power", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
-        E:AddFilterForEvent(NAME .. "Power", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
-        E:RegisterForEvent(NAME .. "PowerC", EVENT_POWER_UPDATE, OnPower)
-        E:AddFilterForEvent(NAME .. "PowerC", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "companion")
-        E:AddFilterForEvent(NAME .. "PowerC", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
-        -- solo, your own row is "player" (in a group it is your group tag)
-        E:RegisterForEvent(NAME .. "PowerP", EVENT_POWER_UPDATE, OnPower)
-        E:AddFilterForEvent(NAME .. "PowerP", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
-        E:AddFilterForEvent(NAME .. "PowerP", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
-        E:RegisterForEvent(NAME .. "DeathP", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
-        E:AddFilterForEvent(NAME .. "DeathP", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        E:RegisterForEvent(NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
-        E:AddFilterForEvent(NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
-        E:RegisterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
-        E:AddFilterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "companion")
-        -- Unit-tag filters (Baertram checker); "player" and "companion" get their own registrations
-        -- where a solo row or a companion row can use the event
         for _, entry in ipairs(UNIT_EVENTS) do
-            for _, tag in ipairs(entry.tags) do
-                local name = NAME .. entry.suffix .. tag
-                E:RegisterForEvent(name, entry.event, entry.callback)
-                local filter = tag == "group" and REGISTER_FILTER_UNIT_TAG_PREFIX or REGISTER_FILTER_UNIT_TAG
-                E:AddFilterForEvent(name, entry.event, filter, tag)
-            end
+            for _, tag in ipairs(entry.tags) do ListenToUnit(entry, tag) end
         end
-        E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, LayoutLater)
-        E:RegisterForEvent(NAME, EVENT_GROUP_UPDATE, LayoutLater)
-        E:RegisterForEvent(NAME, EVENT_LEADER_UPDATE, LayoutLater)
         for id in pairs(HORN_BUFFS) do
             E:RegisterForEvent(HORN .. id, EVENT_EFFECT_CHANGED, OnHornEffect)
             E:AddFilterForEvent(HORN .. id, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, id,
@@ -658,32 +669,17 @@ local function Listen(on)
             E:AddFilterForEvent(HORN .. "P" .. id, EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, id,
                 REGISTER_FILTER_UNIT_TAG, "player")
         end
-        E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_JOINED, LayoutLater)
-        E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_LEFT, LayoutLater)
-        E:RegisterForEvent(NAME, EVENT_ACTIVE_COMPANION_STATE_CHANGED, LayoutLater)
-        E:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, LayoutLater)
+        for _, event in ipairs(LAYOUT_EVENTS) do E:RegisterForEvent(NAME, event, LayoutLater) end
     else
         for _, entry in ipairs(UNIT_EVENTS) do
             for _, tag in ipairs(entry.tags) do E:UnregisterForEvent(NAME .. entry.suffix .. tag, entry.event) end
         end
-        E:UnregisterForEvent(NAME .. "Power", EVENT_POWER_UPDATE)
-        E:UnregisterForEvent(NAME .. "PowerC", EVENT_POWER_UPDATE)
-        E:UnregisterForEvent(NAME .. "PowerP", EVENT_POWER_UPDATE)
-        E:UnregisterForEvent(NAME .. "DeathP", EVENT_UNIT_DEATH_STATE_CHANGED)
-        E:UnregisterForEvent(NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED)
-        E:UnregisterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED)
         for id in pairs(HORN_BUFFS) do
             E:UnregisterForEvent(HORN .. id, EVENT_EFFECT_CHANGED)
             E:UnregisterForEvent(HORN .. "P" .. id, EVENT_EFFECT_CHANGED)
         end
-        for _, event in ipairs({ EVENT_GROUP_SUPPORT_RANGE_UPDATE, EVENT_GROUP_MEMBER_CONNECTED_STATUS,
-            EVENT_LEVEL_UPDATE, EVENT_CHAMPION_POINT_UPDATE, EVENT_GROUP_MEMBER_ACCOUNT_NAME_UPDATED,
-            EVENT_GROUP_MEMBER_ROLE_CHANGED, EVENT_GROUP_UPDATE, EVENT_LEADER_UPDATE, EVENT_GROUP_MEMBER_JOINED,
-            EVENT_GROUP_MEMBER_LEFT, EVENT_UNIT_CREATED, EVENT_UNIT_DESTROYED,
-            EVENT_ACTIVE_COMPANION_STATE_CHANGED, EVENT_PLAYER_ACTIVATED }) do
-            E:UnregisterForEvent(NAME, event)
-        end
-        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Later")
+        for _, event in ipairs(LAYOUT_EVENTS) do E:UnregisterForEvent(NAME, event) end
+        E:UnregisterForUpdate(NAME .. "Later")
     end
 end
 
@@ -696,6 +692,7 @@ function QOL.RefreshGroupFrames()
     end
     if not sv.groupCompanions and companionPiece then
         companionPiece.Show(false)
+        WatchCompanions(false)
         HideUnused(companionRows, 1)
     end
     Listen(sv.groupFrames or sv.groupCompanions)

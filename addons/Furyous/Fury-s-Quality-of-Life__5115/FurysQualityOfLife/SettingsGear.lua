@@ -375,7 +375,10 @@ local function LootLook()
             default = 12 }, QOL.RefreshLootHistory)),
         Under("lootHist", TickOn("lootHistTime", G(SI_FURYSQUALITYOFLIFE_TIME_ON_EACH_LINE),
             G(SI_FURYSQUALITYOFLIFE_PUTS_THE_TIME_YOU_GOT_IT))),
-        Under("lootHist", Saved("lootHistAlpha", { type = "slider", name = G(SI_FURYSQUALITYOFLIFE_BACKGROUND),
+        Under("lootHist", Tick("lootHistMatch", G(SI_FURYSQUALITYOFLIFE_MATCH_THE_MAIN_CHAT),
+            G(SI_FURYSQUALITYOFLIFE_THE_BACKGROUND_LOOKS_LIKE_YOUR_MAIN), QOL.RefreshLootHistory)),
+        Unless(function() return not QOL.SV().lootHist or QOL.SV().lootHistMatch end, Saved("lootHistAlpha", {
+            type = "slider", name = G(SI_FURYSQUALITYOFLIFE_BACKGROUND),
             tooltip = G(SI_FURYSQUALITYOFLIFE_HOW_DARK_THE_WINDOW_S_BACKGROUND), min = 0, max = 100, step = 5,
             default = 70 }, QOL.RefreshLootHistory)),
         Under("lootHist", Tick("lootHistLock", G(SI_FURYSQUALITYOFLIFE_LOCK_THE_WINDOW),

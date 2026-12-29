@@ -20,6 +20,9 @@ BattleScrolls.effectsEvents = effectsEvents
 
 ---@type string
 local PATTERN_GROUP = "^group"
+local BOSS_TAGS = BattleScrolls.constants.BOSS_TAGS
+local ENEMY_TAGS = { "", "reticleover" }
+local DEATH_RESULTS = { ACTION_RESULT_DIED, ACTION_RESULT_DIED_XP, ACTION_RESULT_KILLING_BLOW }
 
 local trackPlayerEffectsThisCombat = false
 local trackBossEffectsThisCombat = false
@@ -43,6 +46,13 @@ local function isBossEffectsNeeded()
     local settings = BattleScrolls.storage and BattleScrolls.storage.savedVariables and BattleScrolls.storage.savedVariables.settings
     if settings and settings.effectTrackingEnabled == false then return false end
     return not (settings and settings.trackBossDebuffs == false)
+end
+
+---@return boolean
+local function isEliteEffectsNeeded()
+    local settings = BattleScrolls.storage and BattleScrolls.storage.savedVariables and BattleScrolls.storage.savedVariables.settings
+    if settings and settings.effectTrackingEnabled == false then return false end
+    return not (settings and settings.trackEliteEffects == false)
 end
 
 ---@return boolean
@@ -76,6 +86,10 @@ local function onPlayerEffect(eventCode, changeType, effectSlot, effectName, uni
             statusEffectType, unitName, unitId, abilityId, sourceType)
     end
 
+    if changeType ~= EFFECT_RESULT_FADED then
+        BattleScrolls.groupMembers.OnVisibleEffect(BattleScrolls.effectSources.PLAYER_KEY, abilityId)
+    end
+
     if trackPlayerEffectsThisCombat then
         effects.handlePlayerEffect(s, changeType, effectSlot, effectType, stackCount, abilityId, sourceType, beginTime)
     end
@@ -97,7 +111,7 @@ local function onBossEffect(_eventCode, changeType, effectSlot, _effectName, uni
         s:CorrelateBossUnitId(unitTag, unitId, unitName)
     end
     if trackBossEffectsThisCombat then
-        -- Z'en/DoT-count tracking rides the same gate as boss debuff tracking
+        -- Z'en/DoT-count tracking rides the same gate as boss effect tracking
         BattleScrolls.zen.handleBossEffect(s, changeType, effectSlot, unitTag, effectType, abilityType, abilityId, sourceType)
         effects.handleBossEffect(s, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, unitId, sourceType, beginTime)
     end
@@ -119,8 +133,27 @@ local function onGroupEffect(eventCode, changeType, effectSlot, effectName, unit
     end
 
     if trackGroupEffectsThisCombat then
+        if changeType ~= EFFECT_RESULT_FADED then BattleScrolls.groupMembers.OnVisibleEffect(unitId, abilityId) end
         effects.handleGroupEffect(s, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, unitId, sourceType, beginTime, endTime)
     end
+end
+
+---Enemies without a boss tag. The client sends an event once per tag a unit has, so these are the ones
+---under no tag at all or only under the crosshair
+local function onEnemyEffect(_eventCode, changeType, effectSlot, _effectName, unitTag, beginTime, _endTime,
+                             stackCount, _iconName, _deprecatedBuffType, effectType, _abilityType,
+                             _statusEffectType, unitName, unitId, abilityId, sourceType)
+    effects.handleEnemyEffect(BattleScrolls.state, changeType, effectSlot, unitTag, effectType, stackCount, abilityId, unitName, unitId, sourceType, beginTime)
+end
+
+local function onReticleTargetChanged()
+    effects.handleReticleTarget(BattleScrolls.state)
+end
+
+---Death of any unit. EVENT_UNIT_DEATH_STATE_CHANGED has no unitId, and none at all for units without a tag
+local function onDeathResult(_eventCode, _result, _isError, _abilityName, _abilityGraphic, _actionSlotType, _sourceName,
+                             _sourceType, _targetName, _targetType, _hitValue, _powerType, _damageType, _log, _sourceUnitId, targetUnitId)
+    effects.handleEnemyDeath(BattleScrolls.state, targetUnitId)
 end
 
 local function onPlayerDeathState(_eventCode, unitTag, isDead)
@@ -153,16 +186,10 @@ local function onGroupDeathState(_eventCode, unitTag, isDead)
     if not s then return end
     if isDead then
         effects.handleUnitDeath(s, unitTag)
+        BattleScrolls.groupMembers.OnDeath(effects.getGroupDisplayName(unitTag))
     else
         effects.handleUnitAlive(s, unitTag)
     end
-end
-
-local function onBossDestroyed(_eventCode, unitTag)
-    local s = BattleScrolls.state
-    if not s then return end
-    effects.handleUnitDeath(s, unitTag)
-    BattleScrolls.zen.handleUnitDeath(s, unitTag)
 end
 
 local function onGroupDestroyed(_eventCode, unitTag)
@@ -175,23 +202,6 @@ local function onGroupDestroyed(_eventCode, unitTag)
     if not IsUnitOnline(unitTag) or IsUnitDead(unitTag) then
         effects.handleUnitDeath(s, unitTag)
     end
-end
-
-local function onBossCreated(_eventCode, unitTag)
-    local s = BattleScrolls.state
-    if not s then return end
-    -- Detect tag reuse before state update (old BossData still accessible)
-    if s.bossNames[unitTag] then
-        local newName = GetRawUnitName(unitTag)
-        if s.bossNames[unitTag] ~= newName then
-            local oldBossData = s.bossesByTag[unitTag]
-            effects.retireBossTag(s, unitTag, oldBossData and oldBossData.unitId)
-        end
-    end
-    -- Notify state of boss unit creation (detects tag reuse for damage tracking)
-    s:OnBossUnitCreated(unitTag)
-    -- Do full refresh which reconciles both alive state and effects
-    effects.handleBossFullRefresh(s, unitTag)
 end
 
 local function onGroupCreated(_eventCode, unitTag)
@@ -218,10 +228,34 @@ local function onGroupConnectedStatus(_eventCode, unitTag, isOnline)
     end
 end
 
-local function onEffectsFullUpdate(_eventCode)
+---Freezes Z'en tracking on bosses that are dead or gone, resumes it on the others
+---@param s BattleScrollsState
+local function refreshZenBosses(s)
+    for i = BOSS_RANK_ITERATION_BEGIN, BOSS_RANK_ITERATION_END do
+        local bossTag = BOSS_TAGS[i]
+        if GetRawUnitName(bossTag) == "" or IsUnitDead(bossTag) then
+            BattleScrolls.zen.handleUnitDeath(s, bossTag)
+        else
+            BattleScrolls.zen.handleUnitAlive(s, bossTag)
+        end
+    end
+end
+
+---The client takes all boss tags back and hands them out again, then sends only this event. Boss tags
+---never get EVENT_UNIT_CREATED or EVENT_UNIT_DESTROYED.
+local function onBossesChanged()
+    local s = BattleScrolls.state
+    if not s then return end
+    effects.handleBossListRefresh(s)
+    refreshZenBosses(s)
+end
+
+---EVENT_EFFECTS_FULL_UPDATE, and EVENT_PLAYER_ACTIVATED because a loading screen drops effects without FADED
+local function onFullUpdate()
     local s = BattleScrolls.state
     if not s then return end
     effects.handleFullRefreshAll(s)
+    refreshZenBosses(s)
 end
 
 -- =============================================================================
@@ -245,20 +279,13 @@ local function subscribeAliveEvents()
     EVENT_MANAGER:AddFilterForEvent("BS_Effects_Death_Group", EVENT_UNIT_DEATH_STATE_CHANGED,
         REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    -- Boss destroyed (despawn = treat like death)
-    EVENT_MANAGER:RegisterForEvent("BS_Effects_Destroyed_Boss", EVENT_UNIT_DESTROYED, onBossDestroyed)
-    EVENT_MANAGER:AddFilterForEvent("BS_Effects_Destroyed_Boss", EVENT_UNIT_DESTROYED,
-        REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+    -- Boss spawned, despawned (treated like death) or replaced
+    EVENT_MANAGER:RegisterForEvent("BS_Effects_Bosses", EVENT_BOSSES_CHANGED, onBossesChanged)
 
     -- Group destroyed
     EVENT_MANAGER:RegisterForEvent("BS_Effects_Destroyed_Group", EVENT_UNIT_DESTROYED, onGroupDestroyed)
     EVENT_MANAGER:AddFilterForEvent("BS_Effects_Destroyed_Group", EVENT_UNIT_DESTROYED,
         REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
-
-    -- Boss created (spawn = treat like becoming alive)
-    EVENT_MANAGER:RegisterForEvent("BS_Effects_Created_Boss", EVENT_UNIT_CREATED, onBossCreated)
-    EVENT_MANAGER:AddFilterForEvent("BS_Effects_Created_Boss", EVENT_UNIT_CREATED,
-        REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
 
     -- Group created
     EVENT_MANAGER:RegisterForEvent("BS_Effects_Created_Group", EVENT_UNIT_CREATED, onGroupCreated)
@@ -269,7 +296,8 @@ local function subscribeAliveEvents()
     EVENT_MANAGER:RegisterForEvent("BS_Effects_Connected_Group", EVENT_GROUP_MEMBER_CONNECTED_STATUS, onGroupConnectedStatus)
 
     -- Full effect refresh (runs alive reconciliation unconditionally)
-    EVENT_MANAGER:RegisterForEvent("BS_Effects_FullUpdate", EVENT_EFFECTS_FULL_UPDATE, onEffectsFullUpdate)
+    EVENT_MANAGER:RegisterForEvent("BS_Effects_FullUpdate", EVENT_EFFECTS_FULL_UPDATE, onFullUpdate)
+    EVENT_MANAGER:RegisterForEvent("BS_Effects_Activated", EVENT_PLAYER_ACTIVATED, onFullUpdate)
 end
 
 ---Subscribes to effect change events needed by core combat plumbing.
@@ -286,6 +314,20 @@ local function subscribeEffectEvents()
     EVENT_MANAGER:AddFilterForEvent("BS_Effects_Boss", EVENT_EFFECT_CHANGED,
         REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
 
+    if isEliteEffectsNeeded() then
+        for _, unitTag in ipairs(ENEMY_TAGS) do
+            local name = "BS_Effects_Enemy" .. unitTag
+            EVENT_MANAGER:RegisterForEvent(name, EVENT_EFFECT_CHANGED, onEnemyEffect)
+            EVENT_MANAGER:AddFilterForEvent(name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, unitTag)
+        end
+        EVENT_MANAGER:RegisterForEvent("BS_Effects_EnemyTarget", EVENT_RETICLE_TARGET_CHANGED, onReticleTargetChanged)
+        for _, result in ipairs(DEATH_RESULTS) do
+            local name = "BS_Effects_EnemyDeath" .. result
+            EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, onDeathResult)
+            EVENT_MANAGER:AddFilterForEvent(name, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result)
+        end
+    end
+
     EVENT_MANAGER:RegisterForEvent("BS_Effects_Group", EVENT_EFFECT_CHANGED, onGroupEffect)
     EVENT_MANAGER:AddFilterForEvent("BS_Effects_Group", EVENT_EFFECT_CHANGED,
         REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
@@ -297,17 +339,24 @@ local function unsubscribeAll()
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Player", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Boss", EVENT_EFFECT_CHANGED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Group", EVENT_EFFECT_CHANGED)
+    for _, unitTag in ipairs(ENEMY_TAGS) do
+        EVENT_MANAGER:UnregisterForEvent("BS_Effects_Enemy" .. unitTag, EVENT_EFFECT_CHANGED)
+    end
+    EVENT_MANAGER:UnregisterForEvent("BS_Effects_EnemyTarget", EVENT_RETICLE_TARGET_CHANGED)
+    for _, result in ipairs(DEATH_RESULTS) do
+        EVENT_MANAGER:UnregisterForEvent("BS_Effects_EnemyDeath" .. result, EVENT_COMBAT_EVENT)
+    end
 
     -- Alive/lifecycle events
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Death_Player", EVENT_UNIT_DEATH_STATE_CHANGED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Death_Boss", EVENT_UNIT_DEATH_STATE_CHANGED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Death_Group", EVENT_UNIT_DEATH_STATE_CHANGED)
-    EVENT_MANAGER:UnregisterForEvent("BS_Effects_Destroyed_Boss", EVENT_UNIT_DESTROYED)
+    EVENT_MANAGER:UnregisterForEvent("BS_Effects_Bosses", EVENT_BOSSES_CHANGED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Destroyed_Group", EVENT_UNIT_DESTROYED)
-    EVENT_MANAGER:UnregisterForEvent("BS_Effects_Created_Boss", EVENT_UNIT_CREATED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Created_Group", EVENT_UNIT_CREATED)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_Connected_Group", EVENT_GROUP_MEMBER_CONNECTED_STATUS)
     EVENT_MANAGER:UnregisterForEvent("BS_Effects_FullUpdate", EVENT_EFFECTS_FULL_UPDATE)
+    EVENT_MANAGER:UnregisterForEvent("BS_Effects_Activated", EVENT_PLAYER_ACTIVATED)
 
     trackPlayerEffectsThisCombat = false
     trackBossEffectsThisCombat = false

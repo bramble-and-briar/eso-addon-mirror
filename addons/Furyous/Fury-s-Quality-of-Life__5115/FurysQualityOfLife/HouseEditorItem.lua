@@ -103,6 +103,18 @@ local function ClearItem()
     FillItem()
 end
 
+-- Each press closes one gap, so the line says whether another press would move the item again.
+local function Snapped(id)
+    return function(moved, failed, missing)
+        if moved == 0 or failed > 0 or missing > 0 then
+            U.Done(moved, failed, missing)
+            return
+        end
+        U.Changed()
+        Say(G(HE.SnapMove(id) and SI_FURYSQUALITYOFLIFE_HE_SNAP_NEXT or SI_FURYSQUALITYOFLIFE_HE_SNAP_LAST))
+    end
+end
+
 function U.Snap(id)
     if not id then
         Say(G(SI_FURYSQUALITYOFLIFE_HE_NO_ITEM))
@@ -113,7 +125,7 @@ function U.Snap(id)
         Say(G(SI_FURYSQUALITYOFLIFE_HE_SNAP_NONE))
         return
     end
-    Start({ move })
+    Start({ move }, false, Snapped(id))
 end
 
 -- What the page looks like

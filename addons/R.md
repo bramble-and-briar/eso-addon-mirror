@@ -38,7 +38,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rakkis Guild Points](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/arkais_troumaan/Rakkis-Guild-Points__2605) | arkais_troumaan | PC / Mac | 1.15 |
 | [Rally Group](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/evainefaye/Rally-Group__4658) | evainefaye | PC / Mac | 1.02 |
 | [Rallying Cry Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Rallying-Cry-Tracker__cec19621-d3f2-4b43-b391-5d028918cfb4) | codeWarrior82 | Console | — |
-| [Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/adilmf/Ramaladni---Class-Mastery-Werewolf-Buff-Debuff-Tracker__5022) | adilmf | PC / Mac | v1.0.8-Stable |
+| [Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/adilmf/Ramaladni---Class-Mastery-Werewolf-Buff-Debuff-Tracker__5022) | adilmf | PC / Mac | v1.0.9-Stable |
 | [Ranckor's Baggage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ranckor90/Ranckor-s-Baggage__a17836b4-17ec-478f-91a6-f0c59e123e2a) | Ranckor90 | Console | — |
 | [Ranckors Baggage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ranckor90/Ranckors-Baggage__3933) | Ranckor90 | PC / Mac | v3.1.2 |
 | [Ranckors Leaderboard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ranckor90/Ranckors-Leaderboard-Tracker__4047) | Ranckor90 | PC / Mac | v1.0.3 |
@@ -143,7 +143,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rhythmos - ESO Combat Overhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Rhythmos---ESO-Combat-Overhaul__4586) | Nickxon | PC / Mac | 1.0 |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Ride-Along__e6c08a97-e33e-4716-83c6-a46ad3c43fbb) | clubwratt | Console | — |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Ride-Along__5092) | Schrodi | PC / Mac | 2.0.0 |
-| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.27 |
+| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.28 |
 | [Riding School](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Riding-School__2491) | Shadowfen | PC / Mac | 1.4.22 |
 | [Riding Trainer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mawneer/Riding-Trainer__5285) | mawneer | PC / Mac | 1.0.0 |
 | [RipFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/RipFilter__1844) | kadeer | PC / Mac | 0.75 |
@@ -152,10 +152,11 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Ritter der Ananas - Gildenhalle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TQSkull/Ritter-der-Ananas---Gildenhalle__3457) | TQSkull | PC / Mac | 1.0.3 |
 | [RNG Hate Counter (NPC/Mob Kill Tracker)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Complicative/RNG-Hate-Counter-NPC-Mob-Kill-Tracker__3425) | Complicative | PC / Mac | 1.6.3 |
 | [RO Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kalinfe/RO-Tracker__2845) | Kalinfe | PC / Mac | 1.2.3 |
+| [Road Routes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Road-Routes__5319) | dragonskaterxx | PC / Mac | 0.3.1 |
 | [Roam Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mutiny/Roam-Home__1606) | mutiny | PC / Mac | 1.7.2 |
 | [RoaringOpportunist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmbrinks/RoaringOpportunist__f8e59501-116b-422a-90e9-f57cf2dc7b9d) | tmbrinks | Console | — |
 | [RoaringOpportunist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmbrinks/RoaringOpportunist__2599) | tmbrinks | PC / Mac | 2.5.1 |
-| [Robus´Matrixschrank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Robustum/Robus-Matrixschrank__5262) | Robustum | PC / Mac | 0.0.6 |
+| [Robus´Matrixschrank](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Robustum/Robus-Matrixschrank__5262) | Robustum | PC / Mac | 0.0.7 |
 | [RockGrove Alkosh Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phamo1000/RockGrove-Alkosh-Timer__d8edb913-8af4-455a-939f-5bbd598eeff7) | Phamo1000 | Console | — |
 | [RodZilla's Trader Stats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TeamRodZillaLLC/RodZilla-s-Trader-Stats__910cac85-d8d4-4788-949b-2954e8ee9215) | TeamRodZillaLLC | Console | — |
 | [Role-Play Town Portals](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baene/Role-Play-Town-Portals__3471) | Baene | PC / Mac | 2.9 |
@@ -179,7 +180,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [RootBreak](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Solaris-Lorica/RootBreak__2595) | Solaris Lorica | PC / Mac | 1 |
 | [Rose Guilds - Guildhalls](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kay.Cee/Rose-Guilds---Guildhalls__3345) | Kay.Cee | PC / Mac | 09.19.26 |
 | [Roster Comparison](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Scribe_Rob/Roster-Comparison__29a889a4-0634-42a0-94dc-c57f06a3e4aa) | Scribe_Rob | Console | — |
-| [Rotation Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dr_breuer/Rotation-Helper__5313) | dr_breuer | PC / Mac | 0.11.126 |
+| [Rotation Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dr_breuer/Rotation-Helper__5313) | dr_breuer | PC / Mac | 0.11.128 |
 | [Rotation Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/RipleyZepher/Rotation-Helper__183094f4-334c-48ea-abb9-14add7fbbbd7) | RipleyZepher | Console | — |
 | [Rotation Trainer v1](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/satuve/Rotation-Trainer-v1__dc853c4f-c4b9-4948-9774-c0093a25d836) | satuve | Console | — |
 | [RoW Auto-Manager by Animosity - Total Count Edition](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Animosiityy/RoW-Auto-Manager-by-Animosity---Total-Count-Edition__1895bf85-64fc-4684-af2d-11387935836a) | Animosiityy | Console | — |

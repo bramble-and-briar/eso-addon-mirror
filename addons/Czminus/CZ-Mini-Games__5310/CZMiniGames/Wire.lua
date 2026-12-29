@@ -6,7 +6,7 @@ C.Wire=W
 -- Public-release candidate. ID 400 must be registered on the ESOUI wiki before distribution.
 C.protocolID=400
 C.protocolName="CZMiniGamesTableV1"
-C.wireVersion=2
+C.wireVersion=4
 local codes={"INVITE","ACCEPT","NO","CONFIG","PASS","READY","START","OK","GO",
     "MOVE","ASK","ANSWER","COMMIT","OPEN","END","BYE","RESET","AGAIN","CANCEL","ABORT","PING","SCORE",
     "FLEET","SHOT","REPORT","CHART","HELLO","RESUME","WATCHREQ","WATCHSTART","WATCHCHUNK"}
@@ -31,7 +31,7 @@ function W:send(peer,id,action,arg,data)
     local t=self:link(peer,id)
     if #t.q>16 or t.tx>=65534 then self.owner:failed(peer,id) return end
     t.tx=t.tx+1
-    local pkt={v=2,to=tag(peer),sid=id,op=op[action],seq=t.tx,ack=t.rx,arg=arg or 0,body=data or {}}
+    local pkt={v=C.wireVersion,to=tag(peer),sid=id,op=op[action],seq=t.tx,ack=t.rx,arg=arg or 0,body=data or {}}
     t.q[#t.q+1]=pkt
     t.last=self.owner.now
     self:flush(t)
@@ -55,7 +55,7 @@ function W:flush(t)
         self.emit(p)
     elseif t.ackAt and now>=t.ackAt then
         t.ackAt=nil
-        self.emit({v=2,to=tag(t.peer),sid=t.id,op=0,seq=0,ack=t.rx,arg=0,body={}})
+        self.emit({v=C.wireVersion,to=tag(t.peer),sid=t.id,op=0,seq=0,ack=t.rx,arg=0,body={}})
     end
 end
 function W:presence(name)
@@ -65,7 +65,7 @@ end
 function W:announce(action)
     local o=self.owner
     if o.inCombat or o.paused or #o.group==0 then return end
-    self.emit({v=2,to=0,sid=0,op=op[action],seq=0,ack=0,arg=0,body={}})
+    self.emit({v=C.wireVersion,to=0,sid=0,op=op[action],seq=0,ack=0,arg=0,body={}})
 end
 function W:tick()
     local o=self.owner
@@ -84,7 +84,7 @@ function W:receive(from,p)
     local last=self.seen[from]
     self.seen[from]={v=p.v,at=o.now}
     if not last or last.v~=p.v then o.dirty=true end
-    if p.v~=2 then
+    if p.v~=C.wireVersion then
         if o.phase=="out" and C.same(from,o.peer) then o:reset();o:notify("version") end
         return
     end
@@ -129,7 +129,9 @@ function W:receive(from,p)
 end
 function W.attach(o)
     local l=LibGroupBroadcast
-    if not l or not l.RegisterHandler or not l.CreateArrayField then return end
+    if not l then o.wireError="missing";return end
+    if not C.Compat.supports("LibGroupBroadcast",95) or not l.RegisterHandler
+        or not l.CreateArrayField or not l.CreateNumericField then o.wireError="outdated";return end
     local function setup()
         local h=l:RegisterHandler(C.name)
         if not h then return end
@@ -144,7 +146,12 @@ function W.attach(o)
             local member=name and o:member(name)
             if name and name~="" and member and member.online and not member.block and not IsUnitIgnored(unit) then
                 if data.op==31 then
-                    if C.DDZTables then C.DDZTables.receive(o,name,data) end
+                    if data.v~=C.wireVersion then return end
+                    if data.arg>=2000 then
+                        if C.CollectionTrade then C.CollectionTrade.receive(o,name,data) end
+                    elseif data.arg>=100 then
+                        if C.PartyTable then C.PartyTable.receive(o,name,data) end
+                    elseif C.DDZTables then C.DDZTables.receive(o,name,data) end
                 else o.wire:receive(name,data) end
             end
         end)
@@ -157,8 +164,9 @@ function W.attach(o)
             end)
         end
     end
-    if pcall then
-        local ok,err=pcall(setup)
-        if not ok then o.wireError=tostring(err) end
-    else setup() end
+    -- DeclareProtocol can throw (e.g. an ID conflict). Isolate the optional
+    -- integration so the independent solo games remain usable.
+    local ok,err=pcall(setup)
+    if not ok then o.wireError=tostring(err)
+    elseif not o.wire then o.wireError="unavailable" end
 end

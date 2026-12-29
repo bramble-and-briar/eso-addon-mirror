@@ -1,5 +1,46 @@
 # Fury's Tank Toolset changelog
 
+## 2026.12.28.01
+- Texts only: the addon page and the READMEs now say that the Setup check counts Protection, Aegis and the 10% every character has. The notes of 2026.12.27.04 now say that it needs one full game restart.
+
+## 2026.12.27.06
+- **Damage you take** and the meter now match how the game works out a hit. Every reduction multiplies; before, Major/Minor Protection and your champion stars were added together, which showed a little too much mitigation.
+- Now counted too: Major/Minor Aegis, and the 10% less damage that every character takes. The line under the numbers names each part. Aegis works against the monsters of dungeons, trials and arenas only.
+- Your numbers will change. Example, at the resistance cap with both Protections, both Aegis, Preparation and Hardy: a 100,000 hit you don't block showed 36,500 and now shows 29,000.
+- "If base only" in the fight numbers uses the same math, for new fights.
+- Needs LibFury 2026.12.27.13.
+
+## 2026.12.27.05
+- Fixed: on the Qualification Card, the "2 Stats" button sat too low and the gold line on the left was higher than the one on the right (since 2026.12.27.04).
+
+## 2026.12.27.04
+- **Restart the game once after this update** (a reload of the UI is not enough): there is a new file, and the game only finds new files when it starts.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.03
+- Fights tab, "Damage by attack": a hit that your damage shield soaked whole is now counted as a hit (blocked or not) with 0 damage. Before, such hits were left out, so the list showed fewer hits than the "hits blocked" line above it.
+
+## 2026.12.27.02
+- **Damage you take** on the Setup page now counts skills that cut damage taken for each Crux you hold, such as Runic Jolt and its morphs (2% per Crux while slotted, up to 6%). Each is its own multiplier on top of Protection and champion stars. A new line under the numbers names them with their value right now. "If base only" in the fight numbers counts it too. English game only for now.
+- Needs LibFury 2026.12.27.03.
+
+## 2026.12.27.01
+- **What to fix** now covers Crux: how often a skill that spends Crux (Runespite Ward, Unbreakable Fate and the like) went off below 3, with how many each time, and how much Crux you held on average. Molten Whip, Bound Armaments and Grim Focus are read the same way. Only shows when one of these skills is on your bars.
+- **What you keep up** has a new line, **Charges** ("Crux 2 / 3"). It starts unticked.
+- Needs LibFury 2026.12.27.01.
+
+## 2026.12.26.01
+- **Enemy debuffs for each boss.** In a fight with two or more bosses, the Fights tab lists the debuffs under each boss. A boss counts from the moment it first loses health, while it is alive and there. **What to fix** names the boss too. Before, only the first living boss was read. Bosses with the same name get a number.
+- Fights with one boss, and fights you kept before, look the same as they did.
+- **Hits blocked** counts the right hits, with LibFury 2026.12.26.07: also a blocked hit that your shields soaked up whole, and no attacks you have never blocked.
+
+## 2026.12.25.03
+- A trash fight next to a boss that only stands there no longer says "Wipe or reset". With LibFury 2026.12.25.09 a boss that joins your trash gets a fight of its own.
+
+## 2026.12.25.02
+- **Casts count when the skill goes off,** not with every press. Pressing a skill again while it waited for the one before it could add a cast. This goes for the casts of a fight, the synergies you gave and page 2 of the test card.
+- Fights and cards saved before this version keep their old numbers.
+
 ## 2026.12.25.01
 - **New Start here guide.** Seven short steps in plain words, about 2 minutes: where you play, the boxes that tell you when to act, the boxes for a quick look, your fights, the test, and a list of what you turned on. It was 17 steps long.
 - Every switch and button has a small line under it that says what it does. **See them and place them** shows your boxes right from the step where you turned them on, and brings you back to that step. So does the Fights tab, the test and My cards.

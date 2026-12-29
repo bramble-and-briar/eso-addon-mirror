@@ -1,0 +1,14 @@
+CZ Encounter Guide 1.2.1 — ESOUI maintenance review
+- All 13 manifest Lua files compiled and loaded in the mock client; bindings XML parsed.
+- 8,756 assertions passed: dependency manifest, startup, menu and scene fragment, resize, language, optional library missing/throw/malformed/success, native item links, 864 mechanics pages, 3,456 cards, all 432 encounters, zone event/encounter start/end/deactivate.
+- Content modules, Sources.txt, Bindings.xml and Settings.lua byte-identical to 1.2.0. No saved-variable changes.
+- Three narrowly scoped pcall calls intentionally remain for optional third-party TTC and LCK APIs. Native API calls are direct.
+- Live ESO client testing still required; no platform approval implied.
+
+Previous 1.2.0 report (historical):
+CZ Encounter Guide 1.2.0 - offline review and regression report
+Checked all Lua manifest source files with loadfile; all compile.
+Catalog test: 81 activities; 422 prior stable encounter indices revised, 10 new appended entries = 432 boss/stage/side encounter records. 930 baseline mechanic rows, 151 extra HM rows across 124 encounter records. All data fields have nonempty English and Chinese text; order tables are valid permutations; no unchanged original boss rows; all quick cards have meaningful content by length checks.
+Actual Render/ShowCard methods exercised with mock ESO controls: 864 bilingual full mechanics pages and 3456 cards across four difficulty modes. Full text and HM sections verified; exact Xoryn and Dariel boss matching verified. Mock rendering does not measure live font wrapping/performance.
+80 event regression checks pass with the complete review modules loaded: combat event arguments, zone/parent and alias discovery, late boss lists, missed event repair, repeated pull suppression, same-zone new boss, unknown names, saved mapping and difficulty filters, HUD visibility timer, reload, leave-instance cleanup.
+Original catalog indices, data field formats, motif/reward functionality and dependency declarations retained. No external network access or combat automation added. Sources.txt lists guide sources and known limitations. Public guide review is not an official certification or live ESO game test. New encounter aliases and Chinese client names can need local calibration; Archive random pool is not exhaustive; some HM mechanics and exact patch-specific timings remain unverified as noted; real client QA required.

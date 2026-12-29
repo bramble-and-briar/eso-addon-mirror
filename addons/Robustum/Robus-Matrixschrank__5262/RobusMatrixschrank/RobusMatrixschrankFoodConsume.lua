@@ -510,7 +510,7 @@ local function PrepareConsumption()
 
     end
 
-    -- Aktives Bufffood niemals ersetzen.
+    -- Nur den bereits passenden Effekt erhalten.
 
     local activeFood, readable =
         RMS.GetActiveFoodBuff()
@@ -522,7 +522,7 @@ local function PrepareConsumption()
 
     end
 
-    if activeFood then
+    if RMS.IsActiveFoodItemMatching(activeFood, runtime.targetFood) then
 
         return nil,
             "Aktives Bufffood bleibt erhalten."
@@ -635,9 +635,7 @@ local function VerifyConsumption(prepared)
 
     local correctBuff =
         readable
-        and activeFood ~= nil
-        and activeFood.abilityId ==
-            prepared.food.abilityId
+        and RMS.IsActiveFoodItemMatching(activeFood, prepared.food)
 
     local correctCount =
         type(countAfter) == "number"
@@ -686,7 +684,7 @@ local function VerifyConsumption(prepared)
 
     ShowChat(
         "Aktives Bufffood: " ..
-        tostring(activeFood.name),
+        tostring(prepared.food.itemName or activeFood.name),
         true
     )
 
@@ -746,7 +744,7 @@ local function ConsumePreparedFood(prepared)
     local activeFood, readable =
         RMS.GetActiveFoodBuff()
 
-    if not readable or activeFood then
+    if not readable or (RMS.IsActiveFoodItemMatching(activeFood, prepared.food)) then
         return false
     end
 
@@ -867,7 +865,7 @@ local function ConsumePreparedFood(prepared)
 
             end
 
-            if latestFood then
+            if RMS.IsActiveFoodItemMatching(latestFood, prepared.food) then
 
                 return false, "BUFF_ACTIVE"
 
@@ -1165,7 +1163,7 @@ function RMS.UpdateFoodConsumption()
     -- AKTIVES BUFFFOOD ERHALTEN
     -- ====================================
 
-    if activeFood then
+    if RMS.IsActiveFoodItemMatching(activeFood, runtime.targetFood) then
 
         runtime.lastCombatReminder = nil
         runtime.waitingForCombatEnd = false
@@ -1194,6 +1192,13 @@ function RMS.UpdateFoodConsumption()
     -- ====================================
     -- FEHLERSPERRE
     -- ====================================
+
+    if activeFood and activeFood.abilityId == runtime.targetFood.abilityId
+        and not RMS.GetObservedActiveFoodItem(activeFood)
+        and not RMS.IsSetupFoodSwitchPending() then
+        ShowState("Aktives Bufffood nicht eindeutig zugeordnet. Automatische Erneuerung pausiert.", false)
+        return
+    end
 
     if runtime.blocked then
 

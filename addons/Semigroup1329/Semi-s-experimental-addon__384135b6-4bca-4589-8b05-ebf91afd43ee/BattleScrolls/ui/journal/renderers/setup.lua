@@ -412,7 +412,7 @@ end
 local function buildCharacterSection(col, setupData, playerAliveTimeMs)
     local charRows = {}
 
-    -- Race + Class line (with mundus constellation icons)
+    -- Race, class and mundus, a row each
     -- local log = BattleScrolls.log
     -- log.Debug(string.format("[setup] buildCharacterSection: raceId=%s classId=%s mundus=%s",
     --     tostring(setupData.raceId), tostring(setupData.classId),
@@ -422,18 +422,19 @@ local function buildCharacterSection(col, setupData, playerAliveTimeMs)
         -- log.Debug(string.format("[setup] resolveRaceClass: raceName='%s' className='%s' raceIcon='%s' classIcon='%s'",
         --     raceName, className, raceIcon, classIcon))
         if raceName ~= "" and className ~= "" then
-            local racePart = raceIcon ~= "" and inlineIcon(raceIcon) .. raceName or raceName
-            local classPart = classIcon ~= "" and inlineIcon(classIcon) .. className or className
-            local line = racePart .. "  " .. classPart
+            charRows[#charRows + 1] = col:PlainTextRow(
+                raceIcon ~= "" and inlineIcon(raceIcon) .. raceName or raceName, ZO_SELECTED_TEXT)
+            charRows[#charRows + 1] = col:PlainTextRow(
+                classIcon ~= "" and inlineIcon(classIcon) .. className or className, ZO_SELECTED_TEXT)
             if not setupData.isVengeance and setupData.mundusAbilityIds then
                 for _, abilityId in ipairs(setupData.mundusAbilityIds) do
                     local name = zo_strformat("<<C:1>>", GetAbilityName(abilityId, ""))
                     if name ~= "" then
-                        line = line .. "  " .. inlineIcon(getMundusConstellationIcon(abilityId)) .. name
+                        charRows[#charRows + 1] = col:PlainTextRow(
+                            inlineIcon(getMundusConstellationIcon(abilityId)) .. name, ZO_SELECTED_TEXT)
                     end
                 end
             end
-            charRows[#charRows + 1] = col:PlainTextRow(line, ZO_SELECTED_TEXT)
         end
     end
 
@@ -481,6 +482,8 @@ local function buildCharacterSection(col, setupData, playerAliveTimeMs)
     if #charRows == 0 then return nil end
     return col:Section(GetString(BATTLESCROLLS_SETUP_CHARACTER), charRows)
 end
+
+setup.buildCharacterSection = buildCharacterSection
 
 ---Collects scribed abilities from both bars (deduplicated).
 ---@param abilities PlayerSetupAbilities

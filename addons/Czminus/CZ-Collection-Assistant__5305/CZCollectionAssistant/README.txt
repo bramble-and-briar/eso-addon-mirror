@@ -1,5 +1,28 @@
 CZ Collection Assistant / CZ 智能图鉴助手
-Version 1.4.0 | Author: @CZminus
+Version 1.2.4 | Author: @CZminus
+
+AI DISCLOSURE & CREDITS / AI 使用声明与致谢
+AI-assisted code development. Thanks to Seerah, sirinsidiator and the contributors
+to LibAddonMenu-2.0 (https://www.esoui.com/downloads/info7-LibAddonMenu.html).
+ESO UI/API belongs to ZeniMax. ESOUI review guidance by Baertram:
+https://www.esoui.com/forums/showthread.php?t=10790
+本插件使用 AI 辅助编程。感谢 LibAddonMenu-2.0 的作者及贡献者，以及 ESOUI 审核建议。
+
+VERSION 1.2.4 / 更新说明
+- Added the complete ZOS-required copyright and trademark disclosure; no functionality changed.
+- 补齐 ZOS 官方版权声明，现有功能保持不变。
+
+VERSION 1.2.3 / 更新说明
+- All existing binding, learning, link filters and nine categorized shortcuts are preserved.
+- Manifest requires LibAddonMenu-2.0 AddOnVersion 43 or newer.
+- Native BAG_BACKPACK event filter skips other bags before Lua runs; normal and
+  non-new backpack updates remain available to track stacks and slot moves.
+- Removed redundant checks on documented API globals and the GetCVar/StartChatInput
+  protected Lua wrappers; validate the actual unsent draft before changing pages.
+- Retained exception containment only around actual game item actions. A refused or
+  errored action is skipped without bypassing or retrying the game restriction.
+- 保留原有全部功能与设置，增加事件原生背包筛选，修复必须依赖版本要求，清理多余 API 判断。
+  实际物品操作保留异常保护，不绕过游戏限制；一键链接仍只填草稿，不自动发送。
 
 SUPPORT & FEEDBACK / 赞助与反馈
 If you enjoy this addon, voluntary in-game gold donations, suggestions and bug reports are welcome.
@@ -10,11 +33,11 @@ This addon is free; donations do not unlock additional features.
 
 INSTALL / 安装
 Extract the CZCollectionAssistant folder directly into Documents/Elder Scrolls Online/live/AddOns.
-Install and enable LibAddonMenu-2.0. Replace any older CZCollectionAssistant folder (keep SavedVariables).
+Install and enable LibAddonMenu-2.0 (r43 or newer, required). Replace any older CZCollectionAssistant folder (keep SavedVariables).
 If upgrading from the old RX-named version, exit ESO first. Move RXCollectionAssistant out of AddOns.
 To preserve old preferences, copy SavedVariables/RXCollectionAssistant.lua to CZCollectionAssistant.lua
 only if the new file does not exist. Keep the original backup.
-将 CZCollectionAssistant 文件夹直接放入 live/AddOns，安装并启用 LibAddonMenu-2.0。
+将 CZCollectionAssistant 文件夹直接放入 live/AddOns，安装并启用 LibAddonMenu-2.0（r43 或更新版本，必需）。
 覆盖旧 CZ 版时保留 SavedVariables。若从 RX 版升级，先退出游戏并移出 RX 插件文件夹。
 若 CZ 的设置文件还不存在，可复制 RXCollectionAssistant.lua 设置文件并重命名为
 CZCollectionAssistant.lua（在 SavedVariables 文件夹中）。请保留原文件。
@@ -105,3 +128,6 @@ COMMANDS / 指令
 
 NPC dialogue is not part of this addon. CZ NPC Subtitles is a separate optional addon.
 Independently developed; not created by, affiliated with, or endorsed by ZeniMax or its affiliates.
+
+ZOS REQUIRED COPYRIGHT DISCLOSURE
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

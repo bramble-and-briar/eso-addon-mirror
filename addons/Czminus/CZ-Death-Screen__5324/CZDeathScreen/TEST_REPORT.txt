@@ -1,0 +1,37 @@
+CZ Death Screen 1.1.1 - Offline verification
+Date: 2026-12-28
+
+- Lua syntax, integration and dense animation sample tests passed:
+  425,066 assertions; most are mathematical sample/boundary checks.
+- All six bundled themes selected, rendered in simulated controls,
+  previewed, settled until revival, resized and switched without stale
+  extra layers. Unknown style IDs fall back to GTA V-inspired default.
+- Simulated each theme at 60/120/144 FPS base/120 FPS additional samples,
+  with duration extremes and preview fade/hold boundaries.
+- Visual contact sheet rendered using the actual decoded DDS textures,
+  mock UI positions and one user-provided gameplay background. It is
+  a visual mockup, not an in-game screenshot. Original five GTA visual
+  DDS assets remain byte-identical to 1.0.2.
+- Validated all DDS headers are power-of-two, DXT5 and base-level only.
+- Tested all public location filters: dungeon, raid/trial, staging area,
+  Endless Archive, known arena zone IDs, AvA, battleground, Imperial City,
+  Cyrodiil, dueling states/death; default excluded, explicit separate
+  opt-ins and PvP precedence. Eligible death sound suppressed as well.
+- Validated 8 native SOUNDS constants against vanilla soundids.lua and
+  PlaySound in API documentation. Mock sound tests: default disabled,
+  audition, selected cue once per death, duplicate event, reload,
+  revival, disabled and inactive states. No sound files included.
+- Native UI/event functions verified against API 101051 and vanilla
+  native death.xml/death.lua; one low-priority, input-transparent overlay,
+  with native contextual revive/recap controls untouched. Frame handlers
+  removed when intro settles, resurrecting, hiding or leaving the zone.
+- Required library version constraint and manifest checked; server-specific
+  account-wide SavedVariables; no LibStub, protective pcall, automation
+  of native controls, 3D markers, rendering setting or camera changes.
+
+Tests use mocked ESO UI controls in Lua 5.4 with Lua 5.1-compatible source.
+No live client is available here; validate actual rendering, timing, zone
+detection, sound quality and native UI coexistence in-game. No claim of
+ESOUI or ZOS approval.
+
+1.1.1: Updated release metadata and added the required ZOS copyright disclosure. No gameplay, visual assets or sound behavior changed.

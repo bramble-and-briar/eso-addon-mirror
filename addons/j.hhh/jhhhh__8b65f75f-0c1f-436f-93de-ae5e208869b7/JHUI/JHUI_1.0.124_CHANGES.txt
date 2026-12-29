@@ -1,0 +1,13 @@
+1.0.124
+Fix console TextureComposite geometry: AddSurface uses UVs; SetInsets uses
+signed destination offsets in UI units. Each source rectangle now occupies only
+its own destination, instead of overlaying the full control. Destination
+insets rescale on actual art size changes only. Original EldenRingUI DDS files
+are byte-identical to the supplied source and retain their soft transparent
+ends; no reduction, re-encoding or additional color darkening. Same compass
+dimensions and positions: 880 x 17, 6 x (5 x 45), 95% pins. Native fallback paths
+fresh. Original LUI DDS unchanged. Player spacing zero like the original LUI
+default. Player/hostile target/critter/boss same dark health red and opacity;
+non-hostile reaction colors retained. Player shield calibrated to the warm-grey
+reference (RGB .92 .85 .82, alpha .50). All remaining files/functionality
+retained. Complete standalone addon, one manifest.

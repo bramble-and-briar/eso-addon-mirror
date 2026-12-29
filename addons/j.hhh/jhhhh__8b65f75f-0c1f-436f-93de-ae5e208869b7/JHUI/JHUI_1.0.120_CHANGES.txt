@@ -1,0 +1,2 @@
+1.0.120
+Single-addon upload archive. All original-size HUD texture files are embedded within JHUI; there is no separate media dependency or second addon manifest. All UI styling, dimensions, and other features remain unchanged from 1.0.119.

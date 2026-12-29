@@ -37,7 +37,7 @@ local function filterBySearch(sortedEffects, searchText)
     local lowerSearch = searchText:lower()
     local filtered = {}
     for _, entry in ipairs(sortedEffects) do
-        if zo_plainstrfind(utils.getAbilityDisplayName(entry.abilityId):lower(), lowerSearch) then
+        if zo_plainstrfind(utils.getEffectDisplayName(entry.abilityId):lower(), lowerSearch) then
             filtered[#filtered + 1] = entry
         end
     end
@@ -48,64 +48,21 @@ end
 -- Effects Display Helpers
 -------------------------
 
----Formats uptime percentage
----@param activeTimeMs number
----@param durationMs number
----@return number uptimePercent
-local function calculateUptime(activeTimeMs, durationMs)
-    if durationMs <= 0 then
-        return 0
-    end
-    return (activeTimeMs / durationMs) * 100
-end
+local calculateUptime = tooltips.calculateUptime
 
----Formats effect entry value string (brief, for list display)
----Works for player, boss, and group effects (all use same attribution fields)
----When multiple concurrent instances exist, shows average uptime per instance
+---Formats the value of a row about one unit, the player or a single enemy: "85.3% uptime (40.1% yours)", or
+---"45.0% avg ×2 (40.1% yours)" when several instances ran at once
 ---@param stats EffectStatsStorage
 ---@param durationMs number
 ---@return string
 local function formatEffectValueBrief(stats, durationMs)
-    local peakInstances = stats.peakConcurrentInstances or 1
-
-    -- Calculate uptime: if multiple instances, show average per instance
-    local uptimePercent
-    if peakInstances > 1 then
-        uptimePercent = calculateUptime(stats.totalActiveTimeMs, durationMs * peakInstances)
-    else
-        uptimePercent = calculateUptime(stats.totalActiveTimeMs, durationMs)
+    local text = tooltips.formatInstanceUptime(stats, durationMs)
+    if (stats.peakConcurrentInstances or 1) <= 1 then
+        text = text .. " " .. GetString(BATTLESCROLLS_EFFECT_UPTIME)
     end
-
-    -- Build the display string
-    if peakInstances > 1 then
-        -- Multiple instances: "45% avg (×2)" or "45% avg (30% yours, ×2)"
-        if stats.playerActiveTimeMs and stats.playerActiveTimeMs > 0 then
-            local playerUptimePercent = calculateUptime(stats.playerActiveTimeMs, durationMs)
-            return string.format("%.1f%% %s (%.1f%% %s, ×%d)", uptimePercent, GetString(BATTLESCROLLS_EFFECT_AVG), playerUptimePercent, GetString(BATTLESCROLLS_EFFECT_YOURS), peakInstances)
-        end
-        return string.format("%.1f%% %s (×%d)", uptimePercent, GetString(BATTLESCROLLS_EFFECT_AVG), peakInstances)
-    else
-        -- Single instance: normal display
-        if stats.playerActiveTimeMs and stats.playerActiveTimeMs > 0 then
-            local playerUptimePercent = calculateUptime(stats.playerActiveTimeMs, durationMs)
-            return string.format("%.1f%% %s (%.1f%% %s)", uptimePercent, GetString(BATTLESCROLLS_EFFECT_UPTIME), playerUptimePercent, GetString(BATTLESCROLLS_EFFECT_YOURS))
-        end
-        return string.format("%.1f%% %s", uptimePercent, GetString(BATTLESCROLLS_EFFECT_UPTIME))
-    end
-end
-
----Formats group effect entry value string (brief, for list display)
----@param avgUptimePercent number
----@param memberCount number
----@param playerUptimePercent number
----@return string
-local function formatGroupEffectValueBrief(avgUptimePercent, memberCount, playerUptimePercent)
-    local membersStr = zo_strformat(GetString(BATTLESCROLLS_EFFECT_MEMBERS), memberCount)
-    if playerUptimePercent > 0 then
-        local yoursStr = zo_strformat(GetString(BATTLESCROLLS_EFFECT_YOURS_PERCENT), string.format("%.1f", playerUptimePercent))
-        return string.format("%.1f%% %s (%s, %s)", avgUptimePercent, GetString(BATTLESCROLLS_EFFECT_AVG), yoursStr, membersStr)
-    end
-    return string.format("%.1f%% %s (%s)", avgUptimePercent, GetString(BATTLESCROLLS_EFFECT_AVG), membersStr)
+    if (stats.playerActiveTimeMs or 0) <= 0 then return text end
+    return string.format("%s (%.1f%% %s)", text, calculateUptime(stats.playerActiveTimeMs, durationMs),
+        GetString(BATTLESCROLLS_EFFECT_YOURS))
 end
 
 ---Gets the favorites table from settings
@@ -115,32 +72,54 @@ local function getFavorites()
     return storage and storage.savedVariables and storage.savedVariables.settings and storage.savedVariables.settings.favoriteEffects or {}
 end
 
----Sorts effects by uptime descending (async with yields), favorites first
----@param effects table<number, EffectStatsStorage>
----@param durationMs number Reference duration for uptime calculation
----@return Effect<{ abilityId: number, stats: EffectStatsStorage }[]>
-local function sortEffectsByUptimeAsync(effects, durationMs)
-    return LibEffect.Async(function()
-        local favorites = getFavorites()
-        local sorted = {}
-        local count = 0
-        for abilityId, stats in pairs(effects) do
-            local uptime = durationMs > 0 and (stats.totalActiveTimeMs / durationMs * 100) or 0
-            table.insert(sorted, { abilityId = abilityId, stats = stats, uptime = uptime })
-            count = count + 1
-            if count % YIELD_INTERVAL == 0 then
-                LibEffect.Yield():Await()
-            end
-        end
-        table.sort(sorted, function(a, b)
-            local aFav = favorites[a.abilityId] or false
-            local bFav = favorites[b.abilityId] or false
-            if aFav ~= bFav then return aFav end
-            if a.uptime ~= b.uptime then return a.uptime > b.uptime end
-            return a.abilityId < b.abilityId
-        end)
-        return sorted
+---Sorts rows by favorites first, then uptime descending
+---@param rows { abilityId: number, uptime: number }[]
+local function sortRows(rows)
+    local favorites = getFavorites()
+    table.sort(rows, function(a, b)
+        local aFav = favorites[a.abilityId] or false
+        local bFav = favorites[b.abilityId] or false
+        if aFav ~= bFav then return aFav end
+        if a.uptime ~= b.uptime then return a.uptime > b.uptime end
+        return a.abilityId < b.abilityId
     end)
+end
+
+---Adds one effect row. The tooltip text is built when the row is selected, since a fight has far
+---more rows than anybody looks at.
+---@param list any The parametric list
+---@param abilityId number
+---@param valueText string
+---@param headerText string|nil Section header, on the first row of a section
+---@param buildTooltipLines fun(): string[]
+local function addEffectRow(list, abilityId, valueText, headerText, buildTooltipLines)
+    local abilityName = utils.getEffectDisplayName(abilityId)
+    EntryBuilder.addEntry(list, {
+        label = abilityName,
+        sublabel = valueText,
+        icon = utils.getAbilityIcon(abilityId),
+        frame = true,
+        header = headerText,
+        tooltip = {
+            type = "text",
+            title = abilityName,
+            buildText = function()
+                local lines = buildTooltipLines()
+                table.insert(lines, "")
+                utils.appendAbilityIdLine(lines, abilityId)
+                return table.concat(lines, "\n")
+            end,
+        },
+        isFavorite = getFavorites()[abilityId] or false,
+        onFavoriteToggle = function()
+            local favs = BattleScrolls.storage.savedVariables.settings.favoriteEffects
+            if favs[abilityId] then
+                favs[abilityId] = nil
+            else
+                favs[abilityId] = true
+            end
+        end,
+    })
 end
 
 ---Displays a list of effect entries with consistent formatting (async with yields)
@@ -152,37 +131,10 @@ end
 ---@return Effect
 local function displayEffectEntriesAsync(list, sortedEffects, durationMs, headerText, formatValueFn)
     return LibEffect.Async(function()
-        local favorites = getFavorites()
-        local isFirst = true
         for i, entry in ipairs(sortedEffects) do
-            local abilityName = utils.getAbilityDisplayName(entry.abilityId)
-            local abilityIcon = utils.getAbilityIcon(entry.abilityId)
-            local valueStr = formatValueFn(entry.stats, durationMs)
-            local isFavorite = favorites[entry.abilityId] or false
-
-            local lines = tooltips.buildEffectTooltipLines(entry.stats, durationMs)
-            table.insert(lines, "")
-            utils.appendAbilityIdLine(lines, entry.abilityId)
-
-            EntryBuilder.addEntry(list, {
-                label = abilityName,
-                sublabel = valueStr,
-                icon = abilityIcon,
-                frame = true,
-                header = isFirst and headerText or nil,
-                tooltip = { type = "text", title = abilityName, text = table.concat(lines, "\n") },
-                isFavorite = isFavorite,
-                onFavoriteToggle = function()
-                    local favs = BattleScrolls.storage.savedVariables.settings.favoriteEffects
-                    if favs[entry.abilityId] then
-                        favs[entry.abilityId] = nil
-                    else
-                        favs[entry.abilityId] = true
-                    end
-                end,
-            })
-
-            isFirst = false
+            addEffectRow(list, entry.abilityId, formatValueFn(entry.stats, durationMs), i == 1 and headerText or nil, function()
+                return tooltips.buildEffectTooltipLines(entry.stats, durationMs)
+            end)
 
             if i % YIELD_INTERVAL == 0 then
                 LibEffect.Yield():Await()
@@ -197,7 +149,6 @@ end
 ---@return Effect<{ buffs: table[], debuffs: table[] }>
 local function separateBuffsAndDebuffsAsync(effects, durationMs)
     return LibEffect.Async(function()
-        local favorites = getFavorites()
         local buffs = {}
         local debuffs = {}
         local count = 0
@@ -213,238 +164,274 @@ local function separateBuffsAndDebuffsAsync(effects, durationMs)
                 LibEffect.Yield():Await()
             end
         end
-        -- Sort each by favorites first, then uptime descending
-        table.sort(buffs, function(a, b)
-            local aFav = favorites[a.abilityId] or false
-            local bFav = favorites[b.abilityId] or false
-            if aFav ~= bFav then return aFav end
-            if a.uptime ~= b.uptime then return a.uptime > b.uptime end
-            return a.abilityId < b.abilityId
-        end)
-        table.sort(debuffs, function(a, b)
-            local aFav = favorites[a.abilityId] or false
-            local bFav = favorites[b.abilityId] or false
-            if aFav ~= bFav then return aFav end
-            if a.uptime ~= b.uptime then return a.uptime > b.uptime end
-            return a.abilityId < b.abilityId
-        end)
+        sortRows(buffs)
+        sortRows(debuffs)
         return { buffs = buffs, debuffs = debuffs }
     end)
 end
 
 -------------------------
--- Shared Aggregation Helpers
+-- Averages over several units (Enemy Effects and Group Effects)
 -------------------------
 
--- FIXME: Move group buff/boss debuff aggregation and uptime/contribution metrics
+-- FIXME: Move the effect aggregation and uptime/contribution metrics
 -- into Arithmancer, preserving alive-time weighting and concurrent-instance handling.
 
----@class GroupBuffAggregation
----@field totalActiveTimeMs number Sum of active time across all members
----@field totalEffectiveAliveTimeMs number Sum of effective alive time (alive time × peak instances) for proper avg calculation
+---One enemy or group member whose effects enter the averages
+---@class EffectUnit
+---@field key string Key in the encounter's tables (SELF_DISPLAY_NAME for the player)
+---@field name string Display name
+---@field effects table<number, EffectStatsStorage>
+---@field aliveTimeMs number
+
+---@class EffectAggregation
+---@field totalActiveTimeMs number Sum of active time across the units
+---@field totalAliveTimeMs number Sum of alive time across the units
+---@field totalEffectiveAliveTimeMs number Sum of alive time × peak instances, the base of the average uptime
 ---@field timeAtMaxStacksMs number Sum of time at max stacks
 ---@field applications number Total applications
 ---@field maxStacks number Maximum stacks observed
----@field memberCount number Number of members with this effect
+---@field unitCount number Number of units that had this effect
 ---@field playerActiveTimeMs number Player's contribution to active time
 ---@field playerTimeAtMaxStacksMs number Player's contribution to max stacks time
 ---@field playerApplications number Player's applications
 
----@class GroupBuffMemberBreakdown
----@field displayName string The display name (or SELF_DISPLAY_NAME for player)
----@field uptimePercent number Uptime percentage for this member
----@field isSelf boolean Whether this is the player
+---What differs between the Enemy Effects and Group Effects rows
+---@class AggregatedEffectsView
+---@field countString number String id of the unit count in a row
+---@field playerTimeField string EffectAggregation field the player's own times are measured against
+---@field tooltipLabels AggregatedEffectLabels
+---@field formatUnitLine fun(unit: EffectUnit, stats: EffectStatsStorage): string Tooltip line of one unit
 
----Aggregates group buff effects across all members (respecting filter, optionally including self)
----Returns raw aggregated data keyed by abilityId, plus per-member breakdown
----@param encounter table The decoded encounter data
----@param durationMs number Fight duration in ms (fallback for missing alive times)
----@param groupFilter table|nil Optional filter for group members
----@return table<number, GroupBuffAggregation> aggregatedByAbility
----@return table<number, GroupBuffMemberBreakdown[]> memberBreakdownByAbility Per-member uptime breakdown keyed by abilityId
----@return boolean includeSelf Whether self was included
----@return number playerAliveTimeMs Player's alive time
-local function aggregateGroupBuffs(encounter, durationMs, groupFilter)
-    local aggregatedByAbility = {}
-    local memberBreakdownByAbility = {}
+---The player's own effect on an enemy is one timeline however many copies other players keep up, so it
+---is measured against plain alive time, like in the row of a single enemy.
+---@type AggregatedEffectsView
+local ENEMY_VIEW = {
+    countString = BATTLESCROLLS_EFFECT_ENEMIES,
+    playerTimeField = "totalAliveTimeMs",
+    tooltipLabels = {
+        avgUptime = BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_ENEMY,
+        unitsAffected = BATTLESCROLLS_TOOLTIP_ENEMIES_AFFECTED,
+        perUnit = BATTLESCROLLS_TOOLTIP_PER_ENEMY,
+    },
+    formatUnitLine = function(unit, stats)
+        return tooltips.formatEnemyEffectLine(unit.name, stats, unit.aliveTimeMs)
+    end,
+}
 
-    local hasGroupEffects = encounter.effectsOnGroup and not ZO_IsTableEmpty(encounter.effectsOnGroup)
-    local hasPlayerEffects = encounter.effectsOnPlayer and not ZO_IsTableEmpty(encounter.effectsOnPlayer)
-    local playerAliveTimeMs = encounter.playerAliveTimeMs or durationMs
+---@type AggregatedEffectsView
+local GROUP_VIEW = {
+    countString = BATTLESCROLLS_EFFECT_MEMBERS,
+    playerTimeField = "totalEffectiveAliveTimeMs",
+    tooltipLabels = {
+        avgUptime = BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_MEMBER,
+        unitsAffected = BATTLESCROLLS_TOOLTIP_MEMBERS_AFFECTED,
+        perUnit = BATTLESCROLLS_TOOLTIP_PER_MEMBER,
+    },
+    formatUnitLine = function(unit, stats)
+        return string.format("%s: %.1f%%", unit.name, tooltips.calculateInstanceUptime(stats, unit.aliveTimeMs))
+    end,
+}
 
-    -- Determine if self should be included
-    local includeSelf = hasPlayerEffects and (not groupFilter or groupFilter[SELF_DISPLAY_NAME] == true)
-
-    local function addToAggregation(abilityId, stats, aliveTimeMs, displayName, isSelf)
-        if not aggregatedByAbility[abilityId] then
-            aggregatedByAbility[abilityId] = {
-                totalActiveTimeMs = 0,
-                totalEffectiveAliveTimeMs = 0,
-                timeAtMaxStacksMs = 0,
-                applications = 0,
-                maxStacks = 0,
-                memberCount = 0,
-                playerActiveTimeMs = 0,
-                playerTimeAtMaxStacksMs = 0,
-                playerApplications = 0,
-            }
-            memberBreakdownByAbility[abilityId] = {}
-        end
-        local agg = aggregatedByAbility[abilityId]
-        -- Account for multiple concurrent instances when calculating effective alive time
-        local peakInstances = stats.peakConcurrentInstances or 1
-        local effectiveAliveTimeMs = aliveTimeMs * peakInstances
-        agg.totalActiveTimeMs = agg.totalActiveTimeMs + stats.totalActiveTimeMs
-        agg.totalEffectiveAliveTimeMs = agg.totalEffectiveAliveTimeMs + effectiveAliveTimeMs
-        agg.timeAtMaxStacksMs = agg.timeAtMaxStacksMs + (stats.timeAtMaxStacksMs or 0)
-        agg.applications = agg.applications + (stats.applications or 0)
-        agg.maxStacks = math.max(agg.maxStacks, stats.maxStacks or 1)
-        agg.memberCount = agg.memberCount + 1
-        agg.playerActiveTimeMs = agg.playerActiveTimeMs + (stats.playerActiveTimeMs or 0)
-        agg.playerTimeAtMaxStacksMs = agg.playerTimeAtMaxStacksMs + (stats.playerTimeAtMaxStacksMs or 0)
-        agg.playerApplications = agg.playerApplications + (stats.playerApplications or 0)
-
-        -- Track per-member breakdown
-        local uptimePercent = effectiveAliveTimeMs > 0 and (stats.totalActiveTimeMs / effectiveAliveTimeMs * 100) or 0
-        table.insert(memberBreakdownByAbility[abilityId], {
-            displayName = displayName,
-            uptimePercent = uptimePercent,
-            isSelf = isSelf,
-        })
-    end
-
-    -- Include self (player buffs) if included
-    if includeSelf then
-        for abilityId, stats in pairs(encounter.effectsOnPlayer) do
-            if stats.effectType == BUFF_EFFECT_TYPE_BUFF then
-                addToAggregation(abilityId, stats, playerAliveTimeMs, SELF_DISPLAY_NAME, true)
-            end
-        end
-    end
-
-    -- Include filtered group members
-    if hasGroupEffects then
-        for displayName, memberEffects in pairs(encounter.effectsOnGroup) do
-            if not groupFilter or groupFilter[displayName] == true then
-                local memberAliveTimeMs = encounter.unitAliveTimeMs and encounter.unitAliveTimeMs[displayName] or durationMs
-                for abilityId, stats in pairs(memberEffects) do
-                    addToAggregation(abilityId, stats, memberAliveTimeMs, displayName, false)
-                end
-            end
-        end
-    end
-
-    -- Sort each member breakdown by uptime descending
-    for _, breakdown in pairs(memberBreakdownByAbility) do
-        table.sort(breakdown, function(a, b)
-            if a.uptimePercent ~= b.uptimePercent then return a.uptimePercent > b.uptimePercent end
-            return a.displayName < b.displayName
-        end)
-    end
-
-    return aggregatedByAbility, memberBreakdownByAbility, includeSelf, playerAliveTimeMs
+---Alive time of an enemy or group member, the fight duration when none was recorded
+---@param encounter DecodedEncounter
+---@param key string
+---@return number
+local function getAliveTimeMs(encounter, key)
+    return encounter.unitAliveTimeMs and encounter.unitAliveTimeMs[key] or encounter.durationMs
 end
 
----@class BossDebuffAggregation
----@field totalActiveTimeMs number Sum of active time across all bosses
----@field totalEffectiveAliveTimeMs number Sum of effective alive time (alive time × peak instances) for proper avg calculation
----@field applications number Total applications
----@field playerApplications number Player's applications
----@field playerActiveTimeMs number Player's contribution to active time
----@field maxStacks number Maximum stacks observed
----@field bossCount number Number of bosses with this effect
+---Display name of an enemy. Several keys can share one: a boss tag that was reused, adds of one kind.
+---@param encounter DecodedEncounter
+---@param key string Key in effectsOnBosses
+---@return string
+function EffectsRenderer.getEnemyName(encounter, key)
+    local rawName = encounter.bossNames and encounter.bossNames[key] or GetString(BATTLESCROLLS_UNKNOWN_BOSS)
+    return zo_strformat(SI_UNIT_NAME, rawName)
+end
 
----Aggregates boss debuff effects across all bosses
----Returns raw aggregated data keyed by abilityId
----@param encounter table The decoded encounter data
----@param durationMs number Fight duration in ms (fallback for missing alive times)
----@return table<number, BossDebuffAggregation> aggregatedByAbility
-local function aggregateBossDebuffs(encounter, durationMs)
-    local aggregatedByAbility = {}
-
-    if not encounter.effectsOnBosses then
-        return aggregatedByAbility
-    end
-
-    for unitTag, debuffs in pairs(encounter.effectsOnBosses) do
-        local bossAliveTimeMs = encounter.unitAliveTimeMs and encounter.unitAliveTimeMs[unitTag] or durationMs
-        for abilityId, stats in pairs(debuffs) do
-            if not aggregatedByAbility[abilityId] then
-                aggregatedByAbility[abilityId] = {
-                    totalActiveTimeMs = 0,
-                    totalEffectiveAliveTimeMs = 0,
-                    applications = 0,
-                    playerApplications = 0,
-                    playerActiveTimeMs = 0,
-                    maxStacks = 0,
-                    bossCount = 0,
-                }
-            end
-            local agg = aggregatedByAbility[abilityId]
-            -- Account for multiple concurrent instances when calculating effective alive time
-            local peakInstances = stats.peakConcurrentInstances or 1
-            local effectiveAliveTimeMs = bossAliveTimeMs * peakInstances
-            agg.totalActiveTimeMs = agg.totalActiveTimeMs + (stats.totalActiveTimeMs or 0)
-            agg.totalEffectiveAliveTimeMs = agg.totalEffectiveAliveTimeMs + effectiveAliveTimeMs
-            agg.applications = agg.applications + (stats.applications or 0)
-            agg.playerApplications = agg.playerApplications + (stats.playerApplications or 0)
-            agg.playerActiveTimeMs = agg.playerActiveTimeMs + (stats.playerActiveTimeMs or 0)
-            agg.maxStacks = math.max(agg.maxStacks, stats.maxStacks or 1)
-            agg.bossCount = agg.bossCount + 1
+---Enemies with recorded effects that pass the filter
+---@param encounter DecodedEncounter
+---@param bossFilter table<string, boolean>|nil nil for the default: the bosses if there are any
+---@return EffectUnit[]
+local function collectEnemies(encounter, bossFilter)
+    bossFilter = bossFilter or utils.getDefaultEffectTargets(encounter)
+    local units = {}
+    for key, effects in pairs(encounter.effectsOnBosses or {}) do
+        if (not bossFilter or bossFilter[key]) and not ZO_IsTableEmpty(effects) then
+            units[#units + 1] = {
+                key = key,
+                name = EffectsRenderer.getEnemyName(encounter, key),
+                effects = effects,
+                aliveTimeMs = getAliveTimeMs(encounter, key),
+            }
         end
     end
+    return units
+end
 
+---Group members that pass the filter, the player included
+---@param encounter DecodedEncounter
+---@param groupFilter table<string, boolean>|nil
+---@return EffectUnit[]
+local function collectGroupMembers(encounter, groupFilter)
+    local units = {}
+    if encounter.effectsOnPlayer and (not groupFilter or groupFilter[SELF_DISPLAY_NAME]) then
+        units[1] = {
+            key = SELF_DISPLAY_NAME,
+            name = tooltips.formatMemberName(SELF_DISPLAY_NAME, true),
+            effects = encounter.effectsOnPlayer,
+            aliveTimeMs = encounter.playerAliveTimeMs or encounter.durationMs,
+        }
+    end
+    for displayName, effects in pairs(encounter.effectsOnGroup or {}) do
+        if not groupFilter or groupFilter[displayName] then
+            units[#units + 1] = {
+                key = displayName,
+                name = tooltips.formatMemberName(displayName, false),
+                effects = effects,
+                aliveTimeMs = getAliveTimeMs(encounter, displayName),
+            }
+        end
+    end
+    return units
+end
+
+---Whether the fight has debuffs recorded for any group member besides the player
+---@param encounter DecodedEncounter
+---@return boolean
+local function hasGroupDebuffs(encounter)
+    for _, effects in pairs(encounter.effectsOnGroup or {}) do
+        for _, stats in pairs(effects) do
+            if stats.effectType == BUFF_EFFECT_TYPE_DEBUFF then return true end
+        end
+    end
+    return false
+end
+
+---Adds up the buffs or the debuffs of several units, keyed by abilityId. A unit that never had an
+---effect stays out of that effect's average; unitCount says how many had it.
+---@param units EffectUnit[]
+---@param effectType number BUFF_EFFECT_TYPE_BUFF or BUFF_EFFECT_TYPE_DEBUFF
+---@return table<number, EffectAggregation>
+local function aggregateEffects(units, effectType)
+    local aggregatedByAbility = {}
+    for _, unit in ipairs(units) do
+        for abilityId, stats in pairs(unit.effects) do
+            if stats.effectType == effectType then
+                local agg = aggregatedByAbility[abilityId]
+                if not agg then
+                    agg = {
+                        totalActiveTimeMs = 0,
+                        totalAliveTimeMs = 0,
+                        totalEffectiveAliveTimeMs = 0,
+                        timeAtMaxStacksMs = 0,
+                        applications = 0,
+                        maxStacks = 0,
+                        unitCount = 0,
+                        playerActiveTimeMs = 0,
+                        playerTimeAtMaxStacksMs = 0,
+                        playerApplications = 0,
+                    }
+                    aggregatedByAbility[abilityId] = agg
+                end
+                agg.totalActiveTimeMs = agg.totalActiveTimeMs + stats.totalActiveTimeMs
+                agg.totalAliveTimeMs = agg.totalAliveTimeMs + unit.aliveTimeMs
+                agg.totalEffectiveAliveTimeMs = agg.totalEffectiveAliveTimeMs
+                    + unit.aliveTimeMs * (stats.peakConcurrentInstances or 1)
+                agg.timeAtMaxStacksMs = agg.timeAtMaxStacksMs + (stats.timeAtMaxStacksMs or 0)
+                agg.applications = agg.applications + (stats.applications or 0)
+                agg.maxStacks = math.max(agg.maxStacks, stats.maxStacks or 1)
+                agg.unitCount = agg.unitCount + 1
+                agg.playerActiveTimeMs = agg.playerActiveTimeMs + (stats.playerActiveTimeMs or 0)
+                agg.playerTimeAtMaxStacksMs = agg.playerTimeAtMaxStacksMs + (stats.playerTimeAtMaxStacksMs or 0)
+                agg.playerApplications = agg.playerApplications + (stats.playerApplications or 0)
+            end
+        end
+    end
     return aggregatedByAbility
 end
 
----Computes average uptime percentage from aggregated group buff data
----Accounts for multiple concurrent instances via totalEffectiveAliveTimeMs
----@param agg GroupBuffAggregation
----@return number avgUptimePercent
----@return number avgEffectiveAliveTimeMs Average effective alive time per member
-local function computeGroupBuffAvgUptime(agg)
-    if agg.memberCount == 0 or agg.totalEffectiveAliveTimeMs == 0 then
-        return 0, 0
-    end
-    local avgEffectiveAliveTimeMs = agg.totalEffectiveAliveTimeMs / agg.memberCount
-    local avgActiveTimeMs = agg.totalActiveTimeMs / agg.memberCount
-    local avgUptimePercent = avgEffectiveAliveTimeMs > 0 and (avgActiveTimeMs / avgEffectiveAliveTimeMs * 100) or 0
-    return avgUptimePercent, avgEffectiveAliveTimeMs
+---Average uptime in percent: units weigh by their alive time, and an effect that ran in several
+---instances at once is averaged per instance
+---@param agg EffectAggregation
+---@return number
+local function computeAverageUptime(agg)
+    return calculateUptime(agg.totalActiveTimeMs, agg.totalEffectiveAliveTimeMs)
 end
 
----Computes average player uptime percentage from aggregated group buff data
----@param agg GroupBuffAggregation
----@param avgEffectiveAliveTimeMs number Average effective alive time per member
----@return number avgPlayerUptimePercent
-local function computeGroupBuffAvgPlayerUptime(agg, avgEffectiveAliveTimeMs)
-    if agg.memberCount == 0 or avgEffectiveAliveTimeMs == 0 then
-        return 0
+---Formats the value of an averaged row: "85.3% avg (40.1% yours, 2 enemies)"
+---@param agg EffectAggregation
+---@param view AggregatedEffectsView
+---@return string
+local function formatAggregatedValue(agg, view)
+    local notes = {}
+    local playerUptimePercent = calculateUptime(agg.playerActiveTimeMs, agg[view.playerTimeField])
+    if playerUptimePercent > 0 then
+        notes[1] = zo_strformat(GetString(BATTLESCROLLS_EFFECT_YOURS_PERCENT), string.format("%.1f", playerUptimePercent))
     end
-    local avgPlayerActiveTimeMs = agg.playerActiveTimeMs / agg.memberCount
-    return avgEffectiveAliveTimeMs > 0 and (avgPlayerActiveTimeMs / avgEffectiveAliveTimeMs * 100) or 0
+    notes[#notes + 1] = zo_strformat(GetString(view.countString), agg.unitCount)
+    return string.format("%.1f%% %s (%s)", computeAverageUptime(agg), GetString(BATTLESCROLLS_EFFECT_AVG), table.concat(notes, ", "))
 end
 
----Computes average uptime percentage from aggregated boss debuff data
----Accounts for multiple concurrent instances via totalEffectiveAliveTimeMs
----@param agg BossDebuffAggregation
----@return number avgUptimePercent
-local function computeBossDebuffAvgUptime(agg)
-    if agg.bossCount == 0 or agg.totalEffectiveAliveTimeMs == 0 then
-        return 0
+---Builds the tooltip lines of the units behind an averaged row, highest uptime first
+---@param units EffectUnit[]
+---@param abilityId number
+---@param effectType number
+---@param formatUnitLine fun(unit: EffectUnit, stats: EffectStatsStorage): string
+---@return string[]
+local function buildUnitLines(units, abilityId, effectType, formatUnitLine)
+    local affected = {}
+    for _, unit in ipairs(units) do
+        local stats = unit.effects[abilityId]
+        if stats and stats.effectType == effectType then
+            affected[#affected + 1] = {
+                unit = unit,
+                stats = stats,
+                uptime = tooltips.calculateInstanceUptime(stats, unit.aliveTimeMs),
+            }
+        end
     end
-    local avgEffectiveAliveTimeMs = agg.totalEffectiveAliveTimeMs / agg.bossCount
-    local avgActiveTimeMs = agg.totalActiveTimeMs / agg.bossCount
-    return avgEffectiveAliveTimeMs > 0 and (avgActiveTimeMs / avgEffectiveAliveTimeMs * 100) or 0
+    table.sort(affected, function(a, b)
+        if a.uptime ~= b.uptime then return a.uptime > b.uptime end
+        return a.unit.key < b.unit.key
+    end)
+    local lines = {}
+    for i, entry in ipairs(affected) do
+        lines[i] = formatUnitLine(entry.unit, entry.stats)
+    end
+    return lines
 end
 
----Computes player contribution percentage from aggregated boss debuff data
----@param agg BossDebuffAggregation
----@return number playerPercent
-local function computeBossDebuffPlayerPercent(agg)
-    if agg.totalActiveTimeMs == 0 then
-        return 0
-    end
-    return (agg.playerActiveTimeMs / agg.totalActiveTimeMs) * 100
+---Renders one section of averaged rows, or nothing when the units have no such effects (async with yields)
+---@param ctx JournalRenderContext
+---@param units EffectUnit[]
+---@param effectType number BUFF_EFFECT_TYPE_BUFF or BUFF_EFFECT_TYPE_DEBUFF
+---@param headerText string
+---@param view AggregatedEffectsView
+---@return Effect
+local function displayAggregatedEffectsAsync(ctx, units, effectType, headerText, view)
+    return LibEffect.Async(function()
+        local rows = {}
+        for abilityId, agg in pairs(aggregateEffects(units, effectType)) do
+            rows[#rows + 1] = { abilityId = abilityId, agg = agg, uptime = computeAverageUptime(agg) }
+        end
+        LibEffect.Yield():Await()
+
+        sortRows(rows)
+        rows = filterBySearch(rows, ctx.searchText)
+        for i, row in ipairs(rows) do
+            local agg = row.agg
+            addEffectRow(ctx.list, row.abilityId, formatAggregatedValue(agg, view), i == 1 and headerText or nil, function()
+                return tooltips.buildAggregatedEffectTooltipLines(agg, agg[view.playerTimeField], view.tooltipLabels,
+                    buildUnitLines(units, row.abilityId, effectType, view.formatUnitLine))
+            end)
+
+            if i % YIELD_INTERVAL == 0 then
+                LibEffect.Yield():Await()
+            end
+        end
+    end)
 end
 
 -------------------------
@@ -477,138 +464,44 @@ function EffectsRenderer.renderEffectsPlayer(ctx)
     end)
 end
 
----Renders the Effects Boss sub-view (debuffs on bosses)
+---Renders the Effects Boss sub-view (debuffs and buffs on enemies). A single enemy, in the fight or
+---in the filter, gets its own numbers; several are averaged.
 ---@param ctx JournalRenderContext
 ---@return Effect
 function EffectsRenderer.renderEffectsBoss(ctx)
     return LibEffect.Async(function()
-        local list = ctx.list
-        local encounter = ctx.encounter
-        local durationMs = encounter.durationMs
+        local enemies = collectEnemies(ctx.encounter, ctx.filters.bossFilter)
 
-        if not encounter.effectsOnBosses or ZO_IsTableEmpty(encounter.effectsOnBosses) then
+        if #enemies == 1 then
+            local enemy = enemies[1]
+            local result = separateBuffsAndDebuffsAsync(enemy.effects, enemy.aliveTimeMs):Await()
+            displayEffectEntriesAsync(ctx.list, filterBySearch(result.debuffs, ctx.searchText), enemy.aliveTimeMs,
+                zo_strformat(GetString(BATTLESCROLLS_HEADER_DEBUFFS_ON), enemy.name), formatEffectValueBrief):Await()
+            displayEffectEntriesAsync(ctx.list, filterBySearch(result.buffs, ctx.searchText), enemy.aliveTimeMs,
+                zo_strformat(GetString(BATTLESCROLLS_HEADER_BUFFS_ON), enemy.name), formatEffectValueBrief):Await()
             return
         end
 
-        local bossList = {}
-        local count = 0
-        for unitTag, bossEffects in pairs(encounter.effectsOnBosses) do
-            if not ZO_IsTableEmpty(bossEffects) then
-                local totalUptime = 0
-                for _, stats in pairs(bossEffects) do
-                    totalUptime = totalUptime + stats.totalActiveTimeMs
-                end
-                table.insert(bossList, { unitTag = unitTag, effects = bossEffects, totalUptime = totalUptime })
-            end
-            count = count + 1
-            if count % YIELD_INTERVAL == 0 then
-                LibEffect.Yield():Await()
-            end
-        end
-        table.sort(bossList, function(a, b)
-            if a.totalUptime ~= b.totalUptime then return a.totalUptime > b.totalUptime end
-            return a.unitTag < b.unitTag
-        end)
-
-        for i, boss in ipairs(bossList) do
-            local rawBossName = encounter.bossNames and encounter.bossNames[boss.unitTag] or GetString(BATTLESCROLLS_UNKNOWN_BOSS)
-            local bossName = zo_strformat(SI_UNIT_NAME, rawBossName)
-            local headerText = zo_strformat(GetString(BATTLESCROLLS_HEADER_DEBUFFS_ON), bossName)
-
-            local bossAliveTimeMs = encounter.unitAliveTimeMs and encounter.unitAliveTimeMs[boss.unitTag] or durationMs
-
-            local sorted = sortEffectsByUptimeAsync(boss.effects, bossAliveTimeMs):Await()
-            sorted = filterBySearch(sorted, ctx.searchText)
-            displayEffectEntriesAsync(list, sorted, bossAliveTimeMs, headerText, formatEffectValueBrief):Await()
-
-            if i % YIELD_INTERVAL == 0 then
-                LibEffect.Yield():Await()
-            end
-        end
+        displayAggregatedEffectsAsync(ctx, enemies, BUFF_EFFECT_TYPE_DEBUFF,
+            GetString(BATTLESCROLLS_HEADER_DEBUFFS_ON_ENEMIES), ENEMY_VIEW):Await()
+        displayAggregatedEffectsAsync(ctx, enemies, BUFF_EFFECT_TYPE_BUFF,
+            GetString(BATTLESCROLLS_HEADER_BUFFS_ON_ENEMIES), ENEMY_VIEW):Await()
     end)
 end
 
----Renders the Effects Group sub-view (buffs on group members, includes self)
+---Renders the Effects Group sub-view (buffs and debuffs on group members, includes self)
 ---@param ctx JournalRenderContext
 ---@return Effect
 function EffectsRenderer.renderEffectsGroup(ctx)
     return LibEffect.Async(function()
-        local list = ctx.list
-        local encounter = ctx.encounter
-        local durationMs = encounter.durationMs
-        local groupFilter = ctx.filters.groupFilter
+        local members = collectGroupMembers(ctx.encounter, ctx.filters.groupFilter)
+        displayAggregatedEffectsAsync(ctx, members, BUFF_EFFECT_TYPE_BUFF,
+            GetString(BATTLESCROLLS_HEADER_BUFFS_ON_GROUP), GROUP_VIEW):Await()
 
-        local aggregatedByAbility, memberBreakdownByAbility = aggregateGroupBuffs(encounter, durationMs, groupFilter)
-        LibEffect.Yield():Await()
-
-        if ZO_IsTableEmpty(aggregatedByAbility) then
-            return
-        end
-
-        -- Sort by average uptime descending
-        local sorted = {}
-        local count = 0
-        for abilityId, stats in pairs(aggregatedByAbility) do
-            local avgUptimePercent, avgEffectiveAliveTimeMs = computeGroupBuffAvgUptime(stats)
-            local avgPlayerUptimePercent = computeGroupBuffAvgPlayerUptime(stats, avgEffectiveAliveTimeMs)
-            table.insert(sorted, {
-                abilityId = abilityId,
-                stats = stats,
-                memberBreakdown = memberBreakdownByAbility[abilityId],
-                avgEffectiveAliveTimeMs = avgEffectiveAliveTimeMs,
-                avgUptimePercent = avgUptimePercent,
-                avgPlayerUptimePercent = avgPlayerUptimePercent,
-            })
-            count = count + 1
-            if count % YIELD_INTERVAL == 0 then
-                LibEffect.Yield():Await()
-            end
-        end
-        local favorites = getFavorites()
-        table.sort(sorted, function(a, b)
-            local aFav = favorites[a.abilityId] or false
-            local bFav = favorites[b.abilityId] or false
-            if aFav ~= bFav then return aFav end
-            if a.avgUptimePercent ~= b.avgUptimePercent then return a.avgUptimePercent > b.avgUptimePercent end
-            return a.abilityId < b.abilityId
-        end)
-        LibEffect.Yield():Await()
-        sorted = filterBySearch(sorted, ctx.searchText)
-
-        local isFirst = true
-        for i, entry in ipairs(sorted) do
-            local abilityName = utils.getAbilityDisplayName(entry.abilityId)
-            local abilityIcon = utils.getAbilityIcon(entry.abilityId)
-            local valueStr = formatGroupEffectValueBrief(entry.avgUptimePercent, entry.stats.memberCount, entry.avgPlayerUptimePercent)
-            local isFavorite = favorites[entry.abilityId] or false
-
-            local lines = tooltips.buildGroupEffectTooltipLines(entry.stats, entry.avgEffectiveAliveTimeMs, entry.memberBreakdown)
-            table.insert(lines, "")
-            utils.appendAbilityIdLine(lines, entry.abilityId)
-
-            EntryBuilder.addEntry(list, {
-                label = abilityName,
-                sublabel = valueStr,
-                icon = abilityIcon,
-                frame = true,
-                header = isFirst and GetString(BATTLESCROLLS_HEADER_BUFFS_ON_GROUP) or nil,
-                tooltip = { type = "text", title = abilityName, text = table.concat(lines, "\n") },
-                isFavorite = isFavorite,
-                onFavoriteToggle = function()
-                    local favs = BattleScrolls.storage.savedVariables.settings.favoriteEffects
-                    if favs[entry.abilityId] then
-                        favs[entry.abilityId] = nil
-                    else
-                        favs[entry.abilityId] = true
-                    end
-                end,
-            })
-
-            isFirst = false
-
-            if i % YIELD_INTERVAL == 0 then
-                LibEffect.Yield():Await()
-            end
+        -- Fights recorded without group debuffs still have the player's own, which are in Your Effects
+        if hasGroupDebuffs(ctx.encounter) then
+            displayAggregatedEffectsAsync(ctx, members, BUFF_EFFECT_TYPE_DEBUFF,
+                GetString(BATTLESCROLLS_HEADER_DEBUFFS_ON_GROUP), GROUP_VIEW):Await()
         end
     end)
 end
@@ -756,10 +649,9 @@ function EffectsRenderer.buildEffectsPanelSpec(ctx)
 
             ---Collect aggregated effects with progressive filtering (for group/boss data)
             ---@param aggregatedData table<number, table> Aggregated effect data keyed by abilityId
-            ---@param computeUptime function(agg): number Function to compute uptime from aggregation
             ---@param buildEntry function(abilityId, agg, avgUptime): table Function to build result entry
             ---@return table[] effects Sorted effects array
-            local function collectAggregatedWithFallback(aggregatedData, computeUptime, buildEntry)
+            local function collectAggregatedWithFallback(aggregatedData, buildEntry)
                 if not aggregatedData or ZO_IsTableEmpty(aggregatedData) then
                     return {}
                 end
@@ -767,7 +659,7 @@ function EffectsRenderer.buildEffectsPanelSpec(ctx)
                 local favorites = getFavorites()
                 local allEffects = {}
                 for abilityId, agg in pairs(aggregatedData) do
-                    local avgUptime = computeUptime(agg)
+                    local avgUptime = computeAverageUptime(agg)
                     local entry = buildEntry(abilityId, agg, avgUptime)
                     entry.isFavorite = favorites[abilityId] or false
                     table.insert(allEffects, entry)
@@ -813,17 +705,17 @@ function EffectsRenderer.buildEffectsPanelSpec(ctx)
             -- Compute group buffs using shared helper (skip if solo mode)
             local groupScores = {}
             if not onlySelfInGroup then
-                local groupAggregated = aggregateGroupBuffs(encounter, durationMs, groupFilter)
+                local groupAggregated = aggregateEffects(
+                    collectGroupMembers(encounter, groupFilter), BUFF_EFFECT_TYPE_BUFF)
 
                 groupScores = collectAggregatedWithFallback(
                     groupAggregated,
-                    computeGroupBuffAvgUptime,
                     function(abilityId, agg, avgUptime)
                         return {
                             abilityId = abilityId,
-                            score = avgUptime * agg.memberCount, -- for sorting
+                            score = avgUptime * agg.unitCount, -- for sorting
                             avgUptime = avgUptime,
-                            memberCount = agg.memberCount,
+                            memberCount = agg.unitCount,
                             applications = agg.applications,
                             maxStacks = agg.maxStacks,
                         }
@@ -834,18 +726,18 @@ function EffectsRenderer.buildEffectsPanelSpec(ctx)
             LibEffect.YieldWithGC():Await()
 
             -- Compute boss debuffs using shared helper
-            local bossAggregated = aggregateBossDebuffs(encounter, durationMs)
+            local bossAggregated = aggregateEffects(
+                collectEnemies(encounter, filters.bossFilter), BUFF_EFFECT_TYPE_DEBUFF)
 
             local bossDebuffs = collectAggregatedWithFallback(
                 bossAggregated,
-                computeBossDebuffAvgUptime,
                 function(abilityId, agg, avgUptime)
                     return {
                         abilityId = abilityId,
                         avgUptime = avgUptime,
-                        bossCount = agg.bossCount,
+                        bossCount = agg.unitCount,
                         applications = agg.applications,
-                        playerPercent = computeBossDebuffPlayerPercent(agg),
+                        playerPercent = calculateUptime(agg.playerActiveTimeMs, agg.totalActiveTimeMs),
                         maxStacks = agg.maxStacks,
                     }
                 end

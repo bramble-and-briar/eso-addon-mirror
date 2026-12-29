@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Session-only observations. Target IDs are transient and never saved.
-CombatCueCalibration = {}
-local C = CombatCueCalibration
+CombatCue.Calibration = {}
+local C = CombatCue.Calibration
 function C.New() return { samples = {}, count = 0, serial = 0 } end
 local function positive(value)
     return type(value) == "number" and value == value and value > 0 and value < math.huge
@@ -97,7 +99,7 @@ local function mergeMetric(into, row)
 end
 local function summarizeMetric(row)
     if row.n <= 0 then return nil end
-    return { n = row.n, mae = row.absolute / row.n, rmse = math.sqrt(row.squared / row.n),
+    return { n = row.n, meanError = row.signed / row.n, mae = row.absolute / row.n, rmse = math.sqrt(row.squared / row.n),
         relativeBias = row.observed > 0 and row.signed / row.observed or nil,
         mape = row.percentageN > 0 and row.percentage / row.percentageN or nil, mapeN = row.percentageN }
 end
@@ -167,7 +169,7 @@ function C.MetricLines(store, dimension)
     if not groups then return { "Choose all, ability, component, build, target, state, hit or context." } end
     local lines = {}
     local function describe(m)
-        return string.format("MAE %.1f RMSE %.1f bias %+.1f%% MAPE %s", m.mae, m.rmse,
+        return string.format("MAE %.1f RMSE %.1f mean %+.1f bias %+.1f%% MAPE %s", m.mae, m.rmse, m.meanError,
             (m.relativeBias or 0) * 100, m.mape and string.format("%.1f%%", m.mape * 100) or "n/a")
     end
     for _, group in ipairs(groups) do

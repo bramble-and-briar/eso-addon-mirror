@@ -1,5 +1,5 @@
 -- Persistent queue of records (sales, listings, guild traders) waiting to be scanned, backed by SavedVariables.
--- Fires "Changed" whenever the pending list changes.
+-- Fires "Changed" whenever the pending list changes, "Done" with the record when one is marked as done.
 --
 -- Records are kept oldest first, but while the screen is open the first one is held in place: a record that
 -- arrives in the meantime, even an older one, waits behind it. Otherwise "Done" could remove a QR code that
@@ -85,6 +85,7 @@ function SaleQueue:MarkFirstDone()
         table.remove(recentlyDone, 1)
     end
     self:RemoveFirst()
+    self:FireCallbacks("Done", record)
 end
 
 function SaleQueue:GetRecentlyDoneCount()

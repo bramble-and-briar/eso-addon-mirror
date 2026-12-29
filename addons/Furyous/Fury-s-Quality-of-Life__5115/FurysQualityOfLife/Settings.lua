@@ -38,7 +38,8 @@ QOL.GROUPS = {
         G(SI_FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER), G(SI_FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION) },
     { name = G(SI_FURYSQUALITYOFLIFE_UPKEEP), G(SI_FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS),
         G(SI_FURYSQUALITYOFLIFE_AUTO_REPAIR), G(SI_FURYSQUALITYOFLIFE_FOOD), G(SI_FURYSQUALITYOFLIFE_REMINDERS) },
-    { name = G(SI_FURYSQUALITYOFLIFE_WORLD_AND_GAME), G(SI_FURYSQUALITYOFLIFE_CHAT_WINDOWS),
+    { name = G(SI_FURYSQUALITYOFLIFE_WORLD_AND_GAME), G(SI_FURYSQUALITYOFLIFE_CHECKER),
+        G(SI_FURYSQUALITYOFLIFE_CHAT_WINDOWS),
         G(SI_FURYSQUALITYOFLIFE_COMPANION_RAPPORT), G(SI_FURYSQUALITYOFLIFE_FISHING),
         G(SI_FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS), G(SI_FURYSQUALITYOFLIFE_HE_TITLE),
         G(SI_FURYSQUALITYOFLIFE_HOUSE_LIGHTS), G(SI_FURYSQUALITYOFLIFE_FLY),
@@ -55,7 +56,7 @@ local BOXES = {
     "Wayshrine", "AutoConfirm", "SneakLoot", "AutoInvite", "Leads", "SurveyMaps", "ChatWindows", "LootHistory",
     "GroupFinder", "CloseBooks", "Containers", "CraftOrder", "GearSets", "DestroyWrits", "HouseEditor",
     "HouseLights", "Housefly", "Rapport", "SkipDialog", "TomeChallenges", "GearCheck", "QuestTracker",
-    "QuickslotPicker",
+    "QuickslotPicker", "AddonChecker",
 }
 
 -- Puts the features under their group headings. What comes before the first feature stays on top;

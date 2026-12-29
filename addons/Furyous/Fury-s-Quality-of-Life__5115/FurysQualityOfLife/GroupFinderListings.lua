@@ -95,16 +95,27 @@ function GF.Plain(text)
     return (string.gsub(text, "|r", ""))
 end
 
+-- Whole words only, but "+gold" and "150k+" have no word edge at their sign. The letters beside the hit are
+-- read by hand: ESO's Lua doesn't match %f, so a pattern with it never found a word in game.
+local function FindsWord(text, word)
+    local openStart, openEnd = not string.find(word, "^%w"), not string.find(word, "%w$")
+    local first, last = string.find(text, word, 1, true)
+    while first do
+        local before, after = string.sub(text, first - 1, first - 1), string.sub(text, last + 1, last + 1)
+        local starts = openStart or not string.find(before, "%w")
+        local ends = openEnd or not string.find(after, "%w")
+        if starts and ends then return true end
+        first, last = string.find(text, word, first + 1, true)
+    end
+    return false
+end
+
 local function HasWord(text, words)
     for _, word in ipairs(words) do
         if string.find(word, "[\128-\255]") then
             if string.find(text, word, 1, true) then return true end
-        else
-            local escaped = string.gsub(word, "[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
-            -- whole words only, but "+gold" and "150k+" have no word edge at their sign
-            local front = string.find(word, "^%w") and "%f[%w]" or ""
-            local back = string.find(word, "%w$") and "%f[%W]" or ""
-            if string.find(text, front .. escaped .. back) then return true end
+        elseif FindsWord(text, word) then
+            return true
         end
     end
     return false

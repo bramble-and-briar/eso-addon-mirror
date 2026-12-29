@@ -1,0 +1,23 @@
+## Title: |cB04FD0Pixel Squad|r
+## Description: Pixel group frames with health, magicka, stamina, shields, both ultimates and ULTED! and DIED! callouts. Every colour is yours to change.
+## Author: xxjuggyxx
+## Version: 1.5.0
+## AddOnVersion: 150
+## APIVersion: 101050 101051
+## SavedVariables: PixelSquadSV
+## DependsOn: LibAddonMenu-2.0
+## OptionalDependsOn: LibGroupBroadcast LibGroupResources LibGroupCombatStats LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+; All rights reserved
+;
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+Glyphs.lua
+Defaults.lua
+Text.lua
+Row.lua
+Data.lua
+Settings.lua
+PixelSquad.lua

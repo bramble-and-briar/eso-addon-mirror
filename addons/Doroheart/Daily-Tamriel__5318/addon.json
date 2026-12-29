@@ -1,0 +1,44 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Doroheart/Daily-Tamriel__5318",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Doroheart",
+  "canonical_id": "esoui:5318",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5318",
+  "deleted": false,
+  "directories": [
+    "TamrielNavigator"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5318/",
+  "fingerprint": "b804a485e529671f3577ada23789a4c4f15a9c76845081cfd6d9ca8f548f3668",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19871.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19872.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19873.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19874.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19875.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19876.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19877.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5318",
+  "source_url": "https://www.esoui.com/downloads/info5318-DailyTamriel.html",
+  "stats": {
+    "downloads": 13,
+    "favorites": 0,
+    "monthly_downloads": 8
+  },
+  "title": "Daily Tamriel",
+  "updated_at": 1798534532000,
+  "version": "0.6.7"
+}

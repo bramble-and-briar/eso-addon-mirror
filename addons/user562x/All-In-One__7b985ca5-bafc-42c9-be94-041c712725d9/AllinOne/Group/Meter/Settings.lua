@@ -23,6 +23,7 @@ local function ColorOption(name, key, tooltip)
         setFunc = function(r, g, b)
             Shared.SV()[key] = { r = r, g = g, b = b, a = 1 }
             MT:Render()
+            MT:RefreshFrames()
         end,
     }
 end
@@ -79,11 +80,11 @@ function MT:GetOptions()
                     tooltip  = "Where you see DPS and HPS:\n" .. ME:Bullets({
                                 "Meter: on its own",
                                 "Group Frames: integrated into your Group Frames",
-                            }) .. "\n\nIn your " .. ME:TipName("Group Frames") .. ", after each member's ults:\n" .. ME:Bullets({
-                                "DDs and tanks: DPS, then total damage",
-                                "|c7FE07FHealers|r: HPS, then total healing",
-                            }) .. "\n\nLooks cleanest with everyone in 1 column. Set " .. ME:TipName("Columns") .. " to 1 Column in Group Frames, under " .. ME:TipName("Layout") .. "."
-                            .. "\n\nWith 2 columns, the left column's numbers go before the name, so your columns stay together. Your frames stop a little before the edge of the screen to leave room for the numbers."
+                            }) .. "\n\nIn your " .. ME:TipName("Group Frames") .. ", everyone who shares gets a thicker bar in fights, with their numbers along the bottom:\n" .. ME:Bullets({
+                                "DDs and tanks: DPS, % of your group's damage, then total damage",
+                                "Healers: effective / raw HPS, then total healing",
+                            }) .. "\n\nThe longer the color behind the numbers, the higher their DPS or HPS. Other members' % and totals are estimates."
+                            .. "\n\nAfter a fight, the numbers stay up for your " .. ME:TipName("Hide After Combat") .. " time, then the bars go back to normal."
                             .. "\n\nIf your Group Frames aren't on screen, like when you're solo, the meter shows instead.\n\n"
                             .. ME:TipWarn("You only see numbers for group members who also have Group Sharing and their meter on.")
                             .. "\n\n" .. ME:DefaultTip("Meter"),
@@ -106,6 +107,7 @@ function MT:GetOptions()
                     setFunc  = function(val)
                         Shared.SV().meterHidePvP = val
                         MT:UpdateVisibility()
+                        MT:RefreshFrames()
                     end,
                 },
                 {
@@ -114,6 +116,7 @@ function MT:GetOptions()
                     min      = 0, max = 60, step = 1,
                     default  = Shared.SCOPED.meterHideAfter,
                     tooltip  = "How many seconds the meter stays up after combat ends, so you can read your numbers. 0 hides it right away.\n\n"
+                            .. "In your " .. ME:TipName("Group Frames") .. ", the numbers hide the same way.\n\n"
                             .. ME:DefaultTip(Shared.SCOPED.meterHideAfter),
                     disabled = IsOff,
                     getFunc  = function() return Shared.SV().meterHideAfter end,
@@ -187,6 +190,7 @@ function MT:GetOptions()
                         Shared.SV().meterShare = val
                         MT:UpdateGroupListening()
                         MT:Render()
+                        MT:RefreshFrames()
                     end,
                 },
                 {

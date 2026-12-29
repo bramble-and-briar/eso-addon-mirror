@@ -189,7 +189,11 @@ local function OnSlotUsed(slotNum)
     local name = SkillName(slotNum)
     if not name then return end
     lastCast, lastCastAt = name, GetFrameTimeMilliseconds()
-    if st then st.casts[name] = (st.casts[name] or 0) + 1 end
+end
+
+local function OnCast(_, _, _, slotName)
+    local name = Clean(slotName)
+    if st and name ~= "" then st.casts[name] = (st.casts[name] or 0) + 1 end
 end
 
 -- Test started (before the clock): only your skill presses, so the taunt that starts the clock
@@ -197,6 +201,7 @@ end
 function Q.StatsArm()
     lastCast, lastCastAt = nil, nil
     LibFury.Fight.On(NAME, "slotUsed", OnSlotUsed)
+    LibFury.Fight.On(NAME, "cast", OnCast)
 end
 
 -- The clock started.
@@ -259,6 +264,7 @@ function Q.StatsStop()
     st = nil
     lastCast, lastCastAt = nil, nil
     LibFury.Fight.Off(NAME, "slotUsed")
+    LibFury.Fight.Off(NAME, "cast")
     LibFury.Fight.Off(NAME .. "Hit", "hitOnPlayer")
     LibFury.Fight.Off(NAME, "stunned")
     for _, feed in ipairs(POWER_FEEDS) do LibFury.Fight.Off(NAME .. "Power", feed) end

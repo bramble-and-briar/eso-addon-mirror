@@ -1,10 +1,37 @@
 <Bindings>
     <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
-        <Category name="RobusMatrixschrank">
+        <Category name="Robu´s Matrixschrank">
             <Action name="RMS_TOGGLE_WINDOW">
                 <Down>
                     RobusMatrixschrank.ToggleDesignPreview()
                 </Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_1">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(1)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_2">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(2)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_3">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(3)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_4">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(4)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_5">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(5)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_6">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(6)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_7">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(7)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_8">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(8)</Down>
+            </Action>
+            <Action name="RMS_APPLY_SETUP_9">
+                <Down>RobusMatrixschrank.ApplyBoundSetup(9)</Down>
             </Action>
         </Category>
     </Layer>

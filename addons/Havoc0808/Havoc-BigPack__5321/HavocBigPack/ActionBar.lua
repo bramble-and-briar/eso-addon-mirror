@@ -1,0 +1,311 @@
+-- Havoc BigPack: compact dual action bars. Display only; ESO handles every activation.
+local ADDON="HavocBigPack"
+local EM,WM=EVENT_MANAGER,WINDOW_MANAGER
+local settings,root,dragGrip,quick,ultimate,companion,rows,drag,previousNativeAlpha
+local width,height=0,0
+local nativeParts,suppressNative={},false
+local nextBuffScan,cruxCount=0,0
+local buffById,buffByName,stackMeta={},{},{}
+local lastUsedSlot,lastUsedCategory,lastUsedAt
+local GOLD={.94,.76,.39,1}
+local DIM={.42,.26,.13,.95}
+local function clamp(n,a,b) return math.max(a,math.min(b,n)) end
+local function rect(c,p,x,y,w,h)
+    c:ClearAnchors();c:SetAnchor(TOPLEFT,p,TOPLEFT,x,y);c:SetDimensions(w,h)
+end
+local function backdrop(p,body)
+    local c=WM:CreateControl(nil,p,CT_BACKDROP)
+    c:SetEdgeTexture("",1,1,1,0);c:SetCenterColor(unpack(body))
+    c:SetEdgeColor(unpack(GOLD));c:SetMouseEnabled(false)
+    return c
+end
+local function cell(key)
+    local frame=backdrop(root,{.095,.018,.024,.98})
+    local icon=WM:CreateControl(nil,frame,CT_TEXTURE)
+    icon:SetAnchor(TOPLEFT,frame,TOPLEFT,2,2);icon:SetAnchor(BOTTOMRIGHT,frame,BOTTOMRIGHT,-2,-2)
+    icon:SetMouseEnabled(false)
+    local shade=backdrop(frame,{.72,.035,.065,.58});shade:SetEdgeColor(0,0,0,0)
+    shade:SetAnchorFill(frame);shade:SetDrawLayer(DL_OVERLAY);shade:SetHidden(true)
+    local timer=WM:CreateControl(nil,frame,CT_LABEL)
+    timer:SetAnchorFill(frame);timer:SetFont("ZoFontGameBold");timer:SetColor(.98,.85,.53,1)
+    timer:SetHorizontalAlignment(TEXT_ALIGN_CENTER);timer:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    timer:SetDrawLayer(DL_OVERLAY);timer:SetDrawLevel(3);timer:SetMouseEnabled(false);timer:SetHidden(true)
+    local edge=backdrop(frame,{1,.16,.18,.95});edge:SetEdgeColor(0,0,0,0);edge:SetDrawLayer(DL_OVERLAY);edge:SetDrawLevel(2);edge:SetHidden(true)
+    local stack=WM:CreateControl(nil,frame,CT_LABEL)
+    stack:SetAnchor(TOPRIGHT,frame,TOPRIGHT,key=="Q" and -4 or -9,key=="Q" and 3 or 2);stack:SetDimensions(27,22);stack:SetFont("$(BOLD_FONT)|20|soft-shadow-thick");stack:SetVerticalAlignment(TEXT_ALIGN_CENTER);stack:SetHorizontalAlignment(TEXT_ALIGN_RIGHT);stack:SetColor(1,.82,.39,1);stack:SetMouseEnabled(false);stack:SetDrawLayer(DL_OVERLAY);stack:SetDrawLevel(4);stack:SetHidden(true)
+    if key then
+        local keyLabel=WM:CreateControl(nil,frame,CT_LABEL)
+        keyLabel:SetAnchor(BOTTOMLEFT,frame,BOTTOMLEFT,3,-2);keyLabel:SetDimensions(25,18);keyLabel:SetFont("ZoFontGameBold");keyLabel:SetText(key);keyLabel:SetColor(.98,.85,.53,1);keyLabel:SetDrawLayer(DL_OVERLAY);keyLabel:SetDrawLevel(5);keyLabel:SetMouseEnabled(false)
+    end
+    return {frame=frame,icon=icon,shade=shade,timer=timer,edge=edge,stack=stack,peak=0}
+end
+local function position()
+    local scale=clamp(settings.scale,70,250)/100
+    local sw,sh=GuiRoot:GetWidth(),GuiRoot:GetHeight()
+    local w,h=width*scale,height*scale
+    local x=settings.x or (sw-w)/2
+    local y=settings.y or (sh-h-22)
+    x=clamp(x,0,math.max(0,sw-w));y=clamp(y,0,math.max(0,sh-h))
+    root:ClearAnchors();root:SetAnchor(TOPLEFT,GuiRoot,TOPLEFT,x,y);root:SetScale(scale)
+    root:SetDimensions(width,height)
+    settings.x,settings.y=x,y
+end
+local function layout()
+    local size,gap=47,2
+    local side=64
+    local y=0
+    local gx=side+7
+    local totalHeight=2*size+gap
+    quick.logicalSize=side;ultimate.logicalSize=side;companion.logicalSize=side
+    rect(quick.frame,root,0,(totalHeight-side)/2,side,side)
+    for n,row in ipairs(rows) do
+        for i,c in ipairs(row) do c.logicalSize=size;rect(c.frame,root,gx+(i-1)*(size+gap),y+(n-1)*(size+gap),size,size) end
+    end
+    local rx=gx+5*(size+gap)+5
+    rect(ultimate.frame,root,rx,(totalHeight-side)/2,side,side)
+    rect(companion.frame,root,rx+side+6,(totalHeight-side)/2,side,side)
+    width=rx+2*side+6;height=totalHeight
+    dragGrip:ClearAnchors();dragGrip:SetAnchor(TOPLEFT,root,TOPLEFT,-4,-27)
+    dragGrip:SetAnchor(TOPRIGHT,root,TOPRIGHT,4,-27);dragGrip:SetHeight(24)
+    position()
+end
+local styleCache={}
+local styleAliases={ [193331]=185805,[193398]=186366,[193397]=183122,[198282]=183261,[198288]=186189,[198292]=186191,[188658]=185794,[188780]=182977,[188787]=185803 }
+local function fromSkillKeys(skillType,line,index)
+    if type(skillType)~="number" or type(line)~="number" or line<=0 or type(index)~="number" or index<=0 then return end
+    local progression=GetProgressionSkillProgressionId(skillType,line,index)
+    if not progression or progression<=0 then return end
+    local collectible=GetActiveProgressionSkillAbilityFxOverrideCollectibleId(progression)
+    if collectible and collectible>0 then
+        local texture=GetCollectibleIcon(collectible)
+        if texture and texture~="" then return texture end
+    end
+end
+local function styledTexture(slot,category)
+    local original=GetSlotTexture(slot,category)
+    if category~=HOTBAR_CATEGORY_PRIMARY and category~=HOTBAR_CATEGORY_BACKUP then return original end
+    local kind,id=GetSlotType(slot,category),GetSlotBoundId(slot,category)
+    if kind==ACTION_TYPE_CRAFTED_ABILITY and GetAbilityIdForCraftedAbilityId then id=GetAbilityIdForCraftedAbilityId(id)
+    elseif kind~=ACTION_TYPE_ABILITY then return original end
+    if not id or id<=0 then return original end
+    local now=GetFrameTimeMilliseconds()
+    local cached=styleCache[id]
+    if cached and now-cached.at<900 then return cached.texture or original end
+    local texture
+    local ok,result=pcall(function()
+        local selected=fromSkillKeys(GetSpecificSkillAbilityKeysByAbilityId(id))
+        if not selected and styleAliases[id] then selected=fromSkillKeys(GetSpecificSkillAbilityKeysByAbilityId(styleAliases[id])) end
+        if not selected then
+            local has,index=GetAbilityProgressionXPInfoFromAbilityId(id)
+            if has and index and index>0 then selected=fromSkillKeys(GetSkillAbilityIndicesFromProgressionIndex(index)) end
+        end
+        return selected
+    end)
+    if ok then texture=result end
+    styleCache[id]={at=now,texture=texture or false}
+    return texture or original
+end
+local function cleanName(v) return zo_strlower((v or ""):gsub("|c%x%x%x%x%x%x",""):gsub("|r","")) end
+local function readStacks()
+    local now=GetFrameTimeMilliseconds()
+    if now<nextBuffScan then return end
+    nextBuffScan=now+200
+    cruxCount=0;buffById={};buffByName={}
+    for i=1,GetNumBuffs("player") do
+        local name,_,_,_,stack,_,_,_,_,_,id=GetUnitBuffInfo("player",i)
+        local count=math.max(0,tonumber(stack) or 0)
+        if id==184220 then cruxCount=clamp(count,0,3) end
+        if id and count>0 then
+            buffById[id]=math.max(buffById[id] or 0,count)
+            local key=cleanName(name)
+            if key~="" then buffByName[key]=math.max(buffByName[key] or 0,count) end
+        end
+    end
+end
+local function skillStack(slot,category)
+    if not slot then return 0,nil end
+    local id=GetSlotBoundId(slot,category)
+    local kind=GetSlotType(slot,category)
+    if kind~=ACTION_TYPE_ABILITY or not id or id<=0 then return 0,nil end
+    local meta=stackMeta[id]
+    if not meta then
+        local name=cleanName(GetAbilityName(id,"player"))
+        local desc=cleanName(GetAbilityDescription(id,nil,"player"))
+        local isCrux=name:find("fatecarver",1,true) or name:find("schicksalsschnitzer",1,true)
+        if not isCrux then
+            for _,phrase in ipairs({"consumes all crux","consume all crux","consuming crux","per crux","for each crux","verbraucht alle krux","verbraucht alle crux","pro krux","pro crux","je krux","je crux","krux verbraucht","crux verbraucht"}) do
+                if desc:find(phrase,1,true) then isCrux=true;break end
+            end
+        end
+        local focus=id==61902 or id==61919 or id==61927 or name:find("grim focus",1,true) or name:find("relentless focus",1,true) or name:find("merciless resolve",1,true) or name:find("grimmiger fokus",1,true) or name:find("unermüdlicher fokus",1,true) or name:find("gnadenlose entschlossenheit",1,true)
+        meta={name=name,crux=not not isCrux,focus=not not focus,stacked=desc:find("kumulation",1,true) or desc:find("stack",1,true)}
+        stackMeta[id]=meta
+    end
+    if meta.crux then return cruxCount,3 end
+    local count=GetActionSlotEffectStackCount(slot,category) or 0
+    local named=buffByName[meta.name] or 0
+    local exact=buffById[id] or 0
+    if named>1 or meta.stacked or meta.focus then count=math.max(count,named) end
+    if exact>1 or meta.stacked or meta.focus then count=math.max(count,exact) end
+    if meta.focus then
+        for _,fx in ipairs({122585,122586,122587}) do count=math.max(count,buffById[fx] or 0) end
+        return count,(id==61927 or meta.name:find("relentless",1,true) or meta.name:find("unermüdlich",1,true)) and 4 or 5
+    end
+    return count,nil
+end
+local function draw(c,slot,category,active,showCooldown)
+    local texture=slot and styledTexture(slot,category)
+    c.icon:SetTexture(texture or "")
+    c.icon:SetHidden(not texture or texture=="")
+    c.icon:SetAlpha(active and 1 or .59)
+    c.frame:SetEdgeColor(unpack(active and GOLD or DIM))
+    c.frame:SetCenterColor(active and .20 or .095,active and .032 or .018,active and .035 or .024,.98)
+    local remaining,duration,global=0,0,false
+    if showCooldown and slot then remaining,duration,global=GetSlotCooldownInfo(slot,category) end
+    local now=GetFrameTimeMilliseconds()
+    local ownGlobal=slot==lastUsedSlot and category==lastUsedCategory and lastUsedAt and now-lastUsedAt<2000
+    local cooling=type(remaining)=="number" and remaining>0 and (not global or ownGlobal)
+    local skill=category==HOTBAR_CATEGORY_PRIMARY or category==HOTBAR_CATEGORY_BACKUP or category==HOTBAR_CATEGORY_COMPANION
+    local effectLeft,effectFull=0,0
+    if skill and slot and GetActionSlotEffectTimeRemaining then
+        effectLeft=GetActionSlotEffectTimeRemaining(slot,category) or 0
+        effectFull=GetActionSlotEffectDuration(slot,category) or 0
+    end
+    local left,full=0,0
+    if effectLeft>0 then left,full=effectLeft,effectFull
+    elseif cooling then left,full=remaining,duration or 0 end
+    if texture~=c.lastIcon or category~=c.lastCategory then c.peak=0;c.lastIcon=texture;c.lastCategory=category end
+    local timed=left>0 and texture and texture~=""
+    c.shade:SetHidden(not timed);c.edge:SetHidden(not timed);c.timer:SetHidden(not timed)
+    if timed then
+        c.peak=math.max(c.peak,full,left)
+        local h,w=c.logicalSize-4,c.logicalSize-4
+        local y=h*(1-clamp(left/c.peak,0,1))
+        rect(c.shade,c.frame,2,2+math.min(y,h-1),w,math.max(1,h-y))
+        rect(c.edge,c.frame,2,2+math.min(y,h-2),w,2)
+        c.timer:SetText(left>=1000 and tostring(math.ceil(left/1000)) or string.format("%.1f",left/1000))
+    else c.peak=0 end
+    local count,readyAt=0,nil
+    if skill and slot and GetActionSlotEffectStackCount then count,readyAt=skillStack(slot,category)
+    elseif slot and category==HOTBAR_CATEGORY_QUICKSLOT_WHEEL then count=GetSlotItemCount(slot,category) or 0 end
+    c.stack:SetHidden(count<=0)
+    local timerInset=(count>0 and skill) and 10 or 0
+    if timerInset~=c.timerInset then
+        c.timerInset=timerInset
+        c.timer:ClearAnchors();c.timer:SetAnchor(TOPLEFT,c.frame,TOPLEFT,0,timerInset);c.timer:SetAnchor(BOTTOMRIGHT,c.frame,BOTTOMRIGHT,0,0)
+    end
+    if count>0 then c.stack:SetText(tostring(count));if readyAt and count>=readyAt then c.stack:SetColor(.38,1,.48,1) else c.stack:SetColor(1,.82,.39,1) end end
+end
+local function hideNative(hide)
+    local native=ZO_ActionBar1
+    if not native then return end
+    suppressNative=hide and true or false
+    if hide then
+        if previousNativeAlpha==nil then
+            previousNativeAlpha=native:GetAlpha()
+            for i=1,native:GetNumChildren() do
+                local c=native:GetChild(i)
+                if c and c.SetAlpha and c.GetAlpha then nativeParts[c]=c:GetAlpha();c:SetAlpha(0) end
+            end
+        end
+        if native:GetAlpha()~=0 then native:SetAlpha(0) end
+        for c in pairs(nativeParts) do if c:GetAlpha()~=0 then c:SetAlpha(0) end end
+    elseif previousNativeAlpha~=nil then
+        for c,alpha in pairs(nativeParts) do if c:GetAlpha()==0 then c:SetAlpha(alpha) end end
+        nativeParts={}
+        if native:GetAlpha()==0 then native:SetAlpha(previousNativeAlpha) end
+        previousNativeAlpha=nil
+    end
+end
+local function stopDrag()
+    if not drag then return end
+    drag=nil;dragGrip:SetHandler("OnUpdate",nil)
+end
+local function update()
+    local native=ZO_ActionBar1
+    local active=GetActiveHotbarCategory()
+    local primary=HOTBAR_CATEGORY_PRIMARY
+    local backup=HOTBAR_CATEGORY_BACKUP
+    local function transitioning(name)
+        local scene=SCENE_MANAGER:GetScene(name)
+        return scene and scene:GetState()~=SCENE_HIDDEN
+    end
+    local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+    local managed=transitioning("hud") or transitioning("hudui") or transitioning("havocBigPackInventory")
+    local standard=active==primary or active==backup
+    -- Keep native alpha suppressed even while ESO is fading its own fragment in.
+    -- Other menus and special hotbars get the original alpha back.
+    local suppress=settings.enabled and managed and standard
+    local showing=settings.enabled and hud and native and not native:IsHidden() and (active==primary or active==backup)
+    local editing=showing and HavocBigPackLocale.CanEditHUD() and SCENE_MANAGER:IsShowing("hudui") and not IsInGamepadPreferredMode()
+    dragGrip:SetHidden(not editing);dragGrip:SetMouseEnabled(editing and true or false)
+    if not editing then stopDrag() end
+    root:SetHidden(not showing)
+    hideNative(suppress)
+    if not showing then return end
+    readStacks()
+    for n,row in ipairs(rows) do
+        local cat=n==1 and primary or backup
+        for i,c in ipairs(row) do draw(c,i+2,cat,active==cat,active==cat) end
+    end
+    draw(quick,GetCurrentQuickslot(),HOTBAR_CATEGORY_QUICKSLOT_WHEEL,true,true)
+    draw(ultimate,ACTION_BAR_ULTIMATE_SLOT_INDEX+1,active,true,true)
+    local hasCompanion=DoesUnitExist("companion") and HasActiveCompanion()
+    companion.frame:SetHidden(not hasCompanion)
+    if hasCompanion then draw(companion,ACTION_BAR_ULTIMATE_SLOT_INDEX+1,HOTBAR_CATEGORY_COMPANION,true,true) end
+end
+local function loaded(_,name)
+    if name~=ADDON then return end
+    EM:UnregisterForEvent(ADDON.."ActionBar",EVENT_ADD_ON_LOADED)
+    settings=ZO_SavedVars:NewAccountWide("HavocBigPackBarSettings",1,nil,{scale=100,enabled=true})
+    root=WM:CreateTopLevelWindow(ADDON.."DualBar")
+    root:SetMouseEnabled(false);root:SetHidden(true)
+    root:SetDrawLayer(DL_OVERLAY)
+    quick=cell("Q");ultimate=cell("R");companion=cell()
+    rows={{},{}}
+    for _,row in ipairs(rows) do for i=1,5 do row[i]=cell() end end
+    dragGrip=backdrop(root,{.14,.026,.032,.97})
+    local title=WM:CreateControl(nil,dragGrip,CT_LABEL)
+    title:SetAnchorFill(dragGrip);title:SetFont("ZoFontGameSmall");title:SetColor(unpack(GOLD))
+    title:SetText(HavocBigPackLocale.IsGerman() and "Ziehen: Position  |  Mausrad: Größe" or "Drag: position  |  Mouse wheel: scale")
+    title:SetHorizontalAlignment(TEXT_ALIGN_CENTER);title:SetVerticalAlignment(TEXT_ALIGN_CENTER);title:SetMouseEnabled(false)
+    dragGrip:SetHidden(true)
+    dragGrip:SetHandler("OnMouseDown",function(_,key)
+        if key~=MOUSE_BUTTON_INDEX_LEFT then return end
+        local mx,my=GetUIMousePosition()
+        drag={dx=mx-root:GetLeft(),dy=my-root:GetTop()}
+        dragGrip:SetHandler("OnUpdate",function()
+            if not drag then return end
+            local x,y=GetUIMousePosition()
+            settings.x,settings.y=x-drag.dx,y-drag.dy;position()
+        end)
+    end)
+    dragGrip:SetHandler("OnMouseUp",function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)
+    dragGrip:SetHandler("OnMouseWheel",function(_,delta) settings.scale=clamp(settings.scale+(delta>0 and 5 or -5),70,250);position() end)
+    EM:RegisterForEvent(ADDON.."BarDrag",EVENT_GLOBAL_MOUSE_UP,function(_,key) if key==MOUSE_BUTTON_INDEX_LEFT then stopDrag() end end)
+    layout()
+    SLASH_COMMANDS["/havocbigpackbar"]=function(arg)
+        local n=tonumber(arg)
+        if n then settings.scale=clamp(n,70,250);position()
+        elseif arg=="reset" then settings.x=nil;settings.y=nil;settings.scale=100;position()
+        elseif arg=="aus" then settings.enabled=false
+        elseif arg=="an" then settings.enabled=true
+        else SetGameCameraUIMode(true) end
+        update()
+    end
+    for _,sceneName in ipairs({"hud","hudui","havocBigPackInventory","inventory","skills"}) do
+        local watched=SCENE_MANAGER:GetScene(sceneName)
+        if watched then watched:RegisterCallback("StateChange",function() update() end) end
+    end
+    EM:RegisterForUpdate(ADDON.."BarUpdate",60,update)
+    -- ESO fades the parent control in during scene transitions; hold alpha only while managed.
+    EM:RegisterForUpdate(ADDON.."BarVisibility",0,function() if suppressNative then hideNative(true) end end)
+    EM:RegisterForEvent(ADDON.."BarStacks",EVENT_EFFECT_CHANGED,function(_,_,_,_,unitTag) if unitTag=="player" then nextBuffScan=0 end end)
+    EM:RegisterForEvent(ADDON.."BarUsed",EVENT_ACTION_SLOT_ABILITY_USED,function(_,slot) lastUsedSlot=slot;lastUsedCategory=GetActiveHotbarCategory();lastUsedAt=GetFrameTimeMilliseconds();update() end)
+    EM:RegisterForEvent(ADDON.."BarStyle",EVENT_COLLECTIBLE_UPDATED,function() styleCache={};update() end)
+    EM:RegisterForEvent(ADDON.."BarSlot",EVENT_ACTION_SLOT_UPDATED,update)
+    EM:RegisterForEvent(ADDON.."BarSwap",EVENT_ACTIVE_WEAPON_PAIR_CHANGED,update)
+    EM:RegisterForEvent(ADDON.."BarActive",EVENT_PLAYER_ACTIVATED,update)
+    update()
+end
+EM:RegisterForEvent(ADDON.."ActionBar",EVENT_ADD_ON_LOADED,loaded)

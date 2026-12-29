@@ -313,6 +313,21 @@ local function FinishApply(abortReason)
 
     StopMonitoring()
 
+    -- Ziel erst nach tatsächlicher Effektprüfung als angewendet zählen.
+    local foodResult = runtime.results.food
+    if foodResult and foodResult.success then
+        local active, readable = RMS.GetActiveFoodBuff()
+        local target = runtime.setup and runtime.setup.food
+        if not readable or not RMS.IsActiveFoodItemMatching(active, target) then
+            foodResult.success = false
+            local consume = RMS.FoodConsumeRuntime
+            foodResult.reason = (consume and (consume.blockReason or consume.lastState))
+                or "Bufffood-Gegenstand nicht bestätigt."
+            ShowChat("Bufffood: " .. tostring(foodResult.reason), false)
+        end
+    end
+    runtime.waitingForFood = false
+
     local correct = 0
     local failed = 0
     local skipped = 0
@@ -703,6 +718,26 @@ StartNextCategory = function()
         runtime.categories[runtime.position]
 
     if not category then
+        local foodResult = runtime.results.food
+        if foodResult and foodResult.success then
+            local runId = runtime.runId
+            local deadline = GetFrameTimeMilliseconds() + 15000
+            runtime.waitingForFood = true
+            local function CheckFoodCompletion()
+                if not runtime.busy or runtime.runId ~= runId then return end
+                local active, readable = RMS.GetActiveFoodBuff()
+                local foodRuntime = RMS.FoodConsumeRuntime
+                local target = runtime.setup and runtime.setup.food
+                if (readable and RMS.IsActiveFoodItemMatching(active, target) and not foodRuntime.busy)
+                    or foodRuntime.blocked or GetFrameTimeMilliseconds() >= deadline then
+                    FinishApply()
+                    return
+                end
+                zo_callLater(CheckFoodCompletion, 500)
+            end
+            CheckFoodCompletion()
+            return
+        end
 
         FinishApply()
 
@@ -888,7 +923,7 @@ local OriginalUpdateFoodConsumption =
 
 function RMS.UpdateFoodConsumption()
 
-    if RMS.ApplyCompleteRuntime.busy then
+    if RMS.ApplyCompleteRuntime.busy and not RMS.ApplyCompleteRuntime.waitingForFood then
 
         return
 

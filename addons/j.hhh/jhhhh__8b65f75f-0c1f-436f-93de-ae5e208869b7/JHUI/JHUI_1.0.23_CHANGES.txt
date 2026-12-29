@@ -1,0 +1,1 @@
+Restored original M0R/MyUI ZO_PlayerAttributeStatusBar template, fake gloss and ZO_StatusBar_SmoothTransition with actual HP/max HP, original gradients. Avoid restarting unchanged transitions. Compass and both boss bars: 150% of original width. Rectangle and 38 height retained. Console runtime test pending.

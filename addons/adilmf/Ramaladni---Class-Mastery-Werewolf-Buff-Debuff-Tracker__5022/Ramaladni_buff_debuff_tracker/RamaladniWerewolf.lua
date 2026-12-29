@@ -15,7 +15,7 @@ local GetActiveHotbarCategory,GetSlotAbilityCost=GetActiveHotbarCategory,GetSlot
 local WW_POWER=COMBAT_MECHANIC_FLAGS_WEREWOLF
 local ULT_POWER=COMBAT_MECHANIC_FLAGS_ULTIMATE
 local WW_BAR=HOTBAR_CATEGORY_WEREWOLF
-local ULT_SLOT=ACTION_BAR_ULTIMATE_SLOT_INDEX and (ACTION_BAR_ULTIMATE_SLOT_INDEX+1)
+local ULT_SLOT=ACTION_BAR_ULTIMATE_SLOT_INDEX+1
 local tostring,math,d=tostring,math,d
 local ipairs,pairs,type,tonumber=ipairs,pairs,type,tonumber
 local W={effects={
@@ -86,22 +86,18 @@ local function IsFuryValue(value,maximum,effective)
 end
 function W.GetFury()
   if not transformed then return nil end
-  if WW_POWER and GetUnitPower then
-    local v,m,e=GetUnitPower('player',WW_POWER)
-    if IsFuryValue(v,m,e) then return math.floor(v),'werewolf' end
-  end
+  local v,m,e=GetUnitPower('player',WW_POWER)
+  if IsFuryValue(v,m,e) then return math.floor(v),'werewolf' end
   -- Alternative documented pool query, only accept the explicit werewolf type.
-  if WW_POWER and GetUnitPowerInfo then
-    for i=1,16 do
-      local t,v,m,e=GetUnitPowerInfo('player',i)
-      if t==nil then break end
-      if t==WW_POWER and IsFuryValue(v,m,e) then return math.floor(v),'pool' end
-    end
+  for i=1,16 do
+    local t,v,m,e=GetUnitPowerInfo('player',i)
+    if t==nil then break end
+    if t==WW_POWER and IsFuryValue(v,m,e) then return math.floor(v),'pool' end
   end
   -- The transformed ultimate slot may expose Fury as the ultimate resource.
   -- Only accept the 1000-point pool on the actual werewolf hotbar and with a
   -- 1000-point slot cost; never display a normal ultimate count as Fury.
-  if ULT_POWER and WW_BAR and ULT_SLOT and GetUnitPower and GetActiveHotbarCategory and GetSlotAbilityCost and GetActiveHotbarCategory()==WW_BAR then
+  if GetActiveHotbarCategory()==WW_BAR then
     if GetSlotAbilityCost(ULT_SLOT,ULT_POWER,WW_BAR)==1000 then
       local v,m,e=GetUnitPower('player',ULT_POWER)
       if IsFuryValue(v,m,e) then return math.floor(v),'werewolf ultimate' end
@@ -110,21 +106,17 @@ function W.GetFury()
   return nil
 end
 function W.DebugFury()
-  d(M.Locale.pick('Ramaladni — ярость: форма=','Ramaladni Fury: form=')..tostring(IsWerewolf())..M.Locale.pick(' отслеживается=',' tracked=')..tostring(transformed)..M.Locale.pick(' панель=',' hotbar=')..tostring(GetActiveHotbarCategory and GetActiveHotbarCategory())..M.Locale.pick(' панель оборотня=',' WWbar=')..tostring(WW_BAR))
-  if GetUnitPower then
-    if WW_POWER then local a,b,c=GetUnitPower('player',WW_POWER);d(M.Locale.pick('Ярость: ','WW power: ')..tostring(a)..' / '..tostring(b)..' / '..tostring(c)) end
-    if ULT_POWER then local a,b,c=GetUnitPower('player',ULT_POWER);d(M.Locale.pick('Суперспособность: ','ULT power: ')..tostring(a)..' / '..tostring(b)..' / '..tostring(c)) end
+  d(M.Locale.pick('Ramaladni — ярость: форма=','Ramaladni Fury: form=')..tostring(IsWerewolf())..M.Locale.pick(' отслеживается=',' tracked=')..tostring(transformed)..M.Locale.pick(' панель=',' hotbar=')..tostring(GetActiveHotbarCategory())..M.Locale.pick(' панель оборотня=',' WWbar=')..tostring(WW_BAR))
+  local a,b,c=GetUnitPower('player',WW_POWER);d(M.Locale.pick('Ярость: ','WW power: ')..tostring(a)..' / '..tostring(b)..' / '..tostring(c))
+  a,b,c=GetUnitPower('player',ULT_POWER);d(M.Locale.pick('Суперспособность: ','ULT power: ')..tostring(a)..' / '..tostring(b)..' / '..tostring(c))
+  if transformed then
+    d(M.Locale.pick('Стоимость в ярости: ','WW slot cost: ')..tostring(GetSlotAbilityCost(ULT_SLOT,WW_POWER,WW_BAR)))
+    d(M.Locale.pick('Стоимость суперспособности: ','ULT slot cost: ')..tostring(GetSlotAbilityCost(ULT_SLOT,ULT_POWER,WW_BAR)))
   end
-  if GetSlotAbilityCost and ULT_SLOT and WW_BAR and transformed then
-    if WW_POWER then d(M.Locale.pick('Стоимость в ярости: ','WW slot cost: ')..tostring(GetSlotAbilityCost(ULT_SLOT,WW_POWER,WW_BAR))) end
-    if ULT_POWER then d(M.Locale.pick('Стоимость суперспособности: ','ULT slot cost: ')..tostring(GetSlotAbilityCost(ULT_SLOT,ULT_POWER,WW_BAR))) end
-  end
-  if GetUnitPowerInfo then
-    for i=1,16 do
-      local t,v,m,e=GetUnitPowerInfo('player',i)
-      if t==nil then break end
-      d(M.Locale.pick('Ресурс ','Pool ')..i..' type='..tostring(t)..': '..tostring(v)..' / '..tostring(m)..' / '..tostring(e))
-    end
+  for i=1,16 do
+    local t,v,m,e=GetUnitPowerInfo('player',i)
+    if t==nil then break end
+    d(M.Locale.pick('Ресурс ','Pool ')..i..' type='..tostring(t)..': '..tostring(v)..' / '..tostring(m)..' / '..tostring(e))
   end
   local v,source=W.GetFury();d(M.Locale.pick('Выбранная ярость: ','Fury selected: ')..tostring(v)..M.Locale.pick(' источник=',' source=')..tostring(source))
 end

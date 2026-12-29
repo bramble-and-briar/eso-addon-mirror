@@ -63,6 +63,23 @@ local function EnsureProfileSchema(profile)
     return profile
 end
 
+local LEGACY_TAG_KEY_MAP = {
+    ["__OSF_PRESET_VFX__"]      = "__OSFP_PRESET_VFX__",
+    ["__OSF_PRESET_MEME__"]     = "__OSFP_PRESET_MEME__",
+    ["__OSF_PRESET_SHEATHED__"] = "__OSFP_PRESET_SHEATHED__",
+}
+
+local function NormalizeTagKey(tagKey)
+    return LEGACY_TAG_KEY_MAP[tagKey] or tagKey
+end
+
+local function NormalizeProfileKey(profileKey)
+    if profileKey == "__OSF_DEFAULT_PROFILE__" then
+        return OSF.DEFAULT_PROFILE_KEY
+    end
+    return profileKey
+end
+
 local function DeepCopyProfile(src)
     local dst = { favorites = {}, tags = {}, styleTags = {} }
     if type(src) ~= "table" then return dst end
@@ -75,9 +92,14 @@ local function DeepCopyProfile(src)
         end
     end
 
+    local seenTags = {}
     if type(src.tags) == "table" then
-        for _, tagName in ipairs(src.tags) do
-            table.insert(dst.tags, tagName)
+        for _, rawTag in ipairs(src.tags) do
+            local tagName = NormalizeTagKey(rawTag)
+            if not seenTags[tagName] then
+                seenTags[tagName] = true
+                table.insert(dst.tags, tagName)
+            end
         end
     end
 
@@ -85,9 +107,9 @@ local function DeepCopyProfile(src)
         for styleKey, tagMap in pairs(src.styleTags) do
             if type(tagMap) == "table" then
                 local copyMap = {}
-                for tagName, assigned in pairs(tagMap) do
+                for rawTag, assigned in pairs(tagMap) do
                     if assigned then
-                        copyMap[tagName] = true
+                        copyMap[NormalizeTagKey(rawTag)] = true
                     end
                 end
                 if next(copyMap) ~= nil then
@@ -143,14 +165,23 @@ function OSF:InitializeSavedVars()
     -- Per-account storage only tracks which profile this account currently loads.
     self.accountVars = ZO_SavedVars:NewAccountWide("OutfitStylesFavoritesPlus_SavedVars", 1, nil, ACCOUNT_DEFAULTS, GetWorldName())
 
-    -- Shared, account-independent profile store at root of OutfitStylesFavoritesPlus_SavedVars.
-    OutfitStylesFavoritesPlus_SavedVars = OutfitStylesFavoritesPlus_SavedVars or {}
+    -- Shared, account-independent profile store at root of OutfitStylesFavoritesPlus_SavedVars
+    -- (already initialized by ESO / ZO_SavedVars:NewAccountWide above).
     local root = OutfitStylesFavoritesPlus_SavedVars
     root.Profiles = type(root.Profiles) == "table" and root.Profiles or {}
     root.ProfileOrder = type(root.ProfileOrder) == "table" and root.ProfileOrder or {}
 
     self.profiles = root.Profiles
     self.profileOrder = root.ProfileOrder
+
+    -- Normalize any legacy __OSF_* profile/tag keys if a user manually renamed their old SavedVariables file.
+    if type(self.profiles["__OSF_DEFAULT_PROFILE__"]) == "table" and type(self.profiles[OSF.DEFAULT_PROFILE_KEY]) ~= "table" then
+        self.profiles[OSF.DEFAULT_PROFILE_KEY] = DeepCopyProfile(self.profiles["__OSF_DEFAULT_PROFILE__"])
+        self.profiles["__OSF_DEFAULT_PROFILE__"] = nil
+        if self.accountVars.activeProfile == "__OSF_DEFAULT_PROFILE__" then
+            self.accountVars.activeProfile = OSF.DEFAULT_PROFILE_KEY
+        end
+    end
 
     SyncProfileOrder(self.profiles, self.profileOrder)
 
@@ -170,20 +201,52 @@ function OSF:InitializeSavedVars()
             self.accountVars.styleTags = nil
         elseif type(_G["OutfitStylesFavorites_SavedVars"]) == "table" then
             -- If original OutfitStylesFavorites is loaded alongside on first run,
-            -- perform a safe read-only one-way import of this account's favorites.
+            -- perform a safe read-only one-way import (supports both v1.1.3 and v1.3.0 formats).
             local origRoot = _G["OutfitStylesFavorites_SavedVars"]
-            local world = GetWorldName and GetWorldName() or nil
-            local disp = GetDisplayName and GetDisplayName() or nil
-            local origWorld = world and origRoot[world]
-            local origAcct = type(origWorld) == "table" and disp and origWorld[disp]
-            local origData = type(origAcct) == "table" and origAcct["$AccountWide"]
-            if type(origData) == "table" and type(origData.favorites) == "table" and next(origData.favorites) ~= nil then
-                local targetKey = not self.profiles[OSF.DEFAULT_PROFILE_KEY]
-                    and OSF.DEFAULT_PROFILE_KEY
-                    or PickUniqueProfileName(self.profiles, self:GetDefaultProfileName())
-                self.profiles[targetKey] = DeepCopyProfile(origData)
-                table.insert(self.profileOrder, targetKey)
-                self.accountVars.activeProfile = targetKey
+            local importedAny = false
+
+            if type(origRoot.Profiles) == "table" then
+                local order = type(origRoot.ProfileOrder) == "table" and origRoot.ProfileOrder or nil
+                local seen = {}
+                local function ImportOneProfile(rawKey, rawProfile)
+                    if type(rawProfile) ~= "table" then return end
+                    local targetKey = NormalizeProfileKey(rawKey)
+                    if not self.profiles[targetKey] then
+                        self.profiles[targetKey] = DeepCopyProfile(rawProfile)
+                        table.insert(self.profileOrder, targetKey)
+                        importedAny = true
+                    end
+                end
+                if order then
+                    for _, k in ipairs(order) do
+                        seen[k] = true
+                        ImportOneProfile(k, origRoot.Profiles[k])
+                    end
+                end
+                for k, p in pairs(origRoot.Profiles) do
+                    if not seen[k] then
+                        ImportOneProfile(k, p)
+                    end
+                end
+                if importedAny and self.profiles[OSF.DEFAULT_PROFILE_KEY] then
+                    self.accountVars.activeProfile = OSF.DEFAULT_PROFILE_KEY
+                end
+            end
+
+            if not importedAny then
+                local world = GetWorldName and GetWorldName() or nil
+                local disp = GetDisplayName and GetDisplayName() or nil
+                local origWorld = world and origRoot[world]
+                local origAcct = type(origWorld) == "table" and disp and origWorld[disp]
+                local origData = type(origAcct) == "table" and origAcct["$AccountWide"]
+                if type(origData) == "table" and type(origData.favorites) == "table" and next(origData.favorites) ~= nil then
+                    local targetKey = not self.profiles[OSF.DEFAULT_PROFILE_KEY]
+                        and OSF.DEFAULT_PROFILE_KEY
+                        or PickUniqueProfileName(self.profiles, self:GetDefaultProfileName())
+                    self.profiles[targetKey] = DeepCopyProfile(origData)
+                    table.insert(self.profileOrder, targetKey)
+                    self.accountVars.activeProfile = targetKey
+                end
             end
         end
         self.accountVars.migratedToProfiles = true

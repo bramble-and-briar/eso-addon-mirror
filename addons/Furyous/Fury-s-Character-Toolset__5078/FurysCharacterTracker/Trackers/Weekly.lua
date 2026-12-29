@@ -155,6 +155,68 @@ local function Pack(endsIn, score, place, started, completed, credited, name)
     return table.concat({ GetTimeStamp() + endsIn, score, place, state, credited and 1 or 0, U.Clean(U.Plain(name or "")) }, ";")
 end
 
+-- The same saved board with another Started / Done mark.
+local function WithState(text, state)
+    local p = U.Split(text, ";")
+    return table.concat({ p[1], p[2], p[3], state, p[5], p[6] or "" }, ";")
+end
+
+-- The game's progress calls only know the run this character is standing in: outside it they say
+-- neither started nor completed. So a mark saved earlier in the same week stays. The end of the
+-- week is counted from "seconds left" and can move a second between reads, hence the day of room.
+local function KeepState(text, saved, now)
+    local new, old = Parse(text, now), Parse(saved, now)
+    if not new or new.over or not old or old.over then return text end
+    if math.abs(new.endsAt - old.endsAt) > 86400 or old.state <= new.state then return text end
+    return WithState(text, old.state)
+end
+
+-- The places of each board: how many, the game call that reads one, and where in its answer the
+-- account name is (the character name is always the second).
+local PLACES = {
+    trial = function() return GetNumTrialOfTheWeekLeaderboardEntries(), GetTrialOfTheWeekLeaderboardEntryInfo, 6 end,
+    arena = function() return GetNumChallengeOfTheWeekLeaderboardEntries(), GetChallengeOfTheWeekLeaderboardEntryInfo, 6 end,
+    archiveSolo = function()
+        return GetNumEndlessDungeonOfTheWeekSoloLeaderboardEntries(), GetEndlessDungeonOfTheWeekSoloLeaderboardEntryInfo, 5
+    end,
+    archiveDuo = function()
+        return GetNumEndlessDungeonOfTheWeekDuoLeaderboardEntries(), GetEndlessDungeonOfTheWeekDuoLeaderboardEntryInfo, 5
+    end,
+}
+
+-- The character holding this account's place on a board, or nil when none is named.
+local function RankedCharacter(id)
+    local me = GetDisplayName()
+    local count, entry, accountAt = PLACES[id]()
+    for i = 1, count do
+        if select(accountAt, entry(i)) == me then
+            local _, character = entry(i)
+            return character ~= "" and U.Plain(character) or nil
+        end
+    end
+    return nil
+end
+
+-- Marks the character that set this account's best score as Done, also for a run made while the
+-- addon was not watching. `weekly` is the new read of the character `c` being played.
+local function CreditRanked(id, c, weekly)
+    local board = Parse(weekly[id])
+    if not PLACES[id] or not board or board.over or board.place == 0 then return end
+    local name = RankedCharacter(id)
+    if not name then return end
+    local done = WithState(weekly[id], COMPLETED)
+    if c.name == name then
+        weekly[id] = done
+        return
+    end
+    for _, other in pairs(CT.sv.characters) do
+        if other.name == name then
+            other.weekly = other.weekly or {}
+            other.weekly[id] = done
+        end
+    end
+end
+
 local function Read(c, account)
     local weekly, before, now = {}, c.weekly or {}, GetTimeStamp()
     local sharedBefore = account.weekly or {}
@@ -214,9 +276,14 @@ local function Read(c, account)
     local shared = {}
     for _, def in ipairs(BOARDS) do
         local id = def.id
-        if not ready[id] then
+        weekly[id] = KeepState(weekly[id], before[id], now)
+        if ready[id] then
+            CreditRanked(id, c, weekly)
+        else
             local mine, ours = Parse(before[id], now), Parse(sharedBefore[id], now)
-            if mine and not mine.over then weekly[id] = before[id] end
+            if mine and not mine.over then
+                weekly[id] = WithState(before[id], math.max(mine.state, (Parse(weekly[id], now) or mine).state or 0))
+            end
             if ours and not ours.over then shared[id] = sharedBefore[id] end
         end
         if not shared[id] then shared[id] = weekly[id] end

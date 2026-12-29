@@ -117,6 +117,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field playerUnitId number|nil The player's own source unit id in this encounter's damage maps (nil on encounters recorded before it was captured)
 ---@field customName string|nil User-set name override (plain field on the compact encounter)
 ---@field infiniteArchive InfiniteArchiveRecord|nil Infinite Archive run state and boons the fight began with (storage section 20; the web export frames it per encounter, outside the wire blob)
+---@field groupMembers SeenMember[]|nil What the player's own client saw of group members who had not sent their data by the end of the fight (storage section 21, not in the web export)
 ---@field ultimate UltimateData|nil Ultimate generation/usage data (v19+)
 ---@field crux CruxData|nil Arcanist Crux economy data (v19+)
 ---@field resurrections number|nil Successful resurrection casts by the player (v19+)
@@ -195,6 +196,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field trackPlayerDebuffs boolean
 ---@field trackGroupBuffs boolean
 ---@field trackBossDebuffs boolean
+---@field trackEliteEffects boolean
 ---@field effectReconciliationPreset "max"|"high"|"normal"|"low"|"off"
 ---@field storageSizePreset "xs"|"small"|"medium"|"large"|"xl"|"caution"|"yolo"
 ---@field playstationShareChunkChars number Base64 data characters per browser share part on PlayStation
@@ -209,6 +211,13 @@ BattleScrolls = BattleScrolls or {}
 ---@field _estimatedSize number|nil Cached chunk bytes (BattleScrolls.sizeModel)
 ---@field _estimatedSizeV number|nil Model version the cache was computed with
 
+---@class EffectCheckLog
+---@field fights number Fights with at least one check
+---@field checks number Units compared
+---@field effects number Effects compared
+---@field found table<string, number> Findings per kind, at most 20 a fight
+---@field lines string[] time;zoneId;kind;unitTag;bossName;abilityId;slot;detail;ms into the fight;ms from first to last sighting;sightings;in portal
+
 ---@class StorageData
 ---@field version number Version of the saved variables structure
 ---@field history InstanceWithIndex[] Flat array of all instances/locations visited
@@ -216,6 +225,8 @@ BattleScrolls = BattleScrolls or {}
 ---@field settings StorageSettings User settings
 ---@field sharedSetups table<string, table<number, StoredSharedSetup>>|nil Encoded shared builds by player and hash; plain entries remain readable until migration
 ---@field ownSetups table<number, OwnSetupPoolEntry>|nil Full personal setups keyed by encoded-payload hash with collision resolution; referenced by CompactEncounter._setupHash
+---@field effectChecks EffectCheckLog What the reconciliation check found (combat/effects_reconcile.lua)
+---@field crutchMarks string[]|nil What the Crutch Alerts marker trial did (crutch_marks.lua)
 ---@field migrationDoneV20Setups boolean|nil True once encounters and shared setups are migrated (failed entries excluded). Never in defaults: existing saves must be checked
 
 ---@class SizePreset
@@ -272,6 +283,7 @@ storage.defaults = {
     version = 4,
     history = {},
     sharedSetups = {},
+    effectChecks = { fights = 0, checks = 0, effects = 0, found = {}, lines = {} },
     settings = {
         dpsMeterLingerMs = 30000, -- 0 = no linger, -1 = always show
         -- Personal meter settings (disabled by default until onboarding)
@@ -299,8 +311,8 @@ storage.defaults = {
         effectTrackingEnabled = false, -- disabled by default until onboarding
         trackPlayerBuffs = true, -- track buffs on player
         trackPlayerDebuffs = true, -- track debuffs on player
-        trackGroupBuffs = true, -- track buffs on group members
-        trackBossDebuffs = true, -- track debuffs on bosses
+        trackGroupBuffs = true, -- track effects on group members
+        trackBossDebuffs = true, -- track effects on bosses
         effectReconciliationPreset = "normal", -- Effect reconciliation precision preset
         storageSizePreset = "medium", -- Storage size preset key
         playstationShareChunkChars = 7000,
@@ -336,10 +348,10 @@ storage.asyncSpeedPresets = {
 storage.asyncSpeedPresetOrder = { "performance", "smooth" }
 
 -- Effect reconciliation presets
--- Controls how often we call GetUnitBuffInfo to catch missed effect events
+-- Controls how often we call GetUnitBuffInfo to check effect tracking (combat/effects_reconcile.lua)
 -- WARNING: Each GetUnitBuffInfo call consumes addon memory that is NEVER returned!
--- checkIntervalMs: how often to check if reconciliation is needed
--- cooldownPerUnitMs: minimum time between reconciling the same unit
+-- checkIntervalMs: how often to look for a unit that is due
+-- cooldownPerUnitMs: minimum time between checks of the same unit
 storage.reconciliationPresets = {
     max = { key = "max", labelStringId = "BATTLESCROLLS_SETTINGS_RECON_MAX", checkIntervalMs = 50, cooldownPerUnitMs = 500 },
     high = { key = "high", labelStringId = "BATTLESCROLLS_SETTINGS_RECON_HIGH", checkIntervalMs = 100, cooldownPerUnitMs = 900 },
@@ -610,6 +622,10 @@ function storage:Initialize()
     -- An interrupted preparation leaves the old save intact for next login.
     BattleScrollsSavedVariables = prepared
     self.savedVariables = prepared
+
+    -- Not among the defaults: whoever turned bosses off starts with elites and target dummies off too
+    local settings = prepared.settings
+    if settings.trackEliteEffects == nil then settings.trackEliteEffects = settings.trackBossDebuffs end
 end
 
 ---PushInstance adds an instance to the history, cleaning up old entries if necessary and assigning it a unique index

@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelVitalBars__b95bab80-47d6-4716-9399-02b9f206e7d9",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:b95bab80-47d6-4716-9399-02b9f206e7d9",
+  "content_id": "b95bab80-47d6-4716-9399-02b9f206e7d9",
+  "deleted": false,
+  "fingerprint": "a1aeb047e6d89391e0524532cfcef8ee56f667aa102d9fdb1b418f2c8ea79bc2",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "b95bab80-47d6-4716-9399-02b9f206e7d9",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/b95bab80-47d6-4716-9399-02b9f206e7d9",
+  "title": "PixelVitalBars"
+}

@@ -10,6 +10,8 @@ local function OnLoaded(_, addonName)
     for _, panel in ipairs(PGB.sv.panels) do
         panel.buff = PGB.RENAMED[panel.buff] or panel.buff
     end
+    -- The old starting spot was underneath the settings menu.
+    if PGB.sv.x == 2 and PGB.sv.y == 30 then PGB.sv.x = PGB.DEFAULTS.x end
     PGB.Panels:Create()
     PGB.Tracker:Start()
     PGB.CreateSettings()
@@ -19,12 +21,10 @@ local function OnLoaded(_, addonName)
     EVENT_MANAGER:RegisterForUpdate(PGB.name, UPDATE_MS, Update)
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", Update)
     EVENT_MANAGER:RegisterForEvent(PGB.name, EVENT_SCREEN_RESIZED, function() PGB.Panels:Refresh() end)
-    EVENT_MANAGER:RegisterForEvent(PGB.name, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-        if inCombat and PGB.Panels.preview > 0 then PGB.Panels:SetPreview(0) end
-    end)
+    EVENT_MANAGER:RegisterForEvent(PGB.name, EVENT_PLAYER_COMBAT_STATE, Update)
 
     SLASH_COMMANDS["/pgb"] = function()
-        PGB.Panels:SetPreview(PGB.Panels.preview > 0 and 0 or 12)
+        PGB.Panels:SetPreviewMode(PGB.Panels.previewMode == "always" and "menu" or "always")
     end
 end
 

@@ -65,8 +65,19 @@ local function Numbers(L, f)
     end
 end
 
+local function DebuffRow(L, entry)
+    L.Row(Roles.EffectName(entry.name), { false, false, { Pct(entry.up), Up(entry.up) } }, TT.Setup.EffectTip(entry.name))
+end
+
 local function Debuffs(L, f)
     Title(L, SI_LIBFURY_BOX_DEBUFFS)
+    if f.bosses then
+        for _, boss in ipairs(f.bosses) do
+            L.Add(boss.name, "head")
+            for _, entry in ipairs(boss.debuffs) do DebuffRow(L, entry) end
+        end
+        return
+    end
     local shown = {}
     for _, saved in ipairs(f.lines) do
         local name = DEBUFF_LINE[saved.key]
@@ -76,9 +87,7 @@ local function Debuffs(L, f)
         end
     end
     for _, entry in ipairs(f.debuffs or NOTHING) do
-        if not shown[entry.name] then
-            L.Row(Roles.EffectName(entry.name), { false, false, { Pct(entry.up), Up(entry.up) } }, TT.Setup.EffectTip(entry.name))
-        end
+        if not shown[entry.name] then DebuffRow(L, entry) end
     end
 end
 
@@ -349,12 +358,19 @@ local function TauntFixes(Add, f)
 end
 
 -- Off Balance is left out: the game lets it be up for a third of a fight at most.
-local function DebuffFixes(Add, f)
-    for _, entry in ipairs(f.debuffs or NOTHING) do
+local function DebuffsDown(Add, debuffs, boss)
+    for _, entry in ipairs(debuffs) do
         if entry.mine and entry.up < FAIR_UP and entry.name ~= "Off Balance" then
-            Add("warn", string.format(GetString(SI_LIBFURY_FIX_DOWN), Roles.EffectName(entry.name), Pct(1 - entry.up)))
+            local name = Roles.EffectName(entry.name)
+            if boss then name = string.format("%s (%s)", name, boss) end
+            Add("warn", string.format(GetString(SI_LIBFURY_FIX_DOWN), name, Pct(1 - entry.up)))
         end
     end
+end
+
+local function DebuffFixes(Add, f)
+    if not f.bosses then return DebuffsDown(Add, f.debuffs or NOTHING) end
+    for _, boss in ipairs(f.bosses) do DebuffsDown(Add, boss.debuffs, boss.name) end
 end
 
 local function DeathFixes(Add, d)
@@ -378,6 +394,7 @@ local function Fix(L, f)
             string.format(GetString(SI_FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST), table.concat(f.missed, ", ")))
     end
     DebuffFixes(Add, f)
+    Roles.Charges.Fixes(Add, TT.Theme, f.charges, "tank")
     if d and d.cc and d.cc > d.breaks then
         Add("warn", string.format(GetString(SI_FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT), d.cc - d.breaks))
     end

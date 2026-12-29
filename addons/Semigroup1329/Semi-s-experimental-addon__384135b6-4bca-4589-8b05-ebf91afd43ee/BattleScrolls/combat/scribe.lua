@@ -607,6 +607,7 @@ function scribe:ImportEncounterFromStateAsync()
     local capturedLocation = self.location
     ---@type BattleScrollsState|nil
     local capturedState = BattleScrolls.state:Snapshot()
+    local capturedMembers = BattleScrolls.groupMembers.Capture(state)
 
     ---@class RawToDisplayEntry
     ---@field displayName string The display name for this unit
@@ -887,6 +888,9 @@ function scribe:ImportEncounterFromStateAsync()
 
         -- Extract shared data received during live combat before releasing snapshot
         local capturedPendingSharedData = capturedState.pendingSharedData
+        if capturedMembers then
+            encounter.groupMembers = BattleScrolls.groupMembers.Finalize(capturedMembers, encounter, capturedPendingSharedData)
+        end
         capturedState = nil
         LibEffect.YieldWithGC():Await()
 

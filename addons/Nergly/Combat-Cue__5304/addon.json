@@ -22,7 +22,7 @@
     "CombatCue"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5304/",
-  "fingerprint": "4549d663d7edfefe25190ab8e432b637d27c59079b531fb7b90e9dc2091f4b87",
+  "fingerprint": "ca27f759bb728f0ec82a85063e367da6adb87334cb6a5ec4e15e8394eaad9aaa",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "5304",
   "source_url": "https://www.esoui.com/downloads/info5304-CombatCue.html",
   "stats": {
-    "downloads": 3,
+    "downloads": 20,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 18
   },
   "title": "Combat Cue",
-  "updated_at": 1798353258000,
-  "version": "3.1.3"
+  "updated_at": 1798549743000,
+  "version": "3.2.6"
 }

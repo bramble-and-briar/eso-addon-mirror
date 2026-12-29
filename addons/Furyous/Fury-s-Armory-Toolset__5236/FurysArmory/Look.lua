@@ -4,10 +4,7 @@
 --   markings, adornments, personality, mount (and random mount) and non-combat pet.
 local A = FurysArmory
 
-local STEP = A.name .. "LookStep"
-local WATCH = A.name .. "LookWatch"
 local PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
-local WAIT_MS, GAP_MS = 3000, 250
 
 local KIND_NAMES = {
     { "COSTUME", GetString(SI_FURYSARMORY_KIND_COSTUME) }, { "HAT", GetString(SI_FURYSARMORY_KIND_HAT) },
@@ -28,24 +25,7 @@ end
 function A.LookOn() return A.IsOn() and A.SV().look == true end
 
 local function Name(id) return ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id)) end
-local function Data(id) return ZO_COLLECTIBLE_DATA_MANAGER:GetCollectibleDataById(id) end
-
-local function TitleName()
-    local index = GetCurrentTitleIndex()
-    if index == nil or index == 0 then return "" end
-    return GetTitle(index)
-end
-
--- The game hides your pet in a house (and Cyrodiil): the quick read then says "none", but the
--- pet still counts as out. Each owned one is asked the way the Collections window does.
-local function ActiveHidden(kindType)
-    for _, data in ZO_COLLECTIBLE_DATA_MANAGER:CollectibleIterator({ function(d)
-        return d:IsCategoryType(kindType) and d:IsUnlocked() and d:IsActive(PLAYER)
-    end }) do
-        return data:GetId()
-    end
-    return 0
-end
+local TitleName = LibFury.Look.Title
 
 -- Saving
 -- { c = { [kind] = id }, random, outfit (0 = none), title (by name), styles = { [progressionId] = id (0 = none) } }
@@ -65,7 +45,7 @@ function A.LookCapture()
     for _, kind in ipairs(KINDS) do
         local id = GetActiveCollectibleByType(kind.type, PLAYER)
         if id == 0 and (kind.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
-            id = ActiveHidden(kind.type)
+            id = LibFury.Look.ActiveHidden(kind.type)
         end
         look.c[kind.type] = id
     end
@@ -115,20 +95,9 @@ function A.LookText(look)
 end
 
 -- Putting it back
-local queue, current, putBack, wantRandom, lastDid, forName = {}, nil, 0, nil, nil, nil
-local NextStep
-
--- True while the look is still going back on, so the banker call waits its turn (the game refuses a
--- second collectible then)
-function A.LookBusy() return current ~= nil or #queue > 0 end
-
-local function IsDone(step)
-    if step.style then
-        return (GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style)) == step.id
-    end
-    if step.id ~= 0 and IsCollectibleActive(step.id, PLAYER) then return true end
-    return (GetActiveCollectibleByType(step.type, PLAYER)) == step.id
-end
+local lookName      -- the variation, for the chat line
+local wantOutfit    -- the outfit asked for, until the look is done
+local wantTitle
 
 local function KindWords(kindType)
     for _, kind in ipairs(KINDS) do
@@ -137,147 +106,75 @@ local function KindWords(kindType)
     return "?"
 end
 
-local function StopWatch()
-    EVENT_MANAGER:UnregisterForUpdate(WATCH)
-    EVENT_MANAGER:UnregisterForEvent(WATCH, EVENT_COLLECTIBLE_USE_RESULT)
-    lastDid = nil
+-- Everything that went back on, once the game has answered: collectibles, outfit and title.
+local function LookSay(count)
+    if wantOutfit ~= nil and (GetEquippedOutfitIndex(PLAYER) or 0) == wantOutfit then count = count + 1 end
+    if wantTitle ~= nil and TitleName() == wantTitle then count = count + 1 end
+    wantOutfit, wantTitle = nil, nil
+    if count == 0 then return end
+    A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_FOR_PUT_BACK), lookName or GetString(SI_FURYSARMORY_THIS_VARIATION), count == 1
+        and GetString(SI_FURYSARMORY_N1_THING) or zo_strformat(GetString(SI_FURYSARMORY_THINGS_2), tostring(count))))
 end
 
-local function OnUseResult(_, result)
-    if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED or not lastDid then return end
-    A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_THE_GAME_REFUSED_2), tostring(lastDid)))
-end
-
-local function SetRandom(randomType)
-    if GetRandomMountType(PLAYER) == randomType then return end
-    local data = ZO_RandomMountCollectibleData:New(randomType)
-    if randomType ~= RANDOM_MOUNT_TYPE_NONE and data:IsBlocked(PLAYER) then
-        wantRandom = nil
+-- An outfit or a title was asked for: the server gets a second to answer before it is counted.
+local lookRun = 0   -- goes up with every load
+local function LookDone(count)
+    if wantOutfit == nil and wantTitle == nil then
+        LookSay(count)
         return
     end
-    lastDid = GetString(SI_LIBFURY_W_THE_RANDOM_MOUNT_SETTING)
-    SetRandomMountType(randomType, PLAYER)
+    local mine = lookRun
+    zo_callLater(function() if mine == lookRun then LookSay(count) end end, 1000)
 end
 
-local function Finish()
-    EVENT_MANAGER:UnregisterForEvent(STEP, EVENT_COLLECTIBLE_UPDATED)
-    if wantRandom ~= nil then SetRandom(wantRandom) end
-    wantRandom = nil
-    if putBack > 0 then
-        A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_FOR_PUT_BACK), forName or GetString(SI_FURYSARMORY_THIS_VARIATION), putBack == 1
-            and (GetString(SI_FURYSARMORY_N1_THING)) or (zo_strformat(GetString(SI_FURYSARMORY_THINGS_2), tostring(putBack)))))
-    end
-    putBack = 0
-    EVENT_MANAGER:UnregisterForUpdate(WATCH)
-    EVENT_MANAGER:RegisterForUpdate(WATCH, 5000, StopWatch)
+local function Refused(what)
+    if not what then return end
+    A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_THE_GAME_REFUSED_2), tostring(what)))
 end
 
-local function Later(ms)
-    EVENT_MANAGER:UnregisterForUpdate(STEP)
-    EVENT_MANAGER:RegisterForUpdate(STEP, ms, function()
-        EVENT_MANAGER:UnregisterForUpdate(STEP)
-        NextStep()
-    end)
-end
+local queue = LibFury.Look.Queue(A.name, {
+    OffStyle = function(name) return zo_strformat(GetString(SI_FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2), tostring(name)) end,
+    OffPet = function(name) return zo_strformat(GetString(SI_FURYSARMORY_PUTTING_AWAY_YOUR_PET_2), tostring(name)) end,
+    OffKind = function(kindType) return zo_strformat(GetString(SI_FURYSARMORY_TAKING_OFF_YOUR_2), tostring(KindWords(kindType))) end,
+    Style = function(id) return zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLE_5), tostring(Name(id))) end,
+    Item = function(id) return zo_strformat(GetString(SI_FURYSARMORY_TEXT), tostring(Name(id))) end,
+}, {
+    Refused = Refused,
+    CantUse = function(id) A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU), tostring(Name(id)))) end,
+    Done = LookDone,
+})
 
-NextStep = function()
-    if current then
-        if IsDone(current) then putBack = putBack + 1 end
-        current = nil
-    end
-    if IsUnitInCombat("player") or GetInteractionType() ~= INTERACTION_NONE then
-        Later(1000)
-        return
-    end
-    local step = table.remove(queue, 1)
-    while step and IsDone(step) do step = table.remove(queue, 1) end
-    if not step then
-        Finish()
-        return
-    end
-    if step.style and step.id == 0 then
-        -- no style on this skill: using the one that is on takes it off, as the game's window does
-        local data = Data(GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style))
-        if not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then Later(GAP_MS) return end
-        lastDid = zo_strformat(GetString(SI_FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2), tostring(data:GetFormattedName()))
-        data:Use(PLAYER)
-    elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
-        -- a pet is put away by using the one that is out; a mount stays
-        local data = Data(GetActiveCollectibleByType(step.type, PLAYER))
-        if step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT or not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then
-            Later(GAP_MS)
-            return
-        end
-        lastDid = zo_strformat(GetString(SI_FURYSARMORY_PUTTING_AWAY_YOUR_PET_2), tostring(data:GetFormattedName()))
-        data:Use(PLAYER)
-    elseif step.id == 0 then
-        lastDid = zo_strformat(GetString(SI_FURYSARMORY_TAKING_OFF_YOUR_2), tostring(KindWords(step.type)))
-        SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
-    else
-        local data = Data(step.id)
-        if not data or not data:IsUnlocked() or data:IsBlocked(PLAYER) then Later(GAP_MS) return end
-        if (data:GetCooldownAndDurationMs()) > 0 then
-            table.insert(queue, 1, step)
-            Later(1000)
-            return
-        end
-        if not data:IsUsable(PLAYER) then
-            A.Msg(zo_strformat(GetString(SI_FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU), tostring(Name(step.id))))
-            Later(GAP_MS)
-            return
-        end
-        lastDid = ((step.style) and zo_strformat(GetString(SI_FURYSARMORY_SKILL_STYLE_5), tostring(Name(step.id)))
-            or zo_strformat(GetString(SI_FURYSARMORY_TEXT), tostring(Name(step.id))))
-        data:Use(PLAYER)
-    end
-    current = step
-    Later(WAIT_MS)
-end
+-- True while the look is still going back on, so the banker call waits its turn (the game refuses a
+-- second collectible then)
+function A.LookBusy() return queue:Busy() end
 
-local function OnCollectibleUpdated()
-    if current and IsDone(current) then Later(GAP_MS) end
-end
-
--- Puts a saved look back (after a variation loaded). name = the variation, for the chat line.
-local function PickTitle(title)
-    if title == "" then
-        SelectTitle(nil)
-        return
-    end
-    for i = 1, GetNumTitles() do
-        if GetTitle(i) == title then SelectTitle(i) break end
-    end
-end
-
+-- Puts a saved look back (after a variation loaded). name = the variation, for the chat line. look = nil: the
+-- variation has none, so only an older look that is still going on is dropped.
 function A.LookPut(look, name)
+    queue:Stop()
+    lookRun = lookRun + 1
+    wantOutfit, wantTitle = nil, nil
     if not look or not A.LookOn() then return end
-    forName = name
-    queue, current, putBack = {}, nil, 0
+    lookName = name
     -- a random mount setting goes back, not the one mount that happened to be out
     local random = look.random ~= nil and look.random ~= RANDOM_MOUNT_TYPE_NONE
     for _, kind in ipairs(KINDS) do
         local id = (look.c or {})[kind.type]
         if id ~= nil and not (random and kind.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
-            queue[#queue + 1] = { type = kind.type, id = id }
+            queue:Add({ type = kind.type, id = id })
         end
     end
-    for pid, id in pairs(look.styles or {}) do queue[#queue + 1] = { style = pid, id = id } end
+    for pid, id in pairs(look.styles or {}) do queue:Add({ style = pid, id = id }) end
     -- outfit and title take no waiting
-    local outfit = GetEquippedOutfitIndex(PLAYER) or 0
-    if look.outfit ~= nil and look.outfit ~= outfit then
+    if look.outfit ~= nil and look.outfit ~= (GetEquippedOutfitIndex(PLAYER) or 0) then
+        wantOutfit = look.outfit
         if look.outfit == 0 then UnequipOutfit(PLAYER) else EquipOutfit(PLAYER, look.outfit) end
-        putBack = putBack + 1
     end
     if look.title ~= nil and TitleName() ~= look.title then
-        PickTitle(look.title)
-        putBack = putBack + 1
+        wantTitle = look.title
+        LibFury.Look.PickTitle(look.title)
     end
-    StopWatch()
-    EVENT_MANAGER:RegisterForEvent(WATCH, EVENT_COLLECTIBLE_USE_RESULT, OnUseResult)
-    wantRandom = look.random
-    if look.random ~= nil then SetRandom(look.random) end
-    EVENT_MANAGER:RegisterForEvent(STEP, EVENT_COLLECTIBLE_UPDATED, OnCollectibleUpdated)
-    Later(GAP_MS)
+    queue:Start(look.random)
 end
 
 -- Armory style lives in

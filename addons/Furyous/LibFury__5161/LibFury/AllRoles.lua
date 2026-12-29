@@ -7,7 +7,11 @@ local Roles = L.Roles
 local MIXED = -1                 -- the drop-down's value when the boxes are not all set the same
 
 -- What else can be on in a role than its boxes: saved field, name.
-local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY } }
+local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY },
+    { "fightsOpen", SI_LIBFURY_OPEN_AFTER }, { "shareOn", SI_LIBFURY_SHARE_NAME } }
+
+-- Numbers of the Fights box that one slider here sets in every role.
+local SLIDERS = { "fightsMinSeconds", "fightsMax" }
 
 local function Refresh() Roles.Refresh() end
 
@@ -186,6 +190,37 @@ local function PlayerNames()
         end })
 end
 
+-- The toolset's own slider, setting every role. When they differ it shows this toolset's number.
+local function ForAll(A, field)
+    local slider = NoDefault(ZO_ShallowTableCopy(A.WalkOption(field)))
+    slider.tooltip = slider.tooltip .. "\n\n" .. GetString(SI_LIBFURY_ALL_SLIDER_TIP)
+    slider.disabled = OffInAll(field)
+    slider.setFunc = function(value)
+        Roles.Each(function(other) other.SV()[field] = value end)
+        Refresh()
+    end
+    return slider
+end
+
+-- The game has one encounter log, so its two switches are for every role: on when any role has it on.
+local LOGS = { { "logDungeons", SI_LIBFURY_LOG_DUNGEONS, SI_LIBFURY_LOG_DUNGEONS_TIP },
+    { "logTrials", SI_LIBFURY_LOG_TRIALS, SI_LIBFURY_LOG_TRIALS_TIP } }
+
+local function LogSwitch(A, field, name, tip)
+    local function IsOn()
+        local on = false
+        Roles.Each(function(other) on = on or other.SV()[field] == true end)
+        return on
+    end
+    return A.Option(field, { type = "checkbox", name = GetString(name),
+        tooltip = GetString(tip) .. "\n\n" .. GetString(SI_LIBFURY_LOG_ALL_TIP),
+        default = function() return Roles.Count() > 1 and IsOn() end, getFunc = IsOn,
+        setFunc = function(on)
+            Roles.Each(function(other) other.SV()[field] = on end)
+            Refresh()
+        end })
+end
+
 local function FirstPlaces(A)
     Roles.Each(function(other) other.FirstPlaces() end)
     A.TakeSpots()
@@ -211,12 +246,19 @@ function Roles.AllBox(A, o)
 
     function A.SamePlaces() return List(PLACES, GetString(SI_LIBFURY_PLACES_SAME), GetString(SI_LIBFURY_PLACES_SAME_TIP)).Fill() end
 
+    -- Adds the encounter log switches to a group of options.
+    function A.AddLogSwitches(group)
+        for _, log in ipairs(LOGS) do group[#group + 1] = LogSwitch(A, unpack(log)) end
+    end
+
     function A.RolesBox()
         local shows = { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS) }
         for _, piece in ipairs(Roles.Pieces.pieces) do shows[#shows + 1] = PartList(piece.key .. "On", GetString(piece.title)) end
         local fights = { heading = GetString(SI_LIBFURY_FIGHTS) }
         for _, part in ipairs(MORE) do fights[#fights + 1] = PartList(part[1], GetString(part[2])) end
+        for _, field in ipairs(SLIDERS) do fights[#fights + 1] = ForAll(A, field) end
         fights[#fights + 1] = PlayerNames()
+        A.AddLogSwitches(fights)
         local outline = List(OUTLINE, GetString(SI_LIBFURY_GLOW), GetString(SI_LIBFURY_GLOW_TIP))
         local dark = List(FieldRule("boxBg"), GetString(SI_LIBFURY_DARK_BACKGROUND), GetString(SI_LIBFURY_BOX_BG_TIP))
         box = A.OptionBox(GetString(SI_LIBFURY_ROLES_BOX), GetString(SI_LIBFURY_ROLES_BOX_TIP), {

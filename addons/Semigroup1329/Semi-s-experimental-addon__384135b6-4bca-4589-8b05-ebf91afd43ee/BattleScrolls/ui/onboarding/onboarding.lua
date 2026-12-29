@@ -608,13 +608,15 @@ function BattleScrolls_Onboarding_Gamepad:ApplyAndFinish()
             settings.trackPlayerDebuffs = true
             settings.trackGroupBuffs = true
             settings.trackBossDebuffs = true
+            settings.trackEliteEffects = true
         elseif self.pendingEffects == "essential" then
-            -- Track player and boss only (no group)
+            -- Track player and enemies only (no group)
             settings.effectTrackingEnabled = true
             settings.trackPlayerBuffs = true
             settings.trackPlayerDebuffs = true
             settings.trackGroupBuffs = false
             settings.trackBossDebuffs = true
+            settings.trackEliteEffects = true
         elseif self.pendingEffects == "disabled" then
             -- Disable all effect tracking
             settings.effectTrackingEnabled = false
@@ -622,6 +624,7 @@ function BattleScrolls_Onboarding_Gamepad:ApplyAndFinish()
             settings.trackPlayerDebuffs = false
             settings.trackGroupBuffs = false
             settings.trackBossDebuffs = false
+            settings.trackEliteEffects = false
         end
     end
 

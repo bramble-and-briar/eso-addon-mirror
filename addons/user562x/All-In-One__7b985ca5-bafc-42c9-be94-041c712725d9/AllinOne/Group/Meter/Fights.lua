@@ -81,6 +81,26 @@ local function ShouldEnd()
     return true
 end
 
+function MT:ForgetFight()
+    Shared.snapshot = nil
+    self:StopLinger()
+    self:UpdateVisibility()
+end
+
+function MT:CheckPlace()
+    local zoneIndex = GetUnitZoneIndex("player")
+    local zone = zoneIndex and GetZoneId(zoneIndex) or Shared.zone
+    local grouped = IsUnitGrouped("player")
+    local newZone = Shared.zone ~= nil and Shared.zone ~= zone
+    local joined = Shared.grouped == false and grouped
+    local left = Shared.grouped == true and not grouped
+    Shared.zone, Shared.grouped = zone, grouped
+    if not (newZone or joined or left) or IsUnitInCombat("player") then return end
+    if left and not newZone and Shared.lingering then return end
+    if newZone or joined then self:EndFight() end
+    self:ForgetFight()
+end
+
 function MT:WaitAndMaybeEnd()
     Shared.endToken = Shared.endToken + 1
     local token = Shared.endToken
@@ -176,7 +196,10 @@ function MT:UpdateListening()
         EVENT_MANAGER:RegisterForEvent(Shared.EVENT_NAME .. "State", EVENT_PLAYER_COMBAT_STATE, OnCombatState)
         if IsUnitInCombat("player") and not Shared.fight.active then self:StartFight() end
         for _, groupEvent in ipairs({ EVENT_GROUP_MEMBER_JOINED, EVENT_GROUP_MEMBER_LEFT, EVENT_GROUP_UPDATE }) do
-            EVENT_MANAGER:RegisterForEvent(Shared.EVENT_NAME .. "Group" .. groupEvent, groupEvent, function() MT:UpdateGroupListening() end)
+            EVENT_MANAGER:RegisterForEvent(Shared.EVENT_NAME .. "Group" .. groupEvent, groupEvent, function()
+                MT:CheckPlace()
+                MT:UpdateGroupListening()
+            end)
         end
         self:UpdateGroupListening()
     else

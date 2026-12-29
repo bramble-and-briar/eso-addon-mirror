@@ -195,7 +195,7 @@ local strings = {
     [BATTLESCROLLS_TAB_HEALING] = "回復",
     [BATTLESCROLLS_TAB_EFFECTS] = "効果",
     [BATTLESCROLLS_TAB_EFFECTS_PLAYER] = "自分の効果",
-    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "ボス効果",
+    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "敵の効果",
     [BATTLESCROLLS_TAB_EFFECTS_GROUP] = "グループ効果",
     [BATTLESCROLLS_TAB_GROUP] = "グループ",
     [BATTLESCROLLS_TAB_ACTIVITY] = "アクティビティ",
@@ -333,10 +333,11 @@ local strings = {
     [BATTLESCROLLS_SETTINGS_EFFECT_TRACKING] = "効果追跡",
     [BATTLESCROLLS_SETTINGS_PLAYER_BUFFS] = "自分へのバフ",
     [BATTLESCROLLS_SETTINGS_PLAYER_DEBUFFS] = "自分へのデバフ",
-    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "グループへのバフ",
-    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "ボスへのデバフ",
+    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "グループの効果",
+    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "ボスの効果",
+    [BATTLESCROLLS_SETTINGS_ELITE_EFFECTS] = "精鋭と標的ダミーの効果",
     [BATTLESCROLLS_SETTINGS_RECON_PRECISION] = "照合精度",
-    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "エフェクト追跡をゲーム状態と照合する頻度。高精度は見逃しを減らしますが、メモリを多く消費します。メモリはUIリロード時にのみ解放されます。",
+    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "エフェクト追跡をゲーム状態と照合する頻度。差異は記録されるだけで、修正は行われません。高精度ほどメモリを多く消費し、メモリはUIリロード時にのみ解放されます。",
     [BATTLESCROLLS_SETTINGS_RECON_MAX] = "最大",
     [BATTLESCROLLS_SETTINGS_RECON_HIGH] = "高",
     [BATTLESCROLLS_SETTINGS_RECON_NORMAL] = "通常",
@@ -448,12 +449,17 @@ local strings = {
     [BATTLESCROLLS_HEADER_YOUR_BUFFS] = "あなたのバフ",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON_YOU] = "あなたへのデバフ",
     [BATTLESCROLLS_HEADER_BUFFS_ON_GROUP] = "グループへのバフ",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_GROUP] = "グループへのデバフ",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON] = "<<1>>へのデバフ",
+    [BATTLESCROLLS_HEADER_BUFFS_ON] = "<<1>>へのバフ",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_ENEMIES] = "敵へのデバフ",
+    [BATTLESCROLLS_HEADER_BUFFS_ON_ENEMIES] = "敵へのバフ",
 
     [BATTLESCROLLS_EFFECT_UPTIME] = "稼働率",
     [BATTLESCROLLS_EFFECT_YOURS] = "あなた",
     [BATTLESCROLLS_EFFECT_AVG] = "平均",
     [BATTLESCROLLS_EFFECT_MEMBERS] = "<<1>> メンバー",
+    [BATTLESCROLLS_EFFECT_ENEMIES] = "敵<<1>>体",
 
     -------------------------
     -- Effect Tooltips
@@ -467,7 +473,9 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_TIME_AT_MAX_STACKS] = "最大スタック時間",
     [BATTLESCROLLS_TOOLTIP_YOUR_TIME_AT_MAX] = "あなたの最大時間",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_MEMBER] = "メンバー平均稼働率",
+    [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_ENEMY] = "敵ごとの平均稼働率",
     [BATTLESCROLLS_TOOLTIP_MEMBERS_AFFECTED] = "影響メンバー数",
+    [BATTLESCROLLS_TOOLTIP_ENEMIES_AFFECTED] = "影響を受けた敵の数",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME] = "平均稼働率",
     [BATTLESCROLLS_TOOLTIP_MAX_STACKS_OBSERVED] = "観測最大スタック",
     [BATTLESCROLLS_TOOLTIP_AVG_TIME_AT_MAX] = "平均最大スタック時間",
@@ -475,6 +483,7 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_PEAK_INSTANCES] = "最大同時ソース数",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_INSTANCE] = "ソース平均稼働率",
     [BATTLESCROLLS_TOOLTIP_PER_MEMBER] = "メンバー別",
+    [BATTLESCROLLS_TOOLTIP_PER_ENEMY] = "敵別",
     [BATTLESCROLLS_TOOLTIP_YOU] = "あなた",
 
     -------------------------
@@ -617,7 +626,7 @@ local strings = {
     [BATTLESCROLLS_OVERVIEW_TARGETS_HEALED] = "回復対象",
     [BATTLESCROLLS_OVERVIEW_HEALERS] = "ヒーラー",
     [BATTLESCROLLS_OVERVIEW_GROUP_BUFFS] = "グループバフ",
-    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "ボスデバフ",
+    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "敵デバフ",
 
     -- Group Stats
     [BATTLESCROLLS_OVERVIEW_BOSS_DAMAGE] = "ボスダメージ",
@@ -634,6 +643,7 @@ local strings = {
     -- Overview Panel - Effect Stats
     [BATTLESCROLLS_EFFECT_APPS_COUNT] = "<<1>>回適用",
     [BATTLESCROLLS_EFFECT_YOURS_PERCENT] = "<<1>>%自分",
+    [BATTLESCROLLS_EFFECT_YOURS_COUNT] = "自分<<1>>回",
     [BATTLESCROLLS_EFFECT_STACKS_COUNT] = "×<<1>>スタック",
 
     -- Overview Panel Summary
@@ -678,7 +688,7 @@ local strings = {
     -- Onboarding
     -------------------------
     [BATTLESCROLLS_ONBOARDING_WELCOME_TITLE] = "Battle Scrollsへようこそ",
-    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Battle Scrollsは戦闘の記録を保存し、後でジャーナルで確認できます。\n\n機能：\n- リアルタイムDPS/HPSメーター\n- ダメージと回復の詳細な内訳\n- バフ/デバフ稼働率の追跡\n- ボスデバフの監視\n\nいくつかの設定を行いましょう。",
+    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Battle Scrollsは戦闘の記録を保存し、後でジャーナルで確認できます。\n\n機能：\n- リアルタイムDPS/HPSメーター\n- ダメージと回復の詳細な内訳\n- バフ/デバフ稼働率の追跡\n- 敵の効果の監視\n\nいくつかの設定を行いましょう。",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED] = "始める",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED_DESC] = "設定オプションを案内してもらう",
     [BATTLESCROLLS_ONBOARDING_SKIP] = "スキップ",
@@ -708,9 +718,9 @@ local strings = {
     -- Effects tracking
     [BATTLESCROLLS_ONBOARDING_EFFECTS_QUESTION] = "バフ/デバフ追跡のレベルは？",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL] = "フル追跡",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "自分のバフ、ボスデバフ、グループバフの稼働率（例：全グループメンバーのメジャーカレッジ稼働率）",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "自分のバフ、敵の効果、グループバフの稼働率（例：全グループメンバーのメジャーカレッジ稼働率）",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL] = "必須のみ",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "自分のバフとボスデバフのみ。グループ追跡をスキップしてメモリ使用量を削減。",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "自分のバフと敵の効果のみ。グループ追跡をスキップしてメモリ使用量を削減。",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED] = "無効",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED_DESC] = "バフ/デバフ追跡なし。メモリ使用量最小、レポートに稼働率データなし。",
     -- Completion
@@ -791,6 +801,11 @@ local strings = {
     [BATTLESCROLLS_GROUP_METRIC_OVERHEAL] = "過剰回復 <<1>>%",
     [BATTLESCROLLS_GROUP_TOP_INCOMING_DAMAGE] = "被ダメージ上位",
     [BATTLESCROLLS_GROUP_DEATH_AT] = "<<1>>時点",
+    [BATTLESCROLLS_GROUP_SEEN_HEADER] = "クライアントが確認したメンバー",
+    [BATTLESCROLLS_GROUP_SEEN_NOTE] = "ゲームクライアントが確認した効果からの推測がほとんどです。抜けている情報や、間違っている情報もあります。",
+    [BATTLESCROLLS_GROUP_SEEN_SETS] = "確認したセット",
+    [BATTLESCROLLS_GROUP_SEEN_SKILLS] = "確認したスキル",
+    [BATTLESCROLLS_GROUP_SEEN_GAVE_YOU] = "あなたへの効果",
     [BATTLESCROLLS_HEADER_DEATHS] = "死亡",
     [BATTLESCROLLS_STAT_DEATH_COUNT] = "死亡回数",
     [BATTLESCROLLS_DEATH_N] = "死亡 <<1>>",

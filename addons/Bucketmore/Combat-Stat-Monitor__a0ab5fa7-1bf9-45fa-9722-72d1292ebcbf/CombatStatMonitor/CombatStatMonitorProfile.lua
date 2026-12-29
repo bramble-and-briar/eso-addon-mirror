@@ -1,11 +1,11 @@
--- CombatStatMonitorProfile.lua (v1.3.0)
+-- CombatStatMonitorProfile.lua (v1.3.2)
 -- フレンドに見せるビルド一覧表(/csm p)。開いた時だけ情報を読みます。
 
 local SM = CombatStatMonitor
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
 
-local WIDTH, HEIGHT = 1560, 920
+local WIDTH, HEIGHT = 1560, 1040
 local WATCH = "CombatStatMonitor_ProfileWatch"
 local GOLD, WHITE = { 1.00, 0.85, 0.45 }, { 1, 1, 1 }
 
@@ -78,10 +78,17 @@ local GEAR = {
     { "裏 右", "EQUIP_SLOT_BACKUP_MAIN" }, { "裏 左", "EQUIP_SLOT_BACKUP_OFF" },
 }
 
+local QUALITY = {
+    [2] = { 0.35, 0.90, 0.35 }, [3] = { 0.35, 0.65, 1.00 }, [4] = { 0.75, 0.45, 1.00 },
+    [5] = { 1.00, 0.82, 0.25 }, [6] = { 1.00, 0.55, 0.15 },
+}
+
 local function GearText(slotName)
     local slot = _G[slotName]
     local link = slot and Call("GetItemLink", _G.BAG_WORN, slot)
     if type(link) ~= "string" or link == "" then return "--" end
+    local icon = Call("GetItemLinkIcon", link)
+    local color = QUALITY[Call("GetItemLinkDisplayQuality", link) or 1] or WHITE
     local hasSet, setName = Call("GetItemLinkSetInfo", link)
     local name = (hasSet and Clean(setName)) or Clean(Call("GetItemLinkName", link)) or "--"
     local info = {}
@@ -91,7 +98,48 @@ local function GearText(slotName)
     local trait = EnumName("SI_ITEMTRAITTYPE", (Call("GetItemLinkTraitInfo", link)))
     if trait then info[#info + 1] = trait end
     if #info > 0 then name = name .. "  [" .. table.concat(info, "・") .. "]" end
-    return name
+    return name, icon, color
+end
+
+-- セットごとの部位数(表/裏の武器を分けて数える。両手武器は2部位)
+local function SetCountText()
+    local order, sets = {}, {}
+    for _, g in ipairs(GEAR) do
+        local slotName = g[2]
+        local slot = _G[slotName]
+        local link = slot and Call("GetItemLink", _G.BAG_WORN, slot)
+        if type(link) == "string" and link ~= "" then
+            local hasSet, setName = Call("GetItemLinkSetInfo", link)
+            setName = hasSet and Clean(setName)
+            if setName then
+                local e = sets[setName]
+                if not e then
+                    e = { body = 0, front = 0, back = 0 }
+                    sets[setName] = e
+                    order[#order + 1] = setName
+                end
+                local two = _G.EQUIP_TYPE_TWO_HAND and Call("GetItemLinkEquipType", link) == _G.EQUIP_TYPE_TWO_HAND
+                local key = "body"
+                if slotName:find("BACKUP") then
+                    key = "back"
+                elseif slotName:find("_HAND$") and slotName ~= "EQUIP_SLOT_HAND" then
+                    key = "front"
+                end
+                e[key] = e[key] + (two and 2 or 1)
+            end
+        end
+    end
+    local parts = {}
+    for _, name in ipairs(order) do
+        local e = sets[name]
+        local front, back = e.body + e.front, e.body + e.back
+        if front == back then
+            parts[#parts + 1] = name .. " " .. front .. "部位"
+        else
+            parts[#parts + 1] = name .. " 表" .. front .. "・裏" .. back .. "部位"
+        end
+    end
+    return "セット  " .. (#parts > 0 and table.concat(parts, "  /  ") or "--")
 end
 
 local function SkillText(slot, bar)
@@ -102,32 +150,36 @@ local function SkillText(slot, bar)
     if _G.ACTION_TYPE_CRAFTED_ABILITY and Call("GetSlotType", slot, bar) == _G.ACTION_TYPE_CRAFTED_ABILITY then
         id = Call("GetAbilityIdForCraftedAbilityId", id) or id
     end
-    return Clean(Call("GetAbilityName", id)) or "--"
+    return Clean(Call("GetAbilityName", id)) or "--", Call("GetAbilityIcon", id)
 end
 
-local function ChampionText()
+-- セット中のスターを系統ごとにまとめる
+local function ChampionGroups()
     local bar = _G.HOTBAR_CATEGORY_CHAMPION
-    if bar == nil then return "--" end
-    -- 系統ごとに1行にまとめる
     local order, groups = {}, {}
+    if bar == nil then return order end
     for slot = 1, 12 do
         local id = Call("GetSlotBoundId", slot, bar)
         if id and id ~= 0 then
             local disc = Call("GetRequiredChampionDisciplineIdForSlot", slot, bar)
             local title = (disc and Clean(Call("GetChampionDisciplineName", disc))) or "スター"
             if not groups[title] then
-                groups[title] = {}
-                order[#order + 1] = title
+                local color = GOLD
+                local kind = disc and Call("GetChampionDisciplineType", disc)
+                if kind ~= nil then
+                    if kind == _G.CHAMPION_DISCIPLINE_TYPE_COMBAT then color = { 0.40, 0.70, 1.00 }
+                    elseif kind == _G.CHAMPION_DISCIPLINE_TYPE_CONDITIONING then color = { 1.00, 0.45, 0.40 }
+                    elseif kind == _G.CHAMPION_DISCIPLINE_TYPE_WORLD then color = { 0.45, 0.90, 0.45 }
+                    end
+                end
+                groups[title] = { title = title, color = color, names = {} }
+                order[#order + 1] = groups[title]
             end
-            local g = groups[title]
+            local g = groups[title].names
             g[#g + 1] = Clean(Call("GetChampionSkillName", id)) or "--"
         end
     end
-    local lines = {}
-    for _, title in ipairs(order) do
-        lines[#lines + 1] = title .. ":  " .. table.concat(groups[title], " / ")
-    end
-    return #lines > 0 and table.concat(lines, "\n") or "--"
+    return order
 end
 
 local function Create()
@@ -167,37 +219,88 @@ local function Create()
         return c
     end
 
-    view.title = Label(24, 14, 1500, 44, 34, GOLD)
-    view.basic = Label(24, 64, 1500, 108, 24, WHITE)
-
-    Label(24, 184, 300, 34, 26, GOLD, "能力値")
-    view.stats = {}
-    for i = 1, 13 do
-        local y = 224 + (i - 1) * 31
-        view.stats[i] = { name = Label(24, y, 200, 31, 22, WHITE),
-            value = Label(224, y, 110, 31, 22, WHITE) }
+    local function Box(x, y, w, h, color, alpha, level)
+        count = count + 1
+        local t = WM:CreateControl("CombatStatMonitorProfileB" .. count, root, CT_TEXTURE)
+        t:SetDimensions(w, h)
+        t:SetAnchor(TOPLEFT, root, TOPLEFT, x, y)
+        t:SetColor(color[1], color[2], color[3], alpha)
+        t:SetDrawLevel(level or 101)
+        return t
+    end
+    local function Icon(x, y, size)
+        Box(x - 2, y - 2, size + 4, size + 4, GOLD, 0.55, 102)
+        Box(x, y, size, size, { 0, 0, 0 }, 1, 103)
+        count = count + 1
+        local t = WM:CreateControl("CombatStatMonitorProfileI" .. count, root, CT_TEXTURE)
+        t:SetDimensions(size, size)
+        t:SetAnchor(TOPLEFT, root, TOPLEFT, x, y)
+        t:SetDrawLevel(104)
+        t:SetHidden(true)
+        return t
+    end
+    -- 枠: 薄い背景と金の線
+    local function Panel(x, y, w, h, title)
+        Box(x, y, w, h, { 0.12, 0.12, 0.20 }, 0.75)
+        Box(x, y, w, 3, GOLD, 0.9, 102)
+        return Label(x + 14, y + 10, w - 28, 34, 26, GOLD, title)
     end
 
-    Label(370, 184, 500, 34, 26, GOLD, "装備")
+    -- 外枠と見出し帯
+    Box(0, 0, WIDTH, 5, GOLD, 1, 102)
+    Box(0, HEIGHT - 5, WIDTH, 5, GOLD, 1, 102)
+    Box(0, 0, 5, HEIGHT, GOLD, 1, 102)
+    Box(WIDTH - 5, 0, 5, HEIGHT, GOLD, 1, 102)
+    Box(5, 5, WIDTH - 10, 164, { 0.20, 0.14, 0.05 }, 0.65)
+    view.classIcon = Icon(28, 30, 112)
+    view.title = Label(166, 18, 1360, 54, 42, GOLD)
+    view.basic = Label(166, 74, 1360, 96, 24, WHITE)
+
+    view.statsTitle = Panel(20, 182, 330, 598)
+    view.stats = {}
+    for i = 1, 13 do
+        local y = 232 + (i - 1) * 41
+        if i % 2 == 1 then Box(26, y - 4, 318, 38, WHITE, 0.05, 102) end
+        view.stats[i] = { name = Label(34, y, 190, 32, 22, { 0.75, 0.80, 0.90 }),
+            value = Label(228, y, 112, 32, 23, WHITE) }
+    end
+
+    Panel(362, 182, 738, 598, "装備")
     view.gear = {}
     for i, g in ipairs(GEAR) do
-        local y = 224 + (i - 1) * 31
-        Label(370, y, 80, 31, 22, GOLD, g[1])
-        view.gear[i] = Label(454, y, 640, 31, 22, WHITE)
+        local y = 230 + (i - 1) * 39
+        Label(376, y + 2, 76, 32, 21, GOLD, g[1])
+        view.gear[i] = { icon = Icon(458, y, 34), text = Label(506, y + 2, 582, 32, 22, WHITE) }
     end
 
     view.skills = {}
     for b, title in ipairs({ "表のスキル", "裏のスキル" }) do
-        local top = 184 + (b - 1) * 232
-        Label(1120, top, 416, 34, 26, GOLD, title)
+        local top = 182 + (b - 1) * 302
+        Panel(1112, top, 428, 296, title)
         view.skills[b] = {}
         for i = 1, 6 do
-            view.skills[b][i] = Label(1120, top + 40 + (i - 1) * 31, 416, 31, 22, WHITE)
+            local y = top + 48 + (i - 1) * 41
+            local ult = i == 6
+            view.skills[b][i] = { icon = Icon(1128, y, 36),
+                text = Label(1178, y + 3, 352, 32, 22, ult and GOLD or WHITE) }
         end
     end
 
-    Label(24, 672, 600, 34, 26, GOLD, "チャンピオンポイント (セット中)")
-    view.cp = Label(24, 712, 1512, 190, 22, WHITE)
+    Box(20, 792, 1520, 40, { 0.20, 0.14, 0.05 }, 0.75)
+    view.sets = Label(34, 796, 1492, 32, 23, GOLD)
+
+    Panel(20, 844, 1520, 182, "チャンピオンポイント (セット中)")
+    view.cp = {}
+    for i = 1, 3 do
+        local x = 34 + (i - 1) * 502
+        view.cp[i] = { title = Label(x, 890, 490, 30, 22, GOLD), text = Label(x, 920, 490, 104, 20, WHITE) }
+    end
+end
+
+local function SetIcon(control, path)
+    local ok = type(path) == "string" and path ~= ""
+    if ok then control:SetTexture(path) end
+    control:SetHidden(not ok)
 end
 
 local function Fill()
@@ -205,21 +308,40 @@ local function Fill()
     local account = Clean(Call("GetUnitDisplayName", "player"))
     view.title:SetText(name .. (account and ("   " .. account) or ""))
     view.basic:SetText(BasicText())
+    local classId = Call("GetUnitClassId", "player")
+    SetIcon(view.classIcon, classId and (Call("ZO_GetGamepadClassIcon", classId) or Call("GetClassIcon", classId)))
+    local pair = Call("GetActiveWeaponPairInfo")
+    view.statsTitle:SetText("能力値" .. (pair == 1 and " (表バー)" or (pair == 2 and " (裏バー)" or "")))
+    view.sets:SetText(SetCountText())
     local stats = SM.ProfileStats()
     for i, row in ipairs(view.stats) do
         local s = stats[i]
         row.name:SetText(s and s[1] or "")
         row.value:SetText(s and s[2] or "")
     end
-    for i, g in ipairs(GEAR) do view.gear[i]:SetText(GearText(g[2])) end
+    for i, g in ipairs(GEAR) do
+        local text, icon, color = GearText(g[2])
+        color = color or WHITE
+        view.gear[i].text:SetText(text)
+        view.gear[i].text:SetColor(color[1], color[2], color[3], 1)
+        SetIcon(view.gear[i].icon, icon)
+    end
     local bars = { _G.HOTBAR_CATEGORY_PRIMARY, _G.HOTBAR_CATEGORY_BACKUP }
     for b = 1, 2 do
         for i = 1, 6 do
-            local text = SkillText(i + 2, bars[b])
-            view.skills[b][i]:SetText((i == 6 and "ULT  " or (i .. "  ")) .. text)
+            local text, icon = SkillText(i + 2, bars[b])
+            view.skills[b][i].text:SetText((i == 6 and "ULT  " or "") .. text)
+            SetIcon(view.skills[b][i].icon, icon)
         end
     end
-    view.cp:SetText(ChampionText())
+    local groups = ChampionGroups()
+    for i, col in ipairs(view.cp) do
+        local g = groups[i]
+        col.title:SetText(g and g.title or (i == 1 and "--" or ""))
+        col.text:SetText(g and table.concat(g.names, "\n") or "")
+        local c = g and g.color or GOLD
+        col.title:SetColor(c[1], c[2], c[3], 1)
+    end
 end
 
 function SM.ProfileHide()
@@ -266,7 +388,7 @@ end
 
 function SM.ProfileMenuOptions()
     return {
-        { type = "header", name = "ビルド一覧表 (/csm p)" },
+        { type = "header", name = "ビルド一覧表" },
         {
             type = "button", name = "一覧表を表示 / 閉じる",
             func = function()

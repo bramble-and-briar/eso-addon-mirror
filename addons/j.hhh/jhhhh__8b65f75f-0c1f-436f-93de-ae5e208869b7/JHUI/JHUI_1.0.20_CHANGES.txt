@@ -1,0 +1,1 @@
+Boss bar: height 38; fill uses measured inner bar dimensions and a single top-left anchor. Both imported DebuffTracker configurations unchanged.

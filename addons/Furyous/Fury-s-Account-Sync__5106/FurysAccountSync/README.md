@@ -1,5 +1,7 @@
 # Fury's Account Sync
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/accountsync.html)
+
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own accounts before it goes up, and I maintain it.
 
 <!-- md-only -->
@@ -7,6 +9,8 @@
 <!-- /md-only -->
 
 Got more than one account on this PC? Setting up each one the same way takes forever. Account Sync does it for you. You set up one account the way you like it. Your other accounts copy it: game settings, keybinds, chat look, addon settings and where your windows sit. You pick what. Nothing changes on any account until you say so there.
+
+**Video tutorial:** see how everything works in my video. [Watch it on YouTube](https://youtube.com/live/HGjhkhiogR4).
 
 ## What you need
 
@@ -36,6 +40,7 @@ Start here is a short guide with the addon's real switches in it. What you set i
 - **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing changes on any account until you say so there. The automatic snapshot is tagged **(suggested)** as a good first try; it stays off until you click it. Only the safe things to copy are ticked to begin with: the game settings pages, keybinds and chat look.
 - The last step shows what is on and what is off.
+- The first and the last step have a button for the intro video.
 - Want it again? Click **Start here** in the window's title bar, or type `/fas start`.
 
 The 7 steps:

@@ -70,43 +70,54 @@ local function FindItem(q)
     return same
 end
 
-local running = false
+local ANSWER_MS = 1000   -- the server has answered the last one by then
+local job                -- the one under way; a newer load takes its place
 -- Puts saved quickslots back (after a variation loaded). name = the variation, for the chat line.
 function A.QuickPut(quick, name)
-    if not quick or not A.QuickOn() or running then return end
+    if job then job.stopped = true end
+    job = nil
+    if not quick or not A.QuickOn() then return end
     local todo = {}
     for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
         local q = quick[i]
         if q and not SlotMatches(i, q) then todo[#todo + 1] = i end
     end
     if #todo == 0 then return end
-    running = true
-    local done, missing = 0, {}
-    A.Theme.Paced(todo, function(i)
-        local q = quick[i]
-        if IsUnitInCombat("player") or SlotMatches(i, q) then return end
-        if q.t == ACTION_TYPE_NOTHING then
-            CallSecureProtected("ClearSlot", i, CAT)
-            done = done + 1
-        elseif q.t == ACTION_TYPE_ITEM then
-            local slot = FindItem(q)
-            if slot then
-                CallSecureProtected("SelectSlotItem", BAG_BACKPACK, slot, i, CAT)
-                done = done + 1
-            else
-                missing[#missing + 1] = q.n or "?"
-            end
-        else
-            CallSecureProtected("SelectSlotSimpleAction", q.t, q.id, i, CAT)
-            done = done + 1
+    local asked, missing = {}, {}
+    local mine
+    local function Report()
+        if job ~= mine then return end
+        job = nil
+        -- counted once the game has done them, not when it was asked
+        local done = 0
+        for _, i in ipairs(asked) do
+            if SlotMatches(i, quick[i]) then done = done + 1 end
         end
-    end, GAP_MS, function()
-        running = false
         local text = zo_strformat(GetString(SI_FURYSARMORY_QUICKSLOTS_FOR_SET), name or GetString(SI_FURYSARMORY_THIS_VARIATION), done == 1
             and (GetString(SI_FURYSARMORY_N1_SLOT)) or (zo_strformat(GetString(SI_FURYSARMORY_SLOTS_4), tostring(done))))
         if #missing > 0 then
             text = zo_strformat(GetString(SI_FURYSARMORY_NOT_IN_YOUR_BAG_4), tostring(text), table.concat(missing, ", "))
         end
         A.Msg(text)
-    end)
+    end
+    mine = A.Theme.Paced(todo, function(i)
+        local q = quick[i]
+        if IsUnitInCombat("player") or SlotMatches(i, q) then return end
+        if q.t == ACTION_TYPE_NOTHING then
+            CallSecureProtected("ClearSlot", i, CAT)
+            asked[#asked + 1] = i
+        elseif q.t == ACTION_TYPE_ITEM then
+            local slot = FindItem(q)
+            if slot then
+                CallSecureProtected("SelectSlotItem", BAG_BACKPACK, slot, i, CAT)
+                asked[#asked + 1] = i
+            else
+                missing[#missing + 1] = q.n or "?"
+            end
+        else
+            CallSecureProtected("SelectSlotSimpleAction", q.t, q.id, i, CAT)
+            asked[#asked + 1] = i
+        end
+    end, GAP_MS, function() zo_callLater(Report, ANSWER_MS) end)
+    job = mine
 end

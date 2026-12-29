@@ -1,9 +1,21 @@
 
 =============================================================================
-HELIX ROTATIONS Remaster v2.7.3 (Multiclass) - Installation & User Guide (EN)
+HELIX ROTATIONS Remaster v2.8.1 (Multiclass) - Installation & User Guide (EN)
 Improved and updated version of the original add-on 
 by @helixanon: https://www.esoui.com/downloads/info3181-HelixRotations.html
 =============================================================================
+
+AI DISCLOSURE & CREDITS:
+- This remaster was developed with substantial assistance from Artificial
+  Intelligence (AI) for code generation, refactoring, and localization.
+  While all features have been tested in-game, feedback and code reviews
+  from experienced addon authors (especially for SkillDatabase.lua and
+  StackData.lua) are always welcome.
+- Based on the original Helix Rotations by @helixanon:
+  https://www.esoui.com/downloads/info3181-HelixRotations.html
+- Required Dependency: LibAddonMenu-2.0 (>= 43)
+  https://www.esoui.com/downloads/info7-LibAddonMenu.html
+
 
 0. WHAT IS HELIX ROTATIONS & WHAT IS IT GOOD FOR?
 --------------------------------------------------------------------
@@ -69,22 +81,103 @@ Key Mechanics in Detail:
 1) Place the files in your ESO AddOns folder:
    Documents\Elder Scrolls Online\live\AddOns\Rotations\
    (Replace existing older files; ensure exact case-sensitive filenames
-   for Rotations.txt and Rotations.lua):
-     - Rotations.txt
-     - Rotations.lua
-     - Rotations.xml
-     - Localization.lua
-     - SkillDatabase.lua
-     - StackData.lua
-   (This INSTALLATION_UND_BEDIENUNG.txt file is documentation only.)
-2) IMPORTANT for Minion users: Do NOT update this addon via Minion,
-   otherwise Minion will overwrite this custom version.
+	Required files inside the folder:
+	- Rotations.txt
+	- Rotations.lua
+	- Menu.lua
+	- Localization.lua
+	- SkillDatabase.lua
+	- StackData.lua
+	- Rotations.xml
+	- install.txt
+   (This install.txt file is documentation only.)
+2) IMPORTANT for Minion users: When updating via Minion, Minion
+   overwrites all files in the AddOns\Rotations\ folder.
+   - If you have NOT manually edited any .lua files (such as
+     SkillDatabase.lua or StackData.lua), you can update via Minion as
+     usual.
+   - ONLY if you made manual adjustments in the .lua files yourself:
+     Back up those modified files beforehand, run the update, and then
+     re-apply only your own changes into the newly updated files (do not
+     blindly overwrite the whole updated files with old backups, or you
+     will miss new Remaster fixes).
+   - Your profiles & UI settings are stored separately in ESO's
+     SavedVariables and are never overwritten by Minion.
+
 3) Recommended: LibAddonMenu-2.0 (required for the ingame /hr menu).
 4) Type /reloadui in chat or relog. All existing profiles, icon
    positions and per-skill settings will be preserved.
 
 2. CHANGELOG & WHAT'S NEW
 --------------------------------------------------------------------
+--------------------------------------------------------------------------------
+8. CHANGELOG
+--------------------------------------------------------------------------------
+[v2.8.1]
+  - Code Quality & Compatibility: Consolidated all addon tables (Lang, SkillDB, StackDB)
+    under the single global Rotations namespace to prevent global variable conflicts.
+  - Performance: Replaced Lua string prefix checks on EVENT_UNIT_CREATED with a native
+    REGISTER_FILTER_UNIT_TAG_PREFIX ("group") event filter.
+	
+[v2.8.0]
+  - Performance (Combat Loop): Added a bounded cache (CleanLowerCache, max 1500 entries)
+    for formatted/lowercased buff & debuff names in CollectUnitBuffs() to eliminate
+    repeated string formatting during group and trial encounters.
+  - Performance (Stack Pre-Linking): Linked matching StackData.lua rules directly into
+    Rotations.AbilityMeta[abilityId].linkedRule during bar scans, custom stack rule
+    saves/deletes, and menu buff overrides instead of scanning all rules every tick.
+  - Performance (OnUpdate): Replaced repeated Rotations.EnsureSkillConfig() calls inside
+    OnUpdate() with direct profile.skills[abilityId] table lookups (with defensive fallback).
+  - Architecture & Cleanup: Extracted the entire LibAddonMenu-2.0 settings UI, skill
+    submenus, tooltip hooks, and live menu refresh logic into a dedicated Menu.lua module,
+    and removed legacy UNUSED code blocks from Rotations.lua.
+  - Fix: Preserved the refreshLead field when normalizing and saving StackData.lua rules
+    in SavedVars.
+
+
+[v2.7.6]
+- Crystal Fragments Proc Morph Fix:
+  - Updated the Crystal Shards proc check in OnUpdate() to iterate over all
+    configured ability IDs in SkillDatabase.lua (43714, 46324, 46331) instead
+    of checking only the base morph ID, ensuring Crystal Fragments procs
+    trigger reliably.
+- Werewolf Carnage / Bloodthirst Priority & StackData.lua Refactor:
+  - Enabled procPriority handling for "<" stack rules in EvaluateSkillStacks()
+    so Feral & Brutal Carnage (IDs 137164 / 137184) properly apply their
+    configured procPriority = 2 while building up to 3 stacks.
+  - Moved the hardcoded 2.5s refresh lead window out of Rotations.lua into a
+    configurable refreshLead field in StackData.lua (and preserved both
+    procPriority and refreshLead when saving rules in the ingame /hr stack
+    editor).
+- Live Player-Buff Synchronization for Buff-Based DoTs:
+  - Added playerBuffs lookup via SkillDatabase.lua buffIds for regular DOT
+    abilities (such as Nightblade Shadowy Disguise ID 25380 syncing live
+    against "Born from Shadow" Buff ID 234617).
+
+[v2.7.5]
+- Per-Character Werewolf Skill Storage & Non-Werewolf Filter:
+  - Added a character skill-line check (World skill line ID 50) in
+    ScanHotbars() so saved Werewolf abilities are only merged into the /hr
+    settings menu on characters that actually have the Werewolf skill line
+    unlocked.
+  - Changed knownWerewolfSkills in SavedVariables to store abilities per
+    character (knownWerewolfSkills[charId]) instead of globally across the
+    account, preventing morph conflicts between multiple Werewolf characters.
+  - Added automatic migration in EnsureSavedVarsIntegrity() to move legacy
+    account-wide Werewolf entries seamlessly to the active character.
+
+[v2.7.4]
+- Werewolf Pounce & Carnage / Bloodthirst Stack Fix:
+  - Added a 2.5s refresh lead window for Feral & Brutal Carnage
+    (IDs 137164 / 137184) so the 3-stack buff is refreshed reliably
+    before expiring instead of dropping off.
+  - Shared the skill family timer ("family:ww_pounce") across Pounce
+    and Carnage morphs and adjusted base duration to 9s for smoother
+    follow-up timing.
+  - Excluded Werewolf abilities and skills with a manual custom duration
+    (> 0s) from the active self-buff blocker so custom timers set in /hr
+    are always respected.
+	
 [v2.7.3]
 - Nightblade Shadowy Disguise Support:
   - Separated Shadowy Disguise (ID 25380) from Shadow Cloak / Dark Cloak
@@ -286,7 +379,7 @@ them to StackData.lua (e.g. for sharing):
    Documents\Elder Scrolls Online\live\SavedVariables\Rotations.lua
 3) Locate the ["customStackRules"] (or ["pendingStackExport"]) table,
    copy the desired rule entry (e.g. [122586] = { ... },) and paste it
-   into AddOns\Rotations\StackData.lua inside HelixStackDB.Rules = { ... }.
+   into AddOns\Rotations\StackData.lua inside Rotations.StackDB.Rules = { ... }.
 4) On the next /reloadui, the addon detects that StackData.lua now
    matches and automatically cleans up the duplicate override.
 
@@ -353,7 +446,7 @@ A) How to find Ability IDs & Buff IDs ingame:
      - Type /hr buffs in chat during combat (or /hr buffs player /
        /hr buffs target).
 
-B) Template for SkillDatabase.lua (inside HelixSkillDB.Groups):
+B) Template for SkillDatabase.lua (inside Rotations.SkillDB.Groups):
   my_custom_skill = {
       ids        = { 12345, 12346 },   -- Base & morph Ability ID(s)
       craftedIds = {},                 -- Optional: Scribing ID(s)
@@ -366,7 +459,7 @@ B) Template for SkillDatabase.lua (inside HelixSkillDB.Groups):
       weapon     = false,              -- true = treated as weapon skill (Tier 0)
   },
 
-C) Template for StackData.lua (inside HelixStackDB.Rules):
+C) Template for StackData.lua (inside Rotations.StackDB.Rules):
   [67890] = {                          -- Buff/Debuff ID as table key
       name         = "My Buff Name",   -- Display name in menu & chat
       threshold    = 5,                -- Target stack count (1..10)
@@ -382,10 +475,22 @@ C) Template for StackData.lua (inside HelixStackDB.Rules):
   
   
 ============================================================================
-HELIX ROTATIONS Remaster v2.7.3 (Multiclass) - Installation & Bedienung (DE)
+HELIX ROTATIONS Remaster v2.8.1 (Multiclass) - Installation & Bedienung (DE)
 Verbesserte und aktualisierte Version des Original-Add-ons 
 von @helixanon: https://www.esoui.com/downloads/info3181-HelixRotations.html
 ============================================================================
+
+KI-OFFENLEGUNG & CREDITS:
+- Dieses Remaster wurde mit umfangreicher Unterstützung von Künstlicher
+  Intelligenz (KI) bei Code-Generierung, Strukturierung und Übersetzung
+  entwickelt. Obwohl alle Funktionen im Spiel getestet wurden, sind
+  Feedback und Code-Reviews von erfahrenen Addon-Autoren (insbesondere
+  für SkillDatabase.lua und StackData.lua) jederzeit willkommen.
+- Basiert auf dem Original-Addon Helix Rotations von @helixanon:
+  https://www.esoui.com/downloads/info3181-HelixRotations.html
+- Erforderliche Abhängigkeit: LibAddonMenu-2.0 (>= 43)
+  https://www.esoui.com/downloads/info7-LibAddonMenu.html
+
 
 0. WAS IST HELIX ROTATIONS & WOZU IST ES GUT?
 --------------------------------------------------------------------
@@ -453,22 +558,101 @@ Wichtige Mechaniken im Detail (Überblick):
 1) Die Dateien im Ordner
    Documents\Elder Scrolls Online\live\AddOns\Rotations\
    wie folgt ablegen (bestehende ältere Dateien ersetzen; auf exakte
-   Groß-/Kleinschreibung von Rotations.txt und Rotations.lua achten):
-     - Rotations.txt
-     - Rotations.lua
-     - Rotations.xml
-     - Localization.lua
-     - SkillDatabase.lua
-     - StackData.lua
-   (Diese Datei INSTALLATION_UND_BEDIENUNG.txt dient nur als Dokumentation.)
-2) WICHTIG bei Minion: Nicht über Minion aktualisieren! Sonst
-   überschreibt Minion diese angepasste Version.
+	Benoetigte Dateien im Ordner:
+	- Rotations.txt
+	- Rotations.lua
+	- Menu.lua
+	- Localization.lua
+	- SkillDatabase.lua
+	- StackData.lua
+	- Rotations.xml
+	- install.txt
+   (Diese Datei install.txt dient nur als Dokumentation.)
+2) WICHTIG bei Minion: Beim Updaten über Minion überschreibt Minion alle
+   Dateien im Ordner AddOns\Rotations\.
+   - Wenn du keine eigenen Anpassungen in den .lua-Dateien (z. B.
+     SkillDatabase.lua oder StackData.lua) vorgenommen hast, kannst du
+     ganz normal über Minion aktualisieren.
+   - NUR wenn du selbst Änderungen in den .lua-Dateien gemacht hast:
+     Sichere deine angepassten Dateien vorher weg, führe das Update aus
+     und übernimm danach nur deine eigenen Einträge in die neuen Dateien
+     (nicht einfach die komplette alte Datei wieder drüberkopieren, da
+     sonst neue Fixes aus dem Update verloren gehen).
+   - Deine Profile & UI-Positionen liegen getrennt in ESOs SavedVariables
+     und bleiben bei jedem Update erhalten.
 3) Empfohlen: LibAddonMenu-2.0 (für das Ingame-Menü /hr).
 4) Im Spiel /reloadui oder neu einloggen. Alle bestehenden Profile,
    Positionen und Skill-Einstellungen bleiben erhalten.
 
 2. CHANGELOG & NEUERUNGEN
 --------------------------------------------------------------------
+[v2.8.1]
+  - Code-Qualität & Kompatibilität: Alle Addon-Tabellen (Lang, SkillDB, StackDB)
+    sauber unter dem einzigen globalen Namespace Rotations gebündelt.
+  - Performance: Event-Filter REGISTER_FILTER_UNIT_TAG_PREFIX ("group") für
+    EVENT_UNIT_CREATED genutzt statt manueller Textprüfung in Lua.
+
+[v2.8.0]
+  - Performance (Kampfschleife): Cache-Tabelle (CleanLowerCache, max. 1500 Eintraege)
+    fuer bereinigte Buff-/Debuff-Namen in CollectUnitBuffs() eingefuehrt, um wiederholte
+    String-Formatierungen in Gruppen und Pruefungen (Raids) zu vermeiden.
+  - Performance (Stack-Pre-Linking): Passende StackData.lua-Regeln werden jetzt direkt
+    beim Einlesen der Leisten (ScanHotbars), beim Speichern/Loeschen eigener Stack-Regeln
+    sowie bei Aenderungen im Menue in Rotations.AbilityMeta[abilityId].linkedRule verknuepft,
+    statt bei jedem OnUpdate-Tick alle Regeln neu zu durchsuchen.
+  - Performance (OnUpdate): Wiederholte Rotations.EnsureSkillConfig()-Aufrufe in OnUpdate()
+    durch direkten Zugriff auf profile.skills[abilityId] (mit Fallback) ersetzt.
+  - Modularisierung & Bereinigung: Komplette LibAddonMenu-2.0-Oberflaeche (BuildMenu,
+    RefreshMenu, Skill-Untermenues, Tooltip-Hooks) in eine eigene Datei Menu.lua
+    ausgelagert und auskommentierte UNUSED-Altlasten aus Rotations.lua entfernt.
+  - Fix: Das Feld refreshLead bleibt beim Normalisieren und Speichern von StackData.lua-
+    Regeln in den SavedVars jetzt vollstaendig erhalten.
+	
+[v2.7.6]
+- Fix für Kristallfragmente-Proc über alle Morphs:
+  - Die Proc-Prüfung in OnUpdate() wertet nun alle hinterlegten Ability-IDs
+    aus SkillDatabase.lua (43714, 46324, 46331) aus statt nur die Basis-ID,
+    wodurch der Kristallfragmente-Proc zuverlässig ausgelöst wird.
+- Werwolf-Blutbad-Priorität & Auslagerung nach StackData.lua:
+  - Auswertung von procPriority auch für "<"-Stack-Regeln in
+    EvaluateSkillStacks() aktiviert, sodass Wildes & Brutales Blutbad
+    (IDs 137164 / 137184) beim Aufbau auf 3 Stacks ihre hinterlegte
+    procPriority = 2 nutzen.
+  - Das bisher fest einprogrammierte 2,5-Sekunden-Vorlauffenster aus
+    Rotations.lua in das neue Feld refreshLead in StackData.lua ausgelagert
+    (inkl. Erhalt von procPriority und refreshLead beim Speichern im
+    Ingame-Stack-Editor unter /hr).
+- Live-Abgleich von Spieler-Buffs für Buff-basierte DoTs:
+  - Reguläre DOT-Fähigkeiten gleichen ihre Timer nun über buffIds aus
+    SkillDatabase.lua live mit den aktiven Spieler-Buffs ab (z. B.
+    Nachtklingen-Schattenkleid ID 25380 gegen Buff-ID 234617 „Aus Schatten
+    geboren“).
+
+[v2.7.5]
+- Charakter-spezifische Werwolf-Skills & Nicht-Werwolf-Filter:
+  - Prüfung auf die freigeschaltete Werwolf-Fertigkeitslinie (Welt-Skilllinie
+    ID 50) in ScanHotbars() ergänzt, sodass gemerkte Werwolf-Fähigkeiten im
+    /hr-Menü nur noch auf Charakteren angezeigt werden, die tatsächlich ein
+    Werwolf sind.
+  - Speicherung von knownWerewolfSkills in den SavedVariables auf
+    charakterspezifische Einträge (knownWerewolfSkills[charId]) umgestellt,
+    damit verschiedene Werwolf-Charaktere mit unterschiedlichen Morphs sich
+    nicht mehr gegenseitig überschreiben.
+  - Automatische Migration in EnsureSavedVarsIntegrity() ergänzt, um
+    bisherige account-weite Werwolf-Einträge nahtlos auf den aktuellen
+    Charakter zu übertragen.
+
+[v2.7.4]
+- Werwolf-Fix für Anspringen & Wildes / Brutales Blutbad:
+  - Erneuerungs-Vorlauf von 2,5 Sek. für Wildes & Brutales Blutbad
+    (IDs 137164 / 137184) ergänzt, damit der 3er-Stack rechtzeitig vor
+    dem Auslaufen aufgefrischt wird.
+  - Gemeinsame Skill-Familie ("family:ww_pounce") für Anspringen und
+    Blutbad-Morphs verknüpft sowie die Basis-Dauer auf 9s angepasst.
+  - Werwolf-Skills und Fähigkeiten mit manueller eigener Dauer (> 0s)
+    vom Selbst-Buff-Blocker ausgenommen, damit individuelle Timer aus
+    dem /hr-Menü nicht mehr überschrieben werden.
+	
 [v2.7.3]
 - Nachtklinge Schattenkleid-Unterstützung:
   - Schattenkleid (ID 25380) in SkillDatabase.lua von Schattenmantel /
@@ -680,7 +864,7 @@ dauerhaft (z. B. zur Weitergabe) in StackData.lua übernehmen willst:
 3) Suche dort nach dem Abschnitt ["customStackRules"] (oder
    ["pendingStackExport"]). Kopiere den gewünschten Regel-Block
    (z. B. [122586] = { ... },) und füge ihn in deiner Addon-Datei
-   AddOns\Rotations\StackData.lua unter HelixStackDB.Rules = { ... } ein.
+   AddOns\Rotations\StackData.lua unter Rotations.StackDB.Rules = { ... } ein.
 4) Nach dem nächsten /reloadui erkennt das Addon automatisch, dass
    StackData.lua nun identisch ist, und bereinigt das doppelte Override
    selbstständig.
@@ -748,7 +932,7 @@ A) So liest du Ability-IDs & Buff-IDs im Spiel aus:
      - Im Kampf /hr buffs im Chat eingeben (oder /hr buffs player bzw.
        /hr buffs target).
 
-B) Vorlage für SkillDatabase.lua (unter HelixSkillDB.Groups):
+B) Vorlage für SkillDatabase.lua (unter Rotations.SkillDB.Groups):
   mein_neuer_skill = {
       ids        = { 12345, 12346 },   -- Basis- & Morph-ID(s) des Skills
       craftedIds = {},                 -- Optional: Schriftlehre-ID(s)
@@ -761,7 +945,7 @@ B) Vorlage für SkillDatabase.lua (unter HelixSkillDB.Groups):
       weapon     = false,              -- true = zählt als Waffen-Skill (Tier 0)
   },
 
-C) Vorlage für StackData.lua (unter HelixStackDB.Rules):
+C) Vorlage für StackData.lua (unter Rotations.StackDB.Rules):
   [67890] = {                          -- Buff-/Debuff-ID als Schlüssel
       name         = "Mein Buff-Name", -- Anzeigename im Menü & Chat
       threshold    = 5,                -- Gewünschte Stack-Anzahl (1..10)

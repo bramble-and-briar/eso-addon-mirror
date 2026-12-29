@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Czminus/CZ-Danger-Alert__5320",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Czminus",
+  "canonical_id": "esoui:5320",
+  "category_id": "25",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5320",
+  "deleted": false,
+  "directories": [
+    "CZDangerAlert"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5320/",
+  "fingerprint": "f4566ff98f1754a8c59335ab461afc649c3685127dfec11bc8ee83c6b0409a95",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5320",
+  "source_url": "https://www.esoui.com/downloads/info5320-CZDangerAlert.html",
+  "stats": {
+    "downloads": 3,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "CZ Danger Alert",
+  "updated_at": 1798506176000,
+  "version": "1.0.6"
+}

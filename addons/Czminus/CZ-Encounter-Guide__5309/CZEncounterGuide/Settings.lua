@@ -15,7 +15,7 @@ function A:BuildSettings()
         add({type="checkbox",name=self:L(k),getFunc=function()return s[key]end,setFunc=function(v)
             s[key]=v
             if refresh then A:RefreshAppearance() else
-                A:HideCard();A.lastStamp=nil;A:Scan()
+                A:EncounterSettingChanged()
             end
         end,default=def[key]})
     end

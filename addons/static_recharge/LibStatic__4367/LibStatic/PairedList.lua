@@ -187,7 +187,7 @@ end
 
 
 --[[------------------------------------------------------------------------------------------------
-PairedList:GetSelectedChoicesByValue(values)
+PairedList:GetSelectedChoicesByValues(values)
 Inputs:				values                              - Table of values to pick out
 Outputs:			choices                             - Table of selected choices to pick out
 Description:	Returns a table of selected choices by given list of values. Suitable for multi select dropdown menu usage.

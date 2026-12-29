@@ -9,7 +9,23 @@ local floor=math.floor
 local SEARCH,ADVERT,JOIN,WATCH,LEAVE,SYNC=1,2,3,4,5,6
 local HEAD,HAND1,HAND2,HAND3,LAST=7,8,9,10,11
 local SEAT,START,BID,PLAY,HEART,TRANSFER,CLOSE=12,13,14,15,16,17,18
-local function lobby() return {stage="lobby",hands={{},{},{}},kitty={},lastCards={},turn=0,dealer=1} end
+local SCORE,READY=19,21
+local function lobby() return {stage="lobby",hands={{},{},{}},kitty={},lastCards={},turn=0,dealer=1,points=D.freshPoints(),bombs=0} end
+local BASE=16777216
+-- Split signed scores into two 24-bit parts. Exact in Lua numbers over the
+-- whole ±2^47 range, much larger than any plausible room lifetime.
+local SCORE_BIAS=140737488355328
+local function parts(v) v=v+SCORE_BIAS;return v%BASE,floor(v/BASE) end
+local function uint24(v) return type(v)=="number" and v>=0 and v<BASE and v==floor(v) end
+local function allReady(t)
+    if t.s.stage~="done" then return false end
+    for i=1,3 do if t.seats[i]~=0 and not t.ready[i] then return false end end
+    return true
+end
+function T.isReady(t,i) return not not (t.seats[i]==0 or t.ready and t.ready[i]) end
+function T.readyCount(t)
+    local n=0;for i=1,3 do if T.isReady(t,i) then n=n+1 end end;return n
+end
 local function selfTag(o) return C.tag(o.me) end
 local function seatOf(t,tag)
     for i=1,3 do if tag~=0 and t.seats[i]==tag then return i end end
@@ -44,7 +60,7 @@ local function remote(t)
     return next(t.watchers)~=nil
 end
 local function packet(t,kind,data,to,seq,ack,sid)
-    return {v=2,to=to or 0,sid=sid or t.sid,op=31,seq=seq or t.rev,ack=ack or 0,arg=kind,body=data or {}}
+    return {v=C.wireVersion or 2,to=to or 0,sid=sid or t.sid,op=31,seq=seq or t.rev,ack=ack or 0,arg=kind,body=data or {}}
 end
 local function queue(o,t,kind,data,to,seq,ack,sid)
     if not o.wire or #o.group==0 then return end
@@ -59,18 +75,28 @@ local function announce(o,t,kind,data)
 end
 local function setSeat(o,t,i,tag)
     if i<1 or i>3 then return end
+    if t.seats[i]~=tag then
+        t.ready[i]=nil
+        if C.Collection and (t.s.stage=="bid" or t.s.stage=="play") then C.Collection.invalidate(t.collectionProof) end
+    end
     t.seats[i]=tag;cleanHand(t);changed(o,t)
 end
 local function startState(o,t,seed,dealer)
-    t.s=D.new(seed,dealer);cleanHand(t);t.aiAt=t.clock+1.1;changed(o,t);sound(o,"deal")
+    t.s=D.new(seed,dealer,t.s.points)
+    t.roundId=t.rev+1;t.ready={}
+    if C.Collection then t.collectionProof=C.Collection.begin(o,"ddz",t.sid,t.roundId,t.clock,t.seats) end
+    cleanHand(t);t.aiAt=t.clock+1.1;changed(o,t);sound(o,"deal")
 end
 local function action(o,t,k,seat,data)
     local ok
     if k==BID then ok=D.bid(t.s,seat,data[1])
     else local cards=D.unpack(data);if cards then ok=D.play(t.s,seat,cards) end end
     if ok then
+        if C.Collection and k==PLAY and (data[1]+data[2]+data[3]>0) then C.Collection.step(t.collectionProof,seat) end
+        if C.Collection and k==PLAY and t.s.stage=="done" then C.Collection.reward(o,t.collectionProof,t.clock) end
         cleanHand(t); t.aiAt=t.clock+1.15;changed(o,t)
-        if t.s.stage=="done" then sound(o,"win")
+        if t.s.stage=="done" then
+            t.ready={};t.aiAt=t.clock+1.5;sound(o,"win")
         elseif k==BID then sound(o,"pass") else sound(o,#data==3 and (data[1]+data[2]+data[3]>0 and "play" or "pass") or "pass") end
     end
     return ok
@@ -84,6 +110,13 @@ local function event(o,t,k,data)
         local seed,dealer=data[1],data[2]
         if not seed or seed<1 or not dealer or dealer<1 or dealer>3 then return false end
         startState(o,t,seed,dealer)
+    elseif k==READY then
+        local seat,flag,round=data[1],data[2],data[3]
+        if t.s.stage~="done" or round~=t.roundId or not seat or seat%1~=0 or seat<1 or seat>3
+            or t.seats[seat]==0 or (flag~=0 and flag~=1) or (t.ready[seat] and 1 or 0)==flag then return false end
+        t.ready[seat]=flag==1 or nil
+        if T.mySeat(o)==seat then cleanHand(t) end
+        t.aiAt=t.clock+.8;changed(o,t)
     elseif k==BID then
         if not action(o,t,k,data[1],{data[2]}) then return false end
     elseif k==PLAY then
@@ -96,13 +129,27 @@ local function commit(o,t,k,data)
     t.rev=t.rev+1;announce(o,t,k,data);return true
 end
 local function sendSnapshot(o,t,target)
-    -- 5 compact packets. Capture a single revision; subsequent moves are queued
-    -- after the snapshot. Cards are held in memory, not sent to a third-party service.
+    -- Six compact packets, one revision. A seat's lower score word shares
+    -- the existing hand packet and its high word travels with score metadata.
+    -- Suppress duplicate replies while the slow shared channel drains.
     local r=t.rev
+    t.snapshots=t.snapshots or {}
+    local old=t.snapshots[target]
+    if old and t.clock-old.at<12 and old.rev==r then return end
+    if #t.out>34 then return end
+    t.snapshots[target]={at=t.clock,rev=r}
     queue(o,t,HEAD,{t.seats[1],t.seats[2],t.seats[3],D.meta(t.s)},target,r)
-    for i=1,3 do queue(o,t,HAND1+i-1,D.pack(t.s.hands[i]),target,r) end
+    local hi={}
+    for i=1,3 do
+        local lo;lo,hi[i]=parts(t.s.points[i])
+        local hand=D.pack(t.s.hands[i]);hand[4]=lo
+        queue(o,t,HAND1+i-1,hand,target,r)
+    end
     local a=D.pack(t.s.lastCards);a[4]=D.kittyPack(t.s.kitty)
     queue(o,t,LAST,a,target,r)
+    local mask=0;for i=1,3 do if t.ready[i] then mask=mask+2^(i-1) end end
+    hi[4]=(t.roundId or 0)*128+mask*16+(t.s.bombs or 0)
+    queue(o,t,SCORE,hi,target,r)
 end
 local function requestSync(o,t)
     if t.clock<(t.nextSync or 0) or t.host==selfTag(o) then return end
@@ -116,12 +163,13 @@ local function advertisement(o,t,to)
 end
 local function newTable(o,discovered)
     local tag=selfTag(o)
-    local t={sid=1+C.random24()%16777215,rev=0,host=tag,seats={tag,0,0},role="host",s=lobby(),clock=0,watchers={},out={},selected={},discovered=discovered or {},lastHeart=0,lastChange=0}
+    local t={sid=1+C.random24()%16777215,rev=0,host=tag,seats={tag,0,0},role="host",s=lobby(),clock=0,watchers={},out={},selected={},discovered=discovered or {},lastHeart=0,lastChange=0,ready={},roundId=0}
     o.ddz=t;o.phase="ddz";o.open=true;o.mini=false;o.view=nil;o.dirty=true
     queue(o,t,SEARCH,{},0,0,0,0)
     return t
 end
 function T.open(o)
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(o) then return false end
     if o.phase=="ddz" then o:show(true);return end
     if o.phase~="home" then
         if o.phase~="lobby" then return end
@@ -136,19 +184,27 @@ function T.refreshTables(o)
     t.nextSearch=t.clock+5;t.discovered={};queue(o,t,SEARCH,{},0,0,0,0);changed(o,t)
 end
 function T.canSwitch(o,t)
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(o) then return false end
     return isHost(o,t) and not remote(t) and t.s.stage~="bid" and t.s.stage~="play"
 end
 function T.join(o,host,sid,watch)
     local old=o.ddz;if not old or not o.wire or not T.canSwitch(o,old) then return end
     local name,u=nameFor(o,host);if not name or not u or not u.online or host==selfTag(o) then return end
-    local t={sid=sid,host=host,rev=0,seats={0,0,0},role=watch and "watch" or "joining",s=lobby(),clock=old.clock,watchers={},out={},selected={},discovered=old.discovered,syncing=true,notice="sync",lastHeart=old.clock,nextSync=old.clock+9,joinWatch=watch,pendingJoin=true}
+    local t={sid=sid,host=host,rev=0,seats={0,0,0},role=watch and "watch" or "joining",s=lobby(),clock=old.clock,watchers={},out={},selected={},discovered=old.discovered,syncing=true,notice="sync",lastHeart=old.clock,nextSync=old.clock+9,joinWatch=watch,pendingJoin=true,ready={},roundId=0}
     o.ddz=t;queue(o,t,watch and WATCH or JOIN,{},host,0);changed(o,t)
 end
 function T.start(o)
     local t=o.ddz
-    if not t or t.leaving or not isHost(o,t) or t.combat or (t.s.stage~="lobby" and t.s.stage~="done" and t.s.stage~="redeal") or #t.out>3 then return end
+    if not t or t.leaving or t.closed or not isHost(o,t) or t.combat or (t.s.stage~="lobby" and t.s.stage~="done" and t.s.stage~="redeal") or #t.out>3 or (t.s.stage=="done" and not allReady(t)) then return end
     local dealer=t.s.stage=="lobby" and 1 or (t.s.dealer or 1)%3+1
     commit(o,t,START,{1+C.random24()%16777215,dealer})
+end
+function T.rematchReady(o)
+    local t=o.ddz;local seat=T.mySeat(o)
+    if not t or not seat or t.leaving or t.closed or t.combat or t.syncing or t.pending or t.s.stage~="done" then return false end
+    local data={seat,t.ready[seat] and 0 or 1,t.roundId}
+    if isHost(o,t) then return commit(o,t,READY,data) end
+    queue(o,t,READY,data,t.host,t.rev);t.pending=READY;t.pendingAt=t.clock;changed(o,t);return true
 end
 function T.choose(o,id)
     local t=o.ddz;local seat=T.mySeat(o)
@@ -192,10 +248,11 @@ end
 local function finishSnapshot(o,t,p,kind)
     if p.seq<t.rev then return end
     local a=t.incoming
+    if a and a.rev>p.seq then return end
     if not a or a.rev~=p.seq then a={rev=p.seq,parts={}};t.incoming=a end
     a.parts[kind]=C.deepCopy(p.body)
     local b=a.parts
-    if not (b[HEAD] and b[HAND1] and b[HAND2] and b[HAND3] and b[LAST]) then return end
+    if not (b[HEAD] and b[HAND1] and b[HAND2] and b[HAND3] and b[LAST] and b[SCORE]) then return end
     local h=b[HEAD];if #h~=4 then return end;local s=D.fromMeta(h[4] or 7)
     if not s then return end
     local seen={}
@@ -207,6 +264,21 @@ local function finishSnapshot(o,t,p,kind)
     s.lastCards=D.unpack(b[LAST]) or {}
     s.kitty=D.kittyUnpack(b[LAST][4] or 0)
     if s.stage~="lobby" and (#s.kitty~=3 or s.dealer<1 or s.dealer>3) then return end
+    local hi=b[SCORE]
+    if #hi~=4 then return end
+    for i=1,4 do if not uint24(hi[i]) then return end end
+    local bombs,round=hi[4]%16,floor(hi[4]/128)
+    if bombs>14 or round>p.seq then return end
+    for i=1,3 do
+        local lo=b[HAND1+i-1][4]
+        if not uint24(lo) then return end
+        s.points[i]=lo+hi[i]*BASE-SCORE_BIAS
+    end
+    s.bombs=bombs
+    local ready={};for i=1,3 do if floor(hi[4]/2^(i+3))%2==1 and h[i]~=0 then ready[i]=true end end
+    -- Missing accepted actions cannot produce local ticket proof.
+    if C.Collection and (p.seq>t.rev or round~=t.roundId) then C.Collection.invalidate(t.collectionProof) end
+    t.ready=ready;t.roundId=round
     t.seats={h[1],h[2],h[3]};t.s=s;t.rev=p.seq;t.incoming=nil;t.syncing=false;t.pendingJoin=false
     t.role=seatOf(t,selfTag(o)) and "guest" or "watch";t.notice=nil;t.lastHeart=t.clock
     cleanHand(t);changed(o,t)
@@ -219,7 +291,7 @@ local function finishSnapshot(o,t,p,kind)
 end
 function T.receive(o,from,p)
     local t=o.ddz
-    if not t or t.leaving or o.phase~="ddz" or not p or p.v~=2 or p.op~=31 or type(p.body)~="table" then return end
+    if not t or t.leaving or o.phase~="ddz" or not p or p.v~=(C.wireVersion or 2) or p.op~=31 or type(p.body)~="table" then return end
     local code,tag=p.arg,C.tag(from)
     if tag==selfTag(o) or p.to~=0 and p.to~=selfTag(o) then return end
     if code==SEARCH and p.sid==0 then if isHost(o,t) then advertisement(o,t,tag) end;return end
@@ -254,6 +326,10 @@ function T.receive(o,from,p)
         elseif code==LEAVE then
             t.watchers[tag]=nil;t.seen[tag]=nil
             if seat then commit(o,t,SEAT,{seat,0}) end
+        elseif code==READY and p.to==selfTag(o) and seat and p.body[1]==seat then
+            if not t.combat and t.s.stage=="done" and p.body[3]==t.roundId then
+                if not commit(o,t,READY,p.body) then sendSnapshot(o,t,tag) end
+            elseif not t.combat then sendSnapshot(o,t,tag) end
         elseif (code==BID or code==PLAY) and p.to==selfTag(o) and seat and p.body[1]==seat then
             if p.seq==t.rev and not t.combat then
                 if not commit(o,t,code,p.body) then sendSnapshot(o,t,tag) end
@@ -270,18 +346,19 @@ function T.receive(o,from,p)
         elseif p.seq>t.rev then requestSync(o,t) end
         return
     end
-    if code>=HEAD and code<=LAST then finishSnapshot(o,t,p,code);return end
+    if (code>=HEAD and code<=LAST) or code==SCORE then finishSnapshot(o,t,p,code);return end
     if code==TRANSFER and p.seq==t.rev+1 and p.body[1] and p.body[2] then
         local old=seatOf(t,t.host)
         if old and p.body[1]==old and seatOf(t,p.body[2]) then
-            t.seats[old]=0;t.host=p.body[2];t.rev=p.seq;t.lastHeart=t.clock;t.syncing=false
+            if C.Collection then C.Collection.invalidate(t.collectionProof) end
+            t.seats[old]=0;t.ready[old]=nil;t.host=p.body[2];t.rev=p.seq;t.lastHeart=t.clock;t.syncing=false
             t.role=t.host==selfTag(o) and "host" or (seatOf(t,selfTag(o)) and "guest" or "watch")
             t.watchers={};t.seen={};for _,id in ipairs(t.seats) do if id~=0 then t.seen[id]=t.clock end end;t.aiAt=t.clock+2;cleanHand(t);changed(o,t)
             if t.role~="host" then requestSync(o,t) end
         end
         return
     end
-    if code<SEAT or code>PLAY or p.seq<=t.rev then return end
+    if (code<SEAT or code>PLAY) and code~=READY or p.seq<=t.rev then return end
     if t.syncing or p.seq~=t.rev+1 then
         t.buffer=t.buffer or {};if p.seq<=t.rev+80 then t.buffer[p.seq]=C.deepCopy(p) end
         requestSync(o,t);return
@@ -296,7 +373,8 @@ local function elect(o,t)
         if name and (tag==selfTag(o) or (u and u.online)) then winner=tag;break end
     end end
     if not winner then t.closed=true;t.syncing=true;t.notice="closed";changed(o,t);return false end
-    t.seats[old]=0;t.host=winner;t.role=winner==selfTag(o) and "host" or (T.mySeat(o) and "guest" or "watch")
+    if C.Collection then C.Collection.invalidate(t.collectionProof) end
+    t.seats[old]=0;t.ready[old]=nil;t.host=winner;t.role=winner==selfTag(o) and "host" or (T.mySeat(o) and "guest" or "watch")
     t.rev=t.rev+1;t.lastHeart=t.clock;t.watchers={};t.seen={};for _,id in ipairs(t.seats) do if id~=0 then t.seen[id]=t.clock end end;t.aiAt=t.clock+2
     t.syncing=false;cleanHand(t);changed(o,t)
     if t.role~="host" then requestSync(o,t) end
@@ -372,7 +450,8 @@ function T.tick(o,dt,combat)
         end
         if not busy and #t.out<3 then
             local s=t.s
-            if s.stage=="redeal" and t.clock>=t.aiAt+1 then T.start(o)
+            if s.stage=="done" and allReady(t) and t.clock>=(t.aiAt or 0) then T.start(o)
+            elseif s.stage=="redeal" and t.clock>=t.aiAt+1 then T.start(o)
             elseif (s.stage=="bid" or s.stage=="play") and t.seats[s.turn]==0 and t.clock>=(t.aiAt or 0) then
                 if s.stage=="bid" then commit(o,t,BID,{s.turn,D.bidAI(s,s.turn,o.sv.level or 2)})
                 else local a=D.pack(D.pick(s,s.turn,o.sv.level or 2));commit(o,t,PLAY,{s.turn,a[1],a[2],a[3]}) end

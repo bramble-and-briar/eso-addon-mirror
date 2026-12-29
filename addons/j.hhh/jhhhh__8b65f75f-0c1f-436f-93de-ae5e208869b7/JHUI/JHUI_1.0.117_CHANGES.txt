@@ -1,0 +1,2 @@
+1.0.117
+Removed Combat Tips from the Move Frames editor only. Combat Tips in gameplay, their saved position, the Interaction Button, and the Hide Gamepad Alerts switch are unchanged.

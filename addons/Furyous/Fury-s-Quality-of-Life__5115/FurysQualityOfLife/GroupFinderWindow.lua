@@ -8,7 +8,8 @@ local Text, HasDifficulty, CategoryName, Label = GF.Text, GF.HasDifficulty, GF.C
 
 local NAME, ROW_H, ICON, ROLES = GF.NAME, GF.ROW_H, GF.ICON, GF.ROLES
 
-local LEAST_WIDTH = 120
+local ARROW = 12                  -- the small arrow beside the category icon
+local HEAD_LEFT = 2 + ICON + ARROW + 4 + ICON + 4 + ICON + 5   -- top row, up to the groups-found number
 local TOAST_MS = 20000           -- how long a watch-list pop-up stays
 local BLINK_S = 1.2
 local BLINK = ZO_ColorDef:New(0.63, 0.55, 1, 0.35)           -- a row or pop-up that wants a look
@@ -205,7 +206,7 @@ local function MakeCategoryIcon(head)
     Hover(cat)
     GF.win.cat = cat
     -- A texture, not a text arrow (Prose Antique has no ▼: it drew an empty box).
-    local arrow = Icon(head, "EsoUI/Art/Miscellaneous/list_sortDown.dds", 12)
+    local arrow = Icon(head, "EsoUI/Art/Miscellaneous/list_sortDown.dds", ARROW)
     arrow:SetAnchor(LEFT, cat, RIGHT, 0, 1)
     OnLeftClick(arrow, ShowCategoryMenu)
     T.Tip(arrow, CategoryTip)
@@ -369,6 +370,12 @@ local function EmptyRowsFrom(first)
     end
 end
 
+-- The top row's own room: with no groups, or only short titles, it is wider than the rows.
+local function HeadWidth()
+    local number = GF.win.found:GetStringWidth(tostring(#GF.rows)) / GetUIGlobalScale()
+    return HEAD_LEFT + zo_ceil(number) + 8 + GF.ROLES_WIDTH + 3
+end
+
 -- Fills the rows and sizes the window to fit the longest one.
 function GF.Draw()
     local n = zo_min(#GF.rows, S().gfRows)
@@ -382,7 +389,7 @@ function GF.Draw()
     EmptyRowsFrom(n + 1)
     GF.SetBlink(anyBlink)
 
-    local width = zo_max(LEAST_WIDTH, GF.RowWidth(columns))
+    local width = zo_max(HeadWidth(), GF.RowWidth(columns))
     for i = 1, n do GF.PlaceRow(GF.win.rows[i], i, columns, width) end
     GF.PlaceRoles(GF.win.heads, GF.win.head, 3)
     GF.win.top:SetDimensions(width, PlaceToast(width, ROW_H + 2 + n * ROW_H))

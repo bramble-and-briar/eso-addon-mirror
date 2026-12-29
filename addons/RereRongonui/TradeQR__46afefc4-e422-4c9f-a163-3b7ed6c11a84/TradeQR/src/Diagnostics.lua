@@ -6,12 +6,13 @@ local SECONDS_PER_DAY = 24 * 60 * 60
 -- Ages from here on are printed in days.
 local DAYS_FORMAT_MIN_SECONDS = 2 * SECONDS_PER_DAY
 
-function Diagnostics:Initialize(saleWatcher, listingWatcher, saleQueue, savedVars, priceHistory)
+function Diagnostics:Initialize(saleWatcher, listingWatcher, saleQueue, savedVars, priceHistory, mailCollector)
     self.saleWatcher = saleWatcher
     self.listingWatcher = listingWatcher
     self.saleQueue = saleQueue
     self.savedVars = savedVars
     self.priceHistory = priceHistory
+    self.mailCollector = mailCollector
 end
 
 function Diagnostics:Print()
@@ -24,8 +25,22 @@ function Diagnostics:Print()
         local uniqueId = lastListing.itemUniqueId ~= "" and lastListing.itemUniqueId or "-"
         d(string.format(GetString(TRADEQR_DIAG_LAST_LISTING), lastListing.itemLink, uniqueId))
     end
+    self:PrintMail()
     for guildIndex = 1, GetNumGuilds() do
         self:PrintGuild(GetGuildId(guildIndex), nowS)
+    end
+end
+
+function Diagnostics:PrintMail()
+    local stats = self.mailCollector:GetStats()
+    d(string.format(GetString(TRADEQR_DIAG_MAIL), stats.collected, stats.notFound, stats.failed))
+    local search = stats.lastSearch
+    if search then
+        local gap = search.closestGapS and string.format(GetString(TRADEQR_DIAG_MAIL_GAP), search.closestGapS / 60) or "-"
+        d(string.format(GetString(TRADEQR_DIAG_MAIL_LAST), search.net, search.goldMails, tostring(search.closestGold or "-"), gap))
+        if search.text then
+            d(string.format(GetString(TRADEQR_DIAG_MAIL_TEXT), (string.gsub(search.text, "%s+", " "))))
+        end
     end
 end
 

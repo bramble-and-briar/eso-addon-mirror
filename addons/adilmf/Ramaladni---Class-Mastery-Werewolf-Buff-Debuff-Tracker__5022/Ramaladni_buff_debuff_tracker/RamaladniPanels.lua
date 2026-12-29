@@ -5,7 +5,7 @@ local wm,root,tl,control,label=WINDOW_MANAGER,GuiRoot,TOPLEFT,CT_CONTROL,CT_LABE
 local mouse,ctrl=MOUSE_BUTTON_INDEX_LEFT,IsControlKeyDown
 local role,tank,heal,dd=GetGroupMemberSelectedRole,LFG_ROLE_TANK,LFG_ROLE_HEAL,LFG_ROLE_DPS
 local combat,unitAt,nUnits,display=IsUnitInCombat,GetGroupUnitTagByIndex,GetGroupSize,GetUnitDisplayName
-local type,tonumber,pairs,ipairs,sort=type,tonumber,pairs,ipairs,table.sort
+local type,tonumber,pairs,ipairs,sort,remove=type,tonumber,pairs,ipairs,table.sort,table.remove
 local min,max,floor,random=math.min,math.max,math.floor,math.random
 local cfg,handles={},{}
 local positions={healer={50,280},raid={420,70},wolf={680,460}}
@@ -131,7 +131,7 @@ function P.PruneRoles(members)
  end
  if changed then
   for i=#rows,1,-1 do
-   if not ranks[rows[i].name] then table.remove(rows,i) end
+   if not ranks[rows[i].name] then remove(rows,i) end
   end
  end
 end
@@ -145,7 +145,7 @@ function P.Roster()
    present[name]=true
    local row=ranks[name]
    if not row or not fighting then
-    local r=role and role(tag)
+    local r=role(tag)
     local rank=r and (r==tank and 1 or r==heal and 2 or r==dd and 3) or 4
     if not row then
      row={name=name}

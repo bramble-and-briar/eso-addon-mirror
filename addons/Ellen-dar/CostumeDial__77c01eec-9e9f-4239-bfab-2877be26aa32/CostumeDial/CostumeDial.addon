@@ -1,0 +1,10 @@
+## Title: CostumeDial
+## Description: Save and switch Costumes, Hats, Adornments, Facial Hair, and Markings via LibRadialMenu.
+## Author: Eln
+## APIVersion: 101048
+## Version: 1.0.0
+## AddOnVersion: 1
+## SavedVariables: CostumeDialSV
+## DependsOn: LibRadialMenu LibAddonMenu-2.0
+
+CostumeDial.lua

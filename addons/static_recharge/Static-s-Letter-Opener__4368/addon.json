@@ -18,9 +18,9 @@
     "StaticsLetterOpener"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4368/",
-  "fingerprint": "7c99b9d076a95b9668a574c1dc8dc15f077e295e2e3eaca9b4d6054ddbe57d86",
+  "fingerprint": "6a2c1674cb5467268d0916527ae414ebadd704b3a76f8ffac590a44ea3130ef0",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18849.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19904.png"
   ],
   "platform": "pc",
   "published": true,
@@ -28,11 +28,11 @@
   "source_id": "4368",
   "source_url": "https://www.esoui.com/downloads/info4368-StaticsLetterOpener.html",
   "stats": {
-    "downloads": 252,
+    "downloads": 293,
     "favorites": 1,
-    "monthly_downloads": 26
+    "monthly_downloads": 32
   },
   "title": "Static's Letter Opener",
-  "updated_at": 1795793798000,
-  "version": "1.2.0"
+  "updated_at": 1798506034000,
+  "version": "1.3.0"
 }

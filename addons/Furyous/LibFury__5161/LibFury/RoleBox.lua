@@ -77,6 +77,22 @@ function RoleBox.Label(T, name, parent, size, color, align)
     return label
 end
 
+-- Making controls in a fight costs frames. So as many parts as a box ever used are made ahead, out of combat:
+-- Make(i) makes part i, hidden, unless it is there. Returns Note(i): the box uses i parts now.
+function RoleBox.Ahead(name, Make)
+    L.sv.boxParts = L.sv.boxParts or {}
+    local parts, i = L.sv.boxParts, 0
+    L.Prebuild({ function()
+        i = i + 1
+        if i > (parts[name] or 0) then return end
+        Make(i)
+        return true
+    end })
+    return function(count)
+        if count > (parts[name] or 0) then parts[name] = count end
+    end
+end
+
 -- A bar: a dim back and a fill. bar.Set(share, color, aim); aim = a thin mark at that share.
 function RoleBox.Bar(T, name, parent, w, h)
     local bar = { w = w }
@@ -149,6 +165,7 @@ function RoleBox.SizeGrip(T, win, o)
         if type(corner) == "function" then corner = corner() end
         if corner then x, y = win:GetLeft(), win:GetTop() end
         drag = { x = x, y = y, size = o.get(), away = zo_max(Away(x, y), 10) }
+        -- check-ok timer-every-frame: follows the mouse only while the grip is held down
         EVENT_MANAGER:RegisterForUpdate(name, 0, Follow)
     end)
     grip:SetHandler("OnMouseUp", Stop)
@@ -164,7 +181,7 @@ end
 -- top left corner (corner = true) or its middle. rule (LibFury/Places.lua makes it): low and high of the size,
 -- middle = always the middle, Spot() = a place more boxes share or nil, Moved() after a change of it, Yields().
 function RoleBox.Place(Saved, keys, rule)
-    local p = { low = rule.low or 50, high = rule.high or 150 }
+    local p = { low = rule.low or 50, high = rule.high or 150, middle = rule.middle }
     local function Spot() return rule.Spot and rule.Spot(p) end
     local function OwnCorner() return keys[4] ~= nil and Saved()[keys[4]] == true end
 
@@ -185,12 +202,24 @@ function RoleBox.Place(Saved, keys, rule)
         rule.Moved()
     end
 
-    -- Puts the box in its place.
-    function p.Anchor(win)
+    local function Point()
         local spot, sv = Spot(), Saved()
+        return spot and spot.x or sv[keys[1]], spot and spot.y or sv[keys[2]]
+    end
+
+    -- Puts the box in its place, or `slide` below it.
+    function p.Anchor(win, slide)
+        local x, y = Point()
         p.win = win
         win:ClearAnchors()
-        win:SetAnchor(p.Corner() and TOPLEFT or CENTER, GuiRoot, CENTER, spot and spot.x or sv[keys[1]], spot and spot.y or sv[keys[2]])
+        win:SetAnchor(p.Corner() and TOPLEFT or CENTER, GuiRoot, CENTER, x, y + (slide or 0))
+    end
+
+    -- The top left corner of its place, from the middle of the screen, for a box this big.
+    function p.TopLeft(w, h)
+        local x, y = Point()
+        if p.Corner() then return x, y end
+        return x - w / 2, y - h / 2
     end
 
     -- After a drag.
@@ -221,10 +250,77 @@ function RoleBox.Place(Saved, keys, rule)
     return p
 end
 
+-- Boxes under each other: a box that grows over the one below it moves that one down, on the screen only. The saved
+-- places stay, and while boxes are being moved each one is in its own place.
+local STACK_GAP = 4
+local BACK_MS = 2000           -- a box goes back up only after it had room this long, so it does not jump about
+local stack = {}               -- every box that takes part
+local waiting = false
+
+-- Do they cover each other, with at least half of the narrower one under the other? Side by side is no stack.
+local function Covers(above, b, y)
+    local shared = math.min(above.x + above.w, b.x + b.w) - math.max(above.x, b.x)
+    return shared * 2 >= math.min(above.w, b.w) and above.top < y + b.h and above.top + above.h > y
+end
+
+-- Where box i of the list has room: its own place, or under the boxes that cover it.
+local function Room(list, i)
+    local b = list[i]
+    local y, moved = b.y, true
+    while moved do
+        moved = false
+        for j = 1, i - 1 do
+            if Covers(list[j], b, y) then y, moved = list[j].top + list[j].h + STACK_GAP, true end
+        end
+    end
+    return y
+end
+
+local function Slide(b, slide)
+    if slide == b.slide then return end
+    b.slide, b.backAt = slide, nil
+    b.place.Anchor(b.win, slide)
+end
+
+-- Runs only when a box changed its size or place, or came or went.
+local function Arrange()
+    local list, moving, now, later = {}, false, GetFrameTimeMilliseconds(), false
+    for _, b in ipairs(stack) do
+        moving = moving or b.moving
+        if b.up then
+            b.x, b.y = b.place.TopLeft(b.w, b.h)
+            list[#list + 1] = b
+        else
+            Slide(b, 0)
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.y ~= b.y then return a.y < b.y end
+        return a.order < b.order
+    end)
+    for i, b in ipairs(list) do
+        local slide = moving and 0 or Room(list, i) - b.y
+        if slide < b.slide and not moving then
+            b.backAt = b.backAt or now + BACK_MS
+            if now < b.backAt then slide, later = b.slide, true end
+        else
+            b.backAt = nil
+        end
+        Slide(b, slide)
+        b.top = b.y + slide
+    end
+    if not later or waiting then return end
+    waiting = true
+    zo_callLater(function()
+        waiting = false
+        Arrange()
+    end, BACK_MS)
+end
+
 -- A box on the HUD that remembers its place and size: b.Size(w, h), b.Place(), b.Show(shown); b.plain = true for
 -- one without a background. Only the box is scaled, never the window: that would move with its size.
 function RoleBox.Frame(T, name, Saved, place)
-    local b = {}
+    local b = { place = place, slide = 0, up = false, moving = false, order = #stack + 1 }
     local width, height = 200, 40
     local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
     win:SetClampedToScreen(true)
@@ -238,16 +334,25 @@ function RoleBox.Frame(T, name, Saved, place)
     HUD_UI_SCENE:AddFragment(fragment)
     b.fragment = fragment
 
+    local function Changed()
+        if b.up and not place.middle then Arrange() end
+    end
+    local function Fit()
+        local scale = place.Size() / 100
+        b.w, b.h = width * scale, height * scale
+        box:SetDimensions(width, height)
+        win:SetDimensions(b.w, b.h)
+    end
     function b.Size(w, h)
         width, height = w or width, h or height
-        local scale = place.Size() / 100
-        box:SetDimensions(width, height)
-        win:SetDimensions(width * scale, height * scale)
+        Fit()
+        Changed()
     end
     function b.Place()
         box:SetScale(place.Size() / 100)
-        b.Size()
-        place.Anchor(win)
+        Fit()
+        place.Anchor(win, b.slide)
+        Changed()
     end
     local grip   -- made the first time the box is being moved
     local function ShowGrip(moving)
@@ -272,10 +377,15 @@ function RoleBox.Frame(T, name, Saved, place)
             win:SetMovable(moving)
         end
         if moving ~= wasMoving or back ~= wasBack then b.hud.Set(back, moving) end
+        local up = not yields and (shown or moving) == true
+        local changed = up ~= b.up or moving ~= wasMoving
         wasMoving, wasBack = moving, back
-        box:SetHidden(yields or not (shown or moving))
+        b.up, b.moving = up, moving
+        box:SetHidden(not up)
+        if changed and not place.middle then Arrange() end
         return yields
     end
+    if not place.middle then stack[#stack + 1] = b end
     b.Place()
     return b
 end
@@ -354,6 +464,8 @@ end
 local function NewRow(T, name, win)
     local row = WINDOW_MANAGER:CreateControl(name, win.child, CT_CONTROL)
     row:SetDimensions(win.lineWidth, ROW_H)
+    row.stripe = T.Rect(name .. "Stripe", row, T.STRIPE)
+    row.stripe:SetAnchorFill(row)
     local function Cell(suffix, width, align)
         local label = RoleBox.Label(T, name .. suffix, row, 18, T.TEXT, align)
         label:SetFont(T.Font(L.FONT_18))
@@ -375,12 +487,29 @@ local function NewRow(T, name, win)
     return row
 end
 
+-- values = up to three, each a text, { text, kind } or false for none; tip = what the name means; onClick = the
+-- row can be clicked.
+local function FillRow(T, row, name, values, tip, onClick)
+    row.label:SetText(name)
+    for i = 1, #ROW_COLUMNS do
+        local value = values[i] or ""
+        local text, kind = value, nil
+        if type(value) == "table" then text, kind = value[1], value[2] end
+        row[i]:SetText(text)
+        T.Paint(row[i], T[LINE_COLOR[kind] or "TEXT"])
+    end
+    row.furyTip, row.furyClick = tip, onClick
+    T.Paint(row.label, onClick and T.BLUE or T.TEXT)
+    row:SetMouseEnabled(tip ~= nil or onClick ~= nil)
+end
+
 -- Fills a RoleBox.Window's scrolling body from the top: lines.Add(text, kind, gap, url) for a text
 -- (kind = a name in LINE_COLOR or nil, url = the line opens a page), lines.Row and lines.Heads for numbers in
 -- columns, lines.Control(control, gap) for your own control, and lines.Done() to hide what an earlier fill left over.
 function RoleBox.Lines(T, win)
     local prefix = win:GetName() .. "Line"
     local index, rows, previous = 0, 0, nil
+    local run = 0   -- rows in a row so far: every second one is shaded, so the eye can follow a line across
     local lines, placed = { win = win }, {}
     win.extras = win.extras or {}
     win.lineRun = (win.lineRun or 0) + 1
@@ -398,6 +527,7 @@ function RoleBox.Lines(T, win)
     end
 
     function lines.Control(control, gap)
+        run = 0
         Place(control, gap or 8)
         win.extras[control] = index
         control.furyLineRun = win.lineRun
@@ -405,7 +535,7 @@ function RoleBox.Lines(T, win)
 
     -- tip = what the line means, shown when you point at it.
     function lines.Add(text, kind, gap, url, tip)
-        index = index + 1
+        index, run = index + 1, 0
         local label = WINDOW_MANAGER:GetControlByName(prefix .. index)
             or WINDOW_MANAGER:CreateControl(prefix .. index, win.child, CT_LABEL)
         label:SetWidth(win.lineWidth)
@@ -419,29 +549,20 @@ function RoleBox.Lines(T, win)
         Place(label, gap or (kind == "title" and 16 or kind == "head" and 10 or 4))
     end
 
-    -- values = up to three, each a text, { text, kind } or false for none; tip = what the name means; onClick = the
-    -- row can be clicked.
     function lines.Row(name, values, tip, onClick)
-        rows = rows + 1
+        rows, run = rows + 1, run + 1
         local row = WINDOW_MANAGER:GetControlByName(prefix .. "Row" .. rows) or NewRow(T, prefix .. "Row" .. rows, win)
-        row.label:SetText(name)
-        for i = 1, #ROW_COLUMNS do
-            local value = values[i] or ""
-            local text, kind = value, nil
-            if type(value) == "table" then text, kind = value[1], value[2] end
-            row[i]:SetText(text)
-            T.Paint(row[i], T[LINE_COLOR[kind] or "TEXT"])
-        end
-        row.furyTip, row.furyClick = tip, onClick
-        T.Paint(row.label, onClick and T.BLUE or T.TEXT)
-        row:SetMouseEnabled(tip ~= nil or onClick ~= nil)
+        FillRow(T, row, name, values, tip, onClick)
+        row.stripe:SetHidden(run % 2 == 1)
         Place(row, 0)
+        return row
     end
     -- What the columns of the rows under it are.
     function lines.Heads(...)
         local values = { ... }
         for i, text in ipairs(values) do values[i] = { text, "head" } end
-        lines.Row("", values)
+        lines.Row("", values).stripe:SetHidden(true)
+        run = 0
     end
 
     -- From the top of the first line to the bottom of the last one. Added up: the game places the controls

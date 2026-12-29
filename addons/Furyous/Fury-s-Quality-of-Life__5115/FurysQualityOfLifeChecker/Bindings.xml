@@ -1,6 +1,6 @@
 <Bindings>
     <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
-        <Category name="Fury's Addon Checker">
+        <Category name="Fury's QoL Addon Toolset">
             <Action name="FURYSQUALITYOFLIFECHECKER_WINDOW">
                 <Down>FurysQualityOfLifeChecker.ToggleWindow()</Down>
             </Action>

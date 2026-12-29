@@ -1,9 +1,11 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Definitions can contain several effects and explicit mechanic rules.
 -- Register before combat, or edit CustomModels.lua for a local build.
-CombatCueDefinitions = { registered = {}, revision = 0 }
-local A = CombatCueDefinitions
+CombatCue.Definitions = { registered = {}, revision = 0 }
+local A = CombatCue.Definitions
 function A.Register(key, definition)
-    A.registered[key] = CombatCueState and CombatCueState.Copy(definition) or definition
+    A.registered[key] = CombatCue.State and CombatCue.State.Copy(definition) or definition
     A.revision = A.revision + 1
 end
 local damageTypes = {
@@ -91,13 +93,13 @@ function A.FromTooltip(description, kind, castSeconds, channeled)
             for _, family in ipairs({ { "major breach", "major-breach", "major" }, { "minor breach", "minor-breach", "minor" } }) do
                 if string.find(text, family[1], 1, true) then
                     effects[#effects + 1] = { kind = "debuff", key = family[2], duration = duration,
-                        armorReduction = CombatCueRules.breachValues[family[3]], target = true, trackName = family[1] }
+                        armorReduction = CombatCue.Rules.breachValues[family[3]], target = true, trackName = family[1] }
                 end
             end
             for _, family in ipairs({ "major vulnerability", "minor vulnerability", "major maim", "minor maim" }) do
                 if string.find(text, family, 1, true) then
                     local debuffDuration = tonumber(ownText:match(family .. " for%s+([%d%.]+)%s+seconds")) or duration
-                    local debuff = CombatCueEffects.NamedDebuff(family, debuffDuration)
+                    local debuff = CombatCue.Effects.NamedDebuff(family, debuffDuration)
                     if debuff then effects[#effects + 1] = debuff end
                 end
             end
@@ -156,18 +158,18 @@ function A.PaidCost(costs)
     return false
 end
 function A.ObserveContingency(record, id, model, costs, now)
-    if not CombatCueState.Finite(now) then return nil end
+    if not CombatCue.State.Finite(now) then return nil end
     if A.IsContingency(id) then
         if not model or not model.contingency then return nil end
-        return { expires = now + 20, sourceId = id, effects = CombatCueState.Copy(model.contingency.effects) }
+        return { expires = now + 20, sourceId = id, effects = CombatCue.State.Copy(model.contingency.effects) }
     end
     if not record or record.expires <= now or type(costs) ~= "table" or A.PaidCost(costs) then return nil end
     return record
 end
 function A.RestoreContingency(effects, record, now)
-    if not record or not CombatCueState.Finite(now) or record.expires <= now then return end
+    if not record or not CombatCue.State.Finite(now) or record.expires <= now then return end
     effects["skill:ulfsild:armed"] = { expires = record.expires - now,
-        contingency = { sourceId = record.sourceId, effects = CombatCueState.Copy(record.effects) } }
+        contingency = { sourceId = record.sourceId, effects = CombatCue.State.Copy(record.effects) } }
 end
 local function isTorchbearer(id)
     if type(id) ~= "number" then return false end
@@ -459,9 +461,9 @@ function A.FromCraftedTooltip(description, castSeconds, channeled, abilityId)
         text = text:gsub(verb .. " ([%a]+ [%a]+) and ([%a]+ [%a]+) for ([%d%.]+) seconds?", function(first, second, duration)
             local a, b
             if verb == "grants you" then
-                a, b = CombatCueEffects.NamedBuff(first, tonumber(duration)), CombatCueEffects.NamedBuff(second, tonumber(duration))
+                a, b = CombatCue.Effects.NamedBuff(first, tonumber(duration)), CombatCue.Effects.NamedBuff(second, tonumber(duration))
             else
-                a, b = CombatCueEffects.NamedDebuff(first, tonumber(duration)), CombatCueEffects.NamedDebuff(second, tonumber(duration))
+                a, b = CombatCue.Effects.NamedDebuff(first, tonumber(duration)), CombatCue.Effects.NamedDebuff(second, tonumber(duration))
             end
             if not a or not b then return verb .. " " .. first .. " and " .. second .. " for " .. duration .. " seconds" end
             return verb .. " " .. first .. " for " .. duration .. " seconds\n"
@@ -532,21 +534,21 @@ function A.FromCraftedTooltip(description, castSeconds, channeled, abilityId)
         if taunt and #effects > 0 and taunt > 0 and taunt <= 30 then
             effects[#effects + 1] = { kind = "taunt", key = "taunt", trackName = "taunt", target = true, duration = taunt }
         end
-        for _, name in ipairs(CombatCueEffects.TargetDebuffNames()) do
+        for _, name in ipairs(CombatCue.Effects.TargetDebuffNames()) do
             local applies = sentence:find("applies", 1, true) or sentence:find("afflict", 1, true)
                 or sentence:find("inflict", 1, true)
             if applies and string.find(sentence, name, 1, true) then
                 local duration = tonumber(string.match(sentence, name .. ".-for%s+([%d%.]+)%s+seconds?"))
                 if not duration or duration <= 0 or duration > 120 then return nil end
-                effects[#effects + 1] = CombatCueEffects.NamedDebuff(name, duration)
+                effects[#effects + 1] = CombatCue.Effects.NamedDebuff(name, duration)
             end
         end
-        for _, name in ipairs(CombatCueEffects.PlayerBuffNames()) do
+        for _, name in ipairs(CombatCue.Effects.PlayerBuffNames()) do
             if sentence:find("you gain " .. name, 1, true) or sentence:find("grants you " .. name, 1, true)
                 or sentence:find("granting you " .. name, 1, true) then
                 local duration = tonumber(string.match(sentence, name .. ".-for%s+([%d%.]+)%s+seconds?"))
                 if not duration or duration <= 0 or duration > 120 then return nil end
-                effects[#effects + 1] = CombatCueEffects.NamedBuff(name, duration)
+                effects[#effects + 1] = CombatCue.Effects.NamedBuff(name, duration)
             end
         end
         for _, name in ipairs({ "major heroism", "minor heroism" }) do
@@ -638,7 +640,7 @@ function A.WithNamedBuffs(model, description, castSeconds)
     for _, word in ipairs({ " when ", " if ", " while ", " after ", " instead ", " chance ", " per " }) do
         if padded:find(word, 1, true) then return model end
     end
-    for _, name in ipairs(CombatCueEffects.PlayerBuffNames()) do
+    for _, name in ipairs(CombatCue.Effects.PlayerBuffNames()) do
         local duration = tonumber(text:match("grants you " .. name .. " for%s+([%d%.]+)%s+seconds?"))
             or tonumber(text:match("you gain " .. name .. " for%s+([%d%.]+)%s+seconds?"))
             or tonumber(text:match("granting you " .. name .. " for%s+([%d%.]+)%s+seconds?"))
@@ -660,7 +662,7 @@ function A.WithNamedBuffs(model, description, castSeconds)
             end
             if model or standalone then
                 model = model or { effects = {}, cast = castSeconds or 0, source = "named buff tooltip", confidence = 0.4 }
-                local effect = CombatCueEffects.NamedBuff(name, duration)
+                local effect = CombatCue.Effects.NamedBuff(name, duration)
                 local exists = false
                 for _, current in ipairs(model.effects or {}) do
                     if current.key == effect.key or current.trackName == name then exists = true end
@@ -694,7 +696,7 @@ function A.BindVitalScales(action, stats)
 end
 function A.Resolve(id, key, info, description, castSeconds, channeled, english, crafted)
     local authored = A.registered[key] or (not crafted and A.registered[id])
-    if authored then return CombatCueState.Copy(authored) end
+    if authored then return CombatCue.State.Copy(authored) end
     if not english then return nil end
     if crafted then
         local parseId = id
@@ -711,12 +713,12 @@ function A.Resolve(id, key, info, description, castSeconds, channeled, english, 
         end
         return nil
     end
-    if CombatCuePatch51 and not crafted then
-        local patchModel = CombatCuePatch51.Build(id, description, castSeconds, channeled, info.duration)
+    if CombatCue.Patch51 and not crafted then
+        local patchModel = CombatCue.Patch51.Build(id, description, castSeconds, channeled, info.duration)
         if patchModel then return withBuffs(patchModel, description, castSeconds) end
         -- A known family has additional mechanics that a generic tooltip can
         -- silently omit. A rejected template must use the legacy advisor.
-        if CombatCuePatch51.Family(id) then return nil end
+        if CombatCue.Patch51.Family(id) then return nil end
     end
     if not crafted then
         local compound = A.FromCompoundTooltip(description, castSeconds, channeled)

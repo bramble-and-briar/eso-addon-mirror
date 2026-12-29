@@ -18,7 +18,7 @@
     "Rotations"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5294/",
-  "fingerprint": "39bda1983e309a62483927656f000bd694dd2eb84d885b9b41af3cc135e8f40e",
+  "fingerprint": "0ca704cd154ca81bb5945315e53af812884e44166f9b9e2e6f9a4fd9e0200cf3",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19785.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19786.jpg",
@@ -37,11 +37,11 @@
   "source_id": "5294",
   "source_url": "https://www.esoui.com/downloads/info5294-HelixRotationsRemasterMulticlass.html",
   "stats": {
-    "downloads": 112,
+    "downloads": 149,
     "favorites": 0,
-    "monthly_downloads": 84
+    "monthly_downloads": 130
   },
   "title": "Helix Rotations Remaster (Multiclass)",
-  "updated_at": 1798404283000,
-  "version": "v2.7.3"
+  "updated_at": 1798543684000,
+  "version": "v2.8.1"
 }

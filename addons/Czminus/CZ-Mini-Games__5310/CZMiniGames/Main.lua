@@ -1,7 +1,7 @@
 -- PC keyboard UI. No automatic trades, outgoing mail or chat.
 local C=CZMiniGames
 local E=EVENT_MANAGER
-local defaults={language=1,invites=1,scale=100,opacity=95,level=2,minimize=true,spectators=true,radial=true,theme=1,sound=true,hudShortcut=true,stats={},history={},active={}}
+local defaults={language=1,invites=1,scale=100,opacity=95,level=2,minimize=true,spectators=true,radial=true,theme=1,sound=true,hudShortcut=true,skinEffects=true,stats={},history={},active={}}
 local function account()
     local me=GetUnitDisplayName("player")
     if not me or me=="" then me=GetDisplayName() end
@@ -78,7 +78,8 @@ local function contexts(o)
 end
 local function menu(o)
     local m=LibAddonMenu2
-    if not m or not m.RegisterAddonPanel then return end
+    if not m or not m.RegisterAddonPanel or not m.RegisterOptionControls
+        or not C.Compat.supports("LibAddonMenu-2.0",43) then return end
     local l=C.language(o.sv)
     local zh=l==1
     local panel="CZMiniGamesOptions"
@@ -93,6 +94,7 @@ local function menu(o)
     for _,row in ipairs(C.settingRows(l)) do
         local k=row[1]
         local item={name=row[2],getFunc=function() return o.sv[k] end,setFunc=function(v)
+            if k=="scale" then v=C.scaleValue(v);o.recenter=true end
             o.sv[k]=v
             o.dirty=true
         end}
@@ -109,8 +111,12 @@ local function setup(_,name)
     if name~=C.name then return end
     E:UnregisterForEvent(C.name,EVENT_ADD_ON_LOADED)
     local sv=ZO_SavedVars:NewAccountWide("CZMiniGames_Saved",1,nil,defaults)
-    sv.stats=sv.stats or {}; sv.history=sv.history or {}; sv.active=sv.active or {}
+    if sv.skinEffects==nil then sv.skinEffects=true end
+    sv.stats=sv.stats or {}; sv.history=sv.history or {}; sv.active=sv.active or {}; sv.scale=C.scaleValue(sv.scale)
     local o=C.Room.new(account(),sv)
+    o.records=C.Compat.records(sv,GetWorldName())
+    if C.Collection then C.Collection.init(o) end
+    if C.CollectionTrade and C.CollectionTrade.init then C.CollectionTrade.init(o) end
     C.room=o
     C.UI.init(o)
     if C.HUD then C.HUD.init(o) end
@@ -122,7 +128,7 @@ local function setup(_,name)
         hooks(o)
     end
     E:RegisterForEvent(C.name,EVENT_PLAYER_ACTIVATED,rebuild)
-    if EVENT_PLAYER_DEACTIVATED then E:RegisterForEvent(C.name,EVENT_PLAYER_DEACTIVATED,function() o.nextSaveAt=0;o:checkpoint() end) end
+    E:RegisterForEvent(C.name,EVENT_PLAYER_DEACTIVATED,function() o.nextSaveAt=0;o:checkpoint() end)
     E:RegisterForEvent(C.name,EVENT_GROUP_MEMBER_LEFT,function(_,char,reason,localPlayer,_,accountName)
         o:memberLeft(char,reason,localPlayer,accountName)
         group(o)
@@ -140,10 +146,13 @@ local function setup(_,name)
         local cmd=string.lower(arg)
         if arg~="" and o.phase=="home" then
             if cmd=="ddz" then C.DDZTables.open(o)
+            elseif C.PartyGames and C.PartyGames[cmd] then C.PartyTable.open(o,cmd)
             elseif cmd=="ai" then o:practice()
             elseif cmd=="watch" then o:watch() o:show(true)
             elseif cmd=="settings" then o:show(true) o.view="settings"
             elseif cmd=="history" then o:show(true) o.view="history" o.page=1
+            elseif cmd=="collection" then o:show(true) o.view="collection" o.page=1
+            elseif cmd=="trade" then o:show(true) o.view="collectionTrade" o.page=1
             elseif cmd=="reset" then
                 sv.x,sv.y,sv.scale=nil,nil,100
                 if C.HUD then C.HUD.reset(o) end
@@ -168,6 +177,8 @@ local function setup(_,name)
         local combat=IsUnitInCombat("player")
         o:tick(dt,combat,busy)
         if C.DDZTables then C.DDZTables.tick(o,dt,combat) end
+        if C.PartyTable then C.PartyTable.tick(o,dt,combat) end
+        if C.CollectionTrade then C.CollectionTrade.tick(o,dt,combat) end
         C.UI.refresh()
         o:checkpoint()
     end)

@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/PixelSkillBar__d3f1275d-0be6-41ef-829b-1a663a97e036",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:d3f1275d-0be6-41ef-829b-1a663a97e036",
+  "content_id": "d3f1275d-0be6-41ef-829b-1a663a97e036",
+  "deleted": false,
+  "fingerprint": "d724ac7aca4929733dc3fe3cb0dd408ed83ce11acc8813c0b0384d2b666f184b",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "d3f1275d-0be6-41ef-829b-1a663a97e036",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/d3f1275d-0be6-41ef-829b-1a663a97e036",
+  "title": "PixelSkillBar"
+}

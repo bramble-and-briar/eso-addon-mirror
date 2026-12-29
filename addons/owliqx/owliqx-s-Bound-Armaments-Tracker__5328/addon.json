@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/owliqx/owliqx-s-Bound-Armaments-Tracker__5328",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "owliqx",
+  "canonical_id": "esoui:5328",
+  "category_id": "58",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5328",
+  "deleted": false,
+  "directories": [
+    "BoundArmamentsTracker-0.1.0"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5328/",
+  "fingerprint": "2704c00bb2824b3e61d553dfac4081de31c194ae17fb088065cf72b1e8dbebe8",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5328",
+  "source_url": "https://www.esoui.com/downloads/info5328-owliqxsBoundArmamentsTracker.html",
+  "stats": {
+    "downloads": 1,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "owliqx's Bound Armaments Tracker",
+  "updated_at": 1798544308000,
+  "version": "0.1.0"
+}

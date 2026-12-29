@@ -1,7 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Incoming damage is observed after mitigation. Forecasts are deliberately
 -- relative to the armor and protection already present in that observation.
-CombatCueMitigation = {}
-local M = CombatCueMitigation
+CombatCue.Mitigation = {}
+local M = CombatCue.Mitigation
 -- Manual defense forecasts use an explicit user-supplied charge rate. Trait
 -- reductions come from the per-bar equipment ledger.
 function M.DefenseCosts(ledger, statsByBar, blockBase, rollBase)
@@ -26,8 +28,8 @@ end
 -- The declared plan represents manually held block and a user-estimated
 -- blockable share. No block benefit is assumed outside the funded window.
 function M.BlockCost(state, block, time)
-    local bonus = CombatCueEffects.Modifiers(state.effects or {}, time, state.pools, state.bar).blockCostReduction or 0
-    return math.max(0, (block.block or 0) * (1 - CombatCueState.Clamp(bonus, 0, 1)))
+    local bonus = CombatCue.Effects.Modifiers(state.effects or {}, time, state.pools, state.bar).blockCostReduction or 0
+    return math.max(0, (block.block or 0) * (1 - CombatCue.State.Clamp(bonus, 0, 1)))
 end
 function M.AutoBlockWindow(state, from, to)
     local ending = from
@@ -67,7 +69,7 @@ end
 -- Sprinting is a manually declared resource plan. Blocking takes priority
 -- while held, and stamina recovery is suppressed during a funded sprint.
 local function advanceSprint(state, from, to)
-    local resources, plan = CombatCueResources, state.manualSprint
+    local resources, plan = CombatCue.Resources, state.manualSprint
     local function advance(seconds, drain)
         if seconds <= 0 then return end
         local pool = state.pools.stamina
@@ -102,7 +104,7 @@ local function advanceSprint(state, from, to)
     else advance(to - from) end
 end
 local function advanceResources(state, from, to)
-    local resources, plan = CombatCueResources, state.manualBlock
+    local resources, plan = CombatCue.Resources, state.manualBlock
     if not plan then
         if state.resoluteDefense then state.resoluteDefense.held = 0 end
         return advanceSprint(state, from, to)
@@ -141,7 +143,7 @@ local function advanceResources(state, from, to)
             local hits = math.floor(total + 0.0000001)
             if hits > 0 then
                 local hitAt = from + (hits - prior) / plan.rate
-                CombatCuePassives.PersistenceBlock(state, hitAt)
+                CombatCue.Passives.PersistenceBlock(state, hitAt)
             end
             state.persistenceBlockProgress = math.max(0, total - hits)
         end
@@ -185,7 +187,7 @@ function M.AdvanceResources(state, from, to)
     for i = 2, #points do
         local a, b = points[i - 1], points[i]
         if b > a then
-            local recovery, flat, saved = CombatCueEffects.Recovery(state.effects, a, state.bar), CombatCueEffects.FlatRecovery(state.effects, a, state.bar), {}
+            local recovery, flat, saved = CombatCue.Effects.Recovery(state.effects, a, state.bar), CombatCue.Effects.FlatRecovery(state.effects, a, state.bar), {}
             for _, poolName in ipairs({ "health", "magicka", "stamina" }) do
                 local pool = state.pools[poolName]
                 if pool then
@@ -209,19 +211,19 @@ function M.AdvanceResources(state, from, to)
     end
 end
 function M.Incoming(raw, armor, multiplier, shield)
-    local _, mitigation = CombatCueDamage.Resistance(armor, 0, 0, "player")
+    local _, mitigation = CombatCue.Damage.Resistance(armor, 0, 0, "player")
     return math.max(0, raw * (1 - mitigation) * (multiplier or 1) - (shield or 0))
 end
 function M.Ratio(armor, bonus, baselineBonus, taken, baselineTaken, baselineArmor)
-    local _, before = CombatCueDamage.Resistance(baselineArmor or armor or 0, 0, 0, "player")
-    local _, after = CombatCueDamage.Resistance((armor or 0) - (baselineBonus or 0) + (bonus or 0), 0, 0, "player")
+    local _, before = CombatCue.Damage.Resistance(baselineArmor or armor or 0, 0, 0, "player")
+    local _, after = CombatCue.Damage.Resistance((armor or 0) - (baselineBonus or 0) + (bonus or 0), 0, 0, "player")
     return math.max(0, (1 - after) * (taken or 1) / math.max(0.01, (1 - before) * (baselineTaken or 1)))
 end
 function M.New() return { events = {}, blocks = {} } end
 -- A blocked result is evidence of a block, but its hit value does not reveal
 -- the original attack or stamina cost. Keep the observations separate.
 function M.RecordBlock(store, time)
-    if not CombatCueState.Finite(time) then return end
+    if not CombatCue.State.Finite(time) then return end
     local blocks = store.blocks
     blocks[#blocks + 1] = time
     while #blocks > 64 or (#blocks > 0 and time - blocks[1] > 6) do table.remove(blocks, 1) end
@@ -234,10 +236,10 @@ function M.BlockCount(store, now)
     return count
 end
 function M.Record(store, time, amount, critical, monster, sourceId, direct, damageType, periodic)
-    if not CombatCueState.Finite(time) or not CombatCueState.Finite(amount) or amount <= 0 then return end
+    if not CombatCue.State.Finite(time) or not CombatCue.State.Finite(amount) or amount <= 0 then return end
     local events = store.events
     events[#events + 1] = { time = time, amount = amount, critical = critical == true, monster = monster == true,
-        sourceId = sourceId, direct = direct == true, periodic = periodic == true, resistanceType = CombatCueDamage.ResistanceType(damageType) }
+        sourceId = sourceId, direct = direct == true, periodic = periodic == true, resistanceType = CombatCue.Damage.ResistanceType(damageType) }
     while #events > 64 or (#events > 0 and time - events[1].time > 6) do table.remove(events, 1) end
 end
 function M.Rate(store, now, targetId)
@@ -271,9 +273,9 @@ end
 -- Expected stun seconds from the selected target's first direct hit.
 -- Independent constant arrival rates are an approximation over the short horizon.
 function M.ExpectedControl(totalRate, targetRate, horizon, stun, delay)
-    if not CombatCueState.Finite(totalRate) or not CombatCueState.Finite(targetRate)
-        or not CombatCueState.Finite(horizon) or not CombatCueState.Finite(stun)
-        or not CombatCueState.Finite(delay) or totalRate < 0 or targetRate < 0
+    if not CombatCue.State.Finite(totalRate) or not CombatCue.State.Finite(targetRate)
+        or not CombatCue.State.Finite(horizon) or not CombatCue.State.Finite(stun)
+        or not CombatCue.State.Finite(delay) or totalRate < 0 or targetRate < 0
         or horizon < 0 or stun < 0 or delay < 0 then return 0 end
     if totalRate <= 0 or targetRate <= 0 or targetRate > totalRate or horizon <= delay then return 0 end
     local h = horizon - delay
@@ -295,7 +297,7 @@ end
 -- Compound-arrival stress estimates from the observed hit sizes. The bounds
 -- describe assumptions for comparison and do not predict a specific attack.
 function M.PressureScenarios(incoming, horizon)
-    local S = CombatCueState
+    local S = CombatCue.State
     if type(incoming) ~= "table" or not S.Finite(horizon) or horizon <= 0
         or not S.Finite(incoming.rate) or incoming.rate <= 0
         or not S.Finite(incoming.hitRate) or incoming.hitRate <= 0
@@ -342,7 +344,7 @@ end
 -- observation is already mitigated, so only changes from its baseline apply.
 function M.PainsRefugeAt(rule, effects, time)
     if not rule then return 0 end
-    local count = CombatCueCleanse.Count(effects, time)
+    local count = CombatCue.Cleanse.Count(effects, time)
     return math.min(rule.cap, math.floor(count / rule.count) * rule.per)
 end
 function M.PainsRefugeAverage(rule, effects, start, seconds)
@@ -425,12 +427,12 @@ function M.Step(state, seconds, modifiers, preview)
     local siegeNow = 1 - siegeFraction * (modifiers.siegeReduction or 0)
     local siegeBefore = 1 - siegeFraction * (state.incoming.siegeBaseline or 0)
     ratio = ratio * siegeNow / math.max(0.5, siegeBefore)
-    local daedric = CombatCuePassives.DaedricProtectionAt(state.effects, state.t or 0)
+    local daedric = CombatCue.Passives.DaedricProtectionAt(state.effects, state.t or 0)
     ratio = ratio * (1 - daedric) / math.max(0.01, 1 - (state.incoming.daedricBaseline or 0))
     -- Only observed periodic damage responds to Disdain Harm. The live
     -- baseline already includes the passive when a qualifying ability is active.
     local periodic = math.max(0, math.min(1, state.incoming.periodicFraction or 0))
-    local disdain = CombatCuePassives.DisdainHarmAt(state.effects, state.t or 0)
+    local disdain = CombatCue.Passives.DisdainHarmAt(state.effects, state.t or 0)
     ratio = ratio * (1 - periodic + periodic * (1 - disdain) / math.max(0.01, 1 - (state.incoming.disdainBaseline or 0)))
     local ward = (state.stats.champion or {}).wardMaster or 0
     if ward > 0 then
@@ -450,7 +452,7 @@ function M.Step(state, seconds, modifiers, preview)
         local reduction = math.max(0, math.min(0.5, state.stats.undeathMax * missing))
         ratio = ratio * (1 - reduction) / math.max(0.5, 1 - (state.stats.undeathBaseline or 0))
     end
-    local crux = CombatCueMechanics.Count(state.stacks or {}, "name:crux", state.t or 0)
+    local crux = CombatCue.Mechanics.Count(state.stacks or {}, "name:crux", state.t or 0)
     local runicNow = math.min(0.3, crux * (state.stats.runicCruxMitigation or 0))
     ratio = ratio * (1 - runicNow) / math.max(0.7, 1 - (state.incoming.runicCruxBaseline or 0))
     -- Area damage share is a user estimate. Normalize against the live
@@ -504,7 +506,7 @@ function M.Step(state, seconds, modifiers, preview)
     if eye and fraction > 0 and state.target then
         local scale = eye.reduction * (state.target.kind == "player" and 0.5 or 1)
         local initial = math.max(0, math.min(1, state.target.health or 1))
-        local current = CombatCueLifetime.Health(state.target, state.t, state.targetDamage)
+        local current = CombatCue.Lifetime.Health(state.target, state.t, state.targetDamage)
         local before = 1 - scale * (1 - initial)
         local after = 1 - scale * (1 - current)
         ratio = ratio * (1 - fraction + fraction * after / math.max(0.01, before))

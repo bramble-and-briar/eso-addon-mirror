@@ -13,7 +13,7 @@ local DIAGNOSTIC_REGISTRY = {
     ["TP-ASSIGN-002"] = {
         class = "WARNING",
         title = "Position is locked",
-        message = "You cannot change a locked position. Unlock it and try again.",
+        message = "Unlock the position to use this action, or drag to a matching role.",
         area = "ASSIGN",
         status = "active",
     },
@@ -353,6 +353,7 @@ end
 local TP_CHAT_MAX_CHARS = 350
 local TP_CHAT_SEQUENCE_EVENT = "TrialPositionsChatSequence"
 local pendingChatSequence = nil
+local assignmentDraft
 
 local function utf8CharacterCount(value)
     local count = 0
@@ -439,6 +440,7 @@ function TP.SplitChatMessage(message, maxChars)
 end
 
 function TP.CancelPendingChatSequence()
+    assignmentDraft = nil
     pendingChatSequence = nil
     EVENT_MANAGER:UnregisterForEvent(TP_CHAT_SEQUENCE_EVENT, EVENT_CHAT_MESSAGE_CHANNEL)
 end
@@ -448,6 +450,25 @@ local function isLocalChatMessage(fromName, fromDisplayName)
     local characterName = GetUnitName("player")
     return (displayName and (fromDisplayName == displayName or fromName == displayName))
         or (characterName and fromName == characterName)
+end
+
+local function getChatEntry()
+    local chat = ZO_GetChatSystem and ZO_GetChatSystem() or CHAT_SYSTEM
+    return chat and chat.textEntry, chat and chat.currentChannel
+end
+
+local watchedEdit
+local function watchDraftEntry(entry)
+    local edit = entry.GetEditControl and entry:GetEditControl()
+    if not edit or not ZO_PostHookHandler then return end
+    if watchedEdit == edit then return end
+    watchedEdit = edit
+    -- Clearing, cancelling or submitting ends the draft. Losing focus alone does not.
+    ZO_PostHookHandler(edit, "OnTextChanged", function(control)
+        if assignmentDraft and control == watchedEdit and control:GetText() == "" then
+            assignmentDraft = nil
+        end
+    end)
 end
 
 local function onTrialPositionsChatMessage(eventCode, messageType, fromName, text, isFromCustomerService, fromDisplayName)
@@ -467,6 +488,13 @@ local function onTrialPositionsChatMessage(eventCode, messageType, fromName, tex
         return
     end
 
+    local entry, channel = getChatEntry()
+    local current = entry and entry.GetText and entry:GetText()
+    if channel ~= sequence.channel or not current or (current ~= "" and current ~= expectedText) then
+        TP.CancelPendingChatSequence()
+        return
+    end
+    assignmentDraft = nil -- Never rewrite a partially sent assignment.
     sequence.index = sequence.index + 1
     local nextText = sequence.chunks[sequence.index]
 
@@ -474,28 +502,49 @@ local function onTrialPositionsChatMessage(eventCode, messageType, fromName, tex
     StartChatInput(nextText, sequence.channel, sequence.target)
 end
 
-function TP.StartChatMessage(message, channel, target)
-
-
-    message = TP.TrimText(message or "")
+local function prepareChatMessage(message, channel, target, trialKey, mechanicKey, entry)
     TP.CancelPendingChatSequence()
-
-    local chunks = TP.SplitChatMessage(message)
-    if #chunks <= 1 then
-        StartChatInput(message, channel, target)
-        return true
+    local chunks = TP.SplitChatMessage(TP.TrimText(message or ""))
+    if #chunks > 1 then
+        pendingChatSequence = {
+            chunks = chunks,
+            index = 1,
+            channel = channel,
+            target = target,
+        }
+        EVENT_MANAGER:RegisterForEvent(TP_CHAT_SEQUENCE_EVENT, EVENT_CHAT_MESSAGE_CHANNEL, onTrialPositionsChatMessage)
     end
-
-
-    pendingChatSequence = {
-        chunks = chunks,
-        index = 1,
-        channel = channel,
-        target = target,
-    }
-    EVENT_MANAGER:RegisterForEvent(TP_CHAT_SEQUENCE_EVENT, EVENT_CHAT_MESSAGE_CHANNEL, onTrialPositionsChatMessage)
-    StartChatInput(chunks[1], channel, target)
+    if entry then
+        if entry:GetText() ~= chunks[1] then entry:SetText(chunks[1]) end
+    else
+        StartChatInput(chunks[1], channel, target)
+    end
+    if trialKey and mechanicKey and channel == CHAT_CHANNEL_PARTY then
+        local active, activeChannel = getChatEntry()
+        if active and active.GetText and activeChannel == channel and active:GetText() == chunks[1] then
+            watchDraftEntry(active)
+            assignmentDraft = {trial = trialKey, mechanic = mechanicKey, message = message, entry = active}
+        end
+    end
     return true
+end
+
+function TP.StartChatMessage(message, channel, target, trialKey, mechanicKey)
+    return prepareChatMessage(message, channel, target, trialKey, mechanicKey)
+end
+
+function TP.RefreshAssignmentDraft(trialKey, mechanicKey, rows)
+    local draft = assignmentDraft
+    if not draft or draft.trial ~= trialKey or draft.mechanic ~= mechanicKey then return end
+    local entry, channel = getChatEntry()
+    if entry ~= draft.entry or channel ~= CHAT_CHANNEL_PARTY
+        or not entry.SetText or entry:GetText() == "" then
+        TP.CancelPendingChatSequence()
+        return
+    end
+    local message = TP.FormatPositions(rows)
+    if message == draft.message then return end
+    prepareChatMessage(message, CHAT_CHANNEL_PARTY, nil, trialKey, mechanicKey, entry)
 end
 
 function TP.StartWhisperAssignment(playerName, positionName)

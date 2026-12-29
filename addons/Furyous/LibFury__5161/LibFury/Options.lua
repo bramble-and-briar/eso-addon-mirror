@@ -168,8 +168,8 @@ function Roles.Options(A, o)
             A.Slider("fightsMax", GetString(SI_LIBFURY_MOST_FIGHTS), GetString(SI_LIBFURY_MOST_FIGHTS_TIP), 1, 30, 1, off) }
         for _, option in ipairs(shows or {}) do first[#first + 1] = option end
         local after = { heading = GetString(SI_LIBFURY_TOOL_WHEN),
-            A.Switch("fightsOpen", GetString(SI_LIBFURY_OPEN_AFTER), GetString(SI_LIBFURY_OPEN_AFTER_TIP), off),
-            A.Switch("encounterLog", GetString(SI_LIBFURY_LOG_SWITCH), GetString(SI_LIBFURY_LOG_SWITCH_TIP)) }
+            A.Switch("fightsOpen", GetString(SI_LIBFURY_OPEN_AFTER), GetString(SI_LIBFURY_OPEN_AFTER_TIP), off) }
+        A.AddLogSwitches(after)
         for _, option in ipairs(opens or {}) do after[#after + 1] = option end
         local clean = Button(SI_LIBFURY_W_DELETE_ALL_FIGHTS, GetString(SI_LIBFURY_DELETE_FIGHTS_TIP), function()
             A.SV().fights = {}
@@ -196,7 +196,7 @@ function Roles.Options(A, o)
     -- The whole page. more = an option of the toolset's own in "Where are you?"; the rest = its own boxes.
     function A.PageOptions(intro, more, ...)
         local page = { A.TopOptions(intro) }
-        local boxes = { A.StepsBox(more), A.CharactersBox(), A.PlacesBox(), ... }
+        local boxes = { A.StepsBox(more), A.CharactersBox(), A.PlacesBox(), Roles.Share.Box(A), ... }
         for _, box in ipairs(A.HudBoxes()) do boxes[#boxes + 1] = box end
         for _, box in ipairs(boxes) do page[#page + 1] = box end
         return page

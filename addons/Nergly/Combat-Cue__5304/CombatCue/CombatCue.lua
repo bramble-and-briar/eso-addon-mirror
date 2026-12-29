@@ -1,8 +1,9 @@
+CombatCue = CombatCue or {}
 local NAME = "CombatCue"
-local VERSION, GAME_VERSION, API_VERSION, AUTHOR = "3.1.3", "12.1.6", 101051, "Nergly"
-local Rules, Display = CombatCueRules, CombatCueDisplay
-local Live, Sim, Optimizer = CombatCueLive, CombatCueSimulator, CombatCueOptimizer
-local Calibration = CombatCueCalibration
+local VERSION, GAME_VERSION, API_VERSION, AUTHOR = "3.2.6", "12.1.6 / 12.1.7", 101051, "Nergly"
+local Rules, Display = CombatCue.Rules, CombatCue.Display
+local Live, Sim, Optimizer = CombatCue.Live, CombatCue.Simulator, CombatCue.Optimizer
+local Calibration = CombatCue.Calibration
 local defaults = {
     enabled = true, profile = "solo", ultimate = true, text = true, swap = true, advanced = false,
     style = "gold", color = "gold", opacity = 85, indicatorSize = 36, resistance = 0, targetPhysicalArmor = -1, targetSpellArmor = -1, encounterArmor = {}, targetCritResistance = -1, enemyScalingPower = 10000,
@@ -27,37 +28,38 @@ local nextUpdate, nextSample, testUntil, lastSwap = 0, 0, 0, -10000
 local selected, selectedSince, previousCategory = nil, 0, nil
 local modelCache, observedModels = {}, {}
 local calibration = Calibration.New()
-local weaving, weaveSnapshot = CombatCueWeaving.New(), nil
-local pets = CombatCuePets.New()
+local weaving, weaveSnapshot = CombatCue.Weaving.New(), nil
+local pets = CombatCue.Pets.New()
 local observedEnchantProcs = {}
-local validation, validationModels, validationTime = CombatCueValidation.New(), {}, 0
+local validation, validationModels, validationTime = CombatCue.Validation.New(), {}, 0
 local combatCounters = {}
 local focusSlotted, focusCounts, lastFocusLight = {}, {}, -10000
 local nextPrediction, lastPrediction, lastActions, lastTargetId = 0, nil, nil, nil
 local lastForecastInput
+local forecastRuntime = {}
 local lastPredictionAt = -10000
 local targetHistory = {}
-CombatCueState.PlayerResourceHistory = {}
+CombatCue.State.PlayerResourceHistory = {}
 local ownTargetDamage = 0
-local targetHistoryStore = CombatCueLifetime.NewTargets()
+local targetHistoryStore = CombatCue.Lifetime.NewTargets()
 local targetTimers, currentTargetId, offBalanceUntil = {}, nil, 0
 local controlImmuneTarget, controlImmuneValue
 local targetEpoch, useEpoch = 0, {}
 local function selectTarget(id)
     if currentTargetId == id then return end
-    local entry = CombatCueLifetime.Target(targetHistoryStore, id, GetGameTimeMilliseconds() / 1000)
+    local entry = CombatCue.Lifetime.Target(targetHistoryStore, id, GetGameTimeMilliseconds() / 1000)
     if not entry then return end
-    if currentTargetId and CombatCueState.InvalidateForecast then CombatCueState.InvalidateForecast() end
-    CombatCueState.TargetShieldObservation = nil
+    if currentTargetId and CombatCue.State.InvalidateForecast then CombatCue.State.InvalidateForecast() end
+    CombatCue.State.TargetShieldObservation = nil
     lastTargetId = nil
     currentTargetId, targetHistory, ownTargetDamage = id, entry.history, entry.damage
     targetUse = targetTimers[id] or {}
 end
-local incoming = CombatCueMitigation.New()
-local areaObservations = CombatCueTargets.New()
+local incoming = CombatCue.Mitigation.New()
+local areaObservations = CombatCue.Targets.New()
 local settingKeys = { "overrides", "priorities", "durations", "refresh", "thresholds", "effectIds",
     "healthGates", "targetModes", "windows", "windowThresholds" }
-local UPDATE_MS, SAMPLE_MS = 200, EVENT_EFFECT_CHANGED and 2000 or 500
+local UPDATE_MS, SAMPLE_MS = 200, 2000
 local TARGET_WINDOW_MS = 4000
 local damageResults = {
     [ACTION_RESULT_DAMAGE] = true, [ACTION_RESULT_CRITICAL_DAMAGE] = true,
@@ -89,7 +91,6 @@ local function abilityAt(slot, category)
     local id = GetSlotBoundId(slot, category)
     if not id or id <= 0 then return nil end
     if slotType == ACTION_TYPE_CRAFTED_ABILITY then
-        if not GetAbilityIdForCraftedAbilityId then return nil end
         local abilityId = GetAbilityIdForCraftedAbilityId(id)
         if not abilityId or abilityId <= 0 then return nil end
         id = abilityId
@@ -100,7 +101,7 @@ local function refreshFocusSlots()
     local found = {}
     for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         for slot = firstSlot(), lastSlot() do
-            local rule = CombatCuePatch51.WeaveStackRule(abilityAt(slot, bar))
+            local rule = CombatCue.Patch51.WeaveStackRule(abilityAt(slot, bar))
             if rule then
                 rule.expires = focusSlotted[rule.key] and focusSlotted[rule.key].expires
                 found[rule.key] = rule
@@ -113,7 +114,7 @@ local function refreshFocusSlots()
     focusSlotted = found
 end
 local function skillRank(id)
-    if GetSpecificSkillAbilityKeysByAbilityId and GetSkillAbilityInfo then
+    do
         local skillType, line, index = GetSpecificSkillAbilityKeysByAbilityId(id)
         if skillType and line and index then local _, _, _, _, _, _, _, rank = GetSkillAbilityInfo(skillType, line, index); return rank end
     end
@@ -122,7 +123,7 @@ local function abilityInfo(id, slot, category)
     category = category or GetActiveHotbarCategory()
     local identity, scripts = Live.Identity(slot, category, id)
     local key = tostring(identity or id) .. ":" .. tostring(slot == lastSlot())
-    if CombatCuePatch51.IsClench(id) then key = key .. ":" .. tostring(category) end
+    if CombatCue.Patch51.IsClench(id) then key = key .. ":" .. tostring(category) end
     if abilityCache[key] then return abilityCache[key] end
     local ultimate = slot == lastSlot() or IsAbilityUltimate(id)
     local known = Rules.known and Rules.known[id]
@@ -133,48 +134,51 @@ local function abilityInfo(id, slot, category)
         info.catalogue = true
     else
         local tank, healer, damage = GetAbilityRoles(id)
-        local english = string.lower(GetCVar("language.2") or "") == "en"
+        local english = string.lower(GetCVar("language.2")) == "en"
         local description = english and Live.Description(id, scripts) or ""
         info = Rules.Inspect(description, tank, healer, damage, ultimate, english)
     end
-    if not ultimate and not scripts and CombatCuePatch51.IsClench(id) then
-        local english = string.lower(GetCVar("language.2") or "") == "en"
+    if not ultimate and not scripts and CombatCue.Patch51.IsClench(id) then
+        local english = string.lower(GetCVar("language.2")) == "en"
         local description = english and Live.Description(id, scripts) or ""
-        info.kind = CombatCuePatch51.ClenchKind(id, CombatCueBonuses.FrostWeapon(category), description)
+        info.kind = CombatCue.Patch51.ClenchKind(id, CombatCue.Bonuses.FrostWeapon(category), description)
     end
-    if not ultimate and not scripts and CombatCuePatch51.Family(id) == "mist-form" then info.kind = "defensive" end
-    if not ultimate and not scripts and CombatCuePatch51.Family(id) == "blood-frenzy" then info.kind = "buff" end
-    if not ultimate and not scripts and CombatCuePatch51.Family(id) == "meditate" then info.kind = "heal" end
-    if not ultimate and not scripts and CombatCuePatch51.Family(id) == "mend-wounds" then info.kind = "groupheal" end
-    if not ultimate and not scripts and CombatCuePatch51.IsBoundArmor(id) then info.kind = "defensive" end
-    if not ultimate and not scripts and CombatCuePatch51.Family(id) == "pet-healing" then
+    if not ultimate and not scripts and CombatCue.Patch51.Family(id) == "mist-form" then info.kind = "defensive" end
+    if not ultimate and not scripts and CombatCue.Patch51.Family(id) == "blood-frenzy" then info.kind = "buff" end
+    if not ultimate and not scripts and CombatCue.Patch51.Family(id) == "meditate" then info.kind = "heal" end
+    if not ultimate and not scripts and CombatCue.Patch51.Family(id) == "mend-wounds" then info.kind = "groupheal" end
+    if not ultimate and not scripts and CombatCue.Patch51.IsBoundArmor(id) then info.kind = "defensive" end
+    if not ultimate and not scripts and CombatCue.Patch51.Family(id) == "pet-healing" then
         info.kind, info.resource = "heal", "magicka"
-    elseif not ultimate and not scripts and CombatCuePatch51.Family(id) == "pet-pulse" then
+    elseif not ultimate and not scripts and CombatCue.Patch51.Family(id) == "pet-pulse" then
         info.kind, info.resource = "dot", "magicka"
-    elseif not ultimate and not scripts and CombatCuePatch51.Family(id) == "pet-tormentor" then
+    elseif not ultimate and not scripts and CombatCue.Patch51.Family(id) == "pet-tormentor" then
         info.kind, info.resource = "buff", "magicka"
     end
-    if not ultimate and not scripts and string.lower(GetCVar("language.2") or "") == "en" then
-        info.cleanse = CombatCueCleanse.Rule(GetAbilityDescription(id, nil, "player"))
+    if not ultimate and not scripts and string.lower(GetCVar("language.2")) == "en" then
+        info.cleanse = CombatCue.Cleanse.Rule(GetAbilityDescription(id, nil, "player"))
         if info.cleanse then info.kind = "defensive" end
     end
-    info.duration = info.duration or (GetAbilityDuration(id, nil, "player") or 0) / 1000
-    if GetAbilityRange and not scripts then
+    if not info.duration then
+        local duration = GetAbilityDuration(id, nil, "player")
+        if duration then info.duration = duration / 1000 end
+    end
+    if not scripts then
         local _, range = GetAbilityRange(id, nil, "player")
         info.maxRange = range
     end
-    local family = CombatCuePatch51.Family(id)
-    if GetAbilityRadius and not scripts and (family == "barrier" or family == "obsidian-shield") then
+    local family = CombatCue.Patch51.Family(id)
+    if not scripts and (family == "barrier" or family == "obsidian-shield") then
         local radius = GetAbilityRadius(id, nil, "player")
-        if CombatCueState.Finite(radius) and radius > 0 and radius <= 10000 then info.radiusMeters = radius / 100 end
+        if CombatCue.State.Finite(radius) and radius > 0 and radius <= 10000 then info.radiusMeters = radius / 100 end
     end
-    info.name = GetAbilityName(id, "player") or ""
+    info.name = GetAbilityName(id, "player")
     abilityCache[key] = info
     return info
 end
 local function kindFor(id, slot, category)
-    if CombatCuePatch51.Family(id) == "meditate" and ((IsSlotToggled and IsSlotToggled(slot, category))
-        or CombatCuePatch51.MeditationActive(GetGameTimeMilliseconds() / 1000)) then return "ignore" end
+    if CombatCue.Patch51.Family(id) == "meditate" and ((IsSlotToggled(slot, category))
+        or CombatCue.Patch51.MeditationActive(GetGameTimeMilliseconds() / 1000)) then return "ignore" end
     local override = settings.overrides[id]
     if override and Rules.kinds[override] and override ~= "auto" then return override end
     return abilityInfo(id, slot, category).kind
@@ -187,7 +191,7 @@ local function percent(unit, flag)
 end
 local function scanEffects(unit, limit)
     local result = { ids = {}, names = {}, offBalance = false }
-    local count = GetNumBuffs(unit) or 0
+    local count = GetNumBuffs(unit)
     local now = GetFrameTimeSeconds()
     for index = 1, math.min(count, limit or count) do
         local name, started, ending, _, stacks, _, _, effectType, abilityType, _, id, _, castByPlayer = GetUnitBuffInfo(unit, index)
@@ -197,13 +201,13 @@ local function scanEffects(unit, limit)
             stacks = stacks and stacks > 0 and stacks or 1, reportedStacks = stacks,
             debuff = BUFF_EFFECT_TYPE_DEBUFF and effectType == BUFF_EFFECT_TYPE_DEBUFF or false,
             buff = BUFF_EFFECT_TYPE_BUFF and effectType == BUFF_EFFECT_TYPE_BUFF or false }
-        if id and CombatCueTargetEffects.Prefer(result.ids[id], effect, unit == "reticleover") then
+        if id and CombatCue.TargetEffects.Prefer(result.ids[id], effect, unit == "reticleover") then
             result.ids[id] = effect
         end
         if name and name ~= "" then
             local key = string.lower(name)
             if key == "crux" and result.names[key] then effect.stacks = effect.stacks + result.names[key].stacks end
-            if key == "crux" or CombatCueTargetEffects.Prefer(result.names[key], effect, unit == "reticleover") then
+            if key == "crux" or CombatCue.TargetEffects.Prefer(result.names[key], effect, unit == "reticleover") then
                 result.names[key] = effect
             end
         end
@@ -231,8 +235,8 @@ local function sample(hostile, ms)
     refreshEffects(targetEffects, GetFrameTimeSeconds())
     if ms < nextSample then return end
     nextSample = ms + SAMPLE_MS
-    if CombatCueEquipment.SuppressionChanged() and CombatCueState.InvalidateBuild then
-        CombatCueState.InvalidateBuild()
+    if CombatCue.Equipment.SuppressionChanged() and CombatCue.State.InvalidateBuild then
+        CombatCue.State.InvalidateBuild()
     end
     playerEffects = scanEffects("player")
     targetEffects = hostile and scanEffects("reticleover") or {}
@@ -242,7 +246,7 @@ local function otherGroupMember(unit)
 end
 local function groupHealth(playerHealth)
     local lowest = playerHealth
-    local size = GetGroupSize() or 0
+    local size = GetGroupSize()
     for index = 1, math.min(size, 12) do
         local unit = GetGroupUnitTagByIndex(index)
         if otherGroupMember(unit) and IsUnitOnline(unit) and not IsUnitDead(unit)
@@ -254,11 +258,10 @@ local function groupHealth(playerHealth)
 end
 local function groupPools()
     local pools, observations, visibleNames = {}, {}, {}
-    if not GetGroupSize or not GetGroupUnitTagByIndex or not IsUnitInGroupSupportRange then return pools, observations, visibleNames end
-    CombatCueState.GroupHealthHistory = CombatCueState.GroupHealthHistory or {}
-    local history = CombatCueState.GroupHealthHistory
-    local size = math.min(GetGroupSize() or 0, 12)
-    local playerPosition = size > 0 and CombatCueLive.UnitWorldPosition("player") or nil
+    CombatCue.State.GroupHealthHistory = CombatCue.State.GroupHealthHistory or {}
+    local history = CombatCue.State.GroupHealthHistory
+    local size = math.min(GetGroupSize(), 12)
+    local playerPosition = size > 0 and CombatCue.Live.UnitWorldPosition("player") or nil
     for index in pairs(history) do if index > size then history[index] = nil end end
     for index = 1, size do
         local unit = GetGroupUnitTagByIndex(index)
@@ -266,23 +269,23 @@ local function groupPools()
             and IsUnitInGroupSupportRange(unit) then
             -- Remote effects may be unavailable or incomplete. Keep only recognized names.
             local now = GetFrameTimeSeconds()
-            local cached = CombatCueEffects.GroupBuffCache[unit]
+            local cached = CombatCue.Effects.GroupBuffCache[unit]
             if not cached or now - cached.time >= 1 then
                 cached = { time = now, effects = scanEffects(unit, 64) }
-                CombatCueEffects.GroupBuffCache[unit] = cached
+                CombatCue.Effects.GroupBuffCache[unit] = cached
             end
             refreshEffects(cached.effects, now)
-            local effects = CombatCueEffects.ObservedBuffs(cached.effects.names)
+            local effects = CombatCue.Effects.ObservedBuffs(cached.effects.names)
             observations[#observations + 1] = { index = index, effects = effects }
             local current, maximum, effective = GetUnitPower(unit, COMBAT_MECHANIC_FLAGS_HEALTH)
             maximum = effective and effective > 0 and effective or maximum
             -- Some remote units expose a percentage scale instead of actual health.
             if current and maximum and maximum > 100 then
-                local identity = GetUnitName and GetUnitName(unit)
-                local rate = CombatCueState.ObserveGroupHealth(history, index, identity, now, current, maximum)
+                local identity = GetUnitName(unit)
+                local rate = CombatCue.State.ObserveGroupHealth(history, index, identity, now, current, maximum)
                 pools[#pools + 1] = { current = math.max(0, math.min(current, maximum)), max = maximum,
                     index = index, effects = effects, damageRate = rate,
-                    distanceMeters = CombatCueState.WorldDistance(playerPosition, CombatCueLive.UnitWorldPosition(unit)) }
+                    distanceMeters = CombatCue.State.WorldDistance(playerPosition, CombatCue.Live.UnitWorldPosition(unit)) }
                 visibleNames[index] = cached.effects.names
             else history[index] = nil end
         else history[index] = nil end
@@ -290,13 +293,11 @@ local function groupPools()
     return pools, observations, visibleNames
 end
 local function defenseInfo(effects)
-    local physicalId = STAT_OFFENSIVE_PENETRATION or STAT_PHYSICAL_PENETRATION
-    local spellId = STAT_OFFENSIVE_PENETRATION or STAT_SPELL_PENETRATION
-    local physical = (GetPlayerStat and physicalId and GetPlayerStat(physicalId, STAT_BONUS_OPTION_APPLY_BONUS)) or 0
-    local spell = (GetPlayerStat and spellId and GetPlayerStat(spellId, STAT_BONUS_OPTION_APPLY_BONUS)) or 0
+    local physical = GetPlayerStat(STAT_OFFENSIVE_PENETRATION, STAT_BONUS_OPTION_APPLY_BONUS)
+    local spell = physical
     local names = effects.names or {}
     local major, minor = names["major breach"] ~= nil, names["minor breach"] ~= nil
-    local assumed = CombatCueState.ApplyTargetArmor({}, Live.TargetArmor(settings, "reticleover"))
+    local assumed = CombatCue.State.ApplyTargetArmor({}, Live.TargetArmor(settings, "reticleover"))
     local physicalArmor, spellArmor = assumed.armorPhysical or assumed.armor, assumed.armorSpell or assumed.armor
     local leftPhysical = physicalArmor and Rules.EstimateResistance(physicalArmor, physical, physical, major, minor)
     local leftSpell = spellArmor and Rules.EstimateResistance(spellArmor, spell, spell, major, minor)
@@ -311,7 +312,7 @@ local function recentTargetCount(ms)
     return count
 end
 local function observeBlocked(targetName, hitValue, damageType, targetId, abilityId)
-    if not settings.validate or GetGameTimeMilliseconds() - validationTime >= 1500 or not GetUnitName
+    if not settings.validate or GetGameTimeMilliseconds() - validationTime >= 1500
         or not targetId or targetId <= 0 or not damageType or (currentTargetId and currentTargetId ~= targetId) then return end
     local name = GetUnitName("reticleover")
     if not name or name == "" or string.lower(name) ~= string.lower(targetName or "") then return end
@@ -324,11 +325,11 @@ local function observeBlocked(targetName, hitValue, damageType, targetId, abilit
         end
     end
     if count == 0 then return end
-    CombatCueValidation.RecordBlocked(validation, abilityId, model.name, count == 1 and kind or "ambiguous", typeName,
+    CombatCue.Validation.RecordBlocked(validation, abilityId, model.name, count == 1 and kind or "ambiguous", typeName,
         hitValue, tostring(model.fingerprint) .. "/" .. tostring(targetId))
 end
 local function observeDamage(result, targetName, hitValue, damageType, targetId, abilityId)
-    if not (settings.calibrate or settings.validate) or not GetUnitName or not targetId or targetId <= 0 then return end
+    if not (settings.calibrate or settings.validate) or not targetId or targetId <= 0 then return end
     local name = GetUnitName("reticleover")
     if not name or name == "" or string.lower(name) ~= string.lower(targetName or "") then return end
     if currentTargetId and currentTargetId ~= targetId then return end
@@ -346,27 +347,27 @@ local function observeDamage(result, targetName, hitValue, damageType, targetId,
                 matched, count = component, count + 1
             end
         end
-        if count == 1 and matched then
-            local c = CombatCueState.Copy(matched)
+        if count == 1 and matched and targetId and targetId == currentTargetId and validationModel.targetId == targetId then
+            local c = CombatCue.State.Copy(matched)
             c.canCrit = false
-            local predicted = CombatCueDamage.Amount(c, validationModel.stats, validationModel.target, validationModel.modifiers)
-            if critical then predicted = predicted * CombatCueDamage.CritMultiplier(c, validationModel.stats,
+            local predicted = CombatCue.Damage.Amount(c, validationModel.stats, validationModel.target, validationModel.modifiers)
+            if critical then predicted = predicted * CombatCue.Damage.CritMultiplier(c, validationModel.stats,
                 validationModel.target, validationModel.modifiers) end
-            CombatCueValidation.Record(validation, abilityId, validationModel.name, kind, c.damageType,
+            CombatCue.Validation.Record(validation, abilityId, validationModel.name, kind, c.damageType,
                 critical, predicted * (validationModel.factor or 1), hitValue,
                 tostring(validationModel.fingerprint) .. "/" .. tostring(targetId), predicted,
                 { build = validationModel.buildFingerprint, target = targetId, calibrated = validationModel.calibrated })
         end
     end
-    if not settings.calibrate then return end
+    if not settings.calibrate or GetGameTimeMilliseconds() - validationTime >= 1500 then return end
     local model = observedModels[abilityId]
-    if not model or (model.targetId and model.targetId ~= targetId) or currentTargetId ~= targetId
+    if not model or not targetId or model.targetId ~= targetId or currentTargetId ~= targetId
         or not model.damageTypeId or model.component.kind ~= kind then return end
     if model.damageTypeId and model.damageTypeId ~= damageType then return end
-    local c = CombatCueState.Copy(model.component)
+    local c = CombatCue.State.Copy(model.component)
     c.canCrit = false
-    local predicted = CombatCueDamage.Amount(c, model.stats, model.target, model.modifiers or {})
-    local hitScale = critical and CombatCueDamage.CritMultiplier(c, model.stats, model.target, model.modifiers) or 1
+    local predicted = CombatCue.Damage.Amount(c, model.stats, model.target, model.modifiers or {})
+    local hitScale = critical and CombatCue.Damage.CritMultiplier(c, model.stats, model.target, model.modifiers) or 1
     local observed = hitValue / hitScale
     local key = Calibration.Key(model.fingerprint, targetId, abilityId, kind, c.damageType, critical and "critical" or "normal")
     Calibration.Observe(calibration, key, observed, predicted, { scale = hitScale, ability = abilityId,
@@ -376,14 +377,29 @@ local function observeDamage(result, targetName, hitValue, damageType, targetId,
         predictedFactor = model.calibrationTarget == targetId and model.calibrationFactor or 1 })
     lastTargetId = targetId
 end
--- Count distinct enemies damaged by the player and optionally sample direct/DoT hits.
+-- Combat observations include incoming hits, pets, third-party healing and dynamic procs.
+-- A source, target, result or ability filter would discard required observations.
 local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourceName, sourceType, targetName, targetType, hitValue,
     _, damageType, _, sourceId, targetId, abilityId, overflow)
-    if ready and settings and sourceType == COMBAT_UNIT_TYPE_PLAYER and CombatCuePatch51.IsVenom(abilityId) then
-        local landed = CombatCueCorpses.VenomOutcome(result, hitValue)
+    if ready and CombatCue.DevLog and CombatCue.DevLog.Enabled()
+        and (sourceType == COMBAT_UNIT_TYPE_PLAYER or targetType == COMBAT_UNIT_TYPE_PLAYER
+            or (COMBAT_UNIT_TYPE_PLAYER_PET and sourceType == COMBAT_UNIT_TYPE_PLAYER_PET)) then
+        CombatCue.DevLog.Record("combat", { abilityId = abilityId, result = result, amount = hitValue,
+            damageType = damageType, sourceType = sourceType, targetType = targetType,
+            error = isError, overflow = overflow,
+            source = sourceType == COMBAT_UNIT_TYPE_PLAYER and 0 or CombatCue.DevLog.Unit(sourceId),
+            target = targetType == COMBAT_UNIT_TYPE_PLAYER and 0 or CombatCue.DevLog.Unit(targetId) })
+    end
+    if ready and settings and sourceType == COMBAT_UNIT_TYPE_PLAYER and CombatCue.Patch51.IsVenom(abilityId) then
+        local landed = CombatCue.Corpses.VenomOutcome(result, hitValue)
         if landed ~= nil then
-            CombatCueCorpses.ObserveVenomResult(GetGameTimeMilliseconds() / 1000, targetId,
+            local credited = CombatCue.Corpses.ObserveVenomResult(GetGameTimeMilliseconds() / 1000, targetId,
                 landed and not isError, settings.corpseForecast == true)
+            if CombatCue.DevLog and CombatCue.DevLog.Enabled() then
+                CombatCue.DevLog.Record("venom", { abilityId = abilityId, target = CombatCue.DevLog.Unit(targetId),
+                    landed = landed and not isError, credited = credited,
+                    uncertain = (CombatCue.Corpses.live.venomUncertainUntil or 0) > GetGameTimeMilliseconds() / 1000 })
+            end
         end
     end
     if ready and not isError and targetId and targetId == currentTargetId and (hitValue or 0) > 0 then
@@ -392,20 +408,20 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
         elseif result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE
             or result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL then event = "health" end
         if event then
-            local previous = CombatCueState.TargetShieldObservation
-            CombatCueState.TargetShieldObservation = CombatCueBonuses.ObserveTargetShield(previous, targetId, event, GetGameTimeMilliseconds() / 1000)
-            if previous ~= CombatCueState.TargetShieldObservation and (CombatCueBonuses.Champion().bastion or 0) > 0 then nextPrediction = 0 end
+            local previous = CombatCue.State.TargetShieldObservation
+            CombatCue.State.TargetShieldObservation = CombatCue.Bonuses.ObserveTargetShield(previous, targetId, event, GetGameTimeMilliseconds() / 1000)
+            if previous ~= CombatCue.State.TargetShieldObservation and (CombatCue.Bonuses.Champion().bastion or 0) > 0 then nextPrediction = 0 end
         end
     end
-    if ready and not isError and sourceType == COMBAT_UNIT_TYPE_PLAYER and CombatCuePassives.Get().veil
-        and IsUnitInCombat and IsUnitInCombat("player")
+    if ready and not isError and sourceType == COMBAT_UNIT_TYPE_PLAYER and CombatCue.Passives.Get().veil
+        and IsUnitInCombat("player")
         and ((ACTION_RESULT_HEAL and result == ACTION_RESULT_HEAL)
             or (ACTION_RESULT_CRITICAL_HEAL and result == ACTION_RESULT_CRITICAL_HEAL)) then
         local unit, index, identity
         if targetType == COMBAT_UNIT_TYPE_PLAYER then
             unit, index, identity = "player", -1, "player"
-        elseif targetName and GetGroupSize and GetGroupUnitTagByIndex and GetUnitName then
-            for i = 1, math.min(12, GetGroupSize() or 0) do
+        elseif targetName then
+            for i = 1, math.min(12, GetGroupSize()) do
                 local tag = GetGroupUnitTagByIndex(i)
                 local name = tag and GetUnitName(tag)
                 if name and name ~= "" and string.lower(name) == string.lower(targetName) then
@@ -416,7 +432,7 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
         end
         if unit then
             local current, maximum, effective = GetUnitPower(unit, COMBAT_MECHANIC_FLAGS_HEALTH)
-            CombatCuePassives.ObserveVeil(index, identity, current, effective and effective > 0 and effective or maximum,
+            CombatCue.Passives.ObserveVeil(index, identity, current, effective and effective > 0 and effective or maximum,
                 hitValue, GetGameTimeMilliseconds() / 1000)
         end
     end
@@ -425,47 +441,55 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
             or (ACTION_RESULT_CRITICAL_HEAL and result == ACTION_RESULT_CRITICAL_HEAL)
             or (ACTION_RESULT_HOT_TICK and result == ACTION_RESULT_HOT_TICK)
             or (ACTION_RESULT_HOT_TICK_CRITICAL and result == ACTION_RESULT_HOT_TICK_CRITICAL)) then
-        CombatCuePassives.ObserveInkScribe(hitValue, overflow, IsUnitInCombat and IsUnitInCombat("player"))
+        CombatCue.Passives.ObserveInkScribe(hitValue, overflow, IsUnitInCombat("player"))
     end
     if ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER then
         if ACTION_RESULT_EFFECT_FADED and result == ACTION_RESULT_EFFECT_FADED then
-            CombatCuePatch51.ObserveMeditation(abilityName, GetGameTimeMilliseconds() / 1000, true)
+            CombatCue.Patch51.ObserveMeditation(abilityName, GetGameTimeMilliseconds() / 1000, true)
         elseif sourceType == COMBAT_UNIT_TYPE_PLAYER and ((ACTION_RESULT_HEAL and result == ACTION_RESULT_HEAL)
             or (ACTION_RESULT_HOT_TICK and result == ACTION_RESULT_HOT_TICK)
             or (ACTION_RESULT_POWER_ENERGIZE and result == ACTION_RESULT_POWER_ENERGIZE)) then
-            CombatCuePatch51.ObserveMeditation(abilityName, GetGameTimeMilliseconds() / 1000, false)
+            CombatCue.Patch51.ObserveMeditation(abilityName, GetGameTimeMilliseconds() / 1000, false)
         end
     end
     if ready and clientCompatible and not isError and sourceType == COMBAT_UNIT_TYPE_PLAYER
-        and ACTION_RESULT_INTERRUPT and result == ACTION_RESULT_INTERRUPT and IsUnitInCombat
+        and ACTION_RESULT_INTERRUPT and result == ACTION_RESULT_INTERRUPT
         and IsUnitInCombat("player") then
-        CombatCueBonuses.ObserveAnsuulInterrupt(GetActiveHotbarCategory(),
-            string.lower(GetCVar("language.2") or "") == "en", GetGameTimeMilliseconds() / 1000, true)
+        CombatCue.Bonuses.ObserveAnsuulInterrupt(GetActiveHotbarCategory(),
+            string.lower(GetCVar("language.2")) == "en", GetGameTimeMilliseconds() / 1000, true)
     end
     if ready and not isError and COMBAT_UNIT_TYPE_PLAYER_PET and sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
         and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) then
-        CombatCueBonuses.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000, "damage")
+        CombatCue.Bonuses.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000, "damage")
     end
     if ready and not isError and sourceType == COMBAT_UNIT_TYPE_PLAYER
         and ((ACTION_RESULT_HEAL and result == ACTION_RESULT_HEAL)
             or (ACTION_RESULT_CRITICAL_HEAL and result == ACTION_RESULT_CRITICAL_HEAL)) then
-        CombatCueMend.ObserveHeal(abilityId)
+        CombatCue.Mend.ObserveHeal(abilityId)
     end
     if ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER
         and ((ACTION_RESULT_POWER_ENERGIZE and result == ACTION_RESULT_POWER_ENERGIZE)
             or (ACTION_RESULT_HEAL and result == ACTION_RESULT_HEAL)
             or (ACTION_RESULT_CRITICAL_HEAL and result == ACTION_RESULT_CRITICAL_HEAL)) then
-        CombatCuePassives.ObserveRacial(abilityName, GetGameTimeMilliseconds() / 1000)
-        CombatCueBonuses.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000)
-        CombatCuePatch51.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Passives.ObserveRacial(abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Bonuses.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Patch51.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000)
     end
-    if ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER
-        and ACTION_RESULT_INTERRUPT and result == ACTION_RESULT_INTERRUPT then
-        CombatCuePassives.ObserveRechargeCast(0, 0)
+    local failed = ready and sourceType == COMBAT_UNIT_TYPE_PLAYER and lastUseBar.pendingNecroCast
+        and lastUseBar.pendingNecroCast.id == abilityId and result ~= nil and
+        (result == ACTION_RESULT_FAILED or result == ACTION_RESULT_FAILED_REQUIREMENTS
+            or result == ACTION_RESULT_INSUFFICIENT_RESOURCE or result == ACTION_RESULT_ABILITY_ON_COOLDOWN)
+    if (failed and GetGameTimeMilliseconds() / 1000 <= lastUseBar.pendingNecroCast.untilTime + 0.1) or (ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER
+        and ACTION_RESULT_INTERRUPT and result == ACTION_RESULT_INTERRUPT) then
+        CombatCue.Passives.ObserveRechargeCast(0, 0)
         local pending = lastUseBar.pendingNecroCast
         if Live.InterruptCast(pending, GetGameTimeMilliseconds() / 1000, lastUse, lastUseBar, useEpoch) then
-            CombatCueCorpses.RestoreVenom(pending.venomCheckpoint)
-            CombatCueState.InvalidateForecast()
+            if pending.skull ~= nil then combatCounters["counter:skull"] = pending.skull end
+            Live.RollbackCooldown(pending.identity, pending.at)
+            CombatCue.Corpses.RollbackInventory(pending.inventory, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Corpses.RestoreVenom(pending.venomCheckpoint)
+            if CombatCue.DevLog then CombatCue.DevLog.Record("interrupt", { abilityId = pending.id, castMs = (pending.untilTime - pending.at) * 1000 }) end
+            CombatCue.State.InvalidateForecast()
             nextPrediction = 0
         end
         lastUseBar.pendingNecroCast = nil
@@ -474,21 +498,21 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
         or (ACTION_RESULT_CRITICAL_HEAL and result == ACTION_RESULT_CRITICAL_HEAL)
         or (ACTION_RESULT_HOT_TICK and result == ACTION_RESULT_HOT_TICK)
         or (ACTION_RESULT_HOT_TICK_CRITICAL and result == ACTION_RESULT_HOT_TICK_CRITICAL)) then
-        CombatCueLifetime.RecordHealing(targetHistoryStore, targetId, hitValue, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Lifetime.RecordHealing(targetHistoryStore, targetId, hitValue, GetGameTimeMilliseconds() / 1000)
     end
     if ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER and ACTION_RESULT_POWER_ENERGIZE
         and result == ACTION_RESULT_POWER_ENERGIZE then
-        CombatCuePassives.ObserveConstitution(abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Passives.ObserveConstitution(abilityName, GetGameTimeMilliseconds() / 1000)
         if sourceType == COMBAT_UNIT_TYPE_PLAYER then
-            CombatCuePassives.ObserveCombustion(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObservePeak(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveMountainGiant(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveImplacableOutcome(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveFateRealigned(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveCastUltimate(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveNaturesGift(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveBountifulHarvest(abilityName, GetGameTimeMilliseconds() / 1000)
-            CombatCuePassives.ObserveCorpseConsumption(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveCombustion(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObservePeak(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveMountainGiant(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveImplacableOutcome(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveFateRealigned(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveCastUltimate(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveNaturesGift(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveBountifulHarvest(abilityName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveCorpseConsumption(abilityName, GetGameTimeMilliseconds() / 1000)
         end
     end
     if ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType
@@ -498,17 +522,17 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
             or (ACTION_RESULT_DODGED and result == ACTION_RESULT_DODGED)) then
         weaving.lastUltimateTrigger = GetGameTimeMilliseconds() / 1000
         if ACTION_RESULT_DODGED and result == ACTION_RESULT_DODGED and sourceId and sourceId == currentTargetId
-            and IsUnitPlayer then
-            CombatCuePassives.ObserveCutthroat(sourceId, IsUnitPlayer("reticleover") and "player" or "npc",
+            then
+            CombatCue.Passives.ObserveCutthroat(sourceId, IsUnitPlayer("reticleover") and "player" or "npc",
                 GetGameTimeMilliseconds() / 1000)
         end
     end
     if ready and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType
         and sourceType ~= COMBAT_UNIT_TYPE_PLAYER and damageResults[result]
         and result ~= ACTION_RESULT_BLOCKED_DAMAGE then
-        CombatCueMitigation.Record(incoming, GetGameTimeMilliseconds() / 1000, hitValue,
+        CombatCue.Mitigation.Record(incoming, GetGameTimeMilliseconds() / 1000, hitValue,
             result == ACTION_RESULT_CRITICAL_DAMAGE or result == ACTION_RESULT_DOT_TICK_CRITICAL,
-            sourceId and sourceId == currentTargetId and IsUnitPlayer and IsUnitPlayer("reticleover") == false, sourceId,
+            sourceId and sourceId == currentTargetId and IsUnitPlayer("reticleover") == false, sourceId,
             result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE, Live.DamageTypeName(damageType),
             result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL)
     end
@@ -516,22 +540,22 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
         and sourceType ~= COMBAT_UNIT_TYPE_PLAYER
         and ((ACTION_RESULT_BLOCKED_DAMAGE and result == ACTION_RESULT_BLOCKED_DAMAGE)
             or (ACTION_RESULT_BLOCKED and result == ACTION_RESULT_BLOCKED)) then
-        CombatCueMitigation.RecordBlock(incoming, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Mitigation.RecordBlock(incoming, GetGameTimeMilliseconds() / 1000)
     end
     if ready and not isError and ACTION_RESULT_OFFBALANCE and result == ACTION_RESULT_OFFBALANCE
-        and GetUnitName and string.lower(GetUnitName("reticleover") or "") == string.lower(targetName or "")
+        and string.lower(GetUnitName("reticleover")) == string.lower(targetName or "")
         and (targetName or "") ~= "" then
         offBalanceUntil = GetGameTimeMilliseconds() + 7000
     end
     if ready and not isError and COMBAT_UNIT_TYPE_PLAYER_PET and sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
         and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) then
-        CombatCuePets.ObservePresence(pets, sourceName, GetGameTimeMilliseconds() / 1000, sourceId)
+        CombatCue.Pets.ObservePresence(pets, sourceName, GetGameTimeMilliseconds() / 1000, sourceId)
     end
     if ready and not isError and COMBAT_UNIT_TYPE_PLAYER_PET and sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
         and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE)
-        and weaveSnapshot and GetGameTimeMilliseconds() - weaveSnapshot.time < 2000 and GetUnitName
-        and (targetName or "") ~= "" and string.lower(GetUnitName("reticleover") or "") == string.lower(targetName) then
-        CombatCuePets.Observe(pets, sourceName, weaveSnapshot.fingerprint, targetId, sourceId, abilityId,
+        and weaveSnapshot and GetGameTimeMilliseconds() - weaveSnapshot.time < 2000
+        and (targetName or "") ~= "" and string.lower(GetUnitName("reticleover")) == string.lower(targetName) then
+        CombatCue.Pets.Observe(pets, sourceName, weaveSnapshot.fingerprint, targetId, sourceId, abilityId,
             Live.DamageTypeName(damageType), hitValue, result == ACTION_RESULT_CRITICAL_DAMAGE,
             weaveSnapshot.stats, weaveSnapshot.target, weaveSnapshot.modifiers, GetGameTimeMilliseconds() / 1000)
     end
@@ -539,18 +563,18 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
     -- snapshot is available. Include periodic pet hits and exclude blocks.
     if ready and not isError and COMBAT_UNIT_TYPE_PLAYER_PET and sourceType == COMBAT_UNIT_TYPE_PLAYER_PET
         and damageResults[result] and result ~= ACTION_RESULT_BLOCKED_DAMAGE and targetId ~= sourceId
-        and CombatCueState.Finite(hitValue) and hitValue > 0 then
-        if not currentTargetId and GetUnitName and (targetName or "") ~= ""
-            and string.lower(GetUnitName("reticleover") or "") == string.lower(targetName) then
+        and CombatCue.State.Finite(hitValue) and hitValue > 0 then
+        if not currentTargetId and (targetName or "") ~= ""
+            and string.lower(GetUnitName("reticleover")) == string.lower(targetName) then
             selectTarget(targetId)
         end
-        local entry = CombatCueLifetime.RecordDamage(targetHistoryStore, targetId, hitValue, GetGameTimeMilliseconds() / 1000)
+        local entry = CombatCue.Lifetime.RecordDamage(targetHistoryStore, targetId, hitValue, GetGameTimeMilliseconds() / 1000)
         if entry and targetId == currentTargetId then ownTargetDamage = entry.damage end
     end
     if ready and settings and not isError and (sourceType == COMBAT_UNIT_TYPE_PLAYER
         or (COMBAT_UNIT_TYPE_PLAYER_PET and sourceType == COMBAT_UNIT_TYPE_PLAYER_PET))
         and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) and (hitValue or 0) > 0 then
-        CombatCueCorpses.ObserveExplosion(CombatCuePatch51.Family(abilityId), GetGameTimeMilliseconds() / 1000,
+        CombatCue.Corpses.ObserveExplosion(CombatCue.Patch51.Family(abilityId), GetGameTimeMilliseconds() / 1000,
             settings.corpseForecast == true)
     end
     if ready and not isError and sourceType == COMBAT_UNIT_TYPE_PLAYER and ACTION_RESULT_BLOCKED_DAMAGE
@@ -560,76 +584,76 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
     if not ready or isError or sourceType ~= COMBAT_UNIT_TYPE_PLAYER or not damageResults[result]
         or not hitValue or hitValue <= 0 or not targetId or targetId <= 0 or targetId == sourceId then return end
     if result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE then
-        CombatCuePatch51.ObserveHeatHit(abilityId, targetId, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Patch51.ObserveHeatHit(abilityId, targetId, GetGameTimeMilliseconds() / 1000)
     end
-    CombatCueBonuses.ObserveTwiceFanged(GetActiveHotbarCategory(), string.lower(GetCVar("language.2") or "") == "en",
+    CombatCue.Bonuses.ObserveTwiceFanged(GetActiveHotbarCategory(), string.lower(GetCVar("language.2")) == "en",
         GetGameTimeMilliseconds() / 1000)
-    CombatCuePassives.ObserveLandslide(GetGameTimeMilliseconds() / 1000, CombatCuePatch51.IsShatterspike(abilityId))
+    CombatCue.Passives.ObserveLandslide(GetGameTimeMilliseconds() / 1000, CombatCue.Patch51.IsShatterspike(abilityId))
     if result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE then
-        CombatCuePatch51.ObserveSurprise(abilityId, GetGameTimeMilliseconds() / 1000)
-        CombatCuePatch51.ObserveWeaponHit(abilityId, GetGameTimeMilliseconds() / 1000, targetId)
+        CombatCue.Patch51.ObserveSurprise(abilityId, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Patch51.ObserveWeaponHit(abilityId, GetGameTimeMilliseconds() / 1000, targetId)
     end
     if (ACTION_SLOT_TYPE_LIGHT_ATTACK and slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK)
         or (ACTION_SLOT_TYPE_HEAVY_ATTACK and slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK) then
-        CombatCuePatch51.ObserveImbueWeave(GetGameTimeMilliseconds() / 1000)
+        CombatCue.Patch51.ObserveImbueWeave(GetGameTimeMilliseconds() / 1000)
         weaving.lastUltimateTrigger = GetGameTimeMilliseconds() / 1000
         if slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK
             and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) then
-            CombatCueBonuses.ObserveRoaringHeavy(GetActiveHotbarCategory(), string.lower(GetCVar("language.2") or "") == "en",
+            CombatCue.Bonuses.ObserveRoaringHeavy(GetActiveHotbarCategory(), string.lower(GetCVar("language.2")) == "en",
                 GetGameTimeMilliseconds() / 1000)
         end
         if targetId == currentTargetId and weaveSnapshot and GetGameTimeMilliseconds() - weaveSnapshot.time < 2000
             and GetActiveHotbarCategory() == weaveSnapshot.bar
             and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) then
             if slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK then
-                CombatCueBonuses.ObserveQueensLight(weaveSnapshot.bar, string.lower(GetCVar("language.2") or "") == "en",
+                CombatCue.Bonuses.ObserveQueensLight(weaveSnapshot.bar, string.lower(GetCVar("language.2")) == "en",
                     GetGameTimeMilliseconds() / 1000)
             end
             if settings.heavyForecast and slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK then
-                CombatCueWeaving.ObserveHeavy(weaving, weaveSnapshot.fingerprint, targetId, weaveSnapshot.bar,
-                    CombatCueEquipment.WeaponTypes(weaveSnapshot.bar), Live.DamageTypeName(damageType), hitValue,
+                CombatCue.Weaving.ObserveHeavy(weaving, weaveSnapshot.fingerprint, targetId, weaveSnapshot.bar,
+                    CombatCue.Equipment.WeaponTypes(weaveSnapshot.bar), Live.DamageTypeName(damageType), hitValue,
                     result == ACTION_RESULT_CRITICAL_DAMAGE, weaveSnapshot.stats, weaveSnapshot.target, weaveSnapshot.modifiers)
             end
-            CombatCueWeaving.ObserveWeaponHit(weaving, CombatCueEquipment.Get().fingerprint, targetId, weaveSnapshot.bar,
-                CombatCueEquipment.WeaponTypes(weaveSnapshot.bar),
+            CombatCue.Weaving.ObserveWeaponHit(weaving, CombatCue.Equipment.Get().fingerprint, targetId, weaveSnapshot.bar,
+                CombatCue.Equipment.WeaponTypes(weaveSnapshot.bar),
                 slotType == ACTION_SLOT_TYPE_HEAVY_ATTACK and "heavy" or "light", hitValue,
                 result == ACTION_RESULT_CRITICAL_DAMAGE, GetGameTimeMilliseconds() / 1000)
         end
     end
     if result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE then
-        CombatCueBonuses.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000, "damage")
-        CombatCuePatch51.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000)
-        CombatCuePatch51.ObserveScholarship(abilityName, GetGameTimeMilliseconds() / 1000)
-        if CombatCuePatch51.KillRewardId(abilityId) and GetAbilityDescription
-            and string.lower(GetCVar("language.2") or "") == "en" then
-            CombatCuePatch51.ObserveKillReward(abilityId, targetId, GetGameTimeMilliseconds() / 1000,
+        CombatCue.Bonuses.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000, "damage")
+        CombatCue.Patch51.ObserveProc(abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Patch51.ObserveScholarship(abilityName, GetGameTimeMilliseconds() / 1000)
+        if CombatCue.Patch51.KillRewardId(abilityId) 
+            and string.lower(GetCVar("language.2")) == "en" then
+            CombatCue.Patch51.ObserveKillReward(abilityId, targetId, GetGameTimeMilliseconds() / 1000,
                 GetAbilityDescription(abilityId, nil, "player"))
         end
-        CombatCueEnchants.Observe(observedEnchantProcs, abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Enchants.Observe(observedEnchantProcs, abilityName, GetGameTimeMilliseconds() / 1000)
     end
-    if not currentTargetId and GetUnitName and (targetName or "") ~= ""
-        and string.lower(GetUnitName("reticleover") or "") == string.lower(targetName) then
+    if not currentTargetId and (targetName or "") ~= ""
+        and string.lower(GetUnitName("reticleover")) == string.lower(targetName) then
         selectTarget(targetId)
     end
     if result ~= ACTION_RESULT_BLOCKED_DAMAGE then
-        if CombatCuePatch51.lightObservation and CombatCuePatch51.lightObservation.target == targetId
-            and CombatCuePatch51.lightObservation.id == abilityId then
-            CombatCuePatch51.lightObservation.confirmed = true
+        if CombatCue.Patch51.lightObservation and CombatCue.Patch51.lightObservation.target == targetId
+            and CombatCue.Patch51.lightObservation.id == abilityId then
+            CombatCue.Patch51.lightObservation.confirmed = true
         end
-        CombatCuePassives.ObserveBurning(abilityName, GetGameTimeMilliseconds() / 1000)
-        CombatCueTargets.Record(areaObservations, abilityId, targetId, GetGameTimeMilliseconds() / 1000)
-        local entry = CombatCueLifetime.RecordDamage(targetHistoryStore, targetId, hitValue, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Passives.ObserveBurning(abilityName, GetGameTimeMilliseconds() / 1000)
+        CombatCue.Targets.Record(areaObservations, abilityId, targetId, GetGameTimeMilliseconds() / 1000)
+        local entry = CombatCue.Lifetime.RecordDamage(targetHistoryStore, targetId, hitValue, GetGameTimeMilliseconds() / 1000)
         if entry and targetId == currentTargetId then ownTargetDamage = entry.damage end
     end
     if ACTION_SLOT_TYPE_LIGHT_ATTACK and slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK
         and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) then
         local now = GetGameTimeMilliseconds()
-        CombatCueBonuses.ObserveKjalnar(targetId, GetActiveHotbarCategory(),
-            string.lower(GetCVar("language.2") or "") == "en", now / 1000)
-        CombatCueBonuses.ObserveZens(targetId, GetActiveHotbarCategory(),
-            string.lower(GetCVar("language.2") or "") == "en", now / 1000)
-        CombatCueBonuses.ObserveSpellStrategist(targetId, GetActiveHotbarCategory(),
-            string.lower(GetCVar("language.2") or "") == "en", now / 1000)
+        CombatCue.Bonuses.ObserveKjalnar(targetId, GetActiveHotbarCategory(),
+            string.lower(GetCVar("language.2")) == "en", now / 1000)
+        CombatCue.Bonuses.ObserveZens(targetId, GetActiveHotbarCategory(),
+            string.lower(GetCVar("language.2")) == "en", now / 1000)
+        CombatCue.Bonuses.ObserveSpellStrategist(targetId, GetActiveHotbarCategory(),
+            string.lower(GetCVar("language.2")) == "en", now / 1000)
         if now - lastFocusLight >= 500 then
             for key, rule in pairs(focusSlotted) do
                 local seconds = now / 1000
@@ -643,12 +667,12 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
     if settings.weave and ACTION_SLOT_TYPE_LIGHT_ATTACK and slotType == ACTION_SLOT_TYPE_LIGHT_ATTACK
         and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE)
         and weaveSnapshot and GetGameTimeMilliseconds() - weaveSnapshot.time < 2000
-        and GetActiveHotbarCategory() == weaveSnapshot.bar and GetUnitName
-        and string.lower(GetUnitName("reticleover") or "") == string.lower(targetName or "")
+        and GetActiveHotbarCategory() == weaveSnapshot.bar
+        and string.lower(GetUnitName("reticleover")) == string.lower(targetName or "")
         and (targetName or "") ~= "" then
         for _, name in ipairs({ "physical", "poison", "disease", "bleed", "fire", "cold", "shock", "magic" }) do
             if damageType and Live.DamageTypeId(name) == damageType then
-                CombatCueWeaving.Observe(weaving, weaveSnapshot.fingerprint, targetId, weaveSnapshot.bar,
+                CombatCue.Weaving.Observe(weaving, weaveSnapshot.fingerprint, targetId, weaveSnapshot.bar,
                     name, hitValue, result == ACTION_RESULT_CRITICAL_DAMAGE, weaveSnapshot.stats,
                     weaveSnapshot.target, weaveSnapshot.modifiers, GetGameTimeMilliseconds() / 1000)
                 break
@@ -657,7 +681,7 @@ local function onCombatEvent(_, result, isError, abilityName, _, slotType, sourc
     end
     observeDamage(result, targetName, hitValue, damageType, targetId, abilityId)
     if targetType == COMBAT_UNIT_TYPE_OTHER or targetType == COMBAT_UNIT_TYPE_PLAYER then
-        CombatCueTargets.RecordRecent(recentTargets, targetId, GetGameTimeMilliseconds())
+        CombatCue.Targets.RecordRecent(recentTargets, targetId, GetGameTimeMilliseconds())
     end
 end
 local function effectState(slot, category, id, kind, info, now)
@@ -685,18 +709,18 @@ local function effectState(slot, category, id, kind, info, now)
         return true, effect.remaining, true
     end
     if not target then
-        local ms = GetActionSlotEffectTimeRemaining(slot, category) or 0
+        local ms = GetActionSlotEffectTimeRemaining(slot, category)
         if ms > 0 then return true, ms / 1000, false end
     end
     if target then
         local duration = settings.durations[id] or info.duration
         if not duration or duration <= 0 then duration = kind == "taunt" and 15 or 10 end
         if kind == "taunt" then
-            local remaining, taunt = CombatCueTargetEffects.TauntRemaining(targetUse, now)
+            local remaining, taunt = CombatCue.TargetEffects.TauntRemaining(targetUse, now)
             if remaining then return true, remaining, not taunt.estimated end
         end
-        local remaining = CombatCueTargetEffects.Remaining(targetUse, id, now, duration)
-            or CombatCueTargetEffects.Remaining(targetUse, effectId, now, duration)
+        local remaining = CombatCue.TargetEffects.Remaining(targetUse, id, now, duration)
+            or CombatCue.TargetEffects.Remaining(targetUse, effectId, now, duration)
         if remaining and remaining > 0 then return true, remaining, false end
         return false, nil, false
     end
@@ -709,20 +733,8 @@ local function effectState(slot, category, id, kind, info, now)
     end
     return false, nil, false
 end
-local function resourceAvailable(slot, category)
-    local flags = { COMBAT_MECHANIC_FLAGS_MAGICKA, COMBAT_MECHANIC_FLAGS_STAMINA,
-        COMBAT_MECHANIC_FLAGS_HEALTH, COMBAT_MECHANIC_FLAGS_ULTIMATE }
-    for _, flag in ipairs(flags) do
-        local cost = GetSlotAbilityCost(slot, flag, category) or 0
-        if cost > 0 then
-            local current = GetUnitPower("player", flag)
-            if not current or current < cost then return false end
-        end
-    end
-    return true
-end
 local function actionKey(category, slot) return tostring(category) .. "/" .. tostring(slot) end
-local function collectModel(context, slot, category, id, info, kind, found, left, observed, readyNow, readyAt, cooldown, canPlan, now, resourceBlocked)
+local function collectModel(context, slot, category, id, info, kind, found, left, observed, readyNow, readyAt, cooldown, canPlan, now, resourceBlocked, usable, funded)
     local key = actionKey(category, slot)
     local coverage = context.slotCoverage and context.slotCoverage[key]
     if not context.coverageOnly then context.considered[key] = true end
@@ -746,20 +758,20 @@ local function collectModel(context, slot, category, id, info, kind, found, left
         return
     end
     if coverage and scripts then coverage.scripts = { primary = scripts[2], secondary = scripts[3], tertiary = scripts[4] } end
-    if modelCache[false] ~= CombatCueDefinitions.revision then
-        modelCache = { [false] = CombatCueDefinitions.revision }
+    if modelCache[false] ~= CombatCue.Definitions.revision then
+        modelCache = { [false] = CombatCue.Definitions.revision }
     end
     local definitionKey = tostring(identity) .. "/" .. tostring(kind)
     local definition = modelCache[definitionKey]
     if definition == nil then
-        local modelStarted = CombatCuePerformance.Now()
-        CombatCuePerformance.Record("model cache misses", 1)
+        local modelStarted = CombatCue.Performance.Now()
+        CombatCue.Performance.Record("model cache misses", 1)
         local custom = settings.models[identity] or (not scripts and settings.models[id])
         if custom then
-            definition = CombatCueState.Copy(custom)
-        elseif not scripts and info.cleanse and kind == "defensive" and not CombatCuePatch51.Family(id) then
+            definition = CombatCue.State.Copy(custom)
+        elseif not scripts and info.cleanse and kind == "defensive" and not CombatCue.Patch51.Family(id) then
             local channeled, cast = false, 0
-            if GetAbilityCastInfo then channeled, cast = GetAbilityCastInfo(id, nil, "player") end
+            channeled, cast = GetAbilityCastInfo(id, nil, "player")
             if not channeled then
                 definition = { effects = {}, cleanse = info.cleanse, cast = (cast or 0) / 1000,
                     source = "cleanse estimate", confidence = 0.35 }
@@ -768,13 +780,13 @@ local function collectModel(context, slot, category, id, info, kind, found, left
             definition = Live.Definition(id, identity, scripts, { kind = kind, duration = info.duration })
         end
         if definition and definition.resurrection and definition.resurrection.blastbones
-            and string.lower(GetCVar("language.2") or "") == "en" then
+            and string.lower(GetCVar("language.2")) == "en" then
             definition.resurrection.blast = Live.BlastbonesSummon()
         end
         modelCache[definitionKey] = definition or false
-        CombatCuePerformance.Record("model rebuild ms", CombatCuePerformance.Now() - modelStarted)
+        CombatCue.Performance.Record("model rebuild ms", CombatCue.Performance.Now() - modelStarted)
     else
-        CombatCuePerformance.Record("model cache hits", 1)
+        CombatCue.Performance.Record("model cache hits", 1)
     end
     if not definition then
         if coverage then coverage.status, coverage.detail = "unsupported", "No safe model for this ability or script combination" end
@@ -788,26 +800,26 @@ local function collectModel(context, slot, category, id, info, kind, found, left
     local futureCondition = kind == "execute" or gate > 0 or window ~= "any"
         or definition.mechanics or definition.mechanicsAtStart or definition.requiresCorpse or definition.corpseHarvest
     if not readyNow and not canPlan and not futureCondition and not definition.requires and not definition.variants then return end
-    if context.supportOnly and not CombatCueState.SupportAction(definition) then
+    if context.supportOnly and not CombatCue.State.SupportAction(definition) then
         context.eligible[key] = nil
         if coverage then coverage.status, coverage.detail = "excluded", "A hostile target is required" end
         return
     end
-    local action = CombatCueState.Copy(definition)
+    local action = CombatCue.State.Copy(definition)
     action.key, action.id, action.slot, action.bar = key, id, slot, category
     action.identity = identity
     if action.lifeGiver then
         local models = Live.LifeGiverModels(modelCache)
-        local selfWard = settings.assumeWardSelf or (GetGroupSize() or 0) <= 1
-        if not CombatCuePatch51.ComposeLifeGiver(action, models, selfWard) then
+        local selfWard = settings.assumeWardSelf or (GetGroupSize()) <= 1
+        if not CombatCue.Patch51.ComposeLifeGiver(action, models, selfWard) then
             action.confidence = 0.25
             if coverage then coverage.detail = "Life Giver automatic casts could not be resolved" end
         end
     end
     if scripts then action.scripts = { primary = scripts[2], secondary = scripts[3], tertiary = scripts[4] } end
     action.localDefinition = (settings.models[identity] or (not scripts and settings.models[id])
-        or CombatCueDefinitions.registered[identity] or (not scripts and CombatCueDefinitions.registered[id])) and true or false
-    action.liveReady = readyNow and allowedNow and true or false
+        or CombatCue.Definitions.registered[identity] or (not scripts and CombatCue.Definitions.registered[id])) and true or false
+    action.liveReady = (readyNow or (usable and funded and readyAt > 0)) and allowedNow and true or false
     action.resourceBlocked = resourceBlocked
     action.conditions = { playerHealthMax = gate > 0 and gate / 100 or nil,
         targetHealthMax = (window == "low" or window == "either") and (settings.windowThresholds[id] or 30) / 100 or nil,
@@ -815,21 +827,27 @@ local function collectModel(context, slot, category, id, info, kind, found, left
         window = window }
     action.name, action.kind = info.name, kind
     if action.mendToggle then
-        CombatCueMend.Configure(action, IsSlotToggled and IsSlotToggled(slot, category))
+        CombatCue.Mend.Configure(action, IsSlotToggled(slot, category))
     end
     if action.meditationToggle then action.name = action.name .. " (toggle off after ~3s)" end
     if action.frenzyToggle then
-        action.frenzyActive = IsSlotToggled and IsSlotToggled(slot, category) or false
+        action.frenzyActive = IsSlotToggled(slot, category)
         if action.frenzyActive then action.name = action.name .. " (toggle off)" end
     end
     action.isUltimate = slot == lastSlot() or IsAbilityUltimate(id)
-    action.weaponSkill = CombatCuePassives.IsWeapon(id) or CombatCuePatch51.Family(id) == "bladecloak"
-    action.oneHandShield = CombatCuePatch51.IsOneHandShield(id)
-    action.destructionSkill = CombatCuePassives.IsDestruction(id)
-    local skillClass, classSkill = CombatCuePassives.ResolveClass(id, info.class)
+    action.weaponSkill = CombatCue.Passives.IsWeapon(id) or CombatCue.Patch51.Family(id) == "bladecloak"
+    action.oneHandShield = CombatCue.Patch51.IsOneHandShield(id)
+    action.destructionSkill = CombatCue.Passives.IsDestruction(id)
+    local skillClass, classSkill = CombatCue.Passives.ResolveClass(id, info.class)
     action.class, action.classSkill = skillClass, classSkill
-    action.graveLordDuration = CombatCuePassives.GraveLordDuration(id, info.duration)
-    local costs, estimatedCost = Live.Costs(slot, category, id, action.isUltimate, CombatCuePassives.Get().costRules)
+    action.graveLordDuration = CombatCue.Passives.GraveLordDuration(id, info.duration)
+    local sample = context.cooldownSamples[category] and context.cooldownSamples[category][slot]
+    local costs, estimatedCost
+    if sample and sample.id == id then
+        costs = sample.costs and CombatCue.State.Copy(sample.costs)
+    else
+        costs, estimatedCost = Live.Costs(slot, category, id, action.isUltimate, CombatCue.Passives.Get().costRules)
+    end
     if not costs then
         context.eligible[key] = nil
         if coverage then coverage.status, coverage.detail = "unsupported", "Ability cost unavailable" end
@@ -837,46 +855,46 @@ local function collectModel(context, slot, category, id, info, kind, found, left
     end
     action.costs, action.costEstimated = costs, estimatedCost
     if estimatedCost and coverage then coverage.detail = "Ability cost estimated from base cost" end
-    if action.frenzyToggle then CombatCueFrenzy.Configure(action, action.costs) end
-    local setCosts = CombatCueBuild.SetCosts(CombatCueEquipment.Get(), category,
-        string.lower(GetCVar("language.2") or "") == "en")
-    CombatCueBuild.NormalizeNewMoon(action, setCosts.newMoon)
-    CombatCueBuild.NormalizeViciousSerpent(action, setCosts.vicious)
-    CombatCueBuild.NormalizeFalseGod(action, setCosts.falseGod)
-    if action.mistForm then CombatCuePatch51.NormalizeMistCost(action, lastUse[id], GetGameTimeMilliseconds() / 1000) end
-    CombatCueBonuses.NormalizeQueensCost(action, GetGameTimeMilliseconds() / 1000)
-    if action.flyingBlade and GetAbilityBaseCostInfo then
+    if action.frenzyToggle then CombatCue.Frenzy.Configure(action, action.costs) end
+    local setCosts = CombatCue.Build.SetCosts(CombatCue.Equipment.Get(), category,
+        string.lower(GetCVar("language.2")) == "en")
+    CombatCue.Build.NormalizeNewMoon(action, setCosts.newMoon)
+    CombatCue.Build.NormalizeViciousSerpent(action, setCosts.vicious)
+    CombatCue.Build.NormalizeFalseGod(action, setCosts.falseGod)
+    if action.mistForm then CombatCue.Patch51.NormalizeMistCost(action, lastUse[id], GetGameTimeMilliseconds() / 1000) end
+    CombatCue.Bonuses.NormalizeQueensCost(action, GetGameTimeMilliseconds() / 1000)
+    if action.flyingBlade then
         local baseCost, mechanic = GetAbilityBaseCostInfo(id, nil, "player")
-        CombatCuePatch51.NormalizeFlyingCost(action, targetEffects.names and targetEffects.names["flying blade"], baseCost, mechanic)
+        CombatCue.Patch51.NormalizeFlyingCost(action, targetEffects.names and targetEffects.names["flying blade"], baseCost, mechanic)
     end
     if action.overloadToggle and (action.costs.ultimate or 0) > 0 then
         action.overloadToggle.cost = action.costs.ultimate
     end
-    if action.channelCost and GetAbilityBaseCostInfo then
+    if action.channelCost then
         local _, _, perTick = GetAbilityBaseCostInfo(id, nil, "player")
         if perTick == false then action.channelCost = nil end
     end
-    local petFamily = CombatCuePatch51.Family(id)
+    local petFamily = CombatCue.Patch51.Family(id)
     if petFamily == "guardian-special" and action.source == "update51 template" then
-        if not CombatCuePatch51.ConfigureGuardian(action, settings.assumeGuardian) then return end
+        if not CombatCue.Patch51.ConfigureGuardian(action, settings.assumeGuardian) then return end
     end
     if (petFamily == "pet-healing" or petFamily == "pet-pulse" or petFamily == "pet-tormentor") and action.source == "update51 template" then
         local _, maxHealth, effectiveHealth = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_HEALTH)
         local assumed = petFamily == "pet-healing" and settings.assumePetHealing
             or petFamily == "pet-pulse" and settings.assumeFamiliar or petFamily == "pet-tormentor" and settings.assumeTormentor
-        if not CombatCuePatch51.ConfigurePetSpecial(action, assumed, effectiveHealth and effectiveHealth > 0 and effectiveHealth or maxHealth) then return end
+        if not CombatCue.Patch51.ConfigurePetSpecial(action, assumed, effectiveHealth and effectiveHealth > 0 and effectiveHealth or maxHealth) then return end
     end
-    CombatCuePassives.NormalizePersistenceCost(action, playerEffects.names and playerEffects.names.persistence, CombatCuePassives.Get().persistence)
-    CombatCuePatch51.NormalizePowerSlamCost(action, playerEffects.names and playerEffects.names.resentment)
-    CombatCuePatch51.NormalizeWeaponCost(action, GetGameTimeMilliseconds() / 1000)
-    CombatCuePatch51.NormalizeFatigueCost(action, GetGameTimeMilliseconds() / 1000)
+    CombatCue.Passives.NormalizePersistenceCost(action, playerEffects.names and playerEffects.names.persistence, CombatCue.Passives.Get().persistence)
+    CombatCue.Patch51.NormalizePowerSlamCost(action, playerEffects.names and playerEffects.names.resentment)
+    CombatCue.Patch51.NormalizeWeaponCost(action, GetGameTimeMilliseconds() / 1000)
+    CombatCue.Patch51.NormalizeFatigueCost(action, GetGameTimeMilliseconds() / 1000)
     if action.stackCostReduction then
         local visible = playerEffects.names and playerEffects.names["leeching strikes"]
-        local baseCost = GetAbilityBaseCostInfo and GetAbilityBaseCostInfo(id, nil, "player")
-        CombatCuePatch51.NormalizeLeechCost(action, visible, baseCost)
+        local baseCost = GetAbilityBaseCostInfo(id, nil, "player")
+        CombatCue.Patch51.NormalizeLeechCost(action, visible, baseCost)
     end
     local crux = playerEffects.names and playerEffects.names.crux
-    if CombatCuePatch51.Family(id) == "runemend" and crux and action.costPerStack then
+    if CombatCue.Patch51.Family(id) == "runemend" and crux and action.costPerStack then
         local factor = 1 + action.costPerStack * math.min(3, crux.stacks or 0)
         if factor > 0 then
             for pool, cost in pairs(action.costs) do if pool ~= "ultimate" then action.costs[pool] = cost / factor end end
@@ -885,60 +903,60 @@ local function collectModel(context, slot, category, id, info, kind, found, left
     -- Active Summoner's Armor is included in slot costs. Restore the base
     -- estimate so the simulator can apply or expire the observed discount.
     local summonerArmor = playerEffects.names and playerEffects.names["summoner's armor"]
-    local family = CombatCuePatch51.Family(id)
-    CombatCuePassives.ApplyEnduringRays(action, CombatCuePassives.Get().enduringRays)
+    local family = CombatCue.Patch51.Family(id)
+    CombatCue.Passives.ApplyEnduringRays(action, CombatCue.Passives.Get().enduringRays)
     if (family == "impulse" or family == "pulsar" or family == "elemental-ring") and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureImpulse(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus, skillRank(id)) then return end
+        and not CombatCue.Patch51.ConfigureImpulse(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus, skillRank(id)) then return end
     if family == "elemental-rage" and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureElementalRage(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus) then return end
+        and not CombatCue.Patch51.ConfigureElementalRage(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus) then return end
     if family == "destructive-clench" and action.source == "update51 template" then
-        if not CombatCuePatch51.ConfigureClench(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus, skillRank(id)) then return end
+        if not CombatCue.Patch51.ConfigureClench(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus, skillRank(id)) then return end
     end
     if (family == "destructive-touch" or family == "destructive-reach") and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureDestructiveTouch(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus) then return end
-    if family == "fear" and action.source == "update51 template" then CombatCuePatch51.ConfigureFearTrap(action, settings.fearTrap) end
-    if family == "bolt-escape" then CombatCuePatch51.ConfigureStreak(action, settings.streakInPath) end
-    if family == "dive" then CombatCuePatch51.ConfigureDive(action, settings.assumeDiveRange) end
-    if family == "tangling-webs" then CombatCuePatch51.ConfigureWebs(action, settings.assumeWebsTarget) end
-    if family == "orb" and not CombatCuePatch51.ConfigureHealingOrb(action, settings.assumeHealingOrbPath) then return end
-    if family == "blood-altar" and not CombatCuePatch51.ConfigureBloodAltar(action, settings.assumeBloodAltar) then return end
-    if family == "steadfast-ward" and not CombatCuePatch51.ConfigureSteadfastWard(action,
-        settings.assumeWardSelf or (GetGroupSize() or 0) <= 1) then return end
-    if family == "power-bash" then CombatCuePatch51.ConfigurePowerBash(action, settings.assumeReverberatingStun) end
+        and not CombatCue.Patch51.ConfigureDestructiveTouch(action, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus) then return end
+    if family == "fear" and action.source == "update51 template" then CombatCue.Patch51.ConfigureFearTrap(action, settings.fearTrap) end
+    if family == "bolt-escape" then CombatCue.Patch51.ConfigureStreak(action, settings.streakInPath) end
+    if family == "dive" then CombatCue.Patch51.ConfigureDive(action, settings.assumeDiveRange) end
+    if family == "tangling-webs" then CombatCue.Patch51.ConfigureWebs(action, settings.assumeWebsTarget) end
+    if family == "orb" and not CombatCue.Patch51.ConfigureHealingOrb(action, settings.assumeHealingOrbPath) then return end
+    if family == "blood-altar" and not CombatCue.Patch51.ConfigureBloodAltar(action, settings.assumeBloodAltar) then return end
+    if family == "steadfast-ward" and not CombatCue.Patch51.ConfigureSteadfastWard(action,
+        settings.assumeWardSelf or (GetGroupSize()) <= 1) then return end
+    if family == "power-bash" then CombatCue.Patch51.ConfigurePowerBash(action, settings.assumeReverberatingStun) end
     if family == "rune-cage" and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureRuneCage(action, settings.assumeRuneCageStun) then return end
+        and not CombatCue.Patch51.ConfigureRuneCage(action, settings.assumeRuneCageStun) then return end
     if family == "fire-rune" and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureFireRune(action, settings.assumeFireRuneTrigger) then return end
+        and not CombatCue.Patch51.ConfigureFireRune(action, settings.assumeFireRuneTrigger) then return end
     if family == "frozen-gate" and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureFrozen(action, settings.assumeFrozenTrigger) then return end
+        and not CombatCue.Patch51.ConfigureFrozen(action, settings.assumeFrozenTrigger) then return end
     if family == "grasp" and action.source == "update51 template"
-        and not CombatCuePatch51.ConfigureGrasp(action, settings.graspPatch) then return end
-    if family == "encase" and not CombatCuePatch51.ConfigureEncase(action, settings.assumeEncaseInFront) then return end
-    if family == "daedric-mine" and not CombatCuePatch51.ConfigureMines(action, settings.assumeMineTriggers, settings.assumeRefugeTriggers) then return end
-    if family == "pull-chain" then CombatCuePatch51.ConfigurePullChain(action, settings.assumeUnpullable) end
-    if family == "totem" then CombatCuePatch51.ConfigureTotem(action, settings.totemSelfInside, settings.totemTargetInside) end
-    if family == "vibrant-shroud" then CombatCuePatch51.ConfigureShroud(action, settings.shroudInPath) end
-    if family == "sweep" then CombatCuePatch51.ConfigureSweep(action, settings.sweepInPath) end
-    if family == "soul-shred" then CombatCuePatch51.ConfigureSoulTether(action, settings.soulTether) end
-    if family == "healing-forest" then CombatCuePatch51.ConfigureForest(action, settings.forestLinger) end
-    if family == "healing-seed" then CombatCuePatch51.ConfigureSeed(action, settings.seedEnemyInside) end
-    if family == "protection-circle" and not CombatCuePatch51.ConfigureCircle(action, settings.circleInside) then return end
-    if family == "pounce" then CombatCuePatch51.ConfigurePounce(action, settings.pounceMelee) end
-    if family == "claws" then CombatCuePatch51.ConfigureClaws(action, context.modelTarget and context.modelTarget.kind) end
-    if family == "focus" then CombatCuePatch51.ConfigureFocus(action, settings.focusMelee) end
-    if family == "rune-focus" then CombatCuePatch51.ConfigureRuneFocus(action, settings.runeFocusInside) end
+        and not CombatCue.Patch51.ConfigureGrasp(action, settings.graspPatch) then return end
+    if family == "encase" and not CombatCue.Patch51.ConfigureEncase(action, settings.assumeEncaseInFront) then return end
+    if family == "daedric-mine" and not CombatCue.Patch51.ConfigureMines(action, settings.assumeMineTriggers, settings.assumeRefugeTriggers) then return end
+    if family == "pull-chain" then CombatCue.Patch51.ConfigurePullChain(action, settings.assumeUnpullable) end
+    if family == "totem" then CombatCue.Patch51.ConfigureTotem(action, settings.totemSelfInside, settings.totemTargetInside) end
+    if family == "vibrant-shroud" then CombatCue.Patch51.ConfigureShroud(action, settings.shroudInPath) end
+    if family == "sweep" then CombatCue.Patch51.ConfigureSweep(action, settings.sweepInPath) end
+    if family == "soul-shred" then CombatCue.Patch51.ConfigureSoulTether(action, settings.soulTether) end
+    if family == "healing-forest" then CombatCue.Patch51.ConfigureForest(action, settings.forestLinger) end
+    if family == "healing-seed" then CombatCue.Patch51.ConfigureSeed(action, settings.seedEnemyInside) end
+    if family == "protection-circle" and not CombatCue.Patch51.ConfigureCircle(action, settings.circleInside) then return end
+    if family == "pounce" then CombatCue.Patch51.ConfigurePounce(action, settings.pounceMelee) end
+    if family == "claws" then CombatCue.Patch51.ConfigureClaws(action, context.modelTarget and context.modelTarget.kind) end
+    if family == "focus" then CombatCue.Patch51.ConfigureFocus(action, settings.focusMelee) end
+    if family == "rune-focus" then CombatCue.Patch51.ConfigureRuneFocus(action, settings.runeFocusInside) end
     if family == "rune-focus" or family == "cleansing-ritual" or family == "rite-of-passage" then
         action.sacredGroundInside = settings.sacredGroundInside or (family == "rune-focus" and settings.runeFocusInside) or false
     end
-    local summonerDiscount = summonerArmor and CombatCuePatch51.SummonerDiscount(GetAbilityDescription(118244, nil, "player"))
+    local summonerDiscount = summonerArmor and CombatCue.Patch51.SummonerDiscount(GetAbilityDescription(118244, nil, "player"))
     if summonerArmor and summonerArmor.remaining > 0 and summonerDiscount
         and (family == "blastbones" or family == "skeletal-mage" or family == "spirit-mender") then
         for pool, cost in pairs(action.costs) do if pool ~= "ultimate" then action.costs[pool] = cost / (1 - summonerDiscount) end end
     end
-    local reusable = CombatCuePassives.Get().reusableParts
+    local reusable = CombatCue.Passives.Get().reusableParts
     local visibleReusable = playerEffects.names and playerEffects.names["reusable parts"]
     if reusable and visibleReusable and visibleReusable.remaining > 0
-        and CombatCuePassives.IsReusable(CombatCuePatch51.Family(id)) then
+        and CombatCue.Passives.IsReusable(CombatCue.Patch51.Family(id)) then
         -- Slot costs include the visible discount. Normalize the forecast baseline
         -- so the one-use discount can be consumed across different candidates.
         for pool, cost in pairs(action.costs) do
@@ -948,39 +966,40 @@ local function collectModel(context, slot, category, id, info, kind, found, left
     action.effectKey = "ability:" .. identity
     action.confidence = action.confidence or 0.6
     action.readyAt = readyAt or 0
+    action.cooldownKey = "cast:" .. identity
     if cooldown and cooldown > 0 then action.cooldown = cooldown end
     action.refreshWindow = settings.refresh[id]
     action.preference = (settings.priorities[id] or 0) * (context.referenceDps or 10000) / 1000
     local timed = 0
     local snapshotDots, unknownDots = 0, 0
     local skillLineId
-    if not scripts and GetSpecificSkillAbilityKeysByAbilityId and GetSkillLineId then
+    if not scripts then
         local skillType, line = GetSpecificSkillAbilityKeysByAbilityId(id)
         if skillType and line then skillLineId = GetSkillLineId(skillType, line) end
     end
     action.skillLineId = skillLineId
-    CombatCuePassives.ApplyDarkVeil(action, CombatCuePassives.Get().darkVeil)
+    CombatCue.Passives.ApplyDarkVeil(action, CombatCue.Passives.Get().darkVeil)
     local fightersStamina = false
-    if skillLineId and GetSkillLineNameById and string.lower(GetCVar("language.2") or "") == "en" then
-        local lineName = string.lower(GetSkillLineNameById(skillLineId) or "")
-        action.elderDragonDuration = CombatCuePassives.ElderDragonDuration(lineName)
+    if skillLineId and string.lower(GetCVar("language.2")) == "en" then
+        local lineName = string.lower(GetSkillLineNameById(skillLineId))
+        action.elderDragonDuration = CombatCue.Passives.ElderDragonDuration(lineName)
         action.oneHandShield = action.oneHandShield or lineName == "one hand and shield"
         action.assaultSkill = lineName == "assault"
         fightersStamina = lineName == "fighters guild" and not action.isUltimate and (action.costs.stamina or 0) > 0
         local wall = playerEffects.names and playerEffects.names["shield discipline"]
-        if action.oneHandShield and not action.isUltimate and wall and wall.remaining > 0 and GetAbilityBaseCostInfo then
+        if action.oneHandShield and not action.isUltimate and wall and wall.remaining > 0 then
             local base, mechanic = GetAbilityBaseCostInfo(id, nil, "player")
             local pool = mechanic == COMBAT_MECHANIC_FLAGS_STAMINA and "stamina"
                 or mechanic == COMBAT_MECHANIC_FLAGS_MAGICKA and "magicka"
             if pool and base and base > 0 and (action.costs[pool] or 0) < base then action.costs[pool] = base end
         end
     end
-    CombatCueDefinitions.BindVitalScales(action, context.snapshot.stats)
+    CombatCue.Definitions.BindVitalScales(action, context.snapshot.stats)
     for index, component in ipairs(action.effects or {}) do
         if component.groupFromPlayer and info.radiusMeters then component.groupRadiusMeters = info.radiusMeters end
         if component.kind == "dot" then
             if not component.statBehavior then
-                component.statBehavior = CombatCuePatch51.IsGround(id, component) and "dynamic" or "unknown"
+                component.statBehavior = CombatCue.Patch51.IsGround(id, component) and "dynamic" or "unknown"
             end
             if component.statBehavior == "offense-snapshot" then snapshotDots = snapshotDots + 1
             elseif component.statBehavior == "unknown" then unknownDots = unknownDots + 1 end
@@ -1010,21 +1029,21 @@ local function collectModel(context, slot, category, id, info, kind, found, left
         if skillLineId then component.skillLineId = skillLineId end
         if fightersStamina then component.fightersStamina = true end
         if component.kind == "direct" and not component.pet and not component.isProc
-            and CombatCueBonuses.MartialMelee(component.damageType, info.maxRange) then
+            and CombatCue.Bonuses.MartialMelee(component.damageType, info.maxRange) then
             component.martialMelee = true
         end
         if component.distanceBonus then
             local distance = family == "javelin" and (100 * (settings.javelinDistance or 0) / (component.distanceMeters or 20))
                 or settings.chargeDistance
-            component.amount = CombatCuePatch51.ChargeAmount(component, distance)
+            component.amount = CombatCue.Patch51.ChargeAmount(component, distance)
         end
-        if action.source == "update51 template" and CombatCuePatch51.LandingKind(id, component) then
+        if action.source == "update51 template" and CombatCue.Patch51.LandingKind(id, component) then
             component.landingChance = math.max(0, math.min(100, settings.landingPercent or 90)) / 100
         end
         if action.destructionSkill then component.destructionSkill = true end
         if action.source == "tooltip" or action.source == "compound tooltip" or action.source == "update51 template" or action.source == "scribed tooltip"
             or action.source == "execute tooltip" then
-            CombatCueBonuses.MarkAbilityChampion(component)
+            CombatCue.Bonuses.MarkAbilityChampion(component)
             if component.kind == "direct" or component.kind == "dot" or component.kind == "channel" then
                 component.barScaling, component.applyConditionalChampion = true, true
                 component.applyWeaponPassive = true
@@ -1042,17 +1061,17 @@ local function collectModel(context, slot, category, id, info, kind, found, left
         if settings.durations[id] and (component.kind == "dot" or component.kind == "hot") then
             component.duration = settings.durations[id]
         end
-        if component.powerPercent and not CombatCueEffects.IsNamedPower(component.trackName) then
+        if component.powerPercent and not CombatCue.Effects.IsNamedPower(component.trackName) then
             local active = (playerEffects.names and playerEffects.names[component.trackName or ""])
                 or (context.oakensoul and component.trackName == "major brutality")
-            component.powerMultiplier = CombatCueDamage.PowerBuffMultiplier(context.snapshot.stats, component.powerPercent, active)
+            component.powerMultiplier = CombatCue.Damage.PowerBuffMultiplier(context.snapshot.stats, component.powerPercent, active)
             if active then context.snapshot.stats.baselinePowerMultiplier = component.powerMultiplier end
         end
         for _, grant in ipairs(component.onHitGrants or {}) do
-            if grant.powerPercent and not CombatCueEffects.IsNamedPower(grant.trackName) then
+            if grant.powerPercent and not CombatCue.Effects.IsNamedPower(grant.trackName) then
                 local active = (playerEffects.names and playerEffects.names[grant.trackName or ""])
                     or (context.oakensoul and grant.trackName == "major brutality")
-                grant.powerMultiplier = CombatCueDamage.PowerBuffMultiplier(context.snapshot.stats, grant.powerPercent, active)
+                grant.powerMultiplier = CombatCue.Damage.PowerBuffMultiplier(context.snapshot.stats, grant.powerPercent, active)
                 if active then context.snapshot.stats.baselinePowerMultiplier = grant.powerMultiplier end
             end
         end
@@ -1076,14 +1095,14 @@ local function collectModel(context, slot, category, id, info, kind, found, left
         end
     end
     for _, component in ipairs(action.effects or {}) do
-        if component.triggeredProc then CombatCuePatch51.PrepareProc(component.triggeredProc, GetGameTimeMilliseconds() / 1000) end
+        if component.triggeredProc then CombatCue.Patch51.PrepareProc(component.triggeredProc, GetGameTimeMilliseconds() / 1000) end
         if component.key then
-            local castTargetDot = CombatCuePatch51.IsCastTargetDot(id, component)
-            local ground = CombatCuePatch51.IsGround(id, component) or CombatCuePatch51.IsCorpseLink(id, component)
-                or castTargetDot or CombatCuePatch51.IsCastSelfHot(id, component)
+            local castTargetDot = CombatCue.Patch51.IsCastTargetDot(id, component)
+            local ground = CombatCue.Patch51.IsGround(id, component) or CombatCue.Patch51.IsCorpseLink(id, component)
+                or castTargetDot or CombatCue.Patch51.IsCastSelfHot(id, component)
             if ground and lastUseBar[id] == category and (not castTargetDot or useEpoch[id] == targetEpoch) then
                 local used = lastUse[id]
-                if family == "healing-seed" and action.seedBloom then used = CombatCuePatch51.SeedUsed(id) end
+                if family == "healing-seed" and action.seedBloom then used = CombatCue.Patch51.SeedUsed(id) end
                 local effect = Live.RestoreGround(component, id, category, used, now, action.cast, action.weaponSkill,
                     action.corpseConsumer, ((context.snapshot.statsByBar or {})[category] or {}).staffBonus)
                 if effect and effect.component then
@@ -1107,7 +1126,7 @@ local function collectModel(context, slot, category, id, info, kind, found, left
                 if used and now >= used and remaining > 0 then
                     context.initialEffects[component.key] = { expires = math.min(component.duration, remaining),
                         target = true, trackName = component.trackName, sourceId = id,
-                        onTargetHitBuff = CombatCueState.Copy(component.onTargetHitBuff) }
+                        onTargetHitBuff = CombatCue.State.Copy(component.onTargetHitBuff) }
                 end
             elseif action.lifeGiver and component.autoRegenerationId and component.kind == "hot" then
                 local visible = playerEffects.names and playerEffects.names[string.lower(component.autoRegenerationName or "")]
@@ -1163,13 +1182,13 @@ local function collectModel(context, slot, category, id, info, kind, found, left
             if component.deathReward and tracked and tracked.mine ~= true then tracked = nil end
             if component.reactiveHeal and tracked and tracked.mine ~= true then tracked = nil end
             if tracked and tracked.remaining and tracked.remaining > 0 then
-                local tick = CombatCueState.Copy(component)
+                local tick = CombatCue.State.Copy(component)
                 if component.statBehavior == "offense-snapshot" then
                     local capture = Live.OffenseFor(lastUseBar.captures, id, currentTargetId, now)
                     local unbound = lastUseBar.offense and lastUseBar.offense[id]
                     if not capture and unbound and unbound.time == lastUse[id] and useEpoch[id] == targetEpoch
                         and now >= unbound.time and now - unbound.time <= 60 then capture = unbound end
-                    if capture then tick.offenseSnapshot = CombatCueState.Copy(capture.snapshot) end
+                    if capture then tick.offenseSnapshot = CombatCue.State.Copy(capture.snapshot) end
                 end
                 if action.classSkill then tick.classSkill = true end
                 if action.class then tick.skillClassName = action.class end
@@ -1208,7 +1227,7 @@ local function collectModel(context, slot, category, id, info, kind, found, left
                     ignoreArmorDirect = component.ignoreArmorDirect,
                     armorBonus = component.armorBonus, damageTakenMultiplier = component.damageTakenMultiplier,
                     blockBonus = component.blockBonus,
-                    reactiveArmor = CombatCueState.Copy(component.reactiveArmor), weaponHeal = CombatCueState.Copy(component.weaponHeal),
+                    reactiveArmor = CombatCue.State.Copy(component.reactiveArmor), weaponHeal = CombatCue.State.Copy(component.weaponHeal),
                     resourceRecovery = component.resourceRecovery,
                     costFamilies = component.costFamilies,
                     petDamageMultiplier = component.petDamageMultiplier, tormentorMultiplier = component.tormentorMultiplier,
@@ -1216,7 +1235,7 @@ local function collectModel(context, slot, category, id, info, kind, found, left
                     flatMonsterDamage = component.flatMonsterDamage,
                     targetCritBonus = component.targetCritBonus, targetMaim = component.targetMaim, targetPowerReduction = component.targetPowerReduction,
                     utilityPerSecond = component.utilityPerSecond, triggeredProc = component.triggeredProc,
-                    lowHealthHeal = component.lowHealthHeal, reactiveHeal = CombatCueState.Copy(component.reactiveHeal),
+                    lowHealthHeal = component.lowHealthHeal, reactiveHeal = CombatCue.State.Copy(component.reactiveHeal),
                     deathReward = component.deathReward,
                     target = component.target or component.kind == "taunt" }
                 if context.initialEffects[component.key].reactiveHeal then
@@ -1236,10 +1255,10 @@ local function collectModel(context, slot, category, id, info, kind, found, left
                 end
             elseif family == "corpse-harvest" and component.kind == "hot" and lastUse[id] then
                 context.initialEffects[component.key] = Live.RestoreHarvest(component, id, lastUse[id], now, action.cast,
-                    CombatCueCorpses.HarvestCount(id, lastUse[id]))
+                    CombatCue.Corpses.HarvestCount(id, lastUse[id]))
             elseif family == "corpse-restoration" and component.kind == "hot" and lastUse[id] then
                 local effect = Live.RestoreCorpseHeal(component, id, lastUse[id], now, action.cast,
-                    CombatCueCorpses.RestorationCount(id, lastUse[id]))
+                    CombatCue.Corpses.RestorationCount(id, lastUse[id]))
                 if effect and effect.component then
                     if action.classSkill then effect.component.classSkill = true end
                     if action.class then effect.component.skillClassName = action.class end
@@ -1270,7 +1289,7 @@ local function collectModel(context, slot, category, id, info, kind, found, left
     if one and (one.kind == "direct" or one.kind == "dot") and not scripts and not action.stackScaling
         and not action.variants and not action.mechanics then
         local snapshot = context.snapshot
-        local observation = { component = CombatCueState.Copy(one), stats = snapshot.stats, targetId = currentTargetId,
+        local observation = { component = CombatCue.State.Copy(one), stats = snapshot.stats, targetId = currentTargetId,
             target = context.modelTarget, fingerprint = snapshot.fingerprint .. "/" .. Live.ArmorKey(settings, "reticleover"),
             damageTypeId = Live.DamageTypeId(one.damageType) }
         action.observation = observation
@@ -1316,32 +1335,60 @@ local function evaluateBar(category, active, context, now)
     local best, refresh
     for slot = firstSlot(), lastSlot() do
         local id = abilityAt(slot, category)
-        if id and (CombatCuePatch51.Family(id) ~= "pet-healing" or settings.assumePetHealing)
-            and (CombatCuePatch51.Family(id) ~= "pet-pulse" or settings.assumeFamiliar)
-            and (CombatCuePatch51.Family(id) ~= "pet-tormentor" or settings.assumeTormentor)
-            and (CombatCuePatch51.Family(id) ~= "guardian-special" or settings.assumeGuardian) then
+        if id and (CombatCue.Patch51.Family(id) ~= "pet-healing" or settings.assumePetHealing)
+            and (CombatCue.Patch51.Family(id) ~= "pet-pulse" or settings.assumeFamiliar)
+            and (CombatCue.Patch51.Family(id) ~= "pet-tormentor" or settings.assumeTormentor)
+            and (CombatCue.Patch51.Family(id) ~= "guardian-special" or settings.assumeGuardian) then
             if context.collectModels and context.slotCoverage then
-                context.slotCoverage[actionKey(category, slot)] = { id = id, name = GetSlotName(slot, category) or tostring(id),
+                context.slotCoverage[actionKey(category, slot)] = { id = id, name = Live.SlotName(slot, category, tostring(id)),
                     status = "not evaluated", detail = "Excluded by target mode or bar settings", bar = category, slot = slot }
             end
             local usable = not active or IsSlotUsable(slot, category)
-                or (CombatCuePatch51.Family(id) == "mend-wounds" and (CombatCueMend.Active(id) or (IsSlotToggled and IsSlotToggled(slot, category))))
-                or (CombatCuePatch51.Family(id) == "blood-frenzy" and IsSlotToggled and IsSlotToggled(slot, category))
-            local remaining, duration, global = GetSlotCooldownInfo(slot, category)
-            local hasResources = (active and (usable or not context.collectModels)) or resourceAvailable(slot, category)
+                or (CombatCue.Patch51.Family(id) == "mend-wounds" and (CombatCue.Mend.Active(id) or (IsSlotToggled(slot, category))))
+                or (CombatCue.Patch51.Family(id) == "blood-frenzy" and IsSlotToggled(slot, category))
+            local cooldown = (context.cooldownSamples[category] or {})[slot] or {}
+            if cooldown.unknown and active then context.unknownTiming = true end
+            local isUltimate = slot == lastSlot() or (IsAbilityUltimate(id))
+            local hasResources, slotCosts, resourceReason = Live.SlotResources(slot, category, context.liveResources, id, isUltimate)
+            cooldown.costs, cooldown.problem, cooldown.id = slotCosts, resourceReason, id
+            if not slotCosts and not context.coverageOnly then context.unknownCosts = true end
+            local toggleOff = (CombatCue.Patch51.Family(id) == "mend-wounds" and CombatCue.Mend.Active(id))
+                or ((CombatCue.Patch51.Family(id) == "mend-wounds" or CombatCue.Patch51.Family(id) == "blood-frenzy")
+                    and IsSlotToggled(slot, category))
             local mode = settings.targetModes[id] or "any"
             local modeMatches = mode == "any" or (mode == "single" and context.recentTargets <= 1)
                 or (mode == "area" and context.recentTargets >= 2)
-            local readyNow = usable and (global or not remaining or remaining <= 0)
-                and (active or (CombatCuePatch51.Family(id) == "mend-wounds" and (CombatCueMend.Active(id) or (IsSlotToggled and IsSlotToggled(slot, category))))
-                    or (CombatCuePatch51.Family(id) == "blood-frenzy" and IsSlotToggled and IsSlotToggled(slot, category))
-                    or hasResources)
-            local future = context.collectModels and not global and remaining and remaining > 0
-            local focus = context.collectModels and CombatCuePatch51.WeaveStackRule(id)
-            local planFocus = focus and not usable and hasResources
-                and (global or not remaining or remaining <= 0)
+            local readyNow = usable and not cooldown.unknown and (cooldown.skill or 0) <= (active and (context.globalCooldown or 0) or 0) + 0.00001
+                and (hasResources or toggleOff)
+            if context.slotDiagnostics and not context.coverageOnly then
+                context.slotDiagnostics[#context.slotDiagnostics + 1] = { id = id, slot = slot, bar = category,
+                    usable = usable and true or false, funded = hasResources, costs = slotCosts or {},
+                    skill = cooldown.skill or 0, source = cooldown.source,
+                    reason = not modeMatches and "target-mode" or cooldown.unknown and "unknown-cooldown"
+                        or (not hasResources and not toggleOff and resourceReason)
+                        or (cooldown.skill or 0) > 0 and "skill-cooldown"
+                        or not usable and "slot-unusable" or "ready-no-score" }
+            end
+            if active and modeMatches and not toggleOff then
+                if not usable then context.unusable = true end
+                if resourceReason == "insufficient:health" then context.blockedPool = "Health cost unsafe"
+                elseif resourceReason == "insufficient:ultimate" and settings.ultimate then
+                    context.blockedPool = context.blockedPool or "Not enough Ultimate"
+                end
+                if resourceReason == "insufficient:magicka" or resourceReason == "insufficient:stamina" then
+                    context.shortage = resourceReason == "insufficient:magicka" and "Magicka" or "Stamina"
+                elseif hasResources and (cooldown.skill or 0) > 0 then
+                    context.nextReady = math.min(context.nextReady or math.huge, cooldown.skill)
+                end
+            end
+            local future = context.collectModels and (cooldown.skill or 0) > 0
+            local focus = context.collectModels and CombatCue.Patch51.WeaveStackRule(id)
+            local planFocus = focus and not usable and hasResources and (cooldown.skill or 0) <= 0
             local canPlan = context.collectModels and (future or not hasResources)
-            if modeMatches and (readyNow or future or planFocus or canPlan or context.collectModels) then
+            if cooldown.unknown and context.slotCoverage and context.slotCoverage[actionKey(category, slot)] then
+                context.slotCoverage[actionKey(category, slot)].detail = "Cooldown unavailable"
+            end
+            if not cooldown.unknown and modeMatches and (readyNow or future or planFocus or canPlan or context.collectModels) then
                 local info, kind = abilityInfo(id, slot, category), kindFor(id, slot, category)
                 local gate = settings.healthGates[id] or 0
                 local window = settings.windows[id] or "any"
@@ -1351,20 +1398,29 @@ local function evaluateBar(category, active, context, now)
                     or (window == "low" and lowTarget) or (window == "either" and (offBalance or lowTarget))
                 local repeatReady = not (kind == info.kind and info.repeatDelay and lastUse[id])
                     or now - lastUse[id] >= info.repeatDelay
+                if context.slotDiagnostics and not context.coverageOnly then
+                    local row = context.slotDiagnostics[#context.slotDiagnostics]
+                    if row and row.reason == "ready-no-score" then
+                        row.reason = kind == "ignore" and "ignored"
+                            or (slot == lastSlot() or kind == "ultimate") and not settings.ultimate and "ultimate-disabled"
+                            or gate > 0 and context.playerHealth > gate and "health-gate"
+                            or not windowReady and "conditional" or not repeatReady and "repeat-delay" or row.reason
+                    end
+                end
                 if (slot ~= lastSlot() and kind ~= "ultimate") or settings.ultimate then
                     local found, left, observed = effectState(slot, category, id, kind, info, now)
                     collectModel(context, slot, category, id, info, kind, found, left, observed,
-                        readyNow, future and remaining / 1000 or 0, not global and duration and duration / 1000 or nil,
-                        canPlan or planFocus, now, not hasResources)
+                        readyNow and repeatReady, cooldown.skill or 0, cooldown.duration,
+                        canPlan or planFocus, now, not hasResources and not toggleOff, usable, hasResources or toggleOff)
                 end
                 if ((slot ~= lastSlot() and kind ~= "ultimate") or settings.ultimate)
                     and (gate <= 0 or context.playerHealth <= gate) and repeatReady and windowReady
-                    and CombatCuePatch51.Family(id) ~= "pet-pulse" and CombatCuePatch51.Family(id) ~= "pet-tormentor"
+                    and CombatCue.Patch51.Family(id) ~= "pet-pulse" and CombatCue.Patch51.Family(id) ~= "pet-tormentor"
                     and (not context.supportOnly or kind == "heal" or kind == "groupheal"
                         or kind == "shield" or kind == "defensive" or kind == "resource"
-                        or CombatCuePatch51.Family(id) == "glyphic" or CombatCuePatch51.Family(id) == "resurrection"
-                        or CombatCuePatch51.Family(id) == "maneuver" or CombatCuePatch51.Family(id) == "pariahs-resolve"
-                        or (CombatCuePatch51.Family(id) == "blood-frenzy" and IsSlotToggled and IsSlotToggled(slot, category))) then
+                        or CombatCue.Patch51.Family(id) == "glyphic" or CombatCue.Patch51.Family(id) == "resurrection"
+                        or CombatCue.Patch51.Family(id) == "maneuver" or CombatCue.Patch51.Family(id) == "pariahs-resolve"
+                        or (CombatCue.Patch51.Family(id) == "blood-frenzy" and IsSlotToggled(slot, category))) then
                     local found, left, observed = effectState(slot, category, id, kind, info, now)
                     local window = settings.refresh[id] or 1.2
                     local state = {
@@ -1383,7 +1439,7 @@ local function evaluateBar(category, active, context, now)
                         score, reason = Rules.Evaluate(kind, state, profile, {
                             threshold = settings.thresholds[id], execute = info.execute,
                             cleanse = kind == "defensive" and info.cleanse,
-                            label = GetSlotName(slot, category) or info.name,
+                            label = Live.SlotName(slot, category, info.name),
                         })
                     end
                     if readyNow and active and found and left and left > window and left <= window + 2
@@ -1392,6 +1448,10 @@ local function evaluateBar(category, active, context, now)
                         if not refresh or left < refresh.left then refresh = { slot = slot, left = left } end
                     end
                     if score then
+                        if context.slotDiagnostics and not context.coverageOnly then
+                            local row = context.slotDiagnostics[#context.slotDiagnostics]
+                            if row and row.slot == slot then row.reason = "eligible" end
+                        end
                         if kind == "debuff" and (info.family == "major breach" or info.family == "minor breach")
                             and context.resistanceLeft == 0 then
                             score = score - 50
@@ -1422,6 +1482,62 @@ local function preview()
     end
     Display.Render(nil, nil, { title = "Combat Cue preview", reason = "No abilities on this bar." }, GetGameTimeMilliseconds())
 end
+-- Kept outside the update closure to stay within Lua 5.1's upvalue limit.
+local function logDecision(context, decision, predicted, manualCue, swap, best, category, hostile, pvp)
+    if CombatCue.DevLog and CombatCue.DevLog.Enabled() then
+        local cue = swap or best
+        local snapshot = lastForecastInput and lastForecastInput.snapshot
+        local buildKey = CombatCue.DevLog.BuildContext(snapshot and snapshot.fingerprint)
+        local forecastState, fallbackReason = Live.ForecastStatus(settings.predictive, clientCompatible,
+            settings.profile ~= "pvp" or pvp, forecastRuntime.failure, lastPrediction, decision)
+        CombatCue.DevLog.Forecast({ forecastState = forecastState, fallbackReason = fallbackReason,
+            forecastAttempted = forecastRuntime.attempted == true, predictionPresent = lastPrediction ~= nil,
+            predictive = settings.predictive == true, compatible = clientCompatible,
+            compatibilityReason = compatibilityReason or "supported-client",
+            clientVersion = forecastRuntime.clientVersion, fullVersion = forecastRuntime.fullVersion,
+            api = GetAPIVersion(), buildKey = buildKey, errorDetail = forecastRuntime.errorDetail,
+            abilityId = decision.source == "forecast" and predicted and predicted.id or nil,
+            candidateAbilityId = lastPrediction and lastPrediction.byKey and lastPrediction.byKey[lastPrediction.first]
+                and lastPrediction.byKey[lastPrediction.first].id or nil,
+            score = lastPrediction and lastPrediction.score, confidence = decision.confidence,
+            truncated = lastPrediction and lastPrediction.truncated, nodes = lastPrediction and lastPrediction.nodes,
+            events = lastPrediction and lastPrediction.events })
+        local cd = not manualCue and cue and (context.cooldownSamples[cue.category] or {})[cue.slot] or {}
+        local costs = cd.costs or {}
+        if not manualCue and not cue and context.slotDiagnostics then
+            for _, row in ipairs(context.slotDiagnostics or {}) do
+                row.rawCosts = Live.SlotCostProbe(row.slot, row.bar, row.id)
+            end
+            CombatCue.DevLog.Availability(context.slotDiagnostics or {}, context.liveResources,
+                context.globalCooldown, hostile, lastPrediction and lastPrediction.fallback)
+        end
+        CombatCue.DevLog.Recommend({ abilityId = decision.source == "forecast" and predicted and predicted.id
+                or (not manualCue and cue and cue.id) or nil,
+            bar = cue and cue.category or category, mode = decision.mode, source = decision.source, reason = decision.reason,
+            slot = not manualCue and cue and cue.slot or nil, hostile = hostile,
+            healthCurrent = context.liveResources.health, ultimateCurrent = context.liveResources.ultimate,
+            api = GetAPIVersion(), compatible = clientCompatible,
+            target = hostile and CombatCue.DevLog.Unit(currentTargetId) or nil, health = context.playerHealth,
+            score = lastPrediction and lastPrediction.score, confidence = decision.confidence,
+            pvpForecast = lastPrediction and lastPrediction.pvpForecast,
+            suppressionUnknown = lastPrediction and lastPrediction.buildCoverage
+                and lastPrediction.buildCoverage.suppression and lastPrediction.buildCoverage.suppression.unknown,
+            suppressionSuppressed = lastPrediction and lastPrediction.buildCoverage
+                and lastPrediction.buildCoverage.suppression and lastPrediction.buildCoverage.suppression.suppressed,
+            nodes = lastPrediction and lastPrediction.nodes, events = lastPrediction and lastPrediction.events,
+            magicka = context.liveResources.magicka, stamina = context.liveResources.stamina,
+            magickaCost = costs and costs.magicka, staminaCost = costs and costs.stamina,
+            healthCost = costs and costs.health, ultimateCost = costs and costs.ultimate,
+            skillCooldownMs = cd and cd.skill and math.floor(cd.skill * 1000 + 0.5),
+            globalCooldownMs = math.floor((context.globalCooldown or 0) * 1000 + 0.5),
+            cooldownSource = cd and cd.source,
+            buildKey = buildKey, forecastState = forecastState, fallbackReason = fallbackReason,
+            fallback = lastPrediction and (lastPrediction.invalidSnapshot and "invalid-snapshot"
+                or lastPrediction.fallback and "fallback" or nil),
+            truncated = lastPrediction and lastPrediction.truncated })
+    end
+end
+
 local function updateInner()
     if not ready or not settings then return end
     local ms = GetGameTimeMilliseconds()
@@ -1435,25 +1551,25 @@ local function updateInner()
             local current, maximum, effective = GetUnitPower("player", flag)
             pools[name] = { current = current, max = effective and effective > 0 and effective or maximum }
         end
-        CombatCueState.ObserveResources(CombatCueState.PlayerResourceHistory, ms / 1000, pools)
+        CombatCue.State.ObserveResources(CombatCue.State.PlayerResourceHistory, ms / 1000, pools)
     else
-        CombatCueState.PlayerResourceHistory = {}
+        CombatCue.State.PlayerResourceHistory = {}
     end
     if not settings.enabled or IsUnitDead("player") or not IsUnitInCombat("player") then
         if IsUnitDead("player") or not IsUnitInCombat("player") then weaving.lastUltimateTrigger = nil end
         selected = nil
-        Display.Hide()
+        CombatCue.Display.Hide()
         return
     end
     if SCENE_MANAGER and not (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")) then
-        Display.Hide()
+        CombatCue.Display.Hide()
         return
     end
     local category = GetActiveHotbarCategory()
     if category ~= previousCategory then
         if previousCategory then lastSwap = ms end
         previousCategory, selected = category, nil
-        Live.InvalidateSlots()
+        CombatCue.Live.InvalidateSlots()
         nextPrediction, lastPrediction = 0, nil
     end
     local hostile = DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") and not IsUnitDead("reticleover")
@@ -1465,26 +1581,29 @@ local function updateInner()
         stamina = percent("player", COMBAT_MECHANIC_FLAGS_STAMINA), recentTargets = recentTargetCount(ms),
         offBalance = targetEffects.offBalance or ms < offBalanceUntil, eligible = {}, considered = {},
         actions = {}, byKey = {}, initialEffects = {}, baselineDefenseKeys = {}, slotCoverage = {} }
-    local urgentHealth, urgencyChanged = CombatCueDiagnostics.HealthUrgency(CombatCueState.UrgentHealth,
+    local urgentHealth, urgencyChanged = CombatCue.Diagnostics.HealthUrgency(CombatCue.State.UrgentHealth,
         context.playerHealth, context.groupHealth)
     if urgencyChanged then
         -- Reconsider at the next update when survival urgency changes.
         nextPrediction, lastPredictionAt, lastPrediction = 0, -10000, nil
     end
-    CombatCueState.UrgentHealth = urgentHealth
+    CombatCue.State.UrgentHealth = urgentHealth
     if hostile and currentTargetId then
-        local entry = CombatCueLifetime.Target(targetHistoryStore, currentTargetId, ms / 1000)
+        local entry = CombatCue.Lifetime.Target(targetHistoryStore, currentTargetId, ms / 1000)
         if entry then
             targetHistory, ownTargetDamage = entry.history, entry.damage
-            CombatCueLifetime.Record(targetHistory, ms / 1000, context.targetHealth / 100, ownTargetDamage)
+            CombatCue.Lifetime.Record(targetHistory, ms / 1000, context.targetHealth / 100, ownTargetDamage)
         end
     end
-    context.cleanseEffects = CombatCueCleanse.Snapshot(playerEffects.names)
-    context.cleanseCount = CombatCueCleanse.Count(context.cleanseEffects, 0)
+    context.cleanseEffects = CombatCue.Cleanse.Snapshot(playerEffects.names)
+    context.cleanseCount = CombatCue.Cleanse.Count(context.cleanseEffects, 0)
     local other = otherBar(category)
+    context.cooldownSamples, context.globalCooldown = CombatCue.Live.SampleCooldowns(category, other, firstSlot(), lastSlot(), ms / 1000, abilityAt)
+    context.liveResources = CombatCue.Live.ReadResources()
+    if CombatCue.DevLog and CombatCue.DevLog.AvailabilityDue() then context.slotDiagnostics = {} end
     local _, locked = GetActiveWeaponPairInfo()
-    context.oakensoul = clientCompatible and CombatCueBonuses.OakensoulActive(CombatCueEquipment.Get(), category,
-        string.lower(GetCVar("language.2") or "") == "en") or nil
+    context.oakensoul = clientCompatible and CombatCue.Bonuses.OakensoulActive(CombatCue.Equipment.Get(), category,
+        string.lower(GetCVar("language.2")) == "en") or nil
     local canSwap = settings.swap and other and not locked and not context.oakensoul and ms - lastSwap > 2000
     local pvp, pvpFallback = false, nil
     if settings.profile == "pvp" then
@@ -1493,72 +1612,80 @@ local function updateInner()
             local _, maximum, effective = GetUnitPower("reticleover", COMBAT_MECHANIC_FLAGS_HEALTH)
             maxHealth = effective and effective > 0 and effective or maximum
         end
-        pvp, pvpFallback = CombatCuePvp.Policy(settings.profile, hostile,
-            hostile and IsUnitPlayer and IsUnitPlayer("reticleover"), maxHealth,
+        pvp, pvpFallback = CombatCue.Pvp.Policy(settings.profile, hostile,
+            hostile and IsUnitPlayer("reticleover"), maxHealth,
             playerEffects.names and playerEffects.names["battle spirit"],
-            string.lower(GetCVar("language.2") or "") == "en")
+            string.lower(GetCVar("language.2")) == "en")
     end
     local predict = settings.predictive and clientCompatible and (settings.profile ~= "pvp" or pvp)
     context.supportOnly = not hostile
     if lastPrediction and lastPrediction.noTarget ~= context.supportOnly then
         lastPrediction, nextPrediction, selected = nil, 0, nil
     end
-    if not predict then lastPrediction = nil end
+    if not predict then
+        lastPrediction, lastForecastInput, forecastRuntime.failure, forecastRuntime.errorDetail, forecastRuntime.attempted = nil, nil, nil, nil, false
+    end
     context.collectModels = predict and ms >= nextPrediction and ms - lastPredictionAt >= 300
     if context.collectModels then
         local previous = lastPrediction and lastPrediction.first
         local previousStabilityKey = lastPrediction and lastPrediction.stabilityKey
         lastPredictionAt = ms
-        context.snapshot = Live.Snapshot(CombatCuePets.Presence(pets, ms / 1000, CombatCueState.PetActive))
-        context.snapshot.permanentPetCount = CombatCuePets.PermanentCount(pets, ms / 1000, CombatCueState.PetActive)
-        if not hostile then
-            context.modelTarget = { kind = "none", health = 1, maxHealth = 1, armor = 0, noTarget = true }
+        forecastRuntime.failure, forecastRuntime.errorDetail, forecastRuntime.attempted = nil, nil, false
+        context.snapshot, forecastRuntime.failure, forecastRuntime.errorDetail = CombatCue.Live.TrySnapshot(
+            CombatCue.Pets.Presence(pets, ms / 1000, CombatCue.State.PetActive))
+        if not context.snapshot then
+            lastPrediction, lastForecastInput, nextPrediction = nil, nil, ms + 650
+            context.collectModels = false
         else
-        local _, maximum, effective = GetUnitPower("reticleover", COMBAT_MECHANIC_FLAGS_HEALTH)
-        local maxHealth = effective and effective > 0 and effective or maximum
-        -- Some units expose only a percentage rather than a usable health pool.
-        if not maxHealth or maxHealth <= 100 then maxHealth = nil end
-        local lifetime, lifetimeUncertainty = CombatCueLifetime.Estimate(targetHistory)
-        local externalRate, externalRateUncertainty = CombatCueLifetime.ExternalRate(targetHistory, maxHealth)
-        local _, _, healAge = CombatCueLifetime.HealingEvidence(targetHistoryStore.entries[currentTargetId], ms / 1000)
-        if healAge and healAge < 2 then
-            lifetimeUncertainty = math.max(lifetimeUncertainty or 0, 0.75)
-            if externalRateUncertainty then externalRateUncertainty = math.max(externalRateUncertainty, 0.75) end
+            context.snapshot.permanentPetCount = CombatCue.Pets.PermanentCount(pets, ms / 1000, CombatCue.State.PetActive)
+            if not hostile then
+                context.modelTarget = { kind = "none", health = 1, maxHealth = 1, armor = 0, noTarget = true }
+            else
+            local _, maximum, effective = GetUnitPower("reticleover", COMBAT_MECHANIC_FLAGS_HEALTH)
+            local maxHealth = effective and effective > 0 and effective or maximum
+            -- Some units expose only a percentage rather than a usable health pool.
+            if not maxHealth or maxHealth <= 100 then maxHealth = nil end
+            local lifetime, lifetimeUncertainty = CombatCue.Lifetime.Estimate(targetHistory)
+            local externalRate, externalRateUncertainty = CombatCue.Lifetime.ExternalRate(targetHistory, maxHealth)
+            local _, _, healAge = CombatCue.Lifetime.HealingEvidence(targetHistoryStore.entries[currentTargetId], ms / 1000)
+            if healAge and healAge < 2 then
+                lifetimeUncertainty = math.max(lifetimeUncertainty or 0, 0.75)
+                if externalRateUncertainty then externalRateUncertainty = math.max(externalRateUncertainty, 0.75) end
+            end
+            context.modelTarget = { health = context.targetHealth / 100,
+                armor = (settings.resistance or 0) > 0 and settings.resistance or nil,
+                kind = IsUnitPlayer("reticleover") and "player" or "npc",
+                lifetime = lifetime, lifetimeUncertainty = lifetimeUncertainty, maxHealth = maxHealth,
+                externalRate = externalRate, externalRateUncertainty = externalRateUncertainty }
+            context.modelTarget.shieldEvidenceFor = CombatCue.Bonuses.TargetShieldEvidence(CombatCue.State.TargetShieldObservation, currentTargetId, ms / 1000)
+            context.modelTarget.bastionShieldChance = CombatCue.Bonuses.TargetShieldChance(context.modelTarget.shieldEvidenceFor, 0)
+            -- Enemy world positions are unavailable for addon use. Distance-dependent
+            -- rewards remain unconfirmed until supported evidence is available.
+            if CombatCue.State.StructureEpoch == targetEpoch then context.modelTarget.structure = true end
+            CombatCue.Lifetime.ObserveVitals(targetHistoryStore.entries[currentTargetId], context.modelTarget.health,
+                maxHealth, context.modelTarget.kind, ms / 1000)
+            CombatCue.Lifetime.ObserveDebuffs(targetHistoryStore.entries[currentTargetId], targetEffects.names,
+                ms / 1000, GetFrameTimeSeconds())
+            if currentTargetId and controlImmuneTarget == currentTargetId then
+                context.modelTarget.controlImmune = controlImmuneValue
+            end
+            if currentTargetId and CombatCue.Live.facingTarget == currentTargetId then
+                context.modelTarget.controlFacing = CombatCue.Live.facingValue
+            end
+            local assumedCrit = settings.targetCritResistance or -1
+            context.modelTarget.critResistance = assumedCrit >= 0 and assumedCrit
+                or (context.modelTarget.kind == "player" and 1320 or 0)
+            CombatCue.State.ApplyTargetArmor(context.modelTarget, CombatCue.Live.TargetArmor(settings, "reticleover"))
+            end
+            if pvp then
+                context.snapshot.stats.pvpForecast = true
+                for _, stats in pairs(context.snapshot.statsByBar or {}) do stats.pvpForecast = true end
+                CombatCue.Pvp.Target(context.modelTarget, hostile and targetEffects.names or nil)
+            end
+            context.snapshot.fingerprint = context.snapshot.fingerprint .. "/pvp:" .. tostring(pvp) .. "/target:"
+                .. CombatCue.Live.ContextFingerprint(context.modelTarget, targetEffects, playerEffects)
+                .. "/local:" .. tostring(settings.modelRevision or 0)
         end
-        context.modelTarget = { health = context.targetHealth / 100,
-            armor = (settings.resistance or 0) > 0 and settings.resistance or nil,
-            kind = IsUnitPlayer and IsUnitPlayer("reticleover") and "player" or "npc",
-            lifetime = lifetime, lifetimeUncertainty = lifetimeUncertainty, maxHealth = maxHealth,
-            externalRate = externalRate, externalRateUncertainty = externalRateUncertainty }
-        context.modelTarget.shieldEvidenceFor = CombatCueBonuses.TargetShieldEvidence(CombatCueState.TargetShieldObservation, currentTargetId, ms / 1000)
-        context.modelTarget.bastionShieldChance = CombatCueBonuses.TargetShieldChance(context.modelTarget.shieldEvidenceFor, 0)
-        if CombatCuePassives.Get().deathGleaning or CombatCuePassives.Get().malevolent then
-            context.modelTarget.distanceMeters = CombatCueState.WorldDistance(CombatCueLive.UnitWorldPosition("player"), CombatCueLive.UnitWorldPosition("reticleover"))
-        end
-        if CombatCueState.StructureEpoch == targetEpoch then context.modelTarget.structure = true end
-        CombatCueLifetime.ObserveVitals(targetHistoryStore.entries[currentTargetId], context.modelTarget.health,
-            maxHealth, context.modelTarget.kind, ms / 1000)
-        CombatCueLifetime.ObserveDebuffs(targetHistoryStore.entries[currentTargetId], targetEffects.names,
-            ms / 1000, GetFrameTimeSeconds())
-        if currentTargetId and controlImmuneTarget == currentTargetId then
-            context.modelTarget.controlImmune = controlImmuneValue
-        end
-        if currentTargetId and Live.facingTarget == currentTargetId then
-            context.modelTarget.controlFacing = Live.facingValue
-        end
-        local assumedCrit = settings.targetCritResistance or -1
-        context.modelTarget.critResistance = assumedCrit >= 0 and assumedCrit
-            or (context.modelTarget.kind == "player" and 1320 or 0)
-        CombatCueState.ApplyTargetArmor(context.modelTarget, Live.TargetArmor(settings, "reticleover"))
-        end
-        if pvp then
-            context.snapshot.stats.pvpForecast = true
-            for _, stats in pairs(context.snapshot.statsByBar or {}) do stats.pvpForecast = true end
-            CombatCuePvp.Target(context.modelTarget, hostile and targetEffects.names or nil)
-        end
-        context.snapshot.fingerprint = context.snapshot.fingerprint .. "/pvp:" .. tostring(pvp) .. "/target:"
-            .. Live.ContextFingerprint(context.modelTarget, targetEffects, playerEffects)
-            .. "/local:" .. tostring(settings.modelRevision or 0)
     end
     if hostile then
         local _, _, _, _, left = defenseInfo(targetEffects)
@@ -1592,14 +1719,16 @@ local function updateInner()
     if context.collectModels then
         local forecastTargetId = hostile and currentTargetId or nil
         nextPrediction = ms + 650
+        lastForecastInput, forecastRuntime.errorDetail, forecastRuntime.attempted = nil, nil, false
+        forecastRuntime.failure = #context.actions == 0 and "no-actions" or nil
         lastPrediction, lastActions, observedModels, validationModels = nil, context.actions, {}, {}
-        CombatCueState.LastSlotCoverage = context.slotCoverage
+        CombatCue.State.LastSlotCoverage = context.slotCoverage
         validationTime = ms
         if #context.actions >= 1 then
             local snap = context.snapshot
             for _, action in ipairs(context.actions) do
                 if action.rewind then
-                    snap.rewindHistory = CombatCueState.RelativeResources(CombatCueState.PlayerResourceHistory, ms / 1000, snap.pools)
+                    snap.rewindHistory = CombatCue.State.RelativeResources(CombatCue.State.PlayerResourceHistory, ms / 1000, snap.pools)
                     break
                 end
             end
@@ -1608,76 +1737,76 @@ local function updateInner()
                 for _, stats in pairs(snap.statsByBar or {}) do stats.passiveBlockBonus = 0 end
             end
             if settings.includePassiveBlock ~= false then
-                CombatCuePassives.ConfigureResoluteDefense(snap, CombatCuePassives.Get().resoluteDefense)
+                CombatCue.Passives.ConfigureResoluteDefense(snap, CombatCue.Passives.Get().resoluteDefense)
             end
             snap.blockProfile = { blockableFraction = math.max(0, math.min(100, settings.blockSharePercent or 0)) / 100,
                 baseMitigation = math.max(0, math.min(90, settings.blockBasePercent or 50)) / 100 }
-            snap.moveUntil = math.max(0, (CombatCueState.MoveUntil or 0) - ms / 1000)
-            CombatCueBonuses.ConfigureHighland(snap, playerEffects.names and playerEffects.names["sentinel's eye"])
-            if snap.highland and CombatCueLive.PlayerMotion(ms / 1000) == "moving" then
+            snap.moveUntil = math.max(0, (CombatCue.State.MoveUntil or 0) - ms / 1000)
+            CombatCue.Bonuses.ConfigureHighland(snap, playerEffects.names and playerEffects.names["sentinel's eye"])
+            if snap.highland and CombatCue.Live.PlayerMotion(ms / 1000) == "moving" then
                 snap.highland.movingUntil = 1
             end
-            snap.portalAllowed = CombatCueState.PortalPath == true
-            if CombatCueState.SprintPlan then
-                local plan = CombatCueState.SprintPlan
+            snap.portalAllowed = CombatCue.State.PortalPath == true
+            if CombatCue.State.SprintPlan then
+                local plan = CombatCue.State.SprintPlan
                 local remaining = math.max(0, plan.untilTime - ms / 1000)
                 if remaining > 0 then
                     snap.manualSprint = { untilTime = math.min(15, remaining), rate = plan.rate,
-                        byBar = CombatCueMitigation.DefenseCosts(snap.ledger, snap.statsByBar) }
+                        byBar = CombatCue.Mitigation.DefenseCosts(snap.ledger, snap.statsByBar) }
                 end
             end
-            if CombatCueState.BlockPlan then
-                local plan = CombatCueState.BlockPlan
+            if CombatCue.State.BlockPlan then
+                local plan = CombatCue.State.BlockPlan
                 local remaining = math.max(0, plan.untilTime - ms / 1000)
                 if remaining > 0 then
                     snap.manualBlock = { untilTime = math.min(15, remaining), rate = plan.rate,
                         blockableFraction = math.max(0, math.min(100, settings.blockSharePercent or 0)) / 100,
                         baseMitigation = math.max(0, math.min(90, settings.blockBasePercent or 50)) / 100,
-                        byBar = CombatCueMitigation.DefenseCosts(snap.ledger, snap.statsByBar, plan.baseCost) }
+                        byBar = CombatCue.Mitigation.DefenseCosts(snap.ledger, snap.statsByBar, plan.baseCost) }
                 end
             end
             if hostile and (settings.bashPerMinute or 0) > 0 and (settings.bashCost or 0) > 0 then
                 snap.manualBash = { perMinute = math.min(60, settings.bashPerMinute), cost = math.min(10000, settings.bashCost) }
             end
-            snap.cleanseEffects = CombatCueState.Copy(context.cleanseEffects)
-            snap.negativeEffects = CombatCueCleanse.NegativeSnapshot(playerEffects.names)
+            snap.cleanseEffects = CombatCue.State.Copy(context.cleanseEffects)
+            snap.negativeEffects = CombatCue.Cleanse.NegativeSnapshot(playerEffects.names)
             if (snap.stats.champion or {}).wardMaster then
-                snap.observedBracing = IsBlockActive and IsBlockActive() == true or false
+                snap.observedBracing = IsBlockActive() == true or false
             end
             snap.bar, snap.target, snap.effects, snap.stacks = category, context.modelTarget, context.initialEffects, {}
-            CombatCueDefinitions.RestoreContingency(snap.effects, Live.contingency, ms / 1000)
-            snap.tundrasMaw = CombatCuePassives.Get().tundrasMaw
-            snap.cruxResourceRestore = CombatCuePassives.Get().cruxResourceRestore
-            CombatCuePassives.RestoreDaedricProtection(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
-            CombatCuePassives.RestoreDisdainHarm(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
-            local observedAegisArmor = CombatCuePassives.RestoreAegisOfTheUnseen(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
-            CombatCuePassives.RestoreLightWeaver(snap, ms / 1000)
-            CombatCuePassives.RestoreSacredGround(snap, context.actions, lastUse, ms / 1000,
+            CombatCue.Definitions.RestoreContingency(snap.effects, CombatCue.Live.contingency, ms / 1000)
+            snap.tundrasMaw = CombatCue.Passives.Get().tundrasMaw
+            snap.cruxResourceRestore = CombatCue.Passives.Get().cruxResourceRestore
+            CombatCue.Passives.RestoreDaedricProtection(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            CombatCue.Passives.RestoreDisdainHarm(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            local observedAegisArmor = CombatCue.Passives.RestoreAegisOfTheUnseen(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            CombatCue.Passives.RestoreLightWeaver(snap, ms / 1000)
+            CombatCue.Passives.RestoreSacredGround(snap, context.actions, lastUse, ms / 1000,
                 settings.sacredGroundInside, settings.runeFocusInside)
-            CombatCuePassives.SyncBastion(snap)
-            CombatCuePassives.ConfigureDevoutGuardian(snap, CombatCuePassives.Get().devoutGuardian,
+            CombatCue.Passives.SyncBastion(snap)
+            CombatCue.Passives.ConfigureDevoutGuardian(snap, CombatCue.Passives.Get().devoutGuardian,
                 playerEffects.names and playerEffects.names["devout guardian"], ms / 1000)
-            CombatCuePassives.ConfigureSphereOfInfluence(snap, CombatCuePassives.Get().sphereOfInfluence,
+            CombatCue.Passives.ConfigureSphereOfInfluence(snap, CombatCue.Passives.Get().sphereOfInfluence,
                 playerEffects.names and playerEffects.names["sphere of influence"])
-            CombatCuePassives.ConfigureMalevolent(snap, CombatCuePassives.Get().malevolent,
-                CombatCuePassives.Get().corpseConsumption, CombatCuePassives.Get().deathGleaning,
+            CombatCue.Passives.ConfigureMalevolent(snap, CombatCue.Passives.Get().malevolent,
+                CombatCue.Passives.Get().corpseConsumption, CombatCue.Passives.Get().deathGleaning,
                 targetEffects.names and (targetEffects.names["death's touch"] or targetEffects.names["death’s touch"]))
-            CombatCuePassives.ConfigureCutthroat(snap, CombatCuePassives.Get().cutthroat)
-            CombatCuePassives.ConfigureSteadfast(snap, CombatCuePassives.Get().steadfast, CombatCuePassives.Get().sacredGround)
-            CombatCuePassives.ConfigureErudite(snap, CombatCuePassives.Get().erudite)
-            CombatCuePassives.ConfigureWildfire(snap, CombatCuePassives.Get().wildfire,
+            CombatCue.Passives.ConfigureCutthroat(snap, CombatCue.Passives.Get().cutthroat)
+            CombatCue.Passives.ConfigureSteadfast(snap, CombatCue.Passives.Get().steadfast, CombatCue.Passives.Get().sacredGround)
+            CombatCue.Passives.ConfigureErudite(snap, CombatCue.Passives.Get().erudite)
+            CombatCue.Passives.ConfigureWildfire(snap, CombatCue.Passives.Get().wildfire,
                 targetEffects.names and targetEffects.names["wildfire embers"])
-            CombatCuePassives.ConfigureInkScribe(snap, CombatCuePassives.Get().inkScribe)
-            CombatCuePassives.ConfigureCalculatedDefense(snap, CombatCuePassives.Get().calculatedDefense,
+            CombatCue.Passives.ConfigureInkScribe(snap, CombatCue.Passives.Get().inkScribe)
+            CombatCue.Passives.ConfigureCalculatedDefense(snap, CombatCue.Passives.Get().calculatedDefense,
                 playerEffects.names and playerEffects.names["calculated defense"])
-            CombatCuePassives.RestoreImplacableOutcome(snap, ms / 1000)
-            CombatCuePassives.RestorePersistence(snap, playerEffects.names and playerEffects.names.persistence, CombatCuePassives.Get().persistence)
-            CombatCuePassives.RestoreTraumaticBurns(snap, targetEffects.names)
-            snap.effects["passive:landslide"] = CombatCuePassives.LandslideEffect(ms / 1000)
-            CombatCueBonuses.ApplyOakensoul(snap, context.oakensoul)
-            local permanentSets = CombatCueBonuses.ApplyPermanentSets(snap, CombatCueEquipment.Get(),
-                string.lower(GetCVar("language.2") or "") == "en", category)
-            snap.surpriseReadyAt = CombatCuePatch51.SurpriseReady(ms / 1000)
+            CombatCue.Passives.RestoreImplacableOutcome(snap, ms / 1000)
+            CombatCue.Passives.RestorePersistence(snap, playerEffects.names and playerEffects.names.persistence, CombatCue.Passives.Get().persistence)
+            CombatCue.Passives.RestoreTraumaticBurns(snap, targetEffects.names)
+            snap.effects["passive:landslide"] = CombatCue.Passives.LandslideEffect(ms / 1000)
+            CombatCue.Bonuses.ApplyOakensoul(snap, context.oakensoul)
+            local permanentSets = CombatCue.Bonuses.ApplyPermanentSets(snap, CombatCue.Equipment.Get(),
+                string.lower(GetCVar("language.2")) == "en", category)
+            snap.surpriseReadyAt = CombatCue.Patch51.SurpriseReady(ms / 1000)
             for _, action in ipairs(context.actions) do
                 if action.needsBurning then snap.trackBurning = true; break end
             end
@@ -1687,70 +1816,70 @@ local function updateInner()
             end
             if snap.trackBurning or snap.stats.wildAdaptation or snap.stats.greenKeepersHide or frostbite
                 or (snap.stats.champion or {}).forceOfNature then
-                for damageType, name in pairs(CombatCueEffects.StatusNames) do
+                for damageType, name in pairs(CombatCue.Effects.StatusNames) do
                     local visible = targetEffects.names and targetEffects.names[name]
                     if visible and visible.remaining > 0 then
-                        CombatCueEffects.TrackStatus(snap.effects, damageType, 1, 0, visible.remaining)
+                        CombatCue.Effects.TrackStatus(snap.effects, damageType, 1, 0, visible.remaining)
                     end
                 end
             end
-            CombatCuePassives.RestoreBurning(snap, ms / 1000, playerEffects.names and playerEffects.names["judgment's brand"])
-            CombatCuePassives.RestoreCombustion(snap, ms / 1000)
-            CombatCuePatch51.RestoreKillReward(snap, forecastTargetId, ms / 1000)
-            CombatCuePatch51.RestoreDeathStroke(snap, context.actions, targetEffects.names)
-            CombatCuePatch51.RestoreTraps(snap, context.actions, targetEffects.names)
-            CombatCueSimulator.RestoreStatusDots(snap, targetEffects.names)
+            CombatCue.Passives.RestoreBurning(snap, ms / 1000, playerEffects.names and playerEffects.names["judgment's brand"])
+            CombatCue.Passives.RestoreCombustion(snap, ms / 1000)
+            CombatCue.Patch51.RestoreKillReward(snap, forecastTargetId, ms / 1000)
+            CombatCue.Patch51.RestoreDeathStroke(snap, context.actions, targetEffects.names)
+            CombatCue.Patch51.RestoreTraps(snap, context.actions, targetEffects.names)
+            CombatCue.Simulator.RestoreStatusDots(snap, targetEffects.names)
             for _, action in ipairs(context.actions) do
-                if CombatCuePatch51.Family(action.id) == "fury" and useEpoch[action.id] == targetEpoch then
-                    CombatCuePatch51.RestoreFury(snap, action, lastUse[action.id], ms / 1000)
+                if CombatCue.Patch51.Family(action.id) == "fury" and useEpoch[action.id] == targetEpoch then
+                    CombatCue.Patch51.RestoreFury(snap, action, lastUse[action.id], ms / 1000)
                 end
             end
             snap.ultimateAttempts = {}
-            if weaving.lastUltimateTrigger and ms / 1000 - weaving.lastUltimateTrigger < CombatCueUltimate.Duration then
-                CombatCueUltimate.Attempt(snap.ultimateAttempts, weaving.lastUltimateTrigger - ms / 1000, 1)
+            if weaving.lastUltimateTrigger and ms / 1000 - weaving.lastUltimateTrigger < CombatCue.Ultimate.Duration then
+                CombatCue.Ultimate.Attempt(snap.ultimateAttempts, weaving.lastUltimateTrigger - ms / 1000, 1)
             end
             -- Heroism may come from a group member or equipment, so restore
             -- visible buffs even when no slotted ability grants them.
             for _, name in ipairs({ "major heroism", "minor heroism" }) do
                 local visible = playerEffects.names and playerEffects.names[name]
-                local effect = visible and CombatCueDefinitions.Heroism(name, visible.remaining)
+                local effect = visible and CombatCue.Definitions.Heroism(name, visible.remaining)
                 if effect and visible.remaining > 0 and not snap.effects[effect.key] then
                     snap.effects[effect.key] = { expires = visible.remaining, nextTick = effect.interval,
                         interval = effect.interval, component = effect, multiplier = 1,
                         trackName = name, namedBuff = true }
                 end
             end
-            CombatCuePatch51.RestoreSiege(snap, playerEffects.names)
+            CombatCue.Patch51.RestoreSiege(snap, playerEffects.names)
             local groupPoolsObserved, _, groupNames = groupPools()
             snap.groupPools = groupPoolsObserved
-            CombatCueBonuses.RestorePillager(snap, CombatCueState.GroupHealthHistory, ms / 1000)
-            CombatCueBonuses.RestoreRoaringGroup(snap, CombatCueState.GroupHealthHistory, ms / 1000)
-            if CombatCuePassives.Get().veil then
+            CombatCue.Bonuses.RestorePillager(snap, CombatCue.State.GroupHealthHistory, ms / 1000)
+            CombatCue.Bonuses.RestoreRoaringGroup(snap, CombatCue.State.GroupHealthHistory, ms / 1000)
+            if CombatCue.Passives.Get().veil then
                 local identities = { [-1] = "player" }
                 for _, ally in ipairs(groupPoolsObserved) do
-                    local tag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(ally.index)
-                    identities[ally.index] = tag and GetUnitName and GetUnitName(tag) or nil
+                    local tag = GetGroupUnitTagByIndex(ally.index)
+                    identities[ally.index] = tag and GetUnitName(tag)
                 end
-                CombatCuePassives.RestoreVeil(snap, CombatCuePassives.Get().veil, ms / 1000, identities)
+                CombatCue.Passives.RestoreVeil(snap, CombatCue.Passives.Get().veil, ms / 1000, identities)
             end
-            CombatCueLive.RestoreGroupRegeneration(snap, context.actions, lastUse, lastUseBar, ms / 1000, groupNames)
-            local guardPlan = CombatCueState.GuardPlan
+            CombatCue.Live.RestoreGroupRegeneration(snap, context.actions, lastUse, lastUseBar, ms / 1000, groupNames)
+            local guardPlan = CombatCue.State.GuardPlan
             if guardPlan then
-                local unit = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(guardPlan.index)
-                if not unit or not GetUnitName or GetUnitName(unit) ~= guardPlan.identity then
-                    CombatCueState.GuardPlan = nil
+                local unit = GetGroupUnitTagByIndex(guardPlan.index)
+                if not unit or GetUnitName(unit) ~= guardPlan.identity then
+                    CombatCue.State.GuardPlan = nil
                 else
-                    CombatCuePatch51.RestoreGuard(snap, guardPlan)
+                    CombatCue.Patch51.RestoreGuard(snap, guardPlan)
                 end
             end
-            CombatCuePassives.ConfigureMasterRitualist(snap)
-            local groupSize = GetGroupSize and GetGroupSize()
-            if CombatCueState.Finite(groupSize) then
+            CombatCue.Passives.ConfigureMasterRitualist(snap)
+            local groupSize = GetGroupSize()
+            if CombatCue.State.Finite(groupSize) then
                 snap.groupAllyCount = math.max(0, math.min(11, groupSize - 1))
-                local dead, positions, unknown = CombatCueLive.GroupDeadCount(snap.groupAllyCount)
+                local dead, positions, unknown = CombatCue.Live.GroupDeadCount(snap.groupAllyCount)
                 snap.groupDeadCount = dead
                 if dead and dead > 0 then
-                    local nearby = CombatCueState.ResurrectionTargets(CombatCueLive.UnitWorldPosition("player"),
+                    local nearby = CombatCue.State.ResurrectionTargets(CombatCue.Live.UnitWorldPosition("player"),
                         positions, unknown, 3)
                     snap.resurrectionTargets = nearby and math.min(dead, nearby) or nil
                 elseif dead == 0 then snap.resurrectionTargets = 0 end
@@ -1759,155 +1888,156 @@ local function updateInner()
             snap.offBalanceUntil = math.max(0, (offBalanceUntil - ms) / 1000, offEffect and offEffect.remaining or 0)
             refreshFocusSlots()
             snap.weaveMechanics = focusSlotted
-            local weaveFingerprint = snap.fingerprint .. "/" .. Live.ArmorKey(settings, "reticleover")
+            local weaveFingerprint = snap.fingerprint .. "/" .. CombatCue.Live.ArmorKey(settings, "reticleover")
             snap.inCombat = true
             snap.assumeWeaponMelee, snap.assumeFlanking = settings.assumeWeaponMelee, settings.assumeFlanking
-            snap.procs = CombatCueBonuses.ProcState(category, string.lower(GetCVar("language.2") or "") == "en", ms / 1000)
-            snap.spellRechargeReduction = CombatCuePassives.RechargeCastReduction()
-            local rechargeCast = CombatCuePassives.RechargeCastEffect(ms / 1000)
+            snap.procs = CombatCue.Bonuses.ProcState(category, string.lower(GetCVar("language.2")) == "en", ms / 1000)
+            snap.spellRechargeReduction = CombatCue.Passives.RechargeCastReduction()
+            local rechargeCast = CombatCue.Passives.RechargeCastEffect(ms / 1000)
             if rechargeCast then snap.effects["racial:spell-recharge:cast"] = rechargeCast end
-            CombatCueBonuses.ConfigureZaan(snap, settings.zaanTether)
-            CombatCueBonuses.ConfigureRallyingCry(snap, settings.rallyingMembers)
-            CombatCueBonuses.ConfigureDirectional(snap, settings.directionalSets)
-            CombatCueBonuses.RestoreAnsuul(snap, ms / 1000)
-            CombatCueBonuses.RestoreMoragTong(snap, targetEffects.names)
-            CombatCueBonuses.ConfigureAzureblight(snap, settings.azureWearers, settings.azureMonsters)
-            CombatCueBonuses.RestoreAzureblight(snap, targetEffects.names and targetEffects.names["blight seed"])
-            if clientCompatible and string.lower(GetCVar("language.2") or "") == "en" then
+            CombatCue.Bonuses.ConfigureZaan(snap, settings.zaanTether)
+            CombatCue.Bonuses.ConfigureRallyingCry(snap, settings.rallyingMembers)
+            CombatCue.Bonuses.ConfigureDirectional(snap, settings.directionalSets)
+            CombatCue.Bonuses.RestoreAnsuul(snap, ms / 1000)
+            CombatCue.Bonuses.RestoreMoragTong(snap, targetEffects.names)
+            CombatCue.Bonuses.ConfigureAzureblight(snap, settings.azureWearers, settings.azureMonsters)
+            CombatCue.Bonuses.RestoreAzureblight(snap, targetEffects.names and targetEffects.names["blight seed"])
+            if clientCompatible and string.lower(GetCVar("language.2")) == "en" then
                 for _, bar in ipairs({ category, other }) do
                     local id = GetSlotBoundId(lastSlot(), bar)
-                    if CombatCuePatch51.IsSoulHarvest(id) then
+                    if CombatCue.Patch51.IsSoulHarvest(id) then
                         local bars = { [category] = true }
                         if other then bars[other] = true end
-                        local proc = CombatCuePatch51.SoulHarvestProc(id, GetAbilityDescription(id, nil, "player"), bars)
+                        local proc = CombatCue.Patch51.SoulHarvestProc(id, GetAbilityDescription(id, nil, "player"), bars)
                         if proc then snap.procs[proc.key] = proc end
                         break
                     end
                 end
             end
-            for key, proc in pairs(CombatCuePassives.CombatProcs(ms / 1000, CombatCueEquipment.Get())) do snap.procs[key] = proc end
-            for key, proc in pairs(CombatCueBonuses.ChampionProcs(ms / 1000)) do snap.procs[key] = proc end
-            CombatCueBonuses.RestorePyrebrand(snap, targetEffects.names and targetEffects.names["pyrebrand"])
-            CombatCueBonuses.RestoreRelequen(snap, targetEffects.names and targetEffects.names["harmful winds"])
-            CombatCueBonuses.RestoreKinras(snap, playerEffects.names and playerEffects.names["burning heart"])
-            CombatCueBonuses.RestoreSergeant(snap, playerEffects.names and playerEffects.names["sergeant's focus"])
-            CombatCueBonuses.RestoreQueens(snap, ms / 1000)
+            for key, proc in pairs(CombatCue.Passives.CombatProcs(ms / 1000, CombatCue.Equipment.Get())) do snap.procs[key] = proc end
+            for key, proc in pairs(CombatCue.Bonuses.ChampionProcs(ms / 1000)) do snap.procs[key] = proc end
+            CombatCue.Bonuses.RestorePyrebrand(snap, targetEffects.names and targetEffects.names["pyrebrand"])
+            CombatCue.Bonuses.RestoreRelequen(snap, targetEffects.names and targetEffects.names["harmful winds"])
+            CombatCue.Bonuses.RestoreKinras(snap, playerEffects.names and playerEffects.names["burning heart"])
+            CombatCue.Bonuses.RestoreSergeant(snap, playerEffects.names and playerEffects.names["sergeant's focus"])
+            CombatCue.Bonuses.RestoreQueens(snap, ms / 1000)
             for _, name in ipairs({ "undaunted infiltrator", "undaunted unweaver" }) do
-                CombatCueBonuses.RestoreUndauntedWeapon(snap, name, playerEffects.names and playerEffects.names[name])
+                CombatCue.Bonuses.RestoreUndauntedWeapon(snap, name, playerEffects.names and playerEffects.names[name])
             end
-            local visibleClever = CombatCueBonuses.RestoreClever(snap,
+            local visibleClever = CombatCue.Bonuses.RestoreClever(snap,
                 playerEffects.names and playerEffects.names["clever alchemist"], ms / 1000)
-            local visibleSpellweave = CombatCueBonuses.RestoreSpellweave(snap,
+            local visibleSpellweave = CombatCue.Bonuses.RestoreSpellweave(snap,
                 playerEffects.names and playerEffects.names["burning spellweave"])
-            local visibleAssault = CombatCueBonuses.RestorePowerfulAssault(snap,
+            local visibleAssault = CombatCue.Bonuses.RestorePowerfulAssault(snap,
                 playerEffects.names and playerEffects.names["powerful assault"])
-            local visibleTruth = CombatCueBonuses.RestoreArmorOfTruth(snap,
+            local visibleTruth = CombatCue.Bonuses.RestoreArmorOfTruth(snap,
                 playerEffects.names and playerEffects.names["armor of truth"])
-            local visibleStuhns = CombatCueBonuses.RestoreStuhns(snap,
+            local visibleStuhns = CombatCue.Bonuses.RestoreStuhns(snap,
                 playerEffects.names and playerEffects.names["stuhn's favor"])
             if visibleStuhns then
                 snap.stats.baselinePenetrationBonus = snap.effects["set:stuhns-favor:penetration"].penetrationBonus
             end
-            local tzogvinBonus = CombatCueBonuses.RestoreTzogvin(snap,
+            local tzogvinBonus = CombatCue.Bonuses.RestoreTzogvin(snap,
                 playerEffects.names and playerEffects.names["precision"],
                 (snap.statsByBar and snap.statsByBar[category] or snap.stats).critRatingScale)
             if tzogvinBonus then snap.stats.baselineCritChanceBonus = tzogvinBonus end
-            local berserkingBonus = CombatCueBonuses.RestoreBerserking(snap,
+            local berserkingBonus = CombatCue.Bonuses.RestoreBerserking(snap,
                 playerEffects.names and playerEffects.names["berserking warrior"])
             if berserkingBonus then
                 snap.stats.baselineCritChanceBonus = (snap.stats.baselineCritChanceBonus or 0) + berserkingBonus
             end
-            local kiltChance, kiltCrit = CombatCueBonuses.RestoreKilt(snap,
+            local kiltChance, kiltCrit = CombatCue.Bonuses.RestoreKilt(snap,
                 playerEffects.names and playerEffects.names["hunter's focus"])
             if kiltChance then
                 snap.stats.baselineCritChanceBonus = (snap.stats.baselineCritChanceBonus or 0) + kiltChance
                 snap.stats.baselineCritBonus = (snap.stats.baselineCritBonus or 0) + kiltCrit
             end
-            local sulxanChance, sulxanCrit = CombatCueBonuses.RestoreSulXan(snap,
+            local sulxanChance, sulxanCrit = CombatCue.Bonuses.RestoreSulXan(snap,
                 playerEffects.names and playerEffects.names["sul-xan's torment"], ms / 1000)
             if sulxanChance then
                 snap.stats.baselineCritChanceBonus = (snap.stats.baselineCritChanceBonus or 0) + sulxanChance
                 snap.stats.baselineCritBonus = (snap.stats.baselineCritBonus or 0) + sulxanCrit
             end
-            local acuityChance = CombatCueBonuses.RestoreAcuity(snap,
+            local acuityChance = CombatCue.Bonuses.RestoreAcuity(snap,
                 playerEffects.names and playerEffects.names["mechanical acuity"], ms / 1000)
             if acuityChance then
                 snap.stats.baselineCritChanceBonus = (snap.stats.baselineCritChanceBonus or 0) + acuityChance
             end
-            CombatCueBonuses.RestoreBahsei(snap)
-            CombatCueBonuses.RestoreCoral(snap)
-            CombatCueBonuses.RestoreTitanborn(snap)
-            CombatCueBonuses.RestoreDraugrkin(snap)
-            CombatCueBonuses.RestoreSeaSerpent(snap, playerEffects.names and playerEffects.names["serpent's rebuke"])
-            CombatCueBonuses.RestorePearlescent(snap)
-            CombatCueBonuses.RestoreMarkyn(snap, CombatCueEquipment.Get())
-            CombatCueBonuses.RestoreInfallible(snap)
+            CombatCue.Bonuses.RestoreBahsei(snap)
+            CombatCue.Bonuses.RestoreCoral(snap)
+            CombatCue.Bonuses.RestoreTitanborn(snap)
+            CombatCue.Bonuses.RestoreDraugrkin(snap)
+            CombatCue.Bonuses.RestoreSeaSerpent(snap, playerEffects.names and playerEffects.names["serpent's rebuke"])
+            CombatCue.Bonuses.RestorePearlescent(snap)
+            CombatCue.Bonuses.RestoreMarkyn(snap, CombatCue.Equipment.Get())
+            CombatCue.Bonuses.RestoreInfallible(snap)
             for _, name in ipairs({ "storm master", "noble duelist's silks" }) do
-                CombatCueBonuses.RestoreMonsterWeapon(snap, name, playerEffects.names and playerEffects.names[name])
+                CombatCue.Bonuses.RestoreMonsterWeapon(snap, name, playerEffects.names and playerEffects.names[name])
             end
-            CombatCueBonuses.ConfigureTremorscale(snap, targetEffects.names and targetEffects.names["tremorscale"])
+            CombatCue.Bonuses.ConfigureTremorscale(snap, targetEffects.names and targetEffects.names["tremorscale"])
             snap.tooltipBar, snap.arenaBonuses = category, {}
             for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
-                snap.arenaBonuses[bar] = CombatCueBonuses.Arena(bar, string.lower(GetCVar("language.2") or "") == "en")
+                snap.arenaBonuses[bar] = CombatCue.Bonuses.Arena(bar, string.lower(GetCVar("language.2")) == "en")
             end
-            CombatCueBonuses.RestoreMerciless(snap, playerEffects.names)
-            CombatCuePatch51.RestoreHeat(snap, forecastTargetId, targetEffects.names and targetEffects.names["heat shock"], ms / 1000)
-            CombatCuePatch51.RestoreOnslaught(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, playerEffects.names)
-            CombatCuePatch51.RestoreBerserker(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, playerEffects.names)
-            CombatCuePatch51.RestoreAutoBlock(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
-            CombatCuePatch51.RestoreBloodAltar(snap, context.actions, lastUse, ms / 1000)
-            CombatCuePatch51.RestoreWings(snap, context.actions, lastUse, ms / 1000)
-            CombatCuePatch51.RestoreRally(snap, context.actions, lastUse, playerEffects.names, ms / 1000)
-            CombatCuePatch51.RestoreThrive(snap, playerEffects.names, context.actions)
-            CombatCuePatch51.RestoreFlyingBlade(snap, context.actions, lastUse, useEpoch, targetEpoch, targetEffects.names, ms / 1000)
-            CombatCuePatch51.RestoreCarnage(snap, context.actions, lastUse, useEpoch, targetEpoch, targetEffects.names, ms / 1000)
-            CombatCuePatch51.RestoreHircine(snap, context.actions, playerEffects.names)
-            CombatCuePatch51.RestoreToxicBarrage(snap, context.actions, lastUse, useEpoch, targetEpoch,
+            CombatCue.Bonuses.RestoreMerciless(snap, playerEffects.names)
+            CombatCue.Patch51.RestoreHeat(snap, forecastTargetId, targetEffects.names and targetEffects.names["heat shock"], ms / 1000)
+            CombatCue.Patch51.RestoreOnslaught(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, playerEffects.names)
+            CombatCue.Patch51.RestoreBerserker(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, playerEffects.names)
+            CombatCue.Patch51.RestoreAutoBlock(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            CombatCue.Patch51.RestoreBloodAltar(snap, context.actions, lastUse, ms / 1000)
+            CombatCue.Patch51.RestoreWings(snap, context.actions, lastUse, ms / 1000)
+            CombatCue.Patch51.RestoreRally(snap, context.actions, lastUse, playerEffects.names, ms / 1000)
+            CombatCue.Patch51.RestoreThrive(snap, playerEffects.names, context.actions)
+            CombatCue.Patch51.RestoreFlyingBlade(snap, context.actions, lastUse, useEpoch, targetEpoch, targetEffects.names, ms / 1000)
+            CombatCue.Patch51.RestoreCarnage(snap, context.actions, lastUse, useEpoch, targetEpoch, targetEffects.names, ms / 1000)
+            CombatCue.Patch51.RestoreHircine(snap, context.actions, playerEffects.names)
+            CombatCue.Patch51.RestoreToxicBarrage(snap, context.actions, lastUse, useEpoch, targetEpoch,
                 targetEffects.names, ms / 1000)
             if settings.assumeRuneCageStun then
-                CombatCuePatch51.RestoreRuneCage(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000)
+                CombatCue.Patch51.RestoreRuneCage(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000)
             end
-            CombatCuePatch51.RestorePowerBash(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, playerEffects.names)
-            CombatCuePatch51.RestoreDetonation(snap, context.actions, lastUse, useEpoch, targetEpoch,
+            CombatCue.Patch51.RestorePowerBash(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, playerEffects.names)
+            CombatCue.Patch51.RestoreDetonation(snap, context.actions, lastUse, useEpoch, targetEpoch,
                 playerEffects.names, targetEffects.names, ms / 1000)
-            CombatCuePatch51.RestoreStormForms(snap, context.actions, playerEffects.names)
-            CombatCuePatch51.RestoreTakeFlight(snap, context.actions, lastUse, ms / 1000)
-            CombatCuePatch51.RestoreWinterStorm(snap, context.actions, lastUse, ms / 1000)
-            CombatCuePatch51.RestoreCrystalWeapon(snap, context.actions, forecastTargetId, ms / 1000)
-            CombatCuePatch51.RestoreImbue(snap, context.actions, ms / 1000)
-            CombatCuePatch51.RestoreLashGates(snap, playerEffects.names, ms / 1000)
-            local visibleDive = CombatCuePatch51.RestoreDive(snap, context.actions, playerEffects.names)
-            if CombatCueBonuses.RestoreSpectralCloak(snap, playerEffects.names) then observedProtection = true end
+            CombatCue.Patch51.RestoreStormForms(snap, context.actions, playerEffects.names)
+            CombatCue.Patch51.RestoreTakeFlight(snap, context.actions, lastUse, ms / 1000)
+            CombatCue.Patch51.RestoreWinterStorm(snap, context.actions, lastUse, ms / 1000)
+            CombatCue.Patch51.RestoreCrystalWeapon(snap, context.actions, forecastTargetId, ms / 1000)
+            CombatCue.Patch51.RestoreImbue(snap, context.actions, ms / 1000)
+            CombatCue.Patch51.RestoreLashGates(snap, playerEffects.names, ms / 1000)
+            local observedProtection = false
+            local visibleDive = CombatCue.Patch51.RestoreDive(snap, context.actions, playerEffects.names)
+            if CombatCue.Bonuses.RestoreSpectralCloak(snap, playerEffects.names) then observedProtection = true end
             for _, effect in pairs(snap.effects) do
                 local tick = effect.component
-                if tick and tick.castBar and CombatCuePatch51.Family(effect.sourceId) == "wall" then
+                if tick and tick.castBar and CombatCue.Patch51.Family(effect.sourceId) == "wall" then
                     local castBonus = (snap.arenaBonuses[tick.castBar] or {}).wall or 0
                     local liveBonus = (snap.arenaBonuses[category] or {}).wall or 0
                     tick.amount = math.max(0, (tick.amount or 0) + castBonus - liveBonus)
                 end
             end
-            observedEnchantProcs = CombatCueEnchants.Procs(CombatCueEquipment.Get(),
-                string.lower(GetCVar("language.2") or "") == "en", ms / 1000)
+            observedEnchantProcs = CombatCue.Enchants.Procs(CombatCue.Equipment.Get(),
+                string.lower(GetCVar("language.2")) == "en", ms / 1000)
             for key, proc in pairs(observedEnchantProcs) do snap.procs[key] = proc end
             snap.areaCounts, snap.areaTargets = {}, {}
-            snap.corpseExpiries = CombatCueCorpses.Snapshot(ms / 1000)
-            snap.selfCorpse = CombatCueCorpses.SelfSnapshot(ms / 1000)
+            snap.corpseExpiries = CombatCue.Corpses.Snapshot(ms / 1000)
+            snap.selfCorpse = CombatCue.Corpses.SelfSnapshot(ms / 1000)
             snap.corpseForecast = settings.corpseForecast == true
             for _, action in ipairs(context.actions) do
-                snap.areaCounts[action.id] = CombatCueTargets.Count(areaObservations, action.id, forecastTargetId, ms / 1000)
-                snap.areaTargets[action.id] = CombatCueTargets.AreaTargets(areaObservations, action.id, forecastTargetId,
+                snap.areaCounts[action.id] = CombatCue.Targets.Count(areaObservations, action.id, forecastTargetId, ms / 1000)
+                snap.areaTargets[action.id] = CombatCue.Targets.AreaTargets(areaObservations, action.id, forecastTargetId,
                     ms / 1000, targetHistoryStore, context.modelTarget)
             end
             local rate, criticalFraction, monsterFraction, incomingAge, targetFraction, directRate, directTargetRate, hitRate, directTargetFraction,
                 physicalFraction, spellFraction, targetCriticalFraction, periodicFraction =
-                CombatCueMitigation.Rate(incoming, ms / 1000, hostile and forecastTargetId or nil)
+                CombatCue.Mitigation.Rate(incoming, ms / 1000, hostile and forecastTargetId or nil)
             if rate and snap.stats.maxHealth > 0 and snap.stats.armor > 0 then
-                local incomingModifiers = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category)
-                local targetModifiers = CombatCueEffects.Modifiers(snap.effects, 0)
+                local incomingModifiers = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category)
+                local targetModifiers = CombatCue.Effects.Modifiers(snap.effects, 0)
                 snap.incoming = { rate = math.min(rate, snap.stats.maxHealth * 0.15), criticalFraction = criticalFraction,
                     directRate = directRate, directTargetRate = directTargetRate, hitRate = hitRate, directTargetFraction = directTargetFraction,
                     monsterFraction = monsterFraction, targetFraction = targetFraction,
-                    hitAmounts = CombatCueMitigation.HitAmounts(incoming, ms / 1000),
+                    hitAmounts = CombatCue.Mitigation.HitAmounts(incoming, ms / 1000),
                     areaFraction = math.max(0, math.min(100, settings.areaDamagePercent or 0)) / 100,
                     areaTakenBaseline = incomingModifiers.areaTakenMultiplier or 1,
                     projectileFraction = math.max(0, math.min(100, settings.projectileDamagePercent or 0)) / 100,
@@ -1921,47 +2051,51 @@ local function updateInner()
                     targetCritChanceBaseline = targetModifiers.targetCritChanceReduction or 0,
                     targetCritDamageBaseline = targetModifiers.targetCritDamageReduction or 0,
                     runicCruxBaseline = math.min(0.3, (snap.stats.runicCruxMitigation or 0)
-                        * CombatCueMechanics.Count(snap.stacks, "name:crux", 0)),
+                        * CombatCue.Mechanics.Count(snap.stacks, "name:crux", 0)),
                     forecastAge = incomingAge, forecastDecay = 4, forecastFloor = 0.65,
                     armor = snap.stats.armor, armorPhysical = snap.stats.armorPhysical, armorSpell = snap.stats.armorSpell,
                     physicalFraction = physicalFraction, spellFraction = spellFraction,
                     targetCriticalFraction = targetCriticalFraction, critResistance = snap.stats.critResistance,
-                    periodicFraction = periodicFraction, disdainBaseline = CombatCuePassives.DisdainHarmAt(snap.effects, 0),
-                    daedricBaseline = CombatCuePassives.DaedricProtectionAt(snap.effects, 0) }
+                    periodicFraction = periodicFraction, disdainBaseline = CombatCue.Passives.DisdainHarmAt(snap.effects, 0),
+                    daedricBaseline = CombatCue.Passives.DaedricProtectionAt(snap.effects, 0) }
             end
-            CombatCuePassives.PlanIcyAura(snap, CombatCuePassives.Get().icyAura, incoming.events, ms / 1000,
+            CombatCue.Passives.PlanIcyAura(snap, CombatCue.Passives.Get().icyAura, incoming.events, ms / 1000,
                 hostile and forecastTargetId or nil, settings.assumeIcyAuraMelee)
             snap.cooldowns = {}
-            for _, action in ipairs(context.actions) do snap.cooldowns[action.key] = action.readyAt end
+            snap.globalCooldown = context.globalCooldown or 0
+            for _, action in ipairs(context.actions) do
+                snap.cooldowns[action.key] = action.readyAt
+                if action.cooldownKey then snap.cooldowns[action.cooldownKey] = action.readyAt end
+            end
             -- Carry confirmed marks and same-target ground delays into the next search.
             -- Ground placement is an estimate because the API does not expose the area.
             snap.pending = {}
-            CombatCuePassives.RestoreBondWithNature(snap, context.actions, CombatCuePassives.Get().bondWithNature)
-            CombatCuePassives.RestoreCatalyst(snap, CombatCueState.PotionPlan, ms / 1000, CombatCuePassives.Get().catalyst)
-            CombatCueBonuses.ScheduleClever(snap, CombatCueState.PotionPlan, ms / 1000)
-            CombatCuePassives.RestoreRebate(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, CombatCuePassives.Get().rebate)
-            Live.RestoreGlyph(snap, context.actions, lastUse, ms / 1000, Live.glyphObservation)
-            Live.RestoreDefensiveRune(snap, context.actions, lastUse, playerEffects.names, ms / 1000)
-            CombatCuePatch51.RestoreWebs(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000)
-            Live.RestoreMines(snap, context.actions, lastUse, lastUseBar, useEpoch, targetEpoch, ms / 1000)
-            Live.RestoreFrozen(snap, context.actions, targetEpoch, ms / 1000)
-            Live.RestoreFireRune(snap, context.actions, targetEpoch, targetEffects.names, ms / 1000)
-            Live.RestoreVinesCooldown(snap, context.actions, lastUse, ms / 1000)
-            CombatCuePatch51.RestoreMist(snap, context.actions, lastUse, ms / 1000)
-            CombatCueFrenzy.Restore(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
-            CombatCueMend.Restore(snap)
-            Live.RestoreScion(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
-            Live.RestoreGoliath(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            CombatCue.Passives.RestoreBondWithNature(snap, context.actions, CombatCue.Passives.Get().bondWithNature)
+            CombatCue.Passives.RestoreCatalyst(snap, CombatCue.State.PotionPlan, ms / 1000, CombatCue.Passives.Get().catalyst)
+            CombatCue.Bonuses.ScheduleClever(snap, CombatCue.State.PotionPlan, ms / 1000)
+            CombatCue.Passives.RestoreRebate(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000, CombatCue.Passives.Get().rebate)
+            CombatCue.Live.RestoreGlyph(snap, context.actions, lastUse, ms / 1000, CombatCue.Live.glyphObservation)
+            CombatCue.Live.RestoreDefensiveRune(snap, context.actions, lastUse, playerEffects.names, ms / 1000)
+            CombatCue.Patch51.RestoreWebs(snap, context.actions, lastUse, useEpoch, targetEpoch, ms / 1000)
+            CombatCue.Live.RestoreMines(snap, context.actions, lastUse, lastUseBar, useEpoch, targetEpoch, ms / 1000)
+            CombatCue.Live.RestoreFrozen(snap, context.actions, targetEpoch, ms / 1000)
+            CombatCue.Live.RestoreFireRune(snap, context.actions, targetEpoch, targetEffects.names, ms / 1000)
+            CombatCue.Live.RestoreVinesCooldown(snap, context.actions, lastUse, ms / 1000)
+            CombatCue.Patch51.RestoreMist(snap, context.actions, lastUse, ms / 1000)
+            CombatCue.Frenzy.Restore(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            CombatCue.Mend.Restore(snap)
+            CombatCue.Live.RestoreScion(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
+            CombatCue.Live.RestoreGoliath(snap, context.actions, lastUse, ms / 1000, playerEffects.names)
             do
                 local latest
                 for _, action in ipairs(context.actions) do
-                    if CombatCuePatch51.Family(action.id) == "runespite-ward" and lastUse[action.id]
+                    if CombatCue.Patch51.Family(action.id) == "runespite-ward" and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then latest = action end
                 end
                 if latest and latest.effects[1] then
-                    local ward = CombatCueState.Copy(latest.effects[1])
+                    local ward = CombatCue.State.Copy(latest.effects[1])
                     ward.wardSourceId = latest.id
-                    local shield, phase = Live.RestoreWard(ward, lastUse[latest.id], ms / 1000, snap,
+                    local shield, phase = CombatCue.Live.RestoreWard(ward, lastUse[latest.id], ms / 1000, snap,
                         lastUseBar[latest.id] or latest.bar, incoming.events)
                     if shield then
                         snap.shields = snap.shields or {}
@@ -1973,7 +2107,7 @@ local function updateInner()
             do
                 local latest = {}
                 for _, action in ipairs(context.actions) do
-                    if (CombatCuePatch51.Family(action.id) == "bone-shield" or CombatCuePatch51.Family(action.id) == "shield-charge")
+                    if (CombatCue.Patch51.Family(action.id) == "bone-shield" or CombatCue.Patch51.Family(action.id) == "shield-charge")
                         and lastUse[action.id] then
                         for _, ward in ipairs(action.effects or {}) do
                             if (ward.key == "skill:bone-shield:ward" or ward.key == "skill:shield-charge:ward")
@@ -1986,7 +2120,7 @@ local function updateInner()
                 for key, action in pairs(latest) do
                     for _, ward in ipairs(action.effects or {}) do
                         if ward.key == key then
-                            local shield, pending = Live.RestoreReactiveWard(ward, action.id, lastUse[action.id], ms / 1000,
+                            local shield, pending = CombatCue.Live.RestoreReactiveWard(ward, action.id, lastUse[action.id], ms / 1000,
                                 snap, lastUseBar[action.id] or action.bar)
                             if shield then snap.shields = snap.shields or {}; snap.shields[key] = shield end
                             if pending then snap.pending[#snap.pending + 1] = pending end
@@ -1997,14 +2131,14 @@ local function updateInner()
             do
                 local latest
                 for _, action in ipairs(context.actions) do
-                    if (CombatCuePatch51.Family(action.id) == "sun-shield" or CombatCuePatch51.Family(action.id) == "gibbering-shield"
-                        or CombatCuePatch51.Family(action.id) == "barrier") and lastUse[action.id]
+                    if (CombatCue.Patch51.Family(action.id) == "sun-shield" or CombatCue.Patch51.Family(action.id) == "gibbering-shield"
+                        or CombatCue.Patch51.Family(action.id) == "barrier") and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then latest = action end
                 end
                 if latest then
                     for _, ward in ipairs(latest.effects or {}) do
                         if ward.key == "skill:sun-shield:shield" or ward.key == "skill:gibbering:shield" or ward.key == "skill:barrier:shield" then
-                            local shield, explosion = Live.RestoreSunShield(ward, latest.id, lastUse[latest.id], ms / 1000,
+                            local shield, explosion = CombatCue.Live.RestoreSunShield(ward, latest.id, lastUse[latest.id], ms / 1000,
                                 snap, lastUseBar[latest.id] or latest.bar)
                             if shield then
                                 snap.shields = snap.shields or {}
@@ -2018,7 +2152,7 @@ local function updateInner()
             do
                 local latest, visible
                 for _, action in ipairs(context.actions) do
-                    local ward = CombatCuePatch51.Family(action.id) == "defensive-posture"
+                    local ward = CombatCue.Patch51.Family(action.id) == "defensive-posture"
                     local observed = ward and playerEffects.names and playerEffects.names[string.lower(action.name or "")]
                     if observed and observed.mine and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then
@@ -2027,7 +2161,7 @@ local function updateInner()
                 end
                 if latest and latest.effects[1] then
                     local ward = latest.effects[1]
-                    local shield, heal = Live.RestoreDefensivePosture(ward, latest.id, lastUse[latest.id],
+                    local shield, heal = CombatCue.Live.RestoreDefensivePosture(ward, latest.id, lastUse[latest.id],
                         ms / 1000, snap, lastUseBar[latest.id] or latest.bar, visible)
                     if shield then
                         snap.shields = snap.shields or {}
@@ -2039,7 +2173,7 @@ local function updateInner()
             do
                 local latest, visible
                 for _, action in ipairs(context.actions) do
-                    local ward = CombatCuePatch51.Family(action.id) == "steadfast-ward"
+                    local ward = CombatCue.Patch51.Family(action.id) == "steadfast-ward"
                     local observed = ward and playerEffects.names and playerEffects.names[string.lower(action.name or "")]
                     if observed and observed.mine and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then
@@ -2048,7 +2182,7 @@ local function updateInner()
                 end
                 if latest and latest.effects[1] then
                     local ward = latest.effects[1]
-                    local shield, ticks = Live.RestoreSteadfastWard(ward, latest.id, lastUse[latest.id],
+                    local shield, ticks = CombatCue.Live.RestoreSteadfastWard(ward, latest.id, lastUse[latest.id],
                         ms / 1000, snap, lastUseBar[latest.id] or latest.bar, visible)
                     if shield then
                         snap.shields = snap.shields or {}
@@ -2060,12 +2194,12 @@ local function updateInner()
             do
                 local latest
                 for _, action in ipairs(context.actions) do
-                    if CombatCuePatch51.Family(action.id) == "chakram" and lastUse[action.id]
+                    if CombatCue.Patch51.Family(action.id) == "chakram" and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then latest = action end
                 end
                 if latest and latest.effects[1] then
                     local ward = latest.effects[1]
-                    local shield, ticks = Live.RestoreChakram(ward, latest.id, lastUse[latest.id], ms / 1000,
+                    local shield, ticks = CombatCue.Live.RestoreChakram(ward, latest.id, lastUse[latest.id], ms / 1000,
                         snap, lastUseBar[latest.id] or latest.bar, lastUseBar.chakram[latest.id])
                     if shield then
                         snap.shields = snap.shields or {}
@@ -2077,12 +2211,12 @@ local function updateInner()
             do
                 local latest
                 for _, action in ipairs(context.actions) do
-                    if CombatCuePatch51.Family(action.id) == "volcanic-ward" and lastUse[action.id]
+                    if CombatCue.Patch51.Family(action.id) == "volcanic-ward" and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then latest = action end
                 end
                 if latest and latest.effects[1] then
                     local ward = latest.effects[1]
-                    local shield = Live.RestoreVolcanicWard(ward, latest.id, lastUse[latest.id], ms / 1000, snap, lastUseBar[latest.id] or latest.bar)
+                    local shield = CombatCue.Live.RestoreVolcanicWard(ward, latest.id, lastUse[latest.id], ms / 1000, snap, lastUseBar[latest.id] or latest.bar)
                     if shield then
                         snap.shields = snap.shields or {}; snap.shields[ward.key] = shield
                         snap.pending[#snap.pending + 1] = { time = shield.expires, sourceId = latest.id, component = { kind = "shieldEnd", key = ward.key } }
@@ -2092,30 +2226,30 @@ local function updateInner()
             do
                 local latest
                 for _, action in ipairs(context.actions) do
-                    if CombatCuePatch51.Family(action.id) == "crystallized-shield" and lastUse[action.id]
+                    if CombatCue.Patch51.Family(action.id) == "crystallized-shield" and lastUse[action.id]
                         and (not latest or lastUse[action.id] > lastUse[latest.id]) then latest = action end
                 end
                 if latest and latest.effects[1] then
                     local ward = latest.effects[1]
-                    local shield = Live.RestoreProjectileShield(ward, latest.id, lastUse[latest.id], ms / 1000,
+                    local shield = CombatCue.Live.RestoreProjectileShield(ward, latest.id, lastUse[latest.id], ms / 1000,
                         snap, lastUseBar[latest.id] or latest.bar)
                     if shield then snap.shields = snap.shields or {}; snap.shields[ward.key] = shield end
                 end
             end
-            CombatCuePatch51.RestoreRunePrime(snap, context.actions, forecastTargetId, ms / 1000)
-            CombatCueBonuses.RestoreKjalnar(snap, forecastTargetId, ms / 1000)
-            CombatCueBonuses.RestoreZens(snap, forecastTargetId, ms / 1000)
-            CombatCueBonuses.RestoreSpellStrategist(snap, forecastTargetId, ms / 1000)
-            for _, event in ipairs(CombatCuePets.Events(pets, weaveFingerprint, forecastTargetId, ms / 1000, settings.horizon, settings.assumeFamiliar)) do
+            CombatCue.Patch51.RestoreRunePrime(snap, context.actions, forecastTargetId, ms / 1000)
+            CombatCue.Bonuses.RestoreKjalnar(snap, forecastTargetId, ms / 1000)
+            CombatCue.Bonuses.RestoreZens(snap, forecastTargetId, ms / 1000)
+            CombatCue.Bonuses.RestoreSpellStrategist(snap, forecastTargetId, ms / 1000)
+            for _, event in ipairs(CombatCue.Pets.Events(pets, weaveFingerprint, forecastTargetId, ms / 1000, settings.horizon, settings.assumeFamiliar)) do
                 snap.pending[#snap.pending + 1] = event
             end
             local scheduled = {}
             for _, action in ipairs(context.actions) do
-                local family = CombatCuePatch51.Family(action.id)
-                local used = family == "light" and CombatCueTargetEffects.Started(targetUse, action.id, ms / 1000) or
+                local family = CombatCue.Patch51.Family(action.id)
+                local used = family == "light" and CombatCue.TargetEffects.Started(targetUse, action.id, ms / 1000) or
                     (useEpoch[action.id] == targetEpoch and lastUse[action.id] or nil)
                 if family == "light" then
-                    local observation = CombatCuePatch51.lightObservation
+                    local observation = CombatCue.Patch51.lightObservation
                     used = observation and observation.confirmed and observation.id == action.id
                         and observation.target == forecastTargetId and observation.at or nil
                 end
@@ -2127,7 +2261,7 @@ local function updateInner()
                     scheduled[action.id] = true
                     for _, component in ipairs(action.effects or {}) do
                         if component.statusPulse then
-                            local pulse = Live.RestoreElementalPulse(component, action.id, used, ms / 1000,
+                            local pulse = CombatCue.Live.RestoreElementalPulse(component, action.id, used, ms / 1000,
                                 action.cast, targetEffects.names and targetEffects.names["major breach"])
                             if pulse then snap.effects[component.key] = pulse end
                         end
@@ -2136,34 +2270,35 @@ local function updateInner()
                             and component.delay and component.delay > 0 then
                             local when = used + (action.cast or 0) + component.delay - ms / 1000
                             if when > 0 and when <= settings.horizon then
-                                local pending = CombatCueState.Copy(component)
+                                local pending = CombatCue.State.Copy(component)
                                 if action.classSkill then pending.classSkill = true end
                                 if action.class then pending.skillClassName = action.class end
                                 if action.weaponSkill then pending.weaponSkill, pending.castBar = true, action.bar end
                                 snap.pending[#snap.pending + 1] = { time = when, component = pending,
                                     multiplier = 1, key = component.replaceKey, sourceId = action.id,
-                                    storedDamage = family == "light" and CombatCuePatch51.lightObservation
-                                        and math.max(0, ownTargetDamage - CombatCuePatch51.lightObservation.damage) or nil }
+                                    storedDamage = family == "light" and CombatCue.Patch51.lightObservation
+                                        and math.max(0, ownTargetDamage - CombatCue.Patch51.lightObservation.damage) or nil }
                             end
                         end
                     end
                 end
             end
-            for _, name in ipairs(CombatCueEffects.TargetDebuffNames()) do
+            for _, name in ipairs(CombatCue.Effects.TargetDebuffNames()) do
                 local effect = targetEffects.names and targetEffects.names[name]
                 if effect and effect.remaining > 0 then
-                    local entry = CombatCueEffects.NamedDebuff(name, effect.remaining)
+                    local entry = CombatCue.Effects.NamedDebuff(name, effect.remaining)
                     entry.expires = effect.remaining
                     snap.effects[entry.key] = entry
                 end
             end
-            CombatCuePassives.RestoreCutthroat(snap, forecastTargetId, ms / 1000)
+            CombatCue.Passives.RestoreCutthroat(snap, forecastTargetId, ms / 1000)
             local hasOakensoul = context.oakensoul ~= nil
-            local observedProtection, observedResolve, observedForce, observedCourage, observedAegis =
-                hasOakensoul, hasOakensoul, hasOakensoul, hasOakensoul, hasOakensoul
+            observedProtection = observedProtection or hasOakensoul
+            local observedResolve, observedForce, observedCourage, observedAegis =
+                hasOakensoul, hasOakensoul, hasOakensoul, hasOakensoul
             local observedChance = hasOakensoul and { major = 0.12 } or {}
             for name in pairs(permanentSets) do
-                local buff = CombatCueEffects.NamedBuff(name, 1)
+                local buff = CombatCue.Effects.NamedBuff(name, 1)
                 if buff then
                     observedProtection = observedProtection or buff.damageTakenMultiplier ~= nil
                     observedResolve = observedResolve or buff.armorBonus ~= nil
@@ -2176,10 +2311,10 @@ local function updateInner()
                     end
                 end
             end
-            for _, name in ipairs(CombatCueEffects.PlayerBuffNames()) do
+            for _, name in ipairs(CombatCue.Effects.PlayerBuffNames()) do
                 local visible = playerEffects.names and playerEffects.names[name]
                 if visible and visible.remaining > 0 then
-                    local buff = CombatCueEffects.NamedBuff(name, visible.remaining)
+                    local buff = CombatCue.Effects.NamedBuff(name, visible.remaining)
                     local effect = snap.effects[buff.key] or {}
                     effect.expires, effect.trackName = math.max(effect.expires or 0, visible.remaining), name
                     for key, value in pairs(buff) do
@@ -2197,41 +2332,41 @@ local function updateInner()
                     end
                 end
             end
-            snap.stats.baselineResourceRecovery = CombatCueEffects.Recovery(snap.effects, 0, category)
+            snap.stats.baselineResourceRecovery = CombatCue.Effects.Recovery(snap.effects, 0, category)
             for key, effect in pairs(snap.effects) do
-                CombatCuePassives.AttachUndeadRecovery(effect, key, effect.sourceId)
+                CombatCue.Passives.AttachUndeadRecovery(effect, key, effect.sourceId)
             end
-            snap.stats.baselineFlatRecovery = CombatCueEffects.FlatRecovery(snap.effects, 0, category)
+            snap.stats.baselineFlatRecovery = CombatCue.Effects.FlatRecovery(snap.effects, 0, category)
             for _, stats in pairs(snap.statsByBar or {}) do stats.baselineFlatRecovery = snap.stats.baselineFlatRecovery end
             local summonerArmor = playerEffects.names and playerEffects.names["summoner's armor"]
-            local summonerDiscount = summonerArmor and CombatCuePatch51.SummonerDiscount(GetAbilityDescription(118244, nil, "player"))
+            local summonerDiscount = summonerArmor and CombatCue.Patch51.SummonerDiscount(GetAbilityDescription(118244, nil, "player"))
             if summonerArmor and summonerArmor.remaining > 0 and summonerDiscount then
-                local buff = CombatCuePatch51.SummonerCostBuff(summonerArmor.remaining, summonerDiscount)
+                local buff = CombatCue.Patch51.SummonerCostBuff(summonerArmor.remaining, summonerDiscount)
                 buff.expires, buff.projected = summonerArmor.remaining, true
                 snap.effects[buff.key] = buff
             end
-            if string.lower(GetCVar("language.2") or "") == "en" then
+            if string.lower(GetCVar("language.2")) == "en" then
                 for _, bar in ipairs({ category, other }) do
                     for slot = firstSlot(), lastSlot() do
                         local id = abilityAt(slot, bar)
-                        local family = CombatCuePatch51.Family(id)
+                        local family = CombatCue.Patch51.Family(id)
                         if family == "defensive-posture" and WEAPONTYPE_SHIELD then
                             local shield = false
-                            for _, item in ipairs((CombatCueEquipment.Bar(bar) or {}).items or {}) do
+                            for _, item in ipairs((CombatCue.Equipment.Bar(bar) or {}).items or {}) do
                                 if item.bar and item.weaponType == WEAPONTYPE_SHIELD then shield = true; break end
                             end
-                            CombatCuePatch51.MergeDefensiveStance(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar, shield)
+                            CombatCue.Patch51.MergeDefensiveStance(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar, shield)
                         end
-                        if CombatCuePatch51.IsTemporalSlot(id) then
-                            local applied = CombatCuePatch51.MergeTemporalSlot(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar)
+                        if CombatCue.Patch51.IsTemporalSlot(id) then
+                            local applied = CombatCue.Patch51.MergeTemporalSlot(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar)
                             if applied and bar == category then observedProtection = true end
                         end
-                        if CombatCuePatch51.IsFlareSlot(id) then
-                            local applied = CombatCuePatch51.MergeFlareSlot(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar)
+                        if CombatCue.Patch51.IsFlareSlot(id) then
+                            local applied = CombatCue.Patch51.MergeFlareSlot(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar)
                             if applied and bar == category then observedProtection = true end
                         end
-                        if CombatCuePatch51.GuildSlotFamily(id) then
-                            local rule = CombatCuePatch51.MergeGuildSlot(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar)
+                        if CombatCue.Patch51.GuildSlotFamily(id) then
+                            local rule = CombatCue.Patch51.MergeGuildSlot(snap.effects, id, GetAbilityDescription(id, nil, "player"), bar)
                             if rule and bar == category then
                                 observedChance.major = math.max(observedChance.major or 0, rule.crit)
                             end
@@ -2239,10 +2374,10 @@ local function updateInner()
                         if family == "bound-armor" or family == "bound-armaments" or family == "scholarship"
                             or family == "inferno" or family == "cloak" or family == "siphoning" or family == "aura"
                             or family == "falcons-swiftness" then
-                            for _, buff in ipairs(CombatCuePatch51.BoundSlotted(id, GetAbilityDescription(id, nil, "player"))) do
-                                if buff.triggeredProc then CombatCuePatch51.PrepareProc(buff.triggeredProc, ms / 1000) end
-                                if buff.powerPercent and not CombatCueEffects.IsNamedPower(buff.trackName) then
-                                    buff.powerMultiplier = CombatCueDamage.PowerBuffMultiplier(snap.stats, buff.powerPercent, true)
+                            for _, buff in ipairs(CombatCue.Patch51.BoundSlotted(id, GetAbilityDescription(id, nil, "player"))) do
+                                if buff.triggeredProc then CombatCue.Patch51.PrepareProc(buff.triggeredProc, ms / 1000) end
+                                if buff.powerPercent and not CombatCue.Effects.IsNamedPower(buff.trackName) then
+                                    buff.powerMultiplier = CombatCue.Damage.PowerBuffMultiplier(snap.stats, buff.powerPercent, true)
                                     snap.stats.baselinePowerMultiplier = buff.powerMultiplier
                                     for _, stats in pairs(snap.statsByBar or {}) do stats.baselinePowerMultiplier = buff.powerMultiplier end
                                 end
@@ -2264,25 +2399,25 @@ local function updateInner()
                     end
                 end
             end
-            CombatCuePatch51.ReconcileTemporalSlot(snap.effects, playerEffects.names and playerEffects.names["minor protection"],
+            CombatCue.Patch51.ReconcileTemporalSlot(snap.effects, playerEffects.names and playerEffects.names["minor protection"],
                 category, hasOakensoul or permanentSets["minor protection"])
-            CombatCuePatch51.ReconcileFlareSlot(snap.effects, playerEffects.names and playerEffects.names["major protection"],
+            CombatCue.Patch51.ReconcileFlareSlot(snap.effects, playerEffects.names and playerEffects.names["major protection"],
                 category, hasOakensoul or permanentSets["major protection"])
-            CombatCuePatch51.ReconcileGuildSlot(snap.effects, playerEffects.names and playerEffects.names["major savagery"],
+            CombatCue.Patch51.ReconcileGuildSlot(snap.effects, playerEffects.names and playerEffects.names["major savagery"],
                 category, hasOakensoul)
             -- Include slotted recovery buffs in the baseline already present
             -- in the live character sheet, including the inactive bar.
-            snap.stats.baselineResourceRecovery = CombatCueEffects.Recovery(snap.effects, 0, category)
+            snap.stats.baselineResourceRecovery = CombatCue.Effects.Recovery(snap.effects, 0, category)
             for _, stats in pairs(snap.statsByBar or {}) do
                 stats.baselineResourceRecovery = snap.stats.baselineResourceRecovery
             end
             for _, bonus in pairs(observedChance) do
                 snap.stats.baselineCritChanceBonus = (snap.stats.baselineCritChanceBonus or 0) + bonus
             end
-            local fatigue = CombatCuePatch51.FatigueSnapshot(ms / 1000)
+            local fatigue = CombatCue.Patch51.FatigueSnapshot(ms / 1000)
             if fatigue then snap.stacks["fatigue:bolt-escape"] = fatigue end
             for key, count in pairs(combatCounters) do snap.stacks[key] = { count = count } end
-            local venomCount, venomCooldown = CombatCueCorpses.VenomSnapshot(ms / 1000)
+            local venomCount, venomCooldown = CombatCue.Corpses.VenomSnapshot(ms / 1000)
             snap.stacks["counter:venom-skull"] = { count = venomCount }
             if venomCooldown > 0 then
                 snap.stacks["cooldown:venom-corpse"] = { count = 1, expires = venomCooldown }
@@ -2299,58 +2434,58 @@ local function updateInner()
             end
             for name, effect in pairs(playerEffects.names or {}) do
                 local key = "name:" .. name
-                Live.MergeSlottedStacks(snap.stacks, key, effect, focusSlotted[key])
+                CombatCue.Live.MergeSlottedStacks(snap.stacks, key, effect, focusSlotted[key])
             end
             -- A usable stack spender confirms at least its required stack count.
             for _, action in ipairs(context.actions) do
-                local focus = CombatCuePatch51.WeaveStackRule(action.id)
+                local focus = CombatCue.Patch51.WeaveStackRule(action.id)
                 if focus and action.bar == category and action.liveReady then
-                    local current = CombatCueMechanics.Count(snap.stacks, focus.key, 0)
+                    local current = CombatCue.Mechanics.Count(snap.stacks, focus.key, 0)
                     if current < focus.required then snap.stacks[focus.key] = { count = focus.required } end
                 end
             end
-            CombatCuePatch51.Decorate(context.actions)
+            CombatCue.Patch51.Decorate(context.actions)
             -- Slotted Runic mitigation applies even when the skill is on cooldown.
             local runicByBar = {}
-            if string.lower(GetCVar("language.2") or "") == "en" then
+            if string.lower(GetCVar("language.2")) == "en" then
                 for _, bar in ipairs({ category, other }) do
                     for slot = firstSlot(), lastSlot() do
                         local id = abilityAt(slot, bar)
-                        if CombatCuePatch51.IsRunicTaunt(id) then
-                            runicByBar[bar] = CombatCuePatch51.RunicMitigation(id, GetAbilityDescription(id, nil, "player"))
+                        if CombatCue.Patch51.IsRunicTaunt(id) then
+                            runicByBar[bar] = CombatCue.Patch51.RunicMitigation(id, GetAbilityDescription(id, nil, "player"))
                         end
                     end
                 end
             end
             for bar, stats in pairs(snap.statsByBar or {}) do stats.runicCruxMitigation = runicByBar[bar] or 0 end
             snap.stats.runicCruxMitigation = runicByBar[category] or 0
-            CombatCuePassives.Decorate(context.actions)
+            CombatCue.Passives.Decorate(context.actions)
             local fateArmor = snap.effects["skill:fatewoven:armor"]
             if fateArmor and fateArmor.reactiveArmor then
                 for _, action in ipairs(context.actions) do
                     if action.id == fateArmor.sourceId and action.effects[2] and action.effects[2].reactiveArmor then
-                        fateArmor.reactiveArmor.fortune = CombatCueState.Copy(action.effects[2].reactiveArmor.fortune)
+                        fateArmor.reactiveArmor.fortune = CombatCue.State.Copy(action.effects[2].reactiveArmor.fortune)
                     end
                 end
             end
-            local fortune = CombatCuePassives.Get().fatedFortune
-            CombatCuePassives.RestoreCycle(snap, playerEffects.names and playerEffects.names["cycle unending"],
+            local fortune = CombatCue.Passives.Get().fatedFortune
+            CombatCue.Passives.RestoreCycle(snap, playerEffects.names and playerEffects.names["cycle unending"],
                 playerEffects.names and playerEffects.names["reusable parts"])
             local visibleFortune = playerEffects.names and playerEffects.names["fated fortune"]
             if fortune and visibleFortune then
                 snap.stats.baselineCritBonus = fortune.bonus
                 for _, stats in pairs(snap.statsByBar or {}) do stats.baselineCritBonus = fortune.bonus end
                 snap.effects["fated-fortune"] = { expires = visibleFortune.remaining, critBonus = fortune.bonus,
-                    fatedDamageBonus = CombatCuePassives.FortuneDamage() }
+                    fatedDamageBonus = CombatCue.Passives.FortuneDamage() }
             end
-            local rallyingResistance = CombatCueBonuses.RestoreRallyingCry(snap,
+            local rallyingResistance = CombatCue.Bonuses.RestoreRallyingCry(snap,
                 playerEffects.names and playerEffects.names["rallying cry"])
             if rallyingResistance then
                 snap.stats.baselineCritResistanceBonus = rallyingResistance
                 for _, stats in pairs(snap.statsByBar or {}) do stats.baselineCritResistanceBonus = rallyingResistance end
             end
-            CombatCuePassives.RestoreBloodMagic(snap, playerEffects.names)
-            CombatCuePassives.RestoreExploitation(snap, playerEffects.names)
+            CombatCue.Passives.RestoreBloodMagic(snap, playerEffects.names)
+            CombatCue.Passives.RestoreExploitation(snap, playerEffects.names)
             if playerEffects.names and playerEffects.names["minor toughness"] then
                 snap.stats.baselineMaxHealthBonus = 0.1
                 for _, stats in pairs(snap.statsByBar or {}) do stats.baselineMaxHealthBonus = 0.1 end
@@ -2378,7 +2513,7 @@ local function updateInner()
                 for _, stats in pairs(snap.statsByBar or {}) do stats.baselinePowerBonus = power end
                 snap.effects["set:briarheart:power"] = { expires = visibleBriarheart.remaining, powerBonus = power }
             end
-            local visiblePower = CombatCueEnchants.VisiblePower(observedEnchantProcs, playerEffects.names)
+            local visiblePower = CombatCue.Enchants.VisiblePower(observedEnchantProcs, playerEffects.names)
             if visiblePower then
                 snap.stats.baselinePowerBonus = (snap.stats.baselinePowerBonus or 0) + visiblePower.amount
                 for _, stats in pairs(snap.statsByBar or {}) do
@@ -2397,7 +2532,7 @@ local function updateInner()
             if sunderer and sunderer.remaining > 0 then
                 snap.effects["status:sunderer"] = { trackName = "sunderer", expires = sunderer.remaining, powerBonus = 100 }
             end
-            local visibleCrusher = CombatCueEnchants.VisibleCrusher(observedEnchantProcs, targetEffects.names)
+            local visibleCrusher = CombatCue.Enchants.VisibleCrusher(observedEnchantProcs, targetEffects.names)
             if visibleCrusher then
                 snap.effects["enchant:crushing"] = { expires = visibleCrusher.remaining,
                     armorReduction = visibleCrusher.amount, target = true }
@@ -2411,69 +2546,69 @@ local function updateInner()
             end
             local standard = snap.effects["skill:standard:buff"]
             if observedProtection or standard or snap.effects["set:sea-serpent"] then
-                snap.stats.baselineTakenMultiplier = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).damageTakenMultiplier
+                snap.stats.baselineTakenMultiplier = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).damageTakenMultiplier
             end
-            if CombatCuePassives.RestoreIlluminate(snap, playerEffects.names) then observedResolve = true end
+            if CombatCue.Passives.RestoreIlluminate(snap, playerEffects.names) then observedResolve = true end
             if observedResolve or observedAegisArmor or snap.effects["set:markyn:" .. tostring(category)] or snap.effects["skill:berserker-strike:resistance"] then
-                snap.stats.baselineArmorBonus = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).armorBonus
+                snap.stats.baselineArmorBonus = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).armorBonus
             end
             if snap.effects["skill:onslaught:grant"] then
-                local modifiers = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category)
+                local modifiers = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category)
                 if not modifiers.battleSpirit then snap.stats.baselineCritChanceBonus = (snap.stats.baselineCritChanceBonus or 0) + 1 end
             end
             if observedForce or snap.effects["set:tzogvin:force"] then
-                snap.stats.baselineCritBonus = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).critBonus
+                snap.stats.baselineCritBonus = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).critBonus
             end
             local coral = snap.procs["set:coral"]
             if visibleClever then
                 for bar, stats in pairs(snap.statsByBar or {}) do
-                    stats.baselinePowerBonus = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, bar).powerBonus
+                    stats.baselinePowerBonus = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, bar).powerBonus
                 end
             end
             if visibleClever or rallyingResistance or observedCourage or snap.effects["passive:bright-harbinger"] or snap.effects["set:titanborn"] or snap.effects["skill:dawnbreaker:power"] or snap.effects["skill:frenzy:power"] or snap.effects["set:markyn:" .. tostring(category)] or snap.effects["set:pearlescent"] or snap.effects["set:serpents-rebuke"] or standard or sunderer or visibleSpellweave or visibleTruth or visibleAssault or visibleDive or (coral and coral.activeBars[category]) then
-                snap.stats.baselinePowerBonus = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).powerBonus
+                snap.stats.baselinePowerBonus = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).powerBonus
             end
             if snap.effects["set:titanborn"] then
-                snap.stats.baselinePenetrationBonus = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).penetrationBonus
+                snap.stats.baselinePenetrationBonus = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).penetrationBonus
             end
             if snap.effects["passive:exploitation"] and not snap.effects["set:titanborn"] then
                 snap.stats.baselinePenetrationBonus = (snap.stats.baselinePenetrationBonus or 0)
                     + snap.effects["passive:exploitation"].penetrationBonus
             end
-            local twicePen = CombatCueBonuses.RestoreTwiceFanged(snap, ms / 1000)
+            local twicePen = CombatCue.Bonuses.RestoreTwiceFanged(snap, ms / 1000)
             if twicePen then snap.stats.baselinePenetrationBonus = (snap.stats.baselinePenetrationBonus or 0) + twicePen end
             if observedAegis or snap.effects["set:pearlescent"] then
-                snap.stats.baselineMonsterTakenMultiplier = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).monsterTakenMultiplier
+                snap.stats.baselineMonsterTakenMultiplier = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).monsterTakenMultiplier
             end
-            CombatCueBonuses.ConfigureMora(snap, playerEffects.names)
-            CombatCueBonuses.ConfigureOakfather(snap, targetEffects.names)
-            snap.stats.baselineNamedPowerPercent = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category).namedPowerPercent
+            CombatCue.Bonuses.ConfigureMora(snap, playerEffects.names)
+            CombatCue.Bonuses.ConfigureOakfather(snap, targetEffects.names)
+            snap.stats.baselineNamedPowerPercent = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category).namedPowerPercent
             local namedByBar = {}
             for bar in pairs(snap.statsByBar or {}) do
-                namedByBar[bar] = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, bar).namedPowerPercent
+                namedByBar[bar] = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, bar).namedPowerPercent
             end
-            CombatCueBuild.SyncBaselines(snap.stats, snap.statsByBar, snap.ledger, category, namedByBar, snap.petActive, snap.permanentPetActive)
-            CombatCuePassives.RestoreHarnessedQuintessence(snap, playerEffects.names and playerEffects.names["harnessed quintessence"],
-                CombatCuePassives.Get().harnessedQuintessence)
-            CombatCuePassives.RestoreAbyssalEmergence(snap, playerEffects.names and playerEffects.names["abyssal emergence"],
-                CombatCuePassives.Get().abyssalEmergence)
-            CombatCuePassives.RestoreBoomingVoice(snap, context.actions, lastUse, lastUseBar, ms / 1000,
-                playerEffects.names and playerEffects.names["booming voice"], CombatCuePassives.Get().boomingVoice,
-                CombatCuePassives.Get().stormVoice)
-            CombatCuePassives.RestoreGlacialObstinance(snap, CombatCuePassives.Get().glacialObstinance,
-                CombatCuePassives.Get().bondWithNature, playerEffects.names and playerEffects.names["glacial obstinance"])
-            CombatCuePassives.ConfigurePoundOfFlesh(snap, CombatCuePassives.Get().poundOfFlesh)
-            CombatCuePassives.RestoreNothingWasted(snap, CombatCuePassives.Get().nothingWasted,
-                CombatCuePassives.Get().corpseConsumption, playerEffects.names and playerEffects.names["nothing wasted"])
-            CombatCuePassives.RestoreLeadFromFront(snap, CombatCuePassives.Get().leadFromFront,
-                CombatCuePassives.Get().stormVoice)
-            CombatCuePassives.RestoreFateRealigned(snap, playerEffects.names and playerEffects.names["fate realigned"],
-                ms / 1000, CombatCuePassives.Get().fateRealigned)
+            CombatCue.Build.SyncBaselines(snap.stats, snap.statsByBar, snap.ledger, category, namedByBar, snap.petActive, snap.permanentPetActive)
+            CombatCue.Passives.RestoreHarnessedQuintessence(snap, playerEffects.names and playerEffects.names["harnessed quintessence"],
+                CombatCue.Passives.Get().harnessedQuintessence)
+            CombatCue.Passives.RestoreAbyssalEmergence(snap, playerEffects.names and playerEffects.names["abyssal emergence"],
+                CombatCue.Passives.Get().abyssalEmergence)
+            CombatCue.Passives.RestoreBoomingVoice(snap, context.actions, lastUse, lastUseBar, ms / 1000,
+                playerEffects.names and playerEffects.names["booming voice"], CombatCue.Passives.Get().boomingVoice,
+                CombatCue.Passives.Get().stormVoice)
+            CombatCue.Passives.RestoreGlacialObstinance(snap, CombatCue.Passives.Get().glacialObstinance,
+                CombatCue.Passives.Get().bondWithNature, playerEffects.names and playerEffects.names["glacial obstinance"])
+            CombatCue.Passives.ConfigurePoundOfFlesh(snap, CombatCue.Passives.Get().poundOfFlesh)
+            CombatCue.Passives.RestoreNothingWasted(snap, CombatCue.Passives.Get().nothingWasted,
+                CombatCue.Passives.Get().corpseConsumption, playerEffects.names and playerEffects.names["nothing wasted"])
+            CombatCue.Passives.RestoreLeadFromFront(snap, CombatCue.Passives.Get().leadFromFront,
+                CombatCue.Passives.Get().stormVoice)
+            CombatCue.Passives.RestoreFateRealigned(snap, playerEffects.names and playerEffects.names["fate realigned"],
+                ms / 1000, CombatCue.Passives.Get().fateRealigned)
             -- Calibration and validation must use the same restored effects
             -- and live baselines as the forecast.
-            local observedModifiers = CombatCueEffects.Modifiers(snap.effects, 0, snap.pools, category)
-            local observationState = CombatCueCalibration.StateLabel(Live.EffectFingerprint(playerEffects),
-                Live.EffectFingerprint(targetEffects))
+            local observedModifiers = CombatCue.Effects.Modifiers(snap.effects, 0, snap.pools, category)
+            local observationState = CombatCue.Calibration.StateLabel(CombatCue.Live.EffectFingerprint(playerEffects),
+                CombatCue.Live.EffectFingerprint(targetEffects))
             for _, action in ipairs(context.actions) do
                 if action.observation and action.bar == category then
                     action.observation.modifiers = observedModifiers
@@ -2486,32 +2621,32 @@ local function updateInner()
                     local components = {}
                     for _, effect in ipairs(action.effects or {}) do
                         if effect.kind == "direct" or effect.kind == "dot" then
-                            components[#components + 1] = CombatCueState.Copy(effect)
+                            components[#components + 1] = CombatCue.State.Copy(effect)
                         end
                     end
                     if action.observation and #components == 1 then components[1] = action.observation.component end
-                    validationModels[action.id] = { components = components, stats = snap.stats,
+                    validationModels[action.id] = { targetId = currentTargetId, components = components, stats = snap.stats,
                         target = snap.target, modifiers = observedModifiers, name = action.name,
                         factor = action.calibrationFactor or 1, calibrated = settings.calibrate == true,
                         buildFingerprint = snap.buildFingerprint,
-                        fingerprint = snap.fingerprint .. "/" .. Live.ArmorKey(settings, "reticleover") }
+                        fingerprint = snap.fingerprint .. "/" .. CombatCue.Live.ArmorKey(settings, "reticleover") }
                 end
             end
-            CombatCuePatch51.RestoreOverload(snap, context.actions, playerEffects.names)
+            CombatCue.Patch51.RestoreOverload(snap, context.actions, playerEffects.names)
             weaveSnapshot = hostile and { fingerprint = weaveFingerprint, bar = category, time = ms, stats = snap.stats,
                 target = snap.target, modifiers = observedModifiers } or nil
             snap.weaves = {}
             local weaveRates, inputDelay = {}, settings.inputDelay
             if hostile and settings.weave and forecastTargetId then
                 for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
-                    snap.weaves[bar] = CombatCueWeaving.Get(weaving, weaveFingerprint, forecastTargetId, bar)
+                    snap.weaves[bar] = CombatCue.Weaving.Get(weaving, weaveFingerprint, forecastTargetId, bar)
                     if snap.weaves[bar] then
-                        snap.weaves[bar].martialMelee = CombatCueBonuses.MeleeWeapon(bar)
-                            and CombatCueBonuses.MartialMelee(snap.weaves[bar].damageType, 700)
+                        snap.weaves[bar].martialMelee = CombatCue.Bonuses.MeleeWeapon(bar)
+                            and CombatCue.Bonuses.MartialMelee(snap.weaves[bar].damageType, 700)
                     end
-                    local rate, delay = CombatCueWeaving.Profile(settings.weaveProfile, settings.weavePercent / 100, settings.inputDelay)
+                    local rate, delay = CombatCue.Weaving.Profile(settings.weaveProfile, settings.weavePercent / 100, settings.inputDelay)
                     if settings.weaveProfile == "auto" then
-                        rate, delay = CombatCueWeaving.Estimate(weaving, weaveFingerprint, forecastTargetId, bar, rate, delay)
+                        rate, delay = CombatCue.Weaving.Estimate(weaving, weaveFingerprint, forecastTargetId, bar, rate, delay)
                     end
                     weaveRates[bar] = rate
                     if bar == category then inputDelay = delay end
@@ -2522,22 +2657,22 @@ local function updateInner()
                 if action.mendToggle then mendAvailable = true; break end
             end
             if mendAvailable and settings.weave and #(snap.groupPools or {}) > 0 and not hostile then
-                local rate = CombatCueWeaving.Profile(settings.weaveProfile, settings.weavePercent / 100, settings.inputDelay)
+                local rate = CombatCue.Weaving.Profile(settings.weaveProfile, settings.weavePercent / 100, settings.inputDelay)
                 for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do weaveRates[bar] = rate end
             end
             if mendAvailable and settings.weave and #(snap.groupPools or {}) > 0 then
-                local mendLight = CombatCueMend.LightAction(category)
+                local mendLight = CombatCue.Mend.LightAction(category)
                 context.actions[#context.actions + 1] = mendLight
                 context.byKey[mendLight.key], context.eligible[mendLight.key] = mendLight, true
             end
             if mendAvailable and settings.heavyForecast and #(snap.groupPools or {}) > 0 then
-                local mendHeavy = CombatCueMend.HeavyAction(category)
+                local mendHeavy = CombatCue.Mend.HeavyAction(category)
                 context.actions[#context.actions + 1] = mendHeavy
                 context.byKey[mendHeavy.key], context.eligible[mendHeavy.key] = mendHeavy, true
             end
             if hostile and settings.heavyForecast and forecastTargetId then
-                local heavy = CombatCueWeaving.HeavyAction(weaving, weaveFingerprint, forecastTargetId, category,
-                    CombatCueEquipment.WeaponTypes(category), settings.heavySeconds)
+                local heavy = CombatCue.Weaving.HeavyAction(weaving, weaveFingerprint, forecastTargetId, category,
+                    CombatCue.Equipment.WeaponTypes(category), settings.heavySeconds)
                 if heavy then
                     context.actions[#context.actions + 1] = heavy
                     context.byKey[heavy.key], context.eligible[heavy.key] = heavy, true
@@ -2547,7 +2682,7 @@ local function updateInner()
                     if action.bar == category and action.overloadToggle then overloadAvailable = true; break end
                 end
                 if overloadAvailable then
-                    local pulse = CombatCuePatch51.OverloadHeavyAction(category, settings.heavySeconds)
+                    local pulse = CombatCue.Patch51.OverloadHeavyAction(category, settings.heavySeconds)
                     context.actions[#context.actions + 1] = pulse
                     context.byKey[pulse.key], context.eligible[pulse.key] = pulse, true
                 end
@@ -2558,25 +2693,25 @@ local function updateInner()
                 for _, component in ipairs(action.effects or {}) do
                     if component.kind == "direct" or component.kind == "dot" or component.kind == "channel"
                         or component.kind == "summon" then
-                        value = value + CombatCueDamage.Amount(component, snap.stats, snap.target, {})
+                        value = value + CombatCue.Damage.Amount(component, snap.stats, snap.target, {})
                             * ((component.kind == "dot" or component.kind == "channel" or component.kind == "summon")
                                 and math.floor((component.duration or 0) / (component.interval or 1)) or 1)
                     end
                 end
                 reference = math.max(reference, value / math.max(1, action.cast or 0))
             end
-            local objective = Rules.Objective(settings.profile, settings.customWeights)
+            local objective = CombatCue.Rules.Objective(settings.profile, settings.customWeights)
             for _, action in ipairs(context.actions) do
                 action.preference = (settings.priorities[action.id] or 0) * reference / 1000
                 for _, component in ipairs(action.effects or {}) do
                     if component.kind == "taunt" then component.utilityPerSecond = reference * objective.tauntScale end
                 end
             end
-            if snap.effects.taunt and Rules.TauntEnabled(settings.profile, settings.customWeights) then
+            if snap.effects.taunt and CombatCue.Rules.TauntEnabled(settings.profile, settings.customWeights) then
                 snap.effects.taunt.utilityPerSecond = reference * objective.tauntScale
             end
             snap.ledger = nil
-            local limits = CombatCuePerformance.SearchLimits()
+            local limits = CombatCue.Performance.SearchLimits()
             local searchOptions = {
                 horizon = settings.horizon, width = limits.width, depth = limits.depth, maxNodes = limits.maxNodes,
                 maxEvents = limits.maxEvents, budgetMs = limits.budgetMs,
@@ -2596,47 +2731,66 @@ local function updateInner()
                 controlValue = (pvp or settings.profile == "tank" or settings.profile == "custom")
                     and (snap.stats.maxHealth or 0) * 0.02 or 0,
             }
+            searchOptions.compareIdle = true
             lastForecastInput = { snapshot = snap, actions = context.actions, options = searchOptions, time = ms }
-            lastPrediction = Optimizer.Search(snap, context.actions, searchOptions)
-            lastPrediction.pvpForecast = pvp
-            lastPrediction.noTarget = context.supportOnly
-            if context.supportOnly then
-                lastPrediction.idleScore = CombatCueSimulator.Score(CombatCueSimulator.New(snap, settings.horizon), searchOptions)
+            forecastRuntime.attempted = true
+            lastPrediction, forecastRuntime.failure, forecastRuntime.errorDetail = CombatCue.Optimizer.TrySearch(snap, context.actions, searchOptions)
+            if lastPrediction then
+                lastPrediction.pvpForecast = pvp
+                lastPrediction.noTarget = context.supportOnly
+                if context.supportOnly and not lastPrediction.idleScore then
+                    lastPrediction.idleScore = CombatCue.Simulator.Score(CombatCue.Simulator.New(snap, settings.horizon), searchOptions)
+                end
+                CombatCue.Performance.SearchSample(lastPrediction.durationMs)
+                CombatCue.Performance.Record("search nodes", lastPrediction.nodes)
+                CombatCue.Performance.Record("search events", lastPrediction.events)
+                CombatCue.Performance.Record("search truncations", lastPrediction.truncated and 1 or 0)
+                lastPrediction.liveEligible = CombatCue.State.Copy(context.eligible)
+                lastPrediction.byKey = context.byKey
+                local eligible = 0
+                for _ in pairs(context.considered) do eligible = eligible + 1 end
+                lastPrediction.coverage, lastPrediction.eligible = #context.actions, eligible
+                lastPrediction.buildCoverage = CombatCue.Diagnostics.BuildCoverage(CombatCue.Equipment.Get(),
+                    CombatCue.Passives.Get(), string.lower(GetCVar("language.2")) == "en")
+                lastPrediction.armor, lastPrediction.lifetime = snap.target.armor, snap.target.lifetime
+                lastPrediction.lifetimeUncertainty = snap.target.lifetimeUncertainty
+                lastPrediction.externalRate, lastPrediction.externalRateUncertainty = snap.target.externalRate, snap.target.externalRateUncertainty
+                lastPrediction.targetHealth, lastPrediction.profile, lastPrediction.horizon = snap.target.health, settings.profile, settings.horizon
+                lastPrediction.activeBar = category == HOTBAR_CATEGORY_PRIMARY and "front"
+                    or (category == HOTBAR_CATEGORY_BACKUP and "back" or "special")
+                lastPrediction.specialBar = snap.specialBar
+                lastPrediction.landingPercent = settings.landingPercent or 90
+                lastPrediction.incomingKnown = snap.incoming ~= nil
+                lastPrediction.groupKnown = #snap.groupPools > 0
+                for _, ally in ipairs(snap.groupPools) do
+                    if (ally.damageRate or 0) > 0 then lastPrediction.groupPressureKnown = true; break end
+                end
+                lastPrediction.stabilityKey = CombatCue.Diagnostics.StabilityContext(snap.fingerprint,
+                    hostile and currentTargetId or nil, category, settings.profile, context.playerHealth,
+                    context.groupHealth, canSwap, hostile)
+                if context.eligible[previous] then
+                    CombatCue.Diagnostics.Stabilize(lastPrediction, previous, (settings.stabilityPercent or 1.5) / 100,
+                        { previousKey = previousStabilityKey, currentKey = lastPrediction.stabilityKey,
+                            urgent = urgentHealth })
+                end
             end
-            CombatCuePerformance.SearchSample(lastPrediction.durationMs)
-            CombatCuePerformance.Record("search nodes", lastPrediction.nodes)
-            CombatCuePerformance.Record("search events", lastPrediction.events)
-            CombatCuePerformance.Record("search truncations", lastPrediction.truncated and 1 or 0)
-            lastPrediction.byKey = context.byKey
-            local eligible = 0
-            for _ in pairs(context.considered) do eligible = eligible + 1 end
-            lastPrediction.coverage, lastPrediction.eligible = #context.actions, eligible
-            lastPrediction.buildCoverage = CombatCueDiagnostics.BuildCoverage(CombatCueEquipment.Get(),
-                CombatCuePassives.Get(), string.lower(GetCVar("language.2") or "") == "en")
-            lastPrediction.armor, lastPrediction.lifetime = snap.target.armor, snap.target.lifetime
-            lastPrediction.lifetimeUncertainty = snap.target.lifetimeUncertainty
-            lastPrediction.externalRate, lastPrediction.externalRateUncertainty = snap.target.externalRate, snap.target.externalRateUncertainty
-            lastPrediction.targetHealth, lastPrediction.profile, lastPrediction.horizon = snap.target.health, settings.profile, settings.horizon
-            lastPrediction.activeBar = category == HOTBAR_CATEGORY_PRIMARY and "front"
-                or (category == HOTBAR_CATEGORY_BACKUP and "back" or "special")
-            lastPrediction.specialBar = snap.specialBar
-            lastPrediction.landingPercent = settings.landingPercent or 90
-            lastPrediction.incomingKnown = snap.incoming ~= nil
-            lastPrediction.groupKnown = #snap.groupPools > 0
-            for _, ally in ipairs(snap.groupPools) do
-                if (ally.damageRate or 0) > 0 then lastPrediction.groupPressureKnown = true; break end
-            end
-            lastPrediction.stabilityKey = CombatCueDiagnostics.StabilityContext(snap.fingerprint,
-                hostile and currentTargetId or nil, category, settings.profile, context.playerHealth,
-                context.groupHealth, canSwap, hostile)
-            if context.eligible[previous] then
-                CombatCueDiagnostics.Stabilize(lastPrediction, previous, (settings.stabilityPercent or 1.5) / 100,
-                    { previousKey = previousStabilityKey, currentKey = lastPrediction.stabilityKey,
-                        urgent = urgentHealth })
+        end
+    end
+    if not context.collectModels and lastPrediction and lastPrediction.liveEligible then
+        for key in pairs(context.eligible) do
+            if not lastPrediction.liveEligible[key] then
+                lastPrediction, nextPrediction = nil, 0
+                break
             end
         end
     end
     local predicted = predict and lastPrediction and lastPrediction.byKey[lastPrediction.first]
+    if predicted and predicted.slot then
+        local now = (context.cooldownSamples[predicted.bar] or {})[predicted.slot]
+        if not now or now.id ~= predicted.id or now.identity ~= predicted.identity then
+            predicted, nextPrediction = nil, 0
+        end
+    end
     local bestModel = best and lastPrediction and lastPrediction.byKey[actionKey(category, best.slot)]
     local modeledDefense = bestModel and context.playerHealth >= 35 and (lastPrediction.incomingKnown
         or (bestModel.estimatedGroupShield and lastPrediction.groupPressureKnown))
@@ -2651,20 +2805,31 @@ local function updateInner()
     if best and best.kind == "buff" and lastPrediction
         and lastPrediction.rejected[actionKey(category, best.slot)] == "missing proc or stack" then protected = true end
     if lastPrediction then
-        if lastPrediction.invalidSnapshot then lastPrediction.fallback = "Invalid model state · " .. lastPrediction.invalidSnapshot
-        elseif protected then lastPrediction.fallback = "Existing survival or utility advice takes precedence."
+        lastPrediction.fallback, lastPrediction.fallbackCode = nil, nil
+        if lastPrediction.invalidSnapshot then
+            lastPrediction.fallback, lastPrediction.fallbackCode = "Invalid model state · " .. lastPrediction.invalidSnapshot, "invalid-snapshot"
+        elseif protected then
+            lastPrediction.fallback, lastPrediction.fallbackCode = "Existing survival or utility advice takes precedence.", "survival-override"
         elseif not predicted or not context.eligible[predicted.key] then
-            lastPrediction.fallback = "The predicted first action is unavailable."
-        else lastPrediction.fallback = nil end
+            lastPrediction.fallback, lastPrediction.fallbackCode = "The predicted first action is unavailable.", "first-action-unavailable"
+        elseif predicted.bar ~= category and not canSwap then
+            lastPrediction.fallback, lastPrediction.fallbackCode = "The predicted weapon swap is unavailable.", "swap-unavailable"
+        end
     end
-    if context.supportOnly and lastPrediction and (not predicted or lastPrediction.score <= (lastPrediction.idleScore or 0) + 0.01) then
+    if lastPrediction and not lastPrediction.invalidSnapshot and not lastPrediction.truncated
+        and lastPrediction.idleScore and predicted and lastPrediction.score <= lastPrediction.idleScore + 0.01
+        and not protected and not urgentHealth and not swap and bestModel and context.eligible[predicted.key] then
+        context.idle, best, predicted = true, nil, nil
+    end
+    if context.supportOnly and lastPrediction and not protected and (not predicted or lastPrediction.score <= (lastPrediction.idleScore or 0) + 0.01) then
         best, swap, predicted = nil, nil, nil
     end
-    local manualCue, manualTitle
+    local manualCue, manualTitle, cueConfidence
     if predicted and context.eligible[predicted.key] and not protected and (predicted.bar == category or canSwap) then
-        local confidence = math.min(predicted.confidence or 0.45, (CombatCueDiagnostics.Confidence(lastPrediction)))
+        cueConfidence = CombatCue.Diagnostics.CueConfidence(lastPrediction, predicted)
+        local confidence = cueConfidence
         local reason = string.format("Predicted %.0f points over %.1fs · %s confidence.",
-            lastPrediction.score, settings.horizon, CombatCueConfidence.Label(confidence))
+            lastPrediction.score, settings.horizon, CombatCue.Confidence.Label(confidence))
         if lastPrediction.pvpForecast then reason = reason .. " PvP mitigation and cleansing are estimated." end
         if (predicted.kind == "heavy" or predicted.mendLight) and predicted.bar == category then
             manualCue, swap = reason, nil
@@ -2679,40 +2844,53 @@ local function updateInner()
         end
     end
     if pvpFallback and best and best.reason then best.reason = best.reason .. " " .. pvpFallback end
-    if Display.Advanced then Display.Advanced(lastPrediction) end
-    if manualCue then
+    local decision = CombatCue.Live.Decision(context, manualCue, swap, best,
+        not protected and predicted and context.eligible[predicted.key] and predicted or nil, lastPrediction, category)
+    -- Log the same final confidence shown on the cue, including gear uncertainty.
+    decision.confidence = decision.source == "forecast" and cueConfidence or nil
+    if lastPrediction then lastPrediction.decision = decision.source end
+    if CombatCue.Display.Advanced then CombatCue.Display.Advanced(lastPrediction) end
+    logDecision(context, decision, predicted, manualCue, swap, best, category, hostile, pvp)
+    if decision.mode == "wait" then
         selected = nil
-        CombatCuePerformance.Recommend("manual:" .. tostring(category))
-        Display.Render(nil, nil, { title = manualTitle or "Heavy attack", swap = true,
+        CombatCue.Performance.Recommend(nil)
+        CombatCue.Display.Render(nil, nil, { title = decision.title, reason = decision.reason,
+            icon = best and GetSlotTexture(best.slot, category) }, ms)
+    elseif manualCue then
+        selected = nil
+        CombatCue.Performance.Recommend("manual:" .. tostring(category))
+        CombatCue.Display.Render(nil, nil, { title = manualTitle or "Heavy attack", swap = true,
             reason = manualCue .. " Act manually. Timing is estimated." }, ms)
     elseif swap then
-        CombatCuePerformance.Recommend("swap:" .. tostring(swap.id))
+        CombatCue.Performance.Recommend("swap:" .. tostring(swap.id))
         selected = nil
         local barName = swap.category == HOTBAR_CATEGORY_PRIMARY and "front" or "back"
-        Display.Render(nil, refresh and refresh.slot, {
+        CombatCue.Display.Render(nil, refresh and refresh.slot, {
             title = string.format("Swap to %s bar · Skill %d", barName, slotNumber(swap.slot)),
             reason = swap.reason .. " Swap manually.", swap = true,
             abilityName = GetSlotName(swap.slot, swap.category),
             icon = GetSlotTexture(swap.slot, swap.category),
         }, ms)
     elseif best then
-        CombatCuePerformance.Recommend(actionKey(category, best.slot))
+        CombatCue.Performance.Recommend(actionKey(category, best.slot))
         if selected ~= best.slot then selected, selectedSince = best.slot, ms end
-        Display.Render(best.slot, refresh and refresh.slot, {
+        CombatCue.Display.Render(best.slot, refresh and refresh.slot, {
             title = string.format("Next ability · Skill %d", slotNumber(best.slot)),
             abilityName = GetSlotName(best.slot, category),
-            reason = best.reason, icon = GetSlotTexture(best.slot, category),
+            reason = decision.reason, icon = GetSlotTexture(best.slot, category),
         }, ms)
     else
         selected = nil
-        CombatCuePerformance.Recommend(nil)
-        if refresh then Display.Render(nil, refresh.slot, nil, ms) else Display.Hide() end
+        CombatCue.Performance.Recommend(nil)
+        if hostile and (settings.advanced or context.unknownTiming or context.shortage or context.nextReady or context.unknownCosts or context.blockedPool or context.unusable or context.idle or context.globalCooldown > 0) then
+            CombatCue.Display.Render(nil, refresh and refresh.slot, { title = decision.title, reason = decision.reason }, ms)
+        elseif refresh then CombatCue.Display.Render(nil, refresh.slot, nil, ms) else CombatCue.Display.Hide() end
     end
 end
 local function update()
-    local started = CombatCuePerformance.Now()
+    local started = CombatCue.Performance.Now()
     updateInner()
-    CombatCuePerformance.UpdateSample(CombatCuePerformance.Now() - started)
+    CombatCue.Performance.UpdateSample(CombatCue.Performance.Now() - started)
 end
 
 local function onAbilityUsed(_, slot)
@@ -2721,79 +2899,97 @@ local function onAbilityUsed(_, slot)
     if id then
         local now = GetGameTimeMilliseconds() / 1000
         local kind, info = kindFor(id, slot), abilityInfo(id, slot)
-        local castClass = CombatCuePassives.ResolveClass(id, info.class)
+        local castClass = CombatCue.Passives.ResolveClass(id, info.class)
           local _, castMs
-          if GetAbilityCastInfo then _, castMs = GetAbilityCastInfo(id, nil, "player") end
+          _, castMs = GetAbilityCastInfo(id, nil, "player")
           lastUseBar.pendingNecroCast = Live.NecroCastWindow(id, castMs, now, castClass)
-          CombatCuePassives.ObserveRechargeCast(now, castMs)
-          CombatCuePassives.ObserveRechargeActivation(now)
+          if lastUseBar.pendingNecroCast then
+              lastUseBar.pendingNecroCast.identity = Live.Identity(slot, GetActiveHotbarCategory(), id)
+              lastUseBar.pendingNecroCast.skull = combatCounters["counter:skull"]
+              lastUseBar.pendingNecroCast.inventory = CombatCue.Corpses.InventoryCheckpoint()
+          end
+          CombatCue.Passives.ObserveRechargeCast(now, castMs)
+          CombatCue.Passives.ObserveRechargeActivation(now)
         local category = GetActiveHotbarCategory()
+        if CombatCue.DevLog and CombatCue.DevLog.Enabled() then
+            local remaining, duration, global
+            remaining, duration, global = GetSlotCooldownInfo(slot, category)
+            local _, costs = Live.SlotResources(slot, category, Live.ReadResources(), id, slot == lastSlot())
+            costs = costs or {}
+            CombatCue.DevLog.Record("cast", { abilityId = id, slot = slot, bar = category, castMs = castMs,
+                class = castClass, target = CombatCue.DevLog.Unit(CombatCue.State.ReticleUnitId),
+                skillCooldownMs = not global and remaining or nil, globalCooldownMs = global and remaining or nil,
+                magicka = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA),
+                magickaCost = costs.magicka, staminaCost = costs.stamina, healthCost = costs.health,
+                ultimateCost = costs.ultimate })
+        end
+        Live.ObserveCooldownCast(Live.Identity(slot, category, id), now)
         Live.ObserveContingencyCast(slot, category, id, now)
-        if IsUnitInCombat and IsUnitInCombat("player") and (slot == lastSlot() or (IsAbilityUltimate and IsAbilityUltimate(id))) then
+        if IsUnitInCombat("player") and (slot == lastSlot() or IsAbilityUltimate(id)) then
             local bar = GetActiveHotbarCategory()
-            local english = string.lower(GetCVar("language.2") or "") == "en"
-            if CombatCueBonuses.Sets(bar, english)["set:pillagers-profit"] then
+            local english = string.lower(GetCVar("language.2")) == "en"
+            if CombatCue.Bonuses.Sets(bar, english)["set:pillagers-profit"] then
                 local group = groupPools()
-                CombatCueBonuses.ObservePillager(now, group, CombatCueState.GroupHealthHistory)
+                CombatCue.Bonuses.ObservePillager(now, group, CombatCue.State.GroupHealthHistory)
             end
         end
-        CombatCuePassives.ObserveClassCast(id, now)
-        if CombatCuePassives.Get().lightWeaver and GetAbilityCastInfo and IsUnitInCombat then
+        CombatCue.Passives.ObserveClassCast(id, now)
+        if CombatCue.Passives.Get().lightWeaver then
             local channeled, castMs = GetAbilityCastInfo(id, nil, "player")
-            CombatCuePassives.ObserveLightWeaverCast(now, IsUnitInCombat("player"), channeled, castMs)
+            CombatCue.Passives.ObserveLightWeaverCast(now, IsUnitInCombat("player"), channeled, castMs)
         end
-        if CombatCuePatch51.UsesOffenseSnapshot(id) then
+        if CombatCue.Patch51.UsesOffenseSnapshot(id) then
             lastUseBar.offense = lastUseBar.offense or {}
             local category = GetActiveHotbarCategory()
             local captured
             if weaveSnapshot and weaveSnapshot.bar == category and now >= weaveSnapshot.time / 1000
                 and now - weaveSnapshot.time / 1000 <= 1 then
-                captured = CombatCueDamage.CaptureOffense(weaveSnapshot.stats, weaveSnapshot.modifiers)
+                captured = CombatCue.Damage.CaptureOffense(weaveSnapshot.stats, weaveSnapshot.modifiers)
             end
             Live.RecordOffense(lastUseBar.captures, id, currentTargetId, now, captured)
             lastUseBar.offense[id] = not currentTargetId and captured and { time = now, snapshot = captured } or nil
         end
-        if CombatCuePatch51.Family(id) == "meditate" then CombatCuePatch51.ToggleMeditation(now) end
-        if CombatCuePatch51.Family(id) == "mend-wounds" then CombatCueMend.ObserveCast(id) end
-        CombatCueBonuses.ObserveQueensCast(slot == lastSlot() or IsAbilityUltimate(id))
-        if CombatCuePatch51.Family(id) == "chakram" then
+        if CombatCue.Patch51.Family(id) == "meditate" then CombatCue.Patch51.ToggleMeditation(now) end
+        if CombatCue.Patch51.Family(id) == "mend-wounds" then CombatCue.Mend.ObserveCast(id) end
+        CombatCue.Bonuses.ObserveQueensCast(slot == lastSlot() or IsAbilityUltimate(id))
+        if CombatCue.Patch51.Family(id) == "chakram" then
             local crux = playerEffects.names and playerEffects.names.crux
             lastUseBar.chakram[id] = { crux = math.max(0, math.min(3, crux and crux.reportedStacks or 0)),
                 recast = lastUse[id] and now - lastUse[id] < 6 or false,
                 tidalPerCrux = id % 10000000 == 186209 and 0.33 or 0 }
         end
-        if CombatCuePatch51.Family(id) == "fatewoven-armor" then
+        if CombatCue.Patch51.Family(id) == "fatewoven-armor" then
             local crux = playerEffects.names and playerEffects.names.crux
             lastUseBar.fateCruxSpent[id] = math.max(0, math.min(3, crux and crux.reportedStacks or 0))
         end
-        if CombatCuePatch51.Family(id) == "corpse-harvest" and CombatCuePassives.Get().veil
-            and #CombatCueCorpses.Snapshot(now) == 0 then
-            local own = CombatCueCorpses.SelfSnapshot(now)
+        if CombatCue.Patch51.Family(id) == "corpse-harvest" and CombatCue.Passives.Get().veil
+            and #CombatCue.Corpses.Snapshot(now) == 0 then
+            local own = CombatCue.Corpses.SelfSnapshot(now)
             if not own or own.readyAt > 0 then
                 local group = groupPools()
                 local identities = { [-1] = "player" }
                 for _, ally in ipairs(group) do
-                    local tag = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(ally.index)
-                    identities[ally.index] = tag and GetUnitName and GetUnitName(tag) or nil
+                    local tag = GetGroupUnitTagByIndex(ally.index)
+                    identities[ally.index] = tag and GetUnitName(tag)
                 end
-                CombatCuePassives.ObserveVeilHarvest(now, group, identities)
+                CombatCue.Passives.ObserveVeilHarvest(now, group, identities)
             end
         end
-        CombatCueCorpses.ObserveCast(CombatCuePatch51.Family(id), now, id)
-        if CombatCuePatch51.Family(id) == "bone-armor" then
-            local action = CombatCuePatch51.Build(id, GetAbilityDescription(id, nil, "player"), 0, false)
-            if action then CombatCueCorpses.ObserveSelf(action.selfCorpse, now) end
+        CombatCue.Corpses.ObserveCast(CombatCue.Patch51.Family(id), now, id)
+        if CombatCue.Patch51.Family(id) == "bone-armor" then
+            local action = CombatCue.Patch51.Build(id, GetAbilityDescription(id, nil, "player"), 0, false)
+            if action then CombatCue.Corpses.ObserveSelf(action.selfCorpse, now) end
         end
-        if CombatCuePatch51.Family(id) == "arcanist-rune" then
-            CombatCuePatch51.ObserveRunePrime(id, currentTargetId, now, GetAbilityDescription(id, nil, "player"))
+        if CombatCue.Patch51.Family(id) == "arcanist-rune" then
+            CombatCue.Patch51.ObserveRunePrime(id, currentTargetId, now, GetAbilityDescription(id, nil, "player"))
         end
         if settings.weave and weaveSnapshot and currentTargetId
             and GetActiveHotbarCategory() == weaveSnapshot.bar
             and now - weaveSnapshot.time / 1000 < 2 then
-            CombatCueWeaving.Ability(weaving, weaveSnapshot.fingerprint, currentTargetId, weaveSnapshot.bar, now)
+            CombatCue.Weaving.Ability(weaving, weaveSnapshot.fingerprint, currentTargetId, weaveSnapshot.bar, now)
         end
-        CombatCuePassives.ObserveGraveLord(id, now, info.duration)
-        local focus = CombatCuePatch51.WeaveStackRule(id)
+        CombatCue.Passives.ObserveGraveLord(id, now, info.duration)
+        local focus = CombatCue.Patch51.WeaveStackRule(id)
         if focus then
             local visible = playerEffects.names and playerEffects.names[string.sub(focus.key, 6)]
             local consumed = focus.volley or focus.required
@@ -2803,7 +2999,7 @@ local function onAbilityUsed(_, slot)
             focusCounts[focus.key] = math.max(0, (seen or tracked or focus.required) - consumed)
             if slotRule and focusCounts[focus.key] == 0 then slotRule.expires = nil end
         end
-        local stats = sessionStats[id] or { name = GetSlotName(slot, (GetActiveHotbarCategory())) or info.name, uses = 0, early = 0 }
+        local stats = sessionStats[id] or { name = Live.SlotName(slot, GetActiveHotbarCategory(), info.name), uses = 0, early = 0 }
         stats.uses = stats.uses + 1
         if kind == "dot" or kind == "debuff" or kind == "taunt" or kind == "buff"
             or kind == "offensive" or kind == "defensive" then
@@ -2811,43 +3007,44 @@ local function onAbilityUsed(_, slot)
             if found and left and left > (settings.refresh[id] or 1.2) + 2 then stats.early = stats.early + 1 end
         end
         sessionStats[id] = stats
-        CombatCuePatch51.ObserveGuard(CombatCueState.GuardPlan, id)
-        CombatCuePatch51.ObserveHeatCast(id, now)
-        CombatCuePatch51.ObserveSeedCast(id, now)
+        CombatCue.Patch51.ObserveGuard(CombatCue.State.GuardPlan, id)
+        CombatCue.Patch51.ObserveHeatCast(id, now)
+        CombatCue.Patch51.ObserveSeedCast(id, now)
         if settings.assumeFrozenTrigger then Live.ObserveFrozenCast(id, now, GetActiveHotbarCategory(), targetEpoch) end
         if settings.assumeFireRuneTrigger then Live.ObserveFireRuneCast(id, now, GetActiveHotbarCategory(), targetEpoch) end
-        CombatCuePatch51.ObserveFatigue(id, now)
-        CombatCuePatch51.ObserveWeaponCast(id, now, slot == lastSlot() or IsAbilityUltimate(id))
+        CombatCue.Patch51.ObserveFatigue(id, now)
+        CombatCue.Patch51.ObserveWeaponCast(id, now, slot == lastSlot() or IsAbilityUltimate(id))
         lastUse[id] = now
         lastUseBar[id] = GetActiveHotbarCategory()
         useEpoch[id] = targetEpoch
-        if CombatCuePatch51.Family(id) == "light" then
-            CombatCuePatch51.lightObservation = currentTargetId and { id = id, target = currentTargetId,
+        if CombatCue.Patch51.Family(id) == "light" then
+            CombatCue.Patch51.lightObservation = currentTargetId and { id = id, target = currentTargetId,
                 at = now, damage = ownTargetDamage } or nil
         end
-        if CombatCuePatch51.IsFetcher(id) then
+        if CombatCue.Patch51.IsFetcher(id) then
             combatCounters["counter:fetcher"] = ((combatCounters["counter:fetcher"] or 0) + 1) % 2
         end
-        if combatCounters["counter:skull"] ~= nil and CombatCuePatch51.Family(id) == "skull"
-            and not CombatCuePatch51.IsVenom(id) then
+        if combatCounters["counter:skull"] ~= nil and CombatCue.Patch51.Family(id) == "skull"
+            and not CombatCue.Patch51.IsVenom(id) then
             combatCounters["counter:skull"] = (combatCounters["counter:skull"] + 1) % 3
         end
-        local venom = CombatCuePatch51.IsVenom(id)
+        local venom = CombatCue.Patch51.IsVenom(id)
         local other = not venom and castClass == "necromancer"
-            and IsUnitInCombat and IsUnitInCombat("player")
+            and IsUnitInCombat("player")
         if other then
             local bar, slotted = GetActiveHotbarCategory(), false
             for index = firstSlot(), lastSlot() do
-                if CombatCuePatch51.IsVenom(abilityAt(index, bar)) then slotted = true; break end
+                if CombatCue.Patch51.IsVenom(abilityAt(index, bar)) then slotted = true; break end
             end
             other = slotted
         end
         if (venom or other) and lastUseBar.pendingNecroCast then
-            lastUseBar.pendingNecroCast.venomCheckpoint = CombatCueCorpses.VenomCheckpoint()
+            lastUseBar.pendingNecroCast.venomCheckpoint = CombatCue.Corpses.VenomCheckpoint()
         end
-        local targetHint = CombatCueState.ReticleUnitId and IsUnitAttackable and IsUnitAttackable("reticleover")
-            and CombatCueState.ReticleUnitId or nil
-        CombatCueCorpses.ObserveVenomCast(venom, other, now, targetHint)
+        local targetHint = CombatCue.State.ReticleUnitId and IsUnitAttackable("reticleover")
+            and CombatCue.State.ReticleUnitId or nil
+        CombatCue.Corpses.ObserveVenomCast(venom, other, now, targetHint)
+        if lastUseBar.pendingNecroCast then CombatCue.Corpses.SealInventory(lastUseBar.pendingNecroCast.inventory) end
         nextUpdate, nextSample = 0, 0
     end
     lastPrediction = nil
@@ -2855,31 +3052,33 @@ local function onAbilityUsed(_, slot)
 end
 -- Drop snapshots immediately when their build, target or bar is no longer
 -- valid. Combat events may arrive before the next scheduled forecast.
-function CombatCueState.InvalidateForecast()
+function CombatCue.State.InvalidateForecast()
+    forecastRuntime.failure, forecastRuntime.errorDetail, forecastRuntime.attempted = nil, nil, false
     observedModels, validationModels, lastForecastInput = {}, {}, nil
     lastPrediction, lastActions, nextPrediction, nextUpdate, lastPredictionAt = nil, nil, 0, 0, -10000
-    CombatCueState.LastSlotCoverage = nil
+    CombatCue.State.LastSlotCoverage = nil
     Display.Hide()
 end
 
 -- A buff or debuff can change between forecasts. Keep the displayed forecast
 -- until the scheduled refresh, but do not learn from the old effect state.
-function CombatCueState.InvalidateObservations()
+function CombatCue.State.InvalidateObservations()
     observedModels, validationModels = {}, {}
 end
 local function onTargetChanged()
+    if CombatCue.DevLog then CombatCue.DevLog.Record("target", { mode = "changed" }) end
     targetUse, targetEffects = {}, {}
     targetEpoch = targetEpoch + 1
-    currentTargetId, CombatCueState.ReticleUnitId, offBalanceUntil = nil, nil, 0
-    CombatCueState.TargetShieldObservation = nil
+    currentTargetId, CombatCue.State.ReticleUnitId, offBalanceUntil = nil, nil, 0
+    CombatCue.State.TargetShieldObservation = nil
     controlImmuneTarget, controlImmuneValue = nil, nil
-    CombatCueState.StructureEpoch = nil
+    CombatCue.State.StructureEpoch = nil
     Live.facingTarget, Live.facingValue = nil, nil
     lastPredictionAt = -10000
     ownTargetDamage = 0
     weaveSnapshot = nil
     targetHistory, lastTargetId = {}, nil
-    CombatCueState.InvalidateForecast()
+    CombatCue.State.InvalidateForecast()
     nextSample = 0
 end
 local assumptionKeys = {
@@ -2961,7 +3160,9 @@ local function command(input)
     local args = {}
     for word in string.gmatch(string.lower(input or ""), "%S+") do args[#args + 1] = word end
     local cmd = args[1]
-    if cmd == "assume" then
+    if cmd == "devlog" and CombatCue.DevLog then
+        chat(CombatCue.DevLog.Command(args, input))
+    elseif cmd == "assume" then
         if not args[2] then
             local lines = {}
             for name, key in pairs(assumptionKeys) do
@@ -3012,17 +3213,17 @@ local function command(input)
         local now = GetGameTimeMilliseconds() / 1000
         if args[2] == "forecast" and (args[3] == "on" or args[3] == "off") then
             settings.corpseForecast = args[3] == "on"
-            CombatCueCorpses.Reset()
+            CombatCue.Corpses.Reset()
             lastPrediction, nextPrediction = nil, 0
             chat("Blastbones nearby-corpse estimate " .. args[3] .. ". Session corpse estimates cleared.")
         elseif args[2] then
             local count, duration = tonumber(args[2]), tonumber(args[3]) or 6
-            if CombatCueCorpses.Declare(count, duration, now) then
+            if CombatCue.Corpses.Declare(count, duration, now) then
                 lastPrediction, nextPrediction = nil, 0
                 chat("Declared " .. count .. " nearby corpses for " .. duration .. " seconds.")
             else chat("Use /combatcue corpse <0-8> [0.1-60 seconds] or /combatcue corpse forecast on|off.") end
         else
-            chat("Nearby corpse estimates " .. #CombatCueCorpses.Snapshot(now) .. ". Blastbones forecast "
+            chat("Nearby corpse estimates " .. #CombatCue.Corpses.Snapshot(now) .. ". Blastbones forecast "
                 .. (settings.corpseForecast and "on" or "off") .. ".")
         end
     elseif cmd == "on" or cmd == "off" then
@@ -3031,7 +3232,7 @@ local function command(input)
         chat(settings.enabled and "Enabled." or "Disabled.")
     elseif cmd == "info" then
         chat(string.format("v%s by %s | Target ESO %s / API %d", VERSION, AUTHOR, GAME_VERSION, API_VERSION))
-        chat(string.format("Running ESO %s / API %d", GetESOVersionString(), GetAPIVersion()))
+        chat(string.format("Running ESO %s / API %d", forecastRuntime.clientVersion or forecastRuntime.fullVersion or "unknown", GetAPIVersion()))
         chat(clientCompatible and "Update 51 predictive models enabled."
             or ("Predictive models unavailable · " .. tostring(compatibilityReason) .. ". Basic guidance remains available."))
         chat("Manual combat guidance with class-independent skill rules. See Combat Cue settings or /combatcue help.")
@@ -3056,28 +3257,28 @@ local function command(input)
         local count, limit, issue = Display.OverlayStatus()
         chat(string.format("Action-bar overlays %d/%d · %s", count, limit, issue or "no current lookup issue"))
     elseif cmd == "performance" then
-        if args[2] == "reset" then CombatCuePerformance.Reset(); chat("Performance samples cleared.")
-        elseif args[2] == "memory" then chat(CombatCuePerformance.MemorySample())
-        else for _, line in ipairs(CombatCuePerformance.Lines()) do chat(line) end end
+        if args[2] == "reset" then CombatCue.Performance.Reset(); chat("Performance samples cleared.")
+        elseif args[2] == "memory" then chat(CombatCue.Performance.MemorySample())
+        else for _, line in ipairs(CombatCue.Performance.Lines()) do chat(line) end end
     elseif cmd == "confidence" then
-        local value, reasons = CombatCueDiagnostics.Confidence(lastPrediction)
-        chat("Heuristic confidence · " .. CombatCueConfidence.Label(value) .. ".")
+        local value, reasons = CombatCue.Diagnostics.CueConfidence(lastPrediction)
+        chat("Heuristic confidence · " .. CombatCue.Confidence.Label(value) .. ".")
         for _, reason in ipairs(reasons) do chat(reason) end
     elseif cmd == "coverage" then
         local categories = { all = true, abilities = true, sets = true, traits = true,
             enchants = true, passives = true, champion = true, scribing = true, mechanics = true }
         local category = args[2] or "all"
         if not categories[category] then help(); return end
-        local gear, english = CombatCueEquipment.Get(), string.lower(GetCVar("language.2") or "") == "en"
+        local gear, english = CombatCue.Equipment.Get(), string.lower(GetCVar("language.2")) == "en"
         local now = GetGameTimeMilliseconds() / 1000
-        local rows = CombatCueRegistry.Build(gear, CombatCuePassives.Get(), lastActions,
-            CombatCueBonuses.ChampionRows(), CombatCueEnchants.Procs(gear, english, now), english,
-            CombatCueBonuses.ChampionPassives(), CombatCueState.LastSlotCoverage)
-        chatPage(CombatCueRegistry.Lines(rows, category), args[3], "/combatcue coverage " .. category)
+        local rows = CombatCue.Registry.Build(gear, CombatCue.Passives.Get(), lastActions,
+            CombatCue.Bonuses.ChampionRows(), CombatCue.Enchants.Procs(gear, english, now), english,
+            CombatCue.Bonuses.ChampionPassives(), CombatCue.State.LastSlotCoverage)
+        chatPage(CombatCue.Registry.Lines(rows, category), args[3], "/combatcue coverage " .. category)
     elseif cmd == "mechanics" then
         if args[2] == "sources" then
-            local lines = CombatCuePatch51.SourceLines()
-            for _, line in ipairs(CombatCueBonuses.SourceLines()) do lines[#lines + 1] = line end
+            local lines = CombatCue.Patch51.SourceLines()
+            for _, line in ipairs(CombatCue.Bonuses.SourceLines()) do lines[#lines + 1] = line end
             chatPage(lines, args[3], "/combatcue mechanics sources")
             chat("Skill references use the Update 51 UESP Skill Browser. Set references remain provisional.")
             return
@@ -3159,7 +3360,7 @@ local function command(input)
             return
         end
         if cmd == "forecast" and args[2] == "scenarios" then
-            local opts = CombatCueState.Copy(lastForecastInput.options)
+            local opts = CombatCue.State.Copy(lastForecastInput.options)
             opts.scenarioRisk = opts.scenarioRisk or 0.25
             local report = Optimizer.CompareScenarios(lastForecastInput.snapshot, lastForecastInput.actions,
                 lastPrediction, opts)
@@ -3200,18 +3401,18 @@ local function command(input)
             if sample.truncated then chat("Sampling reached the event budget.") end
             chat("Fixed-plan samples are estimates. The live highlight uses expected values.")
         elseif cmd == "forecast" then
-            for _, line in ipairs(CombatCueDiagnostics.Lines(lastPrediction, lastActions)) do chat(line) end
+            for _, line in ipairs(CombatCue.Diagnostics.Lines(lastPrediction, lastActions)) do chat(line) end
         else
             local comparisons = {}
             for _, horizon in ipairs({ 3, 5, 8 }) do
-                local opts = CombatCueState.Copy(lastForecastInput.options)
+                local opts = CombatCue.State.Copy(lastForecastInput.options)
                 opts.horizon = horizon
                 local result = Optimizer.Search(lastForecastInput.snapshot, lastForecastInput.actions, opts)
                 comparisons[#comparisons + 1] = { horizon = horizon, result = result }
                 chat(string.format("%ds · %.0f points · %s%s", horizon, result.score,
                     result.first or "no action", result.truncated and " · budget limited" or ""))
             end
-            local evidence = CombatCueDiagnostics.HorizonEvidence(comparisons, (settings.stabilityPercent or 1.5) / 100)
+            local evidence = CombatCue.Diagnostics.HorizonEvidence(comparisons, (settings.stabilityPercent or 1.5) / 100)
             for _, row in ipairs(evidence.rows) do
                 for _, rival in ipairs(row.rivals) do
                     chat(string.format("%ds · %s vs %s · gap %.1f%%%s.", row.horizon, tostring(row.first),
@@ -3267,9 +3468,9 @@ local function command(input)
         lastPrediction, nextPrediction = nil, 0
         chat(cmd .. " updated.")
     elseif cmd == "passives" then
-        chatPage(CombatCuePassives.Lines(), args[2], "/combatcue passives")
+        chatPage(CombatCue.Passives.Lines(), args[2], "/combatcue passives")
     elseif cmd == "champion" then
-        local rows = args[2] == "passives" and CombatCueBonuses.ChampionPassives() or CombatCueBonuses.ChampionRows()
+        local rows = args[2] == "passives" and CombatCue.Bonuses.ChampionPassives() or CombatCue.Bonuses.ChampionRows()
         local lines = {}
         for _, row in ipairs(rows) do lines[#lines + 1] = tostring(row.name) .. " · " .. tostring(row.description)
             .. " · " .. tostring(row.modeled or "unclassified") end
@@ -3277,7 +3478,7 @@ local function command(input)
             args[2] == "passives" and "/combatcue champion passives" or "/combatcue champion")
         if #rows == 0 then chat("Slotted Champion information unavailable.") end
     elseif cmd == "consumables" then
-        chatPage(CombatCueConsumables.Lines(GetFrameTimeSeconds()), args[2], "/combatcue consumables")
+        chatPage(CombatCue.Consumables.Lines(GetFrameTimeSeconds()), args[2], "/combatcue consumables")
         chat("Consumable effects are included in live stats. Timing associations are estimates.")
     elseif cmd == "group" then
         local pools, observations = groupPools()
@@ -3302,47 +3503,47 @@ local function command(input)
         else chatPage(lines, args[2], "/combatcue group") end
         chat("Remote buff visibility is limited. Net Health loss includes healing; distance does not establish line of sight.")
     elseif cmd == "taunts" then
-        chatPage(CombatCueTargetEffects.TauntLines(targetTimers, GetGameTimeMilliseconds() / 1000),
+        chatPage(CombatCue.TargetEffects.TauntLines(targetTimers, GetGameTimeMilliseconds() / 1000),
             args[2], "/combatcue taunts")
     elseif cmd == "target" then
         local entry = currentTargetId and targetHistoryStore.entries[currentTargetId]
         if not entry then chat("No tracked target is selected."); return end
         local now = GetGameTimeMilliseconds() / 1000
-        chat("Target health trend " .. CombatCueLifetime.TrendStatus(entry.history, now) .. ".")
-        local amount, count, age = CombatCueLifetime.HealingEvidence(entry, now)
+        chat("Target health trend " .. CombatCue.Lifetime.TrendStatus(entry.history, now) .. ".")
+        local amount, count, age = CombatCue.Lifetime.HealingEvidence(entry, now)
         if count == 0 then chat("No healing reported for this target in the last six seconds.")
         else chat(string.format("Reported target healing %.0f across %d events in six seconds; latest %.1fs ago.",
             amount, count, age)) end
         chat("Healing reports may include overheal. Health trends already include observed net changes.")
     elseif cmd == "gear" or cmd == "sets" or cmd == "enchants" or cmd == "traits" then
         if cmd == "gear" and args[2] == "procs" then
-            chatPage(CombatCueBonuses.ProcLines(string.lower(GetCVar("language.2") or "") == "en",
+            chatPage(CombatCue.Bonuses.ProcLines(string.lower(GetCVar("language.2")) == "en",
                 GetGameTimeMilliseconds() / 1000), args[3], "/combatcue gear procs")
             return
         end
         if cmd == "gear" and args[2] == "coverage" then
-            local coverage = CombatCueDiagnostics.BuildCoverage(CombatCueEquipment.Get(), CombatCuePassives.Get(),
-                string.lower(GetCVar("language.2") or "") == "en")
-            chatPage(CombatCueDiagnostics.GearCoverageLines(coverage), args[3], "/combatcue gear coverage")
+            local coverage = CombatCue.Diagnostics.BuildCoverage(CombatCue.Equipment.Get(), CombatCue.Passives.Get(),
+                string.lower(GetCVar("language.2")) == "en")
+            chatPage(CombatCue.Diagnostics.GearCoverageLines(coverage), args[3], "/combatcue gear coverage")
             return
         end
         if cmd == "gear" and args[2] == "explain" then
-            local snap = Live.Snapshot(CombatCuePets.Presence(pets, GetGameTimeMilliseconds() / 1000, CombatCueState.PetActive))
-            local lines = CombatCueBuild.Lines(snap.ledger)
-            for _, line in ipairs(CombatCueBuild.MundusLines(snap.ledger)) do lines[#lines + 1] = line end
+            local snap = Live.Snapshot(CombatCue.Pets.Presence(pets, GetGameTimeMilliseconds() / 1000, CombatCue.State.PetActive))
+            local lines = CombatCue.Build.Lines(snap.ledger)
+            for _, line in ipairs(CombatCue.Build.MundusLines(snap.ledger)) do lines[#lines + 1] = line end
             chatPage(lines, args[3], "/combatcue gear explain")
             chat("Static bonuses are already included in live stats. Only estimated bar differences are applied.")
             return
         end
         local mode = cmd == "enchants" and "enchants" or cmd == "traits" and "traits"
             or (cmd == "gear" and args[2] == "items" and "items") or "sets"
-        chatPage(CombatCueEquipment.Lines(mode), args[2] == "items" and args[3] or args[2], "/combatcue " .. cmd)
+        chatPage(CombatCue.Equipment.Lines(mode), args[2] == "items" and args[3] or args[2], "/combatcue " .. cmd)
     elseif cmd == "weapons" then
-        if not currentTargetId or not GetActiveHotbarCategory then
+        if not currentTargetId then
             chat("Select a target to inspect observed weapon hits.")
             return
         end
-        local lines = CombatCueWeaving.WeaponLines(weaving, CombatCueEquipment.Get().fingerprint,
+        local lines = CombatCue.Weaving.WeaponLines(weaving, CombatCue.Equipment.Get().fingerprint,
             currentTargetId, GetActiveHotbarCategory())
         if #lines == 0 then chat("No matching weapon hits recorded for this target and bar.") end
         for _, line in ipairs(lines) do chat(line) end
@@ -3351,7 +3552,7 @@ local function command(input)
         if args[2] == "live" or args[2] == "front" or args[2] == "back" then
             local bar = args[2] == "front" and HOTBAR_CATEGORY_PRIMARY or
                 (args[2] == "back" and HOTBAR_CATEGORY_BACKUP or "live")
-            for _, line in ipairs(Live.StatLines(Live.Snapshot(CombatCuePets.Presence(pets, GetGameTimeMilliseconds() / 1000, CombatCueState.PetActive)), bar)) do chat(line) end
+            for _, line in ipairs(Live.StatLines(Live.Snapshot(CombatCue.Pets.Presence(pets, GetGameTimeMilliseconds() / 1000, CombatCue.State.PetActive)), bar)) do chat(line) end
         elseif args[2] == "reset" then
             sessionStats = {}
             chat("Session statistics cleared.")
@@ -3370,22 +3571,22 @@ local function command(input)
             if not zone then chat("Select a hostile NPC with a known zone and name."); return end
             local field = args[3]
             if not field then
-                local _, physical, spell = CombatCueState.ResolveTargetArmor(settings, zone, name)
+                local _, physical, spell = CombatCue.State.ResolveTargetArmor(settings, zone, name)
                 chat("Encounter " .. name .. " · physical " .. tostring(physical or -1) .. ", spell " .. tostring(spell or -1) .. ".")
                 return
             end
             local value = field == "clear" and -1 or tonumber(args[4])
             if field == "clear" then field = "all" end
-            local ok, reason = CombatCueState.SetEncounterArmor(settings, zone, name, field, value)
+            local ok, reason = CombatCue.State.SetEncounterArmor(settings, zone, name, field, value)
             if not ok then chat(reason); return end
             chat("Encounter resistance updated for " .. name .. ".")
         elseif family == "encounters" then
-            local rows = CombatCueState.EncounterArmorList(settings)
+            local rows = CombatCue.State.EncounterArmorList(settings)
             if args[3] == "remove" then
                 local index = tonumber(args[4])
                 local row = index and index % 1 == 0 and rows[index]
                 if not row then chat("Use resistance encounters remove <number> from the list."); return end
-                CombatCueState.SetEncounterArmor(settings, row.zone, row.name, "all", -1)
+                CombatCue.State.SetEncounterArmor(settings, row.zone, row.name, "all", -1)
                 chat("Removed encounter resistance for " .. row.name .. ".")
             else
                 if #rows == 0 then chat("No saved NPC encounter resistance assumptions.") end
@@ -3421,20 +3622,20 @@ local function command(input)
         if args[2] == "report" then
             local dimension = args[3]
             if dimension == "blocked" then
-                chatPage(CombatCueValidation.BlockedLines(validation), args[4], "/combatcue validate report blocked")
+                chatPage(CombatCue.Validation.BlockedLines(validation), args[4], "/combatcue validate report blocked")
                 return
             end
             if dimension and dimension ~= "all" and dimension ~= "ability" and dimension ~= "component"
                 and dimension ~= "build" and dimension ~= "target" then help(); return end
-            local lines = dimension and CombatCueValidation.SummaryLines(validation, dimension)
-                or CombatCueValidation.Lines(validation)
+            local lines = dimension and CombatCue.Validation.SummaryLines(validation, dimension)
+                or CombatCue.Validation.Lines(validation)
             for _, line in ipairs(lines) do chat(line) end
         elseif args[2] == "save" then
             settings.validationArchives = settings.validationArchives or {}
-            local apiOk, api = pcall(function() return GetAPIVersion and GetAPIVersion() end)
-            local versionOk, version = pcall(function() return GetESOVersionString and GetESOVersionString() end)
-            local ok, result = CombatCueValidation.Archive(validation, settings.validationArchives, {
-                addon = VERSION, client = versionOk and version or nil, api = apiOk and api or nil, profile = settings.profile,
+            local api = GetAPIVersion()
+            local version = forecastRuntime.clientVersion or forecastRuntime.fullVersion or "unknown"
+            local ok, result = CombatCue.Validation.Archive(validation, settings.validationArchives, {
+                addon = VERSION, client = version, api = api, profile = settings.profile,
                 calibrated = settings.calibrate, resistance = settings.resistance,
                 critResistance = settings.targetCritResistance,
             })
@@ -3444,14 +3645,14 @@ local function command(input)
             if (args[3] and (not index or index < 1 or index % 1 ~= 0))
                 or (dimension and dimension ~= "all" and dimension ~= "ability" and dimension ~= "component"
                     and dimension ~= "build" and dimension ~= "target") then help(); return end
-            for _, line in ipairs(CombatCueValidation.ArchiveLines(settings.validationArchives, index, dimension)) do chat(line) end
+            for _, line in ipairs(CombatCue.Validation.ArchiveLines(settings.validationArchives, index, dimension)) do chat(line) end
         elseif args[2] == "forget" then
             local index = tonumber(args[3])
-            if CombatCueValidation.ForgetArchive(settings.validationArchives, index) then
+            if CombatCue.Validation.ForgetArchive(settings.validationArchives, index) then
                 chat("Saved validation summary removed.")
             else chat("Specify an existing saved summary number.") end
         elseif args[2] == "reset" then
-            validation = CombatCueValidation.New(); chat("Validation samples cleared.")
+            validation = CombatCue.Validation.New(); chat("Validation samples cleared.")
         elseif args[2] == "on" or args[2] == "off" then
             settings.validate = args[2] == "on"
             lastPrediction, nextPrediction, validationModels = nil, 0, {}
@@ -3502,11 +3703,11 @@ local function command(input)
         lastPrediction, nextPrediction = nil, 0
         chat(cmd .. " updated.")
     elseif cmd == "explain" then
-        for _, line in ipairs(CombatCueDiagnostics.Lines(lastPrediction, lastActions)) do chat(line) end
+        for _, line in ipairs(CombatCue.Diagnostics.Lines(lastPrediction, lastActions)) do chat(line) end
         if not lastPrediction then chat("Predictive guidance needs a compatible client and at least one modeled action in combat.") end
     elseif cmd == "model" and args[2] == "coverage" then
-        for _, line in ipairs(CombatCueDiagnostics.Coverage(CombatCueEquipment.Get(), CombatCuePassives.Get(), lastPrediction,
-            string.lower(GetCVar("language.2") or "") == "en")) do chat(line) end
+        for _, line in ipairs(CombatCue.Diagnostics.Coverage(CombatCue.Equipment.Get(), CombatCue.Passives.Get(), lastPrediction,
+            string.lower(GetCVar("language.2")) == "en")) do chat(line) end
     elseif cmd == "model" or cmd == "modelclear" then
         local index = tonumber(args[2])
         if not index or index % 1 ~= 0 or index < 1 or index > lastSlot() - firstSlot() + 1 then help(); return end
@@ -3532,10 +3733,10 @@ local function command(input)
         modelCache, lastPrediction, nextPrediction = {}, nil, 0
         settings.modelRevision = (settings.modelRevision or 0) + 1
         calibration = Calibration.New()
-        chat("Local model updated for " .. (GetSlotName(slot, category) or tostring(id)) .. ".")
+        chat("Local model updated for " .. (Live.SlotName(slot, category, tostring(id))) .. ".")
     elseif cmd == "guard" then
         if args[2] == "off" then
-            CombatCueState.GuardPlan = nil
+            CombatCue.State.GuardPlan = nil
         elseif not args[2] then
             for _, ally in ipairs(groupPools()) do
                 chat(string.format("Group index %d · %.0f%% Health", ally.index, 100 * ally.current / ally.max))
@@ -3544,21 +3745,21 @@ local function command(input)
         else
             local index, rate = tonumber(args[2]), tonumber(args[3])
             local plan = { index = index, rate = rate }
-            if not CombatCuePatch51.ValidGuardPlan(plan) then
+            if not CombatCue.Patch51.ValidGuardPlan(plan) then
                 chat("Use /combatcue guard <group index> <incoming damage/sec>|off."); return
             end
-            local unit = GetGroupUnitTagByIndex and GetGroupUnitTagByIndex(index)
-            local identity = unit and GetUnitName and GetUnitName(unit)
-            if not CombatCuePatch51.ValidGuardPlan(plan) or not identity or identity == "" then
+            local unit = GetGroupUnitTagByIndex(index)
+            local identity = unit and GetUnitName(unit)
+            if not CombatCue.Patch51.ValidGuardPlan(plan) or not identity or identity == "" then
                 chat("Use /combatcue guard <group index> <incoming damage/sec>|off."); return
             end
             plan.identity = identity
-            CombatCueState.GuardPlan = plan
+            CombatCue.State.GuardPlan = plan
         end
         lastPrediction, nextPrediction = nil, 0
         chat("Manual Guard forecast updated.")
     elseif cmd == "guardactive" then
-        local plan = CombatCueState.GuardPlan
+        local plan = CombatCue.State.GuardPlan
         local ids = { base = 63318, mystic = 63335, stalwart = 63351 }
         if not plan or (args[2] ~= "off" and not ids[args[2]]) then
             chat("Set a guard plan first, then use /combatcue guardactive base|mystic|stalwart|off."); return
@@ -3568,16 +3769,16 @@ local function command(input)
         chat("Assumed active Guard bond updated.")
     elseif cmd == "gatepath" then
         if args[2] ~= "on" and args[2] ~= "off" then chat("Use /combatcue gatepath on|off."); return end
-        CombatCueState.PortalPath = args[2] == "on"
+        CombatCue.State.PortalPath = args[2] == "on"
         lastPrediction, nextPrediction = nil, 0
         chat("Portal traversal assumption " .. args[2] .. ".")
     elseif cmd == "sulxan" then
         if args[2] == "pickup" and (args[3] == "on" or args[3] == "off") then
-            CombatCueBonuses.SetSulXanPickup(args[3] == "on")
+            CombatCue.Bonuses.SetSulXanPickup(args[3] == "on")
             chat("Sul-Xan soul pickup forecast " .. args[3] .. ".")
         else
             local value = (args[2] == "auto" or args[2] == "off") and args[2] or tonumber(args[2])
-            if not value or not CombatCueBonuses.SetSulXan(value, GetGameTimeMilliseconds() / 1000) then
+            if not value or not CombatCue.Bonuses.SetSulXan(value, GetGameTimeMilliseconds() / 1000) then
                 chat("Use /combatcue sulxan <1-30>|off|auto or /combatcue sulxan pickup on|off.")
                 return
             end
@@ -3585,31 +3786,31 @@ local function command(input)
         end
         lastPrediction, nextPrediction = nil, 0
     elseif cmd == "petactive" then
-        if args[2] == "auto" then CombatCueState.PetActive = nil
-        elseif args[2] == "on" then CombatCueState.PetActive = true
-        elseif args[2] == "off" then CombatCueState.PetActive = false
+        if args[2] == "auto" then CombatCue.State.PetActive = nil
+        elseif args[2] == "on" then CombatCue.State.PetActive = true
+        elseif args[2] == "off" then CombatCue.State.PetActive = false
         else chat("Use /combatcue petactive on|off|auto."); return end
         lastPrediction, nextPrediction = nil, 0
         chat("Combat pet assumption set to " .. args[2] .. ".")
     elseif cmd == "sprint" then
         local seconds, rate = tonumber(args[2]), tonumber(args[3])
-        if args[2] == "off" then CombatCueState.SprintPlan = nil
+        if args[2] == "off" then CombatCue.State.SprintPlan = nil
         elseif seconds and seconds >= 1 and seconds <= 15 and rate and rate > 0 and rate <= 100000 then
-            CombatCueState.SprintPlan = { untilTime = GetGameTimeMilliseconds() / 1000 + seconds, rate = rate }
+            CombatCue.State.SprintPlan = { untilTime = GetGameTimeMilliseconds() / 1000 + seconds, rate = rate }
         else chat("Use /combatcue sprint <1-15 seconds> <base stamina/sec> | off."); return end
         lastPrediction, nextPrediction = nil, 0
         chat(args[2] == "off" and "Sprint forecast disabled." or "Manual sprint resource forecast enabled temporarily.")
     elseif cmd == "move" then
         local seconds = tonumber(args[2])
-        if args[2] == "off" then CombatCueState.MoveUntil = 0
-        elseif seconds and seconds >= 1 and seconds <= 15 then CombatCueState.MoveUntil = GetGameTimeMilliseconds() / 1000 + seconds
+        if args[2] == "off" then CombatCue.State.MoveUntil = 0
+        elseif seconds and seconds >= 1 and seconds <= 15 then CombatCue.State.MoveUntil = GetGameTimeMilliseconds() / 1000 + seconds
         else chat("Use /combatcue move <1-15 seconds>|off."); return end
         lastPrediction, nextPrediction = nil, 0
         chat(args[2] == "off" and "Movement utility disabled." or "Movement utility requested temporarily.")
     elseif cmd == "structure" then
-        if args[2] == "off" then CombatCueState.StructureEpoch = nil
+        if args[2] == "off" then CombatCue.State.StructureEpoch = nil
         elseif args[2] == "on" and DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") then
-            CombatCueState.StructureEpoch = targetEpoch
+            CombatCue.State.StructureEpoch = targetEpoch
         else chat("Select an attackable structure, then use /combatcue structure on|off."); return end
         lastPrediction, nextPrediction = nil, 0
         chat("Current target structure assumption updated.")
@@ -3633,22 +3834,22 @@ local function command(input)
         chat("Current target stun-immunity assumption set to " .. args[2] .. ".")
     elseif cmd == "potionplan" then
         local seconds = tonumber(args[2])
-        if args[2] == "off" then CombatCueState.PotionPlan = nil
+        if args[2] == "off" then CombatCue.State.PotionPlan = nil
         elseif seconds and seconds >= 1 and seconds <= 15 then
-            local english = string.lower(GetCVar("language.2") or "") == "en"
-            if not CombatCuePassives.Get().catalyst and not CombatCueBonuses.CleverAvailable(english) then
+            local english = string.lower(GetCVar("language.2")) == "en"
+            if not CombatCue.Passives.Get().catalyst and not CombatCue.Bonuses.CleverAvailable(english) then
                 chat("Catalyst or Clever Alchemist is required for a potion forecast."); return
             end
-            CombatCueState.PotionPlan = { time = GetGameTimeMilliseconds() / 1000 + seconds }
+            CombatCue.State.PotionPlan = { time = GetGameTimeMilliseconds() / 1000 + seconds }
         else chat("Use /combatcue potionplan <1-15 seconds> or off."); return end
         lastPrediction, nextPrediction = nil, 0
         chat(args[2] == "off" and "Manual potion forecast disabled." or "One manual potion use is assumed for Catalyst and Clever Alchemist.")
     elseif cmd == "blockplan" then
         local seconds, rate, base = tonumber(args[2]), tonumber(args[3]), tonumber(args[4] or "1750")
-        if args[2] == "off" then CombatCueState.BlockPlan = nil
+        if args[2] == "off" then CombatCue.State.BlockPlan = nil
         elseif seconds and seconds >= 1 and seconds <= 15 and rate and rate >= 0 and rate <= 4
             and base and base >= 0 and base <= 100000 then
-            CombatCueState.BlockPlan = { untilTime = GetGameTimeMilliseconds() / 1000 + seconds, rate = rate, baseCost = base }
+            CombatCue.State.BlockPlan = { untilTime = GetGameTimeMilliseconds() / 1000 + seconds, rate = rate, baseCost = base }
         else chat("Use /combatcue blockplan <1-15 seconds> <0-4 charged hits/s> [base cost] or off."); return end
         lastPrediction, nextPrediction = nil, 0
         chat(args[2] == "off" and "Block cost forecast disabled." or "Manual block cost forecast enabled temporarily.")
@@ -3657,32 +3858,32 @@ local function command(input)
         if not rolls or rolls < 0 or rolls > 5 or rolls % 1 ~= 0 or not base or base < 0 or base > 100000 then
             chat("Use /combatcue rollcost <0-5 prior rolls> [base cost]."); return
         end
-        local ledger = CombatCueBuild.Ledger(CombatCueEquipment.Get(),
-            string.lower(GetCVar("language.2") or "") == "en")
+        local ledger = CombatCue.Build.Ledger(CombatCue.Equipment.Get(),
+            string.lower(GetCVar("language.2")) == "en")
         local bar = GetActiveHotbarCategory()
-        local costs = CombatCueMitigation.DefenseCosts(ledger, nil, nil, base)[bar]
+        local costs = CombatCue.Mitigation.DefenseCosts(ledger, nil, nil, base)[bar]
         if costs then
             chat(string.format("Estimated next roll %.0f Stamina · movement-trait reduction %.1f%%.",
-                CombatCueMitigation.RollCost(costs.roll, rolls), costs.movementReduction * 100))
+                CombatCue.Mitigation.RollCost(costs.roll, rolls), costs.movementReduction * 100))
         else chat("No equipment ledger available for this bar.") end
     elseif cmd == "block" then
-        local active = IsBlockActive and IsBlockActive()
+        local active = IsBlockActive()
         local category = GetActiveHotbarCategory()
-        local ledger = CombatCueBuild.Ledger(CombatCueEquipment.Get(),
-            string.lower(GetCVar("language.2") or "") == "en")
-        local count = CombatCueMitigation.BlockCount(incoming, GetGameTimeMilliseconds() / 1000)
-        chat("Blocking " .. (not IsBlockActive and "unknown" or (active and "active" or "inactive"))
+        local ledger = CombatCue.Build.Ledger(CombatCue.Equipment.Get(),
+            string.lower(GetCVar("language.2")) == "en")
+        local count = CombatCue.Mitigation.BlockCount(incoming, GetGameTimeMilliseconds() / 1000)
+        chat("Blocking " .. (active and "active" or "inactive")
             .. " · " .. count .. " blocked results in the last 6s.")
         for _, row in ipairs(ledger[category] or {}) do
             if row.stat == "blockCostReduction" then
                 chat(string.format("%s · block cost tooltip reduction %.1f%%", tostring(row.slot or "item"), row.value * 100))
             end
         end
-        local passives = CombatCuePassives.Get()
+        local passives = CombatCue.Passives.Get()
         local cold = passives.piercingCold
         if cold then chat(string.format("Piercing Cold · block effectiveness bonus %.1f%%.", cold.block * 100)) end
         if passives.burnishedScales then chat(string.format("Burnished Scales · block effectiveness bonus %.1f%%.", passives.burnishedScales * 100)) end
-        chat(string.format("Combined modeled passive block effectiveness %.1f%%. Blocked damage remains unmeasured.", CombatCuePassives.BlockBonus() * 100))
+        chat(string.format("Combined modeled passive block effectiveness %.1f%%. Blocked damage remains unmeasured.", CombatCue.Passives.BlockBonus() * 100))
         chat("Block results do not reveal original damage or stamina cost. Blocking remains manual.")
     elseif cmd == "defense" then
         local exists = DoesUnitExist("reticleover") and IsUnitAttackable("reticleover")
@@ -3732,7 +3933,7 @@ local function command(input)
                 local info = abilityInfo(id, slot, category)
                 local identity = Live.Identity(slot, category, id)
                 chat(string.format("%d. %s [%d] %s, %s, priority %d", slotNumber(slot),
-                    GetSlotName(slot, category) or "?", id, kindFor(id, slot, category),
+                    Live.SlotName(slot, category, "?"), id, kindFor(id, slot, category),
                     info.catalogue and "catalogue" or "detected", settings.priorities[id] or 0))
                 if identity and identity ~= tostring(id) then chat("Scribing model key: " .. identity) end
             end
@@ -3787,7 +3988,7 @@ local function command(input)
             settings.modelRevision = (settings.modelRevision or 0) + 1
             calibration = Calibration.New()
         end
-        chat("Updated " .. (GetSlotName(slot, category) or tostring(id)) .. ".")
+        chat("Updated " .. (Live.SlotName(slot, category, tostring(id))) .. ".")
     else
         help()
     end
@@ -3797,21 +3998,30 @@ local function onLoaded(_, addonName)
     if addonName ~= NAME then return end
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ADD_ON_LOADED)
     settings = ZO_SavedVars:NewCharacterIdSettings("CombatCue_SavedVariables", 1, nil, defaults)
-    local apiOk, api = pcall(function() return GetAPIVersion and GetAPIVersion() end)
-    local versionOk, version = pcall(function() return GetESOVersionString and GetESOVersionString() end)
-    clientCompatible, compatibilityReason = CombatCuePatch51.Compatibility(apiOk and api or nil, versionOk and version or nil)
+    if CombatCue.DevLog then
+        CombatCue.DevLog.Init()
+        chat("Development logging loaded. Use /combatcue devlog status or /combatcue devlog off.")
+    end
+    local api = GetAPIVersion()
+    forecastRuntime.clientVersion, forecastRuntime.fullVersion = CombatCue.Patch51.ClientVersions()
+    clientCompatible, compatibilityReason = CombatCue.Patch51.Compatibility(api, forecastRuntime.clientVersion, forecastRuntime.fullVersion)
+    if CombatCue.DevLog then
+        CombatCue.DevLog.Compatibility({ api = api, clientVersion = forecastRuntime.clientVersion, fullVersion = forecastRuntime.fullVersion,
+            compatible = clientCompatible, predictive = settings.predictive == true,
+            compatibilityReason = compatibilityReason or "supported-client" })
+    end
     if not clientCompatible then
         chat("Predictive models unavailable · " .. tostring(compatibilityReason) .. ". Basic guidance remains available.")
     end
-    CombatCueSettingsMigration.Apply(settings)
+    CombatCue.SettingsMigration.Apply(settings)
     for _, key in ipairs(settingKeys) do
         settings[key] = settings[key] or {}
     end
     settings.models = settings.models or {}
     settings.unlocked = false
-    Display.Init(settings)
-    if CombatCueOptions then
-        CombatCueOptions.Init(settings, function()
+    CombatCue.Display.Init(settings)
+    if CombatCue.Options then
+        CombatCue.Options.Init(settings, function()
             nextUpdate, nextPrediction, lastPrediction, modelCache = 0, 0, nil, {}
         end,
             function(index)
@@ -3823,246 +4033,230 @@ local function onLoaded(_, addonName)
     SLASH_COMMANDS["/combatcue"] = command
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
         ready, nextUpdate, nextSample = true, 0, 0
-        CombatCueEquipment.Invalidate()
-        CombatCueMend.Reset()
-        CombatCueBonuses.ResetObservations()
-        CombatCueBonuses.Invalidate()
-        CombatCuePassives.Invalidate()
-        CombatCueEnchants.Invalidate()
+        CombatCue.Equipment.Invalidate()
+        CombatCue.Mend.Reset()
+        CombatCue.Bonuses.ResetObservations()
+        CombatCue.Bonuses.Invalidate()
+        CombatCue.Passives.Invalidate()
+        CombatCue.Enchants.Invalidate()
         observedEnchantProcs = {}
-        Live.InvalidateSlots()
+        CombatCue.Live.InvalidateSlots()
         lastPredictionAt = -10000
         refreshFocusSlots()
         EVENT_MANAGER:RegisterForUpdate(NAME, UPDATE_MS, update)
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function()
         ready = false
-        CombatCueMend.Reset()
-        CombatCueState.PlayerResourceHistory = {}
-        CombatCueState.MoveUntil = 0
-        CombatCueState.PortalPath = nil
-        CombatCueState.GuardPlan = nil
-        CombatCueState.SprintPlan = nil
-        CombatCueState.PetActive = nil
-        CombatCueState.BlockPlan = nil
-        CombatCueState.PotionPlan = nil
-        CombatCueConsumables.Reset()
-        CombatCuePassives.ResetObservations()
-        CombatCuePatch51.ResetKillRewards()
-        CombatCuePatch51.ResetSeed()
-        CombatCuePatch51.ResetSurprise()
-        CombatCuePatch51.ResetLashGates()
-        CombatCuePatch51.ResetRunePrimes()
-        Live.ResetFrozenCasts()
-        Live.ResetFireRuneCasts()
-        CombatCuePatch51.fatigueObservation = nil
+        CombatCue.Mend.Reset()
+        CombatCue.State.PlayerResourceHistory = {}
+        CombatCue.State.MoveUntil = 0
+        CombatCue.State.PortalPath = nil
+        CombatCue.State.GuardPlan = nil
+        CombatCue.State.SprintPlan = nil
+        CombatCue.State.PetActive = nil
+        CombatCue.State.BlockPlan = nil
+        CombatCue.State.PotionPlan = nil
+        CombatCue.Consumables.Reset()
+        CombatCue.Passives.ResetObservations()
+        CombatCue.Patch51.ResetKillRewards()
+        CombatCue.Patch51.ResetSeed()
+        CombatCue.Patch51.ResetSurprise()
+        CombatCue.Patch51.ResetLashGates()
+        CombatCue.Patch51.ResetRunePrimes()
+        CombatCue.Live.ResetFrozenCasts()
+        CombatCue.Live.ResetFireRuneCasts()
+        CombatCue.Live.ResetSkillCooldowns()
+        CombatCue.Patch51.fatigueObservation = nil
         EVENT_MANAGER:UnregisterForUpdate(NAME)
-        Display.Hide()
+        CombatCue.Display.Hide()
         lastUse, targetUse, abilityCache = {}, {}, {}
-        Live.glyphObservation, Live.contingency = nil, nil
-        CombatCuePatch51.ResetWeaponObservation()
+        CombatCue.Live.glyphObservation, CombatCue.Live.contingency = nil, nil
+        CombatCue.Patch51.ResetWeaponObservation()
         lastUseBar = { fateCruxSpent = {}, chakram = {}, captures = {} }
         recentTargets, sessionStats = {}, {}
         modelCache, observedModels, targetHistory = {}, {}, {}
-        targetHistoryStore = CombatCueLifetime.NewTargets()
+        targetHistoryStore = CombatCue.Lifetime.NewTargets()
         targetTimers, currentTargetId, offBalanceUntil = {}, nil, 0
-        CombatCuePatch51.lightObservation = nil
+        CombatCue.Patch51.lightObservation = nil
         ownTargetDamage = 0
         targetEpoch, useEpoch = 0, {}
         combatCounters = {}
-        CombatCueEffects.GroupBuffCache = {}
-        CombatCueState.GroupHealthHistory = {}
+        CombatCue.Effects.GroupBuffCache = {}
+        CombatCue.State.GroupHealthHistory = {}
         focusSlotted, focusCounts, lastFocusLight = {}, {}, -10000
-        incoming = CombatCueMitigation.New()
-        areaObservations = CombatCueTargets.New()
-        CombatCueCorpses.Reset()
-        weaving, weaveSnapshot = CombatCueWeaving.New(), nil
-        pets = CombatCuePets.New()
-        validation, validationModels = CombatCueValidation.New(), {}
+        incoming = CombatCue.Mitigation.New()
+        areaObservations = CombatCue.Targets.New()
+        CombatCue.Corpses.Reset()
+        weaving, weaveSnapshot = CombatCue.Weaving.New(), nil
+        pets = CombatCue.Pets.New()
+        validation, validationModels = CombatCue.Validation.New(), {}
         calibration, lastTargetId, lastPrediction, lastActions, nextPrediction = Calibration.New(), nil, nil, nil, 0
-        CombatCueState.InvalidateForecast()
-        CombatCueState.LastSlotCoverage = nil
+        CombatCue.State.InvalidateForecast()
+        CombatCue.State.LastSlotCoverage = nil
         selected, previousCategory, lastSwap = nil, nil, -10000
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, onAbilityUsed)
+    -- One broad registration preserves all consumers and avoids duplicate delivery.
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_COMBAT_EVENT, onCombatEvent)
-    if EVENT_INVENTORY_ITEM_USED then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_ITEM_USED, function(_, category)
-            CombatCueConsumables.Used(category, GetFrameTimeSeconds())
-            if ITEM_SOUND_CATEGORY_POTION and category == ITEM_SOUND_CATEGORY_POTION then
-                if GetActiveHotbarCategory then
-                    CombatCueBonuses.ObserveCleverPotion(GetActiveHotbarCategory(),
-                        string.lower(GetCVar("language.2") or "") == "en", GetGameTimeMilliseconds() / 1000,
-                        IsUnitInCombat and IsUnitInCombat("player"))
-                end
-                CombatCueState.PotionPlan = nil
-                lastPrediction, nextPrediction = nil, 0
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_ITEM_USED, function(_, category)
+        CombatCue.Consumables.Used(category, GetFrameTimeSeconds())
+        if ITEM_SOUND_CATEGORY_POTION and category == ITEM_SOUND_CATEGORY_POTION then
+            do
+                CombatCue.Bonuses.ObserveCleverPotion(GetActiveHotbarCategory(),
+                    string.lower(GetCVar("language.2")) == "en", GetGameTimeMilliseconds() / 1000,
+                    IsUnitInCombat("player"))
             end
-        end)
-    end
+            CombatCue.State.PotionPlan = nil
+            lastPrediction, nextPrediction = nil, 0
+        end
+    end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_RETICLE_TARGET_CHANGED, onTargetChanged)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_HOTBAR_SLOT_UPDATED, function(_, slot, category)
-        if HOTBAR_CATEGORY_CHAMPION and category == HOTBAR_CATEGORY_CHAMPION then CombatCueBonuses.Invalidate() end
-        CombatCueBuild.InvalidateLedger()
+        if HOTBAR_CATEGORY_CHAMPION and category == HOTBAR_CATEGORY_CHAMPION then CombatCue.Bonuses.Invalidate() end
+        CombatCue.Build.InvalidateLedger()
         refreshFocusSlots()
-        Live.InvalidateSlots()
+        CombatCue.Live.InvalidateSlots()
         abilityCache, modelCache, nextSample = {}, {}, 0
-        CombatCueState.InvalidateForecast()
+        CombatCue.State.InvalidateForecast()
     end)
-    if EVENT_EFFECT_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_EFFECT_CHANGED, function(_, change, effectSlot, effectName, unitTag,
-            beginTime, endTime, stacks, icon, deprecatedType, effectType, abilityType, statusType, unitName,
-            unitId, abilityId, sourceType)
-            if unitTag == "player" or unitTag == "reticleover" then
-                CombatCueState.InvalidateObservations()
-                nextSample = 0
-                nextPrediction = math.min(nextPrediction, GetGameTimeMilliseconds() + 250)
-            end
-            if unitTag and CombatCueEffects.GroupBuffCache[unitTag] then
-                CombatCueEffects.GroupBuffCache[unitTag] = nil
-                nextPrediction = math.min(nextPrediction, GetGameTimeMilliseconds() + 250)
-            end
-            if unitTag == "player" and EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED then
-                CombatCueBonuses.ObserveProc(effectName, GetGameTimeMilliseconds() / 1000)
-                CombatCueBonuses.ObserveRoaringEffect(effectName, sourceType == COMBAT_UNIT_TYPE_PLAYER,
-                    GetActiveHotbarCategory(), string.lower(GetCVar("language.2") or "") == "en", GetGameTimeMilliseconds() / 1000)
-                CombatCuePassives.ObserveFateRealigned(effectName, GetGameTimeMilliseconds() / 1000)
-                CombatCuePassives.ObserveDevoutGuardian(effectName, GetGameTimeMilliseconds() / 1000)
-            end
-            if unitTag and unitTag ~= "player" and EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED
-                and sourceType == COMBAT_UNIT_TYPE_PLAYER and string.lower(effectName or "") == "major slayer"
-                and GetGroupSize and GetGroupUnitTagByIndex then
-                for index = 1, math.min(GetGroupSize() or 0, 12) do
-                    if GetGroupUnitTagByIndex(index) == unitTag then
-                        CombatCueBonuses.ObserveRoaringGroup(effectName, true, GetActiveHotbarCategory(),
-                            string.lower(GetCVar("language.2") or "") == "en", GetGameTimeMilliseconds() / 1000,
-                            index, CombatCueState.GroupHealthHistory)
-                        break
-                    end
+    -- Effects on the player, current target, other targets and group members are required.
+    -- Filtering to a unit tag or ability would lose proc and per-target timer observations.
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_EFFECT_CHANGED, function(_, change, effectSlot, effectName, unitTag,
+        beginTime, endTime, stacks, icon, deprecatedType, effectType, abilityType, statusType, unitName,
+        unitId, abilityId, sourceType)
+        if unitTag == "player" or unitTag == "reticleover" then
+            CombatCue.State.InvalidateObservations()
+            nextSample = 0
+            nextPrediction = math.min(nextPrediction, GetGameTimeMilliseconds() + 250)
+        end
+        if unitTag and CombatCue.Effects.GroupBuffCache[unitTag] then
+            CombatCue.Effects.GroupBuffCache[unitTag] = nil
+            nextPrediction = math.min(nextPrediction, GetGameTimeMilliseconds() + 250)
+        end
+        if unitTag == "player" and EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED then
+            CombatCue.Bonuses.ObserveProc(effectName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Bonuses.ObserveRoaringEffect(effectName, sourceType == COMBAT_UNIT_TYPE_PLAYER,
+                GetActiveHotbarCategory(), string.lower(GetCVar("language.2")) == "en", GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveFateRealigned(effectName, GetGameTimeMilliseconds() / 1000)
+            CombatCue.Passives.ObserveDevoutGuardian(effectName, GetGameTimeMilliseconds() / 1000)
+        end
+        if unitTag and unitTag ~= "player" and EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED
+            and sourceType == COMBAT_UNIT_TYPE_PLAYER and string.lower(effectName or "") == "major slayer"
+            then
+            for index = 1, math.min(GetGroupSize(), 12) do
+                if GetGroupUnitTagByIndex(index) == unitTag then
+                    CombatCue.Bonuses.ObserveRoaringGroup(effectName, true, GetActiveHotbarCategory(),
+                        string.lower(GetCVar("language.2")) == "en", GetGameTimeMilliseconds() / 1000,
+                        index, CombatCue.State.GroupHealthHistory)
+                    break
                 end
             end
-            if unitTag == "player" then
-                CombatCueConsumables.Effect(change, abilityId, effectName, endTime, GetFrameTimeSeconds())
+        end
+        if unitTag == "player" then
+            CombatCue.Consumables.Effect(change, abilityId, effectName, endTime, GetFrameTimeSeconds())
+        end
+        if unitTag == "reticleover" and unitId and unitId > 0 then
+            CombatCue.State.ReticleUnitId = unitId
+            selectTarget(unitId)
+        end
+        if unitTag ~= "player" and unitId and unitId > 0 and abilityId and abilityId > 0
+            and sourceType == COMBAT_UNIT_TYPE_PLAYER then
+            if EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED then
+                CombatCue.Bonuses.ObserveProc(effectName, GetGameTimeMilliseconds() / 1000)
             end
-            if unitTag == "reticleover" and unitId and unitId > 0 then
-                CombatCueState.ReticleUnitId = unitId
-                selectTarget(unitId)
+            local timer = targetTimers[unitId] or {}
+            targetTimers[unitId] = timer
+            local event = EFFECT_RESULT_FADED and change == EFFECT_RESULT_FADED and "faded"
+                or (EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED and "gained")
+                or (EFFECT_RESULT_UPDATED and change == EFFECT_RESULT_UPDATED and "updated")
+            if event then
+                local frameNow, now = GetFrameTimeSeconds(), GetGameTimeMilliseconds() / 1000
+                CombatCue.TargetEffects.Observe(timer, abilityId, event, beginTime, endTime, frameNow, now)
+                local info = CombatCue.Rules.known[abilityId]
+                local namedTaunt = string.lower(GetCVar("language.2")) == "en"
+                    and string.lower(effectName or "") == "taunt"
+                CombatCue.TargetEffects.ObserveTaunt(timer, abilityId, event, endTime, beginTime, frameNow, now,
+                    unitName, (info and info.kind == "taunt") or namedTaunt)
             end
-            if unitTag ~= "player" and unitId and unitId > 0 and abilityId and abilityId > 0
-                and sourceType == COMBAT_UNIT_TYPE_PLAYER then
-                if EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED then
-                    CombatCueBonuses.ObserveProc(effectName, GetGameTimeMilliseconds() / 1000)
-                end
-                local timer = targetTimers[unitId] or {}
-                targetTimers[unitId] = timer
-                local event = EFFECT_RESULT_FADED and change == EFFECT_RESULT_FADED and "faded"
-                    or (EFFECT_RESULT_GAINED and change == EFFECT_RESULT_GAINED and "gained")
-                    or (EFFECT_RESULT_UPDATED and change == EFFECT_RESULT_UPDATED and "updated")
-                if event then
-                    local frameNow, now = GetFrameTimeSeconds(), GetGameTimeMilliseconds() / 1000
-                    CombatCueTargetEffects.Observe(timer, abilityId, event, beginTime, endTime, frameNow, now)
-                    local info = CombatCueRules.known[abilityId]
-                    local namedTaunt = string.lower(GetCVar("language.2") or "") == "en"
-                        and string.lower(effectName or "") == "taunt"
-                    CombatCueTargetEffects.ObserveTaunt(timer, abilityId, event, endTime, beginTime, frameNow, now,
-                        unitName, (info and info.kind == "taunt") or namedTaunt)
-                end
-                local count, oldestId, oldest = 0, nil, math.huge
-                for id, entry in pairs(targetTimers) do
-                    count = count + 1
-                    if (entry.lastSeen or 0) < oldest then oldestId, oldest = id, entry.lastSeen or 0 end
-                end
-                if count > 64 and oldestId then targetTimers[oldestId] = nil end
+            local count, oldestId, oldest = 0, nil, math.huge
+            for id, entry in pairs(targetTimers) do
+                count = count + 1
+                if (entry.lastSeen or 0) < oldest then oldestId, oldest = id, entry.lastSeen or 0 end
             end
-            if currentTargetId then targetUse = targetTimers[currentTargetId] or {} end
-        end)
-    end
-    if EVENT_GROUP_UPDATE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GROUP_UPDATE, function()
-            CombatCueEffects.GroupBuffCache = {}
-            CombatCueState.GroupHealthHistory = {}
-            CombatCueState.InvalidateForecast()
-        end)
-    end
-    if EVENT_POWER_UPDATE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_POWER_UPDATE, function(_, unitTag)
-            if unitTag == "player" then nextPrediction = math.min(nextPrediction, GetGameTimeMilliseconds() + 250) end
-        end)
-    end
-    if EVENT_STATS_UPDATED then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_STATS_UPDATED, function(_, unitTag)
-            if unitTag == "player" then
-                modelCache = {}
-                CombatCueState.InvalidateForecast()
-            end
-        end)
-    end
-    if EVENT_PLAYER_COMBAT_STATE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-            if not inCombat then
-                CombatCuePassives.ResetInkScribe()
-                CombatCuePassives.ResetVeil()
-                CombatCuePassives.ResetCutthroat()
-                CombatCueCorpses.Reset()
-                CombatCuePatch51.ResetSeed()
-                CombatCuePatch51.ResetRunePrimes()
-                weaving.lastUltimateTrigger = nil
-                CombatCueBonuses.ResetKjalnar()
-                CombatCuePassives.ResetBurning()
-            end
-            combatCounters = inCombat and { ["counter:skull"] = 0 } or {}
-            incoming = CombatCueMitigation.New()
-            areaObservations = CombatCueTargets.New()
-            CombatCueState.InvalidateForecast()
-        end)
-    end
+            if count > 64 and oldestId then targetTimers[oldestId] = nil end
+        end
+        if currentTargetId then targetUse = targetTimers[currentTargetId] or {} end
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GROUP_UPDATE, function()
+        CombatCue.Effects.GroupBuffCache = {}
+        CombatCue.State.GroupHealthHistory = {}
+        CombatCue.State.InvalidateForecast()
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_UPDATE_COOLDOWNS, function()
+        nextPrediction = 0
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_POWER_UPDATE, function()
+        nextPrediction = math.min(nextPrediction, GetGameTimeMilliseconds() + 250)
+    end)
+    EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_STATS_UPDATED, function()
+        modelCache = {}
+        CombatCue.State.InvalidateForecast()
+    end)
+    EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_STATS_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+        if CombatCue.DevLog then CombatCue.DevLog.Record("combatState", { inCombat = inCombat }) end
+        if not inCombat then
+            lastUseBar.pendingNecroCast = nil
+            CombatCue.Passives.ResetInkScribe()
+            CombatCue.Passives.ResetVeil()
+            CombatCue.Passives.ResetCutthroat()
+            CombatCue.Corpses.Reset()
+            CombatCue.Patch51.ResetSeed()
+            CombatCue.Patch51.ResetRunePrimes()
+            weaving.lastUltimateTrigger = nil
+            CombatCue.Bonuses.ResetKjalnar()
+            CombatCue.Passives.ResetBurning()
+        end
+        combatCounters = inCombat and { ["counter:skull"] = 0 } or {}
+        incoming = CombatCue.Mitigation.New()
+        areaObservations = CombatCue.Targets.New()
+        CombatCue.State.InvalidateForecast()
+    end)
     local function invalidateBuild()
+        CombatCue.Live.ResetSkillCooldowns()
         abilityCache, modelCache = {}, {}
-        CombatCueState.InvalidateForecast()
+        CombatCue.State.InvalidateForecast()
         -- Samples are bounded and keyed by the full forecast fingerprint and target.
         -- Keep them across noisy inventory events so an unchanged build retains training.
         lastTargetId = nil
-        weaving, weaveSnapshot = CombatCueWeaving.New(), nil
-        pets = CombatCuePets.New()
+        weaving, weaveSnapshot = CombatCue.Weaving.New(), nil
+        pets = CombatCue.Pets.New()
         -- Keep session proc cooldowns across equipment and Champion changes.
         -- Invalidate clears build-dependent observations and cached rules.
-        CombatCueBonuses.Invalidate()
-        CombatCueEquipment.Invalidate()
-        CombatCuePassives.Invalidate()
-        CombatCueBuild.InvalidateLedger()
-        CombatCueEnchants.Invalidate(true)
+        CombatCue.Bonuses.Invalidate()
+        CombatCue.Equipment.Invalidate()
+        CombatCue.Passives.Invalidate()
+        CombatCue.Build.InvalidateLedger()
+        CombatCue.Enchants.Invalidate(true)
         observedEnchantProcs = {}
-        Live.InvalidateSlots()
+        CombatCue.Live.InvalidateSlots()
         validationModels = {}
     end
-    CombatCueState.InvalidateBuild = invalidateBuild
-    if EVENT_INVENTORY_SINGLE_SLOT_UPDATE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag)
-            if BAG_WORN and bag == BAG_WORN then invalidateBuild() end
-        end)
-    end
-    if EVENT_INVENTORY_FULL_UPDATE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_FULL_UPDATE, invalidateBuild)
-    end
-    if EVENT_CHAMPION_POINT_UPDATE then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CHAMPION_POINT_UPDATE, function(_, unitTag)
-            if unitTag == "player" then invalidateBuild() end
-        end)
-    end
-    if EVENT_CHAMPION_PURCHASE_RESULT then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CHAMPION_PURCHASE_RESULT, invalidateBuild)
-    end
-    if EVENT_SKILL_BUILD_SELECTION_UPDATED then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILL_BUILD_SELECTION_UPDATED, invalidateBuild)
-    end
-    if EVENT_SKILLS_FULL_UPDATE then EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILLS_FULL_UPDATE, invalidateBuild) end
-    if EVENT_SKILL_RANK_UPDATE then EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILL_RANK_UPDATE, invalidateBuild) end
-    if EVENT_SKILL_RESPEC_RESULT then EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILL_RESPEC_RESULT, invalidateBuild) end
-    if EVENT_ACTIVE_WEAPON_PAIR_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function()
-            modelCache = {}
-            CombatCueState.InvalidateForecast()
-        end)
-    end
+    CombatCue.State.InvalidateBuild = invalidateBuild
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, invalidateBuild)
+    EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_INVENTORY_FULL_UPDATE, invalidateBuild)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CHAMPION_POINT_UPDATE, invalidateBuild)
+    EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_CHAMPION_POINT_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_CHAMPION_PURCHASE_RESULT, invalidateBuild)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILL_BUILD_SELECTION_UPDATED, invalidateBuild)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILLS_FULL_UPDATE, invalidateBuild)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILL_RANK_UPDATE, invalidateBuild)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SKILL_RESPEC_RESULT, invalidateBuild)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function()
+        modelCache = {}
+        CombatCue.State.InvalidateForecast()
+    end)
 end
 EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, onLoaded)

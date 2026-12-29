@@ -1,7 +1,7 @@
 --[[------------------------------------------------------------------------------------------------
 Title:					Static's Letter Opener
 Author:					Static_Recharge
-Version:			  1.2.0
+Version:			  1.3.0
 Description:		Opens master writs and survey letters automatically
 ------------------------------------------------------------------------------------------------]]--
 
@@ -17,7 +17,9 @@ local SM = SCENE_MANAGER
 Static Values
 ------------------------------------------------------------------------------------------------]]--
 local Containers = {
+  -- large field used to determine if scene changes are needed. aka container with possibly more than one item in it.
 	["surveys"] = {
+    large = false,
 		[219849] = true,			-- blacksmithing
 		[219850] = true,			-- clothing
 		[219851] = true,			-- woodworking
@@ -27,6 +29,7 @@ local Containers = {
 	},
 
 	["masterWrits"] = {
+    large = false,
 		[217917] = true,			-- blacksmithing
 		[217918] = true,			-- clothing
 		[217919] = true,			-- woodworking
@@ -37,10 +40,12 @@ local Containers = {
 	},
 
 	["maps"] = {
+    large = false,
 		[224681] = true, 			-- treasure map
 	},
 
 	["ic"] = {
+    large = true,
 		[212219] = true, 			-- jewelrycrafting pouch
 		[212230] = true, 			-- furnishing materials trunk
 		[212238] = true, 			-- sack of provisions
@@ -49,6 +54,20 @@ local Containers = {
 		[212249] = true, 			-- smithy case
 		[212251] = true, 			-- alchemical sachet
 		[212252] = true, 			-- clothier coffer
+	},
+
+  ["tribute"] = {
+    large = true,
+		[187909] = true, 			-- white
+		[193775] = true, 			-- green
+		[193776] = true, 			-- blue
+		[193777] = true, 			-- purple
+		[193778] = true, 			-- gold
+	},
+
+  ["newLife"] = {
+    large = true,
+		[192368] = true, 			-- green
 	},
 }
 
@@ -68,7 +87,7 @@ local SLO = StaticsLetterOpener
 
 -- Static definitions
 SLO.addonName = "StaticsLetterOpener"
-SLO.addonVersion = "1.2.0"
+SLO.addonVersion = "1.3.0"
 SLO.author = "|CFF0000Static_Recharge|r"
 SLO.varsVersion = 1
 
@@ -86,7 +105,10 @@ function SLO.Initialize()
 		masterWrits = false,
 		maps = false,
 		ic = false,
+    tribute = false,
+    newLife = false,
 		openAll = false,
+    delay = 500,
 		chatEnabled = true,
 		debugEnabled = false,
 		settingsChanged = true,
@@ -101,9 +123,11 @@ function SLO.Initialize()
 
 	-- Library initialization
 	local Options = {
-		addonIdentifier = "Letter Opener",
+		addonIdentifier = "Static's Letter Opener",
+    addonShortName = "SLO",
 		prefixColor = "FFFFFF",
 		textColor = "FFFFFF",
+    useShortName = true,
 		chatEnabled = SLO.SV.chatEnabled,
 		debugEnabled = SLO.SV.debugEnabled,
 	}
@@ -148,26 +172,26 @@ Outputs:			None
 Description: 	Adds found items to the Que and starts the opening event.
 ------------------------------------------------------------------------------------------------]]--
 function SLO.OnInventorySingleSlotUpdate(eventCode, bagId, slotId, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange)
-	-- If open all is disabled and the item isn't new then exit as there's nothing to do.
-	if not SLO.SV.openAll and not isNewItem then return end
+  -- If open all is disabled and the item isn't new then exit as there's nothing to do.
+  if not SLO.SV.openAll and not isNewItem then return end
 
-	local itemData = {
-		id = GetItemId(bagId, slotId),
-		link = GetItemLink(bagId, slotId),
-	}
+  local itemData = {
+    id = GetItemId(bagId, slotId),
+    link = GetItemLink(bagId, slotId),
+  }
 
-	-- search through containers and ids for a match
-	for category, container in pairs(Containers) do
-		if container[itemData.id] and SLO.SV[category] then
-			table.insert(SLO.Que, itemData)
-			SLO.Chat:Debug(zo_strformat("<<1>> Qued", itemData.link))
-			if not SLO.started then
-				if category == "ic" then SM:Show("hudui") end
-				EM:RegisterForUpdate(SLO.addonName, 500, SLO.Open)
-				SLO.started = true
-			end
-		end
-	end
+  -- search through containers and ids for a match
+  for category, container in pairs(Containers) do
+    if container[itemData.id] and SLO.SV[category] then
+      itemData.category = category
+      table.insert(SLO.Que, itemData)
+      SLO.Chat:Debug(zo_strformat("<<1>> Qued", itemData.link))
+      if not SLO.started then
+        EM:RegisterForUpdate(SLO.addonName, SLO.SV.delay, SLO.Open)
+        SLO.started = true
+      end
+    end
+  end
 end
 
 
@@ -178,27 +202,46 @@ Outputs:			None
 Description:	Opens the next item in the Que.
 ------------------------------------------------------------------------------------------------]]--
 function SLO.Open()
-	local bag = BAG_BACKPACK
-	if #SLO.Que == 0 then
-		EM:UnregisterForUpdate(SLO.addonName)
-		SLO.started = false
-		return
-	end
-	if GetSlotCooldownInfo(1) == 0 then
-		local slotId = SLO.GetInventoryIndex()
-		if slotId then
-			SLO.Chat:Debug(zo_strformat("Item Found: slotId: <<1>>, bag: <<2>>, <<3>>", slotId, bag, GetItemLink(bag, slotId)))
-			if IsProtectedFunction("UseItem") then
-				CallSecureProtected("UseItem", bag, slotId)
-			else
-				UseItem(bag, slotId)
-			end
-			SLO.Chat:Msg(zo_strformat("<<1>> Opened", SLO.Que[1].link))
-		else
-			SLO.Chat:Msg(zo_strformat("<<1>> Not found", SLO.Que[1].link))
-		end
-		table.remove(SLO.Que, 1)
-	end
+  local bag = BAG_BACKPACK
+  if #SLO.Que == 0 then
+    EM:UnregisterForUpdate(SLO.addonName)
+    SLO.started = false
+    return
+  end
+
+  local queOne = SLO.Que[1]
+  local isLarge = Containers[queOne.category].large
+
+  -- Wait for NPC dialogue to finish, or exit the interact/store scene once settled
+  if isLarge and SM:IsShowing("interact") then
+    SLO.Chat:Debug("Waiting to leave Interact Scene.")
+    -- Uncomment the next two lines to auto-close extra NPC dialogue instead of waiting:
+    -- SM:Show("hudui")
+    -- return
+    return
+  end
+
+  if isLarge and not SM:IsShowing("hudui") and not SM:IsShowing("hud") then
+    SM:Show("hudui")
+    SLO.Chat:Debug("HUDUI Activated")
+    return
+  end
+
+  if GetSlotCooldownInfo(1) == 0 then
+    local slotId = SLO.GetInventoryIndex()
+    if slotId then
+      SLO.Chat:Debug(zo_strformat("Item Found: slotId: <<1>>, bag: <<2>>, <<3>>", slotId, bag, GetItemLink(bag, slotId)))
+      if IsProtectedFunction("UseItem") then
+        CallSecureProtected("UseItem", bag, slotId)
+      else
+        UseItem(bag, slotId)
+      end
+      SLO.Chat:Msg(zo_strformat("<<1>> Opened", queOne.link))
+    else
+      SLO.Chat:Msg(zo_strformat("<<1>> Not found", queOne.link))
+    end
+    table.remove(SLO.Que, 1)
+  end
 end
 
 

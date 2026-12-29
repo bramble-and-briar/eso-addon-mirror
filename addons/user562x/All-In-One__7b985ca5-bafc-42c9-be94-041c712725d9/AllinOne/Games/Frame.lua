@@ -73,7 +73,7 @@ end
 local NewLabel = GF.NewLabel
 
 function GF.MessageBox(name, area, label, noSky)
-    local box = Box(name, area, 599, 0.88)
+    local box = Box(name, area, 599, 1)
     ME:ClearScreenEdge(box, 0, 0, 0, 0)
     box.control:SetAnchor(TOPLEFT, label, TOPLEFT, -30, -16)
     box.control:SetAnchor(BOTTOMRIGHT, label, BOTTOMRIGHT, 30, 16)
@@ -151,7 +151,7 @@ local function CreateShell()
     panel:SetDrawTier(DT_HIGH)
     shell.panel = panel
 
-    local header = Box(name .. "Header", panel, 0, 0.88)
+    local header = Box(name .. "Header", panel, 0, 1)
     header.control:SetAnchor(TOPLEFT, panel, TOPLEFT, 0, 0)
     header.control:SetDimensions(FRAME_W, HEADER_H)
 
@@ -160,7 +160,7 @@ local function CreateShell()
     body:SetDimensions(FRAME_W, BODY_H)
     shell.body = body
 
-    local back = Box(name .. "BodyBack", body, 0, 0.95)
+    local back = Box(name .. "BodyBack", body, 0, 1)
     back.control:SetAnchorFill(body)
     shell.back = back.control
 

@@ -49,6 +49,9 @@
 --     R.hinted    how many items the pass met whose record is of facts that moved since or of another recipe: ordered
 --                 by it like any, and made anew by the index, which says "index settled" when it has
 --     R.matched   how many items passed the filters by their codes: the whole match, whatever the limit
+--     R.past      as it ends, how many items that pass stand past the limit: the rows made and waiting, and those the last
+--                 pass left out, which `unsure` counts where they may not all match: the spec
+--                 `takes` and they were not held to it, or records were out of date (R.hinted)
 --     R.passes    how many times the index was passed
 --     R.made      how many items the reading's steps priced (Figures.Of), its steps on included (Readings.More)
 --     R.kept      how many it took as `before` had made them
@@ -566,6 +569,7 @@ local function Step(job, deadline)
   if R.unmade > 0 or R.hinted > 0 then
     Index.Need()
   end
+  R.past, R.unsure = M.spareCount + M.left, (M.takes or R.hinted > 0) and M.left or 0
   Rows.Done(R)
   return true
 end
@@ -649,6 +653,7 @@ function Readings.Market(caller, spec, changed, quiet, before)
   local R = M.R
   Rows.Clear(R, down, changed)
   R.unmade, R.hinted, R.matched, R.passes, R.failed, R.now, R.made, R.kept = 0, 0, 0, 0, false, now, 0, 0
+  R.past, R.unsure = 0, 0
   M.bareMost, R.bareCount, R.bare = spec.bare or 0, 0, R.bare or {}
   Readings.Begin(caller, M.job)
   return R

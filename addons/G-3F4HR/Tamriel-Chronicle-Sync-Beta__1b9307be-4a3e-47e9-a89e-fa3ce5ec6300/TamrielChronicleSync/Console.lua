@@ -160,7 +160,7 @@ local function showQR()
         pane.qtext3:SetText(hero.dps>0 and (hero.dps.." DPS") or "Unter 1 s · keine DPS")
         pane.qtext4:SetText(hero.reason==1 and "Zielende erkannt" or "Zielende nicht bestätigt")
         pane.qtext5:SetText("R2 weiter   ·   L2 zurück")
-        pane.qtext6:SetText("TCS "..T.version.."   ·   Erneut mit /tcsync dps qr")
+        pane.qtext6:SetText("TCS "..T.version.."   ·   Erneut mit /tcsync battle qr")
         caption=position.."    ·    Kampf    ·    R2 weiter    ·    Ansicht für A"
         payload=hero.codes[page]
     elseif hero then
@@ -181,6 +181,19 @@ local function showQR()
         pane.qtext6:SetText("TCS "..T.version.."   ·   Bufffood "..countFood.."   ·   Mundus "..countStones)
         caption=position.."    ·    Charakter    ·    R2 weiter    ·    Ansicht für A"
         payload=hero.codes[page]
+    elseif sticker=="collect" then
+        local count=scan.codes and #scan.codes or 0
+        local position=count>0 and ("Code "..page.." von "..count) or "Kein Code"
+        pane.qtext0:SetText("SAMMLUNGEN ÜBERTRAGEN")
+        pane.qcount:SetText(position.."   ·   "..scan.count.." Objekte")
+        pane.qtext1:SetText("Sammlungen  ·  Accountweit")
+        pane.qtext2:SetText("PS5-Import in der Chronik öffnen")
+        pane.qtext3:SetText("3   "..(count>1 and "Mit R2 zum nächsten Code" or "Vorschau prüfen und übernehmen"))
+        pane.qtext4:SetText("L2 zurück   ·   Ansicht wechselt Größe")
+        pane.qtext5:SetText("ESO-IDs und Objektnamen   ·   "..scan.skipped.." ungeklärt")
+        pane.qtext6:SetText((scan.noDyes or scan.noAntiques or scan.noGuests) and "Einzelne Kategorien nicht verfügbar" or "TCS  "..T.version.."   ·   Keine Spielernamen")
+        caption=position.."    ·    Sammlung    ·    R2 weiter    ·    Ansicht für A"
+        payload,err=scan.codes and scan.codes[page],scan.problem
     elseif sticker then
         local count=scan.codes and #scan.codes or 0
         local position=count>0 and ("Code "..page.." von "..count) or "Kein Code"
@@ -310,11 +323,12 @@ local function draw()
     if not scan.done then
         clearRows(false)
         if sticker then
-            pane.total:SetText("Stickerbuch wird gelesen …")
-            pane.stats:SetText("Accountweit auf diesem Server  ·  Nur freigeschaltete Teile")
-            pane.view:SetText("Setgegenstände")
+            local collect=sticker=="collect"
+            pane.total:SetText(collect and "Sammlungen werden gelesen …" or "Stickerbuch wird gelesen …")
+            pane.stats:SetText("Accountweit auf diesem Server  ·  Nur Freischaltungen")
+            pane.view:SetText(collect and "Sammlungen" or "Setgegenstände")
             pane.page:SetText("")
-            pane.rows[1].long:SetText(scan.checked.." Sets geprüft   ·   "..scan.count.." Teile gefunden")
+            pane.rows[1].long:SetText(scan.checked..(collect and " geprüft   ·   " or " Sets geprüft   ·   ")..scan.count.." gefunden")
             pane.hint:SetText("Bitte kurz warten. Zurück bricht die Prüfung ab.")
             pane.note:SetText("Kein automatischer Upload. Du bestätigst den Import in der Chronik.")
             return
@@ -338,7 +352,7 @@ local function draw()
     pane.view:SetText(views[mode] .. "   ·   " .. #ids)
     pane.page:SetText("Seite " .. page .. " / " .. pages())
     pane.hint:SetText(message())
-    pane.note:SetText("QR-Export   " .. command .. " qr     ·     Eigene Stichprobe   " .. command .. " 1799 4887")
+    pane.note:SetText("QR-Export   " .. command .. " quests     ·     Eigene Stichprobe   " .. command .. " 1799 4887")
     if mode == 5 then
         pane.hint:SetText("Jede Seite ist eine eigene JSON-Liste. Nur doppelt bestätigte Quest-IDs.")
         pane.note:SetText("Lokale Anzeige  ·  Es wird nichts gespeichert oder verschickt.")
@@ -408,8 +422,8 @@ local function start()
     if blocked() then close() return end
     cancel()
     if hero then scan=hero page=1 draw() return end
-    scan = sticker and T.NewBook() or T.NewScan()
-    local advance = sticker and T.StepBook or T.Step
+    scan = sticker=="collect" and T.NewCollection() or sticker and T.NewBook() or T.NewScan()
+    local advance = sticker=="collect" and T.StepCollection or sticker and T.StepBook or T.Step
     if sticker then page=1 end
     local current = scan
     local ticks = 0
@@ -500,6 +514,8 @@ end
 local function run(text)
     T.CancelCapture()
     text = (text or ""):lower():match("^%s*(.-)%s*$")
+    if text=="quests" then text="qr"
+    elseif text=="battle" or text:match("^battle%s") then text="dps"..text:sub(7) end
     if text=="dps" or text:match("^dps%s") then
         local action=text:sub(4):match("^%s*(.-)%s*$")
         if action=="qr" and not available() then chat("QR-Export benötigt den Gamepad-Modus.") return end
@@ -517,12 +533,13 @@ local function run(text)
         return
     end
     if text == "aus" then T.AbortDummy() close() return end
-    if text == "hilfe" or text == "?" then
+    if text == "help" or text == "hilfe" or text == "?" then
         chat(command .. "  ·  Stichprobe und Abgleich mit der Chronik")
-        chat(command .. " qr  ·  QR-Export, R2 oder " .. command .. " qr2 für Ansicht B")
+        chat(command .. " quests  ·  Questabschlüsse, auch qr oder qr2")
         chat(command .. " char  ·  Charakter, einmal Waffen wechseln. char1 für nur eine Leiste")
-        chat(command .. " dps  ·  Puppentest starten. Danach dps qr, dps stop oder dps aus")
+        chat(command .. " battle  ·  Puppentest. Danach battle qr, battle stop oder battle aus")
         chat(command .. " sets  ·  Stickerbuch, R2 weiter, L2 zurück")
+        chat(command .. " collect  ·  Sammlungen, R2 weiter, L2 zurück")
         chat(command .. " 1799 4887  ·  Bis zu sechs reguläre IDs")
         chat(command .. " kurz 1799  ·  Textausgabe im lokalen Chat")
         chat(command .. " aus  ·  Abbrechen")
@@ -540,7 +557,7 @@ local function run(text)
         end,chat)
         return
     end
-    local book=text=="sets" or text=="sets2"
+    local book=text=="collect" and "collect" or text=="sets" or text=="sets2"
     local big=text=="qr2" or text=="sets2"
     local wantQR=text=="qr" or big or book
     if wantQR then text="" end

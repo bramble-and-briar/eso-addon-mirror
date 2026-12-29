@@ -235,14 +235,66 @@ local function AddList(Q, A, o)
     end
 end
 
+-- How a test ended, and the parts of the Test tab that every toolset has.
+local function AddResults(Q, A, o, P)
+    function Q.Fail(why)
+        Q.Stop()
+        A.Msg(string.format(GetString(o.texts.failed), why))
+        A.Theme.Alert(GetString(o.texts.failedShort), "bad", 5000, why, true)
+        P.last = { { text = why, kind = "bad" } }
+        Q.ShowTest()
+    end
+
+    -- Done, but below Basic: `lines` say what was missing, rec is the fight.
+    function Q.NotPassed(lines, rec)
+        local text = GetString(o.texts.notPassed)
+        A.Msg(text)
+        A.Theme.Alert(text, "warn", 5000, nil, true)
+        table.insert(lines, 1, { text = text, kind = "bad" })
+        lines.rec = rec
+        P.last = lines
+        Q.ShowTest()
+    end
+
+    function Q.Passed(card, text)
+        Q.AddCard(card)
+        A.Msg(text)
+        A.Theme.Alert(text, "good", 6000, nil, true)
+        P.last = { { text = text, kind = "good" }, rec = card.rec }
+        Q.ShowCard(1)
+    end
+
+    function Q.AddChecks(lines)
+        lines.Add(GetString(SI_LIBFURY_W_BEFORE_YOU_START), "title")
+        for _, check in ipairs(o.checks) do
+            local ok = check.ok()
+            lines.Add(Mark(ok or check.fix ~= nil) .. GetString(ok and check.yes or check.no))
+        end
+    end
+
+    -- The last result, then, with another role toolset installed, the newest card of every role.
+    -- more(lines, rec) adds what the toolset has to say about the fight.
+    function Q.AddResult(lines, more)
+        if P.last then
+            lines.Add(GetString(SI_LIBFURY_TEST_LAST_RESULT), "title")
+            for _, line in ipairs(P.last) do lines.Add(line.text, line.kind) end
+            if more and P.last.rec then more(lines, P.last.rec) end
+        end
+        local all = Roles.CardLines(A.Theme, o.command .. " verify")
+        if not all then return end
+        lines.Add(all.title, "title")
+        for _, text in ipairs(all.lines) do lines.Add(text) end
+    end
+end
+
 -- Start, stop and the end of a test, and the parts of the Test tab that every toolset has.
 local function AddRun(Q, A, o)
+    local P = {}
     local run
-    local last                 -- the last result: its lines, and in `rec` the fight it judged
 
     function Q.Run() return run end
     function Q.Running() return run ~= nil end
-    function Q.LastRecord() return last and last.rec end
+    function Q.LastRecord() return P.last and P.last.rec end
     -- The result: once you are out of combat, because an open window takes the mouse.
     function Q.ShowTest()
         if not IsUnitInCombat("player") then return A.ShowPage("test") end
@@ -286,6 +338,7 @@ local function AddRun(Q, A, o)
             if not check.ok() then check.fix() end
         end
         run = { armedAt = GetFrameTimeMilliseconds() }
+        L.Fight.KeepWhole(true)
         A.Fight.Refresh()
         Loop(true)
         L.Fight.On(o.name, "death", OnDeath)
@@ -297,6 +350,7 @@ local function AddRun(Q, A, o)
     function Q.Stop()
         if not run then return end
         run = nil
+        L.Fight.KeepWhole(false)
         Loop(false)
         L.Fight.Off(o.name, "death")
         Q.HideBox()
@@ -308,58 +362,10 @@ local function AddRun(Q, A, o)
         Q.Stop()
         local text = GetString(o.texts.stopped)
         A.Msg(text)
-        last = { { text = text, kind = "sub" } }
+        P.last = { { text = text, kind = "sub" } }
         A.ShowPage("test")
     end
-
-    function Q.Fail(why)
-        Q.Stop()
-        A.Msg(string.format(GetString(o.texts.failed), why))
-        A.Theme.Alert(GetString(o.texts.failedShort), "bad", 5000, why, true)
-        last = { { text = why, kind = "bad" } }
-        Q.ShowTest()
-    end
-
-    -- Done, but below Basic: `lines` say what was missing, rec is the fight.
-    function Q.NotPassed(lines, rec)
-        local text = GetString(o.texts.notPassed)
-        A.Msg(text)
-        A.Theme.Alert(text, "warn", 5000, nil, true)
-        table.insert(lines, 1, { text = text, kind = "bad" })
-        lines.rec = rec
-        last = lines
-        Q.ShowTest()
-    end
-
-    function Q.Passed(card, text)
-        Q.AddCard(card)
-        A.Msg(text)
-        A.Theme.Alert(text, "good", 6000, nil, true)
-        last = { { text = text, kind = "good" }, rec = card.rec }
-        Q.ShowCard(1)
-    end
-
-    function Q.AddChecks(lines)
-        lines.Add(GetString(SI_LIBFURY_W_BEFORE_YOU_START), "title")
-        for _, check in ipairs(o.checks) do
-            local ok = check.ok()
-            lines.Add(Mark(ok or check.fix ~= nil) .. GetString(ok and check.yes or check.no))
-        end
-    end
-
-    -- The last result, then, with another role toolset installed, the newest card of every role.
-    -- more(lines, rec) adds what the toolset has to say about the fight.
-    function Q.AddResult(lines, more)
-        if last then
-            lines.Add(GetString(SI_LIBFURY_TEST_LAST_RESULT), "title")
-            for _, line in ipairs(last) do lines.Add(line.text, line.kind) end
-            if more and last.rec then more(lines, last.rec) end
-        end
-        local all = Roles.CardLines(A.Theme, o.command .. " verify")
-        if not all then return end
-        lines.Add(all.title, "title")
-        for _, text in ipairs(all.lines) do lines.Add(text) end
-    end
+    AddResults(Q, A, o, P)
 end
 
 -- The card window: the toolset's own buttons, then Copy for Discord, Older, Newer and Keep.

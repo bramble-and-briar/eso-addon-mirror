@@ -5,15 +5,13 @@
 local A = FurysArmory
 
 local ROW_H, MAX_ROWS, MAX_MENU = 32, 10, 30
-local win, built
+local win
 local nameBox, nameHint, note, addSearch, addButton, newButton, intro
 local nameCap, tagCap
 local tagButtons, rows = {}, {}
 local st   -- { mode = "group" or "var", id, tags, list = { set id, ... } }
 
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(SI_FURYSARMORY_HEAL) },
-    { key = "tank", text = GetString(SI_LIBFURY_W_TANK) } }
-
+local Edit = A.EditWindow
 local function T() return A.Theme end
 
 local function Top() return st.mode == "group" and 128 or 92 end
@@ -24,10 +22,8 @@ local function Draw()
     nameCap:SetHidden(not grp)
     tagCap:SetHidden(not grp)
     intro:SetHidden(grp)
-    for _, tag in ipairs(TAGS) do
-        tagButtons[tag.key]:SetHidden(not grp)
-        tagButtons[tag.key]:SetText(T().Pick(tag.text, st.tags[tag.key] == true))
-    end
+    for _, button in pairs(tagButtons) do button:SetHidden(not grp) end
+    Edit.PaintTags(tagButtons, st.tags)
     local all, items = A.Sets(), A.OwnedItems()
     local top = Top()
     for i, row in ipairs(rows) do
@@ -68,14 +64,7 @@ local function Draw()
     if grp and not st.id then
         local now = nameBox.edit:GetText()
         if now == "" or now == st.auto then
-            local name = A.GroupAutoName(st.list)
-            local taken = {}
-            for _, other in pairs(A.Groups()) do taken[zo_strlower(other.name)] = true end
-            local try, n = name, 1
-            while name ~= "" and taken[zo_strlower(try)] do
-                n = n + 1
-                try = name .. " " .. n
-            end
+            local try = Edit.FreeName(A.GroupAutoName(st.list), A.Groups())
             if try ~= now then nameBox.edit:SetText(try) end
             st.auto = try ~= "" and try or nil
         end
@@ -189,49 +178,15 @@ local function Save()
         end
     end
     groups[id] = { id = id, name = name, list = list, at = os.time(),
-                   tags = { dps = st.tags.dps == true, heal = st.tags.heal == true, tank = st.tags.tank == true } }
+                   tags = Edit.CopyTags(st.tags) }
     A.Msg(zo_strformat(GetString(SI_FURYSARMORY_SAVED_THE_GROUP_2), tostring(name)))
     A.HideGroupEdit()
     A.GroupSaved(id)
 end
 
-local function Caption(name, text, y)
-    local label = WINDOW_MANAGER:CreateControl(name, win, CT_LABEL)
-    label:SetFont(T().FONT_BODY)
-    label:SetColor(T().SUB:UnpackRGBA())
-    label:SetText(text)
-    label:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y)
-    return label
-end
-
-local function MakeNameBox()
-    local back = WINDOW_MANAGER:CreateControlFromVirtual("FurysArmoryGroupEditName", win, "ZO_EditBackdrop")
-    back:SetDimensions(330, 30)
-    back:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 54)
-    local edit = WINDOW_MANAGER:CreateControlFromVirtual("FurysArmoryGroupEditNameEdit", back, "ZO_DefaultEditForBackdrop")
-    T().SkinEdit(back, edit, T().VIOLET)
-    edit:ClearAnchors()
-    edit:SetAnchor(TOPLEFT, back, TOPLEFT, 8, 5)
-    edit:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -8, -4)
-    edit:SetMaxInputChars(50)
-    nameHint = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditNameHint", back, CT_LABEL)
-    nameHint:SetFont(T().FONT_BODY)
-    nameHint:SetColor(T().MUTED:UnpackRGBA())
-    nameHint:SetText(GetString(SI_FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A))
-    nameHint:SetAnchor(LEFT, back, LEFT, 10, 0)
-    nameHint:SetDrawLayer(DL_CONTROLS)
-    nameHint:SetDrawLevel(10)
-    edit:SetHandler("OnTextChanged", function(self) nameHint:SetHidden(self:GetText() ~= "") end)
-    edit:SetHandler("OnEnter", function(self) self:LoseFocus() end)
-    edit:SetHandler("OnEscape", function(self) self:LoseFocus() end)
-    T().Tip(back, GetString(SI_FURYSARMORY_THE_GROUP_S_NAME))
-    back.edit = edit
-    nameBox = back
-end
-
 local function MakeRow(i)
     local row = {}
-    row.label = Caption("FurysArmoryGroupEditSet" .. i, "", 0)
+    row.label = Edit.Caption(win, "FurysArmoryGroupEditSet" .. i, "", 0)
     row.name = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditSetName" .. i, win, CT_LABEL)
     row.name:SetFont(T().FONT_BODY)
     row.name:SetColor(T().TEXT:UnpackRGBA())
@@ -251,32 +206,22 @@ local function MakeRow(i)
 end
 
 local function MakeSteps()
-    local prev
     local list = {}
     list[#list + 1] = function()
         win = FurysArmoryGroupEdit
         win:SetWidth(620)
         T().Window(win)
         T().CloseTip(win:GetNamedChild("Close"))
-        nameCap = Caption("FurysArmoryGroupEditCapName", GetString(SI_FURYSARMORY_NAME), 58)
-        MakeNameBox()
+        nameCap = Edit.Caption(win, "FurysArmoryGroupEditCapName", GetString(SI_FURYSARMORY_NAME), 58)
+        nameBox, nameHint = Edit.NameBox(win, { name = "FurysArmoryGroupEditName", width = 330, x = 150, y = 54, max = 50,
+            hint = GetString(SI_FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A), tip = GetString(SI_FURYSARMORY_THE_GROUP_S_NAME) })
     end
     list[#list + 1] = function()
-        tagCap = Caption("FurysArmoryGroupEditCapTags", GetString(SI_FURYSARMORY_TAGS_2), 92)
-        for _, tag in ipairs(TAGS) do
-            local b = T().Button("FurysArmoryGroupEditTag" .. tag.key, win, tag.text, function()
-                st.tags[tag.key] = not st.tags[tag.key]
-                Draw()
-            end, zo_strformat(GetString(SI_FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS), tostring(tag.text)))
-            b:SetDimensions(100, 28)
-            if prev then
-                b:SetAnchor(LEFT, prev, RIGHT, 6, 0)
-            else
-                b:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 89)
-            end
-            prev = b
-            tagButtons[tag.key] = b
-        end
+        tagCap = Edit.Caption(win, "FurysArmoryGroupEditCapTags", GetString(SI_FURYSARMORY_TAGS_2), 92)
+        tagButtons = Edit.TagButtons(win, "FurysArmoryGroupEditTag", 89, function(key)
+            st.tags[key] = not st.tags[key]
+            Draw()
+        end, SI_FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS)
     end
     list[#list + 1] = function()
         intro = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditIntro", win, CT_LABEL)
@@ -304,18 +249,11 @@ local function MakeSteps()
         note:SetWidth(584)
     end
     list[#list + 1] = function()
-        local worn = T().Button("FurysArmoryGroupEditWorn", win, GetString(SI_FURYSARMORY_FROM_WHAT_I_WEAR), FromWorn,
-            GetString(SI_FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON))
-        worn:SetDimensions(190, 30)
-        worn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-        local cancel = T().Button("FurysArmoryGroupEditCancel", win, GetString(SI_CANCEL), function() A.HideGroupEdit() end,
-            GetString(SI_FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS))
-        cancel:SetDimensions(100, 30)
-        cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
-        local save = T().Button("FurysArmoryGroupEditSave", win, GetString(SI_SAVE), Save,
-            GetString(SI_FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT), "main")
-        save:SetDimensions(100, 30)
-        save:SetAnchor(RIGHT, cancel, LEFT, -8, 0)
+        Edit.BottomRow(win, "FurysArmoryGroupEdit", { wornWidth = 190, width = 100,
+            worn = { text = GetString(SI_FURYSARMORY_FROM_WHAT_I_WEAR), fn = FromWorn,
+                tip = GetString(SI_FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON) },
+            cancel = { fn = function() A.HideGroupEdit() end, tip = GetString(SI_FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS) },
+            save = { fn = Save, tip = GetString(SI_FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT) } })
         T().SkinAll(win)
     end
     return list
@@ -323,31 +261,9 @@ end
 
 -- The window used to be built on the first click (~150 ms). Opening the Gear sets page now builds it
 -- in the background, one piece per frame; a click before that is done builds the rest at once.
-local steps, nextStep, prebuilding = nil, 1, false
-local function Build()
-    if built then return end
-    steps = steps or MakeSteps()
-    while nextStep <= #steps do
-        local step = steps[nextStep]
-        nextStep = nextStep + 1
-        step()
-    end
-    built = true
-end
-
-function A.PrebuildGroupEdit()
-    if built or prebuilding then return end
-    prebuilding = true
-    steps = steps or MakeSteps()
-    local function Next()
-        if built then return end
-        local step = steps[nextStep]
-        nextStep = nextStep + 1
-        step()
-        if nextStep > #steps then built = true else zo_callLater(function() Next() end, 0) end
-    end
-    zo_callLater(function() Next() end, 0)
-end
+local builder = Edit.Builder(MakeSteps)
+local Build = builder.Build
+A.PrebuildGroupEdit = builder.Prebuild
 
 local function Open()
     nameHint:SetHidden(nameBox.edit:GetText() ~= "")
@@ -366,7 +282,7 @@ function A.ShowGroupEdit(id)
     st = { mode = "group", tags = {}, list = {} }
     if group then
         st.id = id
-        st.tags = { dps = group.tags and group.tags.dps, heal = group.tags and group.tags.heal, tank = group.tags and group.tags.tank }
+        st.tags = Edit.CopyTags(group.tags)
         st.list = A.LiveList(group.list)   -- a set deleted since drops out here
         nameBox.edit:SetText(group.name)
         win:GetNamedChild("Title"):SetText(GetString(SI_FURYSARMORY_EDIT_GROUP))
@@ -389,6 +305,6 @@ function A.ShowVarSets(id)
 end
 
 function A.HideGroupEdit()
-    if built then win:SetHidden(true) end
+    if builder.built then win:SetHidden(true) end
     ClearMenu()
 end

@@ -1,6 +1,6 @@
 ## Title: All In One
 ## Author: user562
-## Version: 26
+## Version: 26.5
 ## APIVersion: 101048 101049 101050 101051
 ## SavedVariables: AllinOne_SavedVars AllinOne_CharVars AllinOne_AutoConsume AllinOne_VerticalBuffsDebuffs
 ## DependsOn: LibUser562>=46
@@ -69,6 +69,8 @@ Group/Meter/Settings.lua
 Group/GroupShare.lua
 Group/GroupFrames/LeaderArrow.xml
 Group/GroupFrames/GroupFrames.lua
+Group/GroupFrames/Bars.lua
+Group/GroupFrames/Strip.lua
 Group/GroupFrames/Frames.lua
 Group/GroupFrames/Panel.lua
 Group/GroupFrames/Settings.lua

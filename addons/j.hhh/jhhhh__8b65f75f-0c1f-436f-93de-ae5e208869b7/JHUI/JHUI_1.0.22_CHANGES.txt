@@ -1,0 +1,1 @@
+Boss bar: native StatusBar with normalized health fraction, original POWERTYPE_HEALTH priority and actual max health, rectangular 38-unit layout preserved. No other modules changed.

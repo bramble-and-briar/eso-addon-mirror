@@ -1,8 +1,8 @@
 ## Title: Outfit Styles Favorites+
 ## Description: Extended Outfit Styles favorites with custom tag grouping, batch editing, and selectable shared profiles. Developed by @IdolaDeus via vibe coding (AI-assisted), based on Outfit Styles Favorites by @timere-nemo (MIT License).
 ## Author: @IdolaDeus (based on @timere-nemo)
-## Version: 1.0.0
-## AddOnVersion: 1
+## Version: 1.0.1
+## AddOnVersion: 2
 ## APIVersion: 101051 101052
 ## SavedVariables: OutfitStylesFavoritesPlus_SavedVars
 

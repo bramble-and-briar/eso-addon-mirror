@@ -2,7 +2,9 @@
 При разработке Ramaladni частично применялся ИИ: отдельные части Lua-кода, исследование API, рефакторинг и автоматизированные тесты. Автор также самостоятельно вносил изменения в код и тестировал аддон в игре. Автономные тесты с эмуляцией API не заменяют полную проверку в ESO.
 
 RAMALADNI — CLASS MASTERY & BUFF/DEBUFF TRACKER
-Версия: 1.0.8-Stable
+Версия: 1.0.9-Stable
+
+При первом запуске удаляются устаревшие списки learned. Настройки персонажей, позиции и кеш еды сохраняются.
 
 Боевая маска Охотника
 При надетом шлеме появляется отдельный индикатор. В центре показано оставшееся время эффекта на игроке. Справа вверху указано +15% по отмеченной цели, слева внизу −50% по остальным. Оба значения видны одновременно. Малая ярость и откат повторного наложения не отображаются.
@@ -63,11 +65,16 @@ RAMALADNI — CLASS MASTERY & BUFF/DEBUFF TRACKER
 
 ИСТОЧНИКИ И БЛАГОДАРНОСТИ
 Developed by Northknightwest (Ramaladni).
-- ESO ID Dictionary (Update 52) for effect IDs.
+- ESO ID Dictionary by sheumais (Update 52) for effect IDs.
 - ESO Logs (https://www.esologs.com/) and ESO-Hub (https://eso-hub.com/) for ability and Class Mastery references.
 - MD Community (https://md-eso.ru/) for the community logo and effect classifications (https://md-eso.ru/topic/8229-active-buffs-and-debuffs/).
 - Untaunted by Solinur (https://www.esoui.com/downloads/info1475-Untaunted.html).
 - ZeniMax Online Studios and the ESOUI community for API documentation and UI source (https://github.com/esoui/esoui).
+- Warmask set ID 845 references: LibSets by Baertram (https://github.com/Baertram/LibSets) and ESO Toolkit (https://github.com/ESO-Toolkit/eso-toolkit).
+- Synergy references: Synergy Cooldown by Kyzeragon and Group Synergy Tracker by init3.
+- ESO Skillbook for Blood Scion and morph icon references.
+- Thanks to Kibert and ienKazami for help testing synergies.
+- Special thanks to dante_sumrak for helping implement the Huntsman's Warmask tracker.
 - Thanks to Baertram for technical review and to Marquis Shax von Der Gauss for suggesting Touch of Z'en and Alkosh.
 The Elder Scrolls Online, its icons and associated marks belong to their respective owners. Ramaladni is independent of ZeniMax Online Studios.
 

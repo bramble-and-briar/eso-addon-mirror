@@ -87,6 +87,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Gold Rush — Sales & Pricing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Gold-Rush-Sales-Pricing__4685) | atharti | PC / Mac | 3.1 |
 | [Gold Standard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Gold-Standard__07abcedb-fa80-4064-afa8-408641a6e79e) | m1lkst3ak | Console | — |
 | [Gold!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheSpyridon/Gold__1551) | TheSpyridon | PC / Mac | Alpha 0.6.3 |
+| [GoldCap - track your earnings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/melissive/GoldCap---track-your-earnings__5315) | melissive | PC / Mac | 1.1.0 |
 | [Golden Light Guild Hall Portal](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lerozain/Golden-Light-Guild-Hall-Portal__3389) | Lerozain | PC / Mac | 1.1 |
 | [Golden Pursuits Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/Golden-Pursuits-Tracker__4276) | atharti | PC / Mac | 1.8 |
 | [GoldTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/drecho0426/GoldTracker__4257) | drecho0426 | PC / Mac | 1.0 |
@@ -142,6 +143,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Group Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/CaptainBlagbird/Group-Notifications__1250) | CaptainBlagbird | PC / Mac | 2.0 |
 | [Group Reformer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MikeX/Group-Reformer__1162) | MikeX | PC / Mac | 1.3 |
 | [Group Resources](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Group-Resources__3d1bd08c-876b-4248-b347-1a5fd451912d) | sirinsidiator | Console | — |
+| [Group Role Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Group-Role-Tracker__5317) | Cepheus74 | PC / Mac | 0.51.3 |
 | [Group Scout (Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xbutch/Group-Scout-Beta__aa4be285-0c03-47b8-8ee1-a2e3992d9460) | xbutch | Console | — |
 | [Group Stealth](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Group-Stealth__1893) | aldericon | PC / Mac | 12.0 |
 | [Group Synergizer - Enhanced LFG Features \| Auto Accept Que \| Better Notifications](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/scorpius2k1/Group-Synergizer---Enhanced-LFG-Features-Auto-Accept-Que-Better-Notifications__2286) | scorpius2k1 | PC / Mac | 4.1 |
@@ -156,6 +158,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GroupEncore](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/GroupEncore__6a072e95-965d-4368-9c0f-196d198ad5dd) | SugaComa | Console | — |
 | [GroupFinder+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/GroupFinder__4338) | atharti | PC / Mac | 7.2 |
 | [GroupHealth](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ckau/GroupHealth__2527) | Ckau | PC / Mac | 1.2 |
+| [GroupKD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/GroupKD__cc5a309d-7910-41bb-aeeb-cf69ef681e9b) | j3ss. | Console | — |
 | [GroupRegenTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/GroupRegenTracker__1422) | 2ch | PC / Mac | 6.2 |
 | [GroupResources](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/GroupResources__1338) | sirinsidiator | PC / Mac | 0.10.0 |
 | [GroupSpy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ace-r/GroupSpy__2114) | Ace'r | PC / Mac | 1.0 |

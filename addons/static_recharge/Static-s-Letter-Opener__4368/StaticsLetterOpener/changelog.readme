@@ -1,3 +1,11 @@
+1.3.0
+  - Added Tribute containers
+  - Added New Life containers
+  - Added Submenus for container types
+  - Updated for LibStatic 4.0.0
+  - Updated for 51
+  - Added Delay slider option for opening containers
+
 1.2.0
   - Added IC Material containers
 

@@ -563,7 +563,11 @@ function TP.OverrideKnotAssignment(mechKey, positionIndex, playerName, silent)
     end
     TP.lastMechanicShown = mechKey
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
-    if not silent then TP.PrintCurrentAssignments(KNOT_ZONE_ID, mechKey) end
+    if silent then
+        TP.RefreshAssignmentDraft(KNOT_ZONE_ID, mechKey, assignments)
+    else
+        TP.PrintCurrentAssignments(KNOT_ZONE_ID, mechKey)
+    end
     return true
 end
 
@@ -667,7 +671,11 @@ function TP.OverrideHoFAssignment(positionIndex, playerName, silent)
     if TP.UI and TP.UI.PopulateMechanicList then
         TP.UI:PopulateMechanicList()
     end
-    if not silent then TP.PrintCurrentAssignments(HOF_ZONE_ID, HOF_MECH_KEY) end
+    if silent then
+        TP.RefreshAssignmentDraft(HOF_ZONE_ID, HOF_MECH_KEY, assignments)
+    else
+        TP.PrintCurrentAssignments(HOF_ZONE_ID, HOF_MECH_KEY)
+    end
     return true
 end
 
@@ -919,7 +927,7 @@ function TP.PrintCurrentAssignments(zoneId, mechKey)
 
     local mechPositions = TP.GetMechanicPositions(zoneId, mechKey)
     local mechObjects = mechPositions and ensureAssignments(zoneId, mechKey, mechPositions) or savedZone[mechKey]
-    TP.StartChatMessage(TP.FormatPositions(mechObjects), CHAT_CHANNEL_PARTY)
+    TP.StartChatMessage(TP.FormatPositions(mechObjects), CHAT_CHANNEL_PARTY, nil, zoneId, mechKey)
 end
 
 function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makePersistent, silent, lockDisplaced, moveValidated)
@@ -1076,7 +1084,11 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
     if displacedPlayerWillBeUnassigned then
         TP.NotifyWarning(nil, displacedPlayer .. " is now unassigned because no empty position was available. Add a position or assign them manually.")
     end
-    if not silent then TP.PrintCurrentAssignments(zoneId, mechKey) end
+    if silent then
+        TP.RefreshAssignmentDraft(zoneId, mechKey, workingRows)
+    else
+        TP.PrintCurrentAssignments(zoneId, mechKey)
+    end
     return true
 end
 
@@ -1094,15 +1106,7 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
         return false
     end
 
-    local strategy = TP.GetMechanicAssignmentStrategy(zoneId, mechKey)
-    local assignments
-    if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
-        assignments = ensureKnotAssignments(mechKey)
-    elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
-        assignments = ensureHoFAssignments()
-    else
-        assignments = ensureAssignments(zoneId, mechKey, positions)
-    end
+    local assignments = ensureAssignments(zoneId, mechKey, positions)
     local source = assignments and assignments[sourceIndex]
     local target = assignments and assignments[targetIndex]
     if not source or not target or source.name ~= playerName
@@ -1110,15 +1114,6 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
         TP.NotifyWarning("TP-ASSIGN-001")
         return false
     end
-    if source.locked then
-        TP.NotifyWarning("TP-ASSIGN-002")
-        return false
-    end
-    if target.locked then
-        TP.NotifyWarning("TP-ASSIGN-002")
-        return false
-    end
-
     local snapshot = TP.GetGroupSnapshot()
     local sourceMember = snapshot.byName[playerName]
     local targetRole = TP.GetRequiredRoleForPosition(zoneId, mechKey, targetIndex)
@@ -1141,14 +1136,16 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
         end
     end
 
-    if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
-        return TP.OverrideKnotAssignment(mechKey, targetIndex, playerName, true) == true
-    elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
-        return TP.OverrideHoFAssignment(targetIndex, playerName, true) == true
-    else
-        return TP.OverrideAssignment(zoneId, mechKey, targetIndex, playerName,
-            true, true, true, true)
-    end
+    -- Only explicit, role-checked drops may move locked players.
+    source.name, target.name = target.name, source.name
+    source.assignedRole, target.assignedRole = target.assignedRole, source.assignedRole
+    source.manual = source.name ~= "@Missing"
+    source.locked = source.manual
+    target.manual, target.locked = true, true
+    if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
+    if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    TP.RefreshAssignmentDraft(zoneId, mechKey, assignments)
+    return true
 end
 
 function TP.SetAssignmentLockState(assignment, locked)
@@ -1269,6 +1266,7 @@ function TP.ClearBuiltInAssignment(zoneId, mechKey, positionIndex)
     end
     TP.lastMechanicShown = mechKey
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    TP.RefreshAssignmentDraft(zoneId, mechKey, assignments)
     return true
 end
 
@@ -1338,7 +1336,7 @@ function TP.AssignSpecificMechanic(zoneId, mechName, silent)
     end
 
     if msg and not silent then
-        TP.StartChatMessage(msg, CHAT_CHANNEL_PARTY)
+        TP.StartChatMessage(msg, CHAT_CHANNEL_PARTY, nil, zoneId, mechName)
     end
 end
 
@@ -1403,5 +1401,6 @@ function TP.ForceAssignPlayerToPosition(zoneId, mechKey, positionIndex, playerNa
     TP.NotifySuccess(string.format("%s was assigned to position %s in %s.",
         normalizedName, tostring(mechPositions[positionIndex]), tostring(mechKey)))
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    TP.RefreshAssignmentDraft(zoneId, mechKey, mechObjects)
     return true
 end

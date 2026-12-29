@@ -1,15 +1,19 @@
 -- Rotations.lua (Helix Rotations - TEIL 1)
 -- Lade-Reihenfolge laut Rotations.txt:
---   Localization.lua -> old priorityLists/default.lua (• Bei merciless_resolve: defaultDotOrder = 1,• Bei unstable_wall: defaultDotOrder = 3, (und ids = { 39053, 39052 }, statt { 39052, 39053 })• Bei barbed_trap: defaultDotOrder = 19,• Bei crystal_shards: defaultSpamOrder = 3,• Bei molten_whip: defaultSpamOrder = 5,• Bei force_shock: defaultSpamOrder = 7, is in skillbase.lua  -> SkillDatabase.lua -> StackData.lua -> Rotations.lua -> Rotations.xml
+--   Localization.lua -> SkillDatabase.lua -> StackData.lua -> Rotations.lua -> Menu.lua -> Rotations.xml
 
 Rotations = Rotations or {}
+local HelixLang = Rotations.Lang
+local HelixSkillDB = Rotations.SkillDB
+local HelixStackDB = Rotations.StackDB
+
 Rotations.name = "Rotations"
 Rotations.displayName = "Helix Rotations"
 Rotations.version = 2
-Rotations.addonVersionStr = "2.7.3"
+Rotations.addonVersionStr = "2.8.1"
 Rotations.updateEventName = "HelixRotations_UpdateLoop"
 
--- Konstanten
+-- Konstanten (auch öffentlich im Rotations-Namespace für Menu.lua)
 local MIN_SLOT = 3
 local MAX_SLOT = 8
 local BAR_PRIMARY = 1
@@ -17,6 +21,14 @@ local BAR_BACKUP = 2
 local BAR_WEREWOLF = 3
 local MAX_MENU_SKILLS = 18 -- Maximale Skill-Einträge im /hr-Menü (Front + Back + Werwolf = 18)
 local FALLBACK_ICON = "/esoui/art/treeicons/gamepad/progression_levelup_weaponswap.dds"
+
+Rotations.MIN_SLOT = MIN_SLOT
+Rotations.MAX_SLOT = MAX_SLOT
+Rotations.BAR_PRIMARY = BAR_PRIMARY
+Rotations.BAR_BACKUP = BAR_BACKUP
+Rotations.BAR_WEREWOLF = BAR_WEREWOLF
+Rotations.MAX_MENU_SKILLS = MAX_MENU_SKILLS
+
 
 -- Zentrale Referenzen aus SkillDatabase.lua (mit defensiven Defaults)
 local SKILL_GROUPS = (HelixSkillDB and HelixSkillDB.Groups) or {}
@@ -52,7 +64,7 @@ Rotations.AbilityBars = {}           -- [abilityId] = { [1]=true, [2]=true, [3]=
 Rotations.AbilitySlots = {}          -- [abilityId] = { [1]=slot, [2]=slot, [3]=slot }
 Rotations.SlotKeys = {}              -- [slot] = "1", "S+2", ...
 Rotations.SlottedAbilities = {}      -- [abilityId] = true
-Rotations.AbilityMeta = {}           -- [abilityId] = { isCrafted, craftedId, unresolvedCrafted, name, icon, isKnownWW }
+Rotations.AbilityMeta = {}           -- [abilityId] = { isCrafted, craftedId, unresolvedCrafted, name, icon, isKnownWW, lowerName, linkedRule }
 Rotations.OpenerDone = {}            -- [abilityId] = true
 Rotations.InCombat = false
 Rotations.LastCombatLeaveTime = 0
@@ -245,6 +257,11 @@ local function ChatMsg(text)
     d(HelixLang.L("PREFIX") .. tostring(text))
 end
 
+Rotations.Trim = Trim
+Rotations.CleanAbilityName = CleanAbilityName
+Rotations.LowerText = LowerText
+Rotations.ChatMsg = ChatMsg
+
 local function CollectCombinedPatterns(kind)
     local out, seen = {}, {}
     local function Append(list)
@@ -276,17 +293,7 @@ local function GetCraftedId(abilityId)
     local meta = abilityId and Rotations.AbilityMeta and Rotations.AbilityMeta[abilityId] or nil
     return meta and meta.craftedId or nil
 end
-
---[[ UNUSED (v2.6.6)
-local function GetSkillGroup(abilityId, lowerName)
-    local craftedId = GetCraftedId(abilityId)
-    local lName = lowerName
-    if not lName and abilityId and abilityId > 0 then
-        lName = LowerText(Rotations.GetAbilityDisplayName(abilityId))
-    end
-    return HelixSkillDB.ResolveGroup(abilityId, lName, craftedId)
-end
---]]
+Rotations.GetCraftedId = GetCraftedId
 
 local function FindBestBuffByIds(buffTable, idList)
     if not buffTable or not buffTable.byId or type(idList) ~= "table" then
@@ -527,6 +534,7 @@ local function GetPowerTypeShortName(powerType)
     if powerType == POWERTYPE_ULTIMATE then return HelixLang.L("POWER_ULT") end
     return ""
 end
+Rotations.GetPowerTypeShortName = GetPowerTypeShortName
 
 local function GetPlayerResources()
     local mag, magMax = 0, 0
@@ -537,7 +545,7 @@ local function GetPlayerResources()
         mag, magMax = GetUnitPower("player", POWERTYPE_MAGICKA)
         stam, stamMax = GetUnitPower("player", POWERTYPE_STAMINA)
         hp, hpMax = GetUnitPower("player", POWERTYPE_HEALTH)
-        ult = GetUnitPower("player", POWERTYPE_ULTIMATE) or 0
+        ult = GetUnitPower("player", POWERTYPE_ULTIMATE)
     end
     mag, magMax = mag or 0, magMax or 0
     stam, stamMax = stam or 0, stamMax or 0
@@ -600,6 +608,7 @@ local function GetEffectiveSkillCost(abilityId, barIndex, slotNum)
     end
     return 0, nil
 end
+Rotations.GetEffectiveSkillCost = GetEffectiveSkillCost
 
 -- Effektive Ultimate-Kosten auslesen (berücksichtigt Passives/Sets falls verfügbar)
 local function GetEffectiveUltimateCost(abilityId, barIndex, slotNum)
@@ -647,7 +656,7 @@ local function CanCastUltimate(abilityId, barIndex, slotNum, minOverride)
     if type(minOverride) == "number" and minOverride > 0 then
         required = minOverride
     end
-    local currentUlt = (GetUnitPower and GetUnitPower("player", POWERTYPE_ULTIMATE)) or 0
+    local currentUlt = GetUnitPower("player", POWERTYPE_ULTIMATE)
     -- 0-Kosten-Schutz: Verhindert falsche Bereitschaft bei nicht auflösbaren Slots (Werwolf-Rückverwandlung ausgenommen)
     if required <= 0 and barIndex ~= BAR_WEREWOLF then
         return false, currentUlt, 0, 0
@@ -670,10 +679,10 @@ local function ResolveSlotAbilityId(slot, hotbarCategory)
     if isCrafted then
         local resolvedId = 0
         if GetAbilityIdForCraftedAbilityId then
-            resolvedId = GetAbilityIdForCraftedAbilityId(boundId) or 0
+            resolvedId = GetAbilityIdForCraftedAbilityId(boundId)
         end
         if (not resolvedId or resolvedId <= 0) and GetCraftedAbilityRepresentativeAbilityId then
-            resolvedId = GetCraftedAbilityRepresentativeAbilityId(boundId) or 0
+            resolvedId = GetCraftedAbilityRepresentativeAbilityId(boundId)
         end
 
         if resolvedId and resolvedId > 0 then
@@ -951,6 +960,13 @@ local function IsBuiltinStackSkill(abilityId, lowerName)
         or IsStoneGiantSkill(lowerName, abilityId)
 end
 
+Rotations.IsWeaponSkill = IsWeaponSkill
+Rotations.IsFocusStackSkill = IsFocusStackSkill
+Rotations.IsMoltenWhipSkill = IsMoltenWhipSkill
+Rotations.IsStoneGiantSkill = IsStoneGiantSkill
+Rotations.IsBoundArmamentsSkill = IsBoundArmamentsSkill
+Rotations.IsBuiltinStackSkill = IsBuiltinStackSkill
+
 local function IsVampireToggleName(lowerName, abilityId)
     local grp = HelixSkillDB.ResolveGroup(abilityId, lowerName, GetCraftedId(abilityId))
     return grp ~= nil and grp.vampire == "TOGGLE"
@@ -1013,6 +1029,7 @@ local function GetFallbackDurationSeconds(abilityId, lowerName)
     end
     return 0
 end
+Rotations.GetFallbackDurationSeconds = GetFallbackDurationSeconds
 
 function Rotations.GetAutoDurationSeconds(abilityId)
     if not abilityId or abilityId <= 0 then
@@ -1223,6 +1240,22 @@ local function EnsureSavedVarsIntegrity()
     if type(Rotations.sv.knownWerewolfSkills) ~= "table" then
         Rotations.sv.knownWerewolfSkills = {}
     end
+    -- Migration alter account-weiter Werwolf-Einträge auf den aktuellen Charakter
+    local curCharId = GetCurrentCharacterId()
+    local legacyWw = {}
+    for k, v in pairs(Rotations.sv.knownWerewolfSkills) do
+        if type(k) == "number" and type(v) == "table" then
+            legacyWw[k] = v
+            Rotations.sv.knownWerewolfSkills[k] = nil
+        end
+    end
+    if next(legacyWw) ~= nil then
+        Rotations.sv.knownWerewolfSkills[curCharId] = Rotations.sv.knownWerewolfSkills[curCharId] or legacyWw
+    end
+    if type(Rotations.sv.knownWerewolfSkills[curCharId]) ~= "table" then
+        Rotations.sv.knownWerewolfSkills[curCharId] = {}
+    end
+
     if type(Rotations.sv.customStackRules) ~= "table" then
         Rotations.sv.customStackRules = {}
     end
@@ -1594,6 +1627,7 @@ local function FormatStackRuleKey(key)
     end
     return string.format('"%s"', tostring(key or ""))
 end
+Rotations.FormatStackRuleKey = FormatStackRuleKey
 
 local function NormalizeStringList(rawList)
     local out, seen = {}, {}
@@ -1609,7 +1643,6 @@ local function NormalizeStringList(rawList)
     table.sort(out)
     return out
 end
-
 local function NormalizeNumberList(rawList)
     local out, seen = {}, {}
     if type(rawList) == "table" then
@@ -1646,6 +1679,7 @@ local function ParseSkillIdCsv(rawStr)
     table.sort(out)
     return out
 end
+Rotations.ParseSkillIdCsv = ParseSkillIdCsv
 
 local function NormalizeStackRule(key, rawRule)
     if type(rawRule) ~= "table" then
@@ -1669,6 +1703,12 @@ local function NormalizeStackRule(key, rawRule)
     if procPrio then
         procPrio = math.max(1, math.min(99, math.floor(procPrio + 0.5)))
     end
+    local refreshLead = tonumber(rawRule.refreshLead)
+    if refreshLead and refreshLead > 0 then
+        refreshLead = math.max(0.1, math.min(15.0, refreshLead))
+    else
+        refreshLead = nil
+    end
     local name = Trim(tostring(rawRule.name or ""))
     if name == "" then
         name = tostring(key)
@@ -1683,6 +1723,7 @@ local function NormalizeStackRule(key, rawRule)
         kind = kind,
         only = (rawRule.only == true),
         procPriority = procPrio,
+        refreshLead = refreshLead,
         skillIds = NormalizeNumberList(rawRule.skillIds),
         matchNames = NormalizeStringList(rawRule.matchNames),
         note = note,
@@ -1698,6 +1739,7 @@ local function SerializeStackRuleForSV(rule)
         kind = rule.kind,
         only = (rule.only == true),
         procPriority = rule.procPriority,
+        refreshLead = rule.refreshLead,
         skillIds = DeepCopy(rule.skillIds or {}),
         matchNames = DeepCopy(rule.matchNames or {}),
         note = rule.note or "",
@@ -1812,6 +1854,10 @@ function Rotations.RebuildEffectiveStackRules()
                 end
             end
         end
+    end
+
+    if Rotations.RelinkAllStackRules then
+        Rotations.RelinkAllStackRules()
     end
 end
 
@@ -1936,6 +1982,52 @@ local function FindLinkedStackRule(abilityId, lowerName, cfg)
     end
 
     return nil
+end
+
+local function GetLinkedStackRule(abilityId, lowerName, cfg)
+    local meta = abilityId and Rotations.AbilityMeta and Rotations.AbilityMeta[abilityId]
+    if meta and meta.linkedRule ~= nil then
+        return (meta.linkedRule ~= false) and meta.linkedRule or nil
+    end
+    local rule = FindLinkedStackRule(abilityId, lowerName, cfg)
+    if meta then
+        meta.linkedRule = rule or false
+    end
+    return rule
+end
+Rotations.GetLinkedStackRule = GetLinkedStackRule
+
+function Rotations.UpdateLinkedStackRule(abilityId, cfg)
+    if not abilityId or not Rotations.AbilityMeta then
+        return nil
+    end
+    local meta = Rotations.AbilityMeta[abilityId]
+    if not meta then
+        return nil
+    end
+    if not cfg then
+        local profile = Rotations.GetCurrentProfile and Rotations.GetCurrentProfile() or nil
+        cfg = profile and profile.skills and profile.skills[abilityId] or nil
+    end
+    local lName = meta.lowerName
+    if not lName then
+        lName = LowerText(Rotations.GetAbilityDisplayName(abilityId))
+        meta.lowerName = lName
+    end
+    local rule = FindLinkedStackRule(abilityId, lName, cfg)
+    meta.linkedRule = rule or false
+    return rule
+end
+
+function Rotations.RelinkAllStackRules()
+    if not Rotations.sv or not Rotations.sv.profiles or not Rotations.SlottedAbilities then
+        return
+    end
+    local profile = Rotations.GetCurrentProfile and Rotations.GetCurrentProfile() or nil
+    local skills = profile and profile.skills or nil
+    for abilityId in pairs(Rotations.SlottedAbilities) do
+        Rotations.UpdateLinkedStackRule(abilityId, skills and skills[abilityId] or nil)
+    end
 end
 
 local CollectUnitBuffs, FindBuffInfo, FindBuffInfoAny
@@ -2176,13 +2268,14 @@ local function GetEffectiveStackThreshold(abilityId, lowerName, cfg, settings)
     if cfg and cfg.stackThreshold and cfg.stackThreshold > 0 then
         return math.floor(cfg.stackThreshold + 0.5)
     end
-    local linkedRule = FindLinkedStackRule(abilityId, lowerName, cfg)
+    local linkedRule = GetLinkedStackRule(abilityId, lowerName, cfg)
     if linkedRule and linkedRule.kind ~= "CRUX" and linkedRule.threshold and linkedRule.threshold > 0 then
         return math.max(1, math.floor(linkedRule.threshold + 0.5))
     end
     local mode = cfg and cfg.stackMode or "AUTO"
     return math.max(1, math.floor((GetDefaultStackThresholdForSkill(abilityId, lowerName, mode, settings) or 1) + 0.5))
 end
+Rotations.GetEffectiveStackThreshold = GetEffectiveStackThreshold
 
 -- Auto-Erkennung nur für Smart-Defaults bei neu erkannten Skills:
 -- Rückgabe: "AT_LEAST" (Krux-Verbraucher), "BELOW" (reiner Spam-Aufbauer) oder nil
@@ -2593,14 +2686,15 @@ function Rotations.ScanHotbars(skipMenuRefresh)
                         end
                     end
 
-                     -- Werwolf-Skills dauerhaft merken (pro Slot nur den aktuell ausgerüsteten Skill behalten)
-                    if barInfo.index == BAR_WEREWOLF and slot ~= MAX_SLOT and Rotations.sv and Rotations.sv.knownWerewolfSkills then
-                        for oldWwId, oldInfo in pairs(Rotations.sv.knownWerewolfSkills) do
+                     -- Werwolf-Skills dauerhaft pro Charakter merken (pro Slot nur den aktuell ausgerüsteten Skill behalten)
+                    local charWwSkills = Rotations.sv and Rotations.sv.knownWerewolfSkills and Rotations.sv.knownWerewolfSkills[GetCurrentCharacterId()]
+                    if barInfo.index == BAR_WEREWOLF and slot ~= MAX_SLOT and charWwSkills then
+                        for oldWwId, oldInfo in pairs(charWwSkills) do
                             if oldWwId ~= abilityId and oldInfo and oldInfo.slot == slot then
-                                Rotations.sv.knownWerewolfSkills[oldWwId] = nil
+                                charWwSkills[oldWwId] = nil
                             end
                         end
-                        Rotations.sv.knownWerewolfSkills[abilityId] = {
+                        charWwSkills[abilityId] = {
                             slot = slot,
                             name = (meta and meta.name) or CleanAbilityName(GetAbilityName(abilityId)),
                             icon = (meta and meta.icon) or GetAbilityIcon(abilityId),
@@ -2613,10 +2707,23 @@ function Rotations.ScanHotbars(skipMenuRefresh)
         end
     end
 
-    -- Bereits früher gesehene Werwolf-Skills NUR in Menschengestalt für das /hr-Menü einmischen
+    -- Prüfen, ob der aktuelle Charakter überhaupt ein Werwolf ist
     local activeBarNow = GetActiveBarIndex()
-    if activeBarNow ~= BAR_WEREWOLF and Rotations.sv and Rotations.sv.knownWerewolfSkills then
-        for abilityId, info in pairs(Rotations.sv.knownWerewolfSkills) do
+    local charIsWerewolf = (activeBarNow == BAR_WEREWOLF)
+    if not charIsWerewolf and GetSkillLineDynamicInfo and SKILL_TYPE_WORLD ~= nil then
+        for lineIdx = 1, (GetNumSkillLines(SKILL_TYPE_WORLD) or 0) do
+            local _, _, discovered, skillLineId = GetSkillLineDynamicInfo(SKILL_TYPE_WORLD, lineIdx)
+            if discovered and skillLineId == 50 then -- 50 = Werwolf-Skilllinie in ESO
+                charIsWerewolf = true
+                break
+            end
+        end
+    end
+
+    -- Bereits früher gesehene Werwolf-Skills NUR einmischen, wenn dieser Char auch ein Werwolf ist
+    local charWwSkillsSaved = Rotations.sv and Rotations.sv.knownWerewolfSkills and Rotations.sv.knownWerewolfSkills[GetCurrentCharacterId()]
+    if charIsWerewolf and activeBarNow ~= BAR_WEREWOLF and charWwSkillsSaved then
+        for abilityId, info in pairs(charWwSkillsSaved) do
             if not newBars[abilityId] then
                 newBars[abilityId] = { [BAR_WEREWOLF] = true }
                 newSlots[abilityId] = { [BAR_WEREWOLF] = info.slot or MIN_SLOT }
@@ -2664,13 +2771,15 @@ function Rotations.ScanHotbars(skipMenuRefresh)
     Rotations.WeaponSkillCache = newWeaponCache
 
     for abilityId in pairs(newSlotted) do
-        Rotations.EnsureSkillConfig(abilityId)
+        local cfg = Rotations.EnsureSkillConfig(abilityId)
+        Rotations.UpdateLinkedStackRule(abilityId, cfg)
     end
 
     if not skipMenuRefresh and Rotations.menuIsOpen and Rotations.menuControlsCreated and Rotations.RefreshMenu then
         Rotations.RefreshMenu(true)
     end
 end
+
 
 function Rotations.ScheduleScan()
     if Rotations.scanPending then
@@ -2706,7 +2815,8 @@ function Rotations.OverwriteProfileFromDatabase()
     local count = 0
     for abilityId in pairs(Rotations.SlottedAbilities) do
         profile.skills[abilityId] = nil
-        Rotations.EnsureSkillConfig(abilityId)
+        local cfg = Rotations.EnsureSkillConfig(abilityId)
+        Rotations.UpdateLinkedStackRule(abilityId, cfg)
         count = count + 1
     end
     Rotations.OpenerDone = {}
@@ -2752,6 +2862,9 @@ end
 
 local BUFF_SCAN_POOL = {}
 local BUFF_ENTRY_POOL = {}
+local CleanLowerCache = {}
+local CleanLowerCacheCount = 0
+local MAX_CLEAN_LOWER_CACHE = 1500
 
 function CollectUnitBuffs(unitTag)
     local container = BUFF_SCAN_POOL[unitTag]
@@ -2797,14 +2910,26 @@ function CollectUnitBuffs(unitTag)
         end
         local endTime = timeEnding or 0
 
-        if abilityId then
+                if abilityId then
             local prev = byId[abilityId]
             if not prev or stacks > prev.stacks or (stacks == prev.stacks and endTime > prev.endTime) then
                 byId[abilityId] = AcquireEntry(stacks, endTime)
             end
         end
 
-        local lName = LowerText(CleanAbilityName(rawName))
+        local lName = ""
+        if type(rawName) == "string" and rawName ~= "" then
+            lName = CleanLowerCache[rawName]
+            if lName == nil then
+                if CleanLowerCacheCount >= MAX_CLEAN_LOWER_CACHE then
+                    CleanLowerCache = {}
+                    CleanLowerCacheCount = 0
+                end
+                lName = LowerText(CleanAbilityName(rawName))
+                CleanLowerCache[rawName] = lName
+                CleanLowerCacheCount = CleanLowerCacheCount + 1
+            end
+        end
         if lName ~= "" then
             local prevN = byName[lName]
             if not prevN or stacks > prevN.stacks or (stacks == prevN.stacks and endTime > prevN.endTime) then
@@ -2814,6 +2939,7 @@ function CollectUnitBuffs(unitTag)
     end
     return container
 end
+
 
 
 function FindBuffInfo(buffTable, queryStr, now)
@@ -2948,7 +3074,7 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
     if query ~= "" then
         return FindBuffInfo(tbl, query, now)
     end
-    local linkedRule = FindLinkedStackRule(abilityId, lowerName, cfg)
+    local linkedRule = GetLinkedStackRule(abilityId, lowerName, cfg)
     if linkedRule and linkedRule.kind ~= "CRUX" and isTarget == (linkedRule.target == "reticleover") then
         local lInfo = nil
         if type(linkedRule.key) == "number" and tbl and tbl.byId and tbl.byId[linkedRule.key] then
@@ -2979,7 +3105,6 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
             local rem = (byId.endTime and byId.endTime > 0) and math.max(0, byId.endTime - now) or 999
             return byId, byId.stacks or 1, rem
         end
-        -- return FindBuffInfoAny(playerBuffs, FOCUS_GROUP.buffFallbackNames, now) -- UNUSED
         return nil, 0, 0
     elseif not isTarget and IsMoltenWhipSkill(abilityId, lowerName) and WHIP_GROUP then
         local byId = FindBestBuffByIds(playerBuffs, WHIP_GROUP.buffIds)
@@ -2987,7 +3112,6 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
             local rem = (byId.endTime and byId.endTime > 0) and math.max(0, byId.endTime - now) or 999
             return byId, byId.stacks or 1, rem
         end
-        -- return FindBuffInfoAny(playerBuffs, WHIP_GROUP.buffFallbackNames, now) -- UNUSED
         return nil, 0, 0
     elseif not isTarget and IsBoundArmamentsSkill(lowerName, abilityId) and BOUND_GROUP then
         local byId = FindBestBuffByIds(playerBuffs, BOUND_GROUP.buffIds)
@@ -2995,7 +3119,6 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
             local rem = (byId.endTime and byId.endTime > 0) and math.max(0, byId.endTime - now) or 999
             return byId, byId.stacks or 1, rem
         end
-        -- return FindBuffInfoAny(playerBuffs, BOUND_GROUP.buffFallbackNames, now) -- UNUSED
         return nil, 0, 0
     elseif IsStoneGiantSkill(lowerName, abilityId) and STONE_GROUP then
         if isTarget then
@@ -3004,7 +3127,6 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
                 local rem = (byId.endTime and byId.endTime > 0) and math.max(0, byId.endTime - now) or 999
                 return byId, byId.stacks or 1, rem
             end
-            -- return FindBuffInfoAny(targetDebuffs, STONE_GROUP.debuffFallbackNames, now) -- UNUSED
             return nil, 0, 0
         end
         local byId = FindBestBuffByIds(playerBuffs, STONE_GROUP.buffIds)
@@ -3012,7 +3134,6 @@ local function FindSkillStackBuffInfo(abilityId, lowerName, cfg, mode, playerBuf
             local rem = (byId.endTime and byId.endTime > 0) and math.max(0, byId.endTime - now) or 999
             return byId, byId.stacks or 1, rem
         end
-        -- return FindBuffInfoAny(playerBuffs, STONE_GROUP.buffFallbackNames, now) -- UNUSED
         return nil, 0, 0
     end
     return FindBuffInfo(tbl, Rotations.GetAbilityDisplayName(abilityId), now)
@@ -3030,7 +3151,7 @@ local function EvaluateSkillStacks(abilityId, lowerName, cfg, playerBuffs, targe
     local linkedRule = nil
     local only = (cfg.stackOnly == true)
     if mode == "AUTO" then
-        linkedRule = FindLinkedStackRule(abilityId, lowerName, cfg)
+        linkedRule = GetLinkedStackRule(abilityId, lowerName, cfg)
         if not linkedRule or linkedRule.kind == "CRUX" then
             return false, false, nil, false
         end
@@ -3056,8 +3177,13 @@ local function EvaluateSkillStacks(abilityId, lowerName, cfg, playerBuffs, targe
         end
         return false, only, nil, true
     elseif mode == "BELOW" or mode == "TARGET_BELOW" then
-        if (not info) or cur < req or remaining <= refreshBuffer then
-            return true, false, string.format("%d/%d", cur, req), (cfg.type == "PROC")
+        local effectiveBuffer = refreshBuffer
+        if linkedRule and type(linkedRule.refreshLead) == "number" and linkedRule.refreshLead > 0 then
+            effectiveBuffer = math.max(refreshBuffer, linkedRule.refreshLead)
+        end
+        if (not info) or cur < req or remaining <= effectiveBuffer then
+            local hasProcPrio = (linkedRule and type(linkedRule.procPriority) == "number" and linkedRule.procPriority > 0)
+            return true, false, string.format("%d/%d", cur, req), (cfg.type == "PROC" or hasProcPrio)
         end
         return false, only, nil, false
     end
@@ -3608,18 +3734,6 @@ local function CollectReadyUltimates(activeBarIndex, settings)
     return results
 end
 
---[[ UNUSED (v2.6.6)
-local function PickReadyUltimate(activeBarIndex, settings)
-    local readyList = CollectReadyUltimates(activeBarIndex, settings)
-    if #readyList > 0 then
-        local first = readyList[1]
-        return first.id, first.barIdx, first.currentUlt, first.requiredUlt
-    end
-    return nil, nil, 0, 0
-end
---]]
-
-
 local function HideAllUltiOverlays()
     if RotationsUltiControl then RotationsUltiControl:SetHidden(true) end
     if RotationsUltiControl2 then RotationsUltiControl2:SetHidden(true) end
@@ -3833,6 +3947,7 @@ function Rotations.OnUpdate()
 
     local profile = Rotations.GetCurrentProfile()
     local settings = profile.settings
+    local skills = profile.skills or {}
     local isEnemy, hpPct = IsEnemyInReticle()
 
     -- Ulti-Overlay auch bei laufendem Kampf ohne Gegner im Fadenkreuz (je nach Einstellung)
@@ -3922,9 +4037,9 @@ function Rotations.OnUpdate()
         local bestOpenerId, bestOpenerOrder, bestOpenerPrio = -1, 9999, 9999
         for abilityId in pairs(Rotations.SlottedAbilities) do
             if IsSkillOnBarGroup(abilityId, activeBarIndex) and not Rotations.OpenerDone[abilityId] then
-                local cfg = Rotations.EnsureSkillConfig(abilityId)
+                local cfg = skills[abilityId] or Rotations.EnsureSkillConfig(abilityId)
                 local opOrder = cfg and cfg.openerOrder or 0
-                if opOrder > 0 and cfg.type ~= "IGNORE" and not IsDroppedByHp(cfg, hpPct) then
+                if cfg and opOrder > 0 and cfg.type ~= "IGNORE" and not IsDroppedByHp(cfg, hpPct) then
                     local slots = Rotations.AbilitySlots[abilityId] or {}
                     local isUlt = (activeBarIndex == BAR_WEREWOLF and slots[BAR_WEREWOLF] == MAX_SLOT)
                         or (activeBarIndex ~= BAR_WEREWOLF and (oakensoulLocked and (slots[activeBarIndex] == MAX_SLOT) or (not oakensoulLocked and (slots[BAR_PRIMARY] == MAX_SLOT or slots[BAR_BACKUP] == MAX_SLOT))))
@@ -3978,11 +4093,6 @@ function Rotations.OnUpdate()
         local wById = FindBestBuffByIds(playerBuffs, WHIP_GROUP.buffIds)
         if wById then
             whipStacksRaw = wById.stacks or 1
-        --[[ UNUSED
-        else
-            local _, wStacks = FindBuffInfoAny(playerBuffs, WHIP_GROUP.buffFallbackNames, now)
-            whipStacksRaw = wStacks or 0
-        --]]
         end
     end
 
@@ -3992,22 +4102,11 @@ function Rotations.OnUpdate()
         local cById = FindBestBuffByIds(playerBuffs, STONE_GROUP.buffIds)
         if cById then
             stoneChargeStacks = cById.stacks or 1
-        --[[ UNUSED
-        else
-            local _, cStacks = FindBuffInfoAny(playerBuffs, STONE_GROUP.buffFallbackNames, now)
-            stoneChargeStacks = cStacks or 0
-        --]]
         end
         local sById = FindBestBuffByIds(targetDebuffs, STONE_GROUP.debuffIds)
         if sById then
             stoneStaggerStacks = sById.stacks or 1
             stoneStaggerRem = (sById.endTime and sById.endTime > 0) and math.max(0, sById.endTime - now) or 999
-        --[[ UNUSED
-        else
-            local _, sStacks, sRem = FindBuffInfoAny(targetDebuffs, STONE_GROUP.debuffFallbackNames, now)
-            stoneStaggerStacks = sStacks or 0
-            stoneStaggerRem = sRem or 0
-        --]]
         end
     end
 
@@ -4019,7 +4118,7 @@ function Rotations.OnUpdate()
                 if IsSkillOnBarGroup(abilityId, activeBarIndex) then
                     local lName = GetCachedLowerAbilityName(abilityId)
                     if IsFocusStackSkill(abilityId, lName) then
-                        local cfg = Rotations.EnsureSkillConfig(abilityId)
+                        local cfg = skills[abilityId] or Rotations.EnsureSkillConfig(abilityId)
                         local sMode = cfg and cfg.stackMode or "AUTO"
                         if cfg and cfg.type ~= "IGNORE" and sMode == "AUTO" and not IsDroppedByHp(cfg, hpPct) then
                             local _, cBlocked = EvaluateSkillCrux(cfg, cruxStacks)
@@ -4027,7 +4126,7 @@ function Rotations.OnUpdate()
                             local slotOnActiveFocus = slotsFocus[activeBarIndex]
                             local reqFailFocus = settings.useRequirementCheck and slotOnActiveFocus and SafeHasRequirementFailure(slotOnActiveFocus, activeCat)
                             if not cBlocked and not reqFailFocus then
-                                local linkedRule = FindLinkedStackRule(abilityId, lName, cfg)
+                                local linkedRule = GetLinkedStackRule(abilityId, lName, cfg)
                                 local mInfo, mStacks = FindSkillStackBuffInfo(abilityId, lName, cfg, "AT_LEAST", playerBuffs, targetDebuffs, now)
                                 local req
                                 if linkedRule and linkedRule.kind ~= "CRUX" and (not cfg.stackThreshold or cfg.stackThreshold <= 0) then
@@ -4048,24 +4147,30 @@ function Rotations.OnUpdate()
                 end
             end
 
-            if displayAbilityId == -1 and CRYSTAL_GROUP and IsSkillOnBarGroup(ID_CRYSTAL_SHARDS, activeBarIndex) and FindBestBuffByIds(playerBuffs, CRYSTAL_GROUP.buffIds) then
-                local cfg = Rotations.EnsureSkillConfig(ID_CRYSTAL_SHARDS)
-                if cfg and cfg.type ~= "IGNORE" and (cfg.stackMode or "AUTO") ~= "DISABLED" and not IsDroppedByHp(cfg, hpPct) then
-                    local _, cBlocked = EvaluateSkillCrux(cfg, cruxStacks)
-                    if not cBlocked then
-                        displayAbilityId = ID_CRYSTAL_PROC
-                        ownerAbilityId = ID_CRYSTAL_SHARDS
-                        isProcHighlight = true
+            if displayAbilityId == -1 and CRYSTAL_GROUP and FindBestBuffByIds(playerBuffs, CRYSTAL_GROUP.buffIds) then
+                for _, cId in ipairs(CRYSTAL_GROUP.ids or {}) do
+                    if IsSkillOnBarGroup(cId, activeBarIndex) then
+                        local cfg = skills[cId] or Rotations.EnsureSkillConfig(cId)
+                        if cfg and cfg.type ~= "IGNORE" and (cfg.stackMode or "AUTO") ~= "DISABLED" and not IsDroppedByHp(cfg, hpPct) then
+                            local _, cBlocked = EvaluateSkillCrux(cfg, cruxStacks)
+                            if not cBlocked then
+                                displayAbilityId = ID_CRYSTAL_PROC
+                                ownerAbilityId = cId
+                                isProcHighlight = true
+                                break
+                            end
+                        end
                     end
                 end
             end
 
-            if displayAbilityId == -1 then
+			if displayAbilityId == -1 then
                 for abilityId in pairs(Rotations.SlottedAbilities) do
                     local lName = GetCachedLowerAbilityName(abilityId)
                     if IsSkillOnBarGroup(abilityId, activeBarIndex) and IsMoltenWhipSkill(abilityId, lName) then
-                        local cfg = Rotations.EnsureSkillConfig(abilityId)
+                        local cfg = skills[abilityId] or Rotations.EnsureSkillConfig(abilityId)
                         if cfg and cfg.type ~= "IGNORE" and (cfg.stackMode or "AUTO") == "AUTO" and not IsDroppedByHp(cfg, hpPct) then
+
                             local reqWhip = GetEffectiveStackThreshold(abilityId, lName, cfg, settings)
                             if whipStacksRaw >= reqWhip then
                                 local _, cBlocked = EvaluateSkillCrux(cfg, cruxStacks)
@@ -4092,7 +4197,7 @@ function Rotations.OnUpdate()
         local bestProcId, bestProcDisplayId, bestProcPrio, bestProcBadge, bestProcGlow = -1, -1, 9999, nil, nil
         for abilityId in pairs(Rotations.SlottedAbilities) do
             if IsSkillOnBarGroup(abilityId, activeBarIndex) then
-                local cfg = Rotations.EnsureSkillConfig(abilityId)
+                local cfg = skills[abilityId] or Rotations.EnsureSkillConfig(abilityId)
                 if cfg and cfg.type ~= "IGNORE" and not IsDroppedByHp(cfg, hpPct) then
                     local lName = GetCachedLowerAbilityName(abilityId)
                     local cTrig, cBlocked, cBadge = EvaluateSkillCrux(cfg, cruxStacks)
@@ -4119,15 +4224,14 @@ function Rotations.OnUpdate()
                             local reqFailProc = settings.useRequirementCheck and slotOnActiveProc and SafeHasRequirementFailure(slotOnActiveProc, activeCat)
                             if affordable and not reqFailProc then
                                 local prio = cfg.priority or 50
-                                local lrPrio = FindLinkedStackRule(abilityId, lName, cfg)
+                                local lrPrio = GetLinkedStackRule(abilityId, lName, cfg)
                                 if lrPrio and type(lrPrio.procPriority) == "number" and lrPrio.procPriority > 0 then
                                     prio = math.min(prio, lrPrio.procPriority)
                                 end
                                 if IsBetterCandidate(prio, abilityId, bestProcPrio, bestProcId) then
                                     local effStackMode = cfg.stackMode or "AUTO"
                                     if effStackMode == "AUTO" then
-                                        local lr = FindLinkedStackRule(abilityId, lName, cfg)
-                                        if lr and lr.kind ~= "CRUX" and lr.target ~= "reticleover" and lr.operator ~= "<" then
+                                        if lrPrio and lrPrio.kind ~= "CRUX" and lrPrio.target ~= "reticleover" and lrPrio.operator ~= "<" then
                                             effStackMode = "AT_LEAST"
                                         end
                                     end
@@ -4166,7 +4270,6 @@ function Rotations.OnUpdate()
         local healthy = ResetBucket(Rotations._buckets.healthy)
         local lowRes = ResetBucket(Rotations._buckets.lowRes)
         local softSkip = ResetBucket(Rotations._buckets.softSkip)
- --       local sawUnaffordable = false  -- UNUSED
 
         local function ConsiderBucket(bucket, skillType, tier, prio, abilityId, procFlag, pBadge, pGlow)
             if skillType == "HEALING" then
@@ -4190,7 +4293,7 @@ function Rotations.OnUpdate()
 
         for abilityId in pairs(Rotations.SlottedAbilities) do
             if IsSkillOnBarGroup(abilityId, activeBarIndex) then
-                local cfg = Rotations.EnsureSkillConfig(abilityId)
+                local cfg = skills[abilityId] or Rotations.EnsureSkillConfig(abilityId)
                 if cfg and cfg.type ~= "IGNORE" and cfg.type ~= "PROC" and not cfg.procOnly and not IsDroppedByHp(cfg, hpPct) then
                     local slots = Rotations.AbilitySlots[abilityId] or {}
                     local isUlt = (activeBarIndex == BAR_WEREWOLF and slots[BAR_WEREWOLF] == MAX_SLOT)
@@ -4203,12 +4306,15 @@ function Rotations.OnUpdate()
                     local slotBlocked = (not isUlt) and IsSkillSlotLockedOrInUse(slots, activeBarIndex, activeCat)
                     local reqFailed = (not isUlt) and settings.useRequirementCheck and slotOnActive and SafeHasRequirementFailure(slotOnActive, activeCat)
 					local summonActiveOnPlayer = false
-					if (not isUlt) and lName ~= "" and not IsStoneGiantSkill(lName, abilityId) and playerBuffs and playerBuffs.byName and playerBuffs.byName[lName] then
+					local hasCustomDur = (cfg.customDuration and cfg.customDuration > 0)
+					local isWwSkill = (activeBarIndex == BAR_WEREWOLF)
+					if (not isUlt) and (not hasCustomDur) and (not isWwSkill) and lName ~= "" and not IsStoneGiantSkill(lName, abilityId) and playerBuffs and playerBuffs.byName and playerBuffs.byName[lName] then
 						local bEnd = playerBuffs.byName[lName].endTime or 0
 						if bEnd > (now + refreshBuffer - 0.15) then     -- extra wartezeit 150 ms um nicht castbare skill abzufangen
 							summonActiveOnPlayer = true
 						end
 					end
+
 
                     if reqFailed and not isUlt then
                         local costBarReq, costSlotReq = GetSkillSlotForCost(slots)
@@ -4280,6 +4386,12 @@ function Rotations.OnUpdate()
                                 if not debuffInfo and targetDebuffs and targetDebuffs.byName and lName ~= "" then
                                     debuffInfo = targetDebuffs.byName[lName]
                                 end
+                                if not debuffInfo then
+                                    local grpDot = HelixSkillDB.ResolveGroup(abilityId, lName, GetCraftedId(abilityId))
+                                    if grpDot and grpDot.buffIds and not grpDot.stackRole then
+                                        debuffInfo = FindBestBuffByIds(playerBuffs, grpDot.buffIds)
+                                    end
+                                end
                                 if debuffInfo and debuffInfo.endTime and debuffInfo.endTime > expiresAt then
                                     expiresAt = debuffInfo.endTime
                                     SetSkillTimer(abilityId, expiresAt, lName)
@@ -4287,6 +4399,7 @@ function Rotations.OnUpdate()
                                 if (expiresAt - refreshBuffer) <= now then
                                     eligible = true
                                 end
+
                             elseif cfg.type == "HEALING" then
                                 local skillHealThreshold = GetEffectiveHealThreshold(cfg, settings)
                                 local expiresAt = GetSkillTimer(abilityId)
@@ -4743,1987 +4856,13 @@ function Rotations.RegisterUpdateLoop()
     EVENT_MANAGER:RegisterForUpdate(Rotations.updateEventName, interval, SafeOnUpdate)
 end
 
-
--- === ENDE TEIL 1 ===
--- Rotations.lua (Helix Rotations - TEIL 2A)
--- Direkt nach "-- === ENDE TEIL 1 ===" einfügen.
-
--- Ingame-Menü (LibAddonMenu-2.0) & Tooltips
-local function FormatBarAndSlot(abilityId)
-    local bars = Rotations.AbilityBars[abilityId] or {}
-    local slots = Rotations.AbilitySlots[abilityId] or {}
-    local meta = Rotations.AbilityMeta[abilityId]
-    local isUlt = (slots[BAR_PRIMARY] == MAX_SLOT or slots[BAR_BACKUP] == MAX_SLOT or slots[BAR_WEREWOLF] == MAX_SLOT)
-    local suffix = isUlt and " [Ult]" or ""
-
-    if bars[BAR_PRIMARY] and bars[BAR_BACKUP] then
-        return HelixLang.L("SKILL_LOC_BOTH", slots[BAR_PRIMARY], slots[BAR_BACKUP], suffix)
-    elseif bars[BAR_PRIMARY] then
-        return HelixLang.L("SKILL_LOC_FRONT", slots[BAR_PRIMARY], suffix)
-    elseif bars[BAR_BACKUP] then
-        return HelixLang.L("SKILL_LOC_BACK", slots[BAR_BACKUP], suffix)
-    elseif bars[BAR_WEREWOLF] then
-        local wwSuffix = (meta and meta.isKnownWW) and HelixLang.L("SKILL_LOC_WW_SAVED") or ""
-        return HelixLang.L("SKILL_LOC_WW", slots[BAR_WEREWOLF], suffix, wwSuffix)
-    end
-    return HelixLang.L("SKILL_LOC_UNKNOWN")
-end
-
-local function GetTooltipAnchor(anchorControl)
-    local left = anchorControl and anchorControl.GetLeft and anchorControl:GetLeft()
-    if type(left) == "number" and left < 420 then
-        return LEFT, 20, RIGHT
-    end
-    return RIGHT, -20, LEFT
-end
-
-local function HideSkillTooltip()
-    if ClearTooltip then
-        if AbilityTooltip then
-            ClearTooltip(AbilityTooltip)
-        end
-        if InformationTooltip then
-            ClearTooltip(InformationTooltip)
-        end
-    end
-end
-
-local UpdateSlotInfoText
-
-
-local function ShowSkillTooltip(anchorControl, abilityId)
-    if not anchorControl or not abilityId or not InitializeTooltip or not ClearTooltip then
-        return
-    end
-
-    local meta = Rotations.AbilityMeta and Rotations.AbilityMeta[abilityId]
-    local isUnresolvedCrafted = (meta and meta.unresolvedCrafted == true)
-    local abilityName = isUnresolvedCrafted and "" or CleanAbilityName(GetAbilityName(abilityId))
-    local abilityExists = (not DoesAbilityExist) or DoesAbilityExist(abilityId)
-    local anchorPoint, offsetX, relPoint = GetTooltipAnchor(anchorControl)
-
-    if AbilityTooltip and AbilityTooltip.SetAbilityId and not isUnresolvedCrafted and abilityExists and abilityName ~= "" then
-        ClearTooltip(AbilityTooltip)
-        InitializeTooltip(AbilityTooltip, anchorControl, anchorPoint, offsetX, 0, relPoint)
-        AbilityTooltip:SetAbilityId(abilityId)
-        -- hrskilldebug
-        if Rotations.skillDebugMode then
-            local idLine = (meta and meta.isCrafted and meta.craftedId)
-                and HelixLang.L("SKILL_INFO_CRAFTED", abilityId, meta.craftedId)
-                or HelixLang.L("SKILL_INFO_ID", abilityId)
-            AbilityTooltip:AddLine(idLine, "", 1, 0.84, 0)
-            if HelixSkillDB and HelixSkillDB.ResolveGroup then
-                local grp = HelixSkillDB.ResolveGroup(abilityId, LowerText(abilityName), GetCraftedId(abilityId))
-                if grp and grp.key then
-                    AbilityTooltip:AddLine("SkillDB Group: " .. tostring(grp.key), "", 0.65, 0.9, 1)
-                end
-            end
-        end
-        -- ende hrskilldebug
-        return
-    end
-
-    if InformationTooltip then
-        ClearTooltip(InformationTooltip)
-        InitializeTooltip(InformationTooltip, anchorControl, anchorPoint, offsetX, 0, relPoint)
-        InformationTooltip:AddLine(Rotations.GetAbilityDisplayName(abilityId), "ZoFontHeader3", 1, 0.84, 0)
-        local desc = Rotations.GetAbilityDescriptionText(abilityId)
-        local r, g, b, a = 1, 1, 1, 1
-        if ZO_NORMAL_TEXT and ZO_NORMAL_TEXT.UnpackRGBA then
-            r, g, b, a = ZO_NORMAL_TEXT:UnpackRGBA()
-        end
-        if desc ~= "" then
-            InformationTooltip:AddLine(desc, "", r, g, b, a)
-        else
-            InformationTooltip:AddLine(HelixLang.L("SKILL_NO_DESC"), "", r, g, b, a)
-        end
-        -- hrskilldebug
-        if Rotations.skillDebugMode then
-            local idLine = (meta and meta.isCrafted and meta.craftedId)
-                and (meta.unresolvedCrafted
-                    and HelixLang.L("SKILL_INFO_CRAFTED_UNRES", meta.craftedId)
-                    or HelixLang.L("SKILL_INFO_CRAFTED", abilityId, meta.craftedId))
-                or HelixLang.L("SKILL_INFO_ID", abilityId)
-            InformationTooltip:AddLine(idLine, "", 1, 0.84, 0)
-        end
-        -- ende hrskilldebug
-    end
-end
-
-local function HookControlForSlotTooltip(ctrl, slotIdx, onlyHeaderBounds)
-    if not ctrl or ctrl._hrTooltipHooked or not ZO_PostHookHandler then
-        return
-    end
-    ctrl._hrTooltipHooked = true
-    ZO_PostHookHandler(ctrl, "OnMouseEnter", function(self)
-        local abilityId = Rotations.skillSlotIds and Rotations.skillSlotIds[slotIdx]
-        if not abilityId then
-            return
-        end
-        if onlyHeaderBounds and GetUIMousePosition and self.GetTop then
-            local _, mouseY = GetUIMousePosition()
-            local top = self:GetTop()
-            if type(mouseY) == "number" and type(top) == "number" and mouseY > (top + 42) then
-                return
-            end
-        end
-        ShowSkillTooltip(self, abilityId)
-    end)
-    ZO_PostHookHandler(ctrl, "OnMouseExit", function()
-        HideSkillTooltip()
-    end)
-end
-
-function Rotations.AttachSkillTooltips()
-    if not Rotations.skillSubmenuRefs then
-        return
-    end
-    for refName, slotIdx in pairs(Rotations.skillSubmenuRefs) do
-        local submenu = _G[refName]
-        if submenu then
-            local hookedAny = false
-            if submenu.label and (not submenu.label.IsMouseEnabled or submenu.label:IsMouseEnabled()) then
-                HookControlForSlotTooltip(submenu.label, slotIdx, false)
-                hookedAny = true
-            end
-            if submenu.icon and submenu.icon.IsMouseEnabled and submenu.icon:IsMouseEnabled() then
-                HookControlForSlotTooltip(submenu.icon, slotIdx, false)
-                hookedAny = true
-            end
-            if submenu.arrow and submenu.arrow.IsMouseEnabled and submenu.arrow:IsMouseEnabled() then
-                HookControlForSlotTooltip(submenu.arrow, slotIdx, false)
-                hookedAny = true
-            end
-            if not hookedAny then
-                if submenu.bg then
-                    HookControlForSlotTooltip(submenu.bg, slotIdx, true)
-                elseif submenu.label then
-                    HookControlForSlotTooltip(submenu.label, slotIdx, false)
-                end
-            end
-            if not submenu._hrLazyInfoHooked and ZO_PostHookHandler then
-                submenu._hrLazyInfoHooked = true
-                local targetClickCtrl = submenu.bg or submenu.label or submenu
-                ZO_PostHookHandler(targetClickCtrl, "OnMouseUp", function()
-                    zo_callLater(function()
-                        if submenu.open then
-                            UpdateSlotInfoText(slotIdx)
-                        end
-                    end, 10)
-                end)
-            end
-        end
-    end
-end
-
-
--- Dynamische Hilfsfunktionen für Live-Menü-Aktualisierung ohne ReloadUI
-local function GetSortedSlottedAbilityIds()
-    local sortedIds = {}
-    for abilityId in pairs(Rotations.SlottedAbilities) do
-        table.insert(sortedIds, abilityId)
-    end
-    table.sort(sortedIds, function(a, b)
-        local barsA, barsB = Rotations.AbilityBars[a] or {}, Rotations.AbilityBars[b] or {}
-        local slotsA, slotsB = Rotations.AbilitySlots[a] or {}, Rotations.AbilitySlots[b] or {}
-        local function BarGroup(bars)
-            if bars[BAR_PRIMARY] and not bars[BAR_BACKUP] then return 1 end
-            if bars[BAR_BACKUP] and not bars[BAR_PRIMARY] then return 2 end
-            if bars[BAR_PRIMARY] and bars[BAR_BACKUP] then return 3 end
-            if bars[BAR_WEREWOLF] then return 4 end
-            return 5
-        end
-        local groupA, groupB = BarGroup(barsA), BarGroup(barsB)
-        if groupA ~= groupB then
-            return groupA < groupB
-        end
-        local slotA = slotsA[BAR_PRIMARY] or slotsA[BAR_BACKUP] or slotsA[BAR_WEREWOLF] or 99
-        local slotB = slotsB[BAR_PRIMARY] or slotsB[BAR_BACKUP] or slotsB[BAR_WEREWOLF] or 99
-        if slotA ~= slotB then
-            return slotA < slotB
-        end
-        return a < b
-    end)
-    if #sortedIds > MAX_MENU_SKILLS then
-        local trimmed = {}
-        for i = 1, MAX_MENU_SKILLS do
-            trimmed[i] = sortedIds[i]
-        end
-        return trimmed
-    end
-    return sortedIds
-end
-
-
-local function BuildSkillHeaderText(abilityId)
-    local name = Rotations.GetAbilityDisplayName(abilityId)
-    local iconPath = Rotations.GetAbilityDisplayIcon(abilityId)
-    local locText = FormatBarAndSlot(abilityId)
-    return string.format("|t24:24:%s|t %s (%s)", iconPath, name, locText)
-end
-
-local function FormatSkillStackTags(abilityId, cfg, settings, compact)
-    if not cfg then
-        return ""
-    end
-    local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
-    local reqWord = compact and "!" or (isDe and ", Pflicht" or ", Required")
-    local parts = {}
-
-    local cMode = cfg.cruxMode or "OFF"
-    if cMode == "AT_LEAST" or cMode == "BELOW" then
-        local cReq = math.max(1, math.floor((cfg.cruxStacks or 3) + 0.5))
-        local op = (cMode == "AT_LEAST") and ">=" or "<"
-        local cruxWord = isDe and "Krux" or "Crux"
-        local suffix = (cfg.cruxOnly == true) and reqWord or ""
-        table.insert(parts, string.format(compact and (cruxWord .. "%s%d%s") or (cruxWord .. " %s %d%s"), op, cReq, suffix))
-    end
-
-    local sMode = cfg.stackMode or "AUTO"
-    local lName = LowerText(Rotations.GetAbilityDisplayName(abilityId))
-    if sMode == "DISABLED" then
-        table.insert(parts, compact and (isDe and "St:Aus" or "St:Off") or (isDe and "Stacks: Aus" or "Stacks: Off"))
-    elseif sMode ~= "AUTO" then
-        local sReq = GetEffectiveStackThreshold(abilityId, lName, cfg, settings)
-        local isTarget = (sMode == "TARGET_AT_LEAST" or sMode == "TARGET_BELOW")
-        local op = (sMode == "AT_LEAST" or sMode == "TARGET_AT_LEAST") and ">=" or "<"
-        local suffix = (cfg.stackOnly == true) and reqWord or ""
-        local buffQ = Trim(cfg.stackBuffName or "")
-        local bInfo = (not compact and buffQ ~= "") and (" (" .. buffQ .. ")") or ""
-        if isTarget then
-            table.insert(parts, string.format(compact and (isDe and "ZSt%s%d%s" or "TSt%s%d%s") or (isDe and "Ziel-Stacks %s %d%s%s" or "Target Stacks %s %d%s%s"), op, sReq, suffix, bInfo))
-        else
-            table.insert(parts, string.format(compact and "St%s%d%s" or "Stacks %s %d%s%s", op, sReq, suffix, bInfo))
-        end
-    else
-        local linkedRule = FindLinkedStackRule(abilityId, lName, cfg)
-        if cfg.stackThreshold and cfg.stackThreshold > 0 and (IsBuiltinStackSkill(abilityId, lName) or linkedRule) then
-            local thr = math.floor(cfg.stackThreshold + 0.5)
-            table.insert(parts, string.format(compact and "StAuto:%d" or "Stacks Auto: %d", thr))
-        elseif linkedRule and linkedRule.kind ~= "CRUX" then
-            local src = Rotations.StackRuleSources[linkedRule.key] or "default"
-            local srcTag = (src == "default") and "DB" or "OV"
-            local excl = (linkedRule.only == true) and reqWord or ""
-            table.insert(parts, string.format(compact and "%s:%s%d%s" or "StackDB(%s): %s %d%s", srcTag, linkedRule.operator, linkedRule.threshold, excl))
-        end
-    end
-
-    if #parts == 0 then
-        return ""
-    end
-    if compact then
-        return ",[" .. table.concat(parts, ";") .. "]"
-    end
-    return " [" .. table.concat(parts, " | ") .. "]"
-end
-
-local function BuildSkillCombinedDescription(abilityId)
-    local name = Rotations.GetAbilityDisplayName(abilityId)
-    local lName = LowerText(name)
-    local apiDurationSec = Rotations.GetAbilityApiDurationMs(abilityId) / 1000
-    local locText = FormatBarAndSlot(abilityId)
-    local meta = Rotations.AbilityMeta[abilityId]
-    local idText
-    if meta and meta.isCrafted and meta.craftedId then
-        if meta.unresolvedCrafted then
-            idText = HelixLang.L("SKILL_INFO_CRAFTED_UNRES", meta.craftedId)
-        else
-            idText = HelixLang.L("SKILL_INFO_CRAFTED", abilityId, meta.craftedId)
-        end
-    else
-        idText = HelixLang.L("SKILL_INFO_ID", abilityId)
-    end
-
-    local descDur = Rotations.GetAutoDurationSeconds(abilityId)
-    local fallbackDur = GetFallbackDurationSeconds(abilityId, lName)
-    local durText = HelixLang.L("SKILL_INFO_API_DUR", apiDurationSec)
-    if apiDurationSec < 2 or (apiDurationSec <= 3 and ((descDur and descDur >= 5) or fallbackDur >= 5)) then
-        if descDur and descDur > 0 then
-            durText = HelixLang.L("SKILL_INFO_API_DESC_DUR", apiDurationSec, descDur)
-        elseif fallbackDur > 0 then
-            durText = HelixLang.L("SKILL_INFO_API_FB_DUR", apiDurationSec, fallbackDur)
-        end
-    end
-
-    local slotsForCost = Rotations.AbilitySlots[abilityId] or {}
-    local costBarIdx = slotsForCost[BAR_PRIMARY] and BAR_PRIMARY or (slotsForCost[BAR_BACKUP] and BAR_BACKUP or BAR_WEREWOLF)
-    local costSlotIdx = costBarIdx and slotsForCost[costBarIdx] or nil
-    local sCost, sPower = GetEffectiveSkillCost(abilityId, costBarIdx, costSlotIdx)
-    local wTag = IsWeaponSkill(abilityId, lName) and HelixLang.L("SKILL_INFO_WEAPON_TAG") or ""
-    local costText = (sCost > 0 and sPower) and HelixLang.L("SKILL_INFO_COST", sCost, GetPowerTypeShortName(sPower)) or ""
-
-    local profile = Rotations.GetCurrentProfile()
-    local cfgForInfo = profile and profile.skills and profile.skills[abilityId] or nil
-    local stackTag = FormatSkillStackTags(abilityId, cfgForInfo, profile and profile.settings, false)
-
-    local dbTag = ""
-    if Rotations.skillDebugMode and HelixSkillDB and HelixSkillDB.ResolveGroup then
-        local grp = HelixSkillDB.ResolveGroup(abilityId, lName, GetCraftedId(abilityId))
-        if grp and grp.key then
-            dbTag = " [DB:" .. tostring(grp.key) .. "]"
-        end
-    end
-
-    local infoText = string.format("%s - %s%s%s - %s%s%s", idText, locText, wTag, dbTag, durText, costText, stackTag)
-    local skillDesc = Rotations.GetAbilityDescriptionText(abilityId)
-    if skillDesc ~= "" then
-        return infoText .. "\n\n" .. skillDesc
-    end
-    return infoText
-end
-
-local function BuildStackThresholdTooltip(abilityId)
-    local lName = LowerText(Rotations.GetAbilityDisplayName(abilityId))
-    local profile = Rotations.GetCurrentProfile()
-    local settings = profile and profile.settings
-    local cfg = profile and profile.skills and profile.skills[abilityId] or nil
-    local linkedRule = FindLinkedStackRule(abilityId, lName, cfg)
-    if linkedRule and linkedRule.kind ~= "CRUX" then
-        local src = Rotations.StackRuleSources[linkedRule.key] or "default"
-        local srcText = (src == "override")
-            and HelixLang.L("STACK_SRC_OVERRIDE")
-            or ((src == "new") and HelixLang.L("STACK_SRC_NEW") or "StackData.lua")
-        return HelixLang.L("OPT_SKILL_STACK_THR_DB_TT", srcText, linkedRule.operator, linkedRule.threshold, linkedRule.name)
-    end
-    if IsFocusStackSkill(abilityId, lName) then
-        return HelixLang.L("OPT_SKILL_STACK_THR_DEF_TT", settings and settings.mercilessStacks or 4)
-    elseif IsMoltenWhipSkill(abilityId, lName) then
-        return HelixLang.L("OPT_SKILL_STACK_THR_DEF_TT", settings and settings.whipStacks or 3)
-    elseif IsStoneGiantSkill(lName, abilityId) then
-        return HelixLang.L("OPT_SKILL_STACK_THR_DEF_TT", settings and settings.stoneGiantTargetStacks or 3)
-    elseif IsBoundArmamentsSkill(lName, abilityId) then
-        return HelixLang.L("OPT_SKILL_STACK_THR_DEF_TT", 4)
-    end
-    return HelixLang.L("OPT_SKILL_STACK_THR_DEF_TT", settings and settings.mercilessStacks or 4)
-end
-
-local function BuildExecSliderTooltip(abilityId)
-    local autoExecPct = Rotations.GetAutoExecuteThresholdPct(abilityId)
-    if autoExecPct then
-        return HelixLang.L("OPT_SKILL_EXEC_AUTO_TT", autoExecPct)
-    end
-    return HelixLang.L("OPT_SKILL_EXEC_DEF_TT")
-end
-
-local function SetDescriptionControlText(ctrl, txt)
-    if not ctrl then
-        return
-    end
-    if ctrl.data then
-        ctrl.data.text = txt
-    end
-    if ctrl.desc and ctrl.desc.SetText then
-        ctrl.desc:SetText(txt)
-    end
-    if ctrl.UpdateValue then
-        ctrl:UpdateValue()
-    end
-end
-
-local function GetSlotSkillConfig(slotIdx)
-    local id = Rotations.skillSlotIds and Rotations.skillSlotIds[slotIdx]
-    if id then
-        return Rotations.EnsureSkillConfig(id), id
-    end
-    return nil, nil
-end
-
-UpdateSlotInfoText = function(slotIdx)
-    local id = Rotations.skillSlotIds and Rotations.skillSlotIds[slotIdx]
-    if not id then
-        return
-    end
-    local infoCtrl = _G["HelixRotations_SkillInfoSlot_" .. tostring(slotIdx)]
-    if infoCtrl then
-        SetDescriptionControlText(infoCtrl, BuildSkillCombinedDescription(id))
-    end
-end
-
-
-function Rotations.RefreshSkillMenu()
-    if not Rotations.menuBuilt then
-        return
-    end
-    local sortedIds = GetSortedSlottedAbilityIds()
-    local poolSize = Rotations.skillPoolSize or 0
-    local defaultExecPct = math.floor((Rotations.GetCurrentProfile().settings.execThreshold or 0.25) * 100 + 0.5)
-    local defaultHealPct = math.floor((Rotations.GetCurrentProfile().settings.healThreshold or 0.50) * 100 + 0.5)
-
-    for slotIdx = 1, poolSize do
-        local id = sortedIds[slotIdx]
-        Rotations.skillSlotIds[slotIdx] = id
-        local submenu = _G["HelixRotations_SkillSubmenuSlot_" .. tostring(slotIdx)]
-        if id then
-            if submenu then
-                local headerText = BuildSkillHeaderText(id)
-                if submenu.data then
-                    submenu.data.name = headerText
-                end
-                if submenu.label and submenu.label.SetText then
-                    submenu.label:SetText(headerText)
-                end
-                if submenu.SetMouseEnabled then
-                    submenu:SetMouseEnabled(true)
-                end
-                submenu:SetHidden(false)
-            end
-
-            local infoCtrl = _G["HelixRotations_SkillInfoSlot_" .. tostring(slotIdx)]
-            if infoCtrl then
-                SetDescriptionControlText(infoCtrl, BuildSkillCombinedDescription(id))
-            end
-
-            local execCtrl = _G["HelixRotations_SkillExecSlot_" .. tostring(slotIdx)]
-            if execCtrl and execCtrl.data then
-                execCtrl.data.tooltip = BuildExecSliderTooltip(id)
-                local autoExecPct = Rotations.GetAutoExecuteThresholdPct(id)
-                execCtrl.data.default = autoExecPct or defaultExecPct
-            end
-
-            local healCtrl = _G["HelixRotations_SkillHealSlot_" .. tostring(slotIdx)]
-            if healCtrl and healCtrl.data then
-                healCtrl.data.default = defaultHealPct
-            end
-
-            local stackThrCtrl = _G["HelixRotations_SkillStackThrSlot_" .. tostring(slotIdx)]
-            if stackThrCtrl and stackThrCtrl.data then
-                stackThrCtrl.data.tooltip = BuildStackThresholdTooltip(id)
-                stackThrCtrl.data.default = 0
-            end
-        else
-            if submenu then
-                if submenu.animation and submenu.animation.Stop then
-                    submenu.animation:Stop()
-                end
-                if submenu.open then
-                    submenu.open = false
-                    if submenu.scroll then
-                        submenu.scroll:SetHidden(true)
-                    end
-                    if submenu.arrow and submenu.arrow.SetTextureRotation then
-                        submenu.arrow:SetTextureRotation(0)
-                    end
-                end
-                if submenu.data then
-                    submenu.data.name = ""
-                end
-                if submenu.label and submenu.label.SetText then
-                    submenu.label:SetText("")
-                end
-                if submenu.SetMouseEnabled then
-                    submenu:SetMouseEnabled(false)
-                end
-                submenu:SetHidden(true)
-            end
-        end
-    end
-
-    if #sortedIds > poolSize then
-        if Rotations._lastOverflowCount ~= #sortedIds then
-            Rotations._lastOverflowCount = #sortedIds
-            ChatMsg(HelixLang.L("MSG_POOL_OVERFLOW", #sortedIds, poolSize, #sortedIds))
-        end
-    else
-        Rotations._lastOverflowCount = nil
-    end
-end
-
-function Rotations.RefreshStackExportMenu()
-    if not Rotations.menuBuilt then
-        return
-    end
-    local statusCtrl = _G["HelixRotations_StackDBStatus"]
-    if statusCtrl then
-        SetDescriptionControlText(statusCtrl, Rotations.BuildStackDBStatusText())
-    end
-    local isDe = (HelixLang and HelixLang.ActiveLanguage == "de")
-    local keys = Rotations.GetStackOverrideAndNewKeys()
-    local poolSize = Rotations.StackExportPoolSize or 20
-    for i = 1, poolSize do
-        local key = keys[i]
-        Rotations.StackExportSlotKeys[i] = key
-        local cb = _G["HelixRotations_StackExportSlot_" .. tostring(i)]
-        if cb then
-            if key then
-                local rule = Rotations.EffectiveStackRules[key]
-                local src = Rotations.StackRuleSources[key] or "new"
-                local srcLabel = (src == "override")
-                    and string.upper(HelixLang.L("STACK_SRC_OVERRIDE"))
-                    or string.upper(HelixLang.L("STACK_SRC_NEW"))
-                local isPend = Rotations.sv and Rotations.sv.pendingStackExport
-                    and Rotations.sv.pendingStackExport.rules
-                    and (Rotations.sv.pendingStackExport.rules[key] ~= nil)
-                local pendLabel = isPend and (isDe and " [vorgemerkt]" or " [queued]") or ""
-                local label = string.format("[%s] %s – %s (%s %d, %s)%s",
-                    srcLabel, FormatStackRuleKey(key), rule and rule.name or tostring(key),
-                    rule and rule.operator or ">=", rule and rule.threshold or 1,
-                    rule and rule.target or "player", pendLabel)
-                if cb.data then
-                    cb.data.name = label
-                end
-                if cb.label and cb.label.SetText then
-                    cb.label:SetText(label)
-                end
-                cb:SetHidden(false)
-            else
-                if cb.data then
-                    cb.data.name = ""
-                end
-                if cb.label and cb.label.SetText then
-                    cb.label:SetText("")
-                end
-                cb:SetHidden(true)
-            end
-        end
-    end
-end
-
-function Rotations.RefreshMenu(updateSkillList)
-    if not Rotations.menuBuilt or Rotations._refreshingMenu then
-        return
-    end
-    Rotations._refreshingMenu = true
-    local ok, err = pcall(function()
-        Rotations.RefreshStackExportMenu()
-        local dd = _G["HelixRotations_ProfileDropdown"]
-        if dd then
-            local names = Rotations.GetProfileNames()
-            if dd.data then
-                dd.data.choices = names
-            end
-            if dd.UpdateChoices then
-                dd:UpdateChoices(names)
-            end
-            if dd.UpdateValue then
-                dd:UpdateValue()
-            end
-        end
-        if updateSkillList then
-            Rotations.RefreshSkillMenu()
-        end
-        if Rotations.menuControlsCreated and CALLBACK_MANAGER and CALLBACK_MANAGER.FireCallbacks and Rotations.panel then
-            CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", Rotations.panel)
-        end
-    end)
-    Rotations._refreshingMenu = false
-    if not ok and err then
-        ChatMsg(HelixLang.L("MSG_MENU_REFRESH_ERR", tostring(err)))
-    end
-end
-
-function Rotations.BuildMenu()
-    if Rotations.menuBuilt then
-        return
-    end
-    local LAM = LibAddonMenu2
-    if not LAM then
-        return
-    end
-
-    Rotations.menuBuilt = true
-    local charName = GetUnitName("player") or "Charakter"
-
-    local panelData = {
-        type = "panel",
-        name = Rotations.displayName,
-        displayName = "|cFFD700Helix Rotations|r Remaster (Multiclass)",
-        author = "@magikyr Remaster Orginal:@helixanon v0.6.1 (Updated v" .. Rotations.addonVersionStr .. ")",
-        version = Rotations.addonVersionStr,
-        registerForRefresh = true,
-    }
-    Rotations.panel = LAM:RegisterAddonPanel("HelixRotationsPanel", panelData)
-    Rotations.skillSubmenuRefs = {}
-
-        if CALLBACK_MANAGER and CALLBACK_MANAGER.RegisterCallback then
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(panel)
-            if panel == Rotations.panel then
-                Rotations.menuControlsCreated = true
-                Rotations._justCreatedControls = true
-                Rotations.AttachSkillTooltips()
-                Rotations.RefreshMenu(true)
-            end
-        end)
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(panel)
-            if panel == Rotations.panel then
-                Rotations.menuIsOpen = true
-                if Rotations._justCreatedControls then
-                    Rotations._justCreatedControls = false
-                    return
-                end
-                if not next(Rotations.SlottedAbilities) then
-                    Rotations.ScanHotbars(true)
-                end
-                if Rotations.menuControlsCreated then
-                    Rotations.RefreshMenu(true)
-                end
-            end
-        end)
-        CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(panel)
-            if panel == Rotations.panel then
-                Rotations.menuIsOpen = false
-                HideSkillTooltip()
-            end
-        end)
-    end
-
-    local newProfileNameInput = ""
-
-    local options = {
-        -- Addon pro Charakter aktivieren / deaktivieren
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_CHAR_ENABLE", charName),
-            tooltip = HelixLang.L("OPT_CHAR_ENABLE_TT"),
-            getFunc = function() return Rotations.IsCharacterEnabled() end,
-            setFunc = function(val) Rotations.SetCharacterEnabled(val, false) end,
-            default = true,
-        },
-
-
-        -- Sprach-Umschalter (Localization.lua)
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_LANG_NAME"),
-            tooltip = HelixLang.L("OPT_LANG_TOOLTIP"),
-            choices = {
-                HelixLang.L("OPT_LANG_AUTO"),
-                HelixLang.L("OPT_LANG_DE"),
-                HelixLang.L("OPT_LANG_EN"),
-                HelixLang.L("OPT_LANG_FR"),
-                HelixLang.L("OPT_LANG_IT"),
-            },
-            choicesValues = { "auto", "de", "en", "fr", "it" },
-            getFunc = function()
-                return (Rotations.sv and Rotations.sv.ui and Rotations.sv.ui.language) or "auto"
-            end,
-            setFunc = function(val)
-                Rotations.sv.ui.language = val or "auto"
-                HelixLang.SetLanguage(Rotations.sv.ui.language)
-                Rotations.RefreshMenu(true)
-                Rotations.ApplyUI()
-            end,
-            default = "auto",
-            requiresReload = true,
-        },
-
-        -- Profile
-        {
-            type = "header",
-            name = HelixLang.L("HDR_PROFILES", charName),
-        },
-        {
-            type = "description",
-            text = HelixLang.L("DESC_PROFILES"),
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_PROFILE_ACTIVE"),
-            tooltip = HelixLang.L("OPT_PROFILE_ACTIVE_TT"),
-            reference = "HelixRotations_ProfileDropdown",
-            choices = Rotations.GetProfileNames(),
-            getFunc = function() return Rotations.GetActiveProfileName() end,
-            setFunc = function(val)
-                if Rotations.SetActiveProfile(val, true) then
-                    zo_callLater(function()
-                        Rotations.RefreshMenu(true)
-                        Rotations.ApplyUI()
-                    end, 10)
-                end
-            end,
-        },
-        {
-            type = "editbox",
-            name = HelixLang.L("OPT_PROFILE_NAME"),
-            tooltip = HelixLang.L("OPT_PROFILE_NAME_TT"),
-            getFunc = function() return newProfileNameInput end,
-            setFunc = function(val) newProfileNameInput = val end,
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_PROFILE_CREATE"),
-            tooltip = HelixLang.L("BTN_PROFILE_CREATE_TT"),
-            func = function()
-                if Rotations.CreateProfile(newProfileNameInput, nil, true) then
-                    newProfileNameInput = ""
-                    Rotations.RefreshMenu(true)
-                    Rotations.ApplyUI()
-                end
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_PROFILE_CLONE"),
-            tooltip = HelixLang.L("BTN_PROFILE_CLONE_TT"),
-            func = function()
-                local current = Rotations.GetActiveProfileName()
-                if Rotations.CreateProfile(newProfileNameInput, current, true) then
-                    newProfileNameInput = ""
-                    Rotations.RefreshMenu(true)
-                    Rotations.ApplyUI()
-                end
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_PROFILE_RENAME"),
-            tooltip = HelixLang.L("BTN_PROFILE_RENAME_TT"),
-            func = function()
-                local current = Rotations.GetActiveProfileName()
-                if Rotations.RenameProfile(current, newProfileNameInput, true) then
-                    newProfileNameInput = ""
-                    Rotations.RefreshMenu(false)
-                end
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_PROFILE_DELETE"),
-            tooltip = HelixLang.L("BTN_PROFILE_DELETE_TT"),
-            warning = HelixLang.L("WARN_PROFILE_DELETE"),
-            func = function()
-                if Rotations.DeleteProfile(Rotations.GetActiveProfileName(), true) then
-                    Rotations.RefreshMenu(true)
-                    Rotations.ApplyUI()
-                end
-            end,
-            width = "half",
-        },
-
-        -- Anzeige & Performance
-        {
-            type = "header",
-            name = HelixLang.L("HDR_DISPLAY"),
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_UNLOCK_POS"),
-            tooltip = HelixLang.L("OPT_UNLOCK_POS_TT"),
-            getFunc = function() return Rotations.sv.ui.unlocked end,
-            setFunc = function(val)
-                Rotations.sv.ui.unlocked = val
-                Rotations.ApplyUI()
-            end,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_TEST_MODE"),
-            tooltip = HelixLang.L("OPT_TEST_MODE_TT"),
-            getFunc = function() return Rotations.testMode end,
-            setFunc = function(val)
-                Rotations.testMode = val
-                Rotations.ApplyUI()
-            end,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_ICON_SIZE"),
-            min = 40, max = 128, step = 1,
-            getFunc = function() return Rotations.sv.ui.iconSize end,
-            setFunc = function(val)
-                Rotations.sv.ui.iconSize = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = 75,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_UPDATE_INTERVAL"),
-            tooltip = HelixLang.L("OPT_UPDATE_INTERVAL_TT"),
-            min = 50, max = 300, step = 10,
-            getFunc = function() return Rotations.sv.ui.updateIntervalMs or 100 end,
-            setFunc = function(val)
-                Rotations.sv.ui.updateIntervalMs = val
-                Rotations._activeUpdateIntervalMs = nil
-                Rotations.RegisterUpdateLoop()
-            end,
-            width = "half",
-            default = 100,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_UPDATE_INTERVAL_GRP"),
-            tooltip = HelixLang.L("OPT_UPDATE_INTERVAL_GRP_TT"),
-            min = 50, max = 400, step = 10,
-            getFunc = function() return Rotations.sv.ui.updateIntervalGroupMs or 180 end,
-            setFunc = function(val)
-                Rotations.sv.ui.updateIntervalGroupMs = val
-                Rotations._activeUpdateIntervalMs = nil
-                Rotations.RegisterUpdateLoop()
-            end,
-            width = "half",
-            default = 180,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_UPDATE_INTERVAL_OOC"),
-            tooltip = HelixLang.L("OPT_UPDATE_INTERVAL_OOC_TT"),
-            min = 100, max = 1000, step = 50,
-            getFunc = function() return Rotations.sv.ui.updateIntervalOocMs or 500 end,
-            setFunc = function(val)
-                Rotations.sv.ui.updateIntervalOocMs = val
-                Rotations._activeUpdateIntervalMs = nil
-                Rotations.RegisterUpdateLoop()
-            end,
-            width = "half",
-            default = 500,
-        },
-
-
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_SHOW_KEYBIND"),
-            getFunc = function() return Rotations.sv.ui.showKeybind end,
-            setFunc = function(val)
-                Rotations.sv.ui.showKeybind = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_SHOW_BARSWAP"),
-            getFunc = function() return Rotations.sv.ui.showBarSwap end,
-            setFunc = function(val)
-                Rotations.sv.ui.showBarSwap = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_SHOW_PROC_GLOW"),
-            getFunc = function() return Rotations.sv.ui.showProcGlow end,
-            setFunc = function(val)
-                Rotations.sv.ui.showProcGlow = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_SHOW_BADGE"),
-            getFunc = function() return Rotations.sv.ui.showBadge end,
-            setFunc = function(val)
-                Rotations.sv.ui.showBadge = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_RESET_POS"),
-            func = function()
-                Rotations.sv.ui.point = CENTER
-                Rotations.sv.ui.relPoint = CENTER
-                Rotations.sv.ui.offsetX = 0
-                Rotations.sv.ui.offsetY = 150
-                Rotations.ApplyUI()
-            end,
-        },
-
-        -- Light-Attack-Erinnerung
-        {
-            type = "header",
-            name = HelixLang.L("HDR_LA"),
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_LA_ENABLE"),
-            tooltip = HelixLang.L("OPT_LA_ENABLE_TT"),
-            getFunc = function() return Rotations.sv.ui.laReminderEnabled ~= false end,
-            setFunc = function(val)
-                Rotations.sv.ui.laReminderEnabled = val
-                Rotations.ApplyUI()
-            end,
-            default = true,
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_LA_SIDE"),
-            tooltip = HelixLang.L("OPT_LA_SIDE_TT"),
-            choices = { HelixLang.L("OPT_LA_SIDE_LEFT"), HelixLang.L("OPT_LA_SIDE_RIGHT") },
-            choicesValues = { "left", "right" },
-            getFunc = function() return Rotations.sv.ui.laReminderSide or "left" end,
-            setFunc = function(val)
-                Rotations.sv.ui.laReminderSide = val
-                Rotations.ApplyUI()
-            end,
-            disabled = function() return not Rotations.sv.ui.laReminderEnabled end,
-            width = "half",
-            default = "left",
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_LA_OFFSET"),
-            min = 0, max = 40, step = 1,
-            getFunc = function() return Rotations.sv.ui.laReminderOffset or 8 end,
-            setFunc = function(val)
-                Rotations.sv.ui.laReminderOffset = val
-                Rotations.ApplyUI()
-            end,
-            disabled = function() return not Rotations.sv.ui.laReminderEnabled end,
-            width = "half",
-            default = 8,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_LA_SIZE"),
-            min = 28, max = 75, step = 1,
-            getFunc = function() return Rotations.sv.ui.laReminderSize or 46 end,
-            setFunc = function(val)
-                Rotations.sv.ui.laReminderSize = val
-                Rotations.ApplyUI()
-            end,
-            disabled = function() return not Rotations.sv.ui.laReminderEnabled end,
-            default = 46,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_LA_HIDE_CHANNEL"),
-            tooltip = HelixLang.L("OPT_LA_HIDE_CHANNEL_TT"),
-            getFunc = function() return Rotations.sv.ui.laHideDuringChannel ~= false end,
-            setFunc = function(val)
-                Rotations.sv.ui.laHideDuringChannel = val
-                Rotations.ApplyUI()
-            end,
-            disabled = function() return not Rotations.sv.ui.laReminderEnabled end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_LA_WEAPON_ICON"),
-            tooltip = HelixLang.L("OPT_LA_WEAPON_ICON_TT"),
-            getFunc = function() return Rotations.sv.ui.laUseWeaponIcon == true end,
-            setFunc = function(val)
-                Rotations.sv.ui.laUseWeaponIcon = val
-                Rotations.ApplyUI()
-            end,
-            disabled = function() return not Rotations.sv.ui.laReminderEnabled end,
-            width = "half",
-            default = false,
-        },
-
-        -- Ultimate-Anzeige
-        {
-            type = "header",
-            name = HelixLang.L("HDR_ULTI"),
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_ULTI_MODE"),
-            tooltip = HelixLang.L("OPT_ULTI_MODE_TT"),
-            choices = {
-                HelixLang.L("OPT_ULTI_MODE_OFF"),
-                HelixLang.L("OPT_ULTI_MODE_OVERLAY"),
-                HelixLang.L("OPT_ULTI_MODE_INLINE"),
-                HelixLang.L("OPT_ULTI_MODE_BOTH"),
-            },
-            choicesValues = { "OFF", "OVERLAY", "INLINE", "BOTH" },
-            getFunc = function() return Rotations.GetCurrentProfile().settings.ultiDisplayMode or "OVERLAY" end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.ultiDisplayMode = val
-                Rotations.ApplyUI()
-            end,
-            default = "OVERLAY",
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_ULTI_BAR"),
-            tooltip = HelixLang.L("OPT_ULTI_BAR_TT"),
-            choices = {
-                HelixLang.L("OPT_ULTI_BAR_BOTH"),
-                HelixLang.L("OPT_ULTI_BAR_AUTO_BACK"),
-                HelixLang.L("OPT_ULTI_BAR_AUTO_FRONT"),
-                HelixLang.L("OPT_ULTI_BAR_FRONT"),
-                HelixLang.L("OPT_ULTI_BAR_BACK"),
-                HelixLang.L("OPT_ULTI_BAR_ACTIVE"),
-            },
-            choicesValues = { "BOTH_SIDE_BY_SIDE", "AUTO_BACK", "AUTO_FRONT", "FRONT", "BACK", "ACTIVE" },
-            getFunc = function() return Rotations.GetCurrentProfile().settings.ultiBarMode or "BOTH_SIDE_BY_SIDE" end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.ultiBarMode = val
-                Rotations.ApplyUI()
-            end,
-            default = "BOTH_SIDE_BY_SIDE",
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_ULTI_VIS"),
-            choices = {
-                HelixLang.L("OPT_ULTI_VIS_COMBAT_TARGET"),
-                HelixLang.L("OPT_ULTI_VIS_TARGET"),
-                HelixLang.L("OPT_ULTI_VIS_ALWAYS"),
-            },
-            choicesValues = { "COMBAT_OR_TARGET", "TARGET_ONLY", "ALWAYS" },
-            getFunc = function() return Rotations.GetCurrentProfile().settings.ultiVisibility or "COMBAT_OR_TARGET" end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.ultiVisibility = val end,
-            default = "COMBAT_OR_TARGET",
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_ULTI_MIN_OVERRIDE"),
-            tooltip = HelixLang.L("OPT_ULTI_MIN_OVERRIDE_TT"),
-            min = 0, max = 500, step = 5,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.ultiMinOverride or 0 end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.ultiMinOverride = val end,
-            default = 0,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_ULTI_SIZE"),
-            min = 36, max = 110, step = 1,
-            getFunc = function() return Rotations.sv.ui.ultiSize or 58 end,
-            setFunc = function(val)
-                Rotations.sv.ui.ultiSize = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = 58,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_ULTI_GAP"),
-            min = 2, max = 60, step = 1,
-            getFunc = function() return Rotations.sv.ui.ultiGap or 10 end,
-            setFunc = function(val)
-                Rotations.sv.ui.ultiGap = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = 10,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_ULTI_GLOW"),
-            getFunc = function() return Rotations.sv.ui.ultiGlow end,
-            setFunc = function(val)
-                Rotations.sv.ui.ultiGlow = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_ULTI_SHOW_COST"),
-            getFunc = function() return Rotations.sv.ui.ultiShowCost end,
-            setFunc = function(val)
-                Rotations.sv.ui.ultiShowCost = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_ULTI_SIDE_GAP"),
-            min = 0, max = 30, step = 1,
-            getFunc = function() return Rotations.sv.ui.ultiSideGap or 8 end,
-            setFunc = function(val)
-                Rotations.sv.ui.ultiSideGap = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = 8,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_ULTI_SHOW_BARLABEL"),
-            getFunc = function() return Rotations.sv.ui.ultiShowBarLabel ~= false end,
-            setFunc = function(val)
-                Rotations.sv.ui.ultiShowBarLabel = val
-                Rotations.ApplyUI()
-            end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_ULTI_WW_REVERT"),
-            tooltip = HelixLang.L("OPT_ULTI_WW_REVERT_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.ultiAllowWerewolfRevert == true end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.ultiAllowWerewolfRevert = val end,
-            default = false,
-        },
-
-        -- Rotations-Logik, Opener & Procs
-        {
-            type = "header",
-            name = HelixLang.L("HDR_LOGIC"),
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_OAKENSOUL"),
-            tooltip = HelixLang.L("OPT_OAKENSOUL_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.detectOakensoul ~= false end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.detectOakensoul = val
-                Rotations.UpdateOakensoulState()
-                Rotations.ApplyUI()
-            end,
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_HA_BUILD"),
-            tooltip = HelixLang.L("OPT_HA_BUILD_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.haBuildMode == true end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.haBuildMode = (val == true)
-                Rotations.ApplyUI()
-            end,
-            default = false,
-        },
-
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_WEAPON_FIRST"),
-            tooltip = HelixLang.L("OPT_WEAPON_FIRST_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.weaponPriorityFirst ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.weaponPriorityFirst = val end,
-            default = true,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_USE_OPENER"),
-            tooltip = HelixLang.L("OPT_USE_OPENER_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.useOpener ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.useOpener = val end,
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_EXEC_THRESHOLD"),
-            tooltip = HelixLang.L("OPT_EXEC_THRESHOLD_TT"),
-            min = 5, max = 50, step = 1,
-            getFunc = function()
-                return math.floor((Rotations.GetCurrentProfile().settings.execThreshold or 0.25) * 100 + 0.5)
-            end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.execThreshold = val / 100
-                Rotations.RefreshSkillMenu()
-            end,
-            width = "half",
-            default = 25,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_HEAL_THRESHOLD"),
-            tooltip = HelixLang.L("OPT_HEAL_THRESHOLD_TT"),
-            min = 10, max = 95, step = 5,
-            getFunc = function()
-                return math.floor((Rotations.GetCurrentProfile().settings.healThreshold or 0.50) * 100 + 0.5)
-            end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.healThreshold = val / 100
-                Rotations.RefreshSkillMenu()
-            end,
-            width = "half",
-            default = 50,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_REFRESH_BUFFER"),
-            tooltip = HelixLang.L("OPT_REFRESH_BUFFER_TT"),
-            min = 0, max = 30, step = 1,
-            getFunc = function()
-                return math.floor((Rotations.GetCurrentProfile().settings.refreshBuffer or 0.0) * 10 + 0.5)
-            end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.refreshBuffer = val / 10
-            end,
-            default = 0,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_BUILTIN_PROCS"),
-            tooltip = HelixLang.L("OPT_BUILTIN_PROCS_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.useBuiltinProcs ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.useBuiltinProcs = val end,
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_MERCILESS_STACKS"),
-            tooltip = HelixLang.L("OPT_MERCILESS_STACKS_TT"),
-            min = 1, max = 10, step = 1,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.mercilessStacks or 4 end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.mercilessStacks = val
-                Rotations.RefreshSkillMenu()
-            end,
-            default = 4,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_WHIP_ONLY_FULL"),
-            tooltip = HelixLang.L("OPT_WHIP_ONLY_FULL_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.whipOnlyAtFullStacks ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.whipOnlyAtFullStacks = val end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_WHIP_STACKS"),
-            min = 1, max = 5, step = 1,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.whipStacks or 3 end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.whipStacks = val
-                Rotations.RefreshSkillMenu()
-            end,
-            width = "half",
-            default = 3,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_STONE_HELPER"),
-            tooltip = HelixLang.L("OPT_STONE_HELPER_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.useStoneGiantHelper ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.useStoneGiantHelper = val end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_STONE_STACKS"),
-            min = 1, max = 3, step = 1,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.stoneGiantTargetStacks or 3 end,
-            setFunc = function(val)
-                Rotations.GetCurrentProfile().settings.stoneGiantTargetStacks = val
-                Rotations.RefreshSkillMenu()
-            end,
-            width = "half",
-            default = 3,
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_SUGGEST_OPENER"),
-            tooltip = HelixLang.L("BTN_SUGGEST_OPENER_TT"),
-            warning = HelixLang.L("WARN_SUGGEST_OPENER"),
-            func = function()
-                Rotations.ApplySuggestedOpener()
-                Rotations.RefreshMenu(true)
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_REAPPLY_SMART"),
-            tooltip = HelixLang.L("BTN_REAPPLY_SMART_TT"),
-            warning = HelixLang.L("WARN_REAPPLY_SMART"),
-            func = function()
-                Rotations.ReapplySmartDefaultsToProfile()
-                Rotations.RefreshMenu(true)
-            end,
-            width = "half",
-        },
-
-        -- Ressourcen- & Sustain-Schutz
-        {
-            type = "header",
-            name = HelixLang.L("HDR_SUSTAIN"),
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_RES_CHECK"),
-            tooltip = HelixLang.L("OPT_RES_CHECK_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.useResourceCheck ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.useResourceCheck = val end,
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_LOW_RES_PCT"),
-            tooltip = HelixLang.L("OPT_LOW_RES_PCT_TT"),
-            min = 0, max = 60, step = 5,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.lowResourcePct or 20 end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.lowResourcePct = val end,
-            width = "half",
-            default = 20,
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_HA_HINT"),
-            tooltip = HelixLang.L("OPT_HA_HINT_TT"),
-            getFunc = function() return Rotations.GetCurrentProfile().settings.showHeavyAttackHint ~= false end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.showHeavyAttackHint = val end,
-            width = "half",
-            default = true,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_HA_RES_PCT"),
-            tooltip = HelixLang.L("OPT_HA_RES_PCT_TT"),
-            min = 0, max = 50, step = 5,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.haResourcePct or 15 end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.haResourcePct = val end,
-            disabled = function() return not Rotations.GetCurrentProfile().settings.showHeavyAttackHint end,
-            width = "half",
-            default = 15,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_TALONS_MIN_PCT"),
-            tooltip = HelixLang.L("OPT_TALONS_MIN_PCT_TT"),
-            min = 0, max = 90, step = 5,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.talonsMinResourcePct or 45 end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.talonsMinResourcePct = val end,
-            width = "half",
-            default = 45,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_TALONS_MIN_INT"),
-            tooltip = HelixLang.L("OPT_TALONS_MIN_INT_TT"),
-            min = 0, max = 15, step = 1,
-            getFunc = function() return Rotations.GetCurrentProfile().settings.talonsMinIntervalSec or 0 end,
-            setFunc = function(val) Rotations.GetCurrentProfile().settings.talonsMinIntervalSec = val end,
-            width = "half",
-            default = 0,
-        },
-    }
-
-    -- StackData.lua Submenu (Overrides & Sync-Export)
-    local stackControls = {
-        {
-            type = "description",
-            reference = "HelixRotations_StackDBStatus",
-            text = Rotations.BuildStackDBStatusText(),
-        },
-        {
-            type = "editbox",
-            name = HelixLang.L("OPT_STACK_QUERY"),
-            tooltip = HelixLang.L("OPT_STACK_QUERY_TT"),
-            getFunc = function() return Rotations.StackEditorState.query or "" end,
-            setFunc = function(val) Rotations.StackEditorState.query = val or "" end,
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_STACK_LOAD"),
-            tooltip = HelixLang.L("BTN_STACK_LOAD_TT"),
-            func = function()
-                Rotations.LoadStackRuleIntoEditor(Rotations.StackEditorState.query)
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_STACK_LIVE"),
-            tooltip = HelixLang.L("BTN_STACK_LIVE_TT"),
-            func = function()
-                ChatMsg(Rotations.GetStackRuleLiveStatusText(Rotations.StackEditorState.query))
-            end,
-            width = "half",
-        },
-        {
-            type = "editbox",
-            name = HelixLang.L("OPT_STACK_NAME"),
-            tooltip = HelixLang.L("OPT_STACK_NAME_TT"),
-            getFunc = function() return Rotations.StackEditorState.name or "" end,
-            setFunc = function(val) Rotations.StackEditorState.name = val or "" end,
-        },
-        {
-            type = "slider",
-            name = HelixLang.L("OPT_STACK_THR"),
-            min = 1, max = 10, step = 1,
-            getFunc = function() return Rotations.StackEditorState.threshold or 5 end,
-            setFunc = function(val) Rotations.StackEditorState.threshold = val end,
-            width = "half",
-            default = 5,
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_STACK_OP"),
-            choices = { HelixLang.L("OPT_STACK_OP_GE"), HelixLang.L("OPT_STACK_OP_LT") },
-            choicesValues = { ">=", "<" },
-            getFunc = function() return Rotations.StackEditorState.operator or ">=" end,
-            setFunc = function(val) Rotations.StackEditorState.operator = val end,
-            width = "half",
-            default = ">=",
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_STACK_TARGET"),
-            choices = { HelixLang.L("OPT_STACK_TARGET_PLAYER"), HelixLang.L("OPT_STACK_TARGET_RETICLE") },
-            choicesValues = { "player", "reticleover" },
-            getFunc = function() return Rotations.StackEditorState.target or "player" end,
-            setFunc = function(val) Rotations.StackEditorState.target = val end,
-            width = "half",
-            default = "player",
-        },
-        {
-            type = "dropdown",
-            name = HelixLang.L("OPT_STACK_KIND"),
-            choices = { HelixLang.L("OPT_STACK_KIND_BUFF"), HelixLang.L("OPT_STACK_KIND_CRUX") },
-            choicesValues = { "BUFF", "CRUX" },
-            getFunc = function() return Rotations.StackEditorState.kind or "BUFF" end,
-            setFunc = function(val) Rotations.StackEditorState.kind = val end,
-            width = "half",
-            default = "BUFF",
-        },
-        {
-            type = "checkbox",
-            name = HelixLang.L("OPT_STACK_ONLY"),
-            tooltip = HelixLang.L("OPT_STACK_ONLY_TT"),
-            getFunc = function() return Rotations.StackEditorState.only == true end,
-            setFunc = function(val) Rotations.StackEditorState.only = (val == true) end,
-            default = false,
-        },
-        {
-            type = "editbox",
-            name = HelixLang.L("OPT_STACK_SKILLIDS"),
-            tooltip = HelixLang.L("OPT_STACK_SKILLIDS_TT"),
-            getFunc = function() return Rotations.StackEditorState.skillIdStr or "" end,
-            setFunc = function(val) Rotations.StackEditorState.skillIdStr = val or "" end,
-        },
-        {
-            type = "editbox",
-            name = HelixLang.L("OPT_STACK_NOTE"),
-            getFunc = function() return Rotations.StackEditorState.note or "" end,
-            setFunc = function(val) Rotations.StackEditorState.note = val or "" end,
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_STACK_SAVE"),
-            tooltip = HelixLang.L("BTN_STACK_SAVE_TT"),
-            func = function()
-                local st = Rotations.StackEditorState
-                Rotations.SaveCustomStackRule(st.query, {
-                    name = st.name,
-                    threshold = st.threshold,
-                    operator = st.operator,
-                    target = st.target,
-                    kind = st.kind,
-                    only = st.only,
-                    skillIds = ParseSkillIdCsv(st.skillIdStr),
-                    note = st.note,
-                })
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_STACK_DELETE"),
-            tooltip = HelixLang.L("BTN_STACK_DELETE_TT"),
-            func = function()
-                Rotations.DeleteCustomStackRule(Rotations.StackEditorState.query)
-            end,
-            width = "half",
-        },
-        {
-            type = "description",
-            text = HelixLang.L("DESC_STACK_EXPORT"),
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_STACK_SEL_ALL"),
-            func = function()
-                for _, key in ipairs(Rotations.GetStackOverrideAndNewKeys()) do
-                    Rotations.StackExportSelection[key] = true
-                end
-                Rotations.RefreshMenu(false)
-            end,
-            width = "half",
-        },
-        {
-            type = "button",
-            name = HelixLang.L("BTN_STACK_SEL_CLEAR"),
-            func = function()
-                Rotations.StackExportSelection = {}
-                Rotations.RefreshMenu(false)
-            end,
-            width = "half",
-        },
-    }
-
-    local exportPoolSize = Rotations.StackExportPoolSize or 20
-    for i = 1, exportPoolSize do
-        local expIdx = i
-        table.insert(stackControls, {
-            type = "checkbox",
-            reference = "HelixRotations_StackExportSlot_" .. tostring(expIdx),
-            name = "",
-            getFunc = function()
-                local key = Rotations.StackExportSlotKeys and Rotations.StackExportSlotKeys[expIdx]
-                return key ~= nil and (Rotations.StackExportSelection[key] == true) or false
-            end,
-            setFunc = function(val)
-                local key = Rotations.StackExportSlotKeys and Rotations.StackExportSlotKeys[expIdx]
-                if key ~= nil then
-                    Rotations.StackExportSelection[key] = (val == true)
-                end
-            end,
-        })
-    end
-
-    table.insert(stackControls, {
-        type = "button",
-        name = HelixLang.L("BTN_STACK_EXPORT"),
-        tooltip = HelixLang.L("BTN_STACK_EXPORT_TT"),
-        func = function()
-            Rotations.ExportSelectedStackRules()
-        end,
-        width = "half",
-    })
-    table.insert(stackControls, {
-        type = "button",
-        name = HelixLang.L("BTN_STACK_EXPORT_CLEAR"),
-        func = function()
-            Rotations.ClearPendingStackExport()
-        end,
-        width = "half",
-    })
-
-    table.insert(options, {
-        type = "submenu",
-        name = HelixLang.L("SUB_STACKDB"),
-        controls = stackControls,
-    })
-
-    -- Ausgerüstete Skills (Front-, Back- & Werwolf-Leiste)
-    table.insert(options, {
-        type = "header",
-        name = HelixLang.L("HDR_SKILLS"),
-    })
-    table.insert(options, {
-        type = "description",
-        text = HelixLang.L("DESC_SKILLS"),
-    })
-    table.insert(options, {
-        type = "button",
-        name = HelixLang.L("BTN_REFRESH_BARS"),
-        tooltip = HelixLang.L("BTN_REFRESH_BARS_TT"),
-        width = "half",
-        func = function()
-            Rotations.RefreshHotbarsWithoutWipe()
-        end,
-    })
-    table.insert(options, {
-        type = "button",
-        name = HelixLang.L("BTN_OVERWRITE_DB"),
-        tooltip = HelixLang.L("BTN_OVERWRITE_DB_TT"),
-        warning = HelixLang.L("WARN_OVERWRITE_DB"),
-        isDangerous = true,
-        width = "half",
-        func = function()
-            Rotations.OverwriteProfileFromDatabase()
-        end,
-    })
-
- --    local initialSortedIds = GetSortedSlottedAbilityIds()
-    local poolSize = MAX_MENU_SKILLS
-    Rotations.skillPoolSize = poolSize
-    Rotations.skillSlotIds = {}
-
-    for slotIdx = 1, poolSize do
-        local idx = slotIdx
-        local refName = "HelixRotations_SkillSubmenuSlot_" .. tostring(idx)
-        Rotations.skillSubmenuRefs[refName] = idx
-
-        table.insert(options, {
-            type = "submenu",
-            name = "",
-            reference = refName,
-            controls = {
-                {
-                    type = "description",
-                    reference = "HelixRotations_SkillInfoSlot_" .. tostring(idx),
-                    text = "",
-                },
-                {
-                    type = "dropdown",
-                    name = HelixLang.L("OPT_SKILL_TYPE"),
-                    tooltip = HelixLang.L("OPT_SKILL_TYPE_TT"),
-                    choices = { "DOT", "SPAM", "EXEC", "HEALING", "PROC", "IGNORE" },
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.type) or "SPAM"
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.type = val end
-                    end,
-                    width = "half",
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_OPENER"),
-                    tooltip = HelixLang.L("OPT_SKILL_OPENER_TT"),
-                    min = 0, max = 12, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.openerOrder) or 0
-                    end,
-                    setFunc = function(val)
-                        local cfg, id = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.openerOrder = val
-                            if id then Rotations.OpenerDone[id] = nil end
-                        end
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_PRIO"),
-                    min = 1, max = 99, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.priority) or 60
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.priority = val end
-                    end,
-                    width = "half",
-                    default = 60,
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_DROP"),
-                    tooltip = HelixLang.L("OPT_SKILL_DROP_TT"),
-                    min = 0, max = 95, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return math.floor(((cfg and cfg.dropHp) or 0) * 100 + 0.5)
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.dropHp = val / 100 end
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "slider",
-                    reference = "HelixRotations_SkillExecSlot_" .. tostring(idx),
-                    name = HelixLang.L("OPT_SKILL_EXEC"),
-                    tooltip = "",
-                    min = 0, max = 95, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.execHpPct) or 0
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.execHpPct = val end
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "slider",
-                    reference = "HelixRotations_SkillHealSlot_" .. tostring(idx),
-                    name = HelixLang.L("OPT_SKILL_HEAL"),
-                    tooltip = HelixLang.L("OPT_SKILL_HEAL_TT"),
-                    min = 0, max = 95, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.healHpPct) or 0
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.healHpPct = val end
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_MIN_RES"),
-                    tooltip = HelixLang.L("OPT_SKILL_MIN_RES_TT"),
-                    min = 0, max = 95, step = 5,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.minResourcePct) or 0
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.minResourcePct = val end
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_DURATION"),
-                    tooltip = HelixLang.L("OPT_SKILL_DURATION_TT"),
-                    min = 0, max = 60, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.customDuration) or 0
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.customDuration = val end
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "dropdown",
-                    name = HelixLang.L("OPT_SKILL_CRUX_MODE"),
-                    tooltip = HelixLang.L("OPT_SKILL_CRUX_MODE_TT"),
-                    choices = {
-                        HelixLang.L("OPT_SKILL_CRUX_OFF"),
-                        HelixLang.L("OPT_SKILL_CRUX_GE"),
-                        HelixLang.L("OPT_SKILL_CRUX_LT"),
-                    },
-                    choicesValues = { "OFF", "AT_LEAST", "BELOW" },
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.cruxMode) or "OFF"
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.cruxMode = val
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    default = "OFF",
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_CRUX_STACKS"),
-                    tooltip = HelixLang.L("OPT_SKILL_CRUX_STACKS_TT"),
-                    min = 1, max = 5, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.cruxStacks) or 3
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.cruxStacks = val
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.cruxMode or "OFF") == "OFF"
-                    end,
-                    width = "half",
-                    default = 3,
-                },
-                {
-                    type = "checkbox",
-                    name = HelixLang.L("OPT_SKILL_CRUX_ONLY"),
-                    tooltip = HelixLang.L("OPT_SKILL_CRUX_ONLY_TT"),
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return cfg ~= nil and (cfg.cruxOnly == true)
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.cruxOnly = (val == true)
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.cruxMode or "OFF") == "OFF"
-                    end,
-                    width = "half",
-                    default = false,
-                },
-                {
-                    type = "dropdown",
-                    name = HelixLang.L("OPT_SKILL_STACK_MODE"),
-                    tooltip = HelixLang.L("OPT_SKILL_STACK_MODE_TT"),
-                    choices = {
-                        HelixLang.L("OPT_SKILL_STACK_AUTO"),
-                        HelixLang.L("OPT_SKILL_STACK_DIS"),
-                        HelixLang.L("OPT_SKILL_STACK_P_GE"),
-                        HelixLang.L("OPT_SKILL_STACK_P_LT"),
-                        HelixLang.L("OPT_SKILL_STACK_T_GE"),
-                        HelixLang.L("OPT_SKILL_STACK_T_LT"),
-                    },
-                    choicesValues = { "AUTO", "DISABLED", "AT_LEAST", "BELOW", "TARGET_AT_LEAST", "TARGET_BELOW" },
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.stackMode) or "AUTO"
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.stackMode = val
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    default = "AUTO",
-                },
-                {
-                    type = "slider",
-                    reference = "HelixRotations_SkillStackThrSlot_" .. tostring(idx),
-                    name = HelixLang.L("OPT_SKILL_STACK_THR"),
-                    tooltip = "",
-                    min = 0, max = 10, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.stackThreshold) or 0
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.stackThreshold = val
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.stackMode or "AUTO") == "DISABLED"
-                    end,
-                    width = "half",
-                    default = 0,
-                },
-                {
-                    type = "checkbox",
-                    name = HelixLang.L("OPT_SKILL_STACK_ONLY"),
-                    tooltip = HelixLang.L("OPT_SKILL_STACK_ONLY_TT"),
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return cfg ~= nil and (cfg.stackOnly == true)
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.stackOnly = (val == true)
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.stackMode or "AUTO") == "DISABLED"
-                    end,
-                    width = "half",
-                    default = false,
-                },
-                {
-                    type = "editbox",
-                    name = HelixLang.L("OPT_SKILL_STACK_BUFF"),
-                    tooltip = HelixLang.L("OPT_SKILL_STACK_BUFF_TT"),
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.stackBuffName) or ""
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then
-                            cfg.stackBuffName = val or ""
-                            UpdateSlotInfoText(idx)
-                        end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.stackMode or "AUTO") == "DISABLED"
-                    end,
-                },
-                {
-                    type = "dropdown",
-                    name = HelixLang.L("OPT_SKILL_PROC_MODE"),
-                    tooltip = HelixLang.L("OPT_SKILL_PROC_MODE_TT"),
-                    choices = {
-                        HelixLang.L("OPT_SKILL_PROC_OFF"),
-                        HelixLang.L("OPT_SKILL_PROC_P_GE"),
-                        HelixLang.L("OPT_SKILL_PROC_P_MISS"),
-                        HelixLang.L("OPT_SKILL_PROC_T_MISS"),
-                    },
-                    choicesValues = { "NONE", "PLAYER_BUFF_AT_LEAST", "PLAYER_BUFF_MISSING", "TARGET_DEBUFF_MISSING" },
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.procMode) or "NONE"
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.procMode = val end
-                    end,
-                    default = "NONE",
-                },
-                {
-                    type = "editbox",
-                    name = HelixLang.L("OPT_SKILL_PROC_NAME"),
-                    tooltip = HelixLang.L("OPT_SKILL_PROC_NAME_TT"),
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.procBuffName) or ""
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.procBuffName = val or "" end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.procMode or "NONE") == "NONE"
-                    end,
-                },
-                {
-                    type = "slider",
-                    name = HelixLang.L("OPT_SKILL_PROC_STACKS"),
-                    min = 1, max = 10, step = 1,
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return (cfg and cfg.procStacks) or 1
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.procStacks = val end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.procMode or "NONE") == "NONE"
-                    end,
-                    width = "half",
-                    default = 1,
-                },
-                {
-                    type = "checkbox",
-                    name = HelixLang.L("OPT_SKILL_PROC_ONLY"),
-                    getFunc = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return cfg ~= nil and (cfg.procOnly == true)
-                    end,
-                    setFunc = function(val)
-                        local cfg = GetSlotSkillConfig(idx)
-                        if cfg then cfg.procOnly = (val == true) end
-                    end,
-                    disabled = function()
-                        local cfg = GetSlotSkillConfig(idx)
-                        return not cfg or (cfg.procMode or "NONE") == "NONE"
-                    end,
-                    width = "half",
-                    default = false,
-                },
-            },
-        })
-    end
-
-    LAM:RegisterOptionControls("HelixRotationsPanel", options)
-end
-
--- === ENDE TEIL 2A ===
--- Rotations.lua (Helix Rotations - TEIL 2B)
--- Direkt nach "-- === ENDE TEIL 2A ===" bis Dateiende einfügen.
-
 -- Opener-Ausgabe & Diagnose
 local function PrintOpenerSequence()
     local profile = Rotations.GetCurrentProfile()
     local skills = (profile and profile.skills) or {}
     local entries = {}
 
-    for _, abilityId in ipairs(GetSortedSlottedAbilityIds()) do
+    for _, abilityId in ipairs(Rotations.GetSortedSlottedAbilityIds()) do
         local cfg = skills[abilityId]
         if cfg and cfg.openerOrder and cfg.openerOrder > 0 then
             table.insert(entries, {
@@ -6754,7 +4893,7 @@ local function PrintOpenerSequence()
 
     for _, entry in ipairs(entries) do
         local name = Rotations.GetAbilityDisplayName(entry.id)
-        local locText = FormatBarAndSlot(entry.id)
+        local locText = Rotations.FormatBarAndSlot(entry.id)
         local doneTag = (Rotations.OpenerDone and Rotations.OpenerDone[entry.id])
             and HelixLang.L("MSG_OPENER_DONE")
             or HelixLang.L("MSG_OPENER_PENDING")
@@ -6768,7 +4907,8 @@ local function DumpDiagnostics(mode)
     local profile = Rotations.GetCurrentProfile()
     local settings = (profile and profile.settings) or {}
     local skills = (profile and profile.skills) or {}
-    local sortedIds = GetSortedSlottedAbilityIds()
+    local sortedIds = Rotations.GetSortedSlottedAbilityIds()
+
 
     -- 1a. /hrdiag iddump clear -> Löscht den großen ID-Dump wieder aus den SavedVariables
     if mode == "iddump clear" or mode == "idump clear" then
@@ -6832,7 +4972,7 @@ local function DumpDiagnostics(mode)
             local cfg = skills[abilityId] or {}
             local name = Rotations.GetAbilityDisplayName(abilityId)
             local lName = LowerText(name)
-            local locText = FormatBarAndSlot(abilityId)
+            local locText = Rotations.FormatBarAndSlot(abilityId)
             local slots = Rotations.AbilitySlots[abilityId] or {}
             local costBar = slots[BAR_PRIMARY] and BAR_PRIMARY or (slots[BAR_BACKUP] and BAR_BACKUP or BAR_WEREWOLF)
             local costSlot = costBar and slots[costBar] or nil
@@ -6848,7 +4988,7 @@ local function DumpDiagnostics(mode)
             local durStr = (durAuto and durAuto > 0)
                 and string.format("%.1f/%.1fs", durApi, durAuto)
                 or string.format("%.1fs", durApi)
-            local stackTag = FormatSkillStackTags(abilityId, cfg, settings, true)
+            local stackTag = Rotations.FormatSkillStackTags(abilityId, cfg, settings, true)
 
             ChatMsg(string.format("  %s (%s) -> %s P:%d%s%s%s | %s | %s%s",
                 name, locText,
@@ -7048,7 +5188,7 @@ local function RegisterSlashCommands()
                     ChatMsg(HelixLang.L("MSG_BUFFS_NO_TARGET", label))
                     return
                 end
-                local count = GetNumBuffs(unitTag) or 0
+                local count = GetNumBuffs(unitTag)
                 local shown = 0
                 local matched = 0
                 local filterStr = (filter ~= "") and HelixLang.L("MSG_BUFFS_FILTER", filter) or ""
@@ -7265,13 +5405,10 @@ function Rotations:Initialize()
             Rotations.RegisterUpdateLoop()
         end)
     end
-    if EVENT_UNIT_CREATED ~= nil then
-        EVENT_MANAGER:RegisterForEvent(self.name .. "_GrpUnit", EVENT_UNIT_CREATED, function(_, unitTag)
-            if type(unitTag) == "string" and string.sub(unitTag, 1, 5) == "group" then
-                Rotations.RegisterUpdateLoop()
-            end
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(self.name .. "_GrpUnit", EVENT_UNIT_CREATED, function()
+        Rotations.RegisterUpdateLoop()
+    end)
+    EVENT_MANAGER:AddFilterForEvent(self.name .. "_GrpUnit", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
     EVENT_MANAGER:RegisterForEvent(self.name, EVENT_PLAYER_DEAD, function()
         for abilityId in pairs(Rotations.AbilityTimers) do

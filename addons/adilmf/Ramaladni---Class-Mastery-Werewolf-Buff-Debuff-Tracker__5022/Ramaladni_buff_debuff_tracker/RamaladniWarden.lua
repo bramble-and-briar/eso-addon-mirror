@@ -23,7 +23,6 @@ local EVENT_EFFECT_CHANGED = EVENT_EFFECT_CHANGED
 local REGISTER_FILTER_ABILITY_ID = REGISTER_FILTER_ABILITY_ID
 local REGISTER_FILTER_COMBAT_RESULT = REGISTER_FILTER_COMBAT_RESULT
 local REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE = REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE
-local SLASH_COMMANDS = SLASH_COMMANDS
 local shared=M.shared
 local SkillState,LeadNow,HideState=shared.SkillState,shared.LeadNow,shared.HideState
 local runtime={}
@@ -241,9 +240,7 @@ runtime.SyncEvents=function(selected)
     end
   end)
 end
-runtime.Init=function()
-  SLASH_COMMANDS['/rmwarden']=WardenDebug
-end
+runtime.DebugCommand=WardenDebug
 
 local function WardenDisplay(key,state,now)
   state.cooldownUntil=0

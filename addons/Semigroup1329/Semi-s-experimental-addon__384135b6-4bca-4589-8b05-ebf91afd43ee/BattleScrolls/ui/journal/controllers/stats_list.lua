@@ -44,7 +44,7 @@ local panelSpecBuilders = {
 -------------------------
 
 ---Renders the current stats tab to the list
----Filters in ctx are already normalized (targetFilter, sourceFilter, groupFilter keys)
+---Filters in ctx are already normalized (targetFilter, sourceFilter, groupFilter, bossFilter keys)
 ---@param ctx JournalRenderContext
 ---@param selectedTab number The currently selected stats tab
 ---@return Effect

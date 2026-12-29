@@ -115,13 +115,17 @@ local localizedAbilityNameAbilityIdOverrides = {
     [195031] = { ru = 196775 }, -- Crypt Transfer (called U38 Mythic 1 for some reason in Russian) -> Cryptcanon Vestments
 }
 
+-- The game also ties a few abilities older than scribing to a grimoire: Bash and its stun to Shield Throw,
+-- Hawk Eye to Vault, Follow Up to Smash. Every scribed ability has a higher ID.
+local FIRST_SCRIBED_ABILITY_ID = 210000
+
 ---Gets the display name of an ability, using corrected component names and base grimoire names
 ---@param abilityId number The ability ID
 ---@return string The display name of the ability
 function utils.GetScribeAwareAbilityDisplayName(abilityId)
     local localized = localizedAbilityNameAbilityIdOverrides[abilityId]
     abilityId = (localized and localized[GetCVar("Language.2")]) or abilityNameAbilityIdOverrides[abilityId] or abilityId
-    local craftedAbilityId = GetAbilityCraftedAbilityId(abilityId)
+    local craftedAbilityId = abilityId >= FIRST_SCRIBED_ABILITY_ID and GetAbilityCraftedAbilityId(abilityId)
     if craftedAbilityId and craftedAbilityId ~= 0 then
         local craftedAbilityDisplayName = GetCraftedAbilityDisplayName(craftedAbilityId)
         if craftedAbilityDisplayName and craftedAbilityDisplayName ~= "" then

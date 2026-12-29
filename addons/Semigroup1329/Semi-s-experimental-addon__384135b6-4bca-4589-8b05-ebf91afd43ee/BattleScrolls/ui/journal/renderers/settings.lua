@@ -874,6 +874,24 @@ local function renderEffectTrackingSettings(list, settings, _defaults, onRefresh
     }
     list:AddEntry("ZO_GamepadOptionsCheckboxRow", trackBossDebuffsData)
 
+    local trackEliteEffectsData = {
+        text = GetString(BATTLESCROLLS_SETTINGS_ELITE_EFFECTS),
+        getFunction = function()
+            return settings and settings.trackEliteEffects ~= false
+        end,
+        setFunction = function(value)
+            if settings then
+                settings.trackEliteEffects = value
+            end
+        end,
+        toggleFunction = function()
+            if settings then
+                settings.trackEliteEffects = not (settings.trackEliteEffects ~= false)
+            end
+        end,
+    }
+    list:AddEntry("ZO_GamepadOptionsCheckboxRow", trackEliteEffectsData)
+
     end -- if effectTrackingEnabled
 
     -- Clear All Favorites button (only shown when favorites exist)

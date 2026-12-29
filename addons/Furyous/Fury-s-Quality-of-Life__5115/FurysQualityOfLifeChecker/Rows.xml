@@ -95,6 +95,30 @@
             </Controls>
         </Control>
 
+        <!-- One view in Overview (ViewStart.lua): a click anywhere on the row opens it. -->
+        <Control name="FurysQualityOfLifeChecker_StartRow" virtual="true" mouseEnabled="true">
+            <Dimensions x="900" y="52" />
+            <OnMouseEnter>FurysQualityOfLifeChecker.StartRowEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysQualityOfLifeChecker.StartRowExit(self)</OnMouseExit>
+            <OnMouseUp>FurysQualityOfLifeChecker.StartRowClick(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Back" hidden="true" layer="BACKGROUND" level="1">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" hidden="true" layer="BACKGROUND" level="2">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Name" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="2">
+                    <Anchor point="LEFT" offsetX="10" />
+                    <Dimensions x="200" />
+                </Label>
+                <Label name="$(parent)What" wrapMode="ELLIPSIS" verticalAlignment="CENTER" maxLineCount="2">
+                    <Anchor point="LEFT" offsetX="220" />
+                    <Anchor point="RIGHT" offsetX="-10" />
+                </Label>
+            </Controls>
+        </Control>
+
         <!-- One row of the Speed view (ViewSpeed.lua): an addon, a function or a second. Bar = the share bar. -->
         <Control name="FurysQualityOfLifeChecker_SpeedRow" virtual="true" mouseEnabled="true">
             <Dimensions x="900" y="26" />

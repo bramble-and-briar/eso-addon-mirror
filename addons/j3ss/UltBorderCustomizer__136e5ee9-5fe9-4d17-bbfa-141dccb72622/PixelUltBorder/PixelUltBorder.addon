@@ -1,0 +1,11 @@
+## Title: Pixel Ult Border
+## Description: Turns the border around your ultimate into a fully customizable pixel light show when it is ready.
+## Version: 1.3.0
+## AddOnVersion: 130
+## APIVersion: 101050 101051
+## SavedVariables: PixelUltBorderSV
+## OptionalDependsOn: LibHarvensAddonSettings
+
+Looks.lua
+Core.lua
+Settings.lua

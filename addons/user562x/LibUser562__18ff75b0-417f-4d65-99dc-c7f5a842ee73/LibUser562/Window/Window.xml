@@ -29,10 +29,6 @@
                         </Control>
                     </Controls>
                 </Backdrop>
-                <Backdrop name="$(parent)Bar" hidden="true">
-                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="5" offsetY="0" />
-                    <Dimensions x="6" y="34" />
-                </Backdrop>
                 <Texture name="$(parent)RowIcon" hidden="true">
                     <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="24" offsetY="0" />
                     <Dimensions x="38" y="38" />
@@ -93,13 +89,10 @@
                     <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="34" />
                     <Dimensions x="1792" y="876" />
                     <Controls>
-                        <Backdrop name="$(parent)Header" inherits="ZO_GamepadWhiteOutlineThick">
+                        <Control name="$(parent)Header">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
                             <Dimensions x="1792" y="116" />
                             <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
                                 <Label name="$(parent)Title" font="ZoFontGamepad42" color="FFFFFF" horizontalAlignment="CENTER">
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="26" offsetY="12" />
                                 </Label>
@@ -128,67 +121,34 @@
                                 </Control>
                                 <Label name="$(parent)TabName" font="ZoFontGamepad27" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="1" horizontalAlignment="CENTER" />
                             </Controls>
-                        </Backdrop>
+                        </Control>
 
-                        <Backdrop name="$(parent)StripDC">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="122" />
-                            <Dimensions x="597" y="4" />
-                            <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
-                            </Controls>
-                        </Backdrop>
-                        <Backdrop name="$(parent)StripAD">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)StripDC" relativePoint="TOPRIGHT" offsetX="-2" offsetY="0" />
-                            <Dimensions x="601" y="4" />
-                        </Backdrop>
-                        <Backdrop name="$(parent)StripEP">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)StripAD" relativePoint="TOPRIGHT" offsetX="-2" offsetY="0" />
-                            <Dimensions x="598" y="4" />
-                            <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
-                            </Controls>
-                        </Backdrop>
-
-                        <Backdrop name="$(parent)Settings" inherits="ZO_GamepadWhiteOutlineThick">
+                        <Control name="$(parent)Settings">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="134" />
                             <Dimensions x="885" y="760" />
                             <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
                                 <Label name="$(parent)Title" font="ZoFontGamepad27" color="BFC7D6" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER" horizontalAlignment="LEFT" hidden="true">
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="28" offsetY="14" />
                                     <Dimensions x="820" />
                                 </Label>
-                                <Backdrop name="$(parent)TitleLine" hidden="true">
-                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="-6" offsetY="8" />
-                                    <Dimensions x="830" y="2" />
-                                </Backdrop>
                                 <Control name="$(parent)List">
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="12" />
                                     <Dimensions x="843" y="680" />
                                 </Control>
                                 <Backdrop name="$(parent)ScrollTrack" hidden="true">
-                                    <Anchor point="TOPLEFT" relativeTo="$(parent)List" relativePoint="TOPRIGHT" offsetX="12" offsetY="0" />
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)List" relativePoint="TOPRIGHT" offsetX="22" offsetY="0" />
                                     <Dimensions x="6" y="680" />
                                 </Backdrop>
                                 <Backdrop name="$(parent)ScrollThumb" hidden="true">
                                     <Dimensions x="6" y="60" />
                                 </Backdrop>
                             </Controls>
-                        </Backdrop>
+                        </Control>
 
-                        <Backdrop name="$(parent)Details" inherits="ZO_GamepadWhiteOutlineThick">
+                        <Control name="$(parent)Details">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)Settings" relativePoint="TOPRIGHT" offsetX="22" offsetY="0" />
                             <Dimensions x="885" y="760" />
                             <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
                                 <Control name="$(parent)Title">
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="30" offsetY="8" />
                                     <Dimensions x="825" y="1" />
@@ -201,8 +161,8 @@
                                     <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="14" />
                                 </Label>
                                 <Label name="$(parent)Now" font="ZoFontGamepad34" color="FFFFFF" wrapMode="ELLIPSIS" maxLineCount="2" verticalAlignment="TOP" horizontalAlignment="LEFT" hidden="true">
-                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
-                                    <Dimensions x="825" />
+                                    <Anchor point="TOPLEFT" relativeTo="$(parent)Name" relativePoint="BOTTOMLEFT" offsetX="16" offsetY="12" />
+                                    <Dimensions x="793" />
                                 </Label>
                                 <Texture name="$(parent)Preview" hidden="true">
                                     <Anchor point="TOP" relativeTo="$(parent)Name" relativePoint="BOTTOM" offsetX="0" offsetY="18" />
@@ -258,7 +218,7 @@
                                     <Dimensions x="825" y="2" />
                                 </Backdrop>
                             </Controls>
-                        </Backdrop>
+                        </Control>
                     </Controls>
                 </Control>
             </Controls>
@@ -270,13 +230,10 @@
                     <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="34" />
                     <Dimensions x="1792" y="876" />
                     <Controls>
-                        <Backdrop name="$(parent)Header" inherits="ZO_GamepadWhiteOutlineThick">
+                        <Control name="$(parent)Header">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
                             <Dimensions x="1792" y="98" />
                             <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
                                 <Label name="$(parent)Title" font="ZoFontGamepad42" color="FFFFFF" horizontalAlignment="CENTER">
                                     <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="12" />
                                 </Label>
@@ -290,38 +247,12 @@
                                     <Anchor point="TOPRIGHT" relativeTo="$(parent)AuthorTitle" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="4" />
                                 </Label>
                             </Controls>
-                        </Backdrop>
+                        </Control>
 
-                        <Backdrop name="$(parent)StripDC">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)Header" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="10" />
-                            <Dimensions x="597" y="4" />
-                            <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
-                            </Controls>
-                        </Backdrop>
-                        <Backdrop name="$(parent)StripAD">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)StripDC" relativePoint="TOPRIGHT" offsetX="-2" offsetY="0" />
-                            <Dimensions x="601" y="4" />
-                        </Backdrop>
-                        <Backdrop name="$(parent)StripEP">
-                            <Anchor point="TOPLEFT" relativeTo="$(parent)StripAD" relativePoint="TOPRIGHT" offsetX="-2" offsetY="0" />
-                            <Dimensions x="598" y="4" />
-                            <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
-                            </Controls>
-                        </Backdrop>
-
-                        <Backdrop name="$(parent)Body" inherits="ZO_GamepadWhiteOutlineThick">
+                        <Control name="$(parent)Body">
                             <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="124" />
                             <Dimensions x="1792" y="760" />
                             <Controls>
-                                <Control name="$(parent)Round">
-                                    <AnchorFill />
-                                </Control>
                                 <Label name="$(parent)Heading" font="ZoFontGamepad42" color="FFFFFF" wrapMode="WORD" horizontalAlignment="CENTER">
                                     <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="60" />
                                     <Dimensions x="1700" />
@@ -331,7 +262,7 @@
                                     <Dimensions x="1600" />
                                 </Label>
                             </Controls>
-                        </Backdrop>
+                        </Control>
                     </Controls>
                 </Control>
             </Controls>

@@ -1,6 +1,13 @@
 Robus´Matrixschrank – Changelog
 Robustum
 
+0.0.7
+DE: Fünf überarbeitete Fensterdesigns; eigene Bufffood-Kalibrierung und bestätigter Effektwechsel; neun Setup-Tasten mit Raid-Automatik-Sperre; farbiger Addon-Titel und Startmeldung.
+EN: Five revised window designs; independent food calibration and confirmed effect switching; nine setup bindings with trial automation guard; colored addon title and startup message.
+
+DE: Automatische Bufffood-Erkennung bei eindeutigem Verbrauch und Effektwechsel, ohne Lernbefehl; charakterbezogene Wiederherstellung nach Reload; Gegenstands-ID-Vergleich, korrekte Namen, Symbole, Attributbeschreibung und Rucksackmenge; Schutz vor erneutem Verbrauch bei passendem Bufffood. Fertigkeitenvergleich und direktes Bearbeiten gespeicherter Fertigkeiten verbessert. Wechsel zwischen Trash und Boss sowie Reload im Spiel getestet; Kampftest offen.
+EN: Automatic food identification when consumption and effect change match unambiguously, without a learning command; per-character restoration after reload; item-ID comparison, correct names, icons, attribute descriptions and inventory counts; prevents repeat consumption when the correct food is active. Improved skill comparison and direct editing of saved skills. Trash/boss switching and reload tested in game; combat test pending.
+
 0.0.6
 DE:
 - Neues HUD für das aktive Setup mit neun Designs, Einstellungen und kompakter Seitenanzeige (S1, S2 usw.).

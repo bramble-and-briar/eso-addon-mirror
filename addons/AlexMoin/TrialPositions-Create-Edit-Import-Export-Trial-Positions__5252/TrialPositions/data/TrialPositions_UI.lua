@@ -769,6 +769,7 @@ local function clearFallbackChatControl(control)
 end
 
 function TP.ClearChatEntry()
+    TP.CancelPendingChatSequence()
     local textEntry = CHAT_SYSTEM and CHAT_SYSTEM.textEntry
 
     if textEntry then
@@ -1789,7 +1790,19 @@ function UI:ShowAssignmentHeaderAction(actionKey, anchorControl, callback, palet
     action:SetHidden(false)
 end
 
+function UI:ShowsSendButton()
+    return not TP.SV or TP.SV.showAssignmentChatButton ~= false
+end
+
+function UI:AssignmentTitleRightInset()
+    return self:ShowsSendButton() and -68 or -38
+end
+
 function UI:ShowAssignmentChatAction(anchorControl, callback, palette)
+    if not self:ShowsSendButton() then
+        if self.assignmentChatAction then self.assignmentChatAction:SetHidden(true) end
+        return
+    end
     self:ShowAssignmentHeaderAction("assignmentChatAction", anchorControl, callback, palette,
         "TrialPositions/data/textures/assignment_send.dds",
         "Prepare assignments in group chat", -4)
@@ -1802,11 +1815,11 @@ function UI:ShowAssignmentShuffleAction(anchorControl, callback, palette)
         callback(mouseButton)
     end, palette,
         "TrialPositions/data/textures/assignment_shuffle.dds",
-        "Left-click: Shuffle unlocked\nRight-click: Reset & shuffle all", -34, true, 284, 42)
+        "Left-click: Shuffle unlocked\nRight-click: Reset & shuffle all", self:ShowsSendButton() and -34 or -4, true, 284, 42)
 end
 
 function UI:BeginAssignmentDrag(control, contextKey, kind, zoneId, mechKey, trialKey,
-    mechanicId, positionIndex, playerName, locked)
+    mechanicId, positionIndex, playerName)
     if type(playerName) ~= "string" or playerName == "@Missing"
         or not control or not contextKey then return false end
     self.assignmentDrag = {
@@ -1819,12 +1832,11 @@ function UI:BeginAssignmentDrag(control, contextKey, kind, zoneId, mechKey, tria
         mechanicId = mechanicId,
         sourceIndex = positionIndex,
         sourceName = playerName,
-        sourceLocked = locked == true,
     }
     return true
 end
 
-function UI:TrackAssignmentDragTarget(control, contextKey, positionIndex, locked, palette, baseColor)
+function UI:TrackAssignmentDragTarget(control, contextKey, positionIndex, palette, baseColor)
     local drag = self.assignmentDrag
     if not drag or drag.contextKey ~= contextKey then return false end
 
@@ -1835,30 +1847,13 @@ function UI:TrackAssignmentDragTarget(control, contextKey, positionIndex, locked
         drag.targetControl = nil
         drag.targetIndex = nil
         drag.targetBaseColor = nil
-        drag.blockedReason = nil
         return false
     end
 
-    local blockedReason
-    if drag.sourceLocked then
-        blockedReason = "source_locked"
-    elseif locked then
-        blockedReason = "target_locked"
-    end
-    if blockedReason then
-
-
-        drag.targetControl = control
-        drag.targetIndex = positionIndex
-        drag.targetBaseColor = baseColor
-        drag.blockedReason = blockedReason
-        return false
-    end
 
     drag.targetControl = control
     drag.targetIndex = positionIndex
     drag.targetBaseColor = baseColor
-    drag.blockedReason = nil
     control:SetColor(unpack(palette.accent or palette.activeMark or palette.hoverText))
     return true
 end
@@ -1870,7 +1865,6 @@ function UI:ClearAssignmentDragTarget(control, baseColor)
         drag.targetControl = nil
         drag.targetIndex = nil
         drag.targetBaseColor = nil
-        drag.blockedReason = nil
     end
 end
 
@@ -1884,14 +1878,6 @@ function UI:FinishAssignmentDrag(control, mouseButton)
     if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT or not drag.targetIndex
         or drag.targetIndex == drag.sourceIndex then
         return false
-    end
-
-    if drag.sourceLocked or drag.blockedReason == "source_locked" then
-        TP.NotifyWarning("TP-ASSIGN-002")
-        return true
-    elseif drag.blockedReason == "target_locked" then
-        TP.NotifyWarning("TP-ASSIGN-002")
-        return true
     end
 
     if drag.kind == "builtin" then
@@ -2171,11 +2157,10 @@ local function onSlotMouseDown(control, button)
     if not row.entry then return end
     local self, dragContextKey, currentZoneId = row.self, row.dragContextKey, row.currentZoneId
     local mechName, positionNumber, playerName = row.mechName, row.positionNumber, row.playerName
-    local entry = row.entry
     if button == MOUSE_BUTTON_INDEX_LEFT and playerName ~= "@Missing" then
         self:BeginAssignmentDrag(control, dragContextKey, "builtin",
             currentZoneId, mechName, nil, nil, positionNumber,
-            playerName, entry.locked == true)
+            playerName)
     end
 end
 
@@ -2234,9 +2219,9 @@ local function onSlotMouseEnter(control)
     local row = control.tpBinding
     if not row.entry then return end
     local self, dragContextKey, positionNumber = row.self, row.dragContextKey, row.positionNumber
-    local entry, p, baseColor = row.entry, row.p, row.baseColor
+    local p, baseColor = row.p, row.baseColor
     local isDropTarget = self:TrackAssignmentDragTarget(control, dragContextKey,
-        positionNumber, entry.locked == true, p, baseColor)
+        positionNumber, p, baseColor)
     if not isDropTarget then control:SetColor(unpack(p.hoverText)) end
 end
 
@@ -2287,7 +2272,7 @@ local function onMechanicMouseUp(control, button, upInside)
     end
 
     self.assignmentsManuallyCollapsed = false
-    TP.AssignSpecificMechanic(currentZoneId, selectedMechanic, true)
+    TP.AssignSpecificMechanic(currentZoneId, selectedMechanic, self:ShowsSendButton())
 end
 
 local function onClearMouseEnter(control)
@@ -2442,7 +2427,7 @@ function UI:BuildTrialRows()
         TP.SetListFont(label, getThemedFont("BOLD_FONT", 15))
         if label.ClearAnchors then label:ClearAnchors() end
         label:SetAnchor(TOPLEFT, btn, TOPLEFT, 12, 0)
-        label:SetAnchor(BOTTOMRIGHT, btn, BOTTOMRIGHT, isActive and -68 or -6, 0)
+        label:SetAnchor(BOTTOMRIGHT, btn, BOTTOMRIGHT, isActive and self:AssignmentTitleRightInset() or -6, 0)
         if label.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then
             label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         end
@@ -2459,8 +2444,11 @@ function UI:BuildTrialRows()
             self:ShowAssignmentShuffleAction(btn, function(mouseButton)
 
 
-                TP.SmartShuffleMechanic(
+                local shuffled = TP.SmartShuffleMechanic(
                     currentZoneId, mechName, mouseButton ~= MOUSE_BUTTON_INDEX_RIGHT)
+                if shuffled and not self:ShowsSendButton() then
+                    TP.PrintCurrentAssignments(currentZoneId, mechName)
+                end
             end, p)
             self:ShowAssignmentChatAction(btn, function()
                 TP.PrintCurrentAssignments(currentZoneId, mechName)

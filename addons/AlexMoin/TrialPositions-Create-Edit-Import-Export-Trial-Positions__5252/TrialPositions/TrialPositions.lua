@@ -2,7 +2,7 @@
 TrialPositions = TrialPositions or {}
 local TP = TrialPositions
 
-local RELEASE_VERSION = "2.4.0"
+local RELEASE_VERSION = "2.4.1"
 local DISPLAY_VERSION = RELEASE_VERSION
 if RELEASE_VERSION:match("%-beta%.%d+$") then
     DISPLAY_VERSION = RELEASE_VERSION:gsub("%-beta%.%d+$", " Beta")
@@ -367,6 +367,7 @@ local function refreshGroupAssignments()
                         TP.NormalizeAssignmentRow(row)
                     end
                 end
+                TP.RefreshAssignmentDraft(targetId, targetName, assignments)
             end
             groupWasPresent = false
             TP.ClearGroupRoleOverrides()
@@ -379,8 +380,10 @@ local function refreshGroupAssignments()
 
     local snapshot = TP.GetGroupSnapshot()
     if roster_unchanged(TP.UI.lastRenderedRoster, snapshot, size) then return end
+    local rows
     if targetKind == "custom" then
         if not TP.RefreshActiveCustomAssignments(true, targetName) then return end
+        rows = TP.SV.customAssignments[targetId][targetName]
     else
         local zoneId, mechanicName = targetId, targetName
         if not TP.GetTrialData(zoneId) then return end
@@ -393,9 +396,10 @@ local function refreshGroupAssignments()
             local mechPositions = TP.GetMechanicPositions(zoneId, mechanicName)
             if mechPositions then TP.AssignToPositions(zoneId, mechanicName, mechPositions, true) end
         end
+        rows = savedZone[mechanicName]
     end
 
-
+    TP.RefreshAssignmentDraft(targetId, targetName, rows)
     TP.UI:PopulateMechanicList()
     -- Cache only complete snapshots with no newer refresh pending.
     if not groupRefreshScheduled and #snapshot.players == size then
@@ -502,6 +506,7 @@ local function onAddonLoaded(event, addonName)
         savedAssignments = {},
         theme = "dark",
         windowOpacity = 95,
+        showAssignmentChatButton = true,
         customThemes = {},
         selectedCustomTheme = nil,
         nextCustomThemeId = 1,
@@ -580,7 +585,33 @@ local function onAddonLoaded(event, addonName)
                     interruptAssignments[slotIndex + 4], interruptAssignments[slotIndex]
             end
         end
-        TP.SV.assignmentLayoutVersion = 2
+    end
+    if assignmentLayoutVersion < 3 then
+        local positions = type(sunspireAssignments) == "table" and sunspireAssignments["Positions(HM)"]
+        if type(positions) == "table" then
+            -- Keep numbered DPS assignments and locks when prepending the two healers.
+            for i = 8, 1, -1 do
+                positions[i + 2] = positions[i]
+            end
+            positions[1], positions[2] = {}, {}
+            TP.NormalizeAssignmentRow(positions[1]).position = "Orange 1"
+            TP.NormalizeAssignmentRow(positions[2]).position = "Orange 2"
+        end
+    end
+    if assignmentLayoutVersion < 4 then
+        local rows = type(sunspireAssignments) == "table" and sunspireAssignments["Head&Wing(HM)"]
+        if type(rows) == "table" then
+            -- Shift Wing first so moving Head cannot overwrite the first Wing DPS.
+            for i = 8, 5, -1 do
+                rows[i + 2] = rows[i]
+            end
+            for i = 4, 1, -1 do
+                rows[i + 1] = rows[i]
+            end
+            rows[1] = TP.NormalizeAssignmentRow({position = "Head"})
+            rows[6] = TP.NormalizeAssignmentRow({position = "Wing"})
+        end
+        TP.SV.assignmentLayoutVersion = 4
     end
 
     TP.SV.savedAssignments = TP.savedAssignments

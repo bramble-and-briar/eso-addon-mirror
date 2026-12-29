@@ -22,7 +22,7 @@
     "Ramaladni_buff_debuff_tracker"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5022/",
-  "fingerprint": "57f20884bcffc38a1aae0b17e0d0412be6a2d27a433e884611fa4ba80c35237a",
+  "fingerprint": "af756a5424132ed04f0148609ce956d45d1d7c7ecfaeaa0e62c66b76244ece57",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18307.png",
     "https://cdn-eso.mmoui.com/preview/pvw18840.png",
@@ -39,11 +39,11 @@
   "source_id": "5022",
   "source_url": "https://www.esoui.com/downloads/info5022-Ramaladni-ClassMasteryWerewolfBuffDebuffTracker.html",
   "stats": {
-    "downloads": 338,
+    "downloads": 367,
     "favorites": 2,
-    "monthly_downloads": 227
+    "monthly_downloads": 247
   },
   "title": "Ramaladni - Class Mastery, Werewolf & Buff/Debuff Tracker",
-  "updated_at": 1798454338000,
-  "version": "v1.0.8-Stable"
+  "updated_at": 1798523325000,
+  "version": "v1.0.9-Stable"
 }

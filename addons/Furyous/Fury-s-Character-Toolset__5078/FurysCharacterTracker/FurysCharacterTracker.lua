@@ -6,7 +6,7 @@ local CT = FurysCharacterTracker
 
 CT.name = "FurysCharacterTracker"
 CT.displayName = "Fury's Character Toolset"
-CT.version = "2026.12.25.02"
+CT.version = "2026.12.26.02"
 -- The Windows tools (offline viewer, Excel export) can't ship in the ESOUI zip; this page has the download.
 CT.toolsUrl = "https://github.com/AlbertHoffpauir/FurysCharacterTracker#downloads"
 

@@ -83,11 +83,11 @@ local function Pose(ride, lean, x, y, z, heading)
         (ride.pitch or 0) + (lean.pitch or 0), heading + (ride.yaw or 0), lean.roll or 0
 end
 
--- Finding a ride
+-- Finding a ride. One that has other items linked to it is never used: the game can put those on one spot.
 local function NearestPlaced(x, y, z)
     local best, bestRide, bestDistance
     for _, id in ipairs(HE.AllPlaced()) do
-        local ride = RideOf(id)
+        local ride = not HE.IsLinkedParent(id) and RideOf(id)
         local distance = ride and Distance(x, y, z, HousingEditorGetFurnitureWorldPosition(id))
         if ride and (not bestDistance or distance < bestDistance) then
             best, bestRide, bestDistance = id, ride, distance
@@ -108,7 +108,8 @@ local function OwnCollectible()
     for _, ride in ipairs(RIDES) do
         if ride.collectible and IsCollectibleUnlocked(ride.collectible) then
             local id = GetFurnitureIdFromCollectibleId(ride.collectible)
-            return ride, Stands(id) and id or nil
+            if not Stands(id) then return ride, nil end
+            if not HE.IsLinkedParent(id) then return ride, id end
         end
     end
     return nil, nil
@@ -155,9 +156,21 @@ local function Refused(result)
     QOL.ToggleFly()
 end
 
+-- Something was linked to the ride during the flight: it stays where it is.
+local function LeaveRide()
+    local name = RideName(fly.ride)
+    End()
+    QOL.SV().flyLeft = nil
+    Say(SI_FURYSQUALITYOFLIFE_FLY_LINKED, name)
+end
+
 local function Follow()
     if HE.HouseKey() ~= fly.house or not HE.Placed(fly.id) then
         End()
+        return
+    end
+    if HE.IsLinkedParent(fly.id) then
+        LeaveRide()
         return
     end
     local x, y, z, heading = GetPlayerWorldPositionInHouse()
@@ -217,7 +230,7 @@ local function OnActivated()
     end
     if fly or back or left.house ~= HE.HouseKey() or not HE.CanEdit() then return end
     for _, id in ipairs(HE.AllPlaced()) do   -- lean-ok: the game has no lookup of a placed item by its saved id
-        if HE.Key(id) == left.key then
+        if HE.Key(id) == left.key and not HE.IsLinkedParent(id) then
             PutBack(id, left.home)
             return
         end

@@ -182,7 +182,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.5.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.25.05 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.28.02 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -314,7 +314,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibSort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wobin/LibSort__540) | Wobin | PC / Mac | 2.r1 |
 | [LibSprint](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/LibSprint__3827) | Masteroshi430 | PC / Mac | 2026.05.03 |
 | [LibSTARSConnect](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/LibSTARSConnect__40ce0c52-4479-40d1-b9d0-3f8fc4d53c4f) | SugaComa | Console | — |
-| [LibStatic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/LibStatic__4367) | static_recharge | PC / Mac | 3.0.0 |
+| [LibStatic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/LibStatic__4367) | static_recharge | PC / Mac | 4.0.0 |
 | [LibStub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibStub__44) | sirinsidiator | PC / Mac | 1.0 r7 |
 | [LibSurfaceTools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/LibSurfaceTools__4584) | imPDA | PC / Mac | 9 |
 | [LibTableFunctions-1.0](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Onigar/LibTableFunctions-1.0__2624) | Onigar | PC / Mac | 1.0.1 |

@@ -1,5 +1,45 @@
 # Fury's DPS Toolset changelog
 
+## 2026.12.28.01
+- Fixed: with "Keep fights" on and no box shown, a kept fight had no charges part (Crux, Molten Whip and the like). It has it now.
+
+## 2026.12.27.07
+- DPS Toolset is now in beta. It is still being worked on, and feedback from damage dealers is still welcome in the comments.
+
+## 2026.12.27.06
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
+## 2026.12.27.05
+- The skill that starts a fight now counts. A skill pressed just before combat began (your opener) was left out of the skill counts, the charges lines and the fight sheet. It is not held against you as a missed weave. Needs LibFury 2026.12.27.06 or newer.
+- Fixed: **What to fix** listed "casting 90%, aim 90%" as a fault. A share that rounds to the aim now meets it.
+- Fixed: with two weapon enchants on one bar (dual wield), **What to fix** named both lines only by the bar. Each line now names its enchant.
+- Fight sheet: a column is now as wide as its heading in every language, and a name that is cut off with "..." shows whole when you hover over it.
+
+## 2026.12.27.04
+- A cast the game stopped before it went off (a stagger, a stun, an interrupt) is no longer counted as a skill. The fight sheet shows these on their own line, "Skills interrupted", and its hover text names the skills. Needs LibFury 2026.12.27.05 or newer.
+
+## 2026.12.27.03
+- Fixed: the "Explain" button on the fight sheet gave an error instead of opening its window.
+
+## 2026.12.27.02
+- The two fight sheets (Skill timings, Damage and stats) now have every second row shaded, so a skill's name is easy to follow across to its numbers.
+
+## 2026.12.27.01
+- **What to fix** now covers charges: how often Fatecarver, Tentacular Dread or Molten Whip went off below full Crux or Seething Fury, with how many each time and about how much damage that cost. Also Bound Armaments and Grim Focus: charges that ran out, and time spent full. Only shows when one of these skills is on your bars.
+- **What you keep up** has a new line, **Charges** ("Crux 2 / 3"). It starts unticked.
+- Needs LibFury 2026.12.27.01.
+
+## 2026.12.26.02
+- **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.
+
+## 2026.12.26.01
+- **The numbers stop when the boss dies.** Adds that keep you in combat after that are no longer part of the boss's fight: not its length, not your damage, casts or uptimes. When the boss comes back or another boss joins, the same fight goes on. Needs LibFury 2026.12.26.06 or newer; with an older one everything counts as before.
+- Fights saved before this version keep their old numbers.
+
+## 2026.12.25.04
+- **Skills count when they go off,** not with every press. Pressing a skill again while it waited for the one before it added casts. Skills a minute, missed light attacks, time between skills, early recasts and what you keep up now go by real casts.
+- Fights and cards saved before this version keep their old numbers.
+
 ## 2026.12.25.03
 - The title bar, new test cards and saved fights show the right version again. They said 2026.12.24.05.
 

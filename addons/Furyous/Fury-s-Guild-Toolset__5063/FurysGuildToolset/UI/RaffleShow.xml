@@ -4,7 +4,7 @@
              "Draw show" is ticked in the raffle settings. Drag to move; Esc or X closes it.
              1.34.63: it opens waiting (nothing drawn) with Start and Full screen buttons; in full
              screen it covers the whole screen for streaming. Sizes and places are set in
-             Raffle:ShowLayout (Modules/Raffle.lua), for the window and for full screen. -->
+             Raffle:ShowLayout (Modules/RaffleShow.lua), for the window and for full screen. -->
         <TopLevelControl name="FurysGuildToolset_RaffleShow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
             <Dimensions x="760" y="420" />
             <Anchor point="CENTER" offsetY="-80" />

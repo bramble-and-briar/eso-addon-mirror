@@ -1,7 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Provenance for gear bonuses. Live stats already contain active static bonuses.
 -- Only differences between bars are applied to the live baseline.
-CombatCueBuild = {}
-local B = CombatCueBuild
+CombatCue.Build = {}
+local B = CombatCue.Build
 local ledgerGear, ledgerLanguage, cachedLedger
 local costGear, costLanguage, cachedCosts
 function B.InvalidateLedger()
@@ -46,7 +48,7 @@ end
 -- Reconstruct Balanced Warrior after the ordinary power reconciliation.
 -- Armor is estimated from the active sheet and the recognized bar armor delta.
 function B.ReconcileBalancedWarrior(live, bars, ledger, active, namedByBar)
-    local rule = CombatCuePassives and CombatCuePassives.Get().balancedWarrior
+    local rule = CombatCue.Passives and CombatCue.Passives.Get().balancedWarrior
     if not rule or not ledger or not ledger[active] then return end
     local function terms(rows)
         local result = { armor = 0, percent = 0, slotPower = 0, powerPercent = 0 }
@@ -189,7 +191,7 @@ function B.MoraScribeRule(description)
     return { perMajor = major, majorCap = cap, perMinor = minor / 100, minorCap = minorCap / 100 }
 end
 function B.MoraScribeValues(rule, majorCount, minorCount)
-    if not rule or not CombatCueState.Finite(majorCount) or not CombatCueState.Finite(minorCount) then return 0, 0 end
+    if not rule or not CombatCue.State.Finite(majorCount) or not CombatCue.State.Finite(minorCount) then return 0, 0 end
     return math.min(rule.majorCap, math.max(0, majorCount) * rule.perMajor),
         math.min(rule.minorCap, math.max(0, minorCount) * rule.perMinor)
 end
@@ -201,7 +203,7 @@ function B.PaleOrderRule(description)
     return { fraction = fraction / 100, perAlly = reduction / 100 }
 end
 function B.PaleOrderFraction(rule, allies)
-    if not rule or not CombatCueState.Finite(allies) or allies < 0 then return 0 end
+    if not rule or not CombatCue.State.Finite(allies) or allies < 0 then return 0 end
     return math.max(0, rule.fraction - rule.perAlly * math.min(11, math.floor(allies)))
 end
 -- Ansuul's second bonus requires an observed interrupt during combat.
@@ -285,7 +287,7 @@ end
 function B.NewMoonCost(gear, bar, english)
     if not english then return 0 end
     for _, set in pairs(gear and gear.bars and gear.bars[bar] and gear.bars[bar].sets or {}) do
-        if not set.suppressed and clean(set.name) == "new moon acolyte" then
+        if CombatCue.Equipment.SetAvailable(set) and clean(set.name) == "new moon acolyte" then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     local rule = B.NewMoonRule(bonus.description)
@@ -316,7 +318,7 @@ end
 function B.ViciousSerpentCost(gear, bar, english)
     if not english then return 0 end
     for _, set in pairs(gear and gear.bars and gear.bars[bar] and gear.bars[bar].sets or {}) do
-        if not set.suppressed and clean(set.name) == "vicious serpent" then
+        if CombatCue.Equipment.SetAvailable(set) and clean(set.name) == "vicious serpent" then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     local rule = B.ViciousSerpentRule(bonus.description)
@@ -355,7 +357,7 @@ function B.FalseGodCost(gear, bar, english)
     if not english then return 0 end
     for _, set in pairs(gear and gear.bars and gear.bars[bar] and gear.bars[bar].sets or {}) do
         local name = clean(set.name)
-        if not set.suppressed and (name == "false god's devotion" or name == "perfected false god's devotion") then
+        if CombatCue.Equipment.SetAvailable(set) and (name == "false god's devotion" or name == "perfected false god's devotion") then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     local rule = B.FalseGodCostRule(bonus.description)
@@ -397,13 +399,13 @@ function B.ParseStatic(description)
     if added and added > 0 and added <= 100 then return "healingTaken", added / 100 end
     local done = tonumber(text:match("^adds%s+([%d%.]+)%% healing done%s*[%.!]?%s*$"))
     if done and done > 0 and done <= 100 then return "healingDone", done / 100 end
-    if text:find("your heavy attacks deal an additional", 1, true) and CombatCueBonuses and CombatCueBonuses.Infallible then
-        local rule = CombatCueBonuses.Infallible(description)
+    if text:find("your heavy attacks deal an additional", 1, true) and CombatCue.Bonuses and CombatCue.Bonuses.Infallible then
+        local rule = CombatCue.Bonuses.Infallible(description)
         if rule then return "critRating", rule.staticCritical end
     end
     if text:find("when you deal damage, your offensive penetration is increased by", 1, true)
-        and CombatCueBonuses and CombatCueBonuses.TwiceFanged then
-        local rule = CombatCueBonuses.TwiceFanged(description)
+        and CombatCue.Bonuses and CombatCue.Bonuses.TwiceFanged then
+        local rule = CombatCue.Bonuses.TwiceFanged(description)
         if rule and rule.staticPenetration then return "pen", rule.staticPenetration end
     end
     -- Match the entire sentence. Additional clauses can make a stat conditional.
@@ -495,7 +497,7 @@ function B.PermanentSetRule(description)
         ["minor intellect"] = { "increasing your magicka recovery by 15%" }, ["minor endurance"] = { "increasing your stamina recovery by 15%" },
     }
     local valid = false
-    if CombatCueEffects and CombatCueEffects.NamedBuff(name, 1) then
+    if CombatCue.Effects and CombatCue.Effects.NamedBuff(name, 1) then
         for _, expected in ipairs(explanations[name] or {}) do if explanation == expected then valid = true; break end end
     end
     if not valid then return nil end
@@ -534,7 +536,7 @@ function B.HeartlandRule(description)
 end
 function B.HeartlandBonus(data)
     for _, set in pairs(data and data.sets or {}) do
-        if clean(set.name) == "heartland conqueror" and not set.suppressed then
+        if clean(set.name) == "heartland conqueror" and CombatCue.Equipment.SetAvailable(set) then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     return B.HeartlandRule(bonus.description) or 0
@@ -580,11 +582,10 @@ function B.ArmorEnchantBonus(description)
 end
 function B.MundusLines(ledger)
     local lines, indices = {}, {}
-    if GetUnitActiveMundusStoneBuffIndices and GetUnitBuffInfo and GetAbilityMundusStoneType then
-        indices = { pcall(GetUnitActiveMundusStoneBuffIndices, "player") }
-        if not indices[1] then indices = {} end
+    do
+        indices = { GetUnitActiveMundusStoneBuffIndices("player") }
     end
-    for i = 2, #indices do
+    for i = 1, #indices do
         local index = indices[i]
         if type(index) == "number" and index > 0 then
             local name, _, _, _, _, _, _, _, _, _, id = GetUnitBuffInfo("player", index)
@@ -614,12 +615,29 @@ function B.Ledger(gear, english)
             local row = { sourceType = sourceType, sourceId = sourceId, stat = stat, value = value,
                 includedInLiveStats = true, conditional = false, provenance = "derived from item tooltip" }
             for k, v in pairs(extra or {}) do row[k] = v end
+            local set = sourceType == "set" and data.sets and data.sets[sourceId]
+            if set and set.suppressionUnknown then
+                row.suppressionUncertain, row.estimated = true, true
+            end
+            if row.slot and (sourceType == "trait" or sourceType == "armor enchant" or sourceType == "jewelry enchant") then
+                for _, item in ipairs(data.items or {}) do
+                    if item.slotName == row.slot then
+                        local category = sourceType == "trait" and "trait" or "enchant"
+                        local kind
+                        if category == "trait" then kind = item.traitSuppression else kind = item.enchantSuppression end
+                        if CombatCue.Equipment.SuppressionState(kind, category) == "unknown" then
+                            row.suppressionUncertain, row.estimated = true, true
+                        end
+                        break
+                    end
+                end
+            end
             entries[#entries + 1] = row
         end
         for _, item in ipairs(data.items) do
             if english then
                 local jewelry = item.slotName == "NECK" or item.slotName == "RING1" or item.slotName == "RING2"
-                local traitDescription = not CombatCueEquipment.Suppressed(item.traitSuppression) and item.traitDescription or nil
+                local traitDescription = CombatCue.Equipment.BonusUsable(item.traitSuppression, "trait") and item.traitDescription or nil
                 local bt, threshold
                 if jewelry then bt, threshold = B.Bloodthirsty(traitDescription) end
                 local charged = B.Charged(traitDescription)
@@ -662,7 +680,7 @@ function B.Ledger(gear, english)
                 end
                 local shield = item.bar and WEAPONTYPE_SHIELD and item.weaponType == WEAPONTYPE_SHIELD
                 if not item.bar or shield then
-                    local description = not CombatCueEquipment.Suppressed(item.enchantSuppression) and item.enchantDescription or nil
+                    local description = CombatCue.Equipment.BonusUsable(item.enchantSuppression, "enchant") and item.enchantDescription or nil
                     local stat, value = B.ParseStatic(description)
                     local costStat, costValue = B.CostGlyph(description)
                     add(jewelry and "jewelry enchant" or "armor enchant", item.enchantId, stat, value, { slot = item.slotName })
@@ -693,29 +711,29 @@ function B.Ledger(gear, english)
                     provenance = "item armor rating, including observable trait effects" })
             end
         end
-        for _, row in ipairs(CombatCuePassives and CombatCuePassives.OffHandLedger(data) or {}) do
+        for _, row in ipairs(CombatCue.Passives and CombatCue.Passives.OffHandLedger(data) or {}) do
             add(row.sourceType, row.sourceId, row.stat, row.value, { slot = row.slot, estimated = true,
                 provenance = "off-hand weapon power and purchased passive" })
         end
         if english then
-            for _, passive in ipairs(CombatCuePassives and CombatCuePassives.StaticLedger() or {}) do
+            for _, passive in ipairs(CombatCue.Passives and CombatCue.Passives.StaticLedger() or {}) do
                 add("passive", passive.sourceId, passive.stat, passive.value, {
                     conditional = passive.stat == "petHealthPercent",
                     provenance = passive.stat == "petHealthPercent" and "permanent summoned combat pet condition"
                         or "unconditional purchased passive tooltip, included in live stats" })
             end
-            for _, passive in ipairs(CombatCuePassives and CombatCuePassives.WeaponLedger(gear, bar) or {}) do
+            for _, passive in ipairs(CombatCue.Passives and CombatCue.Passives.WeaponLedger(gear, bar) or {}) do
                 add("passive", passive.sourceId, passive.stat, passive.value, { slot = passive.slot,
                     provenance = "derived from passive tooltip and equipped weapon" })
             end
-            for _, passive in ipairs(CombatCuePassives and CombatCuePassives.SlottedLedger(bar) or {}) do
+            for _, passive in ipairs(CombatCue.Passives and CombatCue.Passives.SlottedLedger(bar) or {}) do
                 add(passive.sourceType or "passive", passive.sourceId, passive.stat, passive.value, { slot = passive.slot,
                     conditional = passive.stat == "stormVoicePerUltimate" or passive.stat == "slottedShieldBonus",
                     includedInLiveStats = passive.stat ~= "stormVoicePerUltimate" and passive.stat ~= "slottedShieldBonus",
                     provenance = passive.stat == "slottedShieldBonus" and "passive tooltip and active-bar shield tooltip baseline"
                         or "derived from passive tooltip and slotted skill lines" })
             end
-            for _, passive in ipairs(CombatCuePassives and CombatCuePassives.ArmorLedger(data) or {}) do
+            for _, passive in ipairs(CombatCue.Passives and CombatCue.Passives.ArmorLedger(data) or {}) do
                 add("passive", passive.sourceId, passive.stat, passive.value, { slot = passive.slot,
                     conditional = true, provenance = "armor pieces and purchased passive tooltip" })
             end
@@ -761,8 +779,8 @@ function B.Ledger(gear, english)
                         local classPower = B.ClassPower(bonus.description)
                         if classPower then add("set", id, "classPower", classPower, { required = bonus.required,
                             conditional = true, includedInLiveStats = false, provenance = "class ability power from set tooltip" }) end
-                        if clean(set.name) == "draugrkin's grip" and bonus.required == 5 and CombatCueBonuses then
-                            local draugrkin = CombatCueBonuses.Draugrkin(bonus.description)
+                        if clean(set.name) == "draugrkin's grip" and bonus.required == 5 and CombatCue.Bonuses then
+                            local draugrkin = CombatCue.Bonuses.Draugrkin(bonus.description)
                             if draugrkin then
                                 for _, field in ipairs({ "damage", "healing" }) do
                                     add("set", id, "draugrkin:" .. field, draugrkin.draugrkinRule[field], {
@@ -771,8 +789,8 @@ function B.Ledger(gear, english)
                                 end
                             end
                         end
-                        if clean(set.name) == "titanborn strength" and bonus.required == 5 and CombatCueBonuses then
-                            local titan = CombatCueBonuses.Titanborn(bonus.description)
+                        if clean(set.name) == "titanborn strength" and bonus.required == 5 and CombatCue.Bonuses then
+                            local titan = CombatCue.Bonuses.Titanborn(bonus.description)
                             if titan then
                                 for _, field in ipairs({ "power", "penetration" }) do
                                     add("set", id, "titanborn:" .. field, titan.titanbornRule[field], {
@@ -791,13 +809,13 @@ function B.Ledger(gear, english)
                             end
                         end
                         if clean(set.name) == "tide-born wildstalker" and bonus.required == 5
-                            and not set.suppressed then
+                            and CombatCue.Equipment.SetAvailable(set) then
                             local value = B.DirectMonsterRule(bonus.description)
                             if value then add("set", id, "directMonsterDamage", value, { required = 5,
                                 conditional = true, includedInLiveStats = false,
                                 provenance = "Tide-Born Wildstalker direct damage against monsters" }) end
                         end
-                        if clean(set.name) == "highland sentinel" and bonus.required == 5 and not set.suppressed then
+                        if clean(set.name) == "highland sentinel" and bonus.required == 5 and CombatCue.Equipment.SetAvailable(set) then
                             local rule = B.HighlandRule(bonus.description)
                             if rule then add("set", id, "highland:critical", rule.rating, { required = 5,
                                 conditional = true, includedInLiveStats = false,
@@ -827,7 +845,7 @@ function B.PerBar(live, active, gear, english, petActive, permanentPetActive)
     local base = totals(ledger[active])
     local bars = {}
     for bar, entries in pairs(ledger) do
-        local current, stats = totals(entries), CombatCueState.Copy(live)
+        local current, stats = totals(entries), CombatCue.State.Copy(live)
         local function delta(key) return (current[key] or 0) - (base[key] or 0) end
         stats.provenance = stats.provenance or {}
         for _, key in ipairs({ "weaponDamage", "spellDamage", "physicalPen", "spellPen", "physicalCrit",
@@ -856,24 +874,22 @@ function B.PerBar(live, active, gear, english, petActive, permanentPetActive)
         end
         stats.statusChanceBonus = current.statusChanceBonus or 0
         stats.statusDamageBonus = current.statusDamageBonus or 0
-        if CombatCuePassives then CombatCuePassives.BloodMagicStats(stats, live) end
-        stats.maturationDuration = CombatCuePassives and CombatCuePassives.Get().maturationDuration
-        stats.healingTides = CombatCuePassives and CombatCuePassives.Get().healingTides or 0
-        stats.passiveBlockBonus = CombatCuePassives and CombatCuePassives.BlockBonus() or 0
-        stats.curativeCurse = CombatCuePassives and CombatCuePassives.Get().curativeCurse or 0
-        stats.mendingMax = CombatCuePassives and CombatCuePassives.Get().mendingMax or 0
-        stats.energized = CombatCuePassives and CombatCuePassives.Get().energized or 0
+        if CombatCue.Passives then CombatCue.Passives.BloodMagicStats(stats, live) end
+        stats.maturationDuration = CombatCue.Passives and CombatCue.Passives.Get().maturationDuration
+        stats.healingTides = CombatCue.Passives and CombatCue.Passives.Get().healingTides or 0
+        stats.passiveBlockBonus = CombatCue.Passives and CombatCue.Passives.BlockBonus() or 0
+        stats.curativeCurse = CombatCue.Passives and CombatCue.Passives.Get().curativeCurse or 0
+        stats.mendingMax = CombatCue.Passives and CombatCue.Passives.Get().mendingMax or 0
+        stats.energized = CombatCue.Passives and CombatCue.Passives.Get().energized or 0
         stats.decisiveChance = math.min(1, current.decisiveChance or 0)
         stats.stormVoicePerUltimate = current.stormVoicePerUltimate
         stats.fanBurningChance, stats.fanBurningDamage = current.fanBurningChance, current.fanBurningDamage
         local crit = delta("crit")
-        if GetCriticalStrikeChance then
-            stats.critRatingScale = math.max(0, (GetCriticalStrikeChance(1000) - GetCriticalStrikeChance(0)) / 100000)
-        end
-        local assassin = CombatCuePassives and CombatCuePassives.Get().masterAssassin
+        stats.critRatingScale = math.max(0, (GetCriticalStrikeChance(1000) - GetCriticalStrikeChance(0)) / 100000)
+        local assassin = CombatCue.Passives and CombatCue.Passives.Get().masterAssassin
         stats.flankingCrit = assassin and ((stats.critRatingScale or 0) > 0
             and assassin.rating * stats.critRatingScale or assassin.chance) or 0
-        if GetCriticalStrikeChance and delta("critRating") ~= 0 then
+        if delta("critRating") ~= 0 then
             crit = crit + (GetCriticalStrikeChance((math.abs(delta("critRating")))) - GetCriticalStrikeChance(0)) / 100
                 * (delta("critRating") < 0 and -1 or 1)
         end
@@ -892,7 +908,7 @@ function B.PerBar(live, active, gear, english, petActive, permanentPetActive)
         stats.setHealingReceived = current.healingTaken or 0
         stats.slottedHealingReceived = current.slottedHealingReceivedPercent or 0
         stats.greenBalanceHealing = current.slottedGreenBalanceHealing or 0
-        stats.greenBalanceLineId = CombatCuePassives and CombatCuePassives.Get().greenBalanceLineId or nil
+        stats.greenBalanceLineId = CombatCue.Passives and CombatCue.Passives.Get().greenBalanceLineId or nil
         stats.bloodthirsty, stats.bloodthirstyThreshold = current.bloodthirsty, current.bloodthirstyThreshold
         stats.livePowerBaseline = math.max(live.weaponDamage or 0, live.spellDamage or 0)
             + math.max(live.maxMagicka or 0, live.maxStamina or 0) / 10.5
@@ -946,10 +962,10 @@ function B.ConditionalSets(gear, bar, english)
                     local rule = B.AnsuulRule(bonus.description)
                     if rule then result.monsterDamage = (result.monsterDamage or 0) + rule.base end
                 end
-                if name == "tide-born wildstalker" and bonus.required == 5 and not set.suppressed then
+                if name == "tide-born wildstalker" and bonus.required == 5 and CombatCue.Equipment.SetAvailable(set) then
                     result.directMonsterDamage = B.DirectMonsterRule(bonus.description)
                 end
-                if name == "highland sentinel" and bonus.required == 5 and not set.suppressed then
+                if name == "highland sentinel" and bonus.required == 5 and CombatCue.Equipment.SetAvailable(set) then
                     result.highland = B.HighlandRule(bonus.description)
                 end
                 local periodic = B.PeriodicSetBonus(bonus.description)

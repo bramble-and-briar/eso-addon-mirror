@@ -7,7 +7,7 @@ local U = GT.Util
 
 local Setup = GT:RegisterModule("setup", {})
 
-local VIDEO_URL = "https://www.youtube.com/live/IoDgDIp34fA"
+local VIDEO_URL = "https://www.youtube.com/live/Mu5XLmR2MXA"
 
 local function Module(id)
     return GT:GetModule(id)

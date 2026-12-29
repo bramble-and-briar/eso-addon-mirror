@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Pure state helpers shared by the live adapter and the simulator.
-CombatCueState = {}
-local S = CombatCueState
+CombatCue.State = {}
+local S = CombatCue.State
 function S.Copy(value)
     if type(value) ~= "table" then return value end
     local copy = {}
@@ -479,7 +481,7 @@ local function validScaling(component)
     local behavior = component.statBehavior
     if behavior ~= nil and behavior ~= "snapshot" and behavior ~= "dynamic" and behavior ~= "unknown"
         and behavior ~= "offense-snapshot" then return false end
-    return component.offenseSnapshot == nil or (CombatCueDamage and CombatCueDamage.ValidOffense(component.offenseSnapshot))
+    return component.offenseSnapshot == nil or (CombatCue.Damage and CombatCue.Damage.ValidOffense(component.offenseSnapshot))
 end
 local function validTypedResistance(effect, action)
     for _, field in ipairs({ "armorReductionPhysical", "armorReductionSpell" }) do
@@ -565,14 +567,14 @@ function S.ValidateSnapshot(snapshot)
     end
     if snapshot.mend ~= nil then
         local m = snapshot.mend
-        if type(m) ~= "table" or not CombatCueMend or not CombatCueMend.Valid(m.rule)
-            or not S.Finite(m.id) or m.id <= 0 or CombatCuePatch51.Family(m.id) ~= "mend-wounds" then
+        if type(m) ~= "table" or not CombatCue.Mend or not CombatCue.Mend.Valid(m.rule)
+            or not S.Finite(m.id) or m.id <= 0 or CombatCue.Patch51.Family(m.id) ~= "mend-wounds" then
             return false, "invalid Mend state"
         end
     end
     if snapshot.frenzy ~= nil then
         local f = snapshot.frenzy
-        if type(f) ~= "table" or not CombatCueFrenzy or not CombatCueFrenzy.Valid(f.rule)
+        if type(f) ~= "table" or not CombatCue.Frenzy or not CombatCue.Frenzy.Valid(f.rule)
             or not S.Finite(f.id) or f.id <= 0 or not S.Finite(f.stacks) or f.stacks < 1
             or f.stacks > f.rule.cap or f.stacks % 1 ~= 0 or not S.Finite(f.spent) or f.spent < 0 then
             return false, "invalid Frenzy state"
@@ -594,14 +596,14 @@ function S.ValidateSnapshot(snapshot)
     if snapshot.groupDeadCount ~= nil and (not S.Finite(snapshot.groupDeadCount) or snapshot.groupDeadCount < 0 or snapshot.groupDeadCount % 1 ~= 0 or snapshot.groupDeadCount > (snapshot.groupAllyCount or 0)) then return false, "invalid group dead count" end
     if snapshot.groupAllyCount ~= nil and (not S.Finite(snapshot.groupAllyCount) or snapshot.groupAllyCount < 0
         or snapshot.groupAllyCount > 11 or snapshot.groupAllyCount % 1 ~= 0) then return false, "invalid group ally count" end
-    if snapshot.guardPlan ~= nil and (not CombatCuePatch51 or not CombatCuePatch51.ValidGuardPlan(snapshot.guardPlan)) then
+    if snapshot.guardPlan ~= nil and (not CombatCue.Patch51 or not CombatCue.Patch51.ValidGuardPlan(snapshot.guardPlan)) then
         return false, "invalid guard plan"
     end
     if snapshot.guardBond ~= nil then
         local bond = snapshot.guardBond
-        if type(bond) ~= "table" or not CombatCuePatch51.ValidGuardPlan(bond)
-            or bond.fraction ~= 0.3 or CombatCuePatch51.Family(bond.id) ~= "guard-bond"
-            or bond.buff ~= CombatCuePatch51.GuardBuff(bond.id) then return false, "invalid guard bond" end
+        if type(bond) ~= "table" or not CombatCue.Patch51.ValidGuardPlan(bond)
+            or bond.fraction ~= 0.3 or CombatCue.Patch51.Family(bond.id) ~= "guard-bond"
+            or bond.buff ~= CombatCue.Patch51.GuardBuff(bond.id) then return false, "invalid guard bond" end
     end
     if snapshot.manualBash ~= nil then
         local plan = snapshot.manualBash
@@ -726,7 +728,7 @@ function S.ValidateSnapshot(snapshot)
                     for name, duration in pairs(row.debuffs) do
                         count = count + 1
                         if count > 10 or type(name) ~= "string" or not S.Finite(duration) or duration <= 0 or duration > 60
-                            or not CombatCueEffects.NamedDebuff(name, duration) then return false, "invalid area debuff" end
+                            or not CombatCue.Effects.NamedDebuff(name, duration) then return false, "invalid area debuff" end
                     end
                 end
                 seen[row.id] = true
@@ -905,7 +907,7 @@ function S.ValidateSnapshot(snapshot)
         if effect.contingency ~= nil then
             local rule = effect.contingency
             if key ~= "skill:ulfsild:armed" or type(rule) ~= "table" or not S.Finite(rule.sourceId)
-                or not CombatCueDefinitions or not CombatCueDefinitions.IsContingency(rule.sourceId)
+                or not CombatCue.Definitions or not CombatCue.Definitions.IsContingency(rule.sourceId)
                 or type(rule.effects) ~= "table" or #rule.effects == 0
                 or not S.ValidateAction({ key = "contingency-payload", bar = 1, effects = rule.effects }) then
                 return false, "invalid active contingency"
@@ -1089,6 +1091,8 @@ function S.ValidateSnapshot(snapshot)
             return false, "invalid ward phase event"
         end
     end
+    if snapshot.globalCooldown ~= nil and (not S.Finite(snapshot.globalCooldown) or snapshot.globalCooldown < 0
+        or snapshot.globalCooldown > 60) then return false, "invalid global cooldown" end
     for _, untilTime in pairs(snapshot.cooldowns or {}) do
         if not S.Finite(untilTime) then return false, "invalid cooldown" end
     end
@@ -1209,13 +1213,16 @@ end
 function S.ValidateAction(action, variant)
     if type(action) ~= "table" or (type(action.key) ~= "string" and type(action.key) ~= "number")
         or (type(action.bar) ~= "string" and type(action.bar) ~= "number") then return false, "action identity is missing" end
+    if action.cooldownKey ~= nil and (type(action.cooldownKey) ~= "string" or #action.cooldownKey == 0) then
+        return false, "invalid cooldown key"
+    end
     if action.costs ~= nil and type(action.costs) ~= "table" then return false, "invalid costs" end
     local ok, why = denseList(action.effects, "effects")
     if not ok then return false, why end
     if action.contingency ~= nil then
         local rule = action.contingency
-        if type(rule) ~= "table" or not S.Finite(rule.sourceId) or not CombatCueDefinitions
-            or not CombatCueDefinitions.IsContingency(rule.sourceId)
+        if type(rule) ~= "table" or not S.Finite(rule.sourceId) or not CombatCue.Definitions
+            or not CombatCue.Definitions.IsContingency(rule.sourceId)
             or not action.effects[1] or action.effects[1].key ~= "skill:ulfsild:armed"
             or action.effects[1].kind ~= "buff" or action.effects[1].duration ~= 20 then
             return false, "invalid contingency"
@@ -1239,32 +1246,32 @@ function S.ValidateAction(action, variant)
         or action.effects[1].key ~= "skill:siege-shield:field" or action.effects[1].siegeReduction ~= 0.5) then
         return false, "invalid siege shield"
     end
-    if action.guardBond ~= nil and (action.guardBond ~= true or CombatCuePatch51.Family(action.id) ~= "guard-bond"
+    if action.guardBond ~= nil and (action.guardBond ~= true or CombatCue.Patch51.Family(action.id) ~= "guard-bond"
         or #action.effects ~= 0 or (action.cast or 0) ~= 0) then return false, "invalid guard action" end
     if action.requiresStructure ~= nil and (action.requiresStructure ~= true
-        or CombatCuePatch51.Family(action.id) ~= "volendrung-sundering") then return false, "invalid structure action" end
+        or CombatCue.Patch51.Family(action.id) ~= "volendrung-sundering") then return false, "invalid structure action" end
     if action.mistForm ~= nil and (action.mistForm ~= true or not action.effects or not action.effects[1]
         or action.effects[1].key ~= "skill:mist:guard" or action.effects[1].mistProjectiles ~= 3) then
         return false, "invalid Mist Form"
     end
-    if action.mendToggle ~= nil and (not S.Finite(action.id) or not CombatCueMend or not CombatCueMend.Valid(action.mendToggle)
-        or CombatCuePatch51.Family(action.id) ~= "mend-wounds" or #action.effects ~= 0 or (action.cast or 0) ~= 0) then
+    if action.mendToggle ~= nil and (not S.Finite(action.id) or not CombatCue.Mend or not CombatCue.Mend.Valid(action.mendToggle)
+        or CombatCue.Patch51.Family(action.id) ~= "mend-wounds" or #action.effects ~= 0 or (action.cast or 0) ~= 0) then
         return false, "invalid Mend toggle"
     end
     if action.mendLight ~= nil and (action.mendLight ~= true or action.kind ~= "light"
         or #action.effects ~= 0 or action.cast ~= 1 or not action.noWeave) then return false, "invalid Mend light" end
     if action.mendHeavy ~= nil and (action.mendHeavy ~= true or action.kind ~= "heavy"
         or #action.effects ~= 0 or action.cast ~= 3 or not action.noWeave) then return false, "invalid Mend heavy" end
-    if action.frenzyToggle ~= nil and (not S.Finite(action.id) or action.id <= 0 or not CombatCueFrenzy or not CombatCueFrenzy.Valid(action.frenzyToggle)
+    if action.frenzyToggle ~= nil and (not S.Finite(action.id) or action.id <= 0 or not CombatCue.Frenzy or not CombatCue.Frenzy.Valid(action.frenzyToggle)
         or #(action.effects or {}) ~= 0 or (action.cast or 0) ~= 0) then return false, "invalid Frenzy toggle" end
     if action.rewind ~= nil and (action.rewind ~= 4 or type(action.effects) ~= "table"
         or #action.effects ~= 0 or (action.cast or 0) ~= 0) then return false, "invalid resource rewind" end
     if action.powerSlam ~= nil and (type(action.powerSlam) ~= "table"
-        or not CombatCueState.Finite(action.powerSlam.reduction)
+        or not CombatCue.State.Finite(action.powerSlam.reduction)
         or action.powerSlam.reduction < 0.47 or action.powerSlam.reduction > 0.5) then
         return false, "invalid Power Slam discount"
     end
-    if action.bashStun ~= nil and (not CombatCueState.Finite(action.bashStun) or action.bashStun < 2
+    if action.bashStun ~= nil and (not CombatCue.State.Finite(action.bashStun) or action.bashStun < 2
         or action.bashStun > 3 or not action.effects[2] or action.effects[2].delay ~= action.bashStun) then
         return false, "invalid Reverberating Bash"
     end
@@ -1360,7 +1367,7 @@ function S.ValidateAction(action, variant)
         end
         if r.blast ~= nil then
             local b = r.blast
-            if not r.blastbones or type(b) ~= "table" or CombatCuePatch51.Family(b.id) ~= "blastbones"
+            if not r.blastbones or type(b) ~= "table" or CombatCue.Patch51.Family(b.id) ~= "blastbones"
                 or b.damageType ~= "disease" or not S.Finite(b.amount) or b.amount <= 0 or b.amount > 1000000
                 or b.delay ~= 2.5 or (b.defile ~= nil and (not S.Finite(b.defile) or b.defile <= 0 or b.defile > 30)) then
                 return false, "invalid resurrection summon"
@@ -1804,7 +1811,7 @@ function S.ValidateAction(action, variant)
         if c.onSelfHealBuffs ~= nil then
             if (c.kind ~= "heal" and c.kind ~= "hot") or type(c.onSelfHealBuffs) ~= "table" or #c.onSelfHealBuffs > 4 then return false, "invalid self heal buffs" end
             for _, buff in ipairs(c.onSelfHealBuffs) do
-                if type(buff) ~= "table" or type(buff.name) ~= "string" or not S.Finite(buff.duration) or buff.duration <= 0 or buff.duration > 60 or not CombatCueEffects.NamedBuff(buff.name, buff.duration) then return false, "invalid self heal buff" end
+                if type(buff) ~= "table" or type(buff.name) ~= "string" or not S.Finite(buff.duration) or buff.duration <= 0 or buff.duration > 60 or not CombatCue.Effects.NamedBuff(buff.name, buff.duration) then return false, "invalid self heal buff" end
             end
         end
         if c.onHealBuffs ~= nil then
@@ -1814,7 +1821,7 @@ function S.ValidateAction(action, variant)
             for _, buff in ipairs(c.onHealBuffs) do
                 if type(buff) ~= "table" or type(buff.name) ~= "string" or not S.Finite(buff.duration)
                     or buff.duration <= 0 or buff.duration > 60
-                    or not (CombatCueEffects.NamedBuff(buff.name, buff.duration) or buff.name == "minor heroism" or buff.name == "major heroism")
+                    or not (CombatCue.Effects.NamedBuff(buff.name, buff.duration) or buff.name == "minor heroism" or buff.name == "major heroism")
                     or (buff.below ~= nil and (not S.Finite(buff.below) or buff.below <= 0 or buff.below > 1)) then
                     return false, "invalid heal buff"
                 end
@@ -2317,7 +2324,7 @@ end
 -- Exact, bounded serialization of fields that affect future transitions.
 -- If a state is too complex, skip deduplication for that state.
 function S.FutureKey(state, ignoreSpendableCurrent)
-    local fields = { "t", "bar", "pools", "effects", "pending", "stacks", "cooldowns", "procCooldowns",
+    local fields = { "t", "bar", "globalReadyAt", "pools", "effects", "pending", "stacks", "cooldowns", "procCooldowns",
         "procProbability", "procBranches", "shields", "groupPools", "targetDamage", "secondaryDamage", "secondaryEffects", "offBalanceUntil", "offBalanceImmuneUntil",
         "groupDeadCount", "resurrectionTargets", "resurrectionHealthBonus", "resurrectionUsed", "guardBond", "controlUntil", "controlUsed", "statusSequence", "dead", "randomState", "ultimateAttempts", "deathTriggered", "constitution", "cleanseEffects", "negativeEffects",
         "goliath", "scion", "overload", "frenzy", "mend", "heatCharge", "boneReady", "devoutGuardian", "calculatedDefense", "inkScribe", "manualBash", "manualBlock", "blockExhausted", "manualSprint", "sprintExhausted", "corpseExpiries", "selfCorpse", "graveLordUntil", "surpriseReadyAt", "burningReady", "combustion", "lastHealRecipient", "healTargets", "rewindHistory", "portalUsed", "resoluteDefense", "wildfire", "erudite", "steadfast", "malevolent", "veil", "cutthroat" }
@@ -2360,8 +2367,8 @@ function S.FutureKey(state, ignoreSpendableCurrent)
 end
 
 -- Park–Miller generator. State belongs to a rollout and is copied with it.
-CombatCueProbability = {}
-function CombatCueProbability.Roll(state, chance)
+CombatCue.Probability = {}
+function CombatCue.Probability.Roll(state, chance)
     if not S.Finite(chance) then return false end
     chance = S.Clamp(chance or 0, 0, 1)
     if chance <= 0 then return false end
@@ -2372,8 +2379,8 @@ function CombatCueProbability.Roll(state, chance)
     return (state.seed - 1) / 2147483646 < chance
 end
 
-CombatCueResources = {}
-local R = CombatCueResources
+CombatCue.Resources = {}
+local R = CombatCue.Resources
 -- ESO combat recovery is commonly reported in two-second ticks. A tick phase
 -- is optional and is used only by explicit sensitivity scenarios. Ordinary
 -- forecasts retain the continuous estimate when the phase is unknown.
@@ -2514,8 +2521,8 @@ end
 
 -- Natural Ultimate gain follows a successful weapon attack. The hidden buff
 -- is estimated from observed hits and independent projected weave attempts.
-CombatCueUltimate = {}
-local U = CombatCueUltimate
+CombatCue.Ultimate = {}
+local U = CombatCue.Ultimate
 U.Duration, U.Rate = 8, 3
 function U.Attempt(attempts, time, chance)
     chance = S.Clamp(chance or 0, 0, 1)
@@ -2558,8 +2565,8 @@ function U.Advance(pool, attempts, from, untilTime, decisiveChance, enabled)
     return pool.current - before
 end
 
-CombatCueEffects = {}
-local E = CombatCueEffects
+CombatCue.Effects = {}
+local E = CombatCue.Effects
 E.GroupBuffCache = {}
 function E.Active(effect, t) return effect and effect.expires and effect.expires > t end
 local namedGroups = {
@@ -2869,8 +2876,8 @@ function E.Modifiers(effects, t, pools, bar, stacks)
     local result = { siegeReduction = 0, damageMultiplier = 1, healingMultiplier = 1, shieldMultiplier = 1, armorReduction = 0, powerMultiplier = 1, penetrationBonus = 0,
         armorBonus = 0, critResistanceBonus = 0, blockBonus = 0, damageTakenMultiplier = 1, petDamageMultiplier = 1, critBonus = 0, critChanceBonus = 0, powerBonus = 0,
         monsterDamageBonus = 0, monsterTakenMultiplier = 1, targetCritBonus = 0, heavyMonsterBonus = 0 }
-    if stacks and CombatCueMechanics then
-        result.cruxCount = math.min(3, CombatCueMechanics.Count(stacks, "name:crux", t))
+    if stacks and CombatCue.Mechanics then
+        result.cruxCount = math.min(3, CombatCue.Mechanics.Count(stacks, "name:crux", t))
     end
     local named, namedArmor, namedBreach, namedCrit, namedPower, namedSlayer, namedAegis, namedBrittle = {}, {}, {}, {}, {}, {}, {}, {}
     local powerTiers, namedPowerMultiplier = {}, 1
@@ -2891,14 +2898,14 @@ function E.Modifiers(effects, t, pools, bar, stacks)
                     + math.min(1, mass) * e.successionPower
             end
             result.siegeReduction = math.max(result.siegeReduction, e.siegeReduction or 0)
-            if e.acuityBranches and CombatCueBonuses then
-                local expected = CombatCueBonuses.AcuityAt(e.acuityBranches, t) * (e.acuityCrit or 0)
+            if e.acuityBranches and CombatCue.Bonuses then
+                local expected = CombatCue.Bonuses.AcuityAt(e.acuityBranches, t) * (e.acuityCrit or 0)
                 result.critChanceBonus = result.critChanceBonus + expected
                 result.acuityExpected, result.acuityBranches, result.acuityCrit, result.acuityTime =
                     expected, e.acuityBranches, e.acuityCrit, t
             end
-            if e.landslide and CombatCuePassives then
-                local bonus = CombatCuePassives.LandslideAt(e.landslide, t) * e.landslide.perStack
+            if e.landslide and CombatCue.Passives then
+                local bonus = CombatCue.Passives.LandslideAt(e.landslide, t) * e.landslide.perStack
                 if e.landslide.mastery then result.landslidePotency = 1 + bonus
                 else result.landslideBonus = bonus end
             end
@@ -3224,8 +3231,8 @@ function E.OtherTargetModifiers(effects, t, pools, bar, debuffs, projected)
     return E.Modifiers(shared, t, pools, bar)
 end
 -- Only common, observed debuffs are candidates. Actual purge eligibility is server controlled.
-CombatCueCleanse = {}
-local C = CombatCueCleanse
+CombatCue.Cleanse = {}
+local C = CombatCue.Cleanse
 local cleansePriority = {
     ["major defile"] = 3, ["major maim"] = 3, ["major breach"] = 3, ["major vulnerability"] = 3,
     ["minor defile"] = 2, ["minor maim"] = 2, ["minor breach"] = 2, ["minor vulnerability"] = 2,
@@ -3288,12 +3295,12 @@ function C.Apply(state, limit)
     return removed
 end
 -- Health history is target-specific. Healing, swaps and long gaps invalidate the estimate.
-CombatCueLifetime = {}
-local L = CombatCueLifetime
+CombatCue.Lifetime = {}
+local L = CombatCue.Lifetime
 -- Player-owned effects on briefly retargeted enemies. Convert ESO frame times
 -- to the advisor clock so an update cannot extend an effect by itself.
-CombatCueTargetEffects = {}
-local T = CombatCueTargetEffects
+CombatCue.TargetEffects = {}
+local T = CombatCue.TargetEffects
 function T.Prefer(existing, candidate, preferOwned)
     if not existing then return true end
     if preferOwned and (existing.mine == true) ~= (candidate.mine == true) then return candidate.mine == true end
@@ -3424,7 +3431,7 @@ end
 function L.ObserveDebuffs(entry, names, now, frameNow)
     if not entry or type(names) ~= "table" or not S.Finite(now) then return end
     local debuffs = {}
-    for _, name in ipairs(CombatCueEffects.TargetDebuffNames()) do
+    for _, name in ipairs(CombatCue.Effects.TargetDebuffNames()) do
         local visible = names[name]
         local remaining = visible and visible.remaining
         if visible and S.Finite(visible.expires) and S.Finite(frameNow) then
@@ -3603,16 +3610,16 @@ function L.Survival(target, t, dealt)
     return probability, math.max(0, health - t * (low + upper) / 2)
 end
 
-CombatCueConfidence = {}
-function CombatCueConfidence.Label(value)
+CombatCue.Confidence = {}
+function CombatCue.Confidence.Label(value)
     if value >= 0.8 then return "high" end
     if value >= 0.5 then return "medium" end
     return "low"
 end
 
 -- Recent simultaneous hits give a conservative, ability-specific area estimate.
-CombatCueTargets = {}
-local T = CombatCueTargets
+CombatCue.Targets = {}
+local T = CombatCue.Targets
 function T.New() return { abilities = {}, count = 0 } end
 function T.RecordRecent(recent, targetId, now)
     if not S.Finite(targetId) or targetId <= 0 or not S.Finite(now) then return end

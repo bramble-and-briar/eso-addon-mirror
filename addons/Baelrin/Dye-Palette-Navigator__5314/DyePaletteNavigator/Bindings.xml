@@ -1,0 +1,21 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_DYEPALETTENAV">
+        <Category name="DyePaletteNavigator">
+            <Action name="DYEPALETTENAV_PREV">
+                <Down>DyePaletteNavigator.Move(-1, 0)</Down>
+            </Action>
+            <Action name="DYEPALETTENAV_NEXT">
+                <Down>DyePaletteNavigator.Move(1, 0)</Down>
+            </Action>
+            <Action name="DYEPALETTENAV_UP">
+                <Down>DyePaletteNavigator.Move(0, -1)</Down>
+            </Action>
+            <Action name="DYEPALETTENAV_DOWN">
+                <Down>DyePaletteNavigator.Move(0, 1)</Down>
+            </Action>
+            <Action name="DYEPALETTENAV_TOGGLE">
+                <Down>DyePaletteNavigator.Toggle()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

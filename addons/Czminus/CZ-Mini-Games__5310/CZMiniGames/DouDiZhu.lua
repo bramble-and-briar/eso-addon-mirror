@@ -1,4 +1,4 @@
--- Casual three-seat Fight the Landlord. Card IDs 1..54; no currency.
+-- Casual three-seat Fight the King. Card IDs 1..54; fictional per-room scores only.
 local C=CZMiniGames
 local D={}
 C.DDZ=D
@@ -69,11 +69,31 @@ function D.beats(p,q)
     if q.kind=="bomb" and p.kind~="bomb" then return false end
     return p.kind==q.kind and p.n==q.n and p.span==q.span and p.rank>q.rank
 end
-function D.new(seed,dealer)
+D.initialPoints=500
+D.basePoints=50
+function D.freshPoints(previous)
+    if type(previous)=="table" then return {previous[1],previous[2],previous[3]} end
+    return {D.initialPoints,D.initialPoints,D.initialPoints}
+end
+-- Points are local match statistics; never saved, traded, converted or awarded as currency.
+function D.roundValue(s) return D.basePoints*2^(s.bombs or 0) end
+function D.roundChanges(s)
+    if s.stage~="done" or not s.winner or s.winner==0 or not s.landlord or s.landlord==0 then return {0,0,0} end
+    local delta=D.roundValue(s)
+    local sign=s.winner==s.landlord and 1 or -1
+    local r={}
+    for i=1,3 do r[i]=i==s.landlord and 2*delta*sign or -delta*sign end
+    return r
+end
+local function settle(s)
+    local r=D.roundChanges(s)
+    for i=1,3 do s.points[i]=s.points[i]+r[i] end
+end
+function D.new(seed,dealer,previousPoints)
     local deck={} for i=1,54 do deck[i]=i end
     local x=seed
     for i=54,2,-1 do x=(x*1664525+1013904223)%4294967296;local j=x%i+1;deck[i],deck[j]=deck[j],deck[i] end
-    local s={stage="bid",dealer=dealer,turn=dealer,hands={{},{},{}},kitty={},high=0,highSeat=0,bidCount=0,landlord=0,lastSeat=0,passes=0,winner=0,lastCards={}}
+    local s={points=D.freshPoints(previousPoints),bombs=0,stage="bid",dealer=dealer,turn=dealer,hands={{},{},{}},kitty={},high=0,highSeat=0,bidCount=0,landlord=0,lastSeat=0,passes=0,winner=0,lastCards={}}
     for i=1,51 do local seat=(i-1)%3+1;s.hands[seat][#s.hands[seat]+1]=deck[i] end
     for i=52,54 do s.kitty[#s.kitty+1]=deck[i] end
     for i=1,3 do D.sort(s.hands[i]) end;D.sort(s.kitty)
@@ -105,7 +125,8 @@ function D.play(s,seat,cards)
     for _,id in ipairs(cards) do if not owned[id] then return false end;owned[id]=nil end
     local h={} for _,id in ipairs(s.hands[seat]) do if owned[id] then h[#h+1]=id end end
     s.hands[seat]=h;s.lastSeat,s.lastCards,s.passes=seat,D.sort(copy(cards)),0
-    if #h==0 then s.winner=seat;s.stage="done";s.turn=0 else s.turn=nextSeat(seat) end
+    if p.kind=="bomb" or p.kind=="rocket" then s.bombs=(s.bombs or 0)+1 end
+    if #h==0 then s.winner=seat;s.stage="done";s.turn=0;settle(s) else s.turn=nextSeat(seat) end
     return true
 end
 function D.bidAI(s,seat,level)
@@ -208,7 +229,7 @@ function D.meta(s)
 end
 function D.fromMeta(v)
     local stage=stageName[v%8];if not stage then return end
-    local s={stage=stage,hands={{},{},{}},kitty={},lastCards={}};v=floor(v/8)
+    local s={stage=stage,hands={{},{},{}},kitty={},lastCards={},points=D.freshPoints(),bombs=0};v=floor(v/8)
     for _,k in ipairs(keys) do s[k]=v%4;v=floor(v/4) end
     return s
 end

@@ -18,7 +18,7 @@
     "OutfitStylesFavoritesPlus"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5312/",
-  "fingerprint": "5edfd9b21eb85d6189cdafe770dab91be81f35697ef851071cfd8c5d831cb403",
+  "fingerprint": "93b3ad85c2668000e1dbdd9b5074a46795ec270214ea5a75e830a5ef421e0486",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19853.png",
     "https://cdn-eso.mmoui.com/preview/pvw19854.png",
@@ -31,11 +31,11 @@
   "source_id": "5312",
   "source_url": "https://www.esoui.com/downloads/info5312-OutfitStylesFavoritesPlus.html",
   "stats": {
-    "downloads": 2,
+    "downloads": 15,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 12
   },
   "title": "Outfit Styles FavoritesPlus",
-  "updated_at": 1798457201000,
-  "version": "1.0.0"
+  "updated_at": 1798543514000,
+  "version": "1.0.1"
 }

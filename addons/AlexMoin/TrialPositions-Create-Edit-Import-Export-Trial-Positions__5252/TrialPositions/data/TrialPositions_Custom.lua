@@ -716,14 +716,6 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
         end
 
         local sourceAssignment = working[sourceIndex]
-        if sourceAssignment.locked then
-            TP.NotifyWarning("TP-ASSIGN-002")
-            return false
-        elseif targetAssignment.locked then
-            TP.NotifyWarning("TP-ASSIGN-002")
-            return false
-        end
-
         local displacedName = targetAssignment.name or MISSING
         if displacedName ~= MISSING then
             local displacedPlayer = snapshot.byName[displacedName]
@@ -787,7 +779,11 @@ function TP.OverrideCustomAssignment(trialKey, mechanicId, positionIndex, player
 
     saveCustomAssignments(trialKey, mechanicId, working)
     if TP.UI then TP.UI:PopulateMechanicList() end
-    if not silent then TP.PrintCustomAssignments(trialKey, mechanicId) end
+    if silent then
+        TP.RefreshAssignmentDraft(trialKey, mechanicId, working)
+    else
+        TP.PrintCustomAssignments(trialKey, mechanicId)
+    end
     return true
 end
 
@@ -811,6 +807,7 @@ function TP.ClearCustomAssignment(trialKey, mechanicId, positionIndex)
     if not TP.ClearAssignmentRow(slot) then return false end
     saveCustomAssignments(trialKey, mechanicId, assignments)
     if TP.UI then TP.UI:PopulateMechanicList() end
+    TP.RefreshAssignmentDraft(trialKey, mechanicId, assignments)
     return true
 end
 
@@ -845,7 +842,7 @@ function TP.PrintCustomAssignments(trialKey, mechanicId)
     local mechanic = findMechanic(trialKey, mechanicId)
     if not mechanic then return end
     local assignments = ensureAssignmentTable(trialKey, mechanic)
-    TP.StartChatMessage(TP.FormatPositions(assignments), CHAT_CHANNEL_PARTY)
+    TP.StartChatMessage(TP.FormatPositions(assignments), CHAT_CHANNEL_PARTY, nil, trialKey, mechanicId)
 end
 
 local function createLabel(parent, text, x, y, width, height, font, color, alignment, poolUI, poolKey)
@@ -1822,7 +1819,7 @@ local function openMechanicEditor(trialKey, mechanic)
     end
 end
 
-local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
+local function openTransferWindow(mode, exportText, trialKey, toggleSameMode, returnWindow)
     local transfer = TP.CustomTransferWindow
     if toggleSameMode and transfer and not transfer:IsHidden() and transfer.mode == mode then
         hideChildWindow(transfer)
@@ -1933,8 +1930,9 @@ local function openTransferWindow(mode, exportText, trialKey, toggleSameMode)
             if edit.TakeFocus then edit:TakeFocus() end
             if edit.SelectAll then edit:SelectAll() end
         end, TP.UI, "transferSelectAllButton")
-        local closeButton = createButton(transfer, "Close", 544, CHILD_WINDOW_FOOTER_Y, 78, CHILD_WINDOW_FOOTER_HEIGHT, function()
+        local closeButton = createButton(transfer, returnWindow and "Back" or "Close", 544, CHILD_WINDOW_FOOTER_Y, 78, CHILD_WINDOW_FOOTER_HEIGHT, function()
             hideChildWindow(transfer)
+            if returnWindow then showChildWindow(returnWindow) end
         end, TP.UI, "transferCloseButton")
         table.insert(transfer.controls, selectAllButton)
         table.insert(transfer.controls, closeButton)
@@ -2290,6 +2288,15 @@ local function onCustomMechanicMouseExit(self)
     self.label:SetColor(unpack(isSelected and palette.activeText or palette.text))
 end
 
+local function showCustomAssignment(UI, trialKey, mechanicId, shuffle, unlockOverrides)
+    local message = TP.AssignCustomMechanic(trialKey, mechanicId, true,
+        shuffle, shuffle, unlockOverrides, UI:ShowsSendButton())
+    TP.lastMechanicShown = nil
+    setSelectedCustomMechanicId(UI, trialKey, mechanicId)
+    UI:PopulateMechanicList()
+    if message then TP.StartChatMessage(message, CHAT_CHANNEL_PARTY, nil, trialKey, mechanicId) end
+end
+
 local function onCustomMechanicMouseUp(control, mouseButton, upInside)
     local row = control.tpBinding
     local UI, trialKey, mechanicId = row.UI, row.trialKey, row.mechanicId
@@ -2309,10 +2316,7 @@ local function onCustomMechanicMouseUp(control, mouseButton, upInside)
 
     UI.assignmentsManuallyCollapsed = false
     TP.InvalidateGroupSnapshot()
-    TP.AssignCustomMechanic(trialKey, mechanicId, true, false, false, false, true)
-    TP.lastMechanicShown = nil
-    setSelectedCustomMechanicId(UI, trialKey, mechanicId)
-    UI:PopulateMechanicList()
+    showCustomAssignment(UI, trialKey, mechanicId, false, false)
 end
 
 local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
@@ -2358,7 +2362,7 @@ local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
     end
     if label.ClearAnchors then label:ClearAnchors() end
     label:SetAnchor(TOPLEFT, button, TOPLEFT, 12, 0)
-    label:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, active and -68 or -6, 0)
+    label:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, active and UI:AssignmentTitleRightInset() or -6, 0)
     TP.SetListFont(label, customThemedFont("BOLD_FONT", 15))
     if label.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -2371,10 +2375,7 @@ local function createAssignmentMechanicRow(UI, trialKey, mechanic, y, palette)
     if active and UI.ShowAssignmentChatAction then
         UI:ShowAssignmentShuffleAction(button, function(mouseButton)
             local unlockOverrides = mouseButton == MOUSE_BUTTON_INDEX_RIGHT
-            TP.AssignCustomMechanic(trialKey, mechanicId, true, true, true, unlockOverrides, true)
-            TP.lastMechanicShown = nil
-            setSelectedCustomMechanicId(UI, trialKey, mechanicId)
-            UI:PopulateMechanicList()
+            showCustomAssignment(UI, trialKey, mechanicId, true, unlockOverrides)
         end, palette)
         UI:ShowAssignmentChatAction(button, function()
             TP.PrintCustomAssignments(trialKey, mechanicId)
@@ -2415,11 +2416,10 @@ local function onCustomSlotMouseDown(control, mouseButton)
     if row.readOnly then return end
     local UI, dragContextKey, trialKey = row.UI, row.dragContextKey, row.trialKey
     local mechanicId, slotIndex, assignedName = row.mechanicId, row.slotIndex, row.assignedName
-    local assignment = row.assignment
     if mouseButton == MOUSE_BUTTON_INDEX_LEFT and assignedName ~= MISSING then
         UI:BeginAssignmentDrag(control, dragContextKey, "custom",
             nil, nil, trialKey, mechanicId, slotIndex,
-            assignedName, assignment.locked == true)
+            assignedName)
     end
 end
 
@@ -2501,11 +2501,11 @@ local function onCustomSlotMouseEnter(control)
     local row = control.tpBinding
     if not row.assignment then return end
     local UI, readOnly = row.UI, row.readOnly
-    local slotIndex, assignment = row.slotIndex, row.assignment
+    local slotIndex = row.slotIndex
     local palette, baseColor = row.palette, row.baseColor
     local isDropTarget = not readOnly and UI:TrackAssignmentDragTarget(control,
         row.dragContextKey,
-        slotIndex, assignment.locked == true, palette, baseColor)
+        slotIndex, palette, baseColor)
     if not isDropTarget then control:SetColor(unpack(palette.hoverText)) end
 end
 
@@ -2837,6 +2837,17 @@ local function restore_list(window, state, hide_decorations)
     end
 end
 
+local function singleExportMenuEntry(trialKey, mechanicId, returnWindow)
+    return {label = "Export this assignment", callback = function()
+        local code, exportError = TP.ExportCustomMechanics(trialKey, mechanicId)
+        if not code then
+            TP.NotifyTransferIssue(exportError or "EXPORT_INTERNAL")
+            return
+        end
+        openTransferWindow("export", code, trialKey, false, returnWindow)
+    end}
+end
+
 local function showExportTrialMenu(anchor)
     local existingPicker = TP.CustomExportPicker
     if existingPicker and not existingPicker:IsHidden() and existingPicker.sourceAnchor == anchor then
@@ -2883,7 +2894,7 @@ local function showExportTrialMenu(anchor)
 
     local palette = TP.UI:GetPalette()
     local instructionText = #entries > 0
-        and "Use the left checkboxes to select assignments. Click a row to preview its exported positions and roles."
+        and "Check to select. Left-click to preview. Right-click to export one assignment."
         or "Create or import a custom assignment first. It will appear here when available."
     local instruction = createLabel(picker, instructionText,
         CHILD_WINDOW_MARGIN, 44, CHILD_WINDOW_CONTENT_WIDTH, 24, "ZoFontGameSmall", palette.text, nil, TP.UI, "exportPickerInstruction")
@@ -2993,6 +3004,12 @@ local function showExportTrialMenu(anchor)
                 row = createRow(picker.scrollChild,
                     "•  " .. tostring(entryRef.mechanic.title or "Untitled"),
                     y, palette, expanded, 568, function(control, mouseButton)
+                        if mouseButton == MOUSE_BUTTON_INDEX_RIGHT then
+                            TP.UI:ShowThemedMenu(control, {
+                                singleExportMenuEntry(trialKey, entryRef.mechanic.id, picker),
+                            }, {parentWindow = picker})
+                            return
+                        end
                         if mouseButton ~= MOUSE_BUTTON_INDEX_LEFT then return end
                         local state = capture_list(picker)
                         if expanded then
@@ -3673,14 +3690,7 @@ local function showCustomAssignmentManager()
                                     {label = "Edit custom assignment", callback = function()
                                         openMechanicEditor(rowTrialKey, findMechanic(rowTrialKey, mechanicId))
                                     end},
-                                    {label = "Export this assignment", callback = function()
-                                        local code, exportError = TP.ExportCustomMechanics(rowTrialKey, mechanicId)
-                                        if code then
-                                            openTransferWindow("export", code, rowTrialKey)
-                                        else
-                                            TP.NotifyTransferIssue(exportError or "EXPORT_INTERNAL")
-                                        end
-                                    end},
+                                    singleExportMenuEntry(rowTrialKey, mechanicId),
                                     {separator = true},
                                     {label = "Delete custom assignment", tone = "danger", callback = function()
                                         local state = capture_list(manager)
@@ -3855,8 +3865,28 @@ local function populateCustomMechanicList(UI)
         },
     }
 
-    y = actionRowY + layout.buttonHeight + layout.bottomPadding
-    UI.contentHeight = y
+    -- Keep the chat preference separate from the assignment tools.
+    y = actionRowY + layout.buttonHeight + 12
+    local divider = UI:AcquireListControl(UI.container, CT_TEXTURE, "manageChatDivider")
+    divider.tpLayoutHeight = 1
+    divider.tpPanelWidthMode = "divider"
+    divider:SetAnchor(TOPLEFT, UI.container, TOPLEFT, 0, y)
+    divider:SetColor(unpack(palette.divider))
+    divider:SetMouseEnabled(false)
+    table.insert(UI.buttons, divider)
+
+    y = y + 12
+    local toggle
+    toggle = createButton(UI.container, UI:ShowsSendButton() and "ON" or "OFF",
+        0, y, 44, layout.buttonHeight, function()
+            TP.SV.showAssignmentChatButton = not UI:ShowsSendButton()
+            toggle.label:SetText(UI:ShowsSendButton() and "ON" or "OFF")
+        end, UI, "manageSendToggle")
+    local caption = createLabel(UI.container, "Show send button", 52, y, 202, layout.buttonHeight,
+        "ZoFontGame", palette.text, nil, UI, "manageSendCaption")
+    table.insert(UI.buttons, toggle)
+    table.insert(UI.buttons, caption)
+    UI.contentHeight = y + layout.buttonHeight + layout.bottomPadding
     UI.lastRenderedListView = "customCreate"
 end
 

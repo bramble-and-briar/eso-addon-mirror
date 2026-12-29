@@ -131,6 +131,22 @@ TP.TRIALS = {
         mechanics = {
 
             mechanic("Positions", {"1", "2", "3", "4", "5", "6", "7", "8"}),
+
+            mechanic("Kite(H-H)", {"Front Kite", "Back Kite"}, {
+                assignment = roleAssignment(
+                    TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
+                    {"healer"},
+                    {healer = {1, 2}}
+                ),
+            }),
+
+            mechanic("Kite(H-T)", {"Front Kite", "Back Kite", "Group Healer"}, {
+                assignment = roleAssignment(
+                    TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
+                    {"healer", "tank"},
+                    {healer = {1, 3}, tank = {2}}
+                ),
+            }),
         },
     },
 
@@ -172,9 +188,28 @@ TP.TRIALS = {
 
             mechanic("Tombs(HM)", {"T1A", "T1B", "T2A", "T2B", "T3A", "T3B"}),
 
-            mechanic("Portals", {"P.Left", "P.Middle", "P.Right"}),
+            mechanic("Positions(HM)", {
+                "Orange 1", "Orange 2", "1", "2", "3", "4", "5", "6", "7", "8",
+            }, {
+                assignment = roleAssignment(
+                    TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
+                    {"healer", "dps"},
+                    {healer = {1, 2}, dps = {3, 4, 5, 6, 7, 8, 9, 10}}
+                ),
+            }),
 
-            mechanic("Positions(HM)", {"1", "2", "3", "4", "5", "6", "7", "8"}),
+            mechanic("Head&Wing(HM)", {
+                "Head", "Head", "Head", "Head", "Head",
+                "Wing", "Wing", "Wing", "Wing", "Wing",
+            }, {
+                assignment = roleAssignment(
+                    TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
+                    {"healer", "dps"},
+                    {healer = {1, 6}, dps = {2, 3, 4, 5, 7, 8, 9, 10}}
+                ),
+            }),
+
+            mechanic("Portals", {"P.Left", "P.Middle", "P.Right"}),
         },
     },
 
@@ -226,10 +261,6 @@ TP.TRIALS = {
 
             mechanic("Interrupts", {"Exit.R & Swap", "Exit.L & Swap", "Entrance.R", "Entrance.L"}),
 
-            mechanic("Reefs", {"1-2-5-8", "3-6-9", "4-7-10"}),
-
-            mechanic("Bridges", {"B1", "B1", "B2", "B2", "B3", "B3"}),
-
             mechanic("Interrupts(HM)", {
                 "Dome: Exit.R", "Dome: Exit.L", "Dome: Entrance.R", "Dome: Entrance.L",
                 "Interrupt: Exit.R", "Interrupt: Exit.L", "Interrupt: Entrance.R", "Interrupt: Entrance.L",
@@ -239,6 +270,14 @@ TP.TRIALS = {
                     {title = "INTERRUPT", first = 5, last = 8, prefix = "Interrupt: "},
                 },
             }),
+
+            mechanic("Reefs", {"1+2-5-8", "3-6-9", "4-7-10"}),
+
+            mechanic("Reefs(Backup)", {
+                "1+2-5-8", "1+2-5-8", "3-6-9", "3-6-9", "4-7-10", "4-7-10",
+            }),
+
+            mechanic("Bridges", {"B1", "B1", "B2", "B2", "B3", "B3"}),
         },
     },
 

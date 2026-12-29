@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Quantitative estimates. Values from tooltips are already scaled by ESO.
-CombatCueDamage = {}
-local D = CombatCueDamage
+CombatCue.Damage = {}
+local D = CombatCue.Damage
 local function clamp(x, a, b) return math.max(a, math.min(b, x or a)) end
 
 -- Optional measured health points allow a bounded piecewise curve. No patch
@@ -33,7 +35,7 @@ local function moraValues(stats, modifiers)
     if not modifiers or modifiers.majorBuffCount == nil then return 0, 0 end
     local rule = (stats.conditionalSets or {}).moraScribe
     if not rule then return 0, 0 end
-    local rating, critical = CombatCueBuild.MoraScribeValues(rule, modifiers.majorBuffCount, modifiers.minorBuffCount)
+    local rating, critical = CombatCue.Build.MoraScribeValues(rule, modifiers.majorBuffCount, modifiers.minorBuffCount)
     return rating * (stats.critRatingScale or 0), critical
 end
 -- Clamp each Acuity branch before averaging so excess critical chance is lost
@@ -148,7 +150,7 @@ end
 -- Scenarios are explicit assumptions, never an inferred armor measurement.
 -- Equal weights are a comparison heuristic when no evidence is available.
 function D.Mitigation(target, penetration, reduction, damageType)
-    local bonus = CombatCuePvp.ArmorBonus(target)
+    local bonus = CombatCue.Pvp.ArmorBonus(target)
     local family = D.ResistanceType(damageType)
     local typed = family == "physical" and target.armorPhysical or (family == "spell" and target.armorSpell or nil)
     local armor = typed or target.armor
@@ -244,7 +246,7 @@ function D.ValidOffense(captured)
         local count = 0
         for key, value in pairs(row) do
             count = count + 1
-            if count > 64 or type(key) ~= "string" or not CombatCueState.Finite(value) then return false end
+            if count > 64 or type(key) ~= "string" or not CombatCue.State.Finite(value) then return false end
         end
         return true
     end
@@ -254,12 +256,12 @@ function D.ValidOffense(captured)
     for key, value in pairs(modifiers) do
         if key == "successionPower" then
             if not numbers(value) then return false end
-        elseif not CombatCueState.Finite(value) then return false end
+        elseif not CombatCue.State.Finite(value) then return false end
     end
     for key, value in pairs(sets) do
         if key == "typePower" then
             if not numbers(value) then return false end
-        elseif not CombatCueState.Finite(value) then return false end
+        elseif not CombatCue.State.Finite(value) then return false end
     end
     return true
 end
@@ -268,10 +270,10 @@ function D.CaptureOffense(stats, modifiers)
     for _, key in ipairs(offenseFields) do captured.stats[key] = stats[key] end
     for _, key in ipairs(offenseModifierFields) do
         local value = (modifiers or {})[key]
-        captured.modifiers[key] = type(value) == "table" and CombatCueState.Copy(value) or value
+        captured.modifiers[key] = type(value) == "table" and CombatCue.State.Copy(value) or value
     end
     local sets = stats.conditionalSets or {}
-    captured.sets = { typePower = sets.typePower and CombatCueState.Copy(sets.typePower),
+    captured.sets = { typePower = sets.typePower and CombatCue.State.Copy(sets.typePower),
         magicPower = sets.magicPower, classPower = sets.classPower }
     return captured
 end
@@ -309,7 +311,7 @@ function D.Amount(component, stats, target, modifiers)
     local critMultiplier = D.CritMultiplier(component, stats, target, m)
     local amount = component.amount or 0
     local eye = stats.eyeExploitation
-    local championPower = CombatCueBonuses and CombatCueBonuses.ChampionPower(component, stats) or 0
+    local championPower = CombatCue.Bonuses and CombatCue.Bonuses.ChampionPower(component, stats) or 0
     local eyePower = 0
     if eye and component.powerScaling ~= false then
         local healing = component.kind == "heal" or component.kind == "hot" or component.kind == "shield"
@@ -440,14 +442,14 @@ function D.Amount(component, stats, target, modifiers)
             amount = D.Critical(amount, D.HealCritChance(component, stats, m),
                 critMultiplier)
         end
-        local champion = CombatCueBonuses and CombatCueBonuses.ChampionBonus(component, stats, target) or 0
+        local champion = CombatCue.Bonuses and CombatCue.Bonuses.ChampionBonus(component, stats, target) or 0
         local barHealing = component.barScaling and (stats.healingDoneRatio or 1) or 1
         local green = component.skillLineId and component.skillLineId == stats.greenBalanceLineId
             and (stats.greenBalanceHealing or 0) or 0
         local mending = (stats.mendingMax or 0) * (1 - clamp(m.healTargetHealth or 1, 0, 1))
         local tides = (stats.healingTides or 0) * (m.cruxCount or 0)
         return math.max(0, amount * (m.healingMultiplier or 1) * (1 + champion + green + mending + tides + (m.curativeCurse or 0)) * barHealing
-            * (m.landslidePotency or 1) * CombatCuePvp.HealFactor(stats))
+            * (m.landslidePotency or 1) * CombatCue.Pvp.HealFactor(stats))
     end
     if component.canCrit ~= false then
         local chance = D.CritChance(component, stats, target, m)
@@ -483,7 +485,7 @@ function D.Amount(component, stats, target, modifiers)
     if component.powerScaling ~= false then
         power = power * powerDelta(stats, powerM, (m.targetPowerBonus or 0) + oakPower)
     end
-    local champion = CombatCueBonuses and CombatCueBonuses.ChampionBonus(component, stats, target) or 0
+    local champion = CombatCue.Bonuses and CombatCue.Bonuses.ChampionBonus(component, stats, target) or 0
     local pet = component.pet and (m.petDamageMultiplier or 1) or 1
     if component.petFamily == "tormentor" and (target.health or 1) > 0.5 then
         pet = pet * (m.tormentorMultiplier or 1)
@@ -558,5 +560,5 @@ function D.Amount(component, stats, target, modifiers)
     local slotted = component.barScaling and (stats.slottedDamageRatio or 1) or 1
     return math.max(0, amount * (1 - mitigation) * (m.damageMultiplier or 1) * (1 + typedTaken) * power * (1 + champion) * pet * slotted
         * (1 + weaponBonus + setBonus) * attackMultiplier * (m.landslidePotency or 1)
-        * CombatCuePvp.DamageFactor(component, target))
+        * CombatCue.Pvp.DamageFactor(component, target))
 end

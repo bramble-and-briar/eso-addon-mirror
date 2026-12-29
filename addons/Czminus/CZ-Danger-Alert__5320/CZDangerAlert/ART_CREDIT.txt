@@ -1,0 +1,5 @@
+AI-assisted development. Independently redrawn vector contours of the standard
+Chinese/Japanese character "危"; original procedural pigments, bloom, echo and
+radial wave DDS textures. The warning presentation is inspired by Sekiro:
+Shadows Die Twice (FromSoftware / Activision). No game-extracted assets, font
+files, reference GIF pixels, sound or third-party addon code are included.

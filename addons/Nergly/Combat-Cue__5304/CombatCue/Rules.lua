@@ -1,5 +1,7 @@
-CombatCueRules = {}
-local Rules = CombatCueRules
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
+CombatCue.Rules = {}
+local Rules = CombatCue.Rules
 -- Update these values when ESO changes Major or Minor Breach.
 Rules.breachValues = { major = 5948, minor = 2974 }
 function Rules.EstimateResistance(assumed, physicalPen, spellPen, major, minor)

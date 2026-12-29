@@ -5,7 +5,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.25.02",
+    version = "2026.12.28.02",
 }
 local A = FurysArmory
 local sv
@@ -42,12 +42,20 @@ function A.Char()
         sv.chars[id] = c
     end
     A.Wake(c)   -- a character is kept as text while it is not in use
+    A.StonesToNumbers(c)
     MoveHubMundus(c)
     c.vars = c.vars or {}
     c.nextId = c.nextId or 1
     c.who = GetUnitName("player")
     return c
 end
+
+-- The nUber guild hall is a house on the NA server, so no button can reach it from another one.
+local HALL_OWNER, HALL_HOUSE, HALL_WORLD = "@Furyous", 129, "NA Megaserver"
+function A.HallHere() return GetWorldName() == HALL_WORLD end
+
+-- The way the game's own house link does it: it also knows a house of your own from someone else's.
+function A.VisitHall() HOUSING_SOCIAL_MANAGER:VisitHouse(HALL_HOUSE, HALL_OWNER) end
 
 function A.Msg(text)
     A.Theme.Chat(text)

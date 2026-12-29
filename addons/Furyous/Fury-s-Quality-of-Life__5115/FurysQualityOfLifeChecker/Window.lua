@@ -1,5 +1,5 @@
 -- Fury's Addon Checker: the window (/fchecker). The View drop-down picks what it shows. Each view is a file of its
--- own (ViewCode.lua, ViewErrors.lua, ViewMeasure.lua, ViewSpeed.lua, ViewLoad.lua, ViewSession.lua): it adds itself
+-- own (ViewStart.lua, ViewCode.lua, ViewErrors.lua, ViewMeasure.lua, ViewSpeed.lua, ViewLoad.lua, ViewSession.lua): it adds itself
 -- with C.AddView and is made the first time it is shown, in its own part of the top row (view.bar) and its own page
 -- under it (view.page).
 
@@ -30,7 +30,7 @@ function C.Label(name, parent, font, color)
 end
 
 local function Current()
-    return views[C.SV().view] or views.code
+    return views[C.SV().view] or views.start
 end
 
 -- The top row: the View drop-down, then the view's `left` controls; `right` ones from the right edge.
@@ -44,7 +44,7 @@ local function FillViewDrop(current)
     local T = C.Theme
     local choices = {}
     for _, view in ipairs(order) do choices[#choices + 1] = { id = view.id, label = S[view.label] } end
-    T.SortChoices(choices)
+    T.SortChoices(choices, "start")
     T.SetDrop(viewDrop, { prefix = S.VIEW_PREFIX, choices = choices, value = current.id, allId = false,
         tip = S.VIEW_TIP, onPick = function(id) C.SV().view = id C.Refresh() end })
 end

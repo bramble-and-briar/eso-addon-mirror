@@ -1,8 +1,8 @@
-## Title: Helix Rotations Remaster (Multiclass)
+## Title: Helix Rotations Remaster (Multiclass) v2.8.1
 ## APIVersion: 101051 101050
-## Author: @magikyr remaster (Updated to v2.7.3) original: helixanon
-## Version: 2.7.3
-## AddOnVersion: 273
+## Author: @magikyr remaster (Updated to v2.8.1) original: helixanon
+## Version: 2.8.1
+## AddOnVersion: 281
 ## Description: Intelligent real-time rotation helper for ESO with custom profiles, LA weaving cue, dual-ultimate overlay, Oakensoul detection, Scribing, Werewolf and ID-based proc/stack rules.
 ## SavedVariables: HelixRotationsSavedVars
 ## DependsOn: LibAddonMenu-2.0>=43
@@ -11,4 +11,5 @@ Localization.lua
 SkillDatabase.lua
 StackData.lua
 Rotations.lua
+Menu.lua
 Rotations.xml

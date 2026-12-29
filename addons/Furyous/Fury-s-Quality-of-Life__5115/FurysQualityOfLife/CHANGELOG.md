@@ -1,5 +1,61 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.27.01
+- Fixed: with "Match the main chat" on, the extra chat windows and Loot history turned lighter while the main chat was idle. They stay as dark as the main chat now.
+
+## 2026.12.26.07
+- Fixed: in the Group finder window, "Blink last boss groups" and "Also alert me on any last boss group" never found a group. The word filter that hides groups had the same fault and hid nothing.
+
+## 2026.12.26.06
+- The addon checker has a new name: Fury's QoL Addon Toolset. Its window, the game's addon list, the settings box, the side panel, the key bindings, chat lines and the Windows helper (1.2.3) all say so. /fchecker and everything it saved stay as they were.
+
+## 2026.12.26.05
+- Addon checker: the window opens on a new Overview the first time. It lists what each view does, and a click opens that view. After that it opens on the view you used last.
+- Addon checker: the Speed view is now called Performance.
+- The addon checker is now called "Fury's QoL Checker" everywhere in game: its window, the settings box, the side panel and the key bindings.
+- Addon checker's Windows helper 1.2.2: with no row selected, Open addon folder opens your AddOns folder instead of the first ticked addon's.
+- Skill bars: less work while you play. The quickslot's item count is read when it can have changed, not ten times a second.
+
+## 2026.12.26.04
+- Addon checker: new box in the settings (World and game > Addon checker) that opens it, or says how to turn it on.
+- Side panel: an Addon checker button while the addon checker is on.
+- The addon checker is now "Fury's QoL Checker" in the game's addon list, so its version is no longer cut off and it stands next to Quality of Life.
+
+## 2026.12.26.03
+- Group finder window: with no groups listed, the icons in the top row no longer overlap.
+
+## 2026.12.26.02
+- Fixed: turning on "Match the main chat" gave an error, and the windows did not follow later changes of the main chat.
+
+## 2026.12.26.01
+- Chat windows and Loot history: new switch "Match the main chat". The background looks like your main chat window's, also when a chat or look addon changes that one, and it follows when you change it. Off to begin with.
+
+## 2026.12.25.13
+- Chat windows, Background darkness: the darker background is even from edge to edge, with no lighter rim.
+
+## 2026.12.25.12
+- Chat windows: new "Background darkness" slider, from the game's see-through look to solid black. It starts at 0, so nothing changes until you move it.
+
+## 2026.12.25.11
+- Group companions: a companion's health could stay on an old value during a fight. The bar, the percent and "Down" are now read again twice a second while a companion is out.
+
+## 2026.12.25.10
+- House editor, Helpers: the Furniture Vault no longer counts as a coffer, so nothing is stacked on it and "Storage coffers" leaves it alone.
+- House editor, Helpers: your assistants and the Furniture Vault stand next to each other in every arrangement, with the chests and coffers together, so there is less running back and forth. No assistant is hidden beside the vault.
+
+## 2026.12.25.09
+- House editor, Snap: it works as before, and now tells you what it does. Each press closes one gap, so a second press moves the item again, to the nearest item in another direction. The tip says so, and a line after each press says whether another one would move it.
+
+## 2026.12.25.08
+After this update, close the game and start it again: /reloadui is not enough.
+- House editor, Helpers: choose how they are arranged. Horseshoe is the one you know. Storage wall piles the chests two high in the middle with the coffers beside them, for small places. Straight row puts everything side by side. Preview shows dashed rings before anything moves.
+- House editor, Helpers: pick which helpers get set up. A drop-down takes all, only the assistants, only the storage, only the chests, only the coffers or none, and every helper has a tick box to make your own pick. Your pick is remembered for every house.
+- House editor, Helpers: only the helpers move now. Furnishings linked to one, such as a counter linked to your banker, stay where they are.
+- House editor: the line about the dashed rings goes away when you open another tab, like the rings do.
+
+## 2026.12.25.07
+- Housefly no longer rides a furnishing that has other items linked to it, because moving it could pile them up on one spot. It takes the next ride it finds. Link something to the ride while you fly and Housefly stops and leaves it where it is.
+
 ## 2026.12.25.06
 After this update, close the game and start it again: /reloadui is not enough.
 - House editor, fixed: moving one item that has others linked to it (Snap, the arrow buttons, typed positions) could pile them all up on one spot. Every linked item now gets its own place, so the group keeps its shape.

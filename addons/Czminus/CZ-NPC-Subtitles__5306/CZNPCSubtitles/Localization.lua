@@ -73,7 +73,7 @@ local english = {
     ["查看定位统计"] = "View positioning statistics",
     ["聊天框将显示本次登录以来的三种显示方式次数。"] = "Shows the count for each of the three display methods since login in chat.",
     ["快捷指令：/cznpc 打开设置；/cznpc move 拖动；/cznpc lock 保存；/cznpc toggle 开关；/cznpc preview 预览。"] = "Commands: /cznpc (settings); /cznpc move (drag); /cznpc lock (save); /cznpc toggle (enable/disable); /cznpc preview (preview).",
-    ["|cC9E9FF[CZ NPC字幕助手]|r 未找到 LibAddonMenu-2.0。请安装依赖，或使用 /cznpc on、off、preview、smart、reticle、screen、status 指令。"] = "|cC9E9FF[CZ NPC Subtitles]|r LibAddonMenu-2.0 not found. Install it or use /cznpc on, off, preview, smart, reticle, screen, status.",
+    ["|cC9E9FF[CZ NPC字幕助手]|r 未找到新版 LibAddonMenu-2.0（r43+）。请安装或更新依赖，或使用 /cznpc on、off、preview、smart、reticle、screen、status 指令。"] = "|cC9E9FF[CZ NPC Subtitles]|r LibAddonMenu-2.0 (r43+) not found. Install or update it, or use /cznpc on, off, preview, smart, reticle, screen, status.",
     ["CZ NPC字幕助手"] = "CZ NPC Subtitles",
     ["|cC9E9FF[CZ NPC字幕助手]|r "] = "|cC9E9FF[CZ NPC Subtitles]|r ",
     ["CZ NPC字幕助手 · 拖动此框"] = "CZ NPC Subtitles · Drag here",
@@ -102,14 +102,9 @@ local english = {
 -- A manual override is stored separately in each addon's existing account-wide SavedVariables.
 -- Resolve once per UI load so existing LAM controls and dialogs remain consistent.
 local function detectLanguage()
-    if type(GetCVar) == "function" then
-        local ok, code = pcall(GetCVar, "language.2")
-        if ok and type(code) == "string" then
-            code = code:lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("_", "-")
-            if code == "zh" or code:match("^zh%-") or code == "zhs" or code == "zht" then
-                return "zh"
-            end
-        end
+    local code = GetCVar("language.2"):lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("_", "-")
+    if code == "zh" or code:match("^zh%-") or code == "zhs" or code == "zht" then
+        return "zh"
     end
     return "en"
 end

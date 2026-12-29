@@ -1,0 +1,12 @@
+## Title: |cB6D9EBCZ Quickslot Wheel|r / CZ 快捷轮盘美化
+## Author: @CZminus
+## Description: AI-assisted development. Six original themed skins for ESO's keyboard utility wheel; cosmetic only.
+## Version: 1.1.0
+## AddOnVersion: 10100
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZQuickslotWheel_Saved
+
+Core.lua
+Assign.lua
+Settings.lua

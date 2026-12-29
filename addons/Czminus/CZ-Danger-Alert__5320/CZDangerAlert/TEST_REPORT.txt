@@ -1,0 +1,8 @@
+1.0.6 offline prepublication check
+- Four Lua files compile; 186 integration assertions and 817 animation assertions pass. Compared every LAM UI default against new actual settings defaults.
+- Verified new defaults, location/enable gating, optional subscriber lifecycle, native event filters (target/result/isError), continued strict filter options, PvP exclusion, unchanged head positioning and artwork.
+- One intentional protected camera sample remains, with failure latched off until reload; no defensive pcall on ordinary documented APIs. No global pollution aside from addon table and addon-specific ESO control names and slash command.
+- Only public ESO API, no external I/O, visible world markers, automated gameplay, executable files, vendored dependencies, nested archives, or hidden files. Required LibAddonMenu-2.0>=43; current live API 101051. Release description discloses code and art AI use, credits API and visual references, identifies limitations.
+- ESOUI review rules checked; actual platform approval and live compatibility are not guaranteed.
+
+1.0.6: Documentation and internal version metadata only. No functional behavior changed.

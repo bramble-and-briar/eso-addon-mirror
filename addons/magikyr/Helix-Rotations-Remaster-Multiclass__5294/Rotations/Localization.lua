@@ -3,7 +3,9 @@
 -- Unterstützt: de, en, fr, it (leicht erweiterbar)
 -- Fallback-Kette: Aktive Sprache -> DefaultFallback (en) -> SecondaryFallback (de) -> Key
 
-HelixLang = HelixLang or {}
+Rotations = Rotations or {}
+Rotations.Lang = Rotations.Lang or {}
+local HelixLang = Rotations.Lang
 
 HelixLang.SupportedLanguages = { "de", "en", "fr", "it" }
 HelixLang.DefaultFallback = "en"
@@ -214,7 +216,7 @@ HelixLang.Strings = {
         BTN_SUGGEST_OPENER_TT       = "Automatically sets a parse opener (Trap -> 2H/Weapon AoE -> 2 DoTs -> Ulti -> Whip) for your slotted skills.",
         WARN_SUGGEST_OPENER         = "Overwrites existing opener positions on front and back bar in this profile!",
         BTN_REAPPLY_SMART           = "Reapply smart priorities",
-        BTN_REAPPLY_SMART_TT        = "Applies v2.7.3 defaults (type, priority, drop, duration) to all detected skills. Individual execute HP, custom duration, Crux and stack values are kept.",
+        BTN_REAPPLY_SMART_TT        = "Applies v%s defaults (type, priority, drop, duration) to all detected skills. Individual execute HP, custom duration, Crux and stack values are kept.",
         WARN_REAPPLY_SMART          = "Overwrites type, priority and drop HP in this profile (custom durations > 0 are kept)!",
         MSG_SMART_APPLIED           = "Smart defaults reapplied to %d detected skills in profile '%s'.",
         MSG_OPENER_SET              = "Opener set: %s",
@@ -551,7 +553,7 @@ HelixLang.Strings = {
         BTN_SUGGEST_OPENER_TT       = "Setzt automatisch eine Parse-Startfolge (Falle -> Zweihänder/Waffen-AoE -> 2 DoTs -> Ulti -> Peitsche) für deine ausgerüsteten Skills.",
         WARN_SUGGEST_OPENER         = "Überschreibt bestehende Opener-Positionen auf Front- und Backbar in diesem Profil!",
         BTN_REAPPLY_SMART           = "Smart-Prioritäten neu anwenden",
-        BTN_REAPPLY_SMART_TT        = "Wendet die v2.7.3 Standardwerte (Typ, Priorität, Drop, Dauer) auf alle erkannten Skills dieses Profils an. Individuelle Execute-HP-, eigene Dauer-, Krux- und Stack-Werte bleiben erhalten.",
+        BTN_REAPPLY_SMART_TT        = "Wendet die v%s Standardwerte (Typ, Priorität, Drop, Dauer) auf alle erkannten Skills dieses Profils an. Individuelle Execute-HP-, eigene Dauer-, Krux- und Stack-Werte bleiben erhalten.",
         WARN_REAPPLY_SMART          = "Überschreibt Typ, Priorität und Drop in diesem Profil (eigene Dauer > 0 bleibt erhalten)!",
         MSG_SMART_APPLIED           = "Smart-Defaults auf %d erkannte Skills im Profil '%s' neu angewendet.",
         MSG_OPENER_SET              = "Opener gesetzt: %s",
@@ -911,7 +913,7 @@ HelixLang.Strings = {
         BTN_SUGGEST_OPENER_TT       = "Configure automatiquement une ouverture de parse (Piège -> AoE 2M/Arme -> 2 DoTs -> Ultime -> Fouet) pour vos compétences équipées.",
         WARN_SUGGEST_OPENER         = "Écrase les positions d'ouverture existantes sur les barres principale et secondaire de ce profil !",
         BTN_REAPPLY_SMART           = "Réappliquer les priorités intelligentes",
-        BTN_REAPPLY_SMART_TT        = "Applique les valeurs par défaut v2.7.3 (type, priorité, arrêt, durée) à toutes les compétences détectées. Les valeurs individuelles de Santé d'exécution, durée perso, Interprétation et cumuls sont conservées.",
+        BTN_REAPPLY_SMART_TT        = "Applique les valeurs par défaut v%s (type, priorité, arrêt, durée) à toutes les compétences détectées. Les valeurs individuelles de Santé d'exécution, durée perso, Interprétation et cumuls sont conservées.",
         WARN_REAPPLY_SMART          = "Écrase le type, la priorité et la Santé d'arrêt dans ce profil (les durées personnalisées > 0 sont conservées) !",
         MSG_SMART_APPLIED           = "Valeurs intelligentes par défaut réappliquées à %d compétences détectées dans le profil '%s'.",
         MSG_OPENER_SET              = "Ouverture définie : %s",
@@ -1247,7 +1249,7 @@ HelixLang.Strings = {
         -- Rotation Logic / Opener / Procs
         HDR_LOGIC                   = "Logica di rotazione, Opener & Proc (Profilo attivo)",
         OPT_OAKENSOUL               = "Rilevamento Anello dell'Anima di Quercia (blocca cambio barra)",
-        OPT_OAKENSOUL_TT            = "Rileva automaticamente l'Anello dell'Anima di Quercia (Oakensoul) nello slot anello 1 ou 2 e blocca rotazione, opener, overlay suprema e icona cambio barra sulla barra attiva.",
+        OPT_OAKENSOUL_TT            = "Rileva automaticamente l'Anello dell'Anima di Quercia (Oakensoul) nello slot anello 1 o 2 e blocca rotazione, opener, overlay suprema e icona cambio barra sulla barra attiva.",
         OPT_HA_BUILD                = "Modalità Build Attacco Pesante (AP come attacco principale)",
         OPT_HA_BUILD_TT             = "Per build Bastone del fulmine / Oakensoul: consiglia l'Attacco Pesante come riempitivo predefinito al posto delle abilità spam e nasconde il promemoria AL. DoT, buff, proc ed esecuzioni vengono mostrati normalmente.",
         MSG_HA_BUILD_ON             = "Modalità Build Attacco Pesante ATTIVATA (Profilo: %s).",
@@ -1276,7 +1278,7 @@ HelixLang.Strings = {
         BTN_SUGGEST_OPENER_TT       = "Configura automaticamente un opener da parse (Trappola -> AoE 2M/Arma -> 2 DoT -> Suprema -> Frusta) per le abilità equipaggiate.",
         WARN_SUGGEST_OPENER         = "Sovrascrive le posizioni opener esistenti sulla barra principale e secondaria in questo profilo!",
         BTN_REAPPLY_SMART           = "Riapplica priorità intelligenti",
-        BTN_REAPPLY_SMART_TT        = "Applica i valori predefiniti v2.7.3 (tipo, priorità, interruzione, durata) a tutte le abilità rilevate. I valori individuali di Salute esecuzione, durata personalizzata, Crux e accumuli vengono mantenuti.",
+        BTN_REAPPLY_SMART_TT        = "Applica i valori predefiniti v%s (tipo, priorità, interruzione, durata) a tutte le abilità rilevate. I valori individuali di Salute esecuzione, durata personalizzata, Crux e accumuli vengono mantenuti.",
         WARN_REAPPLY_SMART          = "Sovrascrive tipo, priorità e Salute di interruzione in questo profilo (le durate personalizzate > 0 vengono mantenute)!",
         MSG_SMART_APPLIED           = "Valori predefiniti intelligenti riapplicati a %d abilità rilevate nel profilo '%s'.",
         MSG_OPENER_SET              = "Opener impostato: %s",

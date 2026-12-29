@@ -3,7 +3,7 @@
 local A = {
     name = "CZCollectionAssistant",
     title = "CZ Collection Assistant",
-    version = "1.4.0",
+    version = "1.2.4",
     defaults = {
         language = "auto", -- independent per-addon preference
         autoEnabled = false, -- user enables after reading irreversible-action warning
@@ -303,10 +303,16 @@ local function callAction(name, slot)
     if api("IsProtectedFunction", name) == true then
         -- Only the documented secure API. Never bypass game restrictions or retry to force execution.
         if type(CallSecureProtected) ~= "function" then return false, L("受保护 API 不可用") end
+        -- An item can become unavailable between the inventory event and dispatch.
+        -- Contain a rejection/error from the sanctioned API, never fall back to a
+        -- direct protected call or retry to force it.
         local ok, accepted = pcall(CallSecureProtected, name, BAG_BACKPACK, slot)
         if not ok or accepted ~= true then return false, L("游戏拒绝自动操作") end
         return true
     end
+    -- These two dynamically selected item actions may be rejected by the game.
+    -- A protected call failure never reaches this branch; a normal call error
+    -- must release the local in-flight queue rather than stall it.
     local ok, result = pcall(_G[name], BAG_BACKPACK, slot)
     if not ok or result == false then return false, L("游戏拒绝操作") end
     return true
@@ -431,8 +437,11 @@ function A:Tick()
     end, 1400)
 end
 
-function A:OnSlotUpdate(_, bag, slot, isNew, _, reason, countChange)
-    if not self.saved or not self.isActive or bag ~= BAG_BACKPACK then return end
+-- Registered with REGISTER_FILTER_BAG_ID = BAG_BACKPACK; the native filter
+-- excludes other bags before Lua runs. Preserve stack decreases and moves for
+-- link recency bookkeeping; an is-new-only filter would lose those updates.
+function A:OnSlotUpdate(_, _bag, slot, isNew, _, reason, countChange)
+    if not self.saved or not self.isActive then return end
     self:TrackLinkAcquisition(slot, isNew, reason, countChange)
     if not self.saved.autoEnabled then return end
     -- Only newly added items: exclude removal, binding updates or unrelated inventory refreshes.
@@ -791,8 +800,7 @@ function A:LinkGear(restart, scope)
     if not self.isActive or not self.saved then return end
     scope = scope or "all"
     if scope ~= "all" and not categoryInfo[scope] then return end
-    if api("IsInGamepadPreferredMode") or api("IsChatSystemAvailableForCurrentPlatform") == false
-        or type(StartChatInput) ~= "function" then
+    if IsInGamepadPreferredMode() or api("IsChatSystemAvailableForCurrentPlatform") == false then
         return linkStatus(scope, L("聊天不可用"), L("请在键鼠模式下打开可用的聊天框再试。"))
     end
     local edit = chatEdit()
@@ -821,9 +829,9 @@ function A:LinkGear(restart, scope)
     end
 
     -- No channel override. Read back the draft before advancing the remaining item IDs.
-    local ok = pcall(StartChatInput, draft)
+    StartChatInput(draft)
     local actual = edit:GetText()
-    if not ok or not draftMatches(actual, draft) then
+    if not draftMatches(actual, draft) then
         if type(actual) == "string" and actual ~= "" and draft:sub(1, #actual) == actual and edit.SetText then
             edit:SetText("")
         end
@@ -846,8 +854,7 @@ end
 
 function A:RefreshButton()
     if not self.button or not self.saved then return end
-    local shown = not api("IsInGamepadPreferredMode")
-    if SCENE_MANAGER and SCENE_MANAGER.IsShowing then shown = shown and SCENE_MANAGER:IsShowing("inventory") end
+    local shown = not IsInGamepadPreferredMode() and SCENE_MANAGER:IsShowing("inventory")
     local buttons = {}
     local function register(button, enabled)
         if not button then return end
@@ -903,11 +910,9 @@ function A:CreateButton()
         button:SetHandler("OnClicked", function() self:LinkGear(api("IsShiftKeyDown") == true, id) end)
         self.categoryButtons[id] = button
     end
-    local scene = SCENE_MANAGER and SCENE_MANAGER:GetScene("inventory")
+    local scene = SCENE_MANAGER:GetScene("inventory")
     if scene then scene:RegisterCallback("StateChange", function() self:RefreshButton() end) end
-    if EVENT_GAMEPAD_PREFERRED_MODE_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(self.name .. "_Mode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function() self:RefreshButton() end)
-    end
+    EVENT_MANAGER:RegisterForEvent(self.name .. "_Mode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function() self:RefreshButton() end)
     self:RefreshButton()
 end
 
@@ -956,12 +961,11 @@ local function init(_, addonName)
     end
     if A.RegisterSettings then A:RegisterSettings() end
     EVENT_MANAGER:RegisterForEvent(A.name .. "_Slot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(...) A:OnSlotUpdate(...) end)
+    EVENT_MANAGER:AddFilterForEvent(A.name .. "_Slot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
     EVENT_MANAGER:RegisterForEvent(A.name .. "_Activated", EVENT_PLAYER_ACTIVATED, function() A:OnActivated() end)
-    if EVENT_PLAYER_DEACTIVATED then
-        EVENT_MANAGER:RegisterForEvent(A.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, function()
-            A.isActive = false; A:ClearQueue(); A:ResetLinks()
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(A.name .. "_Deactivated", EVENT_PLAYER_DEACTIVATED, function()
+        A.isActive = false; A:ClearQueue(); A:ResetLinks()
+    end)
     EVENT_MANAGER:RegisterForUpdate(A.name .. "_Queue", 350, function() A:Tick() end)
     A:CreateButton()
     local function slash(args)

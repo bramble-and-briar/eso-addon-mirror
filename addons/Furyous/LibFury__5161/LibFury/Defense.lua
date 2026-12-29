@@ -1,4 +1,4 @@
--- What stops the hits you take: resistance, block, Protection and champion stars. For the role toolsets.
+-- What stops the hits you take: resistance, block, Protection, Aegis, champion stars, the 10% of everyone. For the role toolsets.
 
 local L = LibFury
 local Defense = { RESIST_CAP = 33100, BLOCK_CAP = 90 }   -- 50% less damage; percent of a blocked hit
@@ -7,7 +7,8 @@ L.Roles.Defense = Defense
 local RESIST_PER_PCT = 660      -- resistance per 1% less damage
 local MOB_PEN = 100             -- penetration every PvE mob has
 local RESIST_MAX_PCT = 50
-local MAJOR_PROTECTION, MINOR_PROTECTION = 0.10, 0.05
+local MAJOR_BUFF, MINOR_BUFF = 0.10, 0.05     -- Protection and Aegis, each
+local EVERYONE = 0.10           -- every player character takes this much less, always
 
 -- Resistance as a fraction of damage stopped, after the mob's 100 penetration, capped at 50%.
 local function ResistFraction(resist)
@@ -117,7 +118,10 @@ local function ReadStar(cp, star, slotted)
     -- A star whose value could not be read is listed, but not counted as 0%.
     entry.unread = entry.value <= 0
     entry.counted = entry.active and not entry.unread and (star.kind == "physical" or star.kind == "spell" or star.kind == "hit")
-    if entry.counted then cp[star.kind] = cp[star.kind] + entry.value end
+    if entry.counted then
+        cp[star.kind] = cp[star.kind] + entry.value
+        cp.left[star.kind] = cp.left[star.kind] * (1 - entry.value)
+    end
     cp.stars[#cp.stars + 1] = entry
 end
 
@@ -126,10 +130,17 @@ local function ReadChampion()
     if cpCache and (now - cpReadAt < CP_WAIT or IsUnitInCombat("player")) then return cpCache end
     cpReadAt = now
     local slotted = SlottedStars()
-    local cp = { stars = {}, physical = 0, spell = 0, hit = 0 }
+    local cp = { stars = {}, physical = 0, spell = 0, hit = 0, left = { physical = 1, spell = 1, hit = 1 } }
     for _, star in ipairs(CP_STARS) do ReadStar(cp, star, slotted) end
     cpCache = cp
     return cp
+end
+
+-- A Major and Minor pair on you: the sum of the two, and what is left of a hit after them.
+local function Pair(buffs, major, minor)
+    local a = buffs[L.Roles.EffectName(major)] and MAJOR_BUFF or 0
+    local b = buffs[L.Roles.EffectName(minor)] and MINOR_BUFF or 0
+    return a + b, (1 - a) * (1 - b)
 end
 
 -- Your numbers right now: one table, filled at most once per frame. Read it, don't keep it.
@@ -151,32 +162,41 @@ function Defense.Read()
     local _, magicka = GetUnitPower("player", POWERTYPE_MAGICKA)
     s.health, s.stamina, s.magicka = health, stamina, magicka
     s.buffs = L.Fight.Names("player")
-    local protection = 0
-    if s.buffs[L.Roles.EffectName("Major Protection")] then protection = protection + MAJOR_PROTECTION end
-    if s.buffs[L.Roles.EffectName("Minor Protection")] then protection = protection + MINOR_PROTECTION end
-    s.protection = protection
+    s.protection, s.protectionLeft = Pair(s.buffs, "Major Protection", "Minor Protection")
+    s.aegis, s.aegisLeft = Pair(s.buffs, "Major Aegis", "Minor Aegis")
+    s.everyone = EVERYONE
     s.cp = ReadChampion()
+    s.otherLeft, s.others = L.Roles.Charges.TakenLess()
     return s
 end
 
--- Fraction of a hit stopped: resistance, then the "damage taken" bonuses (Major/Minor Protection
--- and the champion stars, added together as the game adds them), and block on top when blocking.
--- kind is "physical" or "spell".
+-- What is left after everything but resistance and block. Each part is its own multiplier.
+local function BonusLeft(kind, s)
+    return s.protectionLeft * s.cp.left.hit * s.cp.left[kind] * s.otherLeft
+end
+
+-- Fraction of a hit stopped, with block on top when blocking. kind is "physical" or "spell". Aegis counts wherever
+-- you stand: the page shows what your gear does against the monsters it is for.
 function Defense.Taken(kind, s, blocking)
-    local reduction = s.protection + s.cp.hit + s.cp[kind]
-    local left = (1 - ResistFraction(s[kind])) * (1 - math.min(reduction, 0.95))
+    local left = (1 - ResistFraction(s[kind])) * (1 - s.everyone) * s.aegisLeft * BonusLeft(kind, s)
     if blocking then left = left * (1 - math.min(s.block, Defense.BLOCK_CAP) / 100) end
     return 1 - left
 end
 
--- What is left of a hit after Protection and champion stars, per kind, and after block. The damage you
+-- Aegis works against the monsters of dungeons, trials and arenas only.
+local function AegisWorks()
+    return GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE or IsPlayerInRaid() or GetCurrentParticipatingRaidId() ~= 0
+end
+
+-- What is left of a hit after Protection, Aegis, champion stars and held charges, per kind, and after block. The damage you
 -- took divided by these is what it would have been with your resistance only ("If base only").
+-- The 10% every character has is not in it: nobody can be without it.
 local activeLeft = { physical = 1, spell = 1, block = 1 }   -- filled again, not made new
 function Defense.ActiveLeft()
     local s = Defense.Read()
-    local base = s.protection + s.cp.hit
-    activeLeft.physical = 1 - math.min(base + s.cp.physical, 0.95)
-    activeLeft.spell = 1 - math.min(base + s.cp.spell, 0.95)
+    local aegis = AegisWorks() and s.aegisLeft or 1
+    activeLeft.physical = aegis * BonusLeft("physical", s)
+    activeLeft.spell = aegis * BonusLeft("spell", s)
     activeLeft.block = 1 - math.min(s.block, Defense.BLOCK_CAP) / 100
     return activeLeft
 end

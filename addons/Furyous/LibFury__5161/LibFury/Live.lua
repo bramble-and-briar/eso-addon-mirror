@@ -55,9 +55,9 @@ local LINES = {
         value = function(c, now, T) return Total(c, now, T, c.healed, true) end },
     { key = "blocked", role = "tank", name = SI_LIBFURY_LINE_BLOCKED, tip = SI_LIBFURY_LINE_BLOCKED_TIP, needs = { "taken" },
         value = function(c)
-            if c.hits == 0 then return "-", "MUTED" end
-            local share, color = Share(c.blocks / c.hits, 0.7, 0.4)
-            return string.format("%d / %d (%s)", c.blocks, c.hits, share), color
+            if c.canBlock == 0 then return "-", "MUTED" end
+            local share, color = Share(c.blocks / c.canBlock, 0.7, 0.4)
+            return string.format("%d / %d (%s)", c.blocks, c.canBlock, share), color
         end },
     { key = "missed", role = "tank", name = SI_LIBFURY_LINE_MISSED, tip = SI_LIBFURY_LINE_MISSED_TIP, needs = { "taken" },
         value = function(c, now, T)
@@ -110,10 +110,14 @@ local LINES = {
         end },
 }
 
+for _, line in ipairs(Roles.Share.LINES) do LINES[#LINES + 1] = line end
+
 local liveBox = {
     key = "live", title = SI_LIBFURY_LIVE_TITLE, tip = SI_LIBFURY_LIVE_SHOW_TIP, lines = LINES, first = { -640, 170 },
     start = { tank = { "time", "taunt", "block", "taken", "biggest", "healed", "blocked", "missed", "health", "stamina", "magicka",
-        "base", "shield" }, healer = { "time", "hps", "raw", "over", "gaveShield", "hpsShield" }, dps = { "time", "dps", "boss" } },
+        "base", "shield", "tankOthers", "healerOthers", "dpsOthers" },
+        healer = { "time", "hps", "raw", "over", "gaveShield", "hpsShield", "tankOthers", "healerOthers", "dpsOthers" },
+        dps = { "time", "dps", "boss", "tankOthers", "healerOthers", "dpsOthers" } },
     defaults = { liveLook = "column", liveBossOnly = false, missPercent = 30 }, walk = { "liveLook" },
 }
 
@@ -122,7 +126,9 @@ function liveBox.Make(A, piece)
         local sv, T, c = A.SV(), A.Theme, N.Fight()
         R.Strip(sv.liveLook == "strip")
         for _, line in ipairs(A.HudLines("live")) do
-            if sv.liveLines[line.key] then
+            if sv.liveLines[line.key] and line.rows then
+                line.rows(R, T)
+            elseif sv.liveLines[line.key] then
                 local text, color = "-", "MUTED"
                 if c.startMs > 0 then text, color = line.value(c, now, T) end
                 R.Add(Hud.Text(line.name), text, { color = T[color or "GOOD"], tip = line.tip })

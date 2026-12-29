@@ -68,6 +68,7 @@ local WORDS = {
   { "^Scanning: to ([^,;]+).*", "Scanning: to %1" },
   { "^Scanning: page (%S+).*", "Scanning: page %1" },
   { "^Scan stopped.*", "Scan stopped" },
+  { "^Waiting for the trader .*", "Waiting for the trader" },
   { "^Guild sales: .*", "Reading guild sales" },
   { "^Deriving prices$", "Pricing" },
   { "^Paused: add%-on memory .*", "Paused: memory nearly full" },

@@ -114,11 +114,13 @@ function Kit:SettingsMenu(icon, keeps)
     local accentChoices = hasBrand and { "Default", "Alliance", "Custom" } or { "Alliance", "Custom" }
     local colorDefault = defaults.settingsHighlightColor or { r = 1, g = 1, b = 1 }
     local function SV() return addon.savedVariables end
-    local resetText = "Sets your " .. name .. " settings back to default, including positions and sizes."
-    if type(keeps) == "table" and #keeps > 0 then
-        resetText = resetText .. "\n\nThese are kept:\n" .. self:Bullets(keeps)
+    local function ResetText()
+        local text = "Sets your " .. addon:Title() .. " settings back to default, including positions and sizes."
+        if type(keeps) == "table" and #keeps > 0 then
+            text = text .. "\n\nThese are kept:\n" .. addon:Bullets(keeps)
+        end
+        return text .. "\n\n" .. addon:TipWarn("This can't be undone.")
     end
-    resetText = resetText .. "\n\n" .. self:TipWarn("This can't be undone.")
     return {
         type    = "submenu",
         name    = "Settings",
@@ -179,11 +181,14 @@ function Kit:SettingsMenu(icon, keeps)
                     if hasBrand then choices[#choices + 1] = "Default: " .. name .. "'s " .. brandWord end
                     choices[#choices + 1] = "Alliance: your character's alliance color"
                     choices[#choices + 1] = "Custom: any color you pick"
-                    local text = "Colors these with " .. color .. ":\n" .. addon:Bullets({
+                    local parts = {
                         "Highlights in this menu",
+                        "The glow in this menu and on boxes on your screen",
                         "Setting names in details",
                         "The feature name in chat, like [Builds]",
-                    }) .. "\n\n" .. addon:Bullets(choices)
+                    }
+                    if not hasBrand then parts[#parts + 1] = "The " .. addon:Title() .. " name" end
+                    local text = "Colors these with " .. color .. ":\n" .. addon:Bullets(parts) .. "\n\n" .. addon:Bullets(choices)
                     if hasBrand and type(addon.brandLightColor) == "string" then
                         text = text .. "\n\nWhen it's the same " .. brandWord .. " as " .. name
                             .. ", the feature name in chat uses a lighter " .. brandWord .. " so it stands out."
@@ -196,7 +201,7 @@ function Kit:SettingsMenu(icon, keeps)
                 getFunc  = function() return SV().settingsHighlight end,
                 setFunc  = function(val)
                     SV().settingsHighlight = val
-                    addon:PanelCall("ApplyAccent")
+                    addon:ApplyAccent()
                 end,
                 getColor = function()
                     local c = SV().settingsHighlightColor
@@ -205,7 +210,7 @@ function Kit:SettingsMenu(icon, keeps)
                 end,
                 setColor = function(r, g, b)
                     SV().settingsHighlightColor = { r = r, g = g, b = b, a = 1 }
-                    addon:PanelCall("ApplyAccent")
+                    addon:ApplyAccent()
                 end,
             },
             {
@@ -221,7 +226,7 @@ function Kit:SettingsMenu(icon, keeps)
                 type       = "button",
                 name       = "|cFF3333Reset All|r",
                 buttonText = "Reset All",
-                details    = resetText,
+                details    = ResetText,
                 confirm    = "Reset every " .. (self.displayName or self.name) .. " setting to its default? This can't be undone.",
                 func       = function() addon:ResetSettings() end,
             },

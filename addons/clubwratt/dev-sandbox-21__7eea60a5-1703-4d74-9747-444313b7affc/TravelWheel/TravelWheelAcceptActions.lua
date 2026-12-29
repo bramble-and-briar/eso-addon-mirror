@@ -12,35 +12,50 @@ local Utils = TravelWheel.AcceptUtils
 local Cancel = TravelWheel.CancelActions
 
 local READY_CHECK_KEY = "readycheck"
--- Marks a prompt that has been dealt with, until the game takes it away.
-local DONE = {}
+
+-- What the add-on has done with a prompt (TravelWheelPrompt.answer). A closed
+-- one gets nothing more: it was declined, the game cancelled it, or it is gone.
+local WAITING, ACCEPTED, CLOSED = "waiting", "accepted", "closed"
+
+---The prompt under this key, new when there is none. It is kept, with what was
+---done with it, until the game has taken it away: that is what makes one
+---prompt accepted, declined and announced once, whatever events come meanwhile.
+---@param key string
+---@return TravelWheelPrompt
+local function PromptFor(key)
+    local prompts = TravelWheel.state.pendingAccepts
+    prompts[key] = prompts[key] or {}
+    return prompts[key]
+end
 
 ---Forget a prompt: the game took it away, so the next one starts fresh.
 ---@param key string
 local function Forget(key)
-    TravelWheel.state.pendingAccepts[key] = nil
+    local prompts = TravelWheel.state.pendingAccepts
+    if prompts[key] then
+        prompts[key].answer = CLOSED
+        prompts[key] = nil
+    end
 end
 
 ---Accept a ready prompt after waitSeconds, once. A prompt already waiting or
 ---dealt with is left as it is.
----@param key string One per prompt
+---@param prompt TravelWheelPrompt
 ---@param waitSeconds integer
 ---@param label string The kind of queue, for the message
 ---@param stillReady fun(): boolean The prompt is still up and unanswered
 ---@param accept fun()
-local function Schedule(key, waitSeconds, label, stillReady, accept)
-    local pending = TravelWheel.state.pendingAccepts
-    if pending[key] then
+local function Schedule(prompt, waitSeconds, label, stillReady, accept)
+    if prompt.answer then
         return
     end
-    local token = {}
-    pending[key] = token
+    prompt.answer = WAITING
 
     local function Fire()
-        if pending[key] ~= token then
+        if prompt.answer ~= WAITING then
             return
         end
-        pending[key] = DONE
+        prompt.answer = ACCEPTED
         if stillReady() then
             accept()
         end
@@ -56,6 +71,38 @@ end
 
 -- ---------------------------------------------------------------- finder ready check
 
+---The ready check the game lists now, or nil once it lists none. The game's
+---cancelled event does not say the prompt has gone, and it may never say so, so
+---a ready check is known by when it ends: one that ends later is another one.
+---@return TravelWheelPrompt|nil
+local function ReadyCheckPrompt()
+    if not HasLFGReadyCheckNotification() then
+        Forget(READY_CHECK_KEY)
+        return nil
+    end
+    local _, _, remainingSeconds = GetLFGReadyCheckNotificationInfo()
+    local now = GetFrameTimeSeconds()
+    local known = TravelWheel.state.pendingAccepts[READY_CHECK_KEY]
+    if known and Utils.IsLaterPrompt(known.endsAt, now, remainingSeconds) then
+        Forget(READY_CHECK_KEY)
+    end
+    local prompt = PromptFor(READY_CHECK_KEY)
+    prompt.endsAt = prompt.endsAt or now + remainingSeconds
+    return prompt
+end
+
+---Decline the ready check the game lists now, once.
+---@return boolean sent
+function TravelWheelAcceptActions.DeclineReadyCheck()
+    local prompt = ReadyCheckPrompt()
+    if not prompt or prompt.answer == CLOSED then
+        return false
+    end
+    prompt.answer = CLOSED
+    DeclineLFGReadyCheckNotification()
+    return true
+end
+
 ---@return boolean
 local function ReadyCheckStillReady()
     return HasLFGReadyCheckNotification() and not HasAcceptedLFGReadyCheck() and not Cancel.IsSearchCancelled()
@@ -70,12 +117,6 @@ local function GamePrompt()
     end
     return playerToPlayer:GetFromIncomingQueue(interactTypes.LFG_READY_CHECK)
 end
-
--- Counts the ready checks seen: a check made for one stands down once another
--- has come.
-local readyCheckSerial = 0
--- The ready check whose prompt was given back to the game: not held back again.
-local givenBackSerial = 0
 
 ---Keep the game's ready-check dialog off whatever menu is up, for a ready
 ---check the add-on will accept. The game shows that dialog from its prompt's
@@ -101,11 +142,11 @@ end
 
 ---Hold the game's dialog back now, or, where the game has not made its entry
 ---yet (its handler of the event ran after this one), at the next frame.
-local function HoldBackNowOrNextFrame()
+---@param prompt TravelWheelPrompt
+local function HoldBackNowOrNextFrame(prompt)
     if not HoldBackGamePrompt() then
-        local serial = readyCheckSerial
         zo_callLater(function()
-            if serial == readyCheckSerial and ReadyCheckStillReady() then
+            if prompt.answer ~= CLOSED and ReadyCheckStillReady() then
                 HoldBackGamePrompt()
             end
         end, 0)
@@ -114,8 +155,9 @@ end
 
 ---Give the prompt back to the game: with a menu up, the game puts its dialog
 ---over it at its next frame, from its own code, and the player answers there.
-local function GiveBackGamePrompt()
-    givenBackSerial = readyCheckSerial
+---@param prompt TravelWheelPrompt
+local function GiveBackGamePrompt(prompt)
+    prompt.givenBack = true
     local entry = GamePrompt()
     if entry then
         entry.seen = false
@@ -125,45 +167,47 @@ end
 ---Accept the ready check, and ask the game a second later whether it took
 ---it. One not taken while the prompt is still up is sent once more and given
 ---back to the game, whose dialog then asks over any menu.
-local function AcceptReadyCheck()
-    local serial = readyCheckSerial
+---@param prompt TravelWheelPrompt
+local function AcceptReadyCheck(prompt)
     AcceptLFGReadyCheckNotification()
     zo_callLater(function()
-        if serial == readyCheckSerial and ReadyCheckStillReady() then
+        if prompt.answer ~= CLOSED and ReadyCheckStillReady() then
             AcceptLFGReadyCheckNotification()
-            GiveBackGamePrompt()
+            GiveBackGamePrompt(prompt)
         end
     end, Utils.CONFIRM_DELAY_MS)
 end
 
 local function OnReadyCheckUpdated()
-    if not HasLFGReadyCheckNotification() then
-        Forget(READY_CHECK_KEY)
-        return
-    end
-    if HasAcceptedLFGReadyCheck() then
+    local prompt = ReadyCheckPrompt()
+    if not prompt or prompt.answer == CLOSED or HasAcceptedLFGReadyCheck() then
         return
     end
     if Cancel.IsSearchCancelled() then
-        -- Ready just as the player left the queue: declined, once.
-        if not TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
-            TravelWheel.state.pendingAccepts[READY_CHECK_KEY] = DONE
-            DeclineLFGReadyCheckNotification()
-        end
+        -- Ready just as the player left the queue.
+        TravelWheelAcceptActions.DeclineReadyCheck()
         return
     end
     local activityType, _, remainingSeconds = GetLFGReadyCheckNotificationInfo()
     local kind = Utils.ActivityKind(activityType)
     local waitSeconds = kind and Utils.WaitSeconds(TravelWheel.state.savedVars.accept[kind], remainingSeconds)
-    if not TravelWheel.state.pendingAccepts[READY_CHECK_KEY] then
-        readyCheckSerial = readyCheckSerial + 1
-    end
     if waitSeconds then
-        Schedule(READY_CHECK_KEY, waitSeconds, kind, ReadyCheckStillReady, AcceptReadyCheck)
-        if givenBackSerial ~= readyCheckSerial then
-            HoldBackNowOrNextFrame()
+        Schedule(prompt, waitSeconds, kind, ReadyCheckStillReady, function() AcceptReadyCheck(prompt) end)
+        if not prompt.givenBack then
+            HoldBackNowOrNextFrame(prompt)
         end
     end
+end
+
+---The game cancelled the ready check: declined by hand or by another player,
+---or it formed its group. The prompt known until now is closed, also while the
+---game still lists it; one that has already come after it is left alone.
+local function OnReadyCheckCancelled()
+    local known = TravelWheel.state.pendingAccepts[READY_CHECK_KEY]
+    if known then
+        known.answer = CLOSED
+    end
+    ReadyCheckPrompt()
 end
 
 -- ---------------------------------------------------------------- campaign queue
@@ -186,7 +230,7 @@ local function OnCampaignQueueStateChanged(campaignId, isGroup, queueState)
     local remainingSeconds = GetCampaignQueueRemainingConfirmationSeconds(campaignId, isGroup)
     local waitSeconds = Utils.WaitSeconds(TravelWheel.state.savedVars.accept.campaign, remainingSeconds)
     if waitSeconds then
-        Schedule(key, waitSeconds, "campaign", function()
+        Schedule(PromptFor(key), waitSeconds, "campaign", function()
             return GetCampaignQueueState(campaignId, isGroup) == CAMPAIGN_QUEUE_REQUEST_STATE_CONFIRMING
                 and not Cancel.IsCampaignCancelled(campaignId, isGroup)
         end, function()
@@ -207,9 +251,7 @@ end
 function TravelWheelAcceptActions.Initialize()
     local name = TravelWheel.name .. "_Accept"
     EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_UPDATED, function() OnReadyCheckUpdated() end)
-    EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_CANCELLED, function()
-        Forget(READY_CHECK_KEY)
-    end)
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_GROUPING_TOOLS_READY_CHECK_CANCELLED, function() OnReadyCheckCancelled() end)
     EVENT_MANAGER:RegisterForEvent(name, EVENT_CAMPAIGN_QUEUE_STATE_CHANGED, function(_, campaignId, isGroup, queueState)
         OnCampaignQueueStateChanged(campaignId, isGroup, queueState)
     end)

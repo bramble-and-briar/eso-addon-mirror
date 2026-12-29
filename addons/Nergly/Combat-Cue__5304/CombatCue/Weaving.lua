@@ -1,7 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Session-only light attack estimates. Observations are normalized to the
 -- model's unmodified, pre-armor amount before they are used in a simulation.
-CombatCueWeaving = {}
-local W = CombatCueWeaving
+CombatCue.Weaving = {}
+local W = CombatCue.Weaving
 function W.New() return { entries = {}, count = 0, rhythm = {}, rhythmCount = 0, weaponHits = {}, weaponHitCount = 0, heavies = {}, heavyCount = 0 } end
 local function key(fingerprint, target, bar, damageType)
     if not target or target <= 0 or not bar or not damageType then return nil end
@@ -11,7 +13,7 @@ end
 -- tick of a channel, so these records never imply a fully charged attack.
 function W.ObserveWeaponHit(store, fingerprint, target, bar, weapons, kind, amount, critical, now)
     if type(weapons) ~= "string" or not key(fingerprint, target, bar, weapons) or (kind ~= "light" and kind ~= "heavy")
-        or not CombatCueState.Finite(amount) or amount <= 0 or not CombatCueState.Finite(now) then return end
+        or not CombatCue.State.Finite(amount) or amount <= 0 or not CombatCue.State.Finite(now) then return end
     local identity = key(fingerprint, target, bar, weapons .. "/" .. kind)
     local row = store.weaponHits[identity]
     if not row then
@@ -42,18 +44,18 @@ function W.SingleHitHeavy(weapons)
     return false
 end
 function W.ObserveHeavy(store, fingerprint, target, bar, weapons, damageType, observed, critical, stats, targetModel, modifiers)
-    if not W.SingleHitHeavy(weapons) or not CombatCueState.Finite(observed) or observed <= 0 then return end
+    if not W.SingleHitHeavy(weapons) or not CombatCue.State.Finite(observed) or observed <= 0 then return end
     local identity = key(fingerprint, target, bar, weapons .. "/" .. tostring(damageType or ""))
     if not identity or not damageType then return end
     local unit = { kind = "direct", amount = 0, damageType = damageType, canCrit = false, heavyAttack = true,
         barScaling = true, applyConditionalSets = true, applyWeaponChampion = true }
-    local zero = CombatCueDamage.Amount(unit, stats, targetModel, modifiers)
+    local zero = CombatCue.Damage.Amount(unit, stats, targetModel, modifiers)
     unit.amount = 1
-    local scale = CombatCueDamage.Amount(unit, stats, targetModel, modifiers) - zero
-    local crit = critical and CombatCueDamage.CritMultiplier(unit, stats, targetModel, modifiers) or 1
+    local scale = CombatCue.Damage.Amount(unit, stats, targetModel, modifiers) - zero
+    local crit = critical and CombatCue.Damage.CritMultiplier(unit, stats, targetModel, modifiers) or 1
     if scale <= 0 or crit <= 0 then return end
     local normal = (observed / crit - zero) / scale
-    if not CombatCueState.Finite(normal) or normal <= 0 then return end
+    if not CombatCue.State.Finite(normal) or normal <= 0 then return end
     local row = store.heavies[identity]
     if not row then
         if store.heavyCount >= 64 then return end
@@ -104,10 +106,10 @@ function W.Observe(store, fingerprint, target, bar, damageType, observed, critic
     local unit = { kind = "direct", amount = 1, damageType = damageType, canCrit = false,
         lightAttack = true, applyConditionalSets = true, applyWeaponChampion = true }
     unit.amount = 0
-    local zero = CombatCueDamage.Amount(unit, stats, targetModel, modifiers)
+    local zero = CombatCue.Damage.Amount(unit, stats, targetModel, modifiers)
     unit.amount = 1
-    local scale = CombatCueDamage.Amount(unit, stats, targetModel, modifiers) - zero
-    local crit = critical and CombatCueDamage.CritMultiplier(unit, stats, targetModel, modifiers) or 1
+    local scale = CombatCue.Damage.Amount(unit, stats, targetModel, modifiers) - zero
+    local crit = critical and CombatCue.Damage.CritMultiplier(unit, stats, targetModel, modifiers) or 1
     if scale <= 0 or crit <= 0 then return end
     local normal = math.max(0, (observed / crit - zero) / scale)
     local entry = store.entries[k]

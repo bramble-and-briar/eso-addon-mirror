@@ -195,7 +195,7 @@ local strings = {
     [BATTLESCROLLS_TAB_HEALING] = "治疗",
     [BATTLESCROLLS_TAB_EFFECTS] = "效果",
     [BATTLESCROLLS_TAB_EFFECTS_PLAYER] = "你的效果",
-    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "首领效果",
+    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "敌人效果",
     [BATTLESCROLLS_TAB_EFFECTS_GROUP] = "团队效果",
     [BATTLESCROLLS_TAB_GROUP] = "团队",
     [BATTLESCROLLS_TAB_ACTIVITY] = "活动",
@@ -333,10 +333,11 @@ local strings = {
     [BATTLESCROLLS_SETTINGS_EFFECT_TRACKING] = "效果追踪",
     [BATTLESCROLLS_SETTINGS_PLAYER_BUFFS] = "自身增益",
     [BATTLESCROLLS_SETTINGS_PLAYER_DEBUFFS] = "自身减益",
-    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "团队增益",
-    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "首领减益",
+    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "团队效果",
+    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "首领效果",
+    [BATTLESCROLLS_SETTINGS_ELITE_EFFECTS] = "精英和假人效果",
     [BATTLESCROLLS_SETTINGS_RECON_PRECISION] = "校验精度",
-    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "效果追踪与游戏状态校验的频率。更高精度能捕获更多遗漏事件，但会消耗更多内存。内存仅在重载UI时释放。",
+    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "效果追踪与游戏状态对比的频率。差异只会被记录，不会被修正。更高精度会消耗更多内存，内存仅在重载UI时释放。",
     [BATTLESCROLLS_SETTINGS_RECON_MAX] = "最高",
     [BATTLESCROLLS_SETTINGS_RECON_HIGH] = "高",
     [BATTLESCROLLS_SETTINGS_RECON_NORMAL] = "正常",
@@ -448,12 +449,17 @@ local strings = {
     [BATTLESCROLLS_HEADER_YOUR_BUFFS] = "你的增益",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON_YOU] = "你身上的减益",
     [BATTLESCROLLS_HEADER_BUFFS_ON_GROUP] = "团队增益",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_GROUP] = "团队减益",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON] = "<<1>>身上的减益",
+    [BATTLESCROLLS_HEADER_BUFFS_ON] = "<<1>>身上的增益",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_ENEMIES] = "敌人身上的减益",
+    [BATTLESCROLLS_HEADER_BUFFS_ON_ENEMIES] = "敌人身上的增益",
 
     [BATTLESCROLLS_EFFECT_UPTIME] = "覆盖率",
     [BATTLESCROLLS_EFFECT_YOURS] = "你的",
     [BATTLESCROLLS_EFFECT_AVG] = "平均",
     [BATTLESCROLLS_EFFECT_MEMBERS] = "<<1>> 成员",
+    [BATTLESCROLLS_EFFECT_ENEMIES] = "<<1>>个敌人",
 
     -------------------------
     -- Effect Tooltips
@@ -467,7 +473,9 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_TIME_AT_MAX_STACKS] = "最大层数时间",
     [BATTLESCROLLS_TOOLTIP_YOUR_TIME_AT_MAX] = "你的最大层时间",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_MEMBER] = "每成员平均覆盖率",
+    [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_ENEMY] = "每个敌人平均覆盖率",
     [BATTLESCROLLS_TOOLTIP_MEMBERS_AFFECTED] = "影响成员数",
+    [BATTLESCROLLS_TOOLTIP_ENEMIES_AFFECTED] = "影响敌人数",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME] = "平均覆盖率",
     [BATTLESCROLLS_TOOLTIP_MAX_STACKS_OBSERVED] = "观察到的最大层数",
     [BATTLESCROLLS_TOOLTIP_AVG_TIME_AT_MAX] = "平均最大层时间",
@@ -475,6 +483,7 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_PEAK_INSTANCES] = "最大同时来源数",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_INSTANCE] = "每来源平均覆盖率",
     [BATTLESCROLLS_TOOLTIP_PER_MEMBER] = "按成员",
+    [BATTLESCROLLS_TOOLTIP_PER_ENEMY] = "按敌人",
     [BATTLESCROLLS_TOOLTIP_YOU] = "你",
 
     -------------------------
@@ -617,7 +626,7 @@ local strings = {
     [BATTLESCROLLS_OVERVIEW_TARGETS_HEALED] = "治疗目标",
     [BATTLESCROLLS_OVERVIEW_HEALERS] = "治疗者",
     [BATTLESCROLLS_OVERVIEW_GROUP_BUFFS] = "团队增益",
-    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "首领减益",
+    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "敌人减益",
 
     -- Group Stats
     [BATTLESCROLLS_OVERVIEW_BOSS_DAMAGE] = "首领伤害",
@@ -634,6 +643,7 @@ local strings = {
     -- Overview Panel - Effect Stats
     [BATTLESCROLLS_EFFECT_APPS_COUNT] = "<<1>>次应用",
     [BATTLESCROLLS_EFFECT_YOURS_PERCENT] = "<<1>>%自己",
+    [BATTLESCROLLS_EFFECT_YOURS_COUNT] = "自己<<1>>次",
     [BATTLESCROLLS_EFFECT_STACKS_COUNT] = "×<<1>>层",
 
     -- Overview Panel Summary
@@ -678,7 +688,7 @@ local strings = {
     -- Onboarding
     -------------------------
     [BATTLESCROLLS_ONBOARDING_WELCOME_TITLE] = "欢迎使用 Battle Scrolls",
-    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Battle Scrolls 记录您的战斗遭遇，让您稍后在日志中查看。\n\n功能：\n- 实时DPS/HPS计量器\n- 详细的伤害和治疗分解\n- 增益/减益覆盖率追踪\n- 首领减益监控\n\n让我们配置一些设置。",
+    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Battle Scrolls 记录您的战斗遭遇，让您稍后在日志中查看。\n\n功能：\n- 实时DPS/HPS计量器\n- 详细的伤害和治疗分解\n- 增益/减益覆盖率追踪\n- 敌人效果监控\n\n让我们配置一些设置。",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED] = "开始",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED_DESC] = "引导我完成设置选项",
     [BATTLESCROLLS_ONBOARDING_SKIP] = "跳过",
@@ -708,9 +718,9 @@ local strings = {
     -- Effects tracking
     [BATTLESCROLLS_ONBOARDING_EFFECTS_QUESTION] = "需要多少增益/减益追踪？",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL] = "完整追踪",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "您的增益、首领减益以及团队增益覆盖率（如所有团队成员的主要勇气覆盖率）",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "您的增益、敌人效果以及团队增益覆盖率（如所有团队成员的主要勇气覆盖率）",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL] = "仅基本",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "仅您的增益和首领减益。跳过团队追踪以减少内存使用。",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "仅您的增益和敌人效果。跳过团队追踪以减少内存使用。",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED] = "禁用",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED_DESC] = "不追踪增益/减益。内存使用最少，但报告中无覆盖率数据。",
     -- Completion
@@ -791,6 +801,11 @@ local strings = {
     [BATTLESCROLLS_GROUP_METRIC_OVERHEAL] = "<<1>>%过量治疗",
     [BATTLESCROLLS_GROUP_TOP_INCOMING_DAMAGE] = "受到伤害排行",
     [BATTLESCROLLS_GROUP_DEATH_AT] = "于 <<1>>",
+    [BATTLESCROLLS_GROUP_SEEN_HEADER] = "你的客户端所见",
+    [BATTLESCROLLS_GROUP_SEEN_NOTE] = "以下内容大多是根据你的游戏客户端看到的效果推测的，会有遗漏，也可能有错。",
+    [BATTLESCROLLS_GROUP_SEEN_SETS] = "看到的套装",
+    [BATTLESCROLLS_GROUP_SEEN_SKILLS] = "看到的技能",
+    [BATTLESCROLLS_GROUP_SEEN_GAVE_YOU] = "给你的效果",
     [BATTLESCROLLS_HEADER_DEATHS] = "死亡",
     [BATTLESCROLLS_STAT_DEATH_COUNT] = "死亡次数",
     [BATTLESCROLLS_DEATH_N] = "死亡 <<1>>",

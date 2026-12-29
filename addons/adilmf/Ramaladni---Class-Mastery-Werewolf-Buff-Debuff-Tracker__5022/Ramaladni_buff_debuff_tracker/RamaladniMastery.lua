@@ -39,7 +39,6 @@ local GetUnitPower = GetUnitPower
 local REGISTER_FILTER_POWER_TYPE = REGISTER_FILTER_POWER_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
-local SLASH_COMMANDS = SLASH_COMMANDS
 -- Presentation only. Keep IDs, search aliases and saved matching keys independent of locale.
 local language=GetCVar('language.2'):lower():sub(1,2)
 local russian=language=='ru'
@@ -147,7 +146,7 @@ end
 local function HasSavedSettings(account)
   return type(account)=='table' and
     (type(account.characterProfiles)=='table' or type(account.entries)=='table' or
-     type(account.window)=='table' or type(account.learned)=='table' or
+     type(account.window)=='table' or
      account.nextId~=nil or account.legacyAssignedCharacter~=nil)
 end
 local function HasWorldSettings(account)
@@ -158,7 +157,32 @@ end
 -- Keep the v1.0.1b world namespace layout. Import a legacy account only
 -- when no world already owns settings; otherwise its origin is ambiguous.
 -- Preserve the old data for backup/manual recovery, including empty lists.
+-- Only retire the obsolete discovery database. Legacy profiles can contain
+-- settings absent from the server copy, so preserve all other fields.
+local function RetireDiscovery(profile)
+  profile.learned=nil
+  if type(profile.characterProfiles)=='table' then
+    for _,character in pairs(profile.characterProfiles) do
+      if type(character)=='table' then character.learned=nil end
+    end
+  end
+end
+local function RetireDiscoveryCaches()
+  local root=RamaladniTrackerSaved
+  if type(root)~='table' or type(root.Default)~='table' then return end
+  for _,user in pairs(root.Default) do
+    local account=type(user)=='table' and user['$AccountWide']
+    if type(account)=='table' then
+      RetireDiscovery(account)
+      for _,world in pairs(account) do
+        if type(world)=='table' and (world.__ramaladniWorldInitialized or
+          world.characterProfiles or world.version==1) then RetireDiscovery(world) end
+      end
+    end
+  end
+end
 function M.LoadWorldAccount(defaults)
+  RetireDiscoveryCaches()
   local world=GetWorldName()
   local legacy=GetRawAccount()
   local import=legacy and legacy.version==1 and
@@ -177,7 +201,7 @@ function M.LoadWorldAccount(defaults)
   local account=ZO_SavedVars:NewAccountWide('RamaladniTrackerSaved',1,world,defaults)
   if import then
     for _,field in ipairs({'characterProfiles','legacyAssignedCharacter',
-                           'entries','nextId','window','learned'}) do
+                           'entries','nextId','window'}) do
       local value=legacy[field]
       if value~=nil then account[field]=CopySaved(value) end
     end
@@ -203,8 +227,9 @@ function M.SelectCharacterProfile(account,defaults)
   if type(account)~='table' then return CopySaved(defaults) end
   local id=GetCurrentCharacterId()
   if not id or tostring(id)=='' or tostring(id)=='0' then
-    -- Character ID is preferred: names can change; fallback only for old API.
-    id=(GetUnitName('player')) or 'unknown-character'
+    id=GetUnitName('player')
+    -- Never claim a legacy profile until a character can be identified.
+    if not id:find('%S') then return CopySaved(defaults) end
   end
   local key=tostring(id)
   if type(account.characterProfiles)~='table' then account.characterProfiles={} end
@@ -215,7 +240,7 @@ function M.SelectCharacterProfile(account,defaults)
     if account.legacyAssignedCharacter==nil then
       -- Import the old account-wide configuration ONCE, to this character.
       -- Never share mutable tables with legacy data or any other character.
-      for _,field in ipairs({'entries','nextId','window','learned'}) do
+      for _,field in ipairs({'entries','nextId','window'}) do
         if account[field]~=nil then profile[field]=CopySaved(account[field]) end
       end
       account.legacyAssignedCharacter=key
@@ -452,7 +477,7 @@ local function TriggerRemaining(key,now)
   if now<activeStart then return 0,activeStart-now end
   return finish,amount
 end
-local function LeadDebugCommand(input)
+function M.LeadDebugCommand(input)
   local command=(input or ''):lower():match('^%s*(.-)%s*$')
   if command=='debug' then
     lead.debug=not lead.debug
@@ -526,7 +551,14 @@ end
 function M.UpdateWidgetExtras(entry,widget,now)
   if not widget or not widget.win then return end
   local key=entry and entry.kind=='mastery' and entry.masteryKey
-  if widget.nbShareGroup then widget.nbShareGroup:SetHidden(key~='Nightblade:Share the Spoils') end
+  if key~='Nightblade:Share the Spoils' and widget.nbShareGroup and widget.nbShareHidden~=true then
+    widget.nbShareGroup:SetHidden(true)
+    widget.nbShareHidden=true
+  end
+  if key~='Sorcerer:Sphere of Influence' and widget.sphereShieldLabel and widget.sphereHidden~=true then
+    widget.sphereShieldLabel:SetHidden(true)
+    widget.sphereHidden=true
+  end
   if type(key)=='string' and key:sub(1,11)=='Nightblade:' then
     local mod=M.modules.Nightblade
     if mod and mod.UpdateWidgetExtras then return mod.UpdateWidgetExtras(entry,widget,now) end
@@ -535,7 +567,6 @@ function M.UpdateWidgetExtras(entry,widget,now)
     local mod=M.modules.Sorcerer
     if mod and mod.UpdateWidgetExtras then return mod.UpdateWidgetExtras(entry,widget,now) end
   end
-  if widget.sphereShieldLabel then widget.sphereShieldLabel:SetHidden(true) end
   if widget.sphereSmallFont then
     widget.amount:SetFont('$(BOLD_FONT)|19|soft-shadow-thick')
     widget.sphereSmallFont=false
@@ -581,12 +612,10 @@ InitLeadTracking=function()
   if lead.initialized then return end
   lead.initialized=true
   EVENT_MANAGER:RegisterForEvent('RamaladniMastery_SkillChanges',EVENT_SKILL_POINTS_CHANGED,InvalidateSkillCache)
-  SLASH_COMMANDS['/rmlead']=LeadDebugCommand
   local classId=GetUnitClassId('player')
   local current=nil
   for class,id in pairs(SKILL_CLASS_IDS) do if id==classId then current=class end end
   currentModule=current and M.modules[current]
-  if currentModule and currentModule.Init then currentModule.Init() end
   M.SyncActiveEvents()
 end
 

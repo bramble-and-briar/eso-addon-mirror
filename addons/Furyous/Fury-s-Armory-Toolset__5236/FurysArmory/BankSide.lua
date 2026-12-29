@@ -117,3 +117,25 @@ function A.BagSideListen()
     AddHost()
     G:HostChanged()
 end
+
+-- The load checklist's tick box, on the line above its buttons: move bank gear without asking, or ask first
+function A.MakeBankTick(win)
+    local T = A.Theme
+    local tip = GetString(SI_FURYSARMORY_BANK_NO_ASK_TIP)
+    local tick = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "BankTick", win, "ZO_CheckButton")
+    tick:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 18, -52)
+    ZO_CheckButton_SetToggleFunction(tick, function(_, checked) A.SetAskAtBank(not checked) end)
+    local label = WINDOW_MANAGER:CreateControl(win:GetName() .. "BankTickText", tick, CT_LABEL)
+    label:SetFont(T.FONT_SMALL)
+    label:SetColor(T.TEXT:UnpackRGBA())
+    label:SetText(GetString(SI_FURYSARMORY_BANK_NO_ASK))
+    label:SetAnchor(LEFT, tick, RIGHT, 6, 0)
+    label:SetMouseEnabled(true)
+    label:SetHandler("OnMouseUp", function(_, button, upInside)
+        if upInside then ZO_CheckButton_OnClicked(tick, button) end
+    end)
+    T.Tip(tick, tip)
+    T.Tip(label, tip)
+    tick.text = label
+    return tick
+end

@@ -264,7 +264,7 @@ local GRID = {
 local GRID_START = { "Major Courage", "Minor Courage", "Powerful Assault", "Major Resolve", "Major Slayer", "Major Force", "Minor Berserk" }
 Hud.GRID_START = GRID_START
 local GRID_TICK, MEMBERS = 500, 12
-local G = { row = 20, name = 120, col = 40, pad = 10, title = 22, head = 20 }
+local G = { row = 20, name = 156, col = 44, pad = 10, title = 22, head = 20 }
 
 local GRID_LINES = {}
 for i, buff in ipairs(GRID) do
@@ -284,15 +284,28 @@ local function Has(tag)
     return has
 end
 
-local function GridBox(A)
-    local name = A.name .. "_Hud_grid"
-    local b
-    local heads, rows = {}, {}
+-- The cells for as many columns and members as the grid had before, made ahead.
+local function GridAhead(name, heads, rows, Head, RowCell)
+    local NoteHeads = RoleBox.Ahead(name .. "Heads", function(i)
+        if not heads[i] then Head(i):SetHidden(true) end
+    end)
+    local NoteRows = RoleBox.Ahead(name, function(r)
+        if rows[r] then return end
+        for i in ipairs(heads) do RowCell(r, i):SetHidden(true) end
+        if rows[r] then rows[r].who:SetHidden(true) end
+    end)
+    return function(columns, members)
+        NoteHeads(columns)
+        NoteRows(members)
+    end
+end
 
+-- The cells of the group grid, made when they are first needed.
+local function AddGridCells(A, name, heads, rows, P)
     local function Cell(key, size, color, w, x, y)
-        local cell = A.Label(name .. key, b.box, size, color, TEXT_ALIGN_CENTER)
+        local cell = A.Label(name .. key, P.b.box, size, color, TEXT_ALIGN_CENTER)
         cell:SetDimensions(w, G.row)
-        cell:SetAnchor(TOPLEFT, b.box, TOPLEFT, x, y)
+        cell:SetAnchor(TOPLEFT, P.b.box, TOPLEFT, x, y)
         cell:SetMaxLineCount(1)
         return cell
     end
@@ -329,6 +342,12 @@ local function GridBox(A)
         return cells[i]
     end
 
+    P.Put, P.Head, P.Row, P.RowCell = Put, Head, Row, RowCell
+end
+
+local function AddGridDrawing(A, heads, rows, P)
+    local Put, Row, RowCell = P.Put, P.Row, P.RowCell
+
     -- Green = from you, blue = from someone else, red x = missing, a dash = dead or out of heal range.
     local function DrawMember(r, member, columns)
         local T, now = A.Theme, GetFrameTimeSeconds()
@@ -355,6 +374,11 @@ local function GridBox(A)
         end
     end
 
+    P.DrawMember, P.HidePast = DrawMember, HidePast
+end
+
+-- Who is in the grid.
+local function AddGridMembers(A, P)
     local function MissesOne(member, columns)
         if not member.has then return true end
         for i in ipairs(columns) do
@@ -379,14 +403,27 @@ local function GridBox(A)
         return list
     end
 
+    P.Members = Members
+end
+
+local function GridBox(A)
+    local P = {}
+    local name = A.name .. "_Hud_grid"
+    local Note
+    local heads, rows = {}, {}
+    AddGridCells(A, name, heads, rows, P)
+    AddGridDrawing(A, heads, rows, P)
+    AddGridMembers(A, P)
+
     return function()
-        b = A.MakeBox(name, "grid")
-        local title = A.Label(name .. "Title", b.box, 16, A.Theme.BLUE)
-        title:SetAnchor(TOPLEFT, b.box, TOPLEFT, G.pad, G.pad - 3)
+        P.b = A.MakeBox(name, "grid")
+        local title = A.Label(name .. "Title", P.b.box, 16, A.Theme.BLUE)
+        title:SetAnchor(TOPLEFT, P.b.box, TOPLEFT, G.pad, G.pad - 3)
         title:SetText(GetString(SI_LIBFURY_GRID_TITLE))
-        return b
+        Note = GridAhead(name, heads, rows, P.Head, P.RowCell)
+        return P.b
     end, function()
-        if not A.BoxShows("grid") then return b.Show(false) end
+        if not A.BoxShows("grid") then return P.b.Show(false) end
         local columns = { names = {} }
         for _, line in ipairs(GRID_LINES) do
             if A.LineOn("grid", line.key) then
@@ -394,16 +431,17 @@ local function GridBox(A)
                 columns.names[#columns] = Hud.Text(line.name)
             end
         end
-        local members = Members(columns)
+        local members = P.Members(columns)
         for i, line in ipairs(columns) do
-            local head = Head(i)
+            local head = P.Head(i)
             head.furyLine = line
-            Put(head, GetString(line.short), A.Theme.BLUE)
+            P.Put(head, GetString(line.short), A.Theme.BLUE)
         end
-        for r, member in ipairs(members) do DrawMember(r, member, columns) end
-        HidePast(#members, #columns)
-        b.Size(2 * G.pad + G.name + #columns * G.col, 2 * G.pad + G.title + G.head + math.max(#members, 1) * G.row)
-        b.Show(#members > 0)
+        for r, member in ipairs(members) do P.DrawMember(r, member, columns) end
+        Note(#columns, #members)
+        P.HidePast(#members, #columns)
+        P.b.Size(2 * G.pad + G.name + #columns * G.col, 2 * G.pad + G.title + G.head + math.max(#members, 1) * G.row)
+        P.b.Show(#members > 0)
     end
 end
 

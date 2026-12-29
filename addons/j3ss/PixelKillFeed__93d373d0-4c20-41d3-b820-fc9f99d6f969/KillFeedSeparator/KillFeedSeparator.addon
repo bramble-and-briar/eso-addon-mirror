@@ -1,0 +1,12 @@
+## Title: Kill Feed Separator
+## Description: Takes the PvP kill feed out of your chat and gives it its own pixel chat window.
+## Author: YourNameHere
+## Version: 1.6.0
+## AddOnVersion: 160
+## APIVersion: 101050 101051
+## SavedVariables: KillFeedSeparator_SV
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings
+
+PixelFont.lua
+KillFeedSeparator.lua
+Settings.lua

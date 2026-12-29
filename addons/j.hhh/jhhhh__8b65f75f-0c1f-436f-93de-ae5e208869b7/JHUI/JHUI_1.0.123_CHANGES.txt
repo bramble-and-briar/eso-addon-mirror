@@ -1,0 +1,13 @@
+1.0.123
+Reference image 1: restored the continuous soft-edged compass art of JH UI 1.0.91;
+original DDS bytes and dimensions retained, desaturated to neutral grey, no
+second brightness multiplication. Original 880 x 17 / 5 x 45 / 6 marks / 95%
+icon scale and identical marker offsets, anchor and saved positions retained.
+Reference image 2: original LUIE palette and Minimalistic DDS unchanged, visible
+resource intensity calibrated (HP .63 / MP .67 / SP .58), without changing label
+brightness, overlay colors, geometry or resource behavior. Target and boss
+use the same darker style; attackable critters remain red. Native renderer
+explicitly uses per-surface image alpha instead of changing parent alpha.
+Retains all prior options and single standalone manifest.
+All three native fallback files use fresh internal paths in hud123 to avoid
+reusing cached DDS data. No external files or prior version required.

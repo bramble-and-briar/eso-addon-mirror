@@ -140,7 +140,7 @@ end
 
 local function SideBox(name, area, left)
     local box = ME:CreateScreenBox(name, area, 2)
-    ME:StyleScreenBox(box, 0.78, 16)
+    ME:StyleScreenBox(box, 1, 16)
     box.control:SetAnchor(TOPLEFT, area, TOPLEFT, left, BOARD_Y)
     box.control:SetDimensions(SIDE_W, BOARD_H)
 end

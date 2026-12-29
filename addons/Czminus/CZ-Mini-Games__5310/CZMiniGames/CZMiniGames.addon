@@ -1,0 +1,37 @@
+## Title: |cDAB477CZ Mini Games|r / CZ 桌游厅
+## Author: @CZminus
+## Description: AI-assisted development. Sixteen free tabletop games, collectible cosmetics and optional group exchange. / 十六款免费桌游、收藏图鉴及队内收藏品交换
+## Version: 1.2.4
+## AddOnVersion: 10303
+## APIVersion: 101050 101051
+## OptionalDependsOn: LibGroupBroadcast LibCustomMenu LibAddonMenu-2.0
+## SavedVariables: CZMiniGames_Saved
+
+Rules.lua
+Compat.lua
+CollectionCatalog.lua
+Collection.lua
+CollectionTrade.lua
+RulesGuide.lua
+DouDiZhu.lua
+Chess.lua
+Commit.lua
+Wire.lua
+Room.lua
+DDZTable.lua
+PartyTable.lua
+Uno.lua
+Werewolf.lua
+DrawGuess.lua
+Mahjong.lua
+Xiangqi.lua
+SoloGames.lua
+PartyGuide.lua
+Observer.lua
+Fleet.lua
+Recovery.lua
+CollectionUI.lua
+SkinEffects.lua
+Interface.lua
+HUD.lua
+Main.lua

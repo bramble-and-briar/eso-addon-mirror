@@ -1,0 +1,101 @@
+JH UI 1.0.64 - Embedded Fancy Action Bar+ 2.19.9
+Original authors: Incanus, dack_janiels, nogetrandom, andy.s.
+Source: user-supplied FancyActionBarPlus-main.zip; original runtime, ability config, templates and textures.
+Personal test port: no extra LAM panel, no new SavedVariables, no GCD display, no global texture redirections; JH owns root anchor.
+Do not enable the standalone Fancy Action Bar+ simultaneously.
+JH square slot frames on the native controls; fixed compact two-row layout, neutral active arrow, hidden input glyphs, both rows kept when swap locked. Original ability artwork only; rectangular ultimate progress and native readiness retained.
+
+Validation: all packaged Lua files compile; XML parses; all manifest and texture paths resolve.
+Mock tests execute original initialization, ability configuration, native effect event, quickslot, ultimate, geometry and swap handlers, including rapid swaps and native anchor reset.
+Native controls and game events are mocks, not a PlayStation runtime. Real PS5 testing required.
+Original FAB mechanics and JH mover preserved. Only presentation settings and icon policy adjusted.
+
+1.0.54: scope all ActionButton styling and method overrides to physical JH HUD controls, leave non-HUD calls to ESO, and remove unused global texture redirects. Mail attachment issue is not reproducible in mocked UI; console verification is required.
+1.0.55: refine JH console layout: 76-unit icons, 3-unit black HUD-only frames, centered five-skill rows, symmetric 85-unit side-slot gaps, default y=-88, subdued inactive row, clearer active row and white ultimate count. Synchronize native bounce sizes without altering timings. Saved mover anchors and ability/event logic unchanged.
+1.0.56: fixed 62-unit slots and 59-unit animated art; all text sizes preserved from 1.0.55. Anchor seven full-size HUD layers to the same flipcard, replace padded abilityInset with flat local tile, match backdrop tier and inset to inactive icons. Dynamic cooldown geometry unchanged. The mail display remains unverified; read-only /jhfab mailcheck reports selected-row texture paths once, without changing mail controls.
+1.0.57: five-unit black HUD frame, 8-unit horizontal gap to prevent frame overlap, 69-unit highlight matching the frame; ultimate value and companion value use native Quickslot bottom-right inset when available, otherwise -4/0. No changed fonts, skills, timers, or mail behavior.
+
+1.0.58: fixed compact account-only JoGroup layout; no level/class row; no active-bar marker or timed-effect borders; Quickslot countdown +5 upwards, ability countdown 3 downwards, ultimate count white and +3 right/down from prior inset; Pragmatic Fatecarver native channel timing restored selectively.
+
+1.0.59: JoGroup class icon inline before account name; independent font size and HP bar height sliders, preserved old height on migration and preview updates. No FAB runtime changes.
+
+1.0.60: JoGroup exact current health + shield - trauma (floor percent) matching AlternativeAttributes; HP fill independent of mitigation effects; removed redundant shield overlay controls and abbreviated-value setting; adaptive value-label width and existing group event refresh. No actionbar or player attribute changes.
+
+1.0.61: group and player health labels prioritize trauma over shielding when both are active; remaining shields appear again immediately after trauma expires. No fill or effect tracking changes.
+
+1.0.62: audited embedded runtime. Removed the dormant standalone FAB menu/preset data, translation strings, GCD and standalone mover controls, individual effect widgets and their unused textures. Kept the JH mover, native HUD-only styling, both bar timers, stack/target counts, ultimate, quickslot, mail diagnostic and beam handling. Removed unused boss frame DDS and unused JoGroup backdrops. Deduplicated frequent attribute/boss/group text or animation updates; fixed group tag reuse and offline cleanup, synchronized combined boss event/poll health, skipped native-width fallback events when alternative attributes are active, and avoided reapplying unchanged chat/NPC anchors. Tests run with simulated ESO controls; PS5 runtime and actual memory usage remain unverified.
+
+1.0.63: gamepad ability duration moved down 7 UI units (both rows), Quickslot duration moved up 5 UI units; no other display or tracking changes.
+
+1.0.64: default frames explicitly enabled; one-time identity restore of the four original FAB frame texture routes at initialization when the API is available. JH slot skin unchanged. Mail fix requires console confirmation.
+
+1.0.73: Quickslot uses a native radial cooldown overlay instead of numerical duration. Item quantity remains white and visible. Normal skill and ultimate countdowns retain the 1.0.72 white / one-second red zero behavior. No global texture changes.
+
+JH UI 1.0.75: native item cooldown radial filters short/global skill cooldowns,
+dedicated full-color quickslot artwork, isolated player hotbar event indexing,
+per-slot native effect fallback and positive self-buff reconciliation, all
+Fatecarver and Remedy Cascade channels, and selected-script self-buff tracking
+for Scribing. Actual self-buff events or positive buff scans are required;
+unmatched signature/affix names are not guessed. No new settings or feature
+modules are enabled. All non-FAB modules are unchanged.
+
+JH UI 1.0.76 - original FAB+ 2.19.9 configuration audit:
+config.lua retains all original entries (line-ending normalized comparison).
+Restores original showStacks calculation; exact script-key resolution and
+rebind when scripts change without changing representative ID; honors disabled
+script keys, numeric or nested ID entries, and fallback duration after mapped
+effect expires. Observed Scribing buffs are kept only with real player buff
+data; automatic description matching cannot prove every source combination.
+Optional exact per-combination mapping uses existing JH account settings:
+ /jhfab scribe                 lists slotted Scribing IDs + current mapping
+ /jhfab scribe buffs           lists actual active player-cast buff IDs
+ /jhfab scribe <skill> <effect> sets exact source for the current three scripts
+ /jhfab scribe <skill> 0        restores original/default tracking
+No extra widget, panel, or SavedVariables name. The original guide explicitly
+says many Scribing skills are not preconfigured; exact custom mapping is
+deliberate where automatic matching cannot establish the effect.
+
+JH UI 1.0.77 - shield-first Scribing and quickslot radial:
+Restores the 1.0.74 black AA000000 radial fill while keeping the separate
+full-color item icon and GCD exclusion. Shield focus 20 and Warmage's Defense
+signature 33 have independent shield timing. The Warding Contingency effect
+217608, same-grimoire damage-shield effects and matching shield names are
+tracked before observed affix/signature buffs or exact mapped effects. A
+specific fade, loss from a previously confirmed self-buff scan, or a zero
+aggregate shield removes the shield timer; remaining buffs continue immediately.
+Native-only fallback requires a matching recent cast and actual shield increase,
+and rejects a native duration matching an observed buff. Aggregate power cannot
+identify an individual consumed shield when other shields remain and ESO
+provides no specific effect/fade. No new update loop, SavedVariables or menu.
+
+JH UI 1.0.78 - console shield query crash hotfix:
+GetUnitAttributeVisualizerEffectInfo returns current value, maximum and
+sequence ID. Capture the current value in a local before tonumber to avoid
+passing the maximum as tonumber's second (numeric base) argument. Verified
+with three-return mocks, including zero and nonzero maximum and nilable
+shield values, plus prior shield and bar-swap regression cases.
+
+JH UI 1.0.79 - API 101051 audit:
+- Guard nil ability duration; retry real duration at cast/effect event, no invented fallback.
+- Channel cast info uses the two documented API returns. Guard reflect events for unslotted skills.
+- Boss attribute visual update reads newValue, preserves shield under immunity.
+- Samurai avoids nil combat-result filters; DT supplies player caster for crafted abilities.
+
+JH UI 1.0.93 - Ulfsild Lingering Torment (signature ID 24): auto-select effect 217621 for Contingency, respecting explicit existing Scribing overrides. Real player enemy effect event times, independent target IDs, no fabricated rune-arm timer. Retains shield-first logic, original shared stack handling and quickslot radial. Gamepad fonts duration/stack/target/ult duration/value 32/21/21/32/22; inactive icon alpha 30%, desaturation 55%, overlay frame/background 48%/32%. Fixed physical dimensions unchanged.
+Quickslot radial runtime and both XML templates use RGB 70/70/70, alpha 56/255 (~22%), with the item icon remaining at 100% color and opacity. GCD-only exclusion preserved.
+
+JH UI 1.0.94 - Gamepad action/ultimate duration labels centered at Y+2, identical front/back anchors; runtime and XML templates agree. Stack and target counts retain top-right/top-left white labels, ultimate points and Quickslot count remain bottom-right. Restore the original radial RGB 25/25/25 alpha 102/255 (40%); grayscale item art only for actual item cooldown, including a transient GCD while that cooldown is still running. GCD alone leaves art colorful. No new update registration.
+
+1.0.95: Gamepad ability and ultimate duration fonts 35 (+3), quickslot count 22 (+2), ultimate value 24 (+2). Radial grey RGB 40/255, alpha 60%; only actual item cooldown, no text.
+
+Console slot gaps +15% (X 10.35, Y 8.05); root size adjusted. Visible inactive frame edge opacity +15% relative (32% to 36.8%), centre and icon opacity unchanged.
+
+1.0.96: Reference screenshot spacing: 73-unit slots, 70-unit flip cards and existing 5-unit outer frame. Visible 80-unit frame footprint; centre pitches 96.5 X and 88 Y (16.5/8 clear gap). Quickslot and ultimate centres 112 units from nearest skill centre (32 clear gap); side slots remain centred vertically and equal in size. Root dimensions updated proportionally; opacity and cooldown behavior unchanged.
+
+1.0.96: Both ability counter fonts (stack and target count) 23, +2 from 21. White colour and anchors unchanged.
+
+1.0.97: Inactive edge opacity 100%, centre 65%, icon 50% (55% desaturation unchanged). Visible skill-frame gaps 12 X and 4 Y. Ultimate duration moved 5 units upward; values unchanged. Radial opacity returned to 40%, RGB 40/255 retained. One additive desaturated texture (28% alpha) brightens actual cooldown items only; ready items keep original colours. No new timers or assets.
+
+1.0.98: Quickslot radial black at 60% opacity; ultimate duration label raised 7 units. Scribing reads all three equipped scripts dynamically (including focus), captures real linked-grimoire effects and selected-script buffs/debuffs on player and independently identified remote units; no exhaustive hardcoded combinations or guessed durations. Existing exact mappings, manual overrides, shield-first and Lingering Contingency retained. Unidentified effects without usable link/name or recipient still require live data for exact mapping.
+
+1.0.99: Quickslot radial black at 75% runtime opacity (XML alpha BF); genuine item cooldown, GCD exclusion and existing item tint unchanged.

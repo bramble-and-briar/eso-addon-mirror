@@ -1,0 +1,9 @@
+## Title: Bound Armaments Tracker
+## APIVersion: 101051
+## Version: 0.1.0
+## Author: owliqx
+
+BoundArmamentsTracker.lua
+StackTracker.lua
+Settings.lua
+BoundArmamentsTracker.xml

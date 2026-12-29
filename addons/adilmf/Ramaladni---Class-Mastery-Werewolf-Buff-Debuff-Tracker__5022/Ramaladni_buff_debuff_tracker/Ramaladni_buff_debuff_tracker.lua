@@ -60,6 +60,7 @@ local RequestOpenUnsafeURL = RequestOpenUnsafeURL
 local SCENE_MANAGER = SCENE_MANAGER
 local SKILLS_DATA_MANAGER = SKILLS_DATA_MANAGER
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
+local GetUnitClassId = GetUnitClassId
 local SLASH_COMMANDS = SLASH_COMMANDS
 local TOP = TOP
 local TOPLEFT = TOPLEFT
@@ -85,7 +86,7 @@ local R = {sv=nil, entries={}, autoMastery={}, autoWerewolf={}, masteryDirty=tru
 local MAX_TARGETS_PER_EFFECT=64
 local DEBUG_MESSAGES_PER_SECOND=6
 local MAX = 12
-local DEFAULTS = {nextId=1,entries={},masteryPositions={},werewolfPositions={},healerSynergies=false,allSynergies=false,synergyPosition={x=50,y=280},foodEnabled=false,foodCache={},foodPosition={x=430,y=390},groupFrenzyPosition={x=680,y=350},window={x=240,y=120},learned={buff={},debuff={}}}
+local DEFAULTS = {nextId=1,entries={},masteryPositions={},werewolfPositions={},healerSynergies=false,allSynergies=false,synergyPosition={x=50,y=280},foodEnabled=false,foodCache={},foodPosition={x=430,y=390},groupFrenzyPosition={x=680,y=350},window={x=240,y=120}}
 local PRESETS = {
     buff = {
         { name='Малая свирепость / Minor Savagery', id=61898 },
@@ -959,10 +960,8 @@ local function UpdateWidgets()
   for _,entry in ipairs(R.entries) do
     local w,s=R.widgets[entry.uid],R.states[entry.uid]
     if w and s then
-      -- One constant Nightblade passive uses the large label for a static
-      -- CRITICAL DAMAGE CAP, not a countdown. Do not overwrite its text
-      -- with '--' on every 200ms redraw; all other entries are unchanged.
-      local staticCritCap=entry.kind=='mastery' and entry.masteryKey=='Nightblade:Above and Beyond'
+      local meta=entry.kind=='mastery' and MASTERY.byKey[entry.masteryKey]
+      local custom=meta and meta.customPrimary and MASTERY.UpdateWidgetExtras
       if entry.kind=='debuff' or (entry.kind=='mastery' and MASTERY.byKey[entry.masteryKey] and MASTERY.byKey[entry.masteryKey].target) then
         RefreshDebuffState(s,now)
       end
@@ -976,7 +975,11 @@ local function UpdateWidgets()
       end
       local untilTime=(s.testUntil>now) and s.testUntil or s.untilTime
       local cooldownUntil=(s.testCD>now) and s.testCD or s.cooldownUntil
-      if untilTime>now then
+      if custom then
+        -- The class module owns text and font. Only the border mode is shared.
+        SetHudMode(w,(untilTime>now or s.primaryText or s.activeFlag) and 'active'
+          or (cooldownUntil>now and 'cooldown' or 'idle'))
+      elseif untilTime>now then
         SetHudMode(w,'active')
         SetHudTime(w,untilTime-now,s.timerEstimated and (entry.kind=='mastery' or IsOffBalanceEntry(entry)))
       elseif s.primaryText then
@@ -1002,18 +1005,16 @@ local function UpdateWidgets()
         if w.lastText~=text then w.timer:SetText(text);w.lastText=text end
       elseif entry.kind=='mastery' and s.activeFlag then
         SetHudMode(w,'active')
-        if not staticCritCap and w.lastText~='--' then w.timer:SetText('--');w.lastText='--' end
+        if w.lastText~='--' then w.timer:SetText('--');w.lastText='--' end
       elseif cooldownUntil>now then
         SetHudMode(w,'cooldown')
         SetHudTime(w,cooldownUntil-now,s.cooldownEstimated and s.testCD<=now)
       else
         SetHudMode(w,'idle')
-        if not staticCritCap then
-          if w.font~='$(BOLD_FONT)|29|soft-shadow-thick' then
-            w.timer:SetFont('$(BOLD_FONT)|29|soft-shadow-thick');w.font='$(BOLD_FONT)|29|soft-shadow-thick'
-          end
-          if w.lastText~='--' then w.timer:SetText('--');w.lastText='--' end
+        if w.font~='$(BOLD_FONT)|29|soft-shadow-thick' then
+          w.timer:SetFont('$(BOLD_FONT)|29|soft-shadow-thick');w.font='$(BOLD_FONT)|29|soft-shadow-thick'
         end
+        if w.lastText~='--' then w.timer:SetText('--');w.lastText='--' end
       end
       -- Optional module-specific HUD extras; currently used only by
       -- Sorcerer's Sphere of Influence dual timer.
@@ -1828,7 +1829,7 @@ local function Config()
   local copyright=Label(win,'Copyright © 2026 Northknightwest (Ramaladni).',110,14,555,26,'$(MEDIUM_FONT)|16|soft-shadow-thin')
   copyright:SetColor(.83,.77,.59,1)
   copyright:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.8 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.8 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
+  local heading=Label(win,L('RAMALADNI — БАФФЫ И ДЕБАФФЫ v1.0.9 Stable','RAMALADNI BUFF & DEBUFF TRACKER v1.0.9 Stable'),80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
   heading:SetColor(1,1,1,1)
   heading:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   Button('RamaladniCloseV3',win,'X',723,15,30,30,function()
@@ -1991,6 +1992,9 @@ local function InspectOffBalance()
   end
   if found==0 then Say(L('На цели нет подходящего эффекта.','No matching aura in the current target scan.')) end
 end
+local function HasEffectName(name)
+  return type(name)=='string' and name:find('%S')
+end
 local function NormalizeEntries()
   local valid={}
   local usedUid={}
@@ -2010,13 +2014,14 @@ local function NormalizeEntries()
       e.uid=uid
       usedUid[uid]=true
       e.abilityId=ValidId(e.abilityId)
-      if type(e.name)~='string' then e.name=GetAbilityName(e.abilityId) or L('Неизвестный эффект','Unknown effect') end
-      if e.kind~='mastery' then
-        e.iconId=nil;e.iconPath=nil -- icons are automatic for regular effects
+      e.iconId=nil;e.iconPath=nil -- icons are automatic for regular effects
+      if type(e.name)=='string' then
         e.name=e.name:gsub('%s*%[U52 ID %d+%]',''):gsub('%s*%[ID %d+%]','')
-        if e.name:match('^ID%s+%d+$') then
-          local localized=GetAbilityName(e.abilityId)
-          e.name=(type(localized)=='string' and localized~='') and localized or L('Неизвестный эффект','Unknown effect')
+      end
+      if not HasEffectName(e.name) or e.name:match('^ID%s+%d+$') then
+        e.name=GetAbilityName(e.abilityId)
+        if not e.name:find('%S') then
+          e.name=L('Неизвестный эффект','Unknown effect')
         end
       end
       e.cooldown=tonumber(e.cooldown) or 0
@@ -2054,6 +2059,33 @@ local function OnLoaded(_,name)
   NormalizeEntries()
   RebuildTrackingIndex()
   R.selected={buff={},debuff={}}
+  -- All command registrations happen during addon load. If class data is
+  -- late, guard the invocation instead of registering again on activation.
+  local classId=GetUnitClassId('player')
+  local pending=classId==0
+  local modules=MASTERY.modules
+  local function ClassCommand(id,handler)
+    if not pending then return handler end
+    return function(input)
+      if GetUnitClassId('player')==id then return handler(input) end
+      Say(L('Команда недоступна для текущего класса.','Command unavailable for this class.'))
+    end
+  end
+  SLASH_COMMANDS['/rmlead']=MASTERY.LeadDebugCommand
+  if pending or classId==1 then SLASH_COMMANDS['/rmlandslide']=ClassCommand(1,modules.Dragonknight.DebugCommand) end
+  if pending or classId==2 then SLASH_COMMANDS['/rmsorc']=ClassCommand(2,modules.Sorcerer.DebugCommand) end
+  if pending or classId==3 then SLASH_COMMANDS['/rmnb']=ClassCommand(3,modules.Nightblade.DebugCommand) end
+  if pending or classId==4 then SLASH_COMMANDS['/rmwarden']=ClassCommand(4,modules.Warden.DebugCommand) end
+  if pending or classId==6 then
+    local templar=ClassCommand(6,modules.Templar.DebugCommand)
+    SLASH_COMMANDS['/rmtemplar']=templar
+    SLASH_COMMANDS['/rmtemp']=templar
+  end
+  if pending or classId==117 then
+    SLASH_COMMANDS['/rmarc']=ClassCommand(117,modules.Arcanist.DebugCommand)
+    SLASH_COMMANDS['/rmrigor']=ClassCommand(117,modules.Arcanist.RigorDebug)
+    SLASH_COMMANDS['/rmink']=ClassCommand(117,modules.Arcanist.InkDebug)
+  end
   SLASH_COMMANDS['/ramaladni']=function(argument)
     if not R.ui.window then Say(L('Настройки доступны после входа в мир.','Settings are available after entering the world.'));return end
     local arg=(argument or ''):lower():match('^%s*(.-)%s*$')
@@ -2105,7 +2137,7 @@ local function OnLoaded(_,name)
     EM:RegisterForEvent(ADDON..'Full',EVENT_EFFECTS_FULL_UPDATE,RestoreEffects)
     EM:RegisterForEvent(ADDON..'Restore',EVENT_PLAYER_ACTIVATED,RestoreEffects)
     EM:RegisterForEvent(ADDON..'Combat',EVENT_PLAYER_COMBAT_STATE,OnCombatStateChanged)
-    R.combat=(IsUnitInCombat('player')) or false
+    R.combat=IsUnitInCombat('player')
     EM:RegisterForUpdate(ADDON..'Tick',200,Tick)
     Tick()
     -- Silent startup: user-facing messages are only shown for requested actions.

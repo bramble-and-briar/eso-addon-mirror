@@ -1,0 +1,12 @@
+## Title: Pixel Chat Log
+## Author: @YourName
+## Description: Shows the game's chat in a see-through pixel box, in place of the standard chat window.
+## Version: 1.4.0
+## AddOnVersion: 140
+## APIVersion: 101050 101051
+## SavedVariables: PixelChatLogSaved
+## OptionalDependsOn: LibHarvensAddonSettings LibAddonMenu-2.0>=32 KillFeedSeparator
+
+Glyphs.lua
+PixelChatLog.lua
+Settings.lua

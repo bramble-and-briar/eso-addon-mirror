@@ -49,7 +49,6 @@ local REGISTER_FILTER_POWER_TYPE = REGISTER_FILTER_POWER_TYPE
 local REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE = REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
-local SLASH_COMMANDS = SLASH_COMMANDS
 do
 local e={key="Templar:Bastion of Light",class="Templar",en="Bastion of Light",title="Оплот света / Bastion of Light",passiveId=263585,candidateIDs={},model="templar_sacred",value=2144,cap=0,target=false,kind="sacred_ground+healing_tick",mechanic="Sacred Ground: 2144 Health per second; at full Health in combat +2 Ultimate per qualified heal",durationRule="Conditional Sacred Ground uptime; not a 1-second aura timer"}
 e.title=M.Locale.title(e.title)
@@ -96,7 +95,7 @@ local TEM_DEVOUT='Templar:Devout Guardian'
 local TEM_BRIGHT='Templar:Bright Harbinger'
 local TEM_JUDGMENT="Templar:Judgment's Brand"
 local TEM_STEADFAST='Templar:Steadfast Candescence'
-local templar={initialized=false,debug=false,at=-100,
+local templar={debug=false,at=-100,
   sacred={active=false,untilTime=0,observed=false,reason='none'},
   shield={untilTime=0,observed=false,lastStart=-100,nextAt=0,abilityId=0,
     breakAt=-100,breakCount=0,breakEstimated=false},
@@ -473,12 +472,6 @@ local function SyncTemplarEvents(selected)
   end)
   previousSelection=selected
 end
-function M.InitTemplar()
-  if templar.initialized then return end
-  templar.initialized=true
-  SLASH_COMMANDS['/rmtemplar']=TemplarDebug
-  SLASH_COMMANDS['/rmtemp']=TemplarDebug
-end
 function M.TemplarDisplay(key,state,now)
   local owned=TemplarLearned(key)
   state.cooldownUntil=0
@@ -552,4 +545,4 @@ function M.TemplarDisplay(key,state,now)
 end
 
 
-M.modules.Templar={Init=function() M.InitTemplar() end, SyncEvents=SyncTemplarEvents, Display=function(key,state,now) return M.TemplarDisplay(key,state,now) end}
+M.modules.Templar={DebugCommand=TemplarDebug, SyncEvents=SyncTemplarEvents, Display=function(key,state,now) return M.TemplarDisplay(key,state,now) end}

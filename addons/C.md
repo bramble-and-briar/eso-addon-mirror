@@ -174,7 +174,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Combat Cloud Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2Weak2Live/Combat-Cloud-Updated__2568) | 2Weak2Live | PC / Mac | 0.96 |
 | [Combat Coordination - 3D Effects, LaunchPad, Spaulder, Slayer, Arkasis, Raidlead Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Combat-Coordination---3D-Effects-LaunchPad-Spaulder-Slayer-Arkasis-Raidlead-Tool__4449) | Duesentrieb | PC / Mac | 20260922-0012 |
 | [Combat Crosshair](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Turbo1/Combat-Crosshair__2760) | Turbo1 | PC / Mac | 1.5 |
-| [Combat Cue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nergly/Combat-Cue__5304) | Nergly | PC / Mac | 3.1.3 |
+| [Combat Cue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nergly/Combat-Cue__5304) | Nergly | PC / Mac | 3.2.6 |
 | [Combat FPS Booster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tetsurion/Combat-FPS-Booster__3daa21d2-07bf-4ab5-bd84-fc58fb9dbdc7) | Tetsurion | Console | — |
 | [Combat Guild Chat Hide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Combat-Guild-Chat-Hide__2f50dc7c-7337-4d98-879a-065b28f9fb73) | Bucketmore | Console | — |
 | [Combat Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Crabby654/Combat-Indicator__1543) | Crabby654 | PC / Mac | 1.8.7 |
@@ -260,6 +260,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CorpseTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mettaleggroll/CorpseTracker__4941) | mettaleggroll | PC / Mac | 0.5.5 |
 | [Cosmetic Cupboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AnotherORC/Cosmetic-Cupboard__3329) | AnotherORC | PC / Mac | v3.4.1 |
 | [Cost Calculator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheBunnynator1001/Cost-Calculator__2530) | TheBunnynator1001 | PC / Mac | 1.0.0 |
+| [CostumeDial](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ellen-dar/CostumeDial__77c01eec-9e9f-4239-bfab-2877be26aa32) | Ellen-dar | Console | — |
 | [Countess Quester](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Aarfie/Countess-Quester__2379) | Aarfie | PC / Mac | 1.3 |
 | [Courage](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iiJonno/Courage__2746) | iiJonno | PC / Mac | 1.5 |
 | [Courteous Dungeoneer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ancillae_Secretorum/Courteous-Dungeoneer__4160) | Ancillae_Secretorum | PC / Mac | 0.52 |
@@ -353,8 +354,8 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CustomEmotes - Create your own emotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drako-Ei/CustomEmotes---Create-your-own-emotes__3990) | Drako-Ei | PC / Mac | 1.1.2 |
 | [Customizable Bars (Discontinued)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Beholder/Customizable-Bars-Discontinued__4472) | Beholder | PC / Mac | 1.3 |
 | [CustomKillFeed](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Masteroshi430/CustomKillFeed__3770) | Masteroshi430 | PC / Mac | 2026.07.06 |
-| [CustomUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xAkita/CustomUI__8a7b7ef0-1478-459d-ae13-2f2790e995e1) | xAkita- | Console | — |
 | [Cute Zodiac Icons - icon pack for OdySupportIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/def-venom/Cute-Zodiac-Icons---icon-pack-for-OdySupportIcons__3400) | def venom | PC / Mac | 1.001 |
+| [CuteGroupTools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/CuteGroupTools__7db131f2-54fc-4e33-b409-cacb63c02213) | j3ss. | Console | — |
 | [Cutthroat's Focus/MAJOR VULNERABILITY Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/Cutthroat-s-Focus-MAJOR-VULNERABILITY-Tracker__4820) | its_wifey | PC / Mac | 1.4 |
 | [CyrHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sasky/CyrHUD__559) | Sasky | PC / Mac | 2026.11.15 |
 | [Cyrillic Chat Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Revived-AddOns/Cyrillic-Chat-Filter__2328) | Revived AddOns | PC / Mac | 5 |
@@ -374,7 +375,12 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CyroQueueStatus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HUMILIATION115/CyroQueueStatus__5104) | HUMILIATION115 | PC / Mac | 1.4.6 |
 | [CyroQuickslots](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gerrit/CyroQuickslots__3134) | Gerrit | PC / Mac | 1.31.1 |
 | [Cyrotivity](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/aldericon/Cyrotivity__1996) | aldericon | PC / Mac | 11.0 |
-| [CZ Collection Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Collection-Assistant__5305) | Czminus | PC / Mac | 1.2.2 |
-| [CZ Encounter Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Encounter-Guide__5309) | Czminus | PC / Mac | 1.1.0 |
-| [CZ Mini Games](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Mini-Games__5310) | Czminus | PC / Mac | 1.1.5 |
-| [CZ NPC Subtitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-NPC-Subtitles__5306) | Czminus | PC / Mac | 1.2.0 |
+| [CZ Collection Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Collection-Assistant__5305) | Czminus | PC / Mac | 1.2.4 |
+| [CZ Danger Alert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Danger-Alert__5320) | Czminus | PC / Mac | 1.0.6 |
+| [CZ Death Screen](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Death-Screen__5324) | Czminus | PC / Mac | 1.1.1 |
+| [CZ Encounter Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Encounter-Guide__5309) | Czminus | PC / Mac | 1.2.1 |
+| [CZ Health Bars – MOBA-Inspired Overhead HUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Health-Bars-MOBA-Inspired-Overhead-HUD__5327) | Czminus | PC / Mac | 1.0.6 |
+| [CZ Mini Games](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Mini-Games__5310) | Czminus | PC / Mac | 1.2.4 |
+| [CZ NPC Subtitles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-NPC-Subtitles__5306) | Czminus | PC / Mac | 1.2.2 |
+| [CZ Quickslot Wheel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Quickslot-Wheel__5326) | Czminus | PC / Mac | 1.1.1 |
+| [CZ Ultra-Realistic Map Overhaul&#65281;](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Czminus/CZ-Ultra-Realistic-Map-Overhaul__5325) | Czminus | PC / Mac | 1.2.6 |

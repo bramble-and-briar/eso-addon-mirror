@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Provisional Update 51 damage glyph model. Unknown glyphs and poisons stay unmodeled.
-CombatCueEnchants = {}
-local E = CombatCueEnchants
+CombatCue.Enchants = {}
+local E = CombatCue.Enchants
 local observed, cachedGear, cachedEnglish, templates = {}, nil, nil, {}
 local types = { physical = true, fire = true, cold = true, shock = true, poison = true, disease = true, magic = true }
 -- Accept complete descriptions only. Unknown additional effects must not be
@@ -15,7 +17,7 @@ local function parsePoisonClause(description)
     if slow then
         slow, speed, movementDuration = tonumber(slow), tonumber(speed), tonumber(movementDuration)
         if slow ~= 40 or speed ~= 30 or not movementDuration or movementDuration < 1 or movementDuration > 15 then return nil end
-        local buff = CombatCueEffects.NamedBuff("major expedition", movementDuration)
+        local buff = CombatCue.Effects.NamedBuff("major expedition", movementDuration)
         buff.isProc, buff.procSource, buff.unscoredTargetMovement = true, "poison", true
         return { buff }
     end
@@ -25,8 +27,8 @@ local function parsePoisonClause(description)
         critDown, critUp, critDuration = poisonNumber(critDown), poisonNumber(critUp), tonumber(critDuration)
         if (verb ~= "inflicts" and verb ~= "applies") or (buffName ~= "minor savagery" and buffName ~= "minor prophecy")
             or critDown ~= 1314 or critUp ~= 1314 or not critDuration or critDuration < 1 or critDuration > 15 then return nil end
-        local debuff = CombatCueEffects.NamedDebuff(debuffName, critDuration)
-        local buff = CombatCueEffects.NamedBuff(buffName, critDuration)
+        local debuff = CombatCue.Effects.NamedDebuff(debuffName, critDuration)
+        local buff = CombatCue.Effects.NamedBuff(buffName, critDuration)
         debuff.isProc, debuff.procSource, buff.isProc, buff.procSource = true, "poison", true, "poison"
         return { debuff, buff }
     end
@@ -36,8 +38,8 @@ local function parsePoisonClause(description)
         critDown, critUp, critDuration = tonumber(critDown), tonumber(critUp), tonumber(critDuration)
         if (verb ~= "inflicts" and verb ~= "applies") or critDown ~= 10 or critUp ~= 10
             or not critDuration or critDuration < 1 or critDuration > 15 then return nil end
-        local debuff = CombatCueEffects.NamedDebuff(debuffName, critDuration)
-        local buff = CombatCueEffects.NamedBuff(buffName, critDuration)
+        local debuff = CombatCue.Effects.NamedDebuff(debuffName, critDuration)
+        local buff = CombatCue.Effects.NamedBuff(buffName, critDuration)
         debuff.isProc, debuff.procSource, buff.isProc, buff.procSource = true, "poison", true, "poison"
         return { debuff, buff }
     end
@@ -73,8 +75,8 @@ local function parsePoisonClause(description)
     if vulnerability then
         guardDuration = tonumber(guardDuration)
         if tonumber(vulnerability) ~= 5 or tonumber(protection) ~= 5 or not guardDuration or guardDuration < 1 or guardDuration > 15 then return nil end
-        local debuff = CombatCueEffects.NamedDebuff("minor vulnerability", guardDuration)
-        local buff = CombatCueEffects.NamedBuff("minor protection", guardDuration)
+        local debuff = CombatCue.Effects.NamedDebuff("minor vulnerability", guardDuration)
+        local buff = CombatCue.Effects.NamedBuff("minor protection", guardDuration)
         debuff.isProc, debuff.procSource, buff.isProc, buff.procSource = true, "poison", true, "poison"
         return { debuff, buff }
     end
@@ -83,8 +85,8 @@ local function parsePoisonClause(description)
     if defile then
         healingDuration = tonumber(healingDuration)
         if tonumber(defile) ~= 6 or tonumber(vitality) ~= 6 or not healingDuration or healingDuration < 1 or healingDuration > 15 then return nil end
-        local debuff = CombatCueEffects.NamedDebuff("minor defile", healingDuration)
-        local buff = CombatCueEffects.NamedBuff("minor vitality", healingDuration)
+        local debuff = CombatCue.Effects.NamedDebuff("minor defile", healingDuration)
+        local buff = CombatCue.Effects.NamedBuff("minor vitality", healingDuration)
         debuff.isProc, debuff.procSource, buff.isProc, buff.procSource = true, "poison", true, "poison"
         return { debuff, buff }
     end
@@ -93,8 +95,8 @@ local function parsePoisonClause(description)
     if reduction then
         reduction, increase, powerDuration = poisonNumber(reduction), tonumber(increase), tonumber(powerDuration)
         if reduction ~= 215 or increase ~= 10 or not powerDuration or powerDuration < 1 or powerDuration > 10 then return nil end
-        local buff = CombatCueEffects.NamedBuff("minor brutality", powerDuration)
-        local debuff = CombatCueEffects.NamedDebuff("minor cowardice", powerDuration)
+        local buff = CombatCue.Effects.NamedBuff("minor brutality", powerDuration)
+        local debuff = CombatCue.Effects.NamedDebuff("minor cowardice", powerDuration)
         buff.isProc, buff.procSource, debuff.isProc, debuff.procSource = true, "poison", true, "poison"
         return { buff, debuff }
     end
@@ -167,7 +169,7 @@ end
 local function poisonDurationBonus(bar, english)
     if not english then return 0 end
     for _, set in pairs(bar.sets or {}) do
-        if not set.suppressed and string.lower(set.name or "") == "assassin's guile" then
+        if CombatCue.Equipment.SetAvailable(set) and string.lower(set.name or "") == "assassin's guile" then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     return E.PoisonDurationBonus(bonus.description) or 0
@@ -186,7 +188,7 @@ function E.Invalidate(keepPoison)
 end
 function E.Infused(item, heartland)
     if not ITEM_TRAIT_TYPE_WEAPON_INFUSED or item.trait ~= ITEM_TRAIT_TYPE_WEAPON_INFUSED
-        or CombatCueEquipment.Suppressed(item.traitSuppression) then return 1, 1 end
+        or not CombatCue.Equipment.BonusUsable(item.traitSuppression, "trait") then return 1, 1 end
     local text = string.lower(item.traitDescription or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     local effect = tonumber(text:match("weapon enchantment effect by%s+([%d%.]+)%%"))
     local cooldown = tonumber(text:match("enchantment cooldown by%s+([%d%.]+)%%"))
@@ -211,12 +213,12 @@ function E.Procs(gear, english, now)
     if not english then templates = result; return result end
     for bar, data in pairs(gear.bars or {}) do
         local poisonExtension = poisonDurationBonus(data, english)
-        local heartland = CombatCueBuild and CombatCueBuild.HeartlandBonus(data) or 0
+        local heartland = CombatCue.Build and CombatCue.Build.HeartlandBonus(data) or 0
         local poisoned = false
         for _, item in ipairs(data.items) do if item.poison and item.poison.present then poisoned = true end end
         for _, item in ipairs(data.items) do
             local poison = item.poison
-            local effects = poison and poison.present and not CombatCueEquipment.Suppressed(poison.suppression)
+            local effects = poison and poison.present and CombatCue.Equipment.BonusUsable(poison.suppression, "poison")
                 and (not poison.count or poison.count > 0)
                 and E.PoisonEffects(poison.description)
             if effects then
@@ -242,12 +244,12 @@ function E.Procs(gear, english, now)
             end
         end
         for _, item in ipairs(data.items) do
-            if not poisoned and item.bar and item.hasEnchant and not CombatCueEquipment.Suppressed(item.enchantSuppression)
+            if not poisoned and item.bar and item.hasEnchant and CombatCue.Equipment.BonusUsable(item.enchantSuppression, "enchant")
                 and not (item.charges and item.charges <= 0)
                 and not (item.poison and item.poison.present) and item.enchantDescription then
                 local effectScale, cooldownScale = E.Infused(item, heartland)
                 local text = string.lower(item.enchantDescription):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-                local hits = CombatCueDefinitions.Hits(text)
+                local hits = CombatCue.Definitions.Hits(text)
                 local powerRaw, powerDuration = text:match("weapon and spell damage by%s+([%d,]+)%s+for%s+([%d%.]+)%s+seconds")
                 if not powerRaw then
                     powerRaw, powerDuration = text:match("weapon damage and spell damage by%s+([%d,]+)%s+for%s+([%d%.]+)%s+seconds")

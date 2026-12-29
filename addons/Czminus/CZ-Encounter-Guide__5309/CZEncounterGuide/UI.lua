@@ -246,20 +246,23 @@ function A:BuildUI()
         root:SetScale(math.min(1,GuiRoot:GetWidth()/w,math.max(.1,GuiRoot:GetHeight()-80)/h))
     end
     fit()
-    if EVENT_SCREEN_RESIZED then EVENT_MANAGER:RegisterForEvent(self.name.."Fit",EVENT_SCREEN_RESIZED,fit) end
+    EVENT_MANAGER:RegisterForEvent(self.name.."Fit",EVENT_SCREEN_RESIZED,fit)
     self.scene=ZO_Scene:New(self.sceneName,SCENE_MANAGER)
     self.scene:AddFragment(ZO_FadeSceneFragment:New(root))
-    if FRAGMENT_GROUP and FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW then
-        self.scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
-    elseif MOUSE_UI_MODE_FRAGMENT then self.scene:AddFragment(MOUSE_UI_MODE_FRAGMENT) end
+    self.scene:AddFragmentGroup(FRAGMENT_GROUP.MOUSE_DRIVEN_UI_WINDOW)
     self.scene:RegisterCallback("StateChange",function(_,state)
         if state==SCENE_SHOWING then
-            if not self.dragging then self:HideCard() end
+            if self.card and not self.dragging then
+                if self.card.autoActive then self.card.root:SetHidden(true);self.card.autoVisible=false
+                else self:HideCard() end
+            end
             if not self.ui.selected then self.ui.selected=self:Current() or self.catalog[1] end
             self:RefreshList(true);self:Render(true)
-        elseif SCENE_HIDDEN and state==SCENE_HIDDEN then
-            if not self.dragging then self:HideCard() end
-            if self.inCombat then self.lastStamp=nil;self:Scan() end
+        elseif state==SCENE_HIDDEN then
+            if self.card and not self.dragging and self.card.manualActive then
+                self:HideCard();self.lastStamp=nil
+            end
+            if self.inCombat then self:Scan() end
         end
     end)
     local lib=LibMainMenu2
@@ -376,7 +379,7 @@ function A:Render(reset)
                     list:Row(self:T(m[2]),"body")
                 end
             end
-            list:Row(v.singleDifficulty and self:L("oneMode") or (self:L("normal").."  /  "..self:L("vet")),"small")
+            list:Row(v.singleDifficulty and self:L("oneMode") or self:L("baseMechanics"),"small")
             renderRows(b.base,self.sv.skillColor)
             if self.sv.diagrams and b.diagram then
                 list:Row(self:L("tactic"),"small");list:Diagram(b.diagram)
@@ -388,7 +391,8 @@ function A:Render(reset)
             if #b.hm>0 then
                 list:Row(self:L("hmExtra"),"section")
                 renderRows(b.hm,self.sv.hmColor)
-            elseif v.noHardMode then list:Row(self:L("noTraditionalHM"),"small") end
+            elseif v.noHardMode then list:Row(self:L("noTraditionalHM"),"small")
+            else list:Row(self:L("noHM"),"small") end
             list:Row(self:L("summary"),"section")
             list:Row(self:T(b.brief)..(b.hbrief and ("\n"..color(self.sv.hmColor,"HM  ")..self:T(b.hbrief)) or ""),"body")
             list:Row(self:L("showTip").."  ·  "..pos.." / "..#v.bosses,"link",function() self:ShowCard(v,ui.boss,#b.hm>0 and "unknown" or "vet",true) end)
@@ -524,37 +528,85 @@ function A:LayoutCard(text)
 end
 function A:HideCard()
     if self.card and not self.dragging then
-        self.card.serial=self.card.serial+1
-        self.card.root:SetHidden(true)
-        if EVENT_MANAGER then EVENT_MANAGER:UnregisterForUpdate(self.name.."CardVisibility") end
+        local c=self.card
+        c.serial=c.serial+1
+        c.autoActive=false;c.manualActive=false;c.autoVisible=false;c.remaining=nil
+        c.root:SetHidden(true)
+        EVENT_MANAGER:UnregisterForUpdate(self.name.."CardVisibility")
     end
 end
-function A:ShowCard(v,index,mode,manual)
-    if self.dragging then return end
-    local b=v and v.bosses[index]
-    if not b then return end
+local function cardNow()
+    return GetFrameTimeMilliseconds()
+end
+function A:UpdateCardVisibility(serial)
+    local c=self.card
+    if c.serial~=serial or not c.autoActive then return end
+    if not self.worldActive or not self.inCombat or not self.sv.enabled then self:HideCard();return end
+    local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+    local now=cardNow()
+    -- Display duration counts actual visible HUD time. A fight triggered
+    -- while another scene or loading screen is up cannot expire unseen.
+    if c.remaining and c.autoVisible and hud then
+        c.remaining=c.remaining-math.max(0,math.min(500,now-(c.lastVisibleTick or now)))
+        if c.remaining<=0 then self:HideCard();return end
+    end
+    c.lastVisibleTick=now
+    c.autoVisible=hud
+    c.root:SetHidden(not hud)
+end
+function A:ShowTextCard(text,manual)
+    if self.dragging or not self.card then return false end
     local s=self.sv
     local c=self.card
+    local restoreAuto=manual and c.autoActive
     EVENT_MANAGER:UnregisterForUpdate(self.name.."CardVisibility")
     c.serial=c.serial+1
     local serial=c.serial
+    c.lastText=text
+    self:LayoutCard(c.lastText)
+    c.autoActive=not manual;c.manualActive=not not manual
+    c.autoVisible=false;c.lastVisibleTick=cardNow()
+    local secs=tonumber(s.duration) or 0
+    c.remaining=not manual and secs>0 and secs*1000 or nil
+    if manual then
+        c.root:SetHidden(false)
+        zo_callLater(function()
+            if c.serial==serial then
+                self:HideCard()
+                if restoreAuto and self.inCombat then self.lastStamp=nil;self:Scan() end
+            end
+        end,12000)
+    else
+        self:UpdateCardVisibility(serial)
+        if c.autoActive then
+            EVENT_MANAGER:RegisterForUpdate(self.name.."CardVisibility",300,function() self:UpdateCardVisibility(serial) end)
+        end
+    end
+    return true
+end
+function A:ShowCard(v,index,mode,manual)
+    if self.dragging then return false end
+    local b=v and v.bosses[index]
+    if not b then return false end
+    local s=self.sv
     local lines={color(white,self:T(b.name)).."  "..color(muted,self:L(v.singleDifficulty and "oneMode" or mode))}
-    lines[#lines+1]=color(s.skillColor,self:T(b.base[1][1])).."\n"..self:T(b.brief)
+    if b.base and b.base[1] then
+        lines[#lines+1]=color(s.skillColor,self:T(b.base[1][1])).."\n"..self:T(b.brief)
+    else
+        lines[#lines+1]=self:T(b.brief)
+    end
     if (mode=="hm" or mode=="unknown") and b.hbrief then
         lines[#lines+1]=color(s.hmColor,mode=="unknown" and self:L("hmConditional") or "HM").."  "..self:T(b.hbrief)
     end
-    c.lastText=table.concat(lines,"\n")
-    self:LayoutCard(c.lastText)
-    c.root:SetHidden(not manual and not (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")))
-    if not manual then
-        EVENT_MANAGER:RegisterForUpdate(self.name.."CardVisibility",300,function()
-            if not self.inCombat then self:HideCard();return end
-            local hud=SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
-            c.root:SetHidden(not hud)
-        end)
-    end
-    local secs=manual and 12 or s.duration
-    if secs>0 then zo_callLater(function() if c.serial==serial then self:HideCard() end end,secs*1000) end
+    return self:ShowTextCard(table.concat(lines,"\n"),manual)
+end
+function A:ShowUnmatchedCard(v,active,mode)
+    if not active or not active.name then return false end
+    local name=self:Clean(active.name)
+    return self:ShowTextCard(
+        color(white,name).."  "..color(muted,self:L(mode)).."\n"..
+        color(self.sv.skillColor,self:L("unmatchedBoss")).."  (boss"..active.slot..")\n"..
+        self:L("unmatchedHelp"),false)
 end
 function A:BeginDrag()
     if self.dragging then self:EndDrag();return end

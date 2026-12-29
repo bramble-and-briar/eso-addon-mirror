@@ -19,6 +19,7 @@ local DOCK_SCENES = {
     { key = "bank",      scene = "bank" },
     { key = "guildBank", scene = "guildBank" },
     { key = "houseBank", scene = "houseBank" },
+    { key = "houseBank", scene = "furnitureVault" },   -- house storage too, but the game gives it its own screen
 }
 
 local built = false
@@ -96,7 +97,7 @@ local function ItemInfo(link)
         info.quality = ITEM_DISPLAY_QUALITY_NORMAL
         info.key = "c" .. tostring(id)
     else
-        local base = FIL.LinkInfo(link)   -- name, set, quality number (cached there too)
+        local base = FIL.LinkBase(link)   -- name, set, quality number (cached there too)
         info.name = base.name or ""
         info.set = base.set or ""
         info.quality = base.qnum or ITEM_DISPLAY_QUALITY_NORMAL
@@ -182,7 +183,29 @@ local function AddContainer(b, cont, acctKey)
     for _, it in ipairs(FIL.Items(cont)) do AddOne(b, place, it) end
 end
 
-local function ByLowName(a, b) return a.info.lowName < b.info.lowName end
+-- Puts the items in name order. Only the names are sorted, by the game itself, and each name brings
+-- its items along: that is far fewer steps than comparing the items two by two.
+local function SortByName(list)
+    local names, byName = {}, {}
+    for _, entry in ipairs(list) do
+        local low = entry.info.lowName
+        local same = byName[low]
+        if same then
+            same[#same + 1] = entry
+        else
+            byName[low] = { entry }
+            names[#names + 1] = low
+        end
+    end
+    table.sort(names)
+    local at = 0
+    for _, low in ipairs(names) do
+        for _, entry in ipairs(byName[low]) do
+            at = at + 1
+            list[at] = entry
+        end
+    end
+end
 
 -- The last step of a build: each item's places, most first, and the items in name order (the
 -- window's usual order, so showing them by name needs no sorting of the whole list again).
@@ -195,7 +218,7 @@ local function FinishBuild(b)
     for _, entry in ipairs(b.out) do
         table.sort(entry.places, MostFirst)
     end
-    table.sort(b.out, ByLowName)
+    SortByName(b.out)
     traitsSeen = b.traits
     return b.out
 end
@@ -327,21 +350,7 @@ local SLOTS = {
 }
 
 local function FillAccounts()
-    local keys = {}
-    for acctKey in pairs(FIL.GetAllAccounts()) do
-        if not FIL.Theme.HiddenAccount(acctKey) then keys[#keys + 1] = acctKey end
-    end
-    -- A to Z by the @name alone, capitals or not, numbers in number order (2 before 10). The game
-    -- compares text ignoring spaces and brackets, so "@Furyous (NA Megaserver)" came after "@Furyous02
-    -- (NA...)" when the server name was part of the compare. Same name: by server.
-    local function SortKey(k)
-        return (zo_strlower(ShortAccount(k)):gsub("%d+", function(d) return string.format("%08d", tonumber(d)) end))
-    end
-    table.sort(keys, function(a, b)
-        local ka, kb = SortKey(a), SortKey(b)
-        if ka == kb then return a < b end
-        return ka < kb
-    end)
+    local keys = FIL.VisibleAccounts()
     local joined = table.concat(keys, "\1")
     if joined == accountsKey then return end
     accountsKey = joined
@@ -769,10 +778,10 @@ local function Step(task)
             b.sortAt = b.sortAt + 1
             return true
         end
-        -- the items in name order: LibAsync sorts in steps, then calls this function again
+        -- the items in name order
         if not b.sorted then
             b.sorted = true
-            task:Sort(b.out, ByLowName)
+            SortByName(b.out)
             return true
         end
         traitsSeen = b.traits
@@ -786,8 +795,7 @@ local function Step(task)
     return false
 end
 
--- Starts the steps `delay` milliseconds from now. Steps under way stop first. A build that was
--- in the middle of its sort does the sort again (a list half in order is still the whole list).
+-- Starts the steps `delay` milliseconds from now. Steps under way stop first.
 local function StartSteps(delay)
     browserTask:Cancel()
     if job and job.build then job.build.sorted = nil end

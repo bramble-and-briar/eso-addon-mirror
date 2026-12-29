@@ -8,7 +8,7 @@ local Hud = { pieces = {}, byKey = {} }
 Roles.Pieces = Hud
 
 local ROLE_KEYS = { "tank", "healer", "dps" }
-local HEADS = { tank = SI_LIBFURY_LINES_TANK, healer = SI_LIBFURY_LINES_HEALER, dps = SI_LIBFURY_LINES_DPS }
+local HEADS = { tank = SI_LIBFURY_LINES_TANK, healer = SI_LIBFURY_LINES_HEALER, dps = SI_LIBFURY_LINES_DPS, group = SI_LIBFURY_SHARED }
 local PAD, ROW_H, TITLE_H, WIDTH, STRIP_GAP = 10, 20, 22, 260, 18
 
 function Hud.Add(piece)
@@ -94,27 +94,55 @@ function RoleBox.Glow(T, name, box)
     end
 end
 
--- Rows: the look every box shares
--- A title, then rows: a dim name, a value on the right, and a bar behind them when a share is known.
--- o: title, width. Only what changed is sent to the game.
-function RoleBox.Rows(T, b, name, o)
-    local R, rows, count = {}, {}, 0
-    local width, strip = o.width or WIDTH, false
-    local title, shownTitle
-    if o.title then
-        title, shownTitle = RoleBox.Label(T, name .. "Title", b.box, 16, T.BLUE), o.title
-        title:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD - 3)
-        title:SetText(o.title)
+-- The bars behind the rows of a box: made with the first share of a row, or ahead when the box had them before.
+local function RowBars(T, b, name, rows, width, Top)
+    local function Place(i)
+        local bar = rows[i].bar
+        if not bar then return end
+        bar.back:ClearAnchors()
+        bar.back:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD - 4, Top() + (i - 1) * ROW_H + 1)
     end
-    local function Top() return title and not strip and PAD + TITLE_H or PAD end
+    local function New(row, i)
+        row.bar = RoleBox.Bar(T, name .. "Bar" .. i, b.box, width - 2 * PAD + 8, ROW_H - 3)
+        Place(i)
+    end
+    local Note = RoleBox.Ahead(name .. "Bars", function(i)
+        local row = rows[i]
+        if not row or row.bar then return end
+        New(row, i)
+        row.bar.SetHidden(true)
+    end)
+    return Place, function(row, i, share, color)
+        if share and not row.bar then
+            New(row, i)
+            Note(i)
+        end
+        if not row.bar then return end
+        row.bar.SetHidden(share == nil)
+        if share then row.bar.Set(share, color) end
+    end
+end
 
+-- The tip of a row, with its handlers from the first time it has one.
+local function SetTip(T, row, tip)
+    if row.tip == tip then return end
+    local label = row.name.label
+    if tip and not label.libFuryTip then T.Tip(label, function() return Hud.Text(row.tip) end) end
+    if (row.tip ~= nil) ~= (tip ~= nil) then label:SetMouseEnabled(tip ~= nil) end
+    row.tip = tip
+end
+
+-- How the rows of a box are made, placed and hidden.
+local function AddRowParts(T, b, name, rows, width, Top, P)
+    local PlaceBar
     -- In a column the name ends where the value begins; in a strip the rows stand side by side.
     local function PlaceRow(i)
+        PlaceBar(i)
         local row, before = rows[i], rows[i - 1]
         local name, info = row.name.label, row.info.label
         name:ClearAnchors()
         info:ClearAnchors()
-        if strip then
+        if P.strip then
             if before then
                 name:SetAnchor(TOPLEFT, before.info.label, TOPRIGHT, STRIP_GAP, 0)
             else
@@ -136,7 +164,6 @@ function RoleBox.Rows(T, b, name, o)
             label:SetDrawLayer(DL_TEXT)
             row[part] = { label = label }
         end
-        T.Tip(row.name.label, function() return Hud.Text(row.tip) end)
         rows[i] = row
         PlaceRow(i)
         return row
@@ -150,15 +177,6 @@ function RoleBox.Rows(T, b, name, o)
         part.color = color
         T.Paint(part.label, color)
     end
-    local function SetBar(row, i, share, color)
-        if share and not row.bar then
-            row.bar = RoleBox.Bar(T, name .. "Bar" .. i, b.box, width - 2 * PAD + 8, ROW_H - 3)
-            row.bar.back:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD - 4, Top() + (i - 1) * ROW_H + 1)
-        end
-        if not row.bar then return end
-        row.bar.SetHidden(share == nil)
-        if share then row.bar.Set(share, color) end
-    end
     local function Hide(row, hidden)
         if row.hidden == hidden then return end
         row.hidden = hidden
@@ -166,6 +184,30 @@ function RoleBox.Rows(T, b, name, o)
         row.info.label:SetHidden(hidden)
         if hidden and row.bar then row.bar.SetHidden(true) end
     end
+    local NoteRows = RoleBox.Ahead(name, function(i)
+        if not rows[i] then Hide(New(i), true) end
+    end)
+    PlaceBar, P.SetBar = RowBars(T, b, name, rows, width, Top)
+
+    P.PlaceRow, P.New, P.Set, P.Hide, P.NoteRows = PlaceRow, New, Set, Hide, NoteRows
+end
+
+-- Rows: the look every box shares
+-- A title, then rows: a dim name, a value on the right, and a bar behind them when a share is known.
+-- o: title, width. Only what changed is sent to the game.
+function RoleBox.Rows(T, b, name, o)
+    local P = {}
+    local R, rows, count = {}, {}, 0
+    local width = o.width or WIDTH
+    P.strip = false
+    local title, shownTitle
+    if o.title then
+        title, shownTitle = RoleBox.Label(T, name .. "Title", b.box, 16, T.BLUE), o.title
+        title:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD - 3)
+        title:SetText(o.title)
+    end
+    local function Top() return title and not P.strip and PAD + TITLE_H or PAD end
+    AddRowParts(T, b, name, rows, width, Top, P)
 
     function R.Title(text)
         if shownTitle == text then return end
@@ -173,10 +215,10 @@ function RoleBox.Rows(T, b, name, o)
         title:SetText(text)
     end
     function R.Strip(on)
-        if strip == on then return end
-        strip = on
+        if P.strip == on then return end
+        P.strip = on
         if title then title:SetHidden(on) end
-        for i = 1, #rows do PlaceRow(i) end
+        for i = 1, #rows do P.PlaceRow(i) end
     end
     function R.Begin() count = 0 end
     function R.Count() return count end
@@ -186,20 +228,20 @@ function RoleBox.Rows(T, b, name, o)
     function R.Add(text, info, look)
         look = look or NONE
         count = count + 1
-        local row = rows[count] or New(count)
-        Set(row.name, text, look.nameColor or T.SUB)
-        Set(row.info, info or "", look.color or T.GOOD)
-        if (row.tip ~= nil) ~= (look.tip ~= nil) then row.name.label:SetMouseEnabled(look.tip ~= nil) end
-        row.tip = look.tip
-        SetBar(row, count, look.share, look.barColor or T.SELECT)
-        Hide(row, false)
+        local row = rows[count] or P.New(count)
+        P.NoteRows(count)
+        P.Set(row.name, text, look.nameColor or T.SUB)
+        P.Set(row.info, info or "", look.color or T.GOOD)
+        SetTip(T, row, look.tip)
+        P.SetBar(row, count, look.share, look.barColor or T.SELECT)
+        P.Hide(row, false)
         return row
     end
     -- A small heading between rows.
     function R.Head(text) return R.Add(text, nil, { nameColor = T.BLUE }) end
 
     local function Size()
-        if not strip then return width, Top() + math.max(count, title and 0 or 1) * ROW_H + PAD - 2 end
+        if not P.strip then return width, Top() + math.max(count, title and 0 or 1) * ROW_H + PAD - 2 end
         local sum = 2 * PAD - STRIP_GAP
         for i = 1, count do
             local name, info = rows[i].name, rows[i].info
@@ -211,7 +253,7 @@ function RoleBox.Rows(T, b, name, o)
     -- Hides the rows left over and sizes the box. shown = the box has something to say.
     local lastW, lastH
     function R.Done(shown)
-        for i = count + 1, #rows do Hide(rows[i], true) end
+        for i = count + 1, #rows do P.Hide(rows[i], true) end
         local w, h = Size()
         if w ~= lastW or h ~= lastH then
             lastW, lastH = w, h
@@ -261,7 +303,7 @@ function Hud.Play(key, times)
 end
 
 -- Lines: what a box can show, and the list each role ticks
--- The lines in the order of the list: everyone's, the role's own, then the other roles'.
+-- The lines in the order of the list: everyone's, the role's own, then the other roles', the group's last.
 local function InOrder(lines, own)
     local list, heads = {}, {}
     local function Add(role)
@@ -279,6 +321,7 @@ local function InOrder(lines, own)
     for _, role in ipairs(ROLE_KEYS) do
         if role ~= own then Add(role) end
     end
+    Add("group")
     return list, heads
 end
 

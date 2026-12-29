@@ -18,6 +18,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Provisioning](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Marify/Daily-Provisioning__1901) | Marify | PC / Mac | 1.5.3 |
 | [Daily Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Daily-Quest-Tracker__a84f8a0c-210f-481a-b8a7-6dc95bff7664) | Eldibabalo | Console | — |
 | [Daily Set Tips](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Daily-Set-Tips__5283) | dragonskaterxx | PC / Mac | 1.3.0 |
+| [Daily Tamriel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doroheart/Daily-Tamriel__5318) | Doroheart | PC / Mac | 0.6.7 |
 | [DailyAutoshare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sir_stroman/DailyAutoshare__1340) | sir_stroman | PC / Mac | 4.6.3 |
 | [DailyAutoShare - Solstice Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdc-nl/DailyAutoShare---Solstice-Update__4224) | tdc-nl | PC / Mac | 4.6.1 |
 | [DailyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/montedono/DailyTracker__5240) | montedono | PC / Mac | 1.1.3 |
@@ -141,7 +142,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Divergent Tales](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ericstoesser/Divergent-Tales__4415) | ericstoesser | PC / Mac | 2.0.0 |
 | [Dizzy](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PurpleFinch/Dizzy__4021) | PurpleFinch | PC / Mac | 1.23 |
 | [DK MASTERY TRACKER](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/its_wifey/DK-MASTERY-TRACKER__4857) | its_wifey | PC / Mac | 1.0.5 |
-| [DKcorrosiveAlert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lebiez/DKcorrosiveAlert__4444) | lebiez | PC / Mac | 1.10 |
+| [DKcorrosiveAlert](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/lebiez/DKcorrosiveAlert__4444) | lebiez | PC / Mac | 1.11 |
 | [DLC DungeonFinder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BLKx777/DLC-DungeonFinder__51fb03da-e425-4b29-8ad7-082c2e005745) | BLKx777 | Console | — |
 | [DLC Notice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GrilledSpamSteaks/DLC-Notice__3603) | GrilledSpamSteaks | PC / Mac | 1.6 |
 | [DLC Roulette](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chin/DLC-Roulette__0f2a1db4-049e-454b-96b8-52c65ff6cb85) | -Chin | Console | — |
@@ -226,6 +227,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [DungeonStrats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sirtith/DungeonStrats__4525) | Sirtith | PC / Mac | 0.2.1 |
 | [Dustman](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/Dustman__97) | Garkin | PC / Mac | 10.9.1 |
 | [DVD ScreenSaver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phamo1000/DVD-ScreenSaver__f0561a3c-bea9-49e8-926e-53825934fb7e) | Phamo1000 | Console | — |
+| [Dye Palette Navigator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baelrin/Dye-Palette-Navigator__5314) | Baelrin | PC / Mac | 1.0.1 |
 | [Dyer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ayantir/Dyer__1440) | Ayantir | PC / Mac | 14 |
 | [Dynamic CP (Champion Points 2.0)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Dynamic-CP-Champion-Points-2.0__2952) | Kyzeragon | PC / Mac | 3.4.0 |
 | [Dynamic CP Lite - Champion Points QoL](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Dynamic-CP-Lite---Champion-Points-QoL__4334) | Kyzeragon | PC / Mac | 1.1.0 |

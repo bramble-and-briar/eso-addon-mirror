@@ -8,6 +8,8 @@ local CopyValue = P.CopyValue
 --------------------------------------------------
 -- Addon Kit
 --------------------------------------------------
+local TAG_LIGHT = 0.45
+
 local Kit = {}
 
 function Kit:AccentHex()
@@ -91,11 +93,18 @@ function Kit:Chat(text)
     L:Chat(text)
 end
 
+local function LighterHex(hex)
+    local color = ZO_ColorDef:New(hex)
+    local r, g, b = color:UnpackRGB()
+    return ZO_ColorDef:New(r + (1 - r) * TAG_LIGHT, g + (1 - g) * TAG_LIGHT, b + (1 - b) * TAG_LIGHT):ToHex()
+end
+
 function Kit:ChatTagHex()
     local accent = self:AccentHex()
+    if accent:upper() ~= self:BrandHex():upper() then return accent end
     local light = self.brandLightColor
-    if type(light) == "string" and light ~= "" and accent:upper() == self:BrandHex():upper() then return light end
-    return accent
+    if type(light) == "string" and light ~= "" then return light end
+    return LighterHex(accent)
 end
 
 function Kit:ChatPrefix(feature, icon)
@@ -110,6 +119,14 @@ end
 
 function Kit:CreateRoundBox(name, parent, level)
     return L:CreateRoundBox(name, parent, level)
+end
+
+function Kit:CreateGlassBox(name, parent, level)
+    local box = L:CreateGlassBox(name, parent, level)
+    self.glassBoxes = self.glassBoxes or {}
+    self.glassBoxes[#self.glassBoxes + 1] = box
+    box:SetAccent(self:AccentRGB())
+    return box
 end
 
 function Kit:ApplyStretch(control, percent, originX, originY)
@@ -239,7 +256,7 @@ function Kit:ResetSettings()
     self:PanelCall("ApplyTextSize")
     self:PanelCall("ApplyFont")
     self:PanelCall("ApplyOpacity")
-    self:PanelCall("ApplyAccent")
+    self:ApplyAccent()
 end
 
 --------------------------------------------------
@@ -256,6 +273,14 @@ function Kit:AccentRGB()
     local r, g, b = HexToRGB(self:AccentHex())
     if not r then return 1, 1, 1 end
     return r, g, b
+end
+
+function Kit:ApplyAccent()
+    self:PanelCall("ApplyAccent")
+    local boxes = self.glassBoxes
+    if not boxes then return end
+    local r, g, b = self:AccentRGB()
+    for i = 1, #boxes do boxes[i]:SetAccent(r, g, b) end
 end
 
 function Kit:MenuAccentRGB()

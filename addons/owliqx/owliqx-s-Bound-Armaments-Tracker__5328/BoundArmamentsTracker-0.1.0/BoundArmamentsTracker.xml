@@ -1,0 +1,180 @@
+
+<GuiXml>
+
+    <Animations>
+
+        <!-- Kristall-Aktivierung -->
+        <AnimationTimeline name="BAT_ShardActivate">
+            <Animations>
+                <ScaleAnimation
+                    duration="150"
+                    startScale="1"
+                    endScale="1.3"
+                />
+
+                <ScaleAnimation
+                    delay="150"
+                    duration="150"
+                    startScale="1.3"
+                    endScale="1"
+                />
+
+                <AlphaAnimation
+                    duration="150"
+                    startAlpha="0.6"
+                    endAlpha="1"
+                />
+            </Animations>
+        </AnimationTimeline>
+
+        <!-- Glow-Aktivierung -->
+        <AnimationTimeline name="BAT_GlowAnimation">
+            <Animations>
+                <AlphaAnimation
+                    duration="300"
+                    startAlpha="0"
+                    endAlpha="0.8"
+                />
+
+                <AlphaAnimation
+                    delay="300"
+                    duration="400"
+                    startAlpha="0.8"
+                    endAlpha="0"
+                />
+            </Animations>
+        </AnimationTimeline>
+
+    </Animations>
+
+    <Controls>
+
+        <TopLevelControl name="BAT_MainWindow">
+            <Dimensions x="200" y="200" />
+
+            <Anchor
+                point="CENTER"
+                relativeTo="GuiRoot"
+                relativePoint="CENTER"
+            />
+
+            <Controls>
+
+                <!-- Glow 1: Oben links -->
+                <Texture  
+                    name="$(parent)Glow1"
+                    textureFile="/art/fx/texture/glowsubtlemulticolor.dds">
+                    <Dimensions x="64" y="64" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="-25"
+                        offsetY="-25"
+                    />
+                </Texture>
+
+                <!-- Shard 1 -->
+                <Texture
+                    name="$(parent)Shard1"
+                    textureFile="/esoui/art/icons/soulgem_005_empty.dds">
+                    <Dimensions x="36" y="36" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="-25"
+                        offsetY="-25"
+                    />
+                </Texture>
+
+                <!-- Glow 2: Oben rechts -->
+                <Texture 
+                    name="$(parent)Glow2"
+                    textureFile="/art/fx/texture/glowsubtlemulticolor.dds">
+                    <Dimensions x="64" y="64" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="25"
+                        offsetY="-25"
+                    />
+                </Texture>
+
+                <!-- Shard 2 -->
+                <Texture
+                    name="$(parent)Shard2"
+                    textureFile="/esoui/art/icons/soulgem_005_empty.dds">
+                    <Dimensions x="36" y="36" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="25"
+                        offsetY="-25"
+                    />
+                </Texture>
+
+                <!-- Glow 3: Unten links -->
+                <Texture 
+                name="$(parent)Glow3"
+                textureFile="/art/fx/texture/glowsubtlemulticolor.dds">
+                    <Dimensions x="64" y="64" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="-25"
+                        offsetY="25"
+                    />
+                </Texture>
+
+                <!-- Shard 3 -->
+                <Texture
+                    name="$(parent)Shard3"
+                    textureFile="/esoui/art/icons/soulgem_005_empty.dds">
+                    <Dimensions x="36" y="36" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="-25"
+                        offsetY="25"
+                    />
+                </Texture>
+
+                <!-- Glow 4: Unten rechts -->
+                <Texture 
+                    name="$(parent)Glow4"
+                    textureFile="/art/fx/texture/glowsubtlemulticolor.dds">
+                    <Dimensions x="64" y="64" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="25"
+                        offsetY="25"
+                    />
+                </Texture>
+
+                <!-- Shard 4 -->
+                <Texture
+                    name="$(parent)Shard4"
+                    textureFile="/esoui/art/icons/soulgem_005_empty.dds">
+                    <Dimensions x="36" y="36" />
+                    <Anchor
+                        point="CENTER"
+                        relativeTo="$(parent)"
+                        relativePoint="CENTER"
+                        offsetX="25"
+                        offsetY="25"
+                    />
+                </Texture>
+
+            </Controls>
+        </TopLevelControl>
+
+    </Controls>
+
+</GuiXml>

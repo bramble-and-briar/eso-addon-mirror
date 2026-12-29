@@ -1,0 +1,13 @@
+1.0.126
+Requested +4: player/target name fonts 24; in-bar fonts 22;
+player health, target 34; magicka, stamina, boss 30. Header reserve 32,
+same original gap, widths and positioning logic, zero player spacing and
+saved mover positions retained. Dead/debuff/aux fonts unchanged.
+Compass: restored the exact full-resolution DDS from JH 1.0.113, including
+the stronger line/mark alpha profiles exclusive to that earlier JH art.
+Center luminance calibrated to approximately 40% white, preserving fade.
+Native verified DDS first, full-resolution canvas next, coverage-filtered
+composite last (prevents subpixel source rectangle artifacts).
+Dimensions 880 x 17, six marks 5 x 45, unchanged offsets, pins 95%.
+No re-encoding/resizing DDS. LUI texture, palette and shield unchanged.
+Standalone single-addon ZIP.

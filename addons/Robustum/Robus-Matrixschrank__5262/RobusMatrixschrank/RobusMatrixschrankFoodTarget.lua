@@ -622,7 +622,45 @@ function RMS.SelectAppliedFoodTarget(index)
     local valid, reason =
         ValidateFood(setup.food)
 
+    if not valid and type(setup.food) == "table"
+        and not setup.food.itemId
+        and type(RMS.ResolveFoodItem) == "function" then
+        -- Retry inventory resolution without changing the saved setup on failure.
+        local ok, resolved = pcall(RMS.ResolveFoodItem, setup.food)
+        if ok and type(resolved) == "table" and resolved.verified == true then
+            local candidate = {}
+            for key, value in pairs(setup.food) do candidate[key] = value end
+            candidate.itemId = resolved.itemId
+            candidate.itemLink = resolved.itemLink
+            candidate.itemName = resolved.name
+            candidate.itemVerified = resolved.verified
+            candidate.itemMatchType = resolved.matchType
+            candidate.itemObservations = resolved.observations
+            candidate.itemSafeObservations = resolved.safeObservations
+            candidate.itemResolvedAt = GetTimeStamp()
+            if ValidateFood(candidate) then
+                setup.food = candidate
+                valid = true
+            end
+        end
+    end
+
     if not valid then
+        -- An active effect can be verified without a verified inventory item.
+        -- Never grant consumption permission or persist an unverified target.
+        local food = setup.food
+        if type(food) == "table"
+            and type(food.abilityId) == "number"
+            and food.abilityId > 0
+            and type(RMS.GetActiveFoodBuff) == "function" then
+            local ok, active, readable = pcall(RMS.GetActiveFoodBuff)
+            if ok and readable == true and type(active) == "table"
+                and RMS.IsActiveFoodItemMatching(active, food)
+                and type(active.remaining) == "number"
+                and active.remaining > 0 then
+                return true, "Bufffood bereits aktiv. Automatische Einnahme nicht freigegeben."
+            end
+        end
         return false, reason
     end
 

@@ -63,8 +63,8 @@ function Timer:Initialize(Options)
   self.timerType = Options.timerType or LIBSTATIC_TIMER_TYPE_COUNT_UP
   self.updateInterval = Options.updateInterval or LIBSTATIC_TIMER_UPDATE_INTERVAL_200
   self.duration = Options.duration
-  self.updateCallback = Options.updateCallback or ZO_Noop()
-  self.finishedCallback = Options.finishedCallback or ZO_Noop()
+  self.updateCallback = Options.updateCallback or ZO_Noop
+  self.finishedCallback = Options.finishedCallback or ZO_Noop
   self.running = false
   self.paused = false
   self.finished = false

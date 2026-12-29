@@ -195,7 +195,7 @@ local strings = {
     [BATTLESCROLLS_TAB_HEALING] = "Curación",
     [BATTLESCROLLS_TAB_EFFECTS] = "Efectos",
     [BATTLESCROLLS_TAB_EFFECTS_PLAYER] = "Tus efectos",
-    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "Efectos de jefes",
+    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "Efectos sobre enemigos",
     [BATTLESCROLLS_TAB_EFFECTS_GROUP] = "Efectos del grupo",
     [BATTLESCROLLS_TAB_GROUP] = "Grupo",
     [BATTLESCROLLS_TAB_ACTIVITY] = "Actividad",
@@ -333,10 +333,11 @@ local strings = {
     [BATTLESCROLLS_SETTINGS_EFFECT_TRACKING] = "Seguimiento de efectos",
     [BATTLESCROLLS_SETTINGS_PLAYER_BUFFS] = "Ventajas sobre ti",
     [BATTLESCROLLS_SETTINGS_PLAYER_DEBUFFS] = "Desventajas sobre ti",
-    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "Ventajas sobre el grupo",
-    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "Desventajas sobre el jefe",
+    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "Efectos sobre el grupo",
+    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "Efectos sobre jefes",
+    [BATTLESCROLLS_SETTINGS_ELITE_EFFECTS] = "Efectos sobre enemigos de élite y muñecos",
     [BATTLESCROLLS_SETTINGS_RECON_PRECISION] = "Reconciliación",
-    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "Frecuencia de verificación del seguimiento de efectos. Mayor precisión captura más eventos perdidos pero usa más memoria. La memoria solo se libera al recargar la interfaz.",
+    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "Frecuencia con la que se compara el seguimiento de efectos con el estado del juego. Las diferencias solo se registran, no se corrige nada. Mayor precisión usa más memoria, que solo se libera al recargar la interfaz.",
     [BATTLESCROLLS_SETTINGS_RECON_MAX] = "Máximo",
     [BATTLESCROLLS_SETTINGS_RECON_HIGH] = "Alto",
     [BATTLESCROLLS_SETTINGS_RECON_NORMAL] = "Normal",
@@ -448,12 +449,17 @@ local strings = {
     [BATTLESCROLLS_HEADER_YOUR_BUFFS] = "Tus ventajas",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON_YOU] = "Desventajas sobre ti",
     [BATTLESCROLLS_HEADER_BUFFS_ON_GROUP] = "Ventajas sobre el grupo",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_GROUP] = "Desventajas sobre el grupo",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON] = "Desventajas sobre <<1>>",
+    [BATTLESCROLLS_HEADER_BUFFS_ON] = "Ventajas sobre <<1>>",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_ENEMIES] = "Desventajas sobre los enemigos",
+    [BATTLESCROLLS_HEADER_BUFFS_ON_ENEMIES] = "Ventajas sobre los enemigos",
 
     [BATTLESCROLLS_EFFECT_UPTIME] = "tiempo activo",
     [BATTLESCROLLS_EFFECT_YOURS] = "tuyo",
     [BATTLESCROLLS_EFFECT_AVG] = "prom",
     [BATTLESCROLLS_EFFECT_MEMBERS] = "<<1[$d miembro/$d miembros]>>",
+    [BATTLESCROLLS_EFFECT_ENEMIES] = "<<1[$d enemigo/$d enemigos]>>",
 
     -------------------------
     -- Effect Tooltips
@@ -467,7 +473,9 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_TIME_AT_MAX_STACKS] = "Tiempo en acumulaciones máx",
     [BATTLESCROLLS_TOOLTIP_YOUR_TIME_AT_MAX] = "Tu tiempo en máx",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_MEMBER] = "Tiempo activo prom. por miembro",
+    [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_ENEMY] = "Tiempo activo prom. por enemigo",
     [BATTLESCROLLS_TOOLTIP_MEMBERS_AFFECTED] = "Miembros afectados",
+    [BATTLESCROLLS_TOOLTIP_ENEMIES_AFFECTED] = "Enemigos afectados",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME] = "Tiempo activo promedio",
     [BATTLESCROLLS_TOOLTIP_MAX_STACKS_OBSERVED] = "Acumulaciones máx observadas",
     [BATTLESCROLLS_TOOLTIP_AVG_TIME_AT_MAX] = "Tiempo prom. en acumulaciones máx",
@@ -475,6 +483,7 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_PEAK_INSTANCES] = "Fuentes simultáneas máx",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_INSTANCE] = "Tiempo activo prom. por fuente",
     [BATTLESCROLLS_TOOLTIP_PER_MEMBER] = "Por miembro",
+    [BATTLESCROLLS_TOOLTIP_PER_ENEMY] = "Por enemigo",
     [BATTLESCROLLS_TOOLTIP_YOU] = "Tú",
 
     -------------------------
@@ -617,7 +626,7 @@ local strings = {
     [BATTLESCROLLS_OVERVIEW_TARGETS_HEALED] = "Objetivos curados",
     [BATTLESCROLLS_OVERVIEW_HEALERS] = "Curadores",
     [BATTLESCROLLS_OVERVIEW_GROUP_BUFFS] = "Ventajas de grupo",
-    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "Desventajas del jefe",
+    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "Desventajas de enemigos",
 
     -- Group Stats
     [BATTLESCROLLS_OVERVIEW_BOSS_DAMAGE] = "Daño al jefe",
@@ -634,6 +643,7 @@ local strings = {
     -- Overview Panel - Effect Stats
     [BATTLESCROLLS_EFFECT_APPS_COUNT] = "<<1[$d aplicación/$d aplicaciones]>>",
     [BATTLESCROLLS_EFFECT_YOURS_PERCENT] = "<<1>>% tuyo",
+    [BATTLESCROLLS_EFFECT_YOURS_COUNT] = "<<1[$d tuya/$d tuyas]>>",
     [BATTLESCROLLS_EFFECT_STACKS_COUNT] = "×<<1[$d acumulación/$d acumulaciones]>>",
 
     -- Overview Panel Summary
@@ -678,7 +688,7 @@ local strings = {
     -- Onboarding
     -------------------------
     [BATTLESCROLLS_ONBOARDING_WELCOME_TITLE] = "Bienvenido a Pergaminos de Batalla",
-    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Con Pergaminos de Batalla puedes registrar tus combates y revisarlos después en el Diario.\n\nCaracterísticas:\n- Medidores DPS/HPS en tiempo real\n- Desglose detallado de daño y curación\n- Seguimiento de tiempo activo de buffs/debuffs\n- Monitoreo de debuffs en jefes\n\nVamos a configurar algunas cosas.",
+    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Con Pergaminos de Batalla puedes registrar tus combates y revisarlos después en el Diario.\n\nCaracterísticas:\n- Medidores DPS/HPS en tiempo real\n- Desglose detallado de daño y curación\n- Seguimiento de tiempo activo de buffs/debuffs\n- Monitoreo de efectos sobre enemigos\n\nVamos a configurar algunas cosas.",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED] = "Empezar",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED_DESC] = "Guíame por las opciones de configuración",
     [BATTLESCROLLS_ONBOARDING_SKIP] = "Saltar",
@@ -708,9 +718,9 @@ local strings = {
     -- Effects tracking
     [BATTLESCROLLS_ONBOARDING_EFFECTS_QUESTION] = "¿Cuánto seguimiento de buff/debuff quieres?",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL] = "Seguimiento completo",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "Tus buffs, debuffs de jefe Y tiempos de buffs de grupo (p.ej. tiempos de Coraje mayor en todos los miembros del grupo)",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "Tus buffs, efectos sobre enemigos Y tiempos de buffs de grupo (p.ej. tiempos de Coraje mayor en todos los miembros del grupo)",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL] = "Solo esencial",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "Solo tus buffs y debuffs de jefe. Omite seguimiento de grupo para reducir el uso de memoria.",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "Solo tus buffs y efectos sobre enemigos. Omite seguimiento de grupo para reducir el uso de memoria.",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED] = "Desactivado",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED_DESC] = "Sin seguimiento de buff/debuff. Menor uso de memoria, pero sin datos de tiempo activo en informes.",
     -- Completion
@@ -791,6 +801,11 @@ local strings = {
     [BATTLESCROLLS_GROUP_METRIC_OVERHEAL] = "<<1>>% Sobrecuración",
     [BATTLESCROLLS_GROUP_TOP_INCOMING_DAMAGE] = "Top Daño Recibido",
     [BATTLESCROLLS_GROUP_DEATH_AT] = "a <<1>>",
+    [BATTLESCROLLS_GROUP_SEEN_HEADER] = "Visto por tu cliente",
+    [BATTLESCROLLS_GROUP_SEEN_NOTE] = "Esto es más que nada una suposición, a partir de los efectos que vio tu cliente del juego. Faltarán cosas y algunas pueden estar mal.",
+    [BATTLESCROLLS_GROUP_SEEN_SETS] = "Conjuntos vistos",
+    [BATTLESCROLLS_GROUP_SEEN_SKILLS] = "Habilidades vistas",
+    [BATTLESCROLLS_GROUP_SEEN_GAVE_YOU] = "Te dio",
     [BATTLESCROLLS_HEADER_DEATHS] = "Muertes",
     [BATTLESCROLLS_STAT_DEATH_COUNT] = "Número de Muertes",
     [BATTLESCROLLS_DEATH_N] = "Muerte <<1>>",

@@ -332,7 +332,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Stash 'n Dash](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Downehr/Stash-n-Dash__4133) | Downehr | PC / Mac | 1.0.3 |
 | [Static's Already Taunted](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Already-Taunted__3913) | static_recharge | PC / Mac | 2.0.1 |
 | [Static's Furnishing Improvements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Furnishing-Improvements__4447) | static_recharge | PC / Mac | 1.1.2 |
-| [Static's Letter Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Letter-Opener__4368) | static_recharge | PC / Mac | 1.2.0 |
+| [Static's Letter Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Letter-Opener__4368) | static_recharge | PC / Mac | 1.3.0 |
 | [Static's Quickslot Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Quickslot-Profiles__1775) | static_recharge | PC / Mac | 2.3.0 |
 | [Static's Recruiter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Recruiter__3836) | static_recharge | PC / Mac | 3.0.3 |
 | [Static's Social Features](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Static-s-Social-Features__4239) | static_recharge | PC / Mac | 2.0.2 |

@@ -404,13 +404,26 @@ local function EditEntry()
     return ed.kind and (ed.kind == "groups" and G.Groups() or G.Sets())[ed.id]
 end
 
-local function DrawEdit()
-    local entry = EditEntry()
-    if not entry then G.HideEdit() return end
-    local isGroup = ed.kind == "groups"
-    local carried = isGroup and entry.carry == true or entry.kit == true
-    ed.win:GetNamedChild("Title"):SetText(isGroup and GetString(SI_LIBFURY_GEAR_EDIT_GROUP)
-        or (carried and GetString(SI_LIBFURY_GEAR_EDIT_KIT) or GetString(SI_LIBFURY_GEAR_EDIT_SET)))
+local DrawEdit
+
+-- A kit becomes a gear set, which holds one piece per slot: the first piece for each slot stays.
+local function KeepOnePerSlot(e)
+    local keep, seen, slots = {}, {}, {}
+    for _, g in ipairs(e.gear or {}) do
+        if not seen[g.e] then
+            seen[g.e] = true
+            keep[#keep + 1] = g
+            slots[#slots + 1] = g.e
+        end
+    end
+    if #keep < #(e.gear or {}) then
+        Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_KIT_TO_SET), #(e.gear or {}) - #keep))
+    end
+    e.gear, e.slots, e.kit = keep, slots, nil
+    e.kind = G.KindOf(slots)
+end
+
+local function DrawTypePick(isGroup, carried)
     T().SetDrop(ed.typeDrop, { prefix = GetString(SI_LIBFURY_W_TYPE), min = 200, value = carried and "carry" or "wear",
         choices = isGroup
             and { { id = "wear", label = GetString(SI_LIBFURY_GEAR_WORN_TOGETHER) },
@@ -426,24 +439,14 @@ local function DrawEdit()
             elseif id == "carry" then
                 e.kit, e.kind = true, "kit"
             else
-                -- a gear set holds one piece per slot: the first piece for each slot stays
-                local keep, seen, slots = {}, {}, {}
-                for _, g in ipairs(e.gear or {}) do
-                    if not seen[g.e] then
-                        seen[g.e] = true
-                        keep[#keep + 1] = g
-                        slots[#slots + 1] = g.e
-                    end
-                end
-                if #keep < #(e.gear or {}) then
-                    Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_KIT_TO_SET), #(e.gear or {}) - #keep))
-                end
-                e.gear, e.slots, e.kit = keep, slots, nil
-                e.kind = G.KindOf(slots)
+                KeepOnePerSlot(e)
             end
             G.Changed()
             DrawEdit()
         end })
+end
+
+local function DrawTagPick(entry)
     local tagChoices = { { id = "none", label = GetString(SI_LIBFURY_GEAR_NO_TAG) } }
     for _, tag in ipairs(TAGS) do tagChoices[#tagChoices + 1] = { id = tag.key, label = tag.text } end
     local tags = entry.tags or {}
@@ -464,6 +467,9 @@ local function DrawEdit()
             G.Changed()
             DrawEdit()
         end })
+end
+
+local function DrawKeyPick()
     local keyChoices = { { id = 0, label = GetString(SI_LIBFURY_GEAR_NONE) } }
     for n = 1, 5 do keyChoices[#keyChoices + 1] = { id = n, label = zo_strformat(GetString(SI_LIBFURY_GEAR_KEY_N), n) } end
     T().SetDrop(ed.keyDrop, { prefix = GetString(SI_LIBFURY_GEAR_KEY), min = 200, value = G.KeyOf(ed.kind, ed.id) or 0,
@@ -473,62 +479,83 @@ local function DrawEdit()
             G.Changed()
             DrawEdit()
         end })
-    -- the list: a set's pieces, or a group's sets (click one to take it out)
-    local rows = {}
-    if isGroup then
-        local all = G.Sets()
-        for i, setId in ipairs(entry.list or {}) do
-            local set = all[setId]
-            if set then
-                rows[#rows + 1] = { name = zo_strformat(GetString(SI_LIBFURY_GEAR_SET_I), i, set.name),
-                    where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
-                    tip = GetString(SI_LIBFURY_GEAR_CLICK_TO_REMOVE),
-                    onClick = function()
-                        table.remove(entry.list, i)
-                        G.Changed()
-                        DrawEdit()
-                    end }
-            end
-        end
-        local setChoices, picked = {}, {}
-        for setId, set in pairs(all) do setChoices[#setChoices + 1] = { id = setId, label = set.name, name = set.name } end
-        table.sort(setChoices, SortByName)
-        table.insert(setChoices, 1, { id = "none", label = GetString(SI_LIBFURY_GEAR_NONE) })
-        for _, setId in ipairs(entry.list or {}) do picked[setId] = true end
-        T().SetDrop(ed.setsDrop,
-            { prefix = GetString(SI_LIBFURY_GEAR_GEAR_SETS) .. ": ", min = 200, value = next(picked) and picked or "none", multi = true,
-                allId = "none",
-            choices = setChoices, tip = GetString(SI_LIBFURY_GEAR_SETS_TIP),
-            onPick = function(v)
-                local e = EditEntry()
-                if not e then return end
-                local want = type(v) == "table" and v or {}
-                local list = {}
-                for _, setId in ipairs(e.list or {}) do
-                    if want[setId] then list[#list + 1] = setId end
-                end
-                local have = {}
-                for _, setId in ipairs(list) do have[setId] = true end
-                for _, c in ipairs(setChoices) do
-                    if want[c.id] and not have[c.id] then list[#list + 1] = c.id end
-                end
-                e.list = list
-                G.Changed()
-                DrawEdit()
-            end })
-        ed.count:SetText(zo_strformat(GetString(SI_LIBFURY_GEAR_GROUP_COUNT), #rows))
-    else
-        for i, g in ipairs(entry.gear or {}) do
-            rows[#rows + 1] = { name = (carried and "" or (G.SlotName(g.e) .. ": ")) .. G.PieceText(g.link),
+end
+
+-- The sets of a group: one row each, and the pick of which ones.
+local function DrawGroupSets(entry, rows)
+    local all = G.Sets()
+    for i, setId in ipairs(entry.list or {}) do
+        local set = all[setId]
+        if set then
+            rows[#rows + 1] = { name = zo_strformat(GetString(SI_LIBFURY_GEAR_SET_I), i, set.name),
                 where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
                 tip = GetString(SI_LIBFURY_GEAR_CLICK_TO_REMOVE),
                 onClick = function()
-                    local e = EditEntry()
-                    if e and e.gear[i] then G.RemovePiece(ed.id, e.gear[i].u) end
+                    table.remove(entry.list, i)
+                    G.Changed()
                     DrawEdit()
                 end }
         end
-        ed.count:SetText(zo_strformat(GetString(SI_LIBFURY_GEAR_PIECE_COUNT), #rows))
+    end
+    local setChoices, picked = {}, {}
+    for setId, set in pairs(all) do setChoices[#setChoices + 1] = { id = setId, label = set.name, name = set.name } end
+    table.sort(setChoices, SortByName)
+    table.insert(setChoices, 1, { id = "none", label = GetString(SI_LIBFURY_GEAR_NONE) })
+    for _, setId in ipairs(entry.list or {}) do picked[setId] = true end
+    T().SetDrop(ed.setsDrop,
+        { prefix = GetString(SI_LIBFURY_GEAR_GEAR_SETS) .. ": ", min = 200, value = next(picked) and picked or "none", multi = true,
+            allId = "none",
+        choices = setChoices, tip = GetString(SI_LIBFURY_GEAR_SETS_TIP),
+        onPick = function(v)
+            local e = EditEntry()
+            if not e then return end
+            local want = type(v) == "table" and v or {}
+            local list = {}
+            for _, setId in ipairs(e.list or {}) do
+                if want[setId] then list[#list + 1] = setId end
+            end
+            local have = {}
+            for _, setId in ipairs(list) do have[setId] = true end
+            for _, c in ipairs(setChoices) do
+                if want[c.id] and not have[c.id] then list[#list + 1] = c.id end
+            end
+            e.list = list
+            G.Changed()
+            DrawEdit()
+        end })
+    ed.count:SetText(zo_strformat(GetString(SI_LIBFURY_GEAR_GROUP_COUNT), #rows))
+end
+
+local function DrawPieces(entry, carried, rows)
+    for i, g in ipairs(entry.gear or {}) do
+        rows[#rows + 1] = { name = (carried and "" or (G.SlotName(g.e) .. ": ")) .. G.PieceText(g.link),
+            where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
+            tip = GetString(SI_LIBFURY_GEAR_CLICK_TO_REMOVE),
+            onClick = function()
+                local e = EditEntry()
+                if e and e.gear[i] then G.RemovePiece(ed.id, e.gear[i].u) end
+                DrawEdit()
+            end }
+    end
+    ed.count:SetText(zo_strformat(GetString(SI_LIBFURY_GEAR_PIECE_COUNT), #rows))
+end
+
+function DrawEdit()
+    local entry = EditEntry()
+    if not entry then G.HideEdit() return end
+    local isGroup = ed.kind == "groups"
+    local carried = isGroup and entry.carry == true or entry.kit == true
+    ed.win:GetNamedChild("Title"):SetText(isGroup and GetString(SI_LIBFURY_GEAR_EDIT_GROUP)
+        or (carried and GetString(SI_LIBFURY_GEAR_EDIT_KIT) or GetString(SI_LIBFURY_GEAR_EDIT_SET)))
+    DrawTypePick(isGroup, carried)
+    DrawTagPick(entry)
+    DrawKeyPick()
+    -- the list: a set's pieces, or a group's sets (click one to take it out)
+    local rows = {}
+    if isGroup then
+        DrawGroupSets(entry, rows)
+    else
+        DrawPieces(entry, carried, rows)
     end
     ed.setsDrop:SetHidden(not isGroup)
     ed.worn:SetHidden(isGroup)

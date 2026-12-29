@@ -1,18 +1,16 @@
--- "TradeQR" entry in the official gamepad Settings menu, with the on/off switches of the add-on.
+-- On/off switches of the add-on, in the "Add-Ons" entry of the main menu, next to the other add-ons.
 --
--- Uses the official options panel, no settings library: a custom category (GAMEPAD_OPTIONS:RegisterCustomCategory,
--- the call the game makes for its own Add-Ons entry) opens the native panel on our own panel id.
--- Gamepad UI only (the one used on console): with the keyboard UI the chat commands do the same.
+-- That entry is not part of the game: LibHarvensAddonSettings (published for console as "LibVotans", same code and
+-- same global name) creates it for the add-ons that use it. When the library is there, the switches are registered
+-- with it; it is not required. Without it the same entry is created here and opens the official options panel
+-- on our own panel id.
 local SettingsPanel = ZO_InitializingObject:Subclass()
 
 -- Far from the official panel ids, and unlikely to be picked by another add-on.
 local PANEL_ID = 73190
-local SETTING_ID_PRICES = 1
-local SETTING_ID_QR_CODES = 2
-local SETTING_ID_AUTO_SHOW = 3
-local CATEGORY_ICON = "EsoUI/Art/Options/Gamepad/gp_options_addons.dds"
--- After the official entries (Add-Ons is the last one, account + 1).
-local SORT_OFFSET_FROM_ACCOUNT = 2
+local MENU_ENTRY_ID = "TradeQR"
+local ADDONS_ICON = "EsoUI/Art/Options/Gamepad/gp_options_addons.dds"
+local PANEL_ICON = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds"
 
 function SettingsPanel:Initialize(savedVars, qrSwitch)
     self.savedVars = savedVars
@@ -21,59 +19,82 @@ function SettingsPanel:Initialize(savedVars, qrSwitch)
 end
 
 function SettingsPanel:Start()
-    if not GAMEPAD_OPTIONS or not GAMEPAD_OPTIONS.RegisterCustomCategory then
-        return
+    local library = LibHarvensAddonSettings
+    if library then
+        self:RegisterWithLibrary(library)
     end
-    self:RegisterSettings()
-    self:RegisterCategory()
+    -- On PC the library only covers the keyboard UI.
+    local isMenuEntryMissing = not library or not IsConsoleUI()
+    if isMenuEntryMissing and GAMEPAD_OPTIONS and MAIN_MENU_GAMEPAD then
+        self:RegisterNativePanel()
+        self:AddMainMenuEntry()
+    end
 end
 
-function SettingsPanel:RegisterSettings()
-    self.settings = {
-        self:BuildSwitch({
-            settingId = SETTING_ID_PRICES,
-            text = GetString(TRADEQR_SETTINGS_PRICES),
-            tooltipText = GetString(TRADEQR_SETTINGS_PRICES_TOOLTIP),
-            isOnByDefault = true,
-            isOn = function() return self.savedVars.isPricePanelEnabled end,
-            setOn = function(isOn) self.savedVars.isPricePanelEnabled = isOn end,
-        }),
-        self:BuildSwitch({
-            settingId = SETTING_ID_QR_CODES,
+function SettingsPanel:BuildSwitches()
+    local function IsQROn()
+        return self.qrSwitch:IsOn()
+    end
+    return {
+        self:BuildSavedSwitch("isPricePanelEnabled", TRADEQR_SETTINGS_PRICES, TRADEQR_SETTINGS_PRICES_TOOLTIP),
+        {
             text = GetString(TRADEQR_SETTINGS_QR_CODES),
             tooltipText = GetString(TRADEQR_SETTINGS_QR_CODES_TOOLTIP),
             isOnByDefault = false,
-            isOn = function() return self.qrSwitch:IsOn() end,
+            isOn = IsQROn,
             setOn = function(isOn) self.qrSwitch:SetOn(isOn) end,
             hasDependencies = true,
-        }),
-        self:BuildSwitch({
-            settingId = SETTING_ID_AUTO_SHOW,
-            text = GetString(TRADEQR_SETTINGS_AUTO_SHOW),
-            tooltipText = GetString(TRADEQR_SETTINGS_AUTO_SHOW_TOOLTIP),
-            isOnByDefault = true,
-            isOn = function() return self.savedVars.isAutoShowEnabled end,
-            setOn = function(isOn) self.savedVars.isAutoShowEnabled = isOn end,
-            isEnabled = function() return self.qrSwitch:IsOn() end,
-        }),
+        },
+        self:BuildSavedSwitch("isAutoShowEnabled", TRADEQR_SETTINGS_AUTO_SHOW, TRADEQR_SETTINGS_AUTO_SHOW_TOOLTIP, IsQROn),
+        self:BuildSavedSwitch("isMailCollectEnabled", TRADEQR_SETTINGS_MAIL, TRADEQR_SETTINGS_MAIL_TOOLTIP, IsQROn),
     }
+end
 
-    local dataBySettingId = {}
-    for _, setting in ipairs(self.settings) do
-        dataBySettingId[setting.settingId] = setting
+-- A switch stored as it is in the saved variables; isEnabled (optional) tells when it can be changed.
+function SettingsPanel:BuildSavedSwitch(savedKey, textId, tooltipId, isEnabled)
+    return {
+        text = GetString(textId),
+        tooltipText = GetString(tooltipId),
+        isOnByDefault = TradeQR.defaults[savedKey],
+        isOn = function() return self.savedVars[savedKey] end,
+        setOn = function(isOn) self.savedVars[savedKey] = isOn end,
+        isEnabled = isEnabled,
+    }
+end
+
+function SettingsPanel:RegisterWithLibrary(library)
+    -- allowRefresh: a switch that depends on another one is updated at once.
+    local panel = library:AddAddon(GetString(TRADEQR_SETTINGS_TITLE), { allowDefaults = true, allowRefresh = true })
+    for _, switch in ipairs(self:BuildSwitches()) do
+        panel:AddSetting({
+            type = library.ST_CHECKBOX,
+            label = switch.text,
+            tooltip = switch.tooltipText,
+            default = switch.isOnByDefault,
+            getFunction = switch.isOn,
+            setFunction = switch.setOn,
+            disable = switch.isEnabled and function() return not switch.isEnabled() end,
+        })
     end
-    ZO_SharedOptions.AddTableToPanel(PANEL_ID, { [SETTING_TYPE_CUSTOM] = dataBySettingId })
+end
+
+function SettingsPanel:RegisterNativePanel()
+    local rows = {}
+    for settingId, switch in ipairs(self:BuildSwitches()) do
+        rows[settingId] = self:BuildNativeRow(settingId, switch)
+    end
+    ZO_SharedOptions.AddTableToPanel(PANEL_ID, { [SETTING_TYPE_CUSTOM] = rows })
     -- The same tables describe the list order (only panel, system and settingId are read from here).
-    GAMEPAD_SETTINGS_DATA[PANEL_ID] = self.settings
+    GAMEPAD_SETTINGS_DATA[PANEL_ID] = rows
 end
 
 -- Data of an official checkbox row that reads and writes our saved variables.
-function SettingsPanel:BuildSwitch(switch)
+function SettingsPanel:BuildNativeRow(settingId, switch)
     return {
         controlType = OPTIONS_CHECKBOX,
         panel = PANEL_ID,
         system = SETTING_TYPE_CUSTOM,
-        settingId = switch.settingId,
+        settingId = settingId,
         text = switch.text,
         tooltipText = switch.tooltipText,
         gamepadHasEnabledDependencies = switch.hasDependencies,
@@ -97,17 +118,46 @@ function SettingsPanel:BuildSwitch(switch)
     }
 end
 
-function SettingsPanel:RegisterCategory()
-    local entryData = ZO_GamepadEntryData:New(GetString(TRADEQR_SETTINGS_TITLE), CATEGORY_ICON)
-    entryData.sortOrder = ZO_GAMEPAD_OPTIONS_CATEGORY_SORT_ORDER[SETTING_PANEL_ACCOUNT] + SORT_OFFSET_FROM_ACCOUNT
-    entryData:SetIconTintOnSelection(true)
-    entryData.callback = function()
-        self:Open()
+-- Same name, icon and place the library gives to its entry.
+function SettingsPanel:AddMainMenuEntry()
+    local entry = self:BuildMenuEntry({
+        customTemplate = "ZO_GamepadMenuEntryTemplateWithArrow",
+        name = GetString(SI_GAME_MENU_ADDONS),
+        icon = ADDONS_ICON,
+    })
+    entry.subMenu = {
+        self:BuildMenuEntry({
+            name = GetString(TRADEQR_SETTINGS_TITLE),
+            icon = PANEL_ICON,
+            activatedCallback = function() self:Open() end,
+        }),
+    }
+    entry.data.subMenu = { entry.subMenu[1].data }
+    table.insert(ZO_MENU_ENTRIES, self:GetMenuPosition(), entry)
+    MAIN_MENU_GAMEPAD:RefreshLists()
+end
+
+function SettingsPanel:BuildMenuEntry(data)
+    local entry = ZO_GamepadEntryData:New(data.name, data.icon)
+    entry:SetIconTintOnSelection(true)
+    entry:SetIconDisabledTintOnSelection(true)
+    entry.id = MENU_ENTRY_ID
+    entry.data = data
+    return entry
+end
+
+function SettingsPanel:GetMenuPosition()
+    for position, entry in ipairs(ZO_MENU_ENTRIES) do
+        if entry.id == ZO_MENU_MAIN_ENTRIES.ACTIVITY_FINDER then
+            return position
+        end
     end
-    GAMEPAD_OPTIONS:RegisterCustomCategory(entryData)
+    return #ZO_MENU_ENTRIES + 1
 end
 
 function SettingsPanel:Open()
+    -- The official screen is normally set up by its category list, which is skipped here.
+    GAMEPAD_OPTIONS:PerformDeferredInitialize()
     self:HookHeader()
     GAMEPAD_OPTIONS:SetCategory(PANEL_ID)
     SCENE_MANAGER:Push("gamepad_options_panel")

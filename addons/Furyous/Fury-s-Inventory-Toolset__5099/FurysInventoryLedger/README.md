@@ -1,5 +1,7 @@
 # Fury's Inventory Toolset
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/inventory.html)
+
 Formerly Fury's Inventory Ledger. Its folder in AddOns is still `FurysInventoryLedger`.
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
@@ -9,6 +11,8 @@ Formerly Fury's Inventory Ledger. Its folder in AddOns is still `FurysInventoryL
 <!-- /md-only -->
 
 Ever wonder where that one item went, or how many of something you really have? The addon keeps a list of every item you own: on every character, in the bank, the craft bag, your house storage, the Furniture Vault, and the furniture placed in your houses. It also keeps your gold and every other kind of money. Look it all up on one summary page, find any item in seconds, or take the list to Excel.
+
+**Video tutorial:** see how everything works in my video. [Watch it on YouTube](https://youtube.com/live/t_zxZSmJ8zw).
 
 ## What you need
 
@@ -40,6 +44,7 @@ Start here is a short guide with the addon's real switches in it. What you set i
 - **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing turns on by itself. The item tooltip line is tagged **(suggested)** as a good first try, but it stays off until you click it.
 - The last step shows what is on and what is off.
+- The first and the last step have a button for the intro video.
 - Want it again? Click **Start here** in the summary's title bar, or type `/fledger start`.
 
 The 6 steps:
@@ -78,6 +83,7 @@ The same item in the same place is added together. Stolen copies get their own r
 
 Type `/fledger`. It's one long page. Scroll down to see it all.
 
+- **Account (top left):** shows when more than one account was read on this PC. Pick **All accounts** to add them all up, or one account by name. The page remembers your pick. It starts on the account you are logged in to. Another account shows what it had the last time you played it. In Stealth mode, the accounts you hide are left out of the list and the totals.
 - **Find (top right):** type part of an item or set name. The page shows every match, how many you own, and where, on every character and account. Clear the box to go back. In chat, `/fledger find dreugh wax` does the same.
 - **Tiles:** total items, different items, stacks, gold, what it sells for at a store (vendor value) and characters read. Small numbers show the change since yesterday.
 - **Currencies:** every kind of money on your characters and in the bank, with the total and how much it changed today and over the last 7 days. Money shared by the whole account counts as bank.

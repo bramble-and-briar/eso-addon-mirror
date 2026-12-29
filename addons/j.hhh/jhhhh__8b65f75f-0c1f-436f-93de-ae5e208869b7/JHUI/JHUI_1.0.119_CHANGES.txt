@@ -1,0 +1,7 @@
+1.0.119 — exact original HUD media
+- Uses the byte-identical Minimalistic.dds from the supplied LUI archive for all LUI status bars and backdrops, including PS5. Restores original LUI palette and 10% tinted resource tracks, keeps JH's target-specific colours, mitigation settings and previously chosen dimensions.
+- Resolves the default native gamepad font face like LuiMedia and uses LUI's centred text anchors and measured label heights without reducing the chosen font sizes or bar geometry.
+- Restores the byte-identical recoloured CompassMark.dds and ERCompass.dds from 1.0.113; original EldenRingUI DDS dimensions, the final JH compass 880 x 17 / marks 5 x 45, 40% tint, 95% icon scale and all six offsets remain unchanged.
+- Verifies actual media loading and exact source dimensions before activating these two custom HUD modules. Tests both path forms for the embedded and separately packaged exact textures. If no real file is accessible, the native HUD remains rather than displaying incorrectly substituted art. No new repeating update registration.
+- Optional separate JHUIHudMedia package contains the same unaltered texture files for independent console upload. If installed, its exact textures are tried first.
+- Other modules, saved positions and Move Frames additions remain unchanged. Live PS5 rendering cannot be verified in the Linux test environment.

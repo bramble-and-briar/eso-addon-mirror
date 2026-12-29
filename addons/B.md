@@ -10,6 +10,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Baandari Trading Post](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kawamonkey/Baandari-Trading-Post__3007) | kawamonkey | PC / Mac | 1.0 |
 | [Baas-Writ-Crafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/D5rkSh5dow/Baas-Writ-Crafter__173a593f-d0c6-473b-a865-5c8961942c06) | D5rkSh5dow | Console | — |
 | [BackBarTimer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/BackBarTimer__ae6c1833-5a02-4baf-8bf6-d18c7c8d33d8) | SugaComa | Console | — |
+| [BackBarUltimateReadyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/BackBarUltimateReadyTracker__5316) | Cepheus74 | PC / Mac | 0.51.6 |
 | [Bad Word Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Arkanobot/Bad-Word-Filter__4431) | Arkanobot | PC / Mac | 1.2 |
 | [Bag & Bank Space Indicator redone](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vel_33/Bag-Bank-Space-Indicator-redone__3807) | Vel_33 | PC / Mac | 3.3.0 |
 | [Bag Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Onigar/Bag-Manager__2091) | Onigar | PC / Mac | 0.1.0 |
@@ -61,6 +62,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [BattlegroundHudMover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/BattlegroundHudMover__2900) | ShadowMau | PC / Mac | 1.0.6 |
 | [BattleScrollBV](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/BattleScrollBV__242aa937-0c55-4d1f-b667-0716e81eb4e7) | SugaComa | Console | — |
 | [beam tst](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/beam-tst__52d209a3-bbae-4bbf-97c4-d2c742e59947) | j.hhh | Console | — |
+| [BeamLightMarkers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/BeamLightMarkers__69464318-77c1-482c-80d1-c0eddd358ceb) | j3ss. | Console | — |
 | [BeamMeUp](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/beammeupbot/BeamMeUp__d2c9bb50-7161-423e-ab74-38b8353ace04) | beammeupbot | Console | — |
 | [BeamMeUp - Teleporter (Fast Travel)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeadSoon/BeamMeUp---Teleporter-Fast-Travel__2143) | @DeadSoon | PC / Mac | 4.0.5 |
 | [Bear Synergies](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bjørn/Bear-Synergies__2519) | Bjørn | PC / Mac | 1.1.4 |
@@ -190,6 +192,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Buff Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/msetten/Buff-Tracker__0604268b-f390-4fac-aebe-67b9148c94f4) | msetten | Console | — |
 | [BuffCheck](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TruDPS/BuffCheck__1a0ccc5f-726d-4a27-bc42-7b3e77954a41) | TruDPS | Console | — |
 | [BuffDebuffBar+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BLKx777/BuffDebuffBar__f47025d4-d5d3-4863-b0b0-1d9f57dd6c41) | BLKx777 | Console | — |
+| [BuffMover](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j3ss/BuffMover__f5616827-e50a-4ec5-84bf-6cb444c0db66) | j3ss. | Console | — |
 | [Buffoverhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/j.hhh/Buffoverhaul__3b05def8-1192-4bc3-8954-f69f9cf0977c) | j.hhh | Console | — |
 | [BuffsAndDebuffs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Graham/BuffsAndDebuffs__3333) | Graham | PC / Mac | 1.3Pre |
 | [BuffTimers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/coolmodi/BuffTimers__1278) | coolmodi | PC / Mac | 1.4 |

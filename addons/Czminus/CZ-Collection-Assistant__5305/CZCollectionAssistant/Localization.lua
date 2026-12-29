@@ -196,14 +196,9 @@ local english = {
 -- A manual override is stored separately in each addon's existing account-wide SavedVariables.
 -- Resolve once per UI load so existing LAM controls and dialogs remain consistent.
 local function detectLanguage()
-    if type(GetCVar) == "function" then
-        local ok, code = pcall(GetCVar, "language.2")
-        if ok and type(code) == "string" then
-            code = code:lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("_", "-")
-            if code == "zh" or code:match("^zh%-") or code == "zhs" or code == "zht" then
-                return "zh"
-            end
-        end
+    local code = GetCVar("language.2"):lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("_", "-")
+    if code == "zh" or code:match("^zh%-") or code == "zhs" or code == "zht" then
+        return "zh"
     end
     return "en"
 end

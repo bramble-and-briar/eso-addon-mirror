@@ -68,6 +68,7 @@ end
 ---@field unitTag string Target unit tag (for aggregation lookup)
 ---@field storageKey string|nil Key for storage lookup (unitTag/displayName)
 ---@field beginTime number|nil ESO effect begin time (for reapplication detection)
+---@field resumed boolean Read from the list on FADED, before any event of its own arrived
 hstructure BS_EffectInstance
     abilityId : number
     effectType : number
@@ -79,6 +80,7 @@ hstructure BS_EffectInstance
     unitTag : string
     storageKey : string
     beginTime : number
+    resumed : boolean
 end
 
 ---Per-ability damage breakdown with crit stats

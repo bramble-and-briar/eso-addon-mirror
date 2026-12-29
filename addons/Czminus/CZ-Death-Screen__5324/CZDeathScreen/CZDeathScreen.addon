@@ -1,0 +1,13 @@
+## Title: |cDA5551CZ Death Screen|r / CZ 死亡动画
+## Author: @CZminus
+## Description: AI-assisted development of an original, cosmetic death-screen UI animation. No game speed, camera or world effects are changed.
+## Version: 1.1.1
+## AddOnVersion: 10101
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZDeathScreen_Saved
+
+Core.lua
+Styles.lua
+Settings.lua
+Main.lua

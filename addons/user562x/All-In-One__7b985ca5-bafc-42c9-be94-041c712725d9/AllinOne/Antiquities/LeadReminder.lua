@@ -85,7 +85,7 @@ function AR:CreatePopup()
 
     local bg = ME:CreateScreenBox("AllinOne_AntiquityPopupBg", popup)
     bg.control:SetAnchorFill(popup)
-    ME:StyleScreenBox(bg, 0.85, Shared.POPUP_CORNER)
+    self.popupBox = bg
 
     local icon = wm:CreateControl("AllinOne_AntiquityPopupIcon", popup, CT_TEXTURE)
     icon:SetDrawLevel(2)
@@ -189,6 +189,12 @@ function AR:ApplyPopupSize()
     self.popup:SetScale(size / 100)
 end
 
+function AR:ApplyPopupBox()
+    if not self.popupBox then return end
+    local opacity = tonumber(Shared.SV().antiquityBackgroundOpacity) or self.defaults.antiquityBackgroundOpacity
+    ME:StyleScreenBox(self.popupBox, opacity / 100, Shared.POPUP_CORNER)
+end
+
 local function PopupSeconds()
     return tonumber(Shared.SV().antiquityPopupSeconds) or AR.defaults.antiquityPopupSeconds
 end
@@ -237,6 +243,7 @@ function AR:FillPopup(count)
     end
 
     self:ApplyPopupSize()
+    self:ApplyPopupBox()
     self:LayoutPopup()
 end
 

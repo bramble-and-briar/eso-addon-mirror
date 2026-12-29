@@ -196,7 +196,7 @@ local strings = {
     [BATTLESCROLLS_TAB_HEALING] = "Исцеление",
     [BATTLESCROLLS_TAB_EFFECTS] = "Эффекты",
     [BATTLESCROLLS_TAB_EFFECTS_PLAYER] = "Ваши эффекты",
-    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "Эффекты боссов",
+    [BATTLESCROLLS_TAB_EFFECTS_BOSS] = "Эффекты на врагах",
     [BATTLESCROLLS_TAB_EFFECTS_GROUP] = "Эффекты группы",
     [BATTLESCROLLS_TAB_GROUP] = "Группа",
     [BATTLESCROLLS_TAB_ACTIVITY] = "Активность",
@@ -334,10 +334,11 @@ local strings = {
     [BATTLESCROLLS_SETTINGS_EFFECT_TRACKING] = "Отслеживание эффектов",
     [BATTLESCROLLS_SETTINGS_PLAYER_BUFFS] = "Баффы на вас",
     [BATTLESCROLLS_SETTINGS_PLAYER_DEBUFFS] = "Дебаффы на вас",
-    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "Баффы на группе",
-    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "Дебаффы на боссе",
+    [BATTLESCROLLS_SETTINGS_GROUP_BUFFS] = "Эффекты на группе",
+    [BATTLESCROLLS_SETTINGS_BOSS_DEBUFFS] = "Эффекты на боссах",
+    [BATTLESCROLLS_SETTINGS_ELITE_EFFECTS] = "Эффекты на элитных врагах и манекенах",
     [BATTLESCROLLS_SETTINGS_RECON_PRECISION] = "Сверка",
-    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "Как часто проверять отслеживание эффектов на соответствие состоянию игры. Более высокая точность ловит больше пропущенных событий, но расходует больше памяти. Память освобождается только при перезагрузке интерфейса.",
+    [BATTLESCROLLS_SETTINGS_RECON_PRECISION_TOOLTIP] = "Как часто сравнивать отслеживание эффектов с состоянием игры. Расхождения только записываются в журнал, ничего не исправляется. Более высокая точность расходует больше памяти, которая освобождается только при перезагрузке интерфейса.",
     [BATTLESCROLLS_SETTINGS_RECON_MAX] = "Макс",
     [BATTLESCROLLS_SETTINGS_RECON_HIGH] = "Высокая",
     [BATTLESCROLLS_SETTINGS_RECON_NORMAL] = "Обычная",
@@ -449,12 +450,17 @@ local strings = {
     [BATTLESCROLLS_HEADER_YOUR_BUFFS] = "Ваши баффы",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON_YOU] = "Дебаффы на вас",
     [BATTLESCROLLS_HEADER_BUFFS_ON_GROUP] = "Баффы на группе",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_GROUP] = "Дебаффы на группе",
     [BATTLESCROLLS_HEADER_DEBUFFS_ON] = "Дебаффы на <<1>>",
+    [BATTLESCROLLS_HEADER_BUFFS_ON] = "Баффы на <<1>>",
+    [BATTLESCROLLS_HEADER_DEBUFFS_ON_ENEMIES] = "Дебаффы на врагах",
+    [BATTLESCROLLS_HEADER_BUFFS_ON_ENEMIES] = "Баффы на врагах",
 
     [BATTLESCROLLS_EFFECT_UPTIME] = "активность",
     [BATTLESCROLLS_EFFECT_YOURS] = "ваш",
     [BATTLESCROLLS_EFFECT_AVG] = "средн.",
     [BATTLESCROLLS_EFFECT_MEMBERS] = "<<1[$d член группы/$d члена группы/$d членов группы]>>",
+    [BATTLESCROLLS_EFFECT_ENEMIES] = "<<1[$d враг/$d врага/$d врагов]>>",
 
     -------------------------
     -- Effect Tooltips
@@ -468,7 +474,9 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_TIME_AT_MAX_STACKS] = "Время на максимальных зарядах",
     [BATTLESCROLLS_TOOLTIP_YOUR_TIME_AT_MAX] = "Ваше время на максимальных зарядах",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_MEMBER] = "Среднее время действия на члена группы",
+    [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_ENEMY] = "Среднее время действия на врага",
     [BATTLESCROLLS_TOOLTIP_MEMBERS_AFFECTED] = "Затронуто членов группы",
+    [BATTLESCROLLS_TOOLTIP_ENEMIES_AFFECTED] = "Затронуто врагов",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME] = "Средняя активность",
     [BATTLESCROLLS_TOOLTIP_MAX_STACKS_OBSERVED] = "Максимум наблюдаемых зарядов",
     [BATTLESCROLLS_TOOLTIP_AVG_TIME_AT_MAX] = "Среднее время на максимальных зарядах",
@@ -476,6 +484,7 @@ local strings = {
     [BATTLESCROLLS_TOOLTIP_PEAK_INSTANCES] = "Максимум одновременных источников",
     [BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_INSTANCE] = "Средняя активность на источник",
     [BATTLESCROLLS_TOOLTIP_PER_MEMBER] = "По членам группы",
+    [BATTLESCROLLS_TOOLTIP_PER_ENEMY] = "По врагам",
     [BATTLESCROLLS_TOOLTIP_YOU] = "Вы",
 
     -------------------------
@@ -619,7 +628,7 @@ local strings = {
     [BATTLESCROLLS_OVERVIEW_TARGETS_HEALED] = "Исцелённые",
     [BATTLESCROLLS_OVERVIEW_HEALERS] = "Целители",
     [BATTLESCROLLS_OVERVIEW_GROUP_BUFFS] = "Баффы группы",
-    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "Дебаффы на боссе",
+    [BATTLESCROLLS_OVERVIEW_BOSS_DEBUFFS] = "Дебаффы на врагах",
 
     -- Group Stats
     [BATTLESCROLLS_OVERVIEW_BOSS_DAMAGE] = "Урон по боссу",
@@ -636,6 +645,7 @@ local strings = {
     -- Overview Panel - Effect Stats
     [BATTLESCROLLS_EFFECT_APPS_COUNT] = "<<1[$d применение/$d применения/$d применений]>>",
     [BATTLESCROLLS_EFFECT_YOURS_PERCENT] = "<<1>>% ваш",
+    [BATTLESCROLLS_EFFECT_YOURS_COUNT] = "<<1>> от вас",
     [BATTLESCROLLS_EFFECT_STACKS_COUNT] = "×<<1[$d заряд/$d заряда/$d зарядов]>>",
 
     -- Overview Panel Summary
@@ -680,7 +690,7 @@ local strings = {
     -- Onboarding
     -------------------------
     [BATTLESCROLLS_ONBOARDING_WELCOME_TITLE] = "Добро пожаловать в Боевые Свитки",
-    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Боевые Свитки записывают ваши бои и позволяют просматривать их позже в Журнале.\n\nВозможности:\n- Счётчики DPS/HPS в реальном времени\n- Детальная разбивка урона и исцеления\n- Отслеживание аптайма баффов/дебаффов\n- Мониторинг дебаффов на боссах\n\nДавайте настроим несколько параметров.",
+    [BATTLESCROLLS_ONBOARDING_WELCOME_TEXT] = "Боевые Свитки записывают ваши бои и позволяют просматривать их позже в Журнале.\n\nВозможности:\n- Счётчики DPS/HPS в реальном времени\n- Детальная разбивка урона и исцеления\n- Отслеживание аптайма баффов/дебаффов\n- Мониторинг эффектов на врагах\n\nДавайте настроим несколько параметров.",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED] = "Начать",
     [BATTLESCROLLS_ONBOARDING_GET_STARTED_DESC] = "Пройти все шаги настройки",
     [BATTLESCROLLS_ONBOARDING_SKIP] = "Пропустить",
@@ -710,9 +720,9 @@ local strings = {
     -- Effects tracking
     [BATTLESCROLLS_ONBOARDING_EFFECTS_QUESTION] = "Сколько баффов/дебаффов отслеживать?",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL] = "Полное отслеживание",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "Ваши баффы, дебаффы на боссах И аптайм баффов группы (напр. аптайм Великой храбрости у всех членов группы)",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_FULL_DESC] = "Ваши баффы, эффекты на врагах И аптайм баффов группы (напр. аптайм Великой храбрости у всех членов группы)",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL] = "Только основное",
-    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "Только ваши баффы и дебаффы на боссах. Без групповых для снижения потребления памяти.",
+    [BATTLESCROLLS_ONBOARDING_EFFECTS_ESSENTIAL_DESC] = "Только ваши баффы и эффекты на врагах. Без групповых для снижения потребления памяти.",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED] = "Отключено",
     [BATTLESCROLLS_ONBOARDING_EFFECTS_DISABLED_DESC] = "Без отслеживания баффов/дебаффов. Минимальное потребление памяти, но нет данных об аптайме в отчётах.",
     -- Completion
@@ -793,6 +803,11 @@ local strings = {
     [BATTLESCROLLS_GROUP_METRIC_OVERHEAL] = "<<1>>% переисцеление",
     [BATTLESCROLLS_GROUP_TOP_INCOMING_DAMAGE] = "Топ входящего урона",
     [BATTLESCROLLS_GROUP_DEATH_AT] = "на <<1>>",
+    [BATTLESCROLLS_GROUP_SEEN_HEADER] = "Видел ваш клиент",
+    [BATTLESCROLLS_GROUP_SEEN_NOTE] = "Это в основном догадки по эффектам, которые видела ваша игра. Чего-то не хватает, а что-то может быть неверным.",
+    [BATTLESCROLLS_GROUP_SEEN_SETS] = "Замеченные комплекты",
+    [BATTLESCROLLS_GROUP_SEEN_SKILLS] = "Замеченные способности",
+    [BATTLESCROLLS_GROUP_SEEN_GAVE_YOU] = "Вы получили",
     [BATTLESCROLLS_HEADER_DEATHS] = "Смерти",
     [BATTLESCROLLS_STAT_DEATH_COUNT] = "Число смертей",
     [BATTLESCROLLS_DEATH_N] = "Смерть <<1>>",

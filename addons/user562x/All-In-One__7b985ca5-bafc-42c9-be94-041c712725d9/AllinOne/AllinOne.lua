@@ -325,23 +325,10 @@ local function WatchMainMenu()
 end
 
 --------------------------------------------------
--- Access
---------------------------------------------------
-local ALLOWED_ACCOUNTS = { "user562", "SGT BEAR78FH", "Zavaki Akena" }
-
-local function IsAllowedAccount()
-    return LibUser562:IsAllowedAccount(ALLOWED_ACCOUNTS)
-end
-
---------------------------------------------------
 -- Load
 --------------------------------------------------
 local function OnAddonLoaded(event, addonName)
     if addonName ~= AllinOne.name then return end
-    if not IsAllowedAccount() then
-        EVENT_MANAGER:UnregisterForEvent(AllinOne.name, EVENT_ADD_ON_LOADED)
-        return
-    end
 
     AllinOne.freshInstall = AllinOne_SavedVars == nil
 

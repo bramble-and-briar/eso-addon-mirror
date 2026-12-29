@@ -238,12 +238,14 @@ function Shared.LiveInfo(final)
     info.damage  = Shared.fight.damage
     info.healing = Shared.fight.healing
     local total = Shared.fight.damage + Shared.fight.group
-    info.share   = (Shared.fight.group > 0 and total > 0) and (Shared.fight.damage / total * 100) or nil
+    info.total   = (Shared.fight.group > 0 and total > 0) and total or nil
+    info.share   = info.total and (Shared.fight.damage / total * 100) or nil
     return info
 end
 
 function Shared.CurrentInfo()
     if Shared.fight.active and Shared.fight.hit then return Shared.LiveInfo(false) end
+    if Shared.fight.active and not Shared.lingering then return EMPTY_INFO end
     if Shared.snapshot then return Shared.snapshot end
     return EMPTY_INFO
 end
@@ -279,6 +281,7 @@ function MT:Init()
 end
 
 function MT:OnPlayerActivated()
+    self:CheckPlace()
     self:Refresh()
     self:UpdateGroupListening()
 end

@@ -1,7 +1,7 @@
 ## Title: LibStatic
 ## Author: |cFF0000Static_Recharge|r
-## Version: 3.0.0
-## AddOnVersion: 300
+## Version: 4.0.0
+## AddOnVersion: 400
 ## APIVersion: 101051
 ## IsLibrary: true
 ## DependsOn: LibChatMessage>=120
@@ -15,5 +15,6 @@
 
 LibStatic.lua
 Chat.lua
+DateTime.lua
 PairedList.lua
 Timer.Lua

@@ -116,8 +116,38 @@ function A.newProfile(g,scene,name)
     return p
 end
 
+-- Up to 1.4.0 the Default profile held every server. Read it without
+-- opening it for writes. Each server gets its own copy of shared settings
+-- and only its own characters. Leave Default intact for other servers.
+local function migrateDefault(data,world)
+    if data.migratedFromDefault then return end
+    local saved=AddonProfilesCNSV
+    local accounts=saved and saved.Default
+    local account=accounts and accounts[GetDisplayName()]
+    local old=account and account["$AccountWide"]
+    if not old then return end
+
+    for _,key in ipairs({"language","accountProfiles","searchHistory","discovery"}) do
+        local value=old[key]
+        if data[key]==nil and value~=nil then
+            data[key]=type(value)=="table" and ZO_DeepTableCopy(value) or value
+        end
+    end
+    local prefix=world.."/"
+    for who,db in pairs(old.characters or {}) do
+        if type(who)=="string" and who:sub(1,#prefix)==prefix
+            and type(db)=="table" and data.characters[who]==nil then
+            data.characters[who]=ZO_DeepTableCopy(db)
+        end
+    end
+    -- An intentionally cleared history can be absent after serialization.
+    data.migratedFromDefault=true
+end
+
 function A.init()
-    local data=ZO_SavedVars:NewAccountWide("AddonProfilesCNSV",1,nil,{characters={}})
+    local world=GetWorldName()
+    local data=ZO_SavedVars:NewAccountWide("AddonProfilesCNSV",1,nil,{characters={}},world)
+    migrateDefault(data,world)
     A.settings=data
     if data.language~="en" and data.language~="zh" then
         local gameLanguage=GetCVar and GetCVar("language.2") or ""
@@ -126,7 +156,7 @@ function A.init()
     A.lang=data.language
     A.groups={life=T("采集制造","Crafting"),pve="PVE",pvp="PVP",common=T("通用","General"),
         unknown=T("未分类","Untagged"),original=T("当前开关与备份","Live & backup")}
-    local who=GetWorldName().."/"..tostring(GetCurrentCharacterId())
+    local who=world.."/"..tostring(GetCurrentCharacterId())
     if not data.characters[who] then
         data.characters[who]={profiles={},tags={},pins={},serial=0,selected=0}
     end
@@ -522,7 +552,9 @@ end
 
 -- Derive a dependency-first order from the freshly scanned game indices. Disable
 -- consumers before providers; enable providers before consumers. Verify each pass.
-local function writeFlags(g,flags)
+local function writeFlags(g,flags,expected)
+    g=g or A.read()
+    if g.error or (expected and not same(g,expected,snapshot(g))) then return false end
     local am=GetAddOnManager()
     local order,seen={},{}
     local function visit(e)
@@ -531,24 +563,36 @@ local function writeFlags(g,flags)
         for _,d in ipairs(e.req) do visit(g.by[d.id]) end
         order[#order+1]=e
     end
-    for _,e in ipairs(g.all) do visit(e) end
+    for _,e in ipairs(g.all) do
+        if flags[e.id]==nil then return false end
+        visit(e)
+    end
     local function set(e)
         local name,_,_,_,actual=am:GetAddOnInfo(e.index)
-        if not name or name:lower()~=e.id then error(T("列表顺序改变","List order changed")) end
+        if not name or name:lower()~=e.id then return false end
         if actual~=flags[e.id] then am:SetAddOnEnabled(e.index,flags[e.id]) end
+        return true
     end
-    for _,e in ipairs(order) do if flags[e.id] then set(e) end end
-    for i=#order,1,-1 do if not flags[order[i].id] then set(order[i]) end end
+    for _,e in ipairs(order) do if flags[e.id] and not set(e) then return false end end
+    for i=#order,1,-1 do
+        local e=order[i]
+        if not flags[e.id] and not set(e) then return false end
+    end
     local after=A.read()
-    if not same(after,flags,snapshot(after)) then error(T("游戏未接受部分更改","The game rejected some changes")) end
+    return not after.error and same(after,flags,snapshot(after))
+end
+
+-- SetAddOnEnabled can fail after earlier writes succeeded. Both an exception
+-- and a rejected flag must return control to the caller for rollback.
+local function tryWriteFlags(g,flags,expected)
+    local ok,applied=pcall(writeFlags,g,flags,expected)
+    return ok and applied
 end
 
 -- A cancelled logout must undo just our writes. If the user or another
 -- add-on changed the list in the meantime, leave the undo snapshot intact.
 function A.revertLogout(after,before)
-    local g=A.read()
-    if not same(g,snapshot(g),after) then return false end
-    return pcall(writeFlags,g,before)
+    return tryWriteFlags(nil,before,after)
 end
 
 function A.commit(review,leaving)
@@ -564,10 +608,8 @@ function A.commit(review,leaving)
     end
     if #r.changes==0 then return false,T("已经是这套配置","This profile is already active.") end
     local backup=A.backup(g)
-    local ok=pcall(writeFlags,g,r.want)
-    if not ok then
-        local rolled=pcall(function() writeFlags(A.read(),r.base) end)
-        if not rolled then
+    if not tryWriteFlags(g,r.want) then
+        if not tryWriteFlags(nil,r.base) then
             A.db.previous=backup
             return false,T("回退未完成，请检查游戏插件列表或使用还原","Rollback incomplete. Check the add-on list or use Undo.")
         end

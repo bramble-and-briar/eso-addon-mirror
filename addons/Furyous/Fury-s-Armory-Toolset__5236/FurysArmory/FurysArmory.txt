@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Armory Toolset|r |c8A86B0v2026.12.25.02|r
+## Title: |cA08CFFFury's Armory Toolset|r |c8A86B0v2026.12.28.02|r
 ## Description: More builds than the armory has slots: your armory keeps curse and mundus, Fury's Armory Toolset keeps the rest (skills, bars, attributes, gear, champion bar) as variations you load with one click.
 ## Author: Furyous
-## Version: 2026.12.25.02
-## AddOnVersion: 2026122502
+## Version: 2026.12.28.02
+## AddOnVersion: 2026122802
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysArmory_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122505
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026122802
 ## OptionalDependsOn: FurysQualityOfLife FurysCommandCenter LibLazyCrafting LibCustomMenu
 
 lang/strings.lua
@@ -15,11 +15,19 @@ Fury.lua
 Capture.lua
 Storage.lua
 Load.lua
+LoadSkills.lua
+LoadAttributes.lua
+LoadChampion.lua
+LoadGear.lua
+LoadRun.lua
 Backup.lua
 Bases.lua
 Icons.lua
+EditWindow.lua
 Window.xml
 Window.lua
+WindowChanges.lua
+WindowBuild.lua
 Sets.lua
 Sets.xml
 SetsPage.lua
@@ -35,6 +43,7 @@ Shared.lua
 Lines.xml
 Lines.lua
 Checklist.xml
+ChecklistSteps.lua
 Checklist.lua
 BankSide.lua
 Wait.xml
@@ -45,8 +54,15 @@ Quick.lua
 Scribe.lua
 Transmute.xml
 Transmute.lua
+TransmuteCraft.lua
+TransmuteWindow.lua
+TransmuteRun.lua
 Setup.xml
 Setup.lua
+SetupClear.lua
+SetupPages.lua
+SetupWindow.lua
+SetupTiles.lua
 Settings.lua
 Walkthrough.lua
 Bindings.xml

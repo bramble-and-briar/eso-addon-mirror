@@ -1,0 +1,39 @@
+JH UI 1.0.93 — lightweight port from supplied LuiExtended 7.2.8.7 (MIT).
+Source commit supplied in archive: e6711d2294ff9ea49449b7764084ab67420914bd.
+Source attribution/license: LUIE_LICENSE.txt.
+
+Retained scope:
+- Player: left of quickslot, 420 x 32 health/magicka/stamina rows, 2-unit gaps; 20-unit resource font / 22-unit name font; name anchored 3 UI units above health with measured text height; character name, no character level or CP rank, right-aligned class icon.
+- Shared alternative player bar (310 x 11.7, exactly 65% of previous 18-unit height; ordinary pre-max XP remains 310 x 18): werewolf > native siege (custom row hidden) > mount > CP progression or pre-max character XP. CP progress and enlightenment restored; unchanged 18 x 18 native icons, one reused row, no new update loop. Attached to the player frame, including Mover preview. No amount or percentage labels on this auxiliary bar, matching upstream. No AvA veterancy or mouse tooltips.
+- Target: right of the ultimate (or visible companion ultimate), 420 x 32 health with name above, player account name as returned by the game (no invented @ prefix), character/NPC fallback, no character level or CP rank controls, right-aligned class or native elite/monster icon following LUI console defaults. LUI exact reaction palette for player and NPC targets, guard override and original alpha .9 / backdrop multiplier .1 (reaction mode enabled); DEAD at observed zero health, percent hidden. Living target effective max HP 1–9 displays the original LUI Critter caption without percentage. Invulnerable guards display the original caption without percentage; native Unwavering Power == 1 uses the original brown fill and gamepad inlay while retaining amount and percent. Guard and immunity overlays are allocated only when needed.
+- Player debuffs: above player, 44-unit icons, 2-unit gaps, automatic nine-per-row fit to the 420-unit frame, left aligned, additional rows extending upward; white duration font 24 bottom-center Y-2 and white stack font 20 top-right X-3/Y+1; native effect slots, timers, stacks, classification corrections, and selected incoming synthetic events. True native aura takes precedence. Expired timers removed; two-second resync of debuffs and unit state while HUD is displayed via existing layout tick.
+- Boss frames: 420 x 31 stacked directly below the target, 4-unit gap to target and 2 between bosses; 20-unit text; name and percent only (DEAD replaces percent at observed zero health). Old compass-side boss position reset once; future Mover changes retained.
+- Effective max health, full integer values + mitigation and unparenthesized original LUI percentage (left/right aligned); trauma preferred over shield, independently drawn 22% trauma/target/boss mitigation; player shield 50% neutral gray, native event payload with current snapshot/sequence reconciliation; Target/boss immunity uses LUI fill and inlay; guard caption is distinct. NH = no healing.
+- Mover preview for all four independent positions. Boss stack fixed top edge, debuff stack fixed bottom-center edge when user moves them.
+- Native statusbar fill with the single original LUI Minimalistic DDS (256x32 DXT5), explicit draw tiers, original health/magicka/stamina colors, values clamped to effective maximum. Native backdrop uses the same texture.
+- FAB console slots 73 units (70 art), 9-unit slot gaps, 28-unit side spacing, about 7% smaller overall, inactive icon 30% opacity / 55% desaturation; explicit native slot size enforcement and deferred recovery, all stack/target counts white. Quickslot uses existing black tile behind full-color item art, 5-unit frame and original dark gray radial (RGB 25/25/25, 40% opacity); item art is grayscale only during the genuine item cooldown, full color when ready.
+- Native player health/magicka/stamina hidden and redundant individual resource handlers stopped only after successful module setup; native target suppressed using its normal hidden reason. Native mount and werewolf bars are suppressed only when their custom replacement is supported; native siege and progression notifications are retained.
+- Native boss hidden via compass hidden reason only after custom module initialized.
+
+Source logic adapted from the supplied UnitFrames/CustomFrames (Player, Target, Boss),
+_DefaultFrames.lua, PowerShield.lua, Unwavering.lua, SpellCastBuffs/_ReloadEffects.lua,
+_OnEffectChanged.lua, _OnCombatEventHelpers.lua and _OnCombatEventStatus.lua.
+LuiData subset: active numeric EffectOverride type flags and durations/flags from
+FakeExternalDebuffs / FakeStagger / CombatEventStatusEffects. Uses native ability icons.
+No LUI libraries, custom fonts, additional textures beyond Minimalistic.dds, data for unrelated modules, effect tooltips,
+outgoing target buff/debuff tracking, artificial ground effects or entire settings/UI system.
+No full LUIE parity asserted. Native buff widget settings left unmodified; if ESO self-debuff
+display is enabled, disable only that option in ESO to avoid a second native representation.
+The native HUD remains fallback on initialization failure. No new repeating update registration.
+Styles and default layout are fixed; only positions use existing account-wide Mover.
+Build verification uses a Lua runtime and mocked ESO controls/events; PS5 rendering not tested.
+
+1.0.94: name row follows measured font height and LUI three-unit health gap; class/elite icon centered within the row; default debuff anchor follows the name row so taller glyphs cannot overlap. Bar dimensions, user-moved positions, level/CP omissions, localized unit names and number formatting otherwise retained. LUI source: frontend/UnitFrames/PlayerFrame.xml and TargetFrame.xml; _UnitAttributeVisuals.lua / UnitFrames.lua critter and guard tests; CustomFrames/_Base.lua and _CustomFrameAppearance.lua inlay anchors/native texture; _MenuFunctions.lua invulnerable palette.
+
+1.0.95: Native attackable targets and all player targets use the existing hostile palette. Guards retain their own colour, but only native invulnerable guards trigger the existing immunity caption. Other reaction colours and immunity overlays unchanged.
+
+Dead status font 16 (original LUI default bar font); normal amounts/percent stay 20.
+
+1.0.99: NPC captions restored from supplied LUIE _StaticControls/Shared.lua UpdateStaticControlTitleAndAva and TargetFrame.xml BotInfo. Native GetUnitCaption, localized SI_TOOLTIP_UNIT_CAPTION / SI_UNIT_NAME formatting, one white reusable title label 2 units below target health. No player title/rank, no hardcoded NPC type list, no new event or polling. Target mover size/anchor unchanged; default boss row clears visible caption, custom saved boss anchors preserved.
+
+1.0.119: Original Minimalistic.dds verified byte-identical to supplied LUI source (256x32). Original resource palette and 10% tinted tracks; gamepad font uses the native ZoFontGamepadBold18 face resolved by GetFontInfo, with LUI's thin shadow, centered five-unit text insets, and measured label height. JH font sizes and all bar dimensions remain unchanged. Exact media is required before switching from the native HUD.

@@ -48,6 +48,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [HarvestPins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hatory/HarvestPins__2435) | Hatory | PC / Mac | 1.9 |
 | [HarvestPins - Hidden Stash Addon (Khajiit Paw)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Craziux/HarvestPins---Hidden-Stash-Addon-Khajiit-Paw__2803) | Craziux | PC / Mac | 1.0 |
 | [HarvestRoute for HarvestMap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/generic/HarvestRoute-for-HarvestMap__3356) | generic | PC / Mac | 1.1.0 |
+| [Havoc BigPack](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/Havoc-BigPack__5321) | Havoc0808 | PC / Mac | 0.1.55 |
 | [HavocCombat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocCombat__5282) | Havoc0808 | PC / Mac | 0.2.6 |
 | [HavocHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocHUD__5274) | Havoc0808 | PC / Mac | 0.2.12 |
 | [HavocInventar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Havoc0808/HavocInventar__5273) | Havoc0808 | PC / Mac | 1.0.5 |
@@ -76,7 +77,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Hedning Quotes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Hedning-Quotes__2622) | Parietic | PC / Mac | 1.0.1 |
 | [HeistMute](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DavidJCobb/HeistMute__2438) | DavidJCobb | PC / Mac | 3 |
 | [Helix Rotations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Helix-Rotations__3181) | helixanon | PC / Mac | v0.6.1 |
-| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.7.3 |
+| [Helix Rotations Remaster (Multiclass)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/magikyr/Helix-Rotations-Remaster-Multiclass__5294) | magikyr | PC / Mac | v2.8.1 |
 | [Hello Tamriel - Travel Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Travel-Tools__4229) | Dharan-Empire | PC / Mac | 1.0 |
 | [Hello Tamriel! - Chat Assistant](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Dharan-Empire/Hello-Tamriel---Chat-Assistant__4180) | Dharan-Empire | PC / Mac | 5.0 |
 | [Hello, goodbye](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/murphyx/Hello-goodbye__80a0dbcb-9e84-4f98-8d1d-d2fd78129f82) | murphyx | Console | — |
@@ -154,6 +155,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [House Preview Hotkey](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/House-Preview-Hotkey__4391) | TwinLamps | PC / Mac | 1.0 |
 | [Houser's Compendium](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Compendium__5136) | Guardianwulf | PC / Mac | 1.4.0 |
 | [Houser's Ephemera](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Ephemera__5170) | Guardianwulf | PC / Mac | 1.3.1 |
+| [Houser's Quartermaster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Guardianwulf/Houser-s-Quartermaster__5323) | Guardianwulf | PC / Mac | 1.0.0 |
 | [HouseTravel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/HouseTravel__2960) | ShadowMau | PC / Mac | 1.0.1 |
 | [HouseValue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/DeDumChee/HouseValue__3162) | DeDumChee | PC / Mac | 1.0.1 |
 | [Housing Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Architectura/Housing-Hub__2923) | Architectura | PC / Mac | 1776 |

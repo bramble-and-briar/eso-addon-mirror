@@ -1,6 +1,7 @@
 -- Public ESOUI catalog metadata from the MMOUI ESO file list.
 -- Required dependencies are read directly from the game.
-AddonProfilesCN.optional = {
+local A = AddonProfilesCN
+A.optional = {
     ['aaq'] = {'pchat', 'tom'},
     ['abilityframes'] = {'libaddonmenu-2.0'},
     ['abilityiconsframework'] = {'fancyactionbar', 'fancyactionbar+'},
@@ -1283,7 +1284,7 @@ AddonProfilesCN.optional = {
     ['zonesets'] = {'rueso'},
     ['zoruahgamepadtuner'] = {'libgamepadoptions'},
 }
-AddonProfilesCN.scannedVersions = {
+A.scannedVersions = {
     ['!antiquitytooltipfix'] = 1,
     ['!perfwatch'] = 1,
     ['!slashfinder'] = 100,
@@ -1336,7 +1337,7 @@ AddonProfilesCN.scannedVersions = {
     ['addoncategory'] = 10602,
     ['addonclearer'] = 0,
     ['addonprofiles'] = 0,
-    ['addonprofilescn'] = 10400,
+    ['addonprofilescn'] = 10401,
     ['addonselector'] = 302030,
     ['addonstub'] = 100,
     ['advancedautoloot'] = 0,

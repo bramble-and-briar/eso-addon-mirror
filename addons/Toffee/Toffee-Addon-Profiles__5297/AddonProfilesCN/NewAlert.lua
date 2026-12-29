@@ -15,8 +15,8 @@ function A.dismissNewAlert()
     local b=A.newAlert
     if not b or b:IsHidden() then return end
     b:SetHidden(true)
-    if EVENT_PLAYER_DEACTIVATED then EVENT_MANAGER:UnregisterForEvent(ns,EVENT_PLAYER_DEACTIVATED) end
-    if EVENT_PLAYER_COMBAT_STATE then EVENT_MANAGER:UnregisterForEvent(ns,EVENT_PLAYER_COMBAT_STATE) end
+    EVENT_MANAGER:UnregisterForEvent(ns,EVENT_PLAYER_DEACTIVATED)
+    EVENT_MANAGER:UnregisterForEvent(ns,EVENT_PLAYER_COMBAT_STATE)
 end
 
 local function review()
@@ -77,12 +77,10 @@ function A.showNewAlert(rows)
     b.timer=W.box(b,1,height-3,width-2,2,C.teal,nil,4)
     b.started=GetFrameTimeMilliseconds and GetFrameTimeMilliseconds()
     b:SetHandler("OnUpdate",update)
-    if EVENT_PLAYER_DEACTIVATED then EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_DEACTIVATED,A.dismissNewAlert) end
-    if EVENT_PLAYER_COMBAT_STATE then
-        EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_COMBAT_STATE,function(_,fighting)
-            if fighting then A.dismissNewAlert() end
-        end)
-    end
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_DEACTIVATED,A.dismissNewAlert)
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_COMBAT_STATE,function(_,fighting)
+        if fighting then A.dismissNewAlert() end
+    end)
     b:SetHidden(false)
     if not b.started then zo_callLater(A.dismissNewAlert,lifetime) end
 end

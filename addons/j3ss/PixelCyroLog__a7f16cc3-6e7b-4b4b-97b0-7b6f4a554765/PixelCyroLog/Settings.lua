@@ -1,0 +1,235 @@
+-- Pixel Cyro Log: settings menu. Changing anything shows the preview until you leave the menu.
+local P = PixelCyroLog
+
+function P.InitSettings()
+    local L = LibHarvensAddonSettings
+    if not L and type(LibVotans) == "table" and LibVotans.AddAddon then L = LibVotans end
+    if not L then return end
+    local sv, D = P.sv, P.defaults
+
+    local function Show()
+        P.menuPreview = true
+        P.SetPreview(true)
+    end
+
+    local panel = L:AddAddon("Pixel Cyro Log", { allowDefaults = true, allowRefresh = true })
+    if not panel then return end
+
+    local function Section(label) panel:AddSetting({ type = L.ST_SECTION, label = label }) end
+    local function Check(key, label, tooltip, after)
+        panel:AddSetting({
+            type = L.ST_CHECKBOX, label = label, tooltip = tooltip, default = D[key],
+            getFunction = function() return sv[key] end,
+            setFunction = function(value)
+                sv[key] = value
+                if after then after() end
+                Show()
+            end,
+        })
+    end
+    local function Slider(key, label, tooltip, min, max, step, format, unit, after)
+        panel:AddSetting({
+            type = L.ST_SLIDER, label = label, tooltip = tooltip, default = D[key],
+            min = min, max = max, step = step, format = format or "%d", unit = unit or "",
+            getFunction = function() return sv[key] end,
+            setFunction = function(value)
+                sv[key] = value
+                if after then after() end
+                Show()
+            end,
+        })
+    end
+    local function Color(key, label)
+        panel:AddSetting({
+            type = L.ST_COLOR, label = label, tooltip = "Pick any colour.", default = { D[key][1], D[key][2], D[key][3], 1 },
+            getFunction = function() return sv[key][1], sv[key][2], sv[key][3], 1 end,
+            setFunction = function(r, g, b)
+                -- the same table is kept so lines already in the log change too
+                sv[key][1], sv[key][2], sv[key][3] = r, g, b
+                Show()
+            end,
+        })
+    end
+
+    Section("Main")
+    Check("enabled", "Turn on", "Shows only in Cyrodiil.", function() P.CheckZone() end)
+    panel:AddSetting({
+        type = L.ST_CHECKBOX, label = "Preview", tooltip = "Shows an example fight. Goes away when you leave the menu.", default = false,
+        getFunction = function() return P.preview end,
+        setFunction = function(value)
+            P.menuPreview = value
+            P.SetPreview(value)
+        end,
+    })
+    panel:AddSetting({
+        type = L.ST_BUTTON, label = "Clear log", buttonText = "Clear", tooltip = "Empties the log and the tick totals.",
+        clickHandler = function() P.Clear() end,
+    })
+
+    local AD, EP, DC = P.ALLIANCE[ALLIANCE_ALDMERI_DOMINION].color, P.ALLIANCE[ALLIANCE_EBONHEART_PACT].color, P.ALLIANCE[ALLIANCE_DAGGERFALL_COVENANT].color
+    local function TestDrop() P.Alert("alertDrop", { { "@METRO", EP }, { " DROPPED ", sv.colText }, { "", AD, icon = "scroll" }, { "MNEM", AD } }, true) end
+    local function TestPlaced() P.Alert("alertPlaced", { { "DC", DC }, { " PLACED ", sv.colText }, { "", EP, icon = "scroll" }, { "GHARTOK", EP }, { " AT ASH", sv.colText } }, true) end
+    local function TestHammer() P.Alert("hammerAlert", P.HammerParts("HAMMER HAS SPAWNED!"), true) end
+    local function TestAlert()
+        if sv.hammerAlert then TestHammer() elseif sv.alertDrop then TestDrop() else TestPlaced() end
+    end
+
+    -- Everything you can show or hide, in one place
+    local ALL = {}
+    local function Toggle(key, label, tooltip, after)
+        ALL[#ALL + 1] = key
+        Check(key, label, tooltip, after)
+    end
+    local function SetAll(value)
+        for _, key in ipairs(ALL) do sv[key] = value end
+        Show()
+        if panel.UpdateControls then panel:UpdateControls() end
+    end
+    local function Heading(text) panel:AddSetting({ type = L.ST_LABEL, label = text }) end
+
+    Section("Show / hide")
+    panel:AddSetting({ type = L.ST_BUTTON, label = "Show everything", buttonText = "Show all", tooltip = "Turns on everything in this list.", clickHandler = function() SetAll(true) end })
+    panel:AddSetting({ type = L.ST_BUTTON, label = "Hide everything", buttonText = "Hide all", tooltip = "Turns off everything in this list, so you can switch on only what you want.", clickHandler = function() SetAll(false) end })
+
+    Heading("TOP")
+    Toggle("showTitle", "Title", "The word at the top.")
+    Toggle("rowDef", "D-tick total", "Your defense tick AP since you logged in.")
+    Toggle("rowOff", "O-tick total", "Your offense tick AP since you logged in.")
+    Toggle("rowHammer", "Hammer", "Who has the hammer.")
+    Toggle("hammerTimer", "Hammer timer", "How long it has been up, or about when it comes back.")
+    Toggle("hammerLife", "Hammer time left bar", "About how long until it leaves. A guess, because the game does not share it.")
+    Toggle("hammerEnergy", "Hammer energy bar", "The real energy. Always works when you hold it, for others only when the game shares it.")
+    Toggle("rowScrolls", "Scrolls", "The six scrolls, two for each alliance.")
+    Toggle("scrollNames", "Scroll names", "Off shows only the six icons, on one line.")
+    Toggle("scrollAway", "Who took a scroll", "A line for each scroll that is carried, taken or on the ground.")
+
+    Heading("WARNINGS")
+    Toggle("hammerAlert", "Hammer spawned", "Warns you when the hammer spawns or shows on the map.", TestHammer)
+    Toggle("alertDrop", "Scroll dropped", "Warns you when someone drops a scroll.", TestDrop)
+    Toggle("alertPlaced", "Scroll placed", "Warns you when a scroll is placed in a keep or returned home.", TestPlaced)
+
+    Heading("LIVE FIGHTS")
+    Toggle("showFights", "The whole fight part", "Off hides everything about live fights.")
+    Toggle("showFlags", "Flag bars", "Smooth bars that fill as each flag flips.")
+    Toggle("showPercent", "Flag percent", "The number on the bar. ABOUT means you are too far away for the exact one.")
+    Toggle("showWords", "Flag words", "First flag flipping, first flag complete, keep flipped.")
+    Toggle("showSiege", "Siege", "Siege on each side, in alliance colours.")
+    Toggle("showPeople", "Players at the keep", "Players seen there in the last 3 minutes.")
+    Toggle("showOnFlag", "Players on your flag", "How many are on the flag you are standing at.")
+    Toggle("showResources", "Resource fights", "Also show a farm, mine or mill when you are at it.")
+    Slider("cards", "Fights shown", "How many keeps under attack you see at once. 0 hides them.", 0, 3, 1)
+
+    Heading("LOG LINES")
+    Toggle("showLog", "The whole log", "Off hides every log line.")
+    Toggle("logDef", "D-ticks", "Your defense ticks, with the AP and the keep.")
+    Toggle("logOff", "O-ticks", "Your offense ticks, with the AP and the keep.")
+    Toggle("logAttack", "Under attack", "When a fight starts at a keep.")
+    Toggle("logHeld", "Keep held", "When a fight ends and the keep did not flip.")
+    Toggle("logKeeps", "Keep flips", "Keeps changing alliance.")
+    Toggle("logOutposts", "Outpost flips", "Outposts changing alliance.")
+    Toggle("logResources", "Resource flips", "Farms, mines and mills changing alliance.")
+    Toggle("logTowns", "Town and bridge flips", "Towns, bridges and milegates.")
+    Toggle("logScrolls", "Scroll grabbed or dropped", "Who picked it up or dropped it.")
+    Toggle("logScrollCaps", "Scroll capped or returned", "Where it ended up.")
+    Toggle("logHammer", "Hammer", "Spawned, picked up, dropped and gone.")
+    Toggle("logEmperor", "Emperor", "Crowned and deposed.")
+    Toggle("logSiege", "Siege", "A siege line that updates itself. The live fights already show siege.")
+    Toggle("logGates", "Scroll gates", "Gates opening and closing.")
+
+    Heading("FLIPS AND HOLDS BY ALLIANCE")
+    Toggle("logAD", "Aldmeri Dominion", "Lines about AD taking or holding something.")
+    Toggle("logEP", "Ebonheart Pact", "Lines about EP taking or holding something.")
+    Toggle("logDC", "Daggerfall Covenant", "Lines about DC taking or holding something.")
+
+    Section("Place")
+    Slider("x", "Left / right", "0 is the left side, 100 is the right side.", 0, 100, 0.5, "%.1f")
+    Slider("y", "Up / down", "Where the top of the box is. 0 is the top of the screen.", 0, 100, 0.5, "%.1f")
+
+    Section("Size")
+    Slider("scale", "Whole box", "Makes everything smaller or bigger together.", 30, 400, 1, "%d", "%")
+    Slider("width", "Box width", "Narrower or wider without changing the words.", 22, 80, 0.5, "%.1f")
+    Slider("spacing", "Space between lines", "Below 0 pulls the lines closer together.", -2, 12, 0.5, "%.1f")
+    Slider("sizeTitle", "Title size", "Only the title.", 40, 300, 1, "%d", "%")
+    Slider("sizeTop", "Top part size", "Ticks, hammer and scrolls.", 40, 300, 1, "%d", "%")
+    Slider("sizeFight", "Fight part size", "Keeps, flag bars, siege and players.", 40, 300, 1, "%d", "%")
+    Slider("barHeight", "Flag bar height", "Thinner or thicker flag bars.", 6, 40, 0.5, "%.1f")
+    Slider("siegeSize", "Siege icon size", "Only the siege icons.", 10, 50, 0.5, "%.1f")
+    Slider("sizeLog", "Log part size", "The log lines at the bottom.", 40, 300, 1, "%d", "%")
+    panel:AddSetting({
+        type = L.ST_BUTTON, label = "Normal sizes", buttonText = "Reset", tooltip = "Puts every size back to normal. Colours and switches stay.",
+        clickHandler = function()
+            for _, key in ipairs({ "scale", "width", "spacing", "sizeTitle", "sizeTop", "sizeFight", "barHeight", "siegeSize", "sizeLog", "sizeAlert", "alertSize" }) do sv[key] = D[key] end
+            Show()
+            if panel.UpdateControls then panel:UpdateControls() end
+        end,
+    })
+
+    Section("Warnings")
+    local places = {}
+    for i, name in ipairs(P.ALERT_PLACES) do places[i] = { name = name, data = i } end
+    panel:AddSetting({
+        type = L.ST_DROPDOWN, label = "Where warnings show", tooltip = "In the box, outside it, or both.", items = places, default = P.ALERT_PLACES[D.alertPlace],
+        getFunction = function() return P.ALERT_PLACES[sv.alertPlace] end,
+        setFunction = function(_, name, item)
+            for i, place in ipairs(P.ALERT_PLACES) do
+                if place == name or (item and item.data == i) then sv.alertPlace = i end
+            end
+            TestAlert()
+            Show()
+        end,
+    })
+    Slider("sizeAlert", "Size in the box", "Shrinks by itself if a warning would not fit.", 40, 300, 1, "%d", "%", TestAlert)
+    Slider("alertSize", "Size outside", "How big it is outside the box.", 1, 14, 0.1, "%.1f", nil, TestAlert)
+    Slider("alertX", "Outside: left / right", "50 is the middle.", 0, 100, 0.5, "%.1f", nil, TestAlert)
+    Slider("alertY", "Outside: up / down", "0 is the top of the screen.", 0, 100, 0.5, "%.1f", nil, TestAlert)
+
+    Section("Hammer")
+    Slider("hammerHours", "Hours until it comes back", "A guess, because the game does not share it. Changes by itself when you see the hammer leave and come back.", 2, 8, 0.5, "%.1f", " h")
+
+    Slider("lifeMinutes", "Minutes it stays", "Used for the time left bar.", 10, 90, 1, "%d", " min")
+
+    Section("Background and frame")
+    Slider("bgOpacity", "Background", "0 is fully see-through.", 0, 100, 5, "%d", "%")
+    Color("colBg", "Background colour")
+    Check("showBorder", "Frame", "Pixel frame and the lines between parts.")
+    Color("colBorder", "Frame colour")
+    Color("colCorner", "Corner colour")
+    Color("colBarFrame", "Flag bar frame when nobody is pushing")
+
+    Section("Title")
+    local titles = {}
+    for i, name in ipairs(P.TITLES) do titles[i] = { name = name, data = i } end
+    panel:AddSetting({
+        type = L.ST_DROPDOWN, label = "Title word", tooltip = "Pick what it says.", items = titles, default = P.TITLES[D.title],
+        getFunction = function() return P.TITLES[sv.title] end,
+        setFunction = function(_, name, item)
+            for i, title in ipairs(P.TITLES) do
+                if title == name or (item and item.data == i) then sv.title = i end
+            end
+            Show()
+        end,
+    })
+    Color("colTitle", "Title colour")
+
+    Section("Log style")
+    Slider("lines", "Log lines", "How many lines you see.", 1, 15, 1)
+    Check("newestTop", "Newest on top", "Off puts new lines at the bottom.")
+    Check("showIcons", "Icons", "Small pixel icon on each line.")
+    Check("showAge", "Time", "How long ago it happened.")
+    Check("blink", "Blink new lines", "New lines blink for a moment.")
+    Slider("fadeMinutes", "Hide old lines", "Minutes until a line goes away. 0 keeps them.", 0, 30, 1, "%d", " min")
+
+    Slider("siegeMin", "Siege needed", "The siege line only shows once a keep has this much siege.", 1, 20, 1)
+
+    Section("Word colours")
+    Color("colFlag", "Keep flipped words")
+    Color("colText", "Names and text")
+    Color("colValue", "Numbers")
+    Color("colAge", "Time and small words")
+    Color("colDef", "D-tick")
+    Color("colOff", "O-tick")
+    Color("colAttack", "Under attack")
+    Color("colSiege", "Siege")
+    Color("colHammer", "Hammer")
+    Color("colScroll", "Scrolls")
+end

@@ -12,6 +12,7 @@ function A.Shared()
     sv.shared = sv.shared or { vars = {}, nextId = 1 }
     sv.shared.vars = sv.shared.vars or {}
     sv.shared.nextId = sv.shared.nextId or 1
+    A.StonesToNumbers(sv.shared)
     return sv.shared
 end
 

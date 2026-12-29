@@ -1,4 +1,5 @@
--- Price statistics of an item, computed from the guild store sales of every guild the account is in.
+-- Price statistics of an item in one guild, computed from its guild store sales. Guilds are never mixed: the same
+-- item can sell at very different prices from one trader to another.
 --
 -- Reads only the local guild history cache: it never sends requests, so it cannot slow down SaleWatcher
 -- (add-on requests share one low-priority queue). The cache grows by itself with SaleWatcher polls.
@@ -8,34 +9,32 @@ local PriceHistory = ZO_InitializingObject:Subclass()
 local WRIT_FIRST_FIELD = 7
 local WRIT_LAST_FIELD = 12
 
--- Returns statistics for the item, always with the size of the history that was read:
+-- Returns statistics for the item in the guild, always with the size of the history that was read:
 -- historySales, oldestSaleS (nil without sales), saleCount and, when saleCount > 0,
 -- minUnitPrice, medianUnitPrice, maxUnitPrice, lastUnitPrice, lastSaleS.
-function PriceHistory:GetStats(itemLink)
+function PriceHistory:GetStats(itemLink, guildId)
     local nowS = GetTimeStamp()
     local itemId = GetItemLinkItemId(itemLink)
     local itemKey = self:BuildItemKey(itemLink)
     local stats = { historySales = 0, saleCount = 0 }
     local unitPrices = {}
 
-    for guildIndex = 1, GetNumGuilds() do
-        self:ForEachSale(GetGuildId(guildIndex), nowS, function(timestampS, saleLink, quantity, price)
-            stats.historySales = stats.historySales + 1
-            if not stats.oldestSaleS or timestampS < stats.oldestSaleS then
-                stats.oldestSaleS = timestampS
-            end
-            -- The id check is cheap and discards nearly every sale before the full key is built.
-            if GetItemLinkItemId(saleLink) ~= itemId or self:BuildItemKey(saleLink) ~= itemKey then
-                return
-            end
-            local unitPrice = price / quantity
-            table.insert(unitPrices, unitPrice)
-            if not stats.lastSaleS or timestampS > stats.lastSaleS then
-                stats.lastSaleS = timestampS
-                stats.lastUnitPrice = unitPrice
-            end
-        end)
-    end
+    self:ForEachSale(guildId, nowS, function(timestampS, saleLink, quantity, price)
+        stats.historySales = stats.historySales + 1
+        if not stats.oldestSaleS or timestampS < stats.oldestSaleS then
+            stats.oldestSaleS = timestampS
+        end
+        -- The id check is cheap and discards nearly every sale before the full key is built.
+        if GetItemLinkItemId(saleLink) ~= itemId or self:BuildItemKey(saleLink) ~= itemKey then
+            return
+        end
+        local unitPrice = price / quantity
+        table.insert(unitPrices, unitPrice)
+        if not stats.lastSaleS or timestampS > stats.lastSaleS then
+            stats.lastSaleS = timestampS
+            stats.lastUnitPrice = unitPrice
+        end
+    end)
 
     self:AddPriceStats(stats, unitPrices)
     return stats

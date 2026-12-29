@@ -44,7 +44,6 @@ local REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE = REGISTER_FILTER_SOURCE_COMBAT_UN
 local REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE = REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
-local SLASH_COMMANDS = SLASH_COMMANDS
 local shared=M.shared
 local SkillState,LeadNow,HideState=shared.SkillState,shared.LeadNow,shared.HideState
 local lead=shared.lead
@@ -474,11 +473,9 @@ runtime.SyncEvents=function(selected)
   end)
   previousSelection=selected
 end
-runtime.Init=function()
-  SLASH_COMMANDS['/rmarc']=ArcDebug
-  SLASH_COMMANDS['/rmrigor']=RigorDebug
-  SLASH_COMMANDS['/rmink']=InkDebug
-end
+runtime.DebugCommand=ArcDebug
+runtime.RigorDebug=RigorDebug
+runtime.InkDebug=InkDebug
 runtime.Display=function(key,state,now)
   if key==ERUDITES_RIGOR then
     if not IsRigorLearned() then HideState(state); state.cooldownUntil=0; return true,nil end

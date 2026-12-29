@@ -1,0 +1,8 @@
+ZO_CreateStringId("SI_KEYBINDINGS_LAYER_DYEPALETTENAV", "Dye Palette Navigator")
+ZO_CreateStringId("SI_BINDING_NAME_DYEPALETTENAV_PREV", "Dye: previous (left)")
+ZO_CreateStringId("SI_BINDING_NAME_DYEPALETTENAV_NEXT", "Dye: next (right)")
+ZO_CreateStringId("SI_BINDING_NAME_DYEPALETTENAV_UP", "Dye: up")
+ZO_CreateStringId("SI_BINDING_NAME_DYEPALETTENAV_DOWN", "Dye: down")
+ZO_CreateStringId("SI_BINDING_NAME_DYEPALETTENAV_TOGGLE", "Step mode: on/off")
+ZO_CreateStringId("SI_DYEPALETTENAV_STEP_ON", "[Dye Palette Navigator] Step mode: ON (left click on a slot applies the dye and steps forward, Ctrl+left click steps back)")
+ZO_CreateStringId("SI_DYEPALETTENAV_STEP_OFF", "[Dye Palette Navigator] Step mode: OFF")

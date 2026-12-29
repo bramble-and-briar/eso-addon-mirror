@@ -1,0 +1,11 @@
+1.0.125
+Calibrate the LUI bar proportions to the supplied in-combat screenshot:
+player health 30, magicka and stamina 26 each, target 30, boss rows 26
+(previously player/target 32 and boss 31). Bars remain 420 units wide,
+with zero gap between player resources and unchanged boss gap. Name fonts
+20 (previously 22); in-bar labels 18 (previously 20), dead status 16 unchanged.
+Keep header gap and measured glyph height, adjust default target anchor
+from the actual player stack height; honors saved mover positions.
+Original DDS files, atlas and fallback media are unchanged. Compass, color,
+shields, debuff icons, action bar and all other features are unchanged.
+Full standalone replacement, no dependency on the previous release.

@@ -9,8 +9,11 @@ local debugMessages = true --prints tracking info to chat while testing
 cloudrest.BossesKilled = {} --[fightKey] = true once both the rider and gryphon of that side fight are dead
 
 cloudrest.deadThisAttempt = {} --[bossName] = true
+cloudrest.activeSideFight = nil --tracks the fightKey of the side boss we are currently engaging
+cloudrest.wipeDetected = false --latched immediately when all online group members are dead
 cloudrest.plusLevel = nil
 cloudrest.zmajaLastPercent = nil
+cloudrest.zmajaLastUpdateTime = nil --timestamp of last health reading to detect portal gaps
 
 local trackedCombatIds = {
     [133515] = true, -- Example: 
@@ -64,7 +67,7 @@ end
 local function countBossesKilled()
     local count = 0
     for _ in pairs(cloudrest.BossesKilled) do
-        count = count + 1
+        count = 1 + count
     end
     return count
 end
@@ -79,8 +82,48 @@ local function isFightComplete(fightKey)
     return true
 end
 
+--helper to mark a side fight complete and announce it
+local function completeSideFight(fightKey, reason)
+    if not fightKey or cloudrest.BossesKilled[fightKey] then return end
+    cloudrest.BossesKilled[fightKey] = true
+    --ensure both members are marked dead in case one died while player was in portal
+    for _, name in ipairs(fightMembers[fightKey]) do
+        cloudrest.deadThisAttempt[name] = true
+    end
+    if cloudrest.activeSideFight == fightKey then
+        cloudrest.activeSideFight = nil
+    end
+    debugPrint("Side fight complete (" .. reason .. "): " .. fightKey .. " (" .. countBossesKilled() .. " of 3)")
+end
+
+--checks if the entire group is currently dead
+local function isGroupWiped()
+    local groupSize = GetGroupSize()
+    if groupSize == 0 then
+        return IsUnitDead("player")
+    end
+
+    local hasOnlineMember = false
+    for i = 1, groupSize do
+        local unitTag = GetGroupUnitTagByIndex(i)
+        if unitTag and DoesUnitExist(unitTag) and IsUnitOnline(unitTag) then
+            hasOnlineMember = true
+            if not IsUnitDead(unitTag) then
+                return false
+            end
+        end
+    end
+
+    return hasOnlineMember
+end
+
 --lock in the +level when detecting z'maja, fire notifications as she crosses thresholds
 local function onZmajaHealth(healthPercent)
+    --if reaching Z'Maja and still had an active side fight that wasn't wiped on, it must have died while in the portal
+    if cloudrest.activeSideFight then
+        completeSideFight(cloudrest.activeSideFight, "inferred on Z'Maja")
+    end
+
     --recalculate dynamically while Z'Maja is at 100% (pre-pull), then lock in once damaged
     if not cloudrest.plusLevel or healthPercent == 100 then
         local currentPlus = 3 - countBossesKilled()
@@ -90,10 +133,22 @@ local function onZmajaHealth(healthPercent)
         end
     end
 
-    --first reading is the baseline, already passed thresholds are skipped
+    local now = GetGameTimeMilliseconds()
     local lastPercent = cloudrest.zmajaLastPercent
+    local lastTime = cloudrest.zmajaLastUpdateTime
+
     cloudrest.zmajaLastPercent = healthPercent
+    cloudrest.zmajaLastUpdateTime = now
+
+    --first reading is the baseline, already passed thresholds are skipped
     if not lastPercent then return end
+
+    --if more than 2 seconds passed since the last health update (e.g., returning from portal),
+    --re-baseline to current health without firing missed threshold alerts
+    if lastTime and (now - lastTime) > 2000 then
+        debugPrint("Z'Maja health re-baselined after gap (" .. string.format("%.1f", lastPercent) .. "% -> " .. string.format("%.1f", healthPercent) .. "%)")
+        return
+    end
 
     for _, entry in ipairs(zmajaThresholds[cloudrest.plusLevel]) do
         if lastPercent > entry.hp and healthPercent <= entry.hp then
@@ -125,9 +180,18 @@ local function onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerVal
     local fightKey = fightOfBoss[bossName]
     if not fightKey then return end
 
-    --alive again, so clear any dead flag
+    --if detected a different side fight than the one last fighting (and resetLocal wasn't called from a wipe),
+    -- the previous side fight was finished while in the portal
+    if cloudrest.activeSideFight and cloudrest.activeSideFight ~= fightKey then
+        completeSideFight(cloudrest.activeSideFight, "inferred on next boss")
+    end
+
+    --alive again, so clear any dead flag and mark this side fight as active
     if powerValue > 0 then
         cloudrest.deadThisAttempt[bossName] = nil
+        if not cloudrest.BossesKilled[fightKey] then
+            cloudrest.activeSideFight = fightKey
+        end
         return
     end
 
@@ -135,8 +199,7 @@ local function onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerVal
     cloudrest.deadThisAttempt[bossName] = true
 
     if not cloudrest.BossesKilled[fightKey] and isFightComplete(fightKey) then
-        cloudrest.BossesKilled[fightKey] = true
-        debugPrint("Side fight complete: " .. fightKey .. " (" .. countBossesKilled() .. " of 3)")
+        completeSideFight(fightKey, "direct kill")
     end
 end
 
@@ -151,6 +214,26 @@ local function onBossesChanged()
     end
 end
 
+--latch wipeDetected the instant the last player dies (before anyone can respawn)
+local function onGroupDeathStateChanged(eventCode, unitTag, isDead)
+    if isDead and isGroupWiped() then
+        cloudrest.wipeDetected = true
+    end
+    if trialAlerts.onGroupDeathStateChanged then
+        trialAlerts.onGroupDeathStateChanged(eventCode, unitTag, isDead)
+    end
+end
+
+--clear any latched wipe flag if combat resumes (e.g., mid-wipe resurrect)
+local function onCombatStateChanged(eventCode, inCombat)
+    if inCombat then
+        cloudrest.wipeDetected = false
+    end
+    if trialAlerts.onCombatStateChanged then
+        trialAlerts.onCombatStateChanged(eventCode, inCombat)
+    end
+end
+
 --handle combat returns
 local function combatReport(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
 
@@ -161,12 +244,20 @@ local function effectReport(eventCode, changeType, effectSlot, effectName, unitT
 
 end
 
---reset this attempt, runs after every wipe or encounter end. Completed side fights are kept.
-function cloudrest.resetLocal()
-    
+--reset this attempt, runs after a confirmed group wipe (or forced on zone exit). Completed side fights are kept.
+function cloudrest.resetLocal(force)
+    if not force and not cloudrest.wipeDetected and not isGroupWiped() then
+        debugPrint("Combat ended without wipe - keeping attempt state")
+        return
+    end
+
+    debugPrint("Group wipe confirmed - resetting attempt state")
     cloudrest.deadThisAttempt = {}
+    cloudrest.activeSideFight = nil
+    cloudrest.wipeDetected = false
     cloudrest.plusLevel = nil
     cloudrest.zmajaLastPercent = nil
+    cloudrest.zmajaLastUpdateTime = nil
 end
 
 --register events
@@ -180,9 +271,9 @@ local function registerAlerts()
     EVENT_MANAGER:AddFilterForEvent("cloudBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
     EVENT_MANAGER:AddFilterForEvent("cloudBossCheck", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     --detect wipes and encounter completion after a 5-second out-of-combat delay
-    EVENT_MANAGER:RegisterForEvent("cloudCombatState", EVENT_PLAYER_COMBAT_STATE, trialAlerts.onCombatStateChanged)
-    --re-check wipe state if the last surviving group member dies while the local player is already dead
-    EVENT_MANAGER:RegisterForEvent("cloudGroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, trialAlerts.onGroupDeathStateChanged)
+    EVENT_MANAGER:RegisterForEvent("cloudCombatState", EVENT_PLAYER_COMBAT_STATE, onCombatStateChanged)
+    --latch wipe state the instant the last surviving group member dies
+    EVENT_MANAGER:RegisterForEvent("cloudGroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, onGroupDeathStateChanged)
     EVENT_MANAGER:AddFilterForEvent("cloudGroupDeath", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
     --register for combat notifications, based on list of tracked ids
     for abilityId in pairs(trackedCombatIds) do
@@ -225,7 +316,7 @@ end
 --stop tracking and resets state when leaving the zone
 function cloudrest.stopTracking()
     unRegisterAlerts()
-    cloudrest.resetLocal()
+    cloudrest.resetLocal(true)
     cloudrest.BossesKilled = {}
     trialAlerts.resetToken = nil
     trialAlerts.clearAllBox()

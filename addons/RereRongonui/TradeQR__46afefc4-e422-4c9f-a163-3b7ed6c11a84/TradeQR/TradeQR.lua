@@ -7,6 +7,7 @@ local function OnPlayerActivated()
     TradeQR.activityTracker:Start()
     TradeQR.saleScreen:StartAutoShow()
     TradeQR.pricePanel:Start()
+    TradeQR.mailCollector:Start()
     TradeQR.settingsPanel:Start()
 end
 
@@ -77,6 +78,7 @@ local function OnAddOnLoaded(_, addonName)
     -- Saved as a default up to 0.9.0, a constant (TradeQR.scanWindowSeconds) since 0.10.0.
     savedVars.scanWindowSeconds = nil
     local salePayload = TradeQR.SalePayload:New(TradeQR.JsonEncoder:New())
+    local saleFees = TradeQR.SaleFees:New()
 
     TradeQR.qrSwitch = TradeQR.QRSwitch:New(savedVars)
     TradeQR.saleQueue = TradeQR.SaleQueue:New(savedVars)
@@ -84,11 +86,12 @@ local function OnAddOnLoaded(_, addonName)
     TradeQR.listingWatcher = TradeQR.ListingWatcher:New(savedVars, TradeQR.saleQueue)
     TradeQR.traderReporter = TradeQR.TraderReporter:New(TradeQR.saleQueue)
     TradeQR.activityTracker = TradeQR.PlayerActivityTracker:New()
-    TradeQR.saleScreen = TradeQR.SaleScreen:New(TradeQR.saleQueue, salePayload, savedVars, TradeQR.activityTracker)
+    TradeQR.saleScreen = TradeQR.SaleScreen:New(TradeQR.saleQueue, salePayload, savedVars, TradeQR.activityTracker, saleFees)
     TradeQR.priceHistory = TradeQR.PriceHistory:New()
+    TradeQR.mailCollector = TradeQR.SaleMailCollector:New(savedVars, TradeQR.saleQueue, saleFees, TradeQR.priceHistory)
     TradeQR.pricePanel = TradeQR.PricePanel:New(TradeQR.priceHistory, savedVars)
     TradeQR.settingsPanel = TradeQR.SettingsPanel:New(savedVars, TradeQR.qrSwitch)
-    TradeQR.diagnostics = TradeQR.Diagnostics:New(TradeQR.saleWatcher, TradeQR.listingWatcher, TradeQR.saleQueue, savedVars, TradeQR.priceHistory)
+    TradeQR.diagnostics = TradeQR.Diagnostics:New(TradeQR.saleWatcher, TradeQR.listingWatcher, TradeQR.saleQueue, savedVars, TradeQR.priceHistory, TradeQR.mailCollector)
     TradeQR.saleAudit = TradeQR.SaleAudit:New(TradeQR.saleWatcher, TradeQR.saleQueue)
 
     -- Queues the recent sales right away instead of at the next poll.

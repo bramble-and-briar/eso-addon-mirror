@@ -1,0 +1,22 @@
+CZ Death Screen 1.1.1
+AI-assisted independently authored procedural 2D UI artwork.
+
+Default GTA V-inspired: original rounded geometric "wasted" glyph, translucent
+perspective ribbon, radial vignette, neutral solid and subtle grain.
+Sekiro-inspired: independently authored variable-width brush paths for the
+death character, ink ribbons and glow. The small DEATH caption was rasterized
+using generic DejaVu Serif, not a game font.
+Dark Souls-inspired: independently laid out, softly textured YOU DIED text,
+smoke ribbon and ash. Generic DejaVu Serif rasterized.
+Cyberpunk-inspired: original angular wordmark, HUD panel, scan strips and
+digital grid; all geometric, no imported font or art.
+Hades-inspired: original motif/banner, vortex and embers; generic Cormorant
+Garamond Bold rasterized for title lettering.
+Undertale-inspired: independent pixel lettering, complete red pixel heart,
+aligned cracked halves and pixel shards, all procedurally drawn.
+
+Generic font credits: DejaVu Fonts project / Bitstream Vera license;
+Cormorant Garamond by Christian Thalmann (Catharsis), SIL Open Font License.
+Only rendered bitmap text is distributed; no font files are bundled.
+All artwork uses original generative shapes and textures; no source-game
+asset, logo, extracted font, GIF, audio or source code is included.

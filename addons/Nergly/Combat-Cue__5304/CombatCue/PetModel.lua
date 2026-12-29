@@ -1,12 +1,14 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Learn recurring Sorcerer pet hits from the current target. Unobserved pets
 -- and uncertain cadences are never credited.
-CombatCuePets = {}
-local P = CombatCuePets
+CombatCue.Pets = {}
+local P = CombatCue.Pets
 function P.New() return { entries = {}, count = 0 } end
 -- Only an observed player-pet combat event establishes recent presence.
 function P.ObservePresence(store, name, now, sourceId)
     name = string.lower(name or "")
-    if not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(now) then return end
     for _, token in ipairs({ "familiar", "twilight", "clannfear", "eternal guardian", "wild guardian" }) do
         if string.find(name, token, 1, true) then
             store.presenceAt, store.permanentAt = now, now
@@ -26,16 +28,16 @@ function P.ObservePresence(store, name, now, sourceId)
     end
 end
 function P.PermanentCount(store, now, override)
-    if override == false or not store or not CombatCueState.Finite(now) then return 0 end
+    if override == false or not store or not CombatCue.State.Finite(now) then return 0 end
     local count = 0
     for _, at in pairs(store.permanentPets or {}) do if now >= at and now - at <= 6 then count = count + 1 end end
     if count == 0 and store.permanentAt and now >= store.permanentAt and now - store.permanentAt <= 6 then return 1 end
     return count
 end
 function P.Presence(store, now, override)
-    local recent = store and CombatCueState.Finite(now) and store.presenceAt
+    local recent = store and CombatCue.State.Finite(now) and store.presenceAt
         and now >= store.presenceAt and now - store.presenceAt <= 6
-    local permanent = store and CombatCueState.Finite(now) and store.permanentAt
+    local permanent = store and CombatCue.State.Finite(now) and store.permanentAt
         and now >= store.permanentAt and now - store.permanentAt <= 6
     if override == false then return false, false end
     return override ~= nil and override or (recent and true or nil), permanent and true or nil
@@ -46,9 +48,9 @@ function P.Observe(store, name, fingerprint, target, source, ability, damageType
         or string.find(name, "clannfear", 1, true)) or not target or target <= 0 or not source or source <= 0
         or not ability or ability <= 0 or not damageType or not value or value <= 0 then return end
     local petFamily = string.find(name, "tormentor", 1, true) and "tormentor" or nil
-    local scale = CombatCueDamage.Amount({ kind = "direct", amount = 1, damageType = damageType,
+    local scale = CombatCue.Damage.Amount({ kind = "direct", amount = 1, damageType = damageType,
         canCrit = false, pet = true, petFamily = petFamily }, stats, targetModel, modifiers)
-    local crit = critical and CombatCueDamage.CritMultiplier({ kind = "direct" }, stats, targetModel, modifiers) or 1
+    local crit = critical and CombatCue.Damage.CritMultiplier({ kind = "direct" }, stats, targetModel, modifiers) or 1
     if scale <= 0 or crit <= 0 then return end
     local k = table.concat({ fingerprint, target, source, ability, damageType }, "/")
     local entry = store.entries[k]

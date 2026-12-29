@@ -1,6 +1,4 @@
-2026.12.27
-- Enhanced teleport fallback window to list all existing homes, unowned in red & unselectable, unselected in grey and selected in cream.
-- Working on a teleport search correction filter to provide more control for specific problem searches for example "reach" resolving to multiple zones etc. Type /tp for details.
-- The teleport correction filter will take some time and play to find these special locations again to add to the list, but for now we got the reach!
+2026.12.28
+- Reverted the housing fallback list addition of unowned homes. The list is cleaner and now also sorting by zone and name.
 ** POSSIBLE FUTURE OPTIONS **
 - none

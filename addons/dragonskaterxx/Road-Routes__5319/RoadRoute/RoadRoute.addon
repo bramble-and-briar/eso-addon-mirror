@@ -1,0 +1,60 @@
+## Title: Road Route
+## Author: Road Route
+## Description: Draws a road route to your map marker or tracked quest on overland and city maps.
+## Version: 0.3.1
+## AddOnVersion: 31
+## APIVersion: 101050 101051
+## SavedVariables: RoadRoute_SavedVariables
+## OptionalDependsOn: LibAddonMenu-2.0>=32
+
+Router.lua
+Zones/Glenumbra.lua
+Zones/Rivenspire.lua
+Zones/Stormhaven.lua
+Zones/Alikr.lua
+Zones/Bangkorai.lua
+Zones/Grahtwood.lua
+Zones/Malabaltor.lua
+Zones/Shadowfen.lua
+Zones/Deshaan.lua
+Zones/Stonefalls.lua
+Zones/Therift.lua
+Zones/Eastmarch.lua
+Zones/Cyrodiil.lua
+Zones/Auridon.lua
+Zones/Greenshade.lua
+Zones/Reapersmarch.lua
+Zones/Strosmkai.lua
+Zones/Betnikh.lua
+Zones/Khenarthisroost.lua
+Zones/Bleakrock.lua
+Zones/Coldharbour.lua
+Zones/Craglorn.lua
+Zones/Wrothgar.lua
+Zones/Hewsbane.lua
+Zones/Goldcoast.lua
+Zones/Vvardenfell.lua
+Zones/Clockwork.lua
+Zones/Summerset.lua
+Zones/Artaeum.lua
+Zones/Murkmire.lua
+Zones/Elsweyr.lua
+Zones/Southernelsweyr.lua
+Zones/Westernskyrim.lua
+Zones/Blackreach.lua
+Zones/Arkthzand.lua
+Zones/Reach.lua
+Zones/Blackwood.lua
+Zones/Deadlands.lua
+Zones/Highisle.lua
+Zones/Galen.lua
+Zones/Telvannipeninsula.lua
+Zones/Apocrypha.lua
+Zones/Westweald.lua
+Zones/Solstice.lua
+Zones/Balfoyen.lua
+Zones/Imperialcity.lua
+Zones/Eyevea.lua
+Zones/Fargravezone.lua
+RoadRoute.lua
+Settings.lua

@@ -1,11 +1,11 @@
--- CombatStatMonitor v1.3.0
+-- CombatStatMonitor v1.3.2
 -- 自分のステータス(ダメージ・防御・貫通・クリティカル等)を変化した時だけ更新して表示する軽量アドオン。
 -- 常時ループ(OnUpdate)は使わない。色変化の演出中だけ短い更新タイマーを動かし、終わると自動で止める。
 
 CombatStatMonitor = CombatStatMonitor or {}
 local SM = CombatStatMonitor
 SM.name = "CombatStatMonitor"
-SM.version = "1.3.0"
+SM.version = "1.3.2"
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER

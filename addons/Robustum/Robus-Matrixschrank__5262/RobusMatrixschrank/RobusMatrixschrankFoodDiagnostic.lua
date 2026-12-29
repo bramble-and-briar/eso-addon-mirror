@@ -127,14 +127,14 @@ local function RunDiagnostic()
     ShowChat(
         "Beobachtungen insgesamt: " ..
         tostring(observations),
-        observations >= 4
+        observations >= 1
     )
 
     ShowChat(
         "Sichere Lernbeobachtungen: " ..
         tostring(safeObservations) ..
-        "/2",
-        safeObservations >= 2
+        "/" .. tostring(RMS.FoodLearningSettings.requiredObservations),
+        safeObservations >= RMS.FoodLearningSettings.requiredObservations
     )
 
     ShowChat(
@@ -189,8 +189,8 @@ local function RunDiagnostic()
     local complete =
         entry.abilityId == abilityId
         and entry.itemId == itemId
-        and observations >= 4
-        and safeObservations >= 2
+        and observations >= 1
+        and safeObservations >= RMS.FoodLearningSettings.requiredObservations
         and entry.verificationVersion == 1
         and entry.verified == true
         and verified

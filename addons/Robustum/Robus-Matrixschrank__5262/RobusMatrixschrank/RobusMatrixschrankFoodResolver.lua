@@ -624,6 +624,18 @@ function RMS.ResolveFoodItem(food)
 
     end
 
+    -- Prefer the item actually observed for the currently active buff.
+    local active = RMS.GetActiveFoodBuff()
+    local observed = RMS.GetObservedActiveFoodItem(active)
+    if observed and active and observed.abilityId == food.abilityId
+        and active.abilityId == observed.abilityId
+        and active.timeEnding == observed.timeEnding
+        and RMS.IsLearnedFoodVerified(observed.abilityId, observed.itemId, observed.itemLink) then
+        local item, count = RMS.FindFoodItemById(observed.itemId, observed.itemLink)
+        item = item or { itemId = observed.itemId, itemLink = observed.itemLink, name = observed.name }
+        return CreateResult(food, item, count or 0, "learnedCandidate")
+    end
+
     local candidates = {}
 
     -- ====================================
@@ -643,11 +655,7 @@ function RMS.ResolveFoodItem(food)
                 local item, count =
                     RMS.FindFoodItemById(itemId)
 
-                if item
-                    and CandidateNameMatches(
-                        food,
-                        item
-                    ) then
+                if item and IsVerifiedItem(food.abilityId, item.itemId, item.itemLink) then
 
                     candidates[itemId] =
                         CreateResult(
@@ -698,11 +706,7 @@ function RMS.ResolveFoodItem(food)
 
                 )
 
-            if item
-                and CandidateNameMatches(
-                    food,
-                    item
-                ) then
+            if item and IsVerifiedItem(food.abilityId, item.itemId, item.itemLink) then
 
                 candidates[itemId] =
                     CreateResult(
@@ -790,6 +794,16 @@ function RMS.ResolveFoodItem(food)
 
     local result = nil
     local candidateCount = 0
+    local verifiedCount = 0
+    local verifiedResult
+    for _, candidate in pairs(candidates) do
+        if candidate.verified then
+            verifiedCount = verifiedCount + 1
+            verifiedResult = candidate
+        end
+    end
+    if verifiedCount == 1 then return verifiedResult end
+    if verifiedCount > 1 then return nil, "Mehrere bestaetigte Bufffoods." end
 
     for _, candidate in pairs(candidates) do
 
@@ -1005,65 +1019,27 @@ local originalSaveSetupFood =
 
 function RMS.SaveSetupFood(index)
 
-    local success =
-        originalSaveSetupFood(index)
-
-    if success ~= true then
-
-        return success
-
-    end
-
     if not RMS.FoodResolverSettings.enabled then
-
-        return true
-
+        return originalSaveSetupFood(index)
     end
-
-    local setup =
-        RMS.GetSetup(index)
-
-    if not setup
-        or type(setup.food) ~= "table" then
-
-        return true
-
+    local setup = RMS.GetSetup(index)
+    if not setup then return false end
+    if type(RMS.UpdateFoodLearning) == "function" then pcall(RMS.UpdateFoodLearning) end
+    local ok, food = pcall(RMS.CaptureFood)
+    if not ok or not food then
+        RMS.ShowStatus("Kein bekanntes Bufffood aktiv.", false)
+        return false
     end
-
-    local callSuccess,
-          resolved,
-          result = pcall(
-
-        RMS.StoreFoodItemData,
-
-        setup.food
-
-    )
-
-    if not callSuccess then
-
-        ClearFoodItemData(setup.food)
-
-        ShowChat(
-            "Bufffood gespeichert. Zuordnungsfehler.",
-            false
-        )
-
-        return true
-
+    local callSuccess, resolved, result = pcall(RMS.StoreFoodItemData, food)
+    if not callSuccess or not resolved or not result.verified then
+        RMS.ShowStatus("Bufffood nicht eindeutig erkannt. Bitte Bufffood erneut essen.", false)
+        return false
     end
-
-    if not resolved then
-
-        ShowChat(
-            "Bufffood gespeichert. " ..
-            tostring(result),
-            false
-        )
-
-        return true
-
-    end
+    setup.food = food
+    setup.foodSaved = true
+    setup.occupied = true
+    if RMS.UI and RMS.UI.RefreshMatrix then RMS.UI.RefreshMatrix() end
+    RMS.ShowStatus(setup.name .. " - Bufffood gespeichert!", true)
 
     ShowChat(
         "Bufffood-Gegenstand: " ..

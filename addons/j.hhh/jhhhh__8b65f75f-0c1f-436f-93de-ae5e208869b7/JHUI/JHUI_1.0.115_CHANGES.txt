@@ -1,0 +1,2 @@
+1.0.115
+Removed the player-to-player Interaction Button entry from the Move Frames editor, including preview and fallback enumeration. The actual interaction prompt and NPC Interaction (X Talk) remain unchanged. Added optional Hide Gamepad Alerts checkbox (off by default), which hides only the native gamepad text-alert container. Alert sounds and other HUD modules remain unchanged.

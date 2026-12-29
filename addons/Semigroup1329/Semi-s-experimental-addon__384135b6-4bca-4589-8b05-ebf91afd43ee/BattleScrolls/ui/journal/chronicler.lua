@@ -386,7 +386,8 @@ end
 ---@type table<string, fun(data: TooltipDescriptor)>
 local tooltipDispatch = {
     text = function(data)
-        GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(GAMEPAD_LEFT_TOOLTIP, data.title, data.text)
+        local text = data.buildText and data.buildText() or data.text
+        GAMEPAD_TOOLTIPS:LayoutTitleAndDescriptionTooltip(GAMEPAD_LEFT_TOOLTIP, data.title, text)
     end,
     item = function(data)
         GAMEPAD_TOOLTIPS:LayoutItemWithStackCountSimple(GAMEPAD_LEFT_TOOLTIP, data.itemLink)
@@ -550,7 +551,8 @@ function chronicler.computeTabVisibility(decodedEncounter)
         hasEffectsBoss = hasEffectsBoss or false,
         hasEffectsGroup = hasEffectsGroup or false,
         hasAnyEffects = (hasEffectsPlayer or hasEffectsBoss or hasEffectsGroup) or false,
-        hasGroupData = decodedEncounter.sharedData ~= nil and #decodedEncounter.sharedData >= 2,
+        hasGroupData = #(decodedEncounter.sharedData or {}) >= 2
+            or #journal.renderers.group.getSeenMembers(decodedEncounter) > 0,
         -- The Build tab also carries the Infinite Archive boons, which stay
         -- reachable for a fight whose build is missing
         hasBuild = decodedEncounter.setup ~= nil or decodedEncounter.infiniteArchive ~= nil,

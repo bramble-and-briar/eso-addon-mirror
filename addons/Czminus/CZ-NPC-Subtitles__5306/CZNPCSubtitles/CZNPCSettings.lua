@@ -1,10 +1,17 @@
 local A = CZNPCSubtitles
 local L = A.L
+-- Optional settings library: use the supported global and verify its manifest
+-- version at runtime (OptionalDependsOn does not support version operators).
 local function getLAM()
-    if LibAddonMenu2 then return LibAddonMenu2 end
-    if LibStub then
-        local ok,lib=pcall(function() return LibStub("LibAddonMenu-2.0",true) end)
-        if ok then return lib end
+    local lam=LibAddonMenu2
+    if not lam then return nil end
+    local manager=GetAddOnManager()
+    for index=1,manager:GetNumAddOns() do
+        if manager:GetAddOnInfo(index)=="LibAddonMenu-2.0" then
+            local version=manager:GetAddOnVersion(index)
+            if version>=43 then return lam end
+            return nil
+        end
     end
 end
 local MODE_VALUES={"smart","reticle","screen"}
@@ -102,7 +109,7 @@ end
 
 function A:OpenSettings()
     if self.lam and self.panel then self.lam:OpenToPanel(self.panel)
-    elseif type(d)=="function" then
-        d(L("|cC9E9FF[CZ NPC字幕助手]|r 未找到 LibAddonMenu-2.0。请安装依赖，或使用 /cznpc on、off、preview、smart、reticle、screen、status 指令。"))
+    else
+        d(L("|cC9E9FF[CZ NPC字幕助手]|r 未找到新版 LibAddonMenu-2.0（r43+）。请安装或更新依赖，或使用 /cznpc on、off、preview、smart、reticle、screen、status 指令。"))
     end
 end

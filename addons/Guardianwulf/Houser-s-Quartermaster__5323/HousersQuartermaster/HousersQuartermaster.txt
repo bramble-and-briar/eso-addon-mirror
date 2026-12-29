@@ -1,0 +1,29 @@
+## Title: Houser's Quartermaster
+## Description: An in-character quartermaster who sorts and stacks your furnishings across chests, bank, vault and guild bank, and remembers what you own when you shop.
+## Author: Guardianwulf & Claude
+## Version: 1.0.0
+## AddOnVersion: 103
+## APIVersion: 101051
+## SavedVariables: HousersQuartermaster_SV
+
+; With thanks to JHart of Spicy Economics (spicyeconomics.com), whose luxury furnishings list is used with permission. See CREDITS.txt.
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+
+HousersQuartermaster.lua
+Lines.lua
+Setup.lua
+Homes.lua
+Warehouse.lua
+Yard.lua
+Circle.lua
+Piles.lua
+Pick.lua
+Toons.lua
+Rare.lua
+Shop.lua
+Fetch.lua
+Elsewhere.lua
+Sort.lua

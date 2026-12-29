@@ -359,7 +359,7 @@ local function finish(f,reason)
     release(f)
     if not f.start then
         local why=f.noId and "Ziel-ID fehlt." or f.other and "Kein Ziel mit Puppenkennung." or "Kein Puppentreffer gemeldet."
-        f.chat(why.." Kein neuer Bericht. /tcsync dps für neuen Versuch.")
+        f.chat(why.." Kein neuer Bericht. /tcsync battle für neuen Versuch.")
         return
     end
     f.reason=f.dead and 1 or reason
@@ -367,7 +367,7 @@ local function finish(f,reason)
     if not ok or not data then f.chat("Export fehlgeschlagen. Kein neuer Bericht.") return end
     report=data
     f.chat("Puppentest · "..data.damage.." Schaden · "..(data.dps>0 and (data.dps.." DPS") or "unter 1 s")..
-        " · "..#data.codes.." QR. Nach Kampfende /tcsync dps qr")
+        " · "..#data.codes.." QR. Nach Kampfende /tcsync battle qr")
 end
 local function tick()
     local f=current
@@ -391,21 +391,21 @@ end
 function T.DummyCommand(action,chat)
     if action=="aus" then T.AbortDummy() report=nil chat("Puppentest und QR-Speicher geleert.") return end
     if action=="stop" then
-        if current then finish(current,4) else chat("Keine Messung aktiv. Letzter Test mit /tcsync dps qr.") end
+        if current then finish(current,4) else chat("Keine Messung aktiv. Letzter Test mit /tcsync battle qr.") end
         return
     end
     if current then
         local f=current
-        chat(f.start and ("Aktuell "..f.total.." Schaden · /tcsync dps stop zum Beenden.") or
-            ("Warte auf Übungspuppe. "..(f.noId and "Ziel-ID fehlt. " or f.other and "Keine Puppenkennung. " or "").."/tcsync dps aus zum Abbrechen."))
+        chat(f.start and ("Aktuell "..f.total.." Schaden · /tcsync battle stop zum Beenden.") or
+            ("Warte auf Übungspuppe. "..(f.noId and "Ziel-ID fehlt. " or f.other and "Keine Puppenkennung. " or "").."/tcsync battle aus zum Abbrechen."))
         return
     end
     if action=="qr" then
-        if not report then chat("Kein Bericht vorhanden. Zuerst /tcsync dps vor dem Kampf.") return end
+        if not report then chat("Kein Bericht vorhanden. Zuerst /tcsync battle vor dem Kampf.") return end
         if IsUnitInCombat("player") then chat("QR erst nach dem Kampf öffnen.") return end
         return report
     end
-    if action~="" then chat("Nutze /tcsync dps, dps stop, dps qr oder dps aus.") return end
+    if action~="" then chat("Nutze /tcsync battle, battle stop, battle qr oder battle aus.") return end
     if IsUnitInCombat("player") then chat("Bitte den Test vor dem Kampf starten.") return end
     if not EVENT_COMBAT_EVENT or not COMBAT_UNIT_TYPE_TARGET_DUMMY or not GetFrameTimeMilliseconds then
         chat("Diese ESO-Version bietet keine Puppenmessung an.") return

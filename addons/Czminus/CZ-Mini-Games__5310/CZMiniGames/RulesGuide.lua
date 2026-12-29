@@ -190,17 +190,17 @@ C.RulesGuide={
         short=pair("斗地主","Fight the King"),
         sections={
             section("入座与联机","Seats and group play",
-                "空位自动由电脑补齐。队友打开斗地主后刷新牌桌，\n选择加入，或在允许观战时观看。\n离桌或离队后，空出的玩家座位由 AI 接管。",
-                "Empty seats use AI. Group members open DDZ and\nrefresh tables, then join or spectate with permission.\nAI replaces players who leave their seats."),
+                "空位自动由 AI 补齐，同队玩家可加入或观战。\n座位积分归本房间，玩家离开由 AI 接管。手牌仅本人可见；\n插件通信未加密，不适合防作弊竞赛。",
+                "AI fills vacancies; join/watch group tables.\nPoints belong to seats. AI replaces leavers.\nHands hidden in normal UI; group data not encrypted."),
             section("发牌与叫地主","Deal and bid",
-                "54 张牌，三人各 17 张，3 张底牌。轮流叫 0–3 分，\n必须高于前一叫分；3 分立即成为地主。\n无人叫分则重发；地主取得底牌并先出牌。",
-                "Deal 17 cards to each player and 3 to the kitty.\nBid 0–3, increasing the highest bid; 3 wins instantly.\nAll pass: redeal. The King takes the kitty and leads."),
+                "三人各 17 张，3 张底牌。轮流叫 0–3 分且须递增，\n3 分立即成为地主，无人叫分重发。地主取底牌先出。\n叫分只选择地主，不更改基础结算 50 分。",
+                "Deal 17 each + 3 kitty. Bid 0–3, higher than last bid.\n3 wins; all pass: redeal. King takes kitty and leads.\nBids select King only; fixed base is 50 points."),
             section("出牌牌型","Legal plays",
                 "单、对、三、三带一/对；顺子、连对、飞机及带牌；\n四带二、四带两对、炸弹、王炸。连牌不能含 2 或王。\n后手同类型同长度压大；炸弹可压普通牌，王炸最大。",
                 "Single, pair, triple, triples with wings; straights,\npair runs, airplanes, four with wings, bombs, rocket.\nMatch type/length and beat rank; bombs and rocket override."),
-            section("胜利与隐私","Winning and privacy",
-                "两人不出后，上次出牌者自由出牌。地主先出完即获胜，\n任一农民先出完则农民一起获胜。纯休闲，无金币。\n观战不显示手牌；插件通信并非防作弊加密。",
-                "Two passes return the lead. The King wins by emptying\ntheir hand; either farmer going out wins for the farmers.\nNo gold. Hands hidden in UI; group data is not encrypted.")
+            section("胜负与房间积分","Winning & room points",
+                "两人不出后回到上次出牌者，地主或任一农民先出完即胜。\n每席500起，地主胜各收50、农民胜各得50；炸弹王炸翻倍。\n积分可负，全员再来一局保留，新建房间重置。无任何金币。",
+                "Two passes reset lead. King or either farmer out wins.\n500 pts each; ±50 per farmer, each bomb/rocket doubles.\nNegative allowed; unanimous rematch keeps score; no gold.")
         },
     },
 }

@@ -174,18 +174,22 @@ end
 
 -- Set game flags before ESO serializes settings on logout. No ReloadUI and
 -- no hook on ordinary zone changes. A cancelled request restores the flags.
-local function stageLogout()
+local function arm()
     if requested or IsUnitInCombat("player") then return end
     local p,account=A.logoutInfo()
     if not p then return end
     local previous=A.db
-    A.db=account and shared or personal
-    local _,index=locate(A.db.profiles,p.uid)
-    local saved={scope=A.db,selected=A.db.selected,applied=character.applied,
+    local scope=account and shared or personal
+    local _,index=locate(scope.profiles,p.uid)
+    local saved={scope=scope,selected=scope.selected,applied=character.applied,
         lastShared=character.lastShared,previous=character.previous}
+    -- Always restore the active view, even if the logout profile belongs to
+    -- another scope and a game API raises an error during the switch.
+    A.db=scope
     local success,done,message,plan=pcall(apply,index,true)
     A.db=previous
     if not success or not done then
+        scope.selected=saved.selected
         character.logoutIssue=success and message or T("退出配置未能生效。","Unable to apply your logout profile.")
     else
         saved.plan=plan
@@ -193,7 +197,7 @@ local function stageLogout()
         character.logoutIssue=nil
     end
 end
-local function cancel()
+local function clear()
     local saved=requested
     if not saved then return end
     requested=nil
@@ -206,8 +210,6 @@ local function cancel()
     saved.scope.selected=saved.selected
     character.applied,character.lastShared,character.previous=saved.applied,saved.lastShared,saved.previous
 end
-local function arm() pcall(stageLogout) end
-local function clear() pcall(cancel) end
 function A.registerSwitches()
     for n=1,5 do
         ZO_CreateStringId("SI_BINDING_NAME_ADDONPROFILESCN_SLOT"..n,
@@ -219,14 +221,15 @@ function A.registerSwitches()
     if Quit then ZO_PreHook("Quit",arm) end
     if CancelLogout then ZO_PreHook("CancelLogout",clear) end
     if ConfirmLogout then
-        ZO_PreHook("ConfirmLogout",function(_,option,result)
-            if option==LOGOUT_TYPE_CANCEL or (LOGOUT_RESULT_DISALLOWED and result==LOGOUT_RESULT_DISALLOWED) then clear()
-            else arm() end
+        ZO_PreHook("ConfirmLogout",function(_,option)
+            -- The original result can be DISALLOWED even for a forced quit.
+            if option==LOGOUT_TYPE_CANCEL then clear()
+            elseif option==LOGOUT_TYPE_NORMAL or option==LOGOUT_TYPE_FORCED then arm() end
         end)
     end
     if ReloadUI then ZO_PreHook("ReloadUI",clear) end
     local ns=A.name.."Switch"
-    if EVENT_LOGOUT_DISALLOWED then EVENT_MANAGER:RegisterForEvent(ns,EVENT_LOGOUT_DISALLOWED,clear) end
-    if EVENT_LOGOUT_DEFERRED then EVENT_MANAGER:RegisterForEvent(ns,EVENT_LOGOUT_DEFERRED,arm) end
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_LOGOUT_DISALLOWED,clear)
+    EVENT_MANAGER:RegisterForEvent(ns,EVENT_LOGOUT_DEFERRED,arm)
     EVENT_MANAGER:RegisterForEvent(ns,EVENT_PLAYER_ACTIVATED,clear)
 end

@@ -13,7 +13,7 @@ RMS.FoodLearningSettings = {
     debugMode = false,
     checkInterval = 500,
     maxTimeDifference = 2000,
-    requiredObservations = 2,
+    requiredObservations = 1,
     verificationVersion = 1,
 }
 
@@ -31,6 +31,7 @@ local initialized = false
 local playerActive = false
 local activationId = 0
 local lastError = nil
+local calibrationUntil = 0
 
 -- ========================================
 -- CHAT MELDUNGEN
@@ -372,7 +373,7 @@ local function HasFoodChanged(before, after)
     local newEnding =
         after.timeEnding or 0
 
-    if newEnding > oldEnding + 5 then
+    if newEnding ~= oldEnding and (before.timeStarted ~= after.timeStarted or newEnding > oldEnding + 5) then
         return true
     end
 
@@ -520,8 +521,8 @@ function RMS.IsLearnedFoodVerified(
     local foodName =
         NormalizeName(entry.foodName)
 
-    if itemName == ""
-        or itemName ~= foodName then
+    if itemName == "" or foodName == ""
+        or (itemName ~= foodName and entry.manualCalibration ~= true and entry.automaticObservation ~= true) then
 
         return false
 
@@ -544,7 +545,7 @@ end
 -- BEOBACHTETE ZUORDNUNG SPEICHERN
 -- ========================================
 
-function RMS.StoreLearnedFood(item, food)
+local function StoreLearnedFood(item, food)
 
     if not RMS.InitializeFoodLearningData() then
         return false
@@ -576,6 +577,8 @@ function RMS.StoreLearnedFood(item, food)
     if item.ambiguous then
         return false
     end
+
+    if HasConflictingMapping(abilityId, itemId) then return false end
 
     local learning =
         RMS.savedVariables.foodLearning
@@ -616,6 +619,8 @@ function RMS.StoreLearnedFood(item, food)
         entry.safeObservations = 0
         entry.verified = false
         entry.lastSafeObserved = nil
+        entry.automaticObservation = nil
+        entry.manualCalibration = nil
 
     end
 
@@ -635,16 +640,13 @@ function RMS.StoreLearnedFood(item, food)
 
     entry.lastObserved = now
 
-    local itemName =
-        NormalizeName(item.name)
-
-    local foodName =
-        NormalizeName(food.name)
-
-    local namesMatch =
-        itemName ~= ""
-        and itemName == foodName
-
+    if NormalizeName(item.name) == "" or NormalizeName(food.name) == "" then
+        return false
+    end
+    local calibrated = calibrationUntil > 0 and GetFrameTimeMilliseconds() <= calibrationUntil
+    if calibrated then calibrationUntil = 0 end
+    -- Only called after a unique inventory decrement and a matching buff change.
+    entry.automaticObservation = true
     local conflict =
         HasConflictingMapping(
             abilityId,
@@ -679,21 +681,6 @@ function RMS.StoreLearnedFood(item, food)
         tostring(entry.observations),
         true
     )
-
-    if not namesMatch then
-
-        entry.verified = false
-        entry.safeObservations = 0
-        entry.lastSafeObserved = nil
-
-        ShowChat(
-            "Lernfreigabe gesperrt: Namen unterschiedlich.",
-            false
-        )
-
-        return true
-
-    end
 
     if conflict then
 
@@ -771,6 +758,12 @@ function RMS.StoreLearnedFood(item, food)
 
     end
 
+    if entry.verified then
+        RMS.RememberActiveFoodItem({ abilityId = abilityId, itemId = itemId, itemLink = item.itemLink, timeEnding = food.timeEnding, name = item.name }, food)
+    end
+    if calibrated then
+        ShowChat("Kalibrierung: " .. item.name .. " / Effekt " .. abilityId .. " (" .. entry.safeObservations .. "/1)", entry.verified, true)
+    end
     return true
 
 end
@@ -960,7 +953,7 @@ function RMS.UpdateFoodLearning()
 
         if difference <= maxDifference then
 
-            RMS.StoreLearnedFood(
+            StoreLearnedFood(
 
                 observedItem,
 
@@ -1089,6 +1082,8 @@ EVENT_MANAGER:RegisterForEvent("RMS_FoodLearning_AddonLoaded_1", EVENT_ADD_ON_LO
             activationId = activationId + 1
 
             playerActive = false
+            RMS.lastObservedFoodItem = nil
+            calibrationUntil = 0
 
             ResetObservation()
 
@@ -1154,3 +1149,11 @@ end)
 -- ========================================
 -- DATEIENDE
 -- ========================================
+-- Explicit, short manual calibration; no item is consumed by this command.
+SLASH_COMMANDS["/rmsfoodlearn"] = function()
+    if not playerActive then return end
+    ResetObservation()
+    calibrationUntil = GetFrameTimeMilliseconds() + 15000
+    RMS.UpdateFoodLearning()
+    ShowChat("Kalibrierung aktiv: jetzt genau ein Bufffood manuell essen. Keine anderen Inventaraenderungen.", true, true)
+end

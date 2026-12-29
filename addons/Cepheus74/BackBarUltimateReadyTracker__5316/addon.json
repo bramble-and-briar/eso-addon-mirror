@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Cepheus74/BackBarUltimateReadyTracker__5316",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Cepheus74",
+  "canonical_id": "esoui:5316",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5316",
+  "deleted": false,
+  "directories": [
+    "BackBarUltimateReadyTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5316/",
+  "fingerprint": "d9052f7e2547da5f55f742630fc51e15fd4d2f0972bacee712437f95a6210bf0",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5316",
+  "source_url": "https://www.esoui.com/downloads/info5316-BackBarUltimateReadyTracker.html",
+  "stats": {
+    "downloads": 6,
+    "favorites": 0,
+    "monthly_downloads": 5
+  },
+  "title": "BackBarUltimateReadyTracker",
+  "updated_at": 1798480120000,
+  "version": "0.51.6"
+}

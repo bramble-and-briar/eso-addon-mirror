@@ -12,6 +12,7 @@ local FONT = LibFury.FONT_13
 local TITLE_MAX = 210            -- widest a title may be before it is cut
 local CP_WIDTH = 22              -- the "CP" column at the right edge
 local COUNT_WIDTH = ICON + 4     -- one role column
+GF.ROLES_WIDTH = CP_WIDTH + #ROLES * COUNT_WIDTH   -- all of them, with the CP column
 local DIM = "6E6A96"
 local JOINED_BG, JOINED_TEXT = ZO_ColorDef:New(0.37, 0.9, 0.63, 0.22), ZO_ColorDef:New("BFF5D8")
 local APPLIED_BG, APPLIED_TEXT = ZO_ColorDef:New(0.94, 0.78, 0.45, 0.22), ZO_ColorDef:New("F7E2B0")

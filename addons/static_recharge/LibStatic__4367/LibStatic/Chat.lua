@@ -47,6 +47,7 @@ function Chat:Initialize(Options)
   self.addonIdentifier = Options.addonIdentifier or "LibStatic"
   self.textColor = Options.textColor or "FFFFFF"
   self.addonShortName = Options.addonShortName or "LS"
+  self.useShortName = Options.useShortName or false
   if Options.chatEnabled == nil then self.chatEnabled = true else self.chatEnabled = Options.chatEnabled end
   if Options.debugEnabled == nil then self.debugEnabled = true else self.debugEnabled = Options.debugEnabled end
 
@@ -107,13 +108,18 @@ function Chat:Msg(...)
   local function sendMsg(input)
     local formatted = zo_strformat("|c<<1>><<2>>|r", self.textColor, input)
     if first then
+      if self.useShortName then
+        LCM:SetTagPrefixMode(LCM.TAG_PREFIX_SHORT)
+      else
+        LCM:SetTagPrefixMode(LCM.TAG_PREFIX_LONG)
+      end
       self.Proxy:Print(formatted)
       first = false
     else
       LCM:SetTagPrefixMode(LCM.TAG_PREFIX_OFF)
       self.Proxy:Print(formatted)
-      LCM:SetTagPrefixMode(currentTagMode)
     end
+    LCM:SetTagPrefixMode(currentTagMode)
   end
 
   for i = 1, select("#", ...) do

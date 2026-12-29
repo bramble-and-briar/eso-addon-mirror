@@ -424,6 +424,7 @@ function A.BuildSetsPage(window)
     base:ClearAnchors()
     base:SetAnchor(TOPLEFT, win, TOPLEFT, 330, 61)
     base:SetDimensions(286, 24)
+    A.TipWhenCut(base)
 
     page = WINDOW_MANAGER:CreateControl("FurysArmoryWindowSets", win, CT_CONTROL)
     page:SetAnchorFill(win)

@@ -1,5 +1,7 @@
 # Fury's Character Toolset
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/character.html)
+
 Formerly Fury's Character Tracker. Its folder in AddOns is still `FurysCharacterTracker`.
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
@@ -9,6 +11,8 @@ Formerly Fury's Character Tracker. Its folder in AddOns is still `FurysCharacter
 <!-- /md-only -->
 
 This addon puts all your characters on one big board. You can see who still has writs to do today, whose research is finished, how much gold everyone has, which skill lines are maxed, and much more. You don't have to log in on each character to check. It reads everything straight from the game, by itself.
+
+**Video tutorial:** see how everything works in my video. [Watch it on YouTube](https://youtube.com/live/-1_m0ytWAD0).
 
 ## What you need
 
@@ -38,6 +42,7 @@ Start here is a short guide with the addon's real switches in it. What you set i
 - **Back**, **Next** and **Skip** are at the bottom. **Skip** goes to the last step. Click a dot to jump to any step.
 - Nothing turns on by itself. Some switches are tagged **(suggested)** as a good first try, but each one stays off until you click it.
 - The last step shows what is on and what is off.
+- The first and the last step have a button for the intro video.
 - Want it again? Click **Start here** in the board's title bar, or type `/fct start`.
 
 The 6 steps:

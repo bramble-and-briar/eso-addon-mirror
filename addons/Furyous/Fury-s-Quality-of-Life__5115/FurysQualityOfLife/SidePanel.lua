@@ -241,6 +241,7 @@ end
 -- slash command. A window shows only while its feature is on. The combat log line says whether the log
 -- is on now; picking it switches it.
 local FEATURES_ICON = "FurysQualityOfLife/Art/Icon.dds"
+local CHECKER_ICON = "EsoUI/Art/TradingHouse/tradinghouse_browse_tabIcon_up.dds"
 local EDITOR_ICON = "EsoUI/Art/Housing/Keyboard/furniture_tabIcon_place_up.dds"
 
 local function FeatureLines()
@@ -636,6 +637,14 @@ local function Make()
     local emotes = MakeButton(4, ClickEmotes, EmotesTip)
     emotes.paint = PaintEmotes
     emotesControl = emotes.control
+    -- The addon checker (A to Z: Fury's QoL Addon Toolset), only while that addon is on
+    local checker = FurysQualityOfLifeChecker
+    if checker then
+        local check = MakeButton(14, function() checker.ToggleWindow() end, function()
+            return Bold(GetString(SI_FURYSQUALITYOFLIFE_CHECKER)) .. GetString(SI_FURYSQUALITYOFLIFE_CHECKER_PANEL_TIP)
+        end)
+        check.paint = function(entry) entry.icon:SetTexture(CHECKER_ICON) end
+    end
     -- House editor, only in a house you own while the feature is on (A to Z: before House lights)
     local editor = MakeButton(9, function() QOL.ToggleHouseEditor() end,
         function() return Bold(GetString(SI_FURYSQUALITYOFLIFE_HE_TITLE)) .. GetString(SI_FURYSQUALITYOFLIFE_HE_PANEL_TIP) end)

@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Toolset"
-FIL.version = "2026.12.25.03"
+FIL.version = "2026.12.26.04"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -45,9 +45,16 @@ local function Clean(s)
     return s
 end
 
+-- A name as the game shows it. Each text is formatted once: many links share a name or a set.
+local formatted = {}
 local function FormatName(s)
     if not s or s == "" then return "" end
-    return zo_strformat(SI_TOOLTIP_ITEM_NAME, s)
+    local name = formatted[s]
+    if not name then
+        name = zo_strformat(SI_TOOLTIP_ITEM_NAME, s)
+        formatted[s] = name
+    end
+    return name
 end
 
 local function FormatTime(ts)
@@ -903,12 +910,29 @@ local HEADERS = {
 local LINK_COL = #HEADERS
 
 local infoCache = {}
-local function LinkInfo(link)
+
+-- What the lists need of a link: its name, set and quality number. LinkInfo adds the export's texts to
+-- the same table, so the item list made ahead after login doesn't ask the game for them.
+local function LinkBase(link)
     local info = infoCache[link]
     if info then return info end
     info = {}
     if link:find(":collectible:", 1, true) then
         info.name = FormatName(GetCollectibleName(GetCollectibleIdFromLink(link)))
+    else
+        local hasSet, setName = GetItemLinkSetInfo(link, false)
+        info.name = FormatName(GetItemLinkName(link))
+        info.qnum = GetItemLinkDisplayQuality(link)
+        info.set  = hasSet and FormatName(setName) or ""
+    end
+    infoCache[link] = info
+    return info
+end
+
+local function LinkInfo(link)
+    local info = LinkBase(link)
+    if info.id then return info end
+    if link:find(":collectible:", 1, true) then
         info.itype = "Collectible"
         info.value = 0
         info.id = GetCollectibleIdFromLink(link) or ""
@@ -918,9 +942,6 @@ local function LinkInfo(link)
         local armorType = GetItemLinkArmorType(link)
         local weaponType = GetItemLinkWeaponType(link)
         local traitType = GetItemLinkTraitInfo(link)
-        local hasSet, setName = GetItemLinkSetInfo(link, false)
-        info.name    = FormatName(GetItemLinkName(link))
-        info.qnum    = GetItemLinkDisplayQuality(link)
         info.quality = EnumString("SI_ITEMDISPLAYQUALITY", info.qnum)
         info.itype   = EnumString("SI_ITEMTYPE", itemType, ITEMTYPE_NONE)
         info.stype   = EnumString("SI_SPECIALIZEDITEMTYPE", specType, SPECIALIZED_ITEMTYPE_NONE)
@@ -931,7 +952,6 @@ local function LinkInfo(link)
             info.gear = EnumString("SI_WEAPONTYPE", weaponType)
         end
         info.trait   = EnumString("SI_ITEMTRAITTYPE", traitType, ITEM_TRAIT_TYPE_NONE)
-        info.set     = hasSet and FormatName(setName) or ""
         if equipType ~= EQUIP_TYPE_INVALID then
             local style = GetItemLinkItemStyle(link)
             if style and style ~= 0 then info.style = zo_strformat("<<1>>", GetItemStyleName(style)) end
@@ -944,7 +964,6 @@ local function LinkInfo(link)
         info.value   = GetItemLinkValue(link, false)
         info.id      = GetItemLinkItemId(link)
     end
-    infoCache[link] = info
     return info
 end
 
@@ -1734,7 +1753,7 @@ function FIL.ShowWalkthrough()
         steps[#steps + 1] = StepDone(steps)
         walk = FIL.Theme.SettingsWindow(nil, {
             title = GetString(SI_FURYSINVENTORYLEDGER_FURY_S_INVENTORY_LEDGER_START_HERE), version = FIL.version,
-            dots = true, steps = steps,
+            dots = true, video = "https://youtube.com/live/t_zxZSmJ8zw", steps = steps,
         })
     end
     walk:Show(1)
@@ -1810,6 +1829,7 @@ FIL.Items = Items
 FIL.HouseBankBags = HouseBankBags
 FIL.CollectibleLabel = CollectibleLabel
 FIL.LinkInfo      = LinkInfo
+FIL.LinkBase      = LinkBase
 FIL.FormatTime    = FormatTime
 -- A time as it is shown on screen and in chat, "Dec 2 3:05 PM" (or 15:05 with the 24-hour clock picked
 -- in Fury's Command Center). The copy window and the Excel file keep FormatTime.

@@ -526,8 +526,169 @@ local function buildGroupPlayerPanel(q2, q3, q4, ctx, data, playerName, members)
 end
 
 -------------------------
+-- Overview Panel: Member Without The Add-on
+-------------------------
+
+local MAX_SEEN_BUFFS = 10
+
+---Everything the player got from one member: heals, buffs and hidden effects
+---@param encounter DecodedEncounter
+---@param member SeenMember
+---@return table<number, boolean> byAbilityId
+local function getEffectsFrom(encounter, member)
+    local byAbilityId = {}
+    for sourceUnitId, healing in pairs(encounter.healingStats.healingInFromGroup) do
+        if encounter.unitNames[sourceUnitId] == member.displayName then
+            for abilityId in pairs(healing.byAbilityId) do byAbilityId[abilityId] = true end
+        end
+    end
+    for _, buff in ipairs(member.buffs) do byAbilityId[buff.abilityId] = true end
+    for _, abilityId in ipairs(member.castMarks) do byAbilityId[abilityId] = true end
+    return byAbilityId
+end
+
+---@param effectsOnMember table<number, EffectStatsStorage>
+---@return PlayerSetupFood[] foods, number[] mundusAbilityIds
+local function findFoodAndMundus(effectsOnMember)
+    local foods, mundusAbilityIds = {}, {}
+    for abilityId, stats in pairs(effectsOnMember) do
+        if BattleScrolls.constants.foodAbilityInfo[abilityId] then
+            foods[#foods + 1] = { abilityId = abilityId, uptimeMs = stats.totalActiveTimeMs }
+        elseif GetAbilityMundusStoneType(abilityId) ~= MUNDUS_STONE_INVALID then
+            mundusAbilityIds[#mundusAbilityIds + 1] = abilityId
+        end
+    end
+    table.sort(foods, function(a, b) return a.uptimeMs > b.uptimeMs end)
+    table.sort(mundusAbilityIds)
+    return foods, mundusAbilityIds
+end
+
+---@param col ColumnBuilder
+---@param build SeenBuild
+---@return Control[]
+local function buildSeenSkillRows(col, build)
+    local skills = {}
+    for _, abilityId in ipairs(build.skillIds) do
+        skills[#skills + 1] = { icon = utils.getAbilityIcon(abilityId), name = utils.getAbilityDisplayName(abilityId) }
+    end
+    for _, grimoire in ipairs(build.grimoires) do
+        local scripts = {}
+        for slot = SCRIBING_SLOT_ITERATION_BEGIN, SCRIBING_SLOT_ITERATION_END do
+            local scriptId = grimoire.scriptIds[slot]
+            if scriptId then
+                scripts[#scripts + 1] = zo_strformat("<<1>>", GetCraftedAbilityScriptDisplayName(scriptId))
+            end
+        end
+        skills[#skills + 1] = {
+            icon = GetCraftedAbilityIcon(grimoire.craftedAbilityId),
+            name = zo_strformat("<<C:1>>", GetCraftedAbilityDisplayName(grimoire.craftedAbilityId)),
+            scripts = #scripts > 0 and table.concat(scripts, ", ") or nil,
+        }
+    end
+    table.sort(skills, function(a, b) return a.name < b.name end)
+
+    local rows = {}
+    for i, skill in ipairs(skills) do
+        rows[i] = skill.scripts and col:IconDetailRow(skill.icon, skill.name, skill.scripts)
+            or col:IconTextRow(skill.icon, skill.name)
+    end
+    return rows
+end
+
+---Buffs from him, without those the panel already shows as the set, skill, weapon or star they come from
+---@param col ColumnBuilder
+---@param encounter DecodedEncounter
+---@param member SeenMember
+---@return Control[]
+local function buildGaveYouRows(col, encounter, member)
+    local rows = {}
+    local playerAliveTimeMs = encounter.playerAliveTimeMs or encounter.durationMs
+    for _, buff in ipairs(member.buffs) do
+        if #rows == MAX_SEEN_BUFFS then break end
+        if not BattleScrolls.groupSources.IsCastMark(buff.abilityId) then
+            rows[#rows + 1] = col:EffectBar(buff.abilityId,
+                math.min(100, buff.activeTimeMs / math.max(1, playerAliveTimeMs) * 100))
+        end
+    end
+    return rows
+end
+
+---Renders what the player's client saw of a member who did not send his data. All of it is inferred from
+---effects, so the first line says so
+---@param q2 ColumnBuilder
+---@param q3 ColumnBuilder
+---@param q4 ColumnBuilder
+---@param encounter DecodedEncounter
+---@param member SeenMember
+local function buildSeenMemberPanel(q2, q3, q4, encounter, member)
+    local effectsOnMember = encounter.effectsOnGroup and encounter.effectsOnGroup[member.displayName] or {}
+    local onMember = {}
+    for abilityId in pairs(effectsOnMember) do onMember[abilityId] = true end
+    for _, abilityId in ipairs(member.marks) do onMember[abilityId] = true end
+    local build = BattleScrolls.groupSources.Identify(onMember, getEffectsFrom(encounter, member), member.affixes)
+
+    -- Q2: who it is
+    local aliveTimeMs = encounter.unitAliveTimeMs and encounter.unitAliveTimeMs[member.displayName]
+        or encounter.durationMs
+    local foods, mundusAbilityIds = findFoodAndMundus(effectsOnMember)
+    local starRows = {}
+    for i, starId in ipairs(build.starIds) do
+        starRows[i] = q2:PlainTextRow(ZO_CachedStrFormat(SI_CHAMPION_STAR_NAME, GetChampionSkillName(starId)),
+            ZO_HIGHLIGHT_TEXT)
+    end
+    q2:mount(journal.SECTION_GAP, 0,
+        q2:PlainTextRow(GetString(BATTLESCROLLS_GROUP_SEEN_NOTE)),
+        journal.renderers.setup.buildCharacterSection(q2, {
+            raceId = member.raceId, classId = member.classId, mundusAbilityIds = mundusAbilityIds,
+            classMasteryAbilityIds = build.masteryIds, foods = foods,
+        }, aliveTimeMs),
+        q2:Section(GetString(BATTLESCROLLS_STAT_SURVIVABILITY),
+            q2:StatRow(GetString(BATTLESCROLLS_GROUP_CARD_ALIVE), string.format("%.0f%% (%s)",
+                math.min(100, aliveTimeMs / math.max(1, encounter.durationMs) * 100), utils.formatDuration(aliveTimeMs))),
+            q2:StatRow(GetString(BATTLESCROLLS_GROUP_DEATHS), tostring(member.deathCount))),
+        q2:Section(GetString(SI_MAIN_MENU_CHAMPION), starRows))
+
+    LibEffect.Yield():Await()
+
+    -- Q3: sets, weapons, and what the player got from him
+    local setRows = {}
+    for i, setId in ipairs(build.setIds) do
+        setRows[i] = q3:PlainTextRow(zo_strformat("<<C:1>>", GetItemSetName(setId)), ZO_HIGHLIGHT_TEXT)
+    end
+    local weaponRows = {}
+    for i, skillLineId in ipairs(build.weaponLineIds) do
+        weaponRows[i] = q3:PlainTextRow(zo_strformat("<<C:1>>", GetSkillLineNameById(skillLineId)), ZO_HIGHLIGHT_TEXT)
+    end
+    q3:mount(journal.SECTION_GAP, journal.Q3_INSET,
+        q3:Section(GetString(BATTLESCROLLS_GROUP_SEEN_SETS), setRows),
+        q3:Section(GetString("SI_SKILLTYPE", SKILL_TYPE_WEAPON), weaponRows),
+        q3:Section(GetString(BATTLESCROLLS_GROUP_SEEN_GAVE_YOU), buildGaveYouRows(q3, encounter, member)))
+
+    LibEffect.Yield():Await()
+
+    -- Q4: skills
+    q4:mount(journal.SECTION_GAP, 0,
+        q4:Section(GetString(BATTLESCROLLS_GROUP_SEEN_SKILLS), buildSeenSkillRows(q4, build)))
+end
+
+-------------------------
 -- Public Renderer API
 -------------------------
+
+---Members the player's client saw and who did not send their own data. That can arrive after the fight was
+---stored, so it is checked here
+---@param encounter DecodedEncounter
+---@return SeenMember[]
+function GroupRenderer.getSeenMembers(encounter)
+    local hasShared = {}
+    for _, entry in ipairs(encounter.sharedData or {}) do hasShared[entry.displayName] = true end
+    local members = {}
+    for _, member in ipairs(encounter.groupMembers or {}) do
+        if not hasShared[member.displayName] then members[#members + 1] = member end
+    end
+    table.sort(members, function(a, b) return a.displayName < b.displayName end)
+    return members
+end
 
 ---Renders the Group tab list (Q1 parametric list)
 ---@param ctx JournalRenderContext
@@ -615,6 +776,21 @@ function GroupRenderer.renderGroup(ctx)
             end
 
             list:AddEntry("BattleScrolls_HorizontalListRow", entryData)
+        end
+
+        for i, member in ipairs(GroupRenderer.getSeenMembers(enc)) do
+            journal.EntryBuilder.addEntry(list, {
+                label = member.displayName,
+                icon = BattleScrolls.utils.GetRoleIcon(member.role),
+                header = i == 1 and GetString(BATTLESCROLLS_GROUP_SEEN_HEADER) or nil,
+                tooltip = {
+                    type = "panel",
+                    panelSpec = {
+                        layout = "three-column",
+                        build = function(q2, q3, q4) buildSeenMemberPanel(q2, q3, q4, enc, member) end,
+                    },
+                },
+            })
         end
     end)
 end

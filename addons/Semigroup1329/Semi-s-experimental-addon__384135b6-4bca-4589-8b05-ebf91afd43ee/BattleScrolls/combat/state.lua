@@ -107,6 +107,7 @@ BattleScrolls = BattleScrolls or {}
 ---@field appliedByPlayer boolean For boss effects: sourceType == COMBAT_UNIT_TYPE_PLAYER
 ---@field unitTag string Target unit tag (for aggregation lookup)
 ---@field beginTime number|nil ESO effect begin time (nil for backfilled effects, set on first UPDATED)
+---@field resumed boolean|nil Read from the list on FADED, before any event of its own arrived
 
 ---Cached ability metadata
 ---@class AbilityDeliveryType
@@ -169,6 +170,9 @@ BattleScrolls = BattleScrolls or {}
 ---@field playerAliveState UnitAliveState|nil Player alive/dead state (separate from unitAliveState)
 ---@field unitAliveState table<string, UnitAliveState> Per-unit alive/dead state tracking, keyed by unitTag (bosses) or displayName (group)
 ---@field bossNames table<string, string> Maps unitTag to boss name for UI display
+---@field enemies table<number, TrackedEnemy|boolean> See EffectContext
+---@field enemyStats table<string, table<number, EffectStats>> See EffectContext
+---@field plainEnemyNames table<string, boolean> See EffectContext
 ---@field pendingSharedData SharedDataEntry[]|nil Shared encounter data received during combat
 ---@field playerDeathCount number Number of times player died this fight
 ---@field deathRecaps DeathRecapSnapshot[] All captured death recaps (appended on each death)
@@ -424,6 +428,8 @@ function state:Snapshot()
     snapshot.playerAliveState = self.playerAliveState
     snapshot.unitAliveState = self.unitAliveState
     snapshot.bossNames = self.bossNames
+    snapshot.enemies = self.enemies
+    snapshot.enemyStats = self.enemyStats
     snapshot.bossUnitIdRedirects = self.bossUnitIdRedirects
     snapshot.pendingSharedData = self.pendingSharedData
     snapshot.playerDeathCount = self.playerDeathCount
@@ -599,7 +605,7 @@ function state:CorrelateBossUnitId(unitTag, unitId, unitName)
         self.failedToAssignBossUnitIds[unitId] = nil
     elseif bossData.confirmed then
         if bossData.name ~= unitName then
-            -- Tag reuse missed by OnBossUnitCreated/RefreshBosses: different boss on same tag.
+            -- Tag reuse missed by RefreshBosses: different boss on same tag.
             -- Old BossData stays in bossesByUnitId. Create new entry for the new boss.
             BattleScrolls.zen.onBossTagRotated(self, unitTag, bossData.tagSeq or 0)
             bossData = {
@@ -635,35 +641,6 @@ function state:CorrelateBossUnitId(unitTag, unitId, unitName)
         self.bossesByUnitId[unitId] = bossData
         self.failedToAssignBossUnitIds[unitId] = nil
     end
-end
-
----Handles EVENT_UNIT_CREATED for boss tags. Detects tag reuse (different boss name on same tag).
----@param unitTag string Boss unit tag ("boss1", etc.)
-function state:OnBossUnitCreated(unitTag)
-    local bossData = self.bossesByTag[unitTag]
-    local bossName = GetRawUnitName(unitTag)
-    if not bossData then
-        -- First time seeing this tag during combat
-        self.bossesByTag[unitTag] = {
-            name = bossName,
-            unitTag = unitTag,
-            unitId = nil,
-            confirmed = false,
-            tagSeq = 0,
-        }
-    elseif bossData.name ~= bossName then
-        -- Tag reuse: different boss. Old BossData stays in bossesByUnitId.
-        BattleScrolls.zen.onBossTagRotated(self, unitTag, bossData.tagSeq or 0)
-        self.bossesByTag[unitTag] = {
-            name = bossName,
-            unitTag = unitTag,
-            unitId = nil,
-            confirmed = false,
-            tagSeq = (bossData.tagSeq or 0) + 1,
-        }
-    end
-    -- Same name: do nothing. Keep existing BossData with canonical unitId.
-    -- CorrelateBossUnitId will establish a redirect when the first effect event arrives.
 end
 
 -- Local aliases for constants (performance)
@@ -1286,6 +1263,7 @@ function state:NormalizeAndTrackPersonalDamageTarget(targetUnitID, targetName, t
         self.isPlayerFight = true
     elseif targetType == COMBAT_UNIT_TYPE_TARGET_DUMMY then
         self.isDummyFight = true
+        BattleScrolls.effects.handleDummy(self, targetUnitID, targetName)
     end
 
     return targetUnitID

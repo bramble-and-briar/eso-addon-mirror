@@ -64,6 +64,26 @@ function tooltips.calculateUptime(activeTimeMs, durationMs)
     return (activeTimeMs / durationMs) * 100
 end
 
+---Uptime of an effect on one unit in percent, averaged over the instances it had at once
+---@param stats EffectStatsStorage
+---@param aliveTimeMs number
+---@return number
+function tooltips.calculateInstanceUptime(stats, aliveTimeMs)
+    return tooltips.calculateUptime(stats.totalActiveTimeMs, aliveTimeMs * (stats.peakConcurrentInstances or 1))
+end
+
+---Formats the uptime of an effect on one unit: "85.3%", or "45.0% avg ×2" when several instances ran at once.
+---×2 is their peak number. It belongs to the average, the player's own part is never divided by it.
+---@param stats EffectStatsStorage
+---@param aliveTimeMs number
+---@return string
+function tooltips.formatInstanceUptime(stats, aliveTimeMs)
+    local uptime = string.format("%.1f%%", tooltips.calculateInstanceUptime(stats, aliveTimeMs))
+    local peakInstances = stats.peakConcurrentInstances or 1
+    if peakInstances <= 1 then return uptime end
+    return string.format("%s %s ×%d", uptime, GetString(BATTLESCROLLS_EFFECT_AVG), peakInstances)
+end
+
 ---Formats a member name for display in tooltips
 ---@param displayName string The undecorated display name
 ---@param isSelf boolean Whether this is the player
@@ -118,50 +138,91 @@ function tooltips.buildEffectTooltipLines(stats, durationMs)
     return lines
 end
 
----Builds tooltip lines for a group effect
----@param stats table Aggregated group effect stats
----@param durationMs number Reference duration
----@param memberBreakdown table[]|nil Per-member breakdown
----@return string[] lines
-function tooltips.buildGroupEffectTooltipLines(stats, durationMs, memberBreakdown)
-    local avgActiveTimeMs = stats.totalActiveTimeMs / stats.memberCount
-    local avgUptimePercent = tooltips.calculateUptime(avgActiveTimeMs, durationMs)
-    local avgPlayerActiveTimeMs = stats.playerActiveTimeMs / stats.memberCount
-    local avgPlayerUptimePercent = tooltips.calculateUptime(avgPlayerActiveTimeMs, durationMs)
+---@param text string
+---@param notes string[]
+---@return string
+local function withNotes(text, notes)
+    if #notes == 0 then return text end
+    return string.format("%s (%s)", text, table.concat(notes, ", "))
+end
 
+---Formats a player's own percentage as a list of notes, empty when the player had no part
+---@param activeTimeMs number|nil
+---@param durationMs number
+---@return string[]
+local function yoursNotes(activeTimeMs, durationMs)
+    if not activeTimeMs or activeTimeMs <= 0 then return {} end
+    local percent = string.format("%.1f", tooltips.calculateUptime(activeTimeMs, durationMs))
+    return { zo_strformat(GetString(BATTLESCROLLS_EFFECT_YOURS_PERCENT), percent) }
+end
+
+---Formats one enemy's line in the tooltip of an averaged effect:
+---"Name: 85.3% avg ×2 (40.1% yours) · 12 applications (5 yours) · ×3 stacks 60.2% (20.0% yours)".
+---The percentage after the stacks is the time at max stacks.
+---@param name string
+---@param stats EffectStatsStorage
+---@param aliveTimeMs number
+---@return string
+function tooltips.formatEnemyEffectLine(name, stats, aliveTimeMs)
+    local applicationNotes = {}
+    if (stats.playerApplications or 0) > 0 then
+        applicationNotes[1] = zo_strformat(GetString(BATTLESCROLLS_EFFECT_YOURS_COUNT), stats.playerApplications)
+    end
+
+    local parts = {
+        withNotes(tooltips.formatInstanceUptime(stats, aliveTimeMs), yoursNotes(stats.playerActiveTimeMs, aliveTimeMs)),
+        withNotes(zo_strformat(GetString(BATTLESCROLLS_EFFECT_APPS_COUNT), stats.applications), applicationNotes),
+    }
+    if stats.maxStacks > 1 then
+        local timeAtMax = tooltips.calculateUptime(stats.timeAtMaxStacksMs,
+            aliveTimeMs * (stats.peakConcurrentInstances or 1))
+        parts[3] = withNotes(
+            string.format("%s %.1f%%", zo_strformat(GetString(BATTLESCROLLS_EFFECT_STACKS_COUNT), stats.maxStacks), timeAtMax),
+            yoursNotes(stats.playerTimeAtMaxStacksMs, aliveTimeMs))
+    end
+    return string.format("%s: %s", name, table.concat(parts, " · "))
+end
+
+---String ids that differ between averages over enemies and over group members
+---@class AggregatedEffectLabels
+---@field avgUptime number
+---@field unitsAffected number
+---@field perUnit number
+
+---Builds tooltip lines for an effect averaged over several units
+---@param agg EffectAggregation
+---@param playerTimeMs number Time the player's own uptimes are measured against
+---@param labels AggregatedEffectLabels
+---@param unitLines string[] One line per unit that had the effect
+---@return string[] lines
+function tooltips.buildAggregatedEffectTooltipLines(agg, playerTimeMs, labels, unitLines)
+    local effectiveTimeMs = agg.totalEffectiveAliveTimeMs
     local lines = {}
 
-    table.insert(lines, string.format("%s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_AVG_UPTIME_PER_MEMBER), avgUptimePercent))
-    table.insert(lines, string.format("%s: %d", GetString(BATTLESCROLLS_TOOLTIP_TOTAL_APPLICATIONS), stats.applications))
-    table.insert(lines, string.format("%s: %d", GetString(BATTLESCROLLS_TOOLTIP_MEMBERS_AFFECTED), stats.memberCount))
+    table.insert(lines, string.format("%s: %.1f%%", GetString(labels.avgUptime), tooltips.calculateUptime(agg.totalActiveTimeMs, effectiveTimeMs)))
+    table.insert(lines, string.format("%s: %d", GetString(BATTLESCROLLS_TOOLTIP_TOTAL_APPLICATIONS), agg.applications))
+    table.insert(lines, string.format("%s: %d", GetString(labels.unitsAffected), agg.unitCount))
 
-    if stats.playerActiveTimeMs > 0 or stats.playerApplications > 0 then
+    if agg.playerActiveTimeMs > 0 or agg.playerApplications > 0 then
         table.insert(lines, "")
         table.insert(lines, GetString(BATTLESCROLLS_TOOLTIP_YOUR_CONTRIBUTION) .. ":")
-        table.insert(lines, string.format("  %s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_AVG_UPTIME), avgPlayerUptimePercent))
-        table.insert(lines, string.format("  %s: %d", GetString(BATTLESCROLLS_TOOLTIP_YOUR_APPLICATIONS), stats.playerApplications))
+        table.insert(lines, string.format("  %s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_AVG_UPTIME), tooltips.calculateUptime(agg.playerActiveTimeMs, playerTimeMs)))
+        table.insert(lines, string.format("  %s: %d", GetString(BATTLESCROLLS_TOOLTIP_YOUR_APPLICATIONS), agg.playerApplications))
     end
 
-    if stats.maxStacks > 1 then
+    if agg.maxStacks > 1 then
         table.insert(lines, "")
-        table.insert(lines, string.format("%s: %d", GetString(BATTLESCROLLS_TOOLTIP_MAX_STACKS_OBSERVED), stats.maxStacks))
-        local avgTimeAtMaxStacksMs = stats.timeAtMaxStacksMs / stats.memberCount
-        local avgMaxStacksPercent = tooltips.calculateUptime(avgTimeAtMaxStacksMs, durationMs)
-        table.insert(lines, string.format("%s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_AVG_TIME_AT_MAX), avgMaxStacksPercent))
-        if stats.playerTimeAtMaxStacksMs > 0 then
-            local avgPlayerTimeAtMaxStacksMs = stats.playerTimeAtMaxStacksMs / stats.memberCount
-            local avgPlayerMaxStacksPercent = tooltips.calculateUptime(avgPlayerTimeAtMaxStacksMs, durationMs)
-            table.insert(lines, string.format("%s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_YOUR_AVG_TIME_AT_MAX), avgPlayerMaxStacksPercent))
+        table.insert(lines, string.format("%s: %d", GetString(BATTLESCROLLS_TOOLTIP_MAX_STACKS_OBSERVED), agg.maxStacks))
+        table.insert(lines, string.format("%s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_AVG_TIME_AT_MAX), tooltips.calculateUptime(agg.timeAtMaxStacksMs, effectiveTimeMs)))
+        if agg.playerTimeAtMaxStacksMs > 0 then
+            table.insert(lines, string.format("%s: %.1f%%", GetString(BATTLESCROLLS_TOOLTIP_YOUR_AVG_TIME_AT_MAX), tooltips.calculateUptime(agg.playerTimeAtMaxStacksMs, playerTimeMs)))
         end
     end
 
-    if memberBreakdown then
-        table.insert(lines, "")
-        table.insert(lines, GetString(BATTLESCROLLS_TOOLTIP_PER_MEMBER) .. ":")
-        for _, member in ipairs(memberBreakdown) do
-            local name = tooltips.formatMemberName(member.displayName, member.isSelf)
-            table.insert(lines, string.format("  %s: %.1f%%", name, member.uptimePercent))
-        end
+    table.insert(lines, "")
+    table.insert(lines, GetString(labels.perUnit) .. ":")
+    for _, line in ipairs(unitLines) do
+        table.insert(lines, "  " .. line)
     end
 
     return lines

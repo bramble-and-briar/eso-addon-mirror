@@ -1,39 +1,35 @@
-[2.4] — 2026-12-26
-------------------
+[2.4.1] — 2026-12-29
+--------------------
+
+ADDED
+
+- Added Show send button under Manage. The button is on by default.
+  Turn it off to prepare a group chat draft automatically when you
+  select or shuffle an assignment. Press Enter to send the message.
+- Added Reefs(Backup) to Dreadsail Reef with two DPS per rotation.
+- Right-click a row in Export to export just that assignment. Use Back
+  to return to the list with your selection intact.
+- Added Kite(H-H) and Kite(H-T) after Positions in Asylum Sanctorium.
+- Added Head&Wing(HM) to Sunspire. Each group starts with one healer
+  followed by four damage dealers. Existing DPS assignments and locks
+  stay with their original group.
 
 CHANGED
 
-- Fresh solo logins and character changes reset saved player assignments
-  and collapse the panel. The current supported Trial is selected, or
-  Asylum Sanctorium outside supported Trials. UI reloads, zone changes
-  and grouped logins preserve assignments.
-- Reduced redundant roster refreshes, event subscription checks, UI
-  rebuilds, text measurements and control allocations.
-- Build the Trial list, Trial menu and advanced color controls on demand.
-- Reduce design undo/redo copying and reuse palette and import ID caches.
-- Centralize shared assignment, transfer and UI handler logic.
-- Both shuffle actions refresh the group roster before redistributing
-  players. Left-click retains valid locks; right-click resets them.
-  Shuffling without a group marks the active assignment as @Missing.
-  Clear All invalidates the roster cache for the next assignment.
-- Shorten compact assignment position role labels to T, H, DD and Any
-  without the -Slot suffix.
+- Drag and drop now allows locked players to move or swap when both
+  roles fit. Occupied slots stay locked after the move.
+- Moved Interrupts(HM) directly below Interrupts in Dreadsail Reef.
+  Updated the first Reefs position to 1+2-5-8.
+- Added Orange 1 and Orange 2 for healers before DPS slots 1–8 in
+  Sunspire Positions(HM). Existing DPS assignments retain their numbers
+  and locks.
+- Moved Positions(HM) directly after Tombs(HM) in Sunspire.
+  Head&Wing(HM) follows Positions(HM), then Portals.
 
 FIXED
 
-- When an active group disbands, all players in the open assignment
-  become @Missing, including locked and manually assigned players.
-  Normal solo browsing preserves saved assignments.
-- Preserve later player placements and locks when recovering sparse
-  custom assignment rows.
-- Prevent stale group refresh callbacks from clearing newer pending updates.
-- Recover invalid saved ID counters and avoid collisions during imports.
-- Prevent drag and click actions on read-only assignment previews.
-
-COMPATIBILITY
-
-- Existing custom assignment definitions, position templates, designs
-  and settings are retained. API target remains 101051.
-
-The complete changelog history for earlier releases is available at:
-https://www.esoui.com/downloads/info5252#changelog
+- Roster changes and manual moves refresh the active group chat draft
+  when the assignment changes, replacing any manual edits. Clearing
+  the draft ends automatic updates.
+- A delayed confirmation for a split message no longer replaces a new
+  message typed after sending the previous part.

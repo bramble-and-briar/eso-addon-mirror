@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/GroupKD__cc5a309d-7910-41bb-aeeb-cf69ef681e9b",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:cc5a309d-7910-41bb-aeeb-cf69ef681e9b",
+  "content_id": "cc5a309d-7910-41bb-aeeb-cf69ef681e9b",
+  "deleted": false,
+  "fingerprint": "83fdfb58cb54a45e61ec0c11a660ddf1f7703338e70d98729cab4ef4572af4ee",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "cc5a309d-7910-41bb-aeeb-cf69ef681e9b",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/cc5a309d-7910-41bb-aeeb-cf69ef681e9b",
+  "title": "GroupKD"
+}

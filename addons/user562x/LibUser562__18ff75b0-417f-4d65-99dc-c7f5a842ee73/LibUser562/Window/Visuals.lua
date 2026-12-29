@@ -4,13 +4,8 @@ L.parts = L.parts or {}
 L.parts.window = L.parts.window or {}
 local P = L.parts.window
 local S = P.S
-local HEADER_EDGE = P.HEADER_EDGE
 local DEFAULT_OPACITY = P.DEFAULT_OPACITY
-local DETAILS_EDGE_ALPHA = P.DETAILS_EDGE_ALPHA
 local DETAILS_WIDTH = P.DETAILS_WIDTH
-local COLOR_DC = P.COLOR_DC
-local COLOR_AD = P.COLOR_AD
-local COLOR_EP = P.COLOR_EP
 local DEFAULT_TEXT_SIZE = P.DEFAULT_TEXT_SIZE
 local TEXT_SIZE_MIN = P.TEXT_SIZE_MIN
 local TEXT_SIZE_MAX = P.TEXT_SIZE_MAX
@@ -18,6 +13,8 @@ local TEXT_SCALE = P.TEXT_SCALE
 local ROW_TEXT_MAX = P.ROW_TEXT_MAX
 local DEFAULT_FONT_FACE = P.DEFAULT_FONT_FACE
 local LIST_PAD = P.LIST_PAD
+local CARD_PAD = P.CARD_PAD
+local ACCENT = P.ACCENT
 local PATH_GAP = P.PATH_GAP
 local PATH_ICON = P.PATH_ICON
 local PATH_COLOR = P.PATH_COLOR
@@ -26,10 +23,7 @@ local GamepadFont = P.GamepadFont
 local RefreshAccent = P.RefreshAccent
 local Resolve = P.Resolve
 local ResolveText = P.ResolveText
-local STRIP_CORNER = P.STRIP_CORNER
 local LiftWindow = P.LiftWindow
-local SetBoxColors = P.SetBoxColors
-local ApplyPane = P.ApplyPane
 local ColorHex = P.ColorHex
 
 --------------------------------------------------
@@ -124,6 +118,7 @@ end
 function S:ApplyAccent()
     RefreshAccent()
     if not S.IsShowing() then return end
+    S.RefreshPaneVisuals()
     S.RefreshHeader()
     S.RefreshTabs()
     if S.settingsList then S.settingsList:RefreshVisible() end
@@ -140,19 +135,6 @@ function S:ApplyTextSize()
     S.RefreshDetails()
 end
 
-local FRAME_COLOR = { 1, 1, 1 }
-
-local function PaneColors()
-    local custom = S.menu and Resolve(S.menu.frameColor)
-    if type(custom) == "table" then
-        FRAME_COLOR[1] = custom.r or custom[1] or 1
-        FRAME_COLOR[2] = custom.g or custom[2] or 1
-        FRAME_COLOR[3] = custom.b or custom[3] or 1
-        return FRAME_COLOR, FRAME_COLOR, FRAME_COLOR, FRAME_COLOR
-    end
-    return COLOR_DC, COLOR_AD, COLOR_EP, HEADER_EDGE
-end
-
 function S.RefreshHeader()
     local menu = S.menu or {}
     LibUser562_WindowRootFrameHeaderTitle:SetText(ResolveText(menu.title))
@@ -161,30 +143,12 @@ function S.RefreshHeader()
     LibUser562_WindowRootFrameHeaderAuthor:SetText(ResolveText(menu.author))
 end
 
-local STRIPS
-
 function S.RefreshPaneVisuals()
-    local left, middle, right, header = PaneColors()
-    ApplyPane(LibUser562_WindowRootFrameHeader, header, HEADER_EDGE[4])
-    ApplyPane(LibUser562_WindowRootFrameSettings, left, 1)
-    ApplyPane(LibUser562_WindowRootFrameDetails, right, DETAILS_EDGE_ALPHA)
-
-    if not STRIPS then
-        STRIPS = {
-            LibUser562_WindowRootFrameStripDC,
-            LibUser562_WindowRootFrameStripAD,
-            LibUser562_WindowRootFrameStripEP,
-        }
-    end
-    local colors = { left, middle, right }
-    for i = 1, #STRIPS do
-        local control, color = STRIPS[i], colors[i]
-        SetBoxColors(control, STRIP_CORNER, color[1], color[2], color[3], 1, 0, 0, 0, 0)
-    end
-    for _, line in ipairs({ LibUser562_WindowRootFrameSettingsTitleLine, LibUser562_WindowRootFrameDetailsDefaultLine }) do
-        line:SetEdgeColor(0, 0, 0, 0)
-        line:SetCenterColor(LINE_COLOR[1], LINE_COLOR[2], LINE_COLOR[3], LINE_COLOR[4])
-    end
+    S.glass:SetAccent(ACCENT[1], ACCENT[2], ACCENT[3])
+    S.glass:SetOpacity(S.paneAlpha)
+    local line = LibUser562_WindowRootFrameDetailsDefaultLine
+    line:SetEdgeColor(0, 0, 0, 0)
+    line:SetCenterColor(LINE_COLOR[1], LINE_COLOR[2], LINE_COLOR[3], LINE_COLOR[4])
     LiftWindow()
 end
 
@@ -192,7 +156,7 @@ function S.LayoutList()
     local list = S.settingsList
     if not list then return end
     local paneH = S.paneHeight or 760
-    local top = LIST_PAD
+    local top = CARD_PAD
     if S.pathShown then
         top = 14 + (S.pathHeight or 36) + 10 + PATH_GAP
     end
@@ -202,7 +166,7 @@ function S.LayoutList()
         control:ClearAnchors()
         control:SetAnchor(TOPLEFT, LibUser562_WindowRootFrameSettings, TOPLEFT, LIST_PAD, top)
     end
-    local height = paneH - top - LIST_PAD
+    local height = paneH - top - CARD_PAD
     if list.height ~= height then list:SetHeight(height) end
 end
 
@@ -224,7 +188,6 @@ end
 
 function S.RefreshPageTitle()
     local title = LibUser562_WindowRootFrameSettingsTitle
-    local line = LibUser562_WindowRootFrameSettingsTitleLine
     local suffix = S.menu and ResolveText(S.menu.titleSuffix) or ""
     local show = #S.stack > 1 or suffix ~= ""
     if show then
@@ -236,7 +199,6 @@ function S.RefreshPageTitle()
     end
     S.pathShown = show
     title:SetHidden(not show)
-    line:SetHidden(not show)
     S.LayoutList()
 end
 

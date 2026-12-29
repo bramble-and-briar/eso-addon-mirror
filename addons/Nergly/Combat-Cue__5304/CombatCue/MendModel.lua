@@ -1,8 +1,10 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Mend Wounds replaces weapon attacks with manually aimed ally healing.
-CombatCueMend = {}
-local M = CombatCueMend
+CombatCue.Mend = {}
+local M = CombatCue.Mend
 local active, known = nil, {}
-local function finite(n) return CombatCueState.Finite(n) end
+local function finite(n) return CombatCue.State.Finite(n) end
 function M.Valid(r)
     return type(r) == "table" and finite(r.light) and r.light > 0 and r.light <= 20000
         and finite(r.heavy) and r.heavy > 0 and r.heavy <= 20000
@@ -20,7 +22,7 @@ local function morph(id)
     if base == 103755 then return 2 end
 end
 function M.ObserveHeal(id)
-    if CombatCuePatch51.Family(id) ~= "mend-wounds" then return end
+    if CombatCue.Patch51.Family(id) ~= "mend-wounds" then return end
     local observedMorph = morph(id)
     if observedMorph == nil then return end
     for knownId in pairs(known) do
@@ -28,19 +30,19 @@ function M.ObserveHeal(id)
     end
 end
 function M.ObserveCast(id)
-    if CombatCuePatch51.Family(id) ~= "mend-wounds" then return end
+    if CombatCue.Patch51.Family(id) ~= "mend-wounds" then return end
     if active then active = nil else active = id end
 end
 function M.Configure(action, slotToggled)
     if not action.mendToggle then return end
-    known[action.id] = CombatCueState.Copy(action.mendToggle)
+    known[action.id] = CombatCue.State.Copy(action.mendToggle)
     action.mendActive = slotToggled == true or active == action.id
     if slotToggled == true then active = action.id end
     if action.mendActive then action.name = (action.name or "Mend Wounds") .. " (toggle off)" end
 end
 function M.Restore(snapshot)
     if active and known[active] then
-        snapshot.mend = { id = active, rule = CombatCueState.Copy(known[active]) }
+        snapshot.mend = { id = active, rule = CombatCue.State.Copy(known[active]) }
     end
 end
 function M.Toggle(state, action)
@@ -48,7 +50,7 @@ function M.Toggle(state, action)
         if state.mend.id % 10000000 ~= action.id % 10000000 then return false, "different Mend toggle active" end
         state.mend = nil
     else
-        state.mend = { id = action.id, rule = CombatCueState.Copy(action.mendToggle) }
+        state.mend = { id = action.id, rule = CombatCue.State.Copy(action.mendToggle) }
     end
     return true
 end

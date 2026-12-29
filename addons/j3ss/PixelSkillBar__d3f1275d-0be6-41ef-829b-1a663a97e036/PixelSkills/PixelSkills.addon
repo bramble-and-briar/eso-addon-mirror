@@ -1,0 +1,11 @@
+## Title: Pixel Skills
+## Description: A cute pixel skill bar with timers and a rainbow ultimate.
+## Author: You
+## Version: 1.5.0
+## AddOnVersion: 6
+## APIVersion: 101051 101052
+## SavedVariables: PixelSkillsSV
+## OptionalDependsOn: LibAddonMenu-2.0 LibHarvensAddonSettings
+
+PixelSkills.lua
+Settings.lua

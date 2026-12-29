@@ -109,6 +109,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Testin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Testin__dda5dca2-4511-4e45-9dd2-769c7eb40feb) | FiNk3F13 | Console | — |
 | [Testing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Testing__8cd10e06-846e-4b81-9858-f1a6943f0b32) | FiNk3F13 | Console | — |
 | [testing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/testing__e5b53d10-715a-4a95-96f2-caad5883384d) | FiNk3F13 | Console | — |
+| [TestingStuff](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xAkita/TestingStuff__8a7b7ef0-1478-459d-ae13-2f2790e995e1) | xAkita- | Console | — |
 | [TestMapAddon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/TestMapAddon__cee315a7-bef0-44c7-9a12-dbc6bdb6674d) | PinkBanther | Console | — |
 | [Testo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Testo__216fbb06-0224-40a3-bc08-d47f6a6a1157) | FiNk3F13 | Console | — |
 | [Testo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Testo__937915ef-c930-46a4-ad1d-baf147c74e87) | FiNk3F13 | Console | — |
@@ -124,6 +125,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Tetsu's Raid Lead Assistant development](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tetsurion/Tetsu-s-Raid-Lead-Assistant-development__a9073aea-3308-48be-91d6-ecdc650b851e) | Tetsurion | Console | — |
 | [Text Trials Guide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Splat/Text-Trials-Guide__2461) | Splat | PC / Mac | 1.2.8 |
 | [TG's Group Trackers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TaTerGoTcha/TG-s-Group-Trackers__cd045612-ec90-4885-be99-f35f328691f8) | TaTerGoTcha | Console | — |
+| [Thaldaran-Personal-Sandbox](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thaldaran/Thaldaran-Personal-Sandbox__a4490c0b-51bc-45bf-821f-acbbb21832a4) | Thaldaran | Console | — |
 | [Thank A Healer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tevnar/Thank-A-Healer__2958) | Tevnar | PC / Mac | 1.0.0 |
 | [Thank You <3](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/im_rookie/Thank-You-3__3822) | im_rookie | PC / Mac | 1.1 |
 | [Thank You For Your Service](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/skineh/Thank-You-For-Your-Service__2886) | skineh | PC / Mac | 1.0.2 |
@@ -177,7 +179,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [TitleFlex - Updated](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/TitleFlex---Updated__4027) | wicked_prophet | PC / Mac | 1.9.1 |
 | [TME UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/TME-UI__f481dfac-4530-40b0-a73d-8f25cf55ac78) | m1lkst3ak | Console | — |
 | [TodoList](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/blazeofmoon/TodoList__5051) | blazeofmoon | PC / Mac | 1.3.0 |
-| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.0 |
+| [Toffee Addon Profiles](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toffee/Toffee-Addon-Profiles__5297) | Toffee | PC / Mac | 1.4.1 |
 | [Toggle FPS and Ping](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tnrsn/Toggle-FPS-and-Ping__3812) | Tnrsn | PC / Mac | 1.001 |
 | [ToggleGroupFrame (and Companion Unit Frame)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleGroupFrame-and-Companion-Unit-Frame__3698) | Saint-Ange | PC / Mac | 1.5.1 |
 | [ToggleQuestTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Saint-Ange/ToggleQuestTracker__3809) | Saint-Ange | PC / Mac | 1.2.2 |
@@ -235,9 +237,9 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Trest](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Trest__74e3cf1b-47f3-44c7-ac72-290efc19e8f3) | FiNk3F13 | Console | — |
 | [Trial Alerts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Trial-Alerts__33dade9d-fea9-47fc-a90d-9c52b2a21a1b) | codeWarrior82 | Console | — |
 | [Trial Completion Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Trial-Completion-Counter__3186) | MrPikPik | PC / Mac | 1.5 |
-| [Trial Finder Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Trial-Finder-Scanner__5241) | Cepheus74 | PC / Mac | 0.51.49 |
+| [Trial Finder Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Trial-Finder-Scanner__5241) | Cepheus74 | PC / Mac | 0.51.227 |
 | [Trial Recorder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Trial-Recorder__62be4a00-fcc8-465b-a269-616f2b5c1134) | BMGxSancho | Console | — |
-| [TrialPositions – Create, Edit, Import & Export Trial Positions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions__5252) | AlexMoin | PC / Mac | 2.4.0 |
+| [TrialPositions – Create, Edit, Import & Export Trial Positions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Edit-Import-Export-Trial-Positions__5252) | AlexMoin | PC / Mac | 2.4.1 |
 | [Trials & Arenas Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Trials-Arenas-Tracker__49b41fa8-a5b3-4249-ae8d-44d7381651f4) | Eldibabalo | Console | — |
 | [Trials Weekly Reset Tracker Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/simarsenault/Trials-Weekly-Reset-Tracker-Extended__1826) | simarsenault | PC / Mac | 1.9.0 |
 | [Tribute Improved Leaderboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Tribute-Improved-Leaderboard__3413) | andy.s | PC / Mac | 1.0 |

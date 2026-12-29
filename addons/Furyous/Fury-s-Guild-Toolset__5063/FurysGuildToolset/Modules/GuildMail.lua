@@ -1,8 +1,7 @@
--- Guild mail: Active mails and Create a new message. The Communications tab's Guild mail section gets a View drop-down:
---   Active mails    every guild mail still out in the guild, by anyone: who sent it, to which
---                   ranks, when it runs out. Right-click to read it, copy it or delete it.
---   Create a new message     write any guild mail: subject, text with a count, ranks, Send (asks first).
---   Weekly events   the weekly events mail (Modules/EventsMail.lua), as before.
+-- Guild mail (Communications tab). The View drop-down picks:
+--   Active mails           every guild mail still out, with Read, Edit, Copy and Delete on each row
+--   Create a new message   any guild mail: subject, text, ranks, Send (GuildMailEdit.lua: changing one that is out)
+--   Weekly events          the weekly events mail (EventsMail.lua)
 
 local GT = FurysGuildToolset
 local U = GT.Util
@@ -75,11 +74,11 @@ end
 -- Active mails
 
 GM.COLUMNS = {
-    { title = GetString(SI_FURYSGUILDTOOLSET_SUBJECT_2), width = 320, tip = GetString(SI_FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE) },
-    { title = GetString(SI_FURYSGUILDTOOLSET_TO_RANKS), width = 220, tip = GetString(SI_FURYSGUILDTOOLSET_THE_RANKS_THAT_GOT_IT_ALL) },
-    { title = GetString(SI_FURYSGUILDTOOLSET_SENT_BY), width = 180 },
-    { title = GetString(SI_FURYSGUILDTOOLSET_SENT), width = 130 },
-    { title = GetString(SI_FURYSGUILDTOOLSET_RUNS_OUT), width = 120, tip = GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_LASTS_14_DAYS_THEN) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_SUBJECT_2), width = 280, tip = GetString(SI_FURYSGUILDTOOLSET_HOVER_A_ROW_TO_READ_THE) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_TO_RANKS), width = 165, tip = GetString(SI_FURYSGUILDTOOLSET_THE_RANKS_THAT_GOT_IT_ALL) },
+    { title = GetString(SI_FURYSGUILDTOOLSET_SENT_BY), width = 150 },
+    { title = GetString(SI_FURYSGUILDTOOLSET_SENT), width = 95 },
+    { title = GetString(SI_FURYSGUILDTOOLSET_RUNS_OUT), width = 85, tip = GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_LASTS_14_DAYS_THEN) },
 }
 
 function GM:Mails(guildId)
@@ -88,14 +87,17 @@ function GM:Mails(guildId)
     local id = GetNextValidGuildMailIdForGuild(guildId, nil)
     while id do
         local _, subject, body, _, expiresSecs, ageSecs, sender = GetGuildMailItemInfo(id)
-        local names = {}
+        local names, rankIds = {}, {}
         for _, rankId in ipairs({ GetGuildMailTargetRanks(id) }) do
             local index = GetGuildRankIndex(guildId, rankId)
-            if index then names[#names + 1] = GetFinalGuildRankName(guildId, index) end
+            if index then
+                names[#names + 1] = GetFinalGuildRankName(guildId, index)
+                rankIds[#rankIds + 1] = rankId
+            end
         end
         list[#list + 1] = { id = id, subject = subject or "", body = body or "", sender = sender or "",
-            ranks = #names > 0 and table.concat(names, ", ") or GetString(SI_FURYSGUILDTOOLSET_ALL_RANKS), age = ageSecs or 0,
-                left = expiresSecs or 0 }
+            rankIds = rankIds, age = ageSecs or 0, left = expiresSecs or 0,
+            ranks = #names > 0 and table.concat(names, ", ") or GetString(SI_FURYSGUILDTOOLSET_ALL_RANKS) }
         id = GetNextValidGuildMailIdForGuild(guildId, id)
     end
     table.sort(list, function(a, b) return a.age < b.age end)   -- newest first
@@ -122,28 +124,44 @@ local function Shown(text)
     return zo_strtrim(tostring(text or "")) ~= "" and (text .. "|r") or GetString(SI_FURYSGUILDTOOLSET_NO_SUBJECT)
 end
 
+-- What a mail's row offers: the buttons on the row, and the same with longer names for the right-click menu.
+function GM:MailActions(guildId, mail)
+    local buttons, items = {}, {}
+    local function Offer(short, long, tip, fn)
+        buttons[#buttons + 1] = { label = GetString(short), tip = tip, fn = fn }
+        items[#items + 1] = { label = GetString(long), tip = tip, fn = fn }
+    end
+    local canMail = CanMail(guildId)
+    Offer(SI_FURYSGUILDTOOLSET_MAIL_READ, SI_FURYSGUILDTOOLSET_READ_THE_WHOLE_MAIL,
+        GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_MAIL_IN_A_SMALL),
+        function() GT.Report:ShowCopy((mail.subject ~= "" and (mail.subject .. "\n\n") or "") .. mail.body) end)
+    if canMail then
+        Offer(SI_FURYSGUILDTOOLSET_EDIT, SI_FURYSGUILDTOOLSET_MAIL_EDIT, GetString(SI_FURYSGUILDTOOLSET_MAIL_EDIT_TIP),
+            function() self:StartEdit(guildId, mail) end)
+    end
+    Offer(SI_LIBFURY_W_COPY, SI_FURYSGUILDTOOLSET_COPY_INTO_A_NEW_MESSAGE, GetString(SI_FURYSGUILDTOOLSET_PUTS_THIS_SUBJECT_AND_TEXT_IN),
+        function() self:CopyIntoDraft(mail) end)
+    if canMail then
+        Offer(SI_LIBFURY_W_DELETE, SI_FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST,
+            string.format(GetString(SI_FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN), U.GuildName(guildId)),
+            function() self:AskDelete(guildId, mail) end)
+        items[#items].divider = true
+    end
+    return buttons, items
+end
+
 function GM:ActiveRows()
     local guildId = GT.Events:MailGuild()
     local rows = {}
     local now = GetTimeStamp()
     for _, mail in ipairs(self:Mails(guildId)) do
-        local items = {
-            { label = GetString(SI_FURYSGUILDTOOLSET_READ_THE_WHOLE_MAIL), tip = GetString(SI_FURYSGUILDTOOLSET_SHOWS_THE_MAIL_IN_A_SMALL),
-              fn = function() GT.Report:ShowCopy((mail.subject ~= "" and (mail.subject .. "\n\n") or "") .. mail.body) end },
-            { label = GetString(SI_FURYSGUILDTOOLSET_COPY_INTO_A_NEW_MESSAGE),
-                tip = GetString(SI_FURYSGUILDTOOLSET_PUTS_THIS_SUBJECT_AND_TEXT_IN),
-              fn = function() self:CopyIntoDraft(mail) end },
-        }
-        if CanMail(guildId) then
-            items[#items + 1] = { label = GetString(SI_FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST), divider = true,
-                tip = string.format(GetString(SI_FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN), U.GuildName(guildId)),
-                fn = function() self:AskDelete(guildId, mail) end }
-        end
+        local buttons, items = self:MailActions(guildId, mail)
         local sender = mail.sender ~= "" and ZO_FormatUserFacingDisplayName(mail.sender) or "?"
         rows[#rows + 1] = GT.Report.AddMenu({
             cells = { Shown(mail.subject), mail.ranks, sender, U.FormatAgo(now - mail.age), "in " .. U.FormatDuration(mail.left) },
             sortKeys = { [4] = -mail.age, [5] = mail.left },
             tooltip = Shown(mail.subject) .. "\n" .. mail.body .. "|r",
+            actions = buttons,
         }, items)
     end
     return rows
@@ -187,6 +205,29 @@ function GM:Wait(job)
     end, ANSWER_WAIT_MS)
 end
 
+-- One request to the game at a time. onResult(ok, reason) runs once the game answers.
+function GM:Request(event, code, onResult, send)
+    local job = {}
+    self:Wait(job)
+    EVENT_MANAGER:UnregisterForEvent(event, code)
+    EVENT_MANAGER:RegisterForEvent(event, code, function(_, result)
+        if self.busy ~= job then return end
+        EVENT_MANAGER:UnregisterForEvent(event, code)
+        onResult(result == GUILD_MAIL_RESULT_SUCCESS, ResultText(result))
+    end)
+    send()
+end
+
+function GM:RequestDelete(mailId, onResult)
+    self:Request(DELETE_EVENT, EVENT_DELETE_GUILD_MAIL_RESULT, onResult, function() RequestDeleteGuildMail(mailId) end)
+end
+
+function GM:RequestSend(guildId, subject, body, onResult)
+    local rankIds = self:RankIds(guildId)
+    self:Request(SEND_EVENT, EVENT_CREATE_GUILD_MAIL_RESULT, onResult,
+        function() RequestSendGuildMail(guildId, subject, body, unpack(rankIds)) end)
+end
+
 function GM:AskDelete(guildId, mail)
     if self.busy then U.Print(GetString(SI_FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3)) return end
     GT.Theme.Confirm(GetString(SI_FURYSGUILDTOOLSET_DELETE_GUILD_MAIL),
@@ -196,17 +237,10 @@ function GM:AskDelete(guildId, mail)
             U.Print(GetString(SI_FURYSGUILDTOOLSET_THAT_GUILD_MAIL_IS_ALREADY_GONE)) GT.Report:RefreshIfShown()
             return
         end
-        local job = { delete = true }
-        self:Wait(job)
-        EVENT_MANAGER:RegisterForEvent(DELETE_EVENT, EVENT_DELETE_GUILD_MAIL_RESULT, function(_, result)
-            if self.busy ~= job then return end
-            if result == GUILD_MAIL_RESULT_SUCCESS then
-                self:Done(string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD), U.GuildName(guildId)))
-            else
-                self:Done(string.format(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON), ResultText(result)))
-            end
+        self:RequestDelete(mail.id, function(ok, reason)
+            self:Done(ok and string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD), U.GuildName(guildId))
+                or string.format(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON), reason))
         end)
-        RequestDeleteGuildMail(mail.id)
     end)
 end
 
@@ -241,14 +275,17 @@ function GM:RankIds(guildId)
 end
 
 function GM:CopyIntoDraft(mail)
-    local m = self:SV()
-    m.subject, m.body = mail.subject, mail.body
-    GT.sv.mailView = "any"
-    self:FillBoxes()
-    GT.Report:Refresh()
+    self:LeaveEdit(function()
+        local m = self:SV()
+        m.subject, m.body = mail.subject, mail.body
+        GT.sv.mailView = "any"
+        self:FillBoxes()
+        GT.Report:Refresh()
+    end)
 end
 
-function GM:Problem(guildId, subject, body)
+-- replaces: the id of the mail that goes when this one is sent (Edit), or nil.
+function GM:Problem(guildId, subject, body, replaces)
     if not guildId then return GetString(SI_FURYSGUILDTOOLSET_YOU_RE_NOT_IN_A_GUILD) end
     if not CanMail(guildId) then
         return string.format(GetString(SI_FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_SEND), U.GuildName(guildId))
@@ -262,14 +299,14 @@ function GM:Problem(guildId, subject, body)
     if ZoUTF8StringLength(body) > MAIL_MAX_BODY_CHARACTERS then
         return string.format(GetString(SI_FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF_2), ZoUTF8StringLength(body), MAIL_MAX_BODY_CHARACTERS)
     end
-    if GetNumActiveGuildMailsForGuild(guildId) >= MAX_GUILD_MAIL_PER_GUILD then
+    if not replaces and GetNumActiveGuildMailsForGuild(guildId) >= MAX_GUILD_MAIL_PER_GUILD then
         return string.format(GetString(SI_FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST_2), U.GuildName(guildId),
             MAX_GUILD_MAIL_PER_GUILD)
     end
     if self.busy or GT.Events.mailBusy then
         return GetString(SI_FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S_3)
     end
-    if self:AlreadyOut(guildId, subject, body) then
+    if not replaces and self:AlreadyOut(guildId, subject, body) then
         return zo_strformat(GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_ALREADY_OUT), U.GuildName(guildId))
     end
     return nil
@@ -286,34 +323,34 @@ function GM:AskSend()
         string.format(GetString(SI_FURYSGUILDTOOLSET_TO_SUBJECT), U.GuildName(guildId), rankNames, subject, body),
         GetString(SI_FURYSGUILDTOOLSET_SEND), function()
         if self:Problem(guildId, subject, body) then return end
-        local rankIds, names = self:RankIds(guildId)
-        local job = { send = true }
-        self:Wait(job)
-        EVENT_MANAGER:RegisterForEvent(SEND_EVENT, EVENT_CREATE_GUILD_MAIL_RESULT, function(_, result)
-            if self.busy ~= job then return end
-            if result == GUILD_MAIL_RESULT_SUCCESS then
-                m.subject, m.body = "", ""
-                self:FillBoxes()
-                self:Done(string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO_2), U.GuildName(guildId), names))
-            else
-                self:Done(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_SENT) .. ResultText(result))
+        local _, names = self:RankIds(guildId)
+        self:RequestSend(guildId, subject, body, function(ok, reason)
+            if not ok then
+                self:Done(GetString(SI_FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_SENT) .. reason)
+                return
             end
+            m.subject, m.body = "", ""
+            self:FillBoxes()
+            self:Done(string.format(GetString(SI_FURYSGUILDTOOLSET_GUILD_MAIL_SENT_TO_2), U.GuildName(guildId), names))
         end)
-        RequestSendGuildMail(guildId, subject, body, unpack(rankIds))
     end)
+end
+
+function GM:RankButton(guildId)
+    return GT.Report.ChoiceButton(GetString(SI_FURYSGUILDTOOLSET_RANKS), GT.Events:RankChoices(guildId), self:Ranks(guildId),
+        GetString(SI_FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2),
+        function(value) self:SV().ranks[tostring(guildId)] = value end, true)
 end
 
 function GM:AnyFooter()
     local m = self:SV()
+    if m.edit then return self:EditFooter() end
     local guildId = GT.Events:MailGuild()
     local footer = { self:ViewButton() }
     local guild = self:GuildButton()
     if guild then
         footer[#footer + 1] = guild
-        footer[#footer + 1] = GT.Report.ChoiceButton(GetString(SI_FURYSGUILDTOOLSET_RANKS), GT.Events:RankChoices(guildId),
-            self:Ranks(guildId),
-            GetString(SI_FURYSGUILDTOOLSET_WHO_GETS_THE_MAIL_ALL_RANKS_2),
-            function(value) m.ranks[tostring(guildId)] = value end, true)
+        footer[#footer + 1] = self:RankButton(guildId)
     end
     footer[#footer + 1] = { label = GetString(SI_LIBFURY_W_CLEAR), width = 90,
         tip = GetString(SI_FURYSGUILDTOOLSET_EMPTIES_THE_SUBJECT_AND_THE_TEXT),
@@ -325,6 +362,7 @@ function GM:AnyFooter()
 end
 
 function GM:AnySummary()
+    if self:SV().edit then return self:EditSummary() end
     local guildId = GT.Events:MailGuild()
     if not guildId then return GetString(SI_FURYSGUILDTOOLSET_YOU_RE_NOT_IN_A_GUILD) end
     local parts = {}

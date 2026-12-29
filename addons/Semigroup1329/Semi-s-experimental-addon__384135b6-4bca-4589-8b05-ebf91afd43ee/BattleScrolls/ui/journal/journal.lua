@@ -353,9 +353,8 @@ function BattleScrolls_Journal_Gamepad:buildStatsHeaderData()
     self.headerData.data3Text = nil
 end
 
----Re-anchors data pairs below the subheader when it is visible, and keeps the
----effects search box below the data pairs. Must be called after
----RefreshData / RefreshData since reflow resets DATA1HEADER anchors.
+---Re-anchors the data pairs below the subheader when it is visible. The effects search box follows, the header
+---anchors it to the last pair in use. Must be called after RefreshData, whose reflow resets the DATA1HEADER anchors.
 function BattleScrolls_Journal_Gamepad:applyStatsHeaderLayout()
     if self.mode ~= NAVIGATION_MODE.STATS then return end
 
@@ -367,16 +366,6 @@ function BattleScrolls_Journal_Gamepad:applyStatsHeaderLayout()
         subheader.data1Header:ClearAnchors()
         subheader.data1Header:SetAnchor(BOTTOMLEFT, subheader.control, BOTTOMLEFT, 0, ZO_GAMEPAD_CONTENT_HEADER_DIVIDER_INFO_BOTTOM_PADDING_Y)
         subheader.data1Header:SetAnchor(BOTTOMRIGHT, subheader.control, BOTTOMRIGHT, 0, ZO_GAMEPAD_CONTENT_HEADER_DIVIDER_INFO_BOTTOM_PADDING_Y)
-    end
-
-    if not isEffectsTab(self.selectedTab) then return end
-
-    -- RefreshData anchored search to DATA1HEADER (first match in anchor
-    -- targets), which would overlap the value row — re-anchor below DATA1
-    local data1 = self.header.controls[ZO_GAMEPAD_HEADER_CONTROLS.DATA1]
-    if self.textSearchHeaderControl and data1 then
-        self.textSearchHeaderControl:ClearAnchors()
-        self.textSearchHeaderControl:SetAnchor(TOPLEFT, data1, BOTTOMLEFT, 0, 0)
     end
 end
 
@@ -860,7 +849,7 @@ end
 
 -------------------------
 -- Filter Management
--- Filters are stored keyed by tab, with normalized keys (targetFilter, sourceFilter, groupFilter)
+-- Filters are stored keyed by tab, with normalized keys (targetFilter, sourceFilter, groupFilter, bossFilter)
 -------------------------
 
 ---Resets all filter state for the current encounter
@@ -887,14 +876,14 @@ end
 
 ---Gets the filters for a specific tab
 ---@param tab number The stats tab constant
----@return table filters Table with normalized filter keys (targetFilter, sourceFilter, groupFilter)
+---@return table filters Table with normalized filter keys (targetFilter, sourceFilter, groupFilter, bossFilter)
 function BattleScrolls_Journal_Gamepad:GetFiltersForTab(tab)
     return self.filters and self.filters[tab] or {}
 end
 
 ---Sets the filters for a specific tab
 ---@param tab number The stats tab constant
----@param filters table Table with normalized filter keys (targetFilter, sourceFilter, groupFilter)
+---@param filters table Table with normalized filter keys (targetFilter, sourceFilter, groupFilter, bossFilter)
 function BattleScrolls_Journal_Gamepad:SetFiltersForTab(tab, filters)
     self.filters = self.filters or {}
     self.filters[tab] = filters

@@ -37,6 +37,7 @@ local function NewDetails(now)
         power = { [POWERTYPE_STAMINA] = { spent = 0, gained = 0 }, [POWERTYPE_MAGICKA] = { spent = 0, gained = 0 } },
         lowest = 1,                                  -- of the bigger of your two pools, as a share
         sets = {}, buffs = {}, debuffs = {}, mine = {}, looks = 0, targetLooks = 0,
+        bosses = {}, bossOf = {},                    -- bosses in the order they joined; bossOf: the same by name
         group = {}, members = {}, accounts = {},     -- group: [buff] = { [member] = looks }
         graph = { h = {}, s = {}, m = {}, dmg = {}, boss = {} }, graphDamage = 0,
         bossLast = nil, bossName = nil, result = nil, cc = 0, breaks = 0,
@@ -109,8 +110,27 @@ local function OnEnemyHit(ability, from, kind, value)
     d.big[KEEP_BIG + 1] = nil
 end
 
+-- A hit your damage shield soaked whole comes with 0 damage. It still was a hit, blocked or not, so the list by attack
+-- counts it like the "hits blocked" line does; it adds nothing to the damage.
+local function OnEnemySoaked(ability, from, kind)
+    local entry = Entry(d.abilities, ability)
+    entry.hits = (entry.hits or 0) + 1
+    entry.blocked = (entry.blocked or 0) + (kind == "blocked" and 1 or 0)
+    entry.total, entry.max = entry.total or 0, entry.max or 0
+    entry = Entry(d.enemies, from)
+    entry.total, entry.hits = entry.total or 0, (entry.hits or 0) + 1
+end
+
 local function OnHitOnYou(result, isError, abilityName, _, _, sourceName, sourceType, _, _, value)
-    if isError or not d.active or value <= 0 then return end
+    if isError or not d.active then return end
+    if value <= 0 then
+        local kind = KIND[result]
+        local enemy = sourceType ~= COMBAT_UNIT_TYPE_PLAYER and sourceType ~= COMBAT_UNIT_TYPE_PLAYER_PET
+        if value == 0 and kind and kind ~= "dot" and enemy then
+            OnEnemySoaked(Named(abilityName), Named(sourceName), kind)
+        end
+        return
+    end
     if HEAL[result] then return OnHealed(Named(sourceName), value) end
     if result == ACTION_RESULT_DAMAGE_SHIELDED then
         d.hit.shielded = d.hit.shielded + value
@@ -232,16 +252,15 @@ end
 -- Your skills and ultimates. The last one from before the fight opened it.
 local OPENER_MS = 2000
 local openerName, openerAt
-local function OnSlotUsed(slot)
-    if slot < LibFury.FIRST_SKILL_SLOT or slot > LibFury.ULT_SLOT then return end
-    local name = Clean(GetSlotName(slot))
+local function OnCast(_, _, id, slotName)
+    local name = Clean(slotName)
     if name == "" then return end
     if not d.active then
         openerName, openerAt = name, GetFrameTimeMilliseconds()
         return
     end
     Count(d.casts, name)
-    if FI.GivesSynergy(LibFury.Loadout.Slot(slot, GetActiveHotbarCategory())) then Count(d.given, name) end
+    if FI.GivesSynergy(id) then Count(d.given, name) end
 end
 
 -- Light attacks, heavy attacks and bashes: one count per hit that landed. The game says what kind of attack a hit
@@ -325,24 +344,56 @@ local function SampleMember(tag)
 end
 
 -- Which debuffs on the enemy were yours at least once: What to fix names only these.
-local function SampleMine(tag)
+local function SampleMine(tag, mine)
     for _, e in ipairs(FR.Buffs(tag)) do
-        if e.byMe then d.mine[e.name] = true end
+        if e.byMe then mine[e.name] = true end
+    end
+end
+
+local function CountEffects(tag, list, into)
+    local names = FR.Names(tag)
+    for _, name in ipairs(list) do
+        if names[Roles.EffectName(name)] then into[name] = (into[name] or 0) + 1 end
     end
 end
 
 local function SampleEffects(tag, list, into, field)
-    local names, plain = FR.Names(tag), FR.Names(tag, true)
-    for _, name in ipairs(list) do
-        if names[Roles.EffectName(name)] then into[name] = (into[name] or 0) + 1 end
-    end
+    CountEffects(tag, list, into)
+    local plain = FR.Names(tag, true)
     for _, set in ipairs(d.sets) do
         if plain[set.name] then set[field] = set[field] + 1 end
     end
 end
 
+-- A boss is in the fight from its first lost health, while it lives and is there. These four show even at 0%.
+local function SampleDebuffs(tag, name)
+    local boss = d.bossOf[name]
+    if IsUnitDead(tag) or not boss and Share(tag, POWERTYPE_HEALTH, math.floor) >= 100 then return end
+    if not boss then
+        boss = { name = name, looks = 0, mine = {},
+            debuffs = { ["Major Breach"] = 0, ["Minor Breach"] = 0, ["Minor Vulnerability"] = 0, ["Off Balance"] = 0 } }
+        d.bossOf[name], d.bosses[#d.bosses + 1] = boss, boss
+    end
+    boss.looks = boss.looks + 1
+    CountEffects(tag, FI.DEBUFFS, boss.debuffs)
+    SampleMine(tag, boss.mine)
+end
+
+-- Bosses with the same name are told apart by a number.
+local function SampleBosses()
+    local seen = {}
+    for _, tag in ipairs(FR.BOSSES) do
+        if DoesUnitExist(tag) then
+            local name = Clean(GetUnitName(tag))
+            seen[name] = (seen[name] or 0) + 1
+            SampleDebuffs(tag, seen[name] > 1 and name .. " " .. seen[name] or name)
+        end
+    end
+end
+
+-- Not in trash next to a boss that only stands there: that has no kill and no wipe.
 local function SampleBoss()
-    if not DoesUnitExist("boss1") then return end
+    if not FR.BossName() or not DoesUnitExist("boss1") then return end
     -- Rounded down, so a boss at 99.6% reads 99%.
     d.bossLast, d.bossName = Share("boss1", POWERTYPE_HEALTH, math.floor), d.bossName or Clean(GetUnitName("boss1"))
 end
@@ -360,6 +411,7 @@ local function Sample()
     if not d.active or not IsUnitInCombat("player") then return end
     sampleCount = sampleCount + 1
     SampleBoss()
+    SampleBosses()
     SampleLowest()
     d.looks = d.looks + 1
     SampleEffects("player", FI.BUFFS, d.buffs, "onYou")
@@ -367,7 +419,7 @@ local function Sample()
     if target then
         d.targetLooks, d.targetName = d.targetLooks + 1, Clean(GetUnitName(target))
         SampleEffects(target, FI.DEBUFFS, d.debuffs, "onTarget")
-        SampleMine(target)
+        SampleMine(target, d.mine)
     end
     for index = 1, GetGroupSize() do
         local tag = GetGroupUnitTagByIndex(index)
@@ -434,6 +486,21 @@ local function Uptimes(names, counts, looks, mine)
         if counts[name] then
             list[#list + 1] = { name = name, up = counts[name] / looks, mine = mine and mine[Roles.EffectName(name)] }
         end
+    end
+    return list
+end
+
+-- The debuffs on each boss, for a fight with two or more. What one boss had shows on the others too, at 0%.
+local function BossDebuffs()
+    if #d.bosses < 2 then return nil end
+    local any, list = {}, {}
+    for _, boss in ipairs(d.bosses) do
+        for name in pairs(boss.debuffs) do any[name] = 0 end
+    end
+    for i, boss in ipairs(d.bosses) do
+        local counts = ZO_ShallowTableCopy(any)
+        ZO_ShallowTableCopy(boss.debuffs, counts)
+        list[i] = { name = boss.name, debuffs = Uptimes(FI.DEBUFFS, counts, boss.looks, boss.mine) }
     end
     return list
 end
@@ -512,7 +579,8 @@ local function Snapshot(now)
     for i, miss in ipairs(c.miss.recent) do missed[i] = string.format("%s %s", miss.name, LibFury.Num(miss.value)) end
     local snap = { ms = ms, zone = c.zone, boss = c.boss, lines = Lines(c, now), missed = missed, misses = c.miss.count,
         biggestMissed = c.miss.count > 0 and c.miss.biggest or nil, details = Details(c, ms),
-        buffs = Uptimes(FI.BUFFS, d.buffs, d.looks), debuffs = Uptimes(FI.DEBUFFS, d.debuffs, d.targetLooks, d.mine) }
+        buffs = Uptimes(FI.BUFFS, d.buffs, d.looks), debuffs = Uptimes(FI.DEBUFFS, d.debuffs, d.targetLooks, d.mine),
+        bosses = BossDebuffs() }
     AddTaunts(snap, now)
     return snap
 end
@@ -527,7 +595,7 @@ end
 function FI.Live(now) return going and Snapshot(now) or nil end
 
 -- When fights are read
-local FEEDS = { hitOnPlayer = OnHitOnYou, stamina = OnPower, magicka = OnPower, slotUsed = OnSlotUsed, death = OnDeath,
+local FEEDS = { hitOnPlayer = OnHitOnYou, stamina = OnPower, magicka = OnPower, cast = OnCast, death = OnDeath,
     playerDamage = OnYourHit, stunned = OnStunned }
 local listening = false
 local function Listen(on)

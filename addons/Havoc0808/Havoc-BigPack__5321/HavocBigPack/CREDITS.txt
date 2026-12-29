@@ -1,0 +1,15 @@
+Havoc BigPack — CREDITS
+Design, ideas and in-game testing: Havoc.
+Implementation with AI assistance (including generated code), disclosed.
+ESO API and original UI source by ZeniMax Online Studios, API 101051,
+https://github.com/esoui/esoui (technical reference). No ESO assets redistributed.
+Thanks to Baertram for review feedback on the preceding Havoc addons.
+QuestBound was a functional inspiration for the independently implemented tracker;
+no QuestBound source or assets are included.
+Optional official LibQuestData API: Sharlikran; original Quest Map data contributors
+CaptainBlagbird, SnowmanDK (Destinations), and other contributors.
+The public release does not contain LibQuestData code or quest location tables.
+https://www.esoui.com/downloads/info2625-LibQuestData
+Optional LibAddonMenu-2.0: Seerah, sirinsidiator and contributors.
+Seven MapPins exploration data tables are separately attributed under the MIT
+license in CREDITS-Minimap.txt and LICENSE-MapPins.txt.

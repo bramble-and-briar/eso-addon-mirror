@@ -1,6 +1,6 @@
 -- The buffs that can be picked. "ids" are seeds: the tracker also matches any
 -- effect that shares the same in-game name, so every source of a buff counts.
-PixelGroupBuffs = { name = "PixelGroupBuffs", version = "1.4.0", NUM_PANELS = 6 }
+PixelGroupBuffs = { name = "PixelGroupBuffs", version = "2.1.0", NUM_PANELS = 6 }
 local PGB = PixelGroupBuffs
 
 PGB.BUFFS = {
@@ -86,7 +86,7 @@ end
 
 PGB.DEFAULTS = {
     enabled = true, pve = true, pvp = true, combatOnly = false, solo = false,
-    x = 2, y = 30, scale = 2, panelWidth = 148, gap = 6, stacked = false,
+    x = 98, y = 30, previewCount = 4, scale = 2, panelWidth = 148, gap = 6, stacked = false,
     nameStyle = "over", pattern = "stripe", drain = "left",
     barExtra = 0, rowGap = 1, dimLevel = 45, sort = "group", decimals = true, showAt = true,
     showSelf = true, markSelf = false, selfColor = { 0.55, 1, 0.22 }, flash = false,
@@ -98,11 +98,11 @@ PGB.DEFAULTS = {
     trimColor = { 0.56, 0.22, 0.78 }, tipColor = { 1, 0.55, 0.26 },
     panelColor = { 0.07, 0.043, 0.12, 0.95 }, emptyColor = { 0.02, 0.015, 0.035, 1 },
     panels = {
-        { buff = "maj_courage", color = { 1, 0.76, 0.2 },    own = false, x = 40, y = 30, when = "always", customId = "" },
-        { buff = "assault",     color = { 0.95, 0.42, 0.24 }, own = false, x = 50, y = 30, when = "always", customId = "" },
-        { buff = "maj_resolve", color = { 0.3, 0.62, 1 },    own = false, x = 60, y = 30, when = "always", customId = "" },
-        { buff = "none",        color = { 0.36, 0.85, 0.42 }, own = false, x = 40, y = 60, when = "always", customId = "" },
-        { buff = "none",        color = { 0.72, 0.45, 1 },   own = false, x = 50, y = 60, when = "always", customId = "" },
-        { buff = "none",        color = { 0.25, 0.88, 0.85 }, own = false, x = 60, y = 60, when = "always", customId = "" },
+        { buff = "maj_courage", color = { 1, 0.76, 0.2 },    own = false, x = 40, y = 30, when = "always", customId = "", look = {} },
+        { buff = "assault",     color = { 0.95, 0.42, 0.24 }, own = false, x = 50, y = 30, when = "always", customId = "", look = {} },
+        { buff = "maj_resolve", color = { 0.3, 0.62, 1 },    own = false, x = 60, y = 30, when = "always", customId = "", look = {} },
+        { buff = "none",        color = { 0.36, 0.85, 0.42 }, own = false, x = 40, y = 60, when = "always", customId = "", look = {} },
+        { buff = "none",        color = { 0.72, 0.45, 1 },   own = false, x = 50, y = 60, when = "always", customId = "", look = {} },
+        { buff = "none",        color = { 0.25, 0.88, 0.85 }, own = false, x = 60, y = 60, when = "always", customId = "", look = {} },
     },
 }

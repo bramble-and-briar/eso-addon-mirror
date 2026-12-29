@@ -54,6 +54,7 @@ end
 GC.Messages = Messages
 GC.Say = Say
 GC.MAX_CHAT = MAX_CHAT
+GC.WHISPER_CHARS = 40   -- the "Whisper to" boxes, here and on the Saved messages page
 
 -- Copy of the default list in Messages.lua (so edits never touch the defaults)
 function GC.CopyDefaults()
@@ -104,7 +105,7 @@ local function SendToChat(m)
     local whisper = chan == "whisper"
     local target
     if whisper then
-        target = GC.whisperBox and zo_strtrim(GC.whisperBox:GetText()) or ""
+        target = zo_strtrim(GC.whisperName or "")
         if target == "" then
             Say(GetString(SI_FURYSGUILDTOOLSET_TYPE_THE_PLAYER_S_NAME_IN))
             return
@@ -129,6 +130,7 @@ local function SendToChat(m)
     StartChatInput(text, channel, target)
     return text
 end
+GC.SendToChat = SendToChat
 
 -- rotation
 -- Every message has a gap: all weights added up / its own weight. It is due again that many posts
@@ -337,7 +339,9 @@ local function MakeClickable(label, normal, hover, onClick, tip)
 end
 
 function GC.RefreshHeader()
+    GC.Tab:Refresh()
     if not GC.guildCombo then return end
+    if GC.whisperBox:GetText() ~= (GC.whisperName or "") then GC.whisperBox:SetText(GC.whisperName or "") end
     local combo = GC.guildCombo
     combo:ClearItems()
     local selected
@@ -353,40 +357,6 @@ function GC.RefreshHeader()
     end
     combo:UpdateItems()
     combo:SetSelectedItemText(selected or GetString(SI_FURYSGUILDTOOLSET_PICK_A_GUILD))
-end
-
--- Puts the menu contents back in the Crier's own window.
-function GC.DockHome()
-    local content, win = GC.content, GC.window or FurysGuildToolset_CrierWindow
-    if not content or not win then return end
-    content:SetParent(win)
-    content:ClearAnchors()
-    content:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 58)
-    content:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -10, -12)
-    content:SetHidden(false)
-    GC.docked = false
-end
-
--- Shows the menu contents inside another control (the /gt window's Crier tab).
-function GC.DockInto(area)
-    if not GC.content then return end
-    if GC.window and not GC.window:IsHidden() then SCENE_MANAGER:HideTopLevel(GC.window) end
-    local content = GC.content
-    content:SetParent(area:GetParent())
-    content:ClearAnchors()
-    content:SetAnchor(TOPLEFT, area, TOPLEFT, 0, 0)
-    content:SetAnchor(BOTTOMRIGHT, area, BOTTOMRIGHT, 0, 0)
-    content:SetHidden(false)
-    GC.docked = true
-    GC.RefreshHeader()
-    GC.RefreshRows()
-end
-
-function GC.Undock()
-    if GC.docked then
-        GC.content:SetHidden(true)
-        GC.DockHome()
-    end
 end
 
 local function BuildWindow()
@@ -419,11 +389,9 @@ local function BuildWindow()
     MakeClickable(close, DIM, GOLD_HI, function() SCENE_MANAGER:HideTopLevel(win) end, GetString(SI_FURYSGUILDTOOLSET_CLOSE_ESC))
     GT.Theme.Window(win, { bg = "BG" })
 
-    -- Everything below the title lives in one container, so the same menu can also
-    -- be shown inside the Crier tab of the /gt window (see GC.DockInto).
     local content = WINDOW_MANAGER:CreateControl("FurysGuildToolset_CrierContent", win, CT_CONTROL)
-    GC.content = content
-    GC.DockHome()
+    content:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 58)
+    content:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -10, -12)
 
     -- Guild picker
     local glabel = MakeLabel("FurysGuildToolset_CrierGuildLabel", content, LibFury.FONT_18, DIM,
@@ -456,9 +424,10 @@ local function BuildWindow()
     wbd:SetDimensions(220, 26)
     wbd:SetAnchor(LEFT, wlabel, RIGHT, 8, 0)
     GC.whisperBox = WINDOW_MANAGER:CreateControlFromVirtual("FurysGuildToolset_CrierWhisperBox", wbd, "ZO_DefaultEditForBackdrop")
-    GC.whisperBox:SetMaxInputChars(40)
+    GC.whisperBox:SetMaxInputChars(GC.WHISPER_CHARS)
     GT.Theme.SkinEdit(wbd, GC.whisperBox)
     GC.whisperBox:SetHandler("OnEnter", function(self) self:LoseFocus() end)
+    ZO_PostHookHandler(GC.whisperBox, "OnTextChanged", function(self) GC.whisperName = self:GetText() end)
     local wclear = MakeLabel("FurysGuildToolset_CrierWhisperClear", wrow, LibFury.FONT_18, DIM, "clear")
     wclear:SetAnchor(LEFT, wbd, RIGHT, 8, 0)
     MakeClickable(wclear, DIM, GOLD_HI, function() GC.whisperBox:SetText("") end, GetString(SI_FURYSGUILDTOOLSET_CLEARS_THE_WHISPER_NAME))
@@ -475,8 +444,7 @@ local function BuildWindow()
     GC.RefreshRows()
 end
 
--- (Re)draws the message list. Labels are pooled and reused, so the menu
--- can update right away when messages are edited in Settings.
+-- (Re)draws the pop-out menu's message list. Labels are pooled and reused.
 local ROW_WIDTH = WIN_W - 60
 
 function GC.RefreshRows()
@@ -561,16 +529,13 @@ end
 function GC.MessagesChanged()
     GC.SyncState()
     GC.RefreshRows()
+    GC.Tab:Refresh()
 end
 
 function GC.ToggleMenu()
     if not GC.sv then return end
     if not GC.window then BuildWindow() end
     if GC.window:IsHidden() then
-        if GC.docked then
-            GT.Report:Hide()
-            GC.DockHome()
-        end
         GC.RefreshHeader()
         SCENE_MANAGER:ShowTopLevel(GC.window)
     else
@@ -679,31 +644,10 @@ end
 
 local PAUSED_TEXT = GetString(SI_FURYSGUILDTOOLSET_PAUSED_THE_OLD_STANDALONE_FURY_S)
 
+-- The list and the editor are on their own panel (CrierTab.lua); rows are only for the paused Crier.
 function module:TabRows()
-    local rows = {}
-    if not GC.active then
-        rows[1] = { text = GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART) }
-        return rows
-    end
-    for _, m in ipairs(Messages()) do
-        if m.text and m.text ~= "" then
-            local msg = m
-            local tag = (m.cat or "Messages")
-            if (m.chan or "") ~= "" then tag = tag .. ", " .. m.chan end
-            if Weight(m) > 0 then
-                tag = string.format(GetString(SI_FURYSGUILDTOOLSET_TAG_ROTATION_X), tag, Weight(m))
-            end
-            rows[#rows + 1] = {
-                text = "|c" .. GT.Theme.HEX.VIOLET .. "[" .. tag .. "]|r " .. m.text,
-                tooltip = m.text,
-                actions = { { label = GetString(SI_LIBFURY_W_POST),
-                    tip = GetString(SI_FURYSGUILDTOOLSET_LOADS_THIS_MESSAGE_INTO_CHAT_PRESS),
-                    fn = function() SendToChat(msg) end } },
-            }
-        end
-    end
-    if #rows == 0 then rows[1] = { text = GetString(SI_FURYSGUILDTOOLSET_NO_MESSAGES_YET_ADD_SOME_IN) } end
-    return rows
+    if GC.active then return {} end
+    return { { text = GetString(SI_FURYSGUILDTOOLSET_FURY_S_GUILD_CRIER_IS_PART) } }
 end
 
 function module:TabExportLines()
@@ -717,25 +661,20 @@ end
 function module:TabSummary()
     if not GC.active then return "|c" .. GT.Theme.HEX.WARN .. PAUSED_TEXT .. "|r" end
     if (GC.sv.timerMinutes or 0) > 0 then
-        return string.format(GetString(SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY), GC.sv.timerMinutes)
+        return string.format(GetString(SI_FURYSGUILDTOOLSET_CR_SUMMARY_ON), GC.sv.timerMinutes)
     end
-    return GetString(SI_FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF)
+    return GetString(SI_FURYSGUILDTOOLSET_CR_SUMMARY_OFF)
 end
 
 function module:TabSetPanelShown(shown, area)
     if not GC.active then return false end
-    if shown then
-        if not GC.window then BuildWindow() end
-        GC.DockInto(area)
-    else
-        GC.Undock()
-    end
+    GC.Tab:SetShown(shown, area)
     return true
 end
 
 -- The Crier tab is now
--- Communications, with two sections picked by buttons under the tabs: Saved messages (the Crier
--- menu) and Guild mail (the weekly guild mail, GT.Events in EventsMail.lua).
+-- Communications, with two sections picked by buttons under the tabs: Saved messages (CrierTab.lua) and
+-- Guild mail (GuildMail.lua; the weekly mail is GT.Events in EventsMail.lua).
 local SECTIONS = {
     { id = "messages", label = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES), width = 170,
         tip = GetString(SI_FURYSGUILDTOOLSET_YOUR_GUILD_ZONE_AND_WHISPER_MESSAGES) },
@@ -784,7 +723,7 @@ end
 function module:CommPanelShown(shown, area)
     local view = shown and MailView() or nil
     if view then
-        if GC.active and GC.window then GC.Undock() end
+        GC.Tab:SetShown(false)
         -- Only hide the panel that is NOT shown. Hiding the shown one for a moment at every redraw
         -- took the cursor out of its text box half a second after each key.
         if view ~= "weekly" then GT.Events:MailPanelShown(false) end
@@ -825,7 +764,7 @@ function module:RegisterTab()
         title = GetString(SI_FURYSGUILDTOOLSET_COMMUNICATIONS),
         tip = GetString(SI_FURYSGUILDTOOLSET_SAVED_MESSAGES_YOUR_GUILD_ZONE_AND),
         GetSummary = CommGetSummary,
-        -- Saved messages shows the Crier menu itself instead of a list; Guild mail its own page.
+        -- Saved messages and most views of Guild mail show their own page instead of the row list.
         SetPanelShown = function(shown, area) return self:CommPanelShown(shown, area) end,
         GetRows = CommGetRows,
         columns = function() if MailView() == "active" then return GT.GuildMail.COLUMNS end return nil end,
@@ -844,11 +783,13 @@ function module:RegisterTab()
             end
             if not GC.active then return {} end
             return {
-                { label = GetString(SI_FURYSGUILDTOOLSET_POP_OUT_MENU), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS),
-                  fn = function() GC.ToggleMenu() end },
+                { label = GetString(SI_FURYSGUILDTOOLSET_CR_NEW), main = true, tip = GetString(SI_FURYSGUILDTOOLSET_CR_NEW_TIP),
+                  fn = function() GC.Editor:New() end },
                 { label = GetString(SI_FURYSGUILDTOOLSET_POST_NEXT_ROTATION),
                     tip = GetString(SI_FURYSGUILDTOOLSET_LOADS_THE_NEXT_MESSAGE_IN_THE),
                   fn = function() GC.Post() end },
+                { label = GetString(SI_FURYSGUILDTOOLSET_POP_OUT_MENU), tip = GetString(SI_FURYSGUILDTOOLSET_OPENS_THE_CRIER_MENU_IN_ITS),
+                  fn = function() GC.ToggleMenu() end },
                 { label = GetString(SI_FURYSGUILDTOOLSET_CRIER_SETTINGS),
                     tip = GetString(SI_FURYSGUILDTOOLSET_EDIT_THE_MESSAGES_ROTATION_AND_REMINDER),
                   fn = function() GC.OpenSettings() end },

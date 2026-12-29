@@ -3,29 +3,26 @@ if not (L and L.IsSupported()) then return end
 L.parts = L.parts or {}
 L.parts.window = L.parts.window or {}
 local P = L.parts.window
-local S = P.S
-local PANE_CENTER = P.PANE_CENTER
-local SELECT_BASE = P.SELECT_BASE
+local ACCENT = P.ACCENT
 
 --------------------------------------------------
 -- Round Boxes
 --------------------------------------------------
-local ROUND_FILL = "LibUser562/Textures/boxfill.dds"
-local ROUND_EDGE = "LibUser562/Textures/boxedge.dds"
+local ROUND_FILL = "LibUser562/Textures/panelfill.dds"
 local ROUND_COORDS = {
     { 0,    0.25, 0,    0.25 }, { 0.25, 0.75, 0,    0.25 }, { 0.75, 1,    0,    0.25 },
     { 0,    0.25, 0.25, 0.75 }, { 0.25, 0.75, 0.25, 0.75 }, { 0.75, 1,    0.25, 0.75 },
     { 0,    0.25, 0.75, 1    }, { 0.25, 0.75, 0.75, 1    }, { 0.75, 1,    0.75, 1    },
 }
-local PANE_CORNER  = 20
-local ROW_CORNER   = 12
-local TAB_CORNER   = 14
+local ROW_CORNER   = 16
+local TAB_CORNER   = 18
 local VALUE_CORNER = 16
-local STRIP_CORNER = 2
-local PANE_LEVEL   = 0
+local CARD_LEVEL   = 0
 local ROW_LEVEL    = 1
 local VALUE_LEVEL  = 2
 local CONTENT_LIFT = 3
+local GLASS_SIDE   = 22
+local GLASS_TOP    = 16
 
 local CORNER_LEVELS = {
     [ROW_CORNER]   = ROW_LEVEL,
@@ -37,12 +34,12 @@ local rounds = setmetatable({}, { __mode = "k" })
 local roundPieces = setmetatable({}, { __mode = "k" })
 local lifted = setmetatable({}, { __mode = "k" })
 
-local function RoundPieces(holder, file, level)
+local function RoundPieces(holder, level)
     local pieces = {}
     for i = 1, #ROUND_COORDS do
         local piece = WINDOW_MANAGER:CreateControl(nil, holder, CT_TEXTURE)
         local c = ROUND_COORDS[i]
-        piece:SetTexture(file)
+        piece:SetTexture(ROUND_FILL)
         piece:SetTextureCoords(c[1], c[2], c[3], c[4])
         piece:SetDrawLevel(level)
         roundPieces[piece] = true
@@ -108,46 +105,49 @@ local function RoundFor(bg, corner)
         rounds[bg] = false
         return nil
     end
-    local level = CORNER_LEVELS[corner] or PANE_LEVEL
-    box = { fill = RoundPieces(holder, ROUND_FILL, level), edge = RoundPieces(holder, ROUND_EDGE, level) }
-    PlaceRound(box.fill, holder, corner)
-    PlaceRound(box.edge, holder, corner)
+    box = RoundPieces(holder, CORNER_LEVELS[corner] or VALUE_LEVEL)
+    PlaceRound(box, holder, corner)
     rounds[bg] = box
     return box
 end
 
-local function SetBoxColors(bg, corner, cr, cg, cb, ca, er, eg, eb, ea)
+local function SetBoxColors(bg, corner, r, g, b, a)
     local box = RoundFor(bg, corner)
+    bg:SetEdgeColor(0, 0, 0, 0)
     if box then
         bg:SetCenterColor(0, 0, 0, 0)
-        bg:SetEdgeColor(0, 0, 0, 0)
-        TintRound(box.fill, cr, cg, cb, ca)
-        TintRound(box.edge, er, eg, eb, ea)
+        TintRound(box, r, g, b, a)
     else
-        bg:SetCenterColor(cr, cg, cb, ca)
-        bg:SetEdgeColor(er, eg, eb, ea)
+        bg:SetCenterColor(r, g, b, a)
     end
 end
 
-local SELECT_MIX = 0.16
+local SELECT_MIX   = 0.3
+local SELECT_ALPHA = 0.16
 
-local function ApplyRowBackdrop(bg, selected, active, color)
-    if selected and active then
+local function ApplyRowBackdrop(bg, selected)
+    if selected then
         SetBoxColors(bg, ROW_CORNER,
-            SELECT_BASE[1] * (1 - SELECT_MIX) + color[1] * SELECT_MIX,
-            SELECT_BASE[2] * (1 - SELECT_MIX) + color[2] * SELECT_MIX,
-            SELECT_BASE[3] * (1 - SELECT_MIX) + color[3] * SELECT_MIX, 0.95,
-            0, 0, 0, 0)
+            1 - SELECT_MIX + ACCENT[1] * SELECT_MIX,
+            1 - SELECT_MIX + ACCENT[2] * SELECT_MIX,
+            1 - SELECT_MIX + ACCENT[3] * SELECT_MIX, SELECT_ALPHA)
     else
-        SetBoxColors(bg, ROW_CORNER, 0, 0, 0, 0, 0, 0, 0, 0)
+        SetBoxColors(bg, ROW_CORNER, 0, 0, 0, 0)
     end
 end
 
-local function ApplyPane(control, color, edgeAlpha)
-    if not control then return end
-    SetBoxColors(control, PANE_CORNER,
-        PANE_CENTER[1], PANE_CENTER[2], PANE_CENTER[3], S.paneAlpha,
-        color[1], color[2], color[3], edgeAlpha)
+--------------------------------------------------
+-- Glass
+--------------------------------------------------
+local function NewCard(name, parent, level, corner)
+    local card = L:CreateCard(name, parent, level or CARD_LEVEL, corner)
+    roundPieces[card] = true
+    return card
+end
+
+local function NewGlass(name, root, frame)
+    root:SetDrawLevel(1)
+    return L:CreateGlass(name, frame, GLASS_SIDE, GLASS_TOP, 0)
 end
 
 local function ColorHex(color)
@@ -164,15 +164,15 @@ end
 --------------------------------------------------
 -- Shared
 --------------------------------------------------
-P.PANE_CORNER = PANE_CORNER
 P.ROW_CORNER = ROW_CORNER
 P.TAB_CORNER = TAB_CORNER
 P.VALUE_CORNER = VALUE_CORNER
-P.STRIP_CORNER = STRIP_CORNER
 P.LiftContent = LiftContent
 P.LiftWindow = LiftWindow
 P.SetBoxColors = SetBoxColors
 P.ApplyRowBackdrop = ApplyRowBackdrop
-P.ApplyPane = ApplyPane
+P.NewCard = NewCard
+P.NewGlass = NewGlass
+P.VALUE_LEVEL = VALUE_LEVEL
 P.ColorHex = ColorHex
 P.Tint = Tint

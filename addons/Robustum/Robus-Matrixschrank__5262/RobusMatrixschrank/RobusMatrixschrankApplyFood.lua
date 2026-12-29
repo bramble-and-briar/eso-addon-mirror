@@ -326,6 +326,64 @@ end
 -- AKTIVES BUFFFOOD ERKENNEN
 -- ========================================
 
+-- Only a verified observation of this exact buff instance identifies its item.
+local function FoodObservationStore()
+    if type(RMS.savedVariables) ~= "table" or type(GetCurrentCharacterId) ~= "function" then return nil end
+    local id = GetCurrentCharacterId()
+    if not id then return nil end
+    RMS.savedVariables.activeFoodObservations = RMS.savedVariables.activeFoodObservations or {}
+    return RMS.savedVariables.activeFoodObservations, tostring(id)
+end
+
+function RMS.RememberActiveFoodItem(observed, food)
+    RMS.lastObservedFoodItem = observed
+    local store, key = FoodObservationStore()
+    if store and type(food.remaining) == "number" and food.remaining > 0 then
+        store[key] = { abilityId = observed.abilityId, itemId = observed.itemId,
+            itemLink = observed.itemLink, name = observed.name,
+            expiresAt = GetTimeStamp() + food.remaining,
+            duration = food.timeEnding - food.timeStarted }
+    end
+end
+
+function RMS.GetObservedActiveFoodItem(food)
+    local observed = RMS.lastObservedFoodItem
+    if not observed and type(food) == "table" then
+        local store, key = FoodObservationStore()
+        local saved = store and store[key]
+        if type(saved) == "table" and saved.abilityId == food.abilityId
+            and type(saved.expiresAt) == "number" and type(food.remaining) == "number"
+            and saved.expiresAt > GetTimeStamp()
+            and math.abs(saved.expiresAt - (GetTimeStamp() + food.remaining)) <= 3
+            and type(saved.duration) == "number"
+            and math.abs(saved.duration - (food.timeEnding - food.timeStarted)) <= 3
+            and RMS.IsLearnedFoodVerified(saved.abilityId, saved.itemId, saved.itemLink) then
+            observed = { abilityId = saved.abilityId, itemId = saved.itemId,
+                itemLink = saved.itemLink, name = saved.name, timeEnding = food.timeEnding }
+            RMS.lastObservedFoodItem = observed
+        end
+    end
+    if type(food) ~= "table" or type(observed) ~= "table"
+        or food.abilityId ~= observed.abilityId
+        or food.timeEnding ~= observed.timeEnding
+        or type(food.remaining) ~= "number" or food.remaining <= 0
+        or type(observed.itemId) ~= "number" or observed.itemId <= 0
+        or type(RMS.IsLearnedFoodVerified) ~= "function"
+        or not RMS.IsLearnedFoodVerified(observed.abilityId, observed.itemId, observed.itemLink) then
+        return nil
+    end
+    return observed
+end
+
+function RMS.IsActiveFoodItemMatching(active, target)
+    if type(target) ~= "table" or type(target.itemId) ~= "number" or target.itemId <= 0 then
+        return false
+    end
+    local observed = RMS.GetObservedActiveFoodItem(active)
+    return observed ~= nil and observed.itemId == target.itemId
+        and observed.abilityId == target.abilityId
+end
+
 function RMS.GetActiveFoodBuff()
 
     if type(GetNumBuffs) ~= "function"

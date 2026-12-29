@@ -5,6 +5,16 @@ local U={}
 C.UI=U
 local floor,ceil,max,min=math.floor,math.ceil,math.max,math.min
 local W,H=664,664
+-- Requested size remains saved even when the current screen cannot fit it.
+-- Preserve a visible close button and the whole game surface.
+function C.scaleValue(value)
+    if type(value)~="number" or value~=value then return 100 end
+    return max(70,min(300,value))
+end
+function C.windowScale(value,screenW,screenH)
+    local requested=C.scaleValue(value)/100
+    return max(.20,min(requested,(screenW-16)/W,(screenH-18)/H))
+end
 local ivory,gold,muted,mint,red="F6F2E8","E8C98B","B6C3CC","8EE2CB","F3A58F"
 local sm,body,bold,head,big="ZoFontGameSmall","ZoFontGame","ZoFontWinH3","ZoFontWinH2","ZoFontWinH1"
 local left,center,right=TEXT_ALIGN_LEFT,TEXT_ALIGN_CENTER,TEXT_ALIGN_RIGHT
@@ -19,6 +29,7 @@ local function paint(c,col,a)
     c:SetColor(t[1],t[2],t[3],a or 1)
 end
 local o,win,pool,live,lang
+local skinFX
 -- Visual-only motion state. Use render-frame time rather than the network's 100 ms
 -- game tick. Never write to a board, a timer, or the synchronized room state.
 local frames,boardSeen,boardMotion,fleetSeen,fleetMotion,rpsSeen,rpsMotion,resultMotion
@@ -41,8 +52,13 @@ local function motion(start,duration,fn)
     if tick(frameTime()) then frames[#frames+1]=tick end
 end
 local function tickFrames()
-    if not o.open or o.mini then frames={} return end
+    local hidden=not o.open or o.mini or U.suspended
+    if hidden then
+        if C.SkinEffects then C.SkinEffects.hide(skinFX) end
+        frames={} return
+    end
     local now=frameTime()
+    if C.SkinEffects then C.SkinEffects.tick(skinFX,o,now,false) end
     for i=#frames,1,-1 do
         if not frames[i](now) then table.remove(frames,i) end
     end
@@ -55,12 +71,12 @@ local function tr(pair) return pair and pair[lang] or "" end
 function C.language(sv)
     if sv.language==2 then return 1 end
     if sv.language==3 then return 2 end
-    local code=string.lower(GetCVar("language.2") or "en")
+    local code=string.lower(GetCVar("language.2"))
     return (code:sub(1,2)=="zh" or code=="cn") and 1 or 2
 end
 local messages={
     busy={"请先退出当前房间。","Leave your current room first."},
-    needLib={"联机需要 LibGroupBroadcast。仍可选择单人练习。","Install LibGroupBroadcast for multiplayer. Practice is available."},
+    needLib={"联机需要兼容的 LibGroupBroadcast（95+）。仍可单人练习。","Multiplayer needs compatible LibGroupBroadcast (95+). Practice is available."},
     invalid={"暂时无法邀请这名玩家。请检查队伍及战斗状态。","Player unavailable. Check the group and combat status."},
     cooldown={"请求过于频繁，请稍后再试。","Please wait before asking again."},
     unconfirmed={"对手未确认结果，本局不计战绩。","Match not confirmed; no statistics recorded."},
@@ -115,6 +131,11 @@ local function node(kind,x,y,w,h,z)
         c:SetDrawLayer(DL_CONTROLS)
     end
     c:SetHidden(false)
+    if kind==CT_CONTROL then
+        c:SetHandler("OnMouseDown",nil);c:SetHandler("OnMouseUp",nil)
+        c:SetHandler("OnUpdate",nil);c:SetHandler("OnMouseEnter",nil);c:SetHandler("OnMouseExit",nil)
+        c.czDrawing=nil
+    end
     c:ClearAnchors()
     c:SetAnchor(TOPLEFT,win,TOPLEFT,x,y)
     c:SetDimensions(w,h)
@@ -125,11 +146,14 @@ local refined={bstone=true,wstone=true,cross=true,circle=true,hand1=true,hand2=t
 for i=1,6 do refined["w"..i]=true refined["b"..i]=true end
 local function texture(c,name)
     name=refined[name] and "v_"..name or name
+    if C.CollectionSkin then name=C.CollectionSkin.resolve(o,name) end
     if c.czArt~=name then c.czArt=name c:SetTexture(base..name..".dds") end
+    if C.SkinEffects then C.SkinEffects.attach(skinFX,o,c,name,c.czFxCol,c.czFxAlpha,c.czFxZ) end
 end
 local function image(x,y,w,h,name,col,a,z)
     local c=node(CT_TEXTURE,x,y,w,h,z or 5)
     c:SetAlpha(1)
+    c.czFxCol,c.czFxAlpha,c.czFxZ=col or "FFFFFF",a,z or 5
     texture(c,name)
     paint(c,col or "FFFFFF",a)
     return c
@@ -218,6 +242,7 @@ local function minimize()
 end
 local function close()
     if o.phase=="ddz" then C.DDZTables.leave(o,true);return end
+    if o.phase=="party" then C.PartyTable.leave(o,true);return end
     if o.phase=="play" and not o.viewer then confirm("close")
     elseif o.phase=="lobby" or o.phase=="out" then confirm("leave")
     else o:leave(true) end
@@ -277,17 +302,27 @@ local function ask()
     button(349,502,233,43,action,fn,true,(k=="close" or k=="resign") and red or gold)
 end
 local function home()
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(o) then
+        local t=C.CollectionTrade.state(o)
+        card(19,70,626,466,"203846")
+        label(27,86,610,42,L("收藏品交换处理中","Collectible exchange in progress"),gold,head)
+        image(258,153,148,148,"crest","E8C98B",1,5)
+        label(35,319,594,43,t and t.peer or "",ivory,bold)
+        label(39,374,586,95,L("请继续交换或在允许时取消。待双方核对结果后即可开始新的对局。","Resume or cancel the exchange when permitted. Start a new match after the trade is resolved."),muted,body)
+        button(26,553,612,50,L("查看当前交换","Resume current exchange"),function() sub("collectionTrade") end,true)
+        return
+    end
     card(19,70,626,174,"203846")
     card(19,262,626,267,"1D303C")
     label(27,78,380,32,L("选择玩法","Play"),gold,head,left)
-    label(390,78,238,32,L("八款经典游戏","8 CLASSIC GAMES"),mint,sm,right)
-    button(26,132,295,45,L("单人练习","Practice vs computer"),function() o:practice() end,true)
+    label(390,78,238,32,L("十六款桌游","16 CLASSIC GAMES"),mint,sm,right)
+    button(26,132,295,45,L("单人 / 双人游戏","Solo / Two-player games"),function() sub("soloCatalog") end,true)
     button(335,132,301,45,L("观战队伍对局","Watch a match"),function() o:watch() end)
-    button(26,188,612,42,L("斗地主 · 三人牌桌","Fight the King · 3-seat table"),function() C.DDZTables.open(o) end,true)
-    label(26,232,612,20,L("五子棋 · 国际象棋 · 井字棋 · 黑白棋 · 猜拳 · 四子棋 · 海战棋",
-        "Gomoku · Chess · Tic-tac-toe · Reversi · RPS · Connect4 · Sea Battle"),muted,sm)
+    button(26,188,612,42,L("多人桌游 · 独立房间","Multiplayer party rooms"),function() sub("partyCatalog") end,true)
+    label(26,232,612,20,L("经典棋盘 · 益智游戏 · 扑克牌 · 麻将 · 派对游戏",
+        "Board games • Puzzles • Cards • Mahjong • Party games"),muted,sm)
     rule(252)
-    label(27,269,350,32,L("邀请一名队友","Invite a group member"),gold,bold,left)
+    label(27,269,440,32,L("邀请一名队友","Invite a group member")..(o.prefGame and (" · "..gameName(o.prefGame)) or ""),gold,bold,left)
     local active={}
     for _,u in ipairs(o.group) do if not C.same(u.name,o.me) and not u.block then active[#active+1]=u end end
     if o.pendingGroup then
@@ -309,18 +344,28 @@ local function home()
             local u=active[start+n+1]
             if u then
                 local state=o.wire:presence(u.name)
-                local suffix=state==2 and "  [OK]" or state==1 and "  !" or "  ?"
-                button(26+n%2*309,315+floor(n/2)*41,301,35,u.name..suffix,u.online and state~=1 and function() o:invite(u.name) end or nil)
+                local suffix=state==C.wireVersion and "  [OK]" or state and "  !" or "  ?"
+                button(26+n%2*309,315+floor(n/2)*41,301,35,u.name..suffix,u.online and (not state or state==C.wireVersion) and function() o:invite(u.name) end or nil)
             end
         end
     end
-    button(26,543,196,40,L("战绩与历史","Match history"),function() sub("history") end)
-    button(230,543,196,40,L("游戏规则","Rules guide"),function() o.guidePage=0; sub("guide") end)
-    button(434,543,202,40,L("插件设置","Preferences"),function() sub("settings") end)
-    if o.notice=="" then
-        label(18,602,628,40,L("OK 兼容  ·  ! 旧版  ·  ? 未确认。双方需启用 LibGroupBroadcast。",
-            "OK Compatible  /  ! Old  /  ? Unknown. Both need LibGroupBroadcast."),muted)
-    else footer() end
+    if C.CollectionUI and C.Collection then
+        local tickets=C.Collection.tickets(o)
+        button(26,533,295,38,L("收藏图鉴","Collection book").."  ·  "..tickets..L(" 券"," tickets"),function() sub("collection") end,true)
+        button(335,533,301,38,L("收藏品交换","Collectible exchange"),function() sub("collectionTrade") end,true)
+        button(26,579,196,35,L("战绩与历史","Match history"),function() sub("history") end)
+        button(230,579,196,35,L("游戏规则","Rules guide"),function() o.guidePage=0; sub("guide") end)
+        button(434,579,202,35,L("插件设置","Preferences"),function() sub("settings") end)
+        label(18,620,628,28,o.notice~="" and msg(o.notice) or L("OK 兼容 · ! 旧版 · ? 未确认。联机需 LibGroupBroadcast。","OK Compatible / ! Old / ? Unknown. Multiplayer needs LibGroupBroadcast."),o.notice~="" and red or muted,sm)
+    else
+        button(26,543,196,40,L("战绩与历史","Match history"),function() sub("history") end)
+        button(230,543,196,40,L("游戏规则","Rules guide"),function() o.guidePage=0; sub("guide") end)
+        button(434,543,202,40,L("插件设置","Preferences"),function() sub("settings") end)
+        if o.notice=="" then
+            label(18,602,628,40,L("OK 兼容  ·  ! 旧版  ·  ? 未确认。双方需启用 LibGroupBroadcast。",
+                "OK Compatible  /  ! Old  /  ? Unknown. Both need LibGroupBroadcast."),muted)
+        else footer() end
+    end
 end
 -- Read-only guide uses a separate page cursor, never touches game state.
 local function guide()
@@ -330,12 +375,21 @@ local function guide()
     if page==0 then
         label(27,78,610,36,L("掌握玩法","Learn to play"),gold,head,left)
         label(27,118,610,30,L("点击条目查看详细规则及操作说明。","Select a topic to read the rules and controls."),muted,body,left)
-        for i,p in ipairs(pages) do
-            local n=i
-            local x=i%2==1 and 26 or 335
-            local y=156+floor((i-1)/2)*71
-            button(x,y,301,56,string.format("%02d   %s",i,tr(p.short)),function() go(n) end)
+        local per=10
+        local pg=max(1,min(o.guideIndex or 1,ceil(#pages/per)))
+        for j=1,per do
+            local i=(pg-1)*per+j
+            local p=pages[i]
+            if p then
+                local x=j%2==1 and 26 or 335
+                local y=156+floor((j-1)/2)*71
+                local n=i
+                button(x,y,301,56,string.format("%02d   %s",i,tr(p.short)),function() go(n) end)
+            end
         end
+        button(26,520,124,36,"<",pg>1 and function() o.guideIndex=pg-1;o.dirty=true end or nil)
+        label(156,520,352,36,pg.." / "..ceil(#pages/per),muted)
+        button(514,520,124,36,">",pg<ceil(#pages/per) and function() o.guideIndex=pg+1;o.dirty=true end or nil)
     else
         local p=pages[page]
         label(28,73,608,41,tr(p.title),gold,head,left)
@@ -357,7 +411,7 @@ end
 local function history()
     card(20,78,624,100,"243846")
     local function stat(k)
-        local s=o.sv.stats[k] or {w=0,d=0,l=0}
+        local s=(o.records or o.sv).stats[k] or {w=0,d=0,l=0}
         local n=s.w+s.l+s.d
         return string.format(L("%d 胜  ·  %d 和  ·  %d 负     胜率 %d%%","%d W   /   %d D   /   %d L      %d%% wins"),s.w,s.d,s.l,n==0 and 0 or floor(s.w*100/n+0.5))
     end
@@ -366,10 +420,10 @@ local function history()
         label(210,69+i*33,426,30,stat(k),ivory,body,right)
     end
     rule(182)
-    local all=o.sv.history
+    local all=(o.records or o.sv).history
     local list={}
     if o.view=="history" then list=all else
-        for k,v in pairs(o.sv.stats) do
+        for k,v in pairs((o.records or o.sv).stats) do
             if k~="practice" and k~="total" then list[#list+1]=k end
         end
         table.sort(list)
@@ -418,7 +472,7 @@ function C.settingRows(l)
         {"language",zh and "语言" or "Language",{zh and "跟随游戏" or "Automatic","中文","English"}},
         {"invites",zh and "允许邀请" or "Invitations",zh and {"所有队友","仅好友","全部拒绝"} or {"Group","Friends","Off"}},
         {"level",zh and "电脑难度" or "Computer level",zh and {"入门","标准","进阶"} or {"Easy","Normal","Advanced"}},
-        {"scale",zh and "棋盘大小" or "Window size",70,120,5},
+        {"scale",zh and "窗口大小" or "Window size",70,300,5},
         {"opacity",zh and "背景不透明度" or "Background opacity",45,100,5},
         {"minimize",zh and "战斗时自动最小化" or "Minimize in combat"},
         {"spectators",zh and "允许队友观战" or "Allow spectators"},
@@ -426,6 +480,7 @@ function C.settingRows(l)
         {"theme",zh and "棋盘主题" or "Board theme",zh and {"经典","古典","夜光"} or {"Classic","Parchment","Night"}},
         {"sound",zh and "提示音效" or "Game sounds"},
         {"hudShortcut",zh and "显示屏幕快捷按钮" or "Show screen shortcut"},
+        {"skinEffects",zh and "传说皮肤动态特效" or "Legendary skin effects"},
     }
 end
 local function settings()
@@ -433,11 +488,12 @@ local function settings()
     label(26,70,608,52,C.support(lang),gold,body,left)
     rule(126)
     for i,row in ipairs(C.settingRows(lang)) do
-        local y=134+(i-1)*38
-        if i%2==1 then bevel(22,y-1,620,36,"22343F",.54,1) end
+        local y=134+(i-1)*34
+        if i%2==1 then bevel(22,y-1,620,33,"22343F",.54,1) end
         local k=row[1]
         label(29,y,235,32,row[2],ivory,body,left)
         local function change(v)
+            if k=="scale" then v=C.scaleValue(v);o.recenter=true end
             sv[k]=v
             o.dirty=true
         end
@@ -447,9 +503,22 @@ local function settings()
                 button(273+(j-1)*122,y,116,32,row[3][idx],function() change(idx) end,sv[k]==idx)
             end
         elseif row[3] then
-            button(273,y,89,32,"−",function() change(max(row[3],sv[k]-row[5])) end)
-            label(374,y,158,32,tostring(sv[k]).."%",gold,bold)
-            button(544,y,89,32,"+",function() change(min(row[4],sv[k]+row[5])) end)
+            if k=="scale" then
+                local value=C.scaleValue(sv[k])
+                local fit=floor((U.effectiveScale or value/100)*100+.5)
+                local desc=tostring(value).."%"
+                if fit<value then desc=tostring(value).."/"..fit.."%" end
+                button(273,y,58,32,"−25",value>70 and function() change(value-25) end or nil)
+                button(336,y,43,32,"−",value>70 and function() change(value-5) end or nil)
+                -- Click the percentage to restore the 100% default.
+                button(384,y,142,32,desc,function() change(100) end,true)
+                button(531,y,43,32,"+",value<300 and function() change(value+5) end or nil)
+                button(579,y,54,32,"+25",value<300 and function() change(value+25) end or nil)
+            else
+                button(273,y,89,32,"−",function() change(max(row[3],sv[k]-row[5])) end)
+                label(374,y,158,32,tostring(sv[k]).."%",gold,bold)
+                button(544,y,89,32,"+",function() change(min(row[4],sv[k]+row[5])) end)
+            end
         else
             button(273,y,176,32,L("开","On"),function() change(true) end,sv[k]==true)
             button(455,y,178,32,L("关","Off"),function() change(false) end,sv[k]==false)
@@ -795,6 +864,9 @@ local function status()
 end
 local function hands()
     local r=o.rps
+    if C.CollectionSkin and C.CollectionSkin.item(o,"rps","table") then
+        image(20,192,624,307,C.CollectionSkin.texture(o,"rps","table","genericboard"),nil,.84,1)
+    end
     if not rpsSeen or rpsSeen.r~=r or rpsSeen.n~=r.n or rpsSeen.stage~=r.stage then
         rpsMotion={start=frameTime()}
         rpsSeen={r=r,n=r.n,stage=r.stage}
@@ -858,9 +930,14 @@ local function hands()
     end
 end
 local function match()
-    card(17,64,205,45,"263D49")
-    card(222,64,220,45,"40574D")
-    card(442,64,205,45,"263D49")
+    local turn=o.game~=5 and o.board and o.board.turn or nil
+    card(17,64,205,45,turn==1 and "675438" or "263D49")
+    card(222,64,220,45,turn and turn==o.seat and "61543A" or "40574D")
+    card(442,64,205,45,turn==2 and "675438" or "263D49")
+    if turn then
+        local x=turn==1 and 17 or 442
+        rect(x,64,205,2,gold,1,4);rect(x,107,205,2,gold,.8,4)
+    end
     label(18,68,208,39,person(1),o.seat==1 and mint or ivory,body,left)
     label(217,68,230,39,status,gold,bold)
     label(438,68,208,39,person(2),o.seat==2 and mint or ivory,body,right)
@@ -940,6 +1017,10 @@ local function results()
 end
 -- Standalone DDZ panel, separate from the original two-seat lobby.
 local ddzMotion,ddzSeen,ddzRoom
+local function ddzGuidePage()
+    for i,p in ipairs(C.RulesGuide) do if p.short and p.short[1]=="斗地主" then return i end end
+    return 1
+end
 local function ddzName(t,i)
     if t.seats[i]==0 then return L("电脑","Computer").." "..i end
     return C.DDZTables.nameFor(o,t.seats[i]) or L("队友","Teammate")
@@ -954,7 +1035,7 @@ end
 local function ddzFace(id,x,y,w,h,z,tint)
     return image(x,y,w,h,id and "ddz_card"..id or "ddz_back",tint,1,z or 5)
 end
-local function ddzSpread(cards,x,y,w,h,maxW,selected,fn,animate)
+local function ddzSpread(cards,x,y,w,h,maxW,selected,fn,animate,dx,dy)
     local n=#cards;if n==0 then return end
     local step=n>1 and min(w-5,(maxW-w)/(n-1)) or 0
     local width=w+(n-1)*step
@@ -966,7 +1047,7 @@ local function ddzSpread(cards,x,y,w,h,maxW,selected,fn,animate)
         local c=ddzFace(id,ix,iy,w,h,5+i,up>0 and "FFF0B0" or nil)
         if animate then
             motion(animate,.38,function(t)
-                local f=easeOut(t);position(c,ix,iy-21*(1-f),w,h);c:SetAlpha(.22+.78*f)
+                local f=easeOut(t);position(c,ix+(dx or 0)*(1-f),iy+(dy or -21)*(1-f),w,h);c:SetAlpha(.22+.78*f)
             end)
         end
         if fn then
@@ -977,20 +1058,50 @@ local function ddzSpread(cards,x,y,w,h,maxW,selected,fn,animate)
         end
     end
 end
-local function ddzSeat(t,i,x,y,w,h)
+-- Display-only relative coordinates: logical seat IDs, hands and turns remain
+-- unchanged. Clockwise from the local bottom seat is the upper-left opponent.
+-- A spectator uses the host as the bottom reference, never a private hand.
+local function ddzRelative(t,my)
+    local anchor=my or C.DDZTables.seatOf(t,t.host) or 1
+    return anchor%3+1,(anchor+1)%3+1,anchor
+end
+local function ddzBackFan(count,x,y,w,h,maxW)
+    local n=min(7,max(0,count or 0))
+    if n==0 then return end
+    local step=n>1 and min(23,(maxW-w)/(n-1)) or 0
+    local offset=(maxW-(w+(n-1)*step))/2
+    for j=1,n do ddzFace(nil,x+offset+(j-1)*step,y,w,h,5+j) end
+end
+local function ddzSeat(t,i,x,y,w,h,own,anchor)
     local s=t.s;local on=s.turn==i and (s.stage=="play" or s.stage=="bid")
-    local col=on and "856F3C" or t.seats[i]==0 and "244D49" or "293C49"
+    local col=on and "856F3C" or t.seats[i]==0 and "244D49" or "213B3E"
     card(x,y,w,h,col)
-    if on then rect(x+2,y+2,w-4,2,gold,1,4);rect(x+2,y+h-3,w-4,2,gold,.7,4) end
+    if on then
+        rect(x+1,y+1,w-2,3,gold,1,4);rect(x+1,y+h-4,w-2,3,gold,1,4)
+        rect(x+1,y+4,3,h-8,gold,1,4);rect(x+w-4,y+4,3,h-8,gold,1,4)
+        image(x+8,y+7,10,10,"star",gold,.95,6)
+        image(x+w-18,y+7,10,10,"star",gold,.95,6)
+    end
     local role=s.landlord==i and L("地主","King") or ((s.landlord or 0)>0 and L("农民","Farmer") or L("席位","Seat").." "..i)
     if t.host==t.seats[i] and t.seats[i]~=0 then role=role.." · "..L("房主","Host") end
-    label(x+3,y+2,w-6,23,role,on and gold or muted,sm)
-    label(x+4,y+25,w-8,30,ddzName(t,i),ivory,body)
+    if own then role=role.." · "..L("你","You")
+    elseif anchor then role=role.." · "..L("参考位","View") end
+    local compact=h<=72
+    label(x+3,y+(compact and 1 or 2),w-6,compact and 16 or 18,role,on and gold or muted,sm)
+    label(x+4,y+(compact and 17 or 20),w-8,compact and 20 or 23,ddzName(t,i),ivory,body)
+    local pts=s.points[i]
+    local score=string.format(L("%.0f 分","%.0f pts"),pts)
+    if s.stage=="done" then score=score..string.format(" (%+.0f)",C.DDZ.roundChanges(s)[i]) end
+    label(x+3,y+(compact and 36 or 43),w-6,compact and 17 or 19,score,pts<0 and red or gold,sm)
+    local line
     if s.stage=="lobby" then
-        label(x+3,y+55,w-6,h-57,t.seats[i]==0 and L("自动补位","AI ready") or L("玩家已就座","Player seated"),mint,sm)
+        line=t.seats[i]==0 and L("电脑补位","AI ready") or L("玩家已就座","Player seated")
+    elseif s.stage=="done" then
+        line=C.DDZTables.isReady(t,i) and L("已准备下一局","Ready again") or L("等待准备","Not ready")
     else
-        label(x+3,y+55,w-6,h-57,string.format(L("%d 张牌","%d cards"),#s.hands[i])..(on and L(" · 行动中"," · Turn") or ""),on and gold or mint,sm)
+        line=string.format(L("%d 张牌","%d cards"),#s.hands[i])..(on and L(" · 行动中"," · Turn") or "")
     end
+    label(x+3,y+(compact and 52 or 62),w-6,h-(compact and 54 or 64),line,on and gold or mint,sm)
 end
 local function ddzNotice(t)
     if t.notice=="sync" or t.syncing and not t.closed then return L("正在同步牌桌，请稍等…","Synchronizing table…") end
@@ -1009,16 +1120,19 @@ local function ddz()
     local note=ddzNotice(t)
     local canAct=not t.syncing and not t.pending and not t.combat and not t.closed and not t.leaving and my and s.turn==my
     local blocked=t.leaving or t.closed or t.syncing
+    local seatLeft,seatRight,seatBottom=ddzRelative(t,my)
     if ddzRoom~=t then ddzRoom=t;ddzSeen=nil;ddzMotion=nil end
     if s.stage=="lobby" then
         label(25,72,614,36,localRules,gold,head,left)
-        label(25,111,614,28,L("三席位 · 空位由电脑担任 · 同队好友可接管","3 seats · AI fills vacancies · Group members can join"),muted,sm,left)
-        for i=1,3 do ddzSeat(t,i,26+(i-1)*206,149,198,92) end
-        image(30,254,602,95,"ddz_felt",nil,1,2)
-        ddzFace(54,235,258,51,77,7)
-        ddzFace(50,280,264,51,77,8)
-        ddzFace(47,325,258,51,77,9)
-        ddzFace(nil,380,264,51,77,8)
+        label(25,111,614,28,L("每席500初始分 · 房间内累计 · 空位电脑补位","500 starting pts per seat · Room score · AI fills vacancies"),muted,sm,left)
+        -- Lobby preview uses the same triangular perspective as the match.
+        image(26,144,612,202,"ddz_felt",nil,1,1)
+        -- The perspective table texture supplies its own bevel and gold rails.
+        ddzSeat(t,seatLeft,38,154,194,82,false,false)
+        ddzSeat(t,seatRight,432,154,194,82,false,false)
+        ddzSeat(t,seatBottom,230,259,204,78,my~=nil,not my)
+        label(234,153,196,24,L("三人牌桌","Three-seat table"),gold,bold)
+        ddzBackFan(3,244,184,39,62,176)
         label(30,356,604,27,L("同队牌桌 · 点击加入或观战","Group tables · Join or spectate"),gold,bold,left)
         button(515,350,121,34,L("刷新","Refresh"),not blocked and function() T.refreshTables(o) end or nil)
         local rows={};for tag,a in pairs(t.discovered) do
@@ -1050,49 +1164,80 @@ local function ddz()
         button(26,601,185,40,L("离开牌桌","Leave table"),not t.leaving and function() T.leave(o,false) end or nil)
         if not my and t.role=="watch" and (t.seats[1]==0 or t.seats[2]==0 or t.seats[3]==0) then
             button(219,601,178,40,L("就座","Take seat"),not blocked and function() T.takeSeat(o) end or nil,true)
-        else button(219,601,178,40,L("规则","Rules"),function() o.guidePage=#C.RulesGuide;o.view="guide";o.dirty=true end) end
+        else button(219,601,178,40,L("规则","Rules"),function() o.guidePage=ddzGuidePage();o.view="guide";o.dirty=true end) end
         button(405,601,232,40,L("开始发牌","Deal cards"),host and not blocked and not t.combat and #t.out<=3 and function() T.start(o) end or nil,true)
         return
     end
-    -- Green felt, three status plaques, public trick/kitty and the local hand.
+    -- Three-sided table from each participant's perspective. The latest
+    -- public trick is placed on the side of its logical owner. Hidden hands
+    -- never become card-face textures, even for a spectator or round end.
     image(20,70,624,510,"ddz_felt",nil,1,1)
-    rect(21,71,622,1,gold,.65,3);rect(21,579,622,1,gold,.65,3)
-    for i=1,3 do ddzSeat(t,i,24+(i-1)*206,80,200,82) end
+    -- Hardwood/gold rails and the front apron are baked into the DDS.
+    ddzSeat(t,seatLeft,30,80,194,82,false,false)
+    ddzSeat(t,seatRight,440,80,194,82,false,false)
+    ddzBackFan(#s.hands[seatLeft],98,169,29,43,126)
+    ddzBackFan(#s.hands[seatRight],440,169,29,43,126)
+    -- Center pot: kitty always stays in the middle, and stays face-down
+    -- until the bidding phase has ended.
+    label(226,77,212,23,L("底牌","Kitty"),gold,bold)
+    if s.stage=="bid" or s.stage=="play" or s.stage=="done" then
+        for i=1,3 do ddzFace(s.stage~="bid" and s.kitty[i] or nil,275+(i-1)*39,102,36,53,7+i) end
+    end
+    label(226,157,212,20,string.format(L("基础 50  ·  倍率 ×%.0f","Base 50  ·  ×%.0f"),2^(s.bombs or 0)),mint,sm)
+    label(226,179,212,20,string.format(L("每农民 %.0f 分","%.0f pts / farmer"),D.roundValue(s)),gold,sm)
+    -- Subtle table markings distinguish the three play zones.
+    rect(92,216,480,1,gold,.23,3)
     local title
     if s.stage=="bid" then title=L("叫地主","Bid for King").." · "..L("当前最高","Highest").." "..(s.high or 0)
     elseif s.stage=="done" then title=s.winner==s.landlord and L("地主胜利","King wins") or L("农民胜利","Farmers win")
     elseif s.stage=="redeal" then title=L("无人叫地主 · 重新发牌","All passed · Redeal")
     else title=s.lastSeat==0 and L("自由出牌","Lead any valid hand") or ddzName(t,s.lastSeat).." · "..ddzKind(D.classify(s.lastCards)) end
-    label(28,177,608,35,title,gold,head)
-    if s.stage=="bid" or s.stage=="play" or s.stage=="done" then
-        for i=1,3 do ddzFace(s.stage~="bid" and s.kitty[i] or nil,272+(i-1)*41,220,38,56,7+i) end
-        label(24,225,238,40,L("底牌","Kitty"),muted,sm,right)
-    end
+    label(28,218,608,28,title,gold,head)
     if #s.lastCards>0 and (s.stage=="play" or s.stage=="done") then
-        local key=table.concat(s.lastCards,",")
+        local key=table.concat(s.lastCards,",")..":"..s.lastSeat..":"..seatBottom
         if key~=ddzSeen then ddzSeen=key;ddzMotion=frameTime() end
         local stamp=ddzMotion and frameTime()-ddzMotion<.38 and ddzMotion or nil
-        ddzSpread(s.lastCards,39,294,49,77,586,nil,nil,stamp)
+        -- Left and right opponents play toward their side of the center;
+        -- our latest play goes straight up from the bottom seating area.
+        local x,y,mw,dx,dy=54,257,556,0,17
+        if s.lastSeat==seatLeft then x,y,mw,dx,dy=76,249,340,-13,-17
+        elseif s.lastSeat==seatRight then x,y,mw,dx,dy=248,249,340,13,-17 end
+        ddzSpread(s.lastCards,x,y,45,67,mw,nil,nil,stamp,dx,dy)
     else
         ddzSeen=nil
-        if s.stage=="bid" then label(50,285,564,62,L("叫分只用于选出地主，不涉及任何金币。","Bids select the King. No gold or wagering."),ivory)
-        elseif s.stage=="redeal" then label(50,300,564,52,L("正在等候重新发牌。","Waiting for the next deal."),ivory)
-        else label(60,294,544,63,L("请等待当前席位出牌。","Waiting for the current player."),muted) end
+        if s.stage=="bid" then label(50,252,564,60,L("叫分仅用于选择地主，基础50分不变。全部积分仅供房间统计。","Bids select the King; base 50 stays fixed. Points are room statistics only."),ivory)
+        elseif s.stage=="redeal" then label(50,254,564,58,L("正在等候重新发牌。","Waiting for the next deal."),ivory)
+        else label(60,256,544,54,L("请等待当前席位出牌。","Waiting for the current player."),muted) end
     end
-    local status=note~="" and note or (my and canAct and L("轮到你了","Your turn") or my and L("等待其他席位行动","Waiting for another seat") or L("观战中 · 不显示任何手牌","Spectating · Hands hidden"))
-    if s.stage=="done" then
-        if my then local win=(my==s.landlord)==(s.winner==s.landlord);status=win and L("本局获胜","You win") or L("本局落败","You lose") else status=L("本局结束","Round complete") end
+    local status
+    if note~="" then status=note
+    elseif s.turn and s.turn>=1 and s.turn<=3 and (s.stage=="bid" or s.stage=="play") then
+        if my==s.turn then
+            status=s.stage=="bid" and L("▶ 轮到你叫分","▶ YOUR TURN · BID") or L("▶ 轮到你出牌","▶ YOUR TURN · PLAY")
+        else
+            status=L("当前回合：","Current turn: ")..ddzName(t,s.turn)
+        end
+    else status=my and L("等待下一步","Waiting") or L("观战中 · 手牌隐藏","Spectating · Hands hidden") end
+    if s.stage=="done" and note=="" then
+        if my then
+            local win=(my==s.landlord)==(s.winner==s.landlord)
+            status=(win and L("本局获胜","You win") or L("本局落败","You lose"))..string.format(L("  ·  本局 %+.0f 分","  ·  Round %+.0f pts"),D.roundChanges(s)[my])
+        else status=L("本局结束","Round complete") end
     end
-    label(26,379,612,30,status,note~="" and red or canAct and gold or ivory,bold)
+    if note=="" and canAct then rect(26,323,612,24,"856F3C",.60,3) end
+    label(26,324,612,22,status,note~="" and red or gold,bold)
+    ddzSeat(t,seatBottom,220,347,224,72,my~=nil,not my)
     if my then
-        ddzSpread(s.hands[my],28,423,57,100,608,t.selected,canAct and s.stage=="play" and function(id) T.choose(o,id) end or nil)
+        ddzSpread(s.hands[my],28,430,64,100,608,t.selected,canAct and s.stage=="play" and function(id) T.choose(o,id) end or nil)
         if s.stage=="play" then
             local p=D.classify(T.selected(o))
-            label(26,527,612,28,p and (L("已选：","Selected: ")..ddzKind(p)) or L("点选手牌，再点出牌。","Select cards, then Play."),muted,sm)
+            rect(148,531,368,22,"0B2422",.94,4)
+            label(26,532,612,21,p and (L("已选：","Selected: ")..ddzKind(p)) or L("点选手牌，再点出牌。","Select cards, then Play."),muted,sm)
         end
     else
-        local backs={1,2,3,4,5};for i=1,#backs do ddzFace(nil,218+(i-1)*42,428,52,84,5+i) end
-        label(26,518,612,29,L("其他牌手的牌始终隐藏。","Other players' cards stay hidden."),muted,sm)
+        ddzBackFan(#s.hands[seatBottom],190,435,57,85,284)
+        rect(180,522,304,25,"0B2422",.94,4)
+        label(26,523,612,25,L("观战视角 · 手牌均隐藏","Spectator view · All hands hidden"),muted,sm)
     end
     if s.stage=="bid" then
         for i=0,3 do local v=i
@@ -1106,18 +1251,250 @@ local function ddz()
             button(306,554,150,30,L("不出","Pass"),canAct and s.lastSeat~=0 and function() T.act(o,nil,true) end or nil)
             button(464,554,172,30,L("出牌","Play"),canAct and T.validSelected(o) and function() T.act(o,nil,false) end or nil,true)
         end
-    elseif s.stage=="done" or s.stage=="redeal" then
-        button(235,548,194,36,L("再来一局","New round"),host and not blocked and not t.combat and #t.out<=3 and function() T.start(o) end or nil,true)
+    elseif s.stage=="done" then
+        label(20,531,624,21,string.format(L("%d/3 已准备 · 全员同意后保留积分再开局","%d/3 ready · Unanimous rematch keeps room points"),T.readyCount(t)),muted,sm)
+        local ready=my and T.isReady(t,my)
+        button(217,554,230,32,ready and L("取消准备","Cancel ready") or L("再来一局","Play again"),
+            my and not blocked and not t.combat and not t.pending and function() T.rematchReady(o) end or nil,not ready)
+    elseif s.stage=="redeal" then
+        label(26,547,612,37,L("无人叫分自动重发，保留积分。","All passed; automatic redeal keeps scores."),muted,body)
     end
     button(26,601,191,40,L("离开牌桌","Leave table"),not t.leaving and function() T.leave(o,false) end or nil)
     if not my and t.role=="watch" and (t.seats[1]==0 or t.seats[2]==0 or t.seats[3]==0) then
         button(227,601,196,40,L("加入空位","Take vacant seat"),not blocked and function() T.takeSeat(o) end or nil,true)
-    else label(227,601,196,40,L("纯休闲 · 无金币","Casual · No gold"),muted,sm) end
-    button(433,601,203,40,L("规则","Rules"),function() o.guidePage=#C.RulesGuide;o.view="guide";o.dirty=true end)
+    else label(227,601,196,40,L("房间积分 · 无金币","Room points · No gold"),muted,sm) end
+    button(433,601,203,40,L("规则","Rules"),function() o.guidePage=ddzGuidePage();o.view="guide";o.dirty=true end)
+end
+
+
+-- New single/two-player catalog and independent multi-seat lobbies.
+local function catalog()
+    local multi=o.view=="partyCatalog"
+    local P=C.PartyTable
+    label(26,76,612,39,multi and L("多人桌游房间","Multiplayer rooms") or L("选择单人或双人游戏","Solo & two-player games"),gold,head,left)
+    local keys=multi and {"ddz","uno","mahjong","werewolf","drawguess"} or {1,2,3,4,5,6,7,"xiangqi","linkmatch","minesweeper","puzzle2048"}
+    if multi then
+        label(26,118,612,34,L("同队伍玩家 · 先观战，再自行就座","Same group • Enter as spectator, then choose your seat"),muted,sm,left)
+    else
+        label(26,118,612,34,L("先选择游戏，再选择单人练习或邀请队友。","Choose a game, then practice or invite a group member."),muted,sm,left)
+    end
+    for j,key in ipairs(keys) do
+        local k=key
+        local x=26+(j-1)%2*309
+        local y=160+floor((j-1)/2)*64
+        local g=C.PartyGames[key]
+        local title=key=="ddz" and L("斗地主","Fight the King") or type(key)=="number" and gameName(key) or g and tr(g.title) or tostring(key)
+        local detail
+        if key=="ddz" then detail=L("3人 · 电脑补位","3 seats • AI")
+        elseif g then
+            detail=(g.min==g.max and tostring(g.min) or g.min.."–"..g.max)..L("人"," players").."  ·  "..(g.ai and "AI" or L("真人","Human"))
+            if key=="werewolf" or key=="drawguess" then detail=detail.."  ·  "..L("无电脑","No AI") end
+        else detail=L("1–2人 · 电脑或队友","1–2 • AI or friend") end
+        card(x,y,301,58,"263E4B")
+        label(x+12,y+2,277,27,title,ivory,bold,left)
+        label(x+12,y+29,277,23,detail,muted,sm,left)
+        local fn
+        if key=="ddz" then fn=function() C.DDZTables.open(o) end
+        elseif g then fn=function() P.open(o,k) end
+        else fn=function() o.catalogSelected=k;o.dirty=true end end
+        if not multi and o.catalogSelected==k then rect(x,y,3,58,gold,1,5) end
+        local light=rect(x,y,301,58,"FFFFFF",0,5);area(x,y,301,58,fn,light,.13)
+    end
+    if not multi then
+        local select=o.catalogSelected
+        local chosen=type(select)=="number" and C.names[select]~=nil
+        button(26,558,297,42,L("单人练习","Practice vs AI"),chosen and function() o:practice();o:change("game",select) end or nil,true)
+        button(335,558,301,42,L("邀请队友双人游玩","Invite teammate"),chosen and function() o.prefGame=select;back() end or nil)
+    else
+        label(28,393,608,95,L("多人游戏使用同一已登记的通信协议。进入牌桌后可查看房间、选择席位或观战。模拟积分不属于 ESO 金币。","Party games use the registered group protocol. Discover rooms, choose seats or watch. Points are fictional, never ESO gold."),muted,body)
+    end
+    button(26,607,160,32,L("返回大厅","Back to hall"),back)
+end
+local function coords(c,x,y,w,h)
+    if not GetUIMousePosition then return end
+    local mx,my=GetUIMousePosition()
+    if type(mx)~="number" or type(my)~="number" then return end
+    local scale=win.GetScale and win:GetScale() or 1
+    if type(scale)~="number" or scale<=0 then scale=1 end
+    local wx,wy=win:GetLeft(),win:GetTop()
+    return max(0,min(1,(mx-(wx+x*scale))/(w*scale))),max(0,min(1,(my-(wy+y*scale))/(h*scale)))
+end
+local function rawArea(x,y,w,h,onDown,onUp,onMove)
+    local c=node(CT_CONTROL,x,y,w,h,12)
+    c:SetHandler("OnMouseDown",function(_,button)
+        if button~=MOUSE_BUTTON_INDEX_LEFT then return end
+        local a,b=coords(c,x,y,w,h)
+        if a then c.czDrawing=true;if onDown then onDown(a,b) end end
+    end)
+    c:SetHandler("OnMouseUp",function(_,button)
+        if button~=MOUSE_BUTTON_INDEX_LEFT or not c.czDrawing then return end
+        c.czDrawing=false
+        local a,b=coords(c,x,y,w,h)
+        if a and onUp then onUp(a,b) end
+    end)
+    c:SetHandler("OnUpdate",function()
+        if c.czDrawing and onMove then local a,b=coords(c,x,y,w,h);if a then onMove(a,b) end end
+    end)
+    return c
+end
+local function edit(x,y,w,h,initial,onSubmit)
+    if not CT_EDITBOX then return end
+    bevel(x,y,w,h,"344A58",1,2)
+    local c=node(CT_EDITBOX,x+7,y+3,w-14,h-6,12)
+    c:SetMouseEnabled(true)
+    c:SetFont(body)
+    if c.SetMaxInputChars then c:SetMaxInputChars(100) end
+    local room=o.party
+    if c.czRoom~=room or c.czInitial~=initial then
+        c.czRoom,c.czInitial=room,initial
+        c:SetText(initial or "")
+    end
+    c:SetHandler("OnEnter",function(self)
+        local text=self:GetText()
+        if self.LoseFocus then self:LoseFocus() end
+        self:SetText("");self.czInitial=""
+        if onSubmit then onSubmit(text) end
+    end)
+    c:SetHandler("OnEscape",function(self) if self.LoseFocus then self:LoseFocus() end end)
+    return c
+end
+local partyUI={L=L,tr=tr,label=label,button=button,rect=rect,bevel=bevel,card=card,tile=tile,image=image,area=area,
+    arrive=arrive,motion=motion,position=position,frameTime=frameTime,rawArea=rawArea,edit=edit,
+    colors={ivory=ivory,gold=gold,muted=muted,mint=mint,red=red},fonts={sm=sm,body=body,bold=bold,head=head,big=big}}
+local function partySeats()
+    local P,t=C.PartyTable,o.party
+    if not t then return end
+    local host=P.isHost(o)
+    local enabled,human,ai=0,0,0
+    for i=1,#t.slots do
+        if t.enabled[i] then enabled=enabled+1;if t.slots[i]~=0 then human=human+1 elseif t.G.ai then ai=ai+1 end end
+    end
+    label(26,68,612,33,tr(t.G.title).."  ·  "..L("席位","Seats"),gold,head,left)
+    label(26,104,612,29,L("真人 ","Humans ")..human.."  /  "..enabled.."   ·   "..L("电脑 ","AI ")..ai.."   ·   "..L("房主 ","Host ")..(P.slotName(o,t,1) or "?"),mint,sm,left)
+    local cols=#t.slots<=4 and 2 or 3
+    local bw=cols==2 and 301 or 200
+    local rh=#t.slots>6 and 70 or 80
+    for i=1,#t.slots do
+        local n=i
+        local x=26+(i-1)%cols*(bw+7)
+        local y=140+floor((i-1)/cols)*rh
+        local name=P.slotName(o,t,i)
+        local open=t.enabled[i]
+        local desc=name or (open and (t.G.ai and L("电脑补位","Computer") or L("等待真人","Empty")) or L("席位关闭","Closed"))
+        if t.s and t.s.done and name then desc=desc..(t.ready[i] and " ✓" or "") end
+        card(x,y,bw,rh-6,open and (name and "34584B" or "2B4556") or "202B32")
+        label(x+6,y+1,bw-12,22,L("席位 ","Seat ")..i..(i==t.mySlot and L("（你）"," (you)") or ""),open and gold or muted,sm,left)
+        label(x+6,y+22,bw-12,23,desc,name and ivory or muted,sm,left)
+        if not t.closed and not t.leaving and not t.syncing and not t.pending and not t.busy then
+            if host and not t.s and not name and t.G.min~=t.G.max then
+                button(x+bw-102,y+rh-31,95,24,open and L("关闭","Close") or L("开启","Open"),
+                    function() P.toggle(o,n) end,open)
+            elseif not host and not t.mySlot and open and not name then
+                button(x+bw-102,y+rh-31,95,24,L("就座","Sit here"),function() P.take(o,n) end,true)
+            elseif not host and t.mySlot==i and (not t.s or t.s.done or t.G.ai) then
+                button(x+bw-102,y+rh-31,95,24,L("离座","Stand"),function() P.stand(o) end)
+            end
+        end
+    end
+    local bottom=140+ceil(#t.slots/cols)*rh
+    if not t.s and t.G.variants then
+        label(27,bottom+1,612,25,L("规则版本","Rules variant"),gold,bold,left)
+        local count=#t.G.variants
+        local w=floor(612/min(4,count))
+        for j,v in ipairs(t.G.variants) do
+            local n=j
+            button(26+(j-1)%4*w,bottom+31+floor((j-1)/4)*36,w-6,31,tr(v),host and function() P.variant(o,n) end or nil,t.variant==j)
+        end
+        bottom=bottom+34+ceil(count/4)*36
+    end
+    if not t.s and host then
+        label(26,bottom,612,24,L("队伍中的房间（点击刷新）","Group rooms (refresh to discover)"),gold,sm,left)
+        local rows={}
+        for id,a in pairs(t.discovered) do rows[#rows+1]={id=id,a=a} end
+        table.sort(rows,function(x,y) return x.a.name<y.a.name end)
+        local per=max(1,min(3,floor((540-(bottom+28))/35)))
+        local pages=max(1,ceil(#rows/per));local pg=max(1,min(t.roomPage or 1,pages))
+        if #rows==0 then label(26,bottom+26,612,52,o.wire and L("没有找到其他同类房间。请队友打开相同游戏。","No other rooms. Ask group members to open the same game.") or (t.G.ai or t.G.min==1) and L("LibGroupBroadcast 未安装或不兼容；可离线练习。","LibGroupBroadcast is missing or incompatible; practice is available.") or L("联机需要安装 LibGroupBroadcast。","Multiplayer requires LibGroupBroadcast."),muted,sm)
+        else
+            for j=1,per do local r=rows[(pg-1)*per+j];if r then
+                local id,sid=r.id,r.a.sid;local y=bottom+24+(j-1)*35
+                label(32,y,366,32,r.a.name.." · "..r.a.humans.."/"..r.a.open..(r.a.playing and L("（进行中）"," (playing)") or ""),ivory,sm,left)
+                button(407,y+1,229,30,L("加入观战席","Join as spectator"),P.canSwitch(o) and function() P.join(o,id,sid) end or nil,true)
+            end end
+            if pages>1 then
+                button(26,543,72,28,"<",pg>1 and function() t.roomPage=pg-1;o.dirty=true end or nil)
+                label(104,543,118,28,pg.." / "..pages,muted,sm)
+                button(229,543,72,28,">",pg<pages and function() t.roomPage=pg+1;o.dirty=true end or nil)
+            end
+        end
+        button(504,543,132,28,L("刷新房间","Refresh"),function() P.refresh(o) end)
+    else
+        label(26,min(bottom,520),612,44,t.s and L("空位可由观战者选择。无电脑游戏会等待真人补位。","Spectators may take an open seat. Human-only games wait for a replacement.") or L("观战者可以选空位；房主负责开启游戏。","Take an available seat; the host starts the game."),muted,sm)
+    end
+end
+local function party()
+    local P,t=C.PartyTable,o.party
+    if not t then return end
+    local host=P.isHost(o)
+    if t.closed then
+        label(30,170,604,80,L("房间已结束","Room closed"),gold,big)
+        label(40,270,584,100,L("房主离开或连接中断。退出房间并重新开局。","The host left or the connection ended. Leave and create a new room."),muted,body)
+    elseif not t.s or o.view=="partySeats" then partySeats()
+    else
+        for i,id in ipairs(t.seats) do if id==0 and t.G.ai then t.names[i]=L("电脑 ","CPU ")..i end end
+        local ok,err=pcall(t.G.draw,o,t,partyUI)
+        if not ok then
+            label(26,166,612,100,L("游戏界面发生错误，请返回或联系作者。","Game UI error. Return or report the issue."),red,bold)
+            t.uiError=tostring(err)
+        end
+    end
+    rule(588)
+    local info
+    if t.leaving then info=L("正在退出…","Leaving…")
+    elseif t.syncing then info=L("正在同步，请耐心等待。","Synchronizing; please wait.")
+    elseif t.pending then info=L("等待房主确认…","Waiting for host…")
+    elseif t.busy or t.remoteBusy then info=L("战斗暂停","Combat pause")
+    elseif t.notice=="rejected" then info=L("行动未同步或不合法，请重试。","Action rejected; try again.")
+    elseif t.notice=="engine" then info=L("规则状态异常","Game state error")
+    elseif t.notice=="network" then info=L("房间同步达到上限，请重开。","Room sync limit; reopen room.")
+    elseif t.s and t.s.done then
+        local yes,n=0,0
+        for i,id in ipairs(t.slots) do if id~=0 then n=n+1;if t.ready[i] then yes=yes+1 end end end
+        info=L("再来一局：真人准备 ","Rematch: ready humans ")..yes.." / "..n
+    elseif t.s and not t.G.ai then
+        local missing=false;for i,id in ipairs(t.slots) do if t.enabled[i] and id==0 then missing=true end end
+        info=missing and L("等待真人补位，请打开席位界面。","Waiting for a human seat; open Seats.") or (not t.mySlot and L("观战席","Spectating") or L("仅供娱乐 · 无金币交易","Casual game • No gold transfers"))
+    elseif not t.mySlot then info=L("观战席","Spectating")
+    else info=L("本桌积分仅供娱乐 · 无金币交易","Game-only points • No gold transfers") end
+    if t.s and not t.s.done and not t.syncing and not t.pending and not t.busy and not t.remoteBusy and not t.closed and not t.leaving and not t.notice and t.s.turn and t.s.turn>0 then
+        local actor=t.s.turn
+        if t.key=="drawguess" then
+            info=actor==t.mySeat and L("当前画家：你","Current artist: you") or (L("当前画家：","Current artist: ")..(t.names[actor] or tostring(actor)))
+        elseif t.G.ai or t.canAct or t.mySeat then
+            local missing=false
+            if not t.G.ai then for i,id in ipairs(t.slots) do if t.enabled[i] and id==0 then missing=true end end end
+            if not missing then info=actor==t.mySeat and L("轮到你了！","Your turn!") or (L("当前回合：","Current turn: ")..(t.names[actor] or tostring(actor))) end
+        end
+    end
+    label(26,568,612,19,info,t.canAct and gold or muted,sm)
+    button(26,604,133,38,L("退出房间","Leave"),not t.leaving and function() P.leave(o,false) end or nil)
+    button(167,604,133,38,L("游戏规则","Rules"),function()
+        local page=C.PartyGuidePages and C.PartyGuidePages[t.key]
+        if page then o.guidePage=page;o.view="guide";o.dirty=true end
+    end)
+    if t.s and not t.closed then
+        button(308,604,143,38,o.view=="partySeats" and L("返回游戏","Game") or L("席位","Seats"),function() o.view=o.view=="partySeats" and nil or "partySeats";o.dirty=true end)
+        if t.s.done and t.mySlot then
+            button(459,604,177,38,t.ready[t.mySlot] and L("取消准备 ✓","Cancel ready ✓") or L("再来一局","Play again"),not t.syncing and not t.pending and function() P.ready(o) end or nil,true)
+        else label(459,604,177,38,L("第 ","Round ")..t.round,gold,sm) end
+    elseif not t.closed then
+        button(355,604,281,38,L("开始游戏","Start game"),host and P.canStart(o) and function() P.start(o) end or nil,true)
+    end
 end
 
 local function draw()
     lang=C.language(o.sv)
+    if C.SkinEffects then C.SkinEffects.begin(skinFX) end
     for _,p in pairs(pool) do p.used=0 end
     live={}
     frames={}
@@ -1125,8 +1502,10 @@ local function draw()
     if mini or o.phase~="play" or o.view or o.modal then resetVisual() end
     if o.phase~="result" then resultMotion=nil end
     local w,h=mini and 338 or W,mini and 55 or H
-    local scale=min(o.sv.scale/100,(GuiRoot:GetWidth()-16)/W,(GuiRoot:GetHeight()-18)/H)
-    win:SetScale(max(.20,scale))
+    o.sv.scale=C.scaleValue(o.sv.scale)
+    local scale=C.windowScale(o.sv.scale,GuiRoot:GetWidth(),GuiRoot:GetHeight())
+    U.effectiveScale=scale
+    win:SetScale(scale)
     win:SetDimensions(w,h)
     if o.recenter then
         win:ClearAnchors()
@@ -1154,6 +1533,7 @@ local function draw()
         label(61,7,199,41,function()
             if o.phase=="play" then return status() end
             if o.phase=="ddz" then return L("斗地主 · 牌桌","King · Table") end
+            if o.phase=="party" and o.party then return tr(o.party.G.title) end
             return o.phase=="result" and L("查看结果","Match result") or L("桌游厅","CZ Mini Games")
         end,gold,body,left)
         button(257,10,70,35,L("展开","Open"),function()
@@ -1166,7 +1546,11 @@ local function draw()
         elseif o.view=="guide" then title=L("游戏规则手册","Rules guide")
         elseif o.view=="replay" then title=L("对局回放","Replay")
         elseif o.view=="history" or o.view=="players" then title=L("对局记录","Match history")
+        elseif o.view=="collection" or o.view=="collectionDraw" or o.view=="collectionInspect" then title=L("收藏图鉴","Collection book")
+        elseif o.view=="collectionTrade" then title=L("收藏品交换","Collectible exchange")
         elseif o.phase=="ddz" then title=L("斗地主 · 三人牌桌","Fight the King")
+        elseif o.phase=="party" and o.party then title=tr(o.party.G.title)
+        elseif o.view=="soloCatalog" or o.view=="partyCatalog" then title=L("选择游戏","Choose game")
         elseif o.phase=="lobby" then title=L("准备房间","Game room")
         elseif o.phase=="play" or o.phase=="result" then title=gameName()..(o.viewer and L("  ·  观战","  /  Spectating") or "") end
         label(65,8,355,40,title,ivory,head,left)
@@ -1182,6 +1566,9 @@ local function draw()
         elseif o.view=="guide" then guide()
         elseif o.view=="replay" then replay()
         elseif o.view=="history" or o.view=="players" then history()
+        elseif C.CollectionUI and (o.view=="collection" or o.view=="collectionDraw" or o.view=="collectionInspect" or o.view=="collectionTrade") then C.CollectionUI.draw(o,partyUI,lang)
+        elseif o.view=="soloCatalog" or o.view=="partyCatalog" then catalog()
+        elseif o.phase=="party" then party()
         elseif o.phase=="ddz" then ddz()
         elseif o.phase=="home" then home()
         elseif o.phase=="lobby" then lobby()
@@ -1191,6 +1578,8 @@ local function draw()
     end
     for _,p in pairs(pool) do
         for i=p.used+1,#p do
+            if p[i].czDrawing then p[i].czDrawing=false;p[i]:SetHandler("OnUpdate",nil) end
+            if p[i].czRoom and p[i].LoseFocus then p[i]:LoseFocus() end
             p[i]:SetHidden(true)
         end
     end
@@ -1201,11 +1590,9 @@ function U.refresh()
     -- character selection, loading, or other native-scene overlay.
     local allowed=not (IsInGamepadPreferredMode and IsInGamepadPreferredMode())
     if IsPlayerActivated and not IsPlayerActivated() then allowed=false end
-    if SCENE_MANAGER and SCENE_MANAGER.IsShowing then
-        allowed=allowed and (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui"))
-    end
+    allowed=allowed and (SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui"))
     if not allowed then
-        if not U.suspended then win:SetHidden(true);U.suspended=true;frames={} end
+        if not U.suspended then win:SetHidden(true);U.suspended=true;frames={};if C.SkinEffects then C.SkinEffects.hide(skinFX) end end
         o.dirty=true
         return
     end
@@ -1213,13 +1600,15 @@ function U.refresh()
     if o.dirty then
         o.dirty=false
         win:SetHidden(not o.open)
-        if o.open then draw() end
+        if o.open then draw() elseif C.SkinEffects then C.SkinEffects.hide(skinFX) end
     elseif o.open then for _,cb in ipairs(live) do cb() end end
 end
 function U.init(room)
     o,lang=room,C.language(room.sv)
+    skinFX=C.SkinEffects and C.SkinEffects.new() or nil
     U.suspended=false
     pool={[CT_TEXTURE]={used=0},[CT_LABEL]={used=0},[CT_CONTROL]={used=0}}
+    if CT_EDITBOX then pool[CT_EDITBOX]={used=0} end
     live={}
     frames={}
     resetVisual()

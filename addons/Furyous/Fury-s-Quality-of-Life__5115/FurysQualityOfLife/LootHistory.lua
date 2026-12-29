@@ -145,9 +145,6 @@ local function Make()
     -- The chat's own soft-edged background, in Fury Night navy.
     local bg = WINDOW_MANAGER:CreateControl(NAME .. "Bg", top, CT_BACKDROP)
     bg:SetAnchorFill(top)
-    bg:SetEdgeTexture("EsoUI/Art/ChatWindow/chat_BG_edge.dds", 256, 256, 32)
-    bg:SetCenterTexture("EsoUI/Art/ChatWindow/chat_BG_center.dds")
-    bg:SetInsets(32, 32, -32, -32)
     win.bg = bg
 
     -- Title: drag it to move the window.
@@ -233,11 +230,23 @@ local function Fill()
     SyncScroll()
 end
 
-local function ApplyLook()
-    win.top:SetResizeHandleSize(S.lootHistLock and 0 or 8)
+local function ApplyBackground()
+    if S.lootHistMatch then
+        local _, _, _, resting = GetChatContainerColors(1)   -- 1 = the main chat
+        QOL.MainChatArt(win.bg)
+        win.bg:SetAlpha(resting)
+        return
+    end
     local r, g, b = QOL.Theme.PANEL:UnpackRGB()   -- the theme's panel color
+    QOL.GameChatArt(win.bg)
     win.bg:SetCenterColor(r, g, b, S.lootHistAlpha / 100)
     win.bg:SetEdgeColor(r, g, b, S.lootHistAlpha / 100)
+    win.bg:SetAlpha(1)
+end
+
+local function ApplyLook()
+    win.top:SetResizeHandleSize(S.lootHistLock and 0 or 8)
+    ApplyBackground()
     win.buffer:SetFont(QOL.Theme.Font(string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thin", S.lootHistFont)))
 end
 
@@ -350,6 +359,7 @@ function QOL.RefreshLootHistory()
         ApplyLook()
     end
     Show(S.lootHist)
+    QOL.FollowMainChat("lootHistory", S.lootHist and S.lootHistMatch and ApplyBackground or nil)
     if S.lootHist or listening then Listen() end
 end
 

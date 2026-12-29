@@ -248,6 +248,14 @@ local function FightShowing()
     return (Shared.fight.active and Shared.fight.hit) or Shared.lingering
 end
 
+function MT:UsesStrips()
+    return self:UsesFrames() and not (Shared.SV().meterHidePvP and Shared.InPvP())
+end
+
+function MT:RefreshFrames()
+    if self:UsesFrames() then ME.GroupFrames:Render() end
+end
+
 function MT:NumbersShowing()
     return Shared.numbersOn
 end

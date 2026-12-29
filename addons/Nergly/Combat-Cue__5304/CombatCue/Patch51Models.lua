@@ -1,24 +1,26 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Update 51 templates. Amounts come from the live tooltip, never fixed gear values.
 -- These are estimates and require the matching English tooltip wording.
-CombatCuePatch51 = { schemaVersion = 105 }
+CombatCue.Patch51 = { schemaVersion = 105 }
 local skillProcAt = {}
 local crystalWeapon = {}
 local imbueWeapon = {}
 local seedCast = {}
 local meditationAt
-function CombatCuePatch51.MeditationActive(now)
+function CombatCue.Patch51.MeditationActive(now)
     return meditationAt ~= nil and now >= meditationAt and now - meditationAt < 2.5
 end
-function CombatCuePatch51.ToggleMeditation(now)
-    if CombatCuePatch51.MeditationActive(now) then meditationAt = nil else meditationAt = now end
+function CombatCue.Patch51.ToggleMeditation(now)
+    if CombatCue.Patch51.MeditationActive(now) then meditationAt = nil else meditationAt = now end
 end
-function CombatCuePatch51.ObserveMeditation(name, now, faded)
+function CombatCue.Patch51.ObserveMeditation(name, now, faded)
     name = string.lower(name or "")
     if name ~= "meditate" and name ~= "deep thoughts" and name ~= "introspection" then return end
     meditationAt = not faded and now or nil
 end
-function CombatCuePatch51.ObserveSeedCast(id, now)
-    if CombatCuePatch51.Family(id) ~= "healing-seed" then return end
+function CombatCue.Patch51.ObserveSeedCast(id, now)
+    if CombatCue.Patch51.Family(id) ~= "healing-seed" then return end
     local budding = id == 85840 or id == 93805 or id == 93806 or id == 93807
     if budding and seedCast.id == id and seedCast.at and now >= seedCast.at and now < seedCast.at + 6 then
         seedCast = {}
@@ -26,52 +28,52 @@ function CombatCuePatch51.ObserveSeedCast(id, now)
         seedCast = { id = id, at = now }
     end
 end
-function CombatCuePatch51.SeedUsed(id)
+function CombatCue.Patch51.SeedUsed(id)
     return seedCast.id == id and seedCast.at or nil
 end
-function CombatCuePatch51.ResetSeed() seedCast = {} end
-function CombatCuePatch51.ObserveWeaponCast(id, now, ultimate)
-    if CombatCuePatch51.Family(id) == "imbue-weapon" then imbueWeapon = { id = id, at = now } end
+function CombatCue.Patch51.ResetSeed() seedCast = {} end
+function CombatCue.Patch51.ObserveWeaponCast(id, now, ultimate)
+    if CombatCue.Patch51.Family(id) == "imbue-weapon" then imbueWeapon = { id = id, at = now } end
     if not ultimate then crystalWeapon.discountAt = nil end
-    if CombatCuePatch51.Family(id) == "crystal-weapon" then
+    if CombatCue.Patch51.Family(id) == "crystal-weapon" then
         crystalWeapon = { id = id, at = now, hits = 0, discountAt = now }
     end
 end
-function CombatCuePatch51.ObserveImbueWeave(now)
+function CombatCue.Patch51.ObserveImbueWeave(now)
     if imbueWeapon.at and now >= imbueWeapon.at and now < imbueWeapon.at + 6 then imbueWeapon.spent = true end
 end
-function CombatCuePatch51.ObserveWeaponHit(id, now, target)
-    if CombatCuePatch51.Family(id) == "imbue-weapon" then CombatCuePatch51.ObserveImbueWeave(now) end
-    if CombatCuePatch51.Family(id) ~= "crystal-weapon" or not crystalWeapon.at
+function CombatCue.Patch51.ObserveWeaponHit(id, now, target)
+    if CombatCue.Patch51.Family(id) == "imbue-weapon" then CombatCue.Patch51.ObserveImbueWeave(now) end
+    if CombatCue.Patch51.Family(id) ~= "crystal-weapon" or not crystalWeapon.at
         or now < crystalWeapon.at or now >= crystalWeapon.at + 6 then return end
     crystalWeapon.hits = math.min(3, (crystalWeapon.hits or 0) + 1)
     crystalWeapon.hitAt, crystalWeapon.target = now, target
 end
-function CombatCuePatch51.NormalizeWeaponCost(action, now)
+function CombatCue.Patch51.NormalizeWeaponCost(action, now)
     if not action or action.isUltimate or not crystalWeapon.discountAt
         or now < crystalWeapon.discountAt or now >= crystalWeapon.discountAt + 3 then return end
     for pool, cost in pairs(action.costs or {}) do
         if pool ~= "ultimate" then action.costs[pool] = cost / 0.9 end
     end
 end
-function CombatCuePatch51.ResetWeaponObservation() crystalWeapon, imbueWeapon = {}, {} end
-function CombatCuePatch51.ObserveProc(name, now)
+function CombatCue.Patch51.ResetWeaponObservation() crystalWeapon, imbueWeapon = {}, {} end
+function CombatCue.Patch51.ObserveProc(name, now)
     name = string.lower(name or "")
     if name == "critical surge" or name == "igneous weapons" or name == "molten weapons" or name == "molten armaments" or name == "siphoning strikes"
         or name == "leeching strikes" or name == "siphoning attacks" then skillProcAt[name] = now end
 end
-function CombatCuePatch51.ObserveScholarship(name, now)
+function CombatCue.Patch51.ObserveScholarship(name, now)
     name = string.lower(name or "")
     if name == "inspired scholarship" or name == "tome-bearer's inspiration" or name == "recuperative treatise" then
         skillProcAt[name] = now
     end
 end
-function CombatCuePatch51.ResetProcObservations() skillProcAt = {}; CombatCuePatch51.ResetWeaponObservation() end
-function CombatCuePatch51.PrepareProc(proc, now)
+function CombatCue.Patch51.ResetProcObservations() skillProcAt = {}; CombatCue.Patch51.ResetWeaponObservation() end
+function CombatCue.Patch51.PrepareProc(proc, now)
     if not proc then return end
     proc.readyAt = math.max(0, (skillProcAt[proc.name] or -math.huge) + proc.cooldown - now)
 end
-local P = CombatCuePatch51
+local P = CombatCue.Patch51
 local lashGates = {}
 function P.ResetLashGates() lashGates = {} end
 function P.RestoreLashGates(snapshot, names, now)
@@ -142,10 +144,25 @@ function P.ClenchKind(id, frost, description)
         or (text:find("frost clench deals", 1, true) and text:find("taunts the enemy", 1, true)) then return "taunt" end
     return "ignore"
 end
-function P.Compatibility(api, version)
+-- The 12.1.6 and 12.1.7 ESOUI releases share API 101051 and identical
+-- API documentation. Their UI Lua differs only in localization files.
+local supportedReleases = { ["12.1.6"] = true, ["12.1.7"] = true }
+local function readVersion(fn)
+    if type(fn) ~= "function" then return nil end
+    local ok, value = pcall(fn)
+    return ok and type(value) == "string" and value or nil
+end
+function P.ClientVersions()
+    return readVersion(GetESOVersionString), readVersion(GetESOFullVersionString)
+end
+function P.Compatibility(api, version, fullVersion)
     if api ~= 101051 then return false, "API version differs from 101051" end
     local release = type(version) == "string" and version:match("(%d+%.%d+%.%d+)")
-    if release ~= "12.1.6" then return false, "client version differs from 12.1.6 or is unavailable" end
+    if not release then
+        release = type(fullVersion) == "string" and fullVersion:match("(%d+%.%d+%.%d+)")
+    end
+    if not release then return false, "client release is unavailable or unrecognized" end
+    if not supportedReleases[release] then return false, "client release is not supported: " .. release end
     return true
 end
 -- Representative IDs are checked against the Update 51 UESP skill data.
@@ -726,7 +743,7 @@ function P.FocusRule(id)
 end
 function P.ConfigurePounce(action, melee)
     if groups[action.id] ~= "pounce" or not action.pounceMeleeEffects then return end
-    action.effects = CombatCueState.Copy(melee and action.pounceMeleeEffects or action.pounceRangedEffects)
+    action.effects = CombatCue.State.Copy(melee and action.pounceMeleeEffects or action.pounceRangedEffects)
 end
 function P.ConfigureClaws(action, targetKind)
     if groups[action.id] ~= "claws" or not action.clawsPlayerDot then return end
@@ -781,8 +798,8 @@ end
 function P.OnslaughtEffect(state, percent, duration, now)
     if not state or not state.stats or not state.target then return nil end
     local stats, target = state.stats, state.target
-    local modifiers = CombatCueEffects.Modifiers(state.effects or {}, now, state.pools, state.bar)
-    local pen = CombatCueDamage.Penetration("physical", stats) or 0
+    local modifiers = CombatCue.Effects.Modifiers(state.effects or {}, now, state.pools, state.bar)
+    local pen = CombatCue.Damage.Penetration("physical", stats) or 0
     pen = math.max(0, pen + (modifiers.penetrationBonus or 0)
         + ((stats.champion or {}).forceOfNature or 0) * (modifiers.statusCount or 0)
         - (stats.baselinePenetrationBonus or 0))
@@ -794,7 +811,7 @@ function P.OnslaughtEffect(state, percent, duration, now)
     local total, weight = 0, 0
     local function add(armor, w)
         if armor and w > 0 then
-            local effective = CombatCueDamage.Resistance(armor, pen, modifiers.armorReduction, target.kind)
+            local effective = CombatCue.Damage.Resistance(armor, pen, modifiers.armorReduction, target.kind)
             total, weight = total + effective * w, weight + w
         end
     end
@@ -809,13 +826,13 @@ function P.BerserkerEffect(state, duration, now)
     return { expires = now + duration, appliedAt = now, projected = true, armorBonus = ignored.directPenetrationBonus }
 end
 function P.RestoreBerserker(snapshot, actions, lastUse, useEpoch, targetEpoch, now, names)
-    if not snapshot or not CombatCueState.Finite(now) or targetEpoch == nil then return end
+    if not snapshot or not CombatCue.State.Finite(now) or targetEpoch == nil then return end
     local latest, used
     for _, action in ipairs(actions or {}) do
         local hit, cast = action.effects and action.effects[1], lastUse and lastUse[action.id]
         local visible = names and names[string.lower(action.name or "")]
-        if hit and hit.berserkerDuration and visible and visible.mine and CombatCueState.Finite(visible.remaining)
-            and CombatCueState.Finite(cast) and cast <= now and useEpoch and useEpoch[action.id] == targetEpoch
+        if hit and hit.berserkerDuration and visible and visible.mine and CombatCue.State.Finite(visible.remaining)
+            and CombatCue.State.Finite(cast) and cast <= now and useEpoch and useEpoch[action.id] == targetEpoch
             and (not used or cast > used) then latest, used = action, cast end
     end
     if not latest then return end
@@ -829,13 +846,13 @@ function P.RestoreBerserker(snapshot, actions, lastUse, useEpoch, targetEpoch, n
     end
 end
 function P.RestoreOnslaught(snapshot, actions, lastUse, useEpoch, targetEpoch, now, names)
-    if not snapshot or not CombatCueState.Finite(now) or targetEpoch == nil then return end
+    if not snapshot or not CombatCue.State.Finite(now) or targetEpoch == nil then return end
     local visible = names and names.onslaught
-    if not visible or not visible.mine or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return end
+    if not visible or not visible.mine or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return end
     local latest, used
     for _, action in ipairs(actions or {}) do
         local hit, cast = action.effects and action.effects[1], lastUse and lastUse[action.id]
-        if hit and hit.onslaughtPercent and CombatCueState.Finite(cast) and cast <= now
+        if hit and hit.onslaughtPercent and CombatCue.State.Finite(cast) and cast <= now
             and useEpoch and useEpoch[action.id] == targetEpoch and (not used or cast > used) then
             latest, used = action, cast
         end
@@ -861,7 +878,7 @@ function P.ComposeLifeGiver(action, models, selfWard)
         local row = models[family]
         if family ~= "steadfast-ward" or not row.model.wardSmartTarget or selfWard then
             for _, effect in ipairs(row.model.effects) do
-                local copy = CombatCueState.Copy(effect)
+                local copy = CombatCue.State.Copy(effect)
                 if family == "regeneration" and copy.kind == "hot" then
                     copy.autoRegenerationId, copy.autoRegenerationName = row.id, row.name
                 end
@@ -873,12 +890,12 @@ function P.ComposeLifeGiver(action, models, selfWard)
     return true
 end
 function P.RestoreAutoBlock(snapshot, actions, lastUse, now, names)
-    if not snapshot or not CombatCueState.Finite(now) then return end
+    if not snapshot or not CombatCue.State.Finite(now) then return end
     local latest = {}
     for _, action in ipairs(actions or {}) do
         local used = lastUse and lastUse[action.id]
         for _, effect in ipairs(action.effects or {}) do
-            if effect.autoBlock and CombatCueState.Finite(used) and used <= now
+            if effect.autoBlock and CombatCue.State.Finite(used) and used <= now
                 and (not latest[effect.key] or used > latest[effect.key].used) then
                 latest[effect.key] = { action = action, effect = effect, used = used }
             end
@@ -887,12 +904,12 @@ function P.RestoreAutoBlock(snapshot, actions, lastUse, now, names)
     for key, row in pairs(latest) do
         local remaining = row.effect.duration - (now - row.used - (row.action.cast or 0))
         local visible = names and names[string.lower(row.action.name or "")]
-        if visible and visible.mine and CombatCueState.Finite(visible.remaining) then
+        if visible and visible.mine and CombatCue.State.Finite(visible.remaining) then
             remaining = math.min(remaining, visible.remaining)
         elseif row.effect.duration > 1 and now - row.used > 0.5 then remaining = 0 end
         if remaining > 0 then
             snapshot.effects = snapshot.effects or {}
-            local restored = CombatCueState.Copy(row.effect)
+            local restored = CombatCue.State.Copy(row.effect)
             restored.expires, restored.sourceId, restored.projected = remaining, row.action.id, true
             snapshot.effects[key] = restored
         end
@@ -905,11 +922,11 @@ function P.ConfigureWebs(action, assumed)
     end
 end
 function P.RestoreWebs(snapshot, actions, lastUse, useEpoch, targetEpoch, now)
-    if not snapshot or not CombatCueState.Finite(now) or targetEpoch == nil then return end
+    if not snapshot or not CombatCue.State.Finite(now) or targetEpoch == nil then return end
     local latest
     for _, action in ipairs(actions or {}) do
         local used = lastUse and lastUse[action.id]
-        if groups[action.id] == "tangling-webs" and action.webExplosion and CombatCueState.Finite(used)
+        if groups[action.id] == "tangling-webs" and action.webExplosion and CombatCue.State.Finite(used)
             and useEpoch and useEpoch[action.id] == targetEpoch
             and (not latest or used > lastUse[latest.id]) then latest = action end
     end
@@ -919,7 +936,7 @@ function P.RestoreWebs(snapshot, actions, lastUse, useEpoch, targetEpoch, now)
     local remaining = used + (latest.cast or 0) + hit.delay - now
     if remaining > 0 then
         snapshot.pending = snapshot.pending or {}
-        snapshot.pending[#snapshot.pending + 1] = { time = remaining, component = CombatCueState.Copy(hit),
+        snapshot.pending[#snapshot.pending + 1] = { time = remaining, component = CombatCue.State.Copy(hit),
             key = hit.replaceKey, sourceId = latest.id, multiplier = 1 }
     end
 end
@@ -934,7 +951,7 @@ function P.RestoreBloodAltar(snapshot, actions, lastUse, now)
         if groups[action.id] == "blood-altar" then
             local effect = action.effects and action.effects[1]
             local used = lastUse and lastUse[action.id]
-            if effect and effect.key == "skill:blood-altar:lifesteal" and CombatCueState.Finite(used) and now >= used then
+            if effect and effect.key == "skill:blood-altar:lifesteal" and CombatCue.State.Finite(used) and now >= used then
                 local remaining = effect.duration - (now - used)
                 if remaining > 0 then
                     snapshot.effects = snapshot.effects or {}
@@ -956,19 +973,19 @@ function P.ConfigurePowerBash(action, assumed)
 end
 function P.RestorePowerBash(snapshot, actions, lastUse, useEpoch, targetEpoch, now, names)
     local visible = names and names.resentment
-    if visible and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 then
+    if visible and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 then
         snapshot.effects = snapshot.effects or {}
         snapshot.effects["skill:power-slam:resentment"] = { expires = math.min(10, visible.remaining) }
     end
     local latest, selected
     for _, action in ipairs(actions or {}) do
         local used = lastUse and lastUse[action.id]
-        if action.bashStun and CombatCueState.Finite(used) and used <= now
+        if action.bashStun and CombatCue.State.Finite(used) and used <= now
             and now - used < action.bashStun and targetEpoch and useEpoch and useEpoch[action.id] == targetEpoch
             and (not latest or used > latest) then latest, selected = used, action end
     end
     if selected and selected.effects[2] then
-        local hit = CombatCueState.Copy(selected.effects[2])
+        local hit = CombatCue.State.Copy(selected.effects[2])
         hit.classSkill, hit.skillClassName, hit.castBar = selected.classSkill, selected.class, selected.bar
         snapshot.pending = snapshot.pending or {}
         snapshot.pending[#snapshot.pending + 1] = { time = selected.bashStun - (now - latest), key = hit.replaceKey,
@@ -976,7 +993,7 @@ function P.RestorePowerBash(snapshot, actions, lastUse, useEpoch, targetEpoch, n
     end
 end
 function P.NormalizePowerSlamCost(action, visible)
-    if not action or not action.powerSlam or not visible or not CombatCueState.Finite(visible.remaining)
+    if not action or not action.powerSlam or not visible or not CombatCue.State.Finite(visible.remaining)
         or visible.remaining <= 0 then return end
     for pool, cost in pairs(action.costs or {}) do
         if pool ~= "ultimate" then action.costs[pool] = cost / (1 - action.powerSlam.reduction) end
@@ -996,7 +1013,7 @@ function P.ConfigureGrasp(action, patch)
     if not rule then return true end
     if not patch or patch < 1 or patch > 3 or patch % 1 ~= 0 then return false end
     if rule.maim then
-        action.effects = { CombatCueState.Copy(rule.maim) }
+        action.effects = { CombatCue.State.Copy(rule.maim) }
     else
         local hit = { kind = "direct", amount = rule.hit, damageType = "cold", targetMode = "single" }
         if patch == 1 then hit.statusBaseChance = 1 end
@@ -1050,7 +1067,7 @@ end
 function P.ConsumeHeat(state, action)
     local hit = action.effects and action.effects[1]
     if not hit or not hit.heatShock or not state.heatCharge or (state.heatCharge.untilTime or 0) <= state.t then return action end
-    action = CombatCueState.Copy(action)
+    action = CombatCue.State.Copy(action)
     action.effects[1].amount = action.effects[1].amount * (1 + hit.heatShock.bonus)
     state.heatCharge.untilTime = nil
     return action
@@ -1107,7 +1124,7 @@ function P.RestoreWings(snapshot, actions, used, now)
     end
 end
 function P.OverloadHeavyAction(bar, seconds)
-    seconds = CombatCueState.Finite(seconds) and seconds or 2
+    seconds = CombatCue.State.Finite(seconds) and seconds or 2
     return { key = "overload-heavy:" .. tostring(bar), bar = bar, kind = "heavy", name = "Overload heavy channel",
         cast = math.floor(math.max(1, math.min(3, seconds))), noWeave = true, overloadHeavy = true,
         allowPartialChannel = true, liveReady = true, confidence = 0.35, effects = {}, costs = {} }
@@ -1118,7 +1135,7 @@ function P.RestoreOverload(snapshot, actions, names)
         local rule = action.overloadToggle
         if rule and (names[string.lower(action.name or "")] or names.overload
             or names["energy overload"] or names["power overload"]) then
-            snapshot.overload = CombatCueState.Copy(rule)
+            snapshot.overload = CombatCue.State.Copy(rule)
             snapshot.overload.id = action.id
             return
         end
@@ -1189,7 +1206,7 @@ function P.RestoreStormForms(snapshot, actions, names)
                 and visible.remaining <= pulse.duration and pulse.interval > 0 then
                 local elapsed = pulse.duration - visible.remaining
                 local ticks = math.floor(elapsed / pulse.interval)
-                local tick = CombatCueState.Copy(pulse)
+                local tick = CombatCue.State.Copy(pulse)
                 tick.kind, tick.damageClass = "direct", "periodic"
                 snapshot.effects[pulse.key] = { expires = visible.remaining, nextTick = (ticks + 1) * pulse.interval - elapsed,
                     interval = pulse.interval, tickCount = ticks, component = tick, multiplier = 1, sourceId = action.id }
@@ -1199,7 +1216,7 @@ function P.RestoreStormForms(snapshot, actions, names)
 end
 -- Restore only a witnessed cast. A witnessed weapon hit consumes its charge.
 function P.RestoreImbue(snapshot, actions, now)
-    if not imbueWeapon.at or not CombatCueState.Finite(now) or now < imbueWeapon.at or now >= imbueWeapon.at + 6 then return end
+    if not imbueWeapon.at or not CombatCue.State.Finite(now) or now < imbueWeapon.at or now >= imbueWeapon.at + 6 then return end
     for _, action in ipairs(actions or {}) do
         if action.id == imbueWeapon.id and groups[action.id] == "imbue-weapon" then
             local bonus, charge = action.effects[1], action.effects[2]
@@ -1208,7 +1225,7 @@ function P.RestoreImbue(snapshot, actions, now)
             local remaining = 6 - (now - imbueWeapon.at)
             snapshot.effects[bonus.key] = { expires = remaining, weaponAttackBonus = bonus.weaponAttackBonus }
             if not imbueWeapon.spent then
-                snapshot.effects[charge.key] = { expires = remaining, weaponProc = CombatCueState.Copy(charge.weaponProc) }
+                snapshot.effects[charge.key] = { expires = remaining, weaponProc = CombatCue.State.Copy(charge.weaponProc) }
             end
             return
         end
@@ -1226,7 +1243,7 @@ function P.RestoreCrystalWeapon(snapshot, actions, target, now)
     local age, hits = now - crystalWeapon.at, crystalWeapon.hits or 0
     snapshot.effects = snapshot.effects or {}
     if age < charge.duration and hits < 3 then
-        local rule = CombatCueState.Copy(charge.weaponCharges)
+        local rule = CombatCue.State.Copy(charge.weaponCharges)
         rule.remaining, rule.firstRemaining = 3 - hits, hits == 0 and 1 or 0
         snapshot.effects[charge.key] = { expires = charge.duration - age, weaponCharges = rule }
     end
@@ -1258,19 +1275,19 @@ function P.RestoreWinterStorm(snapshot, actions, lastUse, now)
     if age >= math.max(pulse.duration, ramp and ramp.duration or 0) then return end
     snapshot.effects = snapshot.effects or {}
     if age < pulse.duration then
-        local tick = CombatCueState.Copy(pulse)
+        local tick = CombatCue.State.Copy(pulse)
         tick.kind, tick.damageClass = "direct", "periodic"
         local ticks = math.floor(age / pulse.interval)
         snapshot.effects[pulse.key] = { expires = pulse.duration - age, nextTick = (ticks + 1) * pulse.interval - age,
             interval = pulse.interval, tickCount = ticks, component = tick, multiplier = 1, sourceId = latest.id }
         if protection and not snapshot.effects[protection.key] then
-            local buff = CombatCueState.Copy(protection)
+            local buff = CombatCue.State.Copy(protection)
             buff.expires, buff.appliedAt = pulse.duration - age, -age
             snapshot.effects[buff.key] = buff
         end
     end
     if ramp and age < ramp.duration then
-        snapshot.effects[ramp.key] = { expires = ramp.duration - age, appliedAt = -age, stormRamp = CombatCueState.Copy(ramp.stormRamp) }
+        snapshot.effects[ramp.key] = { expires = ramp.duration - age, appliedAt = -age, stormRamp = CombatCue.State.Copy(ramp.stormRamp) }
     end
 end
 -- Take Flight's fury has no dependable exposed effect identity. The last
@@ -1306,7 +1323,7 @@ end
 function P.MergeFlareSlot(effects, id, description, bar)
     if bar == nil or not P.FlareSlotRule(id, description) then return false end
     local key = "skill:support:flare:protection"
-    local effect = effects[key] or CombatCueEffects.NamedBuff("major protection", 3600)
+    local effect = effects[key] or CombatCue.Effects.NamedBuff("major protection", 3600)
     effect.expires, effect.slotted = 3600, true
     effect.activeBars = effect.activeBars or {}
     effect.activeBars[bar] = true
@@ -1334,7 +1351,7 @@ end
 function P.MergeTemporalSlot(effects, id, description, bar)
     if bar == nil or not P.TemporalSlotRule(id, description) then return false end
     local key = "skill:psijic:temporal-guard:protection"
-    local effect = effects[key] or CombatCueEffects.NamedBuff("minor protection", 3600)
+    local effect = effects[key] or CombatCue.Effects.NamedBuff("minor protection", 3600)
     effect.expires, effect.slotted = 3600, true
     effect.activeBars = effect.activeBars or {}
     effect.activeBars[bar] = true
@@ -1379,7 +1396,7 @@ function P.MergeGuildSlot(effects, id, description, bar)
     local rule = P.GuildSlotRule(id, description)
     if not rule or bar == nil then return nil end
     local key = "skill:guild:major-savagery"
-    local buff = effects[key] or CombatCueEffects.NamedBuff("major savagery", 60)
+    local buff = effects[key] or CombatCue.Effects.NamedBuff("major savagery", 60)
     buff.key, buff.expires, buff.slotted = key, 60, true
     buff.activeBars = buff.activeBars or {}
     buff.activeBars[bar] = true
@@ -1396,7 +1413,7 @@ function P.ProjectCamouflagedHunter(state, chance)
     if not state.assumeFlanking or not slot or slot.expires <= state.t or not slot.activeBars[state.bar] or chance <= 0 then return end
     local key = "skill:guild:camouflaged-hunter:flank"
     local success
-    if state.randomState then success = CombatCueProbability.Roll(state.randomState, chance)
+    if state.randomState then success = CombatCue.Probability.Roll(state.randomState, chance)
     else
         local cumulative = 1 - (1 - (state.procProbability[key] or 0)) * (1 - math.min(1, chance))
         state.procProbability[key] = cumulative
@@ -1404,7 +1421,7 @@ function P.ProjectCamouflagedHunter(state, chance)
     end
     if success then
         state.procProbability[key] = 0
-        local buff = CombatCueEffects.NamedBuff("minor berserk", slot.hunterDuration)
+        local buff = CombatCue.Effects.NamedBuff("minor berserk", slot.hunterDuration)
         buff.expires, buff.projected = state.t + slot.hunterDuration, true
         state.effects[buff.key] = buff
     end
@@ -1431,7 +1448,7 @@ function P.BoundSlotted(id, description)
             name, value = "minor berserk", number(text, "damage done by%s+([%d%.]+)%%")
             if value ~= 5 then return {} end
         else return {} end
-        local buff = CombatCueEffects.NamedBuff(name, 60)
+        local buff = CombatCue.Effects.NamedBuff(name, 60)
         buff.key, buff.slotted = "skill:falcon:slotted:" .. name, true
         return { buff }
     end
@@ -1442,7 +1459,7 @@ function P.BoundSlotted(id, description)
             or not text:find("minor intellect", 1, true) then return {} end
         local buffs = {}
         for _, name in ipairs({ "minor endurance", "minor fortitude", "minor intellect" }) do
-            local buff = CombatCueEffects.NamedBuff(name, 60)
+            local buff = CombatCue.Effects.NamedBuff(name, 60)
             buff.slotted = true
             buffs[#buffs + 1] = buff
         end
@@ -1492,7 +1509,7 @@ function P.BoundSlotted(id, description)
     end
     local buffs = {}
     for _, name in ipairs(names) do
-        local buff = CombatCueEffects.NamedBuff(name, 60)
+        local buff = CombatCue.Effects.NamedBuff(name, 60)
         buff.slotted = true
         buffs[#buffs + 1] = buff
     end
@@ -1514,14 +1531,14 @@ end
 -- The slot cost may already include the live fatigue. Retain only observed casts
 -- and normalize that cost before projecting future casts.
 function P.ObserveFatigue(id, now)
-    if groups[id] ~= "bolt-escape" or not CombatCueState.Finite(now) then return end
+    if groups[id] ~= "bolt-escape" or not CombatCue.State.Finite(now) then return end
     local old = P.fatigueObservation
     local count = old and old.expires > now and old.count or 0
     P.fatigueObservation = { count = math.min(10, count + 1), expires = now + 4 }
 end
 function P.FatigueSnapshot(now)
     local row = P.fatigueObservation
-    if not row or not CombatCueState.Finite(now) or row.expires <= now then return nil end
+    if not row or not CombatCue.State.Finite(now) or row.expires <= now then return nil end
     return { count = row.count, expires = row.expires - now }
 end
 function P.NormalizeFatigueCost(action, now)
@@ -1660,7 +1677,7 @@ local function build(id, description, cast, channeled, abilityDuration)
     if (family == "volendrung-charge" or family == "volendrung-vengeance" or family == "volendrung-rebuke") and not channeled then
         local charge = family == "volendrung-charge"
         local rebuke = family == "volendrung-rebuke"
-        local hits = CombatCueDefinitions.Hits(description)
+        local hits = CombatCue.Definitions.Hits(description)
         if not hits or #hits ~= 1 or hits[1].damageType ~= "physical" or hits[1].amount <= 0
             or math.abs((cast or 0) - (charge and 0 or (rebuke and 0.57 or 0.7))) > 0.01
             or not text:find(charge and "spring across" or (rebuke and "in an arc" or "single target"), 1, true)
@@ -1673,7 +1690,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local cyclone = family == "volendrung-cyclone"
         local interval = number(text, "damage every%s+([%d%.]+)%s+seconds")
         local duration = number(text, "seconds for%s+([%d%.]+)%s+seconds")
-        local hits = CombatCueDefinitions.Hits(description)
+        local hits = CombatCue.Definitions.Hits(description)
         if not hits or #hits ~= 1 or hits[1].damageType ~= "physical" or hits[1].amount <= 0
             or interval ~= (cyclone and 0.5 or 0.8) or duration ~= (cyclone and 7 or 3)
             or not cast or math.abs(cast - (cyclone and 7.5 or 3)) > 0.01
@@ -1722,7 +1739,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local duration = number(text, "major expedition for%s+([%d%.]+)%s+seconds")
             local speed = number(text, "movement speed by%s+([%d%.]+)%%")
             if not duration or duration < 4 or duration > 5 or speed ~= 30 then return nil end
-            effect = CombatCueEffects.NamedBuff("major expedition", duration)
+            effect = CombatCue.Effects.NamedBuff("major expedition", duration)
         elseif text:find("major expedition", 1, true) then return nil end
         local result = model({ effect }, 0)
         result.portal, result.supportCrux = true, true
@@ -1734,7 +1751,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local base = id % 10000000
         local elusive = base == 38963 or base == 41813 or base == 41814 or base == 41815
         local blood = base == 38965 or base == 41822 or base == 41823 or base == 41824
-        local hits = CombatCueDefinitions.Hits(description)
+        local hits = CombatCue.Definitions.Hits(description)
         local projectiles = number(text, "next%s+([%d,]+)%s+projectiles")
         local guard = number(text, "no damage to you for%s+([%d%.]+)%s+second")
         local recast = number(text, "casting again within%s+([%d%.]+)%s+seconds")
@@ -1749,8 +1766,8 @@ local function build(id, description, cast, channeled, abilityDuration)
             or (not elusive and buff) then return nil end
         local effects = { { kind = "buff", key = "skill:mist:guard", duration = guard, mistProjectiles = projectiles } }
         if elusive then
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major expedition", buff)
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major evasion", buff)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major expedition", buff)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major evasion", buff)
         elseif blood then
             effects[#effects + 1] = { kind = "dot", key = "skill:mist:blood", target = true, targetMode = "area",
                 amount = hits[1].amount, damageType = "magic", duration = duration, interval = interval,
@@ -1797,7 +1814,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         return result
     end
     if family == "natures-grasp" then
-        local hits = CombatCueDefinitions.Hits(description)
+        local hits = CombatCue.Definitions.Hits(description)
         local baseId = id % 10000000
         local burst = baseId == 85859 or baseId == 93935 or baseId == 93936 or baseId == 93937
         local embrace = baseId == 85858 or baseId == 93938 or baseId == 93939 or baseId == 93940
@@ -1833,7 +1850,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local bats = id % 10000000 == 38932 or id % 10000000 == 41924
             or id % 10000000 == 41925 or id % 10000000 == 41926
         local duration = abilityDuration and abilityDuration > 0 and abilityDuration or 20
-        local hits = CombatCueDefinitions.Hits(description)
+        local hits = CombatCue.Definitions.Hits(description)
         if channeled or (cast or 0) ~= 0 or bonus ~= 10000 or leech ~= 15 or duration ~= 20
             or not hits or (bats and (#hits ~= 1 or hits[1].damageType ~= "magic"))
             or (not bats and #hits ~= 0) or not text:find("instantly healing to full health", 1, true) then return nil end
@@ -1855,7 +1872,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         result.rewind = 4
         return result
     end
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not hits then return nil end
     if family == "vampiric-drain" and channeled and #hits == 1 then
         local vigor = id == 135905 or id == 20135905 or id == 30135905 or id == 40135905
@@ -1976,7 +1993,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local hit = direct(hits[1], { targetMode = deep and "area" or "single",
             onHitDebuff = { name = "minor maim", duration = maim } })
         local effects = { hit }
-        if heroic then effects[2] = CombatCueDefinitions.Heroism("minor heroism", heroTime) end
+        if heroic then effects[2] = CombatCue.Definitions.Heroism("minor heroism", heroTime) end
         return model(effects, cast)
     end
     if family == "imbue-weapon" and not channeled and #hits == 1 then
@@ -2007,8 +2024,8 @@ local function build(id, description, cast, channeled, abilityDuration)
             or number(text, "movement speed by%s+([%d%.]+)%%") ~= 30
             or number(text, "critical damage by%s+([%d%.]+)%%") ~= 10
             or (charged and math.abs((cast or 0) - 1.3) > 0.01) then return nil end
-        return model({ CombatCueEffects.NamedBuff("major expedition", expedition),
-            CombatCueEffects.NamedBuff("minor force", force) }, cast)
+        return model({ CombatCue.Effects.NamedBuff("major expedition", expedition),
+            CombatCue.Effects.NamedBuff("minor force", force) }, cast)
     end
     if family == "silver-leash" and not channeled and #hits == 1 then
         local taunt = number(text, "taunting them for%s+([%d%.]+)%s+seconds")
@@ -2054,8 +2071,8 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("minor protection", 1, true) or not text:find("minor endurance", 1, true)
             or (ring and (not heal or heal <= 0 or heal > 10000 or interval ~= 1))
             or (not ring and (heal or interval)) or (evil and fear ~= expectedFear) or (not evil and fear) then return nil end
-        local effects = { CombatCueEffects.NamedBuff("minor protection", duration),
-            CombatCueEffects.NamedBuff("minor endurance", duration) }
+        local effects = { CombatCue.Effects.NamedBuff("minor protection", duration),
+            CombatCue.Effects.NamedBuff("minor endurance", duration) }
         if ring then effects[#effects + 1] = { kind = "hot", key = "skill:circle:heal",
             amount = heal, interval = interval, duration = duration } end
         return model(effects, cast)
@@ -2110,7 +2127,7 @@ local function build(id, description, cast, channeled, abilityDuration)
                 requiresStatus = "fire", execute = { threshold = 0.5, maxMultiplier = 4 } }
         elseif hit.damageType == "cold" then
             if #hits ~= 1 or number(text, "minor protection.-for%s+([%d%.]+)%s+seconds") ~= 6 then return nil end
-            effects[2] = CombatCueEffects.NamedBuff("minor protection", 6)
+            effects[2] = CombatCue.Effects.NamedBuff("minor protection", 6)
         elseif hit.damageType == "shock" then
             if #hits ~= 1 or number(text, "increased by%s+([%d%.]+)%% for each enemy") ~= 5
                 or not text:find("up to 6 times", 1, true) then return nil end
@@ -2173,7 +2190,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local reduction = number(text, "damage done by%s+([%d%.]+)%%")
             if #hits ~= 1 or taunt ~= 15 or not maim or maim < 2 or maim > 5 or reduction ~= 10 then return nil end
             effects[2] = { kind = "taunt", key = "taunt", trackName = "taunt", duration = taunt, target = true }
-            effects[3] = CombatCueEffects.NamedDebuff("major maim", maim)
+            effects[3] = CombatCue.Effects.NamedDebuff("major maim", maim)
         elseif hit.damageType ~= "fire" or #hits ~= 1 or not text:find("knocked back", 1, true) then return nil end
         return model(effects, cast)
     end
@@ -2276,7 +2293,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if healing ~= 600 or interval ~= 1 or synergy ~= (overflowing and 65 or 40)
             or not text:find("minor lifesteal to enemies in the area", 1, true)
             or not abilityDuration or abilityDuration < minimum or abilityDuration > maximum then return nil end
-        local effect = CombatCueEffects.NamedDebuff("minor lifesteal", abilityDuration)
+        local effect = CombatCue.Effects.NamedDebuff("minor lifesteal", abilityDuration)
         effect.key, effect.targetMode = "skill:blood-altar:lifesteal", "area"
         return model({ effect }, cast)
     end
@@ -2291,8 +2308,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not duration or duration < 18 or duration > 30 or healing ~= 600
             or (spirit and magicka ~= 168) or (not spirit and magicka)
             or (quick and (expedition ~= 15 or expeditionTime ~= 4)) or (not quick and expedition) then return nil end
-        local effects = { CombatCueEffects.NamedDebuff("minor lifesteal", duration) }
-        if spirit then effects[#effects + 1] = CombatCueEffects.NamedDebuff("minor magickasteal", duration) end
+        local effects = { CombatCue.Effects.NamedDebuff("minor lifesteal", duration) }
+        if spirit then effects[#effects + 1] = CombatCue.Effects.NamedDebuff("minor magickasteal", duration) end
         if quick then effects[#effects + 1] = { kind = "debuff", key = "skill:quick-siphon:trigger",
             trackName = "quick siphon", target = true, duration = duration,
             onTargetHitBuff = { name = "minor expedition", duration = expeditionTime } } end
@@ -2344,8 +2361,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not amount or amount <= 0 or armor ~= 2974 or duration ~= (restoration and 20 or 10)
             or (prayer and berserk ~= 5) or (not prayer and berserk) then return nil end
         local effects = { { kind = "heal", amount = amount, targetMode = "group", selfHeal = true,
-            groupLimit = 5, groupCoverage = 0.65 }, CombatCueEffects.NamedBuff("minor resolve", duration) }
-        if prayer then effects[#effects + 1] = CombatCueEffects.NamedBuff("minor berserk", duration) end
+            groupLimit = 5, groupCoverage = 0.65 }, CombatCue.Effects.NamedBuff("minor resolve", duration) }
+        if prayer then effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor berserk", duration) end
         return model(effects, cast)
     end
     if family == "purge" and not channeled then
@@ -2374,7 +2391,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             or (not morphForce and force) or (not morphSturdy and resistance) then return nil end
         local effects = { { kind = "buff", key = "name:war horn", trackName = "war horn",
             duration = duration, maxResourceBonus = percent / 100 } }
-        if morphForce then effects[#effects + 1] = CombatCueEffects.NamedBuff("major force", extraTime) end
+        if morphForce then effects[#effects + 1] = CombatCue.Effects.NamedBuff("major force", extraTime) end
         if morphSturdy then effects[#effects + 1] = { kind = "buff", key = "skill:sturdy-horn:resistance",
             trackName = "sturdy horn", duration = extraTime, critResistanceBonus = resistance } end
         return model(effects, cast)
@@ -2435,7 +2452,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local reduction = number(text, "damage done by%s+([%d%.]+)%%")
             if #hits ~= 0 or not duration or duration < 7 or duration > 10 or reduction ~= (empowering and 10 or 5)
                 or not text:find("three patches", 1, true) then return nil end
-            result.graspRule = { maim = CombatCueEffects.NamedDebuff(name, duration) }
+            result.graspRule = { maim = CombatCue.Effects.NamedDebuff(name, duration) }
         end
         P.ConfigureGrasp(result, 1)
         return result
@@ -2447,7 +2464,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if duration ~= 10 or reduction ~= 10 or not text:find("in front of you", 1, true)
             or (spines and (#hits ~= 1 or hits[1].damageType ~= "magic" or not text:find("after the effect ends", 1, true)))
             or (not spines and #hits ~= 0) then return nil end
-        local maim = CombatCueEffects.NamedDebuff("major maim", duration)
+        local maim = CombatCue.Effects.NamedDebuff("major maim", duration)
         local effects = { maim }
         if spines then
             local delay = number(text, "immobilize all enemies in front of you for%s+([%d%.]+)%s+seconds")
@@ -2465,7 +2482,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local duration = number(text, "minor vulnerability for%s+([%d%.]+)%s+seconds")
         if not delay or delay <= 0 or delay > 5 or not duration or duration <= 0 or duration > 30
             or not text:find("charm", 1, true) then return nil end
-        local debuff = CombatCueEffects.NamedDebuff("minor vulnerability", duration)
+        local debuff = CombatCue.Effects.NamedDebuff("minor vulnerability", duration)
         debuff.delay, debuff.replaceKey = delay, "skill:uncanny-rune:vulnerability"
         return model({ debuff }, cast)
     end
@@ -2520,7 +2537,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("major cowardice", 1, true) then return nil end
         local refund = text:find("restore the ability's magicka cost", 1, true) ~= nil
         local hit = direct(hits[1], { targetMode = "single", statusBaseChance = 1,
-            onHitGrants = { CombatCueEffects.NamedDebuff("major cowardice", cowardice) } })
+            onHitGrants = { CombatCue.Effects.NamedDebuff("major cowardice", cowardice) } })
         local result = model({ hit, { kind = "taunt", key = "taunt", trackName = "taunt", duration = taunt, target = true } }, cast)
         result.chainRefund = refund
         return result
@@ -2535,7 +2552,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local hit = direct(hits[1], { targetMode = explosive and "area" or "single",
             offBalanceDuration = toppling and 7 or nil })
         return model({ hit, { kind = "taunt", key = "taunt", trackName = "taunt", duration = taunt, target = true },
-            CombatCueEffects.NamedBuff("major protection", protection) }, cast)
+            CombatCue.Effects.NamedBuff("major protection", protection) }, cast)
     end
     if family == "totem" and not channeled then
         local duration = number(text, "bone.-for%s+([%d%.]+)%s+seconds")
@@ -2548,8 +2565,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if (agony and (#hits ~= 1 or hits[1].damageType ~= "magic" or not text:find("allies can activate", 1, true)))
             or (not agony and #hits ~= 0) or not duration or duration < 11 or duration > 13 or protection ~= 5
             or cowardice ~= 430 or delay ~= 2 or cadence ~= 2 or not text:find("minor protection", 1, true) then return nil end
-        local self = CombatCueEffects.NamedBuff("minor protection", duration)
-        local target = CombatCueEffects.NamedDebuff("major cowardice", duration)
+        local self = CombatCue.Effects.NamedBuff("minor protection", duration)
+        local target = CombatCue.Effects.NamedDebuff("major cowardice", duration)
         self.totemSelf, target.totemTarget = true, true
         return model({ self, target }, cast)
     end
@@ -2557,7 +2574,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local duration = number(text, "major expedition for%s+([%d%.]+)%s+seconds")
         local immunity = number(text, "immunity to snares and immobilizations for%s+([%d%.]+)%s+seconds")
         if #hits ~= 0 or duration ~= 6 or immunity ~= 4 then return nil end
-        return model({ CombatCueEffects.NamedBuff("major expedition", duration) }, cast)
+        return model({ CombatCue.Effects.NamedBuff("major expedition", duration) }, cast)
     end
     if family == "blur" and not channeled then
         local duration = number(text, "for%s+([%d%.]+)%s+seconds")
@@ -2565,8 +2582,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if #hits ~= 0 or not duration or duration < 17 or duration > 22
             or not text:find("major evasion", 1, true) or not text:find("area attacks by 20%", 1, true)
             or (mirage and not text:find("minor resolve", 1, true)) then return nil end
-        local effects = { CombatCueEffects.NamedBuff("major evasion", duration) }
-        if mirage then effects[#effects + 1] = CombatCueEffects.NamedBuff("minor resolve", duration) end
+        local effects = { CombatCue.Effects.NamedBuff("major evasion", duration) }
+        if mirage then effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor resolve", duration) end
         return model(effects, cast)
     end
     if family == "summon-shade" and not channeled then
@@ -2631,8 +2648,8 @@ local function build(id, description, cast, channeled, abilityDuration)
             local buffDuration = number(text, "minor intellect and minor endurance.-for%s+([%d%.]+)%s+seconds")
             if not heal or heal <= 0 or buffDuration ~= 10 then return nil end
             effects[#effects + 1] = { kind = "heal", amount = heal, healthOrMagickaScale = true, powerScaling = false }
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor intellect", buffDuration)
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor endurance", buffDuration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor intellect", buffDuration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor endurance", buffDuration)
         end
         return model(effects, cast)
     end
@@ -2649,7 +2666,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local duration = number(text, "minor expedition.-for%s+([%d%.]+)%s+seconds")
             if duration ~= 10 or not text:find("movement speed by 15%", 1, true) then return nil end
             effect.onHealBuffs = { { name = "minor expedition", duration = duration } }
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor expedition", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor expedition", duration)
         elseif rebirth then
             local extra = number(text, "single ally outside this ability's radius for an additional%s+([%d,]+)%s+health")
             if not extra or extra <= 0 then return nil end
@@ -2724,7 +2741,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             effects[#effects + 1] = { kind = "dot", key = "skill:veil-of-blades:ground", target = true,
                 targetMode = "area", amount = hits[1].amount, damageType = "magic", interval = interval, duration = groundDuration }
         end
-        effects[#effects + 1] = CombatCueEffects.NamedBuff("major protection", protection)
+        effects[#effects + 1] = CombatCue.Effects.NamedBuff("major protection", protection)
         return model(effects, cast)
     end
     if family == "aura" and not channeled and #hits == 0 then
@@ -2754,7 +2771,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local bonus = number(text, "increases the healing done by%s+([%d%.]+)%%")
         if #hits ~= 0 or not duration or duration % 1 ~= 0 or duration < 17 or duration > 25 or armor ~= 5948
             or not heal or heal <= 0 or bonus ~= 200 or not text:find("scaling off your max health", 1, true) then return nil end
-        local effects = { CombatCueEffects.NamedBuff("major resolve", duration),
+        local effects = { CombatCue.Effects.NamedBuff("major resolve", duration),
             { kind = "hot", key = "skill:rune-focus:heal", amount = heal, runeFocusBase = heal,
                 interval = 1, duration = duration, healHealthScaling = true, powerScaling = false } }
         local pool, restore = text:match("recover%s+([%d,]+)%s+(%a+)%s+every%s+1%s+second")
@@ -2835,7 +2852,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             effects[#effects + 1] = { kind = "direct", amount = hits[1].amount, damageType = "magic", targetMode = "area",
                 onHitDebuff = { name = "minor maim", duration = maim } }
         else
-            local debuff = CombatCueEffects.NamedDebuff("minor maim", maim)
+            local debuff = CombatCue.Effects.NamedDebuff("minor maim", maim)
             debuff.targetMode = "area"
             effects[#effects + 1] = debuff
         end
@@ -2887,7 +2904,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if name == "cruxweaver armor" and cooldown ~= 5 then return nil end
         local reactive = { kind = "buff", key = "skill:fatewoven:armor", trackName = name, duration = duration,
             reactiveArmor = { breachDuration = breachDuration, cruxCooldown = cooldown } }
-        local result = model({ CombatCueEffects.NamedBuff("major resolve", duration), reactive }, cast)
+        local result = model({ CombatCue.Effects.NamedBuff("major resolve", duration), reactive }, cast)
         if name == "unbreakable fate" then
             local base = number(text, "granting%s+([%d%.]+)%% block mitigation")
             local per = number(text, "gain%s+([%d%.]+)%% additional block mitigation per crux")
@@ -2903,7 +2920,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local reduction = number(text, "healing received and damage shield strength by%s+([%d%.]+)%%")
         if not heal or heal <= 0 or defile ~= 4 or reduction ~= 6 then return nil end
         local primary = { kind = "heal", amount = heal, targetMode = "lowest", groupLimit = 1, groupCoverage = 1 }
-        local penalty = CombatCueEffects.NamedBuff("minor defile", defile)
+        local penalty = CombatCue.Effects.NamedBuff("minor defile", defile)
         penalty.namedBuff = false
         local effects = { primary, penalty }
         local armor = number(text, "resistance equal to half the amount healed for%s+([%d%.]+)%s+seconds")
@@ -2943,7 +2960,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             duration = duration, healHealthScaling = true, powerScaling = false },
             { kind = "resource", pool = "ultimate", amount = ultimate } }
         local protection = text:find("major protection", 1, true) ~= nil
-        if protection then effects[#effects + 1] = CombatCueEffects.NamedBuff("major protection", duration) end
+        if protection then effects[#effects + 1] = CombatCue.Effects.NamedBuff("major protection", duration) end
         local result = model(effects, cast)
         result.corpseHarvest = { ultimate = ultimate, seconds = duration, protection = protection }
         return result
@@ -2954,7 +2971,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("from a corpse", 1, true) then return nil end
         local effects = { { kind = "dot", key = "skill:corpse-siphon:dot", amount = hits[1].amount / 30,
             damageType = hits[1].damageType, interval = 2 / 3, duration = duration, targetMode = "area", corpseLink = true },
-            CombatCueEffects.NamedBuff("major savagery", savagery) }
+            CombatCue.Effects.NamedBuff("major savagery", savagery) }
         if id % 10000000 == 118008 then
             local recovery = number(text, "while siphoning the corpse you gain%s+([%d,]+)%s+health, magicka, and stamina recovery")
             if not recovery or recovery <= 0 or recovery > 5000 then return nil end
@@ -3046,7 +3063,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("applies the burning status effect", 1, true)
             or not text:find("hitting the target grants you", 1, true) then return nil end
         return model({ direct(hits[1], { targetMode = "single", statusBaseChance = 1, onHitGrants = {
-            CombatCueEffects.NamedBuff("major berserk", berserk), CombatCueEffects.NamedBuff("major evasion", evasion) } }) }, cast)
+            CombatCue.Effects.NamedBuff("major berserk", berserk), CombatCue.Effects.NamedBuff("major evasion", evasion) } }) }, cast)
     end
     if family == "runic-defense" and not channeled and #hits == 0 then
         local duration = number(text, "minor resolve for%s+([%d%.]+)%s+seconds")
@@ -3055,7 +3072,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not duration or duration < 10 or duration > 30 or not heal or heal <= 0
             or not threshold or threshold <= 0 or threshold > 100 or not text:find("minor protection is consumed", 1, true)
             or not text:find("scaling off your max health", 1, true) then return nil end
-        local protection = CombatCueEffects.NamedBuff("minor protection", duration)
+        local protection = CombatCue.Effects.NamedBuff("minor protection", duration)
         protection.key = "skill:runic-defense:protection"
         protection.lowHealthHeal = { amount = heal, threshold = threshold / 100, healthScale = true }
         if text:find("crowd control immunity", 1, true) then
@@ -3066,7 +3083,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             protection.lowHealthHeal.armor, protection.lowHealthHeal.armorDuration = armor, armorDuration
             protection.lowHealthHeal.cooldown = cooldown
         end
-        return model({ CombatCueEffects.NamedBuff("minor resolve", duration), protection }, cast)
+        return model({ CombatCue.Effects.NamedBuff("minor resolve", duration), protection }, cast)
     end
     if family == "superheated-ward" and not channeled and #hits == 0 then
         local shield, duration = text:match("damage shield that absorbs up to%s+([%d,]+) for%s+([%d%.]+)%s+seconds")
@@ -3083,8 +3100,8 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("removes all snares and immobilizations", 1, true) then return nil end
         return model({ { kind = "buff", key = "major-brutality", trackName = "major brutality",
                 namedBuff = true, powerPercent = 0.20, duration = duration },
-            CombatCueEffects.NamedBuff("major endurance", duration),
-            CombatCueEffects.NamedBuff("major expedition", duration) }, cast)
+            CombatCue.Effects.NamedBuff("major endurance", duration),
+            CombatCue.Effects.NamedBuff("major expedition", duration) }, cast)
     end
     if family == "maneuver" and not channeled and #hits == 0 then
         local duration = number(text, "for%s+([%d%.]+)%s+seconds")
@@ -3093,8 +3110,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if duration ~= 8 or not (text:find("major expedition", 1, true) or text:find("major and minor expedition", 1, true))
             or charging ~= (text:find("major and minor expedition", 1, true) ~= nil)
             or retreating ~= (text:find("attacks from behind", 1, true) ~= nil) then return nil end
-        local effects = { CombatCueEffects.NamedBuff("major expedition", duration) }
-        if charging then effects[#effects + 1] = CombatCueEffects.NamedBuff("minor expedition", duration) end
+        local effects = { CombatCue.Effects.NamedBuff("major expedition", duration) }
+        if charging then effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor expedition", duration) end
         return model(effects, cast)
     end
     if family == "defensive-rune" and not channeled and #hits == 0 then
@@ -3181,7 +3198,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not duration or duration < 10 or duration > 30 then return nil end
         local effects = {}
         for _, name in ipairs({ "minor courage", "minor fortitude", "minor intellect", "minor endurance" }) do
-            effects[#effects + 1] = CombatCueEffects.NamedBuff(name, duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff(name, duration)
         end
         local heal, healDuration = text:match("heals you and your allies for%s+([%d,]+)%s+health over%s+([%d%.]+)%s+seconds")
         heal, healDuration = heal and tonumber((heal:gsub(",", ""))), tonumber(healDuration)
@@ -3321,7 +3338,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local ambush = text:find("also grants you empower", 1, true) ~= nil
         if lotus ~= (#hits == 2) then return nil end
         local effects = { direct(hits[1], { targetMode = lotus and "area" or "single" }) }
-        local debuff = CombatCueEffects.NamedDebuff("minor vulnerability", vulnerability)
+        local debuff = CombatCue.Effects.NamedDebuff("minor vulnerability", vulnerability)
         debuff.targetMode = lotus and "area" or "single"
         effects[#effects + 1] = debuff
         if lotus then
@@ -3333,8 +3350,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         elseif ambush then
             local duration = number(text, "minor berserk for%s+([%d%.]+)%s+seconds")
             if not duration or duration <= 0 or duration > 60 then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("empower", duration)
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor berserk", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("empower", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor berserk", duration)
         end
         return model(effects, cast)
     end
@@ -3370,7 +3387,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local vitality = number(text, "major vitality.-for%s+([%d%.]+)%s+seconds")
             if not heal or not hot or not duration or duration < 1 or duration > 15 or not vitality
                 or not text:find("you and your allies", 1, true) then return nil end
-            return model({ CombatCueEffects.NamedBuff("major vitality", vitality),
+            return model({ CombatCue.Effects.NamedBuff("major vitality", vitality),
                 { kind = "heal", amount = heal, targetMode = "group", selfHeal = true, groupLimit = 11, groupCoverage = 0.5 },
                 { kind = "hot", key = "skill:soul-siphon:heal", amount = hot / math.floor(duration),
                     interval = 1, duration = duration, targetMode = "group", selfHeal = true,
@@ -3497,7 +3514,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local linger = number(text, "persists for%s+([%d%.]+)%s+seconds? after leaving the path")
         if not duration or duration < 1 or duration > 60 or not linger or linger < 0 or linger > 10
             or not text:find("major expedition", 1, true) then return nil end
-        local effects = { CombatCueEffects.NamedBuff("major expedition", duration + linger) }
+        local effects = { CombatCue.Effects.NamedBuff("major expedition", duration + linger) }
         local healing = text:find("minor endurance", 1, true) and text:find("minor intellect", 1, true)
         local refreshingId = id == 36028 or id == 37800 or id == 37808 or id == 37816
         local twistingId = id == 36049 or id == 37788 or id == 37792 or id == 37796
@@ -3507,8 +3524,8 @@ local function build(id, description, cast, channeled, abilityDuration)
             local amount = number(text, "heals%s+([%d,]+)%s+health to you and allies")
             local interval = number(text, "health to you and allies.-every%s+([%d%.]+)%s+second")
             if not amount or amount <= 0 or not interval or interval < 0.5 or interval > duration then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor endurance", duration + linger)
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor intellect", duration + linger)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor endurance", duration + linger)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor intellect", duration + linger)
             effects[#effects + 1] = { kind = "hot", key = "skill:path:healing", amount = amount,
                 interval = interval, duration = duration, targetMode = "group", selfHeal = true,
                 groupLimit = 11, groupCoverage = 0.5 }
@@ -3532,7 +3549,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local dot = { kind = "dot", key = "skill:swarm:dot", target = true, targetMode = "single",
             trackName = name, amount = hits[1].amount / math.floor(duration / 2),
             damageType = hits[1].damageType, interval = 2, duration = duration, preserveTick = true }
-        local effects = { dot, CombatCueEffects.NamedDebuff("minor vulnerability", vulnerability) }
+        local effects = { dot, CombatCue.Effects.NamedDebuff("minor vulnerability", vulnerability) }
         if growing then
             local interval = number(text, "near the carrier take.-every%s+([%d%.]+)%s+seconds")
             if #hits ~= 2 or not interval or interval < 0.5 or interval > duration then return nil end
@@ -3544,7 +3561,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         result.replaceEffects = { "skill:swarm:dot", "skill:swarm:nearby" }
         if alternate then
             if alternate <= 0 or alternate > 200 then return nil end
-            local boosted = CombatCueState.Copy(effects)
+            local boosted = CombatCue.State.Copy(effects)
             boosted[1].amount = boosted[1].amount * (1 + alternate / 100)
             result.mechanics = { { key = "counter:fetcher", cycle = 2 } }
             result.variants = { { requires = { { key = "counter:fetcher", count = 1 } }, effects = boosted } }
@@ -3576,7 +3593,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         end
         effects[#effects + 1] = { kind = "buff", key = "skill:solar:class", trackName = name,
             duration = duration, classDamageBonus = pct / 100 }
-        effects[#effects + 1] = CombatCueEffects.NamedBuff("empower", duration)
+        effects[#effects + 1] = CombatCue.Effects.NamedBuff("empower", duration)
         return model(effects, cast)
     end
     if family == "fossilize" and not channeled and (#hits == 0 or #hits == 1) then
@@ -3589,10 +3606,10 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not windup or windup <= 0 or windup > 3 or not playerStun or playerStun <= 0 or playerStun > 15
             or not monsterStun or monsterStun <= 0 or monsterStun > 15 or not breachDuration
             or breachDuration <= 0 or breachDuration > 30 or armor ~= 2974 then return nil end
-        local effects = { CombatCueEffects.NamedDebuff("minor breach", breachDuration) }
+        local effects = { CombatCue.Effects.NamedDebuff("minor breach", breachDuration) }
         if text:find("minor vulnerability", 1, true) then
             if number(text, "increasing damage taken by%s+([%d%.]+)%%") ~= 5 then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedDebuff("minor vulnerability", breachDuration)
+            effects[#effects + 1] = CombatCue.Effects.NamedDebuff("minor vulnerability", breachDuration)
         end
         if #hits == 1 then
             local heal = number(text, "you heal for%s+([%d,]+)%s+health")
@@ -3655,7 +3672,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             effect.groupFixedAmount = number(text, "damage shield for nearby allies that absorbs%s+([%d,]+)")
             if not effect.groupFixedAmount or effect.groupFixedAmount <= 0 then return nil end
         end
-        local buff = CombatCueEffects.NamedBuff("major mending", duration)
+        local buff = CombatCue.Effects.NamedBuff("major mending", duration)
         if not buff or math.abs(buff.healingDoneBonus - mending / 100) > 0.00001 then return nil end
         local result = model({ effect, buff }, cast)
         result.estimatedGroupShield = true
@@ -3800,7 +3817,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if text:find("minor mending", 1, true) then
             local duration = number(text, "minor mending for%s+([%d%.]+)%s+seconds")
             if not duration or duration <= 0 or duration > 60 then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor mending", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor mending", duration)
         end
         return model(effects, cast)
     elseif family == "dragon-blood" and not channeled and #hits == 0 then
@@ -3821,10 +3838,10 @@ local function build(id, description, cast, channeled, abilityDuration)
             effects[#effects + 1] = { kind = "heal", amount = ally, healHealthScaling = true, missingHealthHealBonus = bonus / 100,
                 targetMode = "group", selfHeal = false, groupLimit = 11, groupCoverage = 0.5, onHealBuffs = buffs }
         else
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major fortitude", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major fortitude", duration)
             if text:find("minor vitality", 1, true) then
-                effects[#effects + 1] = CombatCueEffects.NamedBuff("major endurance", duration)
-                effects[#effects + 1] = CombatCueEffects.NamedBuff("minor vitality", duration)
+                effects[#effects + 1] = CombatCue.Effects.NamedBuff("major endurance", duration)
+                effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor vitality", duration)
                 local extra, seconds = text:match("additional%s+([%d,]+)%s+health over%s+([%d%.]+)%s+seconds")
                 extra, seconds = extra and tonumber((extra:gsub(",", ""))), tonumber(seconds)
                 if not extra or not seconds or seconds < 1 or seconds > 30 then return nil end
@@ -3901,8 +3918,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         local protection = brood and number(text, "minor protection for%s+([%d%.]+)%s+seconds") or nil
         if reduction ~= 50 or duration ~= 6 or expedition ~= 4 or (brood and protection ~= 20) then return nil end
         local effects = { { kind = "buff", key = "skill:wings:projectiles", duration = duration,
-            projectileTakenMultiplier = 1 - reduction / 100 }, CombatCueEffects.NamedBuff("major expedition", expedition) }
-        if brood then effects[#effects + 1] = CombatCueEffects.NamedBuff("minor protection", protection) end
+            projectileTakenMultiplier = 1 - reduction / 100 }, CombatCue.Effects.NamedBuff("major expedition", expedition) }
+        if brood then effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor protection", protection) end
         return model(effects, cast)
     elseif family == "vibrant-shroud" and not channeled and #hits == 0 then
         local amount = number(text, "allies in the area are healed for%s+([%d,]+)%s+health")
@@ -3914,7 +3931,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local heal = { kind = "heal", amount = amount, targetMode = "group", selfHeal = true,
             groupLimit = 11, groupCoverage = 0.5, buffOnContact = true,
             onHealBuffs = { { name = "minor vitality", duration = duration } } }
-        local debuff = CombatCueEffects.NamedDebuff("major maim", maimTime)
+        local debuff = CombatCue.Effects.NamedDebuff("major maim", maimTime)
         debuff.key = "skill:shroud:maim"
         return model({ heal, debuff }, cast)
     elseif family == "negate-field" and not channeled then
@@ -4107,7 +4124,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             if not text:find("minor lifesteal", 1, true)
                 or number(text, "healing you and your allies for%s+([%d,]+)%s+health") ~= 600
                 or number(text, "health every%s+([%d%.]+)%s+second") ~= 1 then return nil end
-            local mark = CombatCueEffects.NamedDebuff("minor lifesteal", duration)
+            local mark = CombatCue.Effects.NamedDebuff("minor lifesteal", duration)
             mark.vinesTargetMark, mark.replaceKey = true, "skill:vines:leech"
             effects[#effects + 1] = mark
         end
@@ -4132,7 +4149,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local protection = number(text, "major protection, reducing damage you take by%s+([%d%.]+)%%")
             local buffTime = number(text, "damage you take by%s+[%d%.]+%% for%s+([%d%.]+)%s+seconds")
             if protection ~= 10 or not buffTime or buffTime < duration or buffTime > 10 then return nil end
-            local buff = CombatCueEffects.NamedBuff("major protection", buffTime)
+            local buff = CombatCue.Effects.NamedBuff("major protection", buffTime)
             buff.channelStart = true
             effects[#effects + 1] = buff
         end
@@ -4183,7 +4200,7 @@ local function build(id, description, cast, channeled, abilityDuration)
                 or number(text, "weapon and spell damage by%s+([%d,]+)") ~= 215
                 or number(text, "damage shield strength by%s+([%d%.]+)%%") ~= 12 then return nil end
             for _, name in ipairs({ "major defile", "minor cowardice" }) do
-                local debuff = CombatCueEffects.NamedDebuff(name, delay)
+                local debuff = CombatCue.Effects.NamedDebuff(name, delay)
                 debuff.seedEnemy = true
                 effects[#effects + 1] = debuff
             end
@@ -4209,7 +4226,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local name = green and "green lotus" or (blossom and "lotus blossom" or "lotus flower")
         return model({ { kind = "buff", key = "skill:lotus:weapon-heal", trackName = name, duration = duration,
             weaponHeal = { light = light, heavy = heavy, targets = allies } },
-            CombatCueEffects.NamedBuff("major savagery", duration) }, cast)
+            CombatCue.Effects.NamedBuff("major savagery", duration) }, cast)
     elseif family == "fear" and not channeled and #hits == 0 then
         local trap = id == 37475 or id == 38080 or id == 38088 or id == 38096
         local fear = number(text, "cower in fear for%s+([%d%.]+)%s+seconds")
@@ -4221,7 +4238,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not fear or fear < 1 or fear > 5 or duration ~= 10 or reduction ~= 430
             or (trap and (arm ~= 2 or lifetime ~= 20 or cap ~= 6 or not text:find("when the trap is triggered", 1, true)))
             or not text:find("terrify", 1, true) and not trap then return nil end
-        local debuff = CombatCueEffects.NamedDebuff("major cowardice", duration)
+        local debuff = CombatCue.Effects.NamedDebuff("major cowardice", duration)
         debuff.targetMode, debuff.maxTargets, debuff.delay = "area", cap, arm
         return model({ debuff }, cast)
     elseif family == "crystal-weapon" and not channeled and #hits == 2 then
@@ -4252,7 +4269,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             damageType = "cold", interval = interval, duration = duration, targetMode = "area",
             skillDot = true, barScaling = true, applyConditionalChampion = true,
             statusBaseChance = permafrost and 1 or nil }
-        local effects = { pulse, CombatCueEffects.NamedBuff("major protection", duration) }
+        local effects = { pulse, CombatCue.Effects.NamedBuff("major protection", duration) }
         if northern then
             effects[3] = { kind = "buff", key = "skill:northern-storm:ramp", duration = 12,
                 stormRamp = { step = 0.04, battleStep = 0.01, interval = 1, cap = 9 } }
@@ -4315,7 +4332,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if not duration or duration <= 0 or duration > 60 or not cooldown or cooldown < 1 or cooldown > 60
             or not (text:find("major resolve", 1, true) or text:find("major and minor resolve", 1, true))
             or not text:find("minor resolve", 1, true) then return nil end
-        local effects = { CombatCueEffects.NamedBuff("major resolve", duration), CombatCueEffects.NamedBuff("minor resolve", duration) }
+        local effects = { CombatCue.Effects.NamedBuff("major resolve", duration), CombatCue.Effects.NamedBuff("minor resolve", duration) }
         local discount = number(text, "spirit mender by%s+([%d%.]+)%%")
         if discount then
             if discount <= 0 or discount > 50 then return nil end
@@ -4392,13 +4409,13 @@ local function build(id, description, cast, channeled, abilityDuration)
             if growth <= 0 or growth > 500 or ticks < 2 then return nil end
             pulse.linearRampMax, pulse.linearRampStep = growth / 100, growth / 100 / (ticks - 1)
         end
-        local effects = { pulse, CombatCueEffects.NamedBuff("major resolve", duration) }
+        local effects = { pulse, CombatCue.Effects.NamedBuff("major resolve", duration) }
         if text:find("minor expedition", 1, true) then
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("minor expedition", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor expedition", duration)
         end
         local expedition = number(text, "major expedition.-for%s+([%d%.]+)%s+seconds")
         if expedition and expedition > 0 and expedition <= duration then
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major expedition", expedition)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major expedition", expedition)
         end
         return model(effects, cast)
     end
@@ -4426,10 +4443,10 @@ local function build(id, description, cast, channeled, abilityDuration)
             { kind = "dot", key = "skill:bladecloak:pulse", amount = hits[1].amount, damageType = "physical",
                 duration = duration, interval = interval, targetMode = "area", barScaling = true,
                 applyConditionalChampion = true, skillDot = true },
-            CombatCueEffects.NamedBuff("major evasion", duration),
+            CombatCue.Effects.NamedBuff("major evasion", duration),
         }
         if expedition and expedition > 0 and expedition <= duration then
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major expedition", expedition)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major expedition", expedition)
         end
         return model(effects, cast)
     elseif family == "trap" and not channeled and #hits == 2 then
@@ -4443,7 +4460,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             amount = hits[2].amount / math.floor(duration / interval), damageType = "bleed",
             duration = duration, interval = interval, preserveTick = true, skillDot = true,
             barScaling = true, applyConditionalChampion = true }
-        local force = CombatCueEffects.NamedBuff("minor force", duration)
+        local force = CombatCue.Effects.NamedBuff("minor force", duration)
         local hit = direct(hits[1], { delay = arm, replaceKey = "skill:trap:arm", targetMode = "single",
             onHitGrants = { tick, force }, uncertainty = 0.5 })
         local barbed = id == 40382 or id == 42727 or id == 42737 or id == 42747
@@ -4505,7 +4522,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         if family == "sunfire" then
             local buff = number(text, "major savagery for%s+([%d%.]+)%s+seconds")
             if not buff or buff <= 0 or buff > 120 then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major savagery", buff)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major savagery", buff)
         end
         local result = model(effects, cast)
         if family == "dive" then
@@ -4545,7 +4562,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local effects = { { kind = "hot", key = "vigor:heal", trackId = id, amount = amount / math.floor(duration / interval),
             interval = interval, duration = duration, targetMode = group and "group" or "single", selfHeal = true, groupLimit = 4 } }
         local resolve = number(text, "minor resolve.-for%s+([%d%.]+)%s+seconds")
-        if resolve and resolve <= 60 then effects[#effects + 1] = CombatCueEffects.NamedBuff("minor resolve", resolve) end
+        if resolve and resolve <= 60 then effects[#effects + 1] = CombatCue.Effects.NamedBuff("minor resolve", resolve) end
         return model(effects, cast)
     elseif family == "shards" and not channeled and #hits == 2 then
         local interval, duration = text:match("every%s+([%d%.]+)%s+seconds?%s+for%s+([%d%.]+)%s+seconds?")
@@ -4850,12 +4867,12 @@ local function build(id, description, cast, channeled, abilityDuration)
         if ferocious then
             local duration = number(text, "major courage for%s+([%d%.]+)%s+seconds")
             if duration ~= 20 or not text:find("two stacks of blood hunger", 1, true) then return nil end
-            effects[1] = CombatCueEffects.NamedBuff("major courage", duration)
+            effects[1] = CombatCue.Effects.NamedBuff("major courage", duration)
         elseif deafening then
             local duration = number(text, "major cowardice and maim for%s+([%d%.]+)%s+seconds")
             if duration ~= deafeningDuration[id] then return nil end
-            effects[1] = CombatCueEffects.NamedDebuff("major cowardice", duration)
-            effects[2] = CombatCueEffects.NamedDebuff("major maim", duration)
+            effects[1] = CombatCue.Effects.NamedDebuff("major cowardice", duration)
+            effects[2] = CombatCue.Effects.NamedDebuff("major maim", duration)
         end
         local result = model(effects, cast)
         result.mechanics = { { key = "name:blood hunger", generate = ferocious and 2 or 1, cap = 4 } }
@@ -4879,7 +4896,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local heal = number(text, "heals you for%s+([%d,]+)")
             if breach ~= 15 or not heal or heal <= 0 or not text:find("sundered status effect", 1, true) then return nil end
             first.statusBaseChance = 1
-            first.onHitGrants = { CombatCueEffects.NamedDebuff("major breach", breach) }
+            first.onHitGrants = { CombatCue.Effects.NamedDebuff("major breach", breach) }
             second.healFlatOnHit, second.healHealthScaling = heal, true
             second.stackBonusIfPresent, second.stackBonusField = hunger / 100, "healFlatOnHit"
         else
@@ -4924,8 +4941,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if beast then
             local duration = number(text, "minor maim and minor vulnerability for%s+([%d%.]+)%s+seconds")
             if duration ~= 15 or number(text, "damage taken by%s+([%d%.]+)%%") ~= 5 then return nil end
-            hit.onHitGrants = { CombatCueEffects.NamedDebuff("minor maim", duration),
-                CombatCueEffects.NamedDebuff("minor vulnerability", duration) }
+            hit.onHitGrants = { CombatCue.Effects.NamedDebuff("minor maim", duration),
+                CombatCue.Effects.NamedDebuff("minor vulnerability", duration) }
         end
         return model({ hit, { kind = "taunt", key = "taunt", trackName = "taunt", duration = taunt, target = true } }, cast)
     elseif family == "whirlwind" and not channeled and #hits == 1 then
@@ -4945,14 +4962,14 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("major breach", 1, true)
             or (text:find("minor breach", 1, true) ~= nil) ~= pierce
             or (text:find("minor protection", 1, true) ~= nil) ~= ransack then return nil end
-        local grants = { CombatCueEffects.NamedDebuff("major breach", breach) }
+        local grants = { CombatCue.Effects.NamedDebuff("major breach", breach) }
         if pierce then
             if not text:find("2974 and 5948", 1, true) then return nil end
-            grants[#grants + 1] = CombatCueEffects.NamedDebuff("minor breach", breach)
+            grants[#grants + 1] = CombatCue.Effects.NamedDebuff("minor breach", breach)
         elseif ransack then
             if number(text, "damage taken by%s+([%d%.]+)%%") ~= 5
                 or number(text, "minor protection.-for%s+([%d%.]+)%s+seconds") ~= 15 then return nil end
-            grants[#grants + 1] = CombatCueEffects.NamedBuff("minor protection", 15)
+            grants[#grants + 1] = CombatCue.Effects.NamedBuff("minor protection", 15)
         end
         return model({ direct(hits[1], { targetMode = "single", onHitGrants = grants }),
             { kind = "taunt", key = "taunt", trackName = "taunt", duration = taunt, target = true } }, cast)
@@ -4977,7 +4994,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local duration = number(text, "minor defile.-for%s+([%d%.]+)%s+seconds")
             local reduction = number(text, "healing received and damage shield strength by%s+([%d%.]+)%%")
             if duration ~= 4 or reduction ~= 6 then return nil end
-            hit.onHitGrants = { CombatCueEffects.NamedDebuff("minor defile", duration) }
+            hit.onHitGrants = { CombatCue.Effects.NamedDebuff("minor defile", duration) }
         elseif text:find("minor defile", 1, true) then return nil end
         return model({ hit }, cast)
     elseif family == "fire-rune" and not channeled then
@@ -5082,7 +5099,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("minor endurance", 1, true) then return nil end
         local effects = { { kind = "buff", key = "major-brutality", trackName = "major brutality",
             namedBuff = true, duration = duration, powerPercent = power / 100 },
-            CombatCueEffects.NamedBuff("minor endurance", duration) }
+            CombatCue.Effects.NamedBuff("minor endurance", duration) }
         local rally = id == 38802 or id == 39896 or id == 39900 or id == 39904
         if rally then
             local heal = number(text, "heal for%s+([%d,]+)%s+health when rally ends")
@@ -5100,8 +5117,8 @@ local function build(id, description, cast, channeled, abilityDuration)
         if id == 38807 or id == 40000 or id == 40004 or id == 40008 then
             local duration = number(text, "major berserk and empower for%s+([%d%.]+)%s+seconds")
             if not duration or duration <= 0 or duration > 30 then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("major berserk", duration)
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("empower", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("major berserk", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("empower", duration)
         elseif id == 38814 or id == 39976 or id == 39980 or id == 39984 then
             local duration = number(text, "off balance for%s+([%d%.]+)%s+seconds")
             if not duration or duration <= 0 or duration > 15 then return nil end
@@ -5315,7 +5332,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         end
         if isArmaments then
             if not text:find("you also gain empower", 1, true) then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedBuff("empower", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedBuff("empower", duration)
         end
         return model(effects, cast)
     elseif family == "meteor" and not channeled and #hits == 2 then
@@ -5356,7 +5373,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local drain = id == 39095 or id == 41559 or id == 41563 or id == 41567
         local steal = text:find("minor magickasteal", 1, true)
         local restore = number(text, "restore%s+([%d,]+)%s+magicka every")
-        if not duration or duration < 20 or duration > 60 or reduction ~= CombatCueRules.breachValues.major
+        if not duration or duration < 20 or duration > 60 or reduction ~= CombatCue.Rules.breachValues.major
             or (drain and (not steal or restore ~= 168)) or (not drain and steal) then return nil end
         local effects = { { kind = "debuff", key = "major-breach", duration = duration,
             armorReduction = reduction, target = true, trackName = "major breach" } }
@@ -5372,7 +5389,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local stealDuration = number(text, "minor magickasteal to the enemy for%s+([%d%.]+)%s+seconds")
             if not stealDuration and text:find("minor magickasteal to the enemy for 1 minute", 1, true) then stealDuration = 60 end
             if stealDuration ~= duration then return nil end
-            effects[#effects + 1] = CombatCueEffects.NamedDebuff("minor magickasteal", duration)
+            effects[#effects + 1] = CombatCue.Effects.NamedDebuff("minor magickasteal", duration)
         end
         return model(effects, cast)
     elseif family == "earthspike" and not channeled then
@@ -5382,7 +5399,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local shield = id == 20328 or id == 23846 or id == 23851 or id == 23856
         local shatter = id == 20323 or id == 23834 or id == 23838 or id == 23842
         local name = shield and "earthshield mantle" or (shatter and "shatterspike mantle" or "earthspike mantle")
-        local effects = { CombatCueEffects.NamedBuff("major resolve", duration),
+        local effects = { CombatCue.Effects.NamedBuff("major resolve", duration),
             { kind = "buff", key = "skill:earthspike:flat", trackName = name, duration = duration, flatMonsterDamage = flat } }
         if shield then
             local amount, seconds = text:match("damage shield around you that absorbs up to%s+([%d,]+)%s+damage for%s+([%d%.]+)%s+seconds")
@@ -5413,7 +5430,7 @@ local function build(id, description, cast, channeled, abilityDuration)
         local berserk = number(text, "major berserk.-for%s+([%d%.]+)%s+seconds")
         if berserk then
             if berserk <= 0 or berserk > 60 then return nil end
-            reward.buff = CombatCueEffects.NamedBuff("major berserk", berserk)
+            reward.buff = CombatCue.Effects.NamedBuff("major berserk", berserk)
         end
         local m = model({
             { kind = "debuff", key = "major-breach", duration = markDuration, armorReduction = reduction,
@@ -5593,7 +5610,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             or not text:find("generates crux", 1, true) or not reduction then return nil end
         local hit = direct(hits[1])
         local effects = { hit, { kind = "taunt", key = "taunt", duration = duration, target = true, trackName = "taunt" } }
-        local debuff = CombatCueEffects.NamedDebuff("minor maim", maim)
+        local debuff = CombatCue.Effects.NamedDebuff("minor maim", maim)
         if not debuff then return nil end
         effects[#effects + 1] = debuff
         if family == "runic-sunder" then
@@ -5608,7 +5625,7 @@ local function build(id, description, cast, channeled, abilityDuration)
             local life = number(text, "minor lifesteal for%s+([%d%.]+)%s+seconds")
             if not heal or not life or life > 30 then return nil end
             hit.healFlatOnHit, hit.healHealthScaling = heal, true
-            effects[#effects + 1] = CombatCueEffects.NamedDebuff("minor lifesteal", life)
+            effects[#effects + 1] = CombatCue.Effects.NamedDebuff("minor lifesteal", life)
         end
         local result = model(effects, cast)
         result.slottedCruxMitigation = reduction
@@ -5694,7 +5711,7 @@ function P.ConfigureImpulse(action, staff, rank)
             execute = { threshold = 0.5, maxMultiplier = 4 } }
         action.needsBurning = true
     elseif element == "cold" then
-        action.effects[#action.effects + 1] = CombatCueEffects.NamedBuff("minor protection", 6)
+        action.effects[#action.effects + 1] = CombatCue.Effects.NamedBuff("minor protection", 6)
     else hit.targetCountBonus, hit.targetCountBonusCap = 0.05, 6 end
     return true
 end
@@ -5725,7 +5742,7 @@ function P.ConfigureClench(action, staff, rank)
         action.effects[#action.effects + 1] = { kind = "direct", amount = hit.amount, damageType = "shock", targetMode = "area" }
     elseif element == "cold" then
         action.effects[#action.effects + 1] = { kind = "taunt", key = "taunt", trackName = "taunt", duration = 15, target = true }
-        action.effects[#action.effects + 1] = CombatCueEffects.NamedDebuff("major maim", rank + 1)
+        action.effects[#action.effects + 1] = CombatCue.Effects.NamedDebuff("major maim", rank + 1)
     end
     return true
 end
@@ -5788,7 +5805,7 @@ function P.RestoreSiege(snapshot, names)
     local remaining = 0
     for _, name in ipairs({ "siege shield", "propelling shield", "siege weapon shield" }) do
         local visible = names[name]
-        if visible and CombatCueState.Finite(visible.remaining) then
+        if visible and CombatCue.State.Finite(visible.remaining) then
             remaining = math.max(remaining, math.min(20, visible.remaining))
         end
     end
@@ -5809,8 +5826,8 @@ local function guardAlly(state, index)
     end
 end
 function P.ValidGuardPlan(plan)
-    return type(plan) == "table" and CombatCueState.Finite(plan.index) and plan.index % 1 == 0
-        and plan.index >= 1 and plan.index <= 12 and CombatCueState.Finite(plan.rate)
+    return type(plan) == "table" and CombatCue.State.Finite(plan.index) and plan.index % 1 == 0
+        and plan.index >= 1 and plan.index <= 12 and CombatCue.State.Finite(plan.rate)
         and plan.rate > 0 and plan.rate <= 100000
         and (plan.activeId == nil or P.Family(plan.activeId) == "guard-bond")
 end
@@ -5822,11 +5839,11 @@ function P.StartGuard(state, plan, id, at)
     local bond = { index = plan.index, rate = plan.rate, fraction = 0.3, id = id, buff = name }
     state.guardBond = bond
     if name then
-        local buff = CombatCueEffects.NamedBuff(name, 30)
+        local buff = CombatCue.Effects.NamedBuff(name, 30)
         local key = buff.key
         state.effects, ally.effects = state.effects or {}, ally.effects or {}
-        bond.priorSelf, bond.priorAlly = CombatCueState.Copy(state.effects[key]), CombatCueState.Copy(ally.effects[key])
-        local selfBuff, allyBuff = CombatCueState.Copy(buff), CombatCueState.Copy(buff)
+        bond.priorSelf, bond.priorAlly = CombatCue.State.Copy(state.effects[key]), CombatCue.State.Copy(ally.effects[key])
+        local selfBuff, allyBuff = CombatCue.State.Copy(buff), CombatCue.State.Copy(buff)
         selfBuff.expires, selfBuff.guardSource = at + 30, true
         allyBuff.expires, allyBuff.guardSource = at + 30, true
         state.effects[key], ally.effects[key] = selfBuff, allyBuff
@@ -5889,16 +5906,16 @@ function P.SoulHarvestProc(id, description, bars)
         trigger = { event = "kill" }, effects = { { kind = "resource", pool = "ultimate", amount = amount } } }
 end
 function P.RestoreCarnage(snapshot, actions, lastUse, useEpoch, targetEpoch, names, now)
-    if not snapshot or not names or not CombatCueState.Finite(now) then return end
+    if not snapshot or not names or not CombatCue.State.Finite(now) then return end
     for _, action in ipairs(actions or {}) do
         local dot = action.effects and action.effects[1]
         local used = lastUse and lastUse[action.id]
         local visible = names.carnage or names["brutal carnage"] or names["feral carnage"]
         if groups[action.id] == "pounce" and dot and dot.key == "skill:carnage:bleed"
-            and visible and visible.mine == true and CombatCueState.Finite(visible.remaining) and visible.remaining > 0
-            and CombatCueState.Finite(used) and used <= now and useEpoch and useEpoch[action.id] == targetEpoch then
+            and visible and visible.mine == true and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0
+            and CombatCue.State.Finite(used) and used <= now and useEpoch and useEpoch[action.id] == targetEpoch then
             local elapsed = math.max(0, now - used - (action.cast or 0))
-            local tick = CombatCueState.Copy(dot)
+            local tick = CombatCue.State.Copy(dot)
             tick.kind, tick.damageClass, tick.skillDot = "direct", "periodic", true
             snapshot.effects = snapshot.effects or {}
             snapshot.effects[dot.key] = { expires = math.min(dot.maxDuration or dot.duration, visible.remaining),
@@ -5910,12 +5927,12 @@ function P.RestoreCarnage(snapshot, actions, lastUse, useEpoch, targetEpoch, nam
 end
 function P.RestoreHircine(snapshot, actions, names)
     local visible = names and names["hircine's rage"]
-    if not snapshot or not visible or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return end
+    if not snapshot or not visible or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return end
     for _, action in ipairs(actions or {}) do
         for _, effect in ipairs(action.effects or {}) do
             if effect.healthScaledBonus and effect.key == "skill:hircines-rage:bonus" then
                 snapshot.effects = snapshot.effects or {}
-                local row = CombatCueState.Copy(effect)
+                local row = CombatCue.State.Copy(effect)
                 row.expires, row.projected = math.min(effect.duration, visible.remaining), false
                 snapshot.effects[effect.key] = row
                 return
@@ -5926,19 +5943,19 @@ end
 -- Reconstruct only a witnessed Rally cast with a visible Rally effect.
 function P.RestoreToxicBarrage(snapshot, actions, lastUse, useEpoch, targetEpoch, names, now)
     local visible = names and names["toxic barrage"]
-    if not visible or visible.mine ~= true or not CombatCueState.Finite(visible.remaining)
-        or visible.remaining <= 0 or not CombatCueState.Finite(now) then return end
+    if not visible or visible.mine ~= true or not CombatCue.State.Finite(visible.remaining)
+        or visible.remaining <= 0 or not CombatCue.State.Finite(now) then return end
     local latest, selected, elapsed
     for _, action in ipairs(actions or {}) do
         local used = lastUse and lastUse[action.id]
-        local age = CombatCueState.Finite(used) and now - used
+        local age = CombatCue.State.Finite(used) and now - used
         if action.toxicBarrage and useEpoch and useEpoch[action.id] == targetEpoch and age
             and age >= 5 and age < 13 and (not latest or used > latest) then
             latest, selected, elapsed = used, action, age - 5
         end
     end
     if not selected then return end
-    local tick = CombatCueState.Copy(selected.effects[2])
+    local tick = CombatCue.State.Copy(selected.effects[2])
     tick.kind, tick.damageClass, tick.skillDot = "direct", "periodic", true
     tick.weaponSkill, tick.castBar = true, selected.bar
     snapshot.effects = snapshot.effects or {}
@@ -5952,7 +5969,7 @@ function P.RestoreRuneCage(snapshot, actions, lastUse, useEpoch, targetEpoch, no
         local age = cast and now - cast
         if rule and age and age >= 0 and age < rule.delay
             and useEpoch and useEpoch[action.id] == targetEpoch then
-            local hit = CombatCueState.Copy(action.effects[1])
+            local hit = CombatCue.State.Copy(action.effects[1])
             hit.classSkill, hit.skillClassName, hit.castBar = action.classSkill, action.class, action.bar
             snapshot.pending = snapshot.pending or {}
             snapshot.pending[#snapshot.pending + 1] = { time = rule.delay - age, key = hit.replaceKey,
@@ -5962,15 +5979,15 @@ function P.RestoreRuneCage(snapshot, actions, lastUse, useEpoch, targetEpoch, no
     end
 end
 function P.RestoreDetonation(snapshot, actions, lastUse, useEpoch, targetEpoch, playerNames, targetNames, now)
-    if not snapshot or not CombatCueState.Finite(now) then return end
+    if not snapshot or not CombatCue.State.Finite(now) then return end
     local latest, selected, remaining
     for _, action in ipairs(actions or {}) do
         local rule, used = action.detonation, lastUse and lastUse[action.id]
         local names = rule and (rule.selfBomb and playerNames or not rule.selfBomb and targetNames) or nil
         local visible = names and names[string.lower(action.name or "")]
-        if rule and visible and visible.mine and CombatCueState.Finite(visible.remaining) and visible.remaining > 0
+        if rule and visible and visible.mine and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0
             and (rule.selfBomb or (useEpoch and useEpoch[action.id] == targetEpoch))
-            and CombatCueState.Finite(used) and used <= now and now - used < rule.delay
+            and CombatCue.State.Finite(used) and used <= now and now - used < rule.delay
             and (not latest or used > latest) then
             latest, selected = used, action
             remaining = math.min(rule.delay - (now - used), visible.remaining)
@@ -5978,19 +5995,19 @@ function P.RestoreDetonation(snapshot, actions, lastUse, useEpoch, targetEpoch, 
     end
     if not selected or not selected.effects[1] then return end
     snapshot.pending = snapshot.pending or {}
-    local component = CombatCueState.Copy(selected.effects[1])
+    local component = CombatCue.State.Copy(selected.effects[1])
     for _, event in ipairs(snapshot.pending) do if event.key == component.replaceKey then return end end
     snapshot.pending[#snapshot.pending + 1] = { time = remaining, key = component.replaceKey,
         sourceId = selected.id, component = component, multiplier = 1 }
 end
 function P.RestoreFlyingBlade(snapshot, actions, lastUse, useEpoch, targetEpoch, names, now)
     local visible = names and names["flying blade"]
-    if not snapshot or not visible or not visible.mine or not CombatCueState.Finite(visible.remaining)
-        or visible.remaining <= 0 or not CombatCueState.Finite(now) then return end
+    if not snapshot or not visible or not visible.mine or not CombatCue.State.Finite(visible.remaining)
+        or visible.remaining <= 0 or not CombatCue.State.Finite(now) then return end
     local latest, selected
     for _, action in ipairs(actions or {}) do
         local used = lastUse and lastUse[action.id]
-        if action.flyingBlade and useEpoch and useEpoch[action.id] == targetEpoch and CombatCueState.Finite(used)
+        if action.flyingBlade and useEpoch and useEpoch[action.id] == targetEpoch and CombatCue.State.Finite(used)
             and used <= now and now - used < 5 and (not latest or used > latest) then
             latest, selected = used, action
         end
@@ -6001,15 +6018,15 @@ function P.RestoreFlyingBlade(snapshot, actions, lastUse, useEpoch, targetEpoch,
         target = true, sourceId = selected.id, damageMultiplier = 1, trackName = "flying blade" }
 end
 function P.NormalizeFlyingCost(action, visible, baseCost, mechanic)
-    if not action or not action.flyingBlade or not visible or not visible.mine or not CombatCueState.Finite(visible.remaining)
+    if not action or not action.flyingBlade or not visible or not visible.mine or not CombatCue.State.Finite(visible.remaining)
         or visible.remaining <= 0 or type(action.costs) ~= "table" then return end
     if (action.costs.stamina or 0) <= 0 and mechanic == COMBAT_MECHANIC_FLAGS_STAMINA
-        and CombatCueState.Finite(baseCost) and baseCost > 0 then action.costs.stamina = baseCost end
+        and CombatCue.State.Finite(baseCost) and baseCost > 0 then action.costs.stamina = baseCost end
 end
 function P.RestoreThrive(snapshot, names, actions)
     local visible = names and names["thrive in chaos"]
-    if not snapshot or not visible or not CombatCueState.Finite(visible.remaining)
-        or not CombatCueState.Finite(visible.stacks) or visible.stacks < 1 or visible.remaining <= 0 then return end
+    if not snapshot or not visible or not CombatCue.State.Finite(visible.remaining)
+        or not CombatCue.State.Finite(visible.stacks) or visible.stacks < 1 or visible.remaining <= 0 then return end
     local perStack
     for _, action in ipairs(actions or {}) do
         for _, component in ipairs(action.effects or {}) do
@@ -6018,19 +6035,19 @@ function P.RestoreThrive(snapshot, names, actions)
         if perStack then break end
     end
     if not perStack then return end
-    local stacks = CombatCueState.Clamp(math.floor(visible.stacks), 1, 6)
+    local stacks = CombatCue.State.Clamp(math.floor(visible.stacks), 1, 6)
     snapshot.effects = snapshot.effects or {}
     snapshot.effects["skill:thrive:power"] = { expires = math.min(15, visible.remaining),
         damageMultiplier = 1 + perStack * stacks, thriveStacks = stacks, trackName = "thrive in chaos" }
 end
 function P.RestoreRally(snapshot, actions, lastUse, names, now)
     local visible = names and names.rally
-    if not snapshot or not visible or not CombatCueState.Finite(visible.remaining)
-        or visible.remaining <= 0 or not CombatCueState.Finite(now) then return end
+    if not snapshot or not visible or not CombatCue.State.Finite(visible.remaining)
+        or visible.remaining <= 0 or not CombatCue.State.Finite(now) then return end
     local latest, selected, selectedId
     for _, action in ipairs(actions or {}) do
         local used = lastUse and lastUse[action.id]
-        if P.Family(action.id) == "momentum" and CombatCueState.Finite(used)
+        if P.Family(action.id) == "momentum" and CombatCue.State.Finite(used)
             and used <= now and now - used < 30 and (not latest or used > latest) then
             for _, effect in ipairs(action.effects or {}) do
                 if effect.rallyEnd then latest, selected, selectedId = used, effect, action.id end
@@ -6043,7 +6060,7 @@ function P.RestoreRally(snapshot, actions, lastUse, names, now)
     snapshot.pending = snapshot.pending or {}
     for _, event in ipairs(snapshot.pending) do if event.key == selected.replaceKey then return end end
     snapshot.pending[#snapshot.pending + 1] = { time = remaining, key = selected.replaceKey,
-        sourceId = selectedId, component = CombatCueState.Copy(selected), multiplier = 1 }
+        sourceId = selectedId, component = CombatCue.State.Copy(selected), multiplier = 1 }
     -- Preserve elapsed time even if the visible duration is slightly shorter.
     snapshot.pending[#snapshot.pending].rallyStarted = -(now - latest)
 end
@@ -6053,7 +6070,7 @@ function P.RestoreTraps(snapshot, actions, names)
         local dot = hit and hit.onHitGrants and hit.onHitGrants[1]
         local visible = dot and names and names[string.lower(action.name or "")]
         if visible and visible.mine == true and visible.remaining and visible.remaining > 0 then
-            local tick = CombatCueState.Copy(dot)
+            local tick = CombatCue.State.Copy(dot)
             tick.kind, tick.damageClass, tick.skillDot = "direct", "periodic", true
             snapshot.effects[dot.key] = { expires = visible.remaining, nextTick = dot.interval, interval = dot.interval,
                 component = tick, multiplier = 1, sourceId = action.id, target = true }
@@ -6127,7 +6144,7 @@ function P.RestoreRunePrime(snapshot, actions, target, now)
         if action.id == row.id then
             for _, component in ipairs(action.effects or {}) do
                 if component.runeDetonation then
-                    snapshot.pending[#snapshot.pending + 1] = { time = when, component = CombatCueState.Copy(component),
+                    snapshot.pending[#snapshot.pending + 1] = { time = when, component = CombatCue.State.Copy(component),
                         multiplier = 1, sourceId = action.id }
                     return
                 end

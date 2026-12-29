@@ -65,7 +65,7 @@ function A:RegisterSettings()
         for _, key in ipairs({"unknownGear","knownGear","companionGear","motifs","styles","furnishingPlans","furnishingCollectibles","maps","writs","sealedWrits"}) do
             A.saved[key] = false
         end
-        if CALLBACK_MANAGER then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", A.panel) end
+        CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", A.panel)
     end)
 
     header(L("装备与套装图鉴"))

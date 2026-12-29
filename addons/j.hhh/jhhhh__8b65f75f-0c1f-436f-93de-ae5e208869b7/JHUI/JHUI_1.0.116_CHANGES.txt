@@ -1,0 +1,2 @@
+1.0.116
+Restored the player-to-player Interaction Button entry to Move Frames, as in 1.0.114. The Hide Gamepad Alerts switch remains available and all other features are unchanged.

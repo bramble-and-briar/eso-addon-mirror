@@ -1,0 +1,13 @@
+## Title: |c5DCEB5CZ Ultra-Realistic Map Overhaul|r / CZ 超级写实地图美化
+## Author: @CZminus
+## Description: AI-assisted development. Decorative satellite map styles for Tamriel and Aurbis. Animated atmosphere and starfield; no gameplay or navigation changes.
+## Version: 1.2.6
+## AddOnVersion: 10206
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZMapStyles_Saved
+
+Main.lua
+Aurbis.lua
+Effects.lua
+Settings.lua

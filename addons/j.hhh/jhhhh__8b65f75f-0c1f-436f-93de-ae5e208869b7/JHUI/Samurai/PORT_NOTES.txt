@@ -1,0 +1,33 @@
+Samurai 3.0 - embedded in JH UI 1.0.74
+Original authors: Wheels, @kabs12, @Lord_Drad, @B7TxSpeed.
+Bundled LibUnits2: andy.s (original AddOnVersion 100).
+Additional mechanics adapted from user-supplied CrutchAlerts 2.30.0 (Kyzeragon).
+No new license is asserted.
+
+Samurai's original manifest-loaded alert definitions remain. Unlisted
+experiments from the original Samurai distribution are not loaded.
+CrutchData.lua contains the 242 distinct ability IDs from the source
+"others" registrations (40 zone IDs and a global set), plus result,
+duration, blacklist, interruption and display-format tables.
+CrutchMechanics.lua maps these to Samurai's own alert list, with the
+source filters and a separate option for personal enemy casts.
+Original Samurai handler registrations take priority on matching IDs,
+event results and target scope. Countdown rows use real millisecond
+deadlines instead of subtracting a fixed amount per update.
+
+Additional source-based estimate timers cover selected Cloudrest,
+Sunspire, Rockgrove, Dreadsail Reef, Sanity's Edge, Lucent Citadel and
+Opulent Ordeal mechanics; estimates are explicitly labeled "(next)".
+The source's full boss-specific state machines, world-space icons and
+drawings, raid diagrams, group synchronization, boss HUD panels,
+mechanic-specific ability-overlay changes and damageability panel have
+not been transplanted. This is not a full replacement for CrutchAlerts.
+
+Account-wide SavedVariables retain the original namespace name and
+migrate settings from the first logged-in character once. Subsequent
+characters share these settings. The mover owns account-wide positions.
+Independent preview labels use the same notification template and font,
+without dispatching live events or changing live timer state. All other
+Mover behavior and basegame handling remain as in JH UI 1.0.72.
+
+Static Lua/XML checks and simulated events are not an ESO console runtime test.

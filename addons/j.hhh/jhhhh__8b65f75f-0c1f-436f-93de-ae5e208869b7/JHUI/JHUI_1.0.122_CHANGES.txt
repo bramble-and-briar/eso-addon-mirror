@@ -1,0 +1,12 @@
+1.0.122
+Original compressed DDS files retained byte-for-byte, with fresh paths.
+Primary HUD rendering uses the native texture-composite control on consoles
+and the documented native Canvas control elsewhere; each is the alternate
+backend if the other is unavailable. Neither needs the addon DDS loader.
+The original DDS is used only if both draw backends fail and the game confirms
+that the exact source file has loaded; otherwise startup retains the native HUD.
+All visible RGBA source pixels and transparency are verified. No changes
+to geometry, tint, font size, saved positions, or other requested features.
+LUI fills are clipped to the original statusbar value; source art is redrawn
+only when tint changes, never on a regular power tick.
+Base-game reticle remains untouched. Single complete addon manifest.

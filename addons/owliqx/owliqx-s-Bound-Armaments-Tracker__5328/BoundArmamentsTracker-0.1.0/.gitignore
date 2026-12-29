@@ -1,0 +1,9 @@
+# Lokale ESO-Einstellungen
+*.lua.bak
+
+# Editor
+.vscode/*.log
+
+# Betriebssystem
+.DS_Store
+Thumbs.db

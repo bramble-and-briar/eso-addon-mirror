@@ -12,42 +12,6 @@ local function Num(text) return tonumber(zo_strtrim(text or "")) end
 local HUB_SLOTS = {}
 for _, e in ipairs(A.GEAR) do HUB_SLOTS[e] = true end
 
--- Mundus: a stone's name to the boon's ability id and back, read from the game
-local STONES = {
-    MUNDUS_STONE_APPRENTICE, MUNDUS_STONE_ATRONACH, MUNDUS_STONE_LADY, MUNDUS_STONE_LORD, MUNDUS_STONE_LOVER,
-    MUNDUS_STONE_MAGE, MUNDUS_STONE_RITUAL, MUNDUS_STONE_SERPENT, MUNDUS_STONE_SHADOW, MUNDUS_STONE_STEED,
-    MUNDUS_STONE_THIEF, MUNDUS_STONE_TOWER, MUNDUS_STONE_WARRIOR,
-}
-
--- The stone whose name is in an ability's name ("Boon: The Lady" -> "The Lady"), or nil.
-local function StoneOf(abilityName)
-    local low = zo_strlower(Clean(abilityName))
-    if low == "" then return nil end
-    for _, stone in ipairs(STONES) do
-        local name = A.StoneName(stone)
-        if name ~= "" and zo_plainstrfind(low, zo_strlower(name)) then return name end
-    end
-end
-
-local boonIds   -- [stone name] = ability id
-local function BoonIds()
-    if boonIds then return boonIds end
-    boonIds = {}
-    -- the boons you have on now first: their ids come straight from the game
-    for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
-        local name = GetUnitBuffInfo("player", index)
-        local abilityId = select(11, GetUnitBuffInfo("player", index))
-        local stone = StoneOf(name)
-        if stone and abilityId ~= 0 then boonIds[stone] = abilityId end
-    end
-    -- the other boons sit in one small block of ability ids
-    for id = 13900, 14000 do
-        local stone = StoneOf(GetAbilityName(id))
-        if stone and not boonIds[stone] then boonIds[stone] = id end
-    end
-    return boonIds
-end
-
 -- Skills: ability ids to (line, skill, morph) and back
 local scribed   -- [crafted ability id] = { l, i }
 local function NoteScribed(line)
@@ -395,32 +359,14 @@ local function Bare(text)
     return zo_strtrim(text)
 end
 
--- Reads a pasted ESO-Hub string. Returns the build, or nil and why.
---   build = { snap (the new variation), class, race, role, skipped = { names }, scriptsDiffer,
---             barNames = { [cat] = names }, need (champion points), hubMundus }
-function A.HubRead(text)
-    local f = Split(Bare(text), ";")
-    if #f < 14 or not Num(f[1]) or not (f[4] or ""):find(":") then
-        return nil, GetString(SI_FURYSARMORY_THAT_ISN_T_AN_ESO_HUB)
-    end
-    local live = A.Capture()
-    local b = { class = Num(f[1]) or 0, race = Num(Split(f[2], ",")[1]) or 0, role = Num(f[3]), skipped = {}, barNames = {}, lineSkips = 0 }
-    -- EH3: the new variation goes on the base you are on now
-    local s = { at = os.time(), curse = live.curse, mundus = live.mundus, skills = {}, lines = {}, bars = {}, attr = {}, gear = {}, cp = {},
-                hub = true, cpFill = true }
-    if b.role and b.role ~= LFG_ROLE_INVALID and GetString("SI_LFGROLE", b.role) ~= "" then
-        s.role = b.role
-    end
-    -- attributes: stamina, magicka, health there; health, magicka, stamina here
-    local at = Split(f[4], ":")
-    s.attr = { Num(at[3]) or 0, Num(at[2]) or 0, Num(at[1]) or 0 }
+-- The mundus: the ability ids of its boons.
+local function ReadMundus(f, s)
     -- mundus: the boon's ability id(s)
     local stones = {}
     for _, id in ipairs(Split(f[6] or "", ",")) do
         local n = Num(id)
-        if n and n ~= 0 then stones[#stones + 1] = StoneOf(GetAbilityName(n)) or Clean(GetAbilityName(n)) end
+        if n and n ~= 0 then stones[#stones + 1] = A.BoonStone(n) end
     end
-    table.sort(stones)
     if #stones > 0 then
         s.hubMundus = stones
         -- The base is your curse with the build's mundus, so the import and the load checklist name
@@ -428,6 +374,10 @@ function A.HubRead(text)
         s.mundus = {}
         for i, stone in ipairs(stones) do s.mundus[i] = stone end
     end
+end
+
+-- The class lines.
+local function ReadLines(f, b, s)
     -- class lines
     for _, id in ipairs(Split(f[7] or "", ",")) do
         local n = Num(id)
@@ -440,6 +390,10 @@ function A.HubRead(text)
         end
     end
     table.sort(s.lines)
+end
+
+-- Both bars, then the passives; each skill once.
+local function ReadSkills(f, b, s)
     -- skills: both bars, then passives; each skill once
     local seen = {}
     local function Keep(e)
@@ -481,6 +435,10 @@ function A.HubRead(text)
             if e then Keep(e) else Skip(name, why) end
         end
     end
+end
+
+-- The 12 slotted stars, each in a slot of its own tree, then the points in order.
+local function ReadChampion(f, b, s)
     -- champion: the 12 slotted stars, each in a slot of its own tree, then the points in order
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     local slotted = Split(f[11] or "", ",")
@@ -527,6 +485,10 @@ function A.HubRead(text)
             b.need = b.need + p
         end
     end
+end
+
+-- The gear, by description (poisons left out: Armory doesn't keep them).
+local function ReadGear(f, s)
     -- gear, by description (poisons left out: Armory doesn't keep them)
     s.hubGear = {}
     for _, text in ipairs(Split(f[13] or "", ",")) do
@@ -537,6 +499,32 @@ function A.HubRead(text)
                 en = Num(parts[5]) or 0 }
         end
     end
+end
+
+-- Reads a pasted ESO-Hub string. Returns the build, or nil and why.
+--   build = { snap (the new variation), class, race, role, skipped = { names }, scriptsDiffer,
+--             barNames = { [cat] = names }, need (champion points), hubMundus }
+function A.HubRead(text)
+    local f = Split(Bare(text), ";")
+    if #f < 14 or not Num(f[1]) or not (f[4] or ""):find(":") then
+        return nil, GetString(SI_FURYSARMORY_THAT_ISN_T_AN_ESO_HUB)
+    end
+    local live = A.Capture()
+    local b = { class = Num(f[1]) or 0, race = Num(Split(f[2], ",")[1]) or 0, role = Num(f[3]), skipped = {}, barNames = {}, lineSkips = 0 }
+    -- EH3: the new variation goes on the base you are on now
+    local s = { at = os.time(), curse = live.curse, mundus = live.mundus, skills = {}, lines = {}, bars = {}, attr = {}, gear = {}, cp = {},
+                hub = true, cpFill = true }
+    if b.role and b.role ~= LFG_ROLE_INVALID and GetString("SI_LFGROLE", b.role) ~= "" then
+        s.role = b.role
+    end
+    -- attributes: stamina, magicka, health there; health, magicka, stamina here
+    local at = Split(f[4], ":")
+    s.attr = { Num(at[3]) or 0, Num(at[2]) or 0, Num(at[1]) or 0 }
+    ReadMundus(f, s)
+    ReadLines(f, b, s)
+    ReadSkills(f, b, s)
+    ReadChampion(f, b, s)
+    ReadGear(f, s)
     b.snap = s
     return b
 end
@@ -585,7 +573,7 @@ function A.HubString(var)
     local at = s.attr or {}
     f[4] = table.concat({ at[3] or 0, at[2] or 0, at[1] or 0 }, ":")
     f[5] = s.curse or 0   -- the curse, as Combat Metrics sends it
-    local boons, ids = BoonIds(), {}
+    local boons, ids = A.BoonIds(), {}
     for _, stone in ipairs(s.hubMundus or s.mundus or {}) do
         if boons[stone] then ids[#ids + 1] = boons[stone] end
     end

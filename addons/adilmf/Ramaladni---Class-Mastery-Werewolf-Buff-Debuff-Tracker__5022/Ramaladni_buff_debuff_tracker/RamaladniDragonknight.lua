@@ -18,7 +18,6 @@ local GetSkillAbilityInfo = GetSkillAbilityInfo
 local GetUnitBuffInfo = GetUnitBuffInfo
 local GetUnitClassId = GetUnitClassId
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
-local SLASH_COMMANDS = SLASH_COMMANDS
 local shared=M.shared
 local SkillState,LeadNow,HideState=shared.SkillState,shared.LeadNow,shared.HideState
 local lead=shared.lead
@@ -170,9 +169,7 @@ function M.IsLandslideLearned()
 end
 
 runtime.HasStormVoiceRank2=HasStormVoiceRank2
-runtime.Init=function()
-  SLASH_COMMANDS['/rmlandslide']=LandslideDebug
-end
+runtime.DebugCommand=LandslideDebug
 runtime.OnObservedEffect=function(entry,meta,state,change,start,finish,stacks,source,actualId,now)
   if not LANDSLIDE_AURA_IDS[actualId] then return end
   if change==EFFECT_RESULT_FADED then

@@ -67,6 +67,7 @@ AR.defaults = {
     antiquityHours        = 0,
     antiquityPopupSeconds = 10,
     antiquityPopupSize    = 120,
+    antiquityBackgroundOpacity = 100,
     antiquityStretch      = 100,
     antiquityPosX         = 0,
     antiquityPosY         = POPUP_Y,
@@ -406,6 +407,15 @@ function AR:SettingOptions()
                         AR:RefreshPreview()
                     end,
                 },
+                ME:BackgroundOpacityOption({
+                    default  = defaults.antiquityBackgroundOpacity,
+                    disabled = IsOff,
+                    getFunc  = function() return Shared.SV().antiquityBackgroundOpacity end,
+                    setFunc  = function(val)
+                        Shared.SV().antiquityBackgroundOpacity = val
+                        AR:ApplyPopupBox()
+                    end,
+                }),
             },
         },
         {

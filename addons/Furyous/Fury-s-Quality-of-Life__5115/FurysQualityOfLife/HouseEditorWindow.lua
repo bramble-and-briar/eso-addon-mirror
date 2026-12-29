@@ -65,7 +65,10 @@ function U.Fill()
 end
 
 function U.ShowTab(key)
-    if U.win.current and key ~= U.win.current then HE.Marks.Preview(nil) end
+    if U.win.current and key ~= U.win.current then
+        if HE.Marks.HasPreview() then U.Status("") end
+        HE.Marks.Preview(nil)
+    end
     if key == "layout" or key == "copies" then U.bagsStale = true end
     U.win.current = key
     S().heTab = key

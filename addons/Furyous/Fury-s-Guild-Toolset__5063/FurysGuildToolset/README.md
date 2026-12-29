@@ -2,6 +2,8 @@
 
 # Fury's Guild Toolset
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/guild.html)
+
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5063.html) has the short version. Download it there or in Minion.*
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds before it goes up, and I maintain it.  
@@ -21,7 +23,7 @@
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*  
 FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Toolset](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Toolset](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
-**Video tutorial:** new to the toolset? See how everything works in my video. [Watch it on YouTube](https://www.youtube.com/live/IoDgDIp34fA).  
+**Video tutorial:** new to the toolset? See how everything works in my video. [Watch it on YouTube](https://www.youtube.com/live/Mu5XLmR2MXA).  
 
 **Built for the leaders and officers who keep a guild running.** It watches your guild banks, rosters, trader and guild store, tells you when something needs your attention, and lets you deal with it in a click or two. It also helps you advertise, recruit, welcome new members, run raffles and fill your guild events from Discord sign-ups (sesh or any sign-up sheet).  
 
@@ -174,7 +176,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - **View: Ranks and permissions:** pick a rank in the **Rank** drop-down to see every permission it has, each with a check box. Click a permission to turn it on or off for that rank. **Edit rank** renames the rank, changes its icon, moves it, adds a rank below it or deletes it if nobody holds it. Every change asks first, then saves all ranks at once, like the game. **Export / copy** gives every rank against every permission.
 - Each part needs the same rank permission as in the game (Edit Message of the Day, Edit About Us, Edit Recruitment, Edit Guild Permissions, Release AvA Resource). Without it, the boxes are read-only.
 - Also new on other tabs: Bad Guys rows have **Edit blacklist note** and **Remove from blacklist**; Recruit > Applications has **Cancel invite** on invites not answered yet; Members has **Make guild master** for the guild master, on someone one rank below (asks twice).
-- Communications > Guild mail has a **View** drop-down: **Active mails** (every guild mail still out, with right-click Read, Copy into a new message and Delete), **Create a new message** (write and send any guild mail to the ranks you pick) and **Weekly events** (the sesh calendar mail).
+- Communications > Guild mail has a **View** drop-down: **Active mails** (every guild mail still out, with Read, Edit, Copy and Delete on each row), **Create a new message** (write and send any guild mail to the ranks you pick) and **Weekly events** (the sesh calendar mail). **Edit** opens a mail that is out; **Replace mail** then sends the changed one and deletes the old one, because the game can't change a mail after it is sent. Everyone gets it as a new mail.
 
 ## Bank alerts
 
@@ -427,9 +429,9 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Set it up**
 
-- On the **Crier** settings page, replace the sample messages and the 19 tips for newer players with your own, add sections, and set each section's channel and rotation weight.
+- Everything about a message is on the **Communications** tab, **Saved messages**. Replace the sample messages and the 19 tips for newer players with your own: **Edit** opens a message beside the list (text, section, channel, rotation, move, copy, delete), **New message** or **Add message** starts one, and the **Section** menu renames, moves, prefixes or deletes a whole section.
 - Optional: a **Rotation reminder** every X minutes. It keeps its timing across logouts and reloads.
-- Adding a message or a section doesn't reload the UI, so you can add several in a row. Pick the new message's channel and rotation weight next to the Add box. Each one is in the menu and the rotation right away, and shows on the settings page after you type `/reloadui`.
+- Changes are in the menu and the rotation as soon as you click **Save**, without a UI reload. The **Crier** settings page holds the options for all messages: guild, pop-out menu, reminder, and import or reset of the starting list.
 - Updates never replace your messages. **Import new tips** adds tips from a newer version.
 
 ## Recruiting
@@ -571,7 +573,7 @@ Nothing happens unless you switch it on. Auto-demote is the only thing that chan
 - Open the **Communications** tab and click **Guild mail** under the tabs.
 - On the sesh calendar page, select from the first day number down to the last event, copy (Ctrl+C), paste it into the box on the left (Ctrl+V). The mail on the right is written right away. Each day number, event name and time is read ("8pm" becomes "8 PM"). The month isn't in the copy, so the first day number is taken as the date with that number nearest to today.
 - **Show: Next 7 days** (the default) keeps only the events from today to the same day next week, so pasting a whole month still makes one week. **Everything pasted** keeps them all.
-- The mail on the right is written from the guild's **mail template** and can be changed by hand. The counter shows how many of the 700 characters a guild mail holds are used (color codes and the icon count too). **Preview** shows it with its colors and icon, the way the game shows it, with Send... to go on to sending.
+- The mail on the right is written from the guild's **mail template** and can be changed by hand. The counter shows how many of the 700 characters a guild mail holds are used (color codes and the icon count too). **Preview** shows it with its colors and icon, the way the game shows it, with Send... to go on to sending. If the mail comes out over 700, it is made to fit: first the days without events are left out, then the colors of the day headings, then the icon. Your events and notes are never cut, and the line under the mail says what was left out.
 - **Edit template** (for each guild): **Subject** ({dates} becomes the week's dates, like Dec 16-19), **Time zone**, **Last lines** (dimmed), **Discord invite** ({invite} in the last lines; a line with {invite} is left out while it's empty), **Heading line** ({guild} becomes the guild's name), **Look** (By day: a [Wednesday, Dec 16] header per day with its events under it; Banner days: == WEDNESDAY, DEC 16 == headers; Agenda: the day's name with its events indented under it; Time first: 8 PM  -  Wed Dec 16  -  event; Compact: one line per day, its events joined with /; One line per event: "Wed Dec 16, 8 PM Central - Wednesday Training Trial". All but the last say the time zone once, at the end. **Empty days**: skip them, or show them with "No events" so the mail covers the whole week), **Colors** (a heading color for the heading, day headers and subject, and a note color for the labels of the notes at the top: Fury violet, gold, sky blue, green, teal, red, orange, pink, white, silver or none) and **Icon** (Calendar, Guilds, Heraldry, Achievement, Champion star, Mail, Housing, Tank shield, an alliance banner or none, at Small, Medium or Large size).
 - **Notes at the top** (left side, this week only): lines like "Special: Holiday screenshot hunt (see Discord)" go at the top of the mail, the word before the colon colored. They aren't saved in the template, and Clear empties them.
 - **Guild** and **Ranks** pick who gets it: all ranks, or only the ranks you tick. Only ranks with the game's **send and delete guild mail** permission can send; guilds where yours can't are dimmed.

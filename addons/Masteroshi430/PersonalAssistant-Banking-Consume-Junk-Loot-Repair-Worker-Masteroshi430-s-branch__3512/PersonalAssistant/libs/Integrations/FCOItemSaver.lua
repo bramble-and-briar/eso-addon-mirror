@@ -21,15 +21,11 @@ local function _isItemFCOISSellLocked(bagId, slotIndex, mustBeStolen)
     return FCOIS.IsVendorSellLocked(bagId, slotIndex)
 end
 
--- items in the backpack get deposited, items in a bank bag get withdrawn (isDeposit can override the guess)
-local function isItemFCOISMoveLocked(bagId, slotIndex, isDeposit)
-    if isDeposit == nil then
-        isDeposit = (bagId == BAG_BACKPACK)
-    end
-    if isDeposit then
-        return FCOIS.IsPlayerBankDepositLocked(bagId, slotIndex)
-    end
-    return FCOIS.IsPlayerBankWithdrawLocked(bagId, slotIndex)
+-- FCOIS' bank deposit/withdraw checks never protect the player bank or house storage (see FCOIS_API.lua),
+-- so check for the "Locked" marker icon itself
+local function isItemFCOISMoveLocked(bagId, slotIndex)
+    local isLocked = FCOIS.IsMarked(bagId, slotIndex, FCOIS_CON_ICON_LOCK)
+    return isLocked == true
 end
 
 local function _hasItemPassedStolenCheck(mustBeStolen, bagId, slotIndex)

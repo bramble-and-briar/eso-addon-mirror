@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.26.02
+- Fixed an error at login (FurysCommandCenter.lua:103, "function expected instead of nil") that came up when another Fury addon loaded before the Command Center. Addons that loaded early could also be missing from the Command Center.
+
+## 2026.12.26.01
+- **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.
+
 ## 2026.12.25.02
 - New **Start here** guide: 6 steps in plain words instead of 11, about 2 minutes. Each step has one idea, the real switches with a short line under each, and a button to try things. Dots show where you are, and Skip goes to the last step. The last step shows what is on and what is off. Nothing was removed: what left the guide is still in the settings.
 

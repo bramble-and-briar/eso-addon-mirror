@@ -1,0 +1,36 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Cepheus74/Group-Role-Tracker__5317",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Cepheus74",
+  "canonical_id": "esoui:5317",
+  "category_id": "24",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    }
+  ],
+  "content_id": "esoui:5317",
+  "deleted": false,
+  "directories": [
+    "GroupRoleTracker"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5317/",
+  "fingerprint": "4c73647c9c622a86e226f9416fa7f45d79d01ecb38898a6df696503c1d62c306",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5317",
+  "source_url": "https://www.esoui.com/downloads/info5317-GroupRoleTracker.html",
+  "stats": {
+    "downloads": 5,
+    "favorites": 0,
+    "monthly_downloads": 3
+  },
+  "title": "Group Role Tracker",
+  "updated_at": 1798480877000,
+  "version": "0.51.3"
+}

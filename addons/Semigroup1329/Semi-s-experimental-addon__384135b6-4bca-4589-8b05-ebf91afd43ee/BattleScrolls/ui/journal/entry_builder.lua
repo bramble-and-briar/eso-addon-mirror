@@ -61,6 +61,7 @@ local journal = BattleScrolls.journal
 
 ---@alias TooltipDescriptor
 ---| { type: "text", title: string, text: string }
+---| { type: "text", title: string, buildText: fun(): string }
 ---| { type: "item", itemLink: string }
 ---| { type: "panel", panelSpec: PanelSpec }
 ---| { type: "groupTable" }

@@ -4,8 +4,6 @@ L.parts = L.parts or {}
 L.parts.window = L.parts.window or {}
 local P = L.parts.window
 local SCENE_PREFIX = P.SCENE_PREFIX
-local PANE_CENTER = P.PANE_CENTER
-local HEADER_EDGE = P.HEADER_EDGE
 local DEFAULT_OPACITY = P.DEFAULT_OPACITY
 local FRAME_WIDTH = P.FRAME_WIDTH
 local FRAME_TOP = P.FRAME_TOP
@@ -13,16 +11,14 @@ local FRAME_SIDE_MARGIN = P.FRAME_SIDE_MARGIN
 local FRAME_FOOTER_GAP = P.FRAME_FOOTER_GAP
 local PANE_TOP = P.PANE_TOP
 local PANE_MIN_HEIGHT = P.PANE_MIN_HEIGHT
-local COLOR_DC = P.COLOR_DC
-local COLOR_AD = P.COLOR_AD
-local COLOR_EP = P.COLOR_EP
 local GamepadFont = P.GamepadFont
 local Resolve = P.Resolve
 local ResolveText = P.ResolveText
-local PANE_CORNER = P.PANE_CORNER
-local STRIP_CORNER = P.STRIP_CORNER
 local LiftContent = P.LiftContent
-local SetBoxColors = P.SetBoxColors
+local AccentOf = P.AccentOf
+local NewCard = P.NewCard
+local NewGlass = P.NewGlass
+local WIN_BOTTOM_PAD = P.WIN_BOTTOM_PAD
 local Panel = P.Panel
 
 --------------------------------------------------
@@ -46,29 +42,12 @@ local function SetupNotice()
     local keybinds
     local keybindsAdded = false
     local unlockAt = 0
-    local frameColor = { 1, 1, 1 }
-
-    local function NoticeColors(menu)
-        local custom = menu and Resolve(menu.frameColor)
-        if type(custom) == "table" then
-            frameColor[1] = custom.r or custom[1] or 1
-            frameColor[2] = custom.g or custom[2] or 1
-            frameColor[3] = custom.b or custom[3] or 1
-            return frameColor, frameColor, frameColor, frameColor
-        end
-        return COLOR_DC, COLOR_AD, COLOR_EP, HEADER_EDGE
-    end
+    local glass
 
     local function NoticeAlpha(menu)
         local pct = tonumber(menu and Resolve(menu.windowOpacity)) or DEFAULT_OPACITY
         if pct < 0 then pct = 0 elseif pct > 100 then pct = 100 end
         return pct / 100
-    end
-
-    local function NoticePane(control, color, alpha)
-        SetBoxColors(control, PANE_CORNER,
-            PANE_CENTER[1], PANE_CENTER[2], PANE_CENTER[3], alpha,
-            color[1], color[2], color[3], 1)
     end
 
     local function LayoutNotice()
@@ -82,13 +61,14 @@ local function SetupNotice()
         local availH = rootH - FRAME_TOP - footer
         local scale = 1
         if availW < FRAME_WIDTH then scale = availW / FRAME_WIDTH end
-        if availH < (PANE_TOP + PANE_MIN_HEIGHT) * scale then
-            scale = availH / (PANE_TOP + PANE_MIN_HEIGHT)
+        if availH < (PANE_TOP + PANE_MIN_HEIGHT + WIN_BOTTOM_PAD) * scale then
+            scale = availH / (PANE_TOP + PANE_MIN_HEIGHT + WIN_BOTTOM_PAD)
         end
         local frameH = availH / scale
-        local paneH = frameH - PANE_TOP
+        local paneH = frameH - PANE_TOP - WIN_BOTTOM_PAD
         frame:SetScale(scale)
         frame:SetDimensions(FRAME_WIDTH, frameH)
+        glass:SetGlowLimit(availH)
         body:SetHeight(paneH)
 
         local heading = LibUser562_NoticeFrameBodyHeading
@@ -125,16 +105,8 @@ local function SetupNotice()
         LibUser562_NoticeFrameBodyHeading:SetText(ResolveText(info.heading))
         LibUser562_NoticeFrameBodyText:SetText(ResolveText(info.text))
 
-        local left, middle, right, header = NoticeColors(menu)
-        local alpha = NoticeAlpha(menu)
-        NoticePane(LibUser562_NoticeFrameHeader, header, alpha)
-        NoticePane(LibUser562_NoticeFrameBody, header, alpha)
-        local strips = { LibUser562_NoticeFrameStripDC, LibUser562_NoticeFrameStripAD, LibUser562_NoticeFrameStripEP }
-        local colors = { left, middle, right }
-        for i = 1, #strips do
-            local color = colors[i]
-            SetBoxColors(strips[i], STRIP_CORNER, color[1], color[2], color[3], 1, 0, 0, 0, 0)
-        end
+        glass:SetAccent(AccentOf(menu))
+        glass:SetOpacity(NoticeAlpha(menu))
         local root = LibUser562_Notice
         for i = 1, root:GetNumChildren() do
             LiftContent(root:GetChild(i))
@@ -243,6 +215,10 @@ local function SetupNotice()
         scene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_OPTIONS)
         scene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
         scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+        glass = NewGlass("LibUser562_NoticeGlass", LibUser562_Notice, LibUser562_NoticeFrame)
+        NewCard("LibUser562_NoticeCard", LibUser562_NoticeFrameBody):SetAnchorFill(LibUser562_NoticeFrameBody)
+        scene:AddFragment(UNIFORM_BLUR_FRAGMENT)
+        scene:AddFragment(ZO_FadeSceneFragment:New(glass.window))
         scene:AddFragment(ZO_FadeSceneFragment:New(LibUser562_Notice))
         scene:RegisterCallback("StateChange", function(_, newState)
             if newState == SCENE_SHOWING then

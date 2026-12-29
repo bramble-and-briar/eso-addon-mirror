@@ -1,4 +1,4 @@
-CZ Encounter Guide 1.1.0    /    @CZminus
+CZ Encounter Guide 1.2.0    /    @CZminus
 各活动的查阅资料。机制说明与短提示为独立整理，游戏版本变化可能改变数值与阶段。
 Reference index by activity. Timings are approximate. The live client takes priority.
 
@@ -347,3 +347,447 @@ Battlespire's Best   https://eso-hub.com/en/achievements/battlespires-best
 God of the Gauntlet   https://eso-hub.com/en/achievements/god-of-the-gauntlet
 Soul Savior   https://eso-hub.com/en/achievements/soul-savior
 Knot Worthy   https://eso-hub.com/en/achievements/knot-worthy
+
+
+========== 1.2.0 REVIEW LOG (individual sources and limitations) ==========
+
+
+CZ Encounter Guide 1.2.0 — Base game review supplement / 基础副本审核补充
+Reviewed 2026-12-28 UTC. 16 dungeon entries, 93 stable encounter rows, 190 detailed base mechanism sections, 16 final-boss HM sections. Independent summaries and tactical recommendations. This is a documentary audit, not live-client gameplay verification; no assumption that numerical timing or Chinese localization matches U51/U52. Where a combat-log label is not confirmed, the title describes the observed mechanic rather than asserting an official ability name. Existing indices and aliases are preserved. Early bosses in these 16 classic dungeons do not have separately activated HM toggles; the final-boss challenge is documented explicitly. 英文技能名来自公开攻略或作为机制描述；中文说明为独立翻译/攻略表达，不保证和中文客户端战斗日志逐字一致。未实机逐场核对，未确认的数值和专名尽量不用猜测。
+
+fg1 Fungal Grotto I — 5/5.
+https://alcasthq.com/eso-fungal-grotto-1-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-i/
+https://eso-hub.com/en/achievements/fungal-grotto-i-assassin
+https://eso-hub.com/en/achievements/catch-of-the-day
+Mechanics verified narratively against Alcast; names and HM against achievement data. Xynode overview has misplaced Catch of the Day text (Rilis), not adopted. War Chief Ozozai is the achievement spelling, prior Warchief Ozazai retained as alias.
+
+fg2 Fungal Grotto II — 6/6.
+https://alcasthq.com/eso-fungal-grotto-2-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-ii/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/fungal-grotto-II/vila-theran/
+https://eso-hub.com/en/achievements/fearless-assaulter
+https://eso-hub.com/en/achievements/category/dungeons/fungal-grotto-ii
+The 4 shades/one kill, tether stretch, keep 3 spiders alive, portal closest player, magic drain and three pools verified in guide narrative. No-bubble Fearless Assaulter achievement is definitive; conflicting overview mentioning scroll disregarded. The exact current portal phase threshold is not claimed.
+
+sp1 Spindleclutch I — 5/5.
+https://alcasthq.com/eso-spindleclutch-1-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-i/
+https://eso-hub.com/en/achievements/category/dungeons/spindleclutch-i
+Narrative and achievement cross-check; Whisperer blue fear projectile, mass pull/explosion, atronach, scroll.
+
+sp2 Spindleclutch II — 6/6.
+https://alcasthq.com/eso-spindleclutch-2-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/spindleclutch-ii/
+https://eso-hub.com/en/zones/spindleclutch-ii
+Narrative and achievement corroboration. Harrowing Ring boundary cannot be crossed in either direction (not simply take mark away); health redistribution among atronachs; Blood Pool and captive mechanics. Compassionate Hero requires no victim kills (not the inaccurate Xynode overview scroll description).
+
+bc1 Banished Cells I — 5/5.
+https://arzyelbuilds.com/banished-cells-1-dungeon-guide-eso/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/the-banished-cells-i/
+https://eso-hub.com/en/achievements/soul-splitter
+Detailed account plus HM achievement. Source describes visual attacks but does not consistently provide official ability names; corresponding headings explicitly descriptive.
+
+bc2 Banished Cells II — 6/6.
+https://arzyelbuilds.com/banished-cells-2-dungeon-guide-eso/
+https://wardedgames.com/en/eso/achievements/cursed-hero/
+https://wardedgames.com/en/eso/achievements/categories/dungeons/banished-cells-ii/
+Detailed account and Cursed Hero requirement: at least three living Daedroth at Rilis death. No unsupported exact timers/health difference.
+
+dc1 Darkshade Caverns I — 6/6.
+https://alcasthq.com/eso-darkshade-caverns-1-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/darkshade-caverns-i/
+https://eso-hub.com/en/achievements/well-out-of-warranty
+Three Sentinel modes, Hive Lord interrupt and Cutting Sphere attacks verified in guide. Head Shepard spelling in achievement retained as alias.
+
+dc2 Darkshade Caverns II — 6/6.
+https://arzyelbuilds.com/darkshade-caverns-2-dungeon-guide-eso/
+https://eso-hub.com/en/achievements/deadly-engineer
+https://eso-hub.com/en/zones/darkshade-caverns-ii
+Engine Garrison official wave encounter name from achievements. Transmuted Alit revival; Grobull netchling shield break; Guardian blue summons Dwarven Spheres (rather than spiders), green poison. HM must not activate any engine lever; avoid claiming timing or aggro guarantees.
+
+eh1 Elden Hollow I — 6/6.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/akash-gra-mal/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/ancient-spriggan/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/chokethorn/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/nenesh-gro-mal/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/leafseether/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-i/canonreeve-oraneth/
+https://eso-hub.com/en/achievements/canonreeve-reaver
+All six dedicated encounter pages read; final-boss scroll confirmed by achievement. Avoided unverified quantitative Burst damage.
+
+eh2 Elden Hollow II — 6/6.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/dubroze-the-infestor/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/the-shadow-guard/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/bogdan-the-nightflame/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/elden-hollow-ii/murklight/
+https://www.youtube.com/watch?v=JChCkpxK56E
+https://wikiwiki.jp/tesowiki/%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97%E3%83%80%E3%83%B3%E3%82%B8%E3%83%A7%E3%83%B3/Elden%20Hollow%20II
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/infinite-archive/17/
+https://eso-hub.com/en/achievements/closing-the-book
+https://forums.elderscrollsonline.com/en/discussion/140541/bogdan-the-nightflame-bugged
+Dark Root and Azara dedicated page unavailable; veteran walkthrough and Japanese community guide corroborate beam splash/resource aid and shadow threat. Murklight's Xynode dungeon page differs from other accounts; Japanese walkthrough and published veteran walkthrough description independently support glowing safe circle during darkness, also corroborated by Xynode's Archive guide with inherited mechanism. Opus of Torment is official activation, white healers in HM. Older accounts disagree on jump thresholds, so use jump animation rather than numeric threshold. Only the video description was read, not played.
+
+ws1 Wayrest Sewers I — 6/6.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/slimecraw/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/investigator-garron/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/the-rat-whisperer/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/uulgarg-the-hungry/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/varaine-pellingare/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-i/allene-pellingare/
+https://eso-hub.com/en/achievements/down-the-gutter
+Dedicated pages plus HM achievement. Final encounter separate HM-only abilities not independently verified.
+
+ws2 Wayrest Sewers II — 6/6.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/wayrest-sewers-ii/
+https://www.drcokergaming.com/eso/dungeons/Wayrest%20Sewers%20II
+https://forums.elderscrollsonline.com/en/discussion/93616/how-to-conquer-the-mighty-vr6-dungeons-spoiler-alert
+https://eso-hub.com/en/achievements/category/dungeons/wayrest-sewers-ii
+Guide sources and achievement verify Malubeth two-altar rescue and 15 zombie kills during active twins encounter, before killing twins. Some old accounts' exact twin shield threshold/length or interrupts not asserted. Forgotten One other ability names remain uncertain.
+
+ch1 Crypt of Hearts I — 6/6.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-i/
+https://esoaz.com/2019/07/16/crypte-des-coeurs-1-et-2/
+https://eso-hub.com/en/achievements/category/dungeons/crypt-of-hearts-i
+Combined French guide and Xynode overview; individual pages unavailable this pass, so no invented extra named abilities or exact phases. Twin fire Zaven, lightning Athor and survivor enrage corroborated. HM scroll from achievement.
+
+ch2 Crypt of Hearts II — 6/6.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/crypt-of-hearts-ii/
+https://www.gaiscioch.com/tavern/eso_guides/post_102153.html
+https://www.universoeso.com.br/guia-masmorra-crypt-of-hearts-ii
+https://esoaz.com/2019/07/16/crypte-des-coeurs-1-et-2/
+https://wikiwiki.jp/tesowiki/%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97%E3%83%80%E3%83%B3%E3%82%B8%E3%83%A7%E3%83%B3/Crypt%20of%20Hearts%20II
+https://eso-hub.com/en/zones/crypt-of-hearts-ii
+https://wardedgames.com/en/eso/achievements/the-blade-s-edge/
+Multiple old gameplay descriptions plus current achievement text. Web rescue is synergy rather than damaging cocoon, Mezeluth four-direction escape, Nerien'eth 4 Students survive actual sword pickup then kill. Approximate 35% from older guides is intentionally marked approximate; observe animation.
+
+coa1 City of Ash I — 6/6.
+https://alcasthq.com/eso-city-of-ash-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-i/
+https://eso-hub.com/en/achievements/fire-brigade
+Bilingual attack-by-attack revision. Erthas water cleansing for Blazing Arrow noted explicitly. Scroll verified.
+
+coa2 City of Ash II — 6/6.
+https://alcasthq.com/eso-city-of-ash-2-dungeon-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/city-of-ash-ii/
+https://eso-hub.com/en/achievements/a-world-on-fire
+https://wardedgames.com/en/eso/achievements/a-world-on-fire/
+Narrative review + challenge data. Triple Rukhan/Akezel/Marruz full encounter naming, two separate bridge guardians, Ash Titan atronach kiting, Skoria platforms and shield. Frigid Tome destroys two of five platforms before combat; three remain. Exact titan add spawn timing deliberately left out because phase can vary.
+
+TEST: texlua loads original Data.lua and ExpandedData.lua, then ReviewBase.lua; each of 93 indices retained with replacement base table, nonempty bilingual title and mechanics/brief pairs, 16 HM pairs; 16 activities and 190 base mechanism entries. No live client rendering or actual fights tested by this reviewer.
+
+
+CZEncounterGuide 1.2.0 | Classic and early DLC review
+92 encounter rows, 16 finales with HM notes. Source links checked in the web results on 2026-12-28 UTC. Original paraphrases; descriptive Chinese titles are not asserted to be official client translations. Exact combat-log names/ability IDs were not independently confirmed. Current live combat not tested. Where guides conflict or lack specific HM changes, label unconfirmed instead of fabricating.
+
+arx_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/fanged-menace/
+arx_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/ganakton-the-tempest/
+arx_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/sliklenia-the-songstress/
+arx_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/matron-ixniaa/
+arx_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/ancient-lurcher/
+arx_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/arx-corinium/sellistrix-the-lamia-queen/
+blackheart_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/iron-heel/
+blackheart_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/atarus/
+blackheart_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/first-mate-wavecutter/
+blackheart_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/roost-mother/
+blackheart_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/hollow-heart/
+blackheart_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blackheart-haven/captain-blackheart/
+blessed_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/grunt-the-clever/
+blessed_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/the-pack/
+blessed_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/teranya-the-faceless/
+blessed_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/the-beast-master/
+blessed_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/captain-thoran/
+blessed_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/blessed-crucible/the-lava-queen/
+direfrost_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/teethnasher-the-frostbound/
+direfrost_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/guardian-of-the-flame/
+direfrost_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/droddas-dreadlord/
+direfrost_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/droddas-apprentice/
+direfrost_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/iceheart/
+direfrost_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/direfrost/drodda-of-icereach/
+selene_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/treethane-keminn/
+selene_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/longclaw/
+selene_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/queen-aklayah/
+selene_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/foulhide/
+selene_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/mennir-many-legs/
+selene_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/selenes-web/selene/
+tempest_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/sonolia-the-matriarch/
+tempest_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/valaran-stormcaller/
+tempest_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/yalorasse-the-speaker/
+tempest_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/stormfist/
+tempest_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/commodore-ohmanil/
+tempest_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/tempest-island/stormreeve-neidir/
+vault_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/the-cursed-one/
+vault_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/ulguna-soul-reaver/
+vault_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/deaths-head/
+vault_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/grothdarr/
+vault_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/achaeraizur/
+vault_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/the-ancient-one/
+vault_7: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/iskra-the-omen/
+vault_8: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/vaults-of-madness/mad-architect/
+volen_1: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/desert-lion/
+volen_2: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/quintus-verres/
+volen_3: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/boibite/
+volen_4: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/tremorscale/
+volen_5: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/unstable-construct/
+volen_6: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/base-game-dungeons/volenfell/guardian-council/
+arx: https://alcasthq.com/eso-arx-corinium-dungeon-guide/ (Sellistrix water is dangerous if queen stands in it; Primal Fire channel, do not rely on block due source disagreement).
+blessed: https://drcokergaming.com/eso/dungeons/Blessed%20Crucible (consolidated boss mechanics including individual pages unavailable).
+direfrost: https://drcokergaming.com/eso/dungeons/Direfrost%20Keep ; https://primagames.com/tips/elder-scrolls-online-direfrost-keep-dungeon-boss-guide (consolidated, unavailable individual pages supplemented).
+Base game finales: ESO-Hub achievement pages searched for scroll activation, not evidence of unique moves; precise extra HM effects unconfirmed except Arx guide notes higher health. Minor bosses do not have separate HM challenge.
+icp: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/imperial-city-prison/ ; https://alcasthq.com/eso-imperial-city-prison-dungeon-guide/ ; https://eso-hub.com/en/achievements/lord-wardens-retaliation ; https://eso-hub.com/en/achievements/darklight-dancer (all 6; portal feedback, assigned portal and falling synergy, HM Tome).
+wgt: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/white-gold-tower/ ; https://alcasthq.com/eso-white-gold-tower-dungeon-guide/ ; https://www.gaisciochmagazine.com/guides/white_gold_tower_guide.html ; https://eso-hub.com/en/achievements/ire-of-the-storm ; https://eso-hub.com/en/achievements/white-gold-tower-conqueror (6 incl mini bosses; poison pools, Fire Rain on interrupt, named guards, Kena HM ritual and speed).
+cos: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/cradle-of-shadows/ ; https://eso-hub.com/en/achievements/velidreths-vengeance (5, HM maze doors and statue activation; exact maze timing varies).
+rom: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/ruins-of-mazzatun/ ; https://www.drcokergaming.com/eso/dungeons/Ruins%20of%20Mazzatun ; https://esoaz.com/2019/07/20/guide-donjon-ruines-mazzatun-teso/ ; https://www.youtube.com/watch?v=kJBjtLCh5rY ; https://eso-hub.com/en/achievements/tree-minders-mania (4; HM adds/health, statue and totem overlap; exact additional timing unknown).
+brf: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/bloodroot-forge/ ; https://alcasthq.com/eso-bloodroot-forge-guide/ ; https://eso-hub.com/en/achievements/tempered-tantrum ; https://eso-hub.com/en/achievements/hand-wrought-victory (6; HM no braziers; current exact copy thresholds not verified).
+fh: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/falkreath-hold/ (5; HM two pillars removed).
+fl: https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/Fang-Lair/ ; https://alcasthq.com/eso-fang-lair-guide/ ; https://eso-hub.com/en/zones/bangkorai/fang-lair (5; crystal gates, HM additional Colossi, second-phase gap mechanics and poison cleanse; HM ritual activation object not independently verified).
+scp: https://alcasthq.com/eso-scalecaller-peak-guide/ ; https://eso-hub.com/en/achievements/breaker-of-spells ; https://eso-hub.com/en/achievements/daedric-deflector (5; twice vs three ice adds, HM four distinct shelters; Ritual Scroll, Pestilent Breath).
+Validation: texlua loaded Data.lua, ExpandedData.lua, ReviewClassic.lua in order. All 92 indices stable, base 175 bilingual rows, all 16 finale HM blocks present. No further file modified.
+
+
+ReviewDLC.lua — 2026-12-28 bilingual independent group-dungeon guide review. 14 activities, all 72 existing encounter records (including optional and multi-stage encounters); 175 mechanic entries; 23 HM records, including previously missed Captain Geminus. Group Veteran mechanics rather than U51 solo dungeon variants. All summaries are original factual descriptions and Chinese translations; cue descriptors are not claimed combat-log spell IDs. Timers/health values are approximate; old guides may differ from current live build. No client access to verify cast IDs, timings, name localization or execution. Chinese headings are explanatory translations, not claimed verified official localizations. Optional bosses generally do not have standalone HM switches; absent mechanics remain explicitly uncertain rather than invented.
+
+mhk Moon Hunter Keep (5): all bosses, HM Shock Warden exclusivity, rune ghost and extra packs. Separate no-cower achievement distinguished. Exact thresholds and Chinese strings not exhaustively confirmed.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moon-hunter-keep/
+https://tamrieltactics.com/dungeons/moon-hunter-keep.html
+https://arzyelbuilds.com/eso-moon-hunter-keep/
+https://forums.elderscrollsonline.com/en/discussion/comment/5325771/
+https://www.drcokergaming.com/eso/dungeons/Moon%20Hunter%20Keep
+
+mos March of Sacrifices (5): all, matched individual Lurcher season synergies, hunt mechanics and HM four shadows, banner identity and hazards; multiple viable sister priority plans.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/march-of-sacrifices/
+https://alcasthq.com/eso-march-of-sacrifices-guide/
+https://tamrieltactics.com/dungeons/march-of-sacrifices.html
+https://forums.elderscrollsonline.com/en/discussion/426640/march-of-sacrifices-guide-spoilers
+https://forums.elderscrollsonline.com/en/discussion/425575/pts-patch-notes-v4-1-1
+https://eso-hub.com/en/achievements/perfect-hunt
+
+fr Frostvault (5): all, laser shielding, arm priority, rat phase role pairing, terminal charge and traps. Exact HM/non-HM terminal counts and live timers not exhaustively verified.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/frostvault/
+https://alcasthq.com/eso-frostvault-guide/
+
+dom Depths of Malatar (5): all, Devour rescue, orb colors, reflections, NPC healing, ghost-wall passage, realm. Exact HM-specific wall frequency uncertain.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/depths-of-malatar/
+https://alcasthq.com/eso-depths-of-malatar-guide/
+https://forums.elderscrollsonline.com/en/discussion/454930/depths-of-malatar-guide-spoilers
+https://hyperioxes.com/eso/guides/soloable-group-dungeons
+
+mgf Moongrave Fane (5): all, Hemoglobin, block puzzle, shackle heal rule, HM giant bat, Hoarvor heal absorb. No claim precise live HM wave counts.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/moongrave-fane/
+https://alcasthq.com/eso-moongrave-fane-dungeon-guide/
+
+lom Lair of Maarselok (5): all, perch protection, tree shield, nonHM seed, HM break Selene shield/majority cleanse/rooted corpse. Guide descriptions vary in role-specific majority call; exact targeting to be confirmed live.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/lair-of-maarselok/
+https://alcasthq.com/eso-lair-of-maarselok-dungeon-guide/
+
+ice Icereach (5): all, melting Stranglers, giant slam, lightning, HM four witches with prior bosses.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/icereach/
+https://alcasthq.com/eso-icereach-dungeon-guide/
+
+ug Unhallowed Grave (8): all five main and three hidden, grapple and kill/interrupt checks, cage HM.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/unhallowed-grave/
+https://alcasthq.com/eso-unhallowed-grave-dungeon-guide/
+
+sg Stone Garden (3): all separate HMs, Blood Rage, elemental variants, magicka draining Husk and specific Werewolf Behemoth skills, four-corner assignments and yellow swap. Exact live HM-only extra casts for first two not confirmed; do not claim new mechanic when unable to distinguish.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/stone-garden/
+https://alcasthq.com/eso-stone-garden-dungeon-guide/
+
+ct Castle Thorn (5): all, Blood Corruption, moving light, Lady Thorn HM execute overlap and extra zombies.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/castle-thorn/
+https://alcasthq.com/eso-castle-thorn-dungeon-guide/
+https://sacr3dbac0n-eso.com/dungeon-trifecta-guides/castle-thorn-trifecta/
+
+bdv Black Drake Villa (7): all three main + four optional; Captain Geminus individual HM now present, first tank vent/chain, last ghost count, hidden puzzle/buffs and Aksalaz meteors. Source discrepancy about extra simultaneous ranged shade count noted.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/black-drake-villa/
+https://alcasthq.com/eso-black-drake-villa-dungeon-guide/
+https://www.drcokergaming.com/eso/dungeons/Black%20Drake%20Villa
+
+cauldron The Cauldron (5): all, Iron Maiden, Drathas, melee rule, prison oil, Baron four Ash Vents in HM.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-cauldron/
+https://alcasthq.com/eso-the-cauldron-dungeon-guide/
+
+rp Red Petal Bastion (6): all three main and optional; no novel Rogerain HM cast confirmed, other two shield and stun/recall; optional encounter specific cast names remain uncertain and guide labels this.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/red-petal-bastion/
+https://alcasthq.com/eso-red-petal-bastion-dungeon-guide/
+
+tdc The Dread Cellar (3): all three HMs; timing, damage and name cues, two lightning-drop target HM and lethal red surge, portal/outburst/Scorions. Current live damage values unverified.
+https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/the-dread-cellar/
+https://alcasthq.com/eso-the-dread-cellar-dungeon-guide/
+
+
+CZ Encounter Guide 1.2.0 — Northeast/newer encounter review, 2026-12-28 UTC
+15 activities, 70 existing records (36 HM records); 178 structured bilingual mechanic rows. No stable indices changed; guide labels use published English names or descriptive visual signals, Chinese mechanic labels are explanatory translations (not guaranteed exact Chinese-client combat-log names). Source dates vary; actual U51 thresholds may be delayed by queued mechanics. All notes composed independently; this is an offline guide/reference, not live cast recognition. Corrections and gaps:
+sr Shipwright's Regret — ESO-Hub https://eso-hub.com/en/guides/shipwrights-regret-guide ; Xynode https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/shipwrights-regret/
+Checked bosses and 3 secrets; Bradiggan waves and bombs, Nazaray four opposite targets HM, Numirril Drown/waves and double Hulks. Exact secret current ability names not verified.
+ci Coral Aerie — https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/coral-aerie/
+Checked 4 normal and 4 secret guardians/encounters, including personal lightning at Sword Guardian, four marked mines at Sarydil HM, shore-lightning at Maligalig HM, named gryphons at Varallion. Exact objective labels are not consistently available; descriptive headings retained.
+ed Earthen Root Enclave — https://thetankclub.com/eso-earthen-root-enclave-guide/ ; https://eso-hub.com/en/guides/earthen-root-enclave-dungeon-guide ; https://eso-hub.com/en/guides/earthen-root-enclave-dungeon-guide/secret-boss-1-scalded-roots ; https://eso-hub.com/en/guides/earthen-root-enclave-dungeon-guide/secret-boss-2-lutea ; https://eso-hub.com/en/guides/earthen-root-enclave-dungeon-guide/secret-boss-3-jodoro ; https://eso-hub.com/en/achievements/category/dlc-dungeons/earthen-root-enclave
+Corrected Scalded Roots name; confirmed Lutea spelling (Tank Club misspelling Luta); Jodoro lasers; Stone heavy roll enrage, Root 3 senches+bear, Devyric eight wolves vs three HM. No verified new Stone HM phase.
+gd Graven Deep — https://alcasthq.com/eso-graven-deep-dungeon-guide/ ; https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/graven-deep/
+Checked formal secret names, pre-pull poison interaction, Gatekeeper mirror/teleport, blue skeleton sacrifice, Sea Orb/fear/sundered soul/Zelvraak phases. HM dual soul and encounter cadence need live confirmation. Secret exact ability labels not all verified.
+bs Bal Sunnar — https://eso-hub.com/en/guides/bal-sunnar-guide ; https://eso-hub.com/en/achievements/no-time-to-waste ; https://eso-hub.com/en/zones/bal-sunnar
+Checked all 4 entries, corrected Roksa orb targets players and interrupt; 3 tank beams in HM; Lladi immune adds and red-marked skeever; Kovan poison and execute shadows.
+sh Scrivener's Hall — https://alcasthq.com/eso-scriveners-hall-dungeon-guide/ ; https://xynodegaming.com/eso-guides/allaboutmechanics/dungeons/dlc-dungeons/scriveners-hall/ ; https://eso-hub.com/en/achievements/literate-combatant ; https://eso-hub.com/en/achievements/category/dlc-dungeons/scriveners-hall
+Verified Riftmaster spelling from game achievements, retained existing Ritemaster alias; Naqri book colors and two soak circles, Ozezan four beams/green bugs/iron adds, Valinna lethal tripwire crossing/leaving and last-room fire. Optional Cartoqueen treasure condition.
+op Oathsworn Pit — https://alcasthq.com/eso-oathsworn-pit-dungeon-guide/
+Checked all 6 records, including four Cinder Shots, axe retrieval and throw, Aradros side bosses count (2 vet, 3 HM), distinct tether and side bosses' real names. Construct only increased shield/moth health verified (no made-up phase).
+bv Bedlam Veil — https://alcasthq.com/eso-bedlam-veil-dungeon-guide/
+Verified pull rather than bash Glazier reinforcement, Darkshard's copied Terrorizing Strike, Maxus subtypes, Champion obelisks, Behemoth and Blind phases. HM guide reports same attacks at greater strength; no unique extra mechanics independently verified.
+er Exiled Redoubt — https://hyperioxes.com/eso/dungeon/exiled-redoubt (Update 51)
+Confirmed Jerensi Execute needs 2 in vet and all four HM, Vandorallen Iron Charge thresholds/icy dome, HM three Simulacrums and two orbs, Squall elemental spawn schedule, orb carry/drop/15s and Icy Flash/Thunderstrike. No extra Squall HM-specific unique attack independently established.
+ls Lep Seclusa — https://alcasthq.com/eso-lep-seclusa-dungeon-guide/ ; https://hyperioxes.com/eso/dungeon/lep-seclusa (Update 51)
+Verified Garvin HM Dunerippers and Boulder, Noriwen Wing Gust splash, Orpheon Planemeld sequence and HM lane/drain. Mini-boss skippability has patch-specific bug; not promised. 
+nc Naj-Caldeesh — https://alcasthq.com/eso-naj-caldeesh-dungeon-guide/
+Checked all 3; Poxito HM saws deadly; Stonehulk Fatal Pool / rings / tethers, last boss named forms/Trauma/Viscera. Distinct HM-only new changes not independently verified for Stonehulk and Talen-Lah; explicitly marked.
+bgf Black Gem Foundry — https://alcasthq.com/eso-black-gem-foundry-dungeon-guide/
+Checked 6; Saldezaar charged-lightning, intentional cone cleanses splinters/gems, 65/30 Rupture; Monstrosity exact add phases, Soul Focus; Vykand color and vision puzzles; exact added HM-only counts/timing for Monstrosity/Vykand not independently confirmed, clearly noted.
+nmw/nmg/nmm Night Market: https://alcasthq.com/eso-night-market-guide/ ; https://alcasthq.com/eso-night-market-progression-guide/
+Gilded instances, not standalone HM. Verified Nocturnal's Favor block not roll, Bone Wyrm thresholds, Ensnaring Spider and heal interrupt, Sunburst two-person meteor and portal aspects. Event schedules and renamed localized zones not verified.
+
+Supplementary cross-check (same review):
+Graven Deep https://thetankclub.com/eso-graven-deep-guide/ ; https://eso-hub.com/en/guides/graven-deep-dungeon-guide/main-boss-3-zelvraak-the-unbreathing ; https://forums.elderscrollsonline.com/en/discussion/616222/graven-deep-zelvraak-hard-mode-strategy-guide
+Confirmed Varzunon three rather than two blue sacrifices and T-shaped slam lanes; Zelvraak two orbs vet, four HM, two simultaneous Sunder Souls, grave penalty and stolen defensive skills. Class mappings old; current subclassing interactions not confirmed. 
+Black Gem Foundry role/trifecta reference https://sacr3dbac0n-eso.com/dungeon-trifecta-guides/black-gem-foundry-trifecta/ confirms Vykand Acute Enervation shade call & full-health check in HM/Trifecta, plus positioning and eight-tile vision. Monstrosity beam strategy clarified, no unsupported distinct count.
+Naj-Caldeesh additional verification https://esoaz.com/2025/09/03/guide-donjon-naj-caldeesh-teso/ ; https://arzyelbuilds.com/eso-naj-caldeesh/ : source confirms second boss 75/50/30 skull phases and third alternating 80/50 with combined final below ~25; HM sections lack distinct documented content, so no invented exact changes.
+
+
+CZ Encounter Guide 1.2.0 - Arena and Craglorn trial reviewed mechanics.
+Review date: 2026-12-28 UTC. Public encounter guide and achievement cross-check; no live ESO game client testing. All headings without verified combat-log spelling describe the attack's observable signal rather than asserting a localized official name. Numeric health gates are approximate and version/party damage can alter timing. No guide text copied; new entries are independently summarized and tactics reorganized.
+
+Aetherian Archive (aa; 4/4)
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/aetherian-archive/
+https://alcasthq.com/eso-aetherian-archive-guide/
+https://eso-mechanics.github.io/trials/aetherian-archive/
+https://eso.justlootit.com/trials-eso/aetherian-archive-trial-eso/
+https://tamrieltactics.com/trials/aetherian-archive.html
+Coverage: safe pad light, stone atronach add priority/crouch, increasing clone waves, facing-chain lightning, axe tank, mines, reflections, execute, three-orb HM with meteor/Storm Atronach. No separate HM for first 3.
+
+Hel Ra Citadel (hrc; 4/4)
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/hel-ra-citadel/
+https://tamrieltactics.com/trials/hel-ra-citadel.html
+Coverage: Ra Kotu spin/wind, Rok'dun beasts and revive, Kai four clones and simultaneous interrupts, Warrior shield, petriﬁcation, dormant gargoyles, blue/orange buffs and Starfall, HM activation statues. Guide describes actual hazards and formation rather than forcing alternative speed strategies.
+
+Sanctum Ophidia (so; 4/4)
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sanctum-ophidia/
+https://tamrieltactics.com/trials/sanctum-ophidia.html
+https://forums.elderscrollsonline.com/en/discussion/154426
+Coverage: Mantikora triple eruptions/stomp/portal/ranged poison shards, Stonebreaker successive overchargers and contagious Poison Ball, Ozara pins/totem control, final poison, bomb, pink shield, World Shaper and HM banners. Deliberately omitted obsolete taunt-overstack warning from older guides.
+
+Dragonstar Arena (dsa; 10/10)
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/dragonstar-arena/
+https://alcasthq.com/eso-dragonstar-arena-guide/
+https://thegamescabin.com/eso-dragonstar-arena-all-rounds-loot/
+https://steamcommunity.com/sharedfiles/filedetails/?id=3364113694
+Coverage: all ten end-stage encounters, specific player tells and responses (protection circle, relighting bonfire, stranglers, shadow tether, constellation curse, draining shot, sacrifices, centurion paired curse, crypt spirits, Hiath returning champions). Community sources differ slightly on exact names/gates; existing aliases retained and percentage thresholds treated as approximate. No separate HM.
+
+Maelstrom Arena (ma; 9/9)
+https://alcasthq.com/eso-maelstrom-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/maelstrom-arena/
+https://arzyelbuilds.com/eso-maelstrom-arena-guide/
+https://www.highgroundgaming.com/eso-maelstrom-arena-guide/
+https://eso-hub.com/en/achievements/category/arenas/maelstrom-arena
+Coverage: all 9 stage bosses, every core hazard; Voriak skull projectile vs Necrotic Swarm and Blast, upper crystal/wall/Soul Churn, lower ghosts/summoning. Solo mechanical strategy, Perfect Run is achievement not an HM switch.
+
+Blackrose Prison (brp; 5/5)
+https://alcasthq.com/eso-blackrose-prison-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/blackrose-prison/
+https://eso-hub.com/en/achievements/god-of-the-gauntlet
+https://eso-hub.com/en/achievements/a-thrilling-trifecta
+https://eso-hub.com/en/achievements/blackrose-prison-conqueror
+Coverage: meteor and cage, three large beasts and Swarm, curse/portal and shielded boss/collosus, stage four reprise of Ennodius/Tames-the-Beast/Lady Minara, Drakeeh marked ghosts and cleansing. Old Recyclus Maximus name is not verified and not supported by stage guide; replaced with actual stage and participants, index 4 retained. Duplicate names from stages 1–3 may require manual selection due to lack of unique observation. The Unchained and Thrilling Trifecta are achievements, not separate HM.
+
+Vateshran Hollows (vh; 10/10)
+https://alcasthq.com/eso-vateshran-hollows-solo-arena-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/vateshran-hollows/
+https://eso-hub.com/en/guides/vateshran-hollows-solo-arena/basic-advice-and-tips-tricks
+Coverage: all six route bosses, all three secret bosses with traversal prerequisites and access windows, Maebroogha's instant-death shade chain, Void Eruption and distinct portal aftereffects. Route sequence scales difficulty; no separate HM. Preserved alternate Iozuzzuneth/Iozuzzunth spelling via legacy alias; exact game-client locale is unverified.
+
+Infinite Archive (ia; 5 originals revised + 2 marauders appended)
+https://alcasthq.com/eso-endless-archive-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/arenas/infinite-archive/
+https://esoaz.com/2023/09/17/guide-archive-infinie-teso/
+https://forums.elderscrollsonline.com/en/discussion/664131/pc-mac-patch-notes-v10-1-5-update-43
+https://www.trueachievements.com/a413139/arcing-onward-achievement
+Coverage: Tho'at forms, Gothmau, Bittog, Ulmor and rotating-cycle note, supplemented Hilkarax and Zulfimbul as IDs 6/7 without changing mapping IDs 1–5. Archive guide heading Bi(t)tog spelling retained with aliases. Random cycle bosses mismatch original raids/instances and may omit mechanics; pool is dynamic, not an exhaustive current-patch encyclopedia. Difficulty increases by Arc, no HM toggle. Some sources predate later additions; five marauders crosschecked through newer guide.
+
+
+1.2.0 trial audit, 2026-12-28 (public guide review, not ESO live-client validation)
+Each link below was actually consulted in this revision. All tactics are independent bilingual explanations of game facts, not reproduced walkthroughs or assets. The English labels are official or commonly documented skills when corroborated; Chinese labels describe their effect, not necessarily the official client translation. Approximate times/health thresholds can change. Check the actual cue and debuff before acting. Exact unique names, timing and HM changes that could not be verified are not invented.
+
+Lucent Citadel (5 prior + 4 standalone escort bosses):
+https://alcasthq.com/eso-lucent-citadel-trial-guide/
+https://www.enterthedominion.com/raidguides/lucent-citadel
+https://esoaz.com/2024/05/13/raid-citadelle-lumineuse-teso/
+https://forums.elderscrollsonline.com/en/discussion/658185/pts-patch-notes-v10-0-3 (historical PTS context only)
+Both published guides describe 6 mirrors in conventional Veteran and 12 in HM; user reports 10 people in the line layout, which is consistent with 10 non-tanks plus the two separate tank positions, not interpreted as a revised 10-mirror count. User's real group strategy of two relay teams of 5–6 for sequential Current cycles is distinguished from the verified 60s current, 15s lethal holding limit, and 90s lockout. Do not assume exact cycle gap or mechanically required team size. Dariel's gold Arcane Conveyance lethal crossing, Mzrelnir skull and other escort attacks are split out by name; old index #5 kept. Exact live patch timing and localized names remain to test.
+
+Maw of Lorkhaj:
+https://eso-mechanics.github.io/trials/maw-of-lorkhaj/
+https://alcasthq.com/eso-maw-of-lorkhaj-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/maw-of-lorkhaj/
+https://eso.justlootit.com/trials-eso/maw-of-lorkhaj/
+Confirmed curse/monolith, twin colors/Conversion, pads, Hulk, backyard, execute and HM assassins. No death-by-choice recommendation for trifecta.
+
+Halls of Fabrication:
+https://alcasthq.com/eso-halls-of-fabrication-guide/
+https://eso.justlootit.com/trials-eso/halls-of-fabrication-trial-guide-eso/
+All five boss sections checked; thresholds, electric links, upper switch team, corridor stuns, committee split and final execute. HM damage/add pressure; no claim of a new skill unsupported by guide.
+
+Asylum Sanctorium:
+https://eso-mechanics.github.io/trials/asylum-sanctorium/
+https://eso.justlootit.com/trials-eso/asylum-sanctorum-trial-guide-eso/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/asylum-sanctorium/
+Corrected Llothis casts to Defiled Blast and Soul Stained Corruption/Oppressive Bolts. +2 retains both side saints; distinction from solo wing fights.
+
+Cloudrest:
+https://alcasthq.com/eso-cloudrest-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/cloudrest/
+https://eso.justlootit.com/trials-eso/cloudrest-trial-guide-eso/
+https://eso-hub.com/en/zones/cloudrest
+Three side bosses, portal mechanics, marks, execute and +3 entry thresholds. Verified 3 different players for Hoarfrost and >=3 total bodies for veteran Roaring Flare. Use actual overload debuff disappearance rather than only timer.
+
+Sunspire:
+https://eso.justlootit.com/trials-eso/sunspire-trial-guide-eso/
+https://alcasthq.com/eso-sunspire-trial-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/sunspire/
+Three dragon fights, double HM tombs (3 pairs), after-beam split, flame enrage, timed portal / Vigil Statue.
+
+Kyne's Aegis:
+https://forums.elderscrollsonline.com/en/discussion/528632/kynes-aegis-mechanics-guide (code65536's original mechanic testing and strategy; old edition, check current patch)
+https://alcasthq.com/eso-kynes-aegis-trial-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/kynes-aegis/
+Named fog, conduit, ballista, chain lightning and floor mechanics; 6 vs 3 Instability targets documented. Chain size is recommended strategy, not universal hard requirement.
+
+Rockgrove (+1 optional Basks-In-Snakes):
+https://alcasthq.com/eso-rockgrove-trial-guide/
+https://xynodegaming.com/eso-guides/allaboutmechanics/eso-trial-guides/rockgrove/
+https://eso-hub.com/en/zones/rockgrove
+Sludge and charge, curse and portal, three floors, optional side encounter. Older guides' vampire Mist Form immunity may have changed; not presented as current mandatory tactic. Xalvakka's exact current HM phase interval is not independently confirmed. The Ash Titan and injured militants are not included as independent rows in this release; the original index plus confirmed extra encounters is the scope.
+
+Dreadsail Reef (+ Bow Breaker and Sail Ripper):
+https://alcasthq.com/eso-dreadsail-reef-trial-guide/
+https://eso-hub.com/en/guides/Dreadsail-Reef-Guide/boss-1-lylanar-and-turlassil
+https://www.enterthedominion.com/raidguides/dreadsail-reef
+Elemental domes, fragility, four marks, constriction rescue; reef replication and portal; final Deluge 5/8, double walls and bridge mages. Approximate values based on public guide; third boss HM portal player-limit details not stated as confirmed.
+
+Sanity's Edge (+ Spiral Descender):
+https://alcasthq.com/eso-sanitys-edge-trial-guide/
+https://tamrieltactics.com/trials/sanitys-edge.html
+Thresholds, Frostbomb, Clarity/Agony, HM Shrapnel; Chimera Control Pathways/Chain Circuit, Ansuul Manic Phobia/Ritual and HM double poison/maze/execute. Named guide cues are not realtime timers.
+
+Ossein Cage:
+https://www.enterthedominion.com/raidguides/ossien-cage
+https://eso-hub.com/en/zones/ossein-cage
+https://www.youtube.com/watch?v=8kMBYYHHc8I (guide author description for HM Backlash, paired kill; video not analyzed frame by frame)
+https://www.esoui.com/downloads/info3137-194365.html (author notes corroborate enfeeblement/Reflective Scales terminology)
+https://esoaz.com/2025/05/30/raid-cage-ossein-teso/ (Carrion and side boss names, HM sections empty)
+https://forums.elderscrollsonline.com/en-gb/discussion/677720/pts-patch-notes-v11-0-4 (historical PTS ability terminology; no PTS timers assumed)
+Actual published Alcast entry was a WIP template, not relied on. Six existing entries expanded; some exact HM-only timing/skill effects unverified and stated as such. No separate HM for abductor minibosses. All three are required for Lord of Suffering.
+
+Opulent Ordeal:
+https://hyperioxes.com/eso/trial/opulent-ordeal
+https://alcasthq.com/eso-night-market-progression-guide/
+Three-color relay and neutral support, same-color soaks, trio immunity/enrage, specific named boss attacks. Event single difficulty, no independent HM documented. Availability varies with Night Market schedule.

@@ -181,7 +181,7 @@ local LINES = {
     { key = "drop", name = SI_LIBFURY_ALERT_DROP, tip = SI_LIBFURY_ALERT_DROP_TIP, needs = { "keep" }, Find = function(_, now, Add)
         if not Fighting() then return end
         for _, row in ipairs(N.Skills().rows) do
-            local left = row.untilMs - now
+            local left = S.Left(row, now)
             if (row.kind == "hot" or row.kind == "buff") and row.dur >= DROP_MIN and left > 0 and left <= DROP_MS then
                 Add(row.key, Say(SI_LIBFURY_DROPS_IN, row.name, Seconds(left)), "note", 6)
             end

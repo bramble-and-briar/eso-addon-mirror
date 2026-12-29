@@ -120,10 +120,19 @@ function TravelWheelCancelActions.LeaveSearch(names)
             Alert("the battleground was already accepted")
             return false
         end
+        local leaving = TravelWheelCancelActions.IsSearchCancelled()
         TravelWheel.state.cancelled[SEARCH_KEY] = true
-        Alert("declining the battleground")
-        DeclineLFGReadyCheckNotification()
-        return true
+        if TravelWheel.AcceptActions.DeclineReadyCheck() then
+            Alert("declining the battleground")
+            return true
+        end
+        if leaving then
+            Alert("already declining the battleground")
+            return false
+        end
+        -- Declined by hand, or cancelled by the game, which still lists it:
+        -- what is left to leave is the search.
+        TravelWheelCancelActions.ForgetSearch()
     end
     if IsUnitGrouped("player") and not IsUnitGroupLeader("player") then
         Alert("only the group leader can leave the queue")

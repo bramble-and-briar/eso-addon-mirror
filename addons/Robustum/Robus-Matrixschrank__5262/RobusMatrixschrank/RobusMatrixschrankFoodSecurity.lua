@@ -363,6 +363,17 @@ end
 -- GEBIETSSICHERHEIT PRUEFEN
 -- ========================================
 
+-- A setup application is a bounded request, not background renewal.
+function RMS.IsSetupFoodSwitchPending()
+    local apply = RMS.ApplyCompleteRuntime
+    local consume = RMS.FoodConsumeRuntime
+    local food = apply and apply.setup and apply.setup.food
+    local target = consume and consume.targetFood
+    return apply and apply.busy and apply.waitingForFood == true
+        and food and target and food.itemId == target.itemId
+        and food.itemLink == target.itemLink and food.abilityId == target.abilityId
+end
+
 function RMS.CheckDynamicFoodZone()
 
     local runtime =
@@ -447,9 +458,15 @@ function RMS.CheckDynamicFoodZone()
         runtime.zones[zoneId]
 
     if not zone then
-
+        -- Only allow the bounded setup request in ordinary open world.
+        -- House, PvP, battleground and excluded-zone checks above still apply.
+        if RMS.IsSetupFoodSwitchPending() then
+            local ok, inDungeon = SafeAPI("IsUnitInDungeon", "player")
+            if ok and inDungeon == false then
+                return true, "Setup-Wechsel in offener Welt"
+            end
+        end
         return false, "Nicht zugelassenes Gebiet"
-
     end
 
     -- Instanz pruefen

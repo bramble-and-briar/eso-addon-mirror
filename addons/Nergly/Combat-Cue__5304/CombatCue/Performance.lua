@@ -1,5 +1,7 @@
-CombatCuePerformance = {}
-local P = CombatCuePerformance
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
+CombatCue.Performance = {}
+local P = CombatCue.Performance
 local metrics, lastRecommendation = {}, nil
 local memoryBaseline
 local budgetPolicy = { level = 0, slow = 0, healthy = 0, peakUpdate = 0 }
@@ -52,7 +54,7 @@ function P.MemorySample()
     return string.format("Lua heap %.1f KiB · change %+.1f KiB since baseline. Shared VM and garbage collection affect this value.",
         kib, kib - memoryBaseline)
 end
-function P.Now() return GetGameTimeMilliseconds and GetGameTimeMilliseconds() or 0 end
+function P.Now() return GetGameTimeMilliseconds() end
 function P.Record(name, value)
     local m = metrics[name] or { n = 0, total = 0, worst = 0 }
     value = math.max(0, value or 0)

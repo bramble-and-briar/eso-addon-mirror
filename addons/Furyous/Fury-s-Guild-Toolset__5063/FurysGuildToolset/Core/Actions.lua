@@ -48,6 +48,33 @@ function Actions.AskNumber(title, body, onNumber)
     })
 end
 
+-- A small box that asks for a text, starting with `initial`, then calls onText(text).
+local TEXT_DIALOG = "FURYSGUILDTOOLSET_TEXT"
+local TEXT_CHARS = 60
+local textDialogRegistered = false
+
+local function TextEntered(dialog)
+    local text = zo_strtrim(ZO_Dialogs_GetEditBoxText(dialog) or "")
+    if text ~= "" then dialog.data.onText(text) end
+end
+
+function Actions.AskText(title, body, initial, onText)
+    if not textDialogRegistered then
+        textDialogRegistered = true
+        ZO_Dialogs_RegisterCustomDialog(TEXT_DIALOG, {
+            title = { text = "<<1>>" },
+            mainText = { text = "<<1>>" },
+            editBox = { maxInputCharacters = TEXT_CHARS },
+            buttons = {
+                { text = SI_DIALOG_CONFIRM, requiresTextInput = true, callback = TextEntered },
+                { text = SI_DIALOG_CANCEL },
+            },
+        })
+    end
+    ZO_Dialogs_ShowDialog(TEXT_DIALOG, { onText = onText },
+        { titleParams = { title }, mainTextParams = { body }, initialEditText = initial })
+end
+
 -- textId: the whole chat line for the missing permission ("Your rank in %s can't ...").
 local function Need(guildId, permission, textId)
     if U.HasPermission(guildId, permission) then return true end

@@ -39,7 +39,7 @@ L.CONTACT = {
 L.MY_ADDONS = {
     {
         name        = "AllinOne",
-        title       = "|cD65AD6All In One|r",
+        title       = "All In One",
         description = "Your action bar, HUD, gear, builds, group tools, quickslot wheel, games and more, all in one add-on.",
     },
     {
@@ -71,8 +71,8 @@ L.MY_ADDONS = {
     },
 }
 
-local BOX_FILL   = "LibUser562/Textures/boxfill.dds"
-local BOX_EDGE   = "LibUser562/Textures/boxedge.dds"
+local BOX_FILL   = "LibUser562/Textures/panelfill.dds"
+local BOX_EDGE   = "LibUser562/Textures/paneledge.dds"
 local BOX_SILVER = 0.55
 local BOX_COORDS = {
     { 0,    0.25, 0,    0.25 }, { 0.25, 0.75, 0,    0.25 }, { 0.75, 1,    0,    0.25 },

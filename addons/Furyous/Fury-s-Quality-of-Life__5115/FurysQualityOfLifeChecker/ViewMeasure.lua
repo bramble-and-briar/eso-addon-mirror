@@ -37,7 +37,7 @@ local SETUPS = {
 }
 -- The columns after the switch; the "what" column takes the room that is left.
 local COLS = {
-    { id = "name", w = 150 },
+    { id = "name", w = 170 },
     { id = "what" },
     { id = "runs", w = 200 },
     { id = "cost", w = 180 },

@@ -65,13 +65,17 @@ function A:MotifIndex()
     if self.motifIndex then return self.motifIndex end
     local L=LibCharacterKnowledge
     if not L or type(L.GetMotifStyles)~="function" or type(L.GetMotifItemsFromStyle)~="function" then return nil end
+    -- LCK is optional and can be uninitialized or incompatible. Isolate only
+    -- its third-party calls so the guide stays usable even if the library throws.
     local ok,styles=pcall(L.GetMotifStyles)
     if not ok or type(styles)~="table" then return nil end
     local index={}
     for _,style in ipairs(styles) do
-        local yes,items=pcall(L.GetMotifItemsFromStyle,style)
-        if yes and type(items)=="table" and type(items.number)=="number" and not items.crown then
-            index[items.number]={style=style,chapters=items.chapters or {}}
+        if type(style)=="number" and style==math.floor(style) and style>0 then
+            local yes,items=pcall(L.GetMotifItemsFromStyle,style)
+            if yes and type(items)=="table" and type(items.number)=="number" and not items.crown then
+                index[items.number]={style=style,chapters=type(items.chapters)=="table" and items.chapters or {}}
+            end
         end
     end
     -- If the library did not yet initialize, retry later.
@@ -81,10 +85,10 @@ end
 function A:MotifLink(itemId)
     if type(itemId)~="number" or itemId~=math.floor(itemId) or itemId<=0 then return nil end
     local link="|H1:item:"..itemId..":5:1:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h"
-    if not GetItemLinkItemId or not GetItemLinkName then return nil end
-    local ok,id=pcall(GetItemLinkItemId,link)
-    local nameOK,name=pcall(GetItemLinkName,link)
-    if ok and id==itemId and nameOK and type(name)=="string" and name~="" then return link,self:Clean(name) end
+    local id=GetItemLinkItemId(link)
+    if id~=itemId then return nil end
+    local name=self:Clean(GetItemLinkName(link))
+    if name~="" and name~="NAME IS MISSING" then return link,name end
 end
 function A:GetPermanentMotifPrices(v)
     local groups={}
@@ -93,10 +97,8 @@ function A:GetPermanentMotifPrices(v)
         local group={def=def,name=self:T(def.name),rows={}}
         local data=index and index[def.number]
         if data then
-            if GetItemStyleName then
-                local ok,n=pcall(GetItemStyleName,data.style)
-                if ok and type(n)=="string" and n~="" then group.name=self:Clean(n) end
-            end
+            local n=self:Clean(GetItemStyleName(data.style))
+            if n~="" and n~="NAME IS MISSING" then group.name=n end
             local seen={}
             -- Only permanent chapter IDs; exclude book variants because not all are
             -- tradable in-game drops (some are Crown-only or bound).

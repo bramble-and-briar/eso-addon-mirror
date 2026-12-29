@@ -546,6 +546,7 @@ function keybinds.initializeKeybindStripDescriptors(journalUI)
                     or journalUI.selectedTab == STATS_TAB.DAMAGE_TAKEN
                     or journalUI.selectedTab == STATS_TAB.HEALING_OUT
                     or journalUI.selectedTab == STATS_TAB.HEALING_IN
+                    or journalUI.selectedTab == STATS_TAB.EFFECTS_BOSS
                     or journalUI.selectedTab == STATS_TAB.EFFECTS_GROUP
             end,
             sound = SOUNDS.GAMEPAD_MENU_FORWARD,

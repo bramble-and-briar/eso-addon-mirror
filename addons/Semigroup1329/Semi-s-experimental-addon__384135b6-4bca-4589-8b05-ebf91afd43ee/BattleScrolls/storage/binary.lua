@@ -125,8 +125,9 @@ local SECTION = {
     RESURRECTIONS = 17,
     CRUX = 18,
     ZEN = 19,
-    -- Storage layout only: the wire layout never carries it
+    -- Storage layout only: the wire layout never carries them
     INFINITE_ARCHIVE = 20,
+    GROUP_MEMBERS = 21,
 }
 
 ---@param mask number
@@ -1480,6 +1481,93 @@ local function readInfiniteArchive(decoder)
         verses = verses, visions = visions,
         changedInCombat = changedInCombat,
     }
+end
+
+-- =============================================================================
+-- GROUP MEMBERS SEEN BY THE PLAYER'S CLIENT
+-- =============================================================================
+
+---Writes ascending ability IDs as gaps
+---@param encoder BitEncoder
+---@param abilityIds number[]
+local function writeSortedIds(encoder, abilityIds)
+    local count = writeVarCount(encoder, #abilityIds)
+    local previousId = 0
+    for i = 1, count do
+        encoder:writeVarUInt(abilityIds[i] - previousId)
+        previousId = abilityIds[i]
+    end
+end
+
+---@param decoder BitDecoder
+---@return number[]
+local function readSortedIds(decoder)
+    local abilityIds = {}
+    local abilityId = 0
+    for i = 1, math.min(decoder:readVarUInt(), MAX_MAP_COUNT) do
+        abilityId = abilityId + decoder:readVarUInt()
+        abilityIds[i] = abilityId
+    end
+    return abilityIds
+end
+
+---Writes what was seen of group members without their own data. The IDs stay outside the instance's ability
+---registry: most are hidden effects that no other section names
+---@param encoder BitEncoder
+---@param members SeenMember[]
+---@param registry EncounterRegistry
+local function writeGroupMembers(encoder, members, registry)
+    local memberCount = writeVarCount(encoder, #members)
+    for i = 1, memberCount do
+        local member = members[i]
+        writeNameRef(encoder, registry, member.displayName)
+        encoder:writeVarUInt(member.classId)
+        encoder:writeVarUInt(member.raceId)
+        encoder:writeVarUInt(member.role)
+        encoder:writeVarUInt(member.deathCount)
+        writeSortedIds(encoder, member.marks)
+        writeSortedIds(encoder, member.castMarks)
+
+        local buffCount = writeVarCount(encoder, #member.buffs)
+        for j = 1, buffCount do
+            encoder:writeVarUInt(member.buffs[j].abilityId)
+            encoder:writeVarUInt(member.buffs[j].activeTimeMs)
+        end
+        local affixCount = writeVarCount(encoder, #member.affixes)
+        for j = 1, affixCount do
+            encoder:writeVarUInt(member.affixes[j].craftedAbilityId)
+            encoder:writeVarUInt(member.affixes[j].scriptId)
+        end
+    end
+end
+
+---@param decoder BitDecoder
+---@param registry RegistryArrays
+---@return SeenMember[]
+local function readGroupMembers(decoder, registry)
+    ---@type SeenMember[]
+    local members = {}
+    for i = 1, math.min(decoder:readVarUInt(), MAX_MAP_COUNT) do
+        local member = {
+            displayName = readNameRef(decoder, registry),
+            classId = decoder:readVarUInt(),
+            raceId = decoder:readVarUInt(),
+            role = decoder:readVarUInt(),
+            deathCount = decoder:readVarUInt(),
+            marks = readSortedIds(decoder),
+            castMarks = readSortedIds(decoder),
+            buffs = {},
+            affixes = {},
+        }
+        for j = 1, math.min(decoder:readVarUInt(), MAX_MAP_COUNT) do
+            member.buffs[j] = { abilityId = decoder:readVarUInt(), activeTimeMs = decoder:readVarUInt() }
+        end
+        for j = 1, math.min(decoder:readVarUInt(), MAX_MAP_COUNT) do
+            member.affixes[j] = { craftedAbilityId = decoder:readVarUInt(), scriptId = decoder:readVarUInt() }
+        end
+        members[i] = member
+    end
+    return members
 end
 
 -- =============================================================================
@@ -3208,6 +3296,7 @@ local function encodeEncounterImpl(encounter, setupPooled, registry, wireDuratio
             -- Storage layout only: the web export carries the record in its
             -- per-encounter framing (network/export.lua), outside this blob
             [SECTION.INFINITE_ARCHIVE] = encounter.infiniteArchive ~= nil and wireDurationMs == nil,
+            [SECTION.GROUP_MEMBERS] = #(encounter.groupMembers or {}) > 0 and wireDurationMs == nil,
         }
 
         local mask = 0
@@ -3341,6 +3430,10 @@ local function encodeEncounterImpl(encounter, setupPooled, registry, wireDuratio
         end
         if present[SECTION.INFINITE_ARCHIVE] then
             writeInfiniteArchive(encoder, encounter.infiniteArchive)
+            encoder:alignToByte()
+        end
+        if present[SECTION.GROUP_MEMBERS] then
+            writeGroupMembers(encoder, encounter.groupMembers, registry)
             encoder:alignToByte()
         end
         flushProgress(progress)
@@ -3602,6 +3695,10 @@ function binaryStorage.decodeEncounterAsync(binaryEncounter, registry)
             -- Appended within v20: fights recorded before it lack the bit
             if hasSection(mask, SECTION.INFINITE_ARCHIVE) then
                 result.infiniteArchive = readInfiniteArchive(decoder)
+                alignSection()
+            end
+            if hasSection(mask, SECTION.GROUP_MEMBERS) then
+                result.groupMembers = readGroupMembers(decoder, registry)
                 alignSection()
             end
         end

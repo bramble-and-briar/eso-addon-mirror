@@ -5,7 +5,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.25.02"
+CC.version = "2026.12.26.02"
 
 -- What is registered
 local addons = {}      -- name -> { name, glyph, open, settings, about, order }
@@ -502,7 +502,3 @@ local function OnLoaded(_, name)
 end
 
 EVENT_MANAGER:RegisterForEvent(CC.name, EVENT_ADD_ON_LOADED, OnLoaded)
-
--- The Command Center hands itself to LibFury as the addon that lists the others (CC:Register,
--- CC:TitleIcons, CC.Clock24). LibFury no longer looks for it by name.
-LibFury:SetHost(CC)

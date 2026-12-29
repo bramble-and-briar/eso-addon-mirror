@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/j3ss/BuffMover__f5616827-e50a-4ec5-84bf-6cb444c0db66",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "j3ss.",
+  "canonical_id": "bethesda:f5616827-e50a-4ec5-84bf-6cb444c0db66",
+  "content_id": "f5616827-e50a-4ec5-84bf-6cb444c0db66",
+  "deleted": false,
+  "fingerprint": "12141f2fe567d5e72b655108a12cfa83bcc215e383e828081d70ee71523aec83",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "f5616827-e50a-4ec5-84bf-6cb444c0db66",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/f5616827-e50a-4ec5-84bf-6cb444c0db66",
+  "title": "BuffMover"
+}

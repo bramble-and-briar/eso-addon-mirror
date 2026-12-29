@@ -13,6 +13,7 @@ function R:member(name)
     for _,v in ipairs(self.group) do if same(v.name,name) or (v.char and same(v.char,name)) then return v end end
 end
 function R:canInvite(from)
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(self) then return false end
     if self.phase~="home" or self.inCombat or self.pendingGroup or self.modal or self.sv.invites==3 then return false end
     local u=self:member(from)
     return u and u.online and not u.block and (self.sv.invites~=2 or IsFriend(from))
@@ -46,6 +47,7 @@ function R:reset()
     self:notify()
 end
 function R:invite(name)
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(self) then return false end
     if self.phase~="home" then return self:notify("busy") end
     self:show(true)
     if not self.wire then return self:notify("needLib") end
@@ -57,7 +59,7 @@ function R:invite(name)
         return
     end
     if not u.online or u.block then return self:notify("invalid") end
-    if self.wire:presence(u.name)==1 then return self:notify("version") end
+    if self.wire:presence(u.name) and self.wire:presence(u.name)~=C.wireVersion then return self:notify("version") end
     self:reset()
     self.phase,self.peer,self.id,self.host="out",u.name,1+C.random24()%16777215,true
     self.waitEnd,self.heard=self.now+30,self.now
@@ -76,6 +78,7 @@ function R:answerInvite(yes)
     self:lobby(false)
 end
 function R:practice()
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(self) then return false end
     if self.phase~="home" then return end
     self:reset()
     self.ai,self.peer,self.id=true,"CPU",1
@@ -170,6 +173,7 @@ function R:begin(delay,first)
     self.remoteScore,self.localScore,self.settlement,self.reviewUntil=nil,nil,nil,nil
     self.phase,self.starting,self.waitEnd,self.modal,self.selected,self.rematch="play",nil,nil,nil,nil,nil
     self.view,self.result,self.reason,self.ask,self.againWanted=nil,nil,nil,nil,nil
+    self.finishedAt=nil
     self.began=self.now+delay
     self.stack={}
     self.animation=nil
@@ -196,8 +200,9 @@ end
 function R:recordResult()
     if self.recorded or self.viewer or self.result==nil then return end
     self.recorded=true
+    if C.Collection then C.Collection.roomResult(self) end
     if self.sv.sound and PlaySound and SOUNDS then local snd=self.result==self.seat and (SOUNDS.DUEL_WON or SOUNDS.QUEST_COMPLETE) or self.result==0 and SOUNDS.DEFAULT_CLICK or (SOUNDS.DUEL_LOST or SOUNDS.GENERAL_ALERT_ERROR); if snd then PlaySound(snd) end end
-    local sv=self.sv
+    local sv=self.records or self.sv
     local key=self.result==0 and "d" or (self.result==self.seat and "w" or "l")
     local function record(k)
         local row=sv.stats[k] or {w=0,l=0,d=0}
@@ -226,6 +231,7 @@ function R:compareScores()
 end
 function R:finish(winner,reason)
     if self.phase~="play" then return end
+    self.finishedAt=self.now
     self.phase,self.result,self.reason="result",winner,reason
     self.modal,self.ask,self.cpuAt,self.selected,self.clockEnd,self.paused=nil,nil,nil,nil,nil,false
     self.absence=nil
@@ -367,7 +373,7 @@ function R:resolve()
     if win~=0 then self.scores[win]=self.scores[win]+1 end
     r.stage,r.win,r.nextAt="show",win,self.now+2.5
     self.roundHistory=self.roundHistory or {}
-    self.roundHistory[#self.roundHistory+1]={a=r.hands[1],b=r.hands[2],winner=win,score=C.deepCopy(self.scores)}
+    self.roundHistory[#self.roundHistory+1]={a=r.hands[1],b=r.hands[2],winner=win,score=C.deepCopy(self.scores),auto=r.auto and true or nil}
     self:notify()
     if win~=0 and self.scores[win]>=self.target then self:finish(win,"series") end
 end
@@ -445,7 +451,12 @@ function R:receive(from,id,k,n,t)
         self:notify(k=="NO" and "declined" or "gone")
         return
     end
-    if self.phase=="out" and k=="ACCEPT" then self:lobby(true) return end
+    if self.phase=="out" and k=="ACCEPT" then
+        self:lobby(true)
+        local wanted=self.prefGame;self.prefGame=nil
+        if C.names[wanted] then self:change("game",wanted) end
+        return
+    end
     if self.phase=="lobby" then
         if (k=="CONFIG" or k=="PASS") and not self.host and n==self.rev+1 and valid(t) then
             self.game,self.clock,self.series,self.first=t[1],t[2],t[3],t[4]
@@ -510,6 +521,7 @@ end
 
 -- Spectators opt in before the next round. They only read group broadcasts.
 function R:watch()
+    if C.CollectionTrade and C.CollectionTrade.blocksGame and C.CollectionTrade.blocksGame(self) then return false end
     if self.phase~="home" then return end
     if not self.wire then self:notify("needLib") return end
     self:reset()

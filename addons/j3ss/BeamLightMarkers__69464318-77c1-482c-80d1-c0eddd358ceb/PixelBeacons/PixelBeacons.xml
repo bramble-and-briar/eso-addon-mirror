@@ -1,0 +1,35 @@
+<GuiXml>
+	<Controls>
+		<TopLevelControl name="PixelBeaconsRoot" layer="0" mouseEnabled="false" />
+
+		<!-- Keeps both textures loaded on console so beams never pop in blank -->
+		<TopLevelControl name="PixelBeaconsPreload" layer="0" mouseEnabled="false">
+			<Controls>
+				<Texture name="$(parent)Soft" hidden="true" textureFile="PixelBeacons/textures/soft.dds">
+					<Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="GuiRoot" />
+					<Dimensions x="1" y="1" />
+				</Texture>
+				<Texture name="$(parent)Crown" hidden="true" textureFile="PixelBeacons/textures/crown.dds">
+					<Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="GuiRoot" />
+					<Dimensions x="1" y="1" />
+				</Texture>
+				<Texture name="$(parent)Pixel" hidden="true" textureFile="PixelBeacons/textures/pixel.dds">
+					<Anchor point="TOPLEFT" relativePoint="TOPLEFT" relativeTo="GuiRoot" />
+					<Dimensions x="1" y="1" />
+				</Texture>
+			</Controls>
+		</TopLevelControl>
+
+		<!-- 100 units at scale 0.01 = a 1m x 1m square standing in the game world -->
+		<Control name="PixelBeaconsBeam" virtual="true" space="WORLD" hidden="true" mouseEnabled="false">
+			<Dimensions x="100" y="100" />
+			<Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+			<Controls>
+				<Texture name="$(parent)Light" layer="1" mouseEnabled="false">
+					<Anchor point="CENTER" relativePoint="CENTER" relativeTo="$(parent)" />
+					<Dimensions x="100" y="100" />
+				</Texture>
+			</Controls>
+		</Control>
+	</Controls>
+</GuiXml>

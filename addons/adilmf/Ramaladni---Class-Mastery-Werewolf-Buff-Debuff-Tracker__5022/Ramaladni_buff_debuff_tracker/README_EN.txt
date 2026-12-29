@@ -1,7 +1,9 @@
 AI DISCLOSURE
 AI assistance was used for Lua development, API research, refactoring and automated testing. The author contributed code and tested the addon in ESO. Automated tests use a simulated ESO API.
 
-RAMALADNI 1.0.8-Stable
+RAMALADNI 1.0.9-Stable
+
+Loading this release clears obsolete learned effect lists. Character settings, HUD layouts and the food cache are retained.
 
 Huntsman's Warmask
 Equipping the helm adds an independent HUD icon. The center shows seconds left on the player effect. The upper right shows +15% against the marked enemy and the lower left shows -50% against other enemies. Both values appear together. Minor Berserk and the reapplication cooldown are omitted.
@@ -49,11 +51,16 @@ DIAGNOSTICS
 
 CREDITS
 Developed by Northknightwest (Ramaladni).
-- ESO ID Dictionary (Update 52) for effect IDs.
+- ESO ID Dictionary by sheumais (Update 52) for effect IDs.
 - ESO Logs (https://www.esologs.com/) and ESO-Hub (https://eso-hub.com/) for ability and Class Mastery references.
 - MD Community (https://md-eso.ru/) for the community logo and effect classifications (https://md-eso.ru/topic/8229-active-buffs-and-debuffs/).
 - Untaunted by Solinur (https://www.esoui.com/downloads/info1475-Untaunted.html).
 - ZeniMax Online Studios and the ESOUI community for API documentation and UI source (https://github.com/esoui/esoui).
+- Warmask set ID 845 references: LibSets by Baertram (https://github.com/Baertram/LibSets) and ESO Toolkit (https://github.com/ESO-Toolkit/eso-toolkit).
+- Synergy references: Synergy Cooldown by Kyzeragon and Group Synergy Tracker by init3.
+- ESO Skillbook for Blood Scion and morph icon references.
+- Thanks to Kibert and ienKazami for help testing synergies.
+- Special thanks to dante_sumrak for helping implement the Huntsman's Warmask tracker.
 - Thanks to Baertram for technical review and to Marquis Shax von Der Gauss for suggesting Touch of Z'en and Alkosh.
 The Elder Scrolls Online, its icons and associated marks belong to their respective owners. Ramaladni is independent of ZeniMax Online Studios.
 

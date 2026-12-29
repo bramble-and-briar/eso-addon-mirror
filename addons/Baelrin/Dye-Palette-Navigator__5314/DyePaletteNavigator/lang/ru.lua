@@ -1,0 +1,7 @@
+SafeAddString(SI_BINDING_NAME_DYEPALETTENAV_PREV, "Краска: влево", 1)
+SafeAddString(SI_BINDING_NAME_DYEPALETTENAV_NEXT, "Краска: вправо", 1)
+SafeAddString(SI_BINDING_NAME_DYEPALETTENAV_UP, "Краска: вверх", 1)
+SafeAddString(SI_BINDING_NAME_DYEPALETTENAV_DOWN, "Краска: вниз", 1)
+SafeAddString(SI_BINDING_NAME_DYEPALETTENAV_TOGGLE, "Шаговый режим: вкл/выкл", 1)
+SafeAddString(SI_DYEPALETTENAV_STEP_ON, "[Dye Palette Navigator] Шаговый режим: ВКЛ (ЛКМ по слоту применяет и шагает дальше, Ctrl+ЛКМ — назад)", 1)
+SafeAddString(SI_DYEPALETTENAV_STEP_OFF, "[Dye Palette Navigator] Шаговый режим: ВЫКЛ", 1)

@@ -2,7 +2,9 @@
 -- Sprachunabhängige Ability-, Gruppen- & Metadaten-Datenbank 
 -- Rein ID-basiert ohne Namens-Fallbacks.
 
-HelixSkillDB = HelixSkillDB or {}
+Rotations = Rotations or {}
+Rotations.SkillDB = Rotations.SkillDB or {}
+local HelixSkillDB = Rotations.SkillDB
 
 -- Reine Proc-IDs (nicht als eigene slottbare Fähigkeit tracken)
 HelixSkillDB.ProcIds = {
@@ -402,15 +404,15 @@ HelixSkillDB.Groups = {
         family           = "family:ww_pounce",
         type             = "DOT",
         priority         = 3,
-        duration         = 12,
+        duration         = 9,
         werewolf         = true,
     },
     ww_bloodthirst = {
         ids      = { 137164, 137184 }, -- Wildes Blutbad, Brutales Blutbad (Anspringen-Folgeangriff)
-        buffIds  = { 137184 },
+        family   = "family:ww_pounce",
         type     = "DOT",
         priority = 3,
-        duration = 12,
+        duration = 9,
         werewolf = true,
     },
 

@@ -1,0 +1,2 @@
+1.0.118
+Pinned Objective Capture Meter in Move Frames. If the ESO capture-meter control has no usable geometry, the editor shows a movable preview that saves the real control's anchor. The layout reapplies that saved anchor when the native control becomes available. AvA Ram remains a separate entry; all other features are unchanged.

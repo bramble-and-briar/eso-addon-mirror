@@ -1,0 +1,14 @@
+Offline validation for version 1.0.5
+- Native API 101051 GetUIGlobalScale, texture SetPixelRoundingEnabled
+  and control GetScale verified; native pixel-unit helpers consulted.
+- Simulated Lua 5.4 environment: 703,045 assertions passed.
+  Tests include 9 global UI scales, 7 widget scales, 26 fractional
+  anchor positions per combination and 60 divider positions; ensure
+  integer physical pixel positions, >=1-pixel line width, <=0.5 pixel
+  placement error, stable visible count as camera coordinates move,
+  scale-triggered geometry refresh, and previous health/shield/party tests.
+- PC/Mac .txt manifest, required version / optional dependency semantics
+  and separate power/unit event filters checked. DXT5 texture
+  validated. No code/assets extracted from third-party games.
+- These are offline geometry checks, not verification of ESO rasterization
+  in a live client. Rotate camera in game to confirm the reported fix.

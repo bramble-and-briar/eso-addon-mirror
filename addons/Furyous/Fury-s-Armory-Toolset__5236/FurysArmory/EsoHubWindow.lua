@@ -14,17 +14,8 @@ local function T() return A.Theme end
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
 local function Box(name, parent, w, h)
-    local back = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_EditBackdrop")
-    back:SetDimensions(w, h)
-    local edit = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Edit", back, "ZO_DefaultEditForBackdrop")
-    T().SkinEdit(back, edit, T().VIOLET)
-    edit:ClearAnchors()
-    edit:SetAnchor(TOPLEFT, back, TOPLEFT, 8, 5)
-    edit:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -8, -4)
-    edit:SetFont(T().FONT_SMALL)
-    edit:SetHandler("OnEnter", function(self) self:LoseFocus() end)
-    edit:SetHandler("OnEscape", function(self) self:LoseFocus() end)
-    back.edit = edit
+    local back = A.EditWindow.Box(name, parent, w, h)
+    back.edit:SetFont(T().FONT_SMALL)
     return back
 end
 

@@ -1,7 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Conservative assumptions for the optional PvP forecast.
 -- Unknown target statistics remain scenarios supplied by the live adapter.
-CombatCuePvp = {}
-local P = CombatCuePvp
+CombatCue.Pvp = {}
+local P = CombatCue.Pvp
 local function finite(n) return type(n) == "number" and n == n and n > 0 and n < math.huge end
 function P.Policy(profile, hostile, playerTarget, maxHealth, battleSpirit, english)
     if profile ~= "pvp" then return false end

@@ -1,0 +1,51 @@
+<GuiXml>
+    <Controls>
+        <!-- A section's line in the Saved messages list. Its two buttons are made the first time it is used. -->
+        <Control name="FurysGuildToolset_CrierTabSection" virtual="true" mouseEnabled="true">
+            <Dimensions x="700" y="36" />
+            <OnMouseEnter>FurysGuildToolset.Crier.Tab.SectionEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysGuildToolset.Crier.Tab.SectionExit(self)</OnMouseExit>
+            <OnMouseUp>FurysGuildToolset.Crier.Tab.SectionUp(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Line" layer="BACKGROUND" level="3">
+                    <Dimensions y="1" />
+                    <Anchor point="BOTTOMLEFT" />
+                    <Anchor point="BOTTOMRIGHT" />
+                </Texture>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" offsetX="4" />
+                </Label>
+            </Controls>
+        </Control>
+
+        <!-- One message: click it to put it in the chat box. -->
+        <Control name="FurysGuildToolset_CrierTabMessage" virtual="true" mouseEnabled="true">
+            <Dimensions x="700" y="32" />
+            <OnMouseEnter>FurysGuildToolset.Crier.Tab.MessageEnter(self)</OnMouseEnter>
+            <OnMouseExit>FurysGuildToolset.Crier.Tab.MessageExit(self)</OnMouseExit>
+            <OnMouseUp>FurysGuildToolset.Crier.Tab.MessageUp(self, button, upInside)</OnMouseUp>
+            <Controls>
+                <Texture name="$(parent)Stripe" layer="BACKGROUND" level="3" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Selected" layer="BACKGROUND" level="4" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)Highlight" layer="BACKGROUND" level="5" hidden="true">
+                    <AnchorFill />
+                </Texture>
+                <Label name="$(parent)Text" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" offsetX="14" />
+                </Label>
+                <Label name="$(parent)Channel" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER">
+                    <Dimensions x="80" />
+                    <Anchor point="RIGHT" offsetX="-214" />
+                </Label>
+                <Label name="$(parent)Rotation" font="$(ANTIQUE_FONT)|18|soft-shadow-thin" wrapMode="ELLIPSIS" maxLineCount="1" verticalAlignment="CENTER">
+                    <Dimensions x="108" />
+                    <Anchor point="RIGHT" offsetX="-98" />
+                </Label>
+            </Controls>
+        </Control>
+    </Controls>
+</GuiXml>

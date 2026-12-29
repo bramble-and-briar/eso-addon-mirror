@@ -1,4 +1,4 @@
-Robus´Matrixschrank – 0.0.6
+Robus´Matrixschrank – 0.0.7
 Autor / Author: Robustum
 API: 101051
 
@@ -32,3 +32,6 @@ EN: Drag the gold cross to move the window and the corner arrow to resize it. Th
 This is an unofficial add-on and is not affiliated with or endorsed by ZeniMax Online Studios. The Elder Scrolls Online and related game assets belong to their respective rights holders.
 
 Credits: siehe / see CREDITS.txt.
+
+DE: Setup-Tasten 1–9 frei belegen; sie laden das entsprechende Setup der ausgewählten Seite. Im Raid-Bereich nur bei ausgeschalteter Automatik, unter Allgemein immer. Bufffood wird beim Essen automatisch gelernt, wenn Verbrauch und Effekt eindeutig erkannt werden.
+EN: Bind setup keys 1–9 to load the corresponding setup on the selected page. Trial keys require automation off; General keys remain available. Food is learned automatically when consumption and buff change can be matched unambiguously.

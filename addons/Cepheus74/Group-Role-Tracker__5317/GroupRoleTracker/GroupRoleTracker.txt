@@ -1,0 +1,6 @@
+## Title: Group Role Tracker
+## Author: AI / PE @Cepheus74
+## Version: 0.51.3
+## APIVersion: 101051
+
+GroupRoleTracker.lua

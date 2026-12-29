@@ -12,7 +12,6 @@ local TAB_BUTTON = P.TAB_BUTTON
 local TAB_SIDE = P.TAB_SIDE
 local TAB_FALLBACK_ICON = P.TAB_FALLBACK_ICON
 local FRAME_WIDTH = P.FRAME_WIDTH
-local ACCENT = P.ACCENT
 local TAB_CORNER = P.TAB_CORNER
 local Resolve = P.Resolve
 local ResolveText = P.ResolveText
@@ -28,7 +27,7 @@ local DISABLED_ALPHA = P.DISABLED_ALPHA
 --------------------------------------------------
 local TAB_ICON_SIZE = 46
 local TAB_DIM       = 0.66
-local TAB_FILL      = 0.07
+local TAB_FILL      = 0.17
 local LABEL_GAP     = 6
 
 S.tabs = S.tabs or {}
@@ -116,11 +115,11 @@ function S.RefreshTabs()
             control:SetAnchor(LEFT, holder, LEFT, TAB_BUTTON + TAB_GAP + (i - first) * step, 0)
             local on = i == selected
             if on then
-                SetBoxColors(tab.bg, TAB_CORNER, 1, 1, 1, TAB_FILL, ACCENT[1], ACCENT[2], ACCENT[3], 1)
+                SetBoxColors(tab.bg, TAB_CORNER, 1, 1, 1, TAB_FILL)
                 tab.icon:SetColor(1, 1, 1, 1)
                 selectedTab = control
             else
-                SetBoxColors(tab.bg, TAB_CORNER, 0, 0, 0, 0, 0, 0, 0, 0)
+                SetBoxColors(tab.bg, TAB_CORNER, 0, 0, 0, 0)
                 tab.icon:SetColor(TAB_DIM, TAB_DIM, TAB_DIM, 1)
             end
             tab.icon:SetTexture(TabIcon(category))

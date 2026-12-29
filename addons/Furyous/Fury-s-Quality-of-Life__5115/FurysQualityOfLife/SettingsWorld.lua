@@ -6,7 +6,7 @@ local P, B = QOL.SettingsParts, QOL.SettingsBoxes
 local G = GetString
 local Box, On, Sub, Note, OtherAddons, Cmd = P.Box, P.On, P.Sub, P.Note, P.OtherAddons, P.Cmd
 local Switch, Tick, TickOn, Saved, Under, Button = P.Switch, P.Tick, P.TickOn, P.Saved, P.Under, P.Button
-local HalfButton, SoundDrop = P.HalfButton, P.SoundDrop
+local HalfButton, SoundDrop, Unless = P.HalfButton, P.SoundDrop, P.Unless
 
 -- The side panel's "which banker" (and so on) lists.
 function QOL.AssistantSetting(key, title)
@@ -68,6 +68,12 @@ local function ChatLook()
             getFunc = function() return QOL.SV().chatWinHours end,
             setFunc = function(value) QOL.SetChatWinHours(value) end, default = 3 }),
         Sub(G(SI_LIBFURY_W_LOOK)),
+        Under("chatWindows", Tick("chatWinMatch", G(SI_FURYSQUALITYOFLIFE_MATCH_THE_MAIN_CHAT),
+            G(SI_FURYSQUALITYOFLIFE_THE_BACKGROUND_LOOKS_LIKE_YOUR_MAIN), QOL.RefreshChatWindows)),
+        Unless(function() return not QOL.SV().chatWindows or QOL.SV().chatWinMatch end, Saved("chatWinDark", {
+            type = "slider", name = G(SI_FURYSQUALITYOFLIFE_BACKGROUND_DARKNESS),
+            tooltip = G(SI_FURYSQUALITYOFLIFE_HOW_DARK_THE_CHAT_WINDOWS_ARE), min = 0, max = 100, step = 5,
+            default = 0 }, QOL.RefreshChatWindows)),
         Under("chatWindows", Tick("chatWinLock", G(SI_FURYSQUALITYOFLIFE_LOCK_WINDOWS),
             G(SI_FURYSQUALITYOFLIFE_STOPS_MOVING_AND_RESIZING_THE_CHAT), QOL.RefreshChatWindows)),
         Under("chatWindows", Button(G(SI_FURYSQUALITYOFLIFE_RESET_WINDOW_SPOTS),
@@ -114,6 +120,19 @@ function B.Fishing()
             QOL.FilletAll),
         QOL.Theme.ChatLines("fishing"),
     })
+end
+
+-- An addon of its own in the same download, for addon authors. OptionalDependsOn loads it before this one.
+function B.AddonChecker()
+    local checker = FurysQualityOfLifeChecker
+    local list = { Note(G(SI_FURYSQUALITYOFLIFE_CHECKER_DESC)) }
+    if checker then
+        list[2] = Cmd(SI_FURYSQUALITYOFLIFE_CHECKER_SLASH)
+        list[3] = Button(G(SI_LIBFURY_W_OPEN_THE_WINDOW), G(SI_FURYSQUALITYOFLIFE_CHECKER_OPEN_TIP), checker.ToggleWindow)
+    else
+        list[2] = Note(G(SI_FURYSQUALITYOFLIFE_CHECKER_IS_OFF))
+    end
+    return Box(G(SI_FURYSQUALITYOFLIFE_CHECKER), function() return checker ~= nil end, list)
 end
 
 function B.HouseEditor()

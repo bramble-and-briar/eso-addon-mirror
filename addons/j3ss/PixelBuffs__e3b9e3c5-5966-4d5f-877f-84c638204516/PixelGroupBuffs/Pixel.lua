@@ -164,8 +164,9 @@ Bar.__index = Bar
 function Pixel.NewBar(parent, level)
     local bar = setmetatable({ rects = NewRects(parent, 13, level) }, Bar)
     for _, tex in ipairs(bar.rects) do tex:SetDrawLevel(level) end
-    bar.fill = Pixel.NewTexture(parent, "stripe.dds", level + 1)
-    bar.shine = Pixel.NewTexture(parent, nil, level + 2)
+    bar.solid = Pixel.NewTexture(parent, nil, level + 1)
+    bar.fill = Pixel.NewTexture(parent, "stripe.dds", level + 2)
+    bar.shine = Pixel.NewTexture(parent, nil, level + 3)
     return bar
 end
 
@@ -189,6 +190,7 @@ function Bar:Set(fraction, r, g, b)
     local step = math.ceil(math.min(1, math.max(0, fraction)) * self.steps)
     if step ~= self.step then
         self.step = step
+        self.solid:SetHidden(step == 0)
         self.fill:SetHidden(step == 0)
         self.shine:SetHidden(step == 0)
         -- The empty part only covers what the fill does not.
@@ -200,9 +202,12 @@ function Bar:Set(fraction, r, g, b)
             -- Use the bottom rows of the art so thin bars keep their shaded edge.
             local x = 2 + (self.right and self.steps - step or 0)
             self.fill:SetTextureCoords(0, step / 256, (16 - self.height) / 16, 1)
+            -- Plain colour underneath, so the bar shows even if its pattern has not loaded.
+            Pixel.Rect(self.solid, self.parent, self.scale, x, self.y + 2, step, self.height, WHITE)
             Pixel.Rect(self.fill, self.parent, self.scale, x, self.y + 2, step, self.height, WHITE)
             Pixel.Rect(self.shine, self.parent, self.scale, x, self.y + 2, step, 1, WHITE, 1, 0.35)
         end
     end
+    self.solid:SetColor(r * 0.85, g * 0.85, b * 0.85, 1)
     self.fill:SetColor(r, g, b, 1)
 end

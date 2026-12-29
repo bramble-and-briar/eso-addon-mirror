@@ -114,7 +114,7 @@ SI_FURYSHEALERTOOLSET_VERIFY_CPM = "Casts per minute %d",
 SI_FURYSHEALERTOOLSET_VERIFY_NOTE = "If the card you were shown says something else, it was changed. A code can only catch an edited picture; the encounter log is the real proof.",
 -- Heavy-hit sound choices (same words as Tank Toolset)
 
--- Alpha test pop-up (before Start here the first time)
+-- Beta test pop-up (before Start here the first time)
 SI_FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolset is still under development. It needs real feedback from healers to firm it up.\n\nIf something is wrong, missing or gets in your way, please tell me in the comments.",
 
 -- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)

@@ -1,12 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Read-only consumable provenance. Live stats already include active effects.
-CombatCueConsumables = {}
-local C = CombatCueConsumables
+CombatCue.Consumables = {}
+local C = CombatCue.Consumables
 local lastUse, observed = nil, {}
-local function read(fn, ...)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b = pcall(fn, ...)
-    if ok then return a, b end
-end
 function C.Reset() lastUse, observed = nil, {} end
 function C.Used(category, now)
     local kind, itemType
@@ -14,12 +11,18 @@ function C.Used(category, now)
     elseif ITEM_SOUND_CATEGORY_DRINK and category == ITEM_SOUND_CATEGORY_DRINK then kind, itemType = "drink", ITEMTYPE_DRINK
     elseif ITEM_SOUND_CATEGORY_POTION and category == ITEM_SOUND_CATEGORY_POTION then kind, itemType = "potion", ITEMTYPE_POTION
     else return end
-    local slot = read(GetCurrentQuickslot)
-    local link = slot and HOTBAR_CATEGORY_QUICKSLOT_WHEEL and read(GetSlotItemLink, slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    local actual = link and link ~= "" and read(GetItemLinkItemType, link)
+    local slot = GetCurrentQuickslot()
+    local link = slot and HOTBAR_CATEGORY_QUICKSLOT_WHEEL and GetSlotItemLink(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    local actual = link and link ~= "" and GetItemLinkItemType(link)
     if not itemType or actual ~= itemType then link = nil end
-    lastUse = { kind = kind, time = now, name = link and read(GetItemLinkName, link),
-        abilityId = link and read(GetItemLinkOnUseAbilityId, link) }
+    local abilityId
+    -- The documented ID may be unavailable on some clients. An item-use ID
+    -- identifies an activation, and need not match every resulting buff ID.
+    if link and type(GetItemLinkOnUseAbilityId) == "function" then
+        local ok, id = pcall(GetItemLinkOnUseAbilityId, link)
+        if ok and type(id) == "number" and id > 0 then abilityId = id end
+    end
+    lastUse = { kind = kind, time = now, name = link and GetItemLinkName(link), abilityId = abilityId }
 end
 function C.Effect(change, id, name, ending, now)
     if not id or id <= 0 then return end

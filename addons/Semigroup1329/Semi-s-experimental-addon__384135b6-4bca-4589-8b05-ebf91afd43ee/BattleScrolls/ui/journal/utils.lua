@@ -168,6 +168,12 @@ end
 
 ---@type table<number, number>
 local abilityIconAbilityIdOverrides = {
+    [95134] = 21487, -- Concussion (hidden, generic mage icon) -> damage
+    [95136] = 21481, -- Chilled (hidden, generic mage icon) -> damage
+    [178118] = 148797, -- Overcharged (hidden, generic mage icon) -> damage
+    [178123] = 148800, -- Sundered (hidden, generic mage icon) -> damage
+    [178127] = 21925, -- Diseased (hidden, generic mage icon) -> damage
+    [124834] = 28306, -- Taunt Immunity (generic mage icon) -> Puncture
     [227116] = 217699, -- arcanist's banner (crux pulse) -> banner bearer grimoire
     [252143] = 217699, -- arcanist's banner (ult pulse) -> banner bearer grimoire
     [227381] = 163896, -- spattering disjunction (generic mage icon) -> whirlpool
@@ -388,6 +394,54 @@ function utils.getAbilityDisplayName(abilityId)
     return abilityName
 end
 
+-- Scribed effects that belong to one focus or signature script and are shown under the grimoire's name.
+-- Without the script, both debuffs of the knife read "Traveling Knife" and every banner "Banner Bearer".
+---@type table<number, number>
+local scriptIdByEffectId = {
+    -- Traveling Knife
+    [217353] = 29, -- Assassin's Misery
+    [217358] = 41, -- Warrior's Opportunity
+    -- Banner Bearer, focus
+    [217704] = 1, -- Physical Damage
+    [217705] = 5, -- Magic Damage
+    [217706] = 6, -- Shock Damage
+    [227003] = 8, -- Flame Damage
+    [227004] = 10, -- Multi-Target
+    [227009] = 15, -- Immobilize
+    [227007] = 19, -- Restore Resources
+    [227008] = 23, -- Mitigation
+    -- Banner Bearer, signature
+    [227087] = 31, -- Class Flourish, Dragonknight
+    [227092] = 31, -- Class Flourish, Templar
+    [227095] = 31, -- Class Flourish, Sorcerer
+    [227101] = 31, -- Class Flourish, Nightblade
+    [227112] = 31, -- Class Flourish, Necromancer
+    [227066] = 32, -- Sage's Remedy
+    [227082] = 42, -- Cavalier's Charge
+    -- Ulfsild's Contingency
+    [217608] = 20, -- Damage Shield
+    [217652] = 32, -- Sage's Remedy
+    [217654] = 38, -- Gladiator's Tenacity
+    [217656] = 41, -- Warrior's Opportunity
+    -- Soul Burst
+    [217460] = 20, -- Damage Shield
+    [217510] = 32, -- Sage's Remedy
+    -- Mender's Bond
+    [243686] = 20, -- Damage Shield
+    [217300] = 33, -- Warmage's Defense
+}
+
+---Gets the display name of an effect in an effect list: "Traveling Knife: Warrior's Opportunity" where the
+---effect tells the script. Damage and healing lists merge rows by name, so they don't use this.
+---@param abilityId number
+---@return string
+function utils.getEffectDisplayName(abilityId)
+    local name = utils.getAbilityDisplayName(abilityId)
+    local scriptId = scriptIdByEffectId[abilityId]
+    if not scriptId then return name end
+    return string.format("%s: %s", name, zo_strformat("<<1>>", GetCraftedAbilityScriptDisplayName(scriptId)))
+end
+
 function utils.isSyntheticAbilityId(abilityId)
     return abilityId == BattleScrolls.constants.DAMAGE_SHIELDED_ABILITY_ID
         or abilityId == BattleScrolls.constants.HEAL_ABSORBED_ABILITY_ID
@@ -569,6 +623,18 @@ end
 ---@return boolean
 function utils.isBossEncounter(encounter)
     return encounter.bossesUnits and #encounter.bossesUnits > 0
+end
+
+---The enemies whose effects are shown and averaged unless a filter says otherwise: the bosses, or nil
+---(everything) when there are none. Elites and target dummies have keys that don't start with a boss tag.
+---@param encounter DecodedEncounter
+---@return table<string, boolean>|nil
+function utils.getDefaultEffectTargets(encounter)
+    local targets = {}
+    for key, effects in pairs(encounter.effectsOnBosses or {}) do
+        if key:find("^boss") and not ZO_IsTableEmpty(effects) then targets[key] = true end
+    end
+    return next(targets) and targets or nil
 end
 
 -------------------------

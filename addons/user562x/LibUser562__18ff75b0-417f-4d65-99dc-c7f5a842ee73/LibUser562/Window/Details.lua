@@ -126,6 +126,7 @@ local function ShowNow(data, opt)
     if not (opt and NOW_KINDS[opt.type] and type(text) == "string" and text ~= "") then
         label:SetText("")
         label:SetHidden(true)
+        S.nowBox:SetHidden(true)
         return false
     end
     local color
@@ -133,6 +134,8 @@ local function ShowNow(data, opt)
     if color then text = "|c" .. ColorHex(color) .. text .. "|r" end
     label:SetText("Now: " .. text)
     label:SetHidden(false)
+    S.nowBox:SetDimensions((label:GetTextWidth() or 0) + 32, (label:GetTextHeight() or 0) + 10)
+    S.nowBox:SetHidden(false)
     return true
 end
 

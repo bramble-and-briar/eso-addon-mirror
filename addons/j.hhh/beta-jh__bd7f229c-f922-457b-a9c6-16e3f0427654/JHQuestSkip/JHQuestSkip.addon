@@ -1,0 +1,8 @@
+## Title: JH Quest Skip
+## Author: j.hhh
+## Version: 1.0.0
+## AddOnVersion: 10000
+## APIVersion: 101050 101051
+## Description: Automatically advances NPC conversations and accepts and completes quests in Gamepad mode.
+
+JHQuestSkip.lua

@@ -111,7 +111,7 @@ SI_FURYSHEALERTOOLSET_DISCORD_HEALING = "治疗每秒 %s，过量治疗 %s（仅
 SI_FURYSHEALERTOOLSET_VERIFY_CPM = "每分钟施放次数 %d",
 SI_FURYSHEALERTOOLSET_VERIFY_NOTE = "如果给你看的卡上写的不一样，说明卡被改过。代码只能识破修改过的图片；战斗日志才是真正的证据。",
 -- Heavy-hit sound choices (same words as Tank Toolset)
--- Alpha test pop-up (before Start here the first time)
+-- Beta test pop-up (before Start here the first time)
 SI_FURYSHEALERTOOLSET_ALPHA_TEXT = "Fury's Healer Toolset 仍在开发中。它需要治疗者的真实反馈来完善。\n\n如果有错误、缺少的内容或妨碍你的地方，请在评论中告诉我。",
 -- Words looked for in the game's own skill and set text (comma-separated, lower case; not shown)
 SI_FURYSHEALERTOOLSET_HELP_IDS = "/fheal ids  检查效果ID（英文客户端）",

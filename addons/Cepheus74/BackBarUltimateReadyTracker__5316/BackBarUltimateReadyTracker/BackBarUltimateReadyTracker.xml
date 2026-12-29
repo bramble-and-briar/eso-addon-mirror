@@ -1,0 +1,89 @@
+<GuiXml>
+    <Controls>
+		<TopLevelControl name="BBURT_Indicator" tier="HIGH" level="5" movable="false" mouseEnabled="true" clampedToScreen="true">
+            <Dimensions x="64" y="64" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="0" />
+
+            <OnMoveStop>
+                BackBarUltimateReadyTracker.OnMoveStop()
+            </OnMoveStop>
+
+            <OnMouseUp>
+                if button == MOUSE_BUTTON_INDEX_RIGHT and upInside then
+                    BackBarUltimateReadyTracker.ShowContextMenu()
+                end
+            </OnMouseUp>
+
+            <Controls>
+                <!-- Background and thin border -->
+                <Backdrop name="$(parent)BG" centerColor="000000FF" edgeColor="000000FF">
+                    <AnchorFill />
+                    <Edge edgeSize="1" />
+                </Backdrop>
+
+                <!-- Bottom-up green fill for front-bar Ultimate progress -->
+                <Backdrop name="$(parent)Fill" hidden="true" centerColor="00FF00D9" edgeColor="00000000">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)BG" relativePoint="BOTTOMLEFT" offsetX="1" offsetY="-1" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)BG" relativePoint="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
+                    <Dimensions x="62" y="0" />
+                    <Edge edgeSize="0" />
+                </Backdrop>
+
+                <!-- White Ultimate value readout shown when the square is green (ready) -->
+                <Label name="$(parent)Value" hidden="false" font="ZoFontWinH2" color="FFFFFF" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="">
+                    <AnchorFill />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <!-- On-screen number entry popup -->
+        <TopLevelControl name="BBURT_InputDialog" tier="HIGH" level="20" hidden="true" movable="true" mouseEnabled="true" clampedToScreen="true">
+            <Dimensions x="220" y="105" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="0" />
+
+            <Controls>
+                <Backdrop name="$(parent)BG" centerColor="141414F2" edgeColor="00FF00FF">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                </Backdrop>
+
+                <Label name="$(parent)Title" font="ZoFontWinH4" color="FFFFFF" text="Enter Ultimate Number">
+                    <Anchor point="TOP" relativeTo="$(parent)" relativePoint="TOP" offsetX="0" offsetY="12" />
+                </Label>
+
+                <Backdrop name="$(parent)InputBG" centerColor="000000FF" edgeColor="666666FF">
+                    <Dimensions x="180" y="28" />
+                    <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetX="0" offsetY="8" />
+
+                    <Controls>
+                        <EditBox name="$(parent)Box" font="ZoFontChat" textType="TEXT_TYPE_NUMERIC" maxInputChars="6" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                            <OnEnter>
+                                BackBarUltimateReadyTracker.ConfirmNumberInput()
+                            </OnEnter>
+                            <OnEscape>
+                                BackBarUltimateReadyTracker.HideInputDialog()
+                            </OnEscape>
+                        </EditBox>
+                    </Controls>
+                </Backdrop>
+
+                <Button name="$(parent)SaveBtn" inherits="ZO_DefaultButton" text="Save">
+                    <Dimensions x="82" y="26" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="20" offsetY="-12" />
+                    <OnClicked>
+                        BackBarUltimateReadyTracker.ConfirmNumberInput()
+                    </OnClicked>
+                </Button>
+
+                <Button name="$(parent)CancelBtn" inherits="ZO_DefaultButton" text="Cancel">
+                    <Dimensions x="82" y="26" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-20" offsetY="-12" />
+                    <OnClicked>
+                        BackBarUltimateReadyTracker.HideInputDialog()
+                    </OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

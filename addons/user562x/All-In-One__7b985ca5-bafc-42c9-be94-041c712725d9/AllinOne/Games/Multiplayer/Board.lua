@@ -305,7 +305,7 @@ end
 --------------------------------------------------
 local function PanelBox(name, parent, left, top, width, height)
     local box = ME:CreateScreenBox(name, parent, PANEL_LEVEL)
-    ME:StyleScreenBox(box, 0.78, 16)
+    ME:StyleScreenBox(box, 1, 16)
     box.control:SetAnchor(TOPLEFT, parent, TOPLEFT, left, top)
     box.control:SetDimensions(width, height)
     return box

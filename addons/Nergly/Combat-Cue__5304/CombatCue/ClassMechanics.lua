@@ -1,15 +1,17 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Mechanics are keyed by observable effect IDs or explicitly supplied stack names.
 -- Rules can be extended by ability definitions, including subclassed skills.
-CombatCueMechanics = {}
-local M = CombatCueMechanics
+CombatCue.Mechanics = {}
+local M = CombatCue.Mechanics
 
 -- Corpses are not generally enumerable through the addon API. Keep only
 -- explicitly declared nearby corpses and optional, estimated Blastbones corpses.
-CombatCueCorpses = { live = {} }
-local C = CombatCueCorpses
+CombatCue.Corpses = { live = {} }
+local C = CombatCue.Corpses
 function C.Reset() C.live = {} end
 function C.Add(expiries, expires)
-    if not CombatCueState.Finite(expires) then return end
+    if not CombatCue.State.Finite(expires) then return end
     expiries[#expiries + 1] = expires
     table.sort(expiries)
     if #expiries > 8 then table.remove(expiries, 1) end
@@ -34,7 +36,7 @@ function C.Harvest(expiries, now)
     return count
 end
 function C.ObserveSelf(rule, now)
-    if not CombatCueState.Finite(now) or not rule or not CombatCueState.Finite(rule.duration) or not CombatCueState.Finite(rule.cooldown)
+    if not CombatCue.State.Finite(now) or not rule or not CombatCue.State.Finite(rule.duration) or not CombatCue.State.Finite(rule.cooldown)
         or rule.duration <= 0 or rule.duration > 60 or rule.cooldown < 1 or rule.cooldown > 60 then return end
     local previous = C.live.selfCorpse
     C.live.selfCorpse = { expires = now + rule.duration, readyAt = previous and previous.readyAt or now, cooldown = rule.cooldown }
@@ -51,9 +53,9 @@ local function consumeSelf(now)
     return true
 end
 function C.Declare(count, duration, now)
-    if not CombatCueState.Finite(count) or count < 0 or count > 8 or count % 1 ~= 0
-        or not CombatCueState.Finite(duration) or duration < 0.1 or duration > 60
-        or not CombatCueState.Finite(now) then return false end
+    if not CombatCue.State.Finite(count) or count < 0 or count > 8 or count % 1 ~= 0
+        or not CombatCue.State.Finite(duration) or duration < 0.1 or duration > 60
+        or not CombatCue.State.Finite(now) then return false end
     C.live.expiries = {}
     for _ = 1, count do C.Add(C.live.expiries, now + duration) end
     return true
@@ -63,6 +65,34 @@ function C.Snapshot(now)
     C.Prune(expiries, now)
     for _, expires in ipairs(expiries) do remaining[#remaining + 1] = expires - now end
     return remaining
+end
+-- Only undo speculative consumption if no later event changed the inventory.
+-- Never restore an expired corpse or rewind a different cast.
+local function corpseSignature()
+    local t = C.live
+    local tokens = { tostring(t), tostring(t.selfCorpse and t.selfCorpse.readyAt),
+        tostring(t.lastExplosion), tostring(t.venomReadyAt) }
+    for _, expires in ipairs(t.expiries or {}) do tokens[#tokens + 1] = tostring(expires) end
+    for _, at in ipairs(t.blastCasts or {}) do tokens[#tokens + 1] = tostring(at) end
+    return table.concat(tokens, "/")
+end
+function C.InventoryCheckpoint()
+    local t = C.live
+    return { expiries = CombatCue.State.Copy(t.expiries or {}), selfCorpse = CombatCue.State.Copy(t.selfCorpse),
+        blastCasts = CombatCue.State.Copy(t.blastCasts or {}), lastYard = t.lastYard,
+        lastHarvest = t.lastHarvest, lastRestoration = t.lastRestoration }
+end
+function C.SealInventory(checkpoint)
+    if checkpoint then checkpoint.after = corpseSignature() end
+end
+function C.RollbackInventory(checkpoint, now)
+    if not checkpoint or checkpoint.after ~= corpseSignature() then return false end
+    checkpoint.after = nil
+    C.Prune(checkpoint.expiries, now)
+    local t = C.live
+    t.expiries, t.selfCorpse, t.blastCasts = checkpoint.expiries, checkpoint.selfCorpse, checkpoint.blastCasts
+    t.lastYard, t.lastHarvest, t.lastRestoration = checkpoint.lastYard, checkpoint.lastHarvest, checkpoint.lastRestoration
+    return true
 end
 function C.ObserveCast(family, now, id)
     if family == "boneyard" then
@@ -162,7 +192,7 @@ function C.VenomOutcome(result, amount)
     return nil
 end
 function C.ObserveVenomCast(isVenom, eligibleOther, now, targetId)
-    if not CombatCueState.Finite(now) or not (isVenom or eligibleOther) then return end
+    if not CombatCue.State.Finite(now) or not (isVenom or eligibleOther) then return end
     local count = C.live.venomCount or 0
     if isVenom then
         -- Keep uncharged casts too, so their results cannot consume a
@@ -182,7 +212,7 @@ function C.ObserveVenomCast(isVenom, eligibleOther, now, targetId)
     end
 end
 function C.ObserveVenomResult(now, targetId, landed, enabled)
-    if not CombatCueState.Finite(now) then return false end
+    if not CombatCue.State.Finite(now) then return false end
     local pending = pruneVenom(now)
     if C.live.venomUncertainUntil and now <= C.live.venomUncertainUntil then return false end
     local previous = C.live.venomResult
@@ -250,7 +280,7 @@ function C.ProjectVenomCorpse(state)
     local cooldown = state.stacks[key]
     if cooldown and cooldown.expires and cooldown.expires > state.t then return false end
     state.stacks[key] = { count = 1, expires = state.t + 3 }
-    if state.corpseForecast then CombatCueCorpses.Add(state.corpseExpiries, state.t + 6) end
+    if state.corpseForecast then CombatCue.Corpses.Add(state.corpseExpiries, state.t + 6) end
     return true
 end
 function M.Count(stacks, key, t)
@@ -275,7 +305,7 @@ end
 -- Independent weave attempts retain integer stack states. The count used for
 -- eligibility is a conservative quantile of the distribution.
 function M.GenerateChance(stacks, key, probability, cap, t, confidence, duration)
-    if not CombatCueState.Finite(probability) then return end
+    if not CombatCue.State.Finite(probability) then return end
     probability, cap = math.max(0, math.min(1, probability or 0)), cap or 10
     if probability <= 0 then return end
     confidence = math.max(0.5, math.min(1, confidence or 0.8))
@@ -321,9 +351,9 @@ end
 function M.Variant(action, stacks, t)
     for _, variant in ipairs(action.variants or {}) do
         if M.CanUse(stacks, variant.requires, t) then
-            local result = CombatCueState.Copy(action)
+            local result = CombatCue.State.Copy(action)
             for key, value in pairs(variant) do
-                if key ~= "requires" then result[key] = CombatCueState.Copy(value) end
+                if key ~= "requires" then result[key] = CombatCue.State.Copy(value) end
             end
             return result
         end

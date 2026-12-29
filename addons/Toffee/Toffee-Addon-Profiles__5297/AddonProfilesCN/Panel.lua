@@ -736,7 +736,7 @@ refresh=function()
     end
     local status=U.review and T("切换前会记录当前开关，之后可用“还原”撤回。","Use Undo last switch to restore these choices later.") or T("只改当前角色，其他角色不受影响。","Only affects the current character.")
     if not U.review then
-        status=A.isShared() and T("正在编辑账号共享配置。原始备份和还原记录仅限当前角色。","Shared edits apply to all characters. Backups and undo stay personal.")
+        status=A.isShared() and T("同服角色共享配置。备份和还原记录仅限当前角色。","Shared on this server. Backups and undo stay personal.")
             or T("配置自动保存。预览后确认切换，或使用已绑定的快捷键。","Profiles save automatically. Preview changes or use a bound shortcut.")
     end
     if r.stale and (r.held or 0)>0 and not r.restore then status=T("部分可选依赖无法核实，已保留可能共用的库。","Some optional dependencies are unknown. Related libraries were kept.") end
@@ -952,7 +952,7 @@ showForm=function(mode,scene)
         U.formLogout=mode=="edit" and A.isLogout(p) or false
         renderAssignments()
     elseif mode=="delete" and A.isShared() then
-        write(U.formHint,T("所有角色都将失去这套共享配置。私人配置保持不变。","All characters will lose this shared profile. Personal profiles stay intact."),C.danger)
+        write(U.formHint,T("同服角色都将失去这套共享配置。私人配置保持不变。","Delete this profile for this server. Personal profiles stay intact."),C.danger)
     end
     U.edit:SetText(mode=="new" and A.defaultName(A.db.serial+1) or A.profileName(p))
     write(U.formName,editable and "" or A.profileName(p),C.text)
@@ -1152,14 +1152,14 @@ local function buildSidebar(win)
     box(side,224,1,1,H-2,C.line)
     icon(side,"shield",17,17,43):SetColor(rgb(C.gold))
     label(side,65,11,155,38,T("插件分类","Addon Profiles"),C.text,T("ZoFontWinH2","ZoFontWinH4"))
-    label(side,67,46,146,23,"Toffee    /    1.4.0",C.gold)
+    label(side,67,46,146,23,"Toffee    /    1.4.1",C.gold)
     side=node(side,0,0,225,H)
     U.sideContent=side
     local function scope(shared)
         if A.isShared()==shared then return end
         A.setShared(shared)
         choose(A.db.selected)
-        notice(shared and T("账号共享已开启。修改会同步到其他角色，原始备份仍独立。","Shared edits apply to all characters. Original backups stay separate.")
+        notice(shared and T("配置已在同服角色间共享，原始备份仍独立。","Shared on this server. Original backups stay separate.")
             or T("已切回当前角色的私人配置。共享配置已保留。","Personal profiles restored. Your shared profiles are still available."))
     end
     U.personal=btn(side,16,74,93,30,"",function() scope(false) end)

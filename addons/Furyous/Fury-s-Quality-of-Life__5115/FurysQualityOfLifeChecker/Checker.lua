@@ -12,11 +12,11 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFECHECKER_WINDOW", S.BINDING_
 ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFECHECKER_RECORD", S.BINDING_RECORD)
 
 C.name = "FurysQualityOfLifeChecker"
-C.title = "Fury's Addon Checker"
-C.version = "2026.12.25.03"
+C.title = "Fury's QoL Addon Toolset"
+C.version = "2026.12.26.03"
 -- The newest helper on GitHub (the helper's tests hold it to AddonChecker/version.json), so results from an
 -- older helper get a line that a newer one is out.
-C.NEWEST_HELPER = "1.2.1"
+C.NEWEST_HELPER = "1.2.3"
 C.HELPER_URL = "https://github.com/AlbertHoffpauir/Fury-s-Quality-of-Life/tree/main/AddonChecker"
 
 local DAY = 86400
@@ -25,7 +25,7 @@ local RELOAD_GAP = 300
 
 local defaults = {
     welcomed = false,
-    view = "code",
+    view = "start",      -- startShown: Overview was shown once, also to those who had the window before it
     -- Code check
     addon = "all",
     level = 0,       -- 0 every level, else 1 must fix, 2 should fix, 3 tidy
@@ -277,6 +277,7 @@ local function OnAddOnLoaded(_, name)
     for key, value in pairs(defaults) do
         if sv[key] == nil then sv[key] = type(value) == "table" and ZO_ShallowTableCopy(value) or value end
     end
+    if not sv.startShown then sv.view, sv.startShown = "start", true end
     C.Theme.Slash(Slash, "/furychecker", "/fchecker")
     StartMeasures()
     if not sv.welcomed or loginNote then

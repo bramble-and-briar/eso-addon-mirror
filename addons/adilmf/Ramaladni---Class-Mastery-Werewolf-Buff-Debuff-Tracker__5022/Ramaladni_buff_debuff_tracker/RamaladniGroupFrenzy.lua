@@ -71,7 +71,13 @@ end
 function G.Init(profile) P.Init(profile) end
 local function Scan(tag,r,now)
   local own=AreUnitsEqual(tag,'player')
-  if not DoesUnitExist(tag) or (IsUnitOnline and not IsUnitOnline(tag)) or (not own and IsUnitInGroupSupportRange and not IsUnitInGroupSupportRange(tag)) then r.slot=nil;r.finish=0;r.known=false;return end
+  if not DoesUnitExist(tag) or not IsUnitOnline(tag)
+      or (not own and not IsUnitInGroupSupportRange(tag)) then
+    r.slot=nil
+    r.finish=0
+    r.known=false
+    return
+  end
   local scanTag=own and 'player' or tag
   local n=GetNumBuffs(scanTag)
   -- An index is a hint only. The effect list can change order at any time.

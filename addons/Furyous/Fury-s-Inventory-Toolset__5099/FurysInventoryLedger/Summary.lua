@@ -100,8 +100,41 @@ local function TopValues(tbl, less, count)
     return top
 end
 
-function FIL.SummaryAggregate()
-    local acct     = FIL.GetAccount()
+-- What a stack would sell for. A price not looked up yet counts as 0 for now and sets r.reading.
+local function MarketWorth(r, it, key)
+    local P = FIL.Price
+    if not P.Sellable(it) then return 0 end
+    local worth = P.Worth(it.l, it.q)
+    if worth == nil then
+        P.Want(it.l)
+        r.reading = true
+        return 0
+    end
+    if P.Get(it.l) == false and not r.noPriceSeen[key] then
+        r.noPriceSeen[key] = true
+        r.noPrice = r.noPrice + 1
+    end
+    return worth
+end
+
+local function CharacterEntry(acctKey, id, ch)
+    local pack = ch.containers.backpack
+    return { id = id, acct = acctKey, name = ch.name or "?", carried = 0, equipped = 0, gold = 0, updated = ch.updated,
+        size = pack and pack.size, used = pack and pack.used }
+end
+
+-- A coffer's saved key starts with "housebank_". By name.
+local function Coffers(shared)
+    local coffers = {}
+    for key, cont in pairs(shared) do
+        if key:sub(1, 10) == "housebank_" then coffers[#coffers + 1] = cont end
+    end
+    table.sort(coffers, function(a, b) return a.container < b.container end)
+    return coffers
+end
+
+-- Everything on the given accounts, counted. r.per holds each account's own totals (for the saved days).
+function FIL.SummaryAggregate(keys)
     local OWN      = FIL.ACCOUNT_OWNER
     local goldName = zo_strformat("<<1>>", GetCurrencyName(CURT_MONEY, false, false))
     local furnType = GetString("SI_ITEMTYPE", ITEMTYPE_FURNISHING)
@@ -115,10 +148,11 @@ function FIL.SummaryAggregate()
     local r = {
         qty = 0, stacks = 0, value = 0, unique = 0,
         market = 0, marketOn = market, reading = false, noPrice = 0, noPriceSeen = {},
-        byLoc = {}, byType = {}, byQuality = {}, byItem = {}, cur = {}, chars = {},
+        byLoc = {}, byType = {}, byQuality = {}, byItem = {}, cur = {}, chars = {}, per = {},
         goldName = goldName,
     }
 
+    local mine   -- the totals of the account being counted
     local function addCurrency(name, where, qty)
         local c = r.cur[name]
         if not c then
@@ -126,21 +160,7 @@ function FIL.SummaryAggregate()
             r.cur[name] = c
         end
         c[where] = c[where] + qty
-    end
-
-    local function marketWorth(it, key)
-        if not (market and P.Sellable(it)) then return 0 end
-        local worth = P.Worth(it.l, it.q)
-        if worth == nil then
-            P.Want(it.l)
-            r.reading = true
-            return 0
-        end
-        if P.Get(it.l) == false and not r.noPriceSeen[key] then
-            r.noPriceSeen[key] = true
-            r.noPrice = r.noPrice + 1
-        end
-        return worth
+        mine.cur[name] = (mine.cur[name] or 0) + qty
     end
 
     local function addContainer(cont, charEntry)
@@ -156,9 +176,10 @@ function FIL.SummaryAggregate()
                 if itype == "" then itype = GetString(SI_FURYSINVENTORYLEDGER_OTHER) end
                 local value = (info and info.value or 0) * it.q
                 local key = info and (itype .. ":" .. tostring(info.id)) or ("name:" .. tostring(it.n))
-                local worth = marketWorth(it, key)
+                local worth = r.marketOn and MarketWorth(r, it, key) or 0
 
-                r.qty, r.stacks, r.value, r.market = r.qty + it.q, r.stacks + 1, r.value + value, r.market + worth
+                r.stacks = r.stacks + 1
+                mine.items, mine.value, mine.market = mine.items + it.q, mine.value + value, mine.market + worth
                 Bump(r.byLoc, cont.location, it.q, value, worth)
                 Bump(r.byType, itype, it.q, value, worth)
                 if info and info.qnum then
@@ -180,14 +201,19 @@ function FIL.SummaryAggregate()
         end
     end
 
-    for id, ch in pairs(acct.chars) do
-        local pack = ch.containers.backpack
-        local entry = { id = id, name = ch.name or "?", carried = 0, equipped = 0, gold = 0, updated = ch.updated,
-            size = pack and pack.size, used = pack and pack.used }
-        r.chars[#r.chars + 1] = entry
-        for _, cont in pairs(ch.containers) do addContainer(cont, entry) end
+    local function addAccount(key)
+        local acct = FIL.GetAllAccounts()[key]
+        mine = { items = 0, value = 0, market = 0, cur = {} }
+        r.per[key] = mine
+        for id, ch in pairs(acct.chars) do
+            local entry = CharacterEntry(key, id, ch)
+            r.chars[#r.chars + 1] = entry
+            for _, cont in pairs(ch.containers) do addContainer(cont, entry) end
+        end
+        for _, cont in pairs(acct.shared) do addContainer(cont, nil) end
+        r.qty, r.value, r.market = r.qty + mine.items, r.value + mine.value, r.market + mine.market
     end
-    for _, cont in pairs(acct.shared) do addContainer(cont, nil) end
+    for _, key in ipairs(keys) do addAccount(key) end
 
     for _, c in pairs(r.cur) do c.total = c.chars + c.bank + c.account end
     r.gold = r.cur[goldName] and r.cur[goldName].total or 0
@@ -204,17 +230,18 @@ local function SaveSnapshot(acct, snap)
     end
 end
 
--- Today's totals with the vendor value, from the Summary's own count (it has it all anyway).
+-- Today's totals of the account you are on, with the vendor value: from the Summary's own count, or
+-- counted here when the Summary shows another account.
 function FIL.RecordSnapshot(r)
     local acct = FIL.GetAccount()
     if not acct then return end
-    r = r or FIL.SummaryAggregate()
-    local snap = { items = r.qty, value = r.value, cur = {} }
-    for name, c in pairs(r.cur) do snap.cur[name] = c.total end
+    if not r.per[FIL.accountKey] then r = FIL.SummaryAggregate({ FIL.accountKey }) end
+    local own = r.per[FIL.accountKey]
+    local snap = { items = own.items, value = own.value, cur = own.cur }
     -- The market value, once every price is in (a half-read total is not saved)
     local today = acct.history and acct.history[Day(0)]
     if r.marketOn and not r.reading then
-        snap.market = r.market
+        snap.market = own.market
     else
         snap.market = today and today.market
     end
@@ -580,7 +607,7 @@ local function GoldChart(history, goldName)
         local g = history[day].cur[goldName]
         -- the lowest day still gets a short bar, so every saved day is visible
         local h = 8 + ((span > 0) and math.floor((g - low) * (CHART_H - 8) / span) or 0)
-        NewRect(LABEL_W + (i - 1) * barW, y + CHART_H - h, math.max(barW - 2, 1), h, (i == #days) and T.GOLD
+        NewRect(LABEL_W + (i - 1) * barW, y + CHART_H - h, math.max(barW - 2, 1), h, (day == Day(0)) and T.GOLD
             or (T.ESO and T.MUTED or T.VIOLET))   -- the ESO theme's accent is white; its bars are the game's grey-tan
     end
     y = y + CHART_H + 6
@@ -590,8 +617,9 @@ end
 
 local function Draw()
     FIL.FlushPending()
-    local acct = FIL.GetAccount()
-    local r = FIL.SummaryAggregate()
+    local View = FIL.SummaryView
+    local view = View.Now()
+    local r = FIL.SummaryAggregate(view.keys)
     FIL.RecordSnapshot(r)
     -- Prices still to look up are looked up in steps; then the page is drawn again
     if r.reading then
@@ -600,7 +628,7 @@ local function Draw()
         end)
     end
 
-    local history = acct.history or {}
+    local history = View.History(view, r.per)
     local yesterday, yDay = Baseline(history, Day(1))
     local lastWeek, wDay  = Baseline(history, Day(7))
     -- The vendor value is only saved on days the Summary is opened, so its change is counted from the
@@ -609,25 +637,10 @@ local function Draw()
     local marketBase, mDay = Baseline(history, Day(1), "market")
     local P = FIL.Price
 
-    -- Characters on this account right now, to tell scanned, missing and deleted ones apart. From the
-    -- one list every Fury addon reads (LibFury.Chars)
-    local onAccount, mine = {}, LibFury.Chars.List()
-    local numOnAccount = #mine
-    for _, entry in ipairs(mine) do onAccount[entry.id] = entry.name end
-    local scanned, seen = 0, {}
-    for _, c in ipairs(r.chars) do
-        seen[c.id] = true
-        c.gone = (onAccount[c.id] == nil)
-        if not c.gone then scanned = scanned + 1 end
-    end
-    local missingChars = {}
-    for _, entry in ipairs(mine) do
-        if not seen[entry.id] then missingChars[#missingChars + 1] = entry.name end
-    end
-
-    local win = FurysInventoryLedgerSummary
-    win:GetNamedChild("Sub"):SetText(zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_OF_CHARACTERS_READ),
-        FIL.accountKey, scanned, numOnAccount))
+    local charInfo = View.Characters(view, r.chars)
+    local missingChars = charInfo.missing
+    View.ShowDrop(view)
+    FurysInventoryLedgerSummary:GetNamedChild("Sub"):SetText(View.HeadText(view, charInfo))
 
     ResetCanvas()
 
@@ -670,8 +683,7 @@ local function Draw()
             Tile(6, Num(r.market), GetString(SI_FURYSINVENTORYLEDGER_MARKET_VALUE), marketText, marketDelta)
         end
     end
-    Tile(tileCount, zo_strformat("<<1>>/<<2>>", scanned, numOnAccount), GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS_READ),
-        (scanned < numOnAccount) and (GetString(SI_FURYSINVENTORYLEDGER_LOG_IN_ON_THE_REST)) or GetString(SI_FURYSINVENTORYLEDGER_ALL_READ))
+    Tile(tileCount, charInfo.count, GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS_READ), charInfo.note)
     y = y + 86
 
     -- Where the market value comes from, and what to know about it
@@ -705,30 +717,7 @@ local function Draw()
         todo[#todo + 1] = { cells = { zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_CHARACTERS), #missingChars),
             string.format(GetString(SI_FURYSINVENTORYLEDGER_LOG_IN_ONCE_ON_EACH_NAMES), table.concat(missingChars, ", ")) } }
     end
-    local coffers = {}
-    for _, bag in ipairs(FIL.HouseBankBags()) do
-        local collectibleId = GetCollectibleForBag(bag)
-        if not acct.shared["housebank_" .. bag] and collectibleId ~= 0 and IsCollectibleUnlocked(collectibleId) then
-            coffers[#coffers + 1] = FIL.CollectibleLabel(collectibleId)
-        end
-    end
-    if #coffers > 0 then
-        todo[#todo + 1] = { cells = { zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_STORAGE_COFFERS), #coffers),
-            string.format(GetString(SI_FURYSINVENTORYLEDGER_OPEN_EACH_ONE_ONCE_IN_YOUR_HOUSE_NAMES), table.concat(coffers, ", ")) } }
-    end
-    if not acct.shared.vault and GetBagSize(BAG_FURNITURE_VAULT) > 0 then
-        todo[#todo + 1] = { cells = { GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT),
-            GetString(SI_FURYSINVENTORYLEDGER_OPEN_IT_ONCE_IN_ANY_HOUSE) } }
-    end
-    local housesRead = 0
-    for key in pairs(acct.shared) do
-        if key:sub(1, 6) == "house_" then housesRead = housesRead + 1 end
-    end
-    local housesOwned = GetTotalUnlockedCollectiblesByCategoryType(COLLECTIBLE_CATEGORY_TYPE_HOUSE)
-    if housesRead < housesOwned then
-        todo[#todo + 1] = { cells = { GetString(SI_FURYSINVENTORYLEDGER_PLACED_FURNITURE),
-            zo_strformat(GetString(SI_FURYSINVENTORYLEDGER_OF_YOUR_HOUSES_READ_VISIT_THE), housesRead, housesOwned) } }
-    end
+    if view.own then View.OwnStillToRead(todo) end
     if #todo > 0 then
         Section(GetString(SI_FURYSINVENTORYLEDGER_STILL_TO_READ), GetString(SI_FURYSINVENTORYLEDGER_THIS_LIST_GETS_SHORTER_AS_YOU))
         Table({ { GetString(SI_FURYSINVENTORYLEDGER_WHAT), 220, LEFT }, { GetString(SI_FURYSINVENTORYLEDGER_HOW_TO_ADD_IT), 700, LEFT } },
@@ -829,14 +818,12 @@ local function Draw()
             }
         end
     end
-    addSpace(GetString(SI_BAG2), acct.shared.bank)
-    local cofferSpace = {}
-    for key, cont in pairs(acct.shared) do
-        if key:sub(1, 10) == "housebank_" then cofferSpace[#cofferSpace + 1] = cont end
+    for _, key in ipairs(view.keys) do
+        local shared, prefix = FIL.GetAllAccounts()[key].shared, View.Prefix(view, key)
+        addSpace(prefix .. GetString(SI_BAG2), shared.bank)
+        for _, cont in ipairs(Coffers(shared)) do addSpace(prefix .. cont.container, cont) end
+        addSpace(prefix .. GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT), shared.vault)
     end
-    table.sort(cofferSpace, function(a, b) return a.container < b.container end)
-    for _, cont in ipairs(cofferSpace) do addSpace(cont.container, cont) end
-    addSpace(GetString(SI_FURYSINVENTORYLEDGER_FURNITURE_VAULT), acct.shared.vault)
     Section(GetString(SI_FURYSINVENTORYLEDGER_SPACE_LEFT), GetString(SI_FURYSINVENTORYLEDGER_COFFERS_AND_THE_FURNITURE_VAULT_UPDATE))
     if #spaceRows == 0 then
         NewLabel(0, y, CONTENT_WIDTH, ROW_H, GetString(SI_FURYSINVENTORYLEDGER_FILLS_IN_THE_NEXT_TIME_EACH), T.FONT_BODY, T.SUB)
@@ -881,7 +868,7 @@ local function Draw()
 
     -- Split stacks
     local SPLIT_ROWS = 25
-    local split = FIL.SplitStacks()
+    local split = FIL.SplitStacks(view)
     local splitRows = {}
     for i, e in ipairs(split) do
         if i > SPLIT_ROWS then break end
@@ -902,7 +889,7 @@ local function Draw()
 
     -- Gear by set
     local SET_ROWS = 25
-    local sets = FIL.Sets()
+    local sets = FIL.Sets(view)
     local setRows = {}
     for i, e in ipairs(sets) do
         if i > SET_ROWS then break end
@@ -922,7 +909,13 @@ local function Draw()
     end
 
     -- Characters
-    table.sort(r.chars, function(a, b) return a.name < b.name end)
+    -- Yours first, then the other accounts by name
+    for _, c in ipairs(r.chars) do c.name = View.Prefix(view, c.acct) .. c.name end
+    table.sort(r.chars, function(a, b)
+        local ownA, ownB = a.acct == FIL.accountKey, b.acct == FIL.accountKey
+        if ownA ~= ownB then return ownA end
+        return a.name < b.name
+    end)
     local charRows = {}
     for _, c in ipairs(r.chars) do
         if c.gone then

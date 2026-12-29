@@ -277,6 +277,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         return order[a] < order[b]
     end)
     local headHex, noteHex, iconCode = MailLook(tpl)
+    local dayHex = not tpl.plainDays and headHex or nil
     local function Color(hex, text)
         if not hex or text == "" then return text end
         return "|c" .. hex .. text .. "|r"
@@ -354,10 +355,10 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         for _, day in ipairs(days) do
             for _, ev in ipairs(day.events) do
                 local when = DayName(day) .. (ev.time and (", " .. ev.time .. (zone ~= "" and (" " .. zone) or "")) or "")
-                lines[#lines + 1] = Color(headHex, when) .. " - " .. ev.title
+                lines[#lines + 1] = Color(dayHex, when) .. " - " .. ev.title
             end
             if #day.events == 0 then
-                lines[#lines + 1] = Color(headHex, DayName(day)) .. " - " .. NO_EVENTS
+                lines[#lines + 1] = Color(dayHex, DayName(day)) .. " - " .. NO_EVENTS
             end
         end
         if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
@@ -365,10 +366,10 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         local lines = {}
         for _, day in ipairs(days) do
             for _, ev in ipairs(day.events) do
-                lines[#lines + 1] = Color(headHex, ev.time or "--") .. "  -  " .. DayName(day) .. "  -  " .. ev.title
+                lines[#lines + 1] = Color(dayHex, ev.time or "--") .. "  -  " .. DayName(day) .. "  -  " .. ev.title
             end
             if #day.events == 0 then
-                lines[#lines + 1] = Color(headHex, "--") .. "  -  " .. DayName(day) .. "  -  " .. NO_EVENTS
+                lines[#lines + 1] = Color(dayHex, "--") .. "  -  " .. DayName(day) .. "  -  " .. NO_EVENTS
             end
         end
         if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
@@ -377,13 +378,13 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
         for _, day in ipairs(days) do
             local list = {}
             for _, ev in ipairs(day.events) do list[#list + 1] = TimeTitle(ev, " ") end
-            lines[#lines + 1] = Color(headHex, DayName(day) .. ":") .. " " .. (#list > 0 and table.concat(list, " / ") or NO_EVENTS)
+            lines[#lines + 1] = Color(dayHex, DayName(day) .. ":") .. " " .. (#list > 0 and table.concat(list, " / ") or NO_EVENTS)
         end
         if #lines > 0 then parts[#parts + 1] = table.concat(lines, "\n") end
     elseif layout == "agenda" then
         local lines = {}
         for _, day in ipairs(days) do
-            lines[#lines + 1] = Color(headHex, DayName(day, true))
+            lines[#lines + 1] = Color(dayHex, DayName(day, true))
             for _, ev in ipairs(day.events) do lines[#lines + 1] = "   \194\187 " .. TimeTitle(ev, "  ") end
             if #day.events == 0 then lines[#lines + 1] = "   \194\187 " .. NO_EVENTS end
         end
@@ -393,7 +394,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
             local w = WeekdayOf(day.y, day.m, day.d) + 1
             local head = string.format("%s, %s %d", DAY_LONG[w], MONTH_SHORT[day.m], day.d)
             head = layout == "banner" and ("== " .. head:upper() .. " ==") or ("[" .. head .. "]")
-            local block = { Color(headHex, head) }
+            local block = { Color(dayHex, head) }
             for _, ev in ipairs(day.events) do block[#block + 1] = TimeTitle(ev, " - ") end
             if #day.events == 0 then block[#block + 1] = NO_EVENTS end
             parts[#parts + 1] = table.concat(block, "\n")
@@ -588,7 +589,8 @@ function Events:MailProblem(guildId, subject, body)
             MAIL_MAX_SUBJECT_CHARACTERS)
     end
     if ZoUTF8StringLength(body) > MAIL_MAX_BODY_CHARACTERS then
-        return string.format(GetString(SI_FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF), ZoUTF8StringLength(body), MAIL_MAX_BODY_CHARACTERS)
+        local text = self:MailSV().week and SI_FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF_2 or SI_FURYSGUILDTOOLSET_THE_MAIL_IS_TOO_LONG_OF
+        return string.format(GetString(text), ZoUTF8StringLength(body), MAIL_MAX_BODY_CHARACTERS)
     end
     if self.mailBusy then return GetString(SI_FURYSGUILDTOOLSET_STILL_WAITING_FOR_THE_GAME_S) end
     -- Not a second copy of a mail that went out without an answer from the game.
@@ -744,6 +746,7 @@ end
 function Events:MailClear()
     local m = self:MailSV()
     m.paste, m.subject, m.body, m.notes = "", "", "", ""
+    self.mailLeftOut = nil
     self:MailFillBoxes()
     GT.Report:RefreshIfShown()
 end
@@ -761,10 +764,11 @@ function Events:MailRead(quiet)
         return
     end
     local guildId = self:MailGuild()
-    local subject, body,
-        count = Events.MailText(events, self:MailTemplate(guildId), today, m.week, m.notes, guildId and U.GuildName(guildId),
-        pastedFirst, pastedLast, self:MailTraderText(guildId))
-    m.subject, m.body = subject, body
+    local subject, body, count, leftOut = Events.FitMail(self:MailTemplate(guildId), function(tpl)
+        return Events.MailText(events, tpl, today, m.week, m.notes, guildId and U.GuildName(guildId),
+            pastedFirst, pastedLast, self:MailTraderText(guildId))
+    end)
+    m.subject, m.body, self.mailLeftOut = subject, body, leftOut
     self:MailFillBoxes()
     if count == 0 and not quiet then
         U.Print(GetString(SI_FURYSGUILDTOOLSET_NONE_OF_THE_EVENTS_READ_ARE), #events)
@@ -1001,8 +1005,8 @@ function Events:MailRefreshPanel()
         onPick = function(id) r.hour = id; Changed() end })
     ui.day:SetHidden(r.rep == "off")
     ui.hour:SetHidden(r.rep == "off")
-    ui.tplNote:SetText(GetString(SI_FURYSGUILDTOOLSET_BUILT_FROM_THE_MAIL_TEMPLATE_FOR)
-        .. (guildId and U.GuildName(guildId) or GetString(SI_FURYSGUILDTOOLSET_YOUR_GUILD)))
+    ui.tplNote:SetText(self.mailLeftOut or (GetString(SI_FURYSGUILDTOOLSET_BUILT_FROM_THE_MAIL_TEMPLATE_FOR)
+        .. (guildId and U.GuildName(guildId) or GetString(SI_FURYSGUILDTOOLSET_YOUR_GUILD))))
     self:MailFillBoxes()
 end
 

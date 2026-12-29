@@ -1,9 +1,74 @@
-CombatCueDiagnostics = {}
-local D = CombatCueDiagnostics
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
+CombatCue.Diagnostics = {}
+local D = CombatCue.Diagnostics
 local coverageGear, coveragePassives, coverageEnglish, cachedCoverage
+-- Count suppression evidence independently of tooltip classification. Count
+-- each set once across bars, and each equipped trait, glyph or poison once.
+local function suppressionCoverage(gear)
+    local result = { unknown = 0, suppressed = 0, active = 0, categories = {} }
+    for _, category in ipairs({ "set", "trait", "enchant", "poison" }) do
+        result.categories[category] = { unknown = 0, suppressed = 0, active = 0 }
+    end
+    local function add(category, state)
+        local counts = result.categories[category]
+        counts[state], result[state] = counts[state] + 1, result[state] + 1
+    end
+    -- Accumulate every relevant bar before counting a base set. A set can
+    -- have different normal/perfected or suppression evidence on each bar.
+    -- Each evidence state is counted once per base ID, independently.
+    local sets = {}
+    for _, data in pairs(gear.bars or {}) do
+        for id, set in pairs(data.sets or {}) do
+            local relevant = not next(set.bonuses or {}) and (set.total or 0) > 0
+            for _, bonus in pairs(set.bonuses or {}) do
+                local pieces = bonus.perfected and set.perfected or set.total
+                if (pieces and bonus.required and pieces >= bonus.required)
+                    or (not (pieces and bonus.required) and bonus.active) then
+                    relevant = true
+                    break
+                end
+            end
+            if relevant then
+                local base = set.id or id
+                local evidence = sets[base] or {}
+                sets[base] = evidence
+                if set.suppressed then evidence.suppressed = true end
+                if set.suppressionUnknown then evidence.unknown = true end
+                if not set.suppressed and not set.suppressionUnknown then evidence.active = true end
+            end
+        end
+    end
+    for _, evidence in pairs(sets) do
+        if evidence.active then add("set", "active") end
+        if evidence.suppressed then add("set", "suppressed") end
+        if evidence.unknown then add("set", "unknown") end
+    end
+    for _, item in ipairs(gear.items or {}) do
+        if item.traitDescription and item.traitDescription ~= "" then
+            add("trait", CombatCue.Equipment.SuppressionState(item.traitSuppression, "trait"))
+        end
+        if item.hasEnchant or (item.enchantDescription and item.enchantDescription ~= "") then
+            add("enchant", CombatCue.Equipment.SuppressionState(item.enchantSuppression, "enchant"))
+        end
+        if item.poison and item.poison.present then
+            add("poison", CombatCue.Equipment.SuppressionState(item.poison.suppression, "poison"))
+        end
+    end
+    result.unknownCategories = 0
+    for _, counts in pairs(result.categories) do
+        if counts.unknown > 0 then result.unknownCategories = result.unknownCategories + 1 end
+    end
+    return result
+end
 function D.BuildCoverage(gear, passives, english)
     if gear == coverageGear and passives == coveragePassives and english == coverageEnglish then return cachedCoverage end
-    local result = { missing = #(gear.missing or {}), unknownSetBonuses = 0, unclassifiedPassives = 0,
+    local missingData = 0
+    for _, entry in ipairs(gear.missing or {}) do
+        if not entry:match("^%a+ suppression unknown$") then missingData = missingData + 1 end
+    end
+    local result = { missing = #(gear.missing or {}), missingData = missingData,
+        suppression = suppressionCoverage(gear), unknownSetBonuses = 0, unclassifiedPassives = 0,
         unmodeledEnchants = 0, poisons = 0, modeledPoisons = 0, inactivePoisons = 0, poisonDetails = {}, sets = {} }
     local unknown = {}
     for bar, data in pairs(gear.bars or {}) do
@@ -11,7 +76,7 @@ function D.BuildCoverage(gear, passives, english)
             local row = { id = id, name = set.name or tostring(id), bar = bar, count = set.total, bonuses = {} }
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active then
-                    local status = CombatCueBonuses.BonusStatus(set, bonus, english)
+                    local status = CombatCue.Bonuses.BonusStatus(set, bonus, english)
                     row.bonuses[#row.bonuses + 1] = { required = bonus.required, status = status }
                     if status == "unknown" then
                         local key = tostring(id) .. ":" .. tostring(bonus.required) .. ":" .. tostring(bonus.perfected)
@@ -32,18 +97,21 @@ function D.BuildCoverage(gear, passives, english)
     for _, passive in ipairs(passives.purchased or {}) do
         if passive.active and not passive.modeled then result.unclassifiedPassives = result.unclassifiedPassives + 1 end
     end
-    local glyphs = CombatCueEnchants.Procs(gear, english, 0)
+    local glyphs = CombatCue.Enchants.Procs(gear, english, 0)
     for _, item in ipairs(gear.items or {}) do
         if item.poison and item.poison.present then
             local poison, status, reason = item.poison, nil, nil
-            local effects = english and CombatCueEnchants.PoisonEffects(poison.description)
-            if CombatCueEquipment.Suppressed(poison.suppression) then status = "suppressed"
+            local effects = english and CombatCue.Enchants.PoisonEffects(poison.description)
+            if CombatCue.Equipment.Suppressed(poison.suppression, "poison") then status = "suppressed"
             elseif poison.count and poison.count <= 0 then status = "empty"
             elseif poison.traitsIncomplete then status, reason = "unmodeled", "trait read failed"
             elseif not english then status, reason = "unmodeled", "unsupported tooltip language"
             elseif not poison.description or poison.description == "" then status, reason = "unmodeled", "description unavailable"
             elseif not effects then status, reason = "unmodeled", "unsupported description"
             else status = "estimated" end
+            if status == "estimated" and CombatCue.Equipment.SuppressionState(poison.suppression, "poison") == "unknown" then
+                reason = "suppression unverified"
+            end
             for _, effect in ipairs(effects or {}) do
                 if effect.unscoredTargetMovement and status == "estimated" then reason = "target slow unscored" end
             end
@@ -55,6 +123,8 @@ function D.BuildCoverage(gear, passives, english)
                 name = poison.name or "Poison", status = status, reason = reason }
         end
         if item.bar and item.enchantDescription and item.enchantDescription ~= ""
+            and not CombatCue.Equipment.Suppressed(item.enchantSuppression, "enchant")
+            and not (item.poison and item.poison.present) and not (item.charges and item.charges <= 0)
             and not glyphs["enchant:" .. item.slotName] then result.unmodeledEnchants = result.unmodeledEnchants + 1 end
     end
     coverageGear, coveragePassives, coverageEnglish, cachedCoverage = gear, passives, english, result
@@ -182,7 +252,7 @@ function D.Separation(result)
     local gap = math.max(0, first - second)
     return gap, gap / math.max(1, math.abs(first))
 end
-function D.Confidence(result)
+function D.Confidence(result, cueCap)
     if not result then return 0, { "No predictive result." } end
     local reasons, value = {}, 1
     local function reduce(amount, reason) value = value - amount; reasons[#reasons + 1] = reason end
@@ -274,7 +344,9 @@ function D.Confidence(result)
     end
     local coverage = result.buildCoverage
     if coverage then
-        if coverage.missing > 0 then reduce(0.15, "Some equipped slots or item links are unavailable.") end
+        if (coverage.missingData or coverage.missing or 0) > 0 then
+            reduce(0.15, "Some equipped slots or item links are unavailable.")
+        end
         if coverage.unknownSetBonuses > 0 then reduce(0.10, "Active set bonuses include unclassified effects.") end
         if coverage.unclassifiedPassives > 0 then reduce(0.05, "Some active passives rely on live stats or remain unclassified.") end
         if coverage.unmodeledEnchants > 0 or coverage.poisons > 0 then
@@ -282,7 +354,29 @@ function D.Confidence(result)
         end
     end
     reduce(0.15, "Gear deltas, timing and hidden mechanics remain estimates.")
+    -- Apply the cue/model cap before the suppression penalty so a low
+    -- ability confidence cannot mask missing gear evidence.
+    local cap = cueCap
+    if cap and value > cap then value = cap end
+    local suppression = coverage and coverage.suppression
+    if suppression and suppression.unknownCategories > 0 then
+        local categories = {}
+        for _, category in ipairs({ "set", "trait", "enchant", "poison" }) do
+            if suppression.categories[category].unknown > 0 then categories[#categories + 1] = category end
+        end
+        local penalty = math.min(0.24, 0.08 * suppression.unknownCategories)
+        if result.pvpForecast then penalty = math.min(0.32, penalty * 1.5) end
+        reduce(penalty, "Gear suppression is unverified for " .. table.concat(categories, ", ")
+            .. (result.pvpForecast and "; PvP suppression can change rapidly." or "; effects are provisional."))
+    end
+    if suppression and suppression.suppressed > 0 then
+        reasons[#reasons + 1] = "Confirmed suppressed gear effects are excluded from forecasts."
+    end
     return math.max(0, value), reasons
+end
+function D.CueConfidence(result, selected)
+    selected = selected or (result and result.byKey and result.byKey[result.first])
+    return D.Confidence(result, selected and (selected.confidence or 0.45) or nil)
 end
 -- Compare explored plans on their original shared horizon. A stabilized or
 -- scenario-selected highlight can have a lower raw score than another plan.
@@ -361,8 +455,8 @@ function D.Lines(result, actions)
     if result.horizon then
         lines[#lines + 1] = string.format("%s · %.1fs · %s bar · target %.0f%% health.",
             result.profile or "solo", result.horizon, result.activeBar or "unknown", (result.targetHealth or 0) * 100)
-        local confidence = D.Confidence(result)
-        lines[#lines + 1] = "Heuristic confidence · " .. CombatCueConfidence.Label(confidence) .. "."
+        local confidence = D.CueConfidence(result)
+        lines[#lines + 1] = "Heuristic confidence · " .. CombatCue.Confidence.Label(confidence) .. "."
         if result.landingPercent then
             lines[#lines + 1] = string.format("Assumed ground and delayed-hit uptime · %.0f%%.", result.landingPercent)
         end
@@ -496,7 +590,7 @@ function D.Coverage(gear, passives, prediction, english)
     local setCount, modeled, items = 0, 0, #(gear.items or {})
     local seen = {}
     for bar, data in pairs(gear.bars or {}) do
-        local supported = CombatCueBonuses.Sets(bar, english)
+        local supported = CombatCue.Bonuses.Sets(bar, english)
         for id in pairs(data.sets or {}) do
             if not seen[id] then seen[id], setCount = true, setCount + 1 end
         end
@@ -506,13 +600,14 @@ function D.Coverage(gear, passives, prediction, english)
     return {
         string.format("Equipment · %d items read, %d missing entries.", items, #(gear.missing or {})),
         string.format("Set effects · partial, %d distinct sets, %d modeled bar effects.", setCount, modeled),
-        string.format("Unclassified active set bonuses · %d. Use /combatcue gear coverage for details.", build.unknownSetBonuses),
+        string.format("Unclassified active set bonuses · %d. Suppression unknown · %d, confirmed suppressed · %d.",
+            build.unknownSetBonuses, build.suppression.unknown, build.suppression.suppressed),
         "Traits and static bonuses · partial, English tooltip parsing and live-stat baseline.",
         string.format("Enchantments · partial. Poisons · %d estimated, %d unmodeled, %d inactive.",
             build.modeledPoisons, build.poisons, build.inactivePoisons),
         string.format("Passives · partial, %d purchased passives detected.", #(passives.purchased or {})),
         string.format("Active passives relying on live stats or unclassified · %d.", build.unclassifiedPassives),
-        "Champion · partial, selected slotted stars. Scribing · " .. tostring(CombatCueLive.scribingStatus or "not queried"),
+        "Champion · partial, selected slotted stars. Scribing · " .. tostring(CombatCue.Live.scribingStatus or "not queried"),
         "Incoming damage · estimated from recent observed hits.",
         prediction and string.format("Abilities · %d/%d eligible slots modeled.", prediction.coverage or 0, prediction.eligible or 0)
             or "Abilities · no recent forecast.",

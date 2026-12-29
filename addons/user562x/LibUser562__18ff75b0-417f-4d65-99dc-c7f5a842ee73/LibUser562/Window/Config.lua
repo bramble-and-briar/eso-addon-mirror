@@ -24,19 +24,12 @@ local CONFIRM_DIALOG   = "LIBUSER562_CONFIRM"
 local PANE_CATEGORIES = 1
 local PANE_SETTINGS   = 2
 
-local PANE_CENTER         = { 0.02, 0.02, 0.03, 0.70 }
-local HEADER_EDGE         = { 1, 0.533, 0, 1 }
-local ROW_CENTER          = { 0.08, 0.09, 0.11, 0.55 }
 local DEFAULT_OPACITY     = 70
 
-S.paneAlpha = PANE_CENTER[4]
-S.rowAlpha  = ROW_CENTER[4]
-local ROW_EDGE            = { 0.22, 0.24, 0.28, 0.6 }
+S.paneAlpha = DEFAULT_OPACITY / 100
 local TRACK_CENTER        = { 0.12, 0.13, 0.15, 0.95 }
 local TEXT_FOCUSED        = { 1, 1, 1, 1 }
 local TEXT_NORMAL         = { 0.82, 0.85, 0.9, 1 }
-local INACTIVE_EDGE_ALPHA = 0.7
-local DETAILS_EDGE_ALPHA  = 1
 local DISABLED_ALPHA      = 0.4
 
 local SLIDER_TRACK_W    = 220
@@ -55,10 +48,12 @@ local PANE_MIN_HEIGHT      = 560
 local LIST_INSET           = 80
 
 local WIN_PANE_TOP     = 134
-local WIN_FOOTER_GAP   = 8
+local WIN_FOOTER_GAP   = 12
+local WIN_BOTTOM_PAD   = 22
 local WIN_MIN_HEIGHT   = 520
 local PANE_WIDTH       = 885
 local LIST_PAD         = 12
+local CARD_PAD         = 8
 local LIST_WIDTH       = 843
 local PATH_GAP         = 12
 local DETAILS_PAD      = 30
@@ -93,19 +88,9 @@ local SWATCH_ROW_OFFSET  = -34
 
 local VALUE_ON    = { 0.498, 0.82, 0.42, 1 }
 local VALUE_OFF   = { 0.6, 0.63, 0.68, 1 }
-local SELECT_BASE = { 0.12, 0.125, 0.15 }
 local LINE_COLOR  = { 1, 1, 1, 0.12 }
 local BOX_COLOR   = { 1, 1, 1, 0.08 }
 local PATH_COLOR  = { 0.75, 0.78, 0.84, 1 }
-
-local function AllianceColor(alliance)
-    local c = GetAllianceColor(alliance)
-    return { c.r, c.g, c.b }
-end
-
-local COLOR_DC = AllianceColor(ALLIANCE_DAGGERFALL_COVENANT)
-local COLOR_AD = AllianceColor(ALLIANCE_ALDMERI_DOMINION)
-local COLOR_EP = AllianceColor(ALLIANCE_EBONHEART_PACT)
 
 local ACCENT = { 1, 1, 1 }
 
@@ -127,17 +112,18 @@ local function GamepadFont(size, face)
     return (face or DEFAULT_FONT_FACE) .. "|" .. tostring(size) .. "|soft-shadow-thick"
 end
 
-local function RefreshAccent()
-    local custom = S.menu and S.menu.accentColor
+local function AccentOf(menu)
+    local custom = menu and menu.accentColor
     if type(custom) == "function" then
         local r, g, b = custom()
-        if r and g and b then
-            ACCENT[1], ACCENT[2], ACCENT[3] = r, g, b
-            return
-        end
+        if r and g and b then return r, g, b end
     end
     local c = GetAllianceColor(GetUnitAlliance("player"))
-    ACCENT[1], ACCENT[2], ACCENT[3] = c.r, c.g, c.b
+    return c.r, c.g, c.b
+end
+
+local function RefreshAccent()
+    ACCENT[1], ACCENT[2], ACCENT[3] = AccentOf(S.menu)
 end
 
 --------------------------------------------------
@@ -177,16 +163,10 @@ P.DEFAULTS_DIALOG = DEFAULTS_DIALOG
 P.CONFIRM_DIALOG = CONFIRM_DIALOG
 P.PANE_CATEGORIES = PANE_CATEGORIES
 P.PANE_SETTINGS = PANE_SETTINGS
-P.PANE_CENTER = PANE_CENTER
-P.HEADER_EDGE = HEADER_EDGE
-P.ROW_CENTER = ROW_CENTER
 P.DEFAULT_OPACITY = DEFAULT_OPACITY
-P.ROW_EDGE = ROW_EDGE
 P.TRACK_CENTER = TRACK_CENTER
 P.TEXT_FOCUSED = TEXT_FOCUSED
 P.TEXT_NORMAL = TEXT_NORMAL
-P.INACTIVE_EDGE_ALPHA = INACTIVE_EDGE_ALPHA
-P.DETAILS_EDGE_ALPHA = DETAILS_EDGE_ALPHA
 P.DISABLED_ALPHA = DISABLED_ALPHA
 P.SLIDER_TRACK_W = SLIDER_TRACK_W
 P.SLIDER_BIG_STEPS = SLIDER_BIG_STEPS
@@ -210,9 +190,6 @@ P.DETAILS_WIDTH = DETAILS_WIDTH
 P.DETAILS_ICON_SIZE = DETAILS_ICON_SIZE
 P.SAMPLE_ICON_MIN = SAMPLE_ICON_MIN
 P.SWATCH_ROW_OFFSET = SWATCH_ROW_OFFSET
-P.COLOR_DC = COLOR_DC
-P.COLOR_AD = COLOR_AD
-P.COLOR_EP = COLOR_EP
 P.ACCENT = ACCENT
 P.DEFAULT_TEXT_SIZE = DEFAULT_TEXT_SIZE
 P.TEXT_SIZE_MIN = TEXT_SIZE_MIN
@@ -223,9 +200,11 @@ P.DEFAULT_FONT_FACE = DEFAULT_FONT_FACE
 P.GamepadFont = GamepadFont
 P.WIN_PANE_TOP = WIN_PANE_TOP
 P.WIN_FOOTER_GAP = WIN_FOOTER_GAP
+P.WIN_BOTTOM_PAD = WIN_BOTTOM_PAD
 P.WIN_MIN_HEIGHT = WIN_MIN_HEIGHT
 P.PANE_WIDTH = PANE_WIDTH
 P.LIST_PAD = LIST_PAD
+P.CARD_PAD = CARD_PAD
 P.LIST_WIDTH = LIST_WIDTH
 P.PATH_GAP = PATH_GAP
 P.DETAILS_PAD = DETAILS_PAD
@@ -241,10 +220,10 @@ P.PATH_ICON = PATH_ICON
 P.TAB_FALLBACK_ICON = TAB_FALLBACK_ICON
 P.VALUE_ON = VALUE_ON
 P.VALUE_OFF = VALUE_OFF
-P.SELECT_BASE = SELECT_BASE
 P.LINE_COLOR = LINE_COLOR
 P.BOX_COLOR = BOX_COLOR
 P.PATH_COLOR = PATH_COLOR
 P.TEXT_SCALE = TEXT_SCALE
 P.ROW_TEXT_MAX = ROW_TEXT_MAX
+P.AccentOf = AccentOf
 P.RefreshAccent = RefreshAccent

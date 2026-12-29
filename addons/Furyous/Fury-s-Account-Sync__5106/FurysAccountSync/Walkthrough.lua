@@ -225,6 +225,7 @@ function AS.ShowWalkthrough()
         G = AS.Theme.Guide
         walk = AS.Theme.SettingsWindow(nil, {
             title = GetString(SI_FURYSACCOUNTSYNC_FURY_S_ACCOUNT_SYNC_START_HERE), version = AS.version, dots = true,
+            video = "https://youtube.com/live/HGjhkhiogR4",
             steps = { StepWelcome(), StepMain(), StepSafe(), StepCareful(), StepCopy(), StepOops(), StepDone() },
         })
     end

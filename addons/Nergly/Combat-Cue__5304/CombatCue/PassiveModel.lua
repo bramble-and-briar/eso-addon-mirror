@@ -1,7 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Purchased passives and ability lines are read independently of the base class.
 -- Static bonuses are already present in the live stat baseline.
-CombatCuePassives = {}
-local P, cache = CombatCuePassives, nil
+CombatCue.Passives = {}
+local P, cache = CombatCue.Passives, nil
 local cutthroatObserved = {}
 local veilObserved = { readyAt = 0, marks = {} }
 local constitutionAt
@@ -24,8 +26,8 @@ function P.ResetCutthroat()
     cutthroatObserved = {}
 end
 function P.ObserveCutthroat(id, kind, now)
-    if not P.Get().cutthroat or not CombatCueState.Finite(id) or id <= 0
-        or (kind ~= "npc" and kind ~= "player") or not CombatCueState.Finite(now) then return end
+    if not P.Get().cutthroat or not CombatCue.State.Finite(id) or id <= 0
+        or (kind ~= "npc" and kind ~= "player") or not CombatCue.State.Finite(now) then return end
     local rule = P.Get().cutthroat
     local count, oldest, oldestTime = 0, nil, math.huge
     for key, expires in pairs(cutthroatObserved) do
@@ -41,7 +43,7 @@ end
 function P.RestoreCutthroat(snapshot, id, now)
     local expires = cutthroatObserved[id]
     if not snapshot.cutthroat or not expires or expires <= now or snapshot.effects["cutthroat's-focus"] then return end
-    local effect = CombatCueEffects.NamedDebuff("cutthroat's focus", expires - now)
+    local effect = CombatCue.Effects.NamedDebuff("cutthroat's focus", expires - now)
     if effect then effect.expires = expires - now; snapshot.effects[effect.key] = effect end
 end
 function P.CutthroatRule(id, description)
@@ -61,7 +63,7 @@ end
 -- Bracing must be manually funded at the cast boundary. Automatic block and
 -- an exhausted plan cannot activate this dodge window.
 function P.CutthroatCast(state, action)
-    local plan, mitigation = state.cutthroat, CombatCueMitigation
+    local plan, mitigation = state.cutthroat, CombatCue.Mitigation
     if not plan or action.class ~= "nightblade" or not state.manualBlock
         or mitigation.AutoBlockWindow(state, state.t, state.t + 0.0001) > 0
         or mitigation.BlockWindow(state, state.t, state.t + 0.0001) <= 0 then return end
@@ -74,10 +76,10 @@ function P.CutthroatCast(state, action)
     local effects, key = state.effects, "cutthroat's-focus"
     local prior = effects[key]
     if prior and prior.expires > state.t then
-        CombatCueEffects.TriggeredDebuff(effects, "cutthroat's focus", prior.expires - state.t, 1, state.t)
+        CombatCue.Effects.TriggeredDebuff(effects, "cutthroat's focus", prior.expires - state.t, 1, state.t)
         effects[key] = nil
     end
-    CombatCueEffects.TriggeredDebuff(effects, "cutthroat's focus", duration, chance, state.t)
+    CombatCue.Effects.TriggeredDebuff(effects, "cutthroat's focus", duration, chance, state.t)
 end
 
 function P.VeilRule(id, description)
@@ -124,7 +126,7 @@ function P.VeilConsumeNearby(state, at, radius)
                     end
                 end
             end
-            if alive and CombatCueState.Finite(distance) and distance <= radius
+            if alive and CombatCue.State.Finite(distance) and distance <= radius
                 and (not nearest or distance < nearest or (distance == nearest and index < selected)) then
                 selected, nearest = index, distance
             end
@@ -141,7 +143,7 @@ end
 -- from the observed effective heal and retain identities across forecasts.
 function P.ObserveVeil(index, identity, current, maximum, amount, now)
     local rule = P.Get().veil
-    local finite = CombatCueState.Finite
+    local finite = CombatCue.State.Finite
     if not rule or not finite(index) or index % 1 ~= 0 or (index ~= -1 and (index < 1 or index > 12))
         or type(identity) ~= "string" or identity == "" or not finite(current) or not finite(maximum)
         or maximum <= 0 or not finite(amount) or amount <= 0 or not finite(now)
@@ -151,7 +153,7 @@ function P.ObserveVeil(index, identity, current, maximum, amount, now)
 end
 function P.RestoreVeil(snapshot, rule, now, identities)
     P.ConfigureVeil(snapshot, rule)
-    if not snapshot.veil or not CombatCueState.Finite(now) then return end
+    if not snapshot.veil or not CombatCue.State.Finite(now) then return end
     snapshot.veil.readyAt = math.max(0, veilObserved.readyAt - now)
     for index, mark in pairs(veilObserved.marks) do
         if mark.expires > now and identities and identities[index] == mark.identity then
@@ -171,7 +173,7 @@ function P.ObserveVeilHarvest(now, group, identities)
 end
 function P.VeilDuration(state, name, duration)
     local plan = state.veil
-    if plan and name == "major vulnerability" and CombatCueState.Finite(duration) and duration > 0 then
+    if plan and name == "major vulnerability" and CombatCue.State.Finite(duration) and duration > 0 then
         return math.min(60, duration * (1 + plan.rule.bonus))
     end
     return duration
@@ -191,7 +193,7 @@ function P.ConfigureMalevolent(snapshot, rule, corpse, gleaning, visible)
     if not rule or not corpse or corpse.id ~= 116285 or corpse.amount ~= 10 then return end
     local plan = { rule = rule, readyAt = 0, markUntil = 0, ultimate = 5,
         glean = gleaning and gleaning.amount == 666 and gleaning.distance or nil }
-    if visible and visible.mine == true and CombatCueState.Finite(visible.remaining)
+    if visible and visible.mine == true and CombatCue.State.Finite(visible.remaining)
         and visible.remaining > 0 and visible.remaining <= rule.duration then
         plan.markUntil = visible.remaining
         plan.readyAt = math.max(0, rule.cooldown - (rule.duration - visible.remaining))
@@ -200,7 +202,7 @@ function P.ConfigureMalevolent(snapshot, rule, corpse, gleaning, visible)
 end
 local function malevolentTarget(state, at)
     return state.target and state.target.kind == "npc" and not state.target.noTarget
-        and not CombatCueLifetime.Expired(state.target, at, state.targetDamage)
+        and not CombatCue.Lifetime.Expired(state.target, at, state.targetDamage)
 end
 function P.MalevolentOnCorpse(state, at)
     local plan = state.malevolent
@@ -230,14 +232,14 @@ end
 function P.AdvanceSteadfast(state, from, to)
     local plan = state.steadfast
     if not plan or not plan.ground or not state.manualBlock then return end
-    local mitigation = CombatCueMitigation
+    local mitigation = CombatCue.Mitigation
     local ending = math.max(from + 0.00001, to)
     if mitigation.AutoBlockWindow(state, from, ending) > 0 then return end
     local held = mitigation.BlockWindow(state, from, ending)
     if held <= 0 then return end
     local ground = plan.ground
     local expires = from + held + ground.linger
-    local mending = CombatCueEffects.NamedBuff("minor mending", ground.linger)
+    local mending = CombatCue.Effects.NamedBuff("minor mending", ground.linger)
     mending.key, mending.expires, mending.healingDoneBonus = "passive:steadfast:mending", expires, ground.healing
     local old = state.effects[mending.key]
     if not old or old.expires < expires then state.effects[mending.key] = mending end
@@ -263,7 +265,7 @@ function P.EruditeTrigger(state, at)
     local plan = state.erudite
     if not plan or at + 0.00001 < plan.readyAt then return nil end
     plan.readyAt = at + plan.rule.cooldown
-    return plan.rule, CombatCueMechanics.Count(state.stacks, "name:crux", at) * plan.rule.ultimate
+    return plan.rule, CombatCue.Mechanics.Count(state.stacks, "name:crux", at) * plan.rule.ultimate
 end
 function P.WildfireRule(id, description)
     if id ~= 259224 then return nil end
@@ -272,22 +274,22 @@ function P.WildfireRule(id, description)
     local duration = tonumber(text:match("damage over%s+([%d%.]+)%s+seconds"))
     local cap = tonumber(text:match("stacks up to%s+(%d+)%s+times"))
     local bonus = tonumber(text:match("increases in damage%s+([%d%.]+)%% per stack"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if duration ~= 12 or cap ~= 12 or bonus ~= 25 or not hits or #hits ~= 1
         or hits[1].damageType ~= "fire" or hits[1].amount <= 0 then return nil end
     return { amount = hits[1].amount, duration = duration, cap = cap, bonus = bonus / 100, interval = 2 }
 end
 function P.WildfireSource(id)
-    if type(id) ~= "number" or not CombatCuePatch51 then return false end
-    local family = CombatCuePatch51.Family(id)
+    if type(id) ~= "number" or not CombatCue.Patch51 then return false end
+    local family = CombatCue.Patch51.Family(id)
     local base = id % 10000000
-    return family == "searing" or family == "dragonfire" or CombatCuePatch51.IsShatterspike(id)
+    return family == "searing" or family == "dragonfire" or CombatCue.Patch51.IsShatterspike(id)
         or base == 20252 or base == 32114 or base == 32119 or base == 32123
 end
 function P.ConfigureWildfire(snapshot, rule, visible)
     if not rule then return end
     snapshot.wildfire = { rule = rule }
-    if not visible or visible.mine ~= true or not CombatCueState.Finite(visible.remaining)
+    if not visible or visible.mine ~= true or not CombatCue.State.Finite(visible.remaining)
         or visible.remaining <= 0 or visible.remaining > rule.duration then return end
     local count = math.max(1, math.min(rule.cap, math.floor(visible.stacks or 1)))
     snapshot.effects = snapshot.effects or {}
@@ -311,7 +313,7 @@ function P.ScheduleWildfire(state, key, restored)
         effectKey = key, expires = effect.expires, sourceId = effect.sourceId } }
 end
 function P.AddWildfire(state, rule, source)
-    if not rule or not state.target or CombatCueLifetime.Expired(state.target, state.t, state.targetDamage) then return end
+    if not rule or not state.target or CombatCue.Lifetime.Expired(state.target, state.t, state.targetDamage) then return end
     local key = "passive:wildfire:dot"
     local old = state.effects[key]
     local active = old and old.expires > state.t
@@ -353,8 +355,8 @@ end
 function P.ResetInkScribe() inkScribeProgress = 0 end
 function P.ObserveInkScribe(hit, overflow, inCombat)
     local rule = P.Get().inkScribe
-    if not rule or not inCombat or not CombatCueState.Finite(hit) or hit < 0 then return end
-    if not CombatCueState.Finite(overflow) or overflow < 0 then overflow = 0 end
+    if not rule or not inCombat or not CombatCue.State.Finite(hit) or hit < 0 then return end
+    if not CombatCue.State.Finite(overflow) or overflow < 0 then overflow = 0 end
     local amount = math.min(10000000, hit + overflow)
     inkScribeProgress = (inkScribeProgress + amount) % rule.threshold
 end
@@ -406,13 +408,12 @@ function P.DragonknightStaticRule(id, description)
     return { sourceId = id, stat = stat, value = percent and value / 100 or value }
 end
 function P.ObserveMountainGiant(name, now)
-    if string.lower(name or "") == "mountain giant" and CombatCueState.Finite(now) and P.Get().mountainGiant then
+    if string.lower(name or "") == "mountain giant" and CombatCue.State.Finite(now) and P.Get().mountainGiant then
         mountainAt = now
     end
 end
 function P.HasSlottedLine(lineId, bar)
-    if not lineId or not GetSlotBoundId or not GetSlotType or not GetSpecificSkillAbilityKeysByAbilityId
-        or not GetSkillLineId or not ACTION_BAR_FIRST_NORMAL_SLOT_INDEX or not ACTION_BAR_ULTIMATE_SLOT_INDEX then return false end
+    if not lineId then return false end
     for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
         local id = GetSlotBoundId(slot, bar)
         if id and id > 0 and GetSlotType(slot, bar) ~= ACTION_TYPE_CRAFTED_ABILITY then
@@ -476,13 +477,13 @@ function P.ApplyShareTheSpoils(state, rule)
 end
 function P.ObserveCastUltimate(name, now)
     local key = string.lower(name or "")
-    if not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(now) then return end
     for _, rule in ipairs(P.Get().castUltimate or {}) do
         if rule.name == key then castUltimateAt[key] = now; return end
     end
 end
 function P.ObservePeak(name, now)
-    if string.lower(name or "") == "blessing at the peak" and CombatCueState.Finite(now) and P.Get().blessing then
+    if string.lower(name or "") == "blessing at the peak" and CombatCue.State.Finite(now) and P.Get().blessing then
         peakAt = now
     end
 end
@@ -520,7 +521,7 @@ function P.RestoreTraumaticBurns(snapshot, names)
     local rule = P.Get().traumaticBurns
     snapshot.traumaticBurns = rule
     local visible = names and names["traumatic burns"]
-    if visible and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 then
+    if visible and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 then
         snapshot.effects = snapshot.effects or {}
         snapshot.effects["passive:traumatic-burns"] = { target = true, trackName = "traumatic burns",
             expires = math.min(rule and rule.duration or 5, visible.remaining),
@@ -550,7 +551,7 @@ function P.ElderDragonDuration(lineName)
     return rule and string.lower(lineName or "") == "draconic power" and rule.duration or nil
 end
 function P.ObserveCombustion(name, now)
-    if string.lower(name or "") == "combustion" and CombatCueState.Finite(now) and P.Get().combustion then
+    if string.lower(name or "") == "combustion" and CombatCue.State.Finite(now) and P.Get().combustion then
         combustionAt = now
     end
 end
@@ -622,22 +623,22 @@ local lightWeaverAt
 function P.LightWeaverStart(state, action, cast)
     local rule = P.Get().lightWeaver
     if not rule or not state.inCombat or not action or action.kind == "light" or action.kind == "heavy"
-        or not CombatCueState.Finite(cast) or cast <= 0 or state.t < (state.lightWeaverReadyAt or 0) then return false end
+        or not CombatCue.State.Finite(cast) or cast <= 0 or state.t < (state.lightWeaverReadyAt or 0) then return false end
     state.effects["passive:light-weaver:block"] = { expires = state.t + rule.duration, autoBlock = true, projected = true }
     state.lightWeaverReadyAt = state.t + rule.cooldown
     return true
 end
 function P.ObserveLightWeaverCast(now, inCombat, channeled, castMs)
     local rule = P.Get().lightWeaver
-    if not rule or not inCombat or not CombatCueState.Finite(now)
-        or not channeled and (not CombatCueState.Finite(castMs) or castMs <= 0)
+    if not rule or not inCombat or not CombatCue.State.Finite(now)
+        or not channeled and (not CombatCue.State.Finite(castMs) or castMs <= 0)
         or lightWeaverAt and now < lightWeaverAt + rule.cooldown then return false end
     lightWeaverAt = now
     return true
 end
 function P.RestoreLightWeaver(snapshot, now)
     local rule = P.Get().lightWeaver
-    if not rule or not lightWeaverAt or not CombatCueState.Finite(now) or now < lightWeaverAt then return end
+    if not rule or not lightWeaverAt or not CombatCue.State.Finite(now) or now < lightWeaverAt then return end
     local age = now - lightWeaverAt
     snapshot.lightWeaverReadyAt = math.max(0, rule.cooldown - age)
     if age < rule.duration then
@@ -649,7 +650,7 @@ function P.LightWeaverAllyHeal(state, component, ally, before, effective, covera
     if not rule or component.kind ~= "heal" or component.isProc or component.skillLineId ~= rule.lineId
         or not ally or not ally.max or ally.max <= 0 or before / ally.max >= rule.threshold
         or effective <= 0 or coverage <= 0 then return 0 end
-    local amount = rule.ultimate * CombatCueState.Clamp(coverage, 0, 1)
+    local amount = rule.ultimate * CombatCue.State.Clamp(coverage, 0, 1)
     if ally.ultimate and ally.ultimate.max and ally.ultimate.current then
         amount = math.min(amount, math.max(0, ally.ultimate.max - ally.ultimate.current))
         ally.ultimate.current = ally.ultimate.current + amount
@@ -670,13 +671,13 @@ end
 -- Self buffs qualify while active. A shield must still have capacity.
 function P.AegisOfTheUnseenWindow(action, rule)
     if not rule or not action or action.skillLineId ~= rule.lineId or action.source ~= "update51 template" then return nil end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     for _, effect in ipairs(action.effects or {}) do
         local eligible = (family == "fatewoven-armor" and effect.key == "skill:fatewoven:armor")
             or (family == "runic-defense" and effect.key == "skill:runic-defense:protection")
             or (family == "gibbering-shield" and effect.key == "skill:gibbering:shield")
             or (family == "runespite-ward" and effect.key == "skill:runespite:ward" and not effect.wardPhase)
-        if eligible and CombatCueState.Finite(effect.duration) and effect.duration > 0 and effect.duration <= 60 then
+        if eligible and CombatCue.State.Finite(effect.duration) and effect.duration > 0 and effect.duration <= 60 then
             return effect.duration, effect.kind == "shield" and effect.key or nil, family
         end
     end
@@ -692,14 +693,14 @@ end
 function P.RestoreAegisOfTheUnseen(snapshot, actions, uses, now, names)
     local restored = false
     local rule = P.Get().aegisOfTheUnseen
-    if not rule or not CombatCueState.Finite(now) then return end
+    if not rule or not CombatCue.State.Finite(now) then return end
     for _, action in ipairs(actions or {}) do
         local duration, shield, family = P.AegisOfTheUnseenWindow(action, rule)
         if duration then
             local visible = names and names[string.lower(action.name or "")]
             local used = uses and uses[action.id]
-            local remaining = visible and CombatCueState.Finite(visible.remaining) and visible.remaining
-                or (CombatCueState.Finite(used) and now >= used and duration - (now - used)) or 0
+            local remaining = visible and CombatCue.State.Finite(visible.remaining) and visible.remaining
+                or (CombatCue.State.Finite(used) and now >= used and duration - (now - used)) or 0
             local key = "passive:aegis-of-the-unseen:" .. family
             if remaining > 0 and (not snapshot.effects[key] or snapshot.effects[key].expires < math.min(duration, remaining)) then
                 snapshot.effects[key] = { expires = math.min(duration, remaining), aegisArmor = rule.armor, aegisShield = shield }
@@ -723,7 +724,7 @@ end
 -- Area position is a declared assumption. Only the three named abilities qualify.
 function P.SacredGroundWindow(action, rule)
     if not rule or not action or action.source ~= "update51 template" then return nil end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     if P.Get().bastionOfLight then
         local keys = { nova = "skill:nova:ground", shards = "shards:ground", sweep = "skill:sweep:pulse", solar = "skill:solar-barrage:dot" }
         local key = keys[family]
@@ -731,7 +732,7 @@ function P.SacredGroundWindow(action, rule)
         if key and (not requiresPosition or action.sacredGroundInside) then
             for _, effect in ipairs(action.effects or {}) do
                 local duration = effect.duration
-                if effect.key == key and CombatCueState.Finite(duration) and duration > 0 and duration <= 60 then
+                if effect.key == key and CombatCue.State.Finite(duration) and duration > 0 and duration <= 60 then
                     return duration, false, requiresPosition and rule.linger or 0
                 end
             end
@@ -744,7 +745,7 @@ function P.SacredGroundWindow(action, rule)
             or (family == "cleansing-ritual" and effect.key == "skill:cleansing-ritual:ground")
             or (family == "rite-of-passage" and effect.kind == "channel" and effect.channelHealing) then
             local value = effect.duration
-            if CombatCueState.Finite(value) and value > 0 and value <= 60 then duration = value end
+            if CombatCue.State.Finite(value) and value > 0 and value <= 60 then duration = value end
         end
     end
     if not duration then return nil end
@@ -754,23 +755,23 @@ function P.SacredGroundEffects(action, rule)
     local duration, channel, extra = P.SacredGroundWindow(action, rule)
     if not duration then return nil end
     local total = duration + (extra or rule.linger)
-    local mending = CombatCueEffects.NamedBuff("minor mending", total)
+    local mending = CombatCue.Effects.NamedBuff("minor mending", total)
     mending.healingDoneBonus = rule.healing
     return { mending, { kind = "buff", key = "passive:sacred-ground:block", duration = total,
         sacredGroundBlock = rule.block } }, channel
 end
 function P.RestoreSacredGround(snapshot, actions, uses, now, inside, runeInside)
     local rule = P.Get().sacredGround
-    if not rule or not CombatCueState.Finite(now) then return end
+    if not rule or not CombatCue.State.Finite(now) then return end
     for _, original in ipairs(actions or {}) do
-        local family = CombatCuePatch51.Family(original.id)
+        local family = CombatCue.Patch51.Family(original.id)
         local selfActive = P.Get().bastionOfLight and (family == "sweep" or family == "solar")
         if inside or (family == "rune-focus" and runeInside) or selfActive then
-            local action = CombatCueState.Copy(original)
+            local action = CombatCue.State.Copy(original)
             action.sacredGroundInside = true
             local effects = P.SacredGroundEffects(action, rule)
             local used = uses and uses[action.id]
-            if effects and CombatCueState.Finite(used) and now >= used then
+            if effects and CombatCue.State.Finite(used) and now >= used then
                 for _, effect in ipairs(effects) do
                     local remaining = effect.duration - (now - used)
                     local prior = snapshot.effects[effect.key]
@@ -796,14 +797,14 @@ end
 function P.DaedricProtectionWindow(action, rule)
     if not rule or not action or action.skillLineId ~= rule.lineId
         or action.source ~= "update51 template" then return nil end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     if family ~= "bound-armor" and family ~= "atronach" and family ~= "curse" then return nil end
     local duration = 0
     for _, effect in ipairs(action.effects or {}) do
         local value = 0
         if family == "curse" then value = effect.delay or 0
         elseif effect.kind == "summon" or effect.kind == "buff" then value = effect.duration or 0 end
-        if CombatCueState.Finite(value) and value > duration and value <= 60 then duration = value end
+        if CombatCue.State.Finite(value) and value > duration and value <= 60 then duration = value end
     end
     return duration > 0 and duration or nil, family
 end
@@ -827,14 +828,14 @@ function P.DaedricProtectionAt(effects, time)
 end
 function P.RestoreDaedricProtection(snapshot, actions, uses, now, names)
     local rule = P.Get().daedricProtection
-    if not rule or not CombatCueState.Finite(now) then return end
+    if not rule or not CombatCue.State.Finite(now) then return end
     for _, action in ipairs(actions or {}) do
         local duration, family = P.DaedricProtectionWindow(action, rule)
         if duration then
             local visible = names and names[string.lower(action.name or "")]
             local used = uses and uses[action.id]
-            local remaining = visible and CombatCueState.Finite(visible.remaining) and visible.remaining
-                or (CombatCueState.Finite(used) and now >= used and duration - (now - used)) or 0
+            local remaining = visible and CombatCue.State.Finite(visible.remaining) and visible.remaining
+                or (CombatCue.State.Finite(used) and now >= used and duration - (now - used)) or 0
             local key = "passive:daedric-protection:" .. family
             if remaining > 0 and (not snapshot.effects[key] or snapshot.effects[key].expires < math.min(duration, remaining)) then
                 snapshot.effects[key] = { expires = math.min(duration, remaining), daedricProtection = rule.reduction }
@@ -856,11 +857,11 @@ end
 function P.BoneTyrantDuration(action, rule)
     if not rule or not action or action.skillLineId ~= rule.lineId
         or action.source ~= "update51 template" then return nil end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     if family ~= "bone-armor" and family ~= "totem" and family ~= "goliath" then return nil end
     local duration = 0
     for _, effect in ipairs(action.effects or {}) do
-        if effect.kind == "buff" and not effect.target and CombatCueState.Finite(effect.duration)
+        if effect.kind == "buff" and not effect.target and CombatCue.State.Finite(effect.duration)
             and effect.duration > duration and effect.duration <= 60 then duration = effect.duration end
     end
     return duration > 0 and duration or nil
@@ -880,14 +881,14 @@ function P.DisdainHarmAt(effects, time)
 end
 function P.RestoreDisdainHarm(snapshot, actions, uses, now, names)
     local rule = P.Get().disdainHarm
-    if not rule or not CombatCueState.Finite(now) then return end
+    if not rule or not CombatCue.State.Finite(now) then return end
     for _, action in ipairs(actions or {}) do
         local duration = P.BoneTyrantDuration(action, rule)
         if duration then
             local visible = names and names[string.lower(action.name or "")]
             local used = uses and uses[action.id]
-            local remaining = visible and CombatCueState.Finite(visible.remaining) and visible.remaining
-                or (CombatCueState.Finite(used) and now >= used and duration - (now - used)) or 0
+            local remaining = visible and CombatCue.State.Finite(visible.remaining) and visible.remaining
+                or (CombatCue.State.Finite(used) and now >= used and duration - (now - used)) or 0
             if remaining > 0 then
                 local key = "passive:disdain-harm"
                 local prior = snapshot.effects[key]
@@ -910,7 +911,7 @@ end
 function P.ApplyDarkVeil(action, rule)
     if not rule or action.darkVeilApplied or action.source ~= "update51 template"
         or action.skillLineId ~= rule.lineId then return end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     local id = action.id % 10000000
     local blurBase = ({ [33375] = 17, [35907] = 18, [35908] = 19, [35909] = 20,
         [35414] = 20, [35910] = 20, [35913] = 20, [35916] = 20,
@@ -948,7 +949,7 @@ end
 -- whose duration matches the unmodified Update 51 baseline.
 function P.ApplyEnduringRays(action, rule)
     if not rule or action.enduringRaysApplied or action.source ~= "update51 template" then return end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     if family ~= "sunfire" and family ~= "solar" and family ~= "nova" and family ~= "eclipse" then return end
     for _, effect in ipairs(action.effects or {}) do
         local duration = effect.duration
@@ -992,7 +993,7 @@ function P.ObserveLandslide(now, extra)
     local rule = P.Get().landslide
     if not rule then return end
     if not landslideObservation or landslideObservation.id ~= rule.id then
-        landslideObservation = CombatCueState.Copy(rule)
+        landslideObservation = CombatCue.State.Copy(rule)
     end
     P.LandslideHit(landslideObservation, now)
     if extra then P.LandslideHit(landslideObservation, now, true) end
@@ -1000,7 +1001,7 @@ end
 function P.LandslideEffect(now)
     local passives = P.Get()
     if not passives.landslide then return nil end
-    local rule = CombatCueState.Copy(passives.landslide)
+    local rule = CombatCue.State.Copy(passives.landslide)
     if landslideObservation and landslideObservation.id == rule.id and landslideObservation.lastGain then
         rule.count = landslideObservation.count
         rule.lastGain = landslideObservation.lastGain - now
@@ -1101,7 +1102,7 @@ function P.ConfigureSphereOfInfluence(snapshot, rule, visible)
     local baseline = math.max(pools.health.max or 0, pools.magicka.max or 0)
     if baseline > 0 then
         snapshot.sphereOfInfluence = { rule = rule, baseline = baseline }
-        if visible and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 and snapshot.effects then
+        if visible and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 and snapshot.effects then
             snapshot.effects["passive:sphere-of-influence:recovery"] = {
                 expires = math.min(rule.recoveryDuration, visible.remaining),
                 flatRecovery = { health = rule.recovery, magicka = rule.recovery, stamina = rule.recovery } }
@@ -1132,7 +1133,7 @@ function P.StaticReverberationRule(id, description)
     local base = tonumber(text:match("have a%s+([%d%.]+)%% chance"))
     local increment = tonumber(text:match("increases by%s+([%d%.]+)%% for every"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if base ~= 20 or increment ~= 1 or cooldown ~= 0.1 or not hits or #hits ~= 1
         or hits[1].damageType ~= "shock" or hits[1].amount <= 0 then return nil end
     return { base = base / 100, missingMultiplier = increment, cooldown = cooldown, amount = hits[1].amount }
@@ -1142,7 +1143,7 @@ function P.ConfigureCalculatedDefense(snapshot, rule, visible)
     if not rule or not health or not health.max or health.max <= 0 then return end
     snapshot.calculatedDefense = { rule = rule, healthBaseline = health.max, serial = 0 }
     -- A remaining duration longer than the shield identifies the power buff.
-    if visible and CombatCueState.Finite(visible.remaining) and visible.remaining > rule.duration then
+    if visible and CombatCue.State.Finite(visible.remaining) and visible.remaining > rule.duration then
         snapshot.effects = snapshot.effects or {}
         snapshot.effects["passive:calculated-defense:power"] = { expires = math.min(rule.buffDuration, visible.remaining), timedPowerPercent = rule.power }
         local seen = {}
@@ -1164,8 +1165,8 @@ function P.ActivateCalculatedDefense(state, action, cast)
     if not health or health.max <= 0 then return end
     local rule, key = plan.rule, "passive:calculated-defense:shield"
     local amount = rule.amount * health.max / plan.healthBaseline
-    local mods = CombatCueEffects.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
-    amount = CombatCueDamage.Amount({ kind = "shield", amount = amount, powerScaling = false }, state.stats, state.target, mods)
+    local mods = CombatCue.Effects.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
+    amount = CombatCue.Damage.Amount({ kind = "shield", amount = amount, powerScaling = false }, state.stats, state.target, mods)
     plan.serial = (plan.serial or 0) + 1
     state.shields = state.shields or {}
     state.shields[key] = { amount = amount, expires = state.t + rule.duration, sourceId = key }
@@ -1188,15 +1189,15 @@ function P.ResolveCalculatedDefense(state, serial)
     end
 end
 function P.ObserveDevoutGuardian(name, now)
-    if string.lower(name or "") == "devout guardian" and CombatCueState.Finite(now) and P.Get().devoutGuardian then
+    if string.lower(name or "") == "devout guardian" and CombatCue.State.Finite(now) and P.Get().devoutGuardian then
         devoutGuardianAt = now
     end
 end
 function P.ConfigureDevoutGuardian(snapshot, rule, visible, now)
     if not rule then return end
-    local readyAt = CombatCueState.Finite(now) and devoutGuardianAt and math.max(0, devoutGuardianAt + rule.cooldown - now) or 0
+    local readyAt = CombatCue.State.Finite(now) and devoutGuardianAt and math.max(0, devoutGuardianAt + rule.cooldown - now) or 0
     snapshot.devoutGuardian = { rule = rule, readyAt = readyAt }
-    if visible and not visible.indefinite and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 then
+    if visible and not visible.indefinite and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 then
         local remaining = math.min(rule.duration, visible.remaining)
         snapshot.devoutGuardian.readyAt = math.max(snapshot.devoutGuardian.readyAt, remaining)
         snapshot.effects = snapshot.effects or {}
@@ -1239,7 +1240,7 @@ function P.PoundOfFleshRule(id, description)
 end
 function P.ConfigurePoundOfFlesh(snapshot, rule)
     -- Refresh the displayed heal at the same time as the Health baseline.
-    if rule and GetAbilityDescription then
+    if rule then
         rule = P.PoundOfFleshRule(rule.id, GetAbilityDescription(rule.id, nil, "player"))
     end
     if rule and snapshot.stats and (snapshot.stats.maxHealth or 0) > 0 then
@@ -1249,9 +1250,9 @@ end
 -- Approximate the expected rate of a proc with a one-second lockout. Damage
 -- must be observed before this is called. Lethal damage is resolved first.
 function P.PoundOfFleshExpected(rule, healthRatio, hitRate, dt)
-    if not rule or not CombatCueState.Finite(healthRatio) or not CombatCueState.Finite(hitRate)
-        or not CombatCueState.Finite(dt) or hitRate <= 0 or dt <= 0 then return 0 end
-    local chance = CombatCueState.Clamp(rule.chance + (1 - CombatCueState.Clamp(healthRatio, 0, 1)) * rule.perMissing, 0, 1)
+    if not rule or not CombatCue.State.Finite(healthRatio) or not CombatCue.State.Finite(hitRate)
+        or not CombatCue.State.Finite(dt) or hitRate <= 0 or dt <= 0 then return 0 end
+    local chance = CombatCue.State.Clamp(rule.chance + (1 - CombatCue.State.Clamp(healthRatio, 0, 1)) * rule.perMissing, 0, 1)
     local rate = hitRate * chance
     return dt * rate / (1 + rate * rule.cooldown)
 end
@@ -1300,7 +1301,7 @@ end
 -- Slot-use timing is an estimate. Clear it on a new action or an observed interrupt.
 function P.ObserveRechargeCast(now, castMs)
     rechargeCastUntil = nil
-    if not CombatCueState.Finite(now) or not CombatCueState.Finite(castMs) or castMs <= 0 or castMs > 30000 then return end
+    if not CombatCue.State.Finite(now) or not CombatCue.State.Finite(castMs) or castMs <= 0 or castMs > 30000 then return end
     for _, rule in ipairs(P.Get().racialRules or {}) do
         if rule.kind == "recharge" and rule.castReduction then rechargeCastUntil = now + castMs / 1000 end
     end
@@ -1326,7 +1327,7 @@ end
 -- Slot activation provides a conservative cooldown estimate even when a full
 -- resource pool produces no observable energize event.
 function P.ObserveRechargeActivation(now)
-    if not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(now) then return end
     for _, rule in ipairs(P.Get().racialRules or {}) do
         if rule.kind == "recharge" and (not racialAt.recharge or now >= racialAt.recharge + rule.cooldown) then
             racialAt.recharge = now
@@ -1409,7 +1410,7 @@ function P.CombatProcs(now, gear)
         procs[key] = { key = key, name = "Accelerated Growth", cooldown = 0, readyAt = 0,
             activeBars = { [HOTBAR_CATEGORY_PRIMARY or 1] = true, [HOTBAR_CATEGORY_BACKUP or 2] = true },
             trigger = { event = "low-heal", skillLineId = growth.lineId, threshold = growth.threshold },
-            effects = { CombatCueEffects.NamedBuff("major mending", growth.duration) } }
+            effects = { CombatCue.Effects.NamedBuff("major mending", growth.duration) } }
     end
     local fate = P.Get().circumventedFate
     if fate then
@@ -1418,7 +1419,7 @@ function P.CombatProcs(now, gear)
             readyAt = math.max(0, (circumventedAt or -math.huge) + fate.cooldown - now),
             activeBars = { [HOTBAR_CATEGORY_PRIMARY or 1] = true, [HOTBAR_CATEGORY_BACKUP or 2] = true },
             trigger = { event = "ability", skillClass = "arcanist" },
-            effects = { CombatCueEffects.NamedBuff("minor evasion", fate.duration) } }
+            effects = { CombatCue.Effects.NamedBuff("minor evasion", fate.duration) } }
     end
     local shadow = P.Get().shadowBarrier
     local shadowDuration = shadow and P.ShadowBarrierDuration(shadow, gear)
@@ -1427,7 +1428,7 @@ function P.CombatProcs(now, gear)
         procs[key] = { key = key, name = "Shadow Barrier", cooldown = 0, readyAt = 0,
             activeBars = { [HOTBAR_CATEGORY_PRIMARY or 1] = true, [HOTBAR_CATEGORY_BACKUP or 2] = true },
             trigger = { event = "ability", skillLineId = shadow.lineId },
-            effects = { CombatCueEffects.NamedBuff("major resolve", shadowDuration) } }
+            effects = { CombatCue.Effects.NamedBuff("major resolve", shadowDuration) } }
     end
     local hemorrhage = P.Get().hemorrhage
     if hemorrhage then
@@ -1436,7 +1437,7 @@ function P.CombatProcs(now, gear)
             procs[key] = { key = key, name = "Hemorrhage", cooldown = 0, readyAt = 0,
                 activeBars = { [HOTBAR_CATEGORY_PRIMARY or 1] = true, [HOTBAR_CATEGORY_BACKUP or 2] = true },
                 trigger = { event = event, critical = true },
-                effects = { CombatCueEffects.NamedBuff("minor savagery", hemorrhage.duration) } }
+                effects = { CombatCue.Effects.NamedBuff("minor savagery", hemorrhage.duration) } }
         end
         local nocturnal = P.Get().nocturnalInspiration
         if nocturnal and P.Get().hemorrhageId == 45060 then
@@ -1614,16 +1615,16 @@ end
 local classNames = { [1] = "dragonknight", [2] = "sorcerer", [3] = "nightblade",
     [4] = "warden", [5] = "necromancer", [6] = "templar", [117] = "arcanist" }
 function P.SkillClass(id)
-    if not id or not GetSpecificSkillAbilityKeysByAbilityId or not SKILL_TYPE_CLASS then return nil, false end
+    if not id or not SKILL_TYPE_CLASS then return nil, false end
     local kind, line = GetSpecificSkillAbilityKeysByAbilityId(id)
     if kind ~= SKILL_TYPE_CLASS or not line then return nil, false end
-    local classId = GetSkillLineClassId and GetSkillLineClassId(kind, line)
+    local classId = GetSkillLineClassId(kind, line)
     return classNames[classId], true
 end
 -- Use the same class resolution for live events and planned actions.
 function P.ResolveClass(id, fallback)
     local class, isClass = P.SkillClass(id)
-    class = class or CombatCuePatch51.Class(id) or fallback
+    class = class or CombatCue.Patch51.Class(id) or fallback
     return class, isClass or class ~= nil
 end
 function P.RestorationRule(description)
@@ -1639,7 +1640,7 @@ function P.BurningRule(description)
     local cap = tonumber(text:match("after reaching%s+(%d+)%s+stacks"))
     local interval = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
         or (text:find("once every half second", 1, true) and 0.5)
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not duration or duration <= 0 or duration > 10 or not cap or cap < 2 or cap > 10
         or not interval or interval < 0.1 or interval > duration or not hits or #hits ~= 1 then return nil end
     return { duration = duration, cap = cap, interval = interval, amount = hits[1].amount, damageType = hits[1].damageType }
@@ -1670,7 +1671,7 @@ function P.RestoreBurning(snapshot, now, visibleBrand)
     snapshot.burningLight = rule
     local brand = P.Get().burningLightId == 44730 and P.Get().judgmentsBrand or nil
     snapshot.judgmentsBrand = brand
-    if brand and visibleBrand and CombatCueState.Finite(visibleBrand.remaining) and visibleBrand.remaining > 0 then
+    if brand and visibleBrand and CombatCue.State.Finite(visibleBrand.remaining) and visibleBrand.remaining > 0 then
         snapshot.effects = snapshot.effects or {}
         snapshot.effects["passive:judgments-brand"] = { expires = math.min(brand.duration, visibleBrand.remaining), templarFlatDamage = brand.amount }
     end
@@ -1687,11 +1688,11 @@ function P.ProjectBurning(state, chance, sourceId)
     local rule = state.burningLight
     if not rule or chance <= 0 or state.t < (state.burningReady or 0) then return end
     local key = "passive:burning-light"
-    CombatCueMechanics.GenerateChance(state.stacks, key, chance, rule.cap, state.t, state.procConfidence or 0.8)
+    CombatCue.Mechanics.GenerateChance(state.stacks, key, chance, rule.cap, state.t, state.procConfidence or 0.8)
     state.stacks[key].expires = state.t + rule.duration
     state.burningReady = state.t + rule.interval
-    if CombatCueMechanics.Count(state.stacks, key, state.t) >= rule.cap then
-        CombatCueMechanics.Apply(state.stacks, { { key = key, consumeAll = true } }, state.t)
+    if CombatCue.Mechanics.Count(state.stacks, key, state.t) >= rule.cap then
+        CombatCue.Mechanics.Apply(state.stacks, { { key = key, consumeAll = true } }, state.t)
         state.pending[#state.pending + 1] = { time = state.t, key = key, sourceId = key, multiplier = 1,
             component = { kind = "direct", amount = rule.amount, damageType = rule.damageType, damageClass = "direct",
                 targetMode = "single", barScaling = true, isProc = true, procSource = "passive" } }
@@ -1820,16 +1821,15 @@ function P.GlacialObstinanceRule(id, description, winterLineId)
 end
 
 function P.WinterEmbraceLine()
-    if not GetSpecificSkillAbilityKeysByAbilityId or not GetSkillLineId then return nil end
     -- Crystallized Shield is a Winter's Embrace ability.
     local skillType, line = GetSpecificSkillAbilityKeysByAbilityId(86135)
-    return skillType and line and GetSkillLineId(skillType, line) or nil
+    if skillType and line then return GetSkillLineId(skillType, line) end
 end
 
 function P.RestoreGlacialObstinance(snapshot, rule, bond, visible)
     if not rule or not bond then return end
     snapshot.glacialObstinance = rule
-    if not visible or visible.indefinite or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return end
+    if not visible or visible.indefinite or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return end
     snapshot.effects["passive:glacial-obstinance"] = { expires = visible.remaining, timedPowerPercent = rule.power }
     local seen = {}
     local function baseline(stats)
@@ -1904,7 +1904,7 @@ function P.BountifulHarvestRule(id, description)
 end
 
 function P.ApplyBountifulHarvest(state, rule)
-    local hero = CombatCueDefinitions.Heroism("major heroism", rule.duration)
+    local hero = CombatCue.Definitions.Heroism("major heroism", rule.duration)
     local function grant(effects, player)
         local prior = effects[hero.key]
         effects[hero.key] = { expires = math.max(state.t + rule.duration, prior and prior.expires or 0),
@@ -1922,13 +1922,13 @@ function P.ApplyBountifulHarvest(state, rule)
 end
 
 function P.ObserveBountifulHarvest(name, now)
-    if string.lower(name or "") == "bountiful harvest" and CombatCueState.Finite(now) and P.Get().bountifulHarvest then
+    if string.lower(name or "") == "bountiful harvest" and CombatCue.State.Finite(now) and P.Get().bountifulHarvest then
         bountifulHarvestAt = now
     end
 end
 
 function P.ObserveNaturesGift(name, now)
-    if string.lower(name or "") == "nature's gift" and CombatCueState.Finite(now) and P.Get().naturesGift then
+    if string.lower(name or "") == "nature's gift" and CombatCue.State.Finite(now) and P.Get().naturesGift then
         natureGiftAt = now
     end
 end
@@ -2109,7 +2109,7 @@ local function setNothingWasted(state, count, nextDecay)
 end
 function P.GrantNothingWasted(state, count)
     local plan = state.nothingWasted
-    if not plan or not CombatCueState.Finite(count) or count <= 0 then return false end
+    if not plan or not CombatCue.State.Finite(count) or count <= 0 then return false end
     local current = plan.nextDecay and plan.nextDecay > state.t and plan.count or 0
     setNothingWasted(state, math.min(plan.rule.cap, current + math.floor(count)), state.t + plan.rule.duration)
     return true
@@ -2124,8 +2124,8 @@ end
 function P.RestoreNothingWasted(snapshot, rule, corpse, visible)
     if not rule or not corpse or corpse.id ~= 116285 then return end
     snapshot.nothingWasted = { rule = rule, count = 0 }
-    if not visible or visible.indefinite or not CombatCueState.Finite(visible.remaining)
-        or visible.remaining <= 0 or not CombatCueState.Finite(visible.stacks) then return end
+    if not visible or visible.indefinite or not CombatCue.State.Finite(visible.remaining)
+        or visible.remaining <= 0 or not CombatCue.State.Finite(visible.stacks) then return end
     local count = math.min(rule.cap, math.floor(visible.stacks))
     if count <= 0 then return end
     setNothingWasted(snapshot, count, math.min(rule.duration, visible.remaining))
@@ -2149,7 +2149,7 @@ function P.CorpseConsumptionRule(id, description)
     return { id = id, amount = amount, cooldown = cooldown }
 end
 function P.ObserveCorpseConsumption(name, now)
-    if string.lower(name or "") == "corpse consumption" and CombatCueState.Finite(now) and P.Get().corpseConsumption then
+    if string.lower(name or "") == "corpse consumption" and CombatCue.State.Finite(now) and P.Get().corpseConsumption then
         corpseConsumptionAt = now
     end
 end
@@ -2172,7 +2172,7 @@ function P.CircumventedFateRule(id, description)
 end
 function P.ObserveClassCast(id, now)
     local rule = P.Get().circumventedFate
-    if not rule or not CombatCueState.Finite(now) then return end
+    if not rule or not CombatCue.State.Finite(now) then return end
     local class, isClass = P.SkillClass(id)
     if isClass and class == "arcanist" and (not circumventedAt or now >= circumventedAt + rule.cooldown) then
         circumventedAt = now
@@ -2192,7 +2192,7 @@ function P.AttachUndeadRecovery(effect, key, id)
         and key ~= "summon:spirit-mender" and key ~= "skill:sacrifice:buff") then return end
     local amount = P.Get().undeadConfederate
     if not amount then return end
-    local family = CombatCuePatch51.Family(id)
+    local family = CombatCue.Patch51.Family(id)
     if (key == "summon:necromancer" and family == "skeletal-mage")
         or (key == "summon:spirit-mender" and family == "spirit-mender")
         or (key == "skill:sacrifice:buff" and family == "sacrifice") then
@@ -2258,7 +2258,7 @@ end
 function P.RestoreIlluminate(snapshot, names)
     local rule = P.Get().illuminate
     local visible = names and names["illuminate"]
-    if not rule or not visible or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return false end
+    if not rule or not visible or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return false end
     snapshot.effects["skill:illuminate:armor"] = { expires = math.min(rule.duration, visible.remaining), armorBonus = rule.armor }
     local bright = P.Get().brightHarbinger
     if bright and rule.id == 45215 then
@@ -2313,15 +2313,15 @@ function P.FateRealignedRule(id, description)
 end
 
 function P.ObserveFateRealigned(name, now)
-    if string.lower(name or "") == "fate realigned" and CombatCueState.Finite(now) and P.Get().fateRealigned then
+    if string.lower(name or "") == "fate realigned" and CombatCue.State.Finite(now) and P.Get().fateRealigned then
         fateRealignedAt = now
     end
 end
 
 function P.RestoreFateRealigned(snapshot, visible, now, rule)
-    if not rule or not CombatCueState.Finite(now) then return end
+    if not rule or not CombatCue.State.Finite(now) then return end
     local observedAt = fateRealignedAt
-    if visible and not visible.indefinite and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 then
+    if visible and not visible.indefinite and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 then
         local remaining = math.min(rule.duration, visible.remaining)
         local inferred = now - (rule.duration - remaining)
         observedAt = math.max(observedAt or -math.huge, inferred)
@@ -2350,7 +2350,7 @@ function P.BoomingVoiceRule(id, description)
 end
 
 function P.BoomingVoiceEffect(rule, paid)
-    if not rule or not CombatCueState.Finite(paid) or paid <= 0 then return nil end
+    if not rule or not CombatCue.State.Finite(paid) or paid <= 0 then return nil end
     local amount = rule.perUltimate * paid
     return { kind = "buff", key = "passive:booming-voice", duration = rule.duration,
         flatRecovery = { health = amount, magicka = amount, stamina = amount } }
@@ -2358,7 +2358,7 @@ end
 
 function P.QueueBoomingVoice(state, rule, paid, time)
     local effect = P.BoomingVoiceEffect(rule, paid)
-    if not effect or not CombatCueState.Finite(time) then return end
+    if not effect or not CombatCue.State.Finite(time) then return end
     state.pending = state.pending or {}
     state.pending[#state.pending + 1] = { time = time, key = effect.key, sourceId = "passive:booming-voice",
         component = effect, multiplier = 1 }
@@ -2370,14 +2370,14 @@ function P.ScheduleBoomingVoice(state, ultimate, paid)
 end
 
 function P.RestoreBoomingVoice(snapshot, actions, uses, bars, now, visible, rule, storm)
-    if not rule or not storm or storm.id ~= 44953 or not CombatCueState.Finite(now) then return end
+    if not rule or not storm or storm.id ~= 44953 or not CombatCue.State.Finite(now) then return end
     snapshot.boomingVoice = rule
     local seen, active, latest = {}, nil, -math.huge
     for _, action in ipairs(actions or {}) do
         local used = uses and uses[action.id]
         local paid = action.costs and action.costs.ultimate
         if action.id and not seen[action.id] and action.isUltimate and bars and bars[action.id] == action.bar
-            and CombatCueState.Finite(used) and used <= now and CombatCueState.Finite(paid) and paid > 0 then
+            and CombatCue.State.Finite(used) and used <= now and CombatCue.State.Finite(paid) and paid > 0 then
             seen[action.id] = true
             local activation = used + (action.cast or 0) + rule.delay
             if activation > now then
@@ -2387,7 +2387,7 @@ function P.RestoreBoomingVoice(snapshot, actions, uses, bars, now, visible, rule
             end
         end
     end
-    if not active or not visible or visible.indefinite or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return end
+    if not active or not visible or visible.indefinite or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return end
     local effect = P.BoomingVoiceEffect(rule, active)
     snapshot.effects[effect.key] = { expires = math.min(rule.duration, visible.remaining), flatRecovery = effect.flatRecovery }
     local seenStats = {}
@@ -2395,7 +2395,7 @@ function P.RestoreBoomingVoice(snapshot, actions, uses, bars, now, visible, rule
         if not stats or seenStats[stats] then return end
         seenStats[stats] = true
         -- Bars may share the live baseline table after SyncBaselines.
-        stats.baselineFlatRecovery = CombatCueState.Copy(stats.baselineFlatRecovery or {})
+        stats.baselineFlatRecovery = CombatCue.State.Copy(stats.baselineFlatRecovery or {})
         for pool, amount in pairs(effect.flatRecovery) do
             stats.baselineFlatRecovery[pool] = (stats.baselineFlatRecovery[pool] or 0) + amount
         end
@@ -2415,7 +2415,7 @@ end
 
 function P.LeadFromFrontDuration(state, ultimate, paid)
     local rule = state.leadFromFront
-    if not rule or not state.stormVoiceRankTwo or not ultimate or not CombatCueState.Finite(paid) or paid <= 0 then return nil end
+    if not rule or not state.stormVoiceRankTwo or not ultimate or not CombatCue.State.Finite(paid) or paid <= 0 then return nil end
     return paid / rule.spent * rule.duration
 end
 
@@ -2440,7 +2440,7 @@ end
 function P.RestoreAbyssalEmergence(snapshot, visible, rule)
     if not rule then return end
     snapshot.abyssalEmergence = rule
-    if not visible or visible.indefinite or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return end
+    if not visible or visible.indefinite or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return end
     snapshot.effects["passive:abyssal-emergence"] = { expires = visible.remaining, powerBonus = rule.power }
     local seen = {}
     local function baseline(stats)
@@ -2463,7 +2463,7 @@ end
 
 -- This plan represents a single manually declared potion use.
 function P.RestoreCatalyst(snapshot, plan, now, rule)
-    if not rule or not plan or not CombatCueState.Finite(plan.time) or not CombatCueState.Finite(now) then return end
+    if not rule or not plan or not CombatCue.State.Finite(plan.time) or not CombatCue.State.Finite(now) then return end
     local delay = plan.time - now
     if delay <= 0 or delay > 15 then return end
     snapshot.pending = snapshot.pending or {}
@@ -2495,7 +2495,7 @@ function P.RestoreActiveResource(state, name, amount, certainty, at)
     local pool = state.pools[name]
     if not pool then return 0 end
     local before = pool.current
-    pool.current = CombatCueState.Clamp(before + (amount or 0), 0, pool.max)
+    pool.current = CombatCue.State.Clamp(before + (amount or 0), 0, pool.max)
     local restored = pool.current - before
     if not certainty or certainty >= 0.999 then P.HarnessedQuintessenceTrigger(state, name, restored, at) end
     return restored
@@ -2504,7 +2504,7 @@ end
 function P.RestoreHarnessedQuintessence(snapshot, visible, rule)
     if not rule then return end
     snapshot.harnessedQuintessence = rule
-    if not visible or visible.indefinite or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0 then return end
+    if not visible or visible.indefinite or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0 then return end
     snapshot.effects["passive:harnessed-quintessence"] = {
         expires = visible.remaining, powerBonus = rule.power }
     -- The visible bonus is already in the character sheet. Subtract it from
@@ -2532,7 +2532,7 @@ end
 -- Other Daedric Summoning endings need separate evidence.
 function P.RebateWindow(action, rule)
     if not rule or not action or action.isUltimate or action.kind == "ultimate" or action.skillLineId ~= rule.lineId then return nil end
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     if family ~= "curse" and family ~= "daedric-prey" then return nil end
     local duration = 0
     for _, effect in ipairs(action.effects or {}) do
@@ -2556,7 +2556,7 @@ function P.QueueRebate(state, time, pool, rule)
     for i = #state.pending, 1, -1 do
         if state.pending[i].key == key then table.remove(state.pending, i) end
     end
-    if not pool or not rule or not CombatCueState.Finite(time) or time <= (state.t or 0) then return end
+    if not pool or not rule or not CombatCue.State.Finite(time) or time <= (state.t or 0) then return end
     state.pending[#state.pending + 1] = { time = time, key = key, sourceId = "passive:rebate", multiplier = 1,
         component = { kind = "resource", pool = pool, amount = rule.amount } }
 end
@@ -2572,7 +2572,7 @@ function P.RestoreRebate(snapshot, actions, uses, epochs, epoch, now, rule)
     local latest, selected, duration
     for _, action in ipairs(actions or {}) do
         local window, used = P.RebateWindow(action, rule), uses and uses[action.id]
-        if window and CombatCueState.Finite(used) and now >= used and epochs and epochs[action.id] == epoch
+        if window and CombatCue.State.Finite(used) and now >= used and epochs and epochs[action.id] == epoch
             and (not latest or used > latest) then latest, selected, duration = used, action, window end
     end
     if selected and latest + (selected.cast or 0) + duration > now then
@@ -2604,7 +2604,7 @@ function P.BondWindow(action, rule)
 end
 
 function P.QueueBondWithNature(state, id, time, rule)
-    if not rule or not id or not CombatCueState.Finite(time) or time <= (state.t or 0) then return end
+    if not rule or not id or not CombatCue.State.Finite(time) or time <= (state.t or 0) then return end
     local key = "passive:bond-with-nature:" .. tostring(id)
     for i = #(state.pending or {}), 1, -1 do
         if state.pending[i].key == key then table.remove(state.pending, i) end
@@ -2652,11 +2652,11 @@ end
 
 function P.PlanIcyAura(snapshot, rule, events, now, targetId, melee)
     local rate = snapshot.incoming and snapshot.incoming.directTargetRate or 0
-    if not rule or not melee or not CombatCueState.Finite(targetId) or targetId <= 0 or not CombatCueState.Finite(now)
-        or not CombatCueState.Finite(rate) or rate <= 0 then return end
+    if not rule or not melee or not CombatCue.State.Finite(targetId) or targetId <= 0 or not CombatCue.State.Finite(now)
+        or not CombatCue.State.Finite(rate) or rate <= 0 then return end
     local hits, last = {}, nil
     for _, event in ipairs(events or {}) do
-        if event.direct and event.sourceId == targetId and CombatCueState.Finite(event.time)
+        if event.direct and event.sourceId == targetId and CombatCue.State.Finite(event.time)
             and event.time <= now and now - event.time < rule.duration then
             hits[#hits + 1] = event.time - now
             last = math.max(last or -math.huge, event.time - now)
@@ -2682,7 +2682,7 @@ function P.TriggerIcyAura(state, now)
     while #hits > plan.rule.cap do table.remove(hits, 1) end
     plan.hits, plan.nextAt = hits, now + plan.interval
     if #hits == plan.rule.cap then
-        local maim = CombatCueEffects.NamedDebuff("major maim", plan.rule.maim)
+        local maim = CombatCue.Effects.NamedDebuff("major maim", plan.rule.maim)
         maim.expires = now + plan.rule.maim
         state.effects["passive:icy-aura:maim"] = maim
     end
@@ -2705,7 +2705,7 @@ function P.PersistenceEligible(action, costs)
 end
 
 function P.NormalizePersistenceCost(action, visible, rule)
-    if not rule or not visible or visible.indefinite or not CombatCueState.Finite(visible.remaining)
+    if not rule or not visible or visible.indefinite or not CombatCue.State.Finite(visible.remaining)
         or visible.remaining <= 0 or not P.PersistenceEligible(action, action.costs or {}) then return end
     for _, pool in ipairs({ "health", "magicka", "stamina" }) do
         if action.costs[pool] then action.costs[pool] = action.costs[pool] / (1 - rule.reduction) end
@@ -2718,8 +2718,8 @@ function P.RestorePersistence(snapshot, visible, rule)
     -- Historical four-second window is an estimate for future declared blocks.
     -- Prefer a measured duration whenever the current effect exposes one.
     snapshot.persistenceDuration = 4
-    if visible and not visible.indefinite and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 then
-        if CombatCueState.Finite(visible.duration) and visible.duration >= 0.1 and visible.duration <= 30 then
+    if visible and not visible.indefinite and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 then
+        if CombatCue.State.Finite(visible.duration) and visible.duration >= 0.1 and visible.duration <= 30 then
             snapshot.persistenceDuration = visible.duration
         end
         snapshot.effects["passive:persistence"] = { expires = visible.remaining, projected = true }
@@ -2751,7 +2751,7 @@ function P.ImplacableOutcomeRule(id, description)
     return { amount = amount, cooldown = cooldown }
 end
 function P.ObserveImplacableOutcome(name, now)
-    if string.lower(name or "") == "implacable outcome" and CombatCueState.Finite(now) and P.Get().implacableOutcome then
+    if string.lower(name or "") == "implacable outcome" and CombatCue.State.Finite(now) and P.Get().implacableOutcome then
         implacableAt = now
     end
 end
@@ -2769,17 +2769,16 @@ function P.Get()
     if cache then return cache end
     local result = { purchased = {}, lines = {}, fingerprint = "passives" }
     cache = result
-    if not GetNumSkillTypes or not GetNumSkillLines or not GetNumSkillAbilities
-        or not GetSkillAbilityInfo or not GetSkillAbilityId then return result end
+    
     local fingerprint = { "passives" }
     for skillType = 1, GetNumSkillTypes() do
         for line = 1, GetNumSkillLines(skillType) do
             local active
-            if GetSkillLineDynamicInfo then local rank, advised; rank, advised, active = GetSkillLineDynamicInfo(skillType, line) end
+            do local rank, advised; rank, advised, active = GetSkillLineDynamicInfo(skillType, line) end
             for index = 1, GetNumSkillAbilities(skillType, line) do
                 -- Crafted skills do not contain passives. Some clients have had unsafe
                 -- GetSkillAbilityInfo behavior for crafted entries.
-                if not IsCraftedAbilitySkill or not IsCraftedAbilitySkill(skillType, line, index) then
+                if not IsCraftedAbilitySkill(skillType, line, index) then
                 local name, _, _, passive, _, purchased, _, rank = GetSkillAbilityInfo(skillType, line, index)
                 if purchased then
                     local id = GetSkillAbilityId(skillType, line, index, false)
@@ -2787,10 +2786,12 @@ function P.Get()
                         result.lines[id] = { skillType = skillType, line = line, active = active ~= false }
                         if passive then
                             -- Resolve the purchased passive rank before reading its tooltip.
-                            if rank and rank > 0 and GetSpecificSkillAbilityKeysByAbilityId and GetSpecificSkillAbilityInfo then
+                            if rank and rank > 0 then
                                 local _, _, _, morph = GetSpecificSkillAbilityKeysByAbilityId(id)
-                                local ranked = GetSpecificSkillAbilityInfo(skillType, line, index, morph or 0, rank)
-                                if ranked and ranked > 0 then id = ranked end
+                                if morph ~= nil then
+                                    local ranked = GetSpecificSkillAbilityInfo(skillType, line, index, morph, rank)
+                                    if ranked and ranked > 0 then id = ranked end
+                                end
                             end
                             local row = { id = id, name = name, rank = rank, active = active ~= false }
                             if row.active and (id == 30948 or id == 45500) then
@@ -2824,8 +2825,8 @@ function P.Get()
                                 or id == 29451 or id == 45029 or id == 29468 or id == 44996
                                 or id == 29457 or id == 44933 or id == 31422 or id == 45192
                                 or id == 29463 or id == 44984 or id == 238232 or id == 31739 or id == 45214 or id == 36552 or id == 45115 or id == 116239 or id == 116240 or id == 31417 or id == 45200 or id == 31757 or id == 45207 or id == 184918 or id == 184923 or id == 31760 or id == 45208 or id == 31747 or id == 45202 or costPassiveIds[id])
-                                and GetAbilityDescription then
-                                row.description = GetAbilityDescription(id, nil, "player") or ""
+                                then
+                                row.description = GetAbilityDescription(id, nil, "player")
                                 local text = string.lower(row.description):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
                                 if id == 263448 then
                                     result.nothingWasted = P.NothingWastedRule(id, row.description)
@@ -2888,7 +2889,7 @@ function P.Get()
                                     result.poundOfFlesh = P.PoundOfFleshRule(id, row.description)
                                     row.modeled = result.poundOfFlesh ~= nil
                                 elseif id == 185187 or id == 185195 then
-                                    result.intricateRuneforms = P.IntricateRuneformsRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.intricateRuneforms = P.IntricateRuneformsRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.intricateRuneforms ~= nil
                                 elseif id == 263523 then
                                     result.bountifulHarvest = P.BountifulHarvestRule(id, row.description)
@@ -2918,16 +2919,16 @@ function P.Get()
                                     result.harnessedQuintessence = P.HarnessedQuintessenceRule(id, row.description)
                                     if result.harnessedQuintessence then row.modeled = true end
                                 elseif id == 31398 or id == 45198 then
-                                    result.rebate = P.RebateRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.rebate = P.RebateRule(id, row.description, GetSkillLineId(skillType, line))
                                     if result.rebate then row.modeled = true end
                                 elseif id == 86064 or id == 86065 then
-                                    result.bondWithNature = P.BondWithNatureRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.bondWithNature = P.BondWithNatureRule(id, row.description, GetSkillLineId(skillType, line))
                                     if result.bondWithNature then row.modeled = true end
                                 elseif id == 31378 or id == 45165 then
                                     result.persistence = P.PersistenceRule(id, row.description)
                                     if result.persistence then row.modeled = true end
                                 elseif id == 31389 or id == 45181 then
-                                    result.exploitation = P.ExploitationRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.exploitation = P.ExploitationRule(id, row.description, GetSkillLineId(skillType, line))
                                     if result.exploitation then row.modeled = true end
                                 elseif id == 263871 then
                                     result.fontOfPower = P.FontRule(id, row.description)
@@ -2937,7 +2938,7 @@ function P.Get()
                                     if result.conservationOfEnergy then row.modeled = true end
                                 elseif id == 31383 or id == 45172 then
                                     result.bloodMagicRank2 = id == 45172
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.bloodMagic = P.BloodMagicRule(id, row.description, lineId)
                                     if result.bloodMagic then row.modeled = true end
                                 elseif id == 31412 or id == 45199 then
@@ -2952,10 +2953,10 @@ function P.Get()
                                     result.balancedWarrior = P.BalancedWarriorRule(id, row.description)
                                     if result.balancedWarrior then row.modeled = true end
                                 elseif id == 31743 or id == 45215 then
-                                    result.illuminate = P.IlluminateRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.illuminate = P.IlluminateRule(id, row.description, GetSkillLineId(skillType, line))
                                     if result.illuminate then row.modeled = true end
                                 elseif id == 31708 or id == 44721 then
-                                    result.spearWall = P.SpearWallRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.spearWall = P.SpearWallRule(id, row.description, GetSkillLineId(skillType, line))
                                     if result.spearWall then row.modeled = true end
                                 elseif id == 116282 or id == 116283 then
                                     result.undeadConfederate = P.UndeadConfederateRule(id, row.description)
@@ -2974,21 +2975,21 @@ function P.Get()
                                     result.corpseConsumption = P.CorpseConsumptionRule(id, row.description)
                                     if result.corpseConsumption then row.modeled = true end
                                 elseif id == 85882 or id == 85883 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.acceleratedGrowth = P.AcceleratedGrowthRule(id, row.description, lineId)
                                     if result.acceleratedGrowth then row.modeled = true end
                                 elseif id == 184930 or id == 184932 then
                                     result.circumventedFate = P.CircumventedFateRule(id, row.description)
                                     if result.circumventedFate then row.modeled = true end
                                 elseif id == 185033 or id == 185036 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.wellspring = P.WellspringRule(id, row.description, lineId)
                                     if result.wellspring then row.modeled = true end
                                 elseif id == 185185 or id == 185186 then
                                     result.healingTides = P.HealingTidesRule(id, row.description)
                                     if result.healingTides then row.modeled = true end
                                 elseif id == 85879 or id == 85878 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.naturesGift = P.NaturesGiftRule(id, row.description, lineId)
                                     if result.naturesGift then row.modeled = true end
                                 elseif id == 86192 or id == 86191 then
@@ -3009,7 +3010,7 @@ function P.Get()
                                     result.masterAssassin = P.MasterAssassinRule(id, row.description)
                                     if result.masterAssassin then row.modeled = true end
                                 elseif castUltimateNames[id] then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     local rule = P.CastUltimateRule(id, row.description, lineId)
                                     if rule then
                                         result.castUltimate = result.castUltimate or {}
@@ -3020,7 +3021,7 @@ function P.Get()
                                     result.deathGleaning = P.DeathGleaningRule(id, row.description)
                                     if result.deathGleaning then row.modeled = true end
                                 elseif id == 45071 or id == 18866 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.shadowBarrier = P.ShadowBarrierRule(id, row.description, lineId)
                                     if result.shadowBarrier then row.modeled = true end
                                 elseif id == 45206 or id == 31751 then
@@ -3060,32 +3061,32 @@ function P.Get()
                                         row.modeled = true
                                     end
                                 elseif id == 31747 or id == 45202 then
-                                    result.masterRitualist = P.MasterRitualistRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.masterRitualist = P.MasterRitualistRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.masterRitualist ~= nil
                                 elseif id == 31760 or id == 45208 then
-                                    result.lightWeaver = P.LightWeaverRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.lightWeaver = P.LightWeaverRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.lightWeaver ~= nil
                                 elseif id == 184918 or id == 184923 then
-                                    result.aegisOfTheUnseen = P.AegisOfTheUnseenRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.aegisOfTheUnseen = P.AegisOfTheUnseenRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.aegisOfTheUnseen ~= nil
                                 elseif id == 31757 or id == 45207 then
-                                    result.sacredGround = P.SacredGroundRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.sacredGround = P.SacredGroundRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.sacredGround ~= nil
                                 elseif id == 31417 or id == 45200 then
-                                    result.daedricProtection = P.DaedricProtectionRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.daedricProtection = P.DaedricProtectionRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.daedricProtection ~= nil
                                 elseif id == 116239 or id == 116240 then
-                                    result.disdainHarm = P.DisdainHarmRule(id, row.description, GetSkillLineId and GetSkillLineId(skillType, line))
+                                    result.disdainHarm = P.DisdainHarmRule(id, row.description, GetSkillLineId(skillType, line))
                                     row.modeled = result.disdainHarm ~= nil
                                 elseif id == 36552 or id == 45115 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.darkVeil = P.DarkVeilRule(id, row.description, lineId)
                                     row.modeled = result.darkVeil ~= nil
                                 elseif id == 31739 or id == 45214 then
                                     result.enduringRays = P.EnduringRaysRule(id, row.description)
                                     row.modeled = result.enduringRays ~= nil
                                 elseif slottedRules[id] then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     local rule = P.SlottedRule(id, row.description, lineId)
                                     if rule then
                                         result.slottedFlat = result.slottedFlat or {}
@@ -3094,7 +3095,7 @@ function P.Get()
                                         row.modeled = true
                                     end
                                 elseif id == 29430 or id == 45012 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.traumaticBurns = P.TraumaticBurnsRule(id, row.description, lineId)
                                     if result.traumaticBurns then row.modeled = true end
                                 elseif id == 29439 or id == 45023 then
@@ -3108,11 +3109,11 @@ function P.Get()
                                         row.modeled = true
                                     end
                                 elseif id == 29475 or id == 45009 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.mountainGiant = P.MountainGiantRule(id, row.description, lineId)
                                     if result.mountainGiant then row.modeled = true end
                                 elseif id == 29473 or id == 45001 then
-                                    local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                    local lineId = GetSkillLineId(skillType, line)
                                     result.blessing = P.BlessingRule(id, row.description, lineId)
                                     if result.blessing then row.modeled = true end
                                 elseif id == 29460 or id == 44951 then
@@ -3124,7 +3125,7 @@ function P.Get()
                                 elseif id == 29424 or id == 45011 then
                                     result.combustion = P.CombustionRule(id, row.description)
                                     if result.combustion then
-                                        result.combustion.lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                                        result.combustion.lineId = GetSkillLineId(skillType, line)
                                         row.modeled = true
                                     end
                                 elseif id == 29457 or id == 44933 then
@@ -3194,7 +3195,7 @@ function P.Get()
                                 elseif id == 35803 or id == 45595 or id == 45596 or id == 40438 or id == 45603
                                     or id == 39255 or id == 45622 then
                                     local pct = tonumber(text:match("by%s+([%d%.]+)%%%s+for each.-ability slotted"))
-                                    if pct and GetSkillLineId then
+                                    if pct then
                                         local lineId = GetSkillLineId(skillType, line)
                                         if lineId and lineId > 0 then
                                             result.slottedGuild = result.slottedGuild or {}
@@ -3266,8 +3267,8 @@ function P.Get()
                                         or "physical and spell resistance by%s+([%d,]+)%s+for each winter's embrace ability slotted"
                                     local amount = text:match(pattern)
                                     amount = amount and tonumber((amount:gsub(",", "")))
-                                    local scope = classCount and GetSkillLineClassId and GetSkillLineClassId(skillType, line)
-                                        or (not classCount and GetSkillLineId and GetSkillLineId(skillType, line))
+                                    local scope = classCount and GetSkillLineClassId(skillType, line)
+                                        or (not classCount and GetSkillLineId(skillType, line))
                                     if amount and amount > 0 and scope and scope > 0 then
                                         result.slottedFlat = result.slottedFlat or {}
                                         result.slottedFlat[#result.slottedFlat + 1] = { id = id, scope = scope,
@@ -3276,7 +3277,7 @@ function P.Get()
                                     end
                                 elseif id == 36636 or id == 45053 then
                                     local rating = text:match("critical chance rating by%s+([%d,]+)%s+for each.-ability slotted")
-                                    local classId = GetSkillLineClassId and GetSkillLineClassId(skillType, line)
+                                    local classId = GetSkillLineClassId(skillType, line)
                                     if rating and classId and classId > 0 then
                                         result.pressurePoints = { id = id, classId = classId,
                                             rating = tonumber((rating:gsub(",", ""))) }
@@ -3367,8 +3368,8 @@ function P.Get()
                                 and id ~= 44046 and id ~= 31698 and id ~= 45190 and id ~= 31421
                                 and id ~= 86192 and id ~= 86191
                                 and id ~= 85879 and id ~= 85878
-                                and staticType and GetAbilityDescription then
-                                row.description = row.description or GetAbilityDescription(id, nil, "player") or ""
+                                and staticType then
+                                row.description = row.description or GetAbilityDescription(id, nil, "player")
                                 local rule = P.StaticRule(row.description)
                                 if rule then
                                     result.staticPassives = result.staticPassives or {}
@@ -3390,9 +3391,7 @@ end
 -- Death Knell requires a Grave Lord ability on the active bar. Check the
 -- purchased passive's own skill line so subclassed skill lines work as well.
 local function slottedRule(rule, bar)
-    if not rule or not GetSlotBoundId or not GetSlotType or not ACTION_TYPE_ABILITY
-        or not GetSpecificSkillAbilityKeysByAbilityId or not ACTION_BAR_FIRST_NORMAL_SLOT_INDEX
-        or not ACTION_BAR_ULTIMATE_SLOT_INDEX then return nil end
+    if not rule then return nil end
     for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
         if GetSlotType(slot, bar) == ACTION_TYPE_ABILITY then
             local id = GetSlotBoundId(slot, bar)
@@ -3407,17 +3406,18 @@ function P.SlottedDeathKnell(bar) return slottedRule(P.Get().deathKnell, bar) en
 function P.SlottedNearDeath(bar) return slottedRule(P.Get().nearDeath, bar) end
 function P.IsGraveLord(id)
     local rule = P.Get().dismember
-    if not rule or not id or not GetSpecificSkillAbilityKeysByAbilityId then return false end
+    if not rule or not id then return false end
     local skillType, line = GetSpecificSkillAbilityKeysByAbilityId(id)
     return skillType == rule.skillType and line == rule.line
 end
 function P.GraveLordDuration(id, duration)
     if not P.IsGraveLord(id) then return nil end
-    return math.max(1, math.min(60, duration or 0))
+    if not CombatCue.State.Finite(duration) or duration <= 0 then return nil end
+    return math.max(1, math.min(60, duration))
 end
 function P.ObserveGraveLord(id, now, duration)
     local length = P.GraveLordDuration(id, duration)
-    if length and CombatCueState.Finite(now) then graveLordUntil = math.max(graveLordUntil or 0, now + length) end
+    if length and CombatCue.State.Finite(now) then graveLordUntil = math.max(graveLordUntil or 0, now + length) end
 end
 function P.GraveLordRemaining(now) return math.max(0, (graveLordUntil or 0) - now) end
 -- Dual wield contributes a fraction of the off-hand weapon's displayed power.
@@ -3457,7 +3457,7 @@ function P.WerewolfSlotRule(id, description)
         value = pct / 100, slot = "slotted Werewolf ultimate" }
 end
 function P.CorpseLinkSlottedRule(id, description)
-    local family = CombatCuePatch51 and CombatCuePatch51.Family(id)
+    local family = CombatCue.Patch51 and CombatCue.Patch51.Family(id)
     if family ~= "corpse-siphon" and family ~= "corpse-tether" and family ~= "corpse-harvest" then return nil end
     local text = string.lower(description or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
     if family == "corpse-harvest" then
@@ -3480,26 +3480,20 @@ function P.SlottedLedger(bar)
     local fan = P.Get().fanTheFlames
     local guild = P.Get().slottedGuild or {}
     local flat = P.Get().slottedFlat or {}
-    if not GetSlotBoundId or not GetSlotType or not GetSpecificSkillAbilityKeysByAbilityId
-        or not ACTION_BAR_FIRST_NORMAL_SLOT_INDEX
-        or not ACTION_BAR_ULTIMATE_SLOT_INDEX then
-        return storm and { { sourceId = storm.id, stat = "stormVoicePerUltimate", value = storm.base,
-            slot = "base return; slotted class count unavailable" } } or {}
-    end
     local count, lines, classes, rows, seenLinks = 0, {}, {}, {}, {}
     local innerLightSeen, werewolfSeen = false, false
     for slot = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 do
         local id = GetSlotBoundId(slot, bar)
         if id and id > 0 and GetSlotType(slot, bar) ~= ACTION_TYPE_CRAFTED_ABILITY then
-            local family = CombatCuePatch51 and CombatCuePatch51.Family(id)
-            if not werewolfSeen and werewolfSlots[id] and GetAbilityDescription
-                and GetCVar and string.lower(GetCVar("language.2") or "") == "en" then
+            local family = CombatCue.Patch51 and CombatCue.Patch51.Family(id)
+            if not werewolfSeen and werewolfSlots[id]
+                and string.lower(GetCVar("language.2")) == "en" then
                 local rule = P.WerewolfSlotRule(id, GetAbilityDescription(id, nil, "player"))
                 if rule then rows[#rows + 1], werewolfSeen = rule, true end
             end
-            if not innerLightSeen and CombatCuePatch51 and CombatCuePatch51.GuildSlotFamily(id) == "inner-light"
-                and GetAbilityDescription and GetCVar and string.lower(GetCVar("language.2") or "") == "en" then
-                local rule = CombatCuePatch51.GuildSlotRule(id, GetAbilityDescription(id, nil, "player"))
+            if not innerLightSeen and CombatCue.Patch51 and CombatCue.Patch51.GuildSlotFamily(id) == "inner-light"
+                and string.lower(GetCVar("language.2")) == "en" then
+                local rule = CombatCue.Patch51.GuildSlotRule(id, GetAbilityDescription(id, nil, "player"))
                 if rule and rule.magicka then
                     rows[#rows + 1] = { sourceType = "skill", sourceId = id, stat = "slottedMagickaPercent",
                         value = rule.magicka, slot = "Inner Light slotted on this bar" }
@@ -3507,16 +3501,16 @@ function P.SlottedLedger(bar)
                 end
             end
             if (family == "corpse-siphon" or family == "corpse-tether" or family == "corpse-harvest")
-                and not seenLinks[family] and GetAbilityDescription then
+                and not seenLinks[family] then
                 local rule = P.CorpseLinkSlottedRule(id, GetAbilityDescription(id, nil, "player"))
                 if rule then rows[#rows + 1], seenLinks[family] = rule, true end
             end
             local skillType, line = GetSpecificSkillAbilityKeysByAbilityId(id)
             if skillType and line then
-                local classId = GetSkillLineClassId and GetSkillLineClassId(skillType, line)
+                local classId = GetSkillLineClassId(skillType, line)
                 if passive and classId == passive.classId then count = count + 1 end
                 if classId then classes[classId] = (classes[classId] or 0) + 1 end
-                local lineId = GetSkillLineId and GetSkillLineId(skillType, line)
+                local lineId = GetSkillLineId(skillType, line)
                 if lineId then lines[lineId] = (lines[lineId] or 0) + 1 end
             end
         end
@@ -3615,7 +3609,7 @@ end
 function P.IsDestruction(id)
     local line = P.Get().destructionLine
     if not line then return false end
-    if GetSpecificSkillAbilityKeysByAbilityId then
+    do
         local skillType, index = GetSpecificSkillAbilityKeysByAbilityId(id)
         return skillType == line.skillType and index == line.line
     end
@@ -3624,7 +3618,7 @@ end
 function P.IsWeapon(id)
     local row = P.Get().lines[id]
     if row then return SKILL_TYPE_WEAPON and row.skillType == SKILL_TYPE_WEAPON or false end
-    if GetSpecificSkillAbilityKeysByAbilityId and SKILL_TYPE_WEAPON then
+    if SKILL_TYPE_WEAPON then
         local kind = GetSpecificSkillAbilityKeysByAbilityId(id)
         return kind == SKILL_TYPE_WEAPON
     end
@@ -3644,7 +3638,7 @@ function P.Decorate(actions)
     for _, action in ipairs(actions) do
         P.ApplyDarkVeil(action, P.Get().darkVeil)
         P.ApplyEnduringRays(action, P.Get().enduringRays)
-        local family = CombatCuePatch51.Family(action.id)
+        local family = CombatCue.Patch51.Family(action.id)
         if P.IsReusable(family) then
             local component = action.effects and action.effects[1]
             local delay = component and (family == "blastbones" and component.delay or component.duration)
@@ -3702,7 +3696,7 @@ function P.RestoreCycle(snapshot, visible, visibleReusable)
             reusableReduction = passive.reusableParts.reduction }
     end
     for _, effect in pairs(snapshot.effects or {}) do
-        local family = effect.sourceId and CombatCuePatch51.Family(effect.sourceId)
+        local family = effect.sourceId and CombatCue.Patch51.Family(effect.sourceId)
         if effect.nextTick and effect.expires > 0 and (family == "skeletal-mage" or family == "spirit-mender") then
             local trigger = P.CycleTrigger(family, effect.expires)
             snapshot.pending = snapshot.pending or {}

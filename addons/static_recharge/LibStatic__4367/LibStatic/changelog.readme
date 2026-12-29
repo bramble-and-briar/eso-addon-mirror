@@ -1,3 +1,7 @@
+4.0.0
+  - DateTime functions added
+  - Use shortname in chat module added
+
 3.0.0
   - Rewrote codebase to conform to global vs local standards
   - Updated several logical errors

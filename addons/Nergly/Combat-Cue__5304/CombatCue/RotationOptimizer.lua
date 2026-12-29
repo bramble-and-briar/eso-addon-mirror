@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Receding-horizon beam search. Only the first action is presented to the player.
-CombatCueOptimizer = {}
-local O, S, Sim, E = CombatCueOptimizer, CombatCueState, CombatCueSimulator, CombatCueEffects
+CombatCue.Optimizer = {}
+local O, S, Sim, E = CombatCue.Optimizer, CombatCue.State, CombatCue.Simulator, CombatCue.Effects
 -- Resource ordering is safe only for declarative models without resource-dependent
 -- bonuses or selection of the lowest pool. Unknown or complex models use exact keys.
 function O.ResourceDominanceSafe(snapshot, actions, options)
@@ -72,7 +74,7 @@ local function ultimateValue(snapshot, actions, options)
                         count = math.min(80, math.floor(math.min(component.duration or 0, math.max(1, math.min(8, options.horizon or 5)))
                             / math.max(0.1, component.interval or 1)))
                     end
-                    value = value + CombatCueDamage.Amount(hit, snapshot.stats, snapshot.target, {})
+                    value = value + CombatCue.Damage.Amount(hit, snapshot.stats, snapshot.target, {})
                         * count * (healing and (options.healingWeight or 0) or (options.damageWeight or 1))
                 end
             end
@@ -94,7 +96,7 @@ local function mechanicValues(snapshot, actions)
         if action.overloadHeavy and overload then
             local pool = snapshot.pools and snapshot.pools.ultimate
             local ticks = math.min(action.cast or 1, math.floor((pool and pool.current or 0) / overload.cost))
-            value = CombatCueDamage.Amount({ kind = "direct", amount = overload.heavy, damageType = "shock",
+            value = CombatCue.Damage.Amount({ kind = "direct", amount = overload.heavy, damageType = "shock",
                 heavyAttack = true, barScaling = true, classSkill = true, skillClassName = "sorcerer" },
                 snapshot.stats, snapshot.target, {}) * math.max(0, ticks)
         end
@@ -102,7 +104,7 @@ local function mechanicValues(snapshot, actions)
             if component.kind == "direct" or component.kind == "dot" or component.kind == "channel" or component.kind == "summon" then
                 local hits = (component.kind == "dot" or component.kind == "channel" or component.kind == "summon")
                     and math.min(80, math.floor((component.duration or 0) / math.max(0.1, component.interval or 1))) or 1
-                value = value + CombatCueDamage.Amount(component, snapshot.stats, snapshot.target, {}) * hits
+                value = value + CombatCue.Damage.Amount(component, snapshot.stats, snapshot.target, {}) * hits
             end
         end
         if action.stackVolley then value = value * action.stackVolley.maximum end
@@ -110,11 +112,11 @@ local function mechanicValues(snapshot, actions)
         if not action.requires and not action.stackScaling then baseline = math.max(baseline, value) end
     end
     for _, action in ipairs(actions) do
-        if CombatCuePatch51.IsVenom(action.id) and action.variants and action.variants[1] then
+        if CombatCue.Patch51.IsVenom(action.id) and action.variants and action.variants[1] then
             local bonus = 0
             for _, component in ipairs(action.variants[1].effects or {}) do
                 if component.kind == "direct" then
-                    bonus = bonus + CombatCueDamage.Amount(component, snapshot.stats, snapshot.target, {})
+                    bonus = bonus + CombatCue.Damage.Amount(component, snapshot.stats, snapshot.target, {})
                 end
             end
             local key = "counter:venom-skull"
@@ -134,16 +136,21 @@ end
 -- Cheap bounded estimate for ordering the first beam. Score only hits inside the
 -- forecast and its discounted tail. Replaced periodic effects lose their future
 -- ticks, and projected target health controls survival and execute scaling.
+-- All priority estimates share the cast timeline with Sim.Cast.
+local function startDelay(snapshot, action, options)
+    local swap = action.bar ~= snapshot.bar and (options.swapTime or 0.8) or 0
+    if action.kind == "light" or action.kind == "heavy" then return swap end
+    return math.max(swap, snapshot.globalCooldown or 0)
+end
 function O.RootDamageEstimate(snapshot, action, options)
     options = options or {}
     local now, target = snapshot.t or 0, snapshot.target or {}
     local horizon = math.max(1, math.min(8, options.horizon or 5))
     local cap = math.max(0, math.min(3, options.terminalSeconds or 3))
     local tailWeight = math.max(0, math.min(0.4, options.terminalWeight or 0.25))
-    local swap = action.bar ~= snapshot.bar and (options.swapTime or 0.8) or 0
-    local start = now + swap
+    local start = now + startDelay(snapshot, action, options)
     local applied = start + math.max(0, action.cast or 0)
-    local lifeModel, damage = CombatCueLifetime, CombatCueDamage
+    local lifeModel, damage = CombatCue.Lifetime, CombatCue.Damage
     local replaced, total = {}, 0
     local function hitValue(hit, at, multiplier)
         if at > horizon + cap + 0.00001 then return 0 end
@@ -217,7 +224,7 @@ function O.RootSelfHealEstimate(snapshot, action, effect, options)
     options = options or {}
     local now = snapshot.t or 0
     local horizon = math.max(1, math.min(8, options.horizon or 5))
-    local start = now + (action.bar ~= snapshot.bar and (options.swapTime or 0.8) or 0)
+    local start = now + startDelay(snapshot, action, options)
     local applied = start + math.max(0, action.cast or 0) + math.max(0, effect.delay or 0)
     local health, cursor, effective = pool.current, now, 0
     local incoming = snapshot.incoming or {}
@@ -240,7 +247,7 @@ function O.RootSelfHealEstimate(snapshot, action, effect, options)
                 if shield.amount > 0 and shield.expires > cursor then ending = math.min(ending, shield.expires) end
             end
             local seconds = ending - cursor
-            local damage = math.max(0, incoming.rate or 0) * CombatCueMitigation.ForecastSeconds(incoming, cursor, seconds)
+            local damage = math.max(0, incoming.rate or 0) * CombatCue.Mitigation.ForecastSeconds(incoming, cursor, seconds)
             for i = 1, math.min(32, #shields) do
                 local shield = shields[i]
                 if shield.expires > cursor and shield.amount > 0 then
@@ -254,7 +261,7 @@ function O.RootSelfHealEstimate(snapshot, action, effect, options)
     end
     local hit = S.Copy(effect)
     hit.kind = "heal"
-    local amount = CombatCueDamage.Amount(hit, snapshot.stats, snapshot.target, {})
+    local amount = CombatCue.Damage.Amount(hit, snapshot.stats, snapshot.target, {})
     local function heal(at)
         if at > horizon + 0.00001 then return end
         advance(at)
@@ -281,7 +288,7 @@ function O.RootSelfShieldEstimate(snapshot, action, effect, options)
     options = options or {}
     local now = snapshot.t or 0
     local horizon = math.max(1, math.min(8, options.horizon or 5))
-    local applied = now + (action.bar ~= snapshot.bar and (options.swapTime or 0.8) or 0)
+    local applied = now + startDelay(snapshot, action, options)
         + math.max(0, action.cast or 0) + math.max(0, effect.delay or 0)
     local incoming = snapshot.incoming or {}
     if applied >= horizon or (incoming.rate or 0) <= 0 then return 0 end
@@ -309,7 +316,7 @@ function O.RootSelfShieldEstimate(snapshot, action, effect, options)
         return a.expires < b.expires
     end
     table.sort(existing, ordered)
-    local amount = math.max(0, CombatCueDamage.Amount(effect, snapshot.stats, snapshot.target, {}))
+    local amount = math.max(0, CombatCue.Damage.Amount(effect, snapshot.stats, snapshot.target, {}))
     if effect.shieldPerAdditionalTarget then
         local count = math.max(1, math.min(8, (snapshot.areaCounts or {})[action.id or action.key] or 1))
         amount = amount * (1 + (count - 1) * effect.shieldPerAdditionalTarget)
@@ -334,7 +341,7 @@ function O.RootSelfShieldEstimate(snapshot, action, effect, options)
                 if shield.amount > 0 and shield.expires > cursor then ending = math.min(ending, shield.expires) end
             end
             local damage = math.max(0, incoming.rate or 0)
-                * CombatCueMitigation.ForecastSeconds(incoming, cursor, ending - cursor)
+                * CombatCue.Mitigation.ForecastSeconds(incoming, cursor, ending - cursor)
             for _, shield in ipairs(shields) do
                 if shield.expires > cursor and shield.amount > 0 then
                     local used = math.min(shield.amount, damage * S.Clamp(shield.fraction, 0, 1))
@@ -355,7 +362,7 @@ local function rootOrder(snapshot, actions, estimates, options)
     local sample = (options.referenceDps or 0) > 0 and options.lookaheadSample or nil
     local now = snapshot.t or 0
     local initial = snapshot.effects or {}
-    local baseline = sample and CombatCueDamage.Amount(sample, stats, snapshot.target,
+    local baseline = sample and CombatCue.Damage.Amount(sample, stats, snapshot.target,
         E.Modifiers(initial, now, snapshot.pools, snapshot.bar))
     local powerBase = math.max(1, math.max(stats.weaponDamage or 0, stats.spellDamage or 0)
         + math.max(stats.maxMagicka or 0, stats.maxStamina or 0) / 10.5)
@@ -373,7 +380,7 @@ local function rootOrder(snapshot, actions, estimates, options)
         end
         if action.stackVolley then
             local volley = action.stackVolley
-            local count = CombatCueMechanics.Count(snapshot.stacks or {}, volley.key, snapshot.t or 0)
+            local count = CombatCue.Mechanics.Count(snapshot.stacks or {}, volley.key, snapshot.t or 0)
             value = value * math.min(volley.maximum, math.floor(count)) / volley.maximum
         end
         for _, effect in ipairs(action.effects or {}) do
@@ -386,7 +393,7 @@ local function rootOrder(snapshot, actions, estimates, options)
                 if weight ~= 0 then
                     local effective = effect.kind == "shield" and O.RootSelfShieldEstimate(snapshot, action, effect, options)
                         or O.RootSelfHealEstimate(snapshot, action, effect, options)
-                    value = value + (effective or (CombatCueDamage.Amount(hit, snapshot.stats, snapshot.target, {}) * ticks)) * weight
+                    value = value + (effective or (CombatCue.Damage.Amount(hit, snapshot.stats, snapshot.target, {}) * ticks)) * weight
                 end
             elseif effect.kind == "buff" or effect.kind == "debuff" then
                 if sample and baseline and baseline > 0 and (effect.duration or 0) > 0 then
@@ -413,7 +420,7 @@ local function rootOrder(snapshot, actions, estimates, options)
             end
         end
         if projected then
-            local after = CombatCueDamage.Amount(sample, stats, snapshot.target,
+            local after = CombatCue.Damage.Amount(sample, stats, snapshot.target,
                 E.Modifiers(projected, now, snapshot.pools, snapshot.bar))
             local gain = math.max(0, after / baseline - 1)
             value = value + gain * (options.referenceDps or 0) * math.min(duration, options.horizon or 5)
@@ -421,7 +428,12 @@ local function rootOrder(snapshot, actions, estimates, options)
         end
         if action.bar ~= snapshot.bar then value = value / (1 + (options.swapTime or 0.8)) end
         if action.overloadHeavy and not snapshot.overload then value = -math.huge end
-        if action.liveReady == false then value = -math.huge end
+        local ready = now + startDelay(snapshot, action, options)
+        local cooldowns = snapshot.cooldowns or {}
+        if action.liveReady == false or (cooldowns[action.key] or 0) > ready + 0.00001
+            or (action.cooldownKey and (cooldowns[action.cooldownKey] or 0) > ready + 0.00001) then
+            value = -math.huge
+        end
         ranked[#ranked + 1] = { action = action, value = value, index = index }
     end
     table.sort(ranked, function(a, b)
@@ -443,7 +455,7 @@ local function lookaheadSample(snapshot, actions)
                     if hit.kind == "channel" then hit.kind, hit.channelHit = "direct", true end
                     local count = (component.kind == "dot" or component.kind == "channel")
                         and math.max(1, math.floor((component.duration or 0) / math.max(0.1, component.interval or 1))) or 1
-                    local value = CombatCueDamage.Amount(hit, snapshot.stats, snapshot.target, {}) * math.min(20, count)
+                    local value = CombatCue.Damage.Amount(hit, snapshot.stats, snapshot.target, {}) * math.min(20, count)
                         / math.max(1, action.cast or 0, (component.duration or 0) * 0.25)
                     if value > (bestValue or 0) then best, bestValue = hit, value end
                 end
@@ -471,8 +483,8 @@ local function rank(state, options)
         end
         if expiry > state.t then
             local hit = options.lookaheadSample
-            local before = CombatCueDamage.Amount(hit, state.stats, state.target, E.Modifiers(baseline, state.t, state.pools, state.bar))
-            local after = CombatCueDamage.Amount(hit, state.stats, state.target, E.Modifiers(state.effects, state.t, state.pools, state.bar))
+            local before = CombatCue.Damage.Amount(hit, state.stats, state.target, E.Modifiers(baseline, state.t, state.pools, state.bar))
+            local after = CombatCue.Damage.Amount(hit, state.stats, state.target, E.Modifiers(state.effects, state.t, state.pools, state.bar))
             local gain = math.max(0, after / math.max(1, before) - 1)
             bonus = gain * math.min(expiry - state.t, state.horizon - state.t) * options.referenceDps * 0.5
                 * (options.damageWeight or 1)
@@ -480,7 +492,7 @@ local function rank(state, options)
     end
     if state.horizon - state.t >= 0.5 then
         for key, value in pairs(options.mechanicValues or {}) do
-            bonus = bonus + CombatCueMechanics.Count(state.stacks, key, state.t) * value * 0.8
+            bonus = bonus + CombatCue.Mechanics.Count(state.stacks, key, state.t) * value * 0.8
         end
     end
     return score, score + bonus, projected
@@ -554,6 +566,11 @@ function O.Search(snapshot, actions, options)
     local maxDepth = math.max(1, math.min(8, options.depth or 7))
     Sim.BeginBudget(options.maxEvents or 12000)
     local beam = { Sim.New(snapshot, horizon) }
+    local idleScore
+    if options.compareIdle then
+        local score, idle = Sim.Score(beam[1], options)
+        if not idle.simTruncated then idleScore = score end
+    end
     local best, bestScore, alternatives, nodes, truncated, deduplicated, rootEvaluated = nil, -math.huge, {}, 0, false, 0, 0
     local transpositions, dominated, resourceDominated = {}, 0, 0
     local resourceSafe = options.deduplicate ~= false and options.dominance ~= false
@@ -585,7 +602,7 @@ function O.Search(snapshot, actions, options)
                         local forecasts = {}
                         local terminal = Sim.Terminal(projected, options)
                         for _, pool in ipairs({ "magicka", "stamina" }) do
-                            local forecast = CombatCueResources.ProjectedForecast(snapshot.pools[pool], projected.pools[pool],
+                            local forecast = CombatCue.Resources.ProjectedForecast(snapshot.pools[pool], projected.pools[pool],
                                 options.reserve, projected.horizon - (snapshot.t or 0), projected.spent[pool] or 0)
                             if forecast then forecasts[pool] = forecast end
                         end
@@ -674,7 +691,7 @@ function O.Search(snapshot, actions, options)
         end
     end
     local budget = Sim.EndBudget()
-    local result = { first = best and best.sequence[1], sequence = best and best.sequence or {}, resourceWaits = resourceWaits,
+    local result = { idleScore = idleScore, first = best and best.sequence[1], sequence = best and best.sequence or {}, resourceWaits = resourceWaits,
         score = best and bestScore or 0, alternatives = alternatives, rejected = rejected,
         nodes = nodes, events = budget and budget.count or 0, deduplicated = deduplicated, dominated = dominated,
         resourceDominated = resourceDominated,
@@ -720,7 +737,7 @@ function O.CompareScenarios(snapshot, actions, result, options, deadline, kind)
     local scenarios = {}
     if survival then
         local target = snapshot and snapshot.target
-        local uncertainty = target and CombatCueLifetime.Spread(target)
+        local uncertainty = target and CombatCue.Lifetime.Spread(target)
         if not S.Finite(uncertainty) or uncertainty <= 0 then return fail("No target survival uncertainty estimate.") end
         local rate
         if target.maxHealth and target.maxHealth > 0 then rate = target.externalRate
@@ -733,7 +750,7 @@ function O.CompareScenarios(snapshot, actions, result, options, deadline, kind)
             scenarios[#scenarios + 1] = { rate = rate * (1 + offset * uncertainty) }
         end
     elseif incoming then
-        scenarios = CombatCueMitigation.PressureScenarios(snapshot and snapshot.incoming,
+        scenarios = CombatCue.Mitigation.PressureScenarios(snapshot and snapshot.incoming,
             math.max(1, math.min(8, options.horizon or 5)))
         if not scenarios then return fail("Insufficient incoming hit observations.") end
     elseif recovery then
@@ -745,7 +762,7 @@ function O.CompareScenarios(snapshot, actions, result, options, deadline, kind)
             end
         end
         if not available then return fail("No positive recovery estimate.") end
-        local period = CombatCueResources.RecoveryPeriod
+        local period = CombatCue.Resources.RecoveryPeriod
         for _, fraction in ipairs({ 1 / 6, 1 / 2, 5 / 6 }) do
             scenarios[#scenarios + 1] = { tickIn = period * fraction }
         end
@@ -878,9 +895,24 @@ function O.CompareBudgets(snapshot, actions, options)
     local expanded = S.Copy(fast)
     expanded.budgetMs, expanded.maxNodes, expanded.maxEvents = 12, 500, 30000
     expanded.width, expanded.depth = 10, 8
+    local conservative = S.Copy(fast)
+    conservative.width, conservative.maxNodes, conservative.maxEvents = 3, 70, 6000
+    conservative.budgetMs, conservative.depth = 2, 5
+    local narrow = O.Search(snapshot, actions, conservative)
     local first = O.Search(snapshot, actions, fast)
     local second = O.Search(snapshot, actions, expanded)
-    return { fast = first, expanded = second, difference = second.score - first.score,
+    return { conservative = narrow, fast = first, expanded = second, difference = second.score - first.score,
         changed = first.first ~= second.first, limited = first.truncated or second.truncated
             or not first.first or not second.first }
+end
+
+-- Search failures must leave the manual advisor available. Keep the failure
+-- category separate from the optional detail for the development recorder.
+function O.TrySearch(snapshot, actions, options)
+    local ok, result = pcall(O.Search, snapshot, actions, options)
+    if not ok then return nil, "simulation-error", tostring(result) end
+    if type(result) ~= "table" then return nil, "simulation-error", "Search returned no result" end
+    if result.invalidSnapshot then return nil, "invalid-snapshot", tostring(result.invalidSnapshot) end
+    if result.invalidOptions then return nil, "invalid-options", tostring(result.invalidOptions) end
+    return result
 end

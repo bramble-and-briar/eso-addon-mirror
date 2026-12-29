@@ -1,5 +1,7 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Curated Update 51 skill IDs and rule hints. See README for sources and limitations.
-local Rules = CombatCueRules
+local Rules = CombatCue.Rules
 Rules.known = {}
 local class
 local function add(ids, name, kind, track, duration, execute, family, resource, repeatDelay)

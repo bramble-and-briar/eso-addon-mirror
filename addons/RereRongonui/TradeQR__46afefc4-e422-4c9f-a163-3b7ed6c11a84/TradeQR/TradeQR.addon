@@ -1,8 +1,8 @@
 ## Title: TradeQR
-## Description: Shows the prices paid in your guilds while you list an item. Optional QR codes for a phone app: see Settings > TradeQR.
+## Description: Shows the prices paid in the guild while you list an item. Optional QR codes for a phone app: see Add-Ons > TradeQR in the main menu.
 ## Author: LineaContinua
-## Version: 0.10.1
-## AddOnVersion: 12
+## Version: 0.11.0
+## AddOnVersion: 13
 ## APIVersion: 101051
 ## SavedVariables: TradeQR_SavedVariables
 
@@ -13,12 +13,14 @@ src/Strings.lua
 src/JsonEncoder.lua
 src/SalePayload.lua
 src/QRSwitch.lua
+src/SaleFees.lua
 src/SaleQueue.lua
 src/SaleWatcher.lua
 src/ListingWatcher.lua
 src/TraderReporter.lua
 src/PriceHistory.lua
 src/PricePanel.lua
+src/SaleMailCollector.lua
 src/SettingsPanel.lua
 src/Diagnostics.lua
 src/SaleAudit.lua

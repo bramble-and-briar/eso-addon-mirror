@@ -1,0 +1,141 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="GoldCapWindow" tier="MEDIUM" layer="OVERLAY" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="true">
+            <Dimensions x="332" y="236" />
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="120" offsetY="120" />
+            <OnMoveStop>
+                GoldCap:OnWindowMoveStop(self)
+            </OnMoveStop>
+
+            <Controls>
+                <Backdrop name="$(parent)BG">
+                    <AnchorFill />
+                </Backdrop>
+
+                <!-- Header -->
+                <Label name="$(parent)Title" font="ZoFontWinH4" text="GoldCap" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
+                </Label>
+
+                <Label name="$(parent)Timer" font="ZoFontGameSmall" text="00:00:00" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)Title" relativePoint="RIGHT" offsetX="8" offsetY="1" />
+                </Label>
+
+                <Button name="$(parent)ResetBtn" text="Reset">
+                    <Dimensions x="44" y="20" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-10" offsetY="7" />
+                    <OnClicked>
+                        GoldCap:ResetSession()
+                    </OnClicked>
+                </Button>
+
+                <Button name="$(parent)PauseBtn" text="Pause">
+                    <Dimensions x="46" y="20" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)ResetBtn" relativePoint="LEFT" offsetX="-4" offsetY="0" />
+                    <OnClicked>
+                        GoldCap:TogglePause()
+                    </OnClicked>
+                </Button>
+
+                <Texture name="$(parent)DividerTop">
+                    <Dimensions y="1" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="32" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="32" />
+                </Texture>
+
+                <!-- Row 1: Main Focus Tiles (Potential Gold & Raw Gold) -->
+                <Label name="$(parent)PotentialTitle" font="ZoFontGameSmall" text="Potential Gold" horizontalAlignment="LEFT">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="40" />
+                </Label>
+                <Control name="$(parent)PotentialTile">
+                    <Dimensions x="148" y="44" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="58" />
+                    <Controls>
+                        <Backdrop name="$(parent)BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)Value" font="ZoFontWinH3" text="0 g" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="0" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-6" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <Label name="$(parent)RawTitle" font="ZoFontGameSmall" text="Raw Gold" horizontalAlignment="LEFT">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="176" offsetY="40" />
+                </Label>
+                <Control name="$(parent)RawTile">
+                    <Dimensions x="148" y="44" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="58" />
+                    <Controls>
+                        <Backdrop name="$(parent)BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)Value" font="ZoFontWinH3" text="0 g" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="0" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-6" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <!-- Row 2: Secondary Tiles (Gold / hr & Items Looted) -->
+                <Label name="$(parent)RateTitle" font="ZoFontGameSmall" text="Gold / hr" horizontalAlignment="LEFT">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="110" />
+                </Label>
+                <Control name="$(parent)RateTile">
+                    <Dimensions x="148" y="38" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="128" />
+                    <Controls>
+                        <Backdrop name="$(parent)BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)Value" font="ZoFontWinH4" text="0 g/hr" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="0" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-6" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <Label name="$(parent)ItemsTitle" font="ZoFontGameSmall" text="Items Looted" horizontalAlignment="LEFT">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="176" offsetY="110" />
+                </Label>
+                <Control name="$(parent)ItemsTile">
+                    <Dimensions x="148" y="38" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="128" />
+                    <Controls>
+                        <Backdrop name="$(parent)BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)Value" font="ZoFontWinH4" text="0" horizontalAlignment="CENTER" verticalAlignment="CENTER" maxLineCount="1" wrapMode="ELLIPSIS">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="6" offsetY="0" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-6" offsetY="0" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <!-- Recent Loot Section -->
+                <Label name="$(parent)LootHeaderLeft" font="ZoFontGameSmall" text="Recent Loot" horizontalAlignment="LEFT">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="16" offsetY="176" />
+                </Label>
+
+                <Label name="$(parent)LootHeaderRight" font="ZoFontGameSmall" text="Potential / Vendor" horizontalAlignment="RIGHT">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-16" offsetY="176" />
+                </Label>
+
+                <Control name="$(parent)RecentLootBox">
+                    <Dimensions y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="194" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="194" />
+                    <Controls>
+                        <Backdrop name="$(parent)BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)EmptyLabel" font="ZoFontGameSmall" text="No items looted yet" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

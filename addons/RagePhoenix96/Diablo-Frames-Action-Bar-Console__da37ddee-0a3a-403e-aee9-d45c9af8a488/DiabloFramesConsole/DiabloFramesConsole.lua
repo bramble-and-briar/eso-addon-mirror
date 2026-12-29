@@ -1,4 +1,4 @@
--- Diablo Frames Console 0.1.6, GPL-3.0-or-later.
+-- Diablo Frames Console 0.1.7, GPL-3.0-or-later.
 -- Original art: Forsion. Original addon: BulDeZir.
 -- Gamepad HUD port: native active buttons, event-driven orbs, shared addon settings.
 local NAME = "DiabloFramesConsole"
@@ -13,6 +13,7 @@ local SLOT_X = { -148, -74, 0, 74, 148, 238 }
 -- Allow for the 91-unit ultimate surround, not just its 70-unit slot.
 local ACTIVE_Y, BACK_Y = 132, 40
 local TIMER_UPDATE = NAME .. "InactiveTimers"
+local MOUNT_UPDATE = NAME .. "MountWatch"
 local function SlotNumber(index)
     return index == 6 and ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 or ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + index
 end
@@ -316,9 +317,27 @@ function DFC:UpdateUltimate()
     local cost = GetSlotAbilityCost(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, COMBAT_MECHANIC_FLAGS_ULTIMATE, GetActiveHotbarCategory())
     self.line:SetValue(cost and cost > 0 and Clamp((value or 0) / cost, 0, 1) or 0)
 end
+-- A dismount event can arrive before IsMounted() changes. While ESO owns
+-- the mount UI, check that single flag without rebuilding the HUD each tick.
+function DFC:SetMountWatch(enabled)
+    if self.watchingMount == enabled then return end
+    self.watchingMount = enabled
+    if enabled then
+        EVENT_MANAGER:RegisterForUpdate(MOUNT_UPDATE, 500, function()
+            if self.watchingMount and not IsMounted() then self:QueueLayout() end
+        end)
+    else
+        EVENT_MANAGER:UnregisterForUpdate(MOUNT_UPDATE)
+    end
+end
 function DFC:RefreshVisibility()
     local transformed = IsPlayerInWerewolfForm and IsPlayerInWerewolfForm() or false
-    self.active = self.settings.enabled and IsInGamepadPreferredMode() and not IsMounted() and not transformed
+    local eligible = self.settings.enabled and IsInGamepadPreferredMode() and not transformed
+    local mounted = IsMounted()
+    self.active = eligible and not mounted
+    local dismounted = self.watchingMount and self.active and not self.zoning
+    self:SetMountWatch(eligible and mounted and not self.zoning)
+    if dismounted then self:ScheduleRechecks() end
     self.fragment:SetHiddenForReason(NAME, not self.active or IsUnitDead("player"))
     if PLAYER_ATTRIBUTE_BARS_FRAGMENT then
         PLAYER_ATTRIBUTE_BARS_FRAGMENT:SetHiddenForReason(NAME, self.active and not IsUnitDead("player"))
@@ -449,15 +468,12 @@ function DFC:QueueLayout()
         self:Layout()
     end, 100)
 end
--- A zone load may reapply the native style after the first layout. Check
--- twice, past the swap/bounce timelines, without running a permanent poll.
-function DFC:AfterTravel()
-    self.zoning = false
-    self:QueueLayout()
+-- Zone loads and dismounts can reapply the native style after the first layout.
+function DFC:ScheduleRechecks()
     local token = {}
-    self.travelToken = token
+    self.layoutToken = token
     local function recheck()
-        if self.travelToken ~= token or self.zoning or not self.active or not self.settings.enabled
+        if self.layoutToken ~= token or self.zoning or not self.active or not self.settings.enabled
             or not IsInGamepadPreferredMode() or IsMounted() or IsUnitDead("player") then return end
         self:Layout()
     end
@@ -490,7 +506,7 @@ function DFC:BuildSettings()
     local menu = library:AddAddon("Diablo Frames Console", { allowDefaults = false, allowRefresh = true })
     self.settingsMenu = menu
     menu.author = "BulDeZir, Forsion; Console Adaptation Contributors"
-    menu.version = "0.1.6"
+    menu.version = "0.1.7"
     local function Checkbox(label, key, enableKey)
         menu:AddSetting({
             type = library.ST_CHECKBOX, label = label, default = DEFAULTS[key],
@@ -561,14 +577,17 @@ function DFC:Initialize()
     end
     self:Build()
     self:BuildSettings()
-    local function LayoutEvent() self:QueueLayout() end
+    local function LayoutEvent()
+        if not self.zoning then self:QueueLayout() end
+    end
     local events = { EVENT_ADD_ONS_LOADED, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,
         EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, EVENT_HOTBAR_SLOT_UPDATED,
         EVENT_ACTIVE_COMPANION_STATE_CHANGED, EVENT_SCREEN_RESIZED,
         EVENT_ALL_GUI_SCREENS_RESIZED, EVENT_PLAYER_DEAD, EVENT_PLAYER_ALIVE,
         EVENT_MOUNTED_STATE_CHANGED, EVENT_WEREWOLF_STATE_CHANGED, EVENT_ACTIVE_QUICKSLOT_CHANGED }
-    for _, event in ipairs(events) do
-        if event then EVENT_MANAGER:RegisterForEvent(NAME, event, LayoutEvent) end
+    -- An optional event missing on one platform must not truncate later registrations.
+    for _, event in pairs(events) do
+        EVENT_MANAGER:RegisterForEvent(NAME, event, LayoutEvent)
     end
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_EFFECT_UPDATE, function(_, category)
         if category == self.inactive then self:RefreshTimers() end
@@ -576,14 +595,19 @@ function DFC:Initialize()
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_EFFECTS_CLEARED, function() self:StopTimers() end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function()
         self.zoning = true
-        self.travelToken = nil
+        self.layoutToken = nil
+        self:SetMountWatch(false)
         self:HideBackBar()
     end)
-    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function() self:AfterTravel() end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
+        self.zoning = false
+        self:QueueLayout()
+        self:ScheduleRechecks()
+    end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
         -- The native platform style is reapplied by ESO. Do not restore obsolete anchors over it.
         self:HideBackBar()
-        self.travelToken = nil
+        self.layoutToken = nil
         for control, state in pairs(self.originals) do
             if state.anchors or state.rescaled then control:SetScale(state.scale) end
         end

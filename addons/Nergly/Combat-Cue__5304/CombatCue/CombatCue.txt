@@ -1,8 +1,8 @@
 ## Title: Combat Cue
-## Description: Gear-aware combat advisor for ESO 12.1.6. Estimates ability outcomes, compares short rotations and highlights the next manual action.
+## Description: Gear-aware combat advisor for ESO 12.1.6 and 12.1.7. Estimates ability outcomes, compares short rotations and highlights the next manual action.
 ## Author: Nergly
-## Version: 3.1.3
-## AddOnVersion: 313
+## Version: 3.2.6
+## AddOnVersion: 326
 ## APIVersion: 101051
 ## SavedVariables: CombatCue_SavedVariables
 ## OptionalDependsOn: LibAddonMenu-2.0 LibFoodDrinkBuff

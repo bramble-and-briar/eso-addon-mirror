@@ -167,6 +167,7 @@ Scan.WHY = { "left", "his search", "given up", "no answer", "no room", "too many
   "filtered", "the search changed", "the last page not reached", TakeUp.DISORDERED }
 
 local ANSWER_MS = 20000         -- a page asked for that has neither come nor failed by then is asked for again
+local LATE_MS = 6000            -- and by then the bar says that the trader is waited for (a page comes about every 3 s)
 local RETRY_MS = 2000           -- after a page did not come, before it is asked for again: this much a try
 local GIVEN_UP_MS = 250         -- after a pending page was given up: the trader left is told within this, where it was
 local TRIES_MOST = 4            -- times one page is asked for before the scan gives up
@@ -198,7 +199,7 @@ local function Reset()
     c[k] = nil
   end
   c.pages, c.taken, c.listings, c.tries, c.newAll, c.expect, c.most = 0, 0, 0, 0, 0, 0, 0
-  c.plain, c.empty, c.readOpen, c.ending, c.told = true, false, false, false, false
+  c.plain, c.empty, c.readOpen, c.ending, c.told, c.late, c.triesMost = true, false, false, false, false, false, TRIES_MOST
   -- (a purchase: c.out, a page asked for and not come; c.copied, a page come and not yet counted; c.stale, the answer of
   -- the page out is dropped; c.moved, purchases while a page was in hand; c.bought, purchases at this trader; c.back, the
   -- page read last is to be read again after one; c.again, the pages read again so)
@@ -429,9 +430,25 @@ local function Strange()
   return false
 end
 
+-- The page asked for got no answer: `why`, and how the request stands with the game.
+local function NoAnswer(why)
+  if Log.On() then
+    Log.Add("scan S10", "%s: no answer for page %s (%s), try %s of %s: %s", c.guildName, TakeUp.Next(c) + 1, why, c.tries + 1,
+      TRIES_MOST, TradingHouse.Request())
+  end
+end
+
+local function Wait(ms)
+  return Flow.Wait(ms, "page came", "search failed")
+end
+
 Flow.Step("scan: await the page", function(flow, _, signal, search, page, slots, more)
   if signal == "page came" and search == c.search then
     c.out = false
+    if c.late then
+      c.late = false
+      ScanBar.Show(c)           -- (it answered: said now, since a page dropped below is asked for again)
+    end
     if c.stale then
       c.stale = false           -- (asked before a purchase moved the pages: asked again)
       return Flow.To("scan: ask")
@@ -457,15 +474,24 @@ Flow.Step("scan: await the page", function(flow, _, signal, search, page, slots,
     c.givenUp = true        -- (the game gives a pending search up as the trader is left, too: that word comes next)
     return Flow.To("scan: wait to ask")
   end
-  if signal == Flow.TIMEOUT or (signal == "search failed" and (search == c.search or not c.search)) then
-    c.out = false
+  local ranOut = signal == Flow.TIMEOUT
+  if ranOut and not c.late then
+    c.late = true
+    NoAnswer("none yet")      -- (said now, since he may stop the scan before the try is over)
+    ScanBar.Show(c)
+    return Wait(ANSWER_MS - LATE_MS)
+  end
+  if ranOut or (signal == "search failed" and (search == c.search or not c.search)) then
+    NoAnswer(ranOut and "given up by the scan" or page)
+    c.out, c.late = false, true
     c.tries = c.tries + 1
     if c.tries >= TRIES_MOST then
       return Flow.End("no answer")
     end
+    ScanBar.Show(c)
     return Flow.To("scan: wait to ask")
   end
-  return Flow.Wait(ANSWER_MS, "page came", "search failed")
+  return Wait(c.late and ANSWER_MS or LATE_MS)
 end)
 
 -- The page in hand is done with: what he bought meanwhile, he bought after the page was cut.

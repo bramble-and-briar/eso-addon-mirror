@@ -516,7 +516,7 @@ end
 function G:NewPanel(side, area)
     local name = self.uiName .. "Panel" .. side
     local box = ME:CreateScreenBox(name, area, 3)
-    ME:StyleScreenBox(box, 0.78, 16)
+    ME:StyleScreenBox(box, 1, 16)
     box.control:SetAnchor(TOPLEFT, area, TOPLEFT, side == 1 and 24 or AREA_W - 24 - PANEL_W, 24)
     box.control:SetDimensions(PANEL_W, PANEL_H)
     ME:LayerScreenBox(box, DL_CONTROLS, 20)

@@ -14,20 +14,17 @@ function Shared.CreateFrame(index, parent)
     f.box.control:SetAnchorFill(f.control)
     if f.box.SetGlow then f.box:SetGlow(Shared.CARD_GLOW) end
 
-    f.icon1 = Shared.Texture(name .. "Icon1", f.control, 2)
-    f.icon2 = Shared.Texture(name .. "Icon2", f.control, 2)
-    f.cover1 = Shared.Solid(name .. "Cover1", f.control, 3, { 0, 0, 0, Shared.COVER_ALPHA })
-    f.cover2 = Shared.Solid(name .. "Cover2", f.control, 3, { 0, 0, 0, Shared.COVER_ALPHA })
+    f.icon1 = Shared.FrameIcon(name .. "Icon1", f.control)
+    f.icon2 = Shared.FrameIcon(name .. "Icon2", f.control)
 
     f.crown = Shared.Texture(name .. "Crown", f.control, 6)
     f.crown:SetTexture(Shared.LEADER_ICON)
 
-
     f.name = Shared.Label(name .. "Name", f.control, TEXT_ALIGN_LEFT)
     f.text = Shared.Label(name .. "Text", f.control, TEXT_ALIGN_RIGHT)
 
-    f.healthBg = Shared.Solid(name .. "HealthBg", f.control, 2, { 0.08, 0.08, 0.08, 0.9 })
-    f.health = Shared.Solid(name .. "Health", f.control, 3, { 1, 1, 1, 1 })
+    f.track = Shared.RoundedBar(name .. "Track", f.control, 2, Shared.TRACK_COLOR)
+    f.health = Shared.RoundedBar(name .. "Health", f.control, 3, { 1, 1, 1, 1 })
     f.rainbow = {}
     for i = 1, Shared.RAINBOW_SLICES do
         local slice = Shared.Texture(name .. "Rainbow" .. i, f.control, 3)
@@ -35,7 +32,7 @@ function Shared.CreateFrame(index, parent)
         slice:SetHidden(true)
         f.rainbow[i] = slice
     end
-    f.shield = Shared.Solid(name .. "Shield", f.control, 4, Shared.SHIELD_COLOR)
+    f.shield = Shared.RoundedBar(name .. "Shield", f.control, 4, Shared.SHIELD_COLOR)
     f.trauma = Shared.Solid(name .. "Trauma", f.control, 4, Shared.TRAUMA_COLOR)
 
     f.magBg = Shared.Solid(name .. "MagBg", f.control, 2, { 0, 0, 0, 1 })
@@ -47,86 +44,26 @@ function Shared.CreateFrame(index, parent)
     return f
 end
 
-local function LabelWidth(label, text)
-    return zo_ceil(label:GetStringWidth(text) / GetUIGlobalScale())
-end
-
-local function SetExtra(f, extra)
-    if f.extra == extra then return end
-    f.extra = extra
-    f.box.control:ClearAnchors()
-    f.box.control:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.left and -extra or 0, 0)
-    f.box.control:SetAnchor(BOTTOMRIGHT, f.control, BOTTOMRIGHT, f.left and 0 or extra, 0)
-end
-
-local function PlaceRate(f, alone)
-    if f.rateAlone == alone then return end
-    f.rateAlone = alone
-    f.rate:ClearAnchors()
-    f.rate:SetAnchor(CENTER, f.control, LEFT, alone and f.rateAloneX or f.rateX, f.textDrop)
-end
-
-local function LayoutNumbers(f, size, width, pad)
-    local k = size / Shared.BASE_SIZE
-    if not f.rate then
-        local name = "AllinOne_GroupFrame" .. f.index
-        f.rate = Shared.Label(name .. "Rate", f.control, TEXT_ALIGN_CENTER)
-        f.amount = Shared.Label(name .. "Amount", f.control, TEXT_ALIGN_CENTER)
-        f.divider = Shared.Solid(name .. "Divider", f.control, 6, Shared.DIVIDER_COLOR)
-    end
-    local font = Shared.Font(zo_max(10, zo_floor(Shared.NUMBER_SIZE * k + 0.5)))
-    local gap = zo_max(4, zo_floor(Shared.NUMBER_GAP * k + 0.5))
-    f.rate:SetFont(font)
-    f.amount:SetFont(font)
-    local rateW = LabelWidth(f.rate, "888.8K")
-    local amountW = LabelWidth(f.amount, "88.88M")
-    f.rateExtra = gap * 2 + rateW - pad
-    f.fullExtra = gap * 4 + rateW + Shared.DIVIDER_W + amountW - pad
-    local rateX = (f.left and -f.fullExtra or width - pad) + gap
-    local dividerX = rateX + rateW + gap
-    local amountX = dividerX + Shared.DIVIDER_W + gap
-    f.rateX = rateX + zo_floor(rateW / 2)
-    f.rateAloneX = f.left and (pad - gap - rateW + zo_floor(rateW / 2)) or f.rateX
-    f.rateAlone = nil
-    f.divider:ClearAnchors()
-    f.divider:SetAnchor(LEFT, f.control, LEFT, dividerX, 0)
-    f.divider:SetDimensions(Shared.DIVIDER_W, zo_floor(Shared.DIVIDER_H * k + 0.5))
-    f.amount:ClearAnchors()
-    f.amount:SetAnchor(CENTER, f.control, LEFT, amountX + zo_floor(amountW / 2), f.textDrop)
-end
-
-function Shared.LayoutFrame(f, size, magStam, numbers, left)
+function Shared.LayoutFrame(f, size, magStam, tall)
     local k = size / Shared.BASE_SIZE
     local pad = zo_max(2, zo_floor(Shared.SIDE_PAD * k + 0.5))
     local barW = zo_floor(Shared.BAR_W * k + 0.5)
     local barH = zo_floor(Shared.BAR_H * k + 0.5)
     local icon = zo_floor(Shared.ICON_SIZE * k + 0.5)
-    local iconGap = 0
-    local height = zo_max(barH + 4, zo_floor(Shared.CARD_H * k + 0.5))
-    local padY = zo_floor((height - barH) / 2)
-    local width = pad * 2 + barW + icon * 2
+    local width = barW + barH * 2
 
-    f.control:SetDimensions(width, height)
     f.corner = zo_max(3, zo_floor(Shared.CARD_CORNER * k + 0.5))
+    ME:StyleScreenBox(f.box, Shared.Opacity(), f.corner)
+    f.radius = f.box.corner
     f.crownSize = zo_max(10, zo_floor(Shared.CROWN_SIZE * k + 0.5))
     f.crown:SetDimensions(f.crownSize, f.crownSize)
 
-    f.barX, f.barY, f.barW, f.barH = pad, padY, barW, barH
-    f.healthBg:ClearAnchors()
-    f.healthBg:SetAnchor(TOPLEFT, f.control, TOPLEFT, pad, padY)
-    f.healthBg:SetDimensions(barW, barH)
+    f.barW, f.barH, f.tall = barW, barH, tall
+    f.track:SetCorners(f.radius, true, not tall, false)
+    f.track:Place(0, 0, barW, barH)
 
-    f.icon1:SetDimensions(icon, icon)
-    f.icon1:ClearAnchors()
-    f.icon1:SetAnchor(TOPLEFT, f.control, TOPLEFT, pad + barW + iconGap, padY)
-    f.icon2:SetDimensions(icon, icon)
-    f.icon2:ClearAnchors()
-    f.icon2:SetAnchor(TOPLEFT, f.icon1, TOPRIGHT, iconGap, 0)
-    f.cover1:ClearAnchors()
-    f.cover1:SetAnchor(TOPLEFT, f.icon1, TOPLEFT, 0, 0)
-    f.cover2:ClearAnchors()
-    f.cover2:SetAnchor(TOPLEFT, f.icon2, TOPLEFT, 0, 0)
-    f.iconSize = icon
+    f.icon1:Place(f.control, barW, barH, icon, f.radius, false, tall)
+    f.icon2:Place(f.control, barW + barH, barH, icon, f.radius, true, tall)
 
     local inset = zo_floor(barH * 0.3)
 
@@ -137,14 +74,15 @@ function Shared.LayoutFrame(f, size, magStam, numbers, left)
 
     f.name:SetFont(Shared.Font(size))
     f.name:SetHeight(barH)
-    f.nameX = pad + inset
+    f.nameX = inset
     f.namePad = pad
 
     local line = zo_max(2, zo_floor(Shared.LINE_H * k + 0.5))
-    local lineW = barW
+    local lineX = tall and 0 or f.radius
+    local lineW = barW - lineX
     f.smallW = lineW
     f.smallTotal = line * 2 + 1
-    local bottom = padY + barH
+    local bottom = barH
     local pieces = {
         { f.stamBg, f.stam, bottom - line * 2 - 1, line + 1 },
         { f.magBg,  f.mag,  bottom - line,         line },
@@ -152,7 +90,7 @@ function Shared.LayoutFrame(f, size, magStam, numbers, left)
     for i = 1, #pieces do
         local bg, fill, top, bgHeight = pieces[i][1], pieces[i][2], pieces[i][3], pieces[i][4]
         bg:ClearAnchors()
-        bg:SetAnchor(TOPLEFT, f.control, TOPLEFT, pad, top)
+        bg:SetAnchor(TOPLEFT, f.control, TOPLEFT, lineX, top)
         bg:SetDimensions(lineW, bgHeight)
         bg:SetDrawLevel(4)
         fill:ClearAnchors()
@@ -162,23 +100,14 @@ function Shared.LayoutFrame(f, size, magStam, numbers, left)
         bg:SetHidden(not magStam)
     end
     f.magStam = magStam
-    f.numbers = numbers
-    f.left = left
-    if f.extra then
-        f.extra = nil
-        SetExtra(f, 0)
+    local height = barH
+    if tall then
+        height = barH + Shared.LayoutStrip(f, size, width, barH)
+    else
+        Shared.HideStrip(f)
     end
-    if numbers then LayoutNumbers(f, size, width, pad) end
+    f.control:SetDimensions(width, height)
     return width, height
-end
-
-local function SetCover(cover, iconSize, pct, visible)
-    if not visible or pct >= 1 then
-        cover:SetHidden(true)
-        return
-    end
-    cover:SetHidden(false)
-    cover:SetDimensions(iconSize, zo_max(1, zo_floor(iconSize * (1 - pct))))
 end
 
 Shared.effectFrames = {}
@@ -203,45 +132,13 @@ local function SetSmall(fill, width, pct, visible)
     fill:SetWidth(zo_max(1, zo_floor(width * zo_clamp(pct, 0, 1))))
 end
 
-local function FillNumbers(f, d)
-    if not f.rate then return end
-    local share = d.share
-    local rate, amount
-    if f.numbers and share and not d.offline and GF:NumbersShowing() then
-        local healer = d.role == LFG_ROLE_HEAL
-        if not d.role or d.role == LFG_ROLE_INVALID then healer = (share.raw or 0) > (share.dps or 0) end
-        if (share.dps or 0) > 0 or (share.hps or 0) > 0 or (share.raw or 0) > 0 then
-            local rateColor = healer and Shared.HPS_COLOR or Shared.DPS_COLOR
-            local amountColor = healer and Shared.HEALING_COLOR or Shared.DAMAGE_COLOR
-            rate = healer and share.hps or share.dps
-            amount = healer and share.healing or share.damage
-            f.rate:SetText(Shared.Short(rate or 0))
-            f.rate:SetColor(rateColor[1], rateColor[2], rateColor[3], 1)
-            if amount then
-                f.amount:SetText(Shared.TotalText(amount))
-                f.amount:SetColor(amountColor[1], amountColor[2], amountColor[3], 1)
-            end
-            f.rate:SetHidden(false)
-            f.amount:SetHidden(amount == nil)
-            f.divider:SetHidden(amount == nil)
-            PlaceRate(f, amount == nil)
-            SetExtra(f, amount and f.fullExtra or f.rateExtra)
-            return
-        end
-    end
-    f.rate:SetHidden(true)
-    f.amount:SetHidden(true)
-    f.divider:SetHidden(true)
-    SetExtra(f, 0)
-end
-
 function GF:FillFrame(f, d)
     local sv = Shared.SV()
     f.control:SetHidden(false)
 
     f.crown:SetHidden(not d.leader)
     f.crown:ClearAnchors()
-    f.crown:SetAnchor(TOPLEFT, f.healthBg, TOPLEFT, f.nameX - f.barX, 0)
+    f.crown:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.nameX, 0)
 
     if d.dead then
         local c = Shared.NAME_DEAD
@@ -256,10 +153,14 @@ function GF:FillFrame(f, d)
     local edge = d.camp and Shared.EDGE_CAMP or Shared.EDGE_NORMAL
     if d.camp then
         f.box:SetEdgeColor(edge[1], edge[2], edge[3], 1)
+        if not f.edgeRaised then
+            f.edgeRaised = true
+            for i = 1, #f.box.edge do f.box.edge[i]:SetDrawLevel(7) end
+        end
     else
         ME:ClearScreenEdge(f.box, edge[1], edge[2], edge[3], 1)
     end
-    ME:StyleScreenBox(f.box, (tonumber(sv.gfOpacity) or Shared.DEFAULTS.gfOpacity) / 100, f.corner)
+    ME:StyleScreenBox(f.box, Shared.Opacity(), f.corner)
 
     local alpha = 1
     if d.offline then alpha = 0.7 elseif d.outOfRange then alpha = 0.4 end
@@ -276,23 +177,19 @@ function GF:FillFrame(f, d)
         if share.ult2 > 0 then texture2 = GetAbilityIcon(share.ult2) end
     end
     texture1, texture2 = texture1 or "", texture2 or ""
-    f.icon1:SetTexture(texture1)
-    f.icon2:SetTexture(texture2)
-    f.icon1:SetHidden(texture1 == "")
-    f.icon2:SetHidden(texture2 == "")
     local iconAlpha = d.offline and 0.5 or 1
+    local fill1 = hasUlt and share.ult1 ~= 0 and pct1 or nil
+    local fill2 = hasUlt and share.ult2 ~= 0 and pct2 or nil
     if hasUlt and share.ult1 > 0 then
-        f.icon1:SetColor(1, 1, 1, iconAlpha)
+        f.icon1:Set(texture1, 1, 1, 1, iconAlpha, true, fill1)
     else
-        f.icon1:SetColor(d.roleR or 1, d.roleG or 1, d.roleB or 1, iconAlpha)
+        f.icon1:Set(texture1, d.roleR or 1, d.roleG or 1, d.roleB or 1, iconAlpha, false, fill1)
     end
     if hasUlt and share.ult2 > 0 then
-        f.icon2:SetColor(1, 1, 1, iconAlpha)
+        f.icon2:Set(texture2, 1, 1, 1, iconAlpha, true, fill2)
     else
-        f.icon2:SetColor(d.classR or 1, d.classG or 1, d.classB or 1, iconAlpha)
+        f.icon2:Set(texture2, d.classR or 1, d.classG or 1, d.classB or 1, iconAlpha, false, fill2)
     end
-    SetCover(f.cover1, f.iconSize, pct1, hasUlt and share.ult1 ~= 0)
-    SetCover(f.cover2, f.iconSize, pct2, hasUlt and share.ult2 ~= 0)
 
     local ready = false
     if hasUlt then
@@ -304,9 +201,9 @@ function GF:FillFrame(f, d)
     f.magBg:SetHidden(not showSmall)
     f.stamBg:SetHidden(not showSmall)
     local barH = showSmall and (f.barH - f.smallTotal) or f.barH
-    local middle = f.barY + zo_floor(barH / 2) + f.textDrop
+    local middle = zo_floor(barH / 2) + f.textDrop
     f.text:ClearAnchors()
-    f.text:SetAnchor(RIGHT, f.control, TOPLEFT, f.barX + f.barW - f.textInset, middle)
+    f.text:SetAnchor(RIGHT, f.control, TOPLEFT, f.barW - f.textInset, middle)
     f.name:ClearAnchors()
     f.name:SetAnchor(LEFT, f.control, TOPLEFT, f.nameX + (d.leader and f.crownSize or 0), middle)
     f.name:SetAnchor(RIGHT, f.text, LEFT, -f.namePad * 2, 0, ANCHOR_CONSTRAINS_X)
@@ -316,10 +213,10 @@ function GF:FillFrame(f, d)
     if not d.dead and not d.offline and max > 0 then healthPct = zo_clamp((d.health or 0) / max, 0, 1) end
     local hr, hg, hb = Shared.ColorOf(ready and sv.gfUltColor or sv.gfHealthColor, Shared.DEFAULTS.gfHealthColor)
     local healthW = zo_max(1, zo_floor(f.barW * healthPct))
-    f.health:SetCenterColor(hr, hg, hb, 1)
-    f.health:ClearAnchors()
-    f.health:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.barX, f.barY)
-    f.health:SetDimensions(healthW, barH)
+    local roundBottom = not f.tall and not showSmall
+    f.health:SetColor(hr, hg, hb, 1)
+    f.health:SetCorners(f.radius, true, roundBottom, false)
+    f.health:Place(0, 0, healthW, barH)
 
     local effect = sv.gfUltEffect or Shared.DEFAULTS.gfUltEffect
     local eligible = effect ~= "none" and (d.you or sv.gfEffectOn == "everyone") and not d.offline
@@ -341,15 +238,16 @@ function GF:FillFrame(f, d)
     end
     ec[1], ec[2], ec[3] = hr, hg, hb
     f.healthW = healthW
-    f.health:SetHidden(healthPct <= 0 or f.effect == "rainbow")
+    f.health:SetHidden(healthPct <= 0)
+    f.health:SetBodyHidden(f.effect == "rainbow")
     if f.effect == "rainbow" then
         local sliceW = healthW / Shared.RAINBOW_SLICES
         for i = 1, Shared.RAINBOW_SLICES do
             local slice = f.rainbow[i]
-            local left = zo_floor((i - 1) * sliceW)
+            local left = zo_max(f.radius, zo_floor((i - 1) * sliceW))
             local right = zo_floor(i * sliceW)
             slice:ClearAnchors()
-            slice:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.barX + left, f.barY)
+            slice:SetAnchor(TOPLEFT, f.control, TOPLEFT, left, 0)
             slice:SetDimensions(zo_max(1, right - left), barH)
             slice:SetHidden(right <= left)
         end
@@ -364,20 +262,20 @@ function GF:FillFrame(f, d)
 
     local shieldPct = (max > 0 and not d.dead) and zo_clamp((d.shield or 0) / max, 0, 1) or 0
     f.shield:SetHidden(shieldPct <= 0)
-    f.shield:ClearAnchors()
-    f.shield:SetAnchor(TOPLEFT, f.control, TOPLEFT, f.barX, f.barY)
-    f.shield:SetDimensions(zo_max(1, zo_floor(f.barW * shieldPct)), barH)
+    f.shield:SetCorners(f.radius, true, roundBottom, false)
+    f.shield:Place(0, 0, zo_floor(f.barW * shieldPct), barH)
 
     local traumaPct = (max > 0 and not d.dead) and zo_clamp((d.trauma or 0) / max, 0, healthPct) or 0
-    f.trauma:SetHidden(traumaPct <= 0)
+    local traumaW = zo_min(zo_floor(f.barW * traumaPct), healthW - f.radius)
+    f.trauma:SetHidden(traumaW <= 0)
     f.trauma:ClearAnchors()
-    f.trauma:SetAnchor(TOPRIGHT, f.control, TOPLEFT, f.barX + zo_floor(f.barW * healthPct), f.barY)
-    f.trauma:SetDimensions(zo_max(1, zo_floor(f.barW * traumaPct)), barH)
+    f.trauma:SetAnchor(TOPRIGHT, f.control, TOPLEFT, healthW, 0)
+    f.trauma:SetDimensions(zo_max(1, traumaW), barH)
 
     SetSmall(f.mag, f.smallW, share and (share.mag or 0) / 100 or 0, showSmall)
     SetSmall(f.stam, f.smallW, share and (share.stam or 0) / 100 or 0, showSmall)
 
-    FillNumbers(f, d)
+    Shared.FillStrip(f, d)
 
     local text = ""
     local mode = sv.gfText
@@ -468,7 +366,7 @@ function Shared.PreviewData(p)
         share = {
             ult = p.ult, ult1 = OwnUlt(HOTBAR_CATEGORY_PRIMARY), ult2 = OwnUlt(HOTBAR_CATEGORY_BACKUP),
             cost1 = p.cost1, cost2 = p.cost2, mag = p.mag, stam = p.stam, camp = p.camp,
-            dps = p.dps, hps = p.hps, damage = p.damage, healing = p.healing,
+            dps = p.dps, hps = p.hps, raw = p.raw, damage = p.damage, healing = p.healing,
         }
         if share.ult1 == 0 and share.ult2 == 0 then share.ult1 = -1 end
     end

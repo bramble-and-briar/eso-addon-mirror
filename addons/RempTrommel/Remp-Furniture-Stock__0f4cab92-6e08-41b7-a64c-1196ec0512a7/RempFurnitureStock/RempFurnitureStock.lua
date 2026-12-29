@@ -1,11 +1,35 @@
--- Remp Furniture Stock 0.3.1 -- gamepad / console test build
+-- Remp Furniture Stock 0.5.9 -- gamepad / console test build
 -- Read-only: no inventory moves, purchases, crafting or external dependencies.
-local NAME, VERSION = "RempFurnitureStock", "0.3.1"
+local NAME, VERSION = "RempFurnitureStock", "0.5.9"
 local PREFIX = "[" .. NAME .. "] "
 local RFS = { debug = false, enabled = true, context = "none", status = "idle" }
 local ROOT, slots
-local ICON_PATH = "RempFurnitureStock/textures/"
-local ICONS = { "backpack.dds", "bank.dds", "chest.dds", "vault.dds", "characters.dds" }
+local DEFAULT_LAYOUT = {size=100, side="right", x=100, y=4}
+local layout = {size=100, side="right", x=100, y=4}
+local previewSelected, previewScene, previewShown = false, nil, false
+local settingsPanel, settingsLib, settingsAttempted
+local positionSettings, repeatState = {}, nil
+local repeatTimer, writingSlider = false, false
+local rowWidth = 1
+local function stopRepeat()
+    repeatState = nil
+    if repeatTimer then
+        EVENT_MANAGER:UnregisterForUpdate(NAME .. "PositionRepeat")
+        repeatTimer = false
+    end
+end
+local function boundedNumber(value, default, min, max)
+    local n = tonumber(value)
+    if not n or n ~= n then return default end
+    return math.floor(math.max(min, math.min(max, n)) + 0.5)
+end
+-- All four native tooltip paths confirmed by PS5 runtime diagnostic.
+local ICONS = {
+    "EsoUI/Art/Tooltips/icon_bag.dds",
+    "EsoUI/Art/Tooltips/icon_bank.dds",
+    "ESOUI/ART/TOOLTIPS/ICON_HOUSE_BANK.DDS",
+    "ESOUI/ART/TOOLTIPS/ICON_FURNITURE_VAULT.DDS",
+}
 
 local function log(message)
     if type(d) == "function" then d(PREFIX .. tostring(message)) end
@@ -59,17 +83,17 @@ end
 -- Persist only completed, corroborated scans, not zeroes from inaccessible bags.
 local vault = { dirty = true }
 local saved, snapshot, chestSnapshot
-local characters, characterRoster, currentCharacter, characterAttempts
-local backpack = { dirty = true }
-local backpackReadyAt, rosterAt = 0, nil
 local chest = { dirty = true }
 local chestReadyAt, chestHome, chestOpen, emptySignature = 0, nil, nil, nil
 local homeId, openedVault, playerActive = nil, false, true
 local readyAt, emptyObservedAt = 0, nil
+local vaultRetries, chestRetries, stockRevision = 0, 0, 0
 local function now()
     return call(GetFrameTimeMilliseconds) or call(GetGameTimeMilliseconds) or 0
 end
-local function invalidateVault(delay)
+local function invalidateVault(delay, retry)
+    if not retry then vaultRetries = 0 end
+    stockRevision = stockRevision + 1
     vault = { dirty = true }
     emptyObservedAt = nil
     readyAt = now() + (delay or 800)
@@ -89,17 +113,28 @@ local function initCache()
     local a = RempFurnitureStockSaved[account]
     if type(a[world]) ~= "table" then a[world] = {} end
     saved = a[world]
-    if type(saved.characters) ~= "table" then saved.characters = {} end
-    characters = saved.characters
-    if type(saved.characterAttempts) ~= "table" then saved.characterAttempts = {} end
-    characterAttempts = saved.characterAttempts
+    -- Layout is account-wide, stock snapshots remain world-specific.
+    if type(a.layout) ~= "table" then a.layout = {} end
+    layout = a.layout
+    if layout.revision ~= 501 then
+        for k,v in pairs(DEFAULT_LAYOUT) do layout[k]=v end
+        layout.revision=501
+    end
+    layout.size = boundedNumber(layout.size, 100, 50, 200)
+    layout.side = layout.side == "left" and "left" or "right"
+    layout.x = boundedNumber(layout.x, 100, 0, 4096)
+    layout.y = boundedNumber(layout.y, 4, 0, 2160)
+    -- Remove only the retired add-on-owned fields; preserve shared stock.
+    saved.characters, saved.characterAttempts = nil, nil
     local cc = saved.chests
     if type(cc) == "table" and cc.schema == 1 and cc.complete == true
-        and type(cc.counts) == "table" then chestSnapshot = cc end
+        and (type(cc.counts) == "table" or cc.empty == true) then
+        cc.counts = type(cc.counts) == "table" and cc.counts or {}; chestSnapshot = cc
+    end
     local candidate = saved.vault
     if type(candidate) == "table" and candidate.schema == 1 and candidate.complete == true
-        and type(candidate.counts) == "table" then
-        snapshot = candidate
+        and (type(candidate.counts) == "table" or candidate.empty == true) then
+        candidate.counts = type(candidate.counts) == "table" and candidate.counts or {}; snapshot = candidate
     end
 end
 local function ownHouse()
@@ -113,27 +148,27 @@ local function isVaultOpen(context)
 end
 local function saveVault(data)
     snapshot = { schema = 1, complete = true, counts = data.counts,
-        slots = data.steps, timestamp = call(GetTimeStamp) or 0 }
+        slots = data.steps, empty = next(data.counts) == nil, timestamp = call(GetTimeStamp) or 0 }
+    stockRevision = stockRevision + 1
     if saved then saved.vault = snapshot end
     if RFS.debug then log("vault snapshot saved: slots=" .. tostring(data.steps)) end
 end
-local function refreshVault(context)
-    local id = ownHouse()
+local function refreshVault(context, id)
     local open = id ~= nil and isVaultOpen(context)
-    if id ~= homeId or open ~= openedVault then
-        homeId, openedVault = id, open
-        invalidateVault(2000)
-    end
+    if id ~= homeId or (open and not openedVault) then invalidateVault(2000) end
+    homeId, openedVault = id, open
     if not id then return end
     if BAG_FURNITURE_VAULT == nil or type(GetNextFurnitureVaultSlotId) ~= "function"
-        or (type(GetSlotStackSize) ~= "function" and type(GetItemInfo) ~= "function") then return end
+        or (type(GetSlotStackSize) ~= "function" and type(GetItemInfo) ~= "function") then
+        vault = { finished = now(), failed = true }; vaultRetries = 2; return
+    end
     local t = now()
     if vault.finished then
-        -- Successful snapshots refresh periodically as a safety net for missed
-        -- events, failed attempts retry sooner. Never scan outside the home.
-        local interval = vault.complete and 30000 or 5000
-        if t - vault.finished < interval then return end
-        invalidateVault(0)
+        -- After success, sleep until a real inventory/house/open event.
+        -- Retry a failed read at most twice; never indefinitely.
+        if vault.complete or vaultRetries >= 2 or t - vault.finished < 5000 then return end
+        vaultRetries = vaultRetries + 1
+        invalidateVault(0, true)
     end
     if t < readyAt then return end
     if vault.dirty then
@@ -204,11 +239,17 @@ local function chestBags()
     end
     return bags
 end
+local chestSet
 local function isChest(bag)
-    for _, b in ipairs(chestBags()) do if b == bag then return true end end
-    return false
+    if not chestSet then
+        chestSet = {}
+        for _, b in ipairs(chestBags()) do chestSet[b] = true end
+    end
+    return bag ~= nil and chestSet[bag] == true
 end
-local function invalidateChests(delay)
+local function invalidateChests(delay, retry)
+    if not retry then chestRetries = 0 end
+    stockRevision = stockRevision + 1
     chest = { dirty = true }
     chestReadyAt = now() + (delay or 800)
     emptySignature = nil
@@ -237,19 +278,17 @@ local function chestPlan()
     end
     return list, table.concat(signature, "/")
 end
-local function refreshChests(context)
-    local id = ownHouse()
+local function refreshChests(context, id)
     local open = id and context:find("^bank/") and call(GetBankingBag) or nil
     if not isChest(open) then open = nil end
-    if id ~= chestHome or open ~= chestOpen then
-        chestHome, chestOpen = id, open
-        invalidateChests(2000)
-    end
+    if id ~= chestHome or (open and open ~= chestOpen) then invalidateChests(2000) end
+    chestHome, chestOpen = id, open
     if not id then return end
     local t = now()
     if chest.finished then
-        if t - chest.finished < (chest.complete and 30000 or 5000) then return end
-        invalidateChests(0)
+        if chest.complete or chestRetries >= 2 or t - chest.finished < 5000 then return end
+        chestRetries = chestRetries + 1
+        invalidateChests(0, true)
     end
     if t < chestReadyAt then return end
     if chest.dirty then
@@ -272,7 +311,8 @@ local function refreshChests(context)
                 chest = { dirty = true }; chestReadyAt = t + 1000; return
             end
             chestSnapshot = { schema = 1, complete = true, counts = chest.counts,
-                slots = chest.steps, bags = #chest.plan, timestamp = call(GetTimeStamp) or 0 }
+                slots = chest.steps, bags = #chest.plan, empty = next(chest.counts) == nil, timestamp = call(GetTimeStamp) or 0 }
+            stockRevision = stockRevision + 1
             if saved then saved.chests = chestSnapshot end
             chest = { complete = true, finished = t, steps = chestSnapshot.slots }
             emptySignature = nil
@@ -302,215 +342,6 @@ local function refreshChests(context)
         end
     end
 end
--- Other-character bags cannot be queried live. Use stable character IDs,
--- verify the current roster, and save only complete current-backpack scans.
-local function characterId(value)
-    -- The game returns a string; do not convert 64-bit identifiers to doubles.
-    if type(value) == "string" and value:match("^%d+$") and value:match("[1-9]") then
-        return value
-    end
-end
-local function invalidateBackpack(delay)
-    backpack = { dirty = true }
-    backpackReadyAt = now() + (delay or 300)
-end
-local function refreshRoster(id)
-    characterRoster, rosterAt = nil, now()
-    local n = countValue(call(GetNumCharacters))
-    if not id or not n or n < 1 or n > 100 or type(GetCharacterInfo) ~= "function" then return end
-    local roster = {}
-    for i = 1, n do
-        -- In-game API returns id in position 7; pregame/legacy may use 8.
-        local ok, name, _, _, _, _, _, seventh, eighth = pcall(GetCharacterInfo, i)
-        local key = ok and (characterId(seventh) or characterId(eighth))
-        if not key or roster[key] or type(name) ~= "string" or name == "" then return end
-        roster[key] = call(zo_strformat, "<<1>>", name) or name
-    end
-    if not roster[id] or countValue(call(GetNumCharacters)) ~= n then return end
-    characterRoster = roster
-end
-local function recordAttempt(id, status)
-    if characterAttempts and id then characterAttempts[id] = status end
-end
-local function failBackpack(t, reason)
-    recordAttempt(currentCharacter, reason)
-    backpack = { finished = t, reason = reason }
-end
-local function validCharacterSnapshot(snap)
-    return type(snap) == "table" and snap.schema == 1 and snap.complete == true
-        and (type(snap.counts) == "table" or snap.empty == true)
-end
-local function backpackSlot(slot)
-    -- The physical slot type is sufficient for all non-furnishing items.
-    -- Some non-furniture entries can have unusual/empty item links or stack data;
-    -- they must not abort a whole backpack scan.
-    local kind = call(GetItemType, BAG_BACKPACK, slot)
-    local none = ITEMTYPE_NONE or 0
-    if type(kind) == "number" and kind ~= none and kind ~= ITEMTYPE_FURNISHING then
-        return true, true
-    end
-    local n = countValue(call(GetSlotStackSize, BAG_BACKPACK, slot))
-    if kind == none and (n == nil or n == 0) then return true, false end
-    local link
-    if kind ~= ITEMTYPE_FURNISHING then
-        link = call(GetItemLink, BAG_BACKPACK, slot, LINK_STYLE_DEFAULT)
-        if link == "" and (n == nil or n == 0) and kind == nil then return true, false end
-        if not validLink(link) then return false, "slot link/type unavailable" end
-        kind = call(GetItemLinkItemType, link)
-        if type(kind) ~= "number" or kind == none then return false, "slot type unavailable" end
-        if kind ~= ITEMTYPE_FURNISHING then return true, true end
-    end
-    -- Read a furnishing's ID and positive amount from its physical bag slot.
-    if n == nil then
-        local _, stack = call(GetItemInfo, BAG_BACKPACK, slot)
-        n = countValue(stack)
-    end
-    if not n or n == 0 then return false, "furniture stack unavailable" end
-    local id
-    -- In legacy fallback mode use the link itself (consistent item identity).
-    if validLink(link) then id = itemId(link)
-    else
-        id = call(GetItemId, BAG_BACKPACK, slot)
-        if type(id) ~= "number" or id <= 0 then
-            link = call(GetItemLink, BAG_BACKPACK, slot, LINK_STYLE_DEFAULT)
-            id = validLink(link) and itemId(link) or nil
-        end
-    end
-    if type(id) ~= "number" or id <= 0 then return false, "furniture ID unavailable" end
-    return true, true, tostring(id), n
-end
-local function refreshBackpack()
-    if not playerActive or not characters or BAG_BACKPACK == nil then return end
-    local id, t = characterId(call(GetCurrentCharacterId)), now()
-    if id ~= currentCharacter then
-        currentCharacter = id
-        characterRoster, rosterAt = nil, nil
-        invalidateBackpack(1500)
-    end
-    if not id then return end
-    if not rosterAt or t - rosterAt >= (characterRoster and 60000 or 5000) then refreshRoster(id) end
-    if backpack.finished then
-        if t - backpack.finished < (backpack.complete and 60000 or 5000) then return end
-        invalidateBackpack(0)
-    end
-    if t < backpackReadyAt then return end
-    if backpack.dirty then
-        local size = countValue(call(GetBagSize, BAG_BACKPACK))
-        local used = countValue(call(GetNumBagUsedSlots, BAG_BACKPACK))
-        if not size or size == 0 or size > 1000 or not used or used > size or ITEMTYPE_FURNISHING == nil then
-            failBackpack(t, "bag unavailable: size=" .. tostring(size) .. " used=" .. tostring(used)); return
-        end
-        backpack = { id = id, size = size, expected = used, slot = 0, used = 0, counts = {}, liveSlots = {} }
-        recordAttempt(id, "started size=" .. size .. " used=" .. used)
-    end
-    -- 20 physical slots/tick even if home scans are pending. Native item type
-    -- avoids unnecessary link calls for empty slots and non-furniture items.
-    for _ = 1, 20 do
-        if backpack.slot >= backpack.size then
-            if backpack.used ~= backpack.expected or countValue(call(GetNumBagUsedSlots, BAG_BACKPACK)) ~= backpack.expected
-                or countValue(call(GetBagSize, BAG_BACKPACK)) ~= backpack.size
-                or characterId(call(GetCurrentCharacterId)) ~= id then
-                failBackpack(t, "bag changed: seen=" .. backpack.used .. " expected=" .. backpack.expected .. " current=" .. tostring(call(GetNumBagUsedSlots, BAG_BACKPACK))); return
-            end
-            -- An empty loaded bag is allowed; require another independent read.
-            if backpack.expected == 0 and not backpack.emptyConfirmed then
-                backpack.emptyConfirmed = true
-                backpack.slot, backpack.used = 0, 0
-                backpackReadyAt = t + 600
-                return
-            end
-            characters[id] = { schema = 1, complete = true, counts = backpack.counts,
-                empty = next(backpack.counts) == nil, timestamp = call(GetTimeStamp) or 0 }
-            recordAttempt(id, "ok used=" .. backpack.used .. (characters[id].empty and " furniture=0" or " furniture=present"))
-            backpack.complete, backpack.finished = true, t
-            return
-        end
-        local ok, occupied, key, n = backpackSlot(backpack.slot)
-        if not ok then failBackpack(t, "slot " .. backpack.slot .. ": " .. tostring(occupied)); return end
-        if occupied then backpack.used = backpack.used + 1 end
-        if key then
-            backpack.counts[key] = (backpack.counts[key] or 0) + n
-            backpack.liveSlots[backpack.slot] = { key = key, n = n }
-        end
-        backpack.slot = backpack.slot + 1
-    end
-end
-local function backpackChanged(slot)
-    -- Once a full baseline exists, update just the changed slot immediately,
-    -- so a quick character switch does not normally lose a furniture move.
-    if not playerActive or not characters then return end
-    local id = characterId(call(GetCurrentCharacterId))
-    if not id or id ~= currentCharacter or not backpack.complete
-        or backpack.id ~= id or characters[id] == nil
-        or countValue(slot) == nil or slot >= backpack.size
-        or countValue(call(GetBagSize, BAG_BACKPACK)) ~= backpack.size then
-        invalidateBackpack(300); return
-    end
-    local ok, _, key, n = backpackSlot(slot)
-    if not ok then invalidateBackpack(300); return end
-    local old = backpack.liveSlots[slot]
-    if old and old.key == key and old.n == n then return end
-    if not old and not key then return end
-    local counts = backpack.counts
-    if old then
-        local remaining = (counts[old.key] or 0) - old.n
-        if remaining < 0 then invalidateBackpack(300); return end
-        counts[old.key] = remaining > 0 and remaining or nil
-    end
-    if key then
-        counts[key] = (counts[key] or 0) + n
-        backpack.liveSlots[slot] = { key = key, n = n }
-    else backpack.liveSlots[slot] = nil end
-    characters[id].empty = next(counts) == nil
-    characters[id].timestamp = call(GetTimeStamp) or 0
-end
-local function otherCharacterCount(id)
-    local total, known, expected = 0, 0, 0
-    if not playerActive or not characters or not currentCharacter or not characterRoster or not id then
-        return nil, false, 0, nil
-    end
-    for key in pairs(characterRoster) do
-        if key ~= currentCharacter then
-            expected = expected + 1
-            local snap = characters[key]
-            if validCharacterSnapshot(snap) then
-                local value = countValue((type(snap.counts) == "table" and snap.counts[tostring(id)]) or 0)
-                if value ~= nil then total, known = total + value, known + 1 end
-            end
-        end
-    end
-    if known < expected and total == 0 then return nil, false, known, expected end
-    return total, known < expected, known, expected
-end
-
-local function characterCoverage()
-    if not characters or not characterRoster or not currentCharacter then return nil, nil end
-    local known, expected = 0, 0
-    for key in pairs(characterRoster) do
-        if key ~= currentCharacter then
-            expected = expected + 1
-            if validCharacterSnapshot(characters[key]) then known = known + 1 end
-        end
-    end
-    return known, expected
-end
-local function characterReport()
-    local known, expected = characterCoverage()
-    log("characters registered=" .. tostring(known) .. "/" .. tostring(expected)
-        .. " current snapshot=" .. tostring(backpack.complete) .. " roster=" .. tostring(characterRoster ~= nil))
-    if not characterRoster or not characters then return end
-    local keys = {}
-    for key in pairs(characterRoster) do keys[#keys + 1] = key end
-    table.sort(keys, function(a,b) return characterRoster[a] < characterRoster[b] end)
-    for _, key in ipairs(keys) do
-        local snap = characters[key]
-        local status = validCharacterSnapshot(snap) and "saved" or "missing"
-        if status == "saved" and (snap.empty == true or (type(snap.counts) == "table" and next(snap.counts) == nil)) then status = "saved, furniture=0" end
-        log(characterRoster[key] .. (key == currentCharacter and " (current)" or "") .. ": " .. status
-            .. " / " .. tostring(characterAttempts and characterAttempts[key] or "no attempt"))
-    end
-end
-
 local function savedCount(id)
     if not id or not snapshot then return nil end
     local n = snapshot.counts[tostring(id)]
@@ -576,10 +407,6 @@ local function counts(link)
             result[3], sources[3] = nil, "chest-unknown"
         end
     end
-    local partial, known, expected
-    result[5], partial, known, expected = otherCharacterCount(id)
-    RFS.otherPartial, RFS.otherKnown, RFS.otherExpected = partial, known, expected
-    sources[5] = result[5] == nil and "characters-unknown" or (partial and "characters-partial" or "saved-characters")
     RFS.chestCached = sources[3] == "saved-chests"
     RFS.vaultCached = sources[4] == "saved-vault"
     return result, table.concat(sources, "/") .. " (vault native=" .. tostring(nativeVault) ..
@@ -587,29 +414,32 @@ local function counts(link)
 end
 
 local function hide()
+    stopRepeat()
+    previewShown = false
     if ROOT then ROOT:SetHidden(true) end
     RFS.renderKey = nil
 end
 
-local ICON_SIZE, ICON_GAP, GROUP_GAP = 30, 5, 18
+local ICON_SIZES, ICON_GAP, GROUP_GAP = {28, 30, 30, 30}, 4, 31
+local ICON_Y = {-2, 0, 0, 0}
 local function makeOverlay()
     ROOT = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Overlay")
     ROOT:SetDimensions(1, 42)
-    ROOT:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -76, 42)
+    ROOT:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -100, 4)
     ROOT:SetMouseEnabled(false)
     ROOT:SetMovable(false)
     ROOT:SetDrawTier(DT_HIGH)
     ROOT:SetHidden(true)
     slots = {}
-    for i = 1, 5 do
+    for i = 1, 4 do
         local icon = WINDOW_MANAGER:CreateControl(NAME .. "Icon" .. i, ROOT, CT_TEXTURE)
-        icon:SetDimensions(ICON_SIZE, ICON_SIZE)
-        icon:SetTexture(ICON_PATH .. ICONS[i])
+        icon:SetDimensions(ICON_SIZES[i], ICON_SIZES[i])
+        icon:SetTexture(ICONS[i])
         icon:SetColor(0.90, 0.87, 0.78, 1)
         icon:SetMouseEnabled(false)
         icon:SetHidden(true)
         local label = WINDOW_MANAGER:CreateControl(NAME .. "Count" .. i, ROOT, CT_LABEL)
-        label:SetFont("ZoFontGamepad27")
+        label:SetFont("ZoFontGamepad34")
         label:SetColor(1, 1, 1, 1)
         label:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -621,48 +451,81 @@ end
 
 local function countString(data)
     local result = {}
-    for i = 1, 5 do
+    for i = 1, 4 do
         result[i] = data[i] == nil and "?" or tostring(data[i])
     end
     return table.concat(result, "/")
 end
 
-local function render(data)
-    local key = countString(data) .. ":" .. tostring(RFS.vaultCached) .. ":" .. tostring(RFS.chestCached) .. ":" .. tostring(homeId ~= nil) .. ":" .. tostring(RFS.otherPartial)
+local function render(data, sample)
+    local key = tostring(sample == true) .. ":" .. countString(data) .. ":" .. tostring(RFS.vaultCached) .. ":" .. tostring(RFS.chestCached) .. ":" .. tostring(homeId ~= nil)
     if RFS.renderKey == key then return end
+    -- Measure in unscaled UI units, then scale the complete row.
+    if type(field(ROOT, "SetScale")) == "function" then ROOT:SetScale(1) end
     local offset, groups = 0, 0
-    -- All positions refer to the same fixed right edge. Do not anchor
-    -- one icon to another label or rely on inline texture rendering.
-    for _, i in ipairs({ 4, 3, 2, 5, 1 }) do
+    local right = layout.side ~= "left"
+    -- Traverse outwards from the fixed edge, preserving left-to-right order.
+    for i = right and 4 or 1, right and 1 or 4, right and -1 or 1 do
         local slot, n = slots[i], data[i]
-        local unknown = n == nil and (i == 5 or (i >= 3 and not homeId))
-        local visible = unknown or (n ~= nil and n > 0)
+        local unknown = i >= 3 and n == nil and not homeId
+        local visible = sample or unknown or (n ~= nil and n > 0)
         slot.icon:SetHidden(not visible)
         slot.label:SetHidden(not visible)
         if visible then
-            local value = unknown and "未取得" or (tostring(n) .. (i == 5 and RFS.otherPartial and "+" or ""))
+            local value = sample and "00" or (unknown and "未取得" or tostring(n))
             if unknown then slot.label:SetColor(0.72, 0.72, 0.72, 1)
-            elseif i == 5 or (i == 4 and RFS.vaultCached) or (i == 3 and RFS.chestCached) then
+            elseif (sample and i >= 3) or (not sample and ((i == 4 and RFS.vaultCached) or (i == 3 and RFS.chestCached))) then
                 slot.label:SetColor(1, 0.85, 0.30, 1)
             else slot.label:SetColor(1, 1, 1, 1) end
             slot.label:ClearAnchors()
             slot.icon:ClearAnchors()
             -- Measure unconstrained text rather than reusing the previous
             -- count width (which might have been only one digit).
-            slot.label:SetDimensions(math.max(512, #value * 27), 42)
+            slot.label:SetDimensions(math.max(512, #value * 34), 42)
             slot.label:SetText(value)
             local measured = slot.label:GetTextWidth()
-            local width = math.max(24, (unknown and 3 or #value) * 18 + 4,
-                type(measured) == "number" and math.ceil(measured) + 4 or 0)
+            -- Use the actual text width: a fixed minimum/per-digit
+            -- allowance creates a visually wide internal gap in a narrow font.
+            local width
+            if type(measured) == "number" and measured > 0 then
+                width = math.ceil(measured) + 2
+            else
+                width = (unknown and 3 * 34 or #value * 22) + 2
+            end
             if groups > 0 then offset = offset + GROUP_GAP end
             slot.label:SetDimensions(width, 42)
-            slot.label:SetAnchor(RIGHT, ROOT, RIGHT, -offset, 0)
-            slot.icon:SetAnchor(RIGHT, ROOT, RIGHT, -(offset + width + ICON_GAP), 0)
-            offset = offset + width + ICON_GAP + ICON_SIZE
+            if right then
+                slot.label:SetAnchor(RIGHT, ROOT, RIGHT, -offset, 0)
+                slot.icon:SetAnchor(RIGHT, ROOT, RIGHT, -(offset + width + ICON_GAP), ICON_Y[i])
+            else
+                slot.icon:SetAnchor(LEFT, ROOT, LEFT, offset, ICON_Y[i])
+                slot.label:SetAnchor(LEFT, ROOT, LEFT, offset + ICON_SIZES[i] + ICON_GAP, 0)
+            end
+            offset = offset + width + ICON_GAP + ICON_SIZES[i]
             groups = groups + 1
         end
     end
-    ROOT:SetDimensions(math.max(1, offset), 42)
+    rowWidth = math.max(1, offset)
+    ROOT:SetDimensions(rowWidth, 42)
+    ROOT:SetDrawTier(sample and (DT_HIGH or 2) or DT_HIGH)
+    if type(field(ROOT,"SetDrawLayer")) == "function" then ROOT:SetDrawLayer(sample and (DL_OVERLAY or DL_CONTROLS) or DL_CONTROLS) end
+    if type(field(ROOT,"SetDrawLevel")) == "function" then ROOT:SetDrawLevel(sample and 10000 or 0) end
+    local scale = layout.size / 100
+    if type(field(ROOT, "SetScale")) == "function" then ROOT:SetScale(scale) else scale = 1 end
+    -- Keep the current visible row inside the screen whenever it fits.
+    local screenWidth = method(GuiRoot, "GetWidth")
+    local screenHeight = method(GuiRoot, "GetHeight")
+    local x, y = layout.x, layout.y
+    if type(screenWidth) == "number" and screenWidth > 0 then
+        x = math.min(x, math.max(0, screenWidth - offset * scale))
+    end
+    if type(screenHeight) == "number" and screenHeight > 0 then
+        y = math.min(y, math.max(0, screenHeight - 42 * scale))
+    end
+    local corner = right and TOPRIGHT or TOPLEFT
+    ROOT:ClearAnchors()
+    ROOT:SetAnchor(corner, GuiRoot, corner, right and -x or x, y)
+    previewShown = sample == true
     ROOT:SetHidden(groups == 0)
     RFS.renderKey = key
 end
@@ -859,6 +722,9 @@ end
 local function selectedLink()
     local scene, name = sceneInfo()
     RFS.scene = name
+    if name:find("market", 1, true) or name:find("crown", 1, true) then
+        return "none", nil, "market unsupported"
+    end
     if type(IsInGamepadPreferredMode) == "function" and not IsInGamepadPreferredMode() then
         return "none", nil, "not gamepad"
     end
@@ -924,97 +790,675 @@ local function selectedLink()
             local link = call(GetPlacedFurnitureLink, id, LINK_STYLE_DEFAULT)
             if validLink(link) then return "housing-target", link, "editor target" end
         end
+        return "housing-target", nil, "no editor target"
     end
     return "none", nil, "outside supported screen"
 end
 
-local lastKey
+local lastKey, lastRaw, resolved, lastCountAt, lastRevision, lastContext
+local function cachePending()
+    return (homeId ~= nil and not vault.complete and not (vault.finished and vaultRetries >= 2))
+        or (chestHome ~= nil and not chest.complete and not (chest.finished and chestRetries >= 2))
+end
+local SAMPLE = {0, 0, 0, 0}
+local function previewVisible()
+    if not previewSelected or not previewScene or not playerActive then return false end
+    local scene = sceneInfo()
+    if scene ~= previewScene then return false end
+    local state = method(previewScene, "GetState")
+    if state ~= nil then return state == SCENE_SHOWING or state == SCENE_SHOWN end
+    return method(previewScene, "IsShowing") == true
+end
+local function refreshPreview()
+    if previewVisible() then
+        render(SAMPLE, true)
+    elseif previewShown then
+        hide()
+    end
+end
+local function changeLayout(key, value)
+    local wasStock = RFS.renderKey ~= nil and not previewShown
+    if key == "size" then layout.size = boundedNumber(value, layout.size, 50, 200)
+    elseif key == "x" then layout.x = boundedNumber(value, layout.x, 0, 4096)
+    elseif key == "y" then layout.y = boundedNumber(value, layout.y, 0, 2160)
+    elseif key == "side" then
+        if value == "left" or value == "right" then layout.side = value end
+    elseif key == "reset" then
+        for k,v in pairs(DEFAULT_LAYOUT) do layout[k] = v end
+    end
+    RFS.renderKey = nil
+    if previewVisible() then refreshPreview()
+    elseif RFS.enabled and RFS.stock and wasStock then render(RFS.stock)
+    elseif previewShown then hide() end
+end
 local function update()
+    if not playerActive then hide(); return false end
     local context, raw, why = selectedLink()
-    refreshVault(context)
-    refreshChests(context)
-    refreshBackpack()
-    if not RFS.enabled then hide(); return end
+    local house = ownHouse()
+    refreshVault(context, house)
+    refreshChests(context, house)
+    local pending = cachePending()
+    if previewVisible() then refreshPreview(); return pending end
+    if previewShown then hide() end
+    if not RFS.enabled then hide(); RFS.stock = nil; return pending end
     RFS.context, RFS.status = context, why
-    local link = furnishing(raw)
+    if raw ~= lastRaw then
+        lastRaw, resolved = raw, furnishing(raw)
+    end
+    local link = resolved
     RFS.link = link
     if not link then
         RFS.stock, RFS.api = nil, nil
-        hide()
-        local key = context .. ":" .. why .. ":" .. tostring(raw)
-        if RFS.debug and key ~= lastKey then log(tostring(RFS.scene) .. " / " .. context .. " / " .. why .. " / no furnishing") end
-        lastKey = key
-        return
+        if RFS.renderKey then hide() end
+        if RFS.debug then
+            local key = context .. ":" .. why .. ":" .. tostring(raw)
+            if key ~= lastKey then log(tostring(RFS.scene) .. " / " .. context .. " / " .. why .. " / no furnishing") end
+            lastKey = key
+        end
+        return context ~= "none" or pending
     end
-    local data, api = counts(link)
-    RFS.stock, RFS.api = data, api
-    render(data)
-    local key = context .. ":" .. link .. ":" .. countString(data) .. ":" .. api
-    if RFS.debug and key ~= lastKey then log(tostring(RFS.scene) .. " / " .. context .. " / " .. tostring(call(GetItemLinkName, link)) .. " / " .. countString(data) .. " / " .. api) end
-    lastKey = key
+    -- Keep selection response immediate; do not re-query unchanged stocks
+    -- every tick. Inventory events invalidate the stored result immediately.
+    local t = now()
+    if not RFS.stock or not RFS.renderKey or RFS.lastCountedLink ~= link or lastContext ~= context
+        or lastRevision ~= stockRevision or not lastCountAt or t - lastCountAt >= 1000 then
+        local data, api = counts(link)
+        RFS.stock, RFS.api, RFS.lastCountedLink = data, api, link
+        lastCountAt, lastRevision, lastContext = t, stockRevision, context
+        render(data)
+        if RFS.debug then
+            local key = context .. ":" .. link .. ":" .. countString(data) .. ":" .. api
+            if key ~= lastKey then log(tostring(RFS.scene) .. " / " .. context .. " / " .. tostring(call(GetItemLinkName, link)) .. " / " .. countString(data) .. " / " .. api) end
+            lastKey = key
+        end
+    end
+    return true
 end
 
 local lastError
 local function safeUpdate()
-    local ok, err = pcall(update)
+    local ok, active = pcall(update)
     if not ok then
         hide()
         RFS.status = "error"
-        if err ~= lastError then
-            lastError = err
-            log("update error: " .. tostring(err))
+        if active ~= lastError then
+            lastError = active
+            log("update error: " .. tostring(active))
         end
+        return false
+    end
+    return active
+end
+
+-- Scene/event driven: no periodic callback in ordinary play, once pending
+-- scans finish. Keep a slow fallback only if the scene callback is unavailable.
+local pollInterval, settleUntil, sceneWatch = nil, 0, false
+local heartbeat
+local function setPolling(interval)
+    if pollInterval == interval then return end
+    if pollInterval then EVENT_MANAGER:UnregisterForUpdate(NAME) end
+    pollInterval = interval
+    if interval then EVENT_MANAGER:RegisterForUpdate(NAME, interval, heartbeat) end
+end
+heartbeat = function()
+    local active = safeUpdate()
+    if not playerActive then setPolling(nil)
+    elseif active or now() < settleUntil then setPolling(200)
+    elseif sceneWatch then setPolling(nil)
+    else setPolling(1000) end
+end
+local function wake()
+    if not playerActive then return end
+    settleUntil = math.max(settleUntil, now() + 1000)
+    setPolling(200)
+end
+local function invalidateHome()
+    local id = ownHouse()
+    if id then
+        invalidateVault(800)
+        invalidateChests(800)
+        wake()
     end
 end
 
--- Optional diagnostic: inspect visible vanilla tooltip controls for texture
--- references; never change them. Bounded and only executed by command.
-local function inspectIcons()
-    local visited, paths, remaining = {}, {}, 160
-    local function record(path)
-        if type(path) ~= "string" then return end
-        local lower = path:lower()
-        if lower:find("esoui/art/", 1, true) and
-            (lower:find("inventory", 1, true) or lower:find("bank", 1, true)
-             or lower:find("housing", 1, true) or lower:find("vault", 1, true)
-             or lower:find("bag", 1, true)) then paths[path] = true end
+local function refreshSettingsList()
+    if not previewVisible() then return end
+    local updateControls = field(settingsPanel,"UpdateControls")
+    if type(updateControls) == "function" then
+        local ok = pcall(updateControls,settingsPanel)
+        if ok then return end
     end
-    local function visit(control)
-        if not control or visited[control] or remaining <= 0 then return end
-        if method(control, "IsHidden") == true then return end
-        visited[control] = true
-        remaining = remaining - 1
-        record(method(control, "GetTextureFileName"))
-        local str = method(control, "GetText")
-        if type(str) == "string" then
-            for path in str:gmatch("|t[%d]+:[%d]+:([^|]+)|t") do record(path) end
+    local list = settingsLib and field(settingsLib, "list")
+    if list then method(list, "RefreshVisible") end
+end
+local function syncPositionLimits()
+    -- Measure the 00 sample, not the last selected furniture.
+    if not previewVisible() then return end
+    local scale = layout.size / 100
+    for key, setting in pairs(positionSettings) do
+        local extent = key == "x" and (method(GuiRoot,"GetWidth") or 2560) or (method(GuiRoot,"GetHeight") or 1440)
+        local used = key == "x" and rowWidth or 42
+        setting.max = math.max(0, math.floor(extent - used * scale))
+        layout[key] = math.min(layout[key], setting.max)
+    end
+end
+local function refreshPreviewLimits()
+    if not previewVisible() then return end
+    refreshPreview()
+    syncPositionLimits()
+    RFS.renderKey = nil
+    refreshPreview()
+    refreshSettingsList()
+end
+-- LHAS wraps the stock gamepad header. Widen just its title while our
+-- panel is open; the divider, other addons, and list geometry are untouched.
+-- Ask the native label for the font of the Emote Wheel title at its stock
+-- width. Use it only if the full Furniture Stock title fits at the new width.
+local savedSettingsTitle, titleMeasure
+local function headerAnchor(control, index)
+    local fn = field(control,"GetAnchor")
+    if type(fn) ~= "function" then return nil end
+    local ok, valid, point, relative, relativePoint, x, y = pcall(fn,control,index)
+    if not ok or not valid or type(x)~="number" or type(y)~="number" then return nil end
+    return {point,relative,relativePoint,x,y}
+end
+local function setHeaderAnchor(control, anchor, offset)
+    control:SetAnchor(anchor[1],anchor[2],anchor[3],anchor[4]+(offset or 0),anchor[5])
+end
+local function isOwnHeading(text)
+    return type(text)=="string" and text:lower()==("Remp Furniture Stock " .. VERSION):lower()
+end
+local function restoreSettingsTitle()
+    local saved = savedSettingsTitle
+    savedSettingsTitle = nil
+    if not saved then return end
+    pcall(function()
+        local title = saved.title
+        local text = title:GetText()
+        title:ClearAnchors()
+        setHeaderAnchor(title,saved.left)
+        setHeaderAnchor(title,saved.right)
+        -- Never overwrite the title of another panel.
+        if isOwnHeading(text) and saved.font then title:SetFont(saved.font) end
+        if type(text)=="string" then title:SetText(text) end
+    end)
+end
+local function adjustSettingsTitle()
+    if not previewSelected then return end
+    local header = field(field(settingsLib,"scrollList"),"header")
+    local container = method(header,"GetNamedChild","TitleContainer")
+    local title = method(container,"GetNamedChild","Title")
+    local text = method(title,"GetText")
+    if not isOwnHeading(text) then return end
+    -- Already applied for this opening.
+    if savedSettingsTitle and savedSettingsTitle.title==title then
+        local target = savedSettingsTitle.targetFont
+        if target and method(title,"GetFont")~=target then method(title,"SetFont",target) end
+        return
+    end
+    if savedSettingsTitle then restoreSettingsTitle() end
+    local a,b = headerAnchor(title,0),headerAnchor(title,1)
+    if not a or not b then return end
+    local function leftAnchor(p) return p==TOPLEFT or p==BOTTOMLEFT or p==LEFT end
+    local function rightAnchor(p) return p==TOPRIGHT or p==BOTTOMRIGHT or p==RIGHT end
+    if rightAnchor(a[1]) and leftAnchor(b[1]) then a,b=b,a end
+    if not leftAnchor(a[1]) or not rightAnchor(b[1])
+        or (a[2]~=nil and a[2]~=container) or (b[2]~=nil and b[2]~=container)
+        or a[1]~=a[3] or b[1]~=b[3] then return end
+    local font = method(title,"GetFont")
+    if type(font)~="string" or font=="" then font=nil end
+    local width = method(title,"GetWidth")
+    if type(width)~="number" or width<=0 then return end
+    savedSettingsTitle = {title=title,left=a,right=b,font=font}
+    local ok = pcall(function()
+        local referenceFont
+        if font then
+            -- Both strings are rendered through the same native label.
+            -- Synchronous, only on our panel, before the scene is drawn.
+            title:SetText("REMP EMOTE WHEEL 1.0.1")
+            referenceFont = method(title,"GetFont")
+            title:SetText(text)
         end
-        local n = method(control, "GetNumChildren")
-        if type(n) == "number" then
-            for i = 1, math.min(n, remaining) do visit(method(control, "GetChild", i)) end
+        -- Retain the centre point and vertical position; extend into the
+        -- normal side margins by at most 30 UI units on each side.
+        title:ClearAnchors()
+        setHeaderAnchor(title,a,-30)
+        setHeaderAnchor(title,b,30)
+        title:SetText(text)
+        if type(referenceFont)=="string" and referenceFont~=""
+            and referenceFont~=method(title,"GetFont") then
+            if not titleMeasure then
+                titleMeasure = WINDOW_MANAGER:CreateControl(NAME .. "HeaderMeasure",GuiRoot,CT_LABEL)
+                titleMeasure:SetHidden(true)
+                titleMeasure:SetDimensions(2048,200)
+            end
+            titleMeasure:SetFont(referenceFont)
+            titleMeasure:SetText(text:upper())
+            local needed = titleMeasure:GetTextWidth()
+            if type(needed)=="number" and needed>0 and needed<=width+60 then
+                title:SetFont(referenceFont)
+                savedSettingsTitle.targetFont=referenceFont
+            end
+        end
+    end)
+    if not ok then
+        -- A client without these title-control APIs keeps its native header.
+        -- Restore text even if the reference-font probe did not finish.
+        pcall(function() title:SetText(text) end)
+        restoreSettingsTitle()
+    end
+end
+-- The native parametric list does not reliably reserve the actual height
+-- of a custom nonselectable label row on console. Keep the tips outside
+-- that list. They follow the first real setting, never overlay a slider.
+local tipsRoot, tipsHeading, tipsLabels, tipsFirst, tipsText, tipsShort, tipsTitle
+local tipsTimer, tipsGeometry, tipsAnchor = false, nil, nil
+local tipsShown, tipsAlphas = false, {}
+local function hideTips()
+    if tipsRoot and tipsShown then tipsRoot:SetHidden(true) end
+    tipsShown=false
+end
+local function stopTips()
+    hideTips()
+    tipsAnchor = nil
+    if tipsTimer then
+        EVENT_MANAGER:UnregisterForUpdate(NAME .. "SettingsTips")
+        tipsTimer = false
+    end
+end
+local function createTips()
+    if tipsRoot then return end
+    tipsRoot = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "SettingsHelp")
+    tipsRoot:SetHidden(true)
+    tipsRoot:SetMouseEnabled(false)
+    tipsRoot:SetMovable(false)
+    tipsRoot:SetDrawTier(DT_HIGH)
+    local r,g,b = method(ZO_NORMAL_TEXT,"UnpackRGB")
+    if type(r)~="number" or type(g)~="number" or type(b)~="number" then r,g,b=0.77,0.76,0.66 end
+    local function newLabel(suffix, align)
+        local c = WINDOW_MANAGER:CreateControl(NAME .. suffix,tipsRoot,CT_LABEL)
+        c:SetFont("ZoFontGamepad34")
+        c:SetColor(r,g,b,1)
+        c:SetHorizontalAlignment(align)
+        c:SetVerticalAlignment(TEXT_ALIGN_TOP)
+        c:SetMouseEnabled(false)
+        -- Measure at full width first. Restrict to one line if that API is
+        -- exported on this client; the explicit fit check is the main guard.
+        method(c,"SetMaxLineCount",1)
+        return c
+    end
+    tipsHeading = newLabel("HelpHeading",TEXT_ALIGN_CENTER)
+    tipsLabels = {}
+    for i=1,#tipsText do
+        tipsLabels[i] = newLabel("HelpLine"..i,TEXT_ALIGN_LEFT)
+        if i>=4 then tipsLabels[i]:SetFont("ZoFontGamepad27") end
+    end
+end
+local function measureTip(label,text)
+    label:SetDimensions(2048,128)
+    label:SetText(text)
+    local w,h=method(label,"GetTextWidth"),method(label,"GetTextHeight")
+    if type(w)~="number" or w<=0 or type(h)~="number" or h<=0 then return nil end
+    return math.ceil(w),math.ceil(h)
+end
+local function arrangeTips(available)
+    if tipsGeometry and tipsGeometry.available==available then return tipsGeometry.height end
+    tipsGeometry = nil
+    local widest, heights = 0, {}
+    -- Heading and the colour legend retain their confirmed large font.
+    -- The four prose lines use a single smaller native font and explicit
+    -- line breaks. Keep the approved wording; if required, reduce the
+    -- prose font uniformly so none of those lines wraps.
+    local headWidth,hh=measureTip(tipsHeading,tipsTitle)
+    if not headWidth or headWidth+4>available then return nil end
+    for i=1,3 do
+        local label=tipsLabels[i]
+        local w,h=measureTip(label,tipsText[i])
+        if not w then return nil end
+        if w+6>available and tipsShort[i] then w,h=measureTip(label,tipsShort[i]) end
+        if not w or w+6>available then return nil end
+        widest=math.max(widest,w)
+        heights[i]=math.max(38,h+4)
+    end
+    local fitted=false
+    for _,size in ipairs({27,25,22}) do
+        local font="ZoFontGamepad"..size
+        local trialWidth, trialHeights, fits=0,{},true
+        for i=4,#tipsLabels do
+            local label=tipsLabels[i]
+            label:SetFont(font)
+            local w,h=measureTip(label,tipsText[i])
+            if not w or w+6>available then fits=false; break end
+            trialWidth=math.max(trialWidth,w)
+            trialHeights[i]=math.max(size+4,h+4)
+        end
+        if fits then
+            widest=math.max(widest,trialWidth)
+            for i=4,#tipsLabels do heights[i]=trialHeights[i] end
+            fitted=true
+            break
         end
     end
-    if GAMEPAD_LEFT_TOOLTIP ~= nil then visit(method(GAMEPAD_TOOLTIPS, "GetTooltip", GAMEPAD_LEFT_TOOLTIP)) end
-    if GAMEPAD_RIGHT_TOOLTIP ~= nil then visit(method(GAMEPAD_TOOLTIPS, "GetTooltip", GAMEPAD_RIGHT_TOOLTIP)) end
-    if GAMEPAD_QUAD_2_3_TOOLTIP ~= nil then visit(method(GAMEPAD_TOOLTIPS, "GetTooltip", GAMEPAD_QUAD_2_3_TOOLTIP)) end
-    local ordered = {}
-    for path in pairs(paths) do ordered[#ordered + 1] = path end
-    table.sort(ordered)
-    log("native icon candidates=" .. tostring(#ordered))
-    for i = 1, math.min(#ordered, 12) do log(ordered[i]) end
+    if not fitted then return nil end
+    local width=widest+6
+    local indent=math.min(16,math.max(0,(available-width)/2))
+    tipsHeading:ClearAnchors()
+    tipsHeading:SetAnchor(TOP,tipsRoot,TOP,0,0)
+    hh=math.max(38,hh+4)
+    tipsHeading:SetDimensions(available,hh)
+    local y=hh+14
+    local offsets={}
+    -- Swap the two paragraph gaps. Move the entire block up by the
+    -- extra upper gap so the three main prose lines keep their position.
+    local upperGap, lowerGap=heights[7],12
+    local rowGap=40+upperGap-lowerGap
+    for i,label in ipairs(tipsLabels) do
+        if i==4 then y=y+upperGap end
+        if i==7 then y=y+lowerGap end
+        label:ClearAnchors()
+        label:SetAnchor(TOPLEFT,tipsRoot,TOP,-width/2+indent,y)
+        label:SetDimensions(width,heights[i])
+        offsets[i]=y
+        y=y+heights[i]
+    end
+    tipsRoot:SetDimensions(available,y)
+    tipsGeometry={available=available,height=y,offsets=offsets,rowGap=rowGap}
+    return y
+end
+-- The native list scrolls the size row; our independent tips are anchored
+-- to that row. Fade each line by its actual moving position, not by which
+-- item is selected. This reproduces an edge fade without modifying the
+-- shared scroll list or clipping the settings text.
+local function tipFade(y,cutoff)
+    local t=math.max(0,math.min(1,(y-cutoff)/100))
+    return t*t*(3-2*t)
+end
+local function applyTipAlpha(label,alpha)
+    -- Avoid redundant alpha writes while the list is stationary.
+    local previous=tipsAlphas[label]
+    if previous==nil or math.abs(previous-alpha)>=0.005
+        or ((alpha==0 or alpha==1) and previous~=alpha) then
+        label:SetAlpha(alpha)
+        tipsAlphas[label]=alpha
+    end
+end
+local function refreshTips()
+    if not previewVisible() or not tipsFirst then hideTips(); return end
+    local first=field(tipsFirst,"control")
+    local header=field(field(settingsLib,"scrollList"),"header")
+    local container=method(header,"GetNamedChild","TitleContainer")
+    local title=method(container,"GetNamedChild","Title")
+    if not first or not isOwnHeading(method(title,"GetText")) or method(first,"IsHidden")==true
+        or (field(first,"data") and field(first,"data")~=tipsFirst) then hideTips(); return end
+    local top, left, fw=method(first,"GetTop"),method(first,"GetLeft"),method(first,"GetWidth")
+    local bottom, tl, tw=method(title,"GetBottom"),method(title,"GetLeft"),method(title,"GetWidth")
+    if type(top)~="number" or type(left)~="number" or type(fw)~="number" or fw<=0
+        or type(bottom)~="number" or type(tl)~="number" or type(tw)~="number" or tw<=0
+        or top<=bottom then hideTips(); return end
+    createTips()
+    -- Align to the confirmed expanded header width; avoid allocating
+    -- outside the panel even on another UI resolution.
+    local available=math.floor(math.min(tw-12,fw+48,460))
+    if available<=0 then hideTips(); return end
+    local height=arrangeTips(available)
+    if not height then hideTips(); return end
+    local gap=tipsGeometry.rowGap
+    local blockTop=top-gap-height
+    local cutoff=bottom+48
+    -- Lines fade in order as they approach the upper boundary; no line
+    -- remains visible when its top crosses it. The last line fades before
+    -- the size row itself reaches the header, so recycling is safe.
+    local alpha=tipFade(blockTop,cutoff)
+    applyTipAlpha(tipsHeading,alpha)
+    local visible=alpha>0
+    for i,label in ipairs(tipsLabels) do
+        alpha=tipFade(blockTop+tipsGeometry.offsets[i],cutoff)
+        applyTipAlpha(label,alpha)
+        visible=visible or alpha>0
+    end
+    if not visible then hideTips(); return end
+    local dx=tl+tw/2-(left+fw/2)
+    if not tipsAnchor or tipsAnchor.row~=first or tipsAnchor.gap~=gap or math.abs(tipsAnchor.dx-dx)>0.5 then
+        tipsRoot:ClearAnchors()
+        tipsRoot:SetAnchor(BOTTOM,first,TOP,dx,-gap)
+        tipsAnchor={row=first,dx=dx,gap=gap}
+    end
+    if not tipsShown then tipsRoot:SetHidden(false); tipsShown=true end
+end
+local function safeRefreshTips()
+    local ok=pcall(refreshTips)
+    if not ok then hideTips() end
+end
+local function startTips()
+    if not previewVisible() or not tipsFirst then return end
+    safeRefreshTips()
+    if not tipsTimer then
+        -- Settings-only refresh at roughly display-frame cadence. Follow
+        -- native row animation and fade line-by-line. No normal-play timer.
+        EVENT_MANAGER:RegisterForUpdate(NAME .. "SettingsTips",16,safeRefreshTips)
+        tipsTimer=true
+    end
+end
+local function attachSettingsScene()
+    local scene = settingsLib and field(settingsLib, "scene")
+        or method(SCENE_MANAGER, "GetScene", "LibHarvensAddonSettingsScene")
+    if not scene or scene == previewScene then return end
+    if type(field(scene, "RegisterCallback")) ~= "function" then return end
+    previewScene = scene
+    scene:RegisterCallback("StateChange", function(oldState, newState)
+        local state = newState or oldState
+        if previewScene ~= scene then return end
+        if state == SCENE_HIDING or state == SCENE_HIDDEN then
+            restoreSettingsTitle()
+            stopTips()
+            stopRepeat()
+            if previewShown then hide() end
+        elseif state == SCENE_SHOWING or state == SCENE_SHOWN then
+            adjustSettingsTitle()
+            refreshPreviewLimits()
+            startTips()
+        end
+    end)
+end
+
+-- Leave the native step permanently at 1. Changing its step while the
+-- gamepad slider is active can snap the value to a different grid.
+-- The library calls our setter after its native value/label change.
+-- Only a real one-unit change on our currently selected position row can
+-- advance a repeat session. Supplement it synchronously, never on a timer.
+local function selectedPosition(setting)
+    if not setting or not previewVisible() then return nil end
+    local list = settingsLib and field(settingsLib,"list")
+    if method(list,"GetSelectedData") ~= setting then return nil end
+    local control = field(setting,"control")
+    if not control then return nil end
+    local selected = method(list,"GetSelectedControl")
+    if selected and selected ~= control then return nil end
+    return field(control,"slider")
+end
+local function stickDirection()
+    -- Read only the physical left analog stick. Never infer a hold from
+    -- D-pad cadence. Missing/neutral input must leave the native step at 1.
+    local x = call(GetGamepadLeftStickX, false)
+    if type(x) ~= "number" then return nil end
+    if x > 0.25 then return 1 elseif x < -0.25 then return -1 end
+    return 0
+end
+local function repeatWatch()
+    local r = repeatState
+    if not r or selectedPosition(r.setting) ~= r.slider then stopRepeat(); return end
+    if stickDirection() ~= r.dir then stopRepeat(); return end
+    -- No displacement is generated here; release can only stop acceleration.
+    if now() - r.last > 550 then stopRepeat() end
+end
+local function positionChanged(key, value)
+    if writingSlider then return end
+    local old = layout[key]
+    local setting = positionSettings[key]
+    local maximum = setting and setting.max or (key == "x" and 4096 or 2160)
+    value = boundedNumber(value, old, 0, maximum)
+    local slider = selectedPosition(setting)
+    local delta = value - old
+    if delta == 0 then return end
+    if not slider or math.abs(delta) ~= 1 then
+        stopRepeat()
+        if value ~= old then changeLayout(key,value) end
+        return
+    end
+    local t, dir = now(), delta > 0 and 1 or -1
+    if stickDirection() ~= dir then
+        stopRepeat()
+        changeLayout(key,value)
+        return
+    end
+    local r = repeatState
+    if not r or r.slider ~= slider or r.setting ~= setting or r.dir ~= dir
+        or t - r.last > 550 then
+        stopRepeat()
+        r = {slider=slider, setting=setting, dir=dir, start=t, last=t, count=0}
+        repeatState = r
+        EVENT_MANAGER:RegisterForUpdate(NAME .. "PositionRepeat", 40, repeatWatch)
+        repeatTimer = true
+    end
+    r.last, r.count = t, r.count + 1
+    local elapsed = t - r.start
+    -- require several sequential native repeats, not one delayed press.
+    local step = 1
+    if r.count >= 8 and elapsed >= 1500 then step = 20
+    elseif r.count >= 4 and elapsed >= 700 then step = 5 end
+    local target = math.max(0, math.min(maximum, old + dir * step))
+    if target ~= value and type(field(slider,"SetValue")) == "function"
+        and type(field(slider,"GetValue")) == "function" then
+        writingSlider = true
+        local ok = pcall(slider.SetValue, slider, target)
+        writingSlider = false
+        local actual = method(slider,"GetValue")
+        if ok and type(actual) == "number" and actual == target then
+            value = target
+            method(field(slider,"label"),"SetText",tostring(value))
+        else
+            -- Fail closed to the vanilla value. Do not accelerate unsupported controls.
+            writingSlider = true
+            pcall(slider.SetValue, slider, value)
+            writingSlider = false
+            method(field(slider,"label"),"SetText",tostring(value))
+            stopRepeat()
+        end
+    end
+    changeLayout(key,value)
+end
+
+local function installSettings()
+    if settingsAttempted then return end
+    local lib = LibHarvensAddonSettings
+    if not lib or type(lib.AddAddon) ~= "function" or not lib.ST_SLIDER
+        or not lib.ST_DROPDOWN or not lib.ST_BUTTON then return end
+    settingsAttempted = true
+    -- LHAS allowRefresh broadcasts every value change to all other rows.
+    -- These independent controls are refreshed explicitly after size/reset.
+    local panel = lib:AddAddon("Remp Furniture Stock " .. VERSION, {allowRefresh=false})
+    if not panel or type(panel.AddSettings) ~= "function" then return end
+    settingsLib, settingsPanel = lib, panel
+    local lang = call(GetCVar, "language.2")
+    local jp = lang == nil or lang == "jp" or lang == "ja"
+    local function L(ja,en) return jp and ja or en end
+    local right, left = L("右寄せ","Right"), L("左寄せ","Left")
+    local function slider(label, tip, key, lo, hi, step)
+        return {type=lib.ST_SLIDER, label=label, tooltip=tip,
+            min=lo, max=hi, step=step, default=DEFAULT_LAYOUT[key],
+            getFunction=function() return layout[key] end,
+            setFunction=function(value)
+                if key == "x" or key == "y" then positionChanged(key,value)
+                else stopRepeat(); changeLayout(key,value); refreshPreviewLimits() end
+            end}
+    end
+    local w = method(GuiRoot,"GetWidth"); local h = method(GuiRoot,"GetHeight")
+    w = boundedNumber(w, 2560, 102, 4096); h = boundedNumber(h,1440,6,2160)
+    local heading = L("【在庫数の表示について】","Stock display")
+    local lines = jp and {
+        "|cFFFFFF白色|r：現在の在庫数",
+        "|cFFD94D黄色|r：最後に取得した在庫数",
+        "|cAAAAAA未取得|r：在庫情報なし",
+        "収納箱と家具の宝物庫は自宅外では",
+        "前回取得した在庫数を表示します。",
+        "0個の保管場所は表示しません。",
+        "プレビューの00はサンプルです。",
+    } or {
+        "|cFFFFFFWhite|r: live stock count",
+        "|cFFD94DYellow|r: last saved stock count",
+        "|cAAAAAAUnknown|r: no data yet",
+        "Outside home, chests and vault",
+        "show the last known stock counts.",
+        "Zero counts are hidden.",
+        "00 in preview is a sample.",
+    }
+    tipsTitle,tipsText=heading,lines
+    tipsShort=jp and {
+        "|cFFFFFF白色|r：現在の在庫数",
+        "|cFFD94D黄色|r：最後に取得した数",
+        "|cAAAAAA未取得|r：在庫情報なし",
+    } or {
+        "|cFFFFFFWhite|r: live count",
+        "|cFFD94DYellow|r: last saved count",
+        "|cAAAAAAUnknown|r: no data yet",
+    }
+    local adjustTip = L("\n\n十字キー：1ずつ調整\n左スティック：長押しで加速",
+        "\n\nD-pad: one unit at a time\nLeft stick: hold to accelerate")
+    local entries = panel:AddSettings({
+        slider(L("表示サイズ","Display size"),L("100%は標準サイズです。","100% is the original size."),"size",50,200,5),
+        {type=lib.ST_DROPDOWN,label=L("表示位置","Display alignment"),
+            tooltip=L("右端または左端を基準に表示します。","Choose the fixed right or left edge."),
+            default=right, items={{name=right,data="right"},{name=left,data="left"}},
+            getFunction=function() return layout.side=="left" and left or right end,
+            setFunction=function(combo, name, item)
+                if type(combo)=="string" and name==nil then name=combo end
+                local value = type(item)=="table" and item.data or nil
+                if value~="left" and value~="right" then
+                    if name==left then value="left" elseif name==right then value="right" end
+                end
+                stopRepeat(); changeLayout("side",value)
+            end},
+        slider(L("横位置","Horizontal position"),L("選んだ側の画面端からの距離です。","Distance from the selected screen edge.") .. adjustTip,"x",0,w,1),
+        slider(L("縦位置","Vertical position"),L("画面上端からの距離です。","Distance from the top of the screen.") .. adjustTip,"y",0,h,1),
+        {type=lib.ST_BUTTON,label=L("初期設定に戻す","Reset to defaults"),
+            buttonText=L("リセット","Reset"),
+            clickHandler=function() stopRepeat(); changeLayout("reset"); refreshPreviewLimits() end},
+    })
+    if type(entries) == "table" then
+        tipsFirst=entries[1]
+        positionSettings.x, positionSettings.y = entries[3], entries[4]
+    end
+    -- Library builds the list when selecting a panel; do not clear other panels here.
+    if CALLBACK_MANAGER and type(CALLBACK_MANAGER.RegisterCallback)=="function" then
+        CALLBACK_MANAGER:RegisterCallback("LibHarvensAddonSettings_AddonSelected", function(first, selectedPanel)
+            previewSelected = (selectedPanel or first) == settingsPanel
+            if previewSelected then attachSettingsScene(); adjustSettingsTitle(); refreshPreviewLimits(); startTips()
+            else restoreSettingsTitle(); stopTips(); stopRepeat(); if previewShown then hide() end end
+        end)
+    end
+end
+local function tryInstallSettings()
+    local ok, err = pcall(installSettings)
+    if not ok then log("settings unavailable: " .. tostring(err)) end
 end
 
 local function command(args)
     args = (args or ""):lower()
-    if args == "chars" then
-        safeUpdate()
-        characterReport()
+    local setting, value = args:match("^(%S+)%s+(%S+)$")
+    if setting == "size" or setting == "x" or setting == "y" then
+        stopRepeat(); changeLayout(setting,value); refreshPreviewLimits(); refreshSettingsList()
+    elseif setting == "position" then
+        stopRepeat(); changeLayout("side",value); refreshSettingsList()
+    elseif args == "reset" then
+        stopRepeat(); changeLayout("reset"); refreshPreviewLimits(); refreshSettingsList()
+    elseif args == "layout" then
+        log("size=" .. layout.size .. " position=" .. layout.side .. " x=" .. layout.x .. " y=" .. layout.y)
+        log("/rfs size 100 | /rfs position right | /rfs x 100 | /rfs y 4 | /rfs reset")
     elseif args == "scan" then
-        invalidateBackpack(0)
-        safeUpdate()
-        log("current backpack scan requested; /rfs chars to check")
-    elseif args == "icons" then
-        inspectIcons()
+        invalidateHome()
+        stockRevision = stockRevision + 1
+        wake()
+        log("home stock refresh requested")
     elseif args == "debug" then
         RFS.debug = not RFS.debug
         lastKey = nil
@@ -1025,8 +1469,11 @@ local function command(args)
         log("display disabled")
     elseif args == "on" then
         RFS.enabled = true
+        stockRevision = stockRevision + 1
+        wake()
         log("display enabled")
     else
+        stockRevision = stockRevision + 1
         safeUpdate()
         log("v" .. VERSION .. " scene=" .. tostring(RFS.scene) .. " context=" .. RFS.context .. " / " .. RFS.status)
         log("stock=" .. (RFS.stock and countString(RFS.stock) or "n/a") .. " / api=" .. tostring(RFS.api))
@@ -1042,10 +1489,8 @@ local function command(args)
             .. " snapshot bags=" .. tostring(chestSnapshot and chestSnapshot.bags)
             .. " slots=" .. tostring(chestSnapshot and chestSnapshot.slots)
             .. " timestamp=" .. tostring(chestSnapshot and chestSnapshot.timestamp))
-        local known, expected = characterCoverage()
-        log("characters registered=" .. tostring(known) .. "/" .. tostring(expected)
-            .. " current snapshot=" .. tostring(backpack.complete) .. " roster=" .. tostring(characterRoster ~= nil))
-        log("/rfs chars | /rfs scan | /rfs debug | /rfs icons | /rfs on | /rfs off")
+        log("poll=" .. tostring(pollInterval) .. " scene callback=" .. tostring(sceneWatch))
+        log("/rfs scan | /rfs debug | /rfs on | /rfs off | /rfs layout")
     end
 end
 
@@ -1056,33 +1501,73 @@ local function initialize(_, addonName)
     if not ok then log("initialization error: " .. tostring(err)); return end
     initCache()
     SLASH_COMMANDS["/rfs"] = command
+    tryInstallSettings()
     if EVENT_PLAYER_ACTIVATED ~= nil then
         EVENT_MANAGER:RegisterForEvent(NAME .. "PlayerActive", EVENT_PLAYER_ACTIVATED, function()
-            playerActive = true; homeId = nil; chestHome = nil; invalidateVault(2000); invalidateChests(2000)
-            currentCharacter, characterRoster, rosterAt = nil, nil, nil; invalidateBackpack(1500)
+            playerActive = true; homeId, chestHome = nil, nil
+            tryInstallSettings()
+            invalidateVault(2000); invalidateChests(2000); wake()
         end)
     end
     if EVENT_PLAYER_DEACTIVATED ~= nil then
         EVENT_MANAGER:RegisterForEvent(NAME .. "PlayerInactive", EVENT_PLAYER_DEACTIVATED, function()
-            if currentCharacter and backpack.id == currentCharacter and not backpack.complete and not backpack.finished then
-                recordAttempt(currentCharacter, "interrupted slot=" .. tostring(backpack.slot) .. "/" .. tostring(backpack.size))
-            end
-            playerActive = false; homeId = nil; chestHome = nil; invalidateVault(2000); invalidateChests(2000)
-            currentCharacter, characterRoster, rosterAt = nil, nil, nil; invalidateBackpack(1500)
+            playerActive = false; homeId, chestHome = nil, nil
+            previewSelected = false
+            restoreSettingsTitle()
+            stopTips()
+            invalidateVault(2000); invalidateChests(2000)
+            hide(); RFS.stock = nil; lastRaw, resolved = nil, nil
+            setPolling(nil)
         end)
     end
     if EVENT_INVENTORY_SINGLE_SLOT_UPDATE ~= nil then
-        EVENT_MANAGER:RegisterForEvent(NAME .. "VaultSlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-            function(_, bag, slot) if bag == BAG_BACKPACK then backpackChanged(slot) end; if ownHouse() and (bag == BAG_FURNITURE_VAULT or bag == BAG_BACKPACK
-                or bag == BAG_BANK or bag == BAG_SUBSCRIBER_BANK) then invalidateVault(800) end
-                if ownHouse() and (isChest(bag) or bag == BAG_BACKPACK) then invalidateChests(800) end end)
+        EVENT_MANAGER:RegisterForEvent(NAME .. "Slot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bag)
+            stockRevision = stockRevision + 1
+            -- Actual storage mutations (or related backing-bag events while
+            -- interacting) trigger a scan; normal combat loot does not.
+            if (homeId or chestHome) and ownHouse() then
+                local vaultChange = bag == BAG_FURNITURE_VAULT
+                local chestChange = isChest(bag)
+                if bag == BAG_BACKPACK or bag == BAG_BANK or bag == BAG_SUBSCRIBER_BANK then
+                    vaultChange = openedVault
+                    chestChange = chestOpen ~= nil
+                end
+                if vaultChange then invalidateVault(800) end
+                if chestChange then invalidateChests(800) end
+                if vaultChange or chestChange then wake() end
+            end
+        end)
     end
     if EVENT_INVENTORY_FULL_UPDATE ~= nil then
-        EVENT_MANAGER:RegisterForEvent(NAME .. "VaultFull", EVENT_INVENTORY_FULL_UPDATE,
-            function() invalidateBackpack(300); if ownHouse() then invalidateVault(800); invalidateChests(800) end end)
+        EVENT_MANAGER:RegisterForEvent(NAME .. "Full", EVENT_INVENTORY_FULL_UPDATE, function()
+            stockRevision = stockRevision + 1
+            -- A full inventory update can be emitted on ordinary menu close.
+            -- The specific slot, bank and housing events handle storage changes.
+            if openedVault or chestOpen then invalidateHome() end
+        end)
     end
-    -- At most 5 selection checks/sec. Vault fallback is chunked and cached.
-    EVENT_MANAGER:RegisterForUpdate(NAME, 200, safeUpdate)
+    local function register(suffix, event, callback)
+        if event ~= nil then EVENT_MANAGER:RegisterForEvent(NAME .. suffix, event, callback) end
+    end
+    register("BankOpen", EVENT_OPEN_BANK, function(_, bag)
+        if bag == BAG_FURNITURE_VAULT or isChest(bag) then invalidateHome() end
+        wake()
+    end)
+    register("BankClose", EVENT_CLOSE_BANK, function() wake() end)
+    register("StoreOpen", EVENT_OPEN_STORE, wake)
+    register("GuildBankOpen", EVENT_OPEN_GUILD_BANK, wake)
+    register("GuildStoreOpen", EVENT_OPEN_TRADING_HOUSE, wake)
+    register("CraftOpen", EVENT_CRAFTING_STATION_INTERACT, wake)
+    register("CraftClose", EVENT_END_CRAFTING_STATION_INTERACT, wake)
+    register("Place", EVENT_HOUSING_FURNITURE_PLACED, invalidateHome)
+    register("Retrieve", EVENT_HOUSING_FURNITURE_REMOVED, invalidateHome)
+    register("Editor", EVENT_HOUSING_EDITOR_MODE_CHANGED, wake)
+    register("Mode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, wake)
+    -- On every scene transition allow time for its active list to initialize.
+    -- The manager callback is a public Lua callback used by vanilla UI.
+    local fn = field(SCENE_MANAGER, "RegisterCallback")
+    if type(fn) == "function" then sceneWatch = pcall(fn, SCENE_MANAGER, "SceneStateChanged", wake) end
+    wake()
     log("v" .. VERSION .. " loaded (test)")
 end
 EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, initialize)

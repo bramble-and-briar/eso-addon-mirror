@@ -149,10 +149,15 @@ local function Landed(m)
     return math.abs(x - m.x) < LANDED_CM and math.abs(y - m.y) < LANDED_CM and math.abs(z - m.z) < LANDED_CM
 end
 
+-- An item that only holds its place (m.holds) is not counted as moved.
+local function CountMoved(m, by)
+    if not m.holds then moved = moved + by end
+end
+
 -- The answer to the last request is in, or its time is up: counts it.
 local function Settle()
     waiting.landed = Landed(waiting)
-    if waiting.landed then moved = moved + 1 else failed = failed + 1 end
+    if waiting.landed then CountMoved(waiting, 1) else failed = failed + 1 end
     waiting = nil
 end
 
@@ -211,7 +216,7 @@ local function CheckLinked()
         local m = queue[i]
         if not m.kind and HE.Placed(m.id) and not Landed(m) then
             if m.landed then
-                moved = moved - 1
+                CountMoved(m, -1)
             elseif m.landed == false then
                 failed = failed - 1
             end
@@ -283,7 +288,9 @@ function HE.Run(moves, kind, finished)
             if m.kind == "place" then
                 entries[#entries + 1] = { placed = m }
             elseif not m.kind and HE.Placed(m.id) then
-                entries[#entries + 1] = { before = HE.Spot(m.id), after = m }
+                local before = HE.Spot(m.id)
+                before.holds = m.holds
+                entries[#entries + 1] = { before = before, after = m }
             end
         end
         for _, spot in ipairs(tilted) do entries[#entries + 1] = { before = spot } end
@@ -1131,10 +1138,10 @@ function HE.Ordered(list, order)
     return copy
 end
 
--- Your frame -> the game's spots. place "front": in front of you; "here": where the group is
+-- Your frame -> the game's spots. place "front": in front of you; "me": around you; "here": where the group is
 -- (list = the group then). Every spot also carries its footprint for the preview: fx, fy, fz =
 -- the middle of the item's bottom, fw, fd = its width and depth.
-local function FrameSpots(sizes, spots, place, turn, list)
+function HE.FrameSpots(sizes, spots, place, turn, list)
     local h = HE.Heading()
     local px, py, pz = GetPlayerWorldPositionInHouse()
     -- the layout's own extent in your frame
@@ -1154,6 +1161,8 @@ local function FrameSpots(sizes, spots, place, turn, list)
     if cx then
         ox, oy, oz = cx, low, cz
         shiftZ = -(minZ + maxZ) / 2
+    elseif place == "me" then
+        shiftX = 0
     else
         shiftZ = 150 - minZ
     end
@@ -1180,7 +1189,7 @@ function HE.LayoutMoves(kind, opt)
     local list = HE.Ordered(HE.group, opt.order)
     local sizes = {}
     for i, id in ipairs(list) do sizes[i] = HE.Size(id) end
-    local moves = FrameSpots(sizes, HE.Pattern(kind, sizes, opt), opt.place, opt.turn, list)
+    local moves = HE.FrameSpots(sizes, HE.Pattern(kind, sizes, opt), opt.place, opt.turn, list)
     for i, m in ipairs(moves) do m.id = list[i] end
     return moves
 end
@@ -1190,14 +1199,14 @@ end
 function HE.LayoutBagMoves(kind, opt, itemId, count, size)
     local sizes = {}
     for i = 1, count do sizes[i] = size end
-    local moves = FrameSpots(sizes, HE.Pattern(kind, sizes, opt), "front", opt.turn)
+    local moves = HE.FrameSpots(sizes, HE.Pattern(kind, sizes, opt), "front", opt.turn)
     for _, m in ipairs(moves) do m.kind, m.itemId = "place", itemId end
     return moves
 end
 
 -- Helpers quick setup: every placed assistant (banker, merchant, fence, armory and the rest),
 -- every storage chest and coffer, the Furniture Vault, and any kind you added yourself (an
--- Armory station, ...), in a horseshoe around you. They stay there (Undo puts them back).
+-- Armory station, ...). HouseEditorHelpers.lua keeps which of them you picked.
 function HE.FindHelpers()
     local vault = GetFurnitureVaultCollectibleId()
     local extra = QOL.SV().heHelperKinds or {}
@@ -1223,48 +1232,6 @@ function HE.FindHelpers()
     table.sort(assistants, AZ)
     table.sort(storage, AZ)
     return assistants, storage
-end
-
-function HE.HelperMoves()
-    local assistants, storage = HE.FindHelpers()
-    -- storage on both ends, assistants in the middle
-    local list, isAssistant = {}, {}
-    local half = Ceil(#storage / 2)
-    for i = 1, half do list[#list + 1] = storage[i] end
-    for _, id in ipairs(assistants) do
-        list[#list + 1] = id
-        isAssistant[HE.Key(id)] = true
-    end
-    for i = half + 1, #storage do list[#list + 1] = storage[i] end
-    if #list == 0 then return {}, 0, 0 end
-    local sizes, total = {}, 0
-    for i, id in ipairs(list) do
-        sizes[i] = HE.Size(id)
-        total = total + math.max(sizes[i].w, 60) + 60
-    end
-    -- a horseshoe of about 200 degrees, at least 250 cm away
-    local span = math.rad(200)
-    local radius = math.max(250, total / span)
-    local h = HE.Heading()
-    local px, py, pz = GetPlayerWorldPositionInHouse()
-    local s, c = math.sin(h), math.cos(h)
-    local moves = {}
-    local alpha = HALF_PI + (total / radius) / 2
-    for i, id in ipairs(list) do
-        local step = (math.max(sizes[i].w, 60) + 60) / radius
-        local mid = alpha - step / 2
-        alpha = alpha - step
-        local lx, lz = radius * math.cos(mid), radius * math.sin(mid)
-        -- an assistant's face is on the other side of its spot than a chest's
-        local a = isAssistant[HE.Key(id)] and (mid + HALF_PI) or (mid - HALF_PI)
-        local yaw = h + a
-        local size = sizes[i]
-        local offX = size.cx * math.cos(yaw) + size.cz * math.sin(yaw)
-        local offZ = -size.cx * math.sin(yaw) + size.cz * math.cos(yaw)
-        moves[#moves + 1] = { id = id, x = px + lx * c - lz * s - offX, y = py - size.cy,
-            z = pz - lx * s - lz * c - offZ, p = 0, yw = yaw, r = 0 }
-    end
-    return moves, #assistants, #storage
 end
 
 -- Remember a kind of item (by its furniture id) as a helper, for every house.

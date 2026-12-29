@@ -263,6 +263,7 @@ journal.AbilityIconStyle = {
 ---@field targetFilter table<number, boolean>|nil Target unit filter (unitId -> true)
 ---@field sourceFilter table<number, boolean>|nil Source filter (unitId -> true)
 ---@field groupFilter table<string, boolean>|nil Group filter for effects (displayName -> true)
+---@field bossFilter table<string, boolean>|nil Enemy filter for boss effects (effectsOnBosses key -> true)
 ---@field sourceSides JournalSourceSides|nil Group Damage side filter (nil = self and others)
 
 ---Which side of the observed damage the Group Damage tab shows. The game never

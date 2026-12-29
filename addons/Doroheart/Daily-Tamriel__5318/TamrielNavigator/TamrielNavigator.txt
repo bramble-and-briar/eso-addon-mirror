@@ -1,0 +1,23 @@
+## Title: Daily Tamriel
+## Author: DoroHeart
+## Version: 0.6.7
+## AddOnVersion: 607
+## APIVersion: 101051
+## SavedVariables: TamrielNavigatorSaved
+## Description: Планирование и навигация по ежедневным и еженедельным заданиям.
+
+Bootstrap.lua
+Locale.lua
+ParentMap.lua
+Data.lua
+CatalogData.lua
+Access.lua
+AccessHUD.lua
+Catalog.lua
+Travel.lua
+Optimizer.lua
+RoadGraph.lua
+Ground.lua
+Guide.lua
+UI.lua
+Main.lua

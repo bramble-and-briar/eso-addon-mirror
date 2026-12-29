@@ -1,7 +1,9 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Deterministic, bounded event simulation. Times are seconds from the snapshot.
-CombatCueSimulator = {}
-local Sim, S, E, R = CombatCueSimulator, CombatCueState, CombatCueEffects, CombatCueResources
-local D, M, L = CombatCueDamage, CombatCueMechanics, CombatCueLifetime
+CombatCue.Simulator = {}
+local Sim, S, E, R = CombatCue.Simulator, CombatCue.State, CombatCue.Effects, CombatCue.Resources
+local D, M, L = CombatCue.Damage, CombatCue.Mechanics, CombatCue.Lifetime
 local eventBudget
 -- Keep projected effects on observed secondary enemies independent of the
 -- selected target. Unknown enemies never acquire an invented identity.
@@ -205,7 +207,7 @@ local function triggerProcs(state, component, sourceId, event, amount, eventChan
                 end
                 matches = false
             elseif state.randomState then
-                chance = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0
+                chance = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0
             end
             if matches and chance < 1 then
                 local cumulative = 1 - (1 - (state.procProbability[key] or 0)) * (1 - chance)
@@ -218,9 +220,9 @@ local function triggerProcs(state, component, sourceId, event, amount, eventChan
             if rule.enchantment then enchantUsed = true end
             state.procProbability[key] = nil
             state.procCooldowns[key] = state.t + proc.cooldown
-            if proc.bountifulHarvest then CombatCuePassives.ApplyBountifulHarvest(state, proc.bountifulHarvest) end
-            if proc.shareTheSpoils then CombatCuePassives.ApplyShareTheSpoils(state, proc.shareTheSpoils) end
-            if proc.pillagerRule then CombatCueBonuses.ProjectPillager(state, amount, proc.pillagerRule) end
+            if proc.bountifulHarvest then CombatCue.Passives.ApplyBountifulHarvest(state, proc.bountifulHarvest) end
+            if proc.shareTheSpoils then CombatCue.Passives.ApplyShareTheSpoils(state, proc.shareTheSpoils) end
+            if proc.pillagerRule then CombatCue.Bonuses.ProjectPillager(state, amount, proc.pillagerRule) end
             if proc.onTriggerMechanic then M.Apply(state.stacks, { proc.onTriggerMechanic }, state.t) end
             for _, component in ipairs(effects or {}) do
                 queueProc(state, key, component, 1, amount)
@@ -251,7 +253,7 @@ local function syncMaxResources(state)
     for key, field in pairs({ health = "maxHealth", magicka = "maxMagicka", stamina = "maxStamina" }) do
         local pool, base = state.pools[key], state.stats[field]
         if pool and base and base > 0 then
-            pool.max = base * CombatCueDamage.ResourceRatio(state.stats, bonus, key, modifiers.maxHealthBonus, key == "magicka" and modifiers.maxMagickaBonus or key == "stamina" and modifiers.maxStaminaBonus or 0)
+            pool.max = base * CombatCue.Damage.ResourceRatio(state.stats, bonus, key, modifiers.maxHealthBonus, key == "magicka" and modifiers.maxMagickaBonus or key == "stamina" and modifiers.maxStaminaBonus or 0)
             pool.current = math.min(pool.current, pool.max)
         end
     end
@@ -298,14 +300,14 @@ local function applyHealBuffs(state, effects, buffs, time, healthFraction, playe
     for _, rule in ipairs(buffs or {}) do
         local buff = (not rule.below or healthFraction < rule.below) and E.NamedBuff(rule.name, rule.duration)
         if buff then
-            local duration = CombatCueBonuses.ExtendedDuration(state, buff, rule.duration)
+            local duration = CombatCue.Bonuses.ExtendedDuration(state, buff, rule.duration)
             local expires = math.max(time + duration, (effects[buff.key] or {}).expires or 0)
             buff.expires, buff.appliedAt, buff.projected = expires, time, true
             effects[buff.key] = buff
         elseif (not rule.below or healthFraction < rule.below) and (rule.name == "minor heroism" or rule.name == "major heroism") then
-            local hero = CombatCueDefinitions.Heroism(rule.name, rule.duration)
+            local hero = CombatCue.Definitions.Heroism(rule.name, rule.duration)
             local prior = effects[hero.key]
-            local duration = CombatCueBonuses.ExtendedDuration(state, hero, rule.duration)
+            local duration = CombatCue.Bonuses.ExtendedDuration(state, hero, rule.duration)
             local expires = math.max(time + duration, prior and prior.expires or 0)
             effects[hero.key] = { expires = expires, trackName = rule.name, namedBuff = true, projected = true,
                 nextTick = player and (prior and prior.nextTick and prior.nextTick > time and prior.nextTick or time + hero.interval) or nil,
@@ -374,7 +376,7 @@ local function applyAmount(state, component, multiplier, sourceId)
     if mineLock and mineLock.expires > state.t + 0.00001 then return end
     if component.linkedDamageKey then
         local linked = state.effects[component.linkedDamageKey]
-        if type(linked) ~= "table" or not CombatCueState.Finite(linked.lastDamageTick)
+        if type(linked) ~= "table" or not CombatCue.State.Finite(linked.lastDamageTick)
             or math.abs(linked.lastDamageTick - state.t) > 0.00001 then return end
     end
     local c = S.Copy(component)
@@ -401,14 +403,14 @@ local function applyAmount(state, component, multiplier, sourceId)
         for key, value in pairs(c.scaling) do c.scaling[key] = value * (multiplier or 1) end
     end
     local target = S.Copy(state.target)
-    target.bastionShieldChance = CombatCueBonuses.TargetShieldChance(target.shieldEvidenceFor, state.t - (state.shieldEvidenceStart or 0))
+    target.bastionShieldChance = CombatCue.Bonuses.TargetShieldChance(target.shieldEvidenceFor, state.t - (state.shieldEvidenceStart or 0))
     target.health = L.Health(state.target, state.t, state.targetDamage)
     target.pvpTime = state.t
     target.offBalance = (state.offBalanceUntil or 0) > state.t
     if c.kind ~= "heal" and c.kind ~= "shield" and L.Expired(state.target, state.t, state.targetDamage) then return end
     local landing = S.Clamp(c.landingChance or 1, 0, 1)
     if state.randomState and landing < 1 then
-        if not CombatCueProbability.Roll(state.randomState, landing) then return end
+        if not CombatCue.Probability.Roll(state.randomState, landing) then return end
         landing = 1
     end
     if landing <= 0 then return end
@@ -419,19 +421,19 @@ local function applyAmount(state, component, multiplier, sourceId)
         and not c.isProc and not c.statusEffect and c.canCrit ~= false
     if useDisguise then c.critChance = 1 end
     if c.blockHealBonus and (c.kind == "heal" or c.kind == "hot")
-        and CombatCueMitigation.BlockWindow(state, state.t, state.t + 0.001) > 0 then
+        and CombatCue.Mitigation.BlockWindow(state, state.t, state.t + 0.001) > 0 then
         c.amount = c.amount * (1 + c.blockHealBonus)
     end
     local modifiers = E.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
     if c.requiresStatus == "fire" then
         local chance = modifiers.burningChance or 0
-        if state.randomState then chance = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0 end
+        if state.randomState then chance = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0 end
         landing = landing * chance
         if landing <= 0 then return end
     end
     modifiers.dismemberActive = (state.graveLordUntil or 0) > state.t
     if c.kind == "heal" and (state.stats.curativeCurse or 0) > 0
-        and CombatCueCleanse.Count(state.negativeEffects, state.t) > 0 then
+        and CombatCue.Cleanse.Count(state.negativeEffects, state.t) > 0 then
         modifiers.curativeCurse = state.stats.curativeCurse
     end
     local healthPool = state.pools.health
@@ -443,7 +445,7 @@ local function applyAmount(state, component, multiplier, sourceId)
     if state.randomState and c.canCrit ~= false and c.kind ~= "shield" then
         local chance = c.kind == "heal" and D.HealCritChance(c, state.stats, modifiers)
             or D.CritChance(c, state.stats, target, modifiers)
-        local critical = CombatCueProbability.Roll(state.randomState, chance)
+        local critical = CombatCue.Probability.Roll(state.randomState, chance)
         c.canCrit, c.critChance = critical, critical and 1 or 0
     end
     local value = (c.reflected and c.amount or D.Amount(c, c.snapshotStats or state.stats, target, modifiers)) * landing
@@ -527,11 +529,11 @@ local function applyAmount(state, component, multiplier, sourceId)
             effectiveTotal = effectiveTotal + effective
             pool.current = pool.current + effective
             if c.bondWithNature and value > 0 then
-                local power = CombatCuePassives.BondPower(state)
+                local power = CombatCue.Passives.BondPower(state)
                 if power then applyEvent(state, power, 1, nil, "passive:glacial-obstinance") end
             end
             if c.kind == "heal" and pool.max > 0 then
-                if c.kind == "heal" then CombatCuePassives.VeilHeal(state, c, -1, before / pool.max, effective) end
+                if c.kind == "heal" then CombatCue.Passives.VeilHeal(state, c, -1, before / pool.max, effective) end
             triggerLowHeal(state, c, sourceId, before / pool.max, effective)
                 if value > 0 and (c.selfCoverage or 1) > 0 then maturation(state, c) end
             end
@@ -566,7 +568,7 @@ local function applyAmount(state, component, multiplier, sourceId)
                 groupModifiers.healTargetHealth = ally.current / ally.max
                 local allyHeal = S.Copy(groupHeal)
                 if state.randomState and allyHeal.canCrit ~= false then
-                    local critical = CombatCueProbability.Roll(state.randomState, D.HealCritChance(allyHeal, state.stats, groupModifiers))
+                    local critical = CombatCue.Probability.Roll(state.randomState, D.HealCritChance(allyHeal, state.stats, groupModifiers))
                     allyHeal.canCrit, allyHeal.critChance = critical, critical and 1 or 0
                 end
                 local allyValue = D.Amount(allyHeal, allyHeal.snapshotStats or state.stats, target, groupModifiers) * landing
@@ -583,8 +585,8 @@ local function applyAmount(state, component, multiplier, sourceId)
                 end
                 if c.lowHealUltimate and before / ally.max < c.lowHealThreshold and effective > 0 then lowUltimate = true end
                 if refund and before / ally.max < refund.threshold and effective > 0 then refundEligible = true end
-                CombatCuePassives.VeilHeal(state, c, ally.index, before / ally.max, effective)
-                CombatCuePassives.LightWeaverAllyHeal(state, c, ally, before, effective, coverage)
+                CombatCue.Passives.VeilHeal(state, c, ally.index, before / ally.max, effective)
+                CombatCue.Passives.LightWeaverAllyHeal(state, c, ally, before, effective, coverage)
                 ally.current = ally.current + effective
                 triggerLowHeal(state, c, sourceId, before / ally.max, effective)
                 if allyValue > 0 and coverage > 0 then maturation(state, c, ally) end
@@ -625,10 +627,10 @@ local function applyAmount(state, component, multiplier, sourceId)
         count = math.max(1, math.min(8, c.maxTargets or 8, count or 1))
         if c.secondaryOnly and count <= (c.secondaryOrdinal or 1) then return end
         local primary = c.secondaryOnly and 0 or value * (c.primaryMultiplier or 1)
-        if primary > 0 and state.effects["passive:landslide"] and CombatCuePassives then
+        if primary > 0 and state.effects["passive:landslide"] and CombatCue.Passives then
             local landslide = state.effects["passive:landslide"].landslide
-            CombatCuePassives.LandslideHit(landslide, state.t)
-            if c.landslideExtra then CombatCuePassives.LandslideHit(landslide, state.t, true) end
+            CombatCue.Passives.LandslideHit(landslide, state.t)
+            if c.landslideExtra then CombatCue.Passives.LandslideHit(landslide, state.t, true) end
         end
         if useDisguise and primary > 0 then state.effects["skill:shadowy-disguise:crit"] = nil end
         -- A damage skill remains usable when control is unknown or immune.
@@ -707,7 +709,7 @@ local function applyAmount(state, component, multiplier, sourceId)
                         if c.onHitDebuff and amount > 0 then
                             local effects = secondaryStore(state, secondary.id)
                             if effects then E.TriggeredDebuff(effects, c.onHitDebuff.name,
-                                CombatCuePassives.VeilDuration(state, c.onHitDebuff.name, c.onHitDebuff.duration),
+                                CombatCue.Passives.VeilDuration(state, c.onHitDebuff.name, c.onHitDebuff.duration),
                                 landing * (c.hitProbability or 1), state.t) end
                         end
                     end
@@ -728,14 +730,14 @@ local function applyAmount(state, component, multiplier, sourceId)
             state.effects["passive:judgments-brand"] = { expires = state.t + rule.duration, templarFlatDamage = rule.amount }
         end
         if dealt > 0 and state.procs and state.procs["set:elemental-succession"] then
-            CombatCueBonuses.ProjectElementalSuccession(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Bonuses.ProjectElementalSuccession(state, c, (c.hitProbability or 1) * landing)
         end
         if c.createsCorpse and primary > 0 then
-            if c.venomCorpse then CombatCueCorpses.ProjectVenomCorpse(state)
-            elseif state.corpseForecast then CombatCueCorpses.Add(state.corpseExpiries, state.t + c.createsCorpse) end
+            if c.venomCorpse then CombatCue.Corpses.ProjectVenomCorpse(state)
+            elseif state.corpseForecast then CombatCue.Corpses.Add(state.corpseExpiries, state.t + c.createsCorpse) end
         end
         if dealt > 0 and c.damageClass == "periodic" and c.castBar then
-            CombatCueBonuses.ProjectSpectralCloak(state, c.castBar, sourceId, landing * (c.hitProbability or 1))
+            CombatCue.Bonuses.ProjectSpectralCloak(state, c.castBar, sourceId, landing * (c.hitProbability or 1))
         end
         if (modifiers.targetPowerBonus or 0) > 0 and c.powerScaling ~= false and primary > 0 then
             local captured = c.offenseSnapshot
@@ -765,26 +767,26 @@ local function applyAmount(state, component, multiplier, sourceId)
         state.uncertainDamage = (state.uncertainDamage or 0) + dealt * S.Clamp(c.uncertainty or 0, 0, 1)
         recordContribution(state, c, sourceId, "damage", dealt)
         if c.onslaughtPercent and primary > 0 then
-            local effect = CombatCuePatch51.OnslaughtEffect(state, c.onslaughtPercent, c.onslaughtDuration, state.t)
+            local effect = CombatCue.Patch51.OnslaughtEffect(state, c.onslaughtPercent, c.onslaughtDuration, state.t)
             if effect then state.effects["skill:onslaught:grant"] = effect end
         end
         if c.berserkerDuration and primary > 0 then
-            local effect = CombatCuePatch51.BerserkerEffect(state, c.berserkerDuration, state.t)
+            local effect = CombatCue.Patch51.BerserkerEffect(state, c.berserkerDuration, state.t)
             if effect then state.effects["skill:berserker-strike:resistance"] = effect end
         end
         if c.mineHit and primary > 0 then
             state.effects["skill:daedric-mine:lockout"] = { expires = state.t + 2, target = true, projected = true }
         end
-        if c.heatShock and dealt > 0 then CombatCuePatch51.HeatHit(state, c.heatShock, state.t) end
+        if c.heatShock and dealt > 0 then CombatCue.Patch51.HeatHit(state, c.heatShock, state.t) end
         if c.onHitDebuff and dealt > 0 then
             E.TriggeredDebuff(state.effects, c.onHitDebuff.name,
-                CombatCuePassives.VeilDuration(state, c.onHitDebuff.name, c.onHitDebuff.duration),
+                CombatCue.Passives.VeilDuration(state, c.onHitDebuff.name, c.onHitDebuff.duration),
                 landing * (c.hitProbability or 1), state.t)
         end
         if dealt > 0 and (c.onHitEffect or c.onHitMechanic or c.onHitGrants or c.onHitResources or c.onHitHeal) then
             local chance = landing * (c.hitProbability or 1)
             if state.randomState and chance < 1 then
-                chance = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0
+                chance = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0
             end
             if chance > 0 and c.onHitEffect then
                 local effect = S.Copy(c.onHitEffect)
@@ -886,7 +888,7 @@ local function applyAmount(state, component, multiplier, sourceId)
         if c.onHitKillReward and primary > 0 and sourceId then
             local chance = landing * (c.hitProbability or 1)
             if state.randomState and chance < 1 then
-                chance = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0
+                chance = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0
             end
             if chance > 0 then
                 local reward = c.onHitKillReward
@@ -908,7 +910,7 @@ local function applyAmount(state, component, multiplier, sourceId)
                         if pool == "health" then
                             applyAmount(state, { kind = "heal", amount = amount }, 1, effect.sourceId)
                         elseif state.pools[pool] then
-                            CombatCuePassives.RestoreActiveResource(state, pool, amount)
+                            CombatCue.Passives.RestoreActiveResource(state, pool, amount)
                         end
                     end
                 end
@@ -935,7 +937,7 @@ local function applyAmount(state, component, multiplier, sourceId)
         end
         local pale = state.stats.conditionalSets and state.stats.conditionalSets.paleOrder
         if pale and dealt > 0 then
-            local fraction = CombatCueBuild.PaleOrderFraction(pale, state.groupAllyCount)
+            local fraction = CombatCue.Build.PaleOrderFraction(pale, state.groupAllyCount)
             if fraction > 0 then
                 applyAmount(state, { kind = "heal", amount = dealt * fraction, canCrit = false,
                     isProc = true, procSource = "pale order healing" }, 1, "set:pale-order")
@@ -995,7 +997,7 @@ local function applyAmount(state, component, multiplier, sourceId)
                 local weight
                 if state.randomState then
                     local ready = state.procCooldowns["status:lifesteal"] or 0
-                    weight = ready <= state.t and CombatCueProbability.Roll(state.randomState, uptime) and 1 or 0
+                    weight = ready <= state.t and CombatCue.Probability.Roll(state.randomState, uptime) and 1 or 0
                     if weight > 0 then state.procCooldowns["status:lifesteal"] = state.t + 1 end
                 else
                     weight = expectedProc(state, "status:lifesteal", { cooldown = 1 }, uptime)
@@ -1011,12 +1013,12 @@ local function applyAmount(state, component, multiplier, sourceId)
                 local weight
                 if state.randomState then
                     local ready = state.procCooldowns["status:magickasteal"] or 0
-                    weight = ready <= state.t and CombatCueProbability.Roll(state.randomState, uptime) and 1 or 0
+                    weight = ready <= state.t and CombatCue.Probability.Roll(state.randomState, uptime) and 1 or 0
                     if weight > 0 then state.procCooldowns["status:magickasteal"] = state.t + 1 end
                 else
                     weight = expectedProc(state, "status:magickasteal", { cooldown = 1 }, uptime)
                 end
-                CombatCuePassives.RestoreActiveResource(state, "magicka", 168 * weight, weight)
+                CombatCue.Passives.RestoreActiveResource(state, "magicka", 168 * weight, weight)
             end
         end
         local spellweave
@@ -1055,14 +1057,14 @@ local function applyAmount(state, component, multiplier, sourceId)
                 triggerProcs(state, c, sourceId, "reverse-execute", fraction, (c.hitProbability or 1) * landing, modifiers)
             end
             if not c.pet and state.procs and state.procs["set:tzogvin"] then
-                CombatCueBonuses.ProjectTzogvin(state, state.bar, (c.hitProbability or 1) * landing
+                CombatCue.Bonuses.ProjectTzogvin(state, state.bar, (c.hitProbability or 1) * landing
                     * D.CritChance(c, state.stats, target, modifiers))
             end
             if c.lightAttack or c.heavyAttack then
                 local chance = (c.hitProbability or 1) * landing
-                if c.lightAttack then CombatCueBonuses.ProjectPyrebrandLight(state, chance) end
+                if c.lightAttack then CombatCue.Bonuses.ProjectPyrebrandLight(state, chance) end
                 if c.heavyAttack and c.fullyChargedHeavy then
-                    local blast = CombatCueBonuses.ProjectPyrebrandHeavy(state, chance)
+                    local blast = CombatCue.Bonuses.ProjectPyrebrandHeavy(state, chance)
                     if blast then applyAmount(state, blast, 1, "set:pyrebrand") end
                 end
                 local infused = state.effects["skill:imbue:charge"]
@@ -1080,8 +1082,8 @@ local function applyAmount(state, component, multiplier, sourceId)
                     end
                     if rule.elemental then
                         if state.randomState then
-                            local element = CombatCueProbability.Roll(state.randomState, 1 / 3) and "fire"
-                                or (CombatCueProbability.Roll(state.randomState, 1 / 2) and "shock" or "cold")
+                            local element = CombatCue.Probability.Roll(state.randomState, 1 / 3) and "fire"
+                                or (CombatCue.Probability.Roll(state.randomState, 1 / 2) and "shock" or "cold")
                             applyStatus(state, { damageType = element }, weight, "imbue-weapon")
                         else
                             for _, element in ipairs({ "fire", "shock", "cold" }) do
@@ -1090,40 +1092,40 @@ local function applyAmount(state, component, multiplier, sourceId)
                         end
                     end
                 end
-                CombatCueBonuses.ProjectKinras(state, c.castBar or state.bar, (c.hitProbability or 1) * landing)
-                CombatCueBonuses.ProjectSergeant(state, c, (c.hitProbability or 1) * landing)
+                CombatCue.Bonuses.ProjectKinras(state, c.castBar or state.bar, (c.hitProbability or 1) * landing)
+                CombatCue.Bonuses.ProjectSergeant(state, c, (c.hitProbability or 1) * landing)
                 if landing > 0 then
-                    local vulnerability = CombatCueBonuses.InfallibleDebuff(state, c)
+                    local vulnerability = CombatCue.Bonuses.InfallibleDebuff(state, c)
                     if vulnerability then applyEvent(state, vulnerability, 1, nil, "set:infallible-mage") end
-                    local empower = CombatCueBonuses.QueensHeavy(state, c)
+                    local empower = CombatCue.Bonuses.QueensHeavy(state, c)
                     if empower then applyEvent(state, empower, 1, nil, "set:queens-elegance") end
-                    local slayer = CombatCueBonuses.ProjectRoaring(state, c, chance, modifiers)
+                    local slayer = CombatCue.Bonuses.ProjectRoaring(state, c, chance, modifiers)
                     if slayer then applyEvent(state, slayer, 1, nil, "set:roaring-opportunist") end
                 end
             end
-            CombatCuePassives.ProjectBurning(state, (c.hitProbability or 1) * landing, sourceId)
-            CombatCueBonuses.ProjectElementalCatalyst(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Passives.ProjectBurning(state, (c.hitProbability or 1) * landing, sourceId)
+            CombatCue.Bonuses.ProjectElementalCatalyst(state, c, (c.hitProbability or 1) * landing)
             if (state.stats.conditionalSets or {}).nightMother then
-                CombatCueBonuses.ProjectNightMother(state, c, D.CritChance(c, state.stats, target, modifiers)
+                CombatCue.Bonuses.ProjectNightMother(state, c, D.CritChance(c, state.stats, target, modifiers)
                     * (c.hitProbability or 1) * landing)
             end
-            CombatCueBonuses.ProjectStuhns(state, c, (c.hitProbability or 1) * landing)
-            CombatCueBonuses.ProjectArmorOfTruth(state, c, (c.hitProbability or 1) * landing)
-            CombatCueBonuses.ProjectBerserking(state, c, (c.hitProbability or 1) * landing)
-            CombatCueBonuses.ProjectTwiceFanged(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Bonuses.ProjectStuhns(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Bonuses.ProjectArmorOfTruth(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Bonuses.ProjectBerserking(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Bonuses.ProjectTwiceFanged(state, c, (c.hitProbability or 1) * landing)
             if state.effects["skill:guild:camouflaged-hunter"] then
-                CombatCuePatch51.ProjectCamouflagedHunter(state, D.CritChance(c, state.stats, target, modifiers)
+                CombatCue.Patch51.ProjectCamouflagedHunter(state, D.CritChance(c, state.stats, target, modifiers)
                     * (c.hitProbability or 1) * landing)
             end
             if c.lightAttack or c.heavyAttack then
-                CombatCueBonuses.ProjectMonsterWeapon(state, c, (c.hitProbability or 1) * landing, D.CritChance(c, state.stats, target, modifiers))
+                CombatCue.Bonuses.ProjectMonsterWeapon(state, c, (c.hitProbability or 1) * landing, D.CritChance(c, state.stats, target, modifiers))
             end
-            CombatCueBonuses.ProjectKilt(state, c, (c.hitProbability or 1) * landing)
+            CombatCue.Bonuses.ProjectKilt(state, c, (c.hitProbability or 1) * landing)
             if state.procs and state.procs["set:mechanical-acuity"] then
-                CombatCueBonuses.ProjectAcuity(state, (1 - D.CritChance(c, state.stats, target, modifiers))
+                CombatCue.Bonuses.ProjectAcuity(state, (1 - D.CritChance(c, state.stats, target, modifiers))
                     * (c.hitProbability or 1) * landing)
             end
-            spellweave = CombatCueBonuses.ProjectSpellweave(state, c, (c.hitProbability or 1) * landing)
+            spellweave = CombatCue.Bonuses.ProjectSpellweave(state, c, (c.hitProbability or 1) * landing)
         end
         if value > 0 and not c.secondaryOnly and not c.statusEffect and (not c.isProc or c.procSource == "enchantment") then
             local classified = c
@@ -1142,7 +1144,7 @@ local function applyAmount(state, component, multiplier, sourceId)
             end
             local chance = spellweave and (c.hitProbability or 1) * landing or D.StatusChance(classified, state.stats) * landing
             if state.randomState then
-                chance = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0
+                chance = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0
             end
             applyStatus(state, classified, chance, sourceId)
         end
@@ -1152,7 +1154,7 @@ applyStatus = function(state, component, chance, sourceId)
     if chance <= 0 then return end
     if (state.stats.wildAdaptation or state.stats.greenKeepersHide or (state.stats.champion or {}).forceOfNature or
         (component.damageType == "cold" and state.trackChilled) or (component.damageType == "fire" and state.trackBurning)) and component.statusEligible ~= false then
-        CombatCueEffects.TrackStatus(state.effects, component.damageType, chance, state.t)
+        CombatCue.Effects.TrackStatus(state.effects, component.damageType, chance, state.t)
     end
     local status = chance > 0 and D.StatusComponent(component)
     if chance > 0 and (status or D.StatusDot(component)) then
@@ -1160,19 +1162,19 @@ applyStatus = function(state, component, chance, sourceId)
             and (not state.combustion.activeBars or state.combustion.activeBars[state.bar]) then
             local rule = state.combustion
             local probability = chance
-            if state.randomState and chance < 1 then probability = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0 end
+            if state.randomState and chance < 1 then probability = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0 end
             local weight = expectedProc(state, "passive:combustion", rule, probability)
             for _, name in ipairs({ "magicka", "stamina" }) do
                 local pool = state.pools[name]
-                if pool then CombatCuePassives.RestoreActiveResource(state, name,
+                if pool then CombatCue.Passives.RestoreActiveResource(state, name,
                     math.min(rule.amount, math.max(0, pool.max - pool.current)) * weight, weight) end
             end
         end
         triggerProcs(state, component, sourceId, "status", nil, chance)
-        CombatCueEffects.StatusProc(state.effects, component.damageType, chance, state.t,
+        CombatCue.Effects.StatusProc(state.effects, component.damageType, chance, state.t,
             (state.stats.staffBonus or {}).frostStaff, state.tundrasMaw and state.tundrasMaw.duration)
         if component.damageType == "magic" and state.pools.magicka then
-            CombatCuePassives.RestoreActiveResource(state, "magicka", 65 * chance, chance)
+            CombatCue.Passives.RestoreActiveResource(state, "magicka", 65 * chance, chance)
         end
     end
     if status then
@@ -1318,11 +1320,11 @@ end
 local function sphereShield(state, ally, coverage)
     if ally and (ally.projectedDead or (ally.current or 0) <= 0) then return end
     local health = ally or state.pools.health
-    local amount = health and CombatCuePassives.SphereOfInfluenceAmount(state, health.max, true)
+    local amount = health and CombatCue.Passives.SphereOfInfluenceAmount(state, health.max, true)
     if not amount or amount <= 0 then return end
     local mods = E.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
     amount = math.min(amount * (mods.shieldMultiplier or 1) * (mods.landslidePotency or 1)
-        * (state.stats.slottedShieldRatio or 1) * CombatCueDamage.ShieldChampionFactor(state.stats),
+        * (state.stats.slottedShieldRatio or 1) * CombatCue.Damage.ShieldChampionFactor(state.stats),
         health.max * state.sphereOfInfluence.rule.cap)
     local key, duration = "passive:sphere-of-influence:shield", state.sphereOfInfluence.rule.duration
     if ally then
@@ -1331,7 +1333,7 @@ local function sphereShield(state, ally, coverage)
         state.shields = state.shields or {}
         state.shields[key] = { amount = amount * mods.receivedMultiplier, expires = state.t + duration, sourceId = key }
     end
-    CombatCuePassives.GrantSphereOfInfluenceRecovery(state, ally)
+    CombatCue.Passives.GrantSphereOfInfluenceRecovery(state, ally)
 end
 
 applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
@@ -1357,7 +1359,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
         local modifiers = E.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
         local health = state.pools.health
         if health and health.max > 0 then modifiers.healTargetHealth = health.current / health.max end
-        local baseValue = CombatCueDamage.Amount(component, state.stats, state.target, modifiers)
+        local baseValue = CombatCue.Damage.Amount(component, state.stats, state.target, modifiers)
         local value = baseValue * modifiers.receivedMultiplier
         if component.shieldPerAdditionalTarget then
             local count = math.max(1, math.min(8, state.areaCounts and state.areaCounts[sourceId] or 1))
@@ -1377,7 +1379,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
                 end
             end
         end
-        local duration = CombatCueBonuses.ExtendedDuration(state, component, component.duration) or 0
+        local duration = CombatCue.Bonuses.ExtendedDuration(state, component, component.duration) or 0
         if component.targetedShield then
             local selected, ratio = nil, health and health.max > 0 and health.current / health.max or 1
             for _, ally in ipairs(state.groupPools or {}) do
@@ -1422,11 +1424,11 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
             if component.groupFixedAmount then
                 -- A separately listed allied amount has no established stat scaling.
                 groupBase = component.groupFixedAmount * (modifiers.shieldMultiplier or 1) * (modifiers.landslidePotency or 1)
-                    * (state.stats.slottedShieldRatio or 1) * CombatCueDamage.ShieldChampionFactor(state.stats)
+                    * (state.stats.slottedShieldRatio or 1) * CombatCue.Damage.ShieldChampionFactor(state.stats)
             elseif component.groupTargetHealthCap then
                 local uncapped = S.Copy(component)
                 uncapped.shieldHealthCap = nil
-                groupBase = CombatCueDamage.Amount(uncapped, state.stats, state.target, modifiers)
+                groupBase = CombatCue.Damage.Amount(uncapped, state.stats, state.target, modifiers)
             end
             for _, ally in ipairs(state.groupPools or {}) do
                 local coverage = S.GroupCoverage(ally, component)
@@ -1434,7 +1436,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
                     local allyBase = groupBase
                     if component.groupTargetHealthCap then
                         local shieldFactor = (modifiers.shieldMultiplier or 1) * (modifiers.landslidePotency or 1)
-                            * (state.stats.slottedShieldRatio or 1) * CombatCueDamage.ShieldChampionFactor(state.stats)
+                            * (state.stats.slottedShieldRatio or 1) * CombatCue.Damage.ShieldChampionFactor(state.stats)
                         allyBase = math.min(allyBase, ally.max * component.shieldHealthCap * shieldFactor)
                     end
                     addAllyShield(ally, key, allyBase, duration, coverage, state.t)
@@ -1570,8 +1572,8 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
             local nextShield = { kind = "shield", amount = phase.amount, duration = phase.duration,
                 healthScaleBaseline = phase.healthScaleBaseline }
             local modifiers = E.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
-            shield.amount = CombatCueDamage.Amount(nextShield, state.stats, state.target, modifiers) * modifiers.receivedMultiplier
-            shield.expires = state.t + CombatCueBonuses.ExtendedDuration(state, nextShield, phase.duration)
+            shield.amount = CombatCue.Damage.Amount(nextShield, state.stats, state.target, modifiers) * modifiers.receivedMultiplier
+            shield.expires = state.t + CombatCue.Bonuses.ExtendedDuration(state, nextShield, phase.duration)
         end
     elseif kind == "buff" or kind == "debuff" or kind == "taunt" then
         local priorTaunt = state.effects[component.key or fallbackKey]
@@ -1584,8 +1586,8 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
         if state.effects[key] and state.effects[key].slotted and state.effects[key].expires > state.t then return end
         local priorNamed = component.namedBuff and state.effects[key]
         if priorNamed and priorNamed.namedBuff and priorNamed.expires > state.t
-            + (CombatCueBonuses.ExtendedDuration(state, component, component.duration) or 0) then return end
-        state.effects[key] = { expires = state.t + (CombatCueBonuses.ExtendedDuration(state, component, component.duration) or 0), appliedAt = state.t, sourceId = sourceId,
+            + (CombatCue.Bonuses.ExtendedDuration(state, component, component.duration) or 0) then return end
+        state.effects[key] = { expires = state.t + (CombatCue.Bonuses.ExtendedDuration(state, component, component.duration) or 0), appliedAt = state.t, sourceId = sourceId,
             deathReward = component.deathReward,
             projected = true, trackName = component.trackName, stormRamp = component.stormRamp,
             weaponCharges = S.Copy(component.weaponCharges), weaponHeal = S.Copy(component.weaponHeal),
@@ -1636,7 +1638,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
             lowHealthHeal = component.lowHealthHeal, reactiveHeal = S.Copy(component.reactiveHeal), reactiveArmor = S.Copy(component.reactiveArmor),
             reactiveEclipse = S.Copy(component.reactiveEclipse),
             triggeredProc = component.triggeredProc, consumeOnNonUltimate = component.consumeOnNonUltimate }
-        CombatCuePassives.AttachUndeadRecovery(state.effects[key], key, sourceId)
+        CombatCue.Passives.AttachUndeadRecovery(state.effects[key], key, sourceId)
         if component.maxResourceBonus or component.maxHealthBonus or component.maxMagickaBonus or component.maxStaminaBonus then
             state.hasMaxResourceBonus = true
             syncMaxResources(state)
@@ -1705,7 +1707,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
             end
         end
         if component.createsCorpse and state.corpseForecast then
-            CombatCueCorpses.Add(state.corpseExpiries, state.t + component.createsCorpse)
+            CombatCue.Corpses.Add(state.corpseExpiries, state.t + component.createsCorpse)
         end
         registerTriggeredProc(state, component.triggeredProc)
     elseif kind == "resource" then
@@ -1722,7 +1724,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
         end
         if component.vinesCompletion and not state.inCombat then return end
         if component.netchPulse then
-            local removed = CombatCueCleanse.Apply(state, 1)
+            local removed = CombatCue.Cleanse.Apply(state, 1)
             if removed == 0 then
                 applyEvent(state, { kind = "buff", key = "skill:netch:damage",
                     duration = component.netchPulse.duration, damageMultiplier = 1 + component.netchPulse.bonus },
@@ -1762,7 +1764,7 @@ applyEvent = function(state, component, multiplier, fallbackKey, sourceId)
         if component.expectedResource then amount = amount * (multiplier or 1) end
         local poolName = component.pool
         if poolName == "lowest" then poolName = pool == state.pools.magicka and "magicka" or "stamina" end
-        CombatCuePassives.RestoreActiveResource(state, poolName, amount,
+        CombatCue.Passives.RestoreActiveResource(state, poolName, amount,
             component.expectedResource and (multiplier or 1) or nil)
     elseif kind == "utility" then
         state.utility = state.utility + (component.amount or 0)
@@ -1787,11 +1789,11 @@ local function advanceUltimate(state, from, to)
     local split = math.min(to, blockedUntil)
     local gain = 0
     if split > from then
-        gain = CombatCueUltimate.Advance(state.pools.ultimate, state.ultimateAttempts, from, split,
+        gain = CombatCue.Ultimate.Advance(state.pools.ultimate, state.ultimateAttempts, from, split,
             state.stats and state.stats.decisiveChance, false)
     end
     if to > split then
-        gain = gain + CombatCueUltimate.Advance(state.pools.ultimate, state.ultimateAttempts, split, to,
+        gain = gain + CombatCue.Ultimate.Advance(state.pools.ultimate, state.ultimateAttempts, split, to,
             state.stats and state.stats.decisiveChance)
     end
     return gain
@@ -1799,7 +1801,7 @@ end
 local function advanceTimeStep(state, time)
     local dt = math.max(0, time - state.t)
     if state.steadfast and dt > 0.00001 then
-        local automatic = CombatCueMitigation.AutoBlockWindow(state, state.t, time)
+        local automatic = CombatCue.Mitigation.AutoBlockWindow(state, state.t, time)
         if automatic > 0 and automatic < dt - 0.00001 then
             advanceTimeStep(state, state.t + automatic)
             return advanceTimeStep(state, time)
@@ -1808,7 +1810,7 @@ local function advanceTimeStep(state, time)
     -- Credit only externally observed target damage for group support.
     local external = (state.target.externalRate or 0) * (state.target.maxHealth or 0)
     if external > 0 and state.effects["set:zens:touch"] then
-        local deathAt = state.t + CombatCueLifetime.Health(state.target, state.t, state.targetDamage)
+        local deathAt = state.t + CombatCue.Lifetime.Health(state.target, state.t, state.targetDamage)
             / state.target.externalRate
         local benefit = external * E.ZenIntegral(state.effects, state.t, math.min(time, deathAt))
         state.utility = state.utility + benefit
@@ -1834,10 +1836,10 @@ local function advanceTimeStep(state, time)
         while state.t < time - 0.00001 do
             local ending = time
             if state.steadfast then
-                local automatic = CombatCueMitigation.AutoBlockWindow(state, state.t, ending)
+                local automatic = CombatCue.Mitigation.AutoBlockWindow(state, state.t, ending)
                 if automatic > 0 then ending = math.min(ending, state.t + automatic)
                 else
-                    local held = CombatCueMitigation.BlockWindow(state, state.t, ending)
+                    local held = CombatCue.Mitigation.BlockWindow(state, state.t, ending)
                     if held > 0 then ending = math.min(ending, state.t + held) end
                 end
             end
@@ -1850,7 +1852,7 @@ local function advanceTimeStep(state, time)
                 state.procCooldowns["set:harpooners-kilt:loss"] = lossAt
                 ending = math.min(ending, lossAt)
             end
-            local icyAt = CombatCuePassives.IcyAuraNext(state)
+            local icyAt = CombatCue.Passives.IcyAuraNext(state)
             if icyAt and icyAt > state.t then ending = math.min(ending, icyAt) end
             if state.stats.undeathMax and state.stats.undeathMax > 0 then ending = math.min(ending, state.t + 1) end
             if state.poundOfFlesh and state.incoming.rate > 0 then ending = math.min(ending, state.t + 1) end
@@ -1934,9 +1936,9 @@ local function advanceTimeStep(state, time)
             if constitution and constitution.nextAt > state.t and constitution.nextAt < ending then
                 ending = constitution.nextAt
             end
-            CombatCuePassives.AdvanceSteadfast(state, state.t, ending)
+            CombatCue.Passives.AdvanceSteadfast(state, state.t, ending)
             local modifiers = E.Modifiers(state.effects, state.t, state.pools, state.bar, state.stacks)
-            local breakTime = CombatCueMitigation.ShieldBreakTime(state, ending - state.t, modifiers)
+            local breakTime = CombatCue.Mitigation.ShieldBreakTime(state, ending - state.t, modifiers)
             if breakTime then ending = math.min(ending, state.t + breakTime) end
             local step = ending - state.t
             if volcanic and volcanic.nextHitReduction and not volcanic.nextHitUsed and volcanic.nextHitAt and volcanic.expires > state.t then
@@ -1945,7 +1947,7 @@ local function advanceTimeStep(state, time)
             end
             local beforeHealth = state.pools.health and state.pools.health.current
             local devoutRecovery = state.effects["passive:devout-guardian:recovery"]
-            CombatCueMitigation.Step(state, step, modifiers)
+            CombatCue.Mitigation.Step(state, step, modifiers)
             -- Recovery remains active up to the exact shield-break boundary.
             local devoutBroken = devoutRecovery and not state.effects["passive:devout-guardian:recovery"]
             if devoutBroken then state.effects["passive:devout-guardian:recovery"] = devoutRecovery end
@@ -1957,10 +1959,10 @@ local function advanceTimeStep(state, time)
                         canCrit = false, powerScaling = false, damageType = "unknown" }, 1, shield.sourceId)
                 end
             end
-            CombatCuePatch51.GuardStep(state, step)
+            CombatCue.Patch51.GuardStep(state, step)
             local afterDamage = state.pools.health and state.pools.health.current
             if state.pools.health and state.pools.health.current <= 0 then state.dead = true end
-            CombatCueMitigation.AdvanceResources(state, state.t, ending)
+            CombatCue.Mitigation.AdvanceResources(state, state.t, ending)
             if devoutBroken then state.effects["passive:devout-guardian:recovery"] = nil end
             state.naturalUltimate = (state.naturalUltimate or 0) + advanceUltimate(state, state.t, ending)
             if state.pools.health and state.pools.health.current <= 0 then state.dead = true end
@@ -1972,21 +1974,21 @@ local function advanceTimeStep(state, time)
                 local rule = pound.rule
                 local hitRate = state.incoming.hitRate or state.incoming.directRate or 0
                 local ratio = (beforeHealth + afterDamage) / (2 * state.pools.health.max)
-                local expected = CombatCuePassives.PoundOfFleshExpected(rule, ratio, hitRate, step)
+                local expected = CombatCue.Passives.PoundOfFleshExpected(rule, ratio, hitRate, step)
                 if expected > 0 then
                     applyAmount(state, { kind = "heal", amount = rule.heal, canCrit = false, isProc = true,
                         healthScaleBaseline = pound.healthBaseline }, expected, rule.id)
                     local stamina = state.pools.stamina
                     if stamina then
-                        CombatCuePassives.RestoreActiveResource(state, "stamina",
+                        CombatCue.Passives.RestoreActiveResource(state, "stamina",
                             math.max(0, stamina.max - stamina.current) * rule.stamina * expected, 0, ending)
                     end
                 end
             end
-            if not state.dead and icyAt and icyAt <= ending + 0.00001 then CombatCuePassives.TriggerIcyAura(state, ending) end
+            if not state.dead and icyAt and icyAt <= ending + 0.00001 then CombatCue.Passives.TriggerIcyAura(state, ending) end
             if seaEligible and serpent.nextSeaHit and serpent.nextSeaHit <= ending + 0.00001 then
                 serpent.nextSeaHit = nil
-                if not state.dead then CombatCueBonuses.TriggerSeaSerpent(state, serpent.seaSerpentRule.duration, ending) end
+                if not state.dead then CombatCue.Bonuses.TriggerSeaSerpent(state, serpent.seaSerpentRule.duration, ending) end
             end
             if volcanic and volcanic.nextHitAt and volcanic.nextHitAt <= ending + 0.00001 then volcanic.nextHitUsed = true; volcanic.nextHitAt = nil end
             for key, shield in pairs(state.shields or {}) do
@@ -2051,7 +2053,7 @@ local function advanceTimeStep(state, time)
             if reactive and reactive.reactiveArmor and reactive.nextReactiveAt
                 and reactive.nextReactiveAt <= ending + 0.00001 and reactive.expires >= ending and not state.dead then
                 local rule = reactive.reactiveArmor
-                local erudite, ultimate = CombatCuePassives.EruditeTrigger(state, ending)
+                local erudite, ultimate = CombatCue.Passives.EruditeTrigger(state, ending)
                 if erudite then
                     local buffs = { { name = "major vitality", duration = erudite.duration } }
                     applyHealBuffs(state, state.effects, buffs, ending, 1, true)
@@ -2089,7 +2091,7 @@ local function advanceTimeStep(state, time)
                 reactive.nextReactiveAt = ending + (rate > 0 and math.max(0.25, 1 / rate) or 1)
             end
             if lossAt and ending >= lossAt - 0.00001 and not state.dead then
-                CombatCueBonuses.LoseKilt(state)
+                CombatCue.Bonuses.LoseKilt(state)
                 state.procCooldowns["set:harpooners-kilt:loss"] = state.t + math.max(1, 1 / state.incoming.directRate)
             end
             if vines and vines.reactiveHeal and vines.nextReactiveHeal and vines.nextReactiveHeal <= ending + 0.00001
@@ -2118,17 +2120,17 @@ local function advanceTimeStep(state, time)
             -- Constitution is ready. No incoming observation means no refund.
             if constitution and not state.dead and constitution.nextAt <= ending + 0.00001 then
                 for _, key in ipairs({ "magicka", "stamina" }) do
-                    CombatCuePassives.RestoreActiveResource(state, key, constitution.amount, nil, ending)
+                    CombatCue.Passives.RestoreActiveResource(state, key, constitution.amount, nil, ending)
                 end
                 constitution.nextAt = ending + constitution.cooldown
             end
         end
         state.t = time
     else
-        CombatCuePassives.AdvanceSteadfast(state, state.t, time)
-        local transfer = CombatCuePatch51.GuardStep(state, dt)
+        CombatCue.Passives.AdvanceSteadfast(state, state.t, time)
+        local transfer = CombatCue.Patch51.GuardStep(state, dt)
         if transfer and transfer > 0 and state.pools.health and state.pools.health.current <= 0 then state.dead = true end
-        CombatCueMitigation.AdvanceResources(state, state.t, time)
+        CombatCue.Mitigation.AdvanceResources(state, state.t, time)
         state.naturalUltimate = (state.naturalUltimate or 0) + advanceUltimate(state, state.t, time)
         S.AdvanceGroup(state, state.t, time)
         state.t = time
@@ -2139,20 +2141,20 @@ end
 -- Small steps retain recovery caps and incoming-damage changes in the history.
 local function advanceTimeCore(state, time)
     if not state.rewindHistory then return advanceTimeStep(state, time) end
-    CombatCueState.RecordResources(state.rewindHistory, state.t, state.pools)
+    CombatCue.State.RecordResources(state.rewindHistory, state.t, state.pools)
     while state.t < time - 0.000001 do
         advanceTimeStep(state, math.min(time, state.t + 0.2))
-        CombatCueState.RecordResources(state.rewindHistory, state.t, state.pools)
+        CombatCue.State.RecordResources(state.rewindHistory, state.t, state.pools)
     end
     if state.t < time then state.t = time end
 end
 local function advanceTimeBase(state, time)
     if not state.devoutGuardian then return advanceTimeCore(state, time) end
-    CombatCuePassives.ActivateDevoutGuardian(state)
+    CombatCue.Passives.ActivateDevoutGuardian(state)
     while state.t < time - 0.000001 do
-        local nextAt = CombatCuePassives.DevoutGuardianNext(state)
+        local nextAt = CombatCue.Passives.DevoutGuardianNext(state)
         advanceTimeCore(state, nextAt and math.min(time, nextAt) or time)
-        CombatCuePassives.ActivateDevoutGuardian(state)
+        CombatCue.Passives.ActivateDevoutGuardian(state)
     end
     if state.t < time then state.t = time end
 end
@@ -2160,7 +2162,7 @@ local function advanceTime(state, time)
     local h = state.highland
     while h and h.nextTick and h.nextTick <= time + 0.000001 do
         advanceTimeBase(state, math.max(state.t, h.nextTick))
-        CombatCueBonuses.TickHighland(state)
+        CombatCue.Bonuses.TickHighland(state)
     end
     advanceTimeBase(state, math.max(state.t, time))
 end
@@ -2226,19 +2228,19 @@ function Sim.Advance(state, untilTime)
             local multiplier = rule and burstMultiplier(state, event, state.t) or event.multiplier
             if event.component.rallyEnd then multiplier = multiplier * 3 end
             if event.component.kind == "cleverPotion" then
-                CombatCueBonuses.CleverPotion(state)
+                CombatCue.Bonuses.CleverPotion(state)
             elseif event.component.kind == "mendPulse" then
-                CombatCueMend.Pulse(state, true, applyAmount)
+                CombatCue.Mend.Pulse(state, true, applyAmount)
             elseif event.component.kind == "nothingWastedDecay" then
-                if CombatCuePassives.DecayNothingWasted(state) then syncMaxResources(state) end
+                if CombatCue.Passives.DecayNothingWasted(state) then syncMaxResources(state) end
             elseif event.component.kind == "frenzyTick" then
-                CombatCueFrenzy.Tick(state)
+                CombatCue.Frenzy.Tick(state)
             elseif event.component.kind == "wildfireTrigger" then
-                CombatCuePassives.ResolveWildfire(state, event.component)
+                CombatCue.Passives.ResolveWildfire(state, event.component)
             elseif event.component.kind == "pillagerPulse" then
-                CombatCueBonuses.PillagerPulse(state, event.component)
+                CombatCue.Bonuses.PillagerPulse(state, event.component)
             elseif event.component.kind == "calculatedDefenseResolve" then
-                CombatCuePassives.ResolveCalculatedDefense(state, event.component.serial)
+                CombatCue.Passives.ResolveCalculatedDefense(state, event.component.serial)
             else
                 applyEvent(state, event.component, multiplier, event.key, event.sourceId)
             end
@@ -2277,8 +2279,8 @@ function Sim.Advance(state, untilTime)
                     if family == "bleed" and tick and chance > 0 then
                         applyStatus(state, { damageType = "bleed" }, chance, effect.sourceId)
                     elseif tick and chance > 0 then
-                        CombatCueEffects.TrackStatus(state.effects, family, chance, state.t)
-                        CombatCueEffects.StatusProc(state.effects, family, chance, state.t,
+                        CombatCue.Effects.TrackStatus(state.effects, family, chance, state.t)
+                        CombatCue.Effects.StatusProc(state.effects, family, chance, state.t,
                             (state.stats.staffBonus or {}).frostStaff, state.tundrasMaw and state.tundrasMaw.duration)
                         triggerProcs(state, { damageType = family }, effect.sourceId, "status", nil, chance)
                         for _, old in pairs(state.effects) do
@@ -2304,7 +2306,7 @@ function Sim.Advance(state, untilTime)
                 if effect.component.recordsDamageTick and state.damage > before then effect.lastDamageTick = state.t end
                 if effect.component.skillDot and state.damage > before
                     and not L.Expired(state.target, state.t, state.targetDamage) then
-                    local explosion = CombatCueBonuses.ProjectAzureblight(state)
+                    local explosion = CombatCue.Bonuses.ProjectAzureblight(state)
                     if explosion then applyAmount(state, explosion, 1, "set:azureblight") end
                 end
                 local rune = state.procs and state.procs["set:runecarver"]
@@ -2366,17 +2368,18 @@ function Sim.New(snapshot, horizon)
     local state = S.Copy(snapshot)
     if state.target then state.target.flanking = state.assumeFlanking == true end
     state.t, state.horizon = snapshot.t or 0, horizon
+    state.globalReadyAt = state.t + (snapshot.globalCooldown or 0)
     state.shieldEvidenceStart = state.t
     state.wardMasterBaseline = state.observedBracing
-        and CombatCueMitigation.ShieldUntil(state, state.t) > state.t
+        and CombatCue.Mitigation.ShieldUntil(state, state.t) > state.t
         and ((state.stats.champion or {}).wardMaster or 0) or 0
-    state.painsRefugeBaseline = CombatCueMitigation.PainsRefugeAt(
+    state.painsRefugeBaseline = CombatCue.Mitigation.PainsRefugeAt(
         (state.stats.champion or {}).painsRefuge, state.negativeEffects, state.t)
     if (state.offBalanceUntil or 0) > state.t and not state.offBalanceImmuneUntil then
         state.offBalanceImmuneUntil = state.offBalanceUntil + 15
     end
     state.effects, state.pending, state.stacks = state.effects or {}, state.pending or {}, state.stacks or {}
-    CombatCuePassives.AdvanceSteadfast(state, state.t, state.t)
+    CombatCue.Passives.AdvanceSteadfast(state, state.t, state.t)
     state.damage, state.healing, state.utility, state.penalty = 0, 0, 0, 0
     state.prevented, state.weaveDamage, state.targetDamage, state.earlyDamage = 0, 0, 0, 0
     state.groupPrevented = 0
@@ -2411,7 +2414,7 @@ function Sim.New(snapshot, horizon)
         if effect.triggeredProc and effect.expires > state.t then registerTriggeredProc(state, effect.triggeredProc) end
     end
     for key, effect in pairs(state.effects) do
-        if not effect.wildfireSource then CombatCuePassives.ScheduleWildfire(state, key, not effect.projected) end
+        if not effect.wildfireSource then CombatCue.Passives.ScheduleWildfire(state, key, not effect.projected) end
     end
     state.stats = state.statsByBar and state.statsByBar[state.bar] or state.stats
     state.baseStats = state.stats
@@ -2452,7 +2455,7 @@ function Sim.New(snapshot, horizon)
         if barStats.conditionalSets and barStats.conditionalSets.frostbite then state.trackChilled = true; break end
     end
     if state.highland then state.highland.nextTick = nil end
-    CombatCueBonuses.SyncHighland(state)
+    CombatCue.Bonuses.SyncHighland(state)
     return state
 end
 
@@ -2522,7 +2525,7 @@ function Sim.Cast(original, action, options)
     if state.target.structure and not action.requiresStructure and not S.SupportAction(action) then
         return nil, "attack against structure unverified"
     end
-    if action.guardBond and (not CombatCuePatch51.ValidGuardPlan(state.guardPlan) or state.guardBond) then
+    if action.guardBond and (not CombatCue.Patch51.ValidGuardPlan(state.guardPlan) or state.guardBond) then
         return nil, "guard target unavailable or already bonded"
     end
     if action.glyphic then
@@ -2532,12 +2535,13 @@ function Sim.Cast(original, action, options)
     end
     if state.target.noTarget and not S.SupportAction(action) then return nil, "no hostile target" end
     if state.target.noTarget and action.frenzyToggle and not state.frenzy then return nil, "no hostile target" end
-    if action.cleanse and not action.optionalCleanse and CombatCueCleanse.Count(state.cleanseEffects, state.t) == 0 then return nil, "no visible cleanse candidates" end
+    if action.cleanse and not action.optionalCleanse and CombatCue.Cleanse.Count(state.cleanseEffects, state.t) == 0 then return nil, "no visible cleanse candidates" end
     local liveBlocked = #state.sequence == 0 and action.liveReady == false
     if liveBlocked and not action.resourceBlocked then return nil, "currently unavailable" end
     local swap = action.bar ~= state.bar and (options.swapTime or 0.8) or 0
     if swap > 0 and not options.allowSwap then return nil, "swap disabled" end
     local start = state.t + swap
+    if action.kind ~= "light" and action.kind ~= "heavy" then start = math.max(start, state.globalReadyAt or 0) end
     if start >= state.horizon - 0.00001 then return nil, "outside horizon" end
     if L.Expired(state.target, start, state.targetDamage) then return nil, "target expires" end
     if (action.mendLight or action.mendHeavy) and not state.mend then return nil, "Mend toggle inactive" end
@@ -2549,7 +2553,8 @@ function Sim.Cast(original, action, options)
         and ((state.goliath and state.goliath.expires > start) or (state.scion and state.scion.expires > start)) then
         return nil, "transformation active"
     end
-    if (state.cooldowns[action.key] or 0) > start then return nil, "cooldown" end
+    if (state.cooldowns[action.key] or 0) > start + 0.00001
+        or (action.cooldownKey and (state.cooldowns[action.cooldownKey] or 0) > start + 0.00001) then return nil, "cooldown" end
     Sim.Advance(state, start)
     if state.simTruncated then return nil, "event budget" end
     if state.dead then return nil, "incoming damage exceeds health", state end
@@ -2637,7 +2642,7 @@ function Sim.Cast(original, action, options)
     state.baseStats = state.statsByBar and state.statsByBar[action.bar] or state.baseStats
     state.stats = state.scion and scionStats(state.baseStats, state.scion.bonus)
         or (state.goliath and transformedStats(state.baseStats, state.goliath.bonus) or state.baseStats)
-    if swap > 0 then CombatCueBonuses.SyncHighland(state) end
+    if swap > 0 then CombatCue.Bonuses.SyncHighland(state) end
     if swap > 0 and state.statsByBar then
         -- Preserve the current pool fraction when a bar changes maximum stats.
         for key, fields in pairs({ health = "maxHealth", magicka = "maxMagicka", stamina = "maxStamina" }) do
@@ -2655,15 +2660,15 @@ function Sim.Cast(original, action, options)
         triggerProcs(state, {}, action.id or action.key, "swap")
     end
     local rate = math.max(0, math.min(1, (options.weaveRates and options.weaveRates[action.bar]) or options.weaveRate or 0))
-    if state.randomState then rate = CombatCueProbability.Roll(state.randomState, rate) and 1 or 0 end
+    if state.randomState then rate = CombatCue.Probability.Roll(state.randomState, rate) and 1 or 0 end
     if rate > 0 and not action.noWeave and (not state.target.noTarget or state.mend) then
         if state.mend then
-            CombatCueMend.Pulse(state, false, applyAmount)
+            CombatCue.Mend.Pulse(state, false, applyAmount)
         else
         local weave = state.weaves and state.weaves[action.bar]
         local overload, ultimatePool = state.overload, state.pools.ultimate
         local allowWeaveProcs = not overload or (ultimatePool and ultimatePool.current + 0.00001 >= overload.cost)
-        if state.ultimateAttempts and allowWeaveProcs then CombatCueUltimate.Attempt(state.ultimateAttempts, start, rate) end
+        if state.ultimateAttempts and allowWeaveProcs then CombatCue.Ultimate.Attempt(state.ultimateAttempts, start, rate) end
         if overload then
             if not ultimatePool or ultimatePool.current + 0.00001 < overload.cost then
                 state.overload = nil
@@ -2692,9 +2697,9 @@ function Sim.Cast(original, action, options)
         end
         if allowWeaveProcs and not L.Expired(state.target, state.t, state.targetDamage) then
             projectCrystalWeapon(state, rate)
-            CombatCueBonuses.ProjectRelequen(state, action.bar, rate)
-            CombatCueBonuses.ProjectKjalnar(state, action.bar, rate)
-                CombatCueBonuses.ProjectZens(state, action.bar, rate)
+            CombatCue.Bonuses.ProjectRelequen(state, action.bar, rate)
+            CombatCue.Bonuses.ProjectKjalnar(state, action.bar, rate)
+                CombatCue.Bonuses.ProjectZens(state, action.bar, rate)
         end
         -- Expected successful attacks can build slotted Nightblade focus stacks
         -- even before enough damage samples exist to estimate the attack itself.
@@ -2712,7 +2717,7 @@ function Sim.Cast(original, action, options)
     if action.resurrection and action.resurrection.blast then
         -- Declared physical corpses are assumed to lie in the resurrection area.
         for _ = 1, action.resurrection.maximum do
-            if not CombatCueCorpses.Consume(state.corpseExpiries, start) then break end
+            if not CombatCue.Corpses.Consume(state.corpseExpiries, start) then break end
             resurrectionBlasts = resurrectionBlasts + 1
         end
         if resurrectionBlasts > 0 then corpseConsumed, corpseCount = true, resurrectionBlasts end
@@ -2721,11 +2726,11 @@ function Sim.Cast(original, action, options)
         local rule, count = action.corpseRestoration, 0
         local selfCorpse = state.selfCorpse
         for _ = 1, rule.maxCorpses do
-            if CombatCueCorpses.Consume(state.corpseExpiries, start) then count = count + 1
+            if CombatCue.Corpses.Consume(state.corpseExpiries, start) then count = count + 1
             elseif selfCorpse and selfCorpse.expires > start and selfCorpse.readyAt <= start then
                 count = count + 1; selfCorpse.readyAt = start + selfCorpse.cooldown
             elseif not touchReward then
-                touchReward = CombatCuePassives.MalevolentConsume(state, start)
+                touchReward = CombatCue.Passives.MalevolentConsume(state, start)
                 if touchReward then count = count + 1 else break end
             else break end
         end
@@ -2736,7 +2741,7 @@ function Sim.Cast(original, action, options)
     end
     if action.corpseHarvest then
         local rule = action.corpseHarvest
-        local count = CombatCueCorpses.Harvest(state.corpseExpiries, start)
+        local count = CombatCue.Corpses.Harvest(state.corpseExpiries, start)
         local selfCorpse = state.selfCorpse
         if selfCorpse and selfCorpse.expires > start and selfCorpse.readyAt <= start then
             count = count + 1
@@ -2746,13 +2751,13 @@ function Sim.Cast(original, action, options)
         -- enemy contributes at most one corpse and must be within that radius.
         local distance = state.target and state.target.distanceMeters
         if S.Finite(distance) and distance <= 12 then
-            touchReward = CombatCuePassives.MalevolentConsume(state, start)
+            touchReward = CombatCue.Passives.MalevolentConsume(state, start)
             if touchReward then count = count + 1 end
         end
         -- A marked living ally is an alternative nearby target for this
         -- self-centered harvest. Count at most one mark when no corpse is known.
         if count == 0 and not touchReward then
-            veilConsumed = CombatCuePassives.VeilConsumeNearby(state, start, 12)
+            veilConsumed = CombatCue.Passives.VeilConsumeNearby(state, start, 12)
             if veilConsumed then count = 1 end
         end
         if count == 0 then return nil, "no known corpse" end
@@ -2763,7 +2768,7 @@ function Sim.Cast(original, action, options)
         if rule.protection then action.effects[3].duration = rule.seconds * count end
     end
     if action.corpseRepentance then
-        local count = CombatCueCorpses.Harvest(state.corpseExpiries, start)
+        local count = CombatCue.Corpses.Harvest(state.corpseExpiries, start)
         local selfCorpse = state.selfCorpse
         if selfCorpse and selfCorpse.expires > start and selfCorpse.readyAt <= start then
             count = count + 1
@@ -2779,27 +2784,27 @@ function Sim.Cast(original, action, options)
         local active = first and first.key and state.effects[first.key]
         if active and active.expires > start + 0.01 then return nil, "corpse link already active" end
         local selfCorpse = state.selfCorpse
-        local found = action.consumesCorpse and CombatCueCorpses.Consume(state.corpseExpiries, start)
-            or (not action.consumesCorpse and CombatCueCorpses.Has(state.corpseExpiries, start))
+        local found = action.consumesCorpse and CombatCue.Corpses.Consume(state.corpseExpiries, start)
+            or (not action.consumesCorpse and CombatCue.Corpses.Has(state.corpseExpiries, start))
         if not found then
             if selfCorpse and selfCorpse.expires > start and selfCorpse.readyAt <= start then
                 selfCorpse.readyAt = start + selfCorpse.cooldown
             else
-                touchReward = CombatCuePassives.MalevolentConsume(state, start)
+                touchReward = CombatCue.Passives.MalevolentConsume(state, start)
                 if not touchReward then return nil, "no known corpse" end
             end
         end
         if action.consumesCorpse then corpseConsumed, corpseCount = true, corpseCount + 1 end
     end
     if action.corpseConsumer then
-        local consumed = CombatCueCorpses.Consume(state.corpseExpiries, start)
+        local consumed = CombatCue.Corpses.Consume(state.corpseExpiries, start)
         local selfCorpse = state.selfCorpse
         if not consumed and selfCorpse and selfCorpse.expires > start and selfCorpse.readyAt <= start then
             consumed = true
             selfCorpse.readyAt = start + selfCorpse.cooldown
         end
         if not consumed then
-            touchReward = CombatCuePassives.MalevolentConsume(state, start)
+            touchReward = CombatCue.Passives.MalevolentConsume(state, start)
             consumed = touchReward ~= nil
         end
         if consumed then
@@ -2809,14 +2814,14 @@ function Sim.Cast(original, action, options)
         end
     end
     if action.corpseSecondHeal then
-        local consumed = CombatCueCorpses.Consume(state.corpseExpiries, start)
+        local consumed = CombatCue.Corpses.Consume(state.corpseExpiries, start)
         local selfCorpse = state.selfCorpse
         if not consumed and selfCorpse and selfCorpse.expires > start and selfCorpse.readyAt <= start then
             consumed = true
             selfCorpse.readyAt = start + selfCorpse.cooldown
         end
         if not consumed then
-            touchReward = CombatCuePassives.MalevolentConsume(state, start)
+            touchReward = CombatCue.Passives.MalevolentConsume(state, start)
             consumed = touchReward ~= nil
         end
         if consumed then corpseConsumed, corpseCount = true, corpseCount + 1 end
@@ -2906,7 +2911,7 @@ function Sim.Cast(original, action, options)
     local oneUse, allReduction = {}, 0
     local reusable = state.effects["reusable-parts"]
     local useReusable = reusable and reusable.expires > state.t
-        and CombatCuePassives.IsReusable(CombatCuePatch51.Family(action.id))
+        and CombatCue.Passives.IsReusable(CombatCue.Patch51.Family(action.id))
     if useReusable then
         for pool, cost in pairs(costs) do
             if pool ~= "ultimate" then costs[pool] = cost * (1 - S.Clamp(reusable.reusableReduction or 0, 0, 1)) end
@@ -2926,7 +2931,7 @@ function Sim.Cast(original, action, options)
     end
     for pool, reduction in pairs(reductions) do costs[pool] = costs[pool] * (1 - S.Clamp(reduction.amount, 0, 1)) end
     local familyReduction = 0
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     for _, effect in pairs(state.effects) do
         if effect.expires > state.t and effect.costOneHandShield and action.oneHandShield and not action.isUltimate then
             familyReduction = math.max(familyReduction, effect.costReduction or 0)
@@ -2946,7 +2951,7 @@ function Sim.Cast(original, action, options)
     if useResentment then
         for pool, cost in pairs(costs) do if pool ~= "ultimate" then costs[pool] = cost * (1 - action.powerSlam.reduction) end end
     end
-    local usePersistence = CombatCuePassives.PersistenceCost(state, action, costs)
+    local usePersistence = CombatCue.Passives.PersistenceCost(state, action, costs)
     if not R.CanPay(state.pools, costs) then return nil, "insufficient resources", R.TimeToAfford(state.pools, costs) end
     -- A modeled cost can differ from the client's. Never recommend a slot the
     -- client reports unavailable, even when the model considers it affordable.
@@ -2956,13 +2961,13 @@ function Sim.Cast(original, action, options)
     local triggeredContingency
     local armed = state.effects["skill:ulfsild:armed"]
     if not action.contingency and armed and armed.expires > start and armed.contingency
-        and CombatCueDefinitions.PaidCost(costs) then
+        and CombatCue.Definitions.PaidCost(costs) then
         triggeredContingency = armed.contingency
         state.effects["skill:ulfsild:armed"] = nil
     end
-    CombatCuePassives.CutthroatCast(state, action)
+    CombatCue.Passives.CutthroatCast(state, action)
     if usePersistence then state.effects["passive:persistence"] = nil end
-    if CombatCuePassives.AbyssalEmergenceEligible(state, action, ultimate) then
+    if CombatCue.Passives.AbyssalEmergenceEligible(state, action, ultimate) then
         applyMechanics(state, { { key = "name:crux", generate = 3, cap = 3, duration = 30 } }, state.t)
         applyEvent(state, { kind = "buff", key = "passive:abyssal-emergence",
             duration = state.abyssalEmergence.duration, powerBonus = state.abyssalEmergence.power },
@@ -2977,30 +2982,30 @@ function Sim.Cast(original, action, options)
     if ultimate and (costs.ultimate or 0) > 0 and (state.stats.stormVoicePerUltimate or 0) > 0 then
         local restore = costs.ultimate * state.stats.stormVoicePerUltimate
         for _, name in ipairs({ "health", "magicka", "stamina" }) do
-            CombatCuePassives.RestoreActiveResource(state, name, restore)
+            CombatCue.Passives.RestoreActiveResource(state, name, restore)
         end
     end
-    CombatCuePassives.ScheduleBoomingVoice(state, ultimate, costs.ultimate)
-    local leadDuration = CombatCuePassives.LeadFromFrontDuration(state, ultimate, costs.ultimate)
+    CombatCue.Passives.ScheduleBoomingVoice(state, ultimate, costs.ultimate)
+    local leadDuration = CombatCue.Passives.LeadFromFrontDuration(state, ultimate, costs.ultimate)
     if leadDuration then
         local buffs = { { name = "major berserk", duration = leadDuration }, { name = "major protection", duration = leadDuration } }
         applyHealBuffs(state, state.effects, buffs, state.t, 1, true)
         for _, ally in ipairs(state.groupPools or {}) do
-            if not ally.projectedDead and ally.current > 0 and CombatCueState.Finite(ally.distanceMeters)
+            if not ally.projectedDead and ally.current > 0 and CombatCue.State.Finite(ally.distanceMeters)
                 and ally.distanceMeters <= state.leadFromFront.radius then
                 ally.effects = ally.effects or {}
                 applyHealBuffs(state, ally.effects, buffs, state.t, ally.current / math.max(1, ally.max), false)
             end
         end
     end
-    if action.guardBond and not CombatCuePatch51.StartGuard(state, state.guardPlan, action.id, state.t) then
+    if action.guardBond and not CombatCue.Patch51.StartGuard(state, state.guardPlan, action.id, state.t) then
         return nil, "guard target unavailable"
     end
     if action.portal then state.portalUsed = true end
     if action.controlReactive then
         local rule = action.controlReactive
         local horizon = math.min(state.horizon, state.target.lifetime or math.huge) - state.t
-        local expected = CombatCueMitigation.ExpectedControl(state.incoming.directRate or 0,
+        local expected = CombatCue.Mitigation.ExpectedControl(state.incoming.directRate or 0,
             state.incoming.directTargetRate, horizon, rule.stun, rule.delay)
         if expected <= 0 then return nil, "reactive control outside forecast" end
         state.utility = state.utility + expected * (options.controlValue or 0)
@@ -3029,7 +3034,7 @@ function Sim.Cast(original, action, options)
         state.contributions.resurrectionHealth = (state.contributions.resurrectionHealth or 0) + revivedHealth
         local restore = action.resurrection.restore * 0.5 * count
         for _, name in ipairs({ "magicka", "stamina" }) do
-            CombatCuePassives.RestoreActiveResource(state, name, restore)
+            CombatCue.Passives.RestoreActiveResource(state, name, restore)
         end
         state.contributions.resurrection = (state.contributions.resurrection or 0) + count
         if resurrectionBlasts > 0 and state.target.noTarget ~= true
@@ -3046,21 +3051,21 @@ function Sim.Cast(original, action, options)
         end
     end
     if action.mendToggle then
-        local ok, reason = CombatCueMend.Toggle(state, action)
+        local ok, reason = CombatCue.Mend.Toggle(state, action)
         if not ok then return nil, reason end
     end
-    if action.mendLight then CombatCueMend.Pulse(state, false, applyAmount) end
-    if action.mendHeavy then CombatCueMend.ScheduleHeavy(state, start) end
+    if action.mendLight then CombatCue.Mend.Pulse(state, false, applyAmount) end
+    if action.mendHeavy then CombatCue.Mend.ScheduleHeavy(state, start) end
     if action.mistForm then state.effects["skill:mist:cost"] = { expires = state.t + 4 } end
     if action.frenzyToggle then
-        local ok, refund = CombatCueFrenzy.Toggle(state, action)
+        local ok, refund = CombatCue.Frenzy.Toggle(state, action)
         if not ok then return nil, refund end
         if refund > 0 then
             applyAmount(state, { kind = "heal", amount = refund, powerScaling = false, canCrit = false }, 1, action.id)
         end
     end
     if consumeFlying then state.effects["skill:flying-blade:mark"] = nil end
-    action = CombatCuePatch51.ConsumeHeat(state, action)
+    action = CombatCue.Patch51.ConsumeHeat(state, action)
     if action.wardRefundPerCrux and action.wardRefundPerCrux > 0 and state.pools.magicka then
         local pool = state.pools.magicka
         pool.current = math.min(pool.max, pool.current + (costs.magicka or 0) * action.wardRefundPerCrux * cruxBefore)
@@ -3126,8 +3131,8 @@ function Sim.Cast(original, action, options)
         if stamina then applyEvent(state, { kind = "resource", pool = "stamina",
             amount = conservation.stamina * stamina.max / conservation.staminaBaseline }, 1, nil, "passive:conservation-of-energy") end
     end
-    if CombatCuePassives.Get().exploitation then
-        for _, effect in ipairs(CombatCuePassives.ExploitationEffects(action, state.pools.magicka and state.pools.magicka.max,
+    if CombatCue.Passives.Get().exploitation then
+        for _, effect in ipairs(CombatCue.Passives.ExploitationEffects(action, state.pools.magicka and state.pools.magicka.max,
             state.pools.stamina and state.pools.stamina.max)) do
             applyEvent(state, effect, 1, effect.key, "passive:exploitation")
         end
@@ -3135,15 +3140,15 @@ function Sim.Cast(original, action, options)
     if touchReward then grantDeathTouch(state, touchReward) end
     local physicalCorpses = corpseCount - (touchReward and 1 or 0) - (veilConsumed and 1 or 0)
     if corpseConsumed and physicalCorpses > 0 then
-        if CombatCuePassives.GrantNothingWasted(state, physicalCorpses) then syncMaxResources(state) end
+        if CombatCue.Passives.GrantNothingWasted(state, physicalCorpses) then syncMaxResources(state) end
         triggerProcs(state, {}, action.id or action.key, "corpse-consumed")
-        grantDeathTouch(state, CombatCuePassives.MalevolentOnCorpse(state, start))
+        grantDeathTouch(state, CombatCue.Passives.MalevolentOnCorpse(state, start))
     end
-    CombatCuePassives.ActivateCalculatedDefense(state, action, cast)
+    CombatCue.Passives.ActivateCalculatedDefense(state, action, cast)
     if action.kind ~= "light" and action.kind ~= "heavy" then
         triggerProcs(state, { assaultSkill = action.assaultSkill, skillLineId = action.skillLineId, skillClassName = action.class }, action.id or action.key, "ability")
     end
-    CombatCueBonuses.ActivateMerciless(state, action)
+    CombatCue.Bonuses.ActivateMerciless(state, action)
     local multiplier = M.Multiplier(state.stacks, action.stackScaling, start, state.target.kind)
     if action.cruxPassive and not action.cruxGenerates and cruxBefore > 0 then
         applyEvent(state, action.cruxPassive, 1, "fated-fortune", action.id)
@@ -3175,12 +3180,12 @@ function Sim.Cast(original, action, options)
             state.effects[rule.key] = { expires = start + rule.delay + rule.lockout, projected = true, target = true }
         end
     end
-    CombatCuePassives.LightWeaverStart(state, action, cast)
-    local sacredEffects, sacredChannel = CombatCuePassives.SacredGroundEffects(action, CombatCuePassives.Get().sacredGround)
+    CombatCue.Passives.LightWeaverStart(state, action, cast)
+    local sacredEffects, sacredChannel = CombatCue.Passives.SacredGroundEffects(action, CombatCue.Passives.Get().sacredGround)
     if sacredEffects and sacredChannel then
         for _, effect in ipairs(sacredEffects) do applyEvent(state, effect, 1, effect.key, "passive:sacred-ground") end
-        CombatCuePassives.SyncBastion(state)
-        CombatCuePassives.ActivateDevoutGuardian(state)
+        CombatCue.Passives.SyncBastion(state)
+        CombatCue.Passives.ActivateDevoutGuardian(state)
     end
     if action.channelDamageTakenMultiplier and cast > 0 then
         state.effects["skill:channel:protection"] = { expires = start + cast, projected = true,
@@ -3250,24 +3255,27 @@ function Sim.Cast(original, action, options)
     if partialChannel then
         -- The channel occupies the remainder of the horizon. Completion effects
         -- cannot occur yet, and the optimizer cannot take another action.
-        if action.cooldown then state.cooldowns[action.key] = start + action.cooldown end
+        if action.cooldown then
+            state.cooldowns[action.key] = start + action.cooldown
+            if action.cooldownKey then state.cooldowns[action.cooldownKey] = start + action.cooldown end
+        end
         state.sequence[#state.sequence + 1] = action.key
         return state
     end
     if sacredEffects and not sacredChannel then
         for _, effect in ipairs(sacredEffects) do applyEvent(state, effect, 1, effect.key, "passive:sacred-ground") end
-        CombatCuePassives.SyncBastion(state)
-        CombatCuePassives.ActivateDevoutGuardian(state)
+        CombatCue.Passives.SyncBastion(state)
+        CombatCue.Passives.ActivateDevoutGuardian(state)
     end
-    CombatCuePassives.ApplyAegisOfTheUnseen(state, action)
-    CombatCuePassives.ApplyDaedricProtection(state, action)
-    CombatCuePassives.ApplyDisdainHarm(state, action)
-    local illuminate = CombatCuePassives.IlluminateBuff(action)
+    CombatCue.Passives.ApplyAegisOfTheUnseen(state, action)
+    CombatCue.Passives.ApplyDaedricProtection(state, action)
+    CombatCue.Passives.ApplyDisdainHarm(state, action)
+    local illuminate = CombatCue.Passives.IlluminateBuff(action)
     if illuminate then
         applyEvent(state, illuminate, 1, illuminate.key, "passive:illuminate")
-        CombatCuePassives.ApplyBrightHarbinger(state, illuminate)
+        CombatCue.Passives.ApplyBrightHarbinger(state, illuminate)
     end
-    local spearWall = CombatCuePassives.SpearWallDuration(action)
+    local spearWall = CombatCue.Passives.SpearWallDuration(action)
     if spearWall then
         for _, name in ipairs({ "minor berserk", "minor protection" }) do
             local buff = E.NamedBuff(name, spearWall)
@@ -3275,7 +3283,7 @@ function Sim.Cast(original, action, options)
         end
     end
     if action.rewind then
-        local past = CombatCueState.ResourcesAt(state.rewindHistory, state.t - action.rewind)
+        local past = CombatCue.State.ResourcesAt(state.rewindHistory, state.t - action.rewind)
         if not past then return nil, "four-second resource history unavailable" end
         local oldHealth = state.pools.health.current
         for _, pool in ipairs({ "health", "magicka", "stamina" }) do
@@ -3285,7 +3293,7 @@ function Sim.Cast(original, action, options)
         local delta = state.pools.health.current - oldHealth
         if delta > 0 then state.healing = state.healing + delta
         else state.rewindHealthLoss = (state.rewindHealthLoss or 0) - delta end
-        CombatCueState.RecordResources(state.rewindHistory, state.t, state.pools)
+        CombatCue.State.RecordResources(state.rewindHistory, state.t, state.pools)
     end
     if action.graveLordDuration then
         state.graveLordUntil = math.max(state.graveLordUntil or 0, state.t + action.graveLordDuration)
@@ -3295,7 +3303,7 @@ function Sim.Cast(original, action, options)
         state.selfCorpse = { expires = state.t + action.selfCorpse.duration, readyAt = ready, cooldown = action.selfCorpse.cooldown }
     end
     if action.cleanse then
-        local removed = CombatCueCleanse.Apply(state, action.cleanse)
+        local removed = CombatCue.Cleanse.Apply(state, action.cleanse)
         if removed > 0 then
             for pool, amount in pairs(action.cleanseRefund or {}) do
                 applyEvent(state, { kind = "resource", pool = pool, amount = amount * removed }, 1, nil, action.id or action.key)
@@ -3308,7 +3316,7 @@ function Sim.Cast(original, action, options)
         end
     end
     if corpseCleanse > 0 then
-        local removed = CombatCueCleanse.Apply(state, corpseCleanse)
+        local removed = CombatCue.Cleanse.Apply(state, corpseCleanse)
         if removed > 0 then triggerProcs(state, {}, action.id or action.key, "cleanse", removed) end
     end
     local definitions = action.effects or {}
@@ -3354,7 +3362,7 @@ function Sim.Cast(original, action, options)
             local rule = component.refundOnHeal
             rule.amount = (costs[rule.pool] or 0) * rule.fraction
         end
-        if CombatCuePatch51 and CombatCuePatch51.Family(action.id) == "wall" and definition.kind == "dot"
+        if CombatCue.Patch51 and CombatCue.Patch51.Family(action.id) == "wall" and definition.kind == "dot"
             and state.arenaBonuses then
             local castBonus = (state.arenaBonuses[action.bar] or {}).wall or 0
             local liveBonus = (state.arenaBonuses[state.tooltipBar] or {}).wall or 0
@@ -3365,7 +3373,7 @@ function Sim.Cast(original, action, options)
             component = S.Copy(component)
             component.weaponSkill, component.castBar = true, action.bar
             if component.kind == "dot" then
-                local family = CombatCuePatch51 and CombatCuePatch51.Family(action.id)
+                local family = CombatCue.Patch51 and CombatCue.Patch51.Family(action.id)
                 -- Ground weapon effects can trigger the casting bar's enchantment.
                 -- Sticky single-target damage over time cannot.
                 component.weaponEnchantEligible = family == "wall" or family == "volley" or family == "stampede"
@@ -3419,7 +3427,7 @@ function Sim.Cast(original, action, options)
             component.amount = (component.amount or 0) * (1 + component.destructionBonus)
         end
         local sacrifice = state.effects["skill:sacrifice:buff"]
-        if component.createsCorpse and CombatCuePatch51.Family(action.id) == "skull"
+        if component.createsCorpse and CombatCue.Patch51.Family(action.id) == "skull"
             and sacrifice and sacrifice.expires > state.t and sacrifice.sacrificeArea then
             component = S.Copy(component)
             component.targetMode, component.maxTargets = "area", nil
@@ -3464,7 +3472,7 @@ function Sim.Cast(original, action, options)
             end
             local nextTick = state.t + (component.firstTick or component.interval)
             if component.preserveTick and old and old.nextTick and old.nextTick > state.t then nextTick = old.nextTick end
-            local duration = CombatCueBonuses.ExtendedDuration(state, component, component.duration)
+            local duration = CombatCue.Bonuses.ExtendedDuration(state, component, component.duration)
             if component.durationPerTarget then
                 local count = state.areaCounts and state.areaCounts[sourceId] or 1
                 duration = duration + component.durationPerTarget * math.max(1, math.min(8, count or 1))
@@ -3473,7 +3481,7 @@ function Sim.Cast(original, action, options)
                 duration = math.min(component.maxDuration or duration, old.expires - state.t + component.extendOnRefresh)
             end
             local tick = S.Copy(component)
-            if state.target.pvpForecast then CombatCuePvp.MarkDot(tick, component, state.t) end
+            if state.target.pvpForecast then CombatCue.Pvp.MarkDot(tick, component, state.t) end
             if kind == "hot" then tick.kind, tick.periodicHeal = "heal", true end
             if kind == "summon" then
                 tick.kind = component.healingSummon and "heal" or "direct"
@@ -3488,8 +3496,8 @@ function Sim.Cast(original, action, options)
                 tickCount = component.preserveTick and old and old.expires > state.t and old.tickCount or nil,
                 appliedAt = state.t, projected = true, trackName = component.trackName, namedBuff = component.namedBuff,
                 target = component.target }
-            if kind == "dot" then CombatCuePassives.ScheduleWildfire(state, key, false) end
-            if kind == "summon" then CombatCuePassives.AttachUndeadRecovery(state.effects[key], key, action.id) end
+            if kind == "dot" then CombatCue.Passives.ScheduleWildfire(state, key, false) end
+            if kind == "summon" then CombatCue.Passives.AttachUndeadRecovery(state.effects[key], key, action.id) end
             if component.statusPulse then applyElementalPulse(state, componentMultiplier, sourceId) end
         else
             applyEvent(state, component, componentMultiplier, component.key or action.effectKey or action.key, sourceId)
@@ -3499,12 +3507,12 @@ function Sim.Cast(original, action, options)
         state.effects["skill:ulfsild:armed"] = { expires = state.t + 20, projected = true,
             contingency = S.Copy(action.contingency) }
     end
-    if CombatCuePassives.BondWinterCast(state, action) then
+    if CombatCue.Passives.BondWinterCast(state, action) then
         applyAmount(state, { kind = "heal", amount = state.bondWithNature.heal, powerScaling = false,
             isProc = true, bondWithNature = true }, 1, "passive:bond-with-nature")
     end
-    CombatCuePassives.ScheduleBondWithNature(state, action)
-    CombatCuePassives.ScheduleRebate(state, action)
+    CombatCue.Passives.ScheduleBondWithNature(state, action)
+    CombatCue.Passives.ScheduleRebate(state, action)
     if action.cycleTrigger then
         local trigger = action.cycleTrigger
         for i = #state.pending, 1, -1 do
@@ -3530,7 +3538,7 @@ function Sim.Cast(original, action, options)
     if action.fragmentGenerator and not ultimate and not action.fragmentProc then
         local rule = action.fragmentGenerator
         if state.randomState then
-            if CombatCueProbability.Roll(state.randomState, rule.chance) then
+            if CombatCue.Probability.Roll(state.randomState, rule.chance) then
                 M.Apply(state.stacks, { { key = "proc:crystal-fragments", generate = 1, cap = 1,
                     duration = rule.duration } }, state.t)
             end
@@ -3549,7 +3557,10 @@ function Sim.Cast(original, action, options)
             state.overload.id = action.id
         else state.overload = nil end
     end
-    if action.cooldown then state.cooldowns[action.key] = start + action.cooldown end
+    if action.cooldown then
+        state.cooldowns[action.key] = start + action.cooldown
+        if action.cooldownKey then state.cooldowns[action.cooldownKey] = start + action.cooldown end
+    end
     state.bar = action.bar
     state.sequence[#state.sequence + 1] = action.key
     state.utility = state.utility + (action.preference or 0)
@@ -3838,7 +3849,7 @@ function Sim.Terminal(state, options)
                 groupUltimateValue = state.groupUltimateValue }
             for _, event in ipairs(pulses) do
                 local prior = preview.utility
-                CombatCueBonuses.PillagerPulse(preview, event.component)
+                CombatCue.Bonuses.PillagerPulse(preview, event.component)
                 value = value + (preview.utility - prior) * (options.utilityWeight or 1) * discount(event.time)
             end
         end
@@ -3852,7 +3863,7 @@ function Sim.Terminal(state, options)
             elseif component.kind == "dot" and component.interval and component.interval >= 0.1 and component.duration then
                 local tick = S.Copy(component)
                 tick.kind, tick.damageClass = "direct", tick.damageClass or "periodic"
-                if state.target.pvpForecast then CombatCuePvp.MarkDot(tick, component, event.time) end
+                if state.target.pvpForecast then CombatCue.Pvp.MarkDot(tick, component, event.time) end
                 local at = event.time + (component.firstTick or component.interval)
                 for _ = 1, 30 do
                     if at > math.min(event.time + component.duration, state.horizon + cap) + 0.00001 then break end

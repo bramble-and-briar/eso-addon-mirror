@@ -50,7 +50,6 @@ local REGISTER_FILTER_POWER_TYPE = REGISTER_FILTER_POWER_TYPE
 local REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE = REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
-local SLASH_COMMANDS = SLASH_COMMANDS
 local STAT_BONUS_OPTION_APPLY_BONUS = STAT_BONUS_OPTION_APPLY_BONUS
 local STAT_CRITICAL_STRIKE = STAT_CRITICAL_STRIKE
 local WINDOW_MANAGER = WINDOW_MANAGER
@@ -176,7 +175,7 @@ local NB_EYE='Nightblade:An Eye for Exploitation'
 local NB_SHARE='Nightblade:Share the Spoils'
 local NB_PROC_IDS={[263613]=NB_NOCTURNAL,[263688]=NB_SHARE,
                      [263689]=NB_SHARE,[263690]=NB_SHARE}
-local nb={initialized=false,debug=false,lastUltimate=nil,lastGain=nil,
+local nb={debug=false,lastUltimate=nil,lastGain=nil,
           pending={},procs={[NB_NOCTURNAL]={at=-100,count=0,id=0},
                             [NB_SHARE]={at=-100,count=0,id=0}},
           attacker={name='',id=nil,at=-100},
@@ -591,11 +590,7 @@ runtime.SyncEvents=function(selected)
   end)
   previousSelection=selected
 end
-local function InitNightblade()
-  if nb.initialized then return end
-  nb.initialized=true
-  SLASH_COMMANDS['/rmnb']=NBDebug
-end
+
 local function NBDisplay(key,state,now)
   local meta=M.byKey[key]
   local learned=(key==NB_SHARE) and NBShareOwned()
@@ -646,7 +641,7 @@ local function NBDisplay(key,state,now)
 end
 
 
-runtime.Init=InitNightblade
+runtime.DebugCommand=NBDebug
 runtime.Display=function(key,state,now)
   if key==NB_NOCTURNAL or key==NB_EYE or key==NB_SHARE then return NBDisplay(key,state,now) end
   if key==NB_ABOVE_AND_BEYOND then
@@ -660,13 +655,10 @@ runtime.Display=function(key,state,now)
 end
 
 runtime.UpdateWidgetExtras=function(entry,widget,now)
-  local isNBShare=entry and entry.kind=='mastery' and entry.masteryKey==NB_SHARE
-  if widget.nbShareGroup then widget.nbShareGroup:SetHidden(not isNBShare) end
   -- NIGHTBLADE (Above and Beyond): reuse the large timer label for
   -- 125%/155% CRIT CAP, with no fake seconds. Existing main HUD switches
   -- icon border to green only when state.activeFlag=true.
   if entry and entry.kind=='mastery' and entry.masteryKey==NB_ABOVE_AND_BEYOND then
-    if widget.sphereShieldLabel then widget.sphereShieldLabel:SetHidden(true) end
     if widget.sphereSmallFont then
       widget.amount:SetFont('$(BOLD_FONT)|19|soft-shadow-thick')
       widget.sphereSmallFont=false
@@ -681,7 +673,6 @@ runtime.UpdateWidgetExtras=function(entry,widget,now)
   -- NIGHTBLADE three new indicators: no fake countdowns.
   local key=entry and entry.kind=='mastery' and entry.masteryKey
   if key==NB_NOCTURNAL or key==NB_EYE or key==NB_SHARE then
-    if widget.sphereShieldLabel then widget.sphereShieldLabel:SetHidden(true) end
     if widget.sphereSmallFont then
       widget.amount:SetFont('$(BOLD_FONT)|19|soft-shadow-thick')
       widget.sphereSmallFont=false
@@ -735,8 +726,16 @@ runtime.UpdateWidgetExtras=function(entry,widget,now)
         widget.nbShareGroup=label
       end
       if widget.nbShareGroup then
-        widget.nbShareGroup:SetHidden(not owned)
-        widget.nbShareGroup:SetText(owned and '+2' or '')
+        local hidden=not owned
+        local reward=owned and '+2' or ''
+        if widget.nbShareHidden~=hidden then
+          widget.nbShareGroup:SetHidden(hidden)
+          widget.nbShareHidden=hidden
+        end
+        if widget.nbShareReward~=reward then
+          widget.nbShareGroup:SetText(reward)
+          widget.nbShareReward=reward
+        end
       end
       -- Bottom/right timer is the large cooldown, +4 at top right and +2
       -- at bottom left; no invented percentage or long-running buff.
@@ -749,3 +748,8 @@ runtime.UpdateWidgetExtras=function(entry,widget,now)
 end
 
 
+
+-- These indicators supply their own primary text and font.
+for _,key in ipairs({NB_SHARE,NB_EYE,NB_NOCTURNAL,NB_ABOVE_AND_BEYOND}) do
+  M.byKey[key].customPrimary=true
+end

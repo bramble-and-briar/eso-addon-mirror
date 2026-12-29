@@ -1,13 +1,15 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Blood Frenzy is a persistent manual toggle. Tick phase and initial costs are estimates.
-CombatCueFrenzy = {}
-local F = CombatCueFrenzy
+CombatCue.Frenzy = {}
+local F = CombatCue.Frenzy
 local key = "skill:frenzy:power"
 local labels = { [132141] = "blood frenzy", [134160] = "simmering frenzy", [135841] = "sated fury" }
 function F.Valid(r)
-    return type(r) == "table" and CombatCueState.Finite(r.power) and r.power >= 50 and r.power <= 100
+    return type(r) == "table" and CombatCue.State.Finite(r.power) and r.power >= 50 and r.power <= 100
         and r.interval == 2 and r.cap == 5 and (r.increment == 300 or r.increment == 360)
-        and CombatCueState.Finite(r.baseCost) and r.baseCost > 0 and r.baseCost <= 10000
-        and CombatCueState.Finite(r.refund) and (r.refund == 0 or (r.refund >= 0.30 and r.refund <= 0.33))
+        and CombatCue.State.Finite(r.baseCost) and r.baseCost > 0 and r.baseCost <= 10000
+        and CombatCue.State.Finite(r.refund) and (r.refund == 0 or (r.refund >= 0.30 and r.refund <= 0.33))
 end
 function F.Configure(action, costs)
     if not action.frenzyToggle then return end
@@ -21,7 +23,7 @@ local function schedule(state, at)
         component = { kind = "frenzyTick" } }
 end
 local function activate(state, rule, id, stacks, spent, nextAt)
-    state.frenzy = { rule = CombatCueState.Copy(rule), id = id, stacks = stacks, spent = spent }
+    state.frenzy = { rule = CombatCue.State.Copy(rule), id = id, stacks = stacks, spent = spent }
     state.effects = state.effects or {}
     state.effects[key] = { expires = state.t + 3600, powerBonus = rule.power * stacks }
     schedule(state, nextAt)

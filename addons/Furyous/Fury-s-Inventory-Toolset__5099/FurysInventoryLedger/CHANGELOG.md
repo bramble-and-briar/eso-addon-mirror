@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026.12.26.04
+- **Watch the intro video** is on the first and the last step of Start here. It opens the video in your browser, and the game asks first.
+
+## 2026.12.26.03
+- Fix: with **Show beside house storage** on, the inventory window now opens beside the Furniture Vault too. It only opened beside the storage coffers.
+
+## 2026.12.26.02
+- The summary can show all your accounts together. A new **Account** drop-down at the top left offers All accounts, then each account by name, and your pick is remembered. Items, currencies, values, saved days, space left, sets and characters all follow it.
+- It opens on the account you are logged in to, as before. An account you are not logged in to shows what it had the last time you played it.
+- With Stealth mode on, the accounts you hide are left out of the list and of every total.
+- With only one account read, there is no drop-down and nothing changes.
+
+## 2026.12.26.01
+- Less work after login: the item list that is made ahead for the inventory window asks the game for less about each item and puts the names in order in far fewer steps. Nothing looks or works differently.
+
 ## 2026.12.25.03
 - The tips of the buttons, search boxes and sort headers in all three windows are now in your game's language. They were always in English.
 - The percentages on the summary use your language's decimal mark (12,5% in German).

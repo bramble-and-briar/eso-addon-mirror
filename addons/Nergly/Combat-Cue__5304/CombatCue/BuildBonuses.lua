@@ -1,6 +1,8 @@
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
 -- Conditional build bonuses and supported equipment procs.
-CombatCueBonuses = {}
-local B = CombatCueBonuses
+CombatCue.Bonuses = {}
+local B = CombatCue.Bonuses
 B.registered, B.revision = {}, 0
 local sulxanObservation, sulxanPickup = nil, false
 local cleverObservation
@@ -103,13 +105,13 @@ function B.SourceLines()
     return lines
 end
 function B.RegisterSet(setId, definition)
-    if not CombatCueState.Finite(setId) or setId <= 0 or setId % 1 ~= 0 then return false, "invalid set ID" end
-    local valid, reason = CombatCueState.ValidateProc(definition)
+    if not CombatCue.State.Finite(setId) or setId <= 0 or setId % 1 ~= 0 then return false, "invalid set ID" end
+    local valid, reason = CombatCue.State.ValidateProc(definition)
     if not valid then return false, reason end
-    if definition.pieces ~= nil and (not CombatCueState.Finite(definition.pieces) or definition.pieces < 1
+    if definition.pieces ~= nil and (not CombatCue.State.Finite(definition.pieces) or definition.pieces < 1
         or definition.pieces > 12 or definition.pieces % 1 ~= 0) then return false, "invalid set piece count" end
     if #definition.effects == 0 then return false, "missing set effects" end
-    B.registered[setId] = CombatCueState.Copy(definition)
+    B.registered[setId] = CombatCue.State.Copy(definition)
     B.revision = B.revision + 1
     if B.Invalidate then B.Invalidate() end
     return true
@@ -250,8 +252,6 @@ function B.Champion()
     if champion then return champion end
     champion = {}
     championRows, championPassives = {}, {}
-    if not GetAssignableChampionBarStartAndEndSlots or not HOTBAR_CATEGORY_CHAMPION
-        or not GetChampionSkillCurrentBonusText then return champion end
     local names = { masteratarms = "direct", thaumaturge = "periodic", deadlyaim = "single", bitingaura = "area",
         weaponsexpert = "weaponAttacks",
         focusedmending = "healingSingle", swiftrenewal = "healingPeriodic", soothingtide = "healingArea" }
@@ -263,14 +263,14 @@ function B.Champion()
             local category = names[name]
             local modeled
             if category then
-                local points = GetNumPointsSpentOnChampionSkill(id) or 0
+                local points = GetNumPointsSpentOnChampionSkill(id)
                 local description = plain(GetChampionSkillCurrentBonusText(id, 0))
                 local step = (category == "direct" or category == "periodic" or category == "single" or category == "area") and 25 or 10
                 local percent = B.ChampionPercentRule(description, points, step)
                 if percent then champion[category] = percent; modeled = category end
             end
-            local points = GetNumPointsSpentOnChampionSkill(id) or 0
-            local description = GetChampionSkillCurrentBonusText(id, 0) or ""
+            local points = GetNumPointsSpentOnChampionSkill(id)
+            local description = GetChampionSkillCurrentBonusText(id, 0)
             local row = { id = id, name = GetChampionSkillName(id), points = points, description = description }
             championRows[#championRows + 1] = row
             if name == "wrathfulstrikes" or name == "rejuvenator" then
@@ -336,15 +336,14 @@ function B.Champion()
             row.modeled = modeled
         end
     end
-    if GetNumChampionDisciplines and GetNumChampionDisciplineSkills and GetChampionSkillId
-        and GetChampionSkillType and CHAMPION_SKILL_TYPE_NORMAL then
+    do
         for discipline = 1, GetNumChampionDisciplines() do
             for index = 1, GetNumChampionDisciplineSkills(discipline) do
                 local id = GetChampionSkillId(discipline, index)
                 if id and id > 0 and GetChampionSkillType(id) == CHAMPION_SKILL_TYPE_NORMAL then
-                    local points = GetNumPointsSpentOnChampionSkill(id) or 0
+                    local points = GetNumPointsSpentOnChampionSkill(id)
                     if points > 0 then
-                        local name, description = GetChampionSkillName(id), GetChampionSkillCurrentBonusText(id, 0) or ""
+                        local name, description = GetChampionSkillName(id), GetChampionSkillCurrentBonusText(id, 0)
                         local rule = B.ChampionPassiveRule(name, description)
                         championPassives[#championPassives + 1] = { id = id, name = name, points = points,
                             description = description, modeled = rule and rule.category, rule = rule }
@@ -434,7 +433,7 @@ function B.Pillar(description)
     local text = plain(description)
     if not string.find(text, "when you deal damage", 1, true)
         or not string.find(text, "fissure", 1, true) or not string.find(text, "bleed", 1, true) then return nil end
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     local delay = tonumber(string.match(text, "after%s+([%d%.]+)%s+seconds?"))
     local duration = tonumber(string.match(text, "damage over%s+([%d%.]+)%s+seconds"))
     local cooldown = tonumber(string.match(text, "once every%s+([%d%.]+)%s+seconds"))
@@ -459,7 +458,7 @@ function B.TooltipProc(description)
         "^when you deal (.-), you deal an additional%s+([%d,]+)%s+(%a+)%s+damage%.%s*this effect can occur once every%s+([%d%.]+)%s+seconds and scales off the higher of your weapon or spell damage%.?$")
     cooldown = tonumber(cooldown)
     amount = amount and tonumber((amount:gsub(",", "")))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not condition or not amount or amount <= 0 or not cooldown or cooldown < 0.5 or cooldown > 60
         or not hits or #hits ~= 1 or hits[1].amount ~= amount then return nil end
     local trigger = { event = "damage" }
@@ -481,7 +480,7 @@ function B.WayOfFire(description)
     local text = plain(description)
     if not text:find("when you deal damage with a light or heavy attack", 1, true)
         or not text:find("deal an additional", 1, true) then return nil end
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
     if not hits or #hits ~= 1 or hits[1].damageType ~= "fire"
         or not cooldown or cooldown < 0.5 or cooldown > 60 then return nil end
@@ -495,7 +494,7 @@ function B.Whorl(description)
     local text = plain(description)
     if not text:find("when you deal damage with a light attack", 1, true)
         or not text:find("whirlpool", 1, true) then return nil end
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     local dot = tonumber(text:match("damage over%s+([%d%.]+)%s+seconds"))
     local pool = tonumber(text:match("whirlpool.-for%s+([%d%.]+)%s+seconds"))
     local interval = tonumber(text:match("damage every%s+([%d%.]+)%s+second"))
@@ -536,7 +535,7 @@ function B.MeleeWeapon(bar)
         local value = _G[name]
         if value then melee[value] = true end
     end
-    local gear = CombatCueEquipment.Bar(bar)
+    local gear = CombatCue.Equipment.Bar(bar)
     for _, item in ipairs(gear and gear.items or {}) do
         if (item.slotName == "MAIN_HAND" or item.slotName == "BACKUP_MAIN") and melee[item.weaponType] then return true end
     end
@@ -544,7 +543,7 @@ function B.MeleeWeapon(bar)
 end
 function B.FrostWeapon(bar)
     if not WEAPONTYPE_FROST_STAFF then return false end
-    local gear = CombatCueEquipment.Bar(bar)
+    local gear = CombatCue.Equipment.Bar(bar)
     for _, item in ipairs(gear and gear.items or {}) do
         if (item.slotName == "MAIN_HAND" or item.slotName == "BACKUP_MAIN")
             and item.weaponType == WEAPONTYPE_FROST_STAFF then return true end
@@ -556,7 +555,7 @@ function B.OverwhelmingSurge(description)
     local duration = tonumber(text:match("every 1 second for%s+([%d%.]+)%s+seconds"))
     local fraction = tonumber(text:match("([%d%.]+)%% of the damage you deal this way is restored"))
     local cooldown = tonumber(text:match("occur%s+every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not text:find("when you deal damage with a class ability", 1, true)
         or not text:find("within 8 meters of you", 1, true) or not text:find("as magicka", 1, true)
         or not duration or duration < 1 or duration > 12 or duration % 1 ~= 0
@@ -577,7 +576,7 @@ function B.AegisCaller(description)
     local delay = tonumber(text:match("after%s+([%d%.]+)%s+seconds"))
     local interval = tonumber(text:match("damage every%s+([%d%.]+)%s+second"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not duration or duration > 30 or not delay or delay < 0.1 or not interval or interval < 0.1
         or duration < delay + interval or not cooldown or cooldown < duration or cooldown > 60
         or not hits or #hits ~= 1 or hits[1].damageType ~= "bleed" then return nil end
@@ -613,7 +612,7 @@ end
 function B.OakensoulActive(gear, bar, english)
     if not english then return nil end
     for _, set in pairs(gear and gear.bars and gear.bars[bar] and gear.bars[bar].sets or {}) do
-        if not set.suppressed and plain(set.name) == "oakensoul ring" then
+        if CombatCue.Equipment.SetAvailable(set) and plain(set.name) == "oakensoul ring" then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 1 then return B.OakensoulRule(bonus.description) end
             end
@@ -629,13 +628,13 @@ function B.ApplyPermanentSets(snapshot, gear, english, active)
     if not english then return current end
     for bar, data in pairs(gear and gear.bars or {}) do
         for _, set in pairs(data.sets or {}) do
-            if not set.suppressed then
+            if CombatCue.Equipment.SetAvailable(set) then
                 for _, bonus in pairs(set.bonuses or {}) do
-                    local rule = bonus.active and CombatCueBuild.PermanentSetRule(bonus.description)
+                    local rule = bonus.active and CombatCue.Build.PermanentSetRule(bonus.description)
                     if rule then
                         local effect = buffs[rule.name]
                         if not effect then
-                            effect = CombatCueEffects.NamedBuff(rule.name, 120)
+                            effect = CombatCue.Effects.NamedBuff(rule.name, 120)
                             effect.expires, effect.slotted, effect.activeBars = 1000000, true, {}
                             buffs[rule.name] = effect
                         end
@@ -654,7 +653,7 @@ function B.ApplyOakensoul(snapshot, names)
     if not names then return end
     snapshot.effects = snapshot.effects or {}
     for _, name in ipairs(names) do
-        local buff = CombatCueEffects.NamedBuff(name, 120)
+        local buff = CombatCue.Effects.NamedBuff(name, 120)
         local key = buff and buff.key or (name:gsub(" ", "-"))
         local effect = snapshot.effects[key] or {}
         if buff then
@@ -665,7 +664,7 @@ function B.ApplyOakensoul(snapshot, names)
         effect.expires, effect.trackName, effect.namedBuff = 120, name, true
         snapshot.effects[key] = effect
         if name == "minor heroism" then
-            local hero = CombatCueDefinitions.Heroism(name, 120)
+            local hero = CombatCue.Definitions.Heroism(name, 120)
             local active = snapshot.effects[hero.key]
             if active then
                 active.expires = 120
@@ -728,7 +727,7 @@ end
 function B.ConfigureOakfather(snapshot, names)
     for _, stats in pairs(snapshot.statsByBar or {}) do
         if stats.conditionalSets and stats.conditionalSets.oakfather then
-            CombatCueEffects.ObserveTargetBuffTiers(snapshot.effects, names)
+            CombatCue.Effects.ObserveTargetBuffTiers(snapshot.effects, names)
             return
         end
     end
@@ -742,7 +741,7 @@ function B.ConfigureMora(snapshot, names)
     if not any then return end
     -- Update 51 explicitly excludes this conditional bonus from the character
     -- sheet. Apply it only during combat calculations on the equipped bar.
-    CombatCueEffects.ObserveBuffTiers(snapshot.effects, names)
+    CombatCue.Effects.ObserveBuffTiers(snapshot.effects, names)
 end
 function B.MoragTong(description)
     local text = plain(description)
@@ -761,12 +760,12 @@ function B.RestoreMoragTong(state, names)
     local visible = names and (names["the morag tong"] or names["morag tong"])
     if not proc or not proc.moragRule or not visible or not visible.debuff or not visible.remaining
         or visible.remaining <= 0 then return end
-    local effect = CombatCueState.Copy(proc.effects[1])
+    local effect = CombatCue.State.Copy(proc.effects[1])
     effect.expires = math.min(proc.moragRule.duration, visible.remaining)
     state.effects[effect.key] = effect
 end
 function B.Ansuul(description)
-    local rule = CombatCueBuild.AnsuulRule(description)
+    local rule = CombatCue.Build.AnsuulRule(description)
     if not rule then return nil end
     return { key = "set:ansuul", name = "ansuul's torment", cooldown = 0, ansuulRule = rule,
         trigger = { event = "interrupt" }, effects = {
@@ -793,7 +792,7 @@ function B.SpellPowerCure(description)
     -- Major Courage uses the shared named-buff definition and never stacks.
     duration, listed = tonumber(duration), listed and tonumber((listed:gsub(",", "")))
     if not duration or duration <= 0 or duration > 30 or listed ~= 430 then return nil end
-    local buff = CombatCueEffects.NamedBuff("major courage", duration)
+    local buff = CombatCue.Effects.NamedBuff("major courage", duration)
     return { key = "set:spell-power-cure", name = "spell power cure", cooldown = 0,
         trigger = { event = "overheal" }, effects = { buff } }
 end
@@ -834,7 +833,7 @@ function B.ProjectMonsterWeapon(state, component, landing, critical)
             and state.t >= (state.procCooldowns[key] or 0) then
             local chance = math.max(0, math.min(1, landing * (key == "set:storm-master" and critical or 1)))
             local success
-            if state.randomState then success = CombatCueProbability.Roll(state.randomState, chance)
+            if state.randomState then success = CombatCue.Probability.Roll(state.randomState, chance)
             else
                 local cumulative = 1 - (1 - (state.procProbability[key] or 0)) * (1 - chance)
                 state.procProbability[key] = cumulative
@@ -868,7 +867,7 @@ function B.InfallibleDebuff(state, component)
     local proc = state.procs and state.procs["set:infallible-mage"]
     if not proc or not proc.infallibleRule or not proc.activeBars or not proc.activeBars[state.bar]
         or not component.fullyChargedHeavy or component.isProc then return nil end
-    local debuff = CombatCueEffects.NamedDebuff("minor vulnerability", proc.infallibleRule.duration)
+    local debuff = CombatCue.Effects.NamedDebuff("minor vulnerability", proc.infallibleRule.duration)
     debuff.key, debuff.namedBuff = "set:infallible-mage:vulnerability", true
     return debuff
 end
@@ -890,7 +889,7 @@ function B.TwiceFanged(description)
 end
 function B.ObserveTwiceFanged(bar, english, now)
     local proc = B.Sets(bar, english)["set:twice-fanged-serpent"]
-    if not proc or not CombatCueState.Finite(now) then return end
+    if not proc or not CombatCue.State.Finite(now) then return end
     local rule = proc.twiceRule
     if twiceObserved and now < twiceObserved.ready then return end
     local count = twiceObserved and twiceObserved.expires > now and twiceObserved.count or 0
@@ -912,7 +911,7 @@ function B.ProjectTwiceFanged(state, component, chance)
     local rule = proc and proc.twiceRule
     if not rule or not proc.activeBars or not proc.activeBars[state.bar] or component.isProc or component.pet or chance <= 0
         or state.t < (state.procCooldowns[proc.key] or 0) then return end
-    CombatCueMechanics.GenerateChance(state.stacks, proc.key, math.min(1, chance), rule.cap, state.t, state.procConfidence or 0.8)
+    CombatCue.Mechanics.GenerateChance(state.stacks, proc.key, math.min(1, chance), rule.cap, state.t, state.procConfidence or 0.8)
     local stack = state.stacks[proc.key]
     stack.expires = state.t + rule.duration
     state.procCooldowns[proc.key] = state.t + proc.cooldown
@@ -934,11 +933,11 @@ function B.QueensHeavy(state, component)
     if not proc or not proc.activeBars or not proc.activeBars[state.bar] or not component.fullyChargedHeavy
         or component.isProc or state.t < (state.procCooldowns[key] or 0) then return nil end
     state.procCooldowns[key] = state.t + 1
-    return CombatCueEffects.NamedBuff("empower", 3)
+    return CombatCue.Effects.NamedBuff("empower", 3)
 end
 function B.ObserveQueensLight(bar, english, now)
     local proc = B.Sets(bar, english)["set:queens-elegance"]
-    if not proc or not CombatCueState.Finite(now) then return end
+    if not proc or not CombatCue.State.Finite(now) then return end
     if not queensLight or now - queensLight >= 0.9 then queensLight = now end
 end
 function B.ObserveQueensCast(isUltimate)
@@ -1010,7 +1009,7 @@ function B.ProjectSergeant(state, component, chance)
     local rule = proc and proc.sergeantRule
     if not rule or not component.heavyAttack or component.isProc or not proc.activeBars
         or not proc.activeBars[state.bar] or chance <= 0 or state.t < (state.procCooldowns[proc.key] or 0) then return end
-    CombatCueMechanics.GenerateChance(state.stacks, proc.key, math.min(1, chance), rule.cap, state.t, state.procConfidence or 0.8)
+    CombatCue.Mechanics.GenerateChance(state.stacks, proc.key, math.min(1, chance), rule.cap, state.t, state.procConfidence or 0.8)
     local stack = state.stacks[proc.key]
     stack.expires = state.t + rule.duration
     state.procCooldowns[proc.key] = state.t + proc.cooldown
@@ -1048,7 +1047,7 @@ function B.SpellStrategist(description)
                 target = true, duration = seconds, targetPowerBonus = amount } } }
 end
 function B.ObserveSpellStrategist(target, bar, english, now)
-    if not CombatCueState.Finite(target) or target <= 0 or not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(target) or target <= 0 or not CombatCue.State.Finite(now) then return end
     local proc = B.Sets(bar, english)["set:spell-strategist"]
     if not proc or not proc.effects[1] then return end
     local key, effect = proc.key, proc.effects[1]
@@ -1122,7 +1121,7 @@ function B.CleverPotion(state)
     return true
 end
 function B.ObserveCleverPotion(bar, english, now, inCombat)
-    if not english or not inCombat or not CombatCueState.Finite(now) then return false end
+    if not english or not inCombat or not CombatCue.State.Finite(now) then return false end
     local proc = B.Sets(bar, english)["set:clever-alchemist"]
     if not proc or not proc.cleverRule then return false end
     cleverObservation = { expires = now + proc.cleverRule.duration, power = proc.cleverRule.power }
@@ -1132,9 +1131,9 @@ function B.RestoreClever(state, visible, now)
     local proc = state.procs and state.procs["set:clever-alchemist"]
     local rule = proc and proc.cleverRule
     local remaining, power
-    if visible and rule and CombatCueState.Finite(visible.remaining) and visible.remaining > 0 then
+    if visible and rule and CombatCue.State.Finite(visible.remaining) and visible.remaining > 0 then
         remaining, power = math.min(rule.duration, visible.remaining), rule.power
-    elseif cleverObservation and CombatCueState.Finite(now) and cleverObservation.expires > now then
+    elseif cleverObservation and CombatCue.State.Finite(now) and cleverObservation.expires > now then
         remaining, power = cleverObservation.expires - now, cleverObservation.power
     end
     if not remaining then return false end
@@ -1143,7 +1142,7 @@ function B.RestoreClever(state, visible, now)
 end
 function B.ScheduleClever(state, plan, now)
     if not state.inCombat or not state.procs or not state.procs["set:clever-alchemist"]
-        or not plan or not CombatCueState.Finite(plan.time) or not CombatCueState.Finite(now) then return end
+        or not plan or not CombatCue.State.Finite(plan.time) or not CombatCue.State.Finite(now) then return end
     local delay = plan.time - now
     if delay <= 0 or delay > 15 then return end
     state.pending = state.pending or {}
@@ -1188,13 +1187,13 @@ function B.ProjectElementalSuccession(state, component, chance)
     local rule = proc and proc.successionRule
     if not rule or not proc.activeBars or not proc.activeBars[state.bar] or component.isProc or component.pet
         or component.secondaryOnly or (component.damageType ~= "fire" and component.damageType ~= "shock" and component.damageType ~= "cold")
-        or not CombatCueState.Finite(chance) or chance <= 0 then return end
+        or not CombatCue.State.Finite(chance) or chance <= 0 then return end
     chance = math.min(1, chance)
     local selected
     if state.randomState then
-        if not CombatCueProbability.Roll(state.randomState, chance) then return end
-        selected = CombatCueProbability.Roll(state.randomState, 1 / 3) and "fire"
-            or (CombatCueProbability.Roll(state.randomState, 1 / 2) and "shock" or "cold")
+        if not CombatCue.Probability.Roll(state.randomState, chance) then return end
+        selected = CombatCue.Probability.Roll(state.randomState, 1 / 3) and "fire"
+            or (CombatCue.Probability.Roll(state.randomState, 1 / 2) and "shock" or "cold")
     end
     for _, element in ipairs(successionElements) do
         if not selected or selected == element then
@@ -1228,9 +1227,9 @@ function B.ProjectElementalCatalyst(state, component, chance)
     if not rule or not name or not proc.activeBars or not proc.activeBars[bar]
         or component.isProc or component.statusEffect or component.pet or chance <= 0 then return end
     chance = math.min(1, chance)
-    if state.randomState then chance = CombatCueProbability.Roll(state.randomState, chance) and 1 or 0 end
+    if state.randomState then chance = CombatCue.Probability.Roll(state.randomState, chance) and 1 or 0 end
     if chance <= 0 then return end
-    CombatCueEffects.TriggeredDebuff(state.effects, name, rule.duration, chance, state.t)
+    CombatCue.Effects.TriggeredDebuff(state.effects, name, rule.duration, chance, state.t)
     local effect = state.effects["triggered:" .. name]
     if effect then effect.targetCritBonus = rule.critical end
 end
@@ -1316,7 +1315,7 @@ function B.Stormfist(description)
     local chance = tonumber(text:match("when you deal damage, you have a%s+([%d%.]+)%%%s+chance"))
     local interval, duration = text:match("every%s+([%d%.]+)%s+seconds?%s+for%s+([%d%.]+)%s+seconds")
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     interval, duration = tonumber(interval), tonumber(duration)
     if not chance or chance <= 0 or chance > 100 or not interval or interval < 0.1 or not duration
         or duration > 20 or not cooldown or cooldown > 60 or not hits or #hits ~= 2 then return nil end
@@ -1336,7 +1335,7 @@ function B.Selene(description)
         or text:find("chance", 1, true) then return nil end
     local delay = tonumber(text:match("after%s+([%d%.]+)%s+seconds"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if delay ~= 1.3 or cooldown ~= 6 or not hits or #hits ~= 1 or hits[1].damageType ~= "physical" then return nil end
     return { key = "set:selene", name = "selene", cooldown = cooldown, observeDamageDelay = delay,
         trigger = { event = "damage", martialMelee = true }, effects = {
@@ -1375,7 +1374,7 @@ function B.Zaan(description)
     local range = tonumber(text:match("within%s+([%d%.]+)%s+meters"))
     local interval = tonumber(text:match("damage every%s+([%d%.]+)%s+second"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not chance or chance <= 0 or chance > 100 or not duration or duration < 1 or duration > 10
         or range ~= 8 or interval ~= 1 or not cooldown or cooldown < duration or cooldown > 60
         or not hits or #hits ~= 1 or hits[1].damageType ~= "fire" then return nil end
@@ -1398,7 +1397,7 @@ function B.VenomousSmite(description)
     local duration = tonumber(text:match("hunter's venom on your enemy for%s+([%d%.]+)%s+seconds"))
     local interval = tonumber(text:match("every%s+([%d%.]+)%s+seconds"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not duration or duration < 2 or duration > 30 or not interval or interval < 0.5 or interval > duration
         or not cooldown or cooldown < 1 or cooldown > 60 or not hits or #hits ~= 1
         or hits[1].damageType ~= "poison" or not text:find("to your target and enemies within", 1, true) then return nil end
@@ -1440,7 +1439,7 @@ function B.DirectionalSet(description, name)
     local text = plain(description)
     local velidreth = name == "velidreth"
     if not velidreth and name ~= "defiler" then return nil end
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
     if not hits or #hits ~= 1 or not cooldown or not text:find("in front of", 1, true)
         or not text:find("scales off the higher of your weapon or spell damage", 1, true) then return nil end
@@ -1472,7 +1471,7 @@ function B.RedMountain(description)
         or not text:find("spawn a volcano", 1, true) then return nil end
     local delay = tonumber(text:match("erupts after%s+([%d%.]+)%s+seconds?"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not delay or delay < 0.1 or delay > 5 or not cooldown or cooldown < delay or cooldown > 60
         or not hits or #hits ~= 1 or hits[1].damageType ~= "fire" then return nil end
     return { key = "set:red-mountain", name = "shadow of the red mountain", cooldown = cooldown, delay = delay,
@@ -1490,7 +1489,7 @@ function B.Nerieneth(description)
     local chance = tonumber(text:match("([%d%.]+)%%%s+chance"))
     local delay = tonumber(text:match("explodes after%s+([%d%.]+)%s+seconds?"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds?"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not chance or chance <= 0 or chance > 100 or not delay or delay < 0.1 or delay > 10
         or not cooldown or cooldown < 1 or cooldown > 60 or not hits or #hits ~= 1
         or hits[1].damageType ~= "magic" then return nil end
@@ -1504,7 +1503,7 @@ function B.Runecarver(description)
     local text = plain(description)
     if not text:find("damage over time effects", 1, true)
         or not text:find("every third damage tick", 1, true) then return nil end
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not hits or #hits ~= 1 or hits[1].damageType ~= "fire" or hits[1].amount <= 0 then return nil end
     return { key = "set:runecarver", name = "runecarver's blaze", cooldown = 0,
         trigger = { event = "skill-dot-tick" }, effects = {
@@ -1519,7 +1518,7 @@ function B.Pyrebrand(description)
     local execute = tonumber(text:match("up to%s+([%d%.]+)%% more damage"))
     local threshold = tonumber(text:match("below%s+([%d%.]+)%% health"))
     local bonus = tonumber(text:match("increases by%s+([%d%.]+)%% per stack"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not text:find("your light attacks", 1, true) or not text:find("your wildfire embers", 1, true)
         or not text:find("fully-charged heavy attacks", 1, true) or duration ~= 6 or cooldown ~= 10
         or consume ~= 3 or execute ~= 200 or threshold ~= 33 or bonus ~= 25
@@ -1556,7 +1555,7 @@ end
 function B.RestorePyrebrand(snapshot, visible)
     local proc = snapshot.procs and snapshot.procs["set:pyrebrand"]
     local rule = proc and proc.pyrebrandRule
-    if not rule or not visible or visible.mine ~= true or not CombatCueState.Finite(visible.remaining)
+    if not rule or not visible or visible.mine ~= true or not CombatCue.State.Finite(visible.remaining)
         or visible.remaining <= 0 or visible.remaining > rule.duration then return end
     local key = "set:pyrebrand:light"
     snapshot.effects = snapshot.effects or {}
@@ -1593,7 +1592,7 @@ function B.Azureblight(description)
     local extra = tonumber(text:match("require%s+(%d+)%s+more stacks per group member")) or 0
     local perMonster = tonumber(text:match("increasing by%s+([%d%.]+)%%%s+per additional monster")) or 0
     local maxBonus = tonumber(text:match("up to%s+([%d%.]+)%%")) or 0
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not text:find("dealing damage over time", 1, true) or not cap or cap < 1 or cap > 100
         or not duration or duration < 1 or duration > 30 or not cooldown or cooldown < 0.1 or cooldown > 60
         or not hits or #hits ~= 1 or hits[1].damageType ~= "disease" then return nil end
@@ -1628,7 +1627,7 @@ function B.ProjectAzureblight(state)
         local bonus = state.target.kind == "npc" and math.min(rule.maxBonus or 0,
             (rule.perMonster or 0) * math.max(0, (rule.monsters or 1) - 1)) or 0
         if bonus > 0 then
-            local effect = CombatCueState.Copy(proc.effects[1])
+            local effect = CombatCue.State.Copy(proc.effects[1])
             effect.amount = effect.amount * (1 + bonus)
             return effect
         end
@@ -1670,7 +1669,7 @@ function B.Hexos(description)
 end
 
 function B.ViciousSerpent(description)
-    local rule = CombatCueBuild.ViciousSerpentRule(description)
+    local rule = CombatCue.Build.ViciousSerpentRule(description)
     if not rule then return nil end
     -- Only deaths caused by the simulated player are attributable. Movement is unscored.
     return { key = "set:vicious-serpent", name = "vicious serpent", cooldown = 1,
@@ -1699,7 +1698,7 @@ end
 function B.SetSulXan(value, now)
     if value == "auto" then sulxanObservation = nil
     elseif value == "off" then sulxanObservation = false
-    elseif CombatCueState.Finite(value) and value > 0 and value <= 30 and CombatCueState.Finite(now) then
+    elseif CombatCue.State.Finite(value) and value > 0 and value <= 30 and CombatCue.State.Finite(now) then
         sulxanObservation = now + value
     else return false end
     return true
@@ -1745,7 +1744,7 @@ function B.Roaring(description)
     if not text:match(prefix .. "roaring opportunist can only affect a target every 22 seconds%.%s*maximum duration 12 seconds%.?%s*$")
         and not text:match(prefix .. "perfected roaring opportunist can only affect a target every 22 seconds%.%s*maximum duration 12 seconds%.?%s*$") then return nil end
     return { key = "set:roaring-opportunist", name = "roaring opportunist", cooldown = 22,
-        trigger = { event = "roaring-heavy" }, effects = { CombatCueEffects.NamedBuff("major slayer", 1) },
+        trigger = { event = "roaring-heavy" }, effects = { CombatCue.Effects.NamedBuff("major slayer", 1) },
         roaringRule = { spellPerSecond = 600, magickaPerSecond = 6300, maximum = 12 } }
 end
 function B.ProjectRoaring(state, component, chance, modifiers)
@@ -1759,15 +1758,15 @@ function B.ProjectRoaring(state, component, chance, modifiers)
     local power = math.max(0, (stats.spellDamage or 0) + (m.powerBonus or 0) - (stats.baselinePowerBonus or 0))
     local duration = math.min(rule.maximum, power / rule.spellPerSecond + math.max(0, stats.maxMagicka or 0) / rule.magickaPerSecond)
     if duration <= 0 then return nil end
-    local buff = CombatCueEffects.NamedBuff("major slayer", duration)
+    local buff = CombatCue.Effects.NamedBuff("major slayer", duration)
     buff.isProc, buff.procSource = true, "set"
     local value = state.groupSlayerValue or 0
     if value > 0 then
         local candidates, seen = {}, {}
         for _, ally in ipairs(state.groupPools or {}) do
-            if CombatCueState.Finite(ally.index) and ally.index >= 1 and ally.index <= 12
+            if CombatCue.State.Finite(ally.index) and ally.index >= 1 and ally.index <= 12
                 and ally.index % 1 == 0 and not seen[ally.index] and ally.current > 0
-                and not ally.projectedDead and CombatCueState.Finite(ally.distanceMeters)
+                and not ally.projectedDead and CombatCue.State.Finite(ally.distanceMeters)
                 and (ally.roaringReadyAt or 0) <= state.t then
                 seen[ally.index] = true
                 candidates[#candidates + 1] = ally
@@ -1794,18 +1793,18 @@ function B.ProjectRoaring(state, component, chance, modifiers)
 end
 function B.ObserveRoaringHeavy(bar, english, now)
     local proc = B.Sets(bar, english)["set:roaring-opportunist"]
-    if proc and CombatCueState.Finite(now) then roaringHeavyAt = now end
+    if proc and CombatCue.State.Finite(now) then roaringHeavyAt = now end
 end
 function B.ObserveRoaringEffect(name, ownSource, bar, english, now)
     if plain(name) ~= "major slayer" or not ownSource or not roaringHeavyAt
-        or not CombatCueState.Finite(now) or now < roaringHeavyAt or now - roaringHeavyAt > 1 then return end
+        or not CombatCue.State.Finite(now) or now < roaringHeavyAt or now - roaringHeavyAt > 1 then return end
     if B.Sets(bar, english)["set:roaring-opportunist"] then
         B.ObserveProc("roaring opportunist", now)
     end
 end
 function B.ObserveRoaringGroup(name, ownSource, bar, english, now, index, history)
     if plain(name) ~= "major slayer" or not ownSource or not roaringHeavyAt
-        or not CombatCueState.Finite(now) or now < roaringHeavyAt or now - roaringHeavyAt > 1
+        or not CombatCue.State.Finite(now) or now < roaringHeavyAt or now - roaringHeavyAt > 1
         or not B.Sets(bar, english)["set:roaring-opportunist"] then return end
     local id = history and history[index] and history[index].identity
     if type(id) ~= "string" or #id == 0 or #id > 128 then return end
@@ -1836,7 +1835,7 @@ function B.UltimateBuff(description, name)
     local rate = tonumber(text:match("1 second per%s+(%d+)%s+ultimate spent"))
     if not text:find("when you use an ultimate ability while in combat", 1, true)
         or not text:find(buffName, 1, true) or rate ~= expected then return nil end
-    local buff = CombatCueEffects.NamedBuff(buffName, 1)
+    local buff = CombatCue.Effects.NamedBuff(buffName, 1)
     buff.durationPerSpent = 1 / rate
     buff.isProc, buff.procSource = true, "set"
     return { key = force and "set:saxhleel" or ("set:" .. name:gsub(" ", "-")), name = name, cooldown = 0,
@@ -1864,9 +1863,9 @@ end
 local function pillagerAllies(group, ready)
     local rows, seen = {}, {}
     for _, ally in ipairs(group or {}) do
-        if CombatCueState.Finite(ally.index) and ally.index > 0 and ally.index <= 12 and ally.index % 1 == 0
+        if CombatCue.State.Finite(ally.index) and ally.index > 0 and ally.index <= 12 and ally.index % 1 == 0
             and not seen[ally.index]
-            and CombatCueState.Finite(ally.distanceMeters) and ally.distanceMeters >= 0 and ally.distanceMeters <= 12
+            and CombatCue.State.Finite(ally.distanceMeters) and ally.distanceMeters >= 0 and ally.distanceMeters <= 12
             and ally.current and ally.current > 0 and not ally.projectedDead and ready(ally) then
             seen[ally.index] = true
             rows[#rows + 1] = ally
@@ -1877,7 +1876,7 @@ local function pillagerAllies(group, ready)
     return rows
 end
 function B.ObservePillager(now, group, history)
-    if not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(now) then return end
     local observed = B.pillagerObserved or {}
     B.pillagerObserved = observed
     for id, expires in pairs(observed) do if expires <= now then observed[id] = nil end end
@@ -1897,7 +1896,7 @@ function B.ObservePillager(now, group, history)
     end
 end
 function B.RestorePillager(snapshot, history, now)
-    if not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(now) then return end
     for _, ally in ipairs(snapshot.groupPools or {}) do
         local id = pillagerIdentity(history, ally.index)
         local expires = id and B.pillagerObserved and B.pillagerObserved[id]
@@ -1905,7 +1904,7 @@ function B.RestorePillager(snapshot, history, now)
     end
 end
 function B.ProjectPillager(state, spent, rule)
-    if not CombatCueState.Finite(spent) or spent <= 0 then return end
+    if not CombatCue.State.Finite(spent) or spent <= 0 then return end
     local rows = pillagerAllies(state.groupPools, function(ally) return (ally.pillagerReadyAt or 0) <= state.t end)
     if #rows == 0 then return end
     local recipients = {}
@@ -1974,7 +1973,7 @@ function B.DisciplinedSlash(description)
 end
 function B.Relequen(description)
     local text = plain(description)
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     local duration = tonumber(text:match("harmful winds to your target for%s+([%d%.]+)%s+seconds"))
     local interval = tonumber(text:match("damage per stack every%s+([%d%.]+)%s+second"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
@@ -2029,7 +2028,7 @@ function B.ProjectKilt(state, component, chance)
     if not rule or not proc.activeBars or not proc.activeBars[state.bar] or class ~= "direct"
         or component.isProc or component.statusEffect or component.pet or chance < (state.procConfidence or 0.8)
         or state.t < (state.procCooldowns[proc.key] or 0) then return false end
-    CombatCueMechanics.Apply(state.stacks, { { key = proc.key, generate = 1, cap = rule.cap, duration = rule.duration } }, state.t)
+    CombatCue.Mechanics.Apply(state.stacks, { { key = proc.key, generate = 1, cap = rule.cap, duration = rule.duration } }, state.t)
     local stack = state.stacks[proc.key]
     state.procCooldowns[proc.key] = state.t + proc.cooldown
     kiltEffects(state, rule, stack.count, stack.expires)
@@ -2161,7 +2160,7 @@ function B.ProjectBerserking(state, component, chance)
     if not rule or not proc.activeBars or not proc.activeBars[state.bar] or not component.martialMelee
         or component.isProc or component.pet or chance < (state.procConfidence or 0.8)
         or state.t < (state.procCooldowns[proc.key] or proc.readyAt or 0) then return false end
-    CombatCueMechanics.Apply(state.stacks, { { key = proc.key, generate = 1, cap = rule.cap, duration = rule.duration } }, state.t)
+    CombatCue.Mechanics.Apply(state.stacks, { { key = proc.key, generate = 1, cap = rule.cap, duration = rule.duration } }, state.t)
     local stack = state.stacks[proc.key]
     state.procCooldowns[proc.key] = state.t + proc.cooldown
     state.effects["set:berserking-warrior:critical"] = { expires = stack.expires,
@@ -2221,7 +2220,7 @@ function B.ProjectTzogvin(state, bar, chance)
     local rule = proc and proc.tzogvinRule
     if not rule or not proc.activeBars or not proc.activeBars[bar] or chance <= 0
         or state.t < (state.procCooldowns[proc.key] or 0) then return end
-    CombatCueMechanics.GenerateChance(state.stacks, proc.key, math.min(1, chance), rule.cap, state.t, state.procConfidence or 0.8)
+    CombatCue.Mechanics.GenerateChance(state.stacks, proc.key, math.min(1, chance), rule.cap, state.t, state.procConfidence or 0.8)
     local stack = state.stacks[proc.key]
     stack.expires = state.t + rule.duration
     state.procCooldowns[proc.key] = state.t + proc.cooldown
@@ -2300,7 +2299,7 @@ function B.ProjectZens(state, bar, chance)
     if not rule or not proc.activeBars or not proc.activeBars[bar] or not chance or chance <= 0 then return end
     chance = math.min(1, chance)
     if state.randomState then
-        if not CombatCueProbability.Roll(state.randomState, chance) then return end
+        if not CombatCue.Probability.Roll(state.randomState, chance) then return end
     elseif chance < 1 then
         local accumulated = 1 - (1 - (state.procProbability[proc.key] or 0)) * (1 - chance)
         state.procProbability[proc.key] = accumulated
@@ -2310,7 +2309,7 @@ function B.ProjectZens(state, bar, chance)
     zenMark(state, rule, state.t + rule.duration, true)
 end
 function B.ObserveZens(target, bar, english, now)
-    if not CombatCueState.Finite(target) or target <= 0 or not CombatCueState.Finite(now) then return end
+    if not CombatCue.State.Finite(target) or target <= 0 or not CombatCue.State.Finite(now) then return end
     local proc = B.Sets(bar, english)["set:zens"]
     if not proc or not proc.zenRule then return end
     local count, oldestId, oldest = 0, nil, math.huge
@@ -2347,7 +2346,7 @@ function B.ProjectKinras(state, bar, chance)
     local proc = state.procs and state.procs["set:kinras"]
     local rule = proc and proc.kinrasRule
     if not rule or not proc.activeBars or not proc.activeBars[bar] or chance <= 0 then return end
-    CombatCueMechanics.GenerateChance(state.stacks, proc.key, chance, rule.cap, state.t, state.procConfidence or 0.8)
+    CombatCue.Mechanics.GenerateChance(state.stacks, proc.key, chance, rule.cap, state.t, state.procConfidence or 0.8)
     local stack = state.stacks[proc.key]
     stack.expires = state.t + rule.duration
     if stack.count >= rule.cap then
@@ -2362,7 +2361,7 @@ function B.Kjalnar(description)
     local cap = tonumber(text:match("at%s+(%d+)%s+stacks"))
     local delay = tonumber(text:match("attacks your enemy after%s+([%d%.]+)%s+second"))
     local immunity = tonumber(text:match("immune to kjalnar's nightmare stacks for%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if not duration or duration <= 0 or duration > 10 or not interval or interval < 0.1 or interval > 5
         or not cap or cap < 2 or cap > 10 or not delay or delay <= 0 or delay > 5
         or not immunity or immunity <= 0 or immunity > 15 or not hits or #hits ~= 1
@@ -2380,11 +2379,11 @@ function B.ProjectKjalnar(state, bar, chance)
     state.boneReady = state.boneReady or {}
     if t < (state.boneReady[key] or 0) then return end
     local stackKey = "bone:" .. key
-    CombatCueMechanics.GenerateChance(state.stacks, stackKey, chance, rule.cap, t, state.procConfidence or 0.8)
+    CombatCue.Mechanics.GenerateChance(state.stacks, stackKey, chance, rule.cap, t, state.procConfidence or 0.8)
     state.stacks[stackKey].expires = t + rule.duration
     state.boneReady[key] = t + proc.cooldown
-    if CombatCueMechanics.Count(state.stacks, stackKey, t) < rule.cap then return end
-    CombatCueMechanics.Apply(state.stacks, { { key = stackKey, consumeAll = true } }, t)
+    if CombatCue.Mechanics.Count(state.stacks, stackKey, t) < rule.cap then return end
+    CombatCue.Mechanics.Apply(state.stacks, { { key = stackKey, consumeAll = true } }, t)
     state.boneReady[key] = t + rule.delay + rule.immunity
     if state.target.controlImmune == true then
         state.pending[#state.pending + 1] = { time = t + rule.delay, sourceId = key, key = key,
@@ -2395,7 +2394,7 @@ end
 -- Track observed player light attacks on a bounded set of targets. These are
 -- inferred stacks because other players can grant immunity independently.
 function B.ObserveKjalnar(targetId, bar, english, now)
-    if not CombatCueState.Finite(targetId) or targetId <= 0 then return end
+    if not CombatCue.State.Finite(targetId) or targetId <= 0 then return end
     local proc = B.Sets(bar, english)["set:kjalnar"]
     if not proc or not proc.boneRule then return end
     local count, oldestId, oldest = 0, nil, math.huge
@@ -2441,7 +2440,7 @@ function B.Tremorscale(description)
     local armor = tonumber(((text:match("reducing their armor by%s+([%d,]+)") or ""):gsub(",", "")))
     local duration = tonumber(text:match("armor by%s+[%d,]+%s+for%s+([%d%.]+)%s+seconds"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
-    local hits = CombatCueDefinitions.Hits(description)
+    local hits = CombatCue.Definitions.Hits(description)
     if delay ~= 1 or armor ~= 880 or duration ~= 15 or cooldown ~= 10 or not hits or #hits ~= 1
         or hits[1].damageType ~= "physical" or not text:find("activate a taunt ability", 1, true)
         or not text:find("higher of your physical or spell resistance", 1, true) then return nil end
@@ -2469,7 +2468,7 @@ function B.Yolnahkriin(description)
     local power = tonumber(text:match("weapon and spell damage by%s+([%d,]+)"))
     local cooldown = tonumber(text:match("once every%s+([%d%.]+)%s+seconds"))
     if duration ~= 15 or power ~= 215 or cooldown ~= 8 or not text:find("when you taunt an enemy", 1, true) then return nil end
-    local buff = CombatCueEffects.NamedBuff("minor courage", duration)
+    local buff = CombatCue.Effects.NamedBuff("minor courage", duration)
     buff.isProc, buff.procSource = true, "set"
     return { key = "set:yolnahkriin", name = "claw of yolnahkriin", cooldown = cooldown,
         trigger = { event = "taunt" }, effects = { buff } }
@@ -2489,7 +2488,7 @@ function B.RestoreMarkyn(state, gear)
         if active and gear.bars and gear.bars[bar] then
             local count = 0
             for _, set in pairs(gear.bars[bar].sets or {}) do
-                if not set.suppressed and (set.total or 0) >= proc.markynRule.pieces then count = count + 1 end
+                if CombatCue.Equipment.SetAvailable(set) and (set.total or 0) >= proc.markynRule.pieces then count = count + 1 end
             end
             count = math.min(3, count)
             state.effects["set:markyn:" .. tostring(bar)] = { expires = 1000000, slotted = true, activeBars = { [bar] = true },
@@ -2534,7 +2533,7 @@ end
 function B.TriggerSeaSerpent(state, duration, time)
     state.effects["set:serpents-rebuke"] = { expires = time + duration }
     for _, name in ipairs({ "major berserk", "major courage" }) do
-        local buff = CombatCueEffects.NamedBuff(name, duration)
+        local buff = CombatCue.Effects.NamedBuff(name, duration)
         buff.expires, buff.appliedAt, buff.projected = time + duration, time, true
         state.effects[buff.key] = buff
     end
@@ -2643,10 +2642,10 @@ function B.SpectralRule(description)
     return { duration = duration, bonus = percent / 100 }
 end
 function B.ProjectSpectralCloak(state, bar, sourceId, chance)
-    if CombatCuePatch51.Family(sourceId) ~= "bladecloak" then return end
+    if CombatCue.Patch51.Family(sourceId) ~= "bladecloak" then return end
     local rule = state.arenaBonuses and (state.arenaBonuses[bar] or {}).spectral
     if not rule then return end
-    chance = CombatCueState.Clamp(chance or 1, 0, 1)
+    chance = CombatCue.State.Clamp(chance or 1, 0, 1)
     local previous = state.effects["set:spectral-cloak"]
     local uptime = previous and previous.expires > state.t and (previous.spectralChance or 1) or 0
     chance = 1 - (1 - chance) * (1 - uptime)
@@ -2656,7 +2655,7 @@ function B.ProjectSpectralCloak(state, bar, sourceId, chance)
 end
 function B.RestoreSpectralCloak(snapshot, names)
     local visible = names and names["spectral cloak"]
-    if not visible or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0
+    if not visible or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0
         or visible.remaining > 2.05 then return false end
     local rule
     for _, bar in pairs(snapshot.arenaBonuses or {}) do if bar.spectral then rule = bar.spectral; break end end
@@ -2681,7 +2680,7 @@ function B.MercilessAmount(rule, stats)
     return rule.maximum * math.max(0, math.min(1, power / rule.capPower))
 end
 function B.ActivateMerciless(state, action)
-    local family = CombatCuePatch51.Family(action.id)
+    local family = CombatCue.Patch51.Family(action.id)
     local rule = state.arenaBonuses and (state.arenaBonuses[action.bar] or {}).merciless
     if not rule or (family ~= "charge" and family ~= "stampede") then return end
     state.effects["set:merciless:direct"] = { expires = state.t + rule.duration, appliedAt = state.t,
@@ -2689,7 +2688,7 @@ function B.ActivateMerciless(state, action)
 end
 function B.RestoreMerciless(snapshot, names)
     local visible = names and (names["merciless charge"] or names["perfected merciless charge"])
-    if not visible or not CombatCueState.Finite(visible.remaining) or visible.remaining <= 0
+    if not visible or not CombatCue.State.Finite(visible.remaining) or visible.remaining <= 0
         or visible.remaining > 18.05 then return end
     local rule
     for _, bar in pairs(snapshot.arenaBonuses or {}) do if bar.merciless then rule = bar.merciless; break end end
@@ -2698,7 +2697,7 @@ function B.RestoreMerciless(snapshot, names)
         directDamageBonus = B.MercilessAmount(rule, snapshot.stats), trackName = "merciless charge" }
 end
 function B.Arena(bar, english)
-    local equipment = CombatCueEquipment.Get()
+    local equipment = CombatCue.Equipment.Get()
     if arenaGear ~= equipment or arenaLanguage ~= english then
         arenaGear, arenaLanguage, arenaBars = equipment, english, {}
     end
@@ -2706,17 +2705,17 @@ function B.Arena(bar, english)
     local result = {}
     arenaBars[bar] = result
     if not english then return result end
-    local gear = CombatCueEquipment.Bar(bar)
+    local gear = CombatCue.Equipment.Bar(bar)
     for _, set in pairs(gear and gear.sets or {}) do
         local name = plain(set.name)
-        if not set.suppressed and (name == "spectral cloak" or name == "perfected spectral cloak") then
+        if CombatCue.Equipment.SetAvailable(set) and (name == "spectral cloak" or name == "perfected spectral cloak") then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 2 and not bonus.perfected then
                     result.spectral = B.SpectralRule(bonus.description) or result.spectral
                 end
             end
         end
-        if not set.suppressed and (name == "merciless charge" or name == "perfected merciless charge") then
+        if CombatCue.Equipment.SetAvailable(set) and (name == "merciless charge" or name == "perfected merciless charge") then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 2 and not bonus.perfected then
                     result.merciless = B.MercilessRule(bonus.description) or result.merciless
@@ -2744,16 +2743,16 @@ function B.Sets(bar, english)
     if setsByBar[bar] then return setsByBar[bar] end
     local procs = {}
     setsByBar[bar] = procs
-    local gear = CombatCueEquipment and CombatCueEquipment.Bar(bar)
+    local gear = CombatCue.Equipment and CombatCue.Equipment.Bar(bar)
     for id, set in pairs(gear and gear.sets or {}) do
         local custom = B.registered[id]
-        if not set.suppressed and custom and set.total >= (custom.pieces or 5) then
-            local proc = CombatCueState.Copy(custom)
+        if CombatCue.Equipment.SetAvailable(set) and custom and set.total >= (custom.pieces or 5) then
+            local proc = CombatCue.State.Copy(custom)
             proc.key = proc.key or "set:" .. tostring(id)
             for _, effect in ipairs(proc.effects) do effect.isProc, effect.procSource = true, "set" end
             describeSetProc(proc, id, set.name, custom.pieces or 5, true)
             procs[proc.key] = proc
-        elseif not set.suppressed and english and plain(set.name) == "clever alchemist" then
+        elseif CombatCue.Equipment.SetAvailable(set) and english and plain(set.name) == "clever alchemist" then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     local rule = B.CleverAlchemist(bonus.description)
@@ -2765,7 +2764,7 @@ function B.Sets(bar, english)
                     end
                 end
             end
-        elseif not set.suppressed and english and plain(set.name) == "elemental succession" then
+        elseif CombatCue.Equipment.SetAvailable(set) and english and plain(set.name) == "elemental succession" then
             for _, bonus in pairs(set.bonuses or {}) do
                 if bonus.active and bonus.required == 5 and not bonus.perfected then
                     local proc = B.ElementalSuccession(bonus.description)
@@ -2775,7 +2774,7 @@ function B.Sets(bar, english)
                     end
                 end
             end
-        elseif not set.suppressed and english and (plain(set.name) == "legacy of karth" or plain(set.name) == "sul-xan's torment" or plain(set.name) == "perfected sul-xan's torment"
+        elseif CombatCue.Equipment.SetAvailable(set) and english and (plain(set.name) == "legacy of karth" or plain(set.name) == "sul-xan's torment" or plain(set.name) == "perfected sul-xan's torment"
             or plain(set.name) == "tremorscale" or plain(set.name) == "claw of yolnahkriin" or plain(set.name) == "perfected claw of yolnahkriin" or plain(set.name) == "markyn ring of majesty" or plain(set.name) == "pearlescent ward" or plain(set.name) == "perfected pearlescent ward" or plain(set.name) == "sea-serpent's coil" or plain(set.name) == "mechanical acuity" or plain(set.name) == "harpooner's wading kilt" or plain(set.name) == "berserking warrior" or plain(set.name) == "armor of truth" or plain(set.name) == "the morag tong" or plain(set.name) == "ansuul's torment"
             or plain(set.name) == "perfected ansuul's torment" or plain(set.name) == "pillar of nirn"
             or plain(set.name) == "pillager's profit" or plain(set.name) == "perfected pillager's profit"
@@ -2887,7 +2886,7 @@ or plain(set.name) == "way of fire" or plain(set.name) == "powerful assault" or 
                 end
             end
         end
-        if not set.suppressed and not custom and english then
+        if CombatCue.Equipment.SetAvailable(set) and not custom and english then
             for _, bonus in pairs(set.bonuses) do
                 if bonus.active and not bonus.perfected then
                     local modeled = false
@@ -2915,13 +2914,13 @@ function B.BonusStatus(set, bonus, english)
     if not english or not bonus.description or bonus.description == "" then return "unknown" end
     local text = plain(bonus.description)
     if plain(set.name) == "tide-born wildstalker" and bonus.required == 5
-        and CombatCueBuild.DirectMonsterRule(bonus.description) then return "conditional" end
+        and CombatCue.Build.DirectMonsterRule(bonus.description) then return "conditional" end
     if plain(set.name) == "highland sentinel" and bonus.required == 5
-        and CombatCueBuild.HighlandRule(bonus.description) then return "partial proc" end
+        and CombatCue.Build.HighlandRule(bonus.description) then return "partial proc" end
     if plain(set.name) == "clever alchemist" and bonus.required == 5
         and B.CleverAlchemist(bonus.description) then return "conditional" end
     if plain(set.name) == "heartland conqueror" and bonus.required == 5
-        and CombatCueBuild.HeartlandRule(bonus.description) then return "conditional" end
+        and CombatCue.Build.HeartlandRule(bonus.description) then return "conditional" end
     if plain(set.name) == "elemental succession" and bonus.required == 5 and B.ElementalSuccession(bonus.description) then
         return "partial proc"
     end
@@ -2930,41 +2929,41 @@ function B.BonusStatus(set, bonus, english)
     if (plain(set.name) == "roaring opportunist" or plain(set.name) == "perfected roaring opportunist")
         and bonus.required == 5 and B.Roaring(bonus.description) then return "partial proc" end
     if plain(set.name) == "assassin's guile" and bonus.required == 5
-        and CombatCueEnchants and CombatCueEnchants.PoisonDurationBonus(bonus.description) then return "conditional" end
+        and CombatCue.Enchants and CombatCue.Enchants.PoisonDurationBonus(bonus.description) then return "conditional" end
     if plain(set.name) == "vicious serpent" and bonus.required == 5 and B.ViciousSerpent(bonus.description) then return "partial proc" end
     if plain(set.name) == "new moon acolyte" and bonus.required == 5
-        and CombatCueBuild.NewMoonRule(bonus.description) then return "conditional" end
+        and CombatCue.Build.NewMoonRule(bonus.description) then return "conditional" end
     if plain(set.name) == "oakensoul ring" and bonus.required == 1
         and B.OakensoulRule(bonus.description) then return "conditional" end
     if (plain(set.name) == "mora scribe's thesis" or plain(set.name) == "perfected mora scribe's thesis")
-        and bonus.required == 5 and CombatCueBuild.MoraScribeRule(bonus.description) then return "conditional" end
+        and bonus.required == 5 and CombatCue.Build.MoraScribeRule(bonus.description) then return "conditional" end
     if plain(set.name) == "ring of the pale order" and bonus.required == 1
-        and CombatCueBuild.PaleOrderRule(bonus.description) then return "conditional" end
+        and CombatCue.Build.PaleOrderRule(bonus.description) then return "conditional" end
     if plain(set.name) == "velothi ur-mage's amulet"
         and text:match("damage done to monsters by%s+([%d%.]+)%%")
         and text:match("damage done with light and heavy attacks by%s+([%d%.]+)%%") then
         return "conditional"
     end
     if plain(set.name) == "night mother's gaze" and bonus.required == 5
-        and CombatCueBuild.NightMotherRule(bonus.description) then return "conditional" end
+        and CombatCue.Build.NightMotherRule(bonus.description) then return "conditional" end
     if (plain(set.name) == "storm master" or plain(set.name) == "noble duelist's silks") and bonus.required == 5 and B.MonsterWeaponSet(bonus.description, plain(set.name)) then return "partial proc" end
     if plain(set.name) == "infallible mage" and bonus.required == 5 and B.Infallible(bonus.description) then return "partial proc" end
     if plain(set.name) == "twice-fanged serpent" and bonus.required == 5 and B.TwiceFanged(bonus.description) then return "partial proc" end
-    if CombatCueBuild.PermanentSetRule(bonus.description) then return "conditional" end
-    local stat = CombatCueBuild.ParseStatic(bonus.description)
-    if stat or CombatCueBuild.CriticalDamage(bonus.description) then return "static" end
-    if CombatCueBuild.TypePower(bonus.description) or CombatCueBuild.ClassPower(bonus.description)
-        or CombatCueBuild.PeriodicSetBonus(bonus.description) then
+    if CombatCue.Build.PermanentSetRule(bonus.description) then return "conditional" end
+    local stat = CombatCue.Build.ParseStatic(bonus.description)
+    if stat or CombatCue.Build.CriticalDamage(bonus.description) then return "static" end
+    if CombatCue.Build.TypePower(bonus.description) or CombatCue.Build.ClassPower(bonus.description)
+        or CombatCue.Build.PeriodicSetBonus(bonus.description) then
         return "conditional"
     end
-    if plain(set.name) == "frostbite" and bonus.required == 5 and CombatCueBuild.FrostbiteRule(bonus.description) then
+    if plain(set.name) == "frostbite" and bonus.required == 5 and CombatCue.Build.FrostbiteRule(bonus.description) then
         return "conditional"
     end
     local name = plain(set.name)
-    if name == "oakfather's retribution" and bonus.required == 5 and CombatCueBuild.OakfatherRule(bonus.description) then
+    if name == "oakfather's retribution" and bonus.required == 5 and CombatCue.Build.OakfatherRule(bonus.description) then
         return "conditional"
     end
-    if name == "necropotence" and bonus.required == 5 and CombatCueBuild.NecropotenceRule(bonus.description) then
+    if name == "necropotence" and bonus.required == 5 and CombatCue.Build.NecropotenceRule(bonus.description) then
         return "conditional"
     end
     if name == "draugrkin's grip" and bonus.required == 5 and B.Draugrkin(bonus.description) then return "conditional" end
@@ -3071,7 +3070,7 @@ function B.ProcState(bar, english, now)
     for activeBar, procs in pairs(setsByBar) do
         for key, proc in pairs(procs) do
             if not result[key] then
-                result[key] = CombatCueState.Copy(proc)
+                result[key] = CombatCue.State.Copy(proc)
                 result[key].activeBars = {}
                 result[key].readyAt = math.max(0, (triggered[key] or -math.huge) + proc.cooldown - now)
             end

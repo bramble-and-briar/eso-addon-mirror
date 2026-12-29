@@ -43,37 +43,6 @@ A.GEAR = {
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
-local STONES = {
-    MUNDUS_STONE_APPRENTICE, MUNDUS_STONE_ATRONACH, MUNDUS_STONE_LADY, MUNDUS_STONE_LORD, MUNDUS_STONE_LOVER,
-    MUNDUS_STONE_MAGE, MUNDUS_STONE_RITUAL, MUNDUS_STONE_SERPENT, MUNDUS_STONE_SHADOW, MUNDUS_STONE_STEED,
-    MUNDUS_STONE_THIEF, MUNDUS_STONE_TOWER, MUNDUS_STONE_WARRIOR,
-}
-
--- The game's name of a mundus stone ("The Thief"), the same words the armory uses.
-function A.StoneName(stone) return Clean(GetString("SI_MUNDUSSTONE", stone)) end
-
--- The mundus stones you have on now (one, or two with the Twice-Born Star), by the stone's name, so
--- they compare with what the armory lists. A boon whose stone isn't found keeps its own name.
--- The game's own name of the mundus stone a buff name carries, or the buff name as it is.
-local function StoneOf(name)
-    local low = zo_strlower(name)
-    for _, stone in ipairs(STONES) do
-        local stoneName = A.StoneName(stone)
-        if stoneName ~= "" and zo_plainstrfind(low, zo_strlower(stoneName)) then return stoneName end
-    end
-    return name
-end
-
-function A.LiveMundus()
-    local names = {}
-    for _, index in ipairs({ GetUnitActiveMundusStoneBuffIndices("player") }) do
-        local name = GetUnitBuffInfo("player", index)
-        if name and name ~= "" then names[#names + 1] = StoneOf(Clean(name)) end
-    end
-    table.sort(names)
-    return names
-end
-
 function A.SkillData(lineId, index)
     local line = SKILLS_DATA_MANAGER:GetSkillLineDataById(lineId)
     return line and line:GetSkillDataByIndex(index) or nil
@@ -747,12 +716,7 @@ function A.CurseName(curse)
     return GetString(SI_FURYSARMORY_CLEAN)
 end
 
-function A.MundusText(list)
-    if not list or #list == 0 then return GetString(SI_FURYSARMORY_NO_MUNDUS) end
-    return table.concat(list, " + ")
-end
-
--- "Vampire, Boon: The Thief": the base a snapshot was saved on.
+-- "Vampire, The Thief": the base a snapshot was saved on.
 function A.BaseText(s)
     return A.CurseName(s.curse) .. ", " .. A.MundusText(s.mundus)
 end
@@ -779,6 +743,64 @@ local function PassiveStars(d, points)
     end
     if #stars > 0 then table.insert(stars, 1, "   " .. Clean(GetChampionDisciplineName(d)) .. ":") end
     return stars
+end
+
+local function AddPassiveStars(s, lines)
+    -- They were saved star by star since .15.27 but never shown. Listed by tree in the game's order.
+    local spent = A.Spent(s)
+    if spent and #spent > 0 and IsChampionSystemUnlocked() then
+        local points = {}
+        for _, e in ipairs(spent) do points[e.id] = e.p end
+        local passive = {}
+        for d = 1, GetNumChampionDisciplines() do
+            for _, line in ipairs(PassiveStars(d, points)) do passive[#passive + 1] = line end
+        end
+        if #passive > 0 then
+            lines[#lines + 1] = ""
+            lines[#lines + 1] = GetString(SI_FURYSARMORY_PASSIVE_CHAMPION_STARS)
+            for _, line in ipairs(passive) do lines[#lines + 1] = line end
+        end
+    end
+end
+
+local function AddHubGear(lines, s)
+    local _, rows = A.HubMatch(s.hubGear, nil, s.noNear)
+    for _, row in ipairs(rows) do
+        lines[#lines + 1] = "   " .. A.SlotName(row.d.e) .. ": " .. A.HubPieceText(row.d)
+        if not row.item then
+            lines[#lines + 1] = GetString(SI_FURYSARMORY_NO_PIECE_FOUND)
+        elseif #row.why > 0 then
+            lines[#lines + 1] = "      |c" .. A.Theme.HEX.ORANGE .. Clean(GetItemLinkName(row.item.link)) .. " ("
+                .. table.concat(row.why, ", ") .. "), " .. (row.where or "") .. "|r"
+        else
+            lines[#lines + 1] = "      |c" .. A.Theme.HEX.GOOD .. A.PieceText(row.item.link) .. ", " .. (row.where or "") .. "|r"
+        end
+    end
+end
+
+-- The saved scripts: only the scribed skills on the bars, unless allScribed. Returns how many it left out.
+local function AddScribed(lines, s, allScribed)
+    -- The saved scripts of each scribed skill Only the scribed skills on the bars, unless allScribed
+    local slotted, scribed, more = A.SlottedKeys(s), {}, 0
+    for key, text in pairs(s.scripts or {}) do
+        local l, i = key:match("(%d+):(%d+)")
+        local skill = A.SkillData(tonumber(l), tonumber(i))
+        if skill then
+            if allScribed or slotted[key] then
+                scribed[#scribed + 1] = "   " .. Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) .. ": "
+                    .. A.ScriptText(text)
+            else
+                more = more + 1
+            end
+        end
+    end
+    if #scribed > 0 then
+        table.sort(scribed)
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = GetString(SI_FURYSARMORY_SCRIBED_SKILLS)
+        for _, line in ipairs(scribed) do lines[#lines + 1] = line end
+    end
+    return more
 end
 
 function A.Describe(s, where, icons, allScribed)
@@ -812,21 +834,7 @@ function A.Describe(s, where, icons, allScribed)
             lines[#lines + 1] = "   " .. (c.id ~= 0 and Clean(GetChampionSkillName(c.id)) or GetString(SI_LIBFURY_W_EMPTY))
         end
     end
-    -- They were saved star by star since .15.27 but never shown. Listed by tree in the game's order.
-    local spent = A.Spent(s)
-    if spent and #spent > 0 and IsChampionSystemUnlocked() then
-        local points = {}
-        for _, e in ipairs(spent) do points[e.id] = e.p end
-        local passive = {}
-        for d = 1, GetNumChampionDisciplines() do
-            for _, line in ipairs(PassiveStars(d, points)) do passive[#passive + 1] = line end
-        end
-        if #passive > 0 then
-            lines[#lines + 1] = ""
-            lines[#lines + 1] = GetString(SI_FURYSARMORY_PASSIVE_CHAMPION_STARS)
-            for _, line in ipairs(passive) do lines[#lines + 1] = line end
-        end
-    end
+    AddPassiveStars(s, lines)
     if not icons or s.hubGear then
         lines[#lines + 1] = ""
         lines[#lines + 1] = GetString(SI_FURYSARMORY_GEAR_2)
@@ -834,18 +842,7 @@ function A.Describe(s, where, icons, allScribed)
     -- An ESO-Hub variation names its pieces by description; the piece of yours that fits best is shown
     -- under each (orange: a close match)
     if s.hubGear then
-        local _, rows = A.HubMatch(s.hubGear, nil, s.noNear)
-        for _, row in ipairs(rows) do
-            lines[#lines + 1] = "   " .. A.SlotName(row.d.e) .. ": " .. A.HubPieceText(row.d)
-            if not row.item then
-                lines[#lines + 1] = GetString(SI_FURYSARMORY_NO_PIECE_FOUND)
-            elseif #row.why > 0 then
-                lines[#lines + 1] = "      |c" .. A.Theme.HEX.ORANGE .. Clean(GetItemLinkName(row.item.link)) .. " ("
-                    .. table.concat(row.why, ", ") .. "), " .. (row.where or "") .. "|r"
-            else
-                lines[#lines + 1] = "      |c" .. A.Theme.HEX.GOOD .. A.PieceText(row.item.link) .. ", " .. (row.where or "") .. "|r"
-            end
-        end
+        AddHubGear(lines, s)
         if s.hubMundus then
             lines[#lines + 1] = "" lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_ESO_HUBS_MUNDUS),
                 tostring(A.MundusText(s.hubMundus)))
@@ -865,26 +862,7 @@ function A.Describe(s, where, icons, allScribed)
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = zo_strformat(GetString(SI_FURYSARMORY_SKILLS_BOUGHT), #A.Skills(s))
-    -- The saved scripts of each scribed skill Only the scribed skills on the bars, unless allScribed
-    local slotted, scribed, more = A.SlottedKeys(s), {}, 0
-    for key, text in pairs(s.scripts or {}) do
-        local l, i = key:match("(%d+):(%d+)")
-        local skill = A.SkillData(tonumber(l), tonumber(i))
-        if skill then
-            if allScribed or slotted[key] then
-                scribed[#scribed + 1] = "   " .. Clean(GetCraftedAbilityDisplayName(skill:GetCraftedAbilityId())) .. ": "
-                    .. A.ScriptText(text)
-            else
-                more = more + 1
-            end
-        end
-    end
-    if #scribed > 0 then
-        table.sort(scribed)
-        lines[#lines + 1] = ""
-        lines[#lines + 1] = GetString(SI_FURYSARMORY_SCRIBED_SKILLS)
-        for _, line in ipairs(scribed) do lines[#lines + 1] = line end
-    end
+    local more = AddScribed(lines, s, allScribed)
     if icons then return top, table.concat(lines, "\n"), more end
     return table.concat(lines, "\n"), nil, more
 end

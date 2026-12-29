@@ -18,7 +18,7 @@
     "CZNPCSubtitles"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5306/",
-  "fingerprint": "61a531954b64ef03edb03e8a958fe5455997612859cf3a4513d733300ea77493",
+  "fingerprint": "efb13f97f3de79caa7b88b82f8fcfff8332832c97d0399024060d1faaa84d6a5",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19840.png",
     "https://cdn-eso.mmoui.com/preview/pvw19841.png",
@@ -32,11 +32,11 @@
   "source_id": "5306",
   "source_url": "https://www.esoui.com/downloads/info5306-CZNPCSubtitles.html",
   "stats": {
-    "downloads": 3,
+    "downloads": 25,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 21
   },
   "title": "CZ NPC Subtitles",
-  "updated_at": 1798348667000,
-  "version": "1.2.0"
+  "updated_at": 1798506132000,
+  "version": "1.2.2"
 }

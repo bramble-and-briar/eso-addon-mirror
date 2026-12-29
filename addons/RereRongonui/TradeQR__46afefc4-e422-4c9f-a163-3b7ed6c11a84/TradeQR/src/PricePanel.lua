@@ -1,4 +1,4 @@
--- Shows the prices paid in the account's guilds next to the official "create listing" gamepad screen.
+-- Shows the prices paid in the guild whose store is open next to the official "create listing" gamepad screen.
 --
 -- That screen uses the left tooltip for the item and leaves the right one free: the panel is the official
 -- right tooltip, so nothing of the store UI is replaced or hooked. Gamepad UI only (the one used on console).
@@ -41,8 +41,9 @@ function PricePanel:Show()
     if not itemLink or itemLink == "" then
         return
     end
-    local stats = self.priceHistory:GetStats(itemLink)
-    local text = self:BuildText(stats, GetSlotStackSize(bagId, slotIndex), GetTimeStamp())
+    local guildId, guildName = GetCurrentTradingHouseGuildDetails()
+    local stats = self.priceHistory:GetStats(itemLink, guildId)
+    local text = self:BuildText(guildName, stats, GetSlotStackSize(bagId, slotIndex), GetTimeStamp())
     GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(GAMEPAD_RIGHT_TOOLTIP, text)
 end
 
@@ -50,8 +51,8 @@ function PricePanel:Hide()
     GAMEPAD_TOOLTIPS:Reset(GAMEPAD_RIGHT_TOOLTIP)
 end
 
-function PricePanel:BuildText(stats, stackSize, nowS)
-    local lines = { GetString(TRADEQR_PRICES_TITLE), "" }
+function PricePanel:BuildText(guildName, stats, stackSize, nowS)
+    local lines = { GetString(TRADEQR_PRICES_TITLE), guildName, "" }
     if stats.saleCount == 0 then
         table.insert(lines, GetString(TRADEQR_PRICES_NONE))
     else

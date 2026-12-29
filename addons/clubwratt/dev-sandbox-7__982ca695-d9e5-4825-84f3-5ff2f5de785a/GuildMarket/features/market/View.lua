@@ -5,10 +5,11 @@
 -- A row is an item's number; its cells are worded (Cells, MarketWords) from the columns of the engine's reading
 -- (Readings.Market) as the row comes into sight. With the Buy List tick on, the rows are the Buy List's listings
 -- instead (MarketList); with the Shopping List tick on, the Shopping List's saved searches first, under a heading
--- of their own, each one line across the row (MarketSearches), then its items, listed now or not, under an "Items"
--- heading where a search stands above them (ShoppingRows: each worded from the item's own figures as the reading's
--- rows are); either list whole, whatever the filters and
--- the words say (Views: alone). The view answers every name of a row any action may ask (get: what, item, kind, link,
+-- of their own, each a line across the row with the items it finds under it (MarketSearches), then the list's items,
+-- listed now or not, under an "Items" heading where a search stands above them (ShoppingRows: each worded from the item's
+-- own figures as the reading's rows are); either list whole, whatever the filters and the words say (Views: alone).
+-- An item under a search is a row of its own beside the item's in the list, so a row under the tick is asked which item
+-- it is of (Searches.Item), once, where its figures are found (Holder). The view answers every name of a row any action may ask (get: what, item, kind, link,
 -- name, trader, guild, guildName, stack, total, each, ends, seller, level, quality) for the listing that stands
 -- for the item, with `what` "item"; for a Buy List row, the list's entry, with `what` "entry" and `entry` its place
 -- on the list (an entry is the
@@ -84,18 +85,15 @@ local Searches = GM.MarketSearches
 local List = GM.MarketList
 local ShoppingList = GM.ShoppingList
 local Shopping = GM.ShoppingRows
-local Search = GM.MarketSearch
 local ReadOn = GM.MarketReadOn
+local Spec = GM.MarketSpec
 
 local MarketView = {}
 
 MarketView.READ = "market read"
-MarketView.READ_MB = 1
+MarketView.READ_MB = Spec.READ_MB
 local WEAVE_MS = 2000           -- from the first touch to the weave that brings it in
 local REPLACE_MOST = 32         -- touched items placed again one by one; past that the ask is read again
-local SORTS = { name = "name", conf = "conf", count = "count", age = "age", price = "lo", profit = "margin",
-  percent = "return", sells = "sales", seen = "seen" }
-local TICKS = { "deals", "fast", "scalp" }
 local COUNT_SPEC = { limit = 1, first = 1, words = "" }
 
 local states = {}               -- by place name
@@ -107,7 +105,7 @@ local function State(name)
   local S = states[name]
   if not S then
     S = { name = name, J = Join.New(), callers = { {}, {} }, side = 1, counter = {}, touched = {}, isTouched = {}, touchedCount = 0,
-      spec = { ticks = {}, limit = ReadOn.STEP, first = ReadOn.FIRST } }
+      spec = { limit = ReadOn.STEP, first = ReadOn.FIRST } }
     S.taker = function(R, from, to) Took(S, R, from, to) end
     S.weave = function() Weave(S) end
     S.counted = function(R) Counted(S, R) end
@@ -117,6 +115,9 @@ local function State(name)
 end
 
 local function Stop(S)
+  if S.shop then
+    Searches.Stop()
+  end
   Readings.Cancel(S.callers[1])
   Readings.Cancel(S.callers[2])
   Readings.Cancel(S.counter)
@@ -133,22 +134,6 @@ local function Stop(S)
 end
 
 -- ---------------------------------------------------------------- the reading
-
-local function Spec(S, ask)
-  local spec, filters = S.spec, ask.filters
-  spec.sort, spec.down, spec.words = SORTS[ask.sort] or "sales", ask.order ~= "up", ask.words
-  spec.seenWithin, spec.fresh = Words.SeenWithin(filters.seen)
-  local ticks = spec.ticks
-  ticks[1], ticks[2], ticks[3] = nil, nil, nil
-  for i = 1, #TICKS do
-    if filters[TICKS[i]] == true then
-      ticks[#ticks + 1] = TICKS[i]
-    end
-  end
-  local narrows = Search.Spec(filters, spec)
-  spec.bare = narrows and Questions.CategoriesLeft() or 0
-  Questions.Wanting(narrows)
-end
 
 -- A reading of the whole ask is the index's need: a UI load's first begins a round, a later one the round that came
 -- due (Index.Need).
@@ -340,11 +325,15 @@ local function Read(ask, rows)
   if not ask.kept then
     S.spec.limit = ReadOn.STEP  -- (a new list: its first rows; the place asked again reads what it held)
   end
+  if not S.shop then
+    Searches.Let()
+  end
   Keep(S, ask.kept and not (S.list or S.shop))
   Join.Reset(S.J)
   live = S
   if S.list or S.shop then
-    local n = S.list and List.Read(rows, ask.sort, ask.order) or Searches.Read(rows)   -- (the searches first)
+    local n = S.list and List.Read(rows, ask.sort, ask.order) 
+      or Searches.Read(rows, ask, S.callers[S.side])     -- (the searches first, their items read into the idle holder)
     n = n + (S.shop and Shopping.Read(rows, ask.sort, ask.order, n > 0 and Searches.ITEMS or nil) or 0)
     Counted(S)                  -- (after the list's rows: the Shopping List's count is the walk they made)
     rows:Final()
@@ -361,7 +350,8 @@ local function Read(ask, rows)
     Signal.Emit(MarketView.READ, S.name, 0)
     return S.cancel
   end
-  Spec(S, ask)
+  Questions.Wanting(Spec.Fill(S.spec, ask.filters))
+  Spec.Ask(S.spec, ask.sort, ask.order)
   Begin(S)
   return S.cancel
 end
@@ -429,21 +419,19 @@ end)
 
 -- ---------------------------------------------------------------- a row's cells
 
--- The holder and the slot of a Market row of a place's state; nothing where the row has gone. A Shopping List
--- row's are its own record's (ShoppingRows.Of).
+-- The holder, the slot and the item of a Market row of a place's state; no holder where the row has gone. A Shopping
+-- List row's, under a search or among the list's items, are its item's own record's (ShoppingRows.Of).
 local function Holder(S, row)
   if S and S.shop then
-    return Shopping.Of(row, Clock.Seconds()), 1   -- (none while a heavy item is made: a blank row)
+    local item = Searches.Item(row)
+    return Shopping.Of(item, Clock.Seconds()), 1, item   -- (none while a heavy item is made: a blank row)
   end
   local slot = S and S.KJ and Join.Slot(S.KJ, row)
   if slot then
-    return S.KR, slot          -- (a row of the list on show, its reading again not landed: Keep)
+    return S.KR, slot, row     -- (a row of the list on show, its reading again not landed: Keep)
   end
   slot = S and Join.Slot(S.J, row)
-  if slot then
-    return S.R, slot
-  end
-  return nil, nil
+  return slot and S.R or nil, slot, row
 end
 
 local function At(row, place)
@@ -471,12 +459,12 @@ local function NameCell(row, place)
     end
     return Words.Name(List.Name(row), level, quality, true, ShoppingList.Marked(L.item))
   end
-  local R, slot = At(row, place)
+  local R, slot, item = At(row, place)
   if not R then
     return ""
   end
-  local quality, level = KindWords(row, R.kind[slot])
-  return Words.Name(Items.Name(row), level, quality, BuyList.OfItem(row, 1) ~= nil, ShoppingList.Marked(row))
+  local quality, level = KindWords(item, R.kind[slot])
+  return Words.Name(Items.Name(item), level, quality, BuyList.OfItem(item, 1) ~= nil, ShoppingList.Marked(item))
 end
 
 -- The icon of the kind the row's name is worded for: the listing that stands for the item.
@@ -485,8 +473,8 @@ local function IconCell(row, place)
     local L = List.Of(row, Clock.Seconds())
     return Questions.Icon(L.item, L.held == 1 and L.kind or nil)
   end
-  local R, slot = At(row, place)
-  return Questions.Icon(row, R and R.kind[slot])
+  local R, slot, item = At(row, place)
+  return Questions.Icon(item, R and R.kind[slot])
 end
 
 local function ConfCell(row, place)
@@ -628,18 +616,18 @@ local function Get(row, name)
   elseif row < 0 then
     return ListGet(row, name)
   end
-  local R, slot = Holder(live, row)
+  local R, slot, item = Holder(live, row)
   if not R then
     return nil
   end
   if name == "what" then
     return "item"
   elseif name == "item" then
-    return row
+    return item
   elseif name == "name" then
-    return Items.Name(row)
+    return Items.Name(item)
   elseif name == "link" then
-    return Items.Link(row, R.kind[slot])
+    return Items.Link(item, R.kind[slot])
   elseif name == "guild" then
     return (GuildOf(R.trader[slot]))
   elseif name == "guildName" then
@@ -662,11 +650,11 @@ local function Beside(row, place)
     end
     return Items.Link(L.item, L.kind), L.stack
   end
-  local R, slot = At(row, place)
+  local R, slot, item = At(row, place)
   if not R then
     return nil
   end
-  return Items.Link(row, R.kind[slot]), R.stack[slot]
+  return Items.Link(item, R.kind[slot]), R.stack[slot]
 end
 
 -- Under the tooltip beside a row: where its listing can be bought, by its guild (a Buy List row's own, kept with it).
@@ -722,6 +710,7 @@ Views.Declare({
   empty = Empty,
   frame = Frame,
   heading = Searches.Heading,
+  group = Searches.Group,
   span = Searches.Span,
   beside = Beside,
   words = BesideWords,

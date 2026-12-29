@@ -20,6 +20,20 @@ TravelWheelAcceptUtils.MARGIN_SECONDS = 8
 -- the accept; one not taken is sent once more.
 TravelWheelAcceptUtils.CONFIRM_DELAY_MS = 1000
 
+-- The game counts a prompt's time left in whole seconds, so the end worked out
+-- from it wavers by one; an end this much later is another prompt's.
+TravelWheelAcceptUtils.LATER_PROMPT_SECONDS = 3
+
+---Whether the prompt up now is another than the one that was to end at endsAt.
+---One with no time left is never a new one.
+---@param endsAt number Seconds, the game's frame time
+---@param now number Seconds, the game's frame time
+---@param remainingSeconds number
+---@return boolean
+function TravelWheelAcceptUtils.IsLaterPrompt(endsAt, now, remainingSeconds)
+    return remainingSeconds > 0 and now + remainingSeconds >= endsAt + TravelWheelAcceptUtils.LATER_PROMPT_SECONDS
+end
+
 ---The rules a player can pick, in the order shown.
 ---@return table[] items { name, data = rule }
 function TravelWheelAcceptUtils.RuleItems()

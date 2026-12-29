@@ -1,5 +1,5 @@
 Toffee Addon Profiles · 插件分类
-1.4.0  /  Toffee  /  ESO PC, keyboard and mouse
+1.4.1  /  Toffee  /  ESO PC, keyboard and mouse
 
 Install
 Extract the AddonProfilesCN folder into Documents\Elder Scrolls Online\live\AddOns.
@@ -10,7 +10,7 @@ No external app or required third-party library. LibAddonMenu-2.0 is an optional
 Start
 Use /apcn or /cjfl in chat. You can also use Esc > Settings > Addon Profiles.
 Choose English or Chinese at the bottom left. Changing language reloads the game interface.
-Your language preference applies across the account.
+Characters on the same server share the language preference.
 
 First switch
 Original displays the game's current settings. Save a backup before editing.
@@ -19,6 +19,10 @@ In Enable, check add-ons to turn on. In Disable, check add-ons to turn off.
 In All Add-ons, a check means enabled. Click a name for details or a category to edit it.
 Click Preview changes, then Apply & Reload when you are out of combat and ready.
 Undo last switch restores the last set of switches after you review it.
+
+1.4.1 · Separate settings for each server
+
+Your characters can still share profiles on the same server. On your first login to each server after the update, the add-on copies your existing settings for that server. From then on, edits on NA and EU stay separate. Your original backups and undo history stay with each character.
 
 New in 1.4.0 · Bulk edits, add-on details and dependency checks
 
@@ -29,15 +33,15 @@ New in 1.4.0 · Bulk edits, add-on details and dependency checks
   Search first to narrow the list. Select all, All off or Invert affect matching items, including
   those off screen. Bulk edits keep pinned add-ons and libraries still in use. On a suggestion
   list, clearing the selection cancels those suggestions. Preview changes before applying.
-• Press Enter or leave search to record the term. History keeps the last 10 searches across
-  your account. Reuse a term, delete an entry or clear the list.
+• Press Enter or leave search to record the term. History keeps the last 10 searches on
+  this server. Reuse a term, delete an entry or clear the list.
 • Type /apcn health to check enabled add-ons and libraries for missing, disabled or outdated
   dependencies. Pending edits are excluded. An old API version alone does not imply a failure.
   This check does not change any settings.
 
 Assign new add-ons · 1.3.0
 
-• On first use, the account records your existing add-ons so you can keep your current setup.
+• On first use, the add-on records your existing add-ons on this server so you can keep your current setup.
   On later logins, a 10-second alert at the top right shows newly installed add-ons once.
   Updates and libraries do not trigger the alert. Combat skips it without a reminder afterward.
 • Choose Personal or Shared, then click New beside search or type /apcn new. Pending items
@@ -51,7 +55,7 @@ Profiles, shortcuts and alerts · 1.2.0
 
 • Use Personal or Shared in the sidebar. The first switch to Shared copies the current
   character's custom profiles, pins, categories and shortcut
-  assignments. Later edits to the shared list are visible to other characters using it.
+  assignments. Later edits to the shared list are visible to other characters using it on this server.
   The original backup, undo history and logout choice stay with each character.
 • In New profile or Edit profile & keys, choose a Quick switch slot. Slots 1–3 start with the
   first three profiles. Bind keys under Controls → Keybindings → Addon Profiles. Outside combat,
@@ -82,6 +86,10 @@ Install missing dependencies separately. This add-on does not download or delete
 关闭必需库会先列出受影响的项目，确认后一起取消勾选。可选依赖信息不全时会保留可能共用的库。
 目录随版本更新，无需额外程序。LibAddonMenu-2.0 仅作为备用设置入口。
 
+1.4.1 · 配置按服务器独立保存
+
+同一服务器的角色仍可共享配置。升级后首次登录各服务器时，插件会自动复制已有设置。此后在美服和欧服修改配置互不影响。原始备份和还原记录仍按角色保留。
+
 1.4.0 新功能 · 批量勾选、用途说明与插件异常检查
 
 • 插件可按用途筛选，依赖库可按引用或勾选状态筛选。鼠标移到名称上，即可在左栏查看介绍。内置说明随界面切换中英文，
@@ -89,7 +97,7 @@ Install missing dependencies separately. This add-on does not download or delete
 • 点第一项的勾选框，再按住 Shift 点最后一项，整段会跟随第一项刚刚选定的状态。
   可先搜索，再点「全选」「全关」或「反选」，范围包括滚动后才能看到的匹配项。批量操作保留常开项和
   其他插件仍在使用的库。推荐列表里的「清空勾选」代表取消采纳建议。应用前请预览依赖变化。
-• 按回车或离开搜索框时记录搜索词。点「历史」可查看账号共享的最近 10 条搜索，点选复用、单条删除或清空。
+• 按回车或离开搜索框时记录搜索词。点「历史」可查看同服共享的最近 10 条搜索，点选复用、单条删除或清空。
 • 输入 /cjfl health 检查游戏中已启用的插件和库是否有缺失、关闭或版本过低的必需依赖。未应用的修改
   不计入结果。仅有 API 过期提示时，插件仍有可能正常运行。检查不会修改开关。
 
@@ -106,7 +114,7 @@ Install missing dependencies separately. This add-on does not download or delete
 1.2.0 · 共享配置、快捷键和场景提醒
 
 • 在侧栏切换「当前角色」和「账号共享」。首次选择「账号共享」时，会复制当前角色的自定义配置、常开项、
-  手动分类和快捷键槽位。其他角色切到账号列表后即可共用。原始备份、还原记录和退出设置按角色保留。
+  手动分类和快捷键槽位。同服其他角色切到账号列表后即可共用。原始备份、还原记录和退出设置按角色保留。
 • 点「新建配置」或「编辑配置与快捷键」，在「快捷切换」中选 1–5 号槽位，前三套配置默认对应 1–3 号。
   在「控制 → 按键绑定 → 插件分类」设置按键。脱战后按键直接切换，依赖检查通过且有变更时自动重载。
   建议先在面板预览，再用快捷键。
@@ -115,8 +123,11 @@ Install missing dependencies separately. This add-on does not download or delete
 • 选中自定义配置，点「分享」或输入 /cjfl share 复制分享文本。粘贴他人的文本后，先核对预览中的
   缺失插件，再确认导入。当前列表会新增一套配置，原有配置保留。缺失插件需另行安装。
 
-Credits
+AI disclosure and credits
 Author · Toffee
+I used AI to generate and debug Lua code and to create the Reaper background.
+Thanks to Baertram for Addon Selector (profile sharing, keybinds and loading on logout),
+Floliroy for AddonCategory (grouping add-ons), and Hoft and secretrob for Bandits User Interface (Settings entry).
 Category and dependency metadata use the public ESOUI listing from MMOUI and ESO's add-on manager.
 The optional settings integration supports LibAddonMenu-2.0. No third-party add-ons are bundled.
 This is an independent community add-on. It is not affiliated with or endorsed by ZeniMax Online Studios.

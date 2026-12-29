@@ -20,6 +20,7 @@ local DEBUFF_WORDS = {
 
 -- Major and Minor effects (and Powerful Assault): English name, an ability id that carries it, is it a debuff.
 Roles.EFFECTS = {
+    { "Major Aegis", 93123 }, { "Minor Aegis", 76618 },
     { "Major Berserk", 61745 }, { "Minor Berserk", 61744 },
     { "Major Brutality", 61665 }, { "Minor Brutality", 61662 },
     { "Major Courage", 109966 }, { "Minor Courage", 121878 },
@@ -35,7 +36,7 @@ Roles.EFFECTS = {
     { "Major Protection", 61722 }, { "Minor Protection", 61721 },
     { "Major Resolve", 86224 }, { "Minor Resolve", 185913 },
     { "Major Savagery", 61667 }, { "Minor Savagery", 61666 },
-    { "Major Slayer", 93109 }, { "Minor Slayer", 76618 },
+    { "Major Slayer", 93109 }, { "Minor Slayer", 76617 },
     { "Major Sorcery", 92507 }, { "Minor Sorcery", 61685 },
     { "Major Vitality", 61713 }, { "Minor Vitality", 61549 },
     { "Minor Toughness", 88490 }, { "Powerful Assault", 61771 },
@@ -314,7 +315,10 @@ local function ReadBonus(sk, set, bonus)
     local limit = limited and { dur = bonus.lasts, cd = bonus.every } or nil
     if limit then sk.limits[set.name] = limit end
     if not ReachesGroup(bonus.low) then return end
-    NewRow(sk, set.name, set.name, "set", 0, nil)
+    -- A set that gives a named effect (Spell Power Cure: Major Courage) shows as that effect, never by its own name.
+    local named = false
+    EachEffect(bonus.text, function(effect) named = named or effect ~= set.name end)
+    if not named then NewRow(sk, set.name, set.name, "set", 0, nil) end
     EachEffect(bonus.text, function(effect, isDebuff)
         NewRow(sk, effect, effect, isDebuff and "debuff" or "buff", 0, nil)
         if limit then sk.limits[effect] = limit end
@@ -427,9 +431,13 @@ end
 -- Your effects on a unit: name -> ends (game seconds).
 local function Mine(tag, into)
     for _, e in ipairs(L.Fight.Buffs(tag)) do
-        if e.byMe then into[e.name] = e.ending end
+        if e.byMe then into[e.name] = math.max(into[e.name] or 0, e.ending) end
     end
 end
+
+-- How long a row still runs, in ms: what your cast should give, or the game's own end when that is later (a skill's
+-- text can name a shorter time first).
+function S.Left(row, now) return math.max(row.untilMs, row.endsMs or 0) - now end
 
 -- Which rows are up now: row key -> true, and your effects with their ends. Also adds rows for a worn
 -- set's own effect on the boss.
@@ -444,6 +452,7 @@ function S.Up(sk, now, target)
     end
     local up = {}
     for _, row in ipairs(sk.rows) do
+        row.endsMs = row.kind ~= "synergy" and (seen[row.name] or 0) * 1000 or 0
         if row.untilMs > now or (row.kind ~= "synergy" and seen[row.name]) then up[row.key] = true end
     end
     for _, info in ipairs(sk.timed) do

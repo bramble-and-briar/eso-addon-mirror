@@ -1,0 +1,43 @@
+-- In-game addon settings. Visual options apply immediately; language applies on reload.
+local A=CZMapStyles
+local LAM=LibAddonMenu2
+local tr=A.tr
+local function off() return not A.saved.fx end
+local function cloudOff() return off() or not A.saved.clouds end
+local function check(key,en,zh,tipEn,tipZh,disabled)
+    return {type="checkbox",name=tr(en,zh),tooltip=tr(tipEn,tipZh),
+        getFunc=function() return A.saved[key] end,
+        setFunc=function(v) A.setEffect(key,v) end,default=true,disabled=disabled}
+end
+function A.initSettings()
+    A.settingsPanel=LAM:RegisterAddonPanel("CZMapStylesSettings",{
+        type="panel",name=tr("CZ Ultra-Realistic Map Overhaul","CZ 超级写实地图美化"),displayName=tr("CZ Ultra-Realistic Map Overhaul","CZ 超级写实地图美化"),
+        author="@CZminus",version=A.version,registerForRefresh=true,registerForDefaults=true})
+    LAM:RegisterOptionControls("CZMapStylesSettings",{
+        {type="description",text=tr("Decorative satellite map overlays. All effects are fictional and do not change gameplay, map pins or travel. Switch map styles on the world map itself.",
+            "卫星风格地图装饰。所有特效均为虚构视觉表现，不改变游戏行为、传送点或标记；地图样式可在地图左侧即时切换。")},
+        {type="dropdown",name=tr("Language (requires UI reload)","语言（重载界面后生效）"),
+            tooltip=tr("Auto follows the game language. Select English or Simplified Chinese to override it.",
+                "自动跟随游戏语言，也可以手动选择英文或简体中文。"),
+            choices={tr("Auto","自动"),"English","简体中文"},choicesValues={"auto","en","zh"},
+            getFunc=function() return A.saved.language end,setFunc=function(v) A.saved.language=v end,
+            default="auto",requiresReload=true},
+        {type="header",name=tr("Dynamic effects","动态特效")},
+        check("fx","Enable dynamic map effects","开启地图动态特效","Master switch. Individual choices are retained when disabled.","总开关。关闭时暂时停用全部动画，保留各分项设置。"),
+        check("clouds","Enable clouds","开启动态云层","Master cloud switch for both map layers.","控制两层地图的云层特效。",off),
+        {type="slider",name=tr("Cloud opacity (%)","云层不透明度（%）"),tooltip=tr("Lower for clearer terrain. Both layers use this value.","越低越透明，两层地图共用此值。"),min=10,max=80,step=1,default=38,
+            getFunc=function() return A.saved.cloudOpacity end,setFunc=function(v) A.setEffect("cloudOpacity",v) end,disabled=cloudOff},
+        check("tamrielClouds","Tamriel clouds","泰姆瑞尔云层","Slow east-southeast winds over Tamriel.","大陆卫星地图的东南向云层。",cloudOff),
+        check("aurbisClouds","Aurbis globe clouds","奥比斯星球云层","Moving clouds projected onto Nirn.","星球表面的动态云层。",cloudOff),
+        {type="header",name=tr("Tamriel satellite","泰姆瑞尔卫星地图")},
+        check("ocean","Ocean currents","海面动态特效","Decorative flowing ocean and sunlight.","海流和海面光泽。",off),
+        check("volcano","Volcano smoke and glow","火山烟雾及岩浆辉光","Continuous downwind ash and lava illumination.","火山灰连续顺风移动和岩浆辉光。",off),
+        check("lighting","Day/night lighting","模拟光照变化","Subtle fictional lighting cycle.","轻微的模拟昼夜光照。",off),
+        {type="header",name=tr("Aurbis satellite","奥比斯卫星地图")},
+        check("stars","Starfield drift","星空动态移动","Slow curved sky drift, not rotation around the globe.","星空沿缓慢弧线移动，不围绕星球打转。",off),
+        check("meteors","Meteors","流星特效","Occasional meteors crossing the sky.","偶尔飞过地图的流星。",off),
+        {type="description",text=tr("AI-assisted development. Original artwork. /czmap status displays motion counters for troubleshooting.",
+            "AI 辅助开发，原创美术。/czmap status 可查看动画计数用于故障排查。")}
+    })
+end
+function A.openSettings() LAM:OpenToPanel(A.settingsPanel) end

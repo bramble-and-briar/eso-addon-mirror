@@ -1,0 +1,8 @@
+JH UI 1.0.114 – native console HUD media recovery
+- Based on the exact uploaded 1.0.113; no rollback of previous feature changes.
+- Actionbar and quickslot black interiors use native solid black; retains existing frame sizes, opacity values, spacing and cooldown logic.
+- Console LUI resources use a built-in ESO progress texture with native solid black background. Other platforms keep LUI Minimalistic.
+- Console compass art is drawn from native gradient-tinted solid controls; preserves logical dimensions 880 x 17, marks 5 x 45, all six offsets, 95% icon scale and the 40% tint. Reproduces original alpha profile approximately, not pixel-identical.
+- Flat crit/pen progress fills and editor guides no longer require their white DDS tiles on console.
+- No changes to saved variables, whitelists, Samurai, or quest automation.
+- No live console testing available.

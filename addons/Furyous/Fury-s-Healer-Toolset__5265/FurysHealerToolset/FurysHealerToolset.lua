@@ -6,11 +6,11 @@ local HT = FurysHealerToolset
 
 HT.name    = "FurysHealerToolset"
 HT.title   = "Fury's Healer Toolset"
-HT.version = "2026.12.25.01"
+HT.version = "2026.12.28.01"
 
 HT.defaults = {
     welcomed = false,
-    alphaPending = true,        -- the Alpha test pop-up shows once, before Start here
+    alphaPending = true,        -- the Beta test pop-up shows once, before Start here
     walkthroughPending = true,  -- Start here opens over the window the first time it opens
     moving = false,             -- the boxes can be dragged (off again at every load)
     namesAs = "account",        -- players by "account" (@name) or "character"
@@ -121,6 +121,7 @@ end
 -- the same in Fury's Tank, Healer and DPS Toolset: LibFury.Roles.Toolset adds them to HT.
 LibFury.Roles.Toolset(HT, {
     key = "healer", role = LFG_ROLE_HEAL, short = "Healer Toolset",
+    video = "https://youtube.com/live/a_ZwAepCIMI",   -- the intro video in Start here
     slash = "/fheal", longSlash = "/furyheal", saved = "FurysHealerToolset_SV", cards = "cards",
     only = "HealerOnly", test = SI_FURYSHEALERTOOLSET_HEALER_TEST, testTip = SI_FURYSHEALERTOOLSET_HEALER_TEST_TIP,
     fightsTip = SI_FURYSHEALERTOOLSET_FIGHT_SUMMARY_TIP,

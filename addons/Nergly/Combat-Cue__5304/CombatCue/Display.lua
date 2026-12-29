@@ -1,5 +1,7 @@
-CombatCueDisplay = {}
-local Display = CombatCueDisplay
+CombatCue = CombatCue or {}
+local CombatCue = CombatCue
+CombatCue.Display = {}
+local Display = CombatCue.Display
 local settings, panel, icon, title, detail, backdrop
 local advanced, advancedText, advancedLast, advancedPosition
 local overlays = {}
@@ -179,13 +181,16 @@ function Display.Advanced(result, preview)
             local action = result.byKey and result.byKey[key]
             sequence[#sequence + 1] = action and action.name or tostring(key)
         end
-        local confidence = CombatCueDiagnostics.Confidence(result)
+        local confidence = CombatCue.Diagnostics.CueConfidence(result)
         local gear = result.buildCoverage or {}
         text = string.format("Combat Cue forecast · %.1fs · %s heuristic confidence\n%s\nDamage %.0f · Healing %.0f · Prevented %.0f\nModeled %d/%d slots · %s\nGear gaps · %d sets · %d passives · %d glyphs",
-            result.horizon or 0, CombatCueConfidence.Label(confidence), #sequence > 0 and table.concat(sequence, " → ") or "No sequence",
+            result.horizon or 0, CombatCue.Confidence.Label(confidence), #sequence > 0 and table.concat(sequence, " → ") or "No sequence",
             detail.damage or 0, detail.healing or 0, detail.prevented or 0, result.coverage or 0,
             result.eligible or 0, result.truncated and "search limited" or "search finished",
             gear.unknownSetBonuses or 0, gear.unclassifiedPassives or 0, gear.unmodeledEnchants or 0)
+    end
+    if result and result.decision and not preview then
+        text = text:gsub("Combat Cue forecast", result.decision == "forecast" and "Forecast" or "Estimate only")
     end
     if text ~= advancedLast then advancedText:SetText(text); advancedLast = text end
     advanced:SetHidden(false)
@@ -198,7 +203,7 @@ function Display.Render(nextSlot, refreshSlot, data, ms)
     for _, item in ipairs(shown) do item.control:SetHidden(true) end
     shown = {}
     -- The keyboard action-bar helper does not identify gamepad buttons reliably.
-    local gamepad = IsInGamepadPreferredMode and IsInGamepadPreferredMode() == true
+    local gamepad = IsInGamepadPreferredMode() == true
     local missingOverlay = false
     if not gamepad and settings.style ~= "float" and nextSlot then
         local item = overlay(nextSlot)

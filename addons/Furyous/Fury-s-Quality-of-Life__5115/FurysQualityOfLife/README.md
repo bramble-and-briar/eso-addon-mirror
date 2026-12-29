@@ -1,5 +1,7 @@
 # Fury's Quality of Life
 
+**Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/qol.html)
+
 *This is the full guide. The [ESOUI page](https://www.esoui.com/downloads/info5115.html) has the short version. Download it there or in Minion.*
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.  
@@ -282,7 +284,7 @@ Your own frame: class icon, name and champion points in gold on top, then health
 ## Side panel
 
 *Starts turned off.*  
-A small upright bar of seven buttons on the game screen, A to Z (eight in a house where you can change the lights). Assistant: click it for a menu of the kinds you own (banker, merchant, ragpicker for deconstruction, armorer, smuggler) and pick one to summon it; which banker, merchant and so on is picked in the settings, else the first one you own. Companion: click it for a menu of the companions you own. Each shows the one you have out, and picking that one again sends it away. Difficulty: shows normal or veteran; click to switch, when the game lets you (solo or as group leader, not inside a dungeon). Emotes: click it for your favorite emotes, A to Z, and All emotes, which opens the game's Emotes window; right-click an emote there and pick Add to side panel favorites, and right-click a favorite in the menu to take it off. House lights: only in a house where you can change the lights, a light switch that turns them all on or all off (see House lights). QoL Features: click it for a menu of this addon's windows, A to Z: Auto invite, Crafting order, Group finder, Leads, Run scorecard and Survey maps (each while its feature is on), Move my windows and the main window; it also turns the combat log on or off and says which it is now. Hover over it for today's and tomorrow's pledges. Role: shows your group finder role; click it to pick another. Tools: click it for a menu of the tools you own from Collections > Tools (like the Antiquarian's Eye), A to Z; pick one to use it. The buttons need the mouse cursor. Every button has a hover tip. Movable.  
+A small upright bar of seven buttons on the game screen, A to Z (more in a house you can edit, and one more while the addon checker is on). Assistant: click it for a menu of the kinds you own (banker, merchant, ragpicker for deconstruction, armorer, smuggler) and pick one to summon it; which banker, merchant and so on is picked in the settings, else the first one you own. Companion: click it for a menu of the companions you own. Each shows the one you have out, and picking that one again sends it away. Difficulty: shows normal or veteran; click to switch, when the game lets you (solo or as group leader, not inside a dungeon). Emotes: click it for your favorite emotes, A to Z, and All emotes, which opens the game's Emotes window; right-click an emote there and pick Add to side panel favorites, and right-click a favorite in the menu to take it off. Fury's QoL Addon Toolset: only while that addon is on, opens or closes its window. House lights: only in a house where you can change the lights, a light switch that turns them all on or all off (see House lights). QoL Features: click it for a menu of this addon's windows, A to Z: Auto invite, Crafting order, Group finder, Leads, Run scorecard and Survey maps (each while its feature is on), Move my windows and the main window; it also turns the combat log on or off and says which it is now. Hover over it for today's and tomorrow's pledges. Role: shows your group finder role; click it to pick another. Tools: click it for a menu of the tools you own from Collections > Tools (like the Antiquarian's Eye), A to Z; pick one to use it. The buttons need the mouse cursor. Every button has a hover tip. Movable.  
 
 ## Stack tracker: Crux number on skills (Arcanist)
 
@@ -443,6 +445,8 @@ For Arcanists: the number of crux you have (1 to 3), bottom right on every slott
 - Item, achievement and name links work. You type in the main chat as usual.
 - The windows look torn off your main chat: the same tab, background color, opacity and font size. Right-click a window's tab for the game's own tab menu (Options picks its channels).
 - Drag the tab to move a window and an edge to resize it, or lock them. Each window has the main chat's scroll bar with a jump to bottom arrow. Like the main chat, they stay up behind other windows (inventory, map, settings). Like the game's chat, the background and lines fade when idle (a switch).
+- **Match the main chat:** the background looks like your main chat window's, also when an addon changes that one, and follows it (off to begin with).
+- **Background darkness:** a slider from the game's see-through look (0, how it starts) to solid black (100). The darkness stays when the window fades.
 - **History:** lines from the last 3 hours (you pick, 0 to 48) come back after a reload or login, 1,000 lines at most per tab, kept for each account apart.
 - If you have an addon that does this, turn it off so they don't conflict.
 
@@ -556,6 +560,7 @@ Turn on its switch first (main window > Leads). Until then, `/fqol leads` only s
 - **When it shows:** always (behind menus, like the chat), or only out in the world.
 - **Hide the game's own loot list:** turns off the game's loot list on the right of the screen. This is the game's own setting (Settings > Gameplay > Items > Loot History), so it stays off even with this addon off. Untick to bring it back.
 - **Look:** lines to keep (200 to begin with), text size, the time on each line, background darkness, lock the window, and Reset window spot.
+- **Match the main chat:** the background looks like your main chat window's, also when an addon changes that one, and follows it (off to begin with).
 - If you have an addon that does this, turn it off so they don't conflict.
 
 ## Survey maps

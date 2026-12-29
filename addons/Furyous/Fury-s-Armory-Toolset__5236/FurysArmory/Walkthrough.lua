@@ -6,9 +6,6 @@ local walk
 local G   -- LibFury's guide parts; the theme is made after this file ran
 
 local VIDEO_URL = "https://youtube.com/live/IZMRIGZ4n1k"
-local GUILD_HALL_OWNER, GUILD_HALL_HOUSE = "@Furyous", 129   -- nUber Guild Hall
--- Visit the hall the way the game's own house link does. JumpToSpecificHouse is for other people's
--- houses; for your own the game uses RequestJumpToHouse. VisitHouse picks the right one.
 
 local function Off() return not A.IsOn() end
 
@@ -88,9 +85,11 @@ local function StepSetup()
               A.walkBack = SETUP_STEP
               A.ShowSetup()
           end },
-        { type = "button", name = SI_FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL, hint = SI_FURYSARMORY_SH3_4,
+        { type = "button", name = SI_FURYSARMORY_TRAVEL_TO_NUBER_GUILD_HALL,
+          disabled = function() return not A.HallHere() end,
+          hint = A.HallHere() and SI_FURYSARMORY_SH3_4 or SI_FURYSARMORY_HALL_NA_ONLY,
           tooltip = GetString(SI_FURYSARMORY_TRAVELS_TO_FURY_S_GUILD_HALL_2),
-          func = function() HOUSING_SOCIAL_MANAGER:VisitHouse(GUILD_HALL_HOUSE, GUILD_HALL_OWNER) end },
+          func = A.VisitHall },
         G.Know(SI_FURYSARMORY_SH3_5),
     } }
 end

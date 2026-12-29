@@ -14,12 +14,13 @@ local function AnimateFrame(f, now)
     if f.effect == "pulse" then
         local bright = 0.75 + 0.7 * PulseWave(now)
         local c = f.effectColor
-        f.health:SetCenterColor(zo_min(c[1] * bright, 1), zo_min(c[2] * bright, 1), zo_min(c[3] * bright, 1), 1)
+        f.health:SetColor(zo_min(c[1] * bright, 1), zo_min(c[2] * bright, 1), zo_min(c[3] * bright, 1), 1)
     elseif f.effect == "rainbow" then
         local speed = zo_clamp(tonumber(Shared.SV().gfRainbowSpeed) or Shared.DEFAULTS.gfRainbowSpeed, 1, 10)
         local phase = now / (Shared.RAINBOW_BASE_MS / speed)
         local barW = f.barW
         local sliceW = f.healthW / Shared.RAINBOW_SLICES
+        f.health:SetColor(Shared.RainbowAt(phase))
         for i = 1, Shared.RAINBOW_SLICES do
             local slice = f.rainbow[i]
             local left = (i - 1) * sliceW / barW + phase
@@ -128,18 +129,6 @@ function GF:EnsurePanel()
     self:ApplyPosition()
 end
 
-local function EdgeLimits()
-    local scale = (tonumber(Shared.SV().gfStretch) or 100) / 100
-    local minX = zo_ceil(Shared.edgeLeft * scale)
-    return minX, zo_max(minX, zo_floor(GuiRoot:GetWidth() - Shared.edgeRight * scale))
-end
-
-local function MoveBounds()
-    if not Shared.edgeLeft then return nil end
-    local minX, maxX = EdgeLimits()
-    return minX, maxX, 0, GuiRoot:GetHeight()
-end
-
 local function EnsureFrames(count)
     for i = #Shared.frames + 1, zo_min(count, Shared.MAX_MEMBERS) do
         Shared.frames[i] = Shared.CreateFrame(i, GF.panel)
@@ -151,48 +140,37 @@ local function Columns()
     return zo_clamp(tonumber(Shared.SV().gfColumns) or Shared.DEFAULTS.gfColumns, 1, 2)
 end
 
-function GF:Layout(count, places)
+function GF:Layout(count, places, list)
     if not self.panel then return end
     local sv = Shared.SV()
     local size = sv.gfSize or Shared.DEFAULTS.gfSize
     local magStam = sv.gfMagStam == true
-    local numbers = ME.Meter ~= nil and ME.Meter:UsesFrames()
     local placeKey = {}
     for i = 1, Shared.MAX_MEMBERS do
         local place = places and places[i]
         if not place then place = { 0, i - 1 } end
-        placeKey[i] = place[1] .. "." .. place[2]
+        placeKey[i] = place[1] .. "." .. place[2] .. (list[i] and Shared.WantsStrip(list[i]) and "t" or "")
     end
-    local key = table.concat({ size, tostring(magStam), tostring(numbers), count, sv.gfFont, table.concat(placeKey, ",") }, ":")
+    local key = table.concat({ size, tostring(magStam), count, sv.gfFont, table.concat(placeKey, ",") }, ":")
     if key == Shared.layoutKey then return end
     Shared.layoutKey = key
 
     local gap = zo_max(2, zo_floor(Shared.CARD_GAP * size / Shared.BASE_SIZE + 0.5))
     local width, height = 0, 0
-    local maxColumn, maxRow = 0, 0
+    local columns, tallest = 1, 0
+    local bottoms = {}
     for i = 1, count do
-        local place = places and places[i] or { 0, i - 1 }
-        maxColumn = zo_max(maxColumn, place[1])
-        maxRow = zo_max(maxRow, place[2])
-    end
-    for i = 1, #Shared.frames do
         local f = Shared.frames[i]
-        local place = places and places[i] or { 0, i - 1 }
-        width, height = Shared.LayoutFrame(f, size, magStam, numbers, numbers and maxColumn > 0 and place[1] == 0)
+        local column = places and places[i] and places[i][1] or 0
+        width, height = Shared.LayoutFrame(f, size, magStam, list[i] ~= nil and Shared.WantsStrip(list[i]))
+        local y = bottoms[column] or 0
         f.control:ClearAnchors()
-        f.control:SetAnchor(TOPLEFT, self.panel, TOPLEFT, place[1] * (width + gap), place[2] * (height + gap))
+        f.control:SetAnchor(TOPLEFT, self.panel, TOPLEFT, column * (width + gap), y)
+        bottoms[column] = y + height + gap
+        columns = zo_max(columns, column + 1)
+        tallest = zo_max(tallest, y + height)
     end
-    local usedColumns, rows = maxColumn + 1, maxRow + 1
-    self.panel:SetDimensions(usedColumns * width + (usedColumns - 1) * gap, rows * height + (rows - 1) * gap)
-
-    if numbers then
-        local extra = Shared.frames[1].fullExtra
-        local two = Columns() == 2
-        Shared.edgeLeft = two and extra or 0
-        Shared.edgeRight = (two and width * 2 + gap or width) + extra
-    else
-        Shared.edgeLeft, Shared.edgeRight = nil, nil
-    end
+    self.panel:SetDimensions(columns * width + (columns - 1) * gap, tallest)
     self:ApplyPosition()
 end
 
@@ -252,15 +230,14 @@ end
 function GF:ApplyPosition()
     if not self.panel then return end
     local sv = Shared.SV()
-    local x = sv.gfPosX
-    if Shared.edgeLeft then x = zo_clamp(x, EdgeLimits()) end
     self.panel:ClearAnchors()
-    self.panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, x, sv.gfPosY)
+    self.panel:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, sv.gfPosX, sv.gfPosY)
     ME:ApplyStretch(self.panel, sv.gfStretch, 0, 0)
 end
 
 function GF:Render()
     if not self.panel then return end
+    Shared.relayout = false
     local preview = self.preview or self.moving
     local list = {}
     Shared.tagFrames = {}
@@ -287,13 +264,14 @@ function GF:Render()
         if tag then Shared.tagFrames[tag] = Shared.frames[i] end
     end
     Shared.memberCount = #list
-    self:Layout(zo_max(Shared.memberCount, 1), places)
+    self:Layout(zo_max(Shared.memberCount, 1), places, list)
     for i = 1, #Shared.frames do
         local f = Shared.frames[i]
         if list[i] then
             self:FillFrame(f, list[i])
         else
             f.control:SetHidden(true)
+            f.rankKey = nil
             f.tag = nil
             f.effect = nil
             Shared.HideRainbow(f)
@@ -301,6 +279,7 @@ function GF:Render()
             Shared.effectFrames[f] = nil
         end
     end
+    self:RankStrips()
     self:UpdateEffect()
 end
 
@@ -312,7 +291,13 @@ function GF:UpdateTag(tag)
             if AreUnitsEqual(t, tag) then f = frame tag = t break end
         end
     end
-    if f and DoesUnitExist(tag) then self:FillFrame(f, Shared.LiveData(tag)) end
+    if not f or not DoesUnitExist(tag) then return end
+    local d = Shared.LiveData(tag)
+    if Shared.WantsStrip(d) ~= (f.tall == true) then
+        Shared.relayout = true
+        return
+    end
+    self:FillFrame(f, d)
 end
 
 function GF:MarkAll()
@@ -341,7 +326,12 @@ function GF:Flush()
         self:UpdateTag(tag)
         changed = true
     end
-    if changed then self:UpdateEffect() end
+    if Shared.relayout then
+        self:Render()
+    elseif changed then
+        self:RankStrips()
+        self:UpdateEffect()
+    end
 end
 
 --------------------------------------------------
@@ -454,7 +444,6 @@ function GF:StartMove()
     self:EnsurePanel()
     local started = LibUser562:StartMove({
         controls    = { self.panel },
-        bounds      = MoveBounds,
         moveSpeed   = Shared.MOVE_SPEED,
         scaleSpeed  = Shared.SCALE_SPEED,
         sizeMin     = Shared.SIZE_MIN,

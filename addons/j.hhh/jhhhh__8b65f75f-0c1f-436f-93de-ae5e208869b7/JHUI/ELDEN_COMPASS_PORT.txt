@@ -1,0 +1,16 @@
+Compass presentation adapted from the supplied EldenRingUI 2.1.1 by Geldis1306.
+Original inputs: Compass.lua, SimpleImage.lua, Textures/ERCompass.dds, Textures/CompassMark.dds.
+Compass-specific textures recolored for JH UI; native pins and labels retain their colors. No other EldenRingUI modules, global RedirectTexture calls, SafeAddString overrides, or per-frame updates included.
+Native compass labels, distance, quest area information, hostile/group/target pins, native scene policy retained. Native boss is suppressed with COMPASS_FRAME:SetBossBarHiddenForReason while the independent lightweight LUI boss frame is active. The native boss remains the fallback if the new module cannot initialize.
+The compass has fixed visual dimensions 800 x 25 UI units, marks 10 x 45 at +/-204.8, +/-123.2, +/-41.6, native pin area 730 x 10, scale 1.00. Default top center 135; existing JH mover saved position takes precedence.
+Requires no separate EldenRingUI addon.
+
+Default alerts: the source hides the entire ZO_AlertTextNotification. JHUI filters only item/ability/collectible cooldowns and busy result text through the existing ESO handler table (one-time, no new event listeners or timers). Existing sounds, other warnings, and addon notifications are unchanged.
+
+1.0.100: Neutral gray line RGB 166/166/166 at 85% peak opacity, light gray marks RGB 204/204/204 at 90% peak opacity; antialiased black shadow baked into the existing DXT5 textures (100% nominal opacity). Original texture dimensions and mip counts retained. Native compass pin scale 100%; fixed geometry and mover positions unchanged.
+
+1.0.119: Restored the exact recoloured 1.0.113 DDS bytes (1024x32 line, 8x64 mark) in both the HUD and optional separate media package. No source-image resampling, no synthetic compass replacement. Final JH display geometry is 880 x 17, marks 5 x 45 at the existing six offsets, icon scale 95%, tint 40%.
+
+1.0.126: Restored the byte-identical adjusted JH 1.0.113 DXT5 pair in textures/hud126/. The original full-resolution canvas keeps all visible texels; the composite fallback integrates the same texel coverage over the display footprint in premultiplied alpha to avoid thin subpixel artifacts. Actual central source gray is calibrated to roughly 40% white; line and marks retain their old alpha/fades. Current display dimensions remain 880 x 17, 5 x 45 marks at +/-307.2, +/-184.8, +/-62.4 and native pins 730 x 10 at 95%. No separate addon, source file resampling or LUI media changes.
+
+1.0.127: Replace experimental 1.0.126 art with the byte-identical upstream EldenRingUI DDS pair in textures/compass127/, no recolor. Original independent AddImg master with JH saved mover anchor and dimensions, original HUD visibility. PS5 uses proven 1.0.125 composite fallback rendering the exact source RGBA; no compass canvas/coverage filter on console.

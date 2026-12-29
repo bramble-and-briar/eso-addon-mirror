@@ -6,11 +6,17 @@ local P = L.parts.window
 local S = P.S
 local ACCENT = P.ACCENT
 local LiftContent = P.LiftContent
+local NewCard = P.NewCard
+local LIST_PAD = P.LIST_PAD
+local CARD_PAD = P.CARD_PAD
 
 --------------------------------------------------
 -- Lists
 --------------------------------------------------
 local SCROLL_MIN_THUMB = 40
+local CARD_GAP         = 24
+local CARD_HEADER_GAP  = 8
+local CARD_NAME_GAP    = 8
 
 local function SetReleasable(texture)
     if texture and texture.SetTextureReleaseOption and RELEASE_TEXTURE_AT_ZERO_REFERENCES then
@@ -40,6 +46,8 @@ function FixedList.New(control, template, rowHeight, rowGap, scrollTrack, scroll
     list.scrollThumb = scrollThumb
     list.rows = {}
     list.entries = {}
+    list.cards = {}
+    list.cardOf = {}
     list.selectedIndex = 0
     list.firstIndex = 1
     list.visibleRows = 1
@@ -65,14 +73,68 @@ function FixedList:HeightOf(index)
     return self.headerHeight
 end
 
+function FixedList:GapBefore(index)
+    local card, before = self.cardOf[index], self.cardOf[index - 1]
+    if index < 2 or card == before then return 0 end
+    if card == 0 then return CARD_NAME_GAP end
+    if before == 0 then return CARD_HEADER_GAP end
+    return CARD_GAP
+end
+
+function FixedList:SpanOf(index)
+    return self:HeightOf(index) + self:GapBefore(index) + self.rowGap
+end
+
+function FixedList:BuildCards()
+    local entries, cardOf = self.entries, self.cardOf
+    for i = #cardOf, 1, -1 do cardOf[i] = nil end
+    local card, first = 0, 1
+    local function Close(last)
+        if last < first then return end
+        local changes, split = 0, nil
+        for i = first + 1, last do
+            if self:IsPage(i) ~= self:IsPage(i - 1) then
+                changes = changes + 1
+                split = i
+            end
+        end
+        card = card + 1
+        for i = first, last do
+            if changes == 1 and i == split then card = card + 1 end
+            cardOf[i] = card
+        end
+    end
+    for i = 1, #entries do
+        if not self:IsSelectable(i) then
+            Close(i - 1)
+            cardOf[i] = 0
+            first = i + 1
+        end
+    end
+    Close(#entries)
+end
+
+function FixedList:IsPage(index)
+    local data = self.entries[index]
+    return self.isPage ~= nil and self.isPage(data) == true
+end
+
+function FixedList:SetIsPage(callback)
+    self.isPage = callback
+end
+
+function FixedList:SetShowLine(callback)
+    self.showLine = callback
+end
+
 function FixedList:LastFitting(first)
     local count = #self.entries
     local used = 0
     local last = first - 1
     for i = first, count do
-        local h = self:HeightOf(i)
-        if used + h > self.height and i > first then break end
-        used = used + h + self.rowGap
+        local h = self:SpanOf(i)
+        if used + h - self.rowGap > self.height and i > first then break end
+        used = used + h
         last = i
     end
     return last
@@ -150,6 +212,7 @@ function FixedList:FireSelected()
 end
 
 function FixedList:Commit()
+    self:BuildCards()
     self.selectedIndex = self:FindSelectable(1, 1) or 0
     self.firstIndex = 1
     self:RefreshVisible()
@@ -193,11 +256,11 @@ function FixedList:KeepSelectionVisible()
         first = selected
     elseif self:LastFitting(first) < selected then
         first = selected
-        local used = self:HeightOf(selected) + self.rowGap
+        local used = self:SpanOf(selected)
         while first > 1 do
-            local h = self:HeightOf(first - 1)
-            if used + h > self.height then break end
-            used = used + h + self.rowGap
+            local h = self:SpanOf(first - 1)
+            if used + h - self.rowGap > self.height then break end
+            used = used + h
             first = first - 1
         end
     end
@@ -208,11 +271,11 @@ function FixedList:KeepSelectionVisible()
         end
     end
     local maxFirst = count
-    local used = self:HeightOf(count) + self.rowGap
+    local used = self:SpanOf(count)
     while maxFirst > 1 do
-        local h = self:HeightOf(maxFirst - 1)
-        if used + h > self.height then break end
-        used = used + h + self.rowGap
+        local h = self:SpanOf(maxFirst - 1)
+        if used + h - self.rowGap > self.height then break end
+        used = used + h
         maxFirst = maxFirst - 1
     end
     if first > maxFirst then first = maxFirst end
@@ -269,25 +332,53 @@ function FixedList:RefreshScrollBar()
     thumb:SetHidden(false)
 end
 
+function FixedList:PlaceCard(slot, firstRow, lastRow)
+    local card = self.cards[slot]
+    if not card then
+        card = NewCard(self.control:GetName() .. "Card" .. slot, self.control)
+        self.cards[slot] = card
+    end
+    card:ClearAnchors()
+    card:SetAnchor(TOPLEFT, firstRow, TOPLEFT, -LIST_PAD, -CARD_PAD)
+    card:SetAnchor(BOTTOMRIGHT, lastRow, BOTTOMRIGHT, LIST_PAD, CARD_PAD)
+    card:SetHidden(false)
+end
+
 function FixedList:RefreshVisible()
     local setup = self.setup
     local first = self.firstIndex
     local last = self:LastFitting(first)
     local y = 0
     local slot = 0
+    local cards = 0
+    local cardRow
     for dataIndex = first, last do
         local data = self.entries[dataIndex]
         if data then
             slot = slot + 1
             local row = self:EnsureRow(slot)
             local h = self:HeightOf(dataIndex)
+            if dataIndex > first then y = y + self:GapBefore(dataIndex) end
             row:ClearAnchors()
             row:SetAnchor(TOPLEFT, self.control, TOPLEFT, 0, y)
             row:SetHeight(h)
             row:SetHidden(false)
             setup(row, data, dataIndex == self.selectedIndex, false, true, self.active)
             y = y + h + self.rowGap
+            local card = self.cardOf[dataIndex]
+            if card and card > 0 then
+                if dataIndex == first or self.cardOf[dataIndex - 1] ~= card then cardRow = row end
+                if dataIndex == last or self.cardOf[dataIndex + 1] ~= card then
+                    cards = cards + 1
+                    self:PlaceCard(cards, cardRow, row)
+                elseif self.showLine and dataIndex ~= self.selectedIndex and dataIndex + 1 ~= self.selectedIndex then
+                    self.showLine(row, self.rowGap)
+                end
+            end
         end
+    end
+    for i = cards + 1, #self.cards do
+        self.cards[i]:SetHidden(true)
     end
     for i = slot + 1, #self.rows do
         self.rows[i]:SetHidden(true)
@@ -306,6 +397,7 @@ function FixedList:Release(releaseRow)
         row:SetHidden(true)
         if releaseRow then releaseRow(row) end
     end
+    for i = 1, #self.cards do self.cards[i]:SetHidden(true) end
     if self.scrollTrack then self.scrollTrack:SetHidden(true) end
     if self.scrollThumb then self.scrollThumb:SetHidden(true) end
 end

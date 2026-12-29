@@ -1,5 +1,5 @@
 -- CZ Mini Games • @CZminus.  Coordinates are row-major, starting at 1.
-CZMiniGames = { name="CZMiniGames", version="1.1.5",
+CZMiniGames = { name="CZMiniGames", version="1.2.4",
     names={{"五子棋","Gomoku"},{"国际象棋","Chess"},{"井字棋","Tic-tac-toe"},
            {"黑白棋","Reversi"},{"石头剪刀布","Rock Paper Scissors"},{"四子棋","Connect Four"},{"海战棋","Sea Battle"}},
     times={0,30,60,300}, firstChoices={1,2,3,4}, best={1,3,5} }

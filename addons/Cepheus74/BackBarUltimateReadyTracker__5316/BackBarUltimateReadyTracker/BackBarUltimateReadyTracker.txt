@@ -1,0 +1,8 @@
+## Title: BackBar Ultimate Ready Tracker
+## Author: AI / PE @Cepheus7[4
+## Version: 0.51.6
+## APIVersion: 101051
+## SavedVariables: BackBarUltimateReadyTrackerSavedVars
+
+BackBarUltimateReadyTracker.lua
+BackBarUltimateReadyTracker.xml

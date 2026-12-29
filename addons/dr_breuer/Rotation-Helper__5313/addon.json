@@ -15,10 +15,11 @@
   "content_id": "esoui:5313",
   "deleted": false,
   "directories": [
-    "Rotation Helper"
+    "",
+    "tests"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5313/",
-  "fingerprint": "3293a8ea93040c7fea42b58776e938ec020a64d3377fdd6f53b58249cf932958",
+  "fingerprint": "30b676e174c1a1f3533a6bccabd7f5917fefefde564cd47106fc57df4a7d8549",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19859.png",
     "https://cdn-eso.mmoui.com/preview/pvw19860.png"
@@ -29,11 +30,11 @@
   "source_id": "5313",
   "source_url": "https://www.esoui.com/downloads/info5313-RotationHelper.html",
   "stats": {
-    "downloads": 3,
+    "downloads": 61,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 54
   },
   "title": "Rotation Helper",
-  "updated_at": 1798463411000,
-  "version": "0.11.126"
+  "updated_at": 1798482749000,
+  "version": "0.11.128"
 }

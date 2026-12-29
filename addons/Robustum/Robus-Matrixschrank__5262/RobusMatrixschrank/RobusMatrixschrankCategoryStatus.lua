@@ -619,9 +619,11 @@ local function CaptureCurrentFood()
 
     end
 
+    local observed = RMS.GetObservedActiveFoodItem(food)
     return {
 
         abilityId = abilityId,
+        itemId = observed and observed.itemId,
 
         remaining = remaining,
 
@@ -651,6 +653,8 @@ local function FoodMatches(setup, current)
     end
 
     return current.abilityId == savedId
+        and type(current.itemId) == "number"
+        and current.itemId == setup.food.itemId
         and current.remaining > 0
 
 end
@@ -737,7 +741,7 @@ function RMS.IsSetupCategoryMatching(
 
         return SkillsMatch(
 
-            setup,
+            RMS.GetEffectiveSkillSetup(setup),
 
             snapshot.skills
 

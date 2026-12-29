@@ -1,5 +1,6 @@
 -- ESOUI 在线目录。仅以安装模块内部名匹配，未判明用途的条目保留为 unknown。
-AddonProfilesCN.online = {
+local A = AddonProfilesCN
+A.online = {
     ['!perfwatch'] = { group='unknown', reason='用途不明确或多种玩法共用', id=5211 },
     ['!slashfinder'] = { group='unknown', reason='用途不明确或多种玩法共用', id=4714 },
     ['_0_mapapi'] = { group='unknown', reason='用途不明确或多种玩法共用', id=1131 },
@@ -3284,5 +3285,5 @@ AddonProfilesCN.online = {
     ['zoruahgamepadtuner'] = { group='unknown', reason='用途不明确或多种玩法共用', id=4606 },
     ['zzz_addoninspector'] = { group='unknown', reason='用途不明确或多种玩法共用', id=4506 },
 }
-AddonProfilesCN.onlineDate = '2026-12-26'
-AddonProfilesCN.onlineCount = 3283
+A.onlineDate = '2026-12-26'
+A.onlineCount = 3283

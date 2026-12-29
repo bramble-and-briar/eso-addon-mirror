@@ -7,11 +7,11 @@ local DT = FurysDPSToolset
 
 DT.name    = "FurysDPSToolset"
 DT.title   = "Fury's DPS Toolset"
-DT.version = "2026.12.25.03"
+DT.version = "2026.12.28.01"
 
 DT.defaults = {
     welcomed = false,
-    alphaPending = true,        -- the Alpha test pop-up shows once, before Start here
+    alphaPending = true,        -- the Beta test pop-up shows once, before Start here
     walkthroughPending = true,  -- Start here opens over the window the first time it opens
     moving = false,             -- the boxes can be dragged (off again at every load)
     heavyBuild = false,         -- a heavy attack build: the light attack line is left out
@@ -73,6 +73,7 @@ end
 -- the same in Fury's Tank, Healer and DPS Toolset: LibFury.Roles.Toolset adds them to DT.
 LibFury.Roles.Toolset(DT, {
     key = "dps", role = LFG_ROLE_DPS, short = "DPS Toolset",
+    video = "https://youtube.com/live/m20mnkrKvmY",   -- the intro video in Start here
     slash = "/fdps", longSlash = "/furydps", saved = "FurysDPSToolset_SV", cards = "cards",
     only = "DpsOnly", test = SI_FURYSDPSTOOLSET_DPS_TEST, testTip = SI_FURYSDPSTOOLSET_DPS_TEST_TIP,
     fightsTip = SI_FURYSDPSTOOLSET_FIGHTS_TIP,

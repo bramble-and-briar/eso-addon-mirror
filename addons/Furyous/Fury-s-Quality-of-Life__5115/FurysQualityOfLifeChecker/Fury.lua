@@ -4,8 +4,8 @@
 local C = FurysQualityOfLifeChecker
 LibFury:New({
     addon    = C,
-    chat     = "Addon Checker",
-    menuName = "Fury's Addon Checker",
+    chat     = "QoL Addon Toolset",
+    menuName = "Fury's QoL Addon Toolset",
     icon     = "EsoUI/Art/Crafting/smithing_tabIcon_research_up.dds",
     open     = function() C.ShowWindow() end,
     -- Its choices live in its own window, so Settings on the Command Center card opens that.

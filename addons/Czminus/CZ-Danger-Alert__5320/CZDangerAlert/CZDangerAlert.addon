@@ -1,0 +1,13 @@
+## Title: |cFF7835CZ Danger Alert|r / CZ 危字提示
+## Author: @CZminus
+## Description: AI-assisted code and original artwork development. Original animated danger glyph for exposed PvE combat events.
+## Version: 1.0.6
+## AddOnVersion: 10006
+## APIVersion: 101051
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: CZDangerAlert_Saved
+
+Core.lua
+Position.lua
+Main.lua
+Settings.lua

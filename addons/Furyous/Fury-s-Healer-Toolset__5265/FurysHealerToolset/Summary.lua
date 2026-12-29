@@ -321,6 +321,7 @@ local function Fix(L, f)
             Add("warn", string.format(GetString(SI_LIBFURY_FIX_DOWN), r.name, Pct(1 - r.pct)))
         end
     end
+    LibFury.Roles.Charges.Fixes(Add, HT.Theme, f.charges, "healer")
     LibFury.Roles.FixLines(L, LibFury.Roles.SortFixes(fixes))
 end
 

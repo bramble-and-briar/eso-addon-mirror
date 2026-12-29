@@ -18,7 +18,7 @@
     "CZCollectionAssistant"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5305/",
-  "fingerprint": "e722dd1cd6aaa50e224820522851d391bc544f84ed5e26ae0714dd1e278b083b",
+  "fingerprint": "bc5f8db6fa97bddc702ca4c1cdb0b98b3daedd6c91c114539574d2f54d618bff",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19838.png",
     "https://cdn-eso.mmoui.com/preview/pvw19837.png",
@@ -30,11 +30,11 @@
   "source_id": "5305",
   "source_url": "https://www.esoui.com/downloads/info5305-CZCollectionAssistant.html",
   "stats": {
-    "downloads": 13,
+    "downloads": 26,
     "favorites": 0,
-    "monthly_downloads": 10
+    "monthly_downloads": 22
   },
   "title": "CZ Collection Assistant",
-  "updated_at": 1798425388000,
-  "version": "1.2.2"
+  "updated_at": 1798506071000,
+  "version": "1.2.4"
 }

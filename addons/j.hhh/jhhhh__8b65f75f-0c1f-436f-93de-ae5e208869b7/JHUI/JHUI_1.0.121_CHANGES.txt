@@ -1,0 +1,11 @@
+1.0.121
+Restore direct initialization of LUI unitframes and Elden compass, using
+add-on-relative texture paths. Remove the blocking background media probe and
+its layout tick. The entire previous geometry, colours, fonts and other HUD
+features are retained. The three existing DDS textures are encoded as
+uncompressed 32-bit A8R8G8B8 (all original decoded RGBA pixels including each
+mipmap are verified identical). No art has been substituted, resampled, or
+reduced. One addon folder / manifest. Existing account-wide settings retained.
+Custom reticle fully removed: no texture, combat recolor, stealth-eye tint,
+impact animation replacement, reticle picker or slash command. ESO controls
+the stock reticle. The HUD menu and existing FAB scribing overrides remain.

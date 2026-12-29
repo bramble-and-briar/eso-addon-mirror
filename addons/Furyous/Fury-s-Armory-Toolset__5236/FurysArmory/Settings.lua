@@ -28,17 +28,12 @@ function A.StartHere()
     A.ShowWalkthrough()
 end
 
-function A.InitSettings()
-    local LAM = LibAddonMenu2
-    panel = LAM:RegisterAddonPanel("FurysArmory_Settings", {
-        type = "panel",
-        name = "Fury's Armory Toolset",
-        displayName = GetString(SI_FURYSARMORY_FURY_S_ARMORY_TOOLSET),
-        author = "Furyous",
-        version = A.version,
-        registerForRefresh = true,
-    })
-    local options = {
+local function AddAll(list, more)
+    for _, each in ipairs(more) do list[#list + 1] = each end
+end
+
+local function MainBox()
+    return {
         { type = "description",
           text = GetString(SI_FURYSARMORY_MORE_BUILDS_THAN_THE_ARMORY_HAS) },
         { type = "button", name = GetString(SI_LIBFURY_START_HERE), width = "half",
@@ -65,6 +60,12 @@ function A.InitSettings()
         { type = "button", name = GetString(SI_FURYSARMORY_COPY_FIRST_BACKUP), width = "half",
           func = function() A.ShowCopy("first") end, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_THE_SAME_FOR_YOUR_VERY_FIRST) },
+    }
+end
+
+-- Gear from the bank, and the side windows.
+local function StorageBox()
+    return {
         -- Gear from the bank, off until you turn it on
         { type = "header", name = GetString(SI_FURYSARMORY_GEAR_STORAGE), state = function() return A.Storage().on == true end },
         { type = "description",
@@ -84,6 +85,11 @@ function A.InitSettings()
           setFunc = function(v) A.Storage().keepShared = v end,
           default = false, disabled = function() return not A.StorageOn() or A.Storage().putBack == false end,
           tooltip = GetString(SI_FURYSARMORY_ON_A_PIECE_ANOTHER_VARIATION_OF) },
+        { type = "checkbox", name = GetString(SI_FURYSARMORY_BANK_NO_ASK),
+          getFunc = function() return not A.AskAtBank() end,
+          setFunc = function(v) A.SetAskAtBank(not v) end,
+          default = true, disabled = function() return not A.StorageOn() end,
+          tooltip = GetString(SI_FURYSARMORY_BANK_NO_ASK_TIP) },
         -- The side windows are LibFury's now (shared with Fury's Quality of Life), so these switches
         -- are the same ones Quality of Life shows
         { type = "checkbox", name = GetString(SI_FURYSARMORY_SIDE_WINDOW_AT_THE_BANK),
@@ -107,6 +113,11 @@ function A.InitSettings()
         { type = "description", text = GetString(SI_LIBFURY_GEAR_OPT_KEYS) },
         { type = "description",
           text = GetString(SI_FURYSARMORY_DUPLICATE_SETS_KEEP_AS_MANY_COPIES) },
+    }
+end
+
+local function LookBox()
+    return {
         -- The look with each variation, off until you turn it on
         { type = "header", name = GetString(SI_LIBFURY_W_LOOK), state = function() return A.SV().look == true end },
         { type = "description",
@@ -116,6 +127,11 @@ function A.InitSettings()
           setFunc = function(v) A.SV().look = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_VARIATIONS_SAVED_BEFORE_YOU_TURN_THIS) },
+    }
+end
+
+local function QuickBox()
+    return {
         -- The quickslot wheel with each variation, off until you turn it on
         { type = "header", name = GetString(SI_FURYSARMORY_QUICKSLOTS_2), state = function() return A.SV().quick == true end },
         { type = "description",
@@ -125,6 +141,11 @@ function A.InitSettings()
           setFunc = function(v) A.SV().quick = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_AN_ITEM_IS_TAKEN_FROM_YOUR) },
+    }
+end
+
+local function SavedGearBox()
+    return {
         -- Locks and marks on saved gear, both off until you turn them on
         { type = "header", name = GetString(SI_FURYSARMORY_SAVED_GEAR),
             state = function() return A.SV().lockSaved == true or A.SV().markSaved == true end },
@@ -147,6 +168,11 @@ function A.InitSettings()
           end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_SAVED_PIECES_SHOW_A_SMALL_VIOLET) },
+    }
+end
+
+local function BaseBox()
+    return {
         -- The armory loads the base a waiting load needs, off until turned on
         { type = "header", name = GetString(SI_FURYSARMORY_AUTO_LOAD_THE_BASE), state = function() return A.SV().autoBase == true end },
         { type = "description",
@@ -171,6 +197,11 @@ function A.InitSettings()
           setFunc = function(v) A.SV().autoBanker = v end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_WHEN_THE_LOAD_CHECKLIST_S_GEAR) },
+    }
+end
+
+local function StationBox()
+    return {
         -- Help at a transmute station, off until ticked
         { type = "header", name = GetString(SI_FURYSARMORY_TM_SETTING_HEAD), state = function() return A.SV().transmute == true end },
         { type = "description", text = GetString(SI_FURYSARMORY_TM_SETTING_DESC) },
@@ -182,6 +213,11 @@ function A.InitSettings()
           end,
           default = false, disabled = function() return not A.IsOn() end,
           tooltip = GetString(SI_FURYSARMORY_TM_SETTING_TIP) },
+    }
+end
+
+local function SyncBox()
+    return {
         -- Account Sync's character builds move here, the same way as Armory style
         { type = "header", name = GetString(SI_FURYSARMORY_ACCOUNT_SYNC_BUILDS) },
         { type = "description",
@@ -191,6 +227,27 @@ function A.InitSettings()
           tooltip = GetString(SI_FURYSARMORY_BRINGS_ACCOUNT_SYNC_S_SAVED_BUILDS) },
         { type = "description", text = function() return A.AsImportedText() end },
     }
+end
+
+function A.InitSettings()
+    local LAM = LibAddonMenu2
+    panel = LAM:RegisterAddonPanel("FurysArmory_Settings", {
+        type = "panel",
+        name = "Fury's Armory Toolset",
+        displayName = GetString(SI_FURYSARMORY_FURY_S_ARMORY_TOOLSET),
+        author = "Furyous",
+        version = A.version,
+        registerForRefresh = true,
+    })
+    local options = {}
+    AddAll(options, MainBox())
+    AddAll(options, StorageBox())
+    AddAll(options, LookBox())
+    AddAll(options, QuickBox())
+    AddAll(options, SavedGearBox())
+    AddAll(options, BaseBox())
+    AddAll(options, StationBox())
+    AddAll(options, SyncBox())
     for _, o in ipairs(A.Theme.ChatOptions()) do options[#options + 1] = o end   -- Chat messages, like every Fury addon
     for _, o in ipairs(A.Theme.ThemeOptions()) do options[#options + 1] = o end   -- Theme (Fury's theme / ESO theme)
     options = A.Theme.Boxes(options, true)

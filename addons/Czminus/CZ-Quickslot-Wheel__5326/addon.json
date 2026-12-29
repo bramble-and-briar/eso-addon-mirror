@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Czminus/CZ-Quickslot-Wheel__5326",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Czminus",
+  "canonical_id": "esoui:5326",
+  "category_id": "17",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5326",
+  "deleted": false,
+  "directories": [
+    "CZQuickslotWheel"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5326/",
+  "fingerprint": "a6bd1a9dbb9c994c0a600bb032f6ec1865142307611bd8ca6307fcfee27641d0",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19907.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5326",
+  "source_url": "https://www.esoui.com/downloads/info5326-CZQuickslotWheel.html",
+  "stats": {
+    "downloads": 2,
+    "favorites": 0,
+    "monthly_downloads": 0
+  },
+  "title": "CZ Quickslot Wheel",
+  "updated_at": 1798523040000,
+  "version": "1.1.1"
+}

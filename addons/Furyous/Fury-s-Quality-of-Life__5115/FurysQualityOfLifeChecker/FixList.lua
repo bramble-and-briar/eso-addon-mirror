@@ -234,7 +234,7 @@ function C.FixListText(rows, addons)
     local out = { "FIX LIST: " .. table.concat(names, ", ") }
     if #notChecked < #order then
         local when = tonumber(results.checked) and When(tonumber(results.checked)) or "?"
-        local line = string.format("Checked %s by Fury's Addon Checker %s, rules %s.", when,
+        local line = string.format("Checked %s by Fury's QoL Addon Toolset %s, rules %s.", when,
             tostring(results.helper or "?"), tostring(results.rules or "?"))
             .. string.format(" %d must fix, %d should fix, %d tidy.", n[1], n[2], n[3])
         if #notChecked > 0 then line = line .. " Not checked: " .. table.concat(notChecked, ", ") .. "." end
@@ -268,7 +268,7 @@ end
 function C.ErrorsText(rows)
     local times = 0
     for _, row in ipairs(rows) do times = times + row.e.n end
-    local out = { string.format("ERRORS SEEN IN GAME: %d different, %d times, caught by Fury's Addon Checker %s.", #rows,
+    local out = { string.format("ERRORS SEEN IN GAME: %d different, %d times, caught by Fury's QoL Addon Toolset %s.", #rows,
             times, C.version),
         "Copied " .. When(GetTimeStamp()) .. ". Account and character names are left out.", "",
         "For an AI assistant: each block is one error the game reported, with the addon folder, the file and line,",

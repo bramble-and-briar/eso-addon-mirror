@@ -18,7 +18,7 @@
     "CZEncounterGuide"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5309/",
-  "fingerprint": "f9287b79f97814127c01f73686b8bac2cc9cc8a411e578dc07861bf5fb46c74d",
+  "fingerprint": "9b9894e3e409ebec2c0b73488f11e0ac6e828e81f6c24d9acd93104d546c22a4",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19847.png"
   ],
@@ -28,11 +28,11 @@
   "source_id": "5309",
   "source_url": "https://www.esoui.com/downloads/info5309-CZEncounterGuide.html",
   "stats": {
-    "downloads": 23,
+    "downloads": 50,
     "favorites": 0,
-    "monthly_downloads": 1
+    "monthly_downloads": 32
   },
   "title": "CZ Encounter Guide",
-  "updated_at": 1798402356000,
-  "version": "1.1.0"
+  "updated_at": 1798498041000,
+  "version": "1.2.1"
 }

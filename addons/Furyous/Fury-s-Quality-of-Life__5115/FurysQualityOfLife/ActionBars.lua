@@ -629,24 +629,34 @@ local function RefreshPoints(power, anyUltimate)
     HideOnce(seen, "captionHidden", points.caption, not show)
 end
 
+-- The game's item count is a slow call: asked again when the slot, its item or its cooldown changes, else twice a
+-- second.
+local COUNT_EVERY_MS = 500
+local counted = { at = 0 }
+
+local function QuickCount(index, wheel, cooling)
+    local now, item = GetFrameTimeMilliseconds(), GetSlotBoundId(index, wheel)
+    local same = counted.index == index and counted.item == item and counted.cooling == cooling
+    if not same or now < counted.at or now - counted.at >= COUNT_EVERY_MS then
+        counted.index, counted.item, counted.cooling, counted.at = index, item, cooling, now
+        counted.n = GetSlotItemCount(index, wheel)
+    end
+    return counted.n
+end
+
 local function RefreshQuickslot()
     local T = QOL.Theme
     local index = GetCurrentQuickslot()
     local wheel = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
     local used = index and IsSlotUsed(index, wheel)
-    -- The item count is asked for once per refresh (it was asked twice).
-    local count = nil
-    if used then count = GetSlotItemCount(index, wheel) end
-    local empty = used and (count or 0) == 0
-    local icon = nil   -- plain if (checker)
-    if used then icon = GetSlotTexture(index, wheel) end
-    ShowIcon(quick, icon, true, empty)
     local seen = Seen(quick)
     if used then
         local remain, duration, global, globalType = GetSlotCooldownInfo(index, wheel)
         -- the short pause after any skill is not this item's cooldown; only collectibles share theirs
         local shared = globalType == ACTION_TYPE_COLLECTIBLE and GetSlotType(index, wheel) == ACTION_TYPE_COLLECTIBLE
         if global and not shared then remain = 0 end
+        local count = QuickCount(index, wheel, (remain or 0) > 0)
+        ShowIcon(quick, GetSlotTexture(index, wheel), true, (count or 0) == 0)
         ShowTimer(quick, remain)
         -- Shaded from the top while it cools down, brightening from the bottom up
         local long = remain and duration and duration >= QUICK_MIN_COOLDOWN_MS
@@ -655,6 +665,7 @@ local function RefreshQuickslot()
         HideOnce(seen, "numberHidden", quick.number, not count or count == 0)
         PaintOnce(seen, "numberColor", quick.number, T.TEXT)
     else
+        ShowIcon(quick, nil, true, used)
         ShowTimer(quick, 0)
         ShowFill(quick, seen, 0)
         HideOnce(seen, "numberHidden", quick.number, true)

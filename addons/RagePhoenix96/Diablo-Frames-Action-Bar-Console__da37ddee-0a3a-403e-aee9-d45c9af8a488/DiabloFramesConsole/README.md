@@ -1,8 +1,15 @@
-# Diablo Frames Console 0.1.6
+# Diablo Frames Console 0.1.7
 
 Unofficial gamepad adaptation using the original Diablo Frames artwork.
-This remains an in-game test prototype. Offline tests do not establish Xbox
+This remains an in-game test prototype. Offline tests do not establish console
 compatibility, rendering, or the absence of UI-security errors.
+
+## Changes In 0.1.7
+
+- Keeps ESO's native mount stamina while riding. Restores the Diablo HUD
+  after dismounting even if the event arrives early or is missed.
+- Rechecks the action bar after dismount to catch late native layout changes.
+  Existing position, HUD size and timer settings are preserved.
 
 ## Changes In 0.1.6
 
@@ -70,7 +77,8 @@ menu > Add-Ons > Diablo Frames Console. Fancy Action Bar is not required.
 6. Check resizing and disabling. Native control positions should return.
 7. Travel between zones repeatedly with each HUD size. Compare icons with
    the frame before travel, two seconds after arrival and after a weapon swap.
-   Check mounted travel and dismounting as well.
+   Ride through a zone change, dismount, and verify the frame and buttons
+   return without a UI reload. Repeat with rapid remounts and a combat dismount.
 8. Test in combat and record any complete Lua error, including source location.
 
 Optional chat commands: /dfc, /dfc on, /dfc off, and /dfc reset.
@@ -96,7 +104,7 @@ from opening.
 - Automated checks reject personal names in release metadata.
 
 The test harness does not reproduce ESO's engine trust/security system or
-live Xbox rendering. Existing artwork previews are mockups, not client tests.
+live console rendering. Existing artwork previews are mockups, not client tests.
 
 ## Credits And License
 

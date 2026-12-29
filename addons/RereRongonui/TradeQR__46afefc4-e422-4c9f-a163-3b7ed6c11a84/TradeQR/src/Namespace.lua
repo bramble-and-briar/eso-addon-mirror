@@ -33,6 +33,8 @@ TradeQR = {
         -- Switches of the settings panel.
         isPricePanelEnabled = true,
         isAutoShowEnabled = true,
+        -- Off for everybody until turned on: it empties and deletes mails.
+        isMailCollectEnabled = false,
         -- isQrEnabled has no default on purpose: nil = not decided yet, see QRSwitch.
         pendingSales = {},
         seenEventIds = {},
@@ -59,6 +61,11 @@ TradeQR = {
     -- (the scan runs when the listing screen opens, so it must stay short even in very busy guilds).
     priceWindowSeconds = 30 * 24 * 60 * 60,
     maxPriceEventsPerGuild = 10000,
+    -- Gold of a sale taken from its mail: how far the arrival of the mail may be from the time of the sale, and how
+    -- long to wait for the server (opening the mailbox, emptying a mail) and for the mail list after opening.
+    maxMailGapSeconds = 60 * 60,
+    mailResponseTimeoutMs = 10 * 1000,
+    mailListTimeoutMs = 3 * 1000,
     autoShowCheckIntervalMs = 1000,
     -- How often the activity tracker samples movement, mount, combat, interactions.
     activityCheckIntervalMs = 500,

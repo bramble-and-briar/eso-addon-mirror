@@ -12,6 +12,15 @@ local count,info=GetNumBuffs,GetUnitBuffInfo
 local exists,attackable,dead=DoesUnitExist,IsUnitAttackable,IsUnitDead
 local ceil,min,max,floor=math.ceil,math.min,math.max,math.floor
 local tostring,type,tonumber=tostring,type,tonumber
+local TOPLEFT,GuiRoot,DL_CONTROLS=TOPLEFT,GuiRoot,DL_CONTROLS
+local CT_BACKDROP,CT_TEXTURE,CT_LABEL,TEXT_ALIGN_CENTER=CT_BACKDROP,CT_TEXTURE,CT_LABEL,TEXT_ALIGN_CENTER
+local MOUSE_BUTTON_INDEX_LEFT,IsControlKeyDown=MOUSE_BUTTON_INDEX_LEFT,IsControlKeyDown
+local EFFECT_RESULT_FADED,EVENT_EFFECT_CHANGED=EFFECT_RESULT_FADED,EVENT_EFFECT_CHANGED
+local REGISTER_FILTER_ABILITY_ID,REGISTER_FILTER_UNIT_TAG=REGISTER_FILTER_ABILITY_ID,REGISTER_FILTER_UNIT_TAG
+local LINK_STYLE_DEFAULT,REGISTER_FILTER_BAG_ID=LINK_STYLE_DEFAULT,REGISTER_FILTER_BAG_ID
+local EVENT_INVENTORY_SINGLE_SLOT_UPDATE=EVENT_INVENTORY_SINGLE_SLOT_UPDATE
+local EVENT_INVENTORY_FULL_UPDATE=EVENT_INVENTORY_FULL_UPDATE
+local EVENT_PLAYER_ACTIVATED,EVENT_EFFECTS_FULL_UPDATE=EVENT_PLAYER_ACTIVATED,EVENT_EFFECTS_FULL_UPDATE
 local sync=M.NewEventSet()
 local win,icon,plus,minus,timer,edge,pos
 local visible,equipped,restore,focus,matched=false,false,false,false,false
@@ -150,10 +159,11 @@ function W.Init(profile)
  pos.x,pos.y=tonumber(pos.x) or 350,tonumber(pos.y) or 310
  pos.scale=max(50,min(150,tonumber(pos.scale) or 100))
  local slot='RMWarmaskSlot'
+ local filtered=false
  em:RegisterForEvent(slot,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,function(_,bag,index)
-  if bag==worn and index==head then refresh() end
+  if index==head and (filtered or bag==worn) then refresh() end
  end)
- em:AddFilterForEvent(slot,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,worn)
+ filtered=em:AddFilterForEvent(slot,EVENT_INVENTORY_SINGLE_SLOT_UPDATE,REGISTER_FILTER_BAG_ID,worn)
  em:RegisterForEvent('RMWarmaskGear',EVENT_INVENTORY_FULL_UPDATE,refresh)
  em:RegisterForEvent('RMWarmaskWorld',EVENT_PLAYER_ACTIVATED,refresh)
  em:RegisterForEvent('RMWarmaskRestore',EVENT_EFFECTS_FULL_UPDATE,function()

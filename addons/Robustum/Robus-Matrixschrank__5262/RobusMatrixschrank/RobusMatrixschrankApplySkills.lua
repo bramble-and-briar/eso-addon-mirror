@@ -482,7 +482,7 @@ function RMS.ApplySetupSkills(index)
 
     end
 
-    local setup = RMS.GetSetup(index)
+    local setup = RMS.GetEffectiveSkillSetup(RMS.GetSetup(index))
 
     if not setup then
 

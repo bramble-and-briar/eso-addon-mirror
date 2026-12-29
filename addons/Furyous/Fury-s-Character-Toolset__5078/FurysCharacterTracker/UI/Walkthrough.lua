@@ -109,7 +109,7 @@ function Walk:Show()
         steps[#steps + 1] = StepDone(steps)
         self.window = CT.Theme.SettingsWindow(nil, {
             title = GetString(SI_FURYSCHARACTERTRACKER_FURY_S_CHARACTER_TRACKER_START_HERE), version = CT.version,
-            dots = true, steps = steps,
+            dots = true, video = "https://youtube.com/live/-1_m0ytWAD0", steps = steps,
             onDone = function() CT.Refresh() end,
         })
     end

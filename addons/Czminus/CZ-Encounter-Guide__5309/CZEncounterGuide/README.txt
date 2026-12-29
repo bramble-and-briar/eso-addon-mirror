@@ -1,16 +1,31 @@
 AI-assisted development
-CZ Encounter Guide 1.1.0   |   CZ 副本攻略助手   |   @CZminus
+CZ Encounter Guide 1.2.1   |   CZ 副本攻略助手   |   @CZminus
 PC / Mac   ·   Keyboard & Mouse
 
 攻略会持续更新。发现错误、想补充打法或自愿赠送游戏内金币，请在游戏内寄信给 @CZminus（PC 美服）。
 Guides are updated regularly. Please mail corrections, additions or voluntary in-game Gold to @CZminus on PC NA.
 
+
+1.2.1 审核维护 / REVIEW MAINTENANCE
+• 强制依赖库最低版本检查；清理原生 ESO API 的多余保护调用及存在检查。只保留三个可选第三方库调用的错误隔离，避免它们影响攻略界面。
+• Required dependency minimum-version checks, direct documented native API calls, optional third-party error isolation. All encounter data, indices and settings remain unchanged.
+• Credits: AI-assisted development; LibAddonMenu-2.0 (Seerah, sirinsidiator and contributors), LibMainMenu-2.0 (votan and contributors), LibCharacterKnowledge (code65536), Tamriel Trade Centre; thanks to Baertram for ESOUI review feedback.
+
+1.2.0 改动 / CHANGES
+• 保留所有旧首领索引、保存数据与图纸/奖励功能；基础攻略以普通老兵（非 HM）打法为主，HM额外变化单独列出。
+• 对全部原422条记录逐一复查，另追加10条独立首领/阶段（卢晶结晶护送独立首领、部分试炼小首领和档案馆掠夺者）。
+• 短提示使用清楚的触发信号、实际对象及应对步骤，不再仅写“躲圈”等无对象提示。正式中文译名未核实则保留英文专名或说明性中文。
+• 修复副本加载和开战事件竞态、迟到Boss名单、换区域与重载、重复拉怪、HUD不可见时计时问题。未匹配时显示实际首领名并引导手动关联；不凭模糊名字猜首领。
+• Retains original indices and saved data; reviews all 422 prior records, adds 10 standalone encounters. Veteran non-HM baseline and HM differences are separated; source limitations are documented.
+• Fixes encounter-card detection timing, late boss lists, zone/resume states, and HUD visibility countdown. Unmatched boss names produce a clear diagnostic reference rather than guessed tactics.
+• Exact live skill names/Chinese localized labels, HM timings, and game client rendering still require live testing; the Archive random pool and all possible optional encounters are not exhaustive.
+
 安装与更新 / INSTALL
 1. 退出游戏，备份旧的 CZEncounterGuide 文件夹。解压后以同名文件夹替换旧版，保留 SavedVariables。
    Exit ESO and back up the old folder. Replace the CZEncounterGuide folder. Keep SavedVariables.
    Windows    Documents/Elder Scrolls Online/live/AddOns/CZEncounterGuide/CZEncounterGuide.txt
-2. 启用 LibAddonMenu-2.0 和 LibMainMenu-2.0 及其所需依赖。
-   Enable LibAddonMenu-2.0 and LibMainMenu-2.0 with their dependencies.
+2. 启用 LibAddonMenu-2.0（AddOnVersion 43 或以上）和 LibMainMenu-2.0（40500 或以上）及其所需依赖。
+   Enable LibAddonMenu-2.0 (AddOnVersion 43+) and LibMainMenu-2.0 (40500+) with their dependencies.
 3. 重新进入游戏，用 /czguides 打开目录。已登录且客户端已识别插件时可用 /reloadui。
    Start ESO and enter /czguides. Use /reloadui if the client already sees the addon.
 
@@ -65,14 +80,16 @@ Guides are updated regularly. Please mail corrections, additions or voluntary in
 
 覆盖与验证 / SCOPE
 • 61 个地下城（含 3 个限时夜市场景）、15 个试炼、5 个竞技场类活动（含无限档案馆）。
-  共 422 条首领、关卡、支线与阶段记录，119 条含挑战说明，23 条含示意图，40 项独立挑战摘要。
+  共 432 条首领、关卡、支线与阶段记录（原422条全部修订，新10条），124 条含挑战说明，基础机制930条、HM机制151条。保留原有示意图和挑战摘要。
   许多小首领是简明打法，未逐一收录无限档案馆随机池。两种单人变体有独立词缀说明，未单独计数。
   夜市活动可手动搜索，限时开放状态与中文区域匹配以客户端为准。部分额外收藏和成就可能匹配不到。
-• 81 activities, 422 boss, stage and side-encounter records, 119 challenge notes, 23 diagrams,
-  and 40 challenge summaries. Minor encounters vary in depth. The Infinite Archive pool is not
+• 81 activities, 432 boss, stage and side-encounter records (422 revised, 10 added), 124 with HM notes,
+  930 base mechanic rows and 151 HM mechanic rows. Existing diagrams and achievement summaries retained. Minor encounters vary in depth. The Infinite Archive pool is not
   exhaustive. Solo variants have modifier notes. Night Market entries are searchable even when closed.
-• 详见 Sources.txt。离线 Lua 模拟测试覆盖所有条目的中英文显示逻辑及四种提示状态。
+• 详见 Sources.txt 的逐副本资料及核验范围，正式技能名与描述性标题区分；无法核实的 HM 差异和具体数据明确标注。离线模拟覆盖432条中英文攻略、四种提示状态。
   未在 ESO 实机验证所有机制、界面渲染、中文名称、自动识别、收藏跳转或第三方价格库。
   Sources.txt lists references. Offline Lua tests exercise bilingual logic and card modes.
   Rendering, mappings, live mechanics, collection links and third-party pricing need client testing.
   The in-game notice refers to future package releases. There is no background updater.
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

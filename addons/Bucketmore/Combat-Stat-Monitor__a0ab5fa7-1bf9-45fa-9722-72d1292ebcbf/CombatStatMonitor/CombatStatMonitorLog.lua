@@ -1,4 +1,4 @@
--- CombatStatMonitorLog.lua (v1.3.0)
+-- CombatStatMonitorLog.lua (v1.3.2)
 -- 戦闘シート: 直前の戦闘のまとめ、前回との比較、最大バースト、キル/デス、デス直前5秒の記録
 
 local SM = CombatStatMonitor
@@ -664,6 +664,7 @@ local function SheetCommand(args)
     SM.SheetRefresh()
 end
 
+local resetAt
 function SM.SheetMenuOptions()
     local SCOPE_CHOICES = { "通算 (ログイン中)", "1試合ごと" }
     return {
@@ -691,7 +692,15 @@ function SM.SheetMenuOptions()
         },
         {
             type = "button", name = "記録をリセット (シート・キルデス)",
+            tooltip = "5秒以内に2回押すと消えます",
             func = function()
+                local now = GetGameTimeMilliseconds()
+                if not resetAt or now - resetAt > 5000 then
+                    resetAt = now
+                    d("[CombatStatMonitor] 5秒以内にもう一度押すと記録を消します")
+                    return
+                end
+                resetAt = nil
                 SM.LogReset()
                 d("[CombatStatMonitor] 記録をリセットしました")
             end,

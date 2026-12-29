@@ -1,8 +1,8 @@
 ## Title: |cC9E9FFCZ NPC Subtitles / CZ NPC字幕助手|r
 ## Author: @CZminus
-## Description: Bilingual settings for NPC dialogue bubbles, crosshair and floating subtitles. / 中英双语 NPC 字幕助手。
-## Version: 1.2.0
-## AddOnVersion: 10200
+## Description: AI-assisted development. Bilingual settings for NPC dialogue bubbles, crosshair and floating subtitles. / 中英双语 NPC 字幕助手。
+## Version: 1.2.2
+## AddOnVersion: 10202
 ## APIVersion: 101050 101051
 ## OptionalDependsOn: LibAddonMenu-2.0
 ## SavedVariables: CZNPCSubtitles_Saved RXNPCSubtitles_Saved

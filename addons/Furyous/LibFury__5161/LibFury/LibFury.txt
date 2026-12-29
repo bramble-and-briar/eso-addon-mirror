@@ -1,20 +1,63 @@
-## Title: LibFury |c8A86B0v2026.12.25.05|r
+## Title: LibFury |c8A86B0v2026.12.28.02|r
 ## Description: The shared library of Fury's addons: the Fury Night look, pop-ups, chat lines, settings pages, Command Center tiles, Stealth mode, Auto invite and gear sets at the bank.
 ## Author: Furyous
-## Version: 2026.12.25.05
-## AddOnVersion: 2026122505
+## Version: 2026.12.28.02
+## AddOnVersion: 2026122802
 ## APIVersion: 101051 101052
 ## IsLibrary: true
 ## DependsOn: LibAsync>=30106
-## OptionalDependsOn: LibCustomMenu
+## OptionalDependsOn: LibCustomMenu LibGroupBroadcast LibGroupCombatStats
 ## SavedVariables: LibFury_Saved
 
 lang/strings.lua
 lang/$(language).lua
 LibFury.lua
+Controls.lua
+Prebuild.lua
+ThemeChoice.lua
+ThemeColors.lua
+ThemeFonts.lua
+ThemePaint.lua
+ThemeButtons.lua
+ThemeResize.lua
+ThemeEdit.lua
+ThemeWindow.lua
+ThemeFloating.lua
+ThemeTips.lua
+ThemeNumbers.lua
+ThemeChat.lua
+ThemeConfirm.lua
+ThemeBoxes.lua
+ThemeMore.lua
+SettingsWords.lua
+SettingsRows.lua
+SettingsPage.lua
+SettingsMenu.lua
+SettingsWalk.lua
+SettingsWindow.lua
+ThemeGuide.lua
+ThemeLists.lua
+ThemePieces.lua
+ThemeCenterPanel.lua
+ThemeAddon.lua
+MoveWindows.lua
+Roster.lua
+Stealth.lua
+ChatLevels.lua
+KeysPage.lua
+JumpIcons.lua
+FuryCommand.lua
+AlertStack.lua
+SelfCheck.lua
+Login.lua
+Travel.lua
+TraderWeeks.lua
+ListWindow.lua
+LookQueue.lua
 Text.lua
 Loadout.lua
 Invite.lua
+InvitePanel.lua
 Ready.lua
 Roles.lua
 Characters.lua
@@ -27,13 +70,16 @@ Fight.lua
 Defense.lua
 Skills.lua
 Now.lua
+Charges.lua
 Taunts.lua
 Hud.lua
+Share.lua
 Live.lua
 Alerts.lua
 Keep.lua
 Boxes.lua
 Trackers.lua
+TrackersTab.lua
 AllRoles.lua
 Check.lua
 Fights.lua
@@ -41,6 +87,8 @@ Options.lua
 Page.lua
 Chart.lua
 Gear.lua
+GearMoves.lua
+GearSets.lua
 GearUI.lua
 Gear.xml
 Templates.xml

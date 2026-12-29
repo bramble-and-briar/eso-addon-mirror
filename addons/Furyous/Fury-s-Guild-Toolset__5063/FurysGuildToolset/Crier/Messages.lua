@@ -1,7 +1,7 @@
 --  FURY'S GUILD CRIER - DEFAULT MESSAGE LIST
 --  This is the STARTING list. Once the addon has loaded, your messages
 --  live in the addon's saved settings and you edit them in game:
---  Settings > Addons > Fury's Guild Toolset - Crier (or /crier settings).
+--  /fgt crier (the Communications tab), Saved messages.
 
 local GT = FurysGuildToolset
 

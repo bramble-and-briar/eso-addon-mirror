@@ -1,0 +1,47 @@
+Daily Tamriel 0.6.7 (source and attribution record; original review baseline 0.6.6-alpha-revised)
+AI disclosure: Daily Tamriel was developed using ChatGPT-generated code, directed and tested in-game by DoroHeart. The alpha is not represented as a complete independent human code audit.
+
+Acknowledgments
+Navigation concept: Questbound by brianmit (https://www.esoui.com/downloads/info4893).
+Settings layout reference: Bandits User Interface by Hoft and secretrob (https://www.esoui.com/downloads/info1643).
+The navigation algorithm, UI and arrow textures are independently implemented for Daily Tamriel; these projects are not runtime dependencies.
+
+Quest and map factual data: LibQuestData and LibMapData by Sharlikran; Destinations by SnowmanDK; Quest Map by CaptainBlagbird and contributors; DailyTracker by Montedono; LibQuestStatus by code65536; Raidificator by code65536 and Olivierko; BeamMeUp by @DeadSoon and Gamer1986PAN; GamePadHelper by Oleg Lokhvitsky. Additional factual cross-checks: ESO-Hub, Skrybowie Tamriel and TESOnline.
+Source references and applicable notices follow.
+
+Daily Tamriel catalog (factual quest IDs, giver locations, map IDs).
+LibQuestData 2.79 by Sharlikran; legacy sources SnowmanDK (Destinations), CaptainBlagbird (Quest Map), and community contributors. https://www.esoui.com/downloads/info2625-LibQuestData.html
+Official archive MD5 3d91c79a383de0a4ef544815d4d14dad; SHA-256 87aedd5f3309b213b08cd47743c170b8d804de5e44a6a26c6386d16a45b1d441. Source data files identify the MIT License and request attribution. Only factual subset extracted; no library implementation redistributed.
+Map ID correspondence: LibMapData 1.22. Quest ID selection: DailyTracker 1.1.3, MIT.
+22 additions: GamePadHelper MapSearchData.lua, revision 205f3d56c0781fd5029f104faf5cf9b47c0212be, https://github.com/olegbl/eso-mods/blob/205f3d56c0781fd5029f104faf5cf9b47c0212be/GamePadHelper/modules/MapSearchData.lua. See license below. 16 ID locations cross-checked against same giver/same map sibling quests, 6 single numeric source.
+Coordinates are potential pickup locations, not confirmed current availability; game API validates map and quest IDs at runtime.
+
+MIT License
+
+Copyright (c) 2021 Oleg Lokhvitsky
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Catalog audit 0.4.5: compared all 211 quest IDs against DailyTracker regional categories. Quest 6650 was an erroneous Arenthia measurement, now uses the verified Leyawiin location of the same giver as quest 6649 (approximate NPC pickup, not live availability). Confirmed IDs and NPC: https://pomoc.eso-spolszczenie.eu/view.php?id=2235 ; https://eso-hub.com/en/guides/zone-dailies/blackwood-dailies . Quest 6267 giver confirmed: https://www.tesonline.org/Инструменты_кровопускания . Removed a duplicate unidentified 6381 row in favor of its identified Ri'hirr record; Gold Coast board groups split by 5603/5604 and 5605/5606: https://eso-hub.com/en/guides/zone-dailies/gold-coast-dailies .
+
+0.5.0 weekly trial coffer quests: 14 IDs verified against LibQuestStatus 1.0.4 Public.lua (ESOUI archive MD5 b54bcf89b036c4968a06c7545523ff70). Interior positions are factual LQD 2.79 records; quest 6503 erroneous starter rejected. Exterior trial zone and node indices cross-checked with BeamMeUp TeleporterGlobals and Raidificator Zones; region map IDs cross-checked with LibMapData 1.22. Exterior coordinates are taken only from the visible native ESO group-dungeon node on its validated parent map with exact localized trial name. No guessed external point or NPC coordinate.
+
+Access audit for 0.6.7: reviewed all 225 numeric IDs in 57 catalog groups. Eight have corroborated quest gates (Summerset geysers and Clockwork delves); 158 have no mandatory pickup quest identified in checked sources; 43 have documented introductory quests but conflicting requirement evidence; 14 trial quests have entry and weekly coffer conditions; two Solstice siege camp variants remain separate from the ended event. Advisory completion is shown but never blocks pickup. Official Update 39 level 7 visibility rule for zone delve/world-event/world-boss bestowers is checked for direct pickups; accepted/confirmed quests remain valid. No server dependency table is exposed through API 101051.
+Official references: https://forums.elderscrollsonline.com/en/discussion/641025/pc-mac-patch-notes-v9-1-5-update-39 ; https://forums.elderscrollsonline.com/en-gb/discussion/528633/pc-mac-patch-notes-v6-0-5-greymoor-update-26 ; https://help.bethesda.net/app/answers/detail/a_id/48774/ ; https://help.bethesda.net/app/answers/detail/a_id/22859/ ; https://www.elderscrollsonline.com/en-us/writhingwall .
+Conflicting evidence: https://forums.elderscrollsonline.com/en/discussion/513122/murkmire-quest-death-hunts ; https://eso-hub.com/en/guides/zone-dailies/western-skyrim-dailies ; https://arzyelbuilds.com/eso-western-skyrim-daily-quests/ ; https://arzyelbuilds.com/eso-necrom-daily-quests/ ; https://xynodegaming.com/eso-news-necrom-dailies/ ; https://eso-hub.com/en/guides/zone-dailies/northern-elsweyr-dailies . Intro IDs 6492 and 7000: https://pomoc.eso-spolszczenie.eu/view.php?id=1600 ; https://pomoc.eso-spolszczenie.eu/view.php?id=2676 . Full group-level evidence in development docs/access-coverage-v2.md.

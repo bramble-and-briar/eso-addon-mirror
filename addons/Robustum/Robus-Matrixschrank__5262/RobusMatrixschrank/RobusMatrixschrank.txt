@@ -1,7 +1,7 @@
-## Title: Robus´Matrixschrank
+## Title: |c66CCFFR|r|cFFFFFFo|r|c66CCFFb|r|cFFFFFFu|r´|c66CCFFs|r |cFFFFFFM|r|c66CCFFa|r|cFFFFFFt|r|c66CCFFr|r|cFFFFFFi|r|c66CCFFx|r|cFFFFFFs|r|c66CCFFc|r|cFFFFFFh|r|c66CCFFr|r|cFFFFFFa|r|c66CCFFn|r|cFFFFFFk|r
 ## Author: Robustum
-## Version: 0.0.6
-## AddOnVersion: 6
+## Version: 0.0.7
+## AddOnVersion: 7
 ## APIVersion: 101051
 ## Description: Automatic Gear, Skills and Raid Setup Manager
 ## SavedVariables: RobusMatrixschrankSavedVariables
@@ -41,6 +41,8 @@ RobusMatrixschrankAutomation.lua
 RobusMatrixschrankAutomationFood.lua
 RobusMatrixschrankPageActions.lua
 RobusMatrixschrankReset.lua
+RobusMatrixschrankTemporarySkills.lua
 RobusMatrixschrankDesignPreview.lua
 RobusMatrixschrankActiveHUD.lua
+RobusMatrixschrankKeybindings.lua
 Bindings.xml
